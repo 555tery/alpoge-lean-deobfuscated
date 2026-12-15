@@ -71,7 +71,8 @@ theorem pull_indicator_extremal [IsAlgClosed K] (hM : M.mass2 = 1) (I : Set ℝ)
   have hA : MeasurableSet (T ∩ Iio (p : ℝ)) := hT.inter measurableSet_Iio
   have hB : MeasurableSet (T ∩ Ici (p : ℝ)) := hT.inter measurableSet_Ici
   have hInvPSmul := (a₁.indicator3 hB).smul ((p : ℝ≥0) ^ (-1 : ℤ))
-  refine IsExtremal.sum2 hM (S.J.sum_certificate_of_ae_add (a₁.indicator3 hA) hInvPSmul (S.pull_admissible h₁ h₂ γ) ?_) ?_ (S.indicator_image_extremal hM hA)
+  refine IsExtremal.sum2 hM (S.J.sum_certificate_of_ae_add (a₁.indicator3 hA) hInvPSmul (S.pull_admissible h₁ h₂ γ) ?_) ?_
+      (S.indicator_image_extremal hM hA)
     (((S.indicator_image_extremal hM hB).smul_zpow_p hM (-1)).congr hM
       (eqv_symm (S.J.eqv_smul _ (a₁.indicator3 hB) hInvPSmul (.of_forall fun _ => rfl))))
   · filter_upwards [S.supp] with x hx
@@ -104,10 +105,12 @@ theorem coordinateTransport [IsAlgClosed K] (hM : M.mass2 = 1) : Nonempty (Profi
             fin := by unfold m; infer_instance
             supp := ?_
             weight3 := fun γ => S.J.I (pull γ)
-            add := fun γ γ' gammaSum h => S.J.sum_certificate_of_ae_add (hγ _) (hγ _) (hγ _) (.of_forall fun x => by simp [pull, h, add_mul])
+            add := fun γ γ' gammaSum h => S.J.sum_certificate_of_ae_add (hγ _) (hγ _) (hγ _)
+                (.of_forall fun x => by simp [pull, h, add_mul])
             smul := fun c γ γ' h => S.J.eqv_smul c (hγ _) (hγ _) (.of_forall fun x => by simp [pull, h, mul_assoc])
             inner_eq_integral_mul := fun γ γ' => (S.J.pairing2 (hγ _) (hγ _)).trans (S.integral_pull_mul_eq γ γ')
-            one := eqv_trans (S.J.torsion_eq_iff_mod_eq hz (hγ _) (.of_forall fun x => by simp [pull, BoundedProfile.const])) (S.inv_image_eqv hlo)
+            one := eqv_trans (S.J.torsion_eq_iff_mod_eq hz (hγ _) (.of_forall fun x => by simp [pull,
+                BoundedProfile.const])) (S.inv_image_eqv hlo)
             indicator_profile := S.pull_indicator_extremal h₁ h₂ hM }⟩
   rw [m, Measure.map_apply measurable_foldToWindow measurableSet_Ico.compl]
   exact withDensity_absolutelyContinuous _ _ (S.supp.mono fun x hx => foldToWindow_mem_Ico h₁ h₂ hx)

@@ -17,7 +17,7 @@ import P.AdditionalResults.A.AlgebraicNumberEmbeddingsConjugate
 set_option linter.unusedSectionVars false
 namespace diagonalEqualizer.RowIndex
 
-open MvPolynomial AbelianVarietyArithmetic Hypotheses flagWeightsSatisfy
+open MvPolynomial AbelianVarietyArithmetic Hypotheses Torsion5
 variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E] {e : AlgNumbers →+* ℂ}
   {ι : Type} [Fintype ι] {Λ : AddSubgroup E} {f : E → ι → ℂ} {K : ComplexSubfield}
 
@@ -28,7 +28,7 @@ theorem exists_hom_realizing_aut_action (h : ThetaCoordinateProperties e Λ f) {
     ∃ φ : E ⧸ Λ →+ E ⧸ Λ, RealizesAutAction f σ φ := by
   have ex : ∀ z, ∃ w, IsAutConjugate f σ z w := fun z => h.closure_subset2 (fun n => aut_scale_ne_zero h (σ := σ) (z := z) (c := 0)
     (y := 0) (n.trans (zero_smul _ _).symm) rfl) fun p d hp k => by
-      have powAct : ∀ y : ι → ℂ, eval₂ e (fun s => σ (y s)) p =
+      have hEvalConj : ∀ y : ι → ℂ, eval₂ e (fun s => σ (y s)) p =
           σ (eval₂ (e.comp g.symm.toRingHom) y p) := fun y => by
         refine Eq.trans ?_ (eval₂_comp_left σ.toRingHom _ y p).symm
         congr 1
@@ -38,8 +38,8 @@ theorem exists_hom_realizing_aut_action (h : ThetaCoordinateProperties e Λ f) {
           rintro z ⟨n, n0, hn⟩
           obtain ⟨w, c, hc⟩ := h₁ z n n0 hn
           refine σ.injective ?_
-          rw [← powAct, hc, eval2_homogeneous_smul e hp, k, mul_zero, map_zero])
-      rw [powAct, congrFun this z, map_zero]
+          rw [← hEvalConj, hc, eval2_homogeneous_smul e hp, k, mul_zero, map_zero])
+      rw [hEvalConj, congrFun this z, map_zero]
   have two : ∀ {z w : Fin 2 → E}, IsAutConjugate f σ (z 0) (w 0) → IsAutConjugate f σ (z 1) (w 1) →
       IsAutConjugate (fun (z : Fin 2 → E) (x : Fin 2 → ι) => ∏ j, f (z j) (x j)) σ z w := by
     rintro z w ⟨c, a⟩ ⟨c', b⟩
@@ -47,14 +47,14 @@ theorem exists_hom_realizing_aut_action (h : ThetaCoordinateProperties e Λ f) {
     simp only [Fin.prod_univ_two, map_mul, congrFun a, congrFun b, Pi.smul_apply, smul_eq_mul]
     ring
   refine exists_aut_action_of_add_rel h ex (fun z w z' w' a b => ?_) fun _ _ => id
-  obtain ⟨v, hWitness⟩ := ex (z + z')
+  obtain ⟨v, hVSum⟩ := ex (z + z')
   let T : (Fin 2 → E) →L[ℂ] Fin 2 → E := .pi ![.proj 0 + .proj 1, .proj 1]
   have k := aut_conjugate_map_of_torsion (h.pow 2) (T := T) (fun z m => Fin.forall_fin_two.2
     ⟨fun _ => Λ.add_mem (m 0 trivial) (m 1 trivial), fun _ => m 1 trivial⟩) hσ (fun w n n0 m => by
       obtain ⟨z, z', a, b, c⟩ := h₂ (w 0) (w 1) n n0 (m 0 trivial) (m 1 trivial)
       exact ⟨![z, z'], two a b, two c b⟩) (two (z := ![z, z']) (w := ![w, w']) a b)
-  exact (aut_conjugate_iff_sub_mem h hWitness).2
-    ((aut_conjugate_iff_sub_mem (h.pow 2) (two (z := T ![z, z']) (w := ![v, w']) hWitness b)).1 k 0 trivial)
+  exact (aut_conjugate_iff_sub_mem h hVSum).2
+    ((aut_conjugate_iff_sub_mem (h.pow 2) (two (z := T ![z, z']) (w := ![v, w']) hVSum b)).1 k 0 trivial)
 
 theorem exists_torsion_uniformization (h : ThetaCoordinateProperties e Λ f) {Q : Type} [AddCommGroup Q] {L : AddSubgroup Q} (r : Q →+ E)
     (ker : ∀ a, r a ∈ Λ ↔ a ∈ L) (jet_block_map_eq_top : ∀ z (n : ℕ), n ≠ 0 → n • z ∈ Λ → ∃ a, r a = z)
@@ -93,13 +93,13 @@ theorem exists_torsion_uniformization (h : ThetaCoordinateProperties e Λ f) {Q 
   let j' : Q →+ GeometricPoint2 A := .mk' j fun a b => map_injective_of_injective2 A e (by
     beta_reduce
     rw [map_add, hj, hj, hj, map_add, map_add])
-  have hInvJNonneg : ∀ a, j' a = 0 ↔ a ∈ L := fun a => by
+  have hKerIff : ∀ a, j' a = 0 ↔ a ∈ L := fun a => by
     rw [← u0, ← hj, ← (map_injective_of_injective2 A e).eq_iff, map_zero]
     rfl
-  refine ⟨A, c, u, QuotientAddGroup.lift L j' fun a m => (hInvJNonneg a).2 m, k, hj,
+  refine ⟨A, c, u, QuotientAddGroup.lift L j' fun a m => (hKerIff a).2 m, k, hj,
     (injective_iff_map_eq_zero _).2 fun y q => ?_, fun P t => ?_, fun g y => map_injective_of_injective2 A e ?_⟩
   · obtain ⟨a, rfl⟩ := QuotientAddGroup.mk_surjective y
-    exact (QuotientAddGroup.eq_zero_iff a).2 ((hInvJNonneg a).1 q)
+    exact (QuotientAddGroup.eq_zero_iff a).2 ((hKerIff a).1 q)
   · obtain ⟨n, n0, hn⟩ := isOfFinAddOrder_iff_nsmul_eq_zero.1 t
     obtain ⟨z, q⟩ := k.surj (CoordinateFamily.map A e rfl P)
     obtain ⟨a, rfl⟩ := jet_block_map_eq_top z n n0.ne' (by

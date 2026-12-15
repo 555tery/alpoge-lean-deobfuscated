@@ -10,10 +10,10 @@ noncomputable section
 
 open Filter Topology Complex
 
-namespace ProjectiveVarieties2.OperatorModel.hExponentPos
+namespace ProjectiveVarieties2.OperatorModel.primeSelectionStep2
 variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℂ E] {y : E}
 
-theorem exists_root_of_pow_eq {f : E → ℂ} (h : ∀ᶠ z in 𝓝 y, DifferentiableAt ℂ f z) (n : f y ≠ 0) {a : ℕ} (a0 : 0 < a) {ζ : ℂ} (e : ζ ^ a = f y) :
+theorem exists_local_root {f : E → ℂ} (h : ∀ᶠ z in 𝓝 y, DifferentiableAt ℂ f z) (n : f y ≠ 0) {a : ℕ} (a0 : 0 < a) {ζ : ℂ} (e : ζ ^ a = f y) :
     ∃ r : E → ℂ, r y = ζ ∧ (∀ᶠ z in 𝓝 y, DifferentiableAt ℂ r z) ∧ ∀ᶠ z in 𝓝 y, r z ^ a = f z := by
   have s : ∀ᶠ z in 𝓝 y, f z * (f y)⁻¹ ∈ slitPlane := (h.self_of_nhds.mul_const (f y)⁻¹).continuousAt.eventually
     (isOpen_slitPlane.mem_nhds (by simpa only [mul_inv_cancel₀ n] using one_mem_slitPlane))
@@ -23,12 +23,12 @@ theorem exists_root_of_pow_eq {f : E → ℂ} (h : ∀ᶠ z in 𝓝 y, Different
     rw [mul_pow, ← exp_nat_mul, mul_comm (log _), mul_inv_cancel_left₀ (Nat.cast_ne_zero.2 a0.ne'), exp_log (slitPlane_ne_zero q), e, mul_comm,
       inv_mul_cancel_right₀ n]
 
-theorem hDetAux4 {ι : Type} [Fintype ι] [DecidableEq ι] {A : E → Matrix ι ι ℂ} (h : ∀ i j, DifferentiableAt ℂ (fun z => A z i j) y) :
+theorem differentiableAt_det2 {ι : Type} [Fintype ι] [DecidableEq ι] {A : E → Matrix ι ι ℂ} (h : ∀ i j, DifferentiableAt ℂ (fun z => A z i j) y) :
     DifferentiableAt ℂ (fun z => (A z).det) y := by
   simp only [Matrix.det_apply']
   fun_prop
 
-theorem hDerivative {n : ℕ} {τ : (Fin n → ℂ) → Fin n → ℂ} {y : Fin n → ℂ} (h : ContDiffAt ℂ ((⊤ : ℕ∞) : WithTop ℕ∞) τ y) (v : Fin n → ℂ) :
+theorem differentiableAt_fderiv_apply {n : ℕ} {τ : (Fin n → ℂ) → Fin n → ℂ} {y : Fin n → ℂ} (h : ContDiffAt ℂ ((⊤ : ℕ∞) : WithTop ℕ∞) τ y) (v : Fin n → ℂ) :
     DifferentiableAt ℂ (fun z => fderiv ℝ τ z v) y := by
   have h : ContDiffAt ℂ 2 τ y := h.of_le (WithTop.coe_le_coe.2 le_top)
   refine (((h.fderiv_right (m := 1) le_rfl).differentiableAt one_ne_zero).clm_apply (differentiableAt_const v)).congr_of_eventuallyEq ?_
@@ -36,7 +36,7 @@ theorem hDerivative {n : ℕ} {τ : (Fin n → ℂ) → Fin n → ℂ} {y : Fin 
   rw [((p.differentiableAt two_ne_zero).hasFDerivAt.restrictScalars ℝ).fderiv]
   rfl
 
-theorem norm_eval_le_of_homogeneous {M : Type} [TopologicalSpace M] [CompactSpace M] [ChartedSpace E M] {f : M → ℂ}
+theorem isLocallyConstant_of_holomorphic {M : Type} [TopologicalSpace M] [CompactSpace M] [ChartedSpace E M] {f : M → ℂ}
     (h : ∀ x, ∀ᶠ z in 𝓝 (chartAt E x x), DifferentiableAt ℂ (f ∘ (chartAt E x).symm) z) : IsLocallyConstant f := by
   have := ChartedSpace.locallyConnectedSpace E M
   have ev : ∀ x, ∀ᶠ x' in 𝓝 x, (f ∘ (chartAt E x).symm) (chartAt E x x') = f x' := fun x =>
@@ -53,4 +53,4 @@ theorem norm_eval_le_of_homogeneous {M : Type} [TopologicalSpace M] [CompactSpac
     filter_upwards [o.isOpen.mem_nhds u, (hAgreement2 z).eventually this, ev z] with w a b d using ⟨a, d.symm.trans (b.trans ((congrArg f l).trans e))⟩⟩ ⟨q, hq, hq, rfl⟩
   exact (this m').2.trans (this m).2.symm
 
-end ProjectiveVarieties2.OperatorModel.hExponentPos
+end ProjectiveVarieties2.OperatorModel.primeSelectionStep2

@@ -7,10 +7,10 @@ import P.NumberFields.W.WittPolynomialSubstitutionPropertiesPart2
 import P.CoordinateModels.P.PolynomialSubstitutionWeightBounds
 
 noncomputable section
-namespace ArithmeticCore.NumberFields.PrimeSelectionBound.PolynomialPullback
+namespace ArithmeticCore.NumberFields.PrimeSelectionBound.GridInterpolation
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials AuxiliaryTheory.CoordinateModels.WittPolynomials.FiltrationTransfer MvPolynomial WittAuxiliary
 
-namespace Index2
+namespace MainProof8
 
 section Filtration9
 variable {p : ℕ} [Fact p.Prime] {S A : Type} [CommRing S] [CommRing A] {Φ : Filtration2 S} {m : ℕ} {σ : Type}
@@ -63,9 +63,9 @@ theorem eval_two_witt_map_eq_map_eval {p : ℕ} [Fact p.Prime] {K S : Type} [Com
   rw [MvPolynomial.eval, coe_eval₂Hom, hom_eval₂, RingHom.comp_id]
   rfl
 
-end Index2
+end MainProof8
 
-open Index2 in
+open MainProof8 in
 theorem compose_vanishing_transfer_holds : ComposeVanishingTransfer := by
   intro p _ K _ _ ι _ _ dep d n Ξ y θ R hn hR
   have hp : (0 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
@@ -114,4 +114,4 @@ theorem compose_vanishing_transfer_holds : ComposeVanishingTransfer := by
   rw [h2, neg_le_neg_iff, Int.add_one_le_iff, Int.floor_lt, div_lt_iff₀ hp, Int.cast_natCast, truncDegWeight_eq_indexWeight] at h1
   exact lt_of_mul_lt_mul_right h1 (by positivity)
 
-end ArithmeticCore.NumberFields.PrimeSelectionBound.PolynomialPullback
+end ArithmeticCore.NumberFields.PrimeSelectionBound.GridInterpolation

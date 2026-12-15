@@ -10,7 +10,7 @@ namespace ArithmeticCore.EllipticCurves.SimplifiedThreshold
 
 open ArithmeticResults
 
-def simplifiedBound (d D : ℕ) : ℕ := 2 ^ 2 ^ (252500 * 2 ^ d + 8) * (2 + Nat.log 2 D) ^ 120
+def serreUniformityThreshold (d D : ℕ) : ℕ := 2 ^ 2 ^ (252500 * 2 ^ d + 8) * (2 + Nat.log 2 D) ^ 120
 
 theorem polynomial_sum_le_power_product {T K c d A L : ℕ} (hT : T ≤ A) (hK : K ≤ A) (hc : c ≤ A) (hd : 120 * d + 1 ≤ A)
     (hA : 202 ≤ A) (hL : 1 ≤ L) :
@@ -52,7 +52,7 @@ theorem auxiliary_bound_le_double_exp_log {c d D E : ℕ} (hK : (c * 2 ^ 120 * (
   exact polynomial_sum_le_power_product (constant_eq_double_exp.le.trans (double_exp_mono hE)) (hK.trans hNumericalBound) (hc.trans hNumericalBound)
     (hd.trans hExpMul) (le_trans (le_trans (by norm_num) hE) hExpMul) (le_trans one_le_two (Nat.le_add_right _ _))
 
-theorem bound_le_simplified_bound (d D : ℕ) : bound d D ≤ simplifiedBound d D := by
+theorem bound_le_simplified_bound (d D : ℕ) : bound d D ≤ serreUniformityThreshold d D := by
   have hd : d < 2 ^ d := Nat.lt_two_pow_self
   have hA : abcConstant d 99 = doubleExp (252500 * 2 ^ d) :=
     congrArg doubleExp (by ring : 2500 * 2 ^ d * (99 + 2) = 252500 * 2 ^ d)
@@ -60,7 +60,7 @@ theorem bound_le_simplified_bound (d D : ℕ) : bound d D ≤ simplifiedBound d 
   rw [hA]
   exact auxiliary_bound_le_double_exp_log (by decide +kernel) (by decide +kernel) (by omega) (by omega)
 
-theorem uniformity_with_simplified_bound : NumberFieldFullImageBound simplifiedBound := fun F _ _ W p hΔ hcSpec2 hp hB hD =>
-  full_image_uniform_bound F W p hΔ hcSpec2 hp ((bound_le_simplified_bound _ _).trans_lt hB) hD
+theorem uniformity_with_simplified_bound : NumberFieldFullImageBound serreUniformityThreshold := fun F _ _ W p hΔ hNonCMByLattice hp hB hD =>
+  full_image_uniform_bound F W p hΔ hNonCMByLattice hp ((bound_le_simplified_bound _ _).trans_lt hB) hD
 
 end ArithmeticCore.EllipticCurves.SimplifiedThreshold

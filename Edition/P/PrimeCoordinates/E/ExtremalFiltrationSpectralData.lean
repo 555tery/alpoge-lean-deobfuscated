@@ -18,7 +18,8 @@ open MetricCone CompleteCATZeroSpace EquivariantFiltrationPair NonnegativeLp
 variable {K : Type} [Field K] {p : ℕ} [Fact p.Prime] {M : FiniteRankModel.{0} K} {a : GroupAction2 (finitaryGL p) M}
 
 def exists_power_series_correction (p : ℕ) (t x : ℝ) : ℝ := if x ≤ t then p else 1
-theorem admissible_threshold_step {n : Measure ℝ} [IsFiniteMeasure n] (t : ℝ) : IsAdmissibleExtension n (exists_power_series_correction p t) := by
+theorem admissible_threshold_step {n : Measure ℝ} [IsFiniteMeasure n] (t : ℝ) : IsAdmissibleExtension n
+    (exists_power_series_correction p t) := by
   have hp : (1 : ℝ) ≤ p := by exact_mod_cast (Fact.out : p.Prime).one_le
   refine .of_ae_bounds (Measurable.ite measurableSet_Iic measurable_const measurable_const) p (.of_forall fun x => ?_)
   unfold exists_power_series_correction
@@ -35,7 +36,8 @@ structure Spec (X : EquivariantFiltrationPair a) (lo : ℝ) where
   lower : ∀ t ≤ p * lo, Le (t.toNNReal • X) (J.I (exists_power_series_correction p t))
   upper : ∀ t, lo ≤ t → Le (J.I (exists_power_series_correction p t)) ((p * t).toNNReal • X)
 
-theorem ControlData.nonempty_spec_of_dense_restrictions [IsAlgClosed K] (hM : M.mass2 = 1) {X P₀ : EquivariantFiltrationPair a} {lo : ℝ} {D : Set ℝ}
+theorem ControlData.nonempty_spec_of_dense_restrictions [IsAlgClosed K] (hM : M.mass2 = 1) {X P₀ :
+    EquivariantFiltrationPair a} {lo : ℝ} {D : Set ℝ}
     (R₀ : ControlData X P₀ lo D) (hD : Dense D) (hP : P₀.IsExtremal) : Nonempty (Spec X lo) := by
   obtain ⟨R, hR⟩ := R₀.exists_right_continuous_of_dense hD
   let G : StieltjesFunction ℝ :=

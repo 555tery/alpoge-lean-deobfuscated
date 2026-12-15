@@ -36,17 +36,20 @@ theorem computable_paramTowerBound : Computable₂ paramTowerBound := by
   exact (tower_computable.comp (Computable.const 3) hp.to_comp).of_eq fun _ => rfl
 
 theorem all_explicit_inequalities :
-    GapMomentLimitExists (intervalRadicalConstant paramTowerBound) ∧ intervalProductBound (intervalProductConstantFromHeight paramTowerBound) ∧
+    GapMomentLimitExists (intervalRadicalConstant paramTowerBound) ∧
+        intervalProductBound (intervalProductConstantFromHeight paramTowerBound) ∧
       powerfulPairCountBound (powerfulPairCountConstant baseTowerBound) ∧ cubefullGapTwoBound (cubefullGapTwoConstant baseTowerBound) ∧
       PowerfulCubeFullNeighborBound (powerfulNeighborBound baseTowerBound) ∧
       shiftedFactorialPrimeBound (shiftedFactorialPrimeThreshold (baseTowerBound 0)) ∧
-      shiftedPowerPrimeBound (shiftedPowerPrimeThreshold (baseTowerBound 0)) ∧ polynomialSPartBound (polySPartConstantFromHeight paramTowerBound) ∧
+      shiftedPowerPrimeBound (shiftedPowerPrimeThreshold (baseTowerBound 0)) ∧
+          polynomialSPartBound (polySPartConstantFromHeight paramTowerBound) ∧
       factorialFactorSpacing (factorialSpacingThreshold baseTowerBound) ∧
       fibPrimeLogCountBound 10 (fibPrimeCountThreshold (baseTowerBound 63)) :=
   explicit_bounds_of_abc baseTowerBound_valid paramTowerBound_valid
 
 theorem all_bounds_computable :
-    Computable₂ (gapMomentConstant (intervalRadicalConstant paramTowerBound)) ∧ Computable₂ (intervalProductConstantFromHeight paramTowerBound) ∧
+    Computable₂ (gapMomentConstant (intervalRadicalConstant paramTowerBound)) ∧
+        Computable₂ (intervalProductConstantFromHeight paramTowerBound) ∧
       Computable (powerfulPairCountConstant baseTowerBound) ∧ Computable (shiftedFactorialPrimeThreshold (baseTowerBound 0)) ∧
       Computable₂ (shiftedPowerPrimeThreshold (baseTowerBound 0)) ∧
       Computable (fun x : ℕ × ℕ × ℕ => polySPartConstantFromHeight paramTowerBound x.1 x.2.1 x.2.2) ∧

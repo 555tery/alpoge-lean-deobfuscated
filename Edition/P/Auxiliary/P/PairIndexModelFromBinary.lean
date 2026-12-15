@@ -19,7 +19,9 @@ set_option warn.classDefReducibility false
 universe u
 
 theorem PointModel.nonempty_pairIndex_of_binary (m : PointModel BinaryIndex) : Nonempty (PointModel CoordSlot) :=
-  ⟨⟨m.M, m.mass, BinaryToPair.limitFiltration m, BinaryToPair.column_span_dimension_move m, BinaryToPair.gaussian_step_intersections_limit m, BinaryToPair.limit_filtration_add_of_disjoint m, BinaryToPair.disjoint_dimension_product_limit m,
+  ⟨⟨m.M, m.mass, BinaryToPair.limitFiltration m, BinaryToPair.column_span_dimension_move m,
+      BinaryToPair.gaussian_step_intersections_limit m, BinaryToPair.limit_filtration_add_of_disjoint m,
+      BinaryToPair.disjoint_dimension_product_limit m,
     fun ℓ => BinaryToPair.limitFunctional (m.Δ ℓ), BinaryToPair.prime_defects_limit_functional m⟩⟩
 
 end AuxiliaryTheory

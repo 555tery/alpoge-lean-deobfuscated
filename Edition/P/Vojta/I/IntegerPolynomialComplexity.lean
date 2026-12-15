@@ -24,7 +24,8 @@ theorem coeff_norm_eq_sum_of_support_subset12 (p : MvPolynomial σ ℤ) {S : Fin
   Finset.sum_subset h fun m _ hm => by rw [notMem_support_iff.1 hm]; rfl
 
 theorem coeff_norm_add_le13 (p q : MvPolynomial σ ℤ) : coeffNorm11 (p + q) ≤ coeffNorm11 p + coeffNorm11 q := by
-  rw [coeff_norm_eq_sum_of_support_subset12 (p + q) support_add, coeff_norm_eq_sum_of_support_subset12 p (S := p.support ∪ q.support) Finset.subset_union_left,
+  rw [coeff_norm_eq_sum_of_support_subset12 (p + q) support_add, coeff_norm_eq_sum_of_support_subset12 p (S :=
+      p.support ∪ q.support) Finset.subset_union_left,
     coeff_norm_eq_sum_of_support_subset12 q (S := p.support ∪ q.support) Finset.subset_union_right, ← Finset.sum_add_distrib]
   exact Finset.sum_le_sum fun m _ => by simpa using Int.natAbs_add_le (p.coeff m) (q.coeff m)
 
@@ -39,7 +40,8 @@ theorem coeff_count_sub_le (p q : MvPolynomial σ ℤ) : coeffNorm11 (p - q) ≤
 theorem coeff_count_monomial (m : σ →₀ ℕ) (a : ℤ) : coeffNorm11 (monomial m a) = a.natAbs := by
   rw [coeff_norm_eq_sum_of_support_subset12 _ support_monomial_subset, Finset.sum_singleton, coeff_monomial, ite_eq_left rfl]
 
-theorem coeff_count_sum_le {κ : Type} (S : Finset κ) (f : κ → MvPolynomial σ ℤ) : coeffNorm11 (∑ i ∈ S, f i) ≤ ∑ i ∈ S, coeffNorm11 (f i) := by
+theorem coeff_count_sum_le {κ : Type} (S : Finset κ) (f : κ → MvPolynomial σ ℤ) : coeffNorm11 (∑ i ∈ S,
+    f i) ≤ ∑ i ∈ S, coeffNorm11 (f i) := by
   induction S using Finset.induction_on with
   | empty => simp [coeffNorm11]
   | insert i S hi ih =>
@@ -73,7 +75,8 @@ theorem complexity_sub_le (p q : MvPolynomial σ ℤ) : polynomialSize3 (p - q) 
   rw [complexity_eq_degree_add_count, complexity_eq_degree_add_count, complexity_eq_degree_add_count]
   omega
 
-theorem complexity_X (i : σ) : polynomialSize3 (X i : MvPolynomial σ ℤ) = 2 := by rw [complexity_eq_degree_add_count, totalDegree_X, coeff_count_X]
+theorem complexity_X (i : σ) : polynomialSize3 (X i : MvPolynomial σ ℤ) = 2 := by rw [complexity_eq_degree_add_count,
+    totalDegree_X, coeff_count_X]
 
 theorem complexity_X_mul_X_le (i j : σ) : polynomialSize3 (X i * X j : MvPolynomial σ ℤ) ≤ 3 := by
   have h := totalDegree_mul (X i : MvPolynomial σ ℤ) (X j)

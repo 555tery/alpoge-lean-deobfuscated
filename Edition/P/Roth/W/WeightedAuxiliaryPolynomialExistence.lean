@@ -18,7 +18,8 @@ abbrev binaryDepthTwo : Fin 2 → ℕ := fun _ => 2
 
 def realWeights (a b : ℕ) : Fin 2 → ℝ := ![(a : ℝ), (b : ℝ)]
 
-def wittLiftOfForm (p : ℕ) [Fact p.Prime] (Φ : MvPolynomial (Fin 2) ℤ) : WittVector p (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) binaryDepthTwo) :=
+def wittLiftOfForm (p : ℕ) [Fact p.Prime] (Φ : MvPolynomial (Fin 2) ℤ) : WittVector p (CoordPolynomial
+    (PrimeCoordinates.PrimeFieldClosure p) binaryDepthTwo) :=
   aeval (wittVariables p binaryDepthTwo (PrimeCoordinates.PrimeFieldClosure p)) Φ
 
 def WeightedAuxiliaryPolyExists : Prop :=
@@ -31,7 +32,8 @@ def WeightedAuxiliaryPolyExists : Prop :=
     Q ∈ weightAtMost p binaryDepthTwo (PrimeCoordinates.PrimeFieldClosure p) (realWeights a b) e ∧
     ev (PrimeCoordinates.PrimeFieldClosure p) binaryDepthTwo (integerWittPoint p (PrimeCoordinates.PrimeFieldClosure p) x) Q ≠ 0 ∧
     ∀ i : Fin 2, ∃ (K : ℕ) (A : ℕ → CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) binaryDepthTwo), K ≤ (δ + ν + 2) ^ 3 ∧
-      (∀ j, A j ∈ weightAtMost p binaryDepthTwo (PrimeCoordinates.PrimeFieldClosure p) (realWeights a b) (e + realWeights a b i * K - δ * ν)) ∧
+      (∀ j, A j ∈ weightAtMost p binaryDepthTwo (PrimeCoordinates.PrimeFieldClosure p) (realWeights a b) (e +
+          realWeights a b i * K - δ * ν)) ∧
       wittFrobeniusSubstitution p binaryDepthTwo (PrimeCoordinates.PrimeFieldClosure p) (X i) ^ K * Q = ∑ j ∈ Finset.range (ν + 1),
         (wittLiftOfForm p Φ).coeff 0 ^ (p * (ν - j)) * (wittLiftOfForm p Φ).coeff 1 ^ j * A j
 

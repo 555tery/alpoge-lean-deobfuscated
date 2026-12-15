@@ -168,9 +168,9 @@ theorem bounded_coordinates_on_both_charts : BasisPropertiesAssembly := by
         infinity_chart_of_bounded_coeffs 𝓑 (fun l => if l = 0 then r1 * r2 else 0)
         (fun l => by split_ifs; exacts [R, degree_height_bound_zero hH]) ?_⟩
       · rw [Fintype.sum_eq_single 0 (fun l hl => by simp [hl])]
-        simp [IntegralBasisData.derivativeGenerator, 𝓑.s_zero]
+        simp [IntegralBasisData.derivativeGenerator, 𝓑.atZero]
       · rw [Fintype.sum_eq_single 0 (fun l hl => by simp [hl])]
-        simp [IntegralBasisData.inverseChartDerivativeGenerator, 𝓑.s_zero, 𝓑.d_zero]
+        simp [IntegralBasisData.inverseChartDerivativeGenerator, 𝓑.atZero, 𝓑.d_zero]
     | some l =>
       refine ⟨finite_chart_of_bounded_coeffs 𝓑 (fun b => hSecondProduct * c1 l b)
         (fun b => degree_height_bound_mul hMul hM hH hqDegree hqRightHeight (by have := (hc1 l b).1; omega)

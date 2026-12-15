@@ -46,19 +46,19 @@ private lemma abs_discr_le_abs_power_basis_discr (pb : PowerBasis ℚ F)
     (hx : IsIntegral ℤ pb.gen) : |(discr F : ℚ)| ≤ |Algebra.discr ℚ pb.basis| := by
   let b := integralBasis F
   let v := pb.basis.reindex (pb.basis.indexEquiv b)
-  have hWitness (i) : IsIntegral ℤ (v i) := by
+  have hIntegral (i) : IsIntegral ℤ (v i) := by
     simpa [v] using hx.pow _
-  let Q : Matrix _ _ ℤ := fun i j ↦ (RingOfIntegers.basis F).repr ⟨v j, hWitness j⟩ i
+  let Q : Matrix _ _ ℤ := fun i j ↦ (RingOfIntegers.basis F).repr ⟨v j, hIntegral j⟩ i
   have hPQ : b.toMatrix v = (Int.castRingHom ℚ).mapMatrix Q := by
     ext i j
     simp only [Basis.toMatrix_apply, Q]
-    exact integralBasis_repr_apply F ⟨v j, hWitness j⟩ i
-  have thetaLevel : Matrix.vecMul b ((b.toMatrix v).map (algebraMap ℚ F)) = v := by
+    exact integralBasis_repr_apply F ⟨v j, hIntegral j⟩ i
+  have hVecMul : Matrix.vecMul b ((b.toMatrix v).map (algebraMap ℚ F)) = v := by
     funext j
     rw [← b.sum_toMatrix_smul_self v j]
     simp [Matrix.vecMul, dotProduct, Algebra.smul_def, mul_comm]
   have hDiscr := Algebra.discr_of_matrix_vecMul b (b.toMatrix v)
-  rw [thetaLevel, hPQ, ← RingHom.map_det, eq_intCast, Basis.coe_reindex, Algebra.discr_reindex,
+  rw [hVecMul, hPQ, ← RingHom.map_det, eq_intCast, Basis.coe_reindex, Algebra.discr_reindex,
     ← coe_discr] at hDiscr
   have hQ : Q.det ≠ 0 := by
     rintro h0

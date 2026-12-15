@@ -9,8 +9,10 @@ import P.NumberFields.P.ProjectiveLevelExponentRecovery
 namespace ArithmeticCore.NumberFields.ExplicitAbc
 open AuxiliaryTheory NumberField
 
-def LatticeRealizationOfStageHypotheses : Prop := ∀ (F : Type) [Field F] [NumberField F] (T : RuleSystem) (s : CoordinateModels.InfiniteDepthScaling) (m : ℕ) (J : ℝ),
-  E.LiftedConstraints.satisfiesStageHypotheses T s m → hasAtMostOnePlacement T → importedProjectiveLevelBound (projectiveExponent T.n) (latticeRealizationSize T.n m) F ≤ J →
+def LatticeRealizationOfStageHypotheses : Prop := ∀ (F : Type) [Field F] [NumberField F] (T : RuleSystem) (s :
+    CoordinateModels.InfiniteDepthScaling) (m : ℕ) (J : ℝ),
+  E.LiftedConstraints.satisfiesStageHypotheses T s m → hasAtMostOnePlacement T →
+      importedProjectiveLevelBound (projectiveExponent T.n) (latticeRealizationSize T.n m) F ≤ J →
     PrimeApproximationForRuleSystem F T s m (latticeRealizationSize T.n m) J
 
 end ArithmeticCore.NumberFields.ExplicitAbc

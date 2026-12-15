@@ -12,7 +12,8 @@ section
 
 noncomputable section
 namespace ArithmeticCore.V.Vojta.TransferCertificate
-open MvPolynomial ArithmeticCore.V.QuotientAndDeterminantSizeBounds ArithmeticCore.V.QuotientAndDeterminantSizeBounds.AuxiliaryPolynomials2
+open MvPolynomial ArithmeticCore.V.QuotientAndDeterminantSizeBounds
+    ArithmeticCore.V.QuotientAndDeterminantSizeBounds.AuxiliaryPolynomials2
 open Size2.MonicRootAddMulBound (bounded_add2 bounded_mul26 bounded_mono92)
 open ExplicitBoundsAndTwoVarietyInputs.HypersurfaceHeightBound (bounded_rename22 bounded_neg2)
 

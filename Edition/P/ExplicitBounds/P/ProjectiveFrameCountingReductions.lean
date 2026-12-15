@@ -91,10 +91,13 @@ def SmallRelationAvoidance : Prop := ∀ (a k E : ℕ) (J : ℝ) (T : Finset ℚ
   (4 * a * (E + 2) ^ (k + 1) : ℕ) ≤ J → Real.exp (J / a) ≤ T.card → ∃ t : Fin k → ℚ,
       (∀ j, t j ∈ T) ∧ ¬ HasSmallRelation (4 * a * (E + 2) ^ (k + 1)) E J t
 
-def ProjectiveLevelReduction : Prop := RationalHeights.ArithmeticFoundations.RationalFinitePlaceEquivalence → ProjectiveLevelOfMinorBoundFailure
-def FrameStepReduction : Prop := RegularSystemFrameConstruction → ProjectiveLevelOfMinorBoundFailure → ProjectiveEstimates.LevelBounds.restrictionInheritsBound → PolynomialEvaluationHeightBound2
+def ProjectiveLevelReduction : Prop := RationalHeights.ArithmeticFoundations.RationalFinitePlaceEquivalence →
+    ProjectiveLevelOfMinorBoundFailure
+def FrameStepReduction : Prop := RegularSystemFrameConstruction → ProjectiveLevelOfMinorBoundFailure →
+    ProjectiveEstimates.LevelBounds.restrictionInheritsBound → PolynomialEvaluationHeightBound2
     → ProjectiveEstimates.LevelBounds.LevelBoundsAllLevels → RegularSystemFrameStep
 def IndependentFrameReduction : Prop := RegularSystemCut → RegularSystemFrameStep → RelationOrIndependentFrame
-def ControlledColorPairReduction : Prop := PolynomialBoundProperties → BoundedMonochromaticPair → RelationOrIndependentFrame → RelationOrControlledColorPair
+def ControlledColorPairReduction : Prop := PolynomialBoundProperties → BoundedMonochromaticPair →
+    RelationOrIndependentFrame → RelationOrControlledColorPair
 
 end ArithBounds.CountingFieldsBounds2.TowerConstants2

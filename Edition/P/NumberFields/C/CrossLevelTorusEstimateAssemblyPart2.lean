@@ -19,6 +19,6 @@ theorem cross_level_torus_approx_of_bounds (comm : CrossLevelOppositeCompatibili
   refine ⟨c' + c', hc'.mono fun D hD => ?_⟩
   have e : inverseFrobeniusUnit D t⁻¹ = (inverseFrobeniusUnit D t)⁻¹ := by simp [inverseFrobeniusUnit]
   rw [e]
-  exact CrossLevelTorusEstimates.inverse_torus_approx_of_cancellation (Fact.out : p.Prime).ne_zero hC hk hD (inverseFrobeniusUnit D t)
+  exact AuxLemmas10.inverse_torus_approx_of_cancellation (Fact.out : p.Prime).ne_zero hC hk hD (inverseFrobeniusUnit D t)
 
 end ArithmeticCore.NumberFields.AuxiliaryEstimates

@@ -1,0 +1,36 @@
+/- Reading edition
+Combines polynomial size bounds, denominator cancellation and evaluation identities for
+stage factors, Jacobians and chart equations to establish the parametrization result.
+-/
+
+import P.Arithmetic.P.PolynomialParametrizationAssembly
+import P.Arithmetic.S.SectionInputIndexCardinality
+import P.Arithmetic.C.ComplementaryPowerProductBound
+import P.Arithmetic.U.UniformStageFactorPolynomialBounds
+import P.Arithmetic.C.ClearedStagePolynomialBounds
+import P.Arithmetic.S.ShapeMonomialBound
+import P.Arithmetic.S.ScaledMatrixAdjugateBounds
+import P.Arithmetic.S.StageCoordinateProductBounds
+import P.Arithmetic.S.StagePolynomialBoundedness
+import P.Arithmetic.S.SectionPolynomialBounds
+import P.Arithmetic.C.ComplementaryPowerCancellation
+import P.Arithmetic.S.StageFactorEvaluation
+import P.Arithmetic.D.DependentJacobianSpecialization
+import P.Arithmetic.D.DifferenceChartEquationEvaluation
+import P.Arithmetic.C.ClearedStageRescalingIdentities
+import P.Arithmetic.S.ShapeMatrixDenominatorClearing
+import P.Arithmetic.S.StageDenominatorExponentCancellation
+import P.Arithmetic.S.StageFactorInverseRepresentations
+import P.Arithmetic.S.StageCoordinateBoundTransfer
+import P.Arithmetic.S.StageInputReconstruction
+import P.Arithmetic.S.SectionInputEntryInheritance
+import P.Arithmetic.S.StageDenominatorNonvanishing
+import P.Arithmetic.C.ClearedStagePolynomialEvaluation
+import P.Arithmetic.S.StageCoordinateQuotientEvaluation
+
+namespace ArithmeticCore.FixedDegree2
+
+theorem assembled_main_bound : ParametrizationFromPolynomialBounds :=
+  assemble_polynomial_parametrization section_input_card_bound bounded_mul_prod_sub_powers stage_factor_polynomial_bound cleared_numerator_bound shape_monomial_bound scaled_adjugate_product_bound stage_coordinate_product_bound stage_polynomial_bounded section_polynomial_bounds cancel_complementary_power_product stage_factor_and_det_evaluation dependent_jacobian_specialization difference_chart_equation_evaluation stage_rescaling_identities shape_denominator_clearing stage_denominator_cancellation stage_factor_bounds_transfer stage_coordinate_bound_transfer stage_input_reconstruction section_input_of_coordinate_bound eval_stage_denominator_ne_zero cleared_evaluation_bound coordinate_quotient_bound
+
+end ArithmeticCore.FixedDegree2

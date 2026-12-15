@@ -7,7 +7,7 @@ import P.NumberFields.M.MatrixAndSectionDegreeEstimates
 
 open scoped BigOperators
 noncomputable section
-namespace ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates
+namespace ArithmeticCore.NumberFields.BoxEstimates.Lengths
 open AuxiliaryTheory NumberField ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates AuxiliaryTheory.LocalModels Polynomial
 
 namespace TranslatedEvaluationDegreeBound
@@ -116,4 +116,4 @@ theorem translated_evaluation_degree_bound : TranslatedEvaluationDegreeBound := 
   unfold LocalExpansionData.indexWeight
   linarith
 
-end ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates
+end ArithmeticCore.NumberFields.BoxEstimates.Lengths

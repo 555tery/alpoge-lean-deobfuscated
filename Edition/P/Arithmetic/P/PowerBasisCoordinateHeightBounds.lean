@@ -197,7 +197,8 @@ theorem power_basis_coordinate_height_bound : powerBasisCoordinateHeightBound :=
   have hMulLe : (d : ℝ) * ((d : ℝ) * (2 * ((d : ℝ) + 1) * logDiscriminantScale F)) ≤ 2 * ((d : ℝ) + 1) ^ 3 * logDiscriminantScale F := by
     have h1 : (d : ℝ) * d ≤ ((d : ℝ) + 1) ^ 2 := by nlinarith
     have h2 : (0 : ℝ) ≤ 2 * ((d : ℝ) + 1) * logDiscriminantScale F := mul_nonneg (by positivity) (by linarith)
-    calc (d : ℝ) * ((d : ℝ) * (2 * ((d : ℝ) + 1) * logDiscriminantScale F)) = ((d : ℝ) * d) * (2 * ((d : ℝ) + 1) * logDiscriminantScale F) := by ring
+    calc (d : ℝ) * ((d : ℝ) * (2 * ((d : ℝ) + 1) * logDiscriminantScale F)) = ((d : ℝ) * d) * (2 * ((d :
+        ℝ) + 1) * logDiscriminantScale F) := by ring
       _ ≤ ((d : ℝ) + 1) ^ 2 * (2 * ((d : ℝ) + 1) * logDiscriminantScale F) := mul_le_mul_of_nonneg_right h1 h2
       _ = 2 * ((d : ℝ) + 1) ^ 3 * logDiscriminantScale F := by ring
   show Real.log (max 1 |(v a : ℝ)|) ≤ Real.log X + (importedPrimitiveElementConstant d : ℝ) * logDiscriminantScale F

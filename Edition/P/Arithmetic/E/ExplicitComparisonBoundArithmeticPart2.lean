@@ -38,22 +38,22 @@ theorem errorConstant_le_explicit (b : ℕ) (hb : 1 ≤ b) : errorConstant b ≤
     unfold coe_coeff_ne_zero
     rw [abs_of_nonneg (by positivity)]
     ring
-  have hTwoLe : (b : ℝ) ≤ (b : ℝ) ^ 2 := by nlinarith
+  have hbLeSq : (b : ℝ) ≤ (b : ℝ) ^ 2 := by nlinarith
   have f1 : (b : ℝ) * (2 * (b : ℝ)) ^ b ≤ (b : ℝ) ^ 2 * (2 * (b : ℝ)) ^ b :=
-    mul_le_mul_of_nonneg_right hTwoLe (by linarith)
-  have hAtZero3 : (b : ℝ) ^ 2 * 2 ≤ (b : ℝ) ^ 2 * (2 * (b : ℝ)) ^ b :=
+    mul_le_mul_of_nonneg_right hbLeSq (by linarith)
+  have hTwoSqLe : (b : ℝ) ^ 2 * 2 ≤ (b : ℝ) ^ 2 * (2 * (b : ℝ)) ^ b :=
     mul_le_mul_of_nonneg_left hX (by positivity)
   have f2 : 2 * (b : ℝ) ≤ (b : ℝ) ^ 2 * (2 * (b : ℝ)) ^ b := by linarith
-  have hCombined3 : (2 : ℝ) ≤ (b : ℝ) ^ 2 * (2 * (b : ℝ)) ^ b := by linarith
+  have hTwoLe2 : (2 : ℝ) ≤ (b : ℝ) ^ 2 * (2 * (b : ℝ)) ^ b := by linarith
   have hT : offsetError b (coe_coeff_ne_zero b) ≤ 1600 * (b : ℝ) ^ 2 * (2 * (b : ℝ)) ^ b := by
     simp only [offsetError, growthBound5, hPairRel, hc0]; nlinarith
-  have hConst2 : combinedError b (coe_coeff_ne_zero b) ≤ 1600 * (b : ℝ) ^ 2 * (2 * (b : ℝ)) ^ b := by
+  have hDetBound : combinedError b (coe_coeff_ne_zero b) ≤ 1600 * (b : ℝ) ^ 2 * (2 * (b : ℝ)) ^ b := by
     simp only [combinedError, offsetError, growthError, growthBound5, growthTimesEightB, hPairRel, hc0]; nlinarith
-  have hRpowLe : expandedGrowthError b (coe_coeff_ne_zero b) ≤ 1600 * (b : ℝ) ^ 2 * (2 * (b : ℝ)) ^ b := by
+  have hCoeffBound : expandedGrowthError b (coe_coeff_ne_zero b) ≤ 1600 * (b : ℝ) ^ 2 * (2 * (b : ℝ)) ^ b := by
     simp only [expandedGrowthError, combinedError, offsetError, growthError, weightedGrowthError, eightBTimesGrowth, growthBound5, growthTimesEightB, hPairRel, hc0]; nlinarith
-  have hL4 : expandedOffsetError b (coe_coeff_ne_zero b) ≤ 1600 * (b : ℝ) ^ 2 * (2 * (b : ℝ)) ^ b := by
+  have hHeightBound2 : expandedOffsetError b (coe_coeff_ne_zero b) ≤ 1600 * (b : ℝ) ^ 2 * (2 * (b : ℝ)) ^ b := by
     simp only [expandedOffsetError, combinedError, offsetError, growthError, weightedGrowthError, eightBTimesGrowth, growthBound5, growthTimesEightB, hPairRel, hc0]; nlinarith
-  have hmax := max_le (max_le (max_le hRpowLe hL4) hConst2) hT
+  have hmax := max_le (max_le (max_le hCoeffBound hHeightBound2) hDetBound) hT
   unfold errorConstant
   nlinarith
 
@@ -61,7 +61,7 @@ theorem comparisonTolerance_bounds (b k : ℕ) (hk : 1 ≤ k) : 0 < comparisonTo
     100 * ((b : ℝ) + 1) * comparisonTolerance b k ≤ 1 ∧ errorConstant b * k * comparisonTolerance b k ≤ 1 / k := by
   have hK : (1 : ℝ) ≤ k := by exact_mod_cast hk
   have hc := errorConstant_nonneg b
-  have hHeightBound : 0 ≤ errorConstant b * k := mul_nonneg hc (by linarith)
+  have hScaledNonneg : 0 ≤ errorConstant b * k := mul_nonneg hc (by linarith)
   have hc1 : 0 < errorConstant b * k + 1 := by linarith
   have hp : (0 : ℝ) < 100 * ((b : ℝ) + 1) := by positivity
   have h1 : 0 < 1 / (100 * ((b : ℝ) + 1)) := by positivity
@@ -70,12 +70,12 @@ theorem comparisonTolerance_bounds (b k : ℕ) (hk : 1 ≤ k) : 0 < comparisonTo
   have e1 : comparisonTolerance b k ≤ 1 := by unfold comparisonTolerance; exact min_le_left _ _
   have e2 : comparisonTolerance b k ≤ 1 / (100 * ((b : ℝ) + 1)) := by
     unfold comparisonTolerance; exact (min_le_right _ _).trans (min_le_left _ _)
-  have e3 : comparisonTolerance b k ≤ (1 / (k : ℝ)) / (errorConstant b * k + 1) := by
+  have hRatioLe : comparisonTolerance b k ≤ (1 / (k : ℝ)) / (errorConstant b * k + 1) := by
     unfold comparisonTolerance; exact (min_le_right _ _).trans (min_le_right _ _)
   refine ⟨e0, e1, ?_, ?_⟩
   · have := mul_le_mul_of_nonneg_left e2 hp.le
     rwa [mul_one_div_cancel hp.ne'] at this
-  · have h3 := mul_le_mul_of_nonneg_left e3 hHeightBound
+  · have h3 := mul_le_mul_of_nonneg_left hRatioLe hScaledNonneg
     have h4 : errorConstant b * k * ((1 / (k : ℝ)) / (errorConstant b * k + 1)) ≤ 1 / k := by
       rw [← mul_div_assoc, div_le_iff₀ hc1]
       have : (0 : ℝ) ≤ 1 / k := by positivity
@@ -180,27 +180,27 @@ theorem comparisonBound_mono : comparisonBoundMonotone := by
 
 open ExplicitBoundArithmetic in
 theorem computable_of_id_and_square : diagonalComparisonBoundComputable := by
-  have auxiliaryBlockCompatibility : Computable fun k : ℕ => k := Computable.id
-  have hb : Computable fun k : ℕ => k ^ 2 := computable_nat_pow auxiliaryBlockCompatibility (computable_nat_const 2)
+  have hIdComputable : Computable fun k : ℕ => k := Computable.id
+  have hb : Computable fun k : ℕ => k ^ 2 := computable_nat_pow hIdComputable (computable_nat_const 2)
   have hE : Computable fun k : ℕ => hCancel3 (k ^ 2) k := by
-    have h := computable_nat_mul (computable_nat_mul (computable_nat_mul (computable_nat_const 100) (computable_nat_add hb (computable_nat_const 1))) auxiliaryBlockCompatibility)
-      (computable_nat_add (computable_nat_mul (computable_nat_mul (computable_nat_mul (computable_nat_const (10 ^ 4)) (computable_nat_pow hb (computable_nat_const 2))) (computable_nat_pow (computable_nat_mul (computable_nat_const 2) hb) hb)) auxiliaryBlockCompatibility) (computable_nat_const 1))
+    have h := computable_nat_mul (computable_nat_mul (computable_nat_mul (computable_nat_const 100) (computable_nat_add hb (computable_nat_const 1))) hIdComputable)
+      (computable_nat_add (computable_nat_mul (computable_nat_mul (computable_nat_mul (computable_nat_const (10 ^ 4)) (computable_nat_pow hb (computable_nat_const 2))) (computable_nat_pow (computable_nat_mul (computable_nat_const 2) hb) hb)) hIdComputable) (computable_nat_const 1))
     exact h
   have hA : Computable fun k : ℕ => auxiliaryBound4 (k ^ 2) k k := by
-    have h := computable_nat_mul (computable_nat_mul (computable_nat_const 4) auxiliaryBlockCompatibility) (computable_nat_add (computable_nat_add (computable_nat_const 5) (computable_nat_mul (computable_nat_add hb (computable_nat_const 2)) hE)) (computable_nat_mul (computable_nat_const 2) hb))
+    have h := computable_nat_mul (computable_nat_mul (computable_nat_const 4) hIdComputable) (computable_nat_add (computable_nat_add (computable_nat_const 5) (computable_nat_mul (computable_nat_add hb (computable_nat_const 2)) hE)) (computable_nat_mul (computable_nat_const 2) hb))
     exact h
   have hH : Computable fun k : ℕ => quadraticExponentBound (k ^ 2) k k := by
     have h := computable_nat_pow (computable_nat_mul (computable_nat_pow (computable_nat_const 3) (computable_nat_add (computable_nat_const 25) hb)) (computable_nat_pow hE (computable_nat_add hb (computable_nat_const 2))))
-      (computable_nat_mul (computable_nat_const 8) (computable_nat_pow auxiliaryBlockCompatibility (computable_nat_const 2)))
+      (computable_nat_mul (computable_nat_const 8) (computable_nat_pow hIdComputable (computable_nat_const 2)))
     exact h
   have hY : Computable fun k : ℕ => radiusBound2 (k ^ 2) k k := by
-    have h := computable_nat_mul (computable_nat_mul (computable_nat_mul (computable_nat_mul (computable_nat_mul (computable_nat_const 7) auxiliaryBlockCompatibility) hH) hb) (computable_nat_pow hE (computable_nat_const 3))) (computable_nat_pow hA (computable_nat_const 2))
+    have h := computable_nat_mul (computable_nat_mul (computable_nat_mul (computable_nat_mul (computable_nat_mul (computable_nat_const 7) hIdComputable) hH) hb) (computable_nat_pow hE (computable_nat_const 3))) (computable_nat_pow hA (computable_nat_const 2))
     exact h
-  have h := computable_nat_add (computable_nat_mul (computable_nat_mul (computable_nat_mul (computable_nat_mul (computable_nat_const 100) hb) auxiliaryBlockCompatibility) (computable_nat_pow hE (computable_nat_const 3))) hA)
+  have h := computable_nat_add (computable_nat_mul (computable_nat_mul (computable_nat_mul (computable_nat_mul (computable_nat_const 100) hb) hIdComputable) (computable_nat_pow hE (computable_nat_const 3))) hA)
     (computable_nat_const 100)
   have h' : Computable fun k : ℕ =>
       100 * k ^ 2 * k * hCancel3 (k ^ 2) k ^ 3 * auxiliaryBound4 (k ^ 2) k k * radiusBound2 (k ^ 2) k k ^ (2 * k ^ 2) + 100 := by
-    have h2 := computable_nat_add (computable_nat_mul (computable_nat_mul (computable_nat_mul (computable_nat_mul (computable_nat_mul (computable_nat_const 100) hb) auxiliaryBlockCompatibility) (computable_nat_pow hE (computable_nat_const 3))) hA)
+    have h2 := computable_nat_add (computable_nat_mul (computable_nat_mul (computable_nat_mul (computable_nat_mul (computable_nat_mul (computable_nat_const 100) hb) hIdComputable) (computable_nat_pow hE (computable_nat_const 3))) hA)
       (computable_nat_pow hY (computable_nat_mul (computable_nat_const 2) hb))) (computable_nat_const 100)
     exact h2
   have heq : importedComparisonConstantDiagonal = fun k : ℕ =>

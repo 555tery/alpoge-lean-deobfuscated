@@ -81,15 +81,15 @@ theorem power_twist_bound : PowerTwistReduction := by
     have : Algebra.norm ℤ y ≠ 0 := Algebra.norm_ne_zero_iff.2 hy
     exact_mod_cast Int.one_le_abs this
   have hLDPos : 1 ≤ onePlusLogAbsDiscriminant F := one_le_lD
-  set g : InfinitePlace F → ℝ := fun w => (logNorm2 y / finrank ℚ F - Real.log (w (y : F))) / r with hgDef2
+  set g : InfinitePlace F → ℝ := fun w => (logNorm2 y / finrank ℚ F - Real.log (w (y : F))) / r with hDecompSum
   have hRG : ∀ w : InfinitePlace F, (r : ℝ) * g w = logNorm2 y / finrank ℚ F - Real.log (w (y : F)) := by
     intro w
-    simp only [hgDef2]
+    simp only [hDecompSum]
     field_simp
   have hg : ∑ w : InfinitePlace F, (w.mult : ℝ) * g w = 0 := by
     have e1 : ∀ w : InfinitePlace F, (w.mult : ℝ) * g w =
         ((w.mult : ℝ) * (logNorm2 y / finrank ℚ F) - (w.mult : ℝ) * Real.log (w (y : F))) / r := by
-      intro w; simp only [hgDef2]; ring
+      intro w; simp only [hDecompSum]; ring
     rw [Finset.sum_congr rfl (fun w _ => e1 w), ← Finset.sum_div, Finset.sum_sub_distrib,
       ← Finset.sum_mul, sum_place_mult_eq_finrank, sum_mult_log_place_eq_log_norm y hy]
     have : (finrank ℚ F : ℝ) * (logNorm2 y / finrank ℚ F) = logNorm2 y := by field_simp
@@ -155,10 +155,10 @@ theorem power_twist_bound : PowerTwistReduction := by
     exact hLogNormLe
   · refine log_house_le_of_infinite_place_le (add_nonneg (div_nonneg hLogNonneg hd.le) (mul_nonneg hr'.le (by linarith))) fun w => ?_
     have hwy : 0 < w (y : F) := InfinitePlace.pos_iff.2 hy'
-    have hZetaVal : 0 < w (ζ : F) := InfinitePlace.pos_iff.2 hζ'
+    have hPos51 : 0 < w (ζ : F) := InfinitePlace.pos_iff.2 hζ'
     have e : w (((y * ζ ^ r : 𝓞 F)) : F) =
         Real.exp (Real.log (w (y : F)) + r * Real.log (w (ζ : F))) := by
-      rw [Real.exp_add, Real.exp_log hwy, Real.exp_nat_mul, Real.exp_log hZetaVal]
+      rw [Real.exp_add, Real.exp_log hwy, Real.exp_nat_mul, Real.exp_log hPos51]
       push_cast
       rw [map_mul, map_pow]
     rw [e]
@@ -169,7 +169,7 @@ theorem power_twist_bound : PowerTwistReduction := by
   · refine log_house_le_of_infinite_place_le (add_nonneg (div_nonneg (logHouse_nonneg4 y) hr'.le) (mul_nonneg hd.le (by linarith)))
       fun w => ?_
     have hAlphaPos : 0 < w (α : F) := InfinitePlace.pos_iff.2 hα'
-    have hZetaVal : 0 < w (ζ : F) := InfinitePlace.pos_iff.2 hζ'
+    have hPos51 : 0 < w (ζ : F) := InfinitePlace.pos_iff.2 hζ'
     have e1 : ((α * ζ : 𝓞 F) : F) = (((Algebra.norm ℤ ζ).natAbs : ℕ) : F) := by
       rw [hα]
       simp
@@ -180,13 +180,13 @@ theorem power_twist_bound : PowerTwistReduction := by
         _ = _ := by rw [place_natCast2, hk]
     have hLogAlphaEq : Real.log (w (α : F)) = logNorm2 ζ - Real.log (w (ζ : F)) := by
       unfold logNorm2
-      rw [← hProdEq, Real.log_mul hAlphaPos.ne' hZetaVal.ne']
+      rw [← hProdEq, Real.log_mul hAlphaPos.ne' hPos51.ne']
       ring
     have hNegG : -g w ≤ logHouse y / r := by
       have h1 : Real.log (w (y : F)) ≤ logHouse y := log_place_le_logHouse y hy w
       have h2 : 0 ≤ logNorm2 y / finrank ℚ F := div_nonneg hLogNonneg hd.le
       have h3 : -g w = (Real.log (w (y : F)) - logNorm2 y / finrank ℚ F) / r := by
-        simp only [hgDef2]
+        simp only [hDecompSum]
         ring
       rw [h3]
       gcongr

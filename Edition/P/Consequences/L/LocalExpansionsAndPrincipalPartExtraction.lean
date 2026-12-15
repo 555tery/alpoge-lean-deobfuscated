@@ -67,17 +67,20 @@ private lemma HasLocalExpansion.unique2 (h : HasLocalExpansion 𝒪 q f s) (h' :
   obtain ⟨hf', rfl⟩ := h'
   rfl
 
-private lemma HasLocalExpansion.add (h : HasLocalExpansion 𝒪 q f s) (h' : HasLocalExpansion 𝒪 q g u) : HasLocalExpansion 𝒪 q (f + g) (s + u) := by
+private lemma HasLocalExpansion.add (h : HasLocalExpansion 𝒪 q f s) (h' : HasLocalExpansion 𝒪 q g u) :
+    HasLocalExpansion 𝒪 q (f + g) (s + u) := by
   obtain ⟨hf, rfl⟩ := h
   obtain ⟨hg, rfl⟩ := h'
   exact ⟨add_mem hf hg, by rw [← map_add]; rfl⟩
 
-private lemma HasLocalExpansion.sub2 (h : HasLocalExpansion 𝒪 q f s) (h' : HasLocalExpansion 𝒪 q g u) : HasLocalExpansion 𝒪 q (f - g) (s - u) := by
+private lemma HasLocalExpansion.sub2 (h : HasLocalExpansion 𝒪 q f s) (h' : HasLocalExpansion 𝒪 q g u) :
+    HasLocalExpansion 𝒪 q (f - g) (s - u) := by
   obtain ⟨hf, rfl⟩ := h
   obtain ⟨hg, rfl⟩ := h'
   exact ⟨sub_mem hf hg, by rw [← map_sub]; rfl⟩
 
-private lemma HasLocalExpansion.mul (h : HasLocalExpansion 𝒪 q f s) (h' : HasLocalExpansion 𝒪 q g u) : HasLocalExpansion 𝒪 q (f * g) (s * u) := by
+private lemma HasLocalExpansion.mul (h : HasLocalExpansion 𝒪 q f s) (h' : HasLocalExpansion 𝒪 q g u) :
+    HasLocalExpansion 𝒪 q (f * g) (s * u) := by
   obtain ⟨hf, rfl⟩ := h
   obtain ⟨hg, rfl⟩ := h'
   exact ⟨mul_mem hf hg, by rw [← map_mul]; rfl⟩
@@ -106,7 +109,8 @@ private lemma has_local_expansion_sum {A : Type} (S : Finset A) (F : A → Y.E) 
     rw [sum_insert ha, sum_insert ha]
     exact (h a (mem_insert_self a S)).add (ih fun b hb => h b (mem_insert_of_mem hb))
 
-private lemma has_local_expansion_parameter : HasLocalExpansion 𝒪 q (Y.chartDisplacement q) PowerSeries.X := ⟨𝒪.paramValue_mem_coord_subalgebra q, 𝒪.tensorEval_param_eq_X q⟩
+private lemma has_local_expansion_parameter : HasLocalExpansion 𝒪 q (Y.chartDisplacement q) PowerSeries.X :=
+    ⟨𝒪.paramValue_mem_coord_subalgebra q, 𝒪.tensorEval_param_eq_X q⟩
 
 private lemma local_coeff_zero (t : ℕ) : 𝒪.coeff q t 0 = 0 := by
   rw [has_local_expansion_zero.coeff, map_zero]
@@ -226,7 +230,8 @@ theorem principal_part_decomposition_reduction : ExpansionFromLocalSeries := by
   obtain ⟨hoff, hq, hx⟩ := hBTau k K 𝓑 ι M P Y 𝒪 p
   obtain ⟨hrp, -, -, hSpan⟩ := hP4 k K 𝓑 ι P Y 𝒪
   choose Ξ hValNe8 hFiltrationRelation using hx
-  have hS : ∀ i m β, HasLocalExpansion 𝒪 (.inr (p i)) (Y.chartDisplacement (.inr (p i)) ^ m * (PowerSeries.coeff m (Y.kernelSeries p)).coeff β)
+  have hS : ∀ i m β, HasLocalExpansion 𝒪 (.inr (p i)) (Y.chartDisplacement (.inr (p i)) ^ m * (PowerSeries.coeff m
+      (Y.kernelSeries p)).coeff β)
       (∑ a ∈ range (m + 1), ((a.factorial : P.L)⁻¹) • (PowerSeries.X ^ (m - a) *
         localExpansion 𝒪 (.inr (p i)) ((MvPolynomial.X i ^ a * PowerSeries.coeff (m - a) (Ξ i)).coeff β))) :=
     fun i m β => local_expansion_cleared_exp_coeff _ _ _ i (hValNe8 i) (hFiltrationRelation i) m β
@@ -324,7 +329,8 @@ theorem principal_part_decomposition_reduction : ExpansionFromLocalSeries := by
       ext e; simp only [mem_filter, mem_range]; omega]
     have hg := (has_local_expansion_algebra_map (𝒪 := 𝒪) (q := .inr (p i)) c).add (has_local_expansion_sum univ
       (fun l => ∑ k ∈ range m, principalPartCoeff 𝒪 (p l) m k f • Y.regularKernelPart (p l) k (p i)) _
-      fun l _ => has_local_expansion_sum _ _ _ fun k _ => (has_local_expansion_of_mem (hrp _ _ _)).smul (principalPartCoeff 𝒪 (p l) m k f))
+      fun l _ => has_local_expansion_sum _ _ _ fun k _ => (has_local_expansion_of_mem (hrp _ _ _)).smul
+          (principalPartCoeff 𝒪 (p l) m k f))
     have hgf : algebraMap P.L Y.E c + ∑ l, ∑ k ∈ range m, principalPartCoeff 𝒪 (p l) m k f •
         Y.regularKernelPart (p l) k (p i) = f - ∑ k ∈ range m, principalPartCoeff 𝒪 (p i) m k f • z⁻¹ ^ (k + 1) := by
       have hf := hExp m β

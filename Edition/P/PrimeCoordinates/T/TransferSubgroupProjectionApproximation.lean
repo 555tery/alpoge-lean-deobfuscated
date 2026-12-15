@@ -31,7 +31,7 @@ private theorem scaled_sampling_error_le {l R N : ℝ} {c : ℕ} (hl : 3 ≤ l) 
       field_simp
       ring
 theorem _root_.ArithmeticCore.canTransfer.exists_rat_subgroupProj_approx (hA : DegreeEstimates d C) (h₀ : 10 ≤ C₀) (c : ℕ)
-    [ArithmeticCore.canTransfer.Control (C : ℝ)] (hOffNe : 30 * c + 19 ≤ ArithmeticCore.canTransfer.logT.be) : ∃ C' : ℕ, C' = 30 * c + 17 ∧ (∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ (S : Subgroup RenamingGroup) [Finite S]
+    [ArithmeticCore.canTransfer.Control (C : ℝ)] (hExp3 : 30 * c + 19 ≤ ArithmeticCore.canTransfer.logT.be) : ∃ C' : ℕ, C' = 30 * c + 17 ∧ (∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ (S : Subgroup RenamingGroup) [Finite S]
     (v : A.M.F) (R B : ℝ), IsRat d v R B → R ≤ s.lam ^ c → B ≤ 2 * s.J ^ 2 →
     ∃ w, IsRat d w (R + 1) (B + s.lam ^ C') ∧ dist w (subgroupProj S v) ≤ 2 * s.invLambdaPow c ∧
       ForMostGoodPrimes (2 * s.invLambdaPow c) fun p : PowerOfTwoConstraints C₀ s.J => dist (A.restrictValue p.1 w) (subgroupProj S (A.restrictValue p.1 v)) ≤ 2 * s.invLambdaPow c) := by
@@ -40,7 +40,7 @@ theorem _root_.ArithmeticCore.canTransfer.exists_rat_subgroupProj_approx (hA : D
   filter_upwards [hC',
     ArithmeticCore.canTransfer.eventually_le_lambda 3 (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)),
     ArithmeticCore.canTransfer.eventually_invPowers_pos_antitone] with s mean hl ⟨_, _, pos, anti⟩ S _ v R B hWitness hR hB
-  clear hOffNe hCPrime
+  clear hExp3 hCPrime
   have := Fintype.ofFinite S
   have h1 : 1 ≤ s.lam := by linarith
   set N := ⌈s.lam ^ (5 * c + 1)⌉₊

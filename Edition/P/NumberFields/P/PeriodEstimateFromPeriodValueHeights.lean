@@ -8,7 +8,7 @@ import P.Vojta.D.DerivationDimensionBoundsIndependence
 import P.NumberFields.E.ExplicitHeightReductionStatements
 
 noncomputable section
-namespace ArithmeticCore.NumberFields.PeriodBounds.ExplicitInequalities2
+namespace ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2
 open StatementData NumberField Height MvPolynomial Module Filter ArithmeticCore.V ArithmeticCore.V.Vojta
 
 private theorem eventually_bounded_mv_polynomial {σ : Type} (H : MvPolynomial σ ℤ) :
@@ -132,7 +132,7 @@ private theorem exists_coordinate_transcendence_basis2 (P : Pair) :
     ∃ T : Fin P.n → Fin (P.M + 1), AlgebraicIndependent ℚ (P.x ∘ T) ∧
       ∀ y : P.K, IsAlgebraic (Algebra.adjoin ℚ (Set.range (P.x ∘ T))) y := by
   classical
-  have := is_algebraic_of_field_adjoin_eq_top2 P.adjoin_eq_top
+  have := is_algebraic_of_field_adjoin_eq_top2 P.auxProof
   obtain ⟨t, htSpec, hT⟩ := exists_isTranscendenceBasis_subset (R := ℚ) (Set.range P.x)
   have : Finite t := ((Set.finite_range P.x).subset htSpec).to_subtype
   have := Fintype.ofFinite t
@@ -141,7 +141,7 @@ private theorem exists_coordinate_transcendence_basis2 (P : Pair) :
     · let emb : Fin (P.n + 1) → t := fun i => (Finite.equivFin t).symm (Fin.castLE h i)
       have hEmbedding : Function.Injective emb := fun i j hij =>
         Fin.castLE_injective h ((Finite.equivFin t).symm.injective hij)
-      exact PairHeightApplications.not_alg_indep_of_derivation_basis P.shiftDerivation _ (hT.1.comp emb hEmbedding)
+      exact Northcott3.not_alg_indep_of_derivation_basis P.shiftDerivation _ (hT.1.comp emb hEmbedding)
     · let ev : Derivation ℚ P.K P.K →ₗ[P.K] t → P.K :=
         { toFun := fun D u => D u, map_add' := fun _ _ => rfl, map_smul' := fun _ _ => rfl }
       have hinj : Function.Injective ev := by
@@ -168,9 +168,9 @@ theorem period_estimate_of_period_value_height : PeriodEstimateOfPeriodValueHeig
   classical
   obtain ⟨T, hind, halg⟩ := exists_coordinate_transcendence_basis2 P
   let 𝒞 := (importedCharts.exists_period_representation P m k N f hf).some
-  obtain ⟨b, p, hb, hp⟩ := exists_common_denominator_of_adjoin_eq_top P.adjoin_eq_top f
+  obtain ⟨b, p, hb, hp⟩ := exists_common_denominator_of_adjoin_eq_top P.auxProof f
   have hquot : ∀ w : P.K, ∀ᶠ g in atTop, QuotOfSize2 g P.x w := fun w => by
-    obtain ⟨a, a', ha', ha⟩ := exists_aeval_ratio_of_adjoin_eq_top P.adjoin_eq_top w
+    obtain ⟨a, a', ha', ha⟩ := exists_aeval_ratio_of_adjoin_eq_top P.auxProof w
     exact ((eventually_bounded_mv_polynomial a).and (eventually_bounded_mv_polynomial a')).mono
       fun g h => ⟨a, a', h.1, h.2, ha', ha⟩
   have hrel : ∀ l, ∀ᶠ g in atTop, AlgOfSize2 g (P.x ∘ T) (P.x l) := fun l => by
@@ -184,7 +184,7 @@ theorem period_estimate_of_period_value_height : PeriodEstimateOfPeriodValueHeig
       linarith [Nat.le_ceil ε⁻¹]
   obtain ⟨g, ⟨⟨hM, hrel, hgPower⟩, hC, hsr, hc, hu⟩, hpg, hGEps⟩ : ∃ g, ((P.M + P.r ≤ g ∧
       (∀ l, AlgOfSize2 g (P.x ∘ T) (P.x l)) ∧ ∀ j, Bounded2 g (P.g j)) ∧
-      (m + k + N + 𝒞.gradedRepresentative + 𝒞.pairing_radical_bound + 𝒞.den ≤ g ∧
+      (m + k + N + 𝒞.hPair6 + 𝒞.pairing_radical_bound + 𝒞.den ≤ g ∧
         (∀ t, Bounded2 g (𝒞.s t) ∧ Bounded2 g (𝒞.r t)) ∧ (∀ t i a, Bounded2 g (𝒞.c t i a)) ∧
         ∀ t a l i, QuotOfSize2 g P.x (𝒞.u t a l i))) ∧
       (∀ i, Bounded2 g (p i)) ∧ 1 / (g + 1 : ℝ) ≤ ε :=
@@ -228,7 +228,7 @@ theorem period_estimate_of_period_value_height : PeriodEstimateOfPeriodValueHeig
       have hDataZ := hind.restrictScalars (algebraMap ℤ ℚ).injective_int
       exact fun h => hHNonneg (hDataZ.eq_zero_of_aeval_eq_zero H h)
   · have hb' : aeval y b ≠ 0 := hunit b (Algebra.subset_adjoin (Or.inr (Or.inl rfl))) hb
-    have hFun : (fun i => aeval y (p i)) = aeval y b • fun i => φ ⟨f i, U.mem_subring i⟩ :=
+    have hFun : (fun i => aeval y (p i)) = aeval y b • fun i => φ ⟨f i, U.adjoinMem i⟩ :=
       funext fun i => by
         rw [Pi.smul_apply, smul_eq_mul, ← hφ, ← hφ, ← map_mul]
         congr 1
@@ -240,4 +240,4 @@ theorem period_estimate_of_period_value_height : PeriodEstimateOfPeriodValueHeig
     simp only [parameterBound4, logRootDiscriminant]
     gcongr
 
-end ArithmeticCore.NumberFields.PeriodBounds.ExplicitInequalities2
+end ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2

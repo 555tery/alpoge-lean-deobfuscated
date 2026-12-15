@@ -17,7 +17,8 @@ namespace AuxiliaryTheory.SubmoduleGrowthTheory
 open SubmoduleModel SubmoduleModel.Sub
 variable (A : ArithmeticModel) {ι κ : Type} [Fintype ι] [Fintype κ] (ℓ : Nat.Primes)
 
-theorem inf_ker_nonzero_smul_one_eq_bot [DecidableEq ι] {q : ℤ} (hq : q ≠ 0) {X : (A.pl ℓ).T.toSubmoduleModel.Sub ι} (hX : X ∈ (A.pl ℓ).T.C ι) :
+theorem inf_ker_nonzero_smul_one_eq_bot [DecidableEq ι] {q : ℤ} (hq : q ≠ 0) {X : (A.pl ℓ).T.toSubmoduleModel.Sub ι}
+    (hX : X ∈ (A.pl ℓ).T.C ι) :
     X ⊓ comap2 (q • (1 : Matrix ι ι ℤ)) ⊥ = ⊥ := by
   have hK := (A.pl ℓ).T.inf_comap (q • (1 : Matrix ι ι ℤ)) X hX ⊥ ((A.pl ℓ).T.bot_mem' ι)
   refine le_bot_iff.1 ((tensor_pow_le_tensor_pow_iff (padicValInt ℓ q) hK ((A.pl ℓ).T.bot_mem' ι)).1 ?_)
@@ -38,7 +39,8 @@ theorem rel_map_of_mulVec_injective {t : Matrix κ ι ℤ} (ht : Function.Inject
 variable [DecidableEq ι]
 theorem mulVec_injective_of_det_ne_zero2 {p : Matrix ι ι ℤ} (hp : p.det ≠ 0) : Function.Injective p.mulVec := fun v w h =>
   sub_eq_zero.1 (Matrix.eq_zero_of_mulVec_eq_zero hp (by rw [Matrix.mulVec_sub, h, sub_self]))
-theorem rel_base_map_eq_add_of_det_ne_zero {p : Matrix ι ι ℤ} (hp : p.det ≠ 0) {Y : (A.pl ℓ).T.toSubmoduleModel.Sub ι} (hY : Y ∈ (A.pl ℓ).T.C ι)
+theorem rel_base_map_eq_add_of_det_ne_zero {p : Matrix ι ι ℤ} (hp : p.det ≠ 0) {Y : (A.pl ℓ).T.toSubmoduleModel.Sub ι}
+    (hY : Y ∈ (A.pl ℓ).T.C ι)
     (h : Y ≤ (A.pl ℓ).T.o.pow ι) : (A.pl ℓ).T.rel ((A.pl ℓ).T.o.pow ι) (Y.map p) =
       (A.pl ℓ).T.rel ((A.pl ℓ).T.o.pow ι) (((A.pl ℓ).T.o.pow ι).map p) + (A.pl ℓ).T.rel ((A.pl ℓ).T.o.pow ι) Y := by
   rw [(A.pl ℓ).T.rel_add (map_mono2 p h) (map_pow_le p _),
@@ -81,7 +83,8 @@ theorem rel_base_map_eq_padicValInt_det {p : Matrix ι ι ℤ} (hp : p.det ≠ 0
   · simp [Sub.map_one2, MeasuredSystem.rel_self]
   · have hsplit : coordinateMatrix ℤ (fun _ : Unit => i) * (coordinateMatrix ℤ fun _ : Unit => i).transpose = 1 :=
       coordinateMatrix_mul_transpose (Function.injective_of_subsingleton _)
-    rw [map_pow_diagonal_update, MeasuredSystem.rel_refl, ← MeasuredSystem.rel_map_eq_rel_comap, map_pow2 hsplit, rel_base_smul_one_eq_padicValInt A ℓ hq]
+    rw [map_pow_diagonal_update, MeasuredSystem.rel_refl, ← MeasuredSystem.rel_map_eq_rel_comap, map_pow2 hsplit,
+        rel_base_smul_one_eq_padicValInt A ℓ hq]
     simp [Finset.prod_update_of_mem]
   · have hinv : Matrix.transvection i j c * Matrix.transvection i j (-c) = 1 := by
       rw [Matrix.transvection_mul_transvection_same i j hij, add_neg_cancel, Matrix.transvection_zero]

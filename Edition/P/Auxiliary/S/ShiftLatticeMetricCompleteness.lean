@@ -27,7 +27,8 @@ theorem abs_rel_sub_rel_le (a a' b b' : L) : |rel a b - rel a' b'| ≤ dist2 a a
   rw [valDist_eq_rel_add_rel, valDist_eq_rel_add_rel, abs_le]
   constructor <;> linarith [rel_nonneg a a', rel_nonneg a' a, rel_nonneg b b', rel_nonneg b' b]
 
-private theorem integrable_limit_overlap_and_bound {A : ℕ → ImportedChain L} {a : L} (lim : Tendsto (fun n => dist2 (A n).pt a) atTop (𝓝 0))
+private theorem integrable_limit_overlap_and_bound {A : ℕ → ImportedChain L} {a : L} (lim : Tendsto (fun n =>
+    dist2 (A n).pt a) atTop (𝓝 0))
     (H : ImportedChain L) {c : ℝ} (hc : ∀ᶠ n in atTop, dist H (A n) ^ 2 ≤ c) :
     IntegrableOn (fun r => rel H.pt (ShiftValuedLattice.shift r a) + rel a (ShiftValuedLattice.shift r H.pt)) (Ioi 0) ∧
       ∫ r in Ioi 0, (rel H.pt (ShiftValuedLattice.shift r a) + rel a (ShiftValuedLattice.shift r H.pt)) ≤ c / 2 := by
@@ -42,7 +43,8 @@ private theorem integrable_limit_overlap_and_bound {A : ℕ → ImportedChain L}
     simpa only [Real.dist_eq, shiftOverlap, valDist_self, add_zero] using
       abs_rel_sub_rel_le (A n).pt a (ShiftValuedLattice.shift r H.pt) (ShiftValuedLattice.shift r H.pt)
 
-theorem dist_sq_le_of_tendsto_pt {A : ℕ → ImportedChain L} {B : ImportedChain L} (lim : Tendsto (fun n => dist2 (A n).pt B.pt) atTop (𝓝 0))
+theorem dist_sq_le_of_tendsto_pt {A : ℕ → ImportedChain L} {B : ImportedChain L} (lim : Tendsto (fun n =>
+    dist2 (A n).pt B.pt) atTop (𝓝 0))
     (H : ImportedChain L) {c : ℝ} (hc : ∀ᶠ n in atTop, dist H (A n) ^ 2 ≤ c) : dist H B ^ 2 ≤ c := by
   have := (integrable_limit_overlap_and_bound lim H hc).2
   rw [dist_sq_eq_integral_shiftOverlap]

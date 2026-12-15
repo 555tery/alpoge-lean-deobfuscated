@@ -9,7 +9,7 @@ noncomputable section
 
 open scoped LaurentSeries
 
-namespace ArithmeticCore.MilnorWood2.Genus2.LaurentFiltrations.ComplexBranchEstimates.IntegralClosureAndPointCriteria.FiltrationRingQuotients
+namespace ArithmeticCore.MilnorWood2.Genus2.LaurentFiltrations.Expansion2.IntegralClosureAndPointCriteria.FiltrationRingQuotients
 
 theorem filtration_ring_noetherian (hB : BasisReduction) {L : Type} [Field L] {g : ℕ} (C : SaturatedFiltration L g)
     (hC : C.IsStandard) : IsNoetherianRing C.ring := by
@@ -158,7 +158,7 @@ theorem filtration_ring_not_field (hE : FieldStructure) (C : SaturatedFiltration
   have hng : 2 * g + 1 ∉ C.order_nonpos_and_gap_encard_eq := fun h => by have := (hC.range _ h).2; omega
   set y : C.ring := ⟨C.f (2 * g + 1), Algebra.subset_adjoin ⟨_, rfl⟩⟩
   have hy1 : y.1.coeff (-((2 * g + 1 : ℕ) : ℤ)) = 1 := by
-    rw [show y.1 = C.f (2 * g + 1) from rfl, hC.exists_integral_basis3 _ hng _ hng]; simp
+    rw [show y.1 = C.f (2 * g + 1) from rfl, hC.coeffSingle _ hng _ hng]; simp
   have hy0 : y ≠ 0 := fun h => by
     rw [show y.1 = 0 from congrArg Subtype.val h, HahnSeries.coeff_zero] at hy1; exact zero_ne_one hy1
   obtain ⟨w, hw⟩ := hF.mul_inv_cancel hy0
@@ -196,4 +196,4 @@ theorem exists_ker_elem_order_twice_genus_add_one (hB : BasisReduction) (C : Sat
     push Not at hlt
     exact (HahnSeries.coeff_order_eq_zero.not.2 hx0) (hLow4 _ hlt)
 
-end ArithmeticCore.MilnorWood2.Genus2.LaurentFiltrations.ComplexBranchEstimates.IntegralClosureAndPointCriteria.FiltrationRingQuotients
+end ArithmeticCore.MilnorWood2.Genus2.LaurentFiltrations.Expansion2.IntegralClosureAndPointCriteria.FiltrationRingQuotients

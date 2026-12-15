@@ -30,7 +30,7 @@ theorem exists_gl_scaling_right_product [DecidableEq ι] (γ : GL ι K) {s : K} 
 
 theorem norm_embedding_sum_galois_mul_le [NumberField K] [NumberField L] {r : ℕ} (hr : finrank ℚ L ≤ r) {_ : Fintype (L ≃ₐ[K] L)} {z : L} {u : (L ≃ₐ[K] L) → L} {A B : ℝ}
     (hz : ∀ e : L →+* ℂ, ‖e z‖ ≤ A) (hu : ∀ σ (e : L →+* ℂ), ‖e (u σ)‖ ≤ B) (e : L →+* ℂ) : ‖e (∑ σ : L ≃ₐ[K] L, σ (z * u σ))‖ ≤ r * (A * B) := by
-  have hEstimate14 := (norm_nonneg _).trans (hz e)
+  have hNormNonneg := (norm_nonneg _).trans (hz e)
   have c : Fintype.card (L ≃ₐ[K] L) ≤ r := by
     have := Module.Finite.of_restrictScalars_finite ℚ K L
     refine le_trans ?_ (((Nat.le_mul_of_pos_left _ finrank_pos).trans_eq (finrank_mul_finrank ℚ K L)).trans hr)
@@ -38,9 +38,9 @@ theorem norm_embedding_sum_galois_mul_le [NumberField K] [NumberField L] {r : �
   rw [map_sum]
   refine (norm_sum_le _ _).trans ((Finset.sum_le_card_nsmul _ _ (A * B) fun σ _ => ?_).trans ?_)
   · rw [map_mul, map_mul, norm_mul]
-    exact mul_le_mul (hz (e.comp (σ : L →+* L))) (hu σ (e.comp (σ : L →+* L))) (norm_nonneg _) hEstimate14
+    exact mul_le_mul (hz (e.comp (σ : L →+* L))) (hu σ (e.comp (σ : L →+* L))) (norm_nonneg _) hNormNonneg
   · rw [nsmul_eq_mul]
-    exact mul_le_mul_of_nonneg_right (Nat.cast_le.2 c) (mul_nonneg hEstimate14 ((norm_nonneg _).trans (hu 1 e)))
+    exact mul_le_mul_of_nonneg_right (Nat.cast_le.2 c) (mul_nonneg hNormNonneg ((norm_nonneg _).trans (hu 1 e)))
 
 theorem isIntegral_intCast2 (a : ℤ) : IsIntegral ℤ (a : L) := isIntegral_algebraMap (x := a)
 theorem isIntegral_natCast2 (a : ℕ) : IsIntegral ℤ (a : L) := by simpa using isIntegral_intCast2 (L := L) a

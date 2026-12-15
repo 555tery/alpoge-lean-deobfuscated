@@ -15,11 +15,11 @@ noncomputable section
 
 namespace ArithmeticResults
 
-open NumberField Height IsDedekindDomain Real Module StatementData LevelBounds
+open NumberField Height IsDedekindDomain Real Module StatementData Heights7
 
 namespace PolynomialLinearSystemHeight
 
-section FieldEmbeddings
+section AuxLemmas13
 
 variable {F : Type} [Field F] [NumberField F]
 
@@ -46,7 +46,7 @@ def heightWindowSolutions {n : ℕ} (CellAssignment : Finset (HeightOneSpectrum 
     Set (Fin n → F) :=
   {t | (∀ i, IsSUnit CellAssignment (t i)) ∧ ∑ i, t i = 1 ∧ V ≤ normalizedLogHeight2 t ∧ normalizedLogHeight2 t ≤ κ * V}
 
-end FieldEmbeddings
+end AuxLemmas13
 
 def CoveredByHyperplanes {K : Type} [Field K] {n : ℕ} (T : Set (Fin n → K)) (B : ℕ) : Prop :=
   ∃ γ : Fin B → Fin n → K, (∀ j, γ j ≠ 0) ∧ ∀ t ∈ T, ∃ j, ∑ i, γ j i * t i = 0

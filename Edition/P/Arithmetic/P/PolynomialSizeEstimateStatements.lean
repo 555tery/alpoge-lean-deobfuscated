@@ -11,7 +11,7 @@ public import P.Arithmetic.S.SizedExceptionalCubicBounds
 
 noncomputable section
 
-namespace ArithmeticCore.ExceptionalCubicIntegralPointBound.ExplicitInequalities2.Sized2
+namespace ArithmeticCore.Heights6.ExplicitInequalities2.Sized2
 
 open StatementData ArithmeticCore.UniformDegreeBound2 IsDedekindDomain NumberField Real Module Height MvPolynomial
 
@@ -53,4 +53,4 @@ def NonvanishingSmallPoint : Prop :=
   ∀ (n : ℕ) (P : MvPolynomial (Fin n) ℤ), P ≠ 0 →
     ∃ z : Fin n → ℤ, (∀ i, 0 ≤ z i ∧ z i ≤ P.totalDegree) ∧ MvPolynomial.eval z P ≠ 0
 
-end ArithmeticCore.ExceptionalCubicIntegralPointBound.ExplicitInequalities2.Sized2
+end ArithmeticCore.Heights6.ExplicitInequalities2.Sized2

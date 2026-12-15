@@ -35,7 +35,8 @@ theorem dimension_le_coord_count {d : ℕ} (X : DifferentialFieldPresentation d)
   have hT : Function.Injective X.T := (X.basis.1.injective).of_comp
   simpa using Fintype.card_le_of_injective X.T hT
 
-theorem graded_family_mono17 {d N : ℕ} (X : DifferentialFieldPresentation d) {e : Fin N → X.K} {s s' : ℕ} (h : s ≤ s') (he : X.StructuralData s e) :
+theorem graded_family_mono17 {d N : ℕ} (X : DifferentialFieldPresentation d) {e : Fin N → X.K} {s s' : ℕ} (h :
+    s ≤ s') (he : X.StructuralData s e) :
     X.StructuralData s' e :=
   ⟨he.1.trans h, fun i => alg_of_size_mono2 h (he.2 i)⟩
 
@@ -116,7 +117,8 @@ theorem derive_auxiliary_form_exists : DeriveAuxiliaryFormExists := by
   obtain ⟨s2, hSqrtLe4⟩ : ∃ s2, s2 = L + m0 + (hInvJNonneg + 1) + t := ⟨_, rfl⟩
   obtain ⟨scaleK, hPresentation, hQuotNe2, hPresentationAux, hPresentationSpec⟩ :=
     hCore3 s2 d L m0 (hInvJNonneg + 1) N X e (derive_auxiliary_form_exists.graded_family_mono17 X (by omega) hX)
-      (derive_auxiliary_form_exists.graded_family_mono17 X (by omega) (ht ▸ hFEq)) (by omega) (by omega) hAtZero3 hFormMem2 hfNeZero2 hEvalEq6
+      (derive_auxiliary_form_exists.graded_family_mono17 X (by omega) (ht ▸ hFEq)) (by omega)
+          (by omega) hAtZero3 hFormMem2 hfNeZero2 hEvalEq6
   have hres := hPow d L m0 hInvJNonneg X scaleK Δ hPresentationSpec hTotalDeg (hDeltaMem5 scaleK hPresentation)
   obtain ⟨hSumEstimate3, hAuxBound2⟩ : ∃ hSumEstimate3, hSumEstimate3 = G s2 + 2 * L := ⟨_, rfl⟩
   have hS2Lt : s2 < G s2 := hG.lowerTail s2

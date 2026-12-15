@@ -14,7 +14,7 @@ namespace ArithmeticCore.ProofSteps
 open StatementData ArithmeticCore.V ArithmeticCore.V.SchemeSetting2 ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.ExplicitGrowthBounds
 
 theorem second_effective_companion : ProofInputs where
-  hAlgebraic2 := TensorValuationExtension.algebraic_control_from_root_bounds TensorValuationExtension.simple_root_log_derivative_bound TensorValuationExtension.separated_root_coeff_bound TensorValuationExtension.nearest_root_critical_point
+  logDeriv6 := TensorValuationExtension.algebraic_control_from_root_bounds TensorValuationExtension.simple_root_log_derivative_bound TensorValuationExtension.separated_root_coeff_bound TensorValuationExtension.nearest_root_critical_point
   closure := TensorValuationExtension.derivation_lift_to_algebraic_closure
   dual := LogJacobianBounds.finite_dual_derivations_exist
   monic := Vojta.Field.generator_bound_holds

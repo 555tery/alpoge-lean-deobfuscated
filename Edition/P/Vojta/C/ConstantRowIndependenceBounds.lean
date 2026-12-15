@@ -56,9 +56,9 @@ theorem degree_factor_le_exp_log_sq {a' L : ℕ} (h1 : 1 ≤ a') (h : a' ≤ L) 
     have hS1 : 1 ≤ 2 ^ Q := Nat.one_le_two_pow
     have e1 : a' ^ 2 ≤ (2 ^ Q) ^ 2 := Nat.pow_le_pow_left haS 2
     have e2 : a' + 2 ≤ 3 * 2 ^ Q := by omega
-    have e3 : 2 * 2 ^ Q + 4 * a' ≤ 6 * 2 ^ Q := by omega
+    have hArith4 : 2 * 2 ^ Q + 4 * a' ≤ 6 * 2 ^ Q := by omega
     calc a' ^ 2 * (a' + 2) * (2 * 2 ^ Q + 4 * a') ≤ (2 ^ Q) ^ 2 * (3 * 2 ^ Q) * (6 * 2 ^ Q) :=
-          Nat.mul_le_mul (Nat.mul_le_mul e1 e2) e3
+          Nat.mul_le_mul (Nat.mul_le_mul e1 e2) hArith4
       _ = 18 * (2 ^ Q) ^ 4 := by ring
       _ ≤ 2 ^ 5 * (2 ^ Q) ^ 4 := by norm_num; exact Nat.mul_le_mul_right _ (by norm_num)
   have hExp : 4 * Q + 5 ≤ 2 ^ (2 * Q) := by
@@ -106,30 +106,30 @@ theorem derivation_aeval_eq_zero_of_eq_zero {K γ : Type} [Field K] [CharZero K]
   | add p q hp hq => rw [map_add, map_add, hp, hq, add_zero]
   | mul_X p k hp => rw [map_mul, MvPolynomial.aeval_X, D.leibniz, hp, hy, smul_zero, smul_zero, add_zero]
 
-theorem linearIndependent_deriv_rows (hR : GermBasicProperties) (hHoms : PerturbationStabilityStatement) {a X L : ℕ} {ι : Type} [Fintype ι]
+theorem linearIndependent_deriv_rows (hR : GermBasicProperties) (chainRule2 : PerturbationStabilityStatement) {a X L : ℕ} {ι : Type} [Fintype ι]
     (f : ι → 𝒢.K) (hX : 2 ≤ X) (h2 : 𝒢.Admissible4 a X L 2) (h2' : 𝒢.Admissible4 a X (L + endpointCutWeight a 2) 2)
     (hf : 𝒢.NonexceptionalSUnitValuationBound a X L f) (hD : LinearIndependent ℚ (𝒢.importedIteratedJumpAckermannBound 𝒢.D f).row) :
     LinearIndependent 𝒢.K (Matrix.of fun i l => 𝒢.D i (f l)).row := by
   have hreg : ∀ i l, 𝒢.weightedSimplex X (L + endpointCutWeight a 2) ((Matrix.of fun i l => 𝒢.D i (f l)) i l) := fun i l =>
     (hR ℚ 𝒢 a X L).2.2.2.2.2.1 (f l) (𝒢.D i) h2 (hf.2 l).1 (fun j => (basis_derivations_bounded hR 𝒢 hX).2 i j)
-  have hrank := (hHoms ℚ 𝒢 a X (L + endpointCutWeight a 2) h2').1 (Fin 𝒢.s) ι _ hf.1 hreg
+  have hrank := (chainRule2 ℚ 𝒢 a X (L + endpointCutWeight a 2) h2').1 (Fin 𝒢.s) ι _ hf.1 hreg
   rw [linearIndependent_iff_card_eq_finrank_span] at hD ⊢
   rw [Set.finrank] at hD ⊢
   rw [← Matrix.rank_eq_finrank_span_row] at hD ⊢
   rw [← hrank]
   exact hD
 
-theorem linearIndependent_constant_rows (hR : GermBasicProperties) (hHoms : PerturbationStabilityStatement) (hDual3 : DualFrameNormalization)
+theorem linearIndependent_constant_rows (hR : GermBasicProperties) (chainRule2 : PerturbationStabilityStatement) (hExistsPoly4 : DualFrameNormalization)
     (hC : DualDerivationAlgIndepStatement) {a X L r n : ℕ} {ι β : Type} [Fintype ι] [Fintype β] [DecidableEq β]
     (f : ι → 𝒢.K) (v : Fin r → Derivation ℚ 𝒢.K 𝒢.K) (u : β → Derivation ℚ 𝒢.K 𝒢.K) (I : Fin r → ι)
     (y : Fin n → 𝒢.K) (hX : 2 ≤ X) (h2 : 𝒢.Admissible4 a X L 2) (h2' : 𝒢.Admissible4 a X (L + endpointCutWeight a 2) 2)
     (h3 : 𝒢.Admissible4 a X L 3) (hf : 𝒢.NonexceptionalSUnitValuationBound a X L f) (hD : LinearIndependent ℚ (𝒢.importedIteratedJumpAckermannBound 𝒢.D f).row)
-    (hb : 𝒢.CompleteDerivationFrame X L v u) (hr : r ≤ a) (hn : n ≤ a) (hJac : logJacobianDet v (f ∘ I) ≠ 0)
+    (hb : 𝒢.CompleteDerivationFrame X L v u) (hr : r ≤ a) (hn : n ≤ a) (hNonzero47 : logJacobianDet v (f ∘ I) ≠ 0)
     (hy : ∀ k, 𝒢.weightedSimplex X L (y k) ∧ ∀ i, v i (y k) = 0) (halg : BoundedAlgebraicRelation a y (f ∘ I) f) :
     LinearIndependent ℚ (𝒢.importedIteratedJumpAckermannBound u y).row := by
   have ht : 𝒢.NonexceptionalSUnitValuationBound a X L (f ∘ I) := ⟨by simpa using hr, fun k => hf.2 (I k)⟩
   have hWitness : 𝒢.GridBoundary X L v := grid_boundary_comp_injective hb.1 Sum.inl Sum.inl_injective
-  obtain ⟨P, hP⟩ := hDual3 ℚ 𝒢 a X L (Fin r) (f ∘ I) v h3 ht hWitness hJac
+  obtain ⟨P, hP⟩ := hExistsPoly4 ℚ 𝒢 a X L (Fin r) (f ∘ I) v h3 ht hWitness hNonzero47
   dsimp only at hP
   have hDual := hP.2.2.2.2.1
   have hPos12 : ∀ k, f (I k) ≠ 0 := fun k => ne_zero_of_val_ne_zero2 _ (ht.2 k).2
@@ -149,7 +149,7 @@ theorem linearIndependent_constant_rows (hR : GermBasicProperties) (hHoms : Pert
       intro l
       obtain ⟨G, -, hG, hRoot5⟩ := halg l
       exact derivation_kills_algebraic_point hC y (f ∘ I) (fun i => ∑ b, P i b • v b) hEvalZeroIff hEvalYZero G hG (f l) hRoot5 d hdy hdt
-    have hZeroTerm := (Fintype.linearIndependent_iff.1 (linearIndependent_deriv_rows hR hHoms f hX h2 h2' hf hD))
+    have hZeroTerm := (Fintype.linearIndependent_iff.1 (linearIndependent_deriv_rows hR chainRule2 f hX h2 h2' hf hD))
       (fun i => d (𝒢.T i)) (by
         funext l
         have := congrArg (fun e : Derivation ℚ 𝒢.K 𝒢.K => e (f l)) ((hR ℚ 𝒢 0 0 0).2.2.1 d)
@@ -189,7 +189,7 @@ theorem linearIndependent_constant_rows (hR : GermBasicProperties) (hHoms : Pert
     exact hComposite (Sum.inr b)
   have hMatrixAux6 : ∀ b k, 𝒢.weightedSimplex X (L + endpointCutWeight a 2) ((Matrix.of fun b k => u b (y k)) b k) := fun b k =>
     (hR ℚ 𝒢 a X L).2.2.2.2.2.1 (y k) (u b) h2 (hy k).1 (fun i => hb.1.2 (Sum.inr b) i)
-  have hrank := (hHoms ℚ 𝒢 a X (L + endpointCutWeight a 2) h2').1 β (Fin n) _ (by simpa using hn) hMatrixAux6
+  have hrank := (chainRule2 ℚ 𝒢 a X (L + endpointCutWeight a 2) h2').1 β (Fin n) _ (by simpa using hn) hMatrixAux6
   rw [linearIndependent_iff_card_eq_finrank_span] at hN ⊢
   rw [Set.finrank] at hN ⊢
   rw [← Matrix.rank_eq_finrank_span_row] at hN ⊢
@@ -202,19 +202,19 @@ theorem one_le_of_log_mul_le {J T : ℝ} {X : ℕ} (hX : 2 ≤ X) (hT : 2 ≤ T)
   have hLogTwo : (1 / 2 : ℝ) < Real.log 2 := by have := Real.log_two_gt_d9; linarith
   nlinarith
 
-theorem height_le_three_sq_mul {g a J h s : ℝ} (hh : h ≤ g * Real.log 2 + 2 * g * s) (hs : s ≤ a * J) (haAux : a ≤ g)
+theorem height_le_three_sq_mul {g a J h s : ℝ} (hh : h ≤ g * Real.log 2 + 2 * g * s) (hs : s ≤ a * J) (hALe16 : a ≤ g)
     (hg : 1 ≤ g) (hIndexJ : 1 ≤ J) : h ≤ 3 * g ^ 2 * J := by
   have hLogTwoLeOne : Real.log 2 ≤ 1 := by have := Real.log_two_lt_d9; linarith
   have h1 : g * Real.log 2 ≤ g ^ 2 * J := by nlinarith
   have h2 : 2 * g * s ≤ 2 * g ^ 2 * J := by
     have e1 : 2 * g * s ≤ 2 * g * (a * J) := mul_le_mul_of_nonneg_left hs (by linarith)
     have e2 : 2 * g * (a * J) ≤ 2 * g * (g * J) :=
-      mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right haAux (by linarith)) (by linarith)
-    have e3 : 2 * g * (g * J) = 2 * g ^ 2 * J := by ring
+      mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hALe16 (by linarith)) (by linarith)
+    have hArith4 : 2 * g * (g * J) = 2 * g ^ 2 * J := by ring
     linarith
   linarith
 
-theorem count_mul_le {N g a' J : ℝ} (hN : N ≤ 2 * g) (hg : 6 ≤ g) (hIterBound2 : g ^ 4 ≤ a') (hIndexJ : 0 ≤ J) :
+theorem count_mul_le {N g a' J : ℝ} (hN : N ≤ 2 * g) (hg : 6 ≤ g) (hPowFourLe3 : g ^ 4 ≤ a') (hIndexJ : 0 ≤ J) :
     N * (3 * g ^ 2 * J) ≤ a' * J := by
   have h1 : N * (3 * g ^ 2 * J) ≤ 2 * g * (3 * g ^ 2 * J) :=
     mul_le_mul_of_nonneg_right hN (by positivity)
@@ -222,14 +222,14 @@ theorem count_mul_le {N g a' J : ℝ} (hN : N ≤ 2 * g) (hg : 6 ≤ g) (hIterBo
     have : 0 ≤ g ^ 3 := by positivity
     nlinarith
   have h3 : 2 * g * (3 * g ^ 2 * J) = 6 * g ^ 3 * J := by ring
-  have h4 : 6 * g ^ 3 * J ≤ a' * J := mul_le_mul_of_nonneg_right (h2.trans hIterBound2) hIndexJ
+  have h4 : 6 * g ^ 3 * J ≤ a' * J := mul_le_mul_of_nonneg_right (h2.trans hPowFourLe3) hIndexJ
   linarith
 
-theorem div_le_two_div_add {J k a' nβ S B : ℝ} (hk : 0 < k) (hka : k ≤ a') (hBeta : 0 ≤ nβ) (hβ : nβ ≤ a') (hS : -B ≤ S)
-    (hB : 0 ≤ B) (hTotalBound2 : a' ^ 2 * B ≤ J) : J / a' ≤ 2 * J / k + nβ * S := by
+theorem div_le_two_div_add {J k a' nβ S B : ℝ} (hk : 0 < k) (hka : k ≤ a') (hNBetaNonneg : 0 ≤ nβ) (hβ : nβ ≤ a') (hS : -B ≤ S)
+    (hB : 0 ≤ B) (hSqMulLe2 : a' ^ 2 * B ≤ J) : J / a' ≤ 2 * J / k + nβ * S := by
   have ha' : 0 < a' := hk.trans_le hka
-  have hIndexJ : 0 ≤ J := le_trans (by positivity) hTotalBound2
-  have h1 : nβ * (-B) ≤ nβ * S := mul_le_mul_of_nonneg_left hS hBeta
+  have hIndexJ : 0 ≤ J := le_trans (by positivity) hSqMulLe2
+  have h1 : nβ * (-B) ≤ nβ * S := mul_le_mul_of_nonneg_left hS hNBetaNonneg
   have h2 : -(a' * B) ≤ nβ * (-B) := by nlinarith
   have h3 : 2 * J / a' ≤ 2 * J / k := div_le_div_of_nonneg_left (by linarith) hk hka
   have h4 : a' * B ≤ J / a' := by
@@ -237,20 +237,20 @@ theorem div_le_two_div_add {J k a' nβ S B : ℝ} (hk : 0 < k) (hka : k ≤ a') 
   have h5 : 2 * J / a' = J / a' + J / a' := by ring
   linarith
 
-theorem weighted_log_bound_le2 {a' : ℕ} {J lx coordElem2 T : ℝ} (hLogX : Real.log 2 ≤ lx) (ha' : 1 ≤ (a' : ℝ))
-    (hT : (a' : ℝ) ^ 2 * (a' + 2) * (2 * coordElem2 + 4 * a') ≤ T) (hIndexJ : T * lx ≤ J) :
-    (a' : ℝ) ^ 2 * ((a' + 2) * (2 * (coordElem2 * lx) + 2 * Real.log (a' + 1))) ≤ J := by
+theorem weighted_log_bound_le2 {a' : ℕ} {J lx sizeFactor3 T : ℝ} (hLogTwoLe13 : Real.log 2 ≤ lx) (ha' : 1 ≤ (a' : ℝ))
+    (hT : (a' : ℝ) ^ 2 * (a' + 2) * (2 * sizeFactor3 + 4 * a') ≤ T) (hIndexJ : T * lx ≤ J) :
+    (a' : ℝ) ^ 2 * ((a' + 2) * (2 * (sizeFactor3 * lx) + 2 * Real.log (a' + 1))) ≤ J := by
   have hLogTwo : (1 / 2 : ℝ) < Real.log 2 := by have := Real.log_two_gt_d9; linarith
   have hLogNonneg20 : 0 ≤ lx := by linarith
   have hLogA : Real.log (a' + 1) ≤ 2 * a' * lx := by
     have := Real.log_le_sub_one_of_pos (by positivity : (0 : ℝ) < a' + 1)
     nlinarith
-  have hB : (a' + 2) * (2 * (coordElem2 * lx) + 2 * Real.log (a' + 1)) ≤ (a' + 2) * (2 * coordElem2 + 4 * a') * lx := by
+  have hB : (a' + 2) * (2 * (sizeFactor3 * lx) + 2 * Real.log (a' + 1)) ≤ (a' + 2) * (2 * sizeFactor3 + 4 * a') * lx := by
     have : (0 : ℝ) ≤ a' + 2 := by positivity
     nlinarith
-  calc (a' : ℝ) ^ 2 * ((a' + 2) * (2 * (coordElem2 * lx) + 2 * Real.log (a' + 1)))
-      ≤ (a' : ℝ) ^ 2 * ((a' + 2) * (2 * coordElem2 + 4 * a') * lx) := mul_le_mul_of_nonneg_left hB (by positivity)
-    _ = (a' : ℝ) ^ 2 * (a' + 2) * (2 * coordElem2 + 4 * a') * lx := by ring
+  calc (a' : ℝ) ^ 2 * ((a' + 2) * (2 * (sizeFactor3 * lx) + 2 * Real.log (a' + 1)))
+      ≤ (a' : ℝ) ^ 2 * ((a' + 2) * (2 * sizeFactor3 + 4 * a') * lx) := mul_le_mul_of_nonneg_left hB (by positivity)
+    _ = (a' : ℝ) ^ 2 * (a' + 2) * (2 * sizeFactor3 + 4 * a') * lx := by ring
     _ ≤ T * lx := mul_le_mul_of_nonneg_right hT hLogNonneg20
     _ ≤ J := hIndexJ
 
@@ -263,9 +263,9 @@ theorem mul_sum_logs_nonneg {M : ℕ} (hM : 1 ≤ M) (a' : ℕ) :
 end FirstIntegralVolumeAssembly
 
 theorem constant_row_independence_bound : FirstIntegralVolumeAssembly := by
-  intro hP hB hR hHoms hDual3 hC hM hPairNondeg hTransfer13 𝒢 a a' k X L r J ι β _ _ _ f v u hk hka hsb hEvent hInputAux2 halg hAux5
+  intro hP hB hR chainRule2 hExistsPoly4 hC hM hPairNondeg hTransfer13 𝒢 a a' k X L r J ι β _ _ _ f v u hk hka hsb hEvent hInputAux2 halg hAux5
   obtain ⟨hComp2, hFiberSpec, hb, -⟩ := hInputAux2
-  obtain ⟨I, n, y, hJac, hna, hy, hyh, hAlgebraic20⟩ := halg
+  obtain ⟨I, n, y, hNonzero47, hna, hy, hyh, hAlgebraic20⟩ := halg
   have hSLeA : 𝒢.s ≤ a' := hEvent.1
   have hALeL2 : a' ≤ L := hEvent.2.1
   have hLBound : 0 < L := hEvent.2.2.1
@@ -275,14 +275,14 @@ theorem constant_row_independence_bound : FirstIntegralVolumeAssembly := by
     have := hFiberSpec.fintype_card_le_finrank
     simpa [Module.finrank_fintype_fun_eq_card] using this
   have hsa : 𝒢.s ≤ a := hsAux6.trans hComp2.1.1
-  have haAux : a ≤ elimSizeBound r a := (hM.1 r r a a le_rfl le_rfl).2.2.1
+  have hALe16 : a ≤ elimSizeBound r a := (hM.1 r r a a le_rfl le_rfl).2.2.1
   have hGSmall : 6 ≤ elimSizeBound r a := FirstIntegralVolumeAssembly.six_le_towerBound r a
   have hg2 : elimSizeBound r a ^ 2 ≤ a' := (Nat.pow_le_pow_right (by omega) (by norm_num)).trans hsb
   have hGcdDvd : elimSizeBound r a ≤ a' := (Nat.le_self_pow (by norm_num) _).trans hsb
   have h2g : 2 * elimSizeBound r a ≤ a' := by
     have : 2 * elimSizeBound r a ≤ elimSizeBound r a ^ 2 := by rw [sq]; exact Nat.mul_le_mul_right _ (by omega)
     omega
-  have haLePrime : a ≤ a' := haAux.trans hGcdDvd
+  have haLePrime : a ≤ a' := hALe16.trans hGcdDvd
   have hAPrimeBound : 1 ≤ a' := by omega
   have hβ : card β ≤ a' := by have := hb.2; simp only [Fintype.card_fin] at this; omega
   have hr : r ≤ a := by have := hb.2; simp only [Fintype.card_fin] at this; omega
@@ -294,10 +294,10 @@ theorem constant_row_independence_bound : FirstIntegralVolumeAssembly := by
     (by have := FirstIntegralVolumeAssembly.level_add_cut_le_cut_eleven_mul (k := 3) haLePrime (by norm_num) hLBound; omega)
   have hScaleIdentity : 𝒢.Admissible4 a' X L 6 := (hReady.2 a' L 0 hSLeA hALeL2 hLBound).2.1 6
     (by have := FirstIntegralVolumeAssembly.level_add_cut_le_cut_eleven_mul (k := 6) (le_refl a') (by norm_num) hLBound; omega)
-  have hrows := FirstIntegralVolumeAssembly.linearIndependent_constant_rows hR hHoms hDual3 hC f v u I y hX hSqBound hLocalTwo hRAux3 hComp2.1 hFiberSpec hb hr hna
-    hJac hy hAlgebraic20
+  have hrows := FirstIntegralVolumeAssembly.linearIndependent_constant_rows hR chainRule2 hExistsPoly4 hC f v u I y hX hSqBound hLocalTwo hRAux3 hComp2.1 hFiberSpec hb hr hna
+    hNonzero47 hy hAlgebraic20
   obtain ⟨N, τ, hLLe2⟩ := hPairNondeg ℚ 𝒢 a a' X L r ι (Fin n) β f y I v u hg2 hsa hScaleIdentity hComp2.1 hb (by simpa using hna)
-    (fun k => ⟨(hy k).1, _, rfl⟩) (fun k => ⟨_, rfl⟩) (fun i k => (hy k).2 i) hJac hrows hAlgebraic20
+    (fun k => ⟨(hy k).1, _, rfl⟩) (fun k => ⟨_, rfl⟩) (fun i k => (hy k).2 i) hNonzero47 hrows hAlgebraic20
   dsimp only at hLLe2
   obtain ⟨hτ, hUnitAux6, hLiftAux11, hlifts⟩ := hLLe2
   have hM1 : 1 ≤ X ^ size (L + endpointCutWeight a' 6) := Nat.one_le_pow _ _ (by omega)
@@ -317,7 +317,7 @@ theorem constant_row_independence_bound : FirstIntegralVolumeAssembly := by
     have hBase4 : ∀ l, logHeight₁ (𝒢.z.val (MvPolynomial.aeval y (τ l))) ≤ 3 * (elimSizeBound r a : ℝ) ^ 2 * J := by
       intro l
       rw [(FirstIntegralVolumeAssembly.aeval_mem_and_val_aeval14 𝒢.z y hyA (τ l)).2]
-      exact FirstIntegralVolumeAssembly.height_le_three_sq_mul (FirstIntegralVolumeAssembly.log_height_aeval_le_of_bounded3 (hτ l) _) hyh (by exact_mod_cast haAux)
+      exact FirstIntegralVolumeAssembly.height_le_three_sq_mul (FirstIntegralVolumeAssembly.log_height_aeval_le_of_bounded3 (hτ l) _) hyh (by exact_mod_cast hALe16)
         (by exact_mod_cast (by omega : 1 ≤ elimSizeBound r a)) hJ1
     calc ∑ l, logHeight₁ (𝒢.z.val (MvPolynomial.aeval y (τ l)))
         ≤ ∑ _l : Fin N, 3 * (elimSizeBound r a : ℝ) ^ 2 * J := Finset.sum_le_sum fun l _ => hBase4 l
@@ -331,14 +331,14 @@ theorem constant_row_independence_bound : FirstIntegralVolumeAssembly := by
     (fun i l => FirstIntegralVolumeAssembly.derivation_aeval_eq_zero_of_eq_zero (v i) y (fun k => (hy k).2 i) (τ l)) hLiftAux11
   apply hgate
   refine FirstIntegralVolumeAssembly.matrix_bound_antitone3 ?_ hEstimate33
-  have hTotalBound2 := FirstIntegralVolumeAssembly.weighted_log_bound_le2 (a' := a') (J := J) (lx := Real.log X) (coordElem2 := size (L + endpointCutWeight a' 6))
+  have hSqMulLe2 := FirstIntegralVolumeAssembly.weighted_log_bound_le2 (a' := a') (J := J) (lx := Real.log X) (sizeFactor3 := size (L + endpointCutWeight a' 6))
     (T := ((2 ^ size (endpointCutWeight a' 11 * L) : ℕ) : ℝ)) (Real.log_le_log (by norm_num) (by exact_mod_cast hX))
     (by exact_mod_cast hAPrimeBound) (by exact_mod_cast FirstIntegralVolumeAssembly.degree_factor_le_exp_log_sq hAPrimeBound hALeL2) hReady.1
   have hLogM2 : Real.log ((X ^ size (L + endpointCutWeight a' 6) : ℕ) : ℝ) = size (L + endpointCutWeight a' 6) * Real.log X := by
     rw [Nat.cast_pow, Real.log_pow]
-  rw [← hLogM2] at hTotalBound2
+  rw [← hLogM2] at hSqMulLe2
   have hB0 := FirstIntegralVolumeAssembly.mul_sum_logs_nonneg hM1 a'
   exact FirstIntegralVolumeAssembly.div_le_two_div_add (by exact_mod_cast hk) (by exact_mod_cast hka.trans haLePrime) (Nat.cast_nonneg _)
-    (by exact_mod_cast hβ) (FirstIntegralVolumeAssembly.sum_log_placeNorm_placeScale_ge a' _ hM1) hB0 hTotalBound2
+    (by exact_mod_cast hβ) (FirstIntegralVolumeAssembly.sum_log_placeNorm_placeScale_ge a' _ hM1) hB0 hSqMulLe2
 
 end ArithmeticCore.V.AtlasAssembly

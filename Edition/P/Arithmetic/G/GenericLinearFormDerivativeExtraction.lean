@@ -218,7 +218,8 @@ theorem linear_form_derivative_recovery : LinearFormDerivativeRecovery := by
   obtain ⟨c, hc⟩ : ∃ c, c = (V.coeff α)⁻¹ := ⟨_, rfl⟩
   have hc0 : c ≠ 0 := hc ▸ inv_ne_zero hα
   have hMapCNeZero : algebraMap F K c ≠ 0 := (map_ne_zero _).mpr hc0
-  have hAevalCMul : ∀ P, aeval (linearFormSubstitution2 x t) (C c * P) = C (algebraMap F K c) * aeval (linearFormSubstitution2 x t) P := by
+  have hAevalCMul : ∀ P, aeval (linearFormSubstitution2 x t) (C c * P) = C (algebraMap F K c) *
+      aeval (linearFormSubstitution2 x t) P := by
     intro P
     rw [map_mul, aeval_C, MvPolynomial.algebraMap_apply]
   have hVW : C c * V ∣ W := (IsUnit.mul_left_dvd ((Ne.isUnit hc0).map C)).mpr hdvd
@@ -231,7 +232,8 @@ theorem linear_form_derivative_recovery : LinearFormDerivativeRecovery := by
       rintro rfl
       exact hW (by simpa using hU)
     have hV0 : C c * V ≠ 0 := mul_ne_zero (by simpa using hc0) hirr.ne_zero
-    have h1 := total_degree_aeval_le_of_degree_le_one6 (R := F) (A := K) (linearFormSubstitution2 x t) (total_degree_linear_form_substitution_le_one x t)
+    have h1 := total_degree_aeval_le_of_degree_le_one6 (R := F) (A := K) (linearFormSubstitution2 x t)
+        (total_degree_linear_form_substitution_le_one x t)
       (pderiv (.inr none) (C c * V))
     have h2 := total_degree_pderiv_le (.inr none) (C c * V)
     have h3 : (C c * V).totalDegree ≤ W.totalDegree := by

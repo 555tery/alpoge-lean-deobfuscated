@@ -63,17 +63,17 @@ theorem expression_atom_bound_holds : auxiliaryLawsStatement := by
     calc m * m ≤ m * m * m := Nat.le_mul_of_pos_right _ hm
       _ ≤ 100 * (m * m * m) := Nat.le_mul_of_pos_left _ (by norm_num)
       _ = 100 * m ^ 3 := by ring
-  have hQBound2 : m ≤ K.Q := (Nat.le_mul_of_pos_right m hm).trans hmm
-  have hQAux4 : T.k ≤ K.Q := h.k.trans hQBound2
-  have hRuleCount : T.rules.length ≤ m :=
+  have hMLeQ : m ≤ K.Q := (Nat.le_mul_of_pos_right m hm).trans hmm
+  have hKLe : T.k ≤ K.Q := h.k.trans hMLeQ
+  have hRulesLen : T.rules.length ≤ m :=
     calc T.rules.length ≤ (T.rules.map fun r => atomCount (r.K T.o)).sum :=
           length_le_sum_map_of_one_le _ _ fun r _ => one_le_atomCount _
       _ ≤ T.k := h.wf.size
       _ ≤ m := h.k
-  have hData13 := (E.InfiniteDepthScaling.infinite_depth_scaling_laws.cmFieldPropertiesProof T s m h).2.1
-  set vertexAtPlace : List T.V := ((E.LiftedConstraints.cmFieldPropertiesProof T s).flatMap fun x => (atomList x).map fun i => i.y.1) ++
+  have hSpec := (E.InfiniteDepthScaling.infinite_depth_scaling_laws.cmFieldPropertiesProof T s m h).2.1
+  set vertexList : List T.V := ((E.LiftedConstraints.cmFieldPropertiesProof T s).flatMap fun x => (atomList x).map fun i => i.y.1) ++
     T.rules.map fun r => r.z with hComapSpec
-  have hlen : vertexAtPlace.length ≤ K.Q := by
+  have hlen : vertexList.length ≤ K.Q := by
     have h1 : ((E.LiftedConstraints.cmFieldPropertiesProof T s).flatMap fun x => (atomList x).map fun i => i.y.1).length ≤
         35 * m ^ 3 := by
       rw [List.length_flatMap]
@@ -81,42 +81,42 @@ theorem expression_atom_bound_holds : auxiliaryLawsStatement := by
           = ((E.LiftedConstraints.cmFieldPropertiesProof T s).map atomCount).sum := by
             congr 1
             exact List.map_congr_left fun x _ => by rw [List.length_map, indeterminate_values_length]
-        _ ≤ 35 * m ^ 3 := hData13
+        _ ≤ 35 * m ^ 3 := hSpec
     have h2 : m ≤ 65 * m ^ 3 := by
       calc m ≤ m * (m * m) := Nat.le_mul_of_pos_right _ (Nat.mul_pos hm hm)
         _ ≤ 65 * (m * (m * m)) := Nat.le_mul_of_pos_left _ (by norm_num)
         _ = 65 * m ^ 3 := by ring
     rw [hComapSpec, List.length_append, List.length_map, hQ]
     omega
-  refine ⟨⟨h.wf.dep, h.tau, ?_⟩, ?_, (hk.1.trans h.k).trans hQBound2, fun r hr => ?_,
-    vertexAtPlace, hlen, fun r hr => ?_, fun x hx => ?_⟩
+  refine ⟨⟨h.wf.dep, h.tau, ?_⟩, ?_, (hk.1.trans h.k).trans hMLeQ, fun r hr => ?_,
+    vertexList, hlen, fun r hr => ?_, fun x hx => ?_⟩
   ·
     calc Fintype.card (ArithmeticCore.G.SignedDigitExpansion T.dep) ≤ Fintype.card T.ι * T.n :=
           E.LiftedConstraints.card_signed_digit_expansion_le T.dep T.n fun l => (h.wf.dep l).2
       _ ≤ m * m := Nat.mul_le_mul (hk.1.trans h.k) (hk.2.1.trans h.k)
       _ ≤ K.Q := hmm
-  · exact hRuleCount.trans hQBound2
-  · have hPushforward := h.wf.rule r hr
-    have hK := hPushforward.2.1
+  · exact hRulesLen.trans hMLeQ
+  · have hRule := h.wf.rule r hr
+    have hK := hRule.2.1
     unfold ArithmeticCore.Rule2.K at hK
     rw [LatticeExpression.everyAtom_supList] at hK
     have hc : (ArithmeticCore.Constraint.c r.ω r.γ : ArithmeticCore.Constraint T.ι T.V).withinBounds T.k := ((LatticeExpression.everyAtom_atom _ _).1 hK.1).1
     have hS : (ArithmeticCore.Constraint.t r.z r.T r.θ : ArithmeticCore.Constraint T.ι T.V).withinBounds T.k := by
-      have h1 := hPushforward.1
+      have h1 := hRule.1
       unfold ArithmeticCore.Rule2.S at h1
       exact (LatticeExpression.everyAtom_atom _ _).1 h1
     simp only [ArithmeticCore.Constraint.withinBounds] at hc hS
     refine ⟨hc.1, fun f hf => ?_⟩
-    have hKey2 := hPushforward.2.2 f hf
+    have hRuleAtF := hRule.2.2 f hf
     have ht : (ArithmeticCore.Constraint.t T.o {f.ϖ} (f.g + r.θ) : ArithmeticCore.Constraint T.ι T.V).withinBounds T.k :=
       (E.LiftedConstraints.rule_K_atomCount_and_piece_bounds2 T h.wf r hr).2 f hf |>.2
     simp only [ArithmeticCore.Constraint.withinBounds] at ht
     have hN : 0 < s.N := s.N_pos
     have hg : f.g ≤ (K.Q : ℝ) := by
-      have : (T.k : ℝ) ≤ K.Q := by exact_mod_cast hQAux4
+      have : (T.k : ℝ) ≤ K.Q := by exact_mod_cast hKLe
       linarith [hS.2.1, ht.2.2]
-    refine ⟨hKey2.1, mul_nonneg hKey2.2 hN.le, ?_⟩
-    calc f.g * s.N ≤ f.g * 1 := mul_le_mul_of_nonneg_left h.N hKey2.2
+    refine ⟨hRuleAtF.1, mul_nonneg hRuleAtF.2 hN.le, ?_⟩
+    calc f.g * s.N ≤ f.g * 1 := mul_le_mul_of_nonneg_left h.N hRuleAtF.2
       _ ≤ K.Q := by rw [mul_one]; exact hg
   · exact List.mem_append_right _ (List.mem_map_of_mem hr)
   · refine forall_atoms_of_forall_values _ x fun i hi => List.mem_append_left _ ?_

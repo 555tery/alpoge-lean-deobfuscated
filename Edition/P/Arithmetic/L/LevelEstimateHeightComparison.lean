@@ -36,7 +36,8 @@ def levelConstant (D : ℕ) : ℕ := 2 ^ 2 ^ (5000 * 2 ^ D)
 theorem two_le_levelConstant (D : ℕ) : 2 ≤ levelConstant D := Nat.le_self_pow (Nat.two_pow_pos _).ne' 2
 
 theorem affineHeight_le_level_bound {D : ℕ} (hF : finrank ℚ F ≤ D) (t : F) (h0 : t ≠ 0) (h1 : t ≠ 1) :
-    CyclicIsogenyBounds.affineHeight2 t ≤ levelConstant D * (finrank ℚ F : ℝ) ^ 1 * (1 + CyclicIsogenyBounds.normalizedLogRadical F t + CyclicIsogenyBounds.normalizedLogDiscriminant F) := by
+    CyclicIsogenyBounds.affineHeight2 t ≤ levelConstant D * (finrank ℚ F : ℝ) ^ 1 * (1 +
+        CyclicIsogenyBounds.normalizedLogRadical F t + CyclicIsogenyBounds.normalizedLogDiscriminant F) := by
   have h : FieldInequalityAt (finrank ℚ F) (1 / (((0 : ℕ) : ℝ) + 1)) (2 ^ 2 ^ (2500 * 2 ^ finrank ℚ F * (0 + 2)) : ℕ) :=
     ArithmeticCore.explicit_number_field_abc _ 0
   have hle : 2 ^ 2 ^ (2500 * 2 ^ finrank ℚ F * (0 + 2)) ≤ levelConstant D := by
@@ -49,7 +50,8 @@ theorem affineHeight_le_level_bound {D : ℕ} (hF : finrank ℚ F ≤ D) (t : F)
   have hd : (1 : ℝ) ≤ finrank ℚ F := Nat.one_le_cast.2 finrank_pos
   have hN : 0 ≤ logarithmicRadical2 t := div_nonneg
     (finsum_nonneg fun _ => finsum_nonneg fun _ => Real.log_natCast_nonneg _) (Nat.cast_nonneg _)
-  have hrd : (finrank ℚ F : ℝ) * CyclicIsogenyBounds.normalizedLogDiscriminant F = Real.log |(discr F : ℝ)| := mul_div_cancel₀ _ (by positivity)
+  have hrd : (finrank ℚ F : ℝ) * CyclicIsogenyBounds.normalizedLogDiscriminant F = Real.log |(discr F : ℝ)| :=
+      mul_div_cancel₀ _ (by positivity)
   rw [affineHeight_eq_ht, radical_log_eq_logarithmicRadical, pow_one, mul_assoc, mul_add, hrd]
   rw [show (1 + 1 / (((0 : ℕ) : ℝ) + 1)) = 2 by norm_num] at H
   have h3 := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hd (by linarith : 0 ≤ 1 + logarithmicRadical2 t))

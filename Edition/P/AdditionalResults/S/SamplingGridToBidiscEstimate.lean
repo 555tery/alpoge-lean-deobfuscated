@@ -15,7 +15,7 @@ set_option maxSynthPendingDepth 3
 
 noncomputable section
 
-namespace CyclicIsogenyBounds.PeriodMethod.AuxiliaryDerivations
+namespace CyclicIsogenyBounds.PeriodMethod.PeriodData2
 
 open CyclicIsogenyBounds.PeriodMethod
 
@@ -43,9 +43,9 @@ theorem combined_interpolation_error_le (ℓ n1 : ℕ) (hℓ : 46000 ≤ ℓ) (h
     5 * ((2 * Compat ℓ : ℕ) : ℝ) * (24 * n1 * A.firstErrorBound ℓ + 12 * (A.hSqLeCube ℓ + n1 * A.firstErrorBound ℓ *
       Real.exp (Real.pi * n1 * A.lambdaVar ℓ)) / Real.sinh (Real.pi * n1 * A.lambdaVar ℓ)) +
       4 * A.hSqLeCube ℓ * A.taggedConsistencyRows ℓ ^ (2 * Compat ℓ) ≤ Real.exp (-(14 / 10 * A.rho2 ℓ * Compat ℓ)) := by
-  have hOneLeEll : 1 ≤ ℓ := by omega
+  have hOneLe39 : 1 ≤ ℓ := by omega
   have hL : (46000 : ℝ) ≤ (ℓ : ℝ) := by exact_mod_cast hℓ
-  rw [three_mul_rho_mul_order_div_lambda ℓ hOneLeEll] at hhi
+  rw [three_mul_rho_mul_order_div_lambda ℓ hOneLe39] at hhi
   have hY : 0 < A.lambdaVar ℓ := by unfold A.lambdaVar; positivity
   set q := A.rho2 ℓ * Compat ℓ with hq
   have hQEq : q = 2 * 10 ^ 5 * (ℓ : ℝ) ^ 30 := rho_mul_order ℓ
@@ -73,7 +73,7 @@ theorem combined_interpolation_error_le (ℓ n1 : ℕ) (hℓ : 46000 ≤ ℓ) (h
   have hScaledExpLe : A.hSqLeCube ℓ * Real.exp (-x) ≤ Real.exp (-(3 * q)) := by
     rw [A.hSqLeCube, ← Real.exp_add, Real.exp_le_exp, ← hq]
     nlinarith [Real.pi_gt_three]
-  have hEBound : 24 * n1 * A.firstErrorBound ℓ + 12 * (A.hSqLeCube ℓ + n1 * A.firstErrorBound ℓ * Real.exp x) / Real.sinh x ≤
+  have hErrorBound21 : 24 * n1 * A.firstErrorBound ℓ + 12 * (A.hSqLeCube ℓ + n1 * A.firstErrorBound ℓ * Real.exp x) / Real.sinh x ≤
       (72 * n1 + 48) * Real.exp (-(3 * q)) := by
     have hinv : 1 / Real.sinh x ≤ 4 * Real.exp (-x) := by
       rw [div_le_iff₀ hS0, Real.exp_neg]
@@ -145,7 +145,7 @@ theorem combined_interpolation_error_le (ℓ n1 : ℕ) (hℓ : 46000 ≤ ℓ) (h
     calc 5 * (2 * ((Compat ℓ : ℕ) : ℝ)) *
           (24 * n1 * A.firstErrorBound ℓ + 12 * (A.hSqLeCube ℓ + n1 * A.firstErrorBound ℓ * Real.exp x) / Real.sinh x)
         ≤ 5 * (2 * ((Compat ℓ : ℕ) : ℝ)) * ((72 * n1 + 48) * Real.exp (-(3 * q))) :=
-          mul_le_mul_of_nonneg_left hEBound (by positivity)
+          mul_le_mul_of_nonneg_left hErrorBound21 (by positivity)
       _ = X * (10 * ((Compat ℓ : ℕ) : ℝ) * (72 * n1 + 48) * Real.exp (-(16 / 10 * q))) := by
           rw [hExpNegThreeQFactor]; ring
   have : X * (10 * ((Compat ℓ : ℕ) : ℝ) * (72 * n1 + 48) * Real.exp (-(16 / 10 * q))) +
@@ -155,19 +155,19 @@ theorem combined_interpolation_error_le (ℓ n1 : ℕ) (hℓ : 46000 ≤ ℓ) (h
     linarith
   linarith
 
-theorem grid_to_bidisc_of_interpolation (h1s : A.PeriodicStripSamplingBound) (hDerivAux9 : A.CircleInterpolationBound) (h3f : A.AuxiliaryFunctionAnalyticBounds) : A.GridToBidiscBound := by
+theorem grid_to_bidisc_of_interpolation (h1s : A.PeriodicStripSamplingBound) (hSecondCond4 : A.CircleInterpolationBound) (h3f : A.AuxiliaryFunctionAnalyticBounds) : A.GridToBidiscBound := by
   intro l Λ ℓ K1 _ _ ι l1 r H n1 hodd hlo hhi F hFCondition hFAux hg t s ht hs
   have hℓ := H.hEllLarge
-  have hOneLeEll : 1 ≤ ℓ := by omega
+  have hOneLe39 : 1 ≤ ℓ := by omega
   have hL : (46000 : ℝ) ≤ (ℓ : ℝ) := by exact_mod_cast hℓ
   obtain ⟨hdt, hds, hper, hFunctionBound⟩ := h3f l Λ ℓ K1 ι l1 r H F hFCondition hFAux
   have hOneLeLambda : 1 ≤ A.lambdaVar ℓ := by
     unfold A.lambdaVar
     exact one_le_pow₀ (by linarith)
   have hNOneLower := hlo
-  rw [two_mul_rho_mul_order_div_lambda ℓ hOneLeEll] at hNOneLower
+  rw [two_mul_rho_mul_order_div_lambda ℓ hOneLe39] at hNOneLower
   have hNOneUpper := hhi
-  rw [three_mul_rho_mul_order_div_lambda ℓ hOneLeEll] at hNOneUpper
+  rw [three_mul_rho_mul_order_div_lambda ℓ hOneLe39] at hNOneUpper
   have hn1 : (1 : ℝ) ≤ n1 := by
     have : (1 : ℝ) ≤ (ℓ : ℝ) ^ 23 := one_le_pow₀ (by linarith)
     nlinarith
@@ -195,7 +195,7 @@ theorem grid_to_bidisc_of_interpolation (h1s : A.PeriodicStripSamplingBound) (hD
   have hx0 : 0 < Real.pi * n1 * A.lambdaVar ℓ := by
     have := Real.pi_pos
     positivity
-  have hEBound : 0 ≤ 24 * n1 * A.firstErrorBound ℓ + 12 * (A.hSqLeCube ℓ + n1 * A.firstErrorBound ℓ *
+  have hErrorBound21 : 0 ≤ 24 * n1 * A.firstErrorBound ℓ + 12 * (A.hSqLeCube ℓ + n1 * A.firstErrorBound ℓ *
       Real.exp (Real.pi * n1 * A.lambdaVar ℓ)) / Real.sinh (Real.pi * n1 * A.lambdaVar ℓ) := by
     have hS := Real.sinh_pos_iff.mpr hx0
     have hM : 0 < A.hSqLeCube ℓ := Real.exp_pos _
@@ -216,11 +216,11 @@ theorem grid_to_bidisc_of_interpolation (h1s : A.PeriodicStripSamplingBound) (hD
   have hImBound : |t.im| ≤ 1 / (n1 : ℝ) := (Complex.abs_im_le_norm t).trans (ht.trans hRadiusLeInvNOne)
   have htY : |t.im| ≤ A.lambdaVar ℓ := hImBound.trans hInvNOneLeLambda
   have hTwiceOrderPos : 0 < 2 * Compat ℓ := by unfold Compat leftKer; positivity
-  have hSectionBound := hDerivAux9 (fun s => A.auxiliaryFunction Λ ℓ F t s) (A.hSqLeCube ℓ) _ (A.taggedConsistencyRows ℓ) (2 * Compat ℓ) hTwiceOrderPos hRadiusPos hrr1 hEBound
+  have hSectionBound := hSecondCond4 (fun s => A.auxiliaryFunction Λ ℓ F t s) (A.hSqLeCube ℓ) _ (A.taggedConsistencyRows ℓ) (2 * Compat ℓ) hTwiceOrderPos hRadiusPos hrr1 hErrorBound21
     (hds t htY) (fun s hs => hFunctionBound t s htY hs) (fun j hj => hStripBound j hj t hImBound) s hs
   exact hSectionBound.trans (combined_interpolation_error_le ℓ n1 hℓ hlo hhi)
 
 theorem grid_to_bidisc_bound (h3f : A.AuxiliaryFunctionAnalyticBounds) : A.GridToBidiscBound :=
   grid_to_bidisc_of_interpolation CyclicIsogenyBounds.PeriodMethod.periodic_strip_sampling_bound CyclicIsogenyBounds.PeriodMethod.circle_interpolation_bound h3f
 
-end CyclicIsogenyBounds.PeriodMethod.AuxiliaryDerivations
+end CyclicIsogenyBounds.PeriodMethod.PeriodData2

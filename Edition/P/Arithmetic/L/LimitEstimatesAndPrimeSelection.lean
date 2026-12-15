@@ -10,7 +10,8 @@ open Filter Topology
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly MetricCone
+open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm
+    AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly MetricCone
 
 def linearApproachMonotonicity : Prop := ∀ (Q x : ℝ) (w w' : ℤ), 1 ≤ Q → Control Q x w → w ≤ w' → Control Q x w'
 def linearApproachProduct : Prop := ∀ (Q x y : ℝ) (w w' : ℤ) [Fact (1 ≤ Q)] [Control Q x w] [Control Q y w'],
@@ -40,11 +41,13 @@ def mostPrimesExistence : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A}
 def mostPrimesOfUniversal : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : FrobeniusData d n)
     (q : Nat.Primes → Prop),
   (∀ P ∈ S.W, q P) → S.ForMostGoodPrimes 0 q
-def mostPrimesOfLogWeightedBound : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : FrobeniusData d n) (f : Nat.Primes → ℝ)
+def mostPrimesOfLogWeightedBound : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S :
+    FrobeniusData d n) (f : Nat.Primes → ℝ)
     (T ε : ℝ),
   (∀ P, 0 ≤ f P) → 0 < ε → (∀ s : Finset Nat.Primes, ∑ P ∈ s, f P * Real.log (P : ℕ) ≤ T) →
   S.ForMostGoodPrimes (2 * T / ε) fun P => f P ≤ ε
-def mostPrimesUnitCriterion : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : FrobeniusData d n) (u : ℤ) (T : ℝ), u ≠ 0 →
+def mostPrimesUnitCriterion : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : FrobeniusData d n)
+    (u : ℤ) (T : ℝ), u ≠ 0 →
     (|u| : ℝ) ≤ Real.exp T →
   S.ForMostGoodPrimes (2 * T) fun P => ¬ ((P : ℕ) : ℤ) ∣ u ∧ IsUnit (u : ZMod ((P : ℕ) ^ n))
 
@@ -52,7 +55,8 @@ def hWMeasurable (M n : ℕ) : ℕ := max (max n 10) M
 def exponentialParameterOffset (M n : ℕ) : ℕ := 17 * 1755 ^ n + hWMeasurable M n + 5
 def hEq7 (n : ℕ) : ℕ := 1729 * 2 ^ n
 def parameterProductMaximum (M n : ℕ) : ℕ := max (exponentialParameterOffset M n * hEq7 n) (10 * ((n + 4) * 10 + 21))
-def combinedParameterBound (M n : ℕ) : ℕ := parameterProductMaximum M n + 10 * (exponentialParameterOffset M n + 30) + exponentialParameterOffset M n * hEq7 n
+def combinedParameterBound (M n : ℕ) : ℕ := parameterProductMaximum M n + 10 * (exponentialParameterOffset M n +
+    30) + exponentialParameterOffset M n * hEq7 n
 
 def fiberIdentityGramEstimate : Prop := ∀ {n : ℕ} {σ : Type} [Fintype σ] [DecidableEq σ] {α γ : σ}, α ≠ γ →
     ∀ (a : σ × Fin n → ℝ≥0),
@@ -86,14 +90,17 @@ def primeIntervalSelection : Prop := ∀ J : ℝ, (361 : ℝ) ^ 2 ≤ J → ∀ 
         Real.log (P : ℕ) ≤ 11 * Real.log J
 def primeCountToIntervalSelection : Prop := primeCountLowerBound → primeIntervalSelection
 
-def frobeniusParameterErrorBounds : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : FrobeniusData d n) (b C : ℕ) (J t : ℝ),
+def frobeniusParameterErrorBounds : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S :
+    FrobeniusData d n) (b C : ℕ) (J t : ℝ),
     ParameterSet S b J t →
   ContainsSpecialLinear2 n b C S.c₀ J t → S.levelBounds3 ≤ 5 * J ^ 5 ∧ S.translateWitt ≤ 3 * J ^ (-7 / 8 : ℝ) ∧
     ∀ p : ℝ, 0 ≤ p → p ≤ 2 * J ^ (-1 / 3 : ℝ) → S.conditionalEntropy_le_error_bound p ≤ S.lam / t ^ 6
 
 def limitEstimateLaws : Prop :=
-  linearApproachMonotonicity ∧ linearApproachProduct ∧ linearApproachSum ∧ linearApproachPower ∧ linearApproachSquareRoot ∧ linearApproachNatCast ∧ linearApproachFiniteSum ∧
-  mostPrimesMonotonicity ∧ mostPrimesConjunction ∧ mostPrimesFiniteIntersection ∧ mostPrimesExistence ∧ mostPrimesOfUniversal ∧ mostPrimesOfLogWeightedBound ∧ mostPrimesUnitCriterion ∧
+  linearApproachMonotonicity ∧ linearApproachProduct ∧ linearApproachSum ∧ linearApproachPower ∧
+      linearApproachSquareRoot ∧ linearApproachNatCast ∧ linearApproachFiniteSum ∧
+  mostPrimesMonotonicity ∧ mostPrimesConjunction ∧ mostPrimesFiniteIntersection ∧ mostPrimesExistence ∧
+      mostPrimesOfUniversal ∧ mostPrimesOfLogWeightedBound ∧ mostPrimesUnitCriterion ∧
   frobeniusParameterErrorBounds
 
 end ArithmeticCore.E

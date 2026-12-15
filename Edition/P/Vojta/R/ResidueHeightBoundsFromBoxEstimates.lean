@@ -9,7 +9,7 @@ public import P.Arithmetic.S.SpecializationBoundMonotonicity
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3
+namespace ArithmeticCore.V.Main7
 open StatementData NumberField MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.HeightBoundAssembly
 
 section Point
@@ -190,4 +190,4 @@ end GaussianRayAgreement
 theorem place_properties_of_box_estimates : ResidueBoundsFromBoxEstimates := fun _ _ hL additionLawsExistIff hQ _ _ _ =>
   ⟨GaussianRayAgreement.locally_realizable_of_admissible2 hL additionLawsExistIff, GaussianRayAgreement.residue_bounds_of_locally_realizable hL additionLawsExistIff hQ⟩
 
-end ArithmeticCore.V.HeightBounds3
+end ArithmeticCore.V.Main7

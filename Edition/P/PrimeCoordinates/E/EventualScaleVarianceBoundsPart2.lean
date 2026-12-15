@@ -27,8 +27,10 @@ theorem _root_.ArithmeticCore.Scales.eventually_unitIntervalModel : ∀ᶠ s : S
   change (ArithmeticCore.Scales.encoding_of_combined_input s)⁻¹ ^ 2 < _
   nlinarith
 theorem _root_.ArithmeticCore.Scales.eventually_scaled_variance_bounds : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, 0 ≤
-    (1 + 3 / √(ArithmeticCore.Scales.encoding_of_combined_input s)) * lo (ArithmeticCore.Scales.etaOfScale s) s.lam * dyadicScale (ArithmeticCore.Scales.etaOfScale s) ∧
-    (1 + 3 / √(ArithmeticCore.Scales.encoding_of_combined_input s)) * lo (ArithmeticCore.Scales.etaOfScale s) s.lam * dyadicScale (ArithmeticCore.Scales.etaOfScale s) ≤
+    (1 + 3 / √(ArithmeticCore.Scales.encoding_of_combined_input s)) * lo (ArithmeticCore.Scales.etaOfScale s) s.lam *
+        dyadicScale (ArithmeticCore.Scales.etaOfScale s) ∧
+    (1 + 3 / √(ArithmeticCore.Scales.encoding_of_combined_input s)) * lo (ArithmeticCore.Scales.etaOfScale s) s.lam *
+        dyadicScale (ArithmeticCore.Scales.etaOfScale s) ≤
         s.lam := by
   filter_upwards [ArithmeticCore.Scales.eventually_unitIntervalModel,
     ArithmeticCore.Scales.eventually_le_log 1 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
@@ -38,7 +40,8 @@ theorem _root_.ArithmeticCore.Scales.eventually_scaled_variance_bounds : ∀ᶠ 
   have h₃ : 0 ≤ lo (ArithmeticCore.Scales.etaOfScale s) s.lam := by linarith [h.lamLower]
   have h₄ : 0 ≤ dyadicScale (ArithmeticCore.Scales.etaOfScale s) := by linarith [h.hLowerLe, h.pos]
   refine ⟨by positivity, ?_⟩
-  calc (1 + 3 / √(ArithmeticCore.Scales.encoding_of_combined_input s)) * lo (ArithmeticCore.Scales.etaOfScale s) s.lam * dyadicScale (ArithmeticCore.Scales.etaOfScale s) ≤
+  calc (1 + 3 / √(ArithmeticCore.Scales.encoding_of_combined_input s)) * lo (ArithmeticCore.Scales.etaOfScale s) s.lam *
+      dyadicScale (ArithmeticCore.Scales.etaOfScale s) ≤
         (1 + 3) * s.lam * (1 / 4) := by
         gcongr
         · exact h.lo_le

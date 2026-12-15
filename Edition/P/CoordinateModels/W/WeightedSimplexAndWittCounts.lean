@@ -118,7 +118,8 @@ private theorem boundary_term_le_simplex_volume [Nonempty B] {N s : ℝ} (hN : 0
 theorem exists_simplex_expansion_bound (B : Type) [Fintype B] : ∃ C : ℝ, 0 ≤ C ∧ ∀ N s : ℝ, 0 < N → 0 ≤ s → s ≤ N →
     volume.real (simplex B (N + s)) ≤ (1 + C * (s / N)) * volume.real (simplex B N) ∧
     ∀ (τ : B → ℝ) (c : ℝ), (∀ β, 0 ≤ τ β ∧ τ β ≤ 1) → (∃ β, 1 / 2 ≤ τ β) →
-      volume.real (weightedSimplex τ (c + s) (N + s)) ≤ volume.real (weightedSimplex τ c N) + C * (s / N) * volume.real (simplex B N) := by
+      volume.real (weightedSimplex τ (c + s) (N + s)) ≤ volume.real (weightedSimplex τ c N) + C * (s / N) *
+          volume.real (simplex B N) := by
   refine ⟨(2 * Fintype.card B) ^ Fintype.card B, by positivity, fun N s hN hs hsN => ⟨?_, ?_⟩⟩
   · rw [add_mul, one_mul]
     rcases isEmpty_or_nonempty B with hB | hB
@@ -253,7 +254,8 @@ private theorem exists_small_growth_step {f : ℕ → ℝ} {M k : ℕ} {η : ℝ
   linarith [hGrowth i, hf i]
 
 omit [Fintype B] in
-private theorem exponent_le_slotDegree [DecidableEq B] {p : ℕ} (hp : 0 < p) {dep : B → ℕ} (I : WittPolynomials.WittMultiIndex dep) (v : WittPolynomials.CoordIndex dep) :
+private theorem exponent_le_slotDegree [DecidableEq B] {p : ℕ} (hp : 0 < p) {dep : B →
+    ℕ} (I : WittPolynomials.WittMultiIndex dep) (v : WittPolynomials.CoordIndex dep) :
     I v ≤ WittPolynomials.slotDegree p I v.1.1 :=
   Finsupp.le_weight _ (by simp [hp.ne']) I
 

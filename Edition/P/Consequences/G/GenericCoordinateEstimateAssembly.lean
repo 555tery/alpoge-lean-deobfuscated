@@ -32,7 +32,8 @@ theorem generic_coordinate_estimate_of_aux : IntegralApproximationReduction := b
   let e := J.equivFin
   refine ⟨J.card, fun i => n (e.symm i), fun i => o' (e.symm i), fun i => y (e.symm i), ?_,
     fun i => ⟨hn _, hUpperBound11 _, hy _, hyS _, hDivisor _⟩, fun O hE hXiBall => ?_⟩
-  · exact (Finset.card_le_univ J).trans ((Fintype.card_fin N).le.trans (hN.trans (h4 ▸ iterate_le_lift_of_le_iterate hIndexJ (by have := three_mul_iterate_twenty_add_le hIndexJ.1 g; omega))))
+  · exact (Finset.card_le_univ J).trans ((Fintype.card_fin N).le.trans (hN.trans
+      (h4 ▸ iterate_le_lift_of_le_iterate hIndexJ (by have := three_mul_iterate_twenty_add_le hIndexJ.1 g; omega))))
   · obtain ⟨j, hj⟩ := exists_integral_translate_of_cover S P ξ Γ.has_transfer O hE hXiBall s pt0 q hcov
     have hjMemJ : j ∈ J := Finset.mem_filter.2 ⟨Finset.mem_univ _, fun τ => by
       obtain ⟨x, h1, h2, h3, -⟩ := hj τ

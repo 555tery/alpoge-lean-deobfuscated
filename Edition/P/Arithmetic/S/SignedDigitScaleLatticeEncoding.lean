@@ -34,7 +34,8 @@ def wt {n : ℕ} (s t : SignedDigitExpansion dep → ℝ≥0) : IsPlaneNorm dep 
   if (q.2 : ℕ) = SignedDigitExpansion.depth3 q.1.1 then (if q.1.2 then t q.1.1 else s q.1.1) else 0
 
 open Classical in
-def o097893 [Fintype ι] (T : Finset ι) : ℕ := (Finset.univ.filter fun β : SignedDigitExpansion dep => SignedDigitExpansion.slot β ∈ T).card
+def o097893 [Fintype ι] (T : Finset ι) : ℕ := (Finset.univ.filter fun β : SignedDigitExpansion dep =>
+    SignedDigitExpansion.slot β ∈ T).card
 
 structure StageDatum (V : Type) where
   y : V
@@ -47,7 +48,8 @@ variable {dep}
 def StageDatum.map {V V' : Type} (f : V → V') (x : StageDatum dep V) : StageDatum dep V' := ⟨f x.y, x.s, x.t, x.β⟩
 
 def stageSubspace [Fintype ι] [DecidableEq ι] {p : ℕ} [Fact p.Prime] [NeZero p] {W : PrimeCoordinates.ResidueClosureModel p}
-    {n : ℕ} (ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination W n) (E : IsPlaneNorm dep → PrimeCoordinates.SampleDomain → ZMod (p ^ n)) (σ : ℝ)
+    {n : ℕ} (ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination W n) (E : IsPlaneNorm dep →
+        PrimeCoordinates.SampleDomain → ZMod (p ^ n)) (σ : ℝ)
     (x : StageDatum dep (ι → ZMod (p ^ n))) : W.M.Sub Unit :=
   (ζ (survives dep x.y E) (wt dep x.s x.t)).step (x.β * σ)
 
@@ -65,7 +67,8 @@ def cut2 (ω : ι → ℝ≥0) (γ : ℝ) : StageDatum dep V := ⟨0, 0, fun β 
 def controlled_approx_of_same_point (z : V) (T : Finset ι) (θ : ℝ) : StageDatum dep V :=
   ⟨z, fun β => if SignedDigitExpansion.slot β ∈ T then 1 else 0, 0, o097893 dep T * s.A - θ * s.N⟩
 
-def slotCell (β : SignedDigitExpansion dep) : LatticeExpression (StageDatum dep V) := .atom (volume3 dep β s.A) ⊓ .atom ⟨0, 0, Pi.single β 1, 0⟩
+def slotCell (β : SignedDigitExpansion dep) : LatticeExpression (StageDatum dep V) :=
+    .atom (volume3 dep β s.A) ⊓ .atom ⟨0, 0, Pi.single β 1, 0⟩
 
 def M : LatticeExpression (StageDatum dep V) :=
   match (Finset.univ : Finset (SignedDigitExpansion dep)).toList with
@@ -88,7 +91,8 @@ section Mod
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {dep : ι → ℕ} {p : ℕ} [Fact p.Prime] [NeZero p]
   {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ}
 
-def evalConstraintExpr (s : InfiniteDepthScaling) (ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination W n) (E : IsPlaneNorm dep → PrimeCoordinates.SampleDomain → ZMod (p ^ n)) (σ : ℝ)
+def evalConstraintExpr (s : InfiniteDepthScaling) (ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination W n)
+    (E : IsPlaneNorm dep → PrimeCoordinates.SampleDomain → ZMod (p ^ n)) (σ : ℝ)
     {V : Type} (y : V → ι → ℤ) (x : LatticeExpression (Constraint ι V)) : W.M.Sub Unit :=
   (x.compose_sum fun a => InfiniteDepthScaling.S dep s (mapConstraint (fun v l => ((y v l : ℤ) : ZMod (p ^ n))) a)).eval
     (stageSubspace ζ E σ)

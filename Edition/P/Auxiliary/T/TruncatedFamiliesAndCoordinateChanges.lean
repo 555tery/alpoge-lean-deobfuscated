@@ -20,7 +20,8 @@ open SubmoduleModel.Sub FiniteRankModel
 open Filter (Tendsto atTop)
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K} (𝔟 : SaturatedFamily M)
 
-theorem invariants_eq_of_values_eq {N : FiniteRankModel.{0} K} {𝔞 : SaturatedFamily N} {𝔟 : SaturatedFamily M} (h : ∀ e, size2 (𝔞.b e) = size2 (𝔟.b e)) :
+theorem invariants_eq_of_values_eq {N : FiniteRankModel.{0} K} {𝔞 : SaturatedFamily N} {𝔟 : SaturatedFamily M} (h : ∀ e,
+    size2 (𝔞.b e) = size2 (𝔟.b e)) :
     𝔞.growthRate = 𝔟.growthRate ∧ (𝔞.HasFiniteDegree ↔ 𝔟.HasFiniteDegree) ∧ 𝔞.degree4 = 𝔟.degree4 := by
   simp only [SaturatedFamily.HasFiniteDegree, SaturatedFamily.degree4, SaturatedFamily.growthRate, h, and_self]
 
@@ -47,7 +48,8 @@ theorem map_poly_le_truncatedFamily (p : K[X]) (e q : ℕ) : (𝔟.b e).map (mul
   exact map_mono2 _ (map_poly_le_of_stable 𝔟.sat.mul fun j hj => by omega)
 
 theorem val_truncatedFamily (q : ℕ) : size2 (truncatedFamily 𝔟 q) = q * 𝔟.growthRate := by
-  have h := (CompleteValuedLattice.tendsto_val_iSup (L := M.Sub (Fin q)) (monotone_truncated_images 𝔟 q)).comp (Filter.tendsto_add_atTop_nat q)
+  have h := (CompleteValuedLattice.tendsto_val_iSup (L := M.Sub (Fin q)) (monotone_truncated_images 𝔟 q)).comp
+      (Filter.tendsto_add_atTop_nat q)
   refine tendsto_nhds_unique (h.congr fun e => ?_) (tendsto_value_shift_sub 𝔟 q)
   rw [dim_eq_map_add_comap_of_exact (comap_X_pow_bot q e) (ker_trunc_eq_range_X_pow q e) (𝔟.b (e + q)),
     (ExactPolynomialComap.X_pow2 𝔟.sat q).comap_eq e _ rfl, add_sub_cancel_right]
@@ -64,7 +66,8 @@ theorem map_mul_X_pow_le_truncatedFamily (r : K[X]) {i q n : ℕ} (hn : n ≤ q 
 theorem map_poly_truncatedFamily_le (r : K[X]) (q : ℕ) : (truncatedFamily 𝔟 q).map (multMatrix r q q) ≤ truncatedFamily 𝔟 q := by
   simpa using map_mul_X_pow_le_truncatedFamily 𝔟 r (i := 0) (le_refl q)
 
-theorem comap_X_pow_truncatedFamily (q i : ℕ) : (truncatedFamily 𝔟 (q + i)).comap2 (multMatrix (X ^ i) q (q + i)) = truncatedFamily 𝔟 q := by
+theorem comap_X_pow_truncatedFamily (q i : ℕ) : (truncatedFamily 𝔟 (q + i)).comap2 (multMatrix (X ^ i) q (q + i)) =
+    truncatedFamily 𝔟 q := by
   refine (eq_of_le_of_dim_le2 (map_le_iff_le_comap2.1 ?_) ?_).symm
   · simpa using map_mul_X_pow_le_truncatedFamily 𝔟 1 (le_refl (q + i))
   · have h := dim_eq_map_add_comap_of_exact (comap_X_pow_bot i q) (ker_trunc_eq_range_X_pow i q) (truncatedFamily 𝔟 (q + i))
@@ -93,14 +96,16 @@ theorem rank_split : (chart2 𝔟 hg).growthRate = 𝔟.growthRate :=
   (invariants_eq_of_values_eq fun e => (dim_map_of_comap_bot (comap_bot_of_det_ne_zero (det_symPowMatrix_ne_zero hg e)) _).symm.trans
     (congrArg size2 (map_comap_of_det_ne_zero (det_symPowMatrix_ne_zero hg e) _))).1
 
-theorem val_jet (q : ℕ) : size2 (𝔟.jets g q) = q * 𝔟.growthRate := by rw [jet_eq_truncatedFamily_split 𝔟 hg, val_truncatedFamily, rank_split]
+theorem val_jet (q : ℕ) : size2 (𝔟.jets g q) = q * 𝔟.growthRate := by rw [jet_eq_truncatedFamily_split 𝔟 hg,
+    val_truncatedFamily, rank_split]
 
 theorem map_jet_eq_comap_map_trunc (q : ℕ) {e : ℕ} (A : M.Sub (Fin e)) :
     A.map (truncInvSymPow g q e) = (A.comap2 (symPowMatrix g e)).map (trunc K q e) := by
   rw [comap_eq_map_inv_of_det_ne_zero (det_symPowMatrix_ne_zero hg e), SubmoduleModel.Sub.map_map2, truncInvSymPow]
 
 omit hg in
-theorem eval_mul_coordChange (e : ℕ) : evalRow (kernelVector g) e * symPowMatrix g e = g.det ^ (e - 1) • (coord2 K 1 0 * trunc K 1 e) := by
+theorem eval_mul_coordChange (e : ℕ) : evalRow (kernelVector g) e * symPowMatrix g e = g.det ^ (e - 1) •
+    (coord2 K 1 0 * trunc K 1 e) := by
   rw [evalRow_mul_symPowMatrix]
   ext _ j
   have h₀ : g 0 0 * -g 0 1 + g 0 1 * g 0 0 = 0 := by ring

@@ -10,8 +10,8 @@ public import P.Vojta.I.IndependentSectionsFromPeriodBounds
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.ExtendedVars.PeriodBounds.AuxiliaryParameterEstimates
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField Module StatementData ArithmeticCore.UniformSelection.WittPolynomialInputs ArithmeticCore.V.QuotientClosure
+namespace ArithmeticCore.ExtendedVars.Constants2.AuxiliaryParameterEstimates
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField Module StatementData ArithmeticCore.UniformSelection.SplitGadget ArithmeticCore.V.QuotientClosure
 open ArithmeticCore.HeightElimination (logHouse onePlusLogAbsDiscriminant)
 
 def HomogeneousRelationOfMonomialSum : Prop := ∀ (σ μ : Type) [Fintype μ] (κ : ℕ) (mon : μ → σ →₀ ℕ), Function.Injective mon →
@@ -36,4 +36,4 @@ def AuxiliaryMultiplierBound : Prop := ∀ d : ℕ, ∃ C : ℝ, ∀ (F : Type) 
 
 def NormBalancingMultiplierReduction : Prop := HouseBoundsStatement → IdealLogApproximation → AuxiliaryMultiplierBound
 
-end ArithmeticCore.ExtendedVars.PeriodBounds.AuxiliaryParameterEstimates
+end ArithmeticCore.ExtendedVars.Constants2.AuxiliaryParameterEstimates

@@ -165,7 +165,8 @@ theorem point_and_weights_reduction : PointAndWeightsOfCoprimePowers := by
         simp only [Finset.mul_sum, Finset.sum_div, ← Finset.sum_sub_distrib]
         exact Finset.sum_congr rfl fun v _ => Finset.sum_congr rfl fun e _ => by ring
       rw [hident, le_div_iff₀ hFourLogCPos]
-      have hLogRadical : Real.log (StatementData.abcRadical (a * b * c)) = Real.log (StatementData.abcRadical a) + Real.log (StatementData.abcRadical b)
+      have hLogRadical : Real.log (StatementData.abcRadical (a * b * c)) = Real.log (StatementData.abcRadical a) +
+          Real.log (StatementData.abcRadical b)
           + Real.log (StatementData.abcRadical c) := by
         have h := fun y => (Nat.cast_pos.mpr (natural_radical_pos7 y) : (0 : ℝ) < StatementData.abcRadical y)
         rw [natural_radical_mul_of_coprime (Nat.Coprime.mul_right hac.symm hbc.symm).symm, natural_radical_mul_of_coprime hcop]

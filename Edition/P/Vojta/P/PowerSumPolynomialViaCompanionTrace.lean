@@ -25,9 +25,9 @@ theorem bounded_sum12 {σ ι : Type} {g : ℕ} (s : Finset ι) (f : ι → MvPol
     Bounded2 (g + s.card) (∑ i ∈ s, f i) := by
   refine ⟨(MvPolynomial.totalDegree_finsetSum s f).trans (Finset.sup_le fun i hi => (hf i hi).1.trans
     (Nat.le_add_right _ _)), ?_⟩
-  have h := ArithmeticCore.UniformSelection.HeightDescent.coeff_l1_norm_sum_le s f
-  have h' : ∑ i ∈ s, ArithmeticCore.UniformSelection.HeightDescent.coeffNatAbsSum5 (f i) ≤ s.card * 2 ^ g := by
-    have h₂ := Finset.sum_le_card_nsmul s (fun i => ArithmeticCore.UniformSelection.HeightDescent.coeffNatAbsSum5 (f i)) (2 ^ g) fun i hi => (hf i hi).2
+  have h := ArithmeticCore.UniformSelection.PolyNorms.coeff_l1_norm_sum_le s f
+  have h' : ∑ i ∈ s, ArithmeticCore.UniformSelection.PolyNorms.coeffNatAbsSum5 (f i) ≤ s.card * 2 ^ g := by
+    have h₂ := Finset.sum_le_card_nsmul s (fun i => ArithmeticCore.UniformSelection.PolyNorms.coeffNatAbsSum5 (f i)) (2 ^ g) fun i hi => (hf i hi).2
     rwa [smul_eq_mul] at h₂
   have hc : s.card ≤ 2 ^ s.card := (Nat.lt_two_pow_self).le
   calc _ ≤ s.card * 2 ^ g := h.trans h'
@@ -45,8 +45,8 @@ theorem bounded_X {σ : Type} (i : σ) : Bounded2 1 (MvPolynomial.X i : MvPolyno
 
 theorem bounded_neg2 {σ : Type} {g : ℕ} {P : MvPolynomial σ ℤ} (hP : Bounded2 g P) : Bounded2 g (-P) := by
   refine ⟨by rw [MvPolynomial.totalDegree_neg]; exact hP.1, ?_⟩
-  have h := ArithmeticCore.UniformSelection.HeightDescent.coeff_l1_norm_neg P
-  unfold ArithmeticCore.UniformSelection.HeightDescent.coeffNatAbsSum5 at h
+  have h := ArithmeticCore.UniformSelection.PolyNorms.coeff_l1_norm_neg P
+  unfold ArithmeticCore.UniformSelection.PolyNorms.coeffNatAbsSum5 at h
   rw [h]
   exact hP.2
 

@@ -150,7 +150,7 @@ theorem IsHolomorphicAtIdentity.mul_ne_zero2 (h : CellAssignment Ω) {k' : ℝ} 
   obtain ⟨P, hP⟩ := h.exists_differential_equiv_rat
   intro h0
   obtain ⟨a, ha⟩ := Function.ne_iff.1 h₁
-  have hfa2 : f (remaining_condition Ω a) ≠ 0 := fun h => ha (by rw [e, h]; simp)
+  have hfNeZero : f (remaining_condition Ω a) ≠ 0 := fun h => ha (by rw [e, h]; simp)
   have hfg : ∀ z, f z ≠ 0 → g z = 0 := by
     intro z hz
     obtain ⟨x, rfl⟩ := P.surjective z
@@ -159,10 +159,10 @@ theorem IsHolomorphicAtIdentity.mul_ne_zero2 (h : CellAssignment Ω) {k' : ℝ} 
     simpa [ex_ne_zero2, hz] using this
   have hga : AnalyticOnNhd ℂ g Set.univ :=
     analyticOnNhd_of_differentiableOn2 isOpen_univ hg.differentiableOn
-  have hRealization : g =ᶠ[nhds (remaining_condition Ω a)] 0 := by
-    filter_upwards [hf.continuous.continuousAt.eventually_ne hfa2] with z hz using hfg z hz
+  have hgEventually : g =ᶠ[nhds (remaining_condition Ω a)] 0 := by
+    filter_upwards [hf.continuous.continuousAt.eventually_ne hfNeZero] with z hz using hfg z hz
   have hg0 := hga.eqOn_zero_of_preconnected_of_eventuallyEq_zero isPreconnected_univ
-    (Set.mem_univ _) hRealization
+    (Set.mem_univ _) hgEventually
   apply h₂
   funext x
   rw [e', hg0 (Set.mem_univ _)]; simp
@@ -177,7 +177,7 @@ theorem IsHolomorphicAtIdentity.abelianProd (h : CellAssignment Ω) {α n' : Typ
   choose g hg e using hG
   obtain ⟨P, hP⟩ := h.exists_differential_equiv_rat
   let v : V n → n → ℂ := fun a => ∑ i, (l i : ℂ) • (hcLe2 (T i a).1 ᵥ* M i) - (k : ℂ) • hcLe2 a.1
-  have hWitness : ∀ a b, v a ⬝ᵥ remaining_condition Ω b =
+  have hPairing : ∀ a b, v a ⬝ᵥ remaining_condition Ω b =
       ∑ i, (l i : ℂ) * (hcLe2 (T i a).1 ⬝ᵥ remaining_condition (W i) (T i b)) - k * (hcLe2 a.1 ⬝ᵥ remaining_condition Ω b) := by
     intro a b
     simp only [v, sub_dotProduct, sum_dotProduct, smul_dotProduct, smul_eq_mul, hM,
@@ -186,7 +186,7 @@ theorem IsHolomorphicAtIdentity.abelianProd (h : CellAssignment Ω) {α n' : Typ
     intro a b
     have h1 : ∑ i, (l i : ℂ) * (sym (T i a) (T i b) : ℝ) = k * (sym a b : ℝ) := by
       exact_mod_cast hs a b
-    rw [hWitness, hWitness, dotProduct_periodMap_swap h.1 a b]
+    rw [hPairing, hPairing, dotProduct_periodMap_swap h.1 a b]
     simp only [fun i => dotProduct_periodMap_swap (hW i).1 (T i a) (T i b), mul_add, Finset.sum_add_distrib, h1]
     ring
   let q : (n → ℂ) → ℂ := fun z => ∑ j, (v (P.symm (Pi.single j 1)) ⬝ᵥ z) * z j
@@ -207,7 +207,7 @@ theorem IsHolomorphicAtIdentity.abelianProd (h : CellAssignment Ω) {α n' : Typ
       intro z
       exact (HasFDerivAt.finsetProd fun i _ => (hd i z).hasFDerivAt).differentiableAt
   · simp only [e]
-    rw [Finset.prod_mul_distrib, ← ex_sum, ← mul_assoc, ← ex_add2, hq, hWitness]
+    rw [Finset.prod_mul_distrib, ← ex_sum, ← mul_assoc, ← ex_add2, hq, hPairing]
     simp only [hM]
     congr 2
     ring
@@ -257,8 +257,8 @@ theorem CellAssignment.thetaTorsion_add_lattice (h : CellAssignment Ω) {m : ℕ
     apply Even.neg_one_zpow
     rw [Prod.smul_fst, smul_dotProduct, smul_eq_mul]
     exact (Even.natCast hm).mul_right _
-  have e3 := congrFun (h.translate_lattice_thetaChar ((m : ℤ) • l)) ((m : ℝ) • a + point2 b)
-  rw [e2, one_smul, ← e1] at e3
+  have hCongr := congrFun (h.translate_lattice_thetaChar ((m : ℤ) • l)) ((m : ℝ) • a + point2 b)
+  rw [e2, one_smul, ← e1] at hCongr
   obtain ⟨N, hN⟩ : ∃ N : ℤ, (m : ℝ) * sym (point2 b) (localShiftPoint l) = N := by
     rcases Nat.eq_zero_or_pos m with rfl | m0
     · exact ⟨0, by simp⟩
@@ -266,8 +266,8 @@ theorem CellAssignment.thetaTorsion_add_lattice (h : CellAssignment Ω) {m : ℕ
         have : (m : ℝ) ≠ 0 := by positivity
         ext i <;> simp [localShiftPoint, point2] <;> field_simp
       exact ⟨_, by rw [← sym_smul_left2, this, sym_latticePoint2]⟩
-  simp only [mul_vec_eq_of_cm_fixed_torsion, translateWitt, Pi.smul_apply, smul_eq_mul] at e3 ⊢
-  rw [← e3, smul_add, add_right_comm ((m : ℝ) • a), ← mul_assoc, ← mul_assoc, ← ex_add2,
+  simp only [mul_vec_eq_of_cm_fixed_torsion, translateWitt, Pi.smul_apply, smul_eq_mul] at hCongr ⊢
+  rw [← hCongr, smul_add, add_right_comm ((m : ℝ) • a), ← mul_assoc, ← mul_assoc, ← ex_add2,
     ← ex_add2]
   congr 1
   rw [← mul_one (ex (_ + _ + _)), ← ex_two_mul_int N, ← ex_add2]

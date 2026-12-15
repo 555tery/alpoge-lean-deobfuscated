@@ -16,7 +16,7 @@ theorem exists_finite_prime_cover {R : Type} [CommRing R] [IsNoetherianRing R] {
   induction I using IsNoetherian.induction with
   | hgt I ih =>
   choose u u1 hLeMul3 using fun P : Ideal.minimalPrimes I => h P P.2.1.1
-  choose S s1 s2 hSumEstimate3 using fun P : Ideal.minimalPrimes I => ih (P.1 ⊔ Ideal.span {u P})
+  choose S s1 s2 hLocalize2 using fun P : Ideal.minimalPrimes I => ih (P.1 ⊔ Ideal.span {u P})
     (P.2.1.2.trans_lt (left_lt_sup.2 fun l => u1 P (l (Ideal.mem_span_singleton_self _))))
   have := (Ideal.finite_minimalPrimes_of_isNoetherianRing R I).to_subtype
   refine ⟨⋃ P, insert (P.1, u P) (S P), Set.finite_iUnion fun P => (s1 P).insert _, fun q m => ?_, fun Q _ l => ?_⟩
@@ -24,7 +24,7 @@ theorem exists_finite_prime_cover {R : Type} [CommRing R] [IsNoetherianRing R] {
     exacts [hLeMul3 P, s2 P q m]
   obtain ⟨P, m, l⟩ := Ideal.exists_minimalPrimes_le l
   by_cases z : u ⟨P, m⟩ ∈ Q
-  · obtain ⟨q, a, b⟩ := hSumEstimate3 ⟨P, m⟩ Q ‹_› (sup_le l ((Ideal.span_singleton_le_iff_mem Q).2 z))
+  · obtain ⟨q, a, b⟩ := hLocalize2 ⟨P, m⟩ Q ‹_› (sup_le l ((Ideal.span_singleton_le_iff_mem Q).2 z))
     exact ⟨q, Set.mem_iUnion.2 ⟨_, .inr a⟩, b⟩
   · exact ⟨_, Set.mem_iUnion.2 ⟨⟨P, m⟩, .inl rfl⟩, l, z⟩
 
@@ -41,14 +41,14 @@ theorem exists_outside_ker_of_fraction_surjective {K : Type} [Field K] (f : MvPo
 
 theorem exists_finite_specialization_cover [Finite ι] : ∃ S : Set (Ideal (MvPolynomial ι ℚ) × MvPolynomial ι ℚ), S.Finite ∧ (∀ q ∈ S, Φ q.1 q.2) ∧
     ∀ (F : Type) [Field F] [CharZero F] (y : ι → F), ∃ q ∈ S, (∀ P ∈ q.1, aeval y P = 0) ∧ aeval y q.2 ≠ 0 := by
-  obtain ⟨S, s1, s2, hSumEstimate3⟩ := exists_finite_prime_cover (Φ := Φ) (fun P _ => by
+  obtain ⟨S, s1, s2, hLocalize2⟩ := exists_finite_prime_cover (Φ := Φ) (fun P _ => by
     have := exists_outside_ker_of_fraction_surjective h (algebraMap _ P.ResidueField) fun z => by
       obtain ⟨a, b, -, rfl⟩ := IsFractionRing.div_surjective (_ ⧸ P) z
       obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective a
       obtain ⟨b, rfl⟩ := Ideal.Quotient.mk_surjective b
       exact ⟨a, b, rfl⟩
     rwa [Ideal.ker_algebraMap_residueField] at this) ⊥
-  exact ⟨S, s1, s2, fun F _ _ y => hSumEstimate3 _ (RingHom.ker_isPrime (aeval y : _ →ₐ[ℚ] F)) bot_le⟩
+  exact ⟨S, s1, s2, fun F _ _ y => hLocalize2 _ (RingHom.ker_isPrime (aeval y : _ →ₐ[ℚ] F)) bot_le⟩
 
 omit h in
 theorem sum_monomial_antidiag_eq_of_homogeneous {n d : ℕ} {A : Type} [CommRing A] {F : MvPolynomial (Fin n) A} (h : F.IsHomogeneous d) :

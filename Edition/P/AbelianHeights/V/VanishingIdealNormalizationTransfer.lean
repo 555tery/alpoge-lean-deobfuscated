@@ -13,7 +13,7 @@ public import P.AbelianHeights.F.FrameModelExistenceReductions
 
 noncomputable section
 
-namespace ArithmeticCore.AbelianHeights2.coefficientRing
+namespace ArithmeticCore.AbelianHeights2.Growth4
 
 open MvPolynomial
 
@@ -122,7 +122,7 @@ private theorem mem_prime_iff_vanishes_extended [J.IsPrime]
     rw [hprime.prod_mem_iff]
     rintro ⟨y, -, hy⟩
     exact hQ y hy
-  have hIdealLe : fractionRelationIdeal P Q ≤ J := Ideal.span_le.2 (Set.range_subset_iff.2 hPQ)
+  have hSpanLe : fractionRelationIdeal P Q ≤ J := Ideal.span_le.2 (Set.range_subset_iff.2 hPQ)
   have hK : ∀ τ, sourceSiegel τ → fractionRelationIdeal P Q ≤
       RingHom.ker (aeval (Sum.elim (fun s => F s τ) fun y => v y τ)) := fun τ hτ =>
     Ideal.span_le.2 <| Set.range_subset_iff.2 fun y => by
@@ -137,10 +137,10 @@ private theorem mem_prime_iff_vanishes_extended [J.IsPrime]
       rwa [map_sub, sub_eq_zero, map_mul, map_pow, aeval_rename, aeval_rename,
         Sum.elim_comp_inl] at this
   constructor
-  · intro hHAux5 τ hτ
-    have hHeightEq : H₀ ∈ siegelRelationIdeal F := by
+  · intro hHyp τ hτ
+    have hMemIdeal7 : H₀ ∈ siegelRelationIdeal F := by
       rw [← hIndexJ, Ideal.mem_comap]
-      simpa using J.sub_mem (J.mul_mem_left (rename Sum.inl (∏ y, Q y) ^ N) hHAux5) (hIdealLe hH)
+      simpa using J.sub_mem (J.mul_mem_left (rename Sum.inl (∏ y, Q y) ^ N) hHyp) (hSpanLe hH)
     have hc : ContinuousOn (fun τ => aeval (Sum.elim (fun s => F s τ) fun y => v y τ) H)
         {τ | sourceSiegel τ} := by
       convert continuousOn_aeval_eval (F := Sum.elim F v) (by rintro (s | y) <;> simp [hF, hvc]) H
@@ -149,22 +149,22 @@ private theorem mem_prime_iff_vanishes_extended [J.IsPrime]
       ext (s | y) <;> rfl
     have hmem := ((hc τ hτ).mono fun τ' (h : _ ∧ _) => h.1).mem_closure_image (hDense2 _ hD τ hτ)
     refine Set.mem_singleton_iff.1 (closure_singleton (x := (0 : ℂ)) ▸ closure_mono ?_ hmem)
-    rintro _ ⟨τ', ⟨hτ', hNonzero⟩, rfl⟩
+    rintro _ ⟨τ', ⟨hτ', hEval⟩, rfl⟩
     have := heval τ' hτ'
-    rw [mem_vanishing_ideal_iff.1 hHeightEq τ' hτ'] at this
-    exact (mul_eq_zero.1 this).resolve_left (pow_ne_zero _ hNonzero)
+    rw [mem_vanishing_ideal_iff.1 hMemIdeal7 τ' hτ'] at this
+    exact (mul_eq_zero.1 this).resolve_left (pow_ne_zero _ hEval)
   · intro h0
-    have hHeightEq : H₀ ∈ siegelRelationIdeal F :=
+    have hMemIdeal7 : H₀ ∈ siegelRelationIdeal F :=
       mem_vanishing_ideal_iff.2 fun τ hτ => by rw [← heval τ hτ, h0 τ hτ, mul_zero]
-    rw [← hIndexJ, Ideal.mem_comap] at hHeightEq hD
-    have := J.add_mem (hIdealLe hH) hHeightEq
+    rw [← hIndexJ, Ideal.mem_comap] at hMemIdeal7 hD
+    have := J.add_mem (hSpanLe hH) hMemIdeal7
     rw [sub_add_cancel] at this
     exact ((Ideal.IsPrime.mem_or_mem ‹_› this).resolve_left
       fun h => hD (by simpa using Ideal.IsPrime.mem_of_pow_mem ‹_› N h))
 
 end Relations
 
-section DominatedCoordinateRelation
+section AuxLemmas7
 
 private theorem quotient_isIntegralElem_iff_monic {R A : Type} [CommRing R] [CommRing A] (J : Ideal A)
     (f : R →+* A) (x : A) :
@@ -201,10 +201,10 @@ private theorem integral_over_base_of_tower {γ β η : Type}
       rw [show (rename (R := ℚ) (Sum.inl : γ ⊕ β → (γ ⊕ β) ⊕ η)).toRingHom.comp
           (rename Sum.inl).toRingHom = (rename (Sum.inl ∘ Sum.inl)).toRingHom from
           RingHom.ext fun p => rename_rename _ _ p] at h
-      have hBetaAux18 : (rename (R := ℚ) (Sum.inl : γ ⊕ β → (γ ⊕ β) ⊕ η)).toRingHom
+      have hRenameEq : (rename (R := ℚ) (Sum.inl : γ ⊕ β → (γ ⊕ β) ⊕ η)).toRingHom
           (Polynomial.eval₂ (rename Sum.inl).toRingHom (X (Sum.inr b)) q) ∈ J := hqb
-      rw [h] at hBetaAux18
-      simpa using hBetaAux18
+      rw [h] at hRenameEq
+      simpa using hRenameEq
   have hT : ∀ G : MvPolynomial (γ ⊕ β) ℚ,
       Ideal.Quotient.mk J (rename Sum.inl G) ∈
         integralClosure (MvPolynomial γ ℚ) (MvPolynomial ((γ ⊕ β) ⊕ η) ℚ ⧸ J) := by
@@ -222,7 +222,7 @@ private theorem integral_over_base_of_tower {γ β η : Type}
       exact mul_mem hp ((mem_integralClosure_iff _ _).2 (hgen s))
   rcases z with s | y
   · exact hgen s
-  · obtain ⟨q, hq, hEvalY⟩ := hη y
+  · obtain ⟨q, hq, hEvalMem13⟩ := hη y
     let ρ : MvPolynomial (γ ⊕ β) ℚ →+*
         integralClosure (MvPolynomial γ ℚ) (MvPolynomial ((γ ⊕ β) ⊕ η) ℚ ⧸ J) :=
       ((Ideal.Quotient.mk J).comp (rename Sum.inl).toRingHom).codRestrict _ hT
@@ -230,12 +230,12 @@ private theorem integral_over_base_of_tower {γ β η : Type}
       (A := integralClosure (MvPolynomial γ ℚ) (MvPolynomial ((γ ⊕ β) ⊕ η) ℚ ⧸ J)) _
       ⟨q.map ρ, hq.map ρ, ?_⟩
     rw [Polynomial.eval₂_map]
-    exact (Polynomial.hom_eval₂ _ _ _ _).symm.trans (Ideal.Quotient.eq_zero_iff_mem.2 hEvalY)
+    exact (Polynomial.hom_eval₂ _ _ _ _).symm.trans (Ideal.Quotient.eq_zero_iff_mem.2 hEvalMem13)
 
 private theorem fraction_isIntegral_over_quotient {σ η : Type} {𝔭 : Ideal (MvPolynomial σ ℚ)}
     [𝔭.IsPrime] {J : Ideal (MvPolynomial (σ ⊕ η) ℚ)} (hIndexJ : J.comap (rename Sum.inl) = 𝔭)
     {y : η} {q : Polynomial (MvPolynomial σ ℚ)} (hq : q.Monic)
-    (hEvalY : q.eval₂ (rename Sum.inl).toRingHom (X (Sum.inr y)) ∈ J) {P Q : MvPolynomial σ ℚ}
+    (hEvalMem13 : q.eval₂ (rename Sum.inl).toRingHom (X (Sum.inr y)) ∈ J) {P Q : MvPolynomial σ ℚ}
     (hQ : Q ∉ 𝔭) (hPQ : X (Sum.inr y) * rename Sum.inl Q - rename Sum.inl P ∈ J) :
     IsIntegral (MvPolynomial σ ℚ ⧸ 𝔭)
       (algebraMap _ (FractionRing (MvPolynomial σ ℚ ⧸ 𝔭)) (Ideal.Quotient.mk 𝔭 P) /
@@ -244,7 +244,7 @@ private theorem fraction_isIntegral_over_quotient {σ η : Type} {𝔭 : Ideal (
   have hle : 𝔭 ≤ J.comap (rename (R := ℚ) (Sum.inl : σ → σ ⊕ η)).toRingHom := hIndexJ.ge
   let ι := Ideal.quotientMap J _ hle
   have hι : Function.Injective ι := Ideal.quotientMap_injective' (le_of_eq hIndexJ)
-  have hIotaEq3 : ι (Ideal.Quotient.mk 𝔭 P) =
+  have hQuotEq : ι (Ideal.Quotient.mk 𝔭 P) =
       ι (Ideal.Quotient.mk 𝔭 Q) * Ideal.Quotient.mk J (X (Sum.inr y)) := by
     simp only [ι, Ideal.quotientMap_mk]
     rw [← map_mul, eq_comm, Ideal.Quotient.eq, mul_comm]
@@ -253,46 +253,46 @@ private theorem fraction_isIntegral_over_quotient {σ η : Type} {𝔭 : Ideal (
     rw [Polynomial.eval₂_map, show ι.comp (Ideal.Quotient.mk 𝔭) =
         (Ideal.Quotient.mk J).comp (rename Sum.inl).toRingHom from Ideal.quotientMap_comp_mk _,
       ← Polynomial.hom_eval₂,
-      Ideal.Quotient.eq_zero_iff_mem.2 hEvalY]
-  have hQNonneg : f (Ideal.Quotient.mk 𝔭 Q) ≠ 0 := by
+      Ideal.Quotient.eq_zero_iff_mem.2 hEvalMem13]
+  have hQNeZero : f (Ideal.Quotient.mk 𝔭 Q) ≠ 0 := by
     rw [Ne, map_eq_zero_iff _ (IsFractionRing.injective _ _), Ideal.Quotient.eq_zero_iff_mem]
     exact hQ
   have h0 : ((q.map (Ideal.Quotient.mk 𝔭)).scaleRoots (Ideal.Quotient.mk 𝔭 Q)).eval
       (Ideal.Quotient.mk 𝔭 P) = 0 :=
-    hι <| by rw [map_zero, ← Polynomial.eval₂_hom, hIotaEq3, Polynomial.scaleRoots_eval₂_mul, hY,
+    hι <| by rw [map_zero, ← Polynomial.eval₂_hom, hQuotEq, Polynomial.scaleRoots_eval₂_mul, hY,
       mul_zero]
   refine ⟨q.map (Ideal.Quotient.mk 𝔭), hq.map _, ?_⟩
   have := Polynomial.scaleRoots_eval₂_mul (p := q.map (Ideal.Quotient.mk 𝔭)) f
     (f (Ideal.Quotient.mk 𝔭 P) / f (Ideal.Quotient.mk 𝔭 Q)) (Ideal.Quotient.mk 𝔭 Q)
-  rw [mul_div_cancel₀ _ hQNonneg, Polynomial.eval₂_hom, h0, map_zero, eq_comm] at this
-  exact (mul_eq_zero.1 this).resolve_left (pow_ne_zero _ hQNonneg)
+  rw [mul_div_cancel₀ _ hQNeZero, Polynomial.eval₂_hom, h0, map_zero, eq_comm] at this
+  exact (mul_eq_zero.1 this).resolve_left (pow_ne_zero _ hQNeZero)
 
-end DominatedCoordinateRelation
+end AuxLemmas7
 
 theorem frame_property_of_normalization : RationalModelOfAnalyticData := by
-  intro hN g M ε _ E gens hA
+  intro hN g M ε _ E hE hA
   classical
   have := Fintype.ofFinite ε
-  obtain ⟨hprime, hhom, hint, hcont, hDense2, hLimit4⟩ := hA
-  obtain ⟨η, _, wt, J, hWeight6, hIndexJ, hIdeal5, hMulIntegral, hRatio9, hClosed15⟩ :=
-    hN _ (extendedVariableWeight g M gens) (extendedThetaRelationIdeal M E) hprime hhom
+  obtain ⟨hprime, hhom, hint, hcont, hDense2, hBound⟩ := hA
+  obtain ⟨η, _, wt, J, hWeight6, hIndexJ, hJSpec, hWeight, hRatio9, hClosed15⟩ :=
+    hN _ (extendedVariableWeight g M hE) (extendedThetaRelationIdeal M E) hprime hhom
   choose P Q hQ hPQ using hRatio9
   choose v hvc hWitness using fun y =>
-    hLimit4 (P y) (Q y) (hQ y) <| by
-      obtain ⟨q, hq, hEvalY⟩ := hMulIntegral y
-      exact fraction_isIntegral_over_quotient hIndexJ hq hEvalY (hQ y) (hPQ y)
+    hBound (P y) (Q y) (hQ y) <| by
+      obtain ⟨q, hq, hEvalMem13⟩ := hWeight y
+      exact fraction_isIntegral_over_quotient hIndexJ hq hEvalMem13 (hQ y) (hPQ y)
   let e := (Equiv.sumAssoc (ThetaCharacteristic g M) (Frame g M ⊕ ε) η).symm
   refine ⟨(Frame g M ⊕ ε) ⊕ η, inferInstance, inferInstance,
-    Sum.elim (Sum.elim (fun _ => thetaFrameExponent g) gens) wt, J.comap (rename e),
+    Sum.elim (Sum.elim (fun _ => thetaFrameExponent g) hE) wt, J.comap (rename e),
     fun f => Sum.inl (Sum.inl f), Sum.elim (Sum.elim (fun f τ => thetaFrameDeterminant M τ f) E) v,
     Ideal.comap_isPrime _ _, fun G hG m => ?_, fun y => ?_, fun _ => rfl, fun G => ?_,
     fun _ _ _ => rfl, ?_⟩
-  · have hw : (Sum.elim (fun _ => 1) (Sum.elim (Sum.elim (fun _ => thetaFrameExponent g) gens) wt) :
-        _ → ℕ) = Sum.elim (extendedVariableWeight g M gens) wt ∘ e := by
+  · have hw : (Sum.elim (fun _ => 1) (Sum.elim (Sum.elim (fun _ => thetaFrameExponent g) hE) wt) :
+        _ → ℕ) = Sum.elim (extendedVariableWeight g M hE) wt ∘ e := by
       ext (a | (f | x) | y) <;> rfl
     rw [Ideal.mem_comap, hw, rename_weighted_homogeneous_component]
-    exact hIdeal5 _ hG m
-  · obtain ⟨q, hq, hEvalY⟩ := integral_over_base_of_tower (fun b => hIndexJ ▸ hint b) hMulIntegral (e (.inr y))
+    exact hJSpec _ hG m
+  · obtain ⟨q, hq, hEvalMem13⟩ := integral_over_base_of_tower (fun b => hIndexJ ▸ hint b) hWeight (e (.inr y))
     refine ⟨q, hq, ?_⟩
     have h := Polynomial.hom_eval₂ q (rename Sum.inl).toRingHom (rename (R := ℚ) e).toRingHom
       (X (Sum.inr y))
@@ -300,17 +300,17 @@ theorem frame_property_of_normalization : RationalModelOfAnalyticData := by
       (rename (Sum.inl ∘ Sum.inl)).toRingHom from RingHom.ext fun p => rename_rename _ _ p] at h
     change (rename (R := ℚ) e).toRingHom _ ∈ J
     rw [h]
-    simpa using hEvalY
+    simpa using hEvalMem13
   · rw [Ideal.mem_comap, mem_prime_iff_vanishes_extended hIndexJ hQ hPQ hWitness hcont hvc hDense2]
     refine forall₂_congr fun τ _ => ?_
     rw [aeval_rename]
-    have hVal2 : (Sum.elim (fun s => extendedThetaFunctions M E s τ) fun y => v y τ) ∘ e =
+    have hCompEq : (Sum.elim (fun s => extendedThetaFunctions M E s τ) fun y => v y τ) ∘ e =
         Sum.elim (fun a => thetaConstant M τ a) fun y =>
           Sum.elim (Sum.elim (fun f τ => thetaFrameDeterminant M τ f) E) v y τ := by
       ext (a | (f | x) | y) <;> rfl
-    rw [hVal2]
+    rw [hCompEq]
   · exact IsIntegrallyClosed.of_equiv
       (Ideal.quotientEquiv J _ (renameEquiv ℚ e).symm.toRingEquiv
         (by rw [Ideal.map_comap_of_equiv]; rfl))
 
-end ArithmeticCore.AbelianHeights2.coefficientRing
+end ArithmeticCore.AbelianHeights2.Growth4

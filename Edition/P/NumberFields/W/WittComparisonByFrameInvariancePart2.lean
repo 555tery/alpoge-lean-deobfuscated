@@ -31,14 +31,14 @@ private theorem standard_matrix_isFrame {ι : Type} [Fintype ι] [DecidableEq ι
   exact (Pi.basisFun (PrimeFieldClosure p) (G.IsPlaneNorm dep)).linearIndependent
 
 theorem frame_comparison_of_standard : frameComparisonOfStandard := by
-  intro hF hU ι _ _ dep n k hι hOneLe hk ε hε hLeOne hHundredLe hc A ρ v₀ σ₀ hA hv₀ hP p _ _ W ζ ξ σ l B _ _ Z w V y hC hDataZ hw
+  intro hF hU ι _ _ dep n k hι hN hk ε hε scaleParam coeffParam hc A ρ v₀ σ₀ hA hv₀ hP p _ _ W ζ ξ σ l B _ _ Z w V y hC hY hw
     hσ hp
   obtain ⟨E, hE, -⟩ := hC.transport (I := Empty) (τ := fun _ => Unit) Z (Matrix.of w) (fun i => i.elim)
-    (fun i => i.elim) hDataZ hw (fun i => i.elim)
-  have hrel := rel_eval_eq_of_val_eval_eq (fun x => hF p W n ζ ξ (σ ^ 2) σ l dep Z w E (standardFrame dep p) x hC hDataZ hw hE
+    (fun i => i.elim) hY hw (fun i => i.elim)
+  have hrel := rel_eval_eq_of_val_eval_eq (fun x => hF p W n ζ ξ (σ ^ 2) σ l dep Z w E (standardFrame dep p) x hC hY hw hE
     (standard_matrix_isFrame dep p))
   have hbase : scaledRelativeMass ξ Z w σ ⟨A, ε, hA, hε⟩ = scaledRelativeMass ξ E (standardFrame dep p) σ ⟨A, ε, hA, hε⟩ := hrel _ _
-  obtain ⟨h1, h2⟩ := hU dep n k hι hOneLe hk ε hε hLeOne hHundredLe hc A ρ v₀ σ₀ hA hv₀ hP p W ζ ξ σ l E y hC hE hσ hp
+  obtain ⟨h1, h2⟩ := hU dep n k hι hN hk ε hε scaleParam coeffParam hc A ρ v₀ σ₀ hA hv₀ hP p W ζ ξ σ l E y hC hE hσ hp
   refine ⟨hbase ▸ h1, fun x x' hx hx' hk' => ?_⟩
   rw [hbase]
   convert h2 x x' hx hx' hk' using 3

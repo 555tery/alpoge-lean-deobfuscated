@@ -18,8 +18,8 @@ theorem is_integral_of_mem_all_valuation_subrings {k K : Type} [Field k] [Field 
     (hx : ∀ O : ValuationSubring K, ContainsConstants k K O → x ∈ O) : IsIntegral k x := by
   by_contra hxR
   have hx' : x ∉ (integralClosure k K).toSubring := hxR
-  obtain ⟨V, hSubset2, hxV⟩ := Subring.exists_le_valuationSubring_of_isIntegrallyClosedIn hx'
-  exact hxV (hx V fun c => hSubset2 (isIntegral_algebraMap (x := c)))
+  obtain ⟨V, hLeV, hxV⟩ := Subring.exists_le_valuationSubring_of_isIntegrallyClosedIn hx'
+  exact hxV (hx V fun c => hLeV (isIntegral_algebraMap (x := c)))
 
 end EverywhereIntegralIsConstant
 

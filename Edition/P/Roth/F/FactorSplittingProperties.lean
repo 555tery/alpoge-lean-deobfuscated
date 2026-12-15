@@ -52,41 +52,41 @@ theorem factor_splitting_properties : factorSplittingProperties := by
     have h := hk l k hl (by exact_mod_cast Int.ofNat_dvd_left.2 h1)
       (by exact_mod_cast Int.ofNat_dvd_left.2 h2)
     exact Int.ofNat_dvd_left.1 (by exact_mod_cast h)
-  have hCProp : leadingDivisorOfY a₀ y m ∣ y.natAbs := filtered_prime_prod_dvd _ _
-  have hCNonneg : leadingDivisorOfY a₀ y m ≠ 0 := filtered_prime_prod_ne_zero _ _
-  have hStd : ∀ q, (leadingDivisorOfY a₀ y m).factorization q =
+  have hDivDvdY : leadingDivisorOfY a₀ y m ∣ y.natAbs := filtered_prime_prod_dvd _ _
+  have hDivNe : leadingDivisorOfY a₀ y m ≠ 0 := filtered_prime_prod_ne_zero _ _
+  have hDivFactorization : ∀ q, (leadingDivisorOfY a₀ y m).factorization q =
       if q ∣ m.natAbs ∧ y.natAbs.factorization q ≤ a₀.natAbs.factorization q
       then y.natAbs.factorization q else 0 := fun q => factorization_filtered_prime_prod _ _ q
-  have h1 : leadingCofactorOfY a₀ y m * leadingDivisorOfY a₀ y m = y.natAbs := Nat.div_mul_cancel hCProp
-  have hU3 : leadingCofactorOfY a₀ y m ≠ 0 := fun h => hY (by rw [← h1, h, zero_mul])
-  have hQuotient : ∀ q, (leadingCofactorOfY a₀ y m).factorization q =
+  have h1 : leadingCofactorOfY a₀ y m * leadingDivisorOfY a₀ y m = y.natAbs := Nat.div_mul_cancel hDivDvdY
+  have hVarNe : leadingCofactorOfY a₀ y m ≠ 0 := fun h => hY (by rw [← h1, h, zero_mul])
+  have hVarFactorization : ∀ q, (leadingCofactorOfY a₀ y m).factorization q =
       if q ∣ m.natAbs ∧ y.natAbs.factorization q ≤ a₀.natAbs.factorization q
       then 0 else y.natAbs.factorization q := by
     intro q
     show (y.natAbs / leadingDivisorOfY a₀ y m).factorization q = _
-    rw [Nat.factorization_div hCProp, Finsupp.tsub_apply, hStd]
+    rw [Nat.factorization_div hDivDvdY, Finsupp.tsub_apply, hDivFactorization]
     split_ifs <;> simp
   have h2 : leadingDivisorOfY a₀ y m ∣ a₀.natAbs := by
-    refine (Nat.factorization_le_iff_dvd hCNonneg hA).1 (Finsupp.le_def.2 fun q => ?_)
-    rw [hStd]
+    refine (Nat.factorization_le_iff_dvd hDivNe hA).1 (Finsupp.le_def.2 fun q => ?_)
+    rw [hDivFactorization]
     split_ifs with h
     · exact h.2
     · exact Nat.zero_le _
   have h3 : coprimePartOfValue a₀ y m ∣ m.natAbs := filtered_prime_prod_dvd _ _
   have hS0 : coprimePartOfValue a₀ y m ≠ 0 := filtered_prime_prod_ne_zero _ _
-  have hSApply : ∀ q, (coprimePartOfValue a₀ y m).factorization q =
+  have hCofactorFact : ∀ q, (coprimePartOfValue a₀ y m).factorization q =
       if ¬ q ∣ leadingCofactorOfY a₀ y m then m.natAbs.factorization q else 0 :=
     fun q => factorization_filtered_prime_prod _ _ q
   have h4 : m.natAbs / coprimePartOfValue a₀ y m ∣ a₀.natAbs := by
     have hD0 : m.natAbs / coprimePartOfValue a₀ y m ≠ 0 :=
       (Nat.div_pos (Nat.le_of_dvd (Nat.pos_of_ne_zero hM) h3) (Nat.pos_of_ne_zero hS0)).ne'
     refine (Nat.factorization_le_iff_dvd hD0 hA).1 (Finsupp.le_def.2 fun q => ?_)
-    rw [Nat.factorization_div h3, Finsupp.tsub_apply, hSApply]
+    rw [Nat.factorization_div h3, Finsupp.tsub_apply, hCofactorFact]
     by_cases hq : q ∣ leadingCofactorOfY a₀ y m
     · rw [if_neg (not_not.2 hq), Nat.sub_zero]
       by_cases hp : q.Prime
-      · have hSizeEstimate := (hp.dvd_iff_one_le_factorization hU3).1 hq
-        rw [hQuotient] at hSizeEstimate
+      · have hSizeEstimate := (hp.dvd_iff_one_le_factorization hVarNe).1 hq
+        rw [hVarFactorization] at hSizeEstimate
         split_ifs at hSizeEstimate with hP
         · omega
         · by_cases hMBound3 : q ∣ m.natAbs
@@ -104,9 +104,9 @@ theorem factor_splitting_properties : factorSplittingProperties := by
     · rw [if_pos hq]
       simp
   have h5 : Nat.Coprime (coprimePartOfValue a₀ y m) (leadingCofactorOfY a₀ y m) := by
-    refine Nat.coprime_of_dvd fun q hq hq2 hSizeEstimate => ?_
-    have h := (hq.dvd_iff_one_le_factorization hS0).1 hq2
-    rw [hSApply] at h
+    refine Nat.coprime_of_dvd fun q hq hqDvdLeft hSizeEstimate => ?_
+    have h := (hq.dvd_iff_one_le_factorization hS0).1 hqDvdLeft
+    rw [hCofactorFact] at h
     rw [if_neg (not_not.2 hSizeEstimate)] at h
     omega
   exact ⟨h1, h2, h3, h4, h5⟩

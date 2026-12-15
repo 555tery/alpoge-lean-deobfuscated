@@ -61,10 +61,10 @@ private theorem shiftOp_sub_pow_polyExpSeq_eq_zero (a : F) (m : ℕ) :
 
 private theorem satisfies_recurrence_of_aeval_zero (N : ℕ) (c : Fin N → ℤ) (s : ℕ → F)
     (h : aeval (shiftOp : Module.End F (ℕ → F))
-      ((recurrencePoly N c).map (Int.castRingHom F)) s = 0) : SatisfiesRecurrence N c s := by
+      ((reverseStateCharacteristicPolynomial N c).map (Int.castRingHom F)) s = 0) : SatisfiesReverseStateRecurrence N c s := by
   intro k
   have hk := congrFun h k
-  simp only [recurrencePoly, Polynomial.map_sub, Polynomial.map_pow, Polynomial.map_X,
+  simp only [reverseStateCharacteristicPolynomial, Polynomial.map_sub, Polynomial.map_pow, Polynomial.map_X,
     Polynomial.map_sum, Polynomial.map_mul, Polynomial.map_C, map_sub, map_pow, aeval_X,
     map_sum, map_mul, aeval_C, LinearMap.sub_apply, LinearMap.sum_apply, Finset.sum_apply,
     Module.End.mul_apply, Module.algebraMap_end_apply, Pi.sub_apply, Pi.smul_apply,

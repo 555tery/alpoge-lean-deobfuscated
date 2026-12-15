@@ -11,7 +11,8 @@ noncomputable section
 
 namespace ArithmeticCore.PlaneOctic2
 
-open NumberField IsDedekindDomain Height Module ArithmeticCore.DiophantineExamples ArithmeticCore.DiophantineExamples.Field ArithmeticCore.PadicCubicGrowth ArithmeticCore.GaussNorm
+open NumberField IsDedekindDomain Height Module ArithmeticCore.DiophantineExamples
+    ArithmeticCore.DiophantineExamples.Field ArithmeticCore.PadicCubicGrowth ArithmeticCore.GaussNorm
 
 namespace quadric_cone_closed
 
@@ -35,7 +36,8 @@ theorem reduce2 {k : Type} [Field k] (σ δ β κ : k) (G : MvPolynomial (Fin 4)
   | add hOneLe11 G2 h1 h2 =>
     obtain ⟨m1, e1, one_le_I_one, h1⟩ := h1
     obtain ⟨rho_inv_mul_rho, e2, three_le_two_pow_I_one, h2⟩ := h2
-    refine ⟨m1 + rho_inv_mul_rho, A β κ ^ rho_inv_mul_rho * e1 + A β κ ^ m1 * e2, A β κ ^ rho_inv_mul_rho * one_le_I_one + A β κ ^ m1 * three_le_two_pow_I_one,
+    refine ⟨m1 + rho_inv_mul_rho, A β κ ^ rho_inv_mul_rho * e1 + A β κ ^ m1 * e2, A β κ ^ rho_inv_mul_rho *
+        one_le_I_one + A β κ ^ m1 * three_le_two_pow_I_one,
       fun L _ _ p q hr => ?_⟩
     have g1 := h1 L p q hr
     have g2 := h2 L p q hr

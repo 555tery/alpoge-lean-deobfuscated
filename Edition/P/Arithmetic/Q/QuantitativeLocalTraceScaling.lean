@@ -36,8 +36,8 @@ private theorem ReducedBasisFamily.local_trace_scaling_of_explicit_bounds (V : R
   have hsBound : (V.X o).size ≤ V.J o := V.size_le o
   have hs : 1 ≤ (V.X o).size := (V.X o).one_le_size
   have hLamBound : ∀ i, V.lam o i ≤ Real.exp (C₀ * V.J o) := fun i => by
-    rw [← Real.log_le_iff_le_exp (V.eventually_lam_pos o i)]
-    have h1 := V.log_lam_le_T o i
+    rw [← Real.log_le_iff_le_exp (V.coeffMem2 o i)]
+    have h1 := V.valuePos o i
     have h2 := le_abs_self (Real.log (V.lam o i))
     have h3 : V.patchState * V.J o ≤ C₀ * V.J o := mul_le_mul_of_nonneg_right hC₀ (by linarith)
     linarith
@@ -47,7 +47,7 @@ private theorem ReducedBasisFamily.local_trace_scaling_of_explicit_bounds (V : R
   set A := ⌈2 * ((4 : ℕ) : ℝ) * C₀ / δ⌉₊ with hA
   have hqPos2 : (0 : ℝ) < q := by exact_mod_cast hqLower
   norm_num at hQGe hQLeExp2 hqEstimate2
-  choose t hScalarCondition hIndexBound15 htv using fun i => exists_element_with_place_sizes (F := (V.X o).F) (V.eventually_lam_pos o i)
+  choose t hScalarCondition hIndexBound15 htv using fun i => exists_element_with_place_sizes (F := (V.X o).F) (V.coeffMem2 o i)
   have hQNonneg : (0 : ℝ) ≤ V.transferCost * ((discr (V.X o).F).natAbs : ℝ) ^ V.transferCost := by positivity
   have hLogQ2 := log_le_of_le_exp hQNonneg (by positivity) (V.transferCost_discr_le_exp o)
   obtain ⟨U, hU3, hNormBound5, hUSpec13⟩ := (V.C o).exists_uniform_matrix_denominator (V.admissible o) hT (V.reduced o)
@@ -73,12 +73,12 @@ private theorem ReducedBasisFamily.local_trace_scaling_of_explicit_bounds (V : R
     have hvAux : ∀ n : ℕ, v ((q : (V.X o).F) ^ n) = (q : ℝ) ^ n := fun n => by
       rw [map_pow, v.map_natCast]
     refine (V.C o).exists_pattern_pivot_bound hT (V.reduced o) hScalarCondition (fun i => (htv i v).1) (fun i => (htv i v).2)
-      (fun i => ?_) (V.eventually_lam_pos o _) ?_
+      (fun i => ?_) (V.coeffMem2 o _) ?_
     · rw [inv_pow, map_inv₀, hvAux, inv_mul_le_iff₀ (pow_pos hqPos2 _), mul_one]
       exact (hLamBound i).trans hProduct
     · rw [map_mul, hvAux, v.map_natCast]
       have hd := hDual _ _ hQNonneg hs (V.transferCost_discr_le_exp o)
-      have hp := V.eventually_lam_pos o ⟨PluricanonicalIndex.four2 s.σ.g s.σ.two_le, pivot⟩
+      have hp := V.coeffMem2 o ⟨PluricanonicalIndex.four2 s.σ.g s.σ.two_le, pivot⟩
       have hE : Real.exp (c₁ * (V.X o).size) * 256 * Real.exp (c' * (V.X o).size) ≤
           Real.exp ((C₀ + c₁ + c' + 7) * (V.X o).size) := by
         calc Real.exp (c₁ * (V.X o).size) * 256 * Real.exp (c' * (V.X o).size)
@@ -115,13 +115,13 @@ private theorem ReducedBasisFamily.local_trace_scaling_of_explicit_bounds (V : R
       rw [Real.exp_add]
       calc (q : ℝ) ^ 8 ≤ 256 * V.lam o ⟨PluricanonicalIndex.four2 s.σ.g s.σ.two_le, pivot⟩ := hQLeExp2
         _ ≤ Real.exp 6 * Real.exp (C₀ * V.J o) := mul_le_mul two_fifty_six_le_exp_six (hLamBound _)
-            (V.eventually_lam_pos o _).le (Real.exp_pos _).le
+            (V.coeffMem2 o _).le (Real.exp_pos _).le
     have := Real.log_le_log (pow_pos hqPos2 8) hAuxBound
     rw [Real.log_pow, Real.log_exp] at this
     push_cast at this
     nlinarith
   · nlinarith
-  · have h1 := V.log_lam_le_T o i
+  · have h1 := V.valuePos o i
     have h3 : V.patchState * V.J o ≤ C₀ * V.J o := mul_le_mul_of_nonneg_right hC₀ (by linarith)
     have := hIndexBound15 i
     nlinarith

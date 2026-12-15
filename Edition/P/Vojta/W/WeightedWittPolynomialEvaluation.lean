@@ -202,7 +202,7 @@ theorem witt_evaluation_bound_of_span_laws : powerSumMembershipStep := by
   obtain ⟨c₄, hc4Pos, hc₄⟩ := hR 1 (1 + M * c₂ + M * (N + 2)) n
   refine ⟨c₄ * k + 1, (N + 2 + 1) * (c₄ * k + 1), relationDegree_le_lift hG hc2Pos hc4Pos,
     Nat.succ_pos _, ?_⟩
-  intro p hp K hK hIndexLeZ η ζ Ω hOmegaPos hKSubset x ε Z a R y hw hx hDataZ hRBound2 hy
+  intro p hp K hK hIndexLeZ η ζ Ω hOmegaPos hKSubset x ε Z a R y hw hx hFibreInterp hRBound hy
   have : CharP Ω p := charP_of_injective_algebraMap (algebraMap K Ω).injective p
   obtain ⟨g, hg⟩ : ∃ g : (WittVector p Ω)[X], g = ∏ i, (X - C (ε i)) := ⟨_, rfl⟩
   have hgm : g.Monic := hg ▸ monic_prod_of_monic _ _ fun i _ => monic_X_sub_C (ε i)
@@ -210,14 +210,14 @@ theorem witt_evaluation_bound_of_span_laws : powerSumMembershipStep := by
     rw [hg, natDegree_prod_of_monic _ _ fun i _ => monic_X_sub_C (ε i)]; simp
   obtain ⟨e, he⟩ : ∃ e : Fin N → Ω, e = fun i => (ε i).coeff 0 := ⟨_, rfl⟩
   obtain ⟨d, hd⟩ : ∃ d : Fin N → Ω, d = fun i => ((derivative g).eval (ε i)).coeff 0 := ⟨_, rfl⟩
-  obtain ⟨v, hWitness⟩ : ∃ v : Fin N → Ω, v = fun i => (lossWeight ε i).coeff 0 := ⟨_, rfl⟩
-  have hVEqDMulE : ∀ i, v i = d i * e i := fun i => by
-    simp only [hWitness, hd, he, lossWeight, ← hg, WittVector.mul_coeff_zero]
-  have hvNe : ∀ i, v i ≠ 0 := fun i => by rw [hWitness]; exact hw i
+  obtain ⟨v, hVDef⟩ : ∃ v : Fin N → Ω, v = fun i => (lossWeight ε i).coeff 0 := ⟨_, rfl⟩
+  have hVMul : ∀ i, v i = d i * e i := fun i => by
+    simp only [hVDef, hd, he, lossWeight, ← hg, WittVector.mul_coeff_zero]
+  have hvNe : ∀ i, v i ≠ 0 := fun i => by rw [hVDef]; exact hw i
   have hdNe : ∀ i, d i ≠ 0 := fun i => by
-    have h := hvNe i; rw [hVEqDMulE i] at h; exact left_ne_zero_of_mul h
+    have h := hvNe i; rw [hVMul i] at h; exact left_ne_zero_of_mul h
   have he0 : ∀ i, e i ≠ 0 := fun i => by
-    have h := hvNe i; rw [hVEqDMulE i] at h; exact right_ne_zero_of_mul h
+    have h := hvNe i; rw [hVMul i] at h; exact right_ne_zero_of_mul h
   obtain ⟨u₀, hu0Def⟩ : ∃ u₀ : Fin N → Ω, u₀ = fun i => (v i)⁻¹ := ⟨_, rfl⟩
   have hvu : v * u₀ = 1 := funext fun i => by
     simp only [Pi.mul_apply, Pi.one_apply, hu0Def]; exact mul_inv_cancel₀ (hvNe i)
@@ -250,7 +250,7 @@ theorem witt_evaluation_bound_of_span_laws : powerSumMembershipStep := by
         (∀ l, WittWeightBound p K n F ((1 : ℕ) : ℝ) (diagonalWittMap (x l))) →
           WittWeightBound p K n F ((N + 1) * 1 : ℕ)
             (((derivative g).map diagonalWittMap).eval (WittVector.teichmuller p e)) :=
-    fun F heBound2 hF => weightedSpanBound_eval hL _ _ (hWittLemma F hF) heBound2 hDegDerivMap
+    fun F hFBound hF => weightedSpanBound_eval hL _ _ (hWittLemma F hF) hFBound hDegDerivMap
   have hCoeffD : (((derivative g).map diagonalWittMap).eval (WittVector.teichmuller p e)).coeff 0 = d :=
     funext fun i => by
       rw [coeff_apply_eq_coeff_proj2, proj_eval_map_diagonal]
@@ -259,36 +259,36 @@ theorem witt_evaluation_bound_of_span_laws : powerSumMembershipStep := by
   have hΛ : (((derivative g).map diagonalWittMap).eval (WittVector.teichmuller p e) *
       WittVector.teichmuller p e).coeff 0 = v := by
     rw [WittVector.mul_coeff_zero, hCoeffD, WittVector.teichmuller_coeff_zero]
-    funext i; exact (hVEqDMulE i).symm
+    funext i; exact (hVMul i).symm
   set F₁ : Option η → WittVector p (Fin N → Ω) :=
     fun o => o.elim (WittVector.teichmuller p e) fun l => diagonalWittMap (x l)
   set F₂ : Option (Option η) → WittVector p (Fin N → Ω) :=
     fun o => o.elim (WittVector.teichmuller p u₀) F₁
-  have hTeichE : WittWeightBound p K n F₁ ((1 : ℕ) : ℝ) (WittVector.teichmuller p e) := weightedSpanBound_generator2 hL none
-  have hDiagonalBound : ∀ l, WittWeightBound p K n F₁ ((1 : ℕ) : ℝ) (diagonalWittMap (x l)) := fun l => weightedSpanBound_generator2 hL (some l)
-  have hTeichU : WittWeightBound p K n F₂ ((1 : ℕ) : ℝ) (WittVector.teichmuller p u₀) := weightedSpanBound_generator2 hL none
+  have hTeichESpan : WittWeightBound p K n F₁ ((1 : ℕ) : ℝ) (WittVector.teichmuller p e) := weightedSpanBound_generator2 hL none
+  have hDiagonalSpan : ∀ l, WittWeightBound p K n F₁ ((1 : ℕ) : ℝ) (diagonalWittMap (x l)) := fun l => weightedSpanBound_generator2 hL (some l)
+  have hTeichUSpan : WittWeightBound p K n F₂ ((1 : ℕ) : ℝ) (WittVector.teichmuller p u₀) := weightedSpanBound_generator2 hL none
   have hTeich : WittWeightBound p K n F₂ ((1 : ℕ) : ℝ) (WittVector.teichmuller p e) :=
     weightedSpanBound_generator2 hL (some none)
   have hDiag : ∀ l, WittWeightBound p K n F₂ ((1 : ℕ) : ℝ) (diagonalWittMap (x l)) :=
     fun l => weightedSpanBound_generator2 hL (some (some l))
   have hv₁ : WittWeightBound p K n F₁ ((N + 2 : ℕ) : ℝ) (WittVector.teichmuller p v) := by
-    have h := weightedSpanBound_teichmuller_coeff_zero (weightedSpanBound_mul hL (hWittLemma3 F₁ hTeichE hDiagonalBound) hTeichE)
+    have h := weightedSpanBound_teichmuller_coeff_zero (weightedSpanBound_mul hL (hWittLemma3 F₁ hTeichESpan hDiagonalSpan) hTeichESpan)
     rw [hΛ] at h
     exact weightedSpanBound_mono2 hL h (by omega)
   set scaledDerivative := ((derivative g).map diagonalWittMap).eval (WittVector.teichmuller p e) *
     WittVector.teichmuller p u₀ with hIndicator
   have hI : WittWeightBound p K n F₂ ((N + 2 : ℕ) : ℝ) scaledDerivative :=
-    weightedSpanBound_mono2 hL (weightedSpanBound_mul hL (hWittLemma3 F₂ hTeich hDiag) hTeichU) (by omega)
+    weightedSpanBound_mono2 hL (weightedSpanBound_mul hL (hWittLemma3 F₂ hTeich hDiag) hTeichUSpan) (by omega)
   have hI0 : scaledDerivative.coeff 0 = fun i => (e i)⁻¹ := by
     rw [hIndicator, WittVector.mul_coeff_zero, hCoeffD, WittVector.teichmuller_coeff_zero]
     funext i
     simp only [Pi.mul_apply, hu0Def]
-    rw [hVEqDMulE i, mul_inv, ← mul_assoc, mul_inv_cancel₀ (hdNe i), one_mul]
+    rw [hVMul i, mul_inv, ← mul_assoc, mul_inv_cancel₀ (hdNe i), one_mul]
   set epsWitt : WittVector p (Fin N → Ω) := WittVector.mk p fun j i => (ε i).coeff j with hEpsDef2
   have hε0 : epsWitt.coeff 0 = e := by rw [hEpsDef2, WittVector.coeff_mk, he]
   have hCoeffEps : (((derivative g).map diagonalWittMap).eval epsWitt).coeff 0 = d := funext fun i => by
     rw [coeff_apply_eq_coeff_proj2, proj_eval_map_diagonal, hEpsDef2, proj_mk_coeff2, hd]
-  have hEpsAux : WittWeightBound p K n F₂ c₂ epsWitt := by
+  have hF2Bound : WittWeightBound p K n F₂ c₂ epsWitt := by
     refine hc₂ p K _ _ F₂ (g.map diagonalWittMap) epsWitt (e * u₀) hDegMap
       (fun m => weightedSpanBound_mono2 hL (hWittLemma2 F₂ hDiag m) (by norm_num)) ?_ ?_ ?_ ?_
     · refine ext_proj fun i => ?_
@@ -297,10 +297,10 @@ theorem witt_evaluation_bound_of_span_laws : powerSumMembershipStep := by
     · rw [derivative_map, hCoeffEps]
       funext i
       simp only [Pi.mul_apply, Pi.one_apply, hu0Def]
-      rw [hVEqDMulE i, mul_inv, mul_comm (d i)⁻¹, ← mul_assoc, mul_inv_cancel₀ (he0 i), one_mul,
+      rw [hVMul i, mul_inv, mul_comm (d i)⁻¹, ← mul_assoc, mul_inv_cancel₀ (he0 i), one_mul,
         inv_mul_cancel₀ (hdNe i)]
     · rw [hε0]; exact weightedSpanBound_mono2 hL hTeich (by norm_num)
-    · rw [map_mul]; exact weightedSpanBound_mono2 hL (weightedSpanBound_mul hL hTeich hTeichU) (by norm_num)
+    · rw [map_mul]; exact weightedSpanBound_mono2 hL (weightedSpanBound_mul hL hTeich hTeichUSpan) (by norm_num)
   set zWitt : ζ → WittVector p (Fin N → Ω) := fun w => WittVector.mk p fun j i => (Z i w).coeff j
     with hZAux4
   have hZPos : ∀ w, (∑ j : Fin (M + 1), diagonalWittMap (x (a w j)) * scaledDerivative ^ (j : ℕ)).coeff 0 = (zWitt w).coeff 0 :=
@@ -308,15 +308,15 @@ theorem witt_evaluation_bound_of_span_laws : powerSumMembershipStep := by
       funext i
       rw [coeff_zero_sum_diagonal_mul_pow, hI0]
       simp only [hZAux4, WittVector.coeff_mk, he]
-      have hz := congrArg WittVector.constantCoeff (hDataZ i w)
+      have hz := congrArg WittVector.constantCoeff (hFibreInterp i w)
       simp only [map_mul, map_pow, map_sum, constantCoeff_eq_coeff_zero2] at hz
       exact sum_inv_pow_eq_of_mul_pow_eq _ (by simpa [he] using he0 i) hz
   have hZc : ∀ w, WittWeightBound p K n F₂ c₄ (zWitt w) := fun w => by
-    have hA : WittWeightBound p K n F₂ (M * c₂ : ℕ) (epsWitt ^ M) := weightedSpanBound_pow hL hEpsAux M
+    have hA : WittWeightBound p K n F₂ (M * c₂ : ℕ) (epsWitt ^ M) := weightedSpanBound_pow hL hF2Bound M
     have hB : WittWeightBound p K n F₂ (1 + M * c₂ : ℕ)
         (-(∑ j : Fin (M + 1), diagonalWittMap (x (a w j)) * epsWitt ^ (M - j))) :=
       weightedSpanBound_neg2 hL (weightedSpanBound_sum2 hL _ _ fun j _ => weightedSpanBound_mono2 hL
-        (weightedSpanBound_mul hL (hDiag _) (weightedSpanBound_pow hL hEpsAux (M - j)))
+        (weightedSpanBound_mul hL (hDiag _) (weightedSpanBound_pow hL hF2Bound (M - j)))
         (Nat.add_le_add_left (Nat.mul_le_mul_right _ (Nat.sub_le _ _)) _))
     have hΨ : WittWeightBound p K n F₂ (1 + M * (N + 2) : ℕ)
         (∑ j : Fin (M + 1), diagonalWittMap (x (a w j)) * scaledDerivative ^ (j : ℕ)) :=
@@ -338,7 +338,7 @@ theorem witt_evaluation_bound_of_span_laws : powerSumMembershipStep := by
       rw [eval_add, eval_mul, eval_C, eval_X, eval_C]
       simp only [map_add, map_mul, map_pow, map_neg, map_sum, map_zero, hEpsDef2, hZAux4, proj_mk_coeff2,
         proj_diagonalWittMap]
-      rw [hDataZ i w, add_neg_cancel]
+      rw [hFibreInterp i w, add_neg_cancel]
     · simp only [derivative_add, derivative_C_mul_X, derivative_C, add_zero, eval_C]
       rw [coeff_zero_pow7, coeff_zero_pow7, hI0, hε0, ← mul_pow]
       have h1 : (fun i => (e i)⁻¹) * e = 1 := funext fun i => inv_mul_cancel₀ (he0 i)
@@ -354,7 +354,7 @@ theorem witt_evaluation_bound_of_span_laws : powerSumMembershipStep := by
     rw [← AlgHom.comp_apply, MvPolynomial.comp_aeval]
     congr 1
   have hmem : (fun _ => y : Fin N → Ω) ∈ evalSpace p K n F₂ ((c₄ * k + 1 : ℕ) : ℝ) := by
-    have h := (hL p K n _ _ F₂).2.2.2.2.2.2.2 ζ zWitt c₄ k hZc (Submodule.mem_map_of_mem hRBound2)
+    have h := (hL p K n _ _ F₂).2.2.2.2.2.2.2 ζ zWitt c₄ k hZc (Submodule.mem_map_of_mem hRBound)
     rw [AlgHom.toLinearMap_apply, hEvalEqConstY] at h
     exact (hL p K n _ _ F₂).1 (by push_cast; linarith) h
   have hWittEstimate := clearInverseWeight_holds p K n (Option η) (Fin N → Ω) F₁ v u₀ (N + 2) (c₄ * k + 1) hn hvu hv₁ _
@@ -368,7 +368,7 @@ theorem witt_evaluation_bound_of_span_laws : powerSumMembershipStep := by
     rw [h, coeff_map, hl, constantCoeff_eq_coeff_zero2]
   have hfin := root_sum_mem_evaluatedFiltration p K n N η Ω x e _ hn hCoeffRep _ hWittEstimate
   have h1 : (∑ i, lossWeight ε i ^ (c₄ * k + 1)).coeff 0 = ∑ i, v i ^ (c₄ * k + 1) := by
-    rw [← constantCoeff_eq_coeff_zero2, map_sum]; simp only [map_pow, constantCoeff_eq_coeff_zero2, hWitness]
+    rw [← constantCoeff_eq_coeff_zero2, map_sum]; simp only [map_pow, constantCoeff_eq_coeff_zero2, hVDef]
   have key : (∑ i, lossWeight ε i ^ (c₄ * k + 1)).coeff 0 ^ p ^ (n - 1) * y =
       ∑ i, (v ^ ((c₄ * k + 1) * p ^ (n - 1)) * fun _ => y : Fin N → Ω) i := by
     rw [h1, sum_pow_char_pow (p := p), Finset.sum_mul]

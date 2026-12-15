@@ -7,7 +7,7 @@ import P.Arithmetic.F.FrameApproximationScaleData
 
 open scoped NNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.E.ScaleApproximation.Setup2
+namespace ArithmeticCore.E.scaleParams.Setup2
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly MetricCone
 
 theorem additive_degree_error_bound (t X Y J c L : ℝ) (t1 : 1 ≤ t) (hX : 4 * t ^ 19 ≤ X) (hYNonneg : 0 ≤ Y) (hY : Y ≤ J)
@@ -48,7 +48,7 @@ theorem reduction_error_bound (t L : ℝ) (k : ℕ) (hTwentyLe : 20 ≤ t) (hk :
 
 theorem good_system_assembly : FrobeniusDataReduction := by
   intro hAdmissible hL2 hC fibreInterpInt hK A d n W 𝔖 h𝔖 hc
-  have hB := W.hGrowth3
+  have hB := W.special_linear
   have hTwentyLe : (20 : ℝ) ≤ W.t := by
     have h := hB.t_lower_bound.2.1
     have : (0 : ℝ) ≤ n := Nat.cast_nonneg n
@@ -82,7 +82,7 @@ theorem good_system_assembly : FrobeniusDataReduction := by
       exact ⟨y, B, fun _ => h⟩
     · obtain ⟨y, B, -⟩ := hL2 W j (W.t ^ 2) le_rfl hT2Le2J
       exact ⟨y, B, fun h => absurd h hz⟩
-  choose y B hyMem using F
+  choose y B hProps4 using F
   set Ball : Finset Nat.Primes := 𝔖.biUnion fun z => Finset.univ.biUnion fun j : Fin n =>
       B z j with hBSpec
   have hBallCard : (Ball.card : ℝ) ≤ (primeDivisors W.J : ℝ) / 50 + W.J ^ 5 := by
@@ -91,7 +91,7 @@ theorem good_system_assembly : FrobeniusDataReduction := by
       Finset.card_biUnion_le.trans (Finset.sum_le_sum fun z _ => Finset.card_biUnion_le)
     have h2 : (((∑ z ∈ 𝔖, ∑ j : Fin n, (B z j).card : ℕ)) : ℝ) ≤ ∑ z ∈ 𝔖, ∑ _j : Fin n, X := by
       push_cast
-      exact Finset.sum_le_sum fun z hz => Finset.sum_le_sum fun j _ => (hyMem z j (h𝔖 z hz)).2.2.2.1
+      exact Finset.sum_le_sum fun z hz => Finset.sum_le_sum fun j _ => (hProps4 z j (h𝔖 z hz)).2.2.2.1
     have h3 : (∑ z ∈ 𝔖, ∑ _j : Fin n, X) = (𝔖.card : ℝ) * n * X := by
       simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
       ring
@@ -125,14 +125,14 @@ theorem good_system_assembly : FrobeniusDataReduction := by
     hA := W.hA
     W := primeInterval W.J \ Ball
     pmin := ⌈W.J ^ 10⌉₊
-    linearTerm := 11 * W.t
+    logP2 := 11 * W.t
     hP := fun P hP => ⟨(hAdmSpec P (hsub P hP)).2.2.1,
-        (hAdmSpec P (hsub P hP)).2.2.2.trans (by linarith [hB.log_two_le])⟩
+        (hAdmSpec P (hsub P hP)).2.2.2.trans (by linarith [hB.hLogLe46])⟩
     lam := (ceilLogPow W.b W.t : ℝ≥0)
     κ := ackermannBound2 W.t W.Λ
     κ₁ := linearBudget W.t W.Λ
     κ' := CoordinateModels.intervalFirstMomentSum (etaOfScale W.t) W.Λ
-    hKappaNonneg := le_trans (by positivity) hKW.1
+    kappa_nonneg3 := le_trans (by positivity) hKW.1
     firstStandardForm := W.gramScale
     ζ := W.ζ
     ζ' := W.ζ'
@@ -152,25 +152,25 @@ theorem good_system_assembly : FrobeniusDataReduction := by
     sqLe := fun z hz => le_trans (pow_nonneg t0 2) (h𝔖 z hz).1
     rhoLeft := W.integerStepBound
     hL := W.sqrtSlack
-    errorRate := W.certificateErrorBound
+    bounds_spec := W.certificateErrorBound
     eL := W.approxErrorBound
-    piImage := W.J⁻¹ ^ 4
+    scale25 := W.J⁻¹ ^ 4
     lift := y
-    hSizesSpec := by
+    lift_spec3 := by
       intro z hz j
-      obtain ⟨h1, h2, h3, -, h5⟩ := hyMem z j (h𝔖 z hz)
+      obtain ⟨h1, h2, h3, -, h5⟩ := hProps4 z j (h𝔖 z hz)
       refine ⟨h1, h2, h3, fun P hP => h5 P (hsub P hP) fun hMem => (Finset.mem_sdiff.1 hP).2 ?_⟩
       exact Finset.mem_biUnion.2 ⟨z, hz, Finset.mem_biUnion.2 ⟨j, Finset.mem_univ _, hMem⟩⟩
     depth5 := ⌊W.J ^ (1 / 4 : ℝ)⌋₊
     Db := W.J ^ 3
     η := W.J⁻¹ ^ 2
     one_le := Nat.le_floor (by rw [Nat.cast_one]; exact Real.one_le_rpow hJ1 (by norm_num))
-    etaPos := pow_pos (inv_pos.2 hJPos) 2 }, ?_, rfl, rfl, rfl, rfl⟩
+    inv_sq_pos := pow_pos (inv_pos.2 hJPos) 2 }, ?_, rfl, rfl, rfl, rfl⟩
   refine
     { card := hcard
       joinShiftedUnit := fun P hP => ⟨(hAdmSpec P (hsub P hP)).1, (hAdmSpec P (hsub P hP)).2.1⟩
       pmin := Nat.le_ceil _
-      linearTerm := rfl
+      logP2 := rfl
       c₀ := hB.t_lower_bound.2.2
       lam := ?_
       ackermannBound2 := ?_
@@ -178,9 +178,9 @@ theorem good_system_assembly : FrobeniusDataReduction := by
       rhoRight2 := ?_
       rhoLeft := Nat.floor_le (pow_nonneg t0 _)
       hL := rfl
-      errorRate := ?_
+      bounds_spec := ?_
       eL := ?_
-      piImage := ⟨by positivity, le_rfl⟩
+      scale25 := ⟨by positivity, le_rfl⟩
       sizes := h𝔖
       depth5 := rfl
       Db := rfl
@@ -227,7 +227,7 @@ theorem good_system_assembly : FrobeniusDataReduction := by
         _ = W.t ^ 32 := by ring
         _ ≤ W.J := h32
     exact additive_degree_error_bound W.t (W.t ^ W.b) (W.t ^ W.C) W.J W.c₀ _ t1 hX
-        (pow_nonneg t0 _) hB.hTPowCLeJ hEightT31LeJ c0 hB.t_lower_bound.2.2 hTbLeCeil
+        (pow_nonneg t0 _) hB.t_pow_c_le hEightT31LeJ c0 hB.t_lower_bound.2.2 hTbLeCeil
   · show W.approxErrorBound ≤ ((ceilLogPow W.b W.t : ℝ≥0) : ℝ) * (4 / W.t ^ 3 + 1 / W.t ^ 5)
     rw [hl]
     unfold Setup2.approxErrorBound
@@ -236,4 +236,4 @@ theorem good_system_assembly : FrobeniusDataReduction := by
     rw [← pow_add, Nat.sub_add_cancel hFiveLeB]
     exact hTbLeCeil
 
-end ArithmeticCore.E.ScaleApproximation.Setup2
+end ArithmeticCore.E.scaleParams.Setup2

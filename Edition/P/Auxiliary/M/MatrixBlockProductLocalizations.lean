@@ -19,7 +19,8 @@ theorem loc_matrixBlock_of_encoding (n : ∀ i, (∀ l, (c i).X l) → ∀ l, e.
     (hT : ∀ ω x, e.T ω x = ∑ y, ratIndicator (x = n ω.1 y) * (c ω.1).T ω.2 y) (hw : ∀ i y, e.UpperStack (n i y) ≤ (c i).UpperStack y)
     (g : (Σ i, (c i).L) → e.L) (hd : ∀ q, e.d (g q) = (c q.1).d q.2) (r : ∀ q, (c q.1).X q.2 → e.X (g q))
     (hr : ∀ i y l, n i y (g ⟨i, l⟩) = r ⟨i, l⟩ (y l)) (shiftedVertexProduct : ∀ l, ι → e.X l)
-    (hbl : ∀ l, e.d l = 0 ∨ ∀ i j, shiftedVertexProduct l i = shiftedVertexProduct l j) (hn : ∀ i y l, (∀ l', g ⟨i, l'⟩ ≠ l) → n i y l = shiftedVertexProduct l i) :
+    (hbl : ∀ l, e.d l = 0 ∨ ∀ i j, shiftedVertexProduct l i = shiftedVertexProduct l j) (hn : ∀ i y l, (∀ l',
+        g ⟨i, l'⟩ ≠ l) → n i y l = shiftedVertexProduct l i) :
     e.Loc (matrixBlock c) := by
   refine Loc.of_matrix_block_relations n hT hw (J := (Σ i, (c i).L) ⊕ e.L) (Sum.elim (fun q => e.d (g q)) e.d)
     (Sum.elim (fun q x x' => ∀ v, x' (some q) = some v → x (g q) = r q v)
@@ -117,14 +118,17 @@ private theorem blockProduct_tensor_eq_sum (ω x) : (blockProduct2 a a').T ω x 
   · rintro rfl
     exact ⟨rfl, rfl⟩
 
-private theorem upperStack_blockProduct_copy (p y) : (blockProduct2 a a').UpperStack (copyProductIndex a a' p y) = ((a p.1).mul (a' p.2)).UpperStack y :=
-  (upper_stack_mul (matrixBlock a) (matrixBlock a') _).trans ((congrArg₂ (· + ·) (upper_stack_copy_index _) (upper_stack_copy_index _)).trans (upper_stack_mul ..).symm)
+private theorem upperStack_blockProduct_copy (p y) : (blockProduct2 a a').UpperStack (copyProductIndex a a' p y) =
+    ((a p.1).mul (a' p.2)).UpperStack y :=
+  (upper_stack_mul (matrixBlock a) (matrixBlock a') _).trans ((congrArg₂ (· + ·) (upper_stack_copy_index _)
+      (upper_stack_copy_index _)).trans (upper_stack_mul ..).symm)
 
 private theorem blockProduct_label_eq (q) : (blockProduct2 a a').d (blockProductLabel a a' q) = ((a q.1.1).mul (a' q.1.2)).d q.2 := by
   rcases q with ⟨p, l | l⟩ <;> rfl
 
 theorem blockProduct_loc_matrixBlock : (blockProduct2 a a').Loc (matrixBlock fun p : ι × ι' => (a p.1).mul (a' p.2)) := by
-  refine loc_matrixBlock_of_encoding (copyProductIndex a a') (blockProduct_tensor_eq_sum a a') (fun p y => (upperStack_blockProduct_copy a a' p y).le) (blockProductLabel a a')
+  refine loc_matrixBlock_of_encoding (copyProductIndex a a') (blockProduct_tensor_eq_sum a a') (fun p y =>
+      (upperStack_blockProduct_copy a a' p y).le) (blockProductLabel a a')
     (blockProduct_label_eq a a') (fun | ⟨_, .inl _⟩ => some | ⟨_, .inr _⟩ => some) ?_
     (fun | .inl none => Prod.fst | .inr none => Prod.snd | .inl (some _) => fun _ => none
          | .inr (some _) => fun _ => none) ?_ ?_
@@ -140,7 +144,8 @@ theorem blockProduct_loc_matrixBlock : (blockProduct2 a a').Loc (matrixBlock fun
 
 theorem matrixBlock_loc_blockProduct_step : (matrixBlock fun p : ι × ι' => (a p.1).mul (a' p.2)).Loc
     ((blockProduct2 a a').component2 id Prod.fst (blockProduct2 a a').d) := by
-  refine matrixBlock_loc_step_of_decoding (copyProductIndex a a') (blockProduct_tensor_eq_sum a a') (fun p y => (upperStack_blockProduct_copy a a' p y).ge) (blockProductLabel a a')
+  refine matrixBlock_loc_step_of_decoding (copyProductIndex a a') (blockProduct_tensor_eq_sum a a') (fun p y =>
+      (upperStack_blockProduct_copy a a' p y).ge) (blockProductLabel a a')
     (blockProduct_label_eq a a') (fun | ⟨_, .inl _⟩ => id | ⟨_, .inr _⟩ => id) ?_ (l₀ := .inl none) rfl
   rintro p y (l | l)
   exacts [copy_index_same _ l, copy_index_same _ l]
@@ -166,13 +171,15 @@ omit [DecidableEq P] in
 private theorem blockStack_tensor_eq_sum (ω : (P → ι) × (P → A)) (x) : (blockStack a P).T ω x =
     ∑ y, ratIndicator (x = blockStackCopy a ω.1 y) * (Compatibility.stack fun p => a (ω.1 p)).T ω.2 y := by
   classical
-  refine (prod_congr rfl fun p _ => matrix_block_tensor_expansion a (ω.1 p, ω.2 p) fun l => x ⟨p, l⟩).trans ((Fintype.prod_sum _).trans ?_)
+  refine (prod_congr rfl fun p _ => matrix_block_tensor_expansion a (ω.1 p, ω.2 p) fun l => x ⟨p,
+      l⟩).trans ((Fintype.prod_sum _).trans ?_)
   refine Eq.symm (Fintype.sum_equiv (M := ℚ) (Equiv.piCurry fun p => (a (ω.1 p)).X) _ _ fun y => ?_)
   refine Eq.symm (prod_mul_distrib.trans (congrArg (· * _) ((rat_indicator_forall _).symm.trans (congrArg ratIndicator ?_))))
   exact propext ⟨fun h => funext fun l => congrFun (h l.1) l.2, fun h p => h ▸ rfl⟩
 
 omit [DecidableEq P] in
-private theorem upperStack_blockStack_copy (f : P → ι) (y) : (blockStack a P).UpperStack (blockStackCopy a f y) = (Compatibility.stack fun p => a (f p)).UpperStack y :=
+private theorem upperStack_blockStack_copy (f : P → ι) (y) : (blockStack a P).UpperStack (blockStackCopy a f y) =
+    (Compatibility.stack fun p => a (f p)).UpperStack y :=
   (upper_stack_stack (fun _ : P => matrixBlock a) (blockStackCopy a f y)).trans
     ((sum_congr rfl fun p _ => upper_stack_copy_index fun l' => y ⟨p, l'⟩).trans (upper_stack_stack (fun p => a (f p)) y).symm)
 

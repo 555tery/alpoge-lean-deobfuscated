@@ -16,7 +16,7 @@ theorem computable_list_foldl3 {α β σ : Type*} [Primcodable α] [Primcodable 
     Computable fun a => (f a).foldl (fun s b => h a (s, b)) (g a) := by
   let step : α → List β × σ → List β × σ := fun a p =>
     (p.1.tail, Option.casesOn (motive := fun _ => σ) p.1.head? p.2 fun b => h a (p.2, b))
-  have hStep17 : Computable₂ step := by
+  have hStepComputable : Computable₂ step := by
     refine Computable.pair (Primrec.list_tail.to_comp.comp (Computable.fst.comp Computable.snd)) ?_
     exact Computable.option_casesOn
       (Primrec.list_head?.to_comp.comp (Computable.fst.comp Computable.snd))
@@ -25,7 +25,7 @@ theorem computable_list_foldl3 {α β σ : Type*} [Primcodable α] [Primcodable 
         (Computable.pair (Computable.snd.comp (Computable.snd.comp Computable.fst))
           Computable.snd))
   have hh' : Computable₂ fun (a : α) (q : ℕ × (List β × σ)) => step a q.2 :=
-    hStep17.comp Computable.fst (Computable.snd.comp Computable.snd)
+    hStepComputable.comp Computable.fst (Computable.snd.comp Computable.snd)
   have hrec := Computable.nat_rec (Primrec.list_length.to_comp.comp hf) (hf.pair hg) hh'
   refine (Computable.snd.comp hrec).of_eq fun a => ?_
   have key : ∀ (k : ℕ) (x : List β × σ),
@@ -102,11 +102,11 @@ theorem primrec_list_zip2 {β γ : Type*} [Primcodable β] [Primcodable γ] [Inh
     simp [List.getElem_zip, lt_min_iff.1 h₁]
 
 theorem computable_list_count : Computable₂ (fun (a : ℕ) (l : List ℕ) => l.count a) := by
-  have hStep17 : Computable₂ fun (a : ℕ × List ℕ) (q : ℕ × ℕ) => q.1 + bif q.2 == a.1 then 1 else 0 :=
+  have hStepComputable : Computable₂ fun (a : ℕ × List ℕ) (q : ℕ × ℕ) => q.1 + bif q.2 == a.1 then 1 else 0 :=
     Primrec.nat_add.to_comp.comp (Computable.fst.comp Computable.snd)
       (Computable.cond (Primrec.beq.to_comp.comp (Computable.snd.comp Computable.snd)
         (Computable.fst.comp Computable.fst)) (Computable.const 1) (Computable.const 0))
-  have h := computable_list_foldl3 Computable.snd (Computable.const 0) hStep17
+  have h := computable_list_foldl3 Computable.snd (Computable.const 0) hStepComputable
   refine h.of_eq fun a => ?_
   have key : ∀ (l : List ℕ) (c : ℕ),
       l.foldl (fun s b => s + bif b == a.1 then 1 else 0) c = c + l.count a.1 := by

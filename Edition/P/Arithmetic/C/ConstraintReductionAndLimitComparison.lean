@@ -144,9 +144,9 @@ theorem eventually_rel_eval_sub_reduction_le {X : ExponentVector} {R : GrowthSca
     ∀ᶠ p in R.indexedPrimeFilter, |ValuedLattice.rel (W.eval s Y q.1) (W.eval s Y q.2) -
       ValuedLattice.rel (evalConstraintExpr s (W.ζ p) (W.E p) (W.σ p) (fun v l => Y v l p.1) q.1)
         (evalConstraintExpr s (W.ζ p) (W.E p) (W.σ p) (fun v l => Y v l p.1) q.2)| ≤ δ := by
-  have hReductionBound := W.red (q.1.compose_sum fun a => InfiniteDepthScaling.S dep s (mapConstraint Y a)) (q.2.compose_sum fun a => InfiniteDepthScaling.S dep s (mapConstraint Y a))
+  have hEventually30 := W.red (q.1.compose_sum fun a => InfiniteDepthScaling.S dep s (mapConstraint Y a)) (q.2.compose_sum fun a => InfiniteDepthScaling.S dep s (mapConstraint Y a))
     (hq.1.compose_sum fun _ ha => constraint_atoms_bounded_nonzero s hd h0 hY ha) (hq.2.compose_sum fun _ ha => constraint_atoms_bounded_nonzero s hd h0 hY ha)
-  filter_upwards [Metric.tendsto_nhds.1 hReductionBound δ hδ] with p hp
+  filter_upwards [Metric.tendsto_nhds.1 hEventually30 δ hδ] with p hp
   rw [map_expanded_constraints s _ (crtSplit_zero _ _), map_expanded_constraints s _ (crtSplit_zero _ _), Real.dist_eq, abs_sub_comm] at hp
   exact hp.le
 
@@ -154,16 +154,16 @@ end ConstraintReduction
 
 open ConstraintReduction in
 theorem limit_comparison_of_stage_comparison (X : ExponentVector) : LimitComparisonOfStageComparison X := by
-  intro hD R ι _ _ dep τ W k V Y 𝒲 η hNonzero hOneLe hτ hY hGValid hη
-  have hd : ∀ l, 0 < dep l := fun l => (hOneLe l).1
+  intro hD R ι _ _ dep τ W k V Y 𝒲 η hNonzero hKCondition hτ hY hFamilyCondition hη
+  have hd : ∀ l, 0 < dep l := fun l => (hKCondition l).1
   have h0 : Admissible3 R τ 0 := zero_has_log_budget_below hτ
-  obtain ⟨s, v₀, σ₀, hv₀, hLabelEstimate⟩ := hD dep R.n k 𝒲 (η / 2) hNonzero hOneLe hGValid (half_pos hη)
+  obtain ⟨s, v₀, σ₀, hv₀, hSigmaSpec⟩ := hD dep R.n k 𝒲 (η / 2) hNonzero hKCondition hFamilyCondition (half_pos hη)
   refine ⟨s, ?_⟩
-  have hReductionBound := (eventually_all_finite 𝒲.finite_toSet).2 fun q hq =>
-    eventually_rel_eval_sub_reduction_le W s hd h0 hY (hGValid q hq) (mul_pos (half_pos hη) hv₀)
-  filter_upwards [hReductionBound, W.ex, W.hundred_le_lam.eventually_ge_atTop σ₀, W.small 1] with p hp hex hEventually17 hUpper
-  obtain ⟨hℓ, hApprox2⟩ := hLabelEstimate p.2 (W.W p.2) (W.ζ p) (W.σ p) (W.E p) (fun v l => Y v l p.1) hex.1 hex.2 hEventually17
-    (by simpa using hUpper)
+  have hEventually30 := (eventually_all_finite 𝒲.finite_toSet).2 fun q hq =>
+    eventually_rel_eval_sub_reduction_le W s hd h0 hY (hFamilyCondition q hq) (mul_pos (half_pos hη) hv₀)
+  filter_upwards [hEventually30, W.ex, W.hundred_le_lam.eventually_ge_atTop σ₀, W.small 1] with p hp hex hEventually17 hLogPowLe4
+  obtain ⟨hℓ, hLocalConclusion⟩ := hSigmaSpec p.2 (W.W p.2) (W.ζ p) (W.σ p) (W.E p) (fun v l => Y v l p.1) hex.1 hex.2 hEventually17
+    (by simpa using hLogPowLe4)
   refine ⟨_, hv₀.trans_le hℓ, fun q hq => ?_⟩
-  refine (abs_sub_le _ _ _).trans ((add_le_add (hp q hq) (hApprox2 q hq)).trans ?_)
+  refine (abs_sub_le _ _ _).trans ((add_le_add (hp q hq) (hLocalConclusion q hq)).trans ?_)
   nlinarith [mul_le_mul_of_nonneg_left hℓ (half_pos hη).le]

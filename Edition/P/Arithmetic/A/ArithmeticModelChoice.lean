@@ -16,7 +16,7 @@ theorem arithmetic_model_choice : LocalAgreementReduction2 := by
   classical
   rintro exists_uniform_multiplier_of_lifts arch F _ _ σ _ _ r r' s K k D W l' 𝓛 c₀ ε x V A ν J Λ hr hK hk hLD hOpenAux2 hl hApprox
       ⟨-, -, m, m0, hΛ, hB, hB'⟩ hIndexJ hH
-    ⟨S, o, o', hZeroMem2, hG, ho⟩ z
+    ⟨S, o, o', hZero30, hG, ho⟩ z
   choose B hB using hB
   choose B' hB' using hB'
   have x0 := hApprox.ne_zero
@@ -288,7 +288,7 @@ theorem arithmetic_model_choice : LocalAgreementReduction2 := by
     ← Finset.mul_sum, ← Finset.sum_mul, ← Nat.cast_sum, InfinitePlace.sum_mult_eq] at hInfSum
   simp only [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_ite_mem,
       Finset.inter_eq_right.2 s₇,
-    ← Finset.sum_subset s₆ fun w _ h => hZeroMem2 w h] at hFinSum
+    ← Finset.sum_subset s₆ fun w _ h => hZero30 w h] at hFinSum
   have h₁ : 2 * (K * (D - l') + 4 * (K + 1) ^ 2) * J ≤ l' * (J / k) := by
     have : (2 * k * (K * (D - l') + 4 * (K + 1) ^ 2) : ℝ) ≤ l' := by
       rw [← Nat.cast_sub hLD]; exact_mod_cast hl

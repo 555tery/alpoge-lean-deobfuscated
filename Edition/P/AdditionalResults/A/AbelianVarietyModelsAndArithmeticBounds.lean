@@ -34,9 +34,9 @@ abbrev RationalPoint2 {F : Type} [Field F] (A : AbelianVariety2 F) (i : F →+* 
 
 variable (A : AbelianVariety2 K)
 
-noncomputable def dim2 : ℕ := ((topologicalKrullDim A.X.left).unbotD 0).toNat
+noncomputable def dimension7 : ℕ := ((topologicalKrullDim A.X.left).unbotD 0).toNat
 
-def GoodReduction3 [NumberField K] (w : HeightOneSpectrum (𝓞 K)) : Prop :=
+def HasGoodReductionAt7 [NumberField K] (w : HeightOneSpectrum (𝓞 K)) : Prop :=
   ∃ G : Grp (Over _), IsProper G.X.hom ∧ Smooth G.X.hom ∧ GeometricallyConnected G.X.hom ∧
     Nonempty (A.toGrp ≅
       (Over.pullback (specMap2 (w.valuation K).valuationSubring.subtype)).mapGrp.obj G)
@@ -48,8 +48,8 @@ def InertiaFixesPrimeToResidueTorsion (w : HeightOneSpectrum (𝓞 K)) : Prop :=
     (n : 𝓞 K) ∉ w.asIdeal →
     P ^ n = 1 → specMap2 (s : Algebraic2 →+* Algebraic2) ≫ P.left = P.left
 
-def GoodReductionAwayFrom [NumberField K] (b : ℕ) (δ : 𝓞 K) : Prop :=
-  A.dim2 ≤ b ∧ ∀ w, δ ∉ w.asIdeal → A.GoodReduction3 w
+def HasGoodReductionAwayFrom [NumberField K] (b : ℕ) (δ : 𝓞 K) : Prop :=
+  A.dimension7 ≤ b ∧ ∀ w, δ ∉ w.asIdeal → A.HasGoodReductionAt7 w
 
 structure importedCharts (m : ℕ) where
   domain : Fin m → A.X.left.Opens
@@ -71,11 +71,11 @@ def importedCharts.RepresentsPoint {A : AbelianVariety2 K} (c : A.importedCharts
     (y : Fin m → Algebraic2) : Prop :=
   ∃ j, ⊤ ≤ P.left ⁻¹ᵁ c.domain j ∧ IsUnit (y j) ∧ ∀ i, y i = y j * value2 P.left _ (c.ratio j i)
 
-def TangentRealization (o : Fin m → Algebraic2) (Z : Set (Fin m → Algebraic2)) : Prop :=
+def IsChartedLocus (o : Fin m → Algebraic2) (Z : Set (Fin m → Algebraic2)) : Prop :=
   ∃ c : A.importedCharts m, c.RepresentsPoint 1 o ∧ ∀ y, (∃ P, c.RepresentsPoint P y) ↔ y ≠ 0 ∧ y ∈ Z
 
-def PeriodLatticeRealization2 (σ : K →+* ℂ) (Λ : AddSubgroup (Fin A.dim2 → ℂ)) : Prop :=
-  ∃ (u : _ →+ Additive (A.RationalPoint2 σ)) (U : _) (t : Fin A.dim2 → Γ(A.X.left, U)), u.ker = Λ ∧
+def PeriodLatticeRealization2 (σ : K →+* ℂ) (Λ : AddSubgroup (Fin A.dimension7 → ℂ)) : Prop :=
+  ∃ (u : _ →+ Additive (A.RationalPoint2 σ)) (U : _) (t : Fin A.dimension7 → Γ(A.X.left, U)), u.ker = Λ ∧
     Function.Surjective u ∧
     (∀ V s, IsOpen {z | ⊤ ≤ (u z).toMul.left ⁻¹ᵁ V} ∧
       DifferentiableOn ℂ (fun z => value2 (u z).toMul.left V s) {z | ⊤ ≤ (u z).toMul.left ⁻¹ᵁ V}) ∧
@@ -89,11 +89,11 @@ def sourceSiegel (g : ℕ) : Type := {Ω : Matrix (Fin g) (Fin g) ℂ // Ω.IsSy
 def periodLattice3 (Ω : sourceSiegel g) : Set (Fin g → ℂ) :=
   .range fun n : Fin g ⊕ Fin g → ℤ => fromCols Ω.1 1 *ᵥ fun j => (n j : ℂ)
 
-def IsSiegelLatticeEmbedding (Λ : AddSubgroup (Fin g → ℂ)) (Ω : sourceSiegel h) : Prop := ∃ (N : Matrix (Fin h) (Fin g) ℂ)
+def IsPeriodRetract2 (Λ : AddSubgroup (Fin g → ℂ)) (Ω : sourceSiegel h) : Prop := ∃ (N : Matrix (Fin h) (Fin g) ℂ)
   (Q : Matrix (Fin g) (Fin h) ℂ), Q * N = 1 ∧ (∀ z ∈ Λ, N *ᵥ z ∈ periodLattice3 Ω) ∧ ∀ z ∈ periodLattice3 Ω,
     Q *ᵥ z ∈ Λ
 
-def PaddedRefines (Λ : AddSubgroup (Fin g → ℂ)) (Ω : sourceSiegel g) (k : ℕ) : Prop :=
+def IsPeriodLatticeUpTo2 (Λ : AddSubgroup (Fin g → ℂ)) (Ω : sourceSiegel g) (k : ℕ) : Prop :=
   ∃ N : Matrix (Fin g) (Fin g) ℂ, N.det ≠ 0 ∧
   (∀ z, N *ᵥ z ∈ Λ → z ∈ periodLattice3 Ω) ∧ ∀ z ∈ periodLattice3 Ω, k • N *ᵥ z ∈ Λ
 
@@ -101,18 +101,18 @@ noncomputable def thetaConstantsLevelEight (Ω : sourceSiegel g) (c : (Fin g →
   ∑' n : Fin g → ℤ, Complex.exp (Real.pi * Complex.I * ((fun i => n i + ((c.1 i : ℕ) : ℂ) / 8) ⬝ᵥ
     (Ω.1 *ᵥ (fun i => n i + ((c.1 i : ℕ) : ℂ) / 8) + fun i => ((c.2 i : ℕ) : ℂ) / 4)))
 
-def ThetaHeightBounded (Ω : sourceSiegel g) (D : ℕ) (H : ℝ) : Prop :=
+def HasAlgebraicThetaConstants (Ω : sourceSiegel g) (D : ℕ) (H : ℝ) : Prop :=
   ∃ (L : Ground2) (_ : NumberField L) (i : L →+* ℂ) (y : _ → L)
   (κ : ℂ), thetaConstantsLevelEight Ω = κ • (i ∘ y) ∧ finrank ℚ L ≤ D ∧ logHeight y ≤ H
 
-def IsWeightedPerturbation (c : ℕ × ℕ × ℕ → ℕ) : Prop :=
+def ThetaHeightBound3 (c : ℕ × ℕ × ℕ → ℕ) : Prop :=
   ∀ (K : Ground2) [NumberField K] (A : AbelianVariety2 K) (S : Finset _) σ Λ k,
-  (∀ w ∉ S, A.GoodReduction3 w) → A.PeriodLatticeRealization2 σ Λ → k ≠ 0 → let D := c (A.dim2, finrank ℚ K, k)
+  (∀ w ∉ S, A.HasGoodReductionAt7 w) → A.PeriodLatticeRealization2 σ Λ → k ≠ 0 → let D := c (A.dimension7, finrank ℚ K, k)
     let H := D * (∑ w ∈ S, Real.log (Ideal.absNorm w.asIdeal) + Real.log |(discr K : ℝ)| + 1)
-    (∃ Ω : sourceSiegel (8 * A.dim2), IsSiegelLatticeEmbedding Λ Ω ∧ ThetaHeightBounded Ω D H) ∧ ∀ Ω, PaddedRefines Λ Ω k →
-      ThetaHeightBounded Ω D H
+    (∃ Ω : sourceSiegel (8 * A.dimension7), IsPeriodRetract2 Λ Ω ∧ HasAlgebraicThetaConstants Ω D H) ∧ ∀ Ω, IsPeriodLatticeUpTo2 Λ Ω k →
+      HasAlgebraicThetaConstants Ω D H
 
-def Torsion2 (t : ℕ → ℕ → ℕ) : Prop :=
+def TorsionCountBound2 (t : ℕ → ℕ → ℕ) : Prop :=
   ∀ (g d : ℕ) (F : Type) [Field F] [NumberField F] (A : AbelianVariety2 F),
   topologicalKrullDim A.X.left ≤ g → finrank ℚ F ≤ d →
     {P : A.RationalPoint2 (RingHom.id F) | IsOfFinOrder P}.encard ≤ t g d
@@ -120,51 +120,51 @@ def Torsion2 (t : ℕ → ℕ → ℕ) : Prop :=
 def Count2 (H : ℕ → ℕ → ℕ) : Prop :=
   ∀ b n (K : Ground2) [NumberField K], finrank ℚ K ≤ min b n → (discr K).natAbs ≤ n →
   ∃ l : List (AbelianVariety2 K), l.length ≤ H b n ∧
-    ∀ A : AbelianVariety2 K, A.GoodReductionAwayFrom b n.factorial → ∃ B ∈ l, Nonempty (A.toGrp ≅ B.toGrp)
+    ∀ A : AbelianVariety2 K, A.HasGoodReductionAwayFrom b n.factorial → ∃ B ∈ l, Nonempty (A.toGrp ≅ B.toGrp)
 
-abbrev SearchProcedure2 (X : Type) := List X × List (List (X × List ℕ))
+abbrev EquationEncoding2 (X : Type) := List X × List (List (X × List ℕ))
 
-def QuotientRepresentation {X : Type} (v : X → Algebraic2) (x : SearchProcedure2 X) (A : AbelianVariety2 K) : Prop :=
-  A.TangentRealization (x.1.map v).get
+def EncodesVariety {X : Type} (v : X → Algebraic2) (x : EquationEncoding2 X) (A : AbelianVariety2 K) : Prop :=
+  A.IsChartedLocus (x.1.map v).get
   {y | ∀ Q ∈ x.2, (Q.map fun t => v t.1 * (t.2.map ((List.ofFn y).getD · 0)).prod).sum = 0}
 
 def IsMultiplicationTable (β : Basis (Fin n) ℚ K) (T : Fin n → Matrix (Fin n) (Fin n) ℤ) : Prop :=
   ∀ i j, β i * β j = ∑ k, T i k j • β k
 
 abbrev EnumerationProcedure :=
-  ∀ {n}, (Fin n → Matrix (Fin n) (Fin n) ℤ) → (Fin n → ℚ) → ℕ → Finset (SearchProcedure2 (Fin n → ℚ))
+  ∀ {n}, (Fin n → Matrix (Fin n) (Fin n) ℤ) → (Fin n → ℚ) → ℕ → Finset (EquationEncoding2 (Fin n → ℚ))
 
 def IsComputableEnumeration (Φ : EnumerationProcedure) : Prop :=
-  ∃ F : (ℕ × List (List (List ℤ))) × List ℚ × ℕ → List (SearchProcedure2 (List ℚ)),
+  ∃ F : (ℕ × List (List (List ℤ))) × List ℚ × ℕ → List (EquationEncoding2 (List ℚ)),
   Computable F ∧ ∀ n T δ b x, x ∈ F ((n, .ofFn fun i => .ofFn fun j => .ofFn (T i j)), .ofFn δ, b) ↔
     ∃ y ∈ Φ (n := n) T δ b, (y.1.map .ofFn, y.2.map (·.map (Prod.map .ofFn id))) = x
 
 def EnumerationSpecification (Φ : EnumerationProcedure) (Q : ∀ {X : Type}, (X → Prop) → Prop) : Prop :=
   ∀ (K : Ground2) [NumberField K] n (β : Basis (Fin n) ℚ K) T (δ : 𝓞 K) b, IsMultiplicationTable β T → δ ≠ 0 →
-    (∀ x ∈ Φ T (β.equivFun δ) b, ∃ A : AbelianVariety2 K, A.GoodReductionAwayFrom b δ ∧
-      QuotientRepresentation (β.equivFun.symm ·) x A) ∧
-      ∀ A : AbelianVariety2 K, A.GoodReductionAwayFrom b δ → Q fun x => x ∈ Φ T (β.equivFun δ) b ∧
-        QuotientRepresentation (β.equivFun.symm ·) x A
+    (∀ x ∈ Φ T (β.equivFun δ) b, ∃ A : AbelianVariety2 K, A.HasGoodReductionAwayFrom b δ ∧
+      EncodesVariety (β.equivFun.symm ·) x A) ∧
+      ∀ A : AbelianVariety2 K, A.HasGoodReductionAwayFrom b δ → Q fun x => x ∈ Φ T (β.equivFun δ) b ∧
+        EncodesVariety (β.equivFun.symm ·) x A
 
 def GroundFieldProperties (K : Ground2) : Prop := (∃ n β T, IsMultiplicationTable (K := K) (n := n) β T) ∧
   ∀ S : Finset (HeightOneSpectrum (𝓞 K)), ∃ δ ≠ 0, ∀ w, w ∈ S ↔ δ ∈ w.asIdeal
 
 def AbelianVarietyProperties [NumberField K] (A : AbelianVariety2 K) : Prop :=
-  topologicalKrullDim A.X.left = A.dim2 ∧
-  (∀ w, A.GoodReduction3 w ↔ A.InertiaFixesPrimeToResidueTorsion w) ∧ {w | ¬ A.GoodReduction3 w}.Finite ∧ (∀ σ, ∃ Λ, A.PeriodLatticeRealization2 σ Λ) ∧
-    ∀ B : AbelianVariety2 K, (∀ m o (Z : Set (Fin m → _)), A.TangentRealization o Z →
-      (B.TangentRealization o Z ↔ Nonempty (A.toGrp ≅ B.toGrp))) ∧
-      ∀ b δ, (A.toGrp ≅ B.toGrp) → A.GoodReductionAwayFrom b δ → B.GoodReductionAwayFrom b δ
+  topologicalKrullDim A.X.left = A.dimension7 ∧
+  (∀ w, A.HasGoodReductionAt7 w ↔ A.InertiaFixesPrimeToResidueTorsion w) ∧ {w | ¬ A.HasGoodReductionAt7 w}.Finite ∧ (∀ σ, ∃ Λ, A.PeriodLatticeRealization2 σ Λ) ∧
+    ∀ B : AbelianVariety2 K, (∀ m o (Z : Set (Fin m → _)), A.IsChartedLocus o Z →
+      (B.IsChartedLocus o Z ↔ Nonempty (A.toGrp ≅ B.toGrp))) ∧
+      ∀ b δ, (A.toGrp ≅ B.toGrp) → A.HasGoodReductionAwayFrom b δ → B.HasGoodReductionAwayFrom b δ
 
 def AdmissibleIndexWords (g : ℕ) (P : ∀ {K : Ground2} [NumberField K], AbelianVariety2 K → Prop) : Prop :=
-  ∃ (K : Ground2) (_ : NumberField K) (A : AbelianVariety2 K), A.dim2 = g ∧ P A
+  ∃ (K : Ground2) (_ : NumberField K) (A : AbelianVariety2 K), A.dimension7 = g ∧ P A
 
-def CMFieldProperties2 : Prop :=
+def StructuralFacts : Prop :=
   (∀ (K : Ground2) [NumberField K], GroundFieldProperties K ∧ ∀ A : AbelianVariety2 K, AbelianVarietyProperties A) ∧
   (∀ (F : Type) [Field F] (A : AbelianVariety2 F), ∃ g : ℕ, topologicalKrullDim A.X.left = g) ∧
   ∀ g, (∀ Ω : sourceSiegel g, thetaConstantsLevelEight Ω ≠ 0) ∧ (AdmissibleIndexWords g fun A => ∃ σ Λ Ω, A.PeriodLatticeRealization2 σ Λ ∧
-    PaddedRefines Λ Ω 1) ∧
-    (AdmissibleIndexWords (g + 1) fun A => ∃ w, ¬ A.GoodReduction3 w) ∧
+    IsPeriodLatticeUpTo2 Λ Ω 1) ∧
+    (AdmissibleIndexWords (g + 1) fun A => ∃ w, ¬ A.HasGoodReductionAt7 w) ∧
       ∀ n : ℕ, n ≠ 0 → AdmissibleIndexWords g fun A => {P : A.RationalPoint2 (RingHom.id _) | P ^ n = 1}.encard =
         (n ^ (2 * g) : ℕ)
 

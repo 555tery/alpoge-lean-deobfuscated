@@ -77,7 +77,7 @@ theorem derivation_eq_zero_of_vanish_on_coordinates {g : ℕ} {P : Pair} {T : Fi
     derivation_eq_zero_of_is_algebraic4 _ D hL (is_algebraic_of_exceptional_cons hP.2.1 (hP.2.2.1 b))
   have hK := derivation_zero_on_adjoin P.x D hx
   ext a
-  have ha : a ∈ IntermediateField.adjoin ℚ (Set.range P.x) := by rw [P.adjoin_eq_top]; trivial
+  have ha : a ∈ IntermediateField.adjoin ℚ (Set.range P.x) := by rw [P.auxProof]; trivial
   exact hK ⟨a, ha⟩
 
 theorem log_jacobian_ne_zero_of_pair_bounded {g : ℕ} {P : Pair} {T : Fin P.n → Fin (P.M + 1)}

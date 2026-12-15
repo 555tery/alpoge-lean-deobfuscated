@@ -10,7 +10,7 @@ import Mathlib.GroupTheory.IndexNSmul
 import P.ExplicitBounds.A.AlgebraicClosureOfRationalsGaloisFacts
 
 section
-open ArithBounds.importedTwoVarietyStatement
+open ArithBounds.Embedding6
 namespace ArithBounds.AbelianVariety2
 
 open CategoryTheory AlgebraicGeometry NumberField
@@ -71,7 +71,7 @@ end ArithBounds.AbelianVariety2
 end
 
 section
-open ArithBounds.importedTwoVarietyStatement
+open ArithBounds.Embedding6
 namespace ArithBounds.AbelianVariety2
 
 open CategoryTheory AlgebraicGeometry NumberField
@@ -96,9 +96,9 @@ theorem exists_specialization_ne_zero {S : Subalgebra k Ω} (h : S.FG) {x : S} (
   obtain ⟨s⟩ :=
     exists_specialization_of_fg (S := Algebra.adjoin k (↑(insert (x : Ω)⁻¹ T) : Set Ω)) ⟨_, rfl⟩
   refine ⟨s.comp (Subalgebra.inclusion le), fun e => one_ne_zero (α := k) ?_⟩
-  have k1_2 : Subalgebra.inclusion le x * ⟨(x : Ω)⁻¹, Algebra.subset_adjoin (by simp)⟩ = 1 :=
+  have hEval65 : Subalgebra.inclusion le x * ⟨(x : Ω)⁻¹, Algebra.subset_adjoin (by simp)⟩ = 1 :=
     Subtype.ext (mul_inv_cancel₀ fun z => hx (Subtype.ext z))
-  rw [← map_one s, ← k1_2, map_mul]
+  rw [← map_one s, ← hEval65, map_mul]
   exact mul_eq_zero_of_left e _
 
 theorem exists_scalar_of_finite_values {S : Subalgebra k Ω} (h : S.FG) {x : S}
@@ -321,8 +321,8 @@ theorem geometric_torsion_of_uniformization2 (h₁ : UniformizationChartExists) 
   let _ := e.toAlgebra
   obtain ⟨c⟩ := h₁ K X
   obtain ⟨u, hu⟩ := c.exp (baseMapViaAlgebraicClosure K ℂ)
-  obtain ⟨k1_2, k2⟩ := h₂ K X c.U c.t _ u hu
-  obtain ⟨s, k⟩ := division_and_torsion_of_lattice hu.surj k1_2 k2 hn
+  obtain ⟨hEval65, k2⟩ := h₂ K X c.U c.t _ u hu
+  obtain ⟨s, k⟩ := division_and_torsion_of_lattice hu.surj hEval65 k2 hn
   rw [Fintype.card_fin] at k
   have : Finite (nsmulAddMonoidHom (α := Points2 X (baseMapViaAlgebraicClosure K ℂ)) n).ker :=
     Nat.finite_of_card_ne_zero (k ▸ pow_ne_zero _ hn)

@@ -140,9 +140,9 @@ theorem minpoly_degree_bounds_and_derivative_formula {n : ℕ} {τ : Fin n → K
             τ)) θ))) := by
   classical
   set L := IntermediateField.adjoin ℚ (Set.range τ) with hLDef
-  have hTau8 : ∀ i, τ i ∈ L := fun i => IntermediateField.subset_adjoin ℚ _ (Set.mem_range_self i)
+  have hTauMem21 : ∀ i, τ i ∈ L := fun i => IntermediateField.subset_adjoin ℚ _ (Set.mem_range_self i)
   let φ : MvPolynomial (Fin n) ℤ →+* L := (MvPolynomial.aeval (fun i => (⟨τ i,
-      hTau8 i⟩ : L))).toRingHom
+      hTauMem21 i⟩ : L))).toRingHom
   have hφ : (algebraMap L K).comp φ = (aeval τ).toRingHom := by
     apply MvPolynomial.ringHom_ext
     · intro r; simp [φ]
@@ -150,8 +150,8 @@ theorem minpoly_degree_bounds_and_derivative_formula {n : ℕ} {τ : Fin n → K
   have hW8 : Polynomial.aeval θ (W.map φ) = 0 := by
     rw [Polynomial.aeval_def, Polynomial.eval₂_map, hφ]; exact hW.2.1
   have hMon : (W.map φ).Monic := hW.1.map φ
-  have hTheta7 : IsIntegral L θ := ⟨W.map φ, hMon, hW8⟩
-  have hdeg : (minpoly L θ).natDegree ≤ W.natDegree := by
+  have hIntegral87 : IsIntegral L θ := ⟨W.map φ, hMon, hW8⟩
+  have hNatDegLe5 : (minpoly L θ).natDegree ≤ W.natDegree := by
     have := Polynomial.natDegree_le_of_dvd (minpoly.dvd L θ hW8) hMon.ne_zero
     rwa [hW.1.natDegree_map] at this
   have htop : IntermediateField.adjoin L {θ} = ⊤ := by
@@ -165,16 +165,16 @@ theorem minpoly_degree_bounds_and_derivative_formula {n : ℕ} {τ : Fin n → K
       exact (le_sup_right : IntermediateField.adjoin ℚ {θ} ≤ L ⊔ _)
           (IntermediateField.mem_adjoin_simple_self ℚ θ)
     · show τ j ∈ L ⊔ IntermediateField.adjoin ℚ {θ}
-      exact (le_sup_left : L ≤ L ⊔ _) (hTau8 j)
+      exact (le_sup_left : L ≤ L ⊔ _) (hTauMem21 j)
   have hadj : Algebra.adjoin L {θ} = ⊤ := by
-    rw [← IntermediateField.adjoin_simple_toSubalgebra_of_isAlgebraic hTheta7.isAlgebraic, htop,
+    rw [← IntermediateField.adjoin_simple_toSubalgebra_of_isAlgebraic hIntegral87.isAlgebraic, htop,
       IntermediateField.top_toSubalgebra]
-  let pb := PowerBasis.ofAdjoinEqTop hTheta7 hadj
-  have hgen : pb.gen = θ := PowerBasis.ofAdjoinEqTop_gen hTheta7 hadj
-  have hdim : pb.dim = (minpoly L θ).natDegree := PowerBasis.ofAdjoinEqTop_dim hTheta7 hadj
+  let pb := PowerBasis.ofAdjoinEqTop hIntegral87 hadj
+  have hgen : pb.gen = θ := PowerBasis.ofAdjoinEqTop_gen hIntegral87 hadj
+  have hdim : pb.dim = (minpoly L θ).natDegree := PowerBasis.ofAdjoinEqTop_dim hIntegral87 hadj
   have : FiniteDimensional L K := pb.finite
   have : Algebra.IsSeparable L K := Algebra.IsAlgebraic.isSeparable_of_perfectField
-  refine ⟨minpoly.natDegree_pos hTheta7, hdeg,
+  refine ⟨minpoly.natDegree_pos hIntegral87, hNatDegLe5,
     (Algebra.IsSeparable.isSeparable L θ).aeval_derivative_ne_zero (minpoly.aeval L θ), fun x => ?_⟩
   conv_lhs => rw [← pb.basis.traceDual.sum_repr x]
   refine Fintype.sum_equiv (finCongr hdim) _ _ fun i => ?_
@@ -186,10 +186,10 @@ theorem minpoly_degree_bounds_and_derivative_formula {n : ℕ} {τ : Fin n → K
 theorem exists_ringHom_into_adjoin_eq_aeval {n : ℕ} (τ : Fin n → K) : ∃ φ : MvPolynomial (Fin n) ℤ →+*
     IntermediateField.adjoin ℚ (Set.range τ),
     (algebraMap (IntermediateField.adjoin ℚ (Set.range τ)) K).comp φ = (aeval τ).toRingHom := by
-  have hTau8 : ∀ i, τ i ∈ IntermediateField.adjoin ℚ (Set.range τ) :=
+  have hTauMem21 : ∀ i, τ i ∈ IntermediateField.adjoin ℚ (Set.range τ) :=
     fun i => IntermediateField.subset_adjoin ℚ _ (Set.mem_range_self i)
   refine ⟨(MvPolynomial.aeval (fun i => (⟨τ i,
-      hTau8 i⟩ : IntermediateField.adjoin ℚ (Set.range τ)))).toRingHom, ?_⟩
+      hTauMem21 i⟩ : IntermediateField.adjoin ℚ (Set.range τ)))).toRingHom, ?_⟩
   apply MvPolynomial.ringHom_ext
   · intro r; simp
   · intro i; simp
@@ -223,15 +223,15 @@ theorem bounded_esymm (N k : ℕ) : Bounded2 (N + 2 ^ N) (MvPolynomial.esymm (Fi
     exact Nat.choose_le_two_pow N k
   omega
 
-theorem alg_of_size_minpoly_coeff {G : ℕ → ℕ} (hEstimates : Size2.BoxEstimates G) (hG : Good G) {g n : ℕ} {τ : Fin n → K}
+theorem alg_of_size_minpoly_coeff {G : ℕ → ℕ} (hBox10 : Size2.BoxEstimates G) (hG : Good G) {g n : ℕ} {τ : Fin n → K}
     (hτ : AlgebraicIndependent ℚ τ) {θ : K} {W : Polynomial (MvPolynomial (Fin n) ℤ)}
-    (hW : IsMonicSimpleGeneratingRelation τ θ W) (hFrame : UnivariateCoefficientBound (G g) W) (j : ℕ) :
+    (hW : IsMonicSimpleGeneratingRelation τ θ W) (hCoeffBound54 : UnivariateCoefficientBound (G g) W) (j : ℕ) :
     AlgOfSize2 (G^[4] g) τ ((minpoly (IntermediateField.adjoin ℚ (Set.range τ)) θ).coeff j : K) := by
   classical
-  obtain ⟨hpos, hdeg, -, -⟩ := minpoly_degree_bounds_and_derivative_formula hW
+  obtain ⟨hpos, hNatDegLe5, -, -⟩ := minpoly_degree_bounds_and_derivative_formula hW
   obtain ⟨φ, hφ⟩ := exists_ringHom_into_adjoin_eq_aeval τ
   have hN : (minpoly (IntermediateField.adjoin ℚ (Set.range τ)) θ).natDegree ≤ G g :=
-      hdeg.trans hFrame.1
+      hNatDegLe5.trans hCoeffBound54.1
   have h1 : 1 ≤ G^[4] g := by have := hG.add_le_iterate 4 g; omega
   by_cases hj : (minpoly (IntermediateField.adjoin ℚ (Set.range τ)) θ).natDegree < j
   · rw [Polynomial.coeff_eq_zero_of_natDegree_lt hj]; simpa using alg_of_size_zero (τ := τ) h1
@@ -244,9 +244,9 @@ theorem alg_of_size_minpoly_coeff {G : ℕ → ℕ} (hEstimates : Size2.BoxEstim
   let ι : K →+* AlgebraicClosure K := algebraMap K (AlgebraicClosure K)
   let f : IntermediateField.adjoin ℚ (Set.range τ) →+* AlgebraicClosure K :=
     ι.comp (algebraMap (IntermediateField.adjoin ℚ (Set.range τ)) K)
-  have hTheta7 : Polynomial.aeval θ (W.map φ) = 0 := by
+  have hIntegral87 : Polynomial.aeval θ (W.map φ) = 0 := by
     rw [Polynomial.aeval_def, Polynomial.eval₂_map, hφ]; exact hW.2.1
-  have hdvd : P.map f ∣ (W.map φ).map f := Polynomial.map_dvd f (minpoly.dvd _ θ hTheta7)
+  have hdvd : P.map f ∣ (W.map φ).map f := Polynomial.map_dvd f (minpoly.dvd _ θ hIntegral87)
   have hNatDegreeMap : (P.map f).natDegree = N := Polynomial.natDegree_map f
   have hsplit : (P.map f).Splits := IsAlgClosed.splits _
   have hcard : (P.map f).roots.card = N :=
@@ -282,7 +282,7 @@ theorem alg_of_size_minpoly_coeff {G : ℕ → ℕ} (hEstimates : Size2.BoxEstim
       simpa using this
     · refine bounded_mono183 hb1 ((polynomial_bound_properties2 (Fin n) (Fin n) (G g) (G g) 0
         0).2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2 _ ?_)
-      rw [AlgEquiv.apply_symm_apply]; exact hFrame
+      rw [AlgEquiv.apply_symm_apply]; exact hCoeffBound54
     · rw [aeval_eq_eval2_optionEquivLeft, AlgEquiv.apply_symm_apply]
       exact hRoot5 i
   have hind : AlgebraicIndependent ℚ (ι ∘ τ) :=
@@ -292,7 +292,7 @@ theorem alg_of_size_minpoly_coeff {G : ℕ → ℕ} (hEstimates : Size2.BoxEstim
     rw [hlen]
     have h2 : 2 ^ N ≤ G^[2] g := hG.two_pow_le_growth (i := 1) hN
     exact hG.val_add_le (hG.up (i := 1) hN (by norm_num)) h2
-  have hq := (hEstimates.2.1 E' (G^[3] g) (Fin (P.map f).roots.toList.length)).1 r (ι (P.coeff j : K))
+  have hq := (hBox10.2.1 E' (G^[3] g) (Fin (P.map f).roots.toList.length)).1 r (ι (P.coeff j : K))
       hrs
     ⟨C ((-1) ^ (N - j)) * MvPolynomial.esymm (Fin (P.map f).roots.toList.length) ℤ (N - j), 1, ?_,
         ?_,
@@ -385,10 +385,10 @@ theorem aeval_mul_inv_pow_mem_updated_ring {n : ℕ} (τ : Fin n → K) (l : Fin
     rwa [Function.update_self] at this
   rw [P.as_sum, map_sum, Finset.sum_mul]
   refine Subalgebra.sum_mem _ fun a ha => ?_
-  have haLe4 : a l ≤ e := (monomial_le_degreeOf l ha).trans h
+  have hExpLe29 : a l ≤ e := (monomial_le_degreeOf l ha).trans h
   rw [aeval_monomial, Finsupp.prod_pow, ← Finset.mul_prod_erase _ _ (Finset.mem_univ l)]
   have h1 : (τ l)⁻¹ ^ e = (τ l)⁻¹ ^ (e - a l) * (τ l)⁻¹ ^ a l := by rw [← pow_add,
-      Nat.sub_add_cancel haLe4]
+      Nat.sub_add_cancel hExpLe29]
   have h2 : τ l ^ a l * (τ l)⁻¹ ^ a l = 1 := by rw [← mul_pow, mul_inv_cancel₀ hτ, one_pow]
   have key : algebraMap ℤ K (P.coeff a) * (τ l ^ a l * ∏ j ∈ Finset.univ.erase l, τ j ^ a j) *
       (τ l)⁻¹ ^ e
@@ -430,9 +430,9 @@ theorem isIntegral_mul_inv_pow_of_isGenerator {n : ℕ} {τ : Fin n → K} {θ :
     have := Polynomial.scaleRoots_eval₂_eq_zero (RingHom.id K) (s := (τ l)⁻¹ ^ D) h0
     rw [Polynomial.eval, mul_comm]; exact this
 
-theorem isIntegral_div_pow_at_inf (hDBound3 : LogJacobianBounds.PoleValuationExistence) {d : ℕ} (X : DifferentialFieldPresentation d) {x : X.K} (hx : IsIntegral
+theorem isIntegral_div_pow_at_inf (hBasisInput2 : LogJacobianBounds.PoleValuationExistence) {d : ℕ} (X : DifferentialFieldPresentation d) {x : X.K} (hx : IsIntegral
     (ring X.τ) x)
-    (g : ℕ) (hUpperEstimate : ∀ l O, IsCoordinatePole X.τ l O → x / X.τ l ^ g ∈ O) (l : Fin X.n) :
+    (g : ℕ) (hDivMem5 : ∀ l O, IsCoordinatePole X.τ l O → x / X.τ l ^ g ∈ O) (l : Fin X.n) :
     IsIntegral (ring (Function.update X.τ l (X.τ l)⁻¹)) (x / X.τ l ^ g) := by
   classical
   set τ' := Function.update X.τ l (X.τ l)⁻¹ with hτ'
@@ -448,7 +448,7 @@ theorem isIntegral_div_pow_at_inf (hDBound3 : LogJacobianBounds.PoleValuationExi
     rwa [adjoin_bot_restrictScalars_eq] at this
   have hfg := fg_top_over_bot_of_gen_eq_top X.y X.top
   have hbasis := isTranscendenceBasis_update_inv X.basis l
-  obtain ⟨q, v, R, B, e, hq, hWitness, hvAux, hR, hB, -, hBUpper, -⟩ := hDBound3 X.K ⊥ hfg X.n τ' hbasis _ hNotIntegral
+  obtain ⟨q, v, R, B, e, hq, hWitness, hvAux, hR, hB, -, hBUpper, -⟩ := hBasisInput2 X.K ⊥ hfg X.n τ' hbasis _ hNotIntegral
   have hRBound3 : ∀ r ∈ R, v r ≤ 1 := fun r hr => hBUpper r ((hB r).2 (isIntegral_algebraMap (x := (⟨r,
       hr⟩ : R))))
   have hqLower : ¬ q ∣ 1 := fun h => hq.not_isUnit (isUnit_of_dvd_one h)
@@ -472,15 +472,15 @@ theorem isIntegral_div_pow_at_inf (hDBound3 : LogJacobianBounds.PoleValuationExi
     rw [MvPolynomial.aeval_X] at this
     exact (v.mem_valuationSubring_iff _).2 this
   have hρ : x / X.τ l ^ g ∈ v.valuationSubring := by
-    by_cases hQ4 : q ∣ MvPolynomial.X l
-    · refine hUpperEstimate l _ fun h => ⟨⟨hC, hTauMemValuationSubring⟩, ?_, fun c _ hc => ?_⟩
-      · obtain ⟨r, hr⟩ := hQ4
+    by_cases hDvdX : q ∣ MvPolynomial.X l
+    · refine hDivMem5 l _ fun h => ⟨⟨hC, hTauMemValuationSubring⟩, ?_, fun c _ hc => ?_⟩
+      · obtain ⟨r, hr⟩ := hDvdX
         have h1 : v (τ' l) ≤ v (MvPolynomial.aeval τ' q) := by
           have : τ' l = MvPolynomial.aeval τ' q * MvPolynomial.aeval τ' r := by
             rw [← map_mul, ← hr, MvPolynomial.aeval_X]
           rw [this, map_mul]; exact mul_le_of_le_one_right' (hPolyBound4 r)
         exact hequiv.lt_one_iff_lt_one.1 (h1.trans_lt hvAux)
-      · obtain ⟨u, hu, hQLower2⟩ := MvPolynomial.dvd_X_iff_exists.1 hQ4
+      · obtain ⟨u, hu, hQLower2⟩ := MvPolynomial.dvd_X_iff_exists.1 hDvdX
         have hqX : q = u • MvPolynomial.X l := by
           rcases hQLower2 with h | h
           · exact absurd (h ▸ hu.map MvPolynomial.C) hq.not_isUnit
@@ -493,7 +493,7 @@ theorem isIntegral_div_pow_at_inf (hDBound3 : LogJacobianBounds.PoleValuationExi
         rw [MvPolynomial.aeval_map_algebraMap] at this
         exact hequiv.eq_one_iff_eq_one.1 this
     · have hl : v (τ' l) = 1 := by
-        have := hunit (MvPolynomial.X l) hQ4
+        have := hunit (MvPolynomial.X l) hDvdX
         rwa [MvPolynomial.aeval_X] at this
       have hTauCoord : v (X.τ l) = 1 := by
         have : τ' l = (X.τ l)⁻¹ := Function.update_self _ _ _
@@ -541,21 +541,21 @@ theorem trace_mul_pow_eq_aeval_bounded_deg {n : ℕ} {τ : Fin n → K} (hτ : A
   rw [hf, map_smul, smul_eq_mul, IntermediateField.coe_mul, ← hP, mul_comm] at this
   exact this
 
-theorem exists_bounded_trace_dual_basis2 {G : ℕ → ℕ} (hEstimates : Size2.BoxEstimates G) (hG : Good G) {g n : ℕ} {τ : Fin n → K}
+theorem exists_bounded_trace_dual_basis2 {G : ℕ → ℕ} (hBox10 : Size2.BoxEstimates G) (hG : Good G) {g n : ℕ} {τ : Fin n → K}
     (hτ : AlgebraicIndependent ℚ τ) {θ : K} {W : Polynomial (MvPolynomial (Fin n) ℤ)}
-    (hW : IsMonicSimpleGeneratingRelation τ θ W) (hFrame : UnivariateCoefficientBound (G g) W) (hθ : AlgOfSize2 (G g) τ θ) :
+    (hW : IsMonicSimpleGeneratingRelation τ θ W) (hCoeffBound54 : UnivariateCoefficientBound (G g) W) (hθ : AlgOfSize2 (G g) τ θ) :
     ∃ k ≤ G g, ∃ δ : Fin k → K, (∀ i, AlgOfSize2 (G^[6] g) τ (δ i)) ∧ ∀ x, x = ∑ i : Fin k,
       ((Algebra.trace (IntermediateField.adjoin ℚ (Set.range τ)) K (x * θ ^ (i : ℕ)) :
         IntermediateField.adjoin ℚ (Set.range τ)) : K) * δ i := by
   classical
-  obtain ⟨hpos, hdeg, hD0, hExp⟩ := minpoly_degree_bounds_and_derivative_formula hW
+  obtain ⟨hpos, hNatDegLe5, hD0, hRepr11⟩ := minpoly_degree_bounds_and_derivative_formula hW
   have hThetaInt : IsIntegral (IntermediateField.adjoin ℚ (Set.range τ)) θ := by
     by_contra h; rw [minpoly.eq_zero h] at hpos; simp at hpos
   set P := minpoly (IntermediateField.adjoin ℚ (Set.range τ)) θ with hPEq
   set N := P.natDegree with hNSpec
-  have hN : N ≤ G g := hdeg.trans hFrame.1
+  have hN : N ≤ G g := hNatDegLe5.trans hCoeffBound54.1
   refine ⟨N, hN, fun i => (minpolyDiv (IntermediateField.adjoin ℚ (Set.range τ)) θ).coeff i /
-    Polynomial.aeval θ (Polynomial.derivative P), fun i => ?_, hExp⟩
+    Polynomial.aeval θ (Polynomial.derivative P), fun i => ?_, hRepr11⟩
   let w : Option (Fin (N + 1)) → K := fun o =>
     o.elim θ fun j => algebraMap (IntermediateField.adjoin ℚ (Set.range τ)) K (P.coeff j)
   have hProductEstimate : 4 * N + 1 ≤ G^[4] g := by
@@ -567,7 +567,7 @@ theorem exists_bounded_trace_dual_basis2 {G : ℕ → ℕ} (hEstimates : Size2.B
   have hw : ∀ o, AlgOfSize2 (G^[4] g) τ (w o) := by
     rintro (_ | j)
     · exact alg_of_size_mono2 (hG.iterate_growth_le_tower (i := 1) (by norm_num) le_rfl) hθ
-    · exact alg_of_size_minpoly_coeff hEstimates hG hτ hW hFrame j
+    · exact alg_of_size_minpoly_coeff hBox10 hG hτ hW hCoeffBound54 j
   let EB : IndependentParameterField := { K := K, τ := Fin n, y := τ, indep := hτ }
   have hPAux3 : aeval w (∑ j : Fin N, C ((j : ℤ) + 1) * X (some ⟨j + 1, by omega⟩) *
       X none ^ (j : ℕ) :
@@ -584,7 +584,7 @@ theorem exists_bounded_trace_dual_basis2 {G : ℕ → ℕ} (hEstimates : Size2.B
       (IntermediateField.adjoin ℚ (Set.range τ)) K (P.coeff (i + 1 + m)) * θ ^ m)]
     simp only [map_sum, map_mul, map_pow, aeval_X, w, Option.elim]
     rfl
-  have hq := (hEstimates.2.1 EB (G^[4] g) (Option (Fin (N + 1)))).1 w
+  have hq := (hBox10.2.1 EB (G^[4] g) (Option (Fin (N + 1)))).1 w
     ((minpolyDiv (IntermediateField.adjoin ℚ (Set.range τ)) θ).coeff i /
       Polynomial.aeval θ (Polynomial.derivative P)) hw
     ⟨∑ m : Fin (N - i), X (some ⟨i + 1 + m, by omega⟩) * X none ^ (m : ℕ),
@@ -609,7 +609,7 @@ theorem exists_bounded_trace_dual_basis2 {G : ℕ → ℕ} (hEstimates : Size2.B
   · rw [hPAux3]; exact hD0
   · rw [hPAux3, hCancelSum, mul_div_cancel₀ _ hD0]
 
-theorem alg_of_size_monomial_mul {G : ℕ → ℕ} (hEstimates : Size2.BoxEstimates G) {b n E : ℕ} {τ : Fin n → K}
+theorem alg_of_size_monomial_mul {G : ℕ → ℕ} (hBox10 : Size2.BoxEstimates G) {b n E : ℕ} {τ : Fin n → K}
     (hτ : AlgebraicIndependent ℚ τ) (hb : 1 + n *
         E ≤ b) (hb2 : 2 ≤ b) {δ : K} (hδ : AlgOfSize2 b τ δ) (α : Fin n → Fin (E + 1)) :
     AlgOfSize2 (G b) τ ((∏ l, τ l ^ (α l : ℕ)) * δ) := by
@@ -621,7 +621,7 @@ theorem alg_of_size_monomial_mul {G : ℕ → ℕ} (hEstimates : Size2.BoxEstima
     · refine ⟨X none - X (some j), sub_ne_zero.mpr (X_injective.ne (by simp)), ?_, by simp [w, EB]⟩
       rw [sub_eq_add_neg]
       exact bounded_mono183 (by omega) (bounded_add6 (bounded_X7 _) (bounded_neg6 (bounded_X7 _)))
-  refine (hEstimates.2.1 EB b (Option (Fin n))).1 w _ hw
+  refine (hBox10.2.1 EB b (Option (Fin n))).1 w _ hw
     ⟨X none * ∏ l, X (some l) ^ (α l : ℕ), 1, ?_, ?_, by simp, ?_⟩
   · have hp : Bounded2 (Finset.univ.card * E) (∏ l : Fin n,
       (X (some l) : MvPolynomial (Option (Fin n)) ℤ) ^ (α l : ℕ)) :=
@@ -636,11 +636,11 @@ theorem alg_of_size_monomial_mul {G : ℕ → ℕ} (hEstimates : Size2.BoxEstima
 end bounded_integral_span_of_generator
 
 theorem bounded_integral_span_of_generator : DeriveIntegralSpanExists := by
-  intro hDBound3 G G' hL hEstimates hRepr2 g d X hy
+  intro hBasisInput2 G G' hL hBox10 hRepr2 g d X hy
   have hG := hL.1
   have homogeneous_eq_span_variable_pow := bounded_integral_span_of_generator.bounded_field_generators_of_graded_family X hy
-  obtain ⟨θ, W, hW, hFrame, hθ⟩ := hRepr2 g X.K X.n X.τ homogeneous_eq_span_variable_pow
-  obtain ⟨k, hk, δ, hδ, hExp⟩ := bounded_integral_span_of_generator.exists_bounded_trace_dual_basis2 hEstimates hG X.basis.1 hW hFrame hθ
+  obtain ⟨θ, W, hW, hCoeffBound54, hθ⟩ := hRepr2 g X.K X.n X.τ homogeneous_eq_span_variable_pow
+  obtain ⟨k, hk, δ, hδ, hRepr11⟩ := bounded_integral_span_of_generator.exists_bounded_trace_dual_basis2 hBox10 hG X.basis.1 hW hCoeffBound54 hθ
   have hIntegral16 := bounded_integral_span_of_generator.isIntegral_of_isGenerator hW
   set E := g + k * G g with hE
   let e : Fin k × (Fin X.n → Fin (E + 1)) → X.K := fun p => (∏ l, X.τ l ^ ((p.2 l : ℕ))) * δ p.1
@@ -664,24 +664,24 @@ theorem bounded_integral_span_of_generator : DeriveIntegralSpanExists := by
       exact hG.up h2 (by norm_num)
     exact bounded_integral_span_of_generator.alg_of_size_mono2 (hL.le (i :=
         7) (Function.iterate_succ_apply' G 6 g).ge (by norm_num))
-      (bounded_integral_span_of_generator.alg_of_size_monomial_mul hEstimates X.basis.1 hb (by have := hG.add_le_iterate 6 g; omega)
+      (bounded_integral_span_of_generator.alg_of_size_monomial_mul hBox10 X.basis.1 hb (by have := hG.add_le_iterate 6 g; omega)
           (hδ _) _)
-  · intro x hx hUpperEstimate
-    have hxl := fun l => bounded_integral_span_of_generator.isIntegral_div_pow_at_inf hDBound3 X hx g hUpperEstimate l
-    have hPowerBound18 := fun l => bounded_integral_span_of_generator.isIntegral_mul_inv_pow_of_isGenerator hW (D := G g) (fun j => (hFrame.2 j).1) l
+  · intro x hx hDivMem5
+    have hxl := fun l => bounded_integral_span_of_generator.isIntegral_div_pow_at_inf hBasisInput2 X hx g hDivMem5 l
+    have hPowerBound18 := fun l => bounded_integral_span_of_generator.isIntegral_mul_inv_pow_of_isGenerator hW (D := G g) (fun j => (hCoeffBound54.2 j).1) l
       (X.basis.1.ne_zero l)
-    rw [hExp x]
+    rw [hRepr11 x]
     refine Submodule.sum_mem _ fun i _ => ?_
-    obtain ⟨P, hP, hdeg⟩ := bounded_integral_span_of_generator.trace_mul_pow_eq_aeval_bounded_deg X.basis.1 hx hIntegral16 hxl hPowerBound18 i
+    obtain ⟨P, hP, hNatDegLe5⟩ := bounded_integral_span_of_generator.trace_mul_pow_eq_aeval_bounded_deg X.basis.1 hx hIntegral16 hxl hPowerBound18 i
     rw [← hP, P.as_sum, map_sum, Finset.sum_mul]
     refine Submodule.sum_mem _ fun a ha => ?_
-    have haLe4 : ∀ l, a l < E + 1 := fun l => by
-      have h1 := (monomial_le_degreeOf l ha).trans (hdeg l)
+    have hExpLe29 : ∀ l, a l < E + 1 := fun l => by
+      have h1 := (monomial_le_degreeOf l ha).trans (hNatDegLe5 l)
       have h2 : (i : ℕ) * G g ≤ k * G g := Nat.mul_le_mul_right _ i.2.le
       omega
-    have hmem : e (i, fun l => ⟨a l, haLe4 l⟩) ∈ rationalSpan (e ∘ eqv.symm) :=
-      Submodule.subset_span ⟨eqv (i, fun l => ⟨a l, haLe4 l⟩), by simp⟩
-    have : aeval X.τ (monomial a (P.coeff a)) * δ i = P.coeff a • e (i, fun l => ⟨a l, haLe4 l⟩) := by
+    have hmem : e (i, fun l => ⟨a l, hExpLe29 l⟩) ∈ rationalSpan (e ∘ eqv.symm) :=
+      Submodule.subset_span ⟨eqv (i, fun l => ⟨a l, hExpLe29 l⟩), by simp⟩
+    have : aeval X.τ (monomial a (P.coeff a)) * δ i = P.coeff a • e (i, fun l => ⟨a l, hExpLe29 l⟩) := by
       simp only [e, aeval_monomial, Finsupp.prod_pow, Algebra.smul_def]
       ring
     rw [this]

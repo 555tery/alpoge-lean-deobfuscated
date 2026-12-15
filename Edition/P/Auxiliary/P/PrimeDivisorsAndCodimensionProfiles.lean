@@ -41,7 +41,8 @@ def primeDivisors (u : ℕ) : Finset Nat.Primes := u.primeFactors.subtype Nat.Pr
 theorem mem_primeDivisors {u : ℕ} (hu : u ≠ 0) {ℓ : Nat.Primes} : ℓ ∈ primeDivisors u ↔ (ℓ : ℕ) ∣ u :=
   Finset.mem_subtype.trans (Nat.mem_primeFactors.trans ⟨fun h => h.2.1, fun h => ⟨ℓ.2, h, hu⟩⟩)
 
-theorem disjoint_primeDivisors {u v : ℕ} (hu : u ≠ 0) (hWitness : v ≠ 0) (h : u.Coprime v) : Disjoint (primeDivisors u) (primeDivisors v) :=
+theorem disjoint_primeDivisors {u v : ℕ} (hu : u ≠ 0) (hWitness : v ≠ 0) (h : u.Coprime v) : Disjoint (primeDivisors u)
+    (primeDivisors v) :=
   Finset.disjoint_left.2 fun ℓ h₁ h₂ =>
     ℓ.2.one_lt.ne' (Nat.eq_one_of_dvd_coprimes h ((mem_primeDivisors hu).1 h₁) ((mem_primeDivisors hWitness).1 h₂))
 
@@ -55,7 +56,8 @@ theorem sum_log_padicVal_eq_log {u : ℕ} (hu : u ≠ 0) :
 
 variable {A : ArithmeticModel}
 
-theorem localization_eq_sum_primes {u : ℕ} (hu : u ≠ 0) (y z : A.M.F) : A.auxiliary_structure_of_components u y z = ∑ ℓ ∈ primeDivisors u, A.localValuationPairing ℓ u y z :=
+theorem localization_eq_sum_primes {u : ℕ} (hu : u ≠ 0) (y z : A.M.F) : A.auxiliary_structure_of_components u y z =
+    ∑ ℓ ∈ primeDivisors u, A.localValuationPairing ℓ u y z :=
   valuationPairing_eq_finite_sum (Int.natCast_ne_zero.2 hu) y z _ fun _ h => (mem_primeDivisors hu).2 (Int.natCast_dvd_natCast.1 h)
 
 variable {z : A.M.F} {R : ℕ}
@@ -83,7 +85,8 @@ theorem sum_codimProfile (hz : LocalModels.IsIntegerStep z R) : ∑ j, codimProf
 
 def profileMoment (z : A.M.F) (R : ℕ) : ℝ := ∑ j : Fin (2 * R), codimProfile z R j * j
 
-theorem profileMoment_nonneg : 0 ≤ profileMoment z R := Finset.sum_nonneg fun j _ => mul_nonneg (codimProfile_mem_Icc j).1 (Nat.cast_nonneg _)
+theorem profileMoment_nonneg : 0 ≤ profileMoment z R := Finset.sum_nonneg fun j _ =>
+    mul_nonneg (codimProfile_mem_Icc j).1 (Nat.cast_nonneg _)
 
 theorem profileMoment_le : profileMoment z R ≤ 2 * R ^ 2 := by
   refine (Finset.sum_le_sum fun j _ => mul_le_of_le_one_left (by positivity) (codimProfile_mem_Icc j).2).trans ?_

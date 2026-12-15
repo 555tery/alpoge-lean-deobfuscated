@@ -49,14 +49,14 @@ theorem finrank_le_of_exceptional_generator [FiniteDimensional F K] [IsGalois F 
 section
 variable [NumberField F] [NumberField K]
 
-theorem collisionPlaces_subset_bad (sums2 : FinitePlaceFacts) (good : GoodReductionRootFacts) {d : ℕ} {f : F[X]} {β : Fin d → K}
+theorem collisionPlaces_subset_bad (hFacts : FinitePlaceFacts) (good : GoodReductionRootFacts) {d : ℕ} {f : F[X]} {β : Fin d → K}
     (hNonzero : f ≠ 0) (hIs : IsRootFactorization f β) (hinj : Function.Injective β) :
     collisionPlaces β ⊆ four_point_height_bound K {w : FinitePlace F | ¬ HasGoodReductionAt4 f w} := by
   intro v hWitness
   obtain ⟨i, j, a, b, hij, hlt⟩ := hWitness
   by_contra hMem
   have hvu : v ∈ four_point_height_bound K (Set.univ : Set (FinitePlace F)) := by
-    rw [(sums2.2.2.1 F K).1]; trivial
+    rw [(hFacts.2.2.1 F K).1]; trivial
   obtain ⟨w, -, hw⟩ := hvu
   have hGauge : HasGoodReductionAt4 f w := by
     by_contra hg
@@ -105,7 +105,7 @@ theorem exists_bad_primes (good : GoodReductionRootFacts) (hRootBound2 : Unramif
 
 end
 
-theorem diffHeight_div_finrank_le (sums2 : FinitePlaceFacts) (sharp_inequalities_and_all_degrees : DiscriminantRamificationBound) (good : GoodReductionRootFacts)
+theorem diffHeight_div_finrank_le (hFacts : FinitePlaceFacts) (sharp_inequalities_and_all_degrees : DiscriminantRamificationBound) (good : GoodReductionRootFacts)
     (hRootBound2 : UnramifiedOfIntegralRoots) {d r : ℕ} {ε B' : ℝ} (hε : 0 < ε)
     (hB' : ∀ (L : Type) [Field L] [NumberField L], finrank ℚ L ≤ r * d ^ d →
       ∀ y : Fin d → L, Function.Injective y →
@@ -129,7 +129,7 @@ theorem diffHeight_div_finrank_le (sums2 : FinitePlaceFacts) (sharp_inequalities
   have hFinrank2 : finrank ℚ K = finrank ℚ F * finrank F K := (Module.finrank_mul_finrank ℚ F K).symm
   have h1 := hB' K (by rw [hFinrank2]; exact Nat.mul_le_mul hF hdeg) β hinj
   have h2 : primeSum2 (collisionPlaces β) ≤ primeSum2 (four_point_height_bound K {w : FinitePlace F | ¬ HasGoodReductionAt4 f w}) :=
-    (sums2.1 K _ _).2 ((sums2.2.2.1 F K).2.1 _ hfin) (collisionPlaces_subset_bad sums2 good hNonzero hIs hinj)
+    (hFacts.1 K _ _).2 ((hFacts.2.2.1 F K).2.1 _ hfin) (collisionPlaces_subset_bad hFacts good hNonzero hIs hinj)
   have h3 := sharp_inequalities_and_all_degrees F K _ hfin (fun w hw => exists_bad_primes good hRootBound2 hNonzero hIs hinj hMapEq12 htop w hw)
   have hn1 : 1 ≤ finrank F K := Module.finrank_pos
   have hn' : (1 : ℝ) ≤ finrank F K := by exact_mod_cast hn1

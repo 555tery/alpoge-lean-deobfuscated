@@ -35,7 +35,8 @@ theorem inf_agree_off_sup_agree_on (h : Y.On2 I) : Y ⊓ agreeOff I ⊔ agreeOn 
   exact (Y ⊓ agreeOff I ⊔ agreeOn I).trans (le_sup_left (a := Y ⊓ agreeOff I) h₁) (le_sup_right (b := agreeOn I) (agreeOn_splice a b))
 
 theorem le_of_inf_agree_on_le_of_disjoint (hY : Y.On2 I) (hDataZ : Z.On2 I) (hd : Disjoint I D) (h : Y ⊓ agreeOn D ≤ Z) : Y ≤ Z :=
-  fun a b e => Z.trans (h ⟨Y.trans e (Y.symm (hY (agreeOn_splice a b))), agree_off_le_agree_on_of_disjoint hd (agreeOff_splice a b)⟩) (hDataZ (agreeOn_splice a b))
+  fun a b e => Z.trans (h ⟨Y.trans e (Y.symm (hY (agreeOn_splice a b))), agree_off_le_agree_on_of_disjoint hd
+      (agreeOff_splice a b)⟩) (hDataZ (agreeOn_splice a b))
 
 theorem join_at_on (x : PartitionPath N) (I : Finset N) (t : ℝ) : (x.joinAt I t).On2 I := le_sup_right
 

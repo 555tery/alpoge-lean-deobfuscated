@@ -60,10 +60,12 @@ theorem line_sup_inf_ker_eq {B : SubFamily p} {d : CoordSpace p} {φ : CoordDual
   refine mem_sup.2 ⟨(φ v / φ d) • d, smul_mem _ _ (mem_span_singleton_self d), v - (φ v / φ d) • d,
     ⟨sub_mem hWitness (smul_mem _ _ hd), ?_⟩, add_sub_cancel _ _⟩
   simp [h]
-theorem finrank_eq_finrank_inf_ker_add_one {B : SubFamily p} [FiniteDimensional (ZMod p) B] {d : CoordSpace p} {φ : CoordDual p} (hd : d ∈ B) (h : φ d ≠ 0) :
+theorem finrank_eq_finrank_inf_ker_add_one {B : SubFamily p} [FiniteDimensional (ZMod p) B] {d : CoordSpace p}
+    {φ : CoordDual p} (hd : d ∈ B) (h : φ d ≠ 0) :
     (finrank (ZMod p) B : ℝ) = finrank (ZMod p) ↥(B ⊓ LinearMap.ker φ) + 1 := by
   rw [← finrank_sup_line_of_notMem (d := d) fun h' => h (mem_inf.1 h').2, line_sup_inf_ker_eq hd h]
-theorem notMem_sup_line_swap {C : SubFamily p} {u v : CoordSpace p} (hu : u ∉ C) (hWitness : v ∉ joinedRays u ⊔ C) : u ∉ joinedRays v ⊔ C := by
+theorem notMem_sup_line_swap {C : SubFamily p} {u v : CoordSpace p} (hu : u ∉ C) (hWitness : v ∉ joinedRays u ⊔ C) :
+    u ∉ joinedRays v ⊔ C := by
   intro h
   obtain ⟨_, hw, c, hc, e⟩ := mem_sup.1 h
   obtain ⟨r, rfl⟩ := mem_span_singleton.1 hw

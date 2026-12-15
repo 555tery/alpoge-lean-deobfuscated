@@ -18,11 +18,11 @@ public import P.Vojta.C.CombinedTransferAssembly
 
 @[expose] public section
 
-namespace ArithmeticCore.V.HeightBounds3.HeightTransfer2
+namespace ArithmeticCore.V.Main7.HeightTransfer2
 
 theorem height_transfer_all : AlgebraicSizeCountReduction ∧ HeightTransferFromBoxEstimates ∧ MinimalPolynomialSizeReduction ∧ AlgebraicDerivativeGrowthReduction ∧ GeneratorFactorizationReduction ∧
     TranscendentalExtensionReduction ∧ GlobalDerivationExtensionReduction ∧ AbsoluteValueTransferReduction ∧ UnitPreferredMaximizer ∧ LocalLogJacobianReduction ∧ KernelSeriesExpansionReduction :=
   ⟨alg_of_size_count_of_lift, heightTransfer_holds, minpoly_size_of_box_estimates, algebraic_derivative_growth_reduction, bounded_factorization_of_root_bound, root_size_statement_holds, transfer_statement_holds,
     valuation_to_absolute_value_reduction, exists_maximizing_tuple, frame_statement_holds, combined_statement_holds⟩
 
-end ArithmeticCore.V.HeightBounds3.HeightTransfer2
+end ArithmeticCore.V.Main7.HeightTransfer2

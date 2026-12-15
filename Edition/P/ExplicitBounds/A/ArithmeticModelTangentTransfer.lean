@@ -124,20 +124,23 @@ theorem section_bound_of_addition_laws : tangentHeightReduction := by
   choose f₁ hf₁ using fun w => all _ (secondVolume _ (.inr ⟨w, rfl⟩))
   obtain ⟨-, -, rep⟩ := hRep14 ℚ c _ ϑ v sat pt
   rw [hz] at rep
-  have hRepBound := fun f i => ((rep f).2.2 i).eval_eq_difference_quotient u (GaussianRayAgreement.den_ne_zero2 (rep f).1 hPrimePos3.ne_zero i)
+  have hRepBound := fun f i => ((rep f).2.2 i).eval_eq_difference_quotient u (GaussianRayAgreement.den_ne_zero2
+      (rep f).1 hPrimePos3.ne_zero i)
   have auxiliary_structure_of_components := fun f => (rep f).2.1.eval_eq_difference_quotient u (pow_ne_zero _ ((rep f).1.2.2 _).ne_zero)
   have le : G g ≤ g₂ := by omega
   have hBoundedMono : ∀ {ι : Type} {P : MvPolynomial ι ℤ}, Bounded2 (G g) P → Bounded2 g₂ P := fun h =>
     ⟨h.1.trans le, h.2.trans (Nat.pow_le_pow_right two_pos le)⟩
   have deg : ∀ {p : ℕ} [Fact p.Prime] {ι : Type}
-      {P : CoordPolynomial (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => 2 ^ l + 1}, P ∈ weightAtMost p _ _ 1 (20 * K * W : ℕ) →
+      {P : CoordPolynomial (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => 2 ^ l + 1},
+          P ∈ weightAtMost p _ _ 1 (20 * K * W : ℕ) →
           P ∈ weightAtMost p _ _ 1 g₂ := fun h =>
     mem_weightAtMost_iff.2 fun b hb => (mem_weightAtMost_iff.1 h b hb).trans (Nat.cast_le.2 (by linarith))
   obtain ⟨v₁, v₂, v₃, huAux, hValueBounds, hFamilyValueBounds, hValueMem⟩ := val
   have cs : 𝓛.s ≤ Fintype.card σ := (Fintype.card_fin _).ge.trans (Fintype.card_le_of_embedding 𝓛.e)
   refine bounded_relation_mono3 (hF γ Φ _ ψ _ _ 𝓜 I 𝒩.classes (2 ^ l + 1) g₂ Q
     ⟨v₁, v₂, v₃.trans le, hBoundedMono huAux, ⟨hValueBounds.1.trans le, fun i => hBoundedMono (hValueBounds.2 i)⟩, fun f =>
-    ⟨(hFamilyValueBounds f).1.trans le, fun i => hBoundedMono ((hFamilyValueBounds f).2 i)⟩, fun b => hBoundedMono (hValueMem b)⟩ ⟨size.1.trans le, fun f i =>
+    ⟨(hFamilyValueBounds f).1.trans le, fun i => hBoundedMono ((hFamilyValueBounds f).2 i)⟩, fun b =>
+        hBoundedMono (hValueMem b)⟩ ⟨size.1.trans le, fun f i =>
         ⟨(size.2 f i).1.trans le, fun b μ h => ((size.2 f i).2 b μ h).trans le⟩⟩ hs (Nat.succ_pos _)
     (fun p _ hp c hc Ω _ _ T Θ v h₁ h₂ => ?_) ℚ
         (by rw [Module.finrank_self]; omega) J c _ ϑ v u f₀ f₁ ?_ (fun i => ?_) sat pt

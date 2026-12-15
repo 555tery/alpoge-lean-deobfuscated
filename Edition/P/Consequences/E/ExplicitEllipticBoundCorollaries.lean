@@ -68,9 +68,9 @@ theorem explicit_degree_bound2 : InvariantWeightedDegreeBound explicitDegreeBoun
   modular_height_bound_assembly degree_bound_of_periods_and_petersson explicit_period_multiplier_bound explicit_petersson_bound
     weierstrass_lfunction_formula coeff_bound_of_curve degree_period_le period_covolume_lower_bound
 
-theorem level_degree_bound_of_third_primary (hSizeAux5 : NaturalAbcImpliesThirdPrimary) : NaturalAbcImpliesLevelDegreeBound :=
+theorem level_degree_bound_of_third_primary (hInput48 : NaturalAbcImpliesThirdPrimary) : NaturalAbcImpliesLevelDegreeBound :=
   curve_size_radical_assembly level_degree_bound_of_auxiliary_bounds_proof explicit_period_multiplier_bound
-    explicit_petersson_bound hSizeAux5 weierstrass_lfunction_formula coeff_bound_of_curve radical_dvd_level
+    explicit_petersson_bound hInput48 weierstrass_lfunction_formula coeff_bound_of_curve radical_dvd_level
     degree_period_le period_covolume_lower_bound
 
 theorem explicit_lseries_derivative_bound : DerivativeAtOneBound derivativeConstValue :=
@@ -102,9 +102,9 @@ theorem sixth_primary_scaled_model_corollary (hCurveAux : NaturalAbcImpliesSixth
     reduced_basis_product_le_det weierstrass_lfunction_formula coeff_bound_of_curve trace_frobenius_bound
     radical_dvd_level central_value_eichler_period_identity
 
-theorem combined_primary_bound_corollary (hSizeAux5 : NaturalAbcImpliesThirdPrimary) (hCurveAux : NaturalAbcImpliesSixthPrimary)
+theorem combined_primary_bound_corollary (hInput48 : NaturalAbcImpliesThirdPrimary) (hCurveAux : NaturalAbcImpliesSixthPrimary)
     (hHeightLower : HeightLowerBoundStatement) (hTorsionCard : TorsionCardStatement) : AbcModularityImpliesRadicalBounds :=
-  final_main_theorem_assembly explicit_modularity_to_period_bounds (level_degree_bound_of_third_primary hSizeAux5)
+  final_main_theorem_assembly explicit_modularity_to_period_bounds (level_degree_bound_of_third_primary hInput48)
     (sixth_primary_height_torsion_corollary hCurveAux hHeightLower hTorsionCard) exists_complex_weierstrass_periods weierstrass_lfunction_formula
     minimal_level_of_fricke_eigenform radical_dvd_level
     (minimal_level_dvd_weighted_radical_mul trace_frobenius_bound gamma0_permutes_hecke_cosets

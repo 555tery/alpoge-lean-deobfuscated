@@ -46,11 +46,13 @@ def scale_transfer_props {m : ℕ} (ℓ : supportFunction m) : {c : ℝ // 0 < c
 variable (A : ArithmeticModel)
 abbrev ZeroLevelBasis (ℓ : Nat.Primes) : Type := {n ∈ (A.pl ℓ).B | (A.pl ℓ).volume3 n = 0}
 instance (ℓ : Nat.Primes) : CompleteCATZeroSpace (ZeroLevelBasis A ℓ) := (A.pl ℓ).zeroHeight_closed_convex.filtration_box_structure
-def WeightedProductSpace (m : ℕ) : Type := PiLp 2 fun ℓ : supportFunction m => RescaledSpace (scale_transfer_props ℓ) (ZeroLevelBasis A ℓ.1)
+def WeightedProductSpace (m : ℕ) : Type := PiLp 2 fun ℓ : supportFunction m => RescaledSpace (scale_transfer_props ℓ)
+    (ZeroLevelBasis A ℓ.1)
 instance (m : ℕ) : MetricSpace (WeightedProductSpace A m) :=
   inferInstanceAs (MetricSpace (PiLp 2 fun ℓ : supportFunction m => RescaledSpace (scale_transfer_props ℓ) (ZeroLevelBasis A ℓ.1)))
 instance (m : ℕ) : CompleteCATZeroSpace (WeightedProductSpace A m) :=
-  inferInstanceAs (CompleteCATZeroSpace (PiLp 2 fun ℓ : supportFunction m => RescaledSpace (scale_transfer_props ℓ) (ZeroLevelBasis A ℓ.1)))
+  inferInstanceAs (CompleteCATZeroSpace (PiLp 2 fun ℓ : supportFunction m => RescaledSpace (scale_transfer_props ℓ)
+      (ZeroLevelBasis A ℓ.1)))
 
 namespace WeightedProductSpace
 variable {A} {m : ℕ}
@@ -81,7 +83,8 @@ theorem coord_geodesic (p q : WeightedProductSpace A m) {t : ℝ} (ht : t ∈ Se
 theorem weighted_dist_sum_le (hm : 2 ≤ m) (p q : WeightedProductSpace A m) :
     ∑ ℓ : supportFunction m, logRatio m ℓ.1 * dist (p.coord2 ℓ) (q.coord2 ℓ) ≤ dist p q := by
   refine le_of_sq_le_sq ?_ dist_nonneg
-  rw [dist_sq_eq_integral_shiftOverlap, ← one_mul (∑ ℓ : supportFunction m, logRatio m ℓ.1 / m.factorization ℓ.1 * _), ← sum_logWeight_mul_factorization hm]
+  rw [dist_sq_eq_integral_shiftOverlap, ← one_mul (∑ ℓ : supportFunction m, logRatio m ℓ.1 / m.factorization ℓ.1 * _),
+      ← sum_logWeight_mul_factorization hm]
   refine Finset.sum_sq_le_sum_mul_sum_of_sq_le_mul _ (fun ℓ _ => (mul_pos (logWeight_pos ℓ) (factorization_pos ℓ)).le)
     (fun ℓ _ => mul_nonneg (div_pos (logWeight_pos ℓ) (factorization_pos ℓ)).le (sq_nonneg _)) fun ℓ _ => le_of_eq ?_
   field_simp [(factorization_pos ℓ).ne']
@@ -89,18 +92,21 @@ theorem weighted_dist_sum_le (hm : 2 ≤ m) (p q : WeightedProductSpace A m) :
 def modularAction (g : finiteRenamingGroup) (p : WeightedProductSpace A m) : WeightedProductSpace A m :=
   mk (fun ℓ => g • p.coord2 ℓ) fun ℓ => (A.height_smul_origin_fixed ℓ.1 g _).1.trans (p.height_coord ℓ)
 theorem actOn_one (p : WeightedProductSpace A m) : modularAction 1 p = p := ext fun ℓ => one_smul _ (p.coord2 ℓ)
-theorem actOn_mul (g h : finiteRenamingGroup) (p : WeightedProductSpace A m) : modularAction (g * h) p = modularAction g (modularAction h p) := ext fun ℓ => mul_smul g h (p.coord2 ℓ)
+theorem actOn_mul (g h : finiteRenamingGroup) (p : WeightedProductSpace A m) : modularAction (g * h) p =
+    modularAction g (modularAction h p) := ext fun ℓ => mul_smul g h (p.coord2 ℓ)
 instance : MulAction finiteRenamingGroup (WeightedProductSpace A m) where
   smul := modularAction
   one_smul := actOn_one
   mul_smul := actOn_mul
-@[simp] theorem coord_smul (g : finiteRenamingGroup) (p : WeightedProductSpace A m) (ℓ : supportFunction m) : (g • p).coord2 ℓ = g • p.coord2 ℓ := rfl
+@[simp] theorem coord_smul (g : finiteRenamingGroup) (p : WeightedProductSpace A m) (ℓ : supportFunction m) :
+    (g • p).coord2 ℓ = g • p.coord2 ℓ := rfl
 theorem isometry_smul3 (g : finiteRenamingGroup) : Isometry fun p : WeightedProductSpace A m => g • p := Isometry.of_dist_eq fun p q => by
   rw [← sq_eq_sq₀ dist_nonneg dist_nonneg, dist_sq_eq_integral_shiftOverlap, dist_sq_eq_integral_shiftOverlap]
   simp only [coord_smul, dist_smul]
 instance : IsIsometricSMul finiteRenamingGroup (WeightedProductSpace A m) := ⟨isometry_smul3⟩
 def base_proof : WeightedProductSpace A m := mk (fun _ => ImportedChain.o) fun ℓ => (A.pl ℓ.1).height_origin
-theorem smul_base (g : finiteRenamingGroup) : g • (base_proof : WeightedProductSpace A m) = base_proof := ext fun ℓ => (A.height_smul_origin_fixed ℓ.1 g ImportedChain.o).2
+theorem smul_base (g : finiteRenamingGroup) : g • (base_proof : WeightedProductSpace A m) = base_proof :=
+    ext fun ℓ => (A.height_smul_origin_fixed ℓ.1 g ImportedChain.o).2
 def nu2 (y : A.M.F) : WeightedProductSpace A m :=
   mk (fun ℓ => (A.pl ℓ.1).nu2 ((m.factorization ℓ.1 : ℝ≥0) • y)) fun ℓ => ((A.pl ℓ.1).center_properties _ 0).2.1
 def b (y : A.M.F) (p : WeightedProductSpace A m) : ℝ := ∑ ℓ : supportFunction m, logRatio m ℓ.1 * (A.pl ℓ.1).b y (p.coord2 ℓ)
@@ -124,13 +130,15 @@ private theorem dist_nu_le (y y' : A.M.F) : dist (nu2 y : WeightedProductSpace A
   rw [dist_sq_eq_integral_shiftOverlap, ← sum_weighted_sq hm]
   refine Finset.sum_le_sum fun ℓ _ => mul_le_mul_of_nonneg_left (pow_le_pow_left₀ dist_nonneg ?_ 2)
     (div_pos (logWeight_pos ℓ) (factorization_pos ℓ)).le
-  exact (((A.pl ℓ.1).center_properties _ _).1.trans (Filtration2.dist_truncation_le (A.pl ℓ.1).mass_eq_one _ _)).trans_eq (MetricCone.dist_smul_smul _ y y')
+  exact (((A.pl ℓ.1).center_properties _ _).1.trans (Filtration2.dist_truncation_le (A.pl ℓ.1).mass_eq_one _ _)).trans_eq
+      (MetricCone.dist_smul_smul _ y y')
 
 include hm in
 private theorem dist_proj_base (y : A.M.F) : dist (nu2 y : WeightedProductSpace A m) base_proof = MetricCone.norm2 y.center2 := by
   rw [← sq_eq_sq₀ dist_nonneg (MetricCone.normOf_nonneg _), dist_sq_eq_integral_shiftOverlap, ← sum_weighted_sq hm]
   refine Finset.sum_congr rfl fun ℓ _ => ?_
-  simp only [nu2, base_proof, coord_mk, IndexSet.dist_center_origin, Filtration2.truncation_smul, MetricCone.normOf_smul, NNReal.coe_natCast]
+  simp only [nu2, base_proof, coord_mk, IndexSet.dist_center_origin, Filtration2.truncation_smul,
+      MetricCone.normOf_smul, NNReal.coe_natCast]
 
 include hm in
 private theorem abs_pairing_sub_le_of_volume_zero (y y' : A.M.F) (p q : WeightedProductSpace A m) :
@@ -153,7 +161,8 @@ private theorem gramLe (y z : A.M.F) : MetricCone.pairing2 y.center2 z.center2 �
 include hm in
 private theorem dist_proj_sq_le2 (y : A.M.F) (p : WeightedProductSpace A m) :
     dist p (nu2 y) ^ 2 ≤ dist p base_proof ^ 2 + MetricCone.norm2 y ^ 2 - 2 * b y p := by
-  rw [dist_sq_eq_integral_shiftOverlap, dist_sq_eq_integral_shiftOverlap, ← sum_weighted_sq hm (MetricCone.norm2 y), b, Finset.mul_sum, ← Finset.sum_add_distrib,
+  rw [dist_sq_eq_integral_shiftOverlap, dist_sq_eq_integral_shiftOverlap, ← sum_weighted_sq hm (MetricCone.norm2 y),
+      b, Finset.mul_sum, ← Finset.sum_add_distrib,
     ← Finset.sum_sub_distrib]
   refine Finset.sum_le_sum fun ℓ _ => ?_
   have hInnerLe2 := ((A.pl ℓ.1).inner_le_busemann ((m.factorization ℓ.1 : ℝ≥0) • y) 0).2 _ (p.height_coord ℓ)
@@ -166,12 +175,14 @@ private theorem dist_proj_sq_le2 (y : A.M.F) (p : WeightedProductSpace A m) :
   simp only [base_proof, coord_mk]
   field_simp [(factorization_pos ℓ).ne']
 
-private theorem placeData_actOn (g : finiteRenamingGroup) (y : A.M.F) : (nu2 (g • y) : WeightedProductSpace A m) = g • nu2 y := ext fun ℓ => by
+private theorem placeData_actOn (g : finiteRenamingGroup) (y : A.M.F) : (nu2 (g • y) : WeightedProductSpace A m) =
+    g • nu2 y := ext fun ℓ => by
   refine Eq.trans ?_ (A.placeData_actOn ℓ.1 g ((m.factorization ℓ.1 : ℝ≥0) • y) 0 ImportedChain.o).1
   rw [EquivariantModel.actOn_smul]
   rfl
 
-private theorem busemann_regular (y : A.M.F) : CompleteCATZeroSpace.isGeodesicConcave (b y : WeightedProductSpace A m → ℝ) := fun p q t ht => by
+private theorem busemann_regular (y : A.M.F) : CompleteCATZeroSpace.isGeodesicConcave (b y : WeightedProductSpace A m →
+    ℝ) := fun p q t ht => by
   simp only [b, Finset.mul_sum, ← Finset.sum_add_distrib, coord_geodesic _ _ ht, mul_left_comm _ (logRatio m _), ← mul_add]
   exact Finset.sum_le_sum fun ℓ _ => mul_le_mul_of_nonneg_left ((A.pl ℓ.1).busemann_regular y _ _ t ht) (logWeight_nonneg _ _)
 
@@ -186,7 +197,8 @@ private theorem pairing_smul_smul (g : finiteRenamingGroup) (y : A.M.F) (p : Wei
 end WeightedProductSpace
 
 def scaledGermValuation (m : ℕ) : admissibleDefect A :=
-  { P := WeightedProductSpace A m, o := .base_proof, fixesBase := WeightedProductSpace.smul_base, ν := WeightedProductSpace.nu2, b := WeightedProductSpace.b }
+  { P := WeightedProductSpace A m, o := .base_proof, fixesBase := WeightedProductSpace.smul_base, ν :=
+      WeightedProductSpace.nu2, b := WeightedProductSpace.b }
 
 theorem productData_valid {m : ℕ} (hm : 2 ≤ m) : (scaledGermValuation A m).BoxEstimates where
   actOn := WeightedProductSpace.placeData_actOn

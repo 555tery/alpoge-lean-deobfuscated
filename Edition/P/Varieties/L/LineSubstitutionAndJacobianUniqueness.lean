@@ -12,10 +12,10 @@ noncomputable section
 namespace ProjectiveVarieties2.W.hPowDiv2
 open MvPolynomial
 
-theorem four_point_height_bound {A B k : Type} [CommRing A] [CommRing B] [Field k] [Algebra A B] [Algebra.IsIntegral A B]
-    (inj : Function.Injective (algebraMap A B)) (ev : A →+* k) (pathValue : Function.Surjective ev) :
+theorem exists_lift_of_isIntegral {A B k : Type} [CommRing A] [CommRing B] [Field k] [Algebra A B] [Algebra.IsIntegral A B]
+    (inj : Function.Injective (algebraMap A B)) (ev : A →+* k) (hSurj18 : Function.Surjective ev) :
     ∃ (k' : Type) (_ : Field k') (φ : k →+* k') (ψ : B →+* k'), ψ.comp (algebraMap A B) = φ.comp ev := by
-  have := RingHom.ker_isMaximal_of_surjective ev pathValue
+  have := RingHom.ker_isMaximal_of_surjective ev hSurj18
   obtain ⟨Q, hQ, e⟩ := Ideal.exists_ideal_over_maximal_of_isIntegral (S := B) (RingHom.ker ev) (by
     rw [(RingHom.injective_iff_ker_eq_bot _).1 inj]
     exact bot_le)
@@ -23,9 +23,9 @@ theorem four_point_height_bound {A B k : Type} [CommRing A] [CommRing B] [Field 
   have le : RingHom.ker ev ≤ RingHom.ker ((Ideal.Quotient.mk Q).comp (algebraMap A B)) := fun a ha => by
     rw [← e] at ha
     exact Ideal.Quotient.eq_zero_iff_mem.2 ha
-  exact ⟨B ⧸ Q, inferInstance, _, Ideal.Quotient.mk Q, (ev.liftOfRightInverse_comp _ (Function.rightInverse_surjInv pathValue) ⟨_, le⟩).symm⟩
+  exact ⟨B ⧸ Q, inferInstance, _, Ideal.Quotient.mk Q, (ev.liftOfRightInverse_comp _ (Function.rightInverse_surjInv hSurj18) ⟨_, le⟩).symm⟩
 
-theorem exists_fourth_root_of_vanishing {A L ν : Type} (F : Type) [CommRing A] [IsDomain A] [IsIntegrallyClosed A] [Field F] [CharZero F] [Field L] [Algebra A F]
+theorem exists_conjugate_roots_of_isIntegral {A L ν : Type} (F : Type) [CommRing A] [IsDomain A] [IsIntegrallyClosed A] [Field F] [CharZero F] [Field L] [Algebra A F]
     [IsFractionRing A F] [Algebra F L] [Algebra A L] [IsScalarTower A F L] {ξ : ν → L} (hξ : ∀ i, IsIntegral A (ξ i))
     (l : MvPolynomial ν A) (hl : IsIntegral A (aeval ξ l)) : ∃ (B : Type) (_ : CommRing B) (_ : IsDomain B) (_ : Algebra A B) (M : Multiset B),
       Algebra.IsIntegral A B ∧ Function.Injective (algebraMap A B) ∧ M.Nodup ∧
@@ -36,9 +36,9 @@ theorem exists_fourth_root_of_vanishing {A L ν : Type} (F : Type) [CommRing A] 
   have : IsScalarTower A F Ω := IsScalarTower.of_algebraMap_eq fun _ => rfl
   have e : (minpoly F (aeval ξ l)).map (algebraMap F Ω) = (minpoly A (aeval ξ l)).map (algebraMap A Ω) := by
     rw [minpoly.isIntegrallyClosed_eq_field_fractions' F hl, Polynomial.map_map, ← IsScalarTower.algebraMap_eq]
-  have normExponent := minpoly.monic hl
+  have hMinMonic := minpoly.monic hl
   obtain ⟨M, hM⟩ : ∃ M : Multiset (integralClosure A Ω), M.map Subtype.val = ((minpoly A (aeval ξ l)).map (algebraMap A Ω)).roots := by
-    refine CanLift.prf _ fun r hr => ⟨_, normExponent, ?_⟩
+    refine CanLift.prf _ fun r hr => ⟨_, hMinMonic, ?_⟩
     rw [← Polynomial.eval_map]
     exact Polynomial.isRoot_of_mem_roots hr
   have inj : Function.Injective (algebraMap A Ω) := (algebraMap F Ω).injective.comp (IsFractionRing.injective A F)
@@ -46,39 +46,39 @@ theorem exists_fourth_root_of_vanishing {A L ν : Type} (F : Type) [CommRing A] 
     Multiset.Nodup.of_map Subtype.val ?_, Polynomial.map_injective (algebraMap _ Ω) Subtype.val_injective ?_, fun r hr => ?_⟩
   · rw [hM, ← e]
     exact Polynomial.nodup_roots (minpoly.irreducible hl.tower_top).separable.map
-  · rw [Polynomial.map_map, ← IsScalarTower.algebraMap_eq, (IsAlgClosed.splits _).eq_prod_roots_of_monic (normExponent.map _), ← hM,
+  · rw [Polynomial.map_map, ← IsScalarTower.algebraMap_eq, (IsAlgClosed.splits _).eq_prod_roots_of_monic (hMinMonic.map _), ← hM,
       Polynomial.map_multiset_prod, Multiset.map_map, Multiset.map_map]
     refine congrArg _ (Multiset.map_congr rfl fun a _ => ?_)
     simp
-  · let combined : ν → IntermediateField.adjoin F (Set.range ξ) := fun i => ⟨ξ i, IntermediateField.subset_adjoin _ _ ⟨i, rfl⟩⟩
-    have v : ∀ g : MvPolynomial ν A, ((aeval combined g : IntermediateField.adjoin F (Set.range ξ)) : L) = aeval ξ g := fun g =>
-      comp_aeval_apply combined ((IntermediateField.adjoin F (Set.range ξ)).val.restrictScalars A) g
-    have mem_roots_map_of_eval_eq_zero : Polynomial.aeval (r : Ω) (minpoly F (aeval ξ l)) = 0 := by
+  · let xiAdjoin : ν → IntermediateField.adjoin F (Set.range ξ) := fun i => ⟨ξ i, IntermediateField.subset_adjoin _ _ ⟨i, rfl⟩⟩
+    have v : ∀ g : MvPolynomial ν A, ((aeval xiAdjoin g : IntermediateField.adjoin F (Set.range ξ)) : L) = aeval ξ g := fun g =>
+      comp_aeval_apply xiAdjoin ((IntermediateField.adjoin F (Set.range ξ)).val.restrictScalars A) g
+    have hRootEval8 : Polynomial.aeval (r : Ω) (minpoly F (aeval ξ l)) = 0 := by
       rw [Polynomial.aeval_def, ← Polynomial.eval_map, e]
       exact Polynomial.isRoot_of_mem_roots (hM ▸ Multiset.mem_map_of_mem _ hr)
     obtain ⟨s, hs⟩ := IntermediateField.exists_algHom_adjoin_of_splits_of_aeval (S := Set.range ξ) (K := Ω)
-      (by rintro _ ⟨i, rfl⟩; exact ⟨(hξ i).tower_top, IsAlgClosed.splits _⟩) (v l ▸ (aeval combined l).2) mem_roots_map_of_eval_eq_zero
-    let η : ν → integralClosure A Ω := fun i => ⟨s (combined i), IsIntegral.map (s.restrictScalars A)
+      (by rintro _ ⟨i, rfl⟩; exact ⟨(hξ i).tower_top, IsAlgClosed.splits _⟩) (v l ▸ (aeval xiAdjoin l).2) hRootEval8
+    let η : ν → integralClosure A Ω := fun i => ⟨s (xiAdjoin i), IsIntegral.map (s.restrictScalars A)
       ((isIntegral_algHom_iff ((IntermediateField.adjoin F (Set.range ξ)).val.restrictScalars A) Subtype.val_injective).1 (hξ i))⟩
-    have w : ∀ g : MvPolynomial ν A, ((aeval η g : integralClosure A Ω) : Ω) = s (aeval combined g) := fun g =>
-      (comp_aeval_apply η (integralClosure A Ω).val g).trans (comp_aeval_apply combined (s.restrictScalars A) g).symm
+    have w : ∀ g : MvPolynomial ν A, ((aeval η g : integralClosure A Ω) : Ω) = s (aeval xiAdjoin g) := fun g =>
+      (comp_aeval_apply η (integralClosure A Ω).val g).trans (comp_aeval_apply xiAdjoin (s.restrictScalars A) g).symm
     refine ⟨η, fun g z => Subtype.ext ?_, Subtype.ext ?_⟩
-    · rw [w, show aeval combined g = 0 from Subtype.ext ((v g).trans z), map_zero]
+    · rw [w, show aeval xiAdjoin g = 0 from Subtype.ext ((v g).trans z), map_zero]
       rfl
     · rw [w, ← hs]
       exact congrArg s (Subtype.ext (v l))
 
 variable {O B k : Type} [CommRing O] [CommRing B] [CommRing k] {N c : ℕ}
 
-theorem ev_add_taylor (ι : O →+* B) (ψ : B →+* k) {η η' : Fin N → B} {z : Fin N → k} (h : ψ ∘ η = z) (h' : ψ ∘ η' = z) (g : MvPolynomial (Fin N) O) :
+theorem eval_sub_eval_eq_sum_mul_sub (ι : O →+* B) (ψ : B →+* k) {η η' : Fin N → B} {z : Fin N → k} (h : ψ ∘ η = z) (h' : ψ ∘ η' = z) (g : MvPolynomial (Fin N) O) :
     ∃ a : Fin N → B, eval₂ ι η g - eval₂ ι η' g = ∑ i, a i * (η i - η' i) ∧ ∀ i, ψ (a i) = eval₂ (ψ.comp ι) z (pderiv i g) := by
   induction g using MvPolynomial.induction_on with
   | C a => exact ⟨0, by simp, by simp⟩
   | add p q hp hq =>
     obtain ⟨a, a1, a2⟩ := hp
-    obtain ⟨b, b1, b2⟩ := hq
-    refine ⟨a + b, ?_, fun i => by simp [a2, b2]⟩
-    simp only [eval₂_add, Pi.add_apply, add_mul, Finset.sum_add_distrib, ← a1, ← b1]
+    obtain ⟨b, hBSpec, hBEval⟩ := hq
+    refine ⟨a + b, ?_, fun i => by simp [a2, hBEval]⟩
+    simp only [eval₂_add, Pi.add_apply, add_mul, Finset.sum_add_distrib, ← a1, ← hBSpec]
     ring
   | mul_X p l hp =>
     obtain ⟨a, a1, a2⟩ := hp
@@ -93,10 +93,10 @@ theorem ev_add_taylor (ι : O →+* B) (ψ : B →+* k) {η η' : Fin N → B} {
         simp [a2, e, e', mul_comm, add_comm]
       · simp [a2, e', q, Ne.symm q, mul_comm]
 
-theorem model_hom_ext_of_projection [IsDomain B] (ι : O →+* B) (ψ : B →+* k) {η η' : Fin N → B} {z : Fin N → k} (h : ψ ∘ η = z) (h' : ψ ∘ η' = z) {κ : Fin c → Fin N}
+theorem eq_of_jacobian_det_ne_zero [IsDomain B] (ι : O →+* B) (ψ : B →+* k) {η η' : Fin N → B} {z : Fin N → k} (h : ψ ∘ η = z) (h' : ψ ∘ η' = z) {κ : Fin c → Fin N}
     (off : ∀ i ∉ Set.range κ, η i = η' i) {G : Fin c → MvPolynomial (Fin N) O} (g : ∀ j, eval₂ ι η (G j) = 0) (g' : ∀ j, eval₂ ι η' (G j) = 0)
     (m : eval₂ (ψ.comp ι) z (Matrix.of fun i j => pderiv (κ j) (G i)).det ≠ 0) : η = η' := by
-  choose a a1 a2 using fun j => ev_add_taylor ι ψ h h' (G j)
+  choose a a1 a2 using fun j => eval_sub_eval_eq_sum_mul_sub ι ψ h h' (G j)
   have d : (Matrix.of fun i j => a i (κ j)).det ≠ 0 := fun e => m (by
     have := congrArg ψ e
     rw [map_zero, RingHom.map_det] at this
@@ -119,18 +119,18 @@ theorem model_hom_ext_of_projection [IsDomain B] (ι : O →+* B) (ψ : B →+* 
 
 variable {T : Type} (e : T → Fin N) (l : MvPolynomial (Fin N) O)
 
-def exceptionRateNNReal : Polynomial (MvPolynomial T O) →+* MvPolynomial (Fin N) O := Polynomial.eval₂RingHom (rename e : _ →ₐ[O] _).toRingHom l
+def polyEvalRename : Polynomial (MvPolynomial T O) →+* MvPolynomial (Fin N) O := Polynomial.eval₂RingHom (rename e : _ →ₐ[O] _).toRingHom l
 
-theorem lineSubst_monomial (n : ℕ) (a : MvPolynomial T O) : exceptionRateNNReal e l (Polynomial.monomial n a) = rename e a * l ^ n := Polynomial.eval₂_monomial _ _
+theorem lineSubst_monomial (n : ℕ) (a : MvPolynomial T O) : polyEvalRename e l (Polynomial.monomial n a) = rename e a * l ^ n := Polynomial.eval₂_monomial _ _
 
 theorem eval2_lineSubst (ρ : O →+* B) (z : Fin N → B) (q : Polynomial (MvPolynomial T O)) :
-    eval₂ ρ z (exceptionRateNNReal e l q) = (q.map (eval₂Hom ρ (z ∘ e))).eval (eval₂ ρ z l) := by
+    eval₂ ρ z (polyEvalRename e l q) = (q.map (eval₂Hom ρ (z ∘ e))).eval (eval₂ ρ z l) := by
   induction q using Polynomial.induction_on' with
   | add p q hp hq => rw [map_add, eval₂_add, hp, hq, Polynomial.map_add, Polynomial.eval_add]
   | monomial n a => rw [lineSubst_monomial, eval₂_mul, eval₂_pow, eval₂_rename, Polynomial.map_monomial, Polynomial.eval_monomial, coe_eval₂Hom]
 
 theorem pderiv_lineSubst_of_not_mem {i : Fin N} (hi : i ∉ Set.range e) (q : Polynomial (MvPolynomial T O)) :
-    pderiv i (exceptionRateNNReal e l q) = exceptionRateNNReal e l q.derivative * pderiv i l := by
+    pderiv i (polyEvalRename e l q) = polyEvalRename e l q.derivative * pderiv i l := by
   induction q using Polynomial.induction_on' with
   | add p q hp hq => rw [map_add, map_add, hp, hq, map_add, map_add, add_mul]
   | monomial n a =>
@@ -140,7 +140,7 @@ theorem pderiv_lineSubst_of_not_mem {i : Fin N} (hi : i ∉ Set.range e) (q : Po
     rw [lineSubst_monomial, Polynomial.derivative_monomial, lineSubst_monomial, pderiv_mul, this, pderiv_pow, map_mul, map_natCast]
     ring
 
-theorem homogeneousComponent_mul_homogeneous3 (hl : l.IsHomogeneous 1) (a : MvPolynomial T O) (i j : ℕ) :
+theorem homogeneousComponent_rename_mul_pow (hl : l.IsHomogeneous 1) (a : MvPolynomial T O) (i j : ℕ) :
     homogeneousComponent (i + j) (rename e a * l ^ j) = rename e (homogeneousComponent i a) * l ^ j := by
   have hm : ∀ n, rename e (homogeneousComponent n a) * l ^ j ∈ homogeneousSubmodule (Fin N) O (n + j) := fun n =>
     (homogeneousComponent_isHomogeneous n a).rename_isHomogeneous.mul (by simpa using hl.pow j)
@@ -150,19 +150,19 @@ theorem homogeneousComponent_mul_homogeneous3 (hl : l.IsHomogeneous 1) (a : MvPo
   · rw [homogeneousComponent_eq_zero i a (by simpa using h)]
     simp
 
-theorem homogeneousComponent_lineSubst_monic (hl : l.IsHomogeneous 1) {p : Polynomial (MvPolynomial T O)} (normExponent : p.Monic) : ∃ q : Polynomial (MvPolynomial T O),
-    q.Monic ∧ q.natDegree ≤ p.natDegree ∧ homogeneousComponent p.natDegree (exceptionRateNNReal e l p) = exceptionRateNNReal e l q := by
+theorem homogeneousComponent_lineSubst_monic (hl : l.IsHomogeneous 1) {p : Polynomial (MvPolynomial T O)} (hMinMonic : p.Monic) : ∃ q : Polynomial (MvPolynomial T O),
+    q.Monic ∧ q.natDegree ≤ p.natDegree ∧ homogeneousComponent p.natDegree (polyEvalRename e l p) = polyEvalRename e l q := by
   have le : (∑ j ∈ Finset.range (p.natDegree + 1), Polynomial.monomial j (homogeneousComponent (p.natDegree - j) (p.coeff j))).natDegree ≤
       p.natDegree := Polynomial.natDegree_sum_le_of_forall_le _ _ fun j hj =>
     (Polynomial.natDegree_monomial_le _).trans (Nat.lt_succ_iff.1 (Finset.mem_range.1 hj))
   refine ⟨_, Polynomial.monic_of_natDegree_le_of_coeff_eq_one _ le ?_, le, ?_⟩
-  · simp [Polynomial.coeff_monomial, normExponent.coeff_natDegree]
+  · simp [Polynomial.coeff_monomial, hMinMonic.coeff_natDegree]
   · conv_lhs => arg 2; rw [p.as_sum_range]
     rw [map_sum, map_sum, map_sum]
     refine Finset.sum_congr rfl fun j hj => ?_
-    rw [lineSubst_monomial, lineSubst_monomial, ← homogeneousComponent_mul_homogeneous3 e l hl, Nat.sub_add_cancel (Nat.lt_succ_iff.1 (Finset.mem_range.1 hj))]
+    rw [lineSubst_monomial, lineSubst_monomial, ← homogeneousComponent_rename_mul_pow e l hl, Nat.sub_add_cancel (Nat.lt_succ_iff.1 (Finset.mem_range.1 hj))]
 
-theorem matrixGadget [IsDomain k] (ψ : B →+* k) {M : Multiset B} (nd : M.Nodup) {a : k} {r : B} (hr : r ∈ M) (h : ψ r = a)
+theorem derivative_eval_ne_zero_of_unique_root [IsDomain k] (ψ : B →+* k) {M : Multiset B} (nd : M.Nodup) {a : k} {r : B} (hr : r ∈ M) (h : ψ r = a)
     (u : ∀ r' ∈ M, ψ r' = a → r' = r) : ((M.map fun r => Polynomial.X - Polynomial.C r).prod.map ψ).derivative.eval a ≠ 0 := by
   obtain ⟨M, rfl⟩ := Multiset.exists_cons_of_mem hr
   rw [Multiset.map_cons, Multiset.prod_cons, Polynomial.map_mul, Polynomial.derivative_mul, Polynomial.map_sub, Polynomial.map_X,
@@ -174,26 +174,26 @@ theorem matrixGadget [IsDomain k] (ψ : B →+* k) {M : Multiset B} (nd : M.Nodu
   have := u r' (Multiset.mem_cons_of_mem m) (sub_eq_zero.1 (by simpa using z)).symm
   exact (Multiset.nodup_cons.1 nd).1 (this ▸ m)
 
-theorem exists_root_of_pow_eq [IsDomain k] (ψ : B →+* k) {M : Multiset B} {a : k}
+theorem exists_mem_of_eval_map_prod_eq_zero [IsDomain k] (ψ : B →+* k) {M : Multiset B} {a : k}
     (h : ((M.map fun r => Polynomial.X - Polynomial.C r).prod.map ψ).eval a = 0) : ∃ r ∈ M, ψ r = a := by
   rw [Polynomial.map_multiset_prod, Polynomial.eval_multiset_prod, Multiset.map_map, Multiset.map_map, Multiset.prod_eq_zero_iff] at h
   obtain ⟨r, m, z⟩ := Multiset.mem_map.1 h
   exact ⟨r, m, (sub_eq_zero.1 (by simpa using z)).symm⟩
 
-theorem integral_of_monic_relation {A L : Type} [CommRing A] [Field L] [Algebra A L] {S : Subring L} (h : S ≤ (algebraMap A L).range) {x : L}
+theorem isIntegral_of_le_range {A L : Type} [CommRing A] [Field L] [Algebra A L] {S : Subring L} (h : S ≤ (algebraMap A L).range) {x : L}
     (hx : IsIntegral S x) : IsIntegral A x := by
-  obtain ⟨p, normExponent, z⟩ := hx
-  obtain ⟨q, hq, -, hqMem3⟩ := Polynomial.lifts_and_natDegree_eq_and_monic (f := algebraMap A L) (p := p.map (algebraMap S L))
-    ((Polynomial.lifts_iff_coeff_lifts _).2 fun n => by rw [Polynomial.coeff_map]; exact h (p.coeff n).2) (normExponent.map _)
-  exact ⟨q, hqMem3, by rw [← Polynomial.eval_map, hq, Polynomial.eval_map, z]⟩
+  obtain ⟨p, hMinMonic, z⟩ := hx
+  obtain ⟨q, hq, -, hqMonic4⟩ := Polynomial.lifts_and_natDegree_eq_and_monic (f := algebraMap A L) (p := p.map (algebraMap S L))
+    ((Polynomial.lifts_iff_coeff_lifts _).2 fun n => by rw [Polynomial.coeff_map]; exact h (p.coeff n).2) (hMinMonic.map _)
+  exact ⟨q, hqMonic4, by rw [← Polynomial.eval_map, hq, Polynomial.eval_map, z]⟩
 
-theorem exists_gaussian_dim (O : Type) [CommRing O] [IsDomain O] [IsIntegrallyClosed O] (T : Type) [Finite T] : IsIntegrallyClosed (MvPolynomial T O) := by
+theorem isIntegrallyClosed_mvPolynomial (O : Type) [CommRing O] [IsDomain O] [IsIntegrallyClosed O] (T : Type) [Finite T] : IsIntegrallyClosed (MvPolynomial T O) := by
   induction T using Finite.induction_empty_option with
   | of_equiv e h => exact IsIntegrallyClosed.of_equiv (renameEquiv O e).toRingEquiv
   | h_empty => exact IsIntegrallyClosed.of_equiv (isEmptyRingEquiv O _).symm
   | h_option h => exact IsIntegrallyClosed.of_equiv (optionEquivLeft O _).symm.toRingEquiv
 
-theorem rescaleUnit {K L T : Type} [Field K] [Field L] [Algebra K L] (O : ValuationSubring K) {y : T → L} (hActive : AlgebraicIndependent K y)
+theorem exists_mvPolynomial_algebra_adjoin {K L T : Type} [Field K] [Field L] [Algebra K L] (O : ValuationSubring K) {y : T → L} (hAlgIndep17 : AlgebraicIndependent K y)
     {F : IntermediateField K L} (hF : F = IntermediateField.adjoin K (Set.range y)) :
     ∃ (_ : Algebra (MvPolynomial T O) F) (_ : Algebra (MvPolynomial T O) L), IsScalarTower (MvPolynomial T O) F L ∧
       IsFractionRing (MvPolynomial T O) F ∧ algebraMap (MvPolynomial T O) L = eval₂Hom ((algebraMap K L).comp O.subtype) y ∧
@@ -208,7 +208,7 @@ theorem rescaleUnit {K L T : Type} [Field K] [Field L] [Algebra K L] (O : Valuat
     · exact ⟨C ⟨a, ha⟩, by rw [e, eval₂Hom_C]; rfl⟩
     · exact ⟨X i, by rw [e, eval₂Hom_X']⟩)
   have inj : Function.Injective (algebraMap (MvPolynomial T O) L) := fun a b h =>
-    map_injective O.subtype O.subtype_injective (hActive (by rwa [aeval_def, aeval_def, eval₂_map, eval₂_map, ← coe_eval₂Hom, ← e]))
+    map_injective O.subtype O.subtype_injective (hAlgIndep17 (by rwa [aeval_def, aeval_def, eval₂_map, eval₂_map, ← coe_eval₂Hom, ← e]))
   have : FaithfulSMul (MvPolynomial T O) F := (faithfulSMul_iff_algebraMap_injective _ _).2 fun a b h => inj (congrArg Subtype.val h)
   refine ⟨inferInstance, inferInstance, inferInstance, IsFractionRing.of_field _ _ fun z => ?_, e, le⟩
   have cl : F.toSubfield ≤ Subfield.closure (algebraMap K L '' O ∪ Set.range y) := by
@@ -224,56 +224,56 @@ theorem rescaleUnit {K L T : Type} [Field K] [Field L] [Algebra K L] (O : Valuat
   obtain ⟨b, rfl⟩ := le hb
   exact ⟨a, b, Subtype.ext h.symm⟩
 
-theorem reduction_main {O F L k : Type} [CommRing O] [IsDomain O] [IsIntegrallyClosed O] [Field F] [CharZero F] [Field L] [Field k] [Algebra F L] {D : ℕ}
-    (ι : O →+* L) (π : O →+* k) (pathValue : Function.Surjective π) (ξ : Fin N → L) (κ : Fin c → Fin N)
+theorem exists_pderiv_eq_smul_pderiv_of_det_ne_zero {O F L k : Type} [CommRing O] [IsDomain O] [IsIntegrallyClosed O] [Field F] [CharZero F] [Field L] [Field k] [Algebra F L] {D : ℕ}
+    (ι : O →+* L) (π : O →+* k) (hSurj18 : Function.Surjective π) (ξ : Fin N → L) (κ : Fin c → Fin N)
     [Algebra (MvPolynomial {i // i ∉ Set.range κ} O) F] [Algebra (MvPolynomial {i // i ∉ Set.range κ} O) L]
     [IsScalarTower (MvPolynomial {i // i ∉ Set.range κ} O) F L] [IsFractionRing (MvPolynomial {i // i ∉ Set.range κ} O) F]
     (al : algebraMap (MvPolynomial {i // i ∉ Set.range κ} O) L = eval₂Hom ι (ξ ∘ Subtype.val))
     (int : ∀ i, IsIntegral (MvPolynomial {i // i ∉ Set.range κ} O) (ξ i)) {I : Ideal (MvPolynomial (Fin N) O)} (hI : ∀ f, f ∈ I ↔ eval₂ ι ξ f = 0)
     (hom : ∀ f ∈ I, ∀ m, homogeneousComponent m f ∈ I) {l : MvPolynomial (Fin N) O} (hl : l.IsHomogeneous 1) (x : Fin N → k)
-    {χ : Polynomial F} (evalHom7 : χ ≠ 0) (hChiSpec3 : χ.natDegree ≤ D) (hChiBound2 : Polynomial.aeval (eval₂ ι ξ l) χ = 0)
+    {χ : Polynomial F} (hChiNe3 : χ ≠ 0) (hChiSpec3 : χ.natDegree ≤ D) (hChiBound2 : Polynomial.aeval (eval₂ ι ξ l) χ = 0)
     (sep : ∀ (k' : Type) [Field k'] (φ : k →+* k') (z : Fin N → k'), (∀ f ∈ I, eval₂ (φ.comp π) z f = 0) →
       (∀ i ∉ Set.range κ, z i = φ (x i)) → eval₂ (φ.comp π) z l = φ (eval₂ π x l) → z = φ ∘ x) :
     ∃ f ∈ I, ∃ m ≤ D, f.IsHomogeneous m ∧ ((∃ g ∈ I, eval₂ π x g ≠ 0) → eval₂ π x f ≠ 0) ∧
       ∀ G : Fin c → MvPolynomial (Fin N) O, (∀ j, G j ∈ I) → (∀ g ∈ I, eval₂ π x g = 0) →
         eval₂ π x (Matrix.of fun i j => pderiv (κ j) (G i)).det ≠ 0 →
           ∃ u ≠ 0, ∀ j, eval₂ π x (pderiv (κ j) f) = u * eval₂ π x (pderiv (κ j) l) := by
-  have := exists_gaussian_dim O {i // i ∉ Set.range κ}
+  have := isIntegrallyClosed_mvPolynomial O {i // i ∉ Set.range κ}
   have ev : ∀ (S : Type) [CommRing S] [Algebra (MvPolynomial {i // i ∉ Set.range κ} O) S] (z : Fin N → S) (g : MvPolynomial (Fin N) O),
       aeval z (map (C : O →+* MvPolynomial {i // i ∉ Set.range κ} O) g) = eval₂ ((algebraMap _ S).comp C) z g := fun S _ _ z g => by
     rw [aeval_def, eval₂_map]
-  have hCoeffEq7 : (algebraMap (MvPolynomial {i // i ∉ Set.range κ} O) L).comp C = ι := RingHom.ext fun a => by rw [al, RingHom.comp_apply, eval₂Hom_C]
-  have el := (ev L ξ l).trans (by rw [hCoeffEq7])
-  have interleave2 : IsIntegral (MvPolynomial {i // i ∉ Set.range κ} O) (aeval ξ (map (C : O →+* MvPolynomial {i // i ∉ Set.range κ} O) l)) :=
+  have hAlgMapComp : (algebraMap (MvPolynomial {i // i ∉ Set.range κ} O) L).comp C = ι := RingHom.ext fun a => by rw [al, RingHom.comp_apply, eval₂Hom_C]
+  have el := (ev L ξ l).trans (by rw [hAlgMapComp])
+  have hIntegral : IsIntegral (MvPolynomial {i // i ∉ Set.range κ} O) (aeval ξ (map (C : O →+* MvPolynomial {i // i ∉ Set.range κ} O) l)) :=
     (Algebra.adjoin_le (S := integralClosure _ L) (Set.range_subset_iff.2 int)) ((Algebra.adjoin_range_eq_range_aeval _ ξ).ge ⟨_, rfl⟩)
-  obtain ⟨B, _, _, _, M, _, inj, nd, hM, mem_roots_map_of_eval_eq_zero⟩ := exists_fourth_root_of_vanishing F int _ interleave2
-  rw [el] at interleave2 hM
-  obtain ⟨k', _, φ, ψ, sq⟩ := four_point_height_bound inj (eval₂Hom π (x ∘ Subtype.val)) fun a => by
-    obtain ⟨a, rfl⟩ := pathValue a
+  obtain ⟨B, _, _, _, M, _, inj, nd, hM, hRootEval8⟩ := exists_conjugate_roots_of_isIntegral F int _ hIntegral
+  rw [el] at hIntegral hM
+  obtain ⟨k', _, φ, ψ, sq⟩ := exists_lift_of_isIntegral inj (eval₂Hom π (x ∘ Subtype.val)) fun a => by
+    obtain ⟨a, rfl⟩ := hSurj18 a
     exact ⟨C a, eval₂Hom_C _ _ _⟩
   have sc : ψ.comp ((algebraMap _ B).comp C) = φ.comp π := RingHom.ext fun a => by
     rw [← RingHom.comp_assoc, sq, RingHom.comp_apply, RingHom.comp_apply, eval₂Hom_C, RingHom.comp_apply]
-  have isTerm_interleave : ∀ q, exceptionRateNNReal Subtype.val l q ∈ I ↔ Polynomial.aeval (eval₂ ι ξ l) q = 0 := fun q => by
+  have hMemIIff : ∀ q, polyEvalRename Subtype.val l q ∈ I ↔ Polynomial.aeval (eval₂ ι ξ l) q = 0 := fun q => by
     rw [hI, eval2_lineSubst, ← al, Polynomial.eval_map, Polynomial.aeval_def]
-  have normExponent := minpoly.monic interleave2
+  have hMinMonic := minpoly.monic hIntegral
   have dg : (minpoly (MvPolynomial {i // i ∉ Set.range κ} O) (eval₂ ι ξ l)).natDegree ≤ D := by
-    have := Polynomial.natDegree_le_of_dvd (minpoly.dvd F _ hChiBound2) evalHom7
-    rw [minpoly.isIntegrallyClosed_eq_field_fractions' F interleave2, normExponent.natDegree_map] at this
+    have := Polynomial.natDegree_le_of_dvd (minpoly.dvd F _ hChiBound2) hChiNe3
+    rw [minpoly.isIntegrallyClosed_eq_field_fractions' F hIntegral, hMinMonic.natDegree_map] at this
     exact this.trans hChiSpec3
-  have fI2 := (isTerm_interleave _).2 (minpoly.aeval _ _)
-  have atomEval : FaithfulSMul (MvPolynomial {i // i ∉ Set.range κ} O) L := (faithfulSMul_iff_algebraMap_injective _ _).2 (by
+  have hMinpolyMem := (hMemIIff _).2 (minpoly.aeval _ _)
+  have hFaithful : FaithfulSMul (MvPolynomial {i // i ∉ Set.range κ} O) L := (faithfulSMul_iff_algebraMap_injective _ _).2 (by
     rw [IsScalarTower.algebraMap_eq _ F L]
     exact (algebraMap F L).injective.comp (IsFractionRing.injective _ F))
-  obtain ⟨q, hqMem3, dq, hq⟩ := homogeneousComponent_lineSubst_monic Subtype.val l hl normExponent
-  rw [Polynomial.eq_of_monic_of_dvd_of_natDegree_le normExponent hqMem3 (minpoly.isIntegrallyClosed_dvd interleave2 ((isTerm_interleave q).1 (hq ▸ hom _ fI2 _))) dq] at hq
-  generalize minpoly (MvPolynomial {i // i ∉ Set.range κ} O) (eval₂ ι ξ l) = p at hq fI2 dg hM
-  have evalCoeffs : ∀ q, φ (eval₂ π x (exceptionRateNNReal Subtype.val l q)) = ((q.map (algebraMap _ B)).map ψ).eval (φ (eval₂ π x l)) := fun q => by
+  obtain ⟨q, hqMonic4, dq, hq⟩ := homogeneousComponent_lineSubst_monic Subtype.val l hl hMinMonic
+  rw [Polynomial.eq_of_monic_of_dvd_of_natDegree_le hMinMonic hqMonic4 (minpoly.isIntegrallyClosed_dvd hIntegral ((hMemIIff q).1 (hq ▸ hom _ hMinpolyMem _))) dq] at hq
+  generalize minpoly (MvPolynomial {i // i ∉ Set.range κ} O) (eval₂ ι ξ l) = p at hq hMinpolyMem dg hM
+  have hEvalMap : ∀ q, φ (eval₂ π x (polyEvalRename Subtype.val l q)) = ((q.map (algebraMap _ B)).map ψ).eval (φ (eval₂ π x l)) := fun q => by
     rw [eval2_lineSubst, Polynomial.map_map, sq, ← Polynomial.map_map, Polynomial.eval_map φ, Polynomial.eval₂_hom]
   have pt : ∀ r ∈ M, ψ r = φ (eval₂ π x l) → ∃ η : Fin N → B, ψ ∘ η = φ ∘ x ∧ (∀ g ∈ I, eval₂ ((algebraMap _ B).comp C) η g = 0) ∧
       (∀ i (h : i ∉ Set.range κ), η i = algebraMap (MvPolynomial {i // i ∉ Set.range κ} O) B (X ⟨i, h⟩)) ∧
       eval₂ ((algebraMap _ B).comp C) η l = r := fun r hr h => by
-    obtain ⟨η, z, e⟩ := mem_roots_map_of_eval_eq_zero r hr
-    have a : ∀ g ∈ I, eval₂ ((algebraMap _ B).comp C) η g = 0 := fun g hg => (ev B η g).symm.trans (z _ (by rw [ev, hCoeffEq7]; exact (hI g).1 hg))
+    obtain ⟨η, z, e⟩ := hRootEval8 r hr
+    have a : ∀ g ∈ I, eval₂ ((algebraMap _ B).comp C) η g = 0 := fun g hg => (ev B η g).symm.trans (z _ (by rw [ev, hAlgMapComp]; exact (hI g).1 hg))
     have b : ∀ i (h : i ∉ Set.range κ), η i = algebraMap (MvPolynomial {i // i ∉ Set.range κ} O) B (X ⟨i, h⟩) := fun i h => by
       have := z (X i - C (X ⟨i, h⟩)) (by rw [map_sub, aeval_X, aeval_C, al, eval₂Hom_X']; exact sub_self _)
       rwa [map_sub, aeval_X, aeval_C, sub_eq_zero] at this
@@ -283,30 +283,30 @@ theorem reduction_main {O F L k : Type} [CommRing O] [IsDomain O] [IsIntegrallyC
     · rw [Function.comp_apply, b i hi, ← RingHom.comp_apply, sq, RingHom.comp_apply, eval₂Hom_X']
       rfl
     · rw [← sc, ← eval₂_comp_left, e, h]
-  have hControl5 : eval₂ π x (exceptionRateNNReal Subtype.val l p) = 0 → ∃ r ∈ M, ψ r = φ (eval₂ π x l) := fun z => exists_root_of_pow_eq ψ (by rw [← hM, ← evalCoeffs, z, map_zero])
-  refine ⟨_, fI2, _, dg, hq ▸ homogeneousComponent_isHomogeneous _ _, ?_, fun G hG on m =>
-    ⟨eval₂ π x (exceptionRateNNReal Subtype.val l p.derivative), fun z => ?_, fun j => ?_⟩⟩
+  have hRootExists : eval₂ π x (polyEvalRename Subtype.val l p) = 0 → ∃ r ∈ M, ψ r = φ (eval₂ π x l) := fun z => exists_mem_of_eval_map_prod_eq_zero ψ (by rw [← hM, ← hEvalMap, z, map_zero])
+  refine ⟨_, hMinpolyMem, _, dg, hq ▸ homogeneousComponent_isHomogeneous _ _, ?_, fun G hG on m =>
+    ⟨eval₂ π x (polyEvalRename Subtype.val l p.derivative), fun z => ?_, fun j => ?_⟩⟩
   · rintro ⟨g, hg, n⟩ z
-    obtain ⟨r, hr, h⟩ := hControl5 z
+    obtain ⟨r, hr, h⟩ := hRootExists z
     obtain ⟨η, e, a, -⟩ := pt r hr h
     refine n (φ.injective ?_)
     rw [eval₂_comp_left, ← sc, ← e, ← eval₂_comp_left, a g hg, map_zero, map_zero]
-  · obtain ⟨r, hr, h⟩ := hControl5 (on _ fI2)
+  · obtain ⟨r, hr, h⟩ := hRootExists (on _ hMinpolyMem)
     obtain ⟨η, e, a, b, rfl⟩ := pt r hr h
-    refine matrixGadget ψ nd hr h (fun r' hr' h' => ?_) ?_
+    refine derivative_eval_ne_zero_of_unique_root ψ nd hr h (fun r' hr' h' => ?_) ?_
     · obtain ⟨η', e', a', b', rfl⟩ := pt r' hr' h'
-      rw [model_hom_ext_of_projection _ ψ e' e (fun i hi => (b' i hi).trans (b i hi).symm) (fun j => a' _ (hG j)) (fun j => a _ (hG j)) ?_]
+      rw [eq_of_jacobian_det_ne_zero _ ψ e' e (fun i hi => (b' i hi).trans (b i hi).symm) (fun j => a' _ (hG j)) (fun j => a _ (hG j)) ?_]
       rw [sc, ← eval₂_comp_left]
       exact (map_ne_zero φ).2 m
-    · rw [← hM, Polynomial.derivative_map, Polynomial.derivative_map, ← evalCoeffs, z, map_zero]
+    · rw [← hM, Polynomial.derivative_map, Polynomial.derivative_map, ← hEvalMap, z, map_zero]
   · rw [pderiv_lineSubst_of_not_mem _ _ (by rintro ⟨i, h⟩; exact i.2 ⟨j, h.symm⟩), eval₂_mul]
 
-theorem lastActive (N c D : ℕ) (K L : Type) [Field K] [CharZero K] [Field L] [Algebra K L]
+theorem exists_pderiv_eq_smul_linear_coeffs (N c D : ℕ) (K L : Type) [Field K] [CharZero K] [Field L] [Algebra K L]
     (O : ValuationSubring K) (ξ : Fin N → L) (κ : Fin c → Fin N) (I : Ideal (MvPolynomial (Fin N) O)) (t : Fin N → O)
-    {k : Type} [Field k] (π : O →+* k) (pathValue : Function.Surjective π) (x : Fin N → k) {S : Set L} (hS : S = Set.range fun i : {i // i ∉ Set.range κ} => ξ i)
+    {k : Type} [Field k] (π : O →+* k) (hSurj18 : Function.Surjective π) (x : Fin N → k) {S : Set L} (hS : S = Set.range fun i : {i // i ∉ Set.range κ} => ξ i)
     (χ : Polynomial (IntermediateField.adjoin K S)) (hI : ∀ f, f ∈ I ↔ aeval ξ (map O.subtype f) = 0)
-    (hom : ∀ f ∈ I, ∀ m, homogeneousComponent m f ∈ I) (hActive : AlgebraicIndependent K fun i : {i // i ∉ Set.range κ} => ξ i)
-    (int : ∀ i, IsIntegral (Subring.closure (algebraMap K L '' O ∪ S)) (ξ i)) (evalHom7 : χ ≠ 0) (hChiSpec3 : χ.natDegree ≤ D)
+    (hom : ∀ f ∈ I, ∀ m, homogeneousComponent m f ∈ I) (hAlgIndep17 : AlgebraicIndependent K fun i : {i // i ∉ Set.range κ} => ξ i)
+    (int : ∀ i, IsIntegral (Subring.closure (algebraMap K L '' O ∪ S)) (ξ i)) (hChiNe3 : χ ≠ 0) (hChiSpec3 : χ.natDegree ≤ D)
     (hChiBound2 : Polynomial.aeval (∑ i, (t i : K) • ξ i) χ = 0)
     (sep : ∀ (k' : Type) [Field k'] (φ : k →+* k') (z : Fin N → k'), (∀ f ∈ I, eval₂ (φ.comp π) z f = 0) →
       (∀ i ∉ Set.range κ, z i = φ (x i)) → ∑ i, φ (π (t i)) * (z i - φ (x i)) = 0 → z = φ ∘ x) :
@@ -314,11 +314,11 @@ theorem lastActive (N c D : ℕ) (K L : Type) [Field K] [CharZero K] [Field L] [
       ∀ G : Fin c → MvPolynomial (Fin N) O, (∀ j, G j ∈ I) → (∀ g ∈ I, eval₂ π x g = 0) →
         eval₂ π x (Matrix.of fun i j => pderiv (κ j) (G i)).det ≠ 0 → ∃ u ≠ 0, ∀ j, eval₂ π x (pderiv (κ j) f) = u * π (t (κ j)) := by
   subst hS
-  obtain ⟨_, _, _, _, al, le⟩ := rescaleUnit O hActive rfl
+  obtain ⟨_, _, _, _, al, le⟩ := exists_mvPolynomial_algebra_adjoin O hAlgIndep17 rfl
   have d : ∀ j, eval₂ π x (pderiv j (∑ i, C (t i) * X i : MvPolynomial (Fin N) O)) = π (t j) := fun j => by
     simp [pderiv_X, Pi.single_apply]
-  have := reduction_main ((algebraMap K L).comp O.subtype) π pathValue ξ κ al (fun i => integral_of_monic_relation le (int i)) (fun f => by rw [hI, aeval_def, eval₂_map]) hom
-    (l := ∑ i, C (t i) * X i) (IsHomogeneous.sum _ _ _ fun i _ => isHomogeneous_C_mul_X _ i) x evalHom7 hChiSpec3 (by
+  have := exists_pderiv_eq_smul_pderiv_of_det_ne_zero ((algebraMap K L).comp O.subtype) π hSurj18 ξ κ al (fun i => isIntegral_of_le_range le (int i)) (fun f => by rw [hI, aeval_def, eval₂_map]) hom
+    (l := ∑ i, C (t i) * X i) (IsHomogeneous.sum _ _ _ fun i _ => isHomogeneous_C_mul_X _ i) x hChiNe3 hChiSpec3 (by
       rw [← hChiBound2]
       congr 2
       simp [Algebra.smul_def]) fun k' _ φ z a b h => sep k' φ z a b (by

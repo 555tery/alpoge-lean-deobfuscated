@@ -85,7 +85,8 @@ theorem irreducible_dvd_expand_of_dim_drop (π : Module.End ℤ V) {W : Type} [A
     simp only [map_add, LinearMap.add_apply] at e1
     rw [map_mul (aeval π) F₀, map_mul (aeval π) (expand ℤ J ψ), Module.End.mul_apply, Module.End.mul_apply,
       aeval_C, Module.algebraMap_end_apply] at e1
-    rw [aeval_end_commutes_with_add_hom s π φ hφ (C hFirstCoord2 * a) w', hVanish2, zero_add, aeval_end_commutes_with_add_hom s π φ hφ (C haAux7 * b) w',
+    rw [aeval_end_commutes_with_add_hom s π φ hφ (C hFirstCoord2 * a) w', hVanish2, zero_add,
+        aeval_end_commutes_with_add_hom s π φ hφ (C haAux7 * b) w',
       expand_aeval] at e1
     rw [e1, map_zsmul]
   have hsup : ⇑(aeval (π ^ J) ψ) '' Set.range φ ⊆ Set.range φ := by
@@ -121,7 +122,8 @@ theorem dim_drop_of_annihilated_image (hIndexWeightEq : rationalSubfieldDegreeBo
   refine hCA (CK * M ^ e) (aeval π F₀).toAddMonoidHom hD (hCK e F₀ le_rfl he) (aeval π Q (φ w))
     ⟨aeval s Q w, (aeval_end_commutes_with_add_hom s π φ hφ Q w).symm⟩ (hVanish2 w) ?_
   exact (Nat.lt_two_pow_self.trans_le (Nat.pow_le_pow_left hl.two_le k)).trans (hValEq k w hw)
-theorem exists_triangular_factorization (hIndexWeightEq : rationalSubfieldDegreeBound) {g q : ℕ} (hq : 2 ≤ q) (hrq : r + q ≤ g) (hDistEq : lawDegree law ≤ g)
+theorem exists_triangular_factorization (hIndexWeightEq : rationalSubfieldDegreeBound) {g q : ℕ} (hq : 2 ≤ q)
+    (hrq : r + q ≤ g) (hDistEq : lawDegree law ≤ g)
     (π : Module.End ℤ V) (hπ : ∀ v x, c.Has v x → c.Has (π v) fun l => x l ^ q) {W : Type} [AddCommGroup W]
     (s : Module.End ℤ W) (f : W →+ V) (hf : ∀ w, f (s w) = π (f w)) (hDivEq2 : isDivisibleSubgroup (⊤ : AddSubgroup W))
     (hTorsion2 : ∀ w : W, IsOfFinAddOrder w) (hfin : ∀ m : ℕ, m ≠ 0 → {w : W | m • w = 0}.Finite) {parameterProductMaximum : ℕ}
@@ -137,7 +139,8 @@ theorem exists_triangular_factorization (hIndexWeightEq : rationalSubfieldDegree
   obtain ⟨w₁, hw₁⟩ := hNonzero
   have hex : ∃ k, ∃ F : ℤ[X], coprimeToCyclotomic F ∧ F.natDegree = k ∧ ∀ w, aeval π F (g₁ w) = 0 := by
     obtain ⟨F, hF, hComm⟩ :=
-      annihilator_reduction (assemble_torsion_dimension_descent hIndexWeightEq) κ r n law V c q π hq hπ W s g₁ hFirstEquivariant hDivEq2 hTorsion2 hfin
+      annihilator_reduction (assemble_torsion_dimension_descent hIndexWeightEq) κ r n law V c q π hq hπ W s
+          g₁ hFirstEquivariant hDivEq2 hTorsion2 hfin
     exact ⟨_, F, hF, rfl, hComm⟩
   obtain ⟨hFLe3, hFAux2, hPolynomialBound4, hPolynomialSpec3⟩ := Nat.find_spec hex
   have hMin2 : ∀ G : ℤ[X], coprimeToCyclotomic G → (∀ w, aeval π G (g₁ w) = 0) → hFLe3.natDegree ≤ G.natDegree :=
@@ -182,7 +185,8 @@ theorem exists_triangular_factorization (hIndexWeightEq : rationalSubfieldDegree
     change aeval π Q (g₁ (s w)) = π (aeval π Q (g₁ w))
     rw [hFirstEquivariant]
     exact aeval_end_commutes_with_add_hom π π π.toAddMonoidHom (fun _ => rfl) Q (g₁ w)
-  obtain ⟨C₀, hC₀⟩ := exists_bounded_dim_drop_polynomial c hIndexWeightEq hq hrq hDistEq π hπ s g₂ hSecondEquivariant hDivEq2 hTorsion2 hfin hCAux5 hNeZeroQ
+  obtain ⟨C₀, hC₀⟩ := exists_bounded_dim_drop_polynomial c hIndexWeightEq hq hrq hDistEq π hπ s g₂ hSecondEquivariant
+      hDivEq2 hTorsion2 hfin hCAux5 hNeZeroQ
   have hirr : Irreducible (F₀.map (Int.castRingHom ℚ)) := by
     rw [← algebraMap_int_eq]
     exact hFactorPrimitive.irreducible_iff_irreducible_map_fraction_map.1 hFactorIrreducible
@@ -199,7 +203,8 @@ theorem exists_triangular_factorization (hIndexWeightEq : rationalSubfieldDegree
   rw [hrange]
   exact dim_drop_of_annihilated_image c hIndexWeightEq π hπ s g₁ hFirstEquivariant hDivEq2 hTorsion2 F₀ Q hVanish2 hNeZeroQ
 
-theorem exists_small_annihilating_product (hIndexWeightEq : rationalSubfieldDegreeBound) {g q : ℕ} (hq : 2 ≤ q) (hrq : r + q ≤ g) (hDistEq : lawDegree law ≤ g)
+theorem exists_small_annihilating_product (hIndexWeightEq : rationalSubfieldDegreeBound) {g q : ℕ} (hq :
+    2 ≤ q) (hrq : r + q ≤ g) (hDistEq : lawDegree law ≤ g)
     (π : Module.End ℤ V) (hπ : ∀ v x, c.Has v x → c.Has (π v) fun l => x l ^ q) {W : Type} [AddCommGroup W]
     (s : Module.End ℤ W) (f : W →+ V) (hf : ∀ w, f (s w) = π (f w)) (hDivEq2 : isDivisibleSubgroup (⊤ : AddSubgroup W))
     (hTorsion2 : ∀ w : W, IsOfFinAddOrder w) (hfin : ∀ m : ℕ, m ≠ 0 → {w : W | m • w = 0}.Finite) {parameterProductMaximum : ℕ}
@@ -213,14 +218,16 @@ theorem exists_small_annihilating_product (hIndexWeightEq : rationalSubfieldDegr
     by_cases hz : ∀ w, aeval π l.prod (f w) = 0
     · exact ⟨l, hl, by omega, hz⟩
     push Not at hz
-    obtain ⟨P, -, hP⟩ := exists_triangular_factorization c hIndexWeightEq hq hrq hDistEq π hπ s f hf hDivEq2 hTorsion2 hfin hCAux5 l.prod hz
+    obtain ⟨P, -, hP⟩ := exists_triangular_factorization c hIndexWeightEq hq hrq hDistEq π hπ s f hf hDivEq2
+        hTorsion2 hfin hCAux5 l.prod hz
     omega
   | succ d ih =>
     intro l hl hd
     by_cases hz : ∀ w, aeval π l.prod (f w) = 0
     · exact ⟨l, hl, by omega, hz⟩
     push Not at hz
-    obtain ⟨P, hPs, hP⟩ := exists_triangular_factorization c hIndexWeightEq hq hrq hDistEq π hπ s f hf hDivEq2 hTorsion2 hfin hCAux5 l.prod hz
+    obtain ⟨P, hPs, hP⟩ := exists_triangular_factorization c hIndexWeightEq hq hrq hDistEq π hπ s f hf hDivEq2
+        hTorsion2 hfin hCAux5 l.prod hz
     obtain ⟨l', hl', hlen, hk⟩ := ih (P :: l) (fun Q hQ => by
       rcases List.mem_cons.1 hQ with rfl | hQ
       · exact hPs
@@ -239,9 +246,11 @@ namespace ArithmeticResults.LogCotangent2
 open Polynomial PowerActionAnnihilatorStatement
 
 theorem bounded_annihilator_of_degree_bound : PowerActionAnnihilatorStatement := by
-  intro hIndexWeightEq G G' hIndexJ g κ _ _ r n law V _ c q π hq hrq hLawBound hπ W _ s f hf hDivEq2 hTorsion2 hfin ⟨parameterProductMaximum, hCAux5⟩
+  intro hIndexWeightEq G G' hIndexJ g κ _ _ r n law V _ c q π hq hrq hLawBound hπ W _ s f hf hDivEq2 hTorsion2 hfin
+      ⟨parameterProductMaximum, hCAux5⟩
   have hDistEq : nonzeroAnnihilatorOfDegreeBound.lawDegree law ≤ g := Finset.sup_le fun p _ => hLawBound p.1 p.2
-  obtain ⟨l, hl, hlen, hVanish2⟩ := exists_small_annihilating_product c hIndexWeightEq hq hrq hDistEq π hπ s f hf hDivEq2 hTorsion2 hfin hCAux5 (r + 1) []
+  obtain ⟨l, hl, hlen, hVanish2⟩ := exists_small_annihilating_product c hIndexWeightEq hq hrq hDistEq π hπ s
+      f hf hDivEq2 hTorsion2 hfin hCAux5 (r + 1) []
     (by simp) (dim_le_succ c _)
   have hg : l.length ≤ g := by simp only [List.length_nil] at hlen; omega
   obtain ⟨hd, hCoeffBound⟩ := list_prod_degree_coeff_bounds l hg fun P hP => (hl P hP).2

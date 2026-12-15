@@ -64,9 +64,9 @@ private lemma extended_tangent_ratio_coord {ι F : Type} [DecidableEq ι] [Field
 theorem exists_tangent_log_minor_bound {g : ℕ} {k : Type} [Field k] [NumberField k] {θ : k} {r : ℕ}
     {Index3 : Type} [Fintype Index3] {ρ : Index3 → MvPolynomial (Fin (r + 1)) k} {deg : Index3 → ℕ}
     (hRhoHeight : ∀ i, (ρ i).IsHomogeneous (deg i)) (ω : CotangentGenerators ρ) (hD : DataOfSize2 g θ ρ ω)
-    {F : Type} [Field F] [Algebra k F] (z : Fin (r + 1) → F) (o : Fin (r + 1)) (hzEq : z o = 1)
+    {F : Type} [Field F] [Algebra k F] (z : Fin (r + 1) → F) (o : Fin (r + 1)) (hzOne2 : z o = 1)
     {ι : Type} [DecidableEq ι] (T : Finset ι) (x : ι → F) (indexedWittVariables : Fin (r + 1) → ι)
-    (v : T → ι → F) (hVZero : ∀ s, ArithmeticCore.AmpleCotangent2.IsTangentData ρ z (fun l => v s (indexedWittVariables l)))
+    (v : T → ι → F) (hVZero : ∀ s, ArithmeticCore.Specialization16.IsTangentData ρ z (fun l => v s (indexedWittVariables l)))
     {n : ℕ} (ν : Fin n ≃ T) (I₀ : Fin n → Fin ω.g) (hI₀ : evaluatedCotangentMinor ω z o v indexedWittVariables ν I₀ ≠ 0)
     (abv : AbsoluteValue F ℝ) :
     ∃ J : T → T ⊕ RatioExtensionIndex ι T r, tangentLogMinor (ratioExtensionPoint T x z) (ratioExtensionTangent T v indexedWittVariables z) J ≠ 0 ∧
@@ -83,7 +83,7 @@ theorem exists_tangent_log_minor_bound {g : ℕ} {k : Type} [Field k] [NumberFie
   have hRBound : 0 ≤ R := zero_le_one.trans hR1
   obtain ⟨b, -, hb⟩ :=
     Finset.exists_max_image Finset.univ (fun l => abv (z l)) Finset.univ_nonempty
-  have hZbBound : 1 ≤ abv (z b) := by simpa [hzEq] using hb o (Finset.mem_univ o)
+  have hZbBound : 1 ≤ abv (z b) := by simpa [hzOne2] using hb o (Finset.mem_univ o)
   have hzb : z b ≠ 0 := abv.pos_iff.mp (one_pos.trans_le hZbBound)
   have hq (l) : abv (z l / z b) ≤ 1 := by
     rw [map_div₀, div_le_one (one_pos.trans_le hZbBound)]
@@ -113,7 +113,7 @@ theorem exists_tangent_log_minor_bound {g : ℕ} {k : Type} [Field k] [NumberFie
         Matrix.of fun i s => ∑ l, coef (I i) l * logDerivVector l s := by
       ext i s
       simp only [Matrix.of_apply]
-      rw [tangent_form_eval_change_chart hRhoHeight ω z o b hzEq hzb (fun l => v (ν s) (indexedWittVariables l)) (hVZero (ν s)) (I i)]
+      rw [tangent_form_eval_change_chart hRhoHeight ω z o b hzOne2 hzb (fun l => v (ν s) (indexedWittVariables l)) (hVZero (ν s)) (I i)]
       refine Finset.sum_congr rfl fun l _ => ?_
       have hNonzero := hUne l
       rw [hCoeffBound, hCardMulBound, hU l, extended_tangent_ratio_coord, ← hU l]

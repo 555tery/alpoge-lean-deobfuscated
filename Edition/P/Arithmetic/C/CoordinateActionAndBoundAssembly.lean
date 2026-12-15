@@ -42,9 +42,9 @@ theorem assemble_witt_coordinate_laws (h1 : profileRestriction) (h2 : profileMar
     (hPow18 : modApproxRenaming)
     (hPow19 : modApproxSurjectiveAdditiveMap) (hPow20 : modApproxCoordinateUpdate) (h21 : modApproxCoordinateUpdateInverse) (hPowTwentyTwo : modApproxDifferenceEntropyBound) (h23 : disagreementSymmetry) (hTwentyFour : disagreementTriangle)
     (hPow25 : ModularApproximationMonotonicity)
-    (hPow26 : modApproxRestriction) (hPow27 : commonProfileRenamingCoupling) : wittCoordinateLaws :=
+    (hCoordBound13 : modApproxRestriction) (hFinal29 : commonProfileRenamingCoupling) : wittCoordinateLaws :=
   ⟨h1, h2, h3, h4, h5, h6, h7, hMulLe33, hGrowth, hPowerLowerBound, coordinate_action_mul, hEleven, h12, h13, hFour, hPowerBound13, hSixteenLe, hNumericalBound, hPow18,
       hPow19, hPow20, h21, hPowTwentyTwo, h23, hTwentyFour,
-    hPow25, hPow26, coordinate_bound_mono2, coordinate_multiplier_of_linear_map h7, hPow27⟩
+    hPow25, hCoordBound13, coordinate_bound_mono2, coordinate_multiplier_of_linear_map h7, hFinal29⟩
 
 end ArithmeticCore.E

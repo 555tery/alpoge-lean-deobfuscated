@@ -23,11 +23,11 @@ theorem valuation_le_exp_iff_pow_dvd (v : HeightOneSpectrum (𝓞 ℚ)) (z : ℤ
     ← map_dvd_iff (Rat.IsIntegralClosure.intEquiv (𝓞 ℚ)), map_pow, map_natCast, map_intCast, Int.cast_id]
 
 theorem count_le_log_prod {P : HeightOneSpectrum (𝓞 ℚ) → Prop} {T : Finset ℕ} (hT : ∀ l ∈ T, l ≠ 0)
-    (key : ∀ v, P v → natGenerator v ∈ T) : Field.count2 P ≤ Real.log (T.prod id : ℕ) := by
+    (key : ∀ v, P v → natGenerator v ∈ T) : Field.primeLogNormSum P ≤ Real.log (T.prod id : ℕ) := by
   have inj : Function.Injective (natGenerator (R := 𝓞 ℚ)) := fun v w h =>
     HeightOneSpectrum.ext (by rw [asIdeal_eq_span_natGenerator2 v, asIdeal_eq_span_natGenerator2 w, h])
   have fin : {v | P v}.Finite := (T.finite_toSet.preimage inj.injOn).subset key
-  have e : Field.count2 P = ∑ l ∈ fin.toFinset.image natGenerator, Real.log l := by
+  have e : Field.primeLogNormSum P = ∑ l ∈ fin.toFinset.image natGenerator, Real.log l := by
     rw [Finset.sum_image inj.injOn]
     refine (finsum_mem_eq_finite_toFinset_sum _ fin).trans (Finset.sum_congr rfl fun v _ => ?_)
     rw [asIdeal_eq_span_natGenerator2, Ideal.absNorm_span_natCast, RingOfIntegers.rank, Module.finrank_self, pow_one]

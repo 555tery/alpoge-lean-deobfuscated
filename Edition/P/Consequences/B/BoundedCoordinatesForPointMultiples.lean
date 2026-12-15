@@ -14,7 +14,7 @@ noncomputable section
 namespace ArithmeticResults.LogCotangent2.UniformArithmeticBoundsReduction
 open MvPolynomial ArithmeticCore.V.Vojta
 
-namespace BalancedMultiples
+namespace Scaling2
 
 theorem is_algebraic_adjoin_of_alg_of_size3 {E K τ : Type} [Field E] [CharZero E] [Field K] [Algebra E K] {y : τ → K}
     (hy : AlgebraicIndependent E y) {g : ℕ} {x : K} (hx : AlgOfSize2 g y x) :
@@ -53,9 +53,9 @@ theorem derivation_eq_zero_of_vanishes_nsmul_coords (S : ProductCompatibility) {
   exact FieldDerivations.derivation_zero_of_algebraic_adjoin D (S := Set.range fun t : T => ξ t)
     (by rintro _ ⟨t, rfl⟩; exact hξ t) (hb.isAlgebraic_field.isAlgebraic f)
 
-end BalancedMultiples
+end Scaling2
 
-open BalancedMultiples in
+open Scaling2 in
 theorem exists_bounded_nsmul_with_tr_basis {G : ℕ → ℕ} (hT : QuantitativeInputs G) (hMLe4 : BoundedIntegerPointCombination G) (hG : Good G) (S : ProductCompatibility)
     {g : ℕ} {θ : S.k} (hS : S.DataAndLawsOfSize g θ) {Ω : Type} [Field Ω] [CharZero Ω] [IsAlgClosed Ω] [Algebra S.k Ω]
     [Algebra S.E Ω] [IsScalarTower S.k S.E Ω] {P : S.G.RationalPoint2 Ω} {o : Fin (S.r + 1)} {ξ : Fin (S.r + 1) → Ω}

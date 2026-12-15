@@ -12,12 +12,12 @@ public import P.Arithmetic.L.LocalPointEvaluationArithmetic
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3.PreliminaryHeightHypotheses
-open StatementData Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.AbcCriteria ArithmeticCore.V.HeightBounds3 ArithmeticCore.V.HeightBounds3.RationalPlaces
+namespace ArithmeticCore.V.Main7.Main9
+open StatementData Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.AbcCriteria ArithmeticCore.V.Main7 ArithmeticCore.V.Main7.stages2
 open ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm
-open ArithmeticCore.V.AbcCriteria.RationalPlaces (stageFactor ProductFormulaProperties)
-open ArithmeticCore.V.AbcCriteria.PreliminaryHeightHypotheses (generated_app)
-open ArithmeticCore.V.AbcCriteria.PreliminaryHeightHypotheses.parametrizationPoles (logJacobianMatrix2 dualValuation dual_apply_pair log_dual_apply_mul_det iterated_derivative_quadratic_bound abs_one_add_eq_one_of_lt_one)
+open ArithmeticCore.V.AbcCriteria.stages2 (stageFactor ProductFormulaProperties)
+open ArithmeticCore.V.AbcCriteria.Main9 (generated_app)
+open ArithmeticCore.V.AbcCriteria.Main9.parametrizationPoles (logJacobianMatrix2 dualValuation dual_apply_pair log_dual_apply_mul_det iterated_derivative_quadratic_bound abs_one_add_eq_one_of_lt_one)
 
 variable {G : ℕ → ℕ}
 
@@ -55,21 +55,21 @@ private def independentParameterFieldOfSize2 (X : GaussianRayAgreement) {g : ℕ
 private theorem alg_of_size_log_derivative3 (hS : Size2.BoxEstimates G) (hD : BoundedDerivationFacts G) {X : GaussianRayAgreement} {g n r : ℕ}
     {v : Fin r → Derivation ℚ X.K X.K} (hX : X.Size2 g) (hWitness : X.IndependentVerticalDerivations g v) (hgn : g ≤ n) {h : X.K}
     (hh : AlgOfSize2 n X.y h) (a : Fin r) : AlgOfSize2 (G^[2] n) X.y (v a h / h) := by
-  have hXBound2 := size_mono18 hgn hX
-  have h1 : AlgOfSize2 (G n) X.y (v a h) := (hD X n (Fin r) v hXBound2 (bounded_independent_derivations_mono hgn hWitness)).2.1 a h hh
-  have h2 : AlgOfSize2 (G n) X.y h⁻¹ := (hS.1 (independentParameterFieldOfSize2 X hXBound2) n h h hh hh).2.2.2.1
+  have hSizeMono4 := size_mono18 hgn hX
+  have h1 : AlgOfSize2 (G n) X.y (v a h) := (hD X n (Fin r) v hSizeMono4 (bounded_independent_derivations_mono hgn hWitness)).2.1 a h hh
+  have h2 : AlgOfSize2 (G n) X.y h⁻¹ := (hS.1 (independentParameterFieldOfSize2 X hSizeMono4) n h h hh hh).2.2.2.1
   rw [div_eq_mul_inv]
-  exact (hS.1 (independentParameterFieldOfSize2 X hXBound2) (G n) _ _ h1 h2).2.1
+  exact (hS.1 (independentParameterFieldOfSize2 X hSizeMono4) (G n) _ _ h1 h2).2.1
 
 private theorem alg_of_size_log_jacobian_det (hG : Good G) (hS : Size2.BoxEstimates G) (hD : BoundedDerivationFacts G) {X : GaussianRayAgreement} {g n r : ℕ}
     {v : Fin r → Derivation ℚ X.K X.K} (hX : X.Size2 g) (hWitness : X.IndependentVerticalDerivations g v) (hgn : g ≤ n) {f : Fin r → X.K}
     (hf : ∀ k, AlgOfSize2 n X.y (f k)) : AlgOfSize2 (G^[3] n) X.y (logJacobianDet v f) := by
-  have hXBound2 := size_mono18 hgn hX
+  have hSizeMono4 := size_mono18 hgn hX
   have hr : r ≤ X.s := by simpa using (hD X g (Fin r) v hX hWitness).1
   have hs : X.s ≤ g := by have := hX.card_le; omega
   have hR5 : Fintype.card (Fin r) ≤ G^[2] n := by
     rw [Fintype.card_fin]; exact (hr.trans hs).trans (hgn.trans (hG.le_growth_iterate 2 n))
-  exact (hS.2.1 (independentParameterFieldOfSize2 X hXBound2) (G^[2] n) (Fin r)).2 _ hR5 fun a k => alg_of_size_log_derivative3 hS hD hX hWitness hgn (hf k) a
+  exact (hS.2.1 (independentParameterFieldOfSize2 X hSizeMono4) (G^[2] n) (Fin r)).2 _ hR5 fun a k => alg_of_size_log_derivative3 hS hD hX hWitness hgn (hf k) a
 
 private theorem dual_derivation_vanishes_on_base {X : GaussianRayAgreement} {r : ℕ} {v : Fin r → Derivation ℚ X.K X.K}
     (hWitness : ∀ a, ∀ x ∈ X.κ, v a x = 0) (f : Fin r → X.K) (b : Fin r) : ∀ x ∈ X.κ, dualValuation v f b x = 0 := by
@@ -79,12 +79,12 @@ private theorem dual_derivation_vanishes_on_base {X : GaussianRayAgreement} {r :
 
 private theorem alg_of_size_dual_derivation_apply (hG : Good G) (hS : Size2.BoxEstimates G) (hD : BoundedDerivationFacts G) {X : GaussianRayAgreement} {g n r : ℕ}
     {v : Fin r → Derivation ℚ X.K X.K} (hX : X.Size2 g) (hWitness : X.IndependentVerticalDerivations g v) (hgn : g ≤ n) {f : Fin r → X.K}
-    (hf : ∀ k, AlgOfSize2 n X.y (f k)) (hfNeZero2 : logJacobianDet v f ≠ 0) (b : Fin r) {h : X.K} (hhNonneg2 : h ≠ 0)
+    (hf : ∀ k, AlgOfSize2 n X.y (f k)) (hDetNeZero23 : logJacobianDet v f ≠ 0) (b : Fin r) {h : X.K} (hhNeZero4 : h ≠ 0)
     (hh : AlgOfSize2 n X.y h) : AlgOfSize2 (G^[5] n) X.y (dualValuation v f b h) := by
-  have hXBound2 := size_mono18 hgn hX
-  have auxiliaryBlockCompatibility : dualValuation v f b h * logJacobianDet v f = h * logJacobianDet v (Function.update f b h) := log_dual_apply_mul_det v f hfNeZero2 b hhNonneg2
+  have hSizeMono4 := size_mono18 hgn hX
+  have hDetUpdate2 : dualValuation v f b h * logJacobianDet v f = h * logJacobianDet v (Function.update f b h) := log_dual_apply_mul_det v f hDetNeZero23 b hhNeZero4
   have heq : dualValuation v f b h = h * logJacobianDet v (Function.update f b h) * (logJacobianDet v f)⁻¹ := by
-    rw [eq_mul_inv_iff_mul_eq₀ hfNeZero2]; exact auxiliaryBlockCompatibility
+    rw [eq_mul_inv_iff_mul_eq₀ hDetNeZero23]; exact hDetUpdate2
   have h1 := alg_of_size_log_jacobian_det hG hS hD hX hWitness hgn (f := Function.update f b h) (fun k => by
     by_cases hk : k = b
     · subst hk; simpa using hh
@@ -92,20 +92,20 @@ private theorem alg_of_size_dual_derivation_apply (hG : Good G) (hS : Size2.BoxE
   have h2 := alg_of_size_log_jacobian_det hG hS hD hX hWitness hgn hf
   have h3 : AlgOfSize2 (G^[3] n) X.y h := alg_of_size_mono2 (hG.le_growth_iterate 3 n) hh
   have h4 : AlgOfSize2 (G^[4] n) X.y (h * logJacobianDet v (Function.update f b h)) :=
-    (hS.1 (independentParameterFieldOfSize2 X hXBound2) _ _ _ h3 h1).2.1
-  have h5 : AlgOfSize2 (G^[4] n) X.y (logJacobianDet v f)⁻¹ := (hS.1 (independentParameterFieldOfSize2 X hXBound2) _ _ _ h2 h2).2.2.2.1
+    (hS.1 (independentParameterFieldOfSize2 X hSizeMono4) _ _ _ h3 h1).2.1
+  have h5 : AlgOfSize2 (G^[4] n) X.y (logJacobianDet v f)⁻¹ := (hS.1 (independentParameterFieldOfSize2 X hSizeMono4) _ _ _ h2 h2).2.2.2.1
   rw [heq]
-  exact (hS.1 (independentParameterFieldOfSize2 X hXBound2) _ _ _ h4 h5).2.1
+  exact (hS.1 (independentParameterFieldOfSize2 X hSizeMono4) _ _ _ h4 h5).2.1
 
 private theorem alg_of_size_iterated_dual_derivation (hG : Good G) (hS : Size2.BoxEstimates G) (hD : BoundedDerivationFacts G) (hW : IteratedDerivationSizeBound G)
     {X : GaussianRayAgreement} {g r : ℕ} {v : Fin r → Derivation ℚ X.K X.K} (hX : X.Size2 g) (hWitness : X.IndependentVerticalDerivations g v)
-    (hT : ∀ i, X.T i ≠ 0) {f : Fin r → X.K} (hf : ∀ k, AlgOfSize2 g X.y (f k)) (hfNeZero2 : logJacobianDet v f ≠ 0) {j : ℕ}
+    (hT : ∀ i, X.T i ≠ 0) {f : Fin r → X.K} (hf : ∀ k, AlgOfSize2 g X.y (f k)) (hDetNeZero23 : logJacobianDet v f ≠ 0) {j : ℕ}
     (hj : j ≤ g) (a : Fin j → Fin r) {x : X.K} (hx : AlgOfSize2 g X.y x) :
     AlgOfSize2 (G^[6] g) X.y (generated_app (dualValuation v f ∘ a) x) := by
   have h5 : g ≤ G^[5] g := hG.le_growth_iterate 5 g
   exact hW X (G^[5] g) j (dualValuation v f ∘ a) x (size_mono18 h5 hX) (hj.trans h5)
     (fun l => ⟨dual_derivation_vanishes_on_base hWitness.1 f (a l),
-      fun i => alg_of_size_dual_derivation_apply hG hS hD hX hWitness le_rfl hf hfNeZero2 (a l) (hT i) (hX.size.2.2 i)⟩)
+      fun i => alg_of_size_dual_derivation_apply hG hS hD hX hWitness le_rfl hf hDetNeZero23 (a l) (hT i) (hX.size.2.2 i)⟩)
     (alg_of_size_mono2 h5 hx)
 
 private theorem place_norm_mul6 (slot_optional_label_card_le : ProductFormulaProperties) (w : Option Nat.Primes) (x y : ℚ) :
@@ -117,12 +117,12 @@ private theorem place_norm_nonneg (slot_optional_label_card_le : ProductFormulaP
 
 private theorem place_derivative_le_max_sq (X : GaussianRayAgreement) (slot_optional_label_card_le : ProductFormulaProperties) (E : Finset Nat.Primes) (w : Option Nat.Primes)
     (Φ' : Finset X.K) (D : Derivation ℚ X.K X.K) (V V' : ℝ) (hV' : 0 ≤ V')
-    (hAux : ∀ h ∈ Φ', X.admissibleTermAssignment E w h → placeNorm w (X.z.val (D h)) * V ≤ placeNorm w (X.z.val h) * V')
+    (hAssignLe : ∀ h ∈ Φ', X.admissibleTermAssignment E w h → placeNorm w (X.z.val (D h)) * V ≤ placeNorm w (X.z.val h) * V')
     (y : X.K) (hmem : y ≠ 0 → y ∈ Φ' ∧ (1 + y ≠ 0 → 1 + y ∈ Φ') ∧ (1 + y⁻¹ ≠ 0 → 1 + y⁻¹ ∈ Φ'))
     (hyA : y ∈ X.z.A) (hDA : y ≠ 0 → D (1 + y⁻¹) ∈ X.z.A) :
     placeNorm w (X.z.val (D y)) * V ≤ max 1 (placeNorm w (X.z.val y)) ^ 2 * V' := by
   have hab : ∀ x, placeNorm w x = stageFactor w x := fun x => (slot_optional_label_card_le.1 w x).symm
-  simp only [hab] at hAux ⊢
+  simp only [hab] at hAssignLe ⊢
   obtain ⟨t, htv⟩ : ∃ t, X.z.val y = t := ⟨_, rfl⟩
   rw [htv]
   have hM : 1 ≤ max 1 (stageFactor w t) := le_max_left _ _
@@ -151,12 +151,12 @@ private theorem place_derivative_le_max_sq (X : GaussianRayAgreement) (slot_opti
         exact lt_irrefl _ hlt
       have hg : stageFactor (some q) (X.z.val (1 + y)) = 1 := by
         rw [hValOne3]; exact abs_one_add_eq_one_of_lt_one hna hlt
-      have hk := hAux (1 + y) (hOneAddMem hne1) (hAdmissibleOfOne _ hg)
+      have hk := hAssignLe (1 + y) (hOneAddMem hne1) (hAdmissibleOfOne _ hg)
       have hD : D (1 + y) = D y := by rw [map_add, Derivation.map_one_eq_zero, zero_add]
       rw [hD, hg, one_mul] at hk
       calc _ ≤ V' := hk
         _ ≤ _ := le_mul_of_one_le_left hV' (one_le_pow₀ hM)
-    · have hk := hAux y hyΦ (hAdmissibleOfOne _ (by rw [htv]; exact heq))
+    · have hk := hAssignLe y hyΦ (hAdmissibleOfOne _ (by rw [htv]; exact heq))
       rw [htv, heq, one_mul] at hk
       calc _ ≤ V' := hk
         _ ≤ _ := le_mul_of_one_le_left hV' (one_le_pow₀ hM)
@@ -176,7 +176,7 @@ private theorem place_derivative_le_max_sq (X : GaussianRayAgreement) (slot_opti
         rw [HeightBoundAssembly.mem_and_val_add X.z X.z.A.one_mem hiAux, HeightBoundAssembly.val_one2, hiv, htv]
       have hg : stageFactor (some q) (X.z.val (1 + y⁻¹)) = 1 := by
         rw [hVal6]; exact abs_one_add_eq_one_of_lt_one hna hinv
-      have hk := hAux (1 + y⁻¹) (h2Φ hne1) (hAdmissibleOfOne _ hg)
+      have hk := hAssignLe (1 + y⁻¹) (h2Φ hne1) (hAdmissibleOfOne _ hg)
       rw [hg, one_mul] at hk
       have hK : D y = -y ^ 2 * D (1 + y⁻¹) := by
         rw [map_add, Derivation.map_one_eq_zero, zero_add, Derivation.leibniz_inv, smul_eq_mul]
@@ -187,7 +187,7 @@ private theorem place_derivative_le_max_sq (X : GaussianRayAgreement) (slot_opti
           HeightBoundAssembly.val_pow2 X.z hyA, htv]
       rw [hVControl, map_mul, AbsoluteValue.map_neg, map_pow, max_eq_right hgt.le, mul_assoc]
       exact mul_le_mul_of_nonneg_left hk (by positivity)
-  · have hk := hAux y hyΦ (fun q hq hqAux6 => absurd ⟨q, hq, hqAux6⟩ hw)
+  · have hk := hAssignLe y hyΦ (fun q hq hqAux6 => absurd ⟨q, hq, hqAux6⟩ hw)
     rw [htv] at hk
     calc _ ≤ stageFactor w t * V' := hk
       _ ≤ _ := mul_le_mul_of_nonneg_right (htBound.trans hM2) hV'
@@ -300,13 +300,13 @@ theorem local_estimates_of_dual_derivations : LocalDerivativeVolumeStep := by
   have hScaleSpec13 := (hEnergyAux X E Φ' (G^[8] g) (Fin r) v J hGoodScale (hComp2 _ le_rfl) (bounded_independent_derivations_mono (hG.le_growth_iterate 8 g) hWitness)).1
   refine ⟨Φ', hComp2 _ (hL.le le_rfl (by norm_num)), hsub, ?_⟩
   intro w
-  obtain ⟨hVPos, ⟨hAtZero3, hfNeZero2, hDetAux, hV0⟩, -⟩ := volumeEqualsFieldDegree_of w
+  obtain ⟨hVPos, ⟨hAtZero3, hDetNeZero23, hDetAux, hV0⟩, -⟩ := volumeEqualsFieldDegree_of w
   obtain ⟨-, -, hle'⟩ := hScaleSpec13 w
-  have hMemP4 : hAtZero3 ∈ P := Finset.mem_filter.2 ⟨Fintype.mem_piFinset.2 fun k => (hfNeZero2 k).1, hDetAux⟩
+  have hMemP4 : hAtZero3 ∈ P := Finset.mem_filter.2 ⟨Fintype.mem_piFinset.2 fun k => (hDetNeZero23 k).1, hDetAux⟩
   have hHouseBasis : ∀ k, AlgOfSize2 (G^[8] g) X.y (hAtZero3 k) :=
-    fun k => alg_of_size_mono2 (hG.le_growth_iterate 8 g) (hΦs _ (hfNeZero2 k).1)
+    fun k => alg_of_size_mono2 (hG.le_growth_iterate 8 g) (hΦs _ (hDetNeZero23 k).1)
   have hDetNeZero4 : (logJacobianMatrix2 v hAtZero3).det ≠ 0 := hDetAux
-  refine ⟨hAtZero3, (logJacobianMatrix2 v hAtZero3)⁻¹, hfNeZero2, Matrix.nonsing_inv_mul _ (isUnit_iff_ne_zero.2 hDetNeZero4), ?_⟩
+  refine ⟨hAtZero3, (logJacobianMatrix2 v hAtZero3)⁻¹, hDetNeZero23, Matrix.nonsing_inv_mul _ (isUnit_iff_ne_zero.2 hDetNeZero4), ?_⟩
   intro x hx hx1 a
   change placeNorm w (X.z.val (generated_app (dualValuation v hAtZero3 ∘ a) x)) * X.localVolume E Φ v w ^ 2 ^ m ≤
     X.localVolume E Φ' v w ^ 2 ^ m
@@ -316,36 +316,36 @@ theorem local_estimates_of_dual_derivations : LocalDerivativeVolumeStep := by
   rw [hAuxEq6, hVolEq]
   simp only [hVolEq] at hle'
   have hVAux5 : V ≤ V' := by
-    rw [hV0]; exact hle' hAtZero3 fun k => ⟨hsub (hfNeZero2 k).1, (hfNeZero2 k).2⟩
+    rw [hV0]; exact hle' hAtZero3 fun k => ⟨hsub (hDetNeZero23 k).1, (hDetNeZero23 k).2⟩
   have hMemAux : ∀ b, ∀ h ∈ Φ', dualValuation v hAtZero3 b h ∈ X.z.A := by
     intro b h hh
     have hs := alg_of_size_dual_derivation_apply hG hS hD hX hWitness (hG.le_growth_iterate 8 g) hHouseBasis hDetAux b (hNeZero24 h hh) (hHouseAll h hh)
     rw [CanMatch] at hs
     exact hAn (5 + 8) _ hs (by norm_num)
-  have hAux : ∀ b : Fin r, ∀ h ∈ Φ', X.admissibleTermAssignment E w h →
+  have hAssignLe : ∀ b : Fin r, ∀ h ∈ Φ', X.admissibleTermAssignment E w h →
       placeNorm w (X.z.val (dualValuation v hAtZero3 b h)) * V ≤ placeNorm w (X.z.val h) * V' := by
     intro b h hh hUpperBound10
-    have hhNonneg2 := hNeZero24 h hh
+    have hhNeZero4 := hNeZero24 h hh
     have hUpdate : ∀ k, AlgOfSize2 (G^[8] g) X.y (Function.update hAtZero3 b h k) := fun k => by
       by_cases hk : k = b
       · subst hk; simpa using hHouseAll h hh
       · simpa [Function.update_apply, hk] using hHouseBasis k
     have rho_inv_mul_rho : logJacobianDet v hAtZero3 ∈ X.z.A :=
-      hAn 3 _ (alg_of_size_log_jacobian_det hG hS hD hX hWitness le_rfl fun k => hΦs _ (hfNeZero2 k).1) (by norm_num)
+      hAn 3 _ (alg_of_size_log_jacobian_det hG hS hD hX hWitness le_rfl fun k => hΦs _ (hDetNeZero23 k).1) (by norm_num)
     have hBound2_2 : h ∈ X.z.A := hAn 8 _ (hHouseAll h hh) (by norm_num)
     have hMul2 : logJacobianDet v (Function.update hAtZero3 b h) ∈ X.z.A := by
       have hs := alg_of_size_log_jacobian_det hG hS hD hX hWitness (hG.le_growth_iterate 8 g) hUpdate
       rw [CanMatch] at hs
       exact hAn (3 + 8) _ hs (by norm_num)
-    have auxiliaryBlockCompatibility : dualValuation v hAtZero3 b h * logJacobianDet v hAtZero3 = h * logJacobianDet v (Function.update hAtZero3 b h) :=
-      log_dual_apply_mul_det v hAtZero3 hDetAux b hhNonneg2
-    have hv' := congrArg (fun z => placeNorm w (X.z.val z)) auxiliaryBlockCompatibility
+    have hDetUpdate2 : dualValuation v hAtZero3 b h * logJacobianDet v hAtZero3 = h * logJacobianDet v (Function.update hAtZero3 b h) :=
+      log_dual_apply_mul_det v hAtZero3 hDetAux b hhNeZero4
+    have hv' := congrArg (fun z => placeNorm w (X.z.val z)) hDetUpdate2
     simp only [HeightBoundAssembly.mem_and_val_mul X.z (hMemAux b h hh) rho_inv_mul_rho, HeightBoundAssembly.mem_and_val_mul X.z hBound2_2 hMul2, place_norm_mul6 slot_optional_label_card_le] at hv'
     have hInd2 : placeNorm w (X.z.val (logJacobianDet v (Function.update hAtZero3 b h))) ≤ V' := by
       refine hle' _ fun k => ?_
       by_cases hk : k = b
       · subst hk; simpa using ⟨hh, hUpperBound10⟩
-      · simpa [Function.update_apply, hk] using (⟨hsub (hfNeZero2 k).1, (hfNeZero2 k).2⟩ : hAtZero3 k ∈ Φ' ∧ X.admissibleTermAssignment E w (hAtZero3 k))
+      · simpa [Function.update_apply, hk] using (⟨hsub (hDetNeZero23 k).1, (hDetNeZero23 k).2⟩ : hAtZero3 k ∈ Φ' ∧ X.admissibleTermAssignment E w (hAtZero3 k))
     rw [hV0, hv']
     exact mul_le_mul_of_nonneg_left hInd2 (place_norm_nonneg slot_optional_label_card_le _ _)
   have hStep17 : ∀ j < m, ∀ (a : Fin j → Fin r) (b : Fin r),
@@ -359,7 +359,7 @@ theorem local_estimates_of_dual_derivations : LocalDerivativeVolumeStep := by
       by_cases h1 : 1 + (generated_app (dualValuation v hAtZero3 ∘ a) x)⁻¹ = 0
       · rw [h1, map_zero]; exact X.z.A.zero_mem
       · exact hMemAux b _ ((hUnitMem2 _ hMemFilter hy0).2.2 h1)
-    have h := place_derivative_le_max_sq X slot_optional_label_card_le E w Φ' (dualValuation v hAtZero3 b) V V' (hVPos.le.trans hVAux5) (hAux b) _ (hUnitMem2 _ hMemFilter) hyA hDA
+    have h := place_derivative_le_max_sq X slot_optional_label_card_le E w Φ' (dualValuation v hAtZero3 b) V V' (hVPos.le.trans hVAux5) (hAssignLe b) _ (hUnitMem2 _ hMemFilter) hyA hDA
     rw [div_mul_eq_mul_div, le_div_iff₀ hVPos]
     linarith
   have he : 1 ≤ V' / V := by rw [le_div_iff₀ hVPos, one_mul]; exact hVAux5
@@ -372,4 +372,4 @@ theorem local_estimates_of_dual_derivations : LocalDerivativeVolumeStep := by
       ≤ (V' / V) ^ 2 ^ m * V ^ 2 ^ m := mul_le_mul_of_nonneg_right h1 (pow_pos hVPos _).le
     _ = V' ^ 2 ^ m := by rw [div_pow, div_mul_cancel₀ _ (pow_pos hVPos _).ne']
 
-end ArithmeticCore.V.HeightBounds3.PreliminaryHeightHypotheses
+end ArithmeticCore.V.Main7.Main9

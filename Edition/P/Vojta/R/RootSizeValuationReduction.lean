@@ -14,7 +14,7 @@ public import P.Vojta.I.IntegerPolynomialBoundProperties
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3.HeightTransfer2
+namespace ArithmeticCore.V.Main7.HeightTransfer2
 open ArithmeticCore.V.Vojta ArithmeticCore.V.TensorValuationExtension ArithmeticCore.V.TensorValuationExtension.ForwardStep ArithmeticCore.V.LogJacobianBounds MvPolynomial PolynomialBoundProperties
 open Fintype (card)
 
@@ -339,4 +339,4 @@ theorem root_size_statement_holds : TranscendentalExtensionReduction := by
       rw [map_div₀, map_mul, hn₁, hn₂, div_eq_one_iff_eq (mul_ne_zero hW3 (pow_ne_zero _ hValOne))] at hv1
       rw [map_div₀, map_mul, div_mul_eq_mul_div, div_eq_iff hW3, mul_assoc, hv1, mul_comm]
 
-end ArithmeticCore.V.HeightBounds3.HeightTransfer2
+end ArithmeticCore.V.Main7.HeightTransfer2

@@ -20,7 +20,8 @@ structure InertiaScalarActionData {F L : Type} [Field F] [NumberField F] [Field 
   five_le_of_huge : 5 ≤ p
   good : ShortGoodReductionModel (P.valuation L) W
   injective : Function.Injective e
-  order_algebraMap_eq_ramification_mul : ∀ r : F, projectiveVanishingOrder P (algebraMap F L r) = Nat.card (inertiaSubgroup2 F P) * projectiveVanishingOrder v r
+  order_algebraMap_eq_ramification_mul : ∀ r : F, projectiveVanishingOrder P (algebraMap F L r) =
+      Nat.card (inertiaSubgroup2 F P) * projectiveVanishingOrder v r
   ratio : ∀ c, algebraMap F L (ρ c) = normalizedTorsionProduct W p (e (projectiveLineRep p c))
   hOrderSum2 : ∑ c, projectiveVanishingOrder v (ρ c) = -12 * projectiveVanishingOrder v (p : F)
   projectiveVanishingOrder_le : ∀ c, projectiveVanishingOrder v (ρ c) ≤ 0

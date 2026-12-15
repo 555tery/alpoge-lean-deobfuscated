@@ -281,7 +281,8 @@ theorem transformed_relation_mul_bound (hn : 0 < n) (hnk : n ≤ k) {τ : ι →
         weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) (liftedWeight n k τ) (extendedDegreeBound n k) ∧
       homogenizeToDegree p (PrimeCoordinates.PrimeFieldClosure p) n k hn τ (extendedDegreeBound n k)
           (weightedHomogenization (s := s) p (PrimeCoordinates.PrimeFieldClosure p) n k τ (c * A)) ∈
-        ArithmeticCore.relationSpace p (PrimeCoordinates.PrimeFieldClosure p) n (sizeBound k) (extendedRelationFamily (s := s) p n k τ ρ u) *
+        ArithmeticCore.relationSpace p (PrimeCoordinates.PrimeFieldClosure p) n (sizeBound k)
+            (extendedRelationFamily (s := s) p n k τ ρ u) *
           weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) 1 (2 * (extendedDegreeBound n k : ℝ)) := by
   classical
   obtain ⟨B, hB, rfl⟩ := hc

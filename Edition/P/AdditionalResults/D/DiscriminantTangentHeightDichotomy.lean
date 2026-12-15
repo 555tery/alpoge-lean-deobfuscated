@@ -6,9 +6,9 @@ discriminant.
 
 import P.AdditionalResults.B.BlockHomogeneityAndDerivations
 
-namespace IteratedDegreeBounds
+namespace Bound3
 
-open WeightedHeightBounds MvPolynomial NumberField Height Module Function Set
+open HeightFunctions MvPolynomial NumberField Height Module Function Set
 
 variable {e : ℕ → ℕ} {C : ℕ → ℕ → ℕ} {n r : ℕ} {F : Type} [Field F] [NumberField F]
 
@@ -36,14 +36,14 @@ theorem relation_or_block_minor_bound (h : EliminationBound e C) {σ ι B : Type
       residueRatio x (w ∘ E.symm) (ρ l) := fun w l => (derivAlong_rename E.symm (x ∘ E) w (ρ l)).trans (by rw [hxE])
   set M : Matrix {l // l ∉ range f} {l // l ∉ range f} F :=
     .of fun i j => aeval (x ∘ E) (pderiv (.inr j) (rename E.symm (ρ i))) with hM
-  have hDetAux4 : M.det ≠ 0 := fun h0 => by
-    obtain ⟨u, hu, hMAux3⟩ := Matrix.exists_mulVec_eq_zero_iff.2 h0
+  have hDetNeZero : M.det ≠ 0 := fun h0 => by
+    obtain ⟨u, hu, hMulVecZero⟩ := Matrix.exists_mulVec_eq_zero_iff.2 h0
     have := hx.unique (Sum.elim 0 u ∘ E.symm) (fun s => by simp [hE]) fun l hl => by
-      rw [← key, Fintype.sum_sum_type, ← Pi.zero_apply (M := fun _ => F) (⟨l, hl⟩ : {l // l ∉ range f}), ← hMAux3]
+      rw [← key, Fintype.sum_sum_type, ← Pi.zero_apply (M := fun _ => F) (⟨l, hl⟩ : {l // l ∉ range f}), ← hMulVecZero]
       simp [hM, Matrix.mulVec, dotProduct, mul_comm]
     exact hu (funext fun j => by simpa using congrFun this (E (.inr j)))
   choose u hu using fun s : σ => Matrix.mulVec_surjective_iff_isUnit.2
-    ((Matrix.isUnit_iff_isUnit_det M).2 hDetAux4.isUnit) fun i => -aeval (x ∘ E) (pderiv (.inl s) (rename E.symm (ρ i)))
+    ((Matrix.isUnit_iff_isUnit_det M).2 hDetNeZero.isUnit) fun i => -aeval (x ∘ E) (pderiv (.inl s) (rename E.symm (ρ i)))
   have htan : ∀ s (i : {l // l ∉ range f}), ∑ m, Sum.elim (fun t => if s = t then 1 else 0) (u s) m *
       aeval (x ∘ E) (pderiv m (rename E.symm (ρ i))) = 0 := fun s i => by
     have := congrFun (hu s) i
@@ -55,7 +55,7 @@ theorem relation_or_block_minor_bound (h : EliminationBound e C) {σ ι B : Type
   refine (h n σ _ B (β ∘ E) (fun i => rename E.symm (ρ i)) ((Fintype.card_congr E).trans_le hn)
     (fun i => small_rename_of_injective id (fun l => by simp) E.symm.injective (hρ i i.2)) F (x ∘ E)
     (fun s => Sum.elim (fun t => if s = t then 1 else 0) (u s))
-    (fun i => by rw [aeval_rename, hxE]; exact hx.zero i i.2) hDetAux4 (fun _ _ => rfl) htan).imp_right fun hI => ?_
+    (fun i => by rw [aeval_rename, hxE]; exact hx.zero i i.2) hDetNeZero (fun _ _ => rfl) htan).imp_right fun hI => ?_
   refine ⟨fun s => Sum.elim (fun t => if s = t then 1 else 0) (u s) ∘ E.symm,
     ⟨fun s t => by simp [hE], fun s l hl => (key _ l).symm.trans (htan s ⟨l, hl⟩)⟩, le_trans ?_ (hI.trans ?_)⟩
   · refine logHeight_le_of_entries_subset fun I => ⟨⟨E.symm ∘ I.1, funext fun s => ?_⟩, rfl⟩
@@ -63,4 +63,4 @@ theorem relation_or_block_minor_bound (h : EliminationBound e C) {σ ι B : Type
   · gcongr with s _ b
     exacts [hb _, hb _]
 
-end IteratedDegreeBounds
+end Bound3

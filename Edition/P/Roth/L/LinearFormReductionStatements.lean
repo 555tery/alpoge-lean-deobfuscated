@@ -33,7 +33,8 @@ def pivotFormIndex {n : ℕ} (i₀ : Fin n) : Fin n → Fin (n + 1) := fun i => 
 
 def PivotFormSystemStatement : Prop :=
   ∀ (F : Type) [Field F] [NumberField F] (n : ℕ) (α : Fin n → F) (i₀ : Fin n), α i₀ ≠ 0 →
-    LinearIndependent F (fun i => augmentedCoordinateForms α (pivotFormIndex i₀ i)) ∧ formsComplexity (augmentedCoordinateForms α) = formHeightWithDiscriminant α ∧
+    LinearIndependent F (fun i => augmentedCoordinateForms α (pivotFormIndex i₀ i)) ∧
+        formsComplexity (augmentedCoordinateForms α) = formHeightWithDiscriminant α ∧
       ∀ (σ : F →+* ℂ) (x : Fin n → ℤ),
         ∏ i : Fin n, ‖∑ j : Fin n, σ (augmentedCoordinateForms α (pivotFormIndex i₀ i) j) * (x j : ℂ)‖ ≤
           ‖∑ j, σ (α j) * (x j : ℂ)‖ * intSupNorm x ^ (n - 1)

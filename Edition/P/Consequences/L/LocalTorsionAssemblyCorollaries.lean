@@ -33,7 +33,8 @@ theorem nonarchimedean_truncatedX_addition_law : TruncatedXAdditionLaw :=
     (local_estimate_of_b_invariant_bounds nonarchimedean_sym2x_valuation_law) (nonarch_point_estimate nonarchimedean_sym2x_valuation_law)
 
 theorem local_torsion_product_dichotomy2 : LocalTorsionProductDichotomy :=
-  local_torsion_product_of_duplication nonarchimedean_truncatedX_addition_law (boundary_distance_log_bound prime_circle_recurrence_dichotomy)
+  local_torsion_product_of_duplication nonarchimedean_truncatedX_addition_law (boundary_distance_log_bound
+      prime_circle_recurrence_dichotomy)
 
 theorem torsion_product_valuation_bounds2 : TorsionProductValuationBounds :=
   point_result_of_algebraic_base_change point_op_comm_baseChange_map

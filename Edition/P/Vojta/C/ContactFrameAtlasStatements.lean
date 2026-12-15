@@ -70,11 +70,11 @@ def InverseJacobianHeightBound : Prop := ∀ (𝒢 : Germ ℚ) (a X L R : ℕ) (
 
 def DerivationFrameExtensionReduction : Prop := GermBasicProperties → GermEmbeddingBase → DerivationFrameExtension
 def ContactFrameExistenceReduction : Prop := DerivationIndependence → DerivationRankStatement → GermBasicProperties → PerturbationStabilityStatement → ContactFrameExistence
-def CrossTermBoundReduction : Prop := RationalPlaces.ProductFormulaProperties → RationalLogTangentMatrixBounds → RationalPlaceCrossTermBound
-def ContactApproximationReduction : Prop := DerivationIndependence → RationalPlaces.ProductFormulaProperties → RelativeTangentHeightAdditivityBound → RelativeHeightFromBilinearBound → GermBasicProperties → PerturbationStabilityStatement →
+def CrossTermBoundReduction : Prop := stages2.ProductFormulaProperties → RationalLogTangentMatrixBounds → RationalPlaceCrossTermBound
+def ContactApproximationReduction : Prop := DerivationIndependence → stages2.ProductFormulaProperties → RelativeTangentHeightAdditivityBound → RelativeHeightFromBilinearBound → GermBasicProperties → PerturbationStabilityStatement →
   RationalPlaceCrossTermBound → ContactApproximationTransfer
 def InverseJacobianHeightReduction : Prop := GermBasicProperties → DualFrameNormalization → InverseJacobianHeightBound
-def AtlasAssemblyReduction : Prop := RationalPlaces.ProductFormulaProperties → RationalLogTangentMatrixBounds → ValuationAdaptedLogJacobian → RelativeTangentHeightTransfer → RelativeTangentHeightAdditivityBound → TangentFunctionalHeightBound → ExceptionalPrimeValuationBound →
+def AtlasAssemblyReduction : Prop := stages2.ProductFormulaProperties → RationalLogTangentMatrixBounds → ValuationAdaptedLogJacobian → RelativeTangentHeightTransfer → RelativeTangentHeightAdditivityBound → TangentFunctionalHeightBound → ExceptionalPrimeValuationBound →
   GermBasicProperties → PerturbationStabilityStatement → GermEmbeddingBase → RationalExtensionExistence → TransferCertificate → DualFrameNormalization → DerivationFrameExtension → ContactFrameExistence →
   ContactApproximationTransfer → InverseJacobianHeightBound → VolumeExcessRankReduction2
 

@@ -142,7 +142,8 @@ theorem spherePoly_irreducible (m : ℕ) : Irreducible (spherePoly m) := by
 end FibreDimLeOne
 
 open FibreDimLeOne in
-theorem fibre_dim_le_one_holds (drop : hypersurfaceSectionDimDrop) (curve_regime_input : IrreducibleHypersurfaceDimension) (graph : GraphIdealPrimeAndDimension) : FibreDimLeOne := by
+theorem fibre_dim_le_one_holds (drop : hypersurfaceSectionDimDrop) (curve_regime_input : IrreducibleHypersurfaceDimension)
+    (graph : GraphIdealPrimeAndDimension) : FibreDimLeOne := by
   intro c m x₀ H hH
   obtain ⟨hprime, hdim⟩ := curve_regime_input 3 (spherePoly m) (spherePoly_irreducible m)
   have hEstimate := drop 3 _ _ hprime (by rw [hdim]; norm_num) (curve_not_mem_sphere_span m H hH)

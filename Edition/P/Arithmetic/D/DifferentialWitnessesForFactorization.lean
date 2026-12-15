@@ -122,69 +122,69 @@ theorem derivative_ne_zero_of_monic {K : Type} [Field K] {P : K[X][X]} (hP : P.M
   simpa using h1
 
 theorem bounded_witnesses_of_factorization : boundedFactorizationWitnesses := by
-  intro hw K _ p _ a N G G₁ G₂ hG h1 h2 hkBound5 hkBound6 hN hpBound hwt
+  intro hw K _ p _ a N G G₁ G₂ hG h1 h2 hDegreeOneBound hDegreeTwoBound hN hNAux2 hwt
   have hDegreeSum : G₁.natDegree + G₂.natDegree = N := by rw [← hN, hG, h1.natDegree_mul h2]
   have hcast : ∀ k : ℕ, 1 ≤ k → k < p → (k : K) ≠ 0 := fun k hk hkp h => by
     rw [CharP.cast_eq_zero_iff K p] at h
     have := Nat.eq_zero_of_dvd_of_lt h hkp; omega
-  obtain ⟨hWidthBound, two_mul_dist_le_of_geodesics⟩ := hw K a N G G₁ G₂ hG h1 h2 hN hwt
-  have b1 : bidegreeAtMost G₁.natDegree (a * G₁.natDegree) G₁ := bidegree_of_weight_and_degree hWidthBound le_rfl
-  have b2 : bidegreeAtMost G₂.natDegree (a * G₂.natDegree) G₂ := bidegree_of_weight_and_degree two_mul_dist_le_of_geodesics le_rfl
+  obtain ⟨hGOneWidth, hGTwoWidth⟩ := hw K a N G G₁ G₂ hG h1 h2 hN hwt
+  have hGOneBidegree : bidegreeAtMost G₁.natDegree (a * G₁.natDegree) G₁ := bidegree_of_weight_and_degree hGOneWidth le_rfl
+  have hGTwoBidegree : bidegreeAtMost G₂.natDegree (a * G₂.natDegree) G₂ := bidegree_of_weight_and_degree hGTwoWidth le_rfl
   have haN : a * G₁.natDegree + a * G₂.natDegree = a * N := by rw [← mul_add, hDegreeSum]
   have hg : derivative G ≠ 0 :=
-    derivative_ne_zero_of_monic (hG ▸ h1.mul h2) (by omega) (by rw [hN]; exact hcast N (by omega) hpBound)
+    derivative_ne_zero_of_monic (hG ▸ h1.mul h2) (by omega) (by rw [hN]; exact hcast N (by omega) hNAux2)
   refine ⟨hg, ?_⟩
-  have hDistLe5 : derivative G₂ ≠ 0 := derivative_ne_zero_of_monic h2 hkBound6 (hcast _ hkBound6 (by omega))
-  have bG : bidegreeAtMost N (a * N) G := by rw [hG, ← hDegreeSum, mul_add]; exact b1.mul b2
-  have exists_model_with_given_periods := bG.derivative2
-  have hGAuxiliary := bG.hTDep
-  have exists_integer_poly_growth_bound := b1.derivative2
-  have exists_nested_poly_growth_bound := b2.derivative2
-  have bu : bidegreeAtMost (N - 1) (a * N) (derivative G₁ * G₂) := (exists_integer_poly_growth_bound.mul b2).mono (by omega) (by omega)
-  have bp2 : bidegreeAtMost N (a * N) (derivative G₂ * hTDep G₁ - hTDep G₂ * derivative G₁) :=
-    ((exists_nested_poly_growth_bound.mul b1.hTDep).mono (by omega) (by omega)).sub2 ((b2.hTDep.mul exists_integer_poly_growth_bound).mono (by omega) (by omega))
+  have hDerivGTwoNeZero : derivative G₂ ≠ 0 := derivative_ne_zero_of_monic h2 hDegreeTwoBound (hcast _ hDegreeTwoBound (by omega))
+  have bG : bidegreeAtMost N (a * N) G := by rw [hG, ← hDegreeSum, mul_add]; exact hGOneBidegree.mul hGTwoBidegree
+  have hDerivGBidegree := bG.derivative2
+  have hInnerDerivGBidegree := bG.hTDep
+  have hDerivGOneBidegree := hGOneBidegree.derivative2
+  have hDerivGTwoBidegree := hGTwoBidegree.derivative2
+  have bu : bidegreeAtMost (N - 1) (a * N) (derivative G₁ * G₂) := (hDerivGOneBidegree.mul hGTwoBidegree).mono (by omega) (by omega)
+  have hJacobianBidegree : bidegreeAtMost N (a * N) (derivative G₂ * hTDep G₁ - hTDep G₂ * derivative G₁) :=
+    ((hDerivGTwoBidegree.mul hGOneBidegree.hTDep).mono (by omega) (by omega)).sub2 ((hGTwoBidegree.hTDep.mul hDerivGOneBidegree).mono (by omega) (by omega))
   have hDerivGOne : bidegreeAtMost (N + G₁.natDegree) (a * N + a * G₁.natDegree) (wronskianBracket G (derivative G₁)) :=
-    ((exists_model_with_given_periods.mul exists_integer_poly_growth_bound.hTDep).mono (by omega) (by omega)).sub2 ((hGAuxiliary.mul exists_integer_poly_growth_bound.derivative2).mono (by omega) (by omega))
+    ((hDerivGBidegree.mul hDerivGOneBidegree.hTDep).mono (by omega) (by omega)).sub2 ((hInnerDerivGBidegree.mul hDerivGOneBidegree.derivative2).mono (by omega) (by omega))
   have hDerivGTwo : bidegreeAtMost (N + G₂.natDegree) (a * N + a * G₂.natDegree) (wronskianBracket G (derivative G₂)) :=
-    ((exists_model_with_given_periods.mul exists_nested_poly_growth_bound.hTDep).mono (by omega) (by omega)).sub2 ((hGAuxiliary.mul exists_nested_poly_growth_bound.derivative2).mono (by omega) (by omega))
-  have hDoubleProduct : 2 * a * N = a * N + a * N := by ring
+    ((hDerivGBidegree.mul hDerivGTwoBidegree.hTDep).mono (by omega) (by omega)).sub2 ((hInnerDerivGBidegree.mul hDerivGTwoBidegree.derivative2).mono (by omega) (by omega))
+  have hTwoMulAN : 2 * a * N = a * N + a * N := by ring
   have t1 : bidegreeAtMost (2 * N) (2 * a * N) (derivative G₁ * derivative G₂ *
-      (derivative G₂ * hTDep G₁ - hTDep G₂ * derivative G₁)) := ((exists_integer_poly_growth_bound.mul exists_nested_poly_growth_bound).mul bp2).mono (by omega) (by omega)
+      (derivative G₂ * hTDep G₁ - hTDep G₂ * derivative G₁)) := ((hDerivGOneBidegree.mul hDerivGTwoBidegree).mul hJacobianBidegree).mono (by omega) (by omega)
   have t2 : bidegreeAtMost (2 * N) (2 * a * N) (derivative G₂ * wronskianBracket G (derivative G₁)) :=
-    (exists_nested_poly_growth_bound.mul hDerivGOne).mono (by omega) (by omega)
-  have hEstimate13 : bidegreeAtMost (2 * N) (2 * a * N) (derivative G₁ * wronskianBracket G (derivative G₂)) :=
-    (exists_integer_poly_growth_bound.mul hDerivGTwo).mono (by omega) (by omega)
-  have logChordalDist : bidegreeAtMost (2 * N) (2 * a * N) (-(2 * (derivative G₁ * derivative G₂ *
+    (hDerivGTwoBidegree.mul hDerivGOne).mono (by omega) (by omega)
+  have hDerivProductBidegree : bidegreeAtMost (2 * N) (2 * a * N) (derivative G₁ * wronskianBracket G (derivative G₂)) :=
+    (hDerivGOneBidegree.mul hDerivGTwo).mono (by omega) (by omega)
+  have hNegDoubleBidegree : bidegreeAtMost (2 * N) (2 * a * N) (-(2 * (derivative G₁ * derivative G₂ *
       (derivative G₂ * hTDep G₁ - hTDep G₂ * derivative G₁))) + derivative G₂ * wronskianBracket G (derivative G₁) -
         derivative G₁ * wronskianBracket G (derivative G₂)) := by
-    have hToROne := t1.add t1
-    rw [← two_mul] at hToROne
-    exact (hToROne.neg2.add t2).sub2 hEstimate13
+    have hDoubleBidegree := t1.add t1
+    rw [← two_mul] at hDoubleBidegree
+    exact (hDoubleBidegree.neg2.add t2).sub2 hDerivProductBidegree
   have hR := differential_relation_of_product G₁ G₂
   rw [← hG] at hR
   by_cases hex : ∃ c : K, derivative G₁ * G₂ = C (C c) * derivative G
   · obtain ⟨c, hc⟩ := hex
     right
-    refine ⟨-derivative G₂, C (C (1 - c)) * G₂, exists_nested_poly_growth_bound.neg2.mono (by omega) (by omega),
-      (b2.scalar_mul _).mono (by omega) (by omega), ?_, Or.inl (neg_ne_zero.mpr hDistLe5)⟩
+    refine ⟨-derivative G₂, C (C (1 - c)) * G₂, hDerivGTwoBidegree.neg2.mono (by omega) (by omega),
+      (hGTwoBidegree.scalar_mul _).mono (by omega) (by omega), ?_, Or.inl (neg_ne_zero.mpr hDerivGTwoNeZero)⟩
     rw [hG, derivative_mul] at hc ⊢
     simp only [map_sub, map_one]
     linear_combination G₂ * hc
   · push Not at hex
-    exact Or.inl ⟨_, _, bu, logChordalDist, hR, Or.inr hex⟩
+    exact Or.inl ⟨_, _, bu, hNegDoubleBidegree, hR, Or.inr hex⟩
 
 end CharP
 
 section CharZero
 
 theorem rigidity_of_absolute_irreducibility : absoluteIrreducibilityRigidity := by
-  intro hk L _ _ N G hMon hN hN1 hirr
+  intro hk L _ _ N G hG2 hN hN1 hirr
   set ι := algebraMap L (AlgebraicClosure L)
   have : CharZero (AlgebraicClosure L) := charZero_of_injective_algebraMap ι.injective
   have hinj : Function.Injective (fun u : L[X][X] => u.map (mapRingHom ι)) :=
     Polynomial.map_injective _ (Polynomial.map_injective _ ι.injective)
-  have hmb : (G.map (mapRingHom ι)).Monic := hMon.map _
-  have hMappedNatDegree : (G.map (mapRingHom ι)).natDegree = N := by rw [hMon.natDegree_map, hN]
+  have hmb : (G.map (mapRingHom ι)).Monic := hG2.map _
+  have hMappedNatDegree : (G.map (mapRingHom ι)).natDegree = N := by rw [hG2.natDegree_map, hN]
   have hgb : derivative (G.map (mapRingHom ι)) ≠ 0 :=
     derivative_ne_zero_of_monic hmb (by omega) (by rw [hMappedNatDegree]; exact_mod_cast (by omega : N ≠ 0))
   have hDerivativeDegreeLe : (derivative (G.map (mapRingHom ι))).natDegree ≤ N - 1 :=
@@ -192,33 +192,33 @@ theorem rigidity_of_absolute_irreducibility : absoluteIrreducibilityRigidity := 
   constructor
   · intro u w hu hR
     have hRb := differential_relation_map ι hR
-    obtain ⟨finalCost, hcb⟩ := hk (AlgebraicClosure L) (G.map (mapRingHom ι)) (u.map (mapRingHom ι)) hmb hirr
+    obtain ⟨scalar, hcb⟩ := hk (AlgebraicClosure L) (G.map (mapRingHom ι)) (u.map (mapRingHom ι)) hmb hirr
       ⟨w.map (mapRingHom ι), hRb⟩
-    have hZeroTerm : u.map (mapRingHom ι) - C (C finalCost) * derivative (G.map (mapRingHom ι)) = 0 := by
+    have hMapSubDerivZero : u.map (mapRingHom ι) - C (C scalar) * derivative (G.map (mapRingHom ι)) = 0 := by
       refine eq_zero_of_dvd_of_natDegree_lt hcb ?_
       rw [hMappedNatDegree]
       refine lt_of_le_of_lt ((natDegree_sub_le _ _).trans (max_le ((natDegree_map_le).trans hu)
         ((natDegree_C_mul_le _ _).trans hDerivativeDegreeLe))) (by omega)
     have hDerivativeCoeff : (derivative G).coeff (N - 1) = (N : L[X]) := by
-      rw [coeff_derivative, ← Nat.cast_add_one, Nat.sub_add_cancel hN1, ← hN, hMon.coeff_natDegree, one_mul]
-    have hSelection := congrArg (fun q => (q.coeff (N - 1)).coeff 0) (sub_eq_zero.mp hZeroTerm)
+      rw [coeff_derivative, ← Nat.cast_add_one, Nat.sub_add_cancel hN1, ← hN, hG2.coeff_natDegree, one_mul]
+    have hCoeffEq := congrArg (fun q => (q.coeff (N - 1)).coeff 0) (sub_eq_zero.mp hMapSubDerivZero)
     rw [coeff_map, coe_mapRingHom, coeff_map, coeff_C_mul, derivative_map, coeff_map, hDerivativeCoeff, coe_mapRingHom,
-      Polynomial.map_natCast, coeff_C_mul, natCast_coeff_zero] at hSelection
+      Polynomial.map_natCast, coeff_C_mul, natCast_coeff_zero] at hCoeffEq
     have hCastNNeZero : (N : L) ≠ 0 := by exact_mod_cast (by omega : N ≠ 0)
     set c : L := (u.coeff (N - 1)).coeff 0 / N
-    have hRepresentation : finalCost = ι c := by
-      rw [map_div₀, hSelection, map_natCast]
-      exact (mul_div_cancel_right₀ finalCost (by exact_mod_cast (by omega : N ≠ 0))).symm
+    have hScalarEqMap : scalar = ι c := by
+      rw [map_div₀, hCoeffEq, map_natCast]
+      exact (mul_div_cancel_right₀ scalar (by exact_mod_cast (by omega : N ≠ 0))).symm
     have hu' : u = C (C c) * derivative G := by
       apply hinj
       show u.map (mapRingHom ι) = (C (C c) * derivative G).map (mapRingHom ι)
-      rw [Polynomial.map_mul, Polynomial.map_C, coe_mapRingHom, Polynomial.map_C, ← hRepresentation, ← derivative_map]
-      exact sub_eq_zero.mp hZeroTerm
+      rw [Polynomial.map_mul, Polynomial.map_C, coe_mapRingHom, Polynomial.map_C, ← hScalarEqMap, ← derivative_map]
+      exact sub_eq_zero.mp hMapSubDerivZero
     refine ⟨?_, c, hu'⟩
     unfold DifferentialRelation at hR
     rw [hu', curve_derivation_scalar_mul] at hR
     have h0 : G * w = 0 := by rw [← hR]; ring
-    exact (mul_eq_zero.mp h0).resolve_left hMon.ne_zero
+    exact (mul_eq_zero.mp h0).resolve_left hG2.ne_zero
   · intro x y hy hxy
     have hMappedCombination : x.map (mapRingHom ι) * G.map (mapRingHom ι) +
         y.map (mapRingHom ι) * derivative (G.map (mapRingHom ι)) = 0 := by
@@ -229,9 +229,9 @@ theorem rigidity_of_absolute_irreducibility : absoluteIrreducibilityRigidity := 
     rcases hirr.prime.dvd_or_dvd hdvd with h | h
     · have hy0 : y.map (mapRingHom ι) = 0 :=
         eq_zero_of_dvd_of_natDegree_lt h (by rw [hMappedNatDegree]; exact lt_of_le_of_lt natDegree_map_le hy)
-      have hValNeZero : y = 0 := hinj (by simpa using hy0)
-      rw [hValNeZero, zero_mul, add_zero] at hxy
-      exact ⟨(mul_eq_zero.mp hxy).resolve_right hMon.ne_zero, hValNeZero⟩
+      have hyZero : y = 0 := hinj (by simpa using hy0)
+      rw [hyZero, zero_mul, add_zero] at hxy
+      exact ⟨(mul_eq_zero.mp hxy).resolve_right hG2.ne_zero, hyZero⟩
     · exfalso
       have := natDegree_le_of_dvd h hgb
       omega

@@ -73,7 +73,7 @@ theorem _root_.ArithmeticCore.Scales.eventually_log_prime_power_le (n C₀ : ℕ
   filter_upwards [ArithmeticCore.Scales.eventually_log_J_le,
     ArithmeticCore.Scales.eventually_mul_log_pow_le_lambda (n * (C₀ + 1)) 1 (ArithmeticCore.Scales.n_mul_succ_le_T n C₀) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.Scales.eventually_scale_pos] with s hScaleCondition2 hl ⟨ht, _, hIndexJ⟩ p
-  have hNonempty : 2 ≤ s.J := by linarith
+  have hTwoLeJ : 2 ≤ s.J := by linarith
   have : Real.log (p.1 : ℕ) ≤ (C₀ + 1) * (ArithmeticCore.Scales.encoding_of_combined_input s) :=
     calc Real.log (p.1 : ℕ) ≤ Real.log (s.J ^ (C₀ + 1)) := by
           refine Real.log_le_log (by exact_mod_cast p.1.2.pos) (p.2.2.trans ?_)
@@ -127,10 +127,10 @@ theorem _root_.ArithmeticCore.Scales.eventually_exception_rate_bounds : ∀ᶠ s
     rw [mul_pow, mul_pow, Real.sq_sqrt r.cast_nonneg]
     nlinarith [mul_le_mul_of_nonneg_right hr (hInvLambdaPowPos 16).le]
 theorem _root_.ArithmeticCore.Scales.eventually_sqrt_error_le_scaled_bound (a : ℕ)
-    (hCoeffAux3 : 2 * a + 3 ≤ ArithmeticCore.Scales.logT.al) : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, 3 + 20 * √(2 * (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2 * s.lam + 1) ≤ (ArithmeticCore.Scales.invLogPow s) a * s.lam := by
+    (hAlBound2 : 2 * a + 3 ≤ ArithmeticCore.Scales.logT.al) : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, 3 + 20 * √(2 * (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2 * s.lam + 1) ≤ (ArithmeticCore.Scales.invLogPow s) a * s.lam := by
   filter_upwards [ArithmeticCore.Scales.eventually_mul_log_pow_le_lambda (43 ^ 2) (2 * (a + 1)) (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.Scales.eventually_scale_pos] with s h ⟨ht, hl, _⟩
-  clear hCoeffAux3
+  clear hAlBound2
   have root : 43 * (ArithmeticCore.Scales.encoding_of_combined_input s) ^ (a + 1) ≤ √s.lam := Real.le_sqrt_of_sq_le (by rw [mul_pow, ← pow_mul']; exact h)
   have one : 1 ≤ (ArithmeticCore.Scales.encoding_of_combined_input s) * √s.lam := one_le_mul_of_one_le_of_one_le (by linarith) (Real.one_le_sqrt.2 (by linarith))
   have sq : ((ArithmeticCore.Scales.encoding_of_combined_input s) * √s.lam) ^ 2 = (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2 * s.lam := by rw [mul_pow, Real.sq_sqrt (by linarith)]

@@ -5,11 +5,11 @@ distinguish lattice classes up to a common scalar.
 
 import P.ExplicitBounds.T.ThetaCoordinateSeparationAndImmersion
 
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix
 
-theorem exists_nonzero_minor_of_row_indep {K α β : Type} [Field K] [Fintype α] [Fintype β]
+theorem exists_submatrix_det_ne_zero_of_injective2 {K α β : Type} [Field K] [Fintype α] [Fintype β]
     [DecidableEq β]
     {A : Matrix α β K} (h : ∀ v, A *ᵥ v = 0 → v = 0) : ∃ I : β → α, (A.submatrix I id).det ≠ 0 := by
   classical
@@ -27,18 +27,18 @@ theorem exists_nonzero_minor_of_row_indep {K α β : Type} [Field K] [Fintype α
   rw [MultilinearMap.map_smul_univ]
   exact smul_eq_zero_of_right _ (hn I)
 
-end PeriodLatticeRealization
+end Reduction24
 
 section
 
 open ArithBounds.CoordinateBoundParameters
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix Complex
 
 variable {ν : Type} [Fintype ν] [DecidableEq ν]
 
-def IsDualDerivationFamily (Λ : AddSubgroup (RealCoordinatePair ν)) (b : RealCoordinatePair ν) : Prop :=
+def IsInDualLattice (Λ : AddSubgroup (RealCoordinatePair ν)) (b : RealCoordinatePair ν) : Prop :=
   ∀ l ∈ Λ, ∃ n : ℤ, symplecticPairing3 b l = n
 
 theorem exists_int_pair_of_integral_symp2 {x : RealCoordinatePair ν} (h : ∀ l, ∃ n : ℤ,
@@ -50,9 +50,9 @@ theorem exists_int_pair_of_integral_symp2 {x : RealCoordinatePair ν} (h : ∀ l
       (0, Pi.single i 1)
   · simpa [symplecticPairing3, integerToRealPair, dotProduct, Pi.single_apply] using hn (Pi.single i 1, 0)
 
-theorem mem_lattice_of_mem_symp_bidual {Λ : AddSubgroup (RealCoordinatePair ν)} (hΛ : ∀ y ∈ Λ, ∃ l,
+theorem mem_of_pairing_dual_integral {Λ : AddSubgroup (RealCoordinatePair ν)} (hΛ : ∀ y ∈ Λ, ∃ l,
     y = integerToRealPair l) {x : RealCoordinatePair ν}
-    (h : ∀ b, IsDualDerivationFamily Λ b → ∃ n : ℤ, symplecticPairing3 b x = n) : x ∈ Λ := by
+    (h : ∀ b, IsInDualLattice Λ b → ∃ n : ℤ, symplecticPairing3 b x = n) : x ∈ Λ := by
   obtain ⟨x, rfl⟩ :=
     exists_int_pair_of_integral_symp2 fun l => h _ fun y hy => (hΛ y hy).elim fun l' e =>
     ⟨_, e ▸ symplectic_lattice_pair l l'⟩
@@ -83,7 +83,7 @@ theorem mem_lattice_of_mem_symp_bidual {Λ : AddSubgroup (RealCoordinatePair ν)
 
 theorem sixteen_smul_half_point_mem_dual2 {Λ : AddSubgroup (RealCoordinatePair ν)} (hΛ : ∀ y ∈ Λ, ∃ l,
     y = integerToRealPair l) (b : BoundedCoordinatePair ν 2) :
-    IsDualDerivationFamily Λ ((16 : ℝ) • boundedToRealPair b) := fun y hy => by
+    IsInDualLattice Λ ((16 : ℝ) • boundedToRealPair b) := fun y hy => by
   obtain ⟨l, rfl⟩ := hΛ y hy
   rw [torsion_point_eq_inv_smul_lattice, smul_smul, symplectic_smul_left,
     symplectic_lattice_pair]
@@ -91,14 +91,14 @@ theorem sixteen_smul_half_point_mem_dual2 {Λ : AddSubgroup (RealCoordinatePair 
   exact ⟨8 * n, by push_cast; ring⟩
 
 omit [DecidableEq ν] in
-theorem IsDualDerivationFamily.add {Λ : AddSubgroup (RealCoordinatePair ν)} {b b' : RealCoordinatePair ν} (h : IsDualDerivationFamily Λ b)
-    (h' : IsDualDerivationFamily Λ b') : IsDualDerivationFamily Λ (b + b') :=
+theorem IsInDualLattice.add {Λ : AddSubgroup (RealCoordinatePair ν)} {b b' : RealCoordinatePair ν} (h : IsInDualLattice Λ b)
+    (h' : IsInDualLattice Λ b') : IsInDualLattice Λ (b + b') :=
   fun y hy => (h y hy).elim fun n e => (h' y hy).elim fun n' e' =>
     ⟨n + n', by rw [symplectic_add_left, e, e', Int.cast_add]⟩
 
-theorem sub_mem_lattice_of_theta_proportional {Ω : Matrix ν ν ℂ} (h : IsPeriodMatrix Ω) {Λ : AddSubgroup (RealCoordinatePair ν)}
+theorem sub_mem_of_twisted_theta_proportional {Ω : Matrix ν ν ℂ} (h : IsPeriodMatrix Ω) {Λ : AddSubgroup (RealCoordinatePair ν)}
     (hΛ : ∀ y ∈ Λ, ∃ l, y = integerToRealPair l)
-    {a a' : RealCoordinatePair ν} {c : ℂ} (k : ∀ t, IsDualDerivationFamily Λ ((16 : ℝ) • t) →
+    {a a' : RealCoordinatePair ν} {c : ℂ} (k : ∀ t, IsInDualLattice Λ ((16 : ℝ) • t) →
       twisted_translate 1 t (theta7 Ω) ((16 : ℝ) • a) = c * twisted_translate 1 t (theta7 Ω)
         ((16 : ℝ) • a')) : a - a' ∈ Λ := by
   have e (y : RealCoordinatePair ν) : ((2 : ℕ) : ℝ) • (8 : ℝ) • y = (16 : ℝ) • y := by
@@ -112,7 +112,7 @@ theorem sub_mem_lattice_of_theta_proportional {Ω : Matrix ν ν ℂ} (h : IsPer
   have e' : (16 : ℝ) • a = (16 : ℝ) • a' + integerToRealPair ((2 : ℤ) • l) := by
     rw [← e, hl, smul_add, e, lattice_cast_zsmul]
     norm_num
-  have key (t) (ht : IsDualDerivationFamily Λ ((16 : ℝ) • t)) : (-1 : ℂ) ^ (((2 : ℤ) • l).1 ⬝ᵥ ((2 : ℤ) • l).2) *
+  have key (t) (ht : IsInDualLattice Λ ((16 : ℝ) • t)) : (-1 : ℂ) ^ (((2 : ℤ) • l).1 ⬝ᵥ ((2 : ℤ) • l).2) *
       expPiI (-(symplecticPairing3 (integerToRealPair ((2 : ℤ) • l)) ((16 : ℝ) • a') : ℝ)) * expPiI
         ((2 * symplecticPairing3 t (integerToRealPair ((2 : ℤ) • l)) : ℝ) : ℂ) = c := by
     obtain ⟨b, hb⟩ :=
@@ -132,7 +132,7 @@ theorem sub_mem_lattice_of_theta_proportional {Ω : Matrix ν ν ℂ} (h : IsPer
     refine (exp_pi_i_eq_of_add_two_int n ?_).symm
     push_cast
     ring
-  refine mem_lattice_of_mem_symp_bidual hΛ fun b hb => ?_
+  refine mem_of_pairing_dual_integral hΛ fun b hb => ?_
   have h₁ := (key ((16 : ℝ)⁻¹ • b) (by simpa [smul_smul] using hb)).trans
     (key 0 fun y _ => ⟨0, by simp [symplecticPairing3]⟩).symm
   rw [mul_right_inj' (mul_ne_zero (zpow_ne_zero _ (by norm_num)) (exp_pi_i_ne_zero _))] at h₁
@@ -141,6 +141,6 @@ theorem sub_mem_lattice_of_theta_proportional {Ω : Matrix ν ν ℂ} (h : IsPer
   rw [← hn, ← sub_eq_iff_eq_add'.2 e', ← smul_sub, symplectic_smul_left, symplectic_smul_right,
     inv_mul_cancel_left₀ (by norm_num)]
 
-end PeriodLatticeRealization
+end Reduction24
 
 end

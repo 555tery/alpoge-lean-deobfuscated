@@ -9,10 +9,10 @@ import P.Periods.E.EffectivePeriodHeightTransferCriteria
 
 section
 
-open ArithBounds.ThetaUniformization ArithBounds.importedTwoVarietyStatement ArithBounds.CoordinateBoundParameters
+open ArithBounds.ThetaUniformization ArithBounds.Embedding6 ArithBounds.CoordinateBoundParameters
 open Matrix Module
 noncomputable section
-namespace ArithBounds.AbelianVariety2.LevelBounds
+namespace ArithBounds.AbelianVariety2.Abelian2
 
 variable {K M : AlgebraicIntermediateField} {A : AbelianVariety4 K} {e : RationalAlgebraicClosure →+* ℂ} {ε : ℚ →
     RationalAlgebraicClosure} {g : ℕ} {X : AlgebraicThetaModel M e ε (Fin g)}
@@ -112,11 +112,11 @@ theorem exists_split_eightfold_period_family (h : IsCompatibleTorsionModel A X �
     obtain ⟨T', e₁, e₂⟩ := exists_real_symplectic_extension2 z.sp
     obtain ⟨-, s, w₂⟩ :=
       symplectic_period_block_factorization (siegel_block_diagonal fun _ : Fin 8 =>
-      X.hFinMod.sg) (T₀ := T'.toLinearMap) e₂
+      X.thetaRelation.sg) (T₀ := T'.toLinearMap) e₂
     exact ⟨_, s, _, fun a => (e₁ a ▸ w₂ (rationalToRealPair a) :)⟩
   obtain ⟨P, J, i, s⟩ := exists_period_complex_structure2 w
   obtain ⟨P', J', i', s'⟩ :=
-    exists_period_complex_structure2 (siegel_block_diagonal fun _ : Fin 8 => X.hFinMod.sg)
+    exists_period_complex_structure2 (siegel_block_diagonal fun _ : Fin 8 => X.thetaRelation.sg)
   have li : IsPeriodCompatible _ W T.symm.toLinearMap := (s'.period_compatible_iff_commutes s).2 fun z a => by
     obtain ⟨a, rfl⟩ := T.surjective a
     rw [show i' z (T a) = T (i z a) from ((s.period_compatible_iff_commutes s').1 lin z a).symm]
@@ -161,7 +161,7 @@ theorem exists_split_eightfold_period_family (h : IsCompatibleTorsionModel A X �
         rw [← map_nsmul]; exact reindex_rat_pair_mem_lattice q.symm o))
       rwa [map_sub, reindex_rat_pair_symm] at this
   · obtain ⟨_, _, _, s₁⟩ := exists_period_complex_structure2 (siegel_reindex2 q w)
-    obtain ⟨_, _, _, s₂⟩ := exists_period_complex_structure2 X.hFinMod.sg
+    obtain ⟨_, _, _, s₂⟩ := exists_period_complex_structure2 X.thetaRelation.sg
     exact (s₁.period_compatible_iff_commutes s₂).2 fun z a => by
       simp only [LinearMap.sum_apply, LinearMap.smul_apply, map_sum, map_zsmul,
         (s₁.period_compatible_iff_commutes s₂).1 (iso.lin _) z a]
@@ -186,7 +186,7 @@ theorem period_realization_of_split_maps (h : IsCompatibleTorsionModel A X π) {
   obtain ⟨L, hL⟩ : ∃ L : Module.End ℂ (Fin (dimension2 A) → ℂ), ∀ z, u z = u' (L z) :=
     ⟨_, (normalized_uniformization_properties x).2.2 _ u _ (normalized_holomorphic_at_origin hu)
       (differentiableAt_pi.2 fun i =>
-      (hu.holomorphic U' (t' i)).2.differentiableAt ((hu.holomorphic U' (t' i)).1.mem_nhds o)).hasFDerivAt⟩
+      (hu.hTranslate6 U' (t' i)).2.differentiableAt ((hu.hTranslate6 U' (t' i)).1.mem_nhds o)).hasFDerivAt⟩
   obtain ⟨N, hN⟩ := l₁
   obtain ⟨N', hN'⟩ := l₂
   obtain ⟨P, hP⟩ := s.exists_period_map_equiv
@@ -205,7 +205,7 @@ theorem period_realization_of_split_maps (h : IsCompatibleTorsionModel A X π) {
   obtain ⟨L', hL'⟩ : ∃ L : Module.End ℂ (Fin (dimension2 A) → ℂ), ∀ z, u' z = u (L z) :=
     ⟨_, (normalized_uniformization_properties hu).2.2 _ u' _ (normalized_holomorphic_at_origin x)
       (differentiableAt_pi.2 fun i =>
-      (x.holomorphic U (t i)).2.differentiableAt ((x.holomorphic U (t i)).1.mem_nhds o')).hasFDerivAt⟩
+      (x.hTranslate6 U (t i)).2.differentiableAt ((x.hTranslate6 U (t i)).1.mem_nhds o')).hasFDerivAt⟩
   refine ⟨N * (N₀⁻¹ * LinearMap.toMatrix' L), LinearMap.toMatrix' L' * (N₀ * N'), fun z => ?_,
     fun m => ?_,
     fun z => ?_⟩
@@ -233,7 +233,7 @@ theorem period_realization_of_split_maps (h : IsCompatibleTorsionModel A X π) {
     rw [← hN] at o
     exact (z0 _).2 (mem_lattice_iff_real_int_pair.2 ⟨_, (P'.injective o).trans r⟩)
 
-end ArithBounds.AbelianVariety2.LevelBounds
+end ArithBounds.AbelianVariety2.Abelian2
 
 end
 
@@ -241,68 +241,68 @@ end
 
 section
 
-open ArithBounds ArithBounds.AbelianVariety2 ArithBounds.IsArithmeticSubgroup ArithBounds.importedTwoVarietyStatement ArithBounds.CoordinateBoundParameters ArithBounds.FieldOfDefinitionBounds
-namespace PeriodLatticeRealization
+open ArithBounds ArithBounds.AbelianVariety2 ArithBounds.IsArithmeticSubgroup ArithBounds.Embedding6 ArithBounds.CoordinateBoundParameters ArithBounds.TorsionTower
+namespace Reduction24
 
 open NumberField Module Real
 
-theorem degree_discriminant_bound_computable : Computable degreeDiscriminantBound := by
-  have hc : Computable FieldOfDefinitionBounds.extensionDegreeBound := by
-    unfold FieldOfDefinitionBounds.extensionDegreeBound
+theorem degree_discriminant_bound_computable : Computable fieldDegreeTowerBound := by
+  have hc : Computable TorsionTower.extensionDegreeBound := by
+    unfold TorsionTower.extensionDegreeBound
     fun_prop
-  exact Primrec.nat_add.to_comp.comp hc (FieldOfDefinitionBounds.computable_discr_exponent_bound.comp hc)
+  exact Primrec.nat_add.to_comp.comp hc (TorsionTower.computable_discr_exponent_bound.comp hc)
 
-theorem ThetaHeightBound2.le {g M n B : ℕ} {C : ℕ → ℕ} (h : ThetaHeightBound2 g M C) (hB : ∀ k ≤ degreeDiscriminantBound n,
+theorem ThetaHeightBound2.le {g M n B : ℕ} {C : ℕ → ℕ} (h : ThetaHeightBound2 g M C) (hB : ∀ k ≤ fieldDegreeTowerBound n,
     C k ≤ B) {L : AlgebraicIntermediateField}
-    [NumberField L] (y : AlgebraicThetaPoint g M L) (deg : finrank ℚ L ≤ FieldOfDefinitionBounds.extensionDegreeBound n) {s : ℝ}
+    [NumberField L] (y : AlgebraicThetaPoint g M L) (deg : finrank ℚ L ≤ TorsionTower.extensionDegreeBound n) {s : ℝ}
       {a : ℤ} (hs : 0 ≤ s)
-    (additional_joint_input_proof : log |(discr L : ℝ)| ≤ FieldOfDefinitionBounds.discrExponentBound (FieldOfDefinitionBounds.extensionDegreeBound n) *
+    (additional_joint_input_proof : log |(discr L : ℝ)| ≤ TorsionTower.discrExponentBound (TorsionTower.extensionDegreeBound n) *
       (s + log |(a : ℝ)| + 1)) :
-    Height.logHeight y.y ≤ (degreeDiscriminantBound n * B : ℕ) * (s + log |(a : ℝ)| + 1) := by
+    Height.logHeight y.y ≤ (fieldDegreeTowerBound n * B : ℕ) * (s + log |(a : ℝ)| + 1) := by
   have hD (a : ℤ) : 0 ≤ log |(a : ℝ)| := log_abs (a : ℝ) ▸ log_intCast_nonneg a
-  have h1 : (1 : ℝ) ≤ FieldOfDefinitionBounds.extensionDegreeBound n := Nat.one_le_cast.2 (finrank_pos.trans_le deg)
-  rw [Nat.cast_mul, mul_comm _ (B : ℝ), mul_assoc, degreeDiscriminantBound, Nat.cast_add]
+  have h1 : (1 : ℝ) ≤ TorsionTower.extensionDegreeBound n := Nat.one_le_cast.2 (finrank_pos.trans_le deg)
+  rw [Nat.cast_mul, mul_comm _ (B : ℝ), mul_assoc, fieldDegreeTowerBound, Nat.cast_add]
   exact (h L y).trans (mul_le_mul (Nat.cast_le.2 (hB _ (deg.trans le_self_add)))
-    (by nlinarith [mul_nonneg (FieldOfDefinitionBounds.extensionDegreeBound n).cast_nonneg (add_nonneg hs (hD a))])
+    (by nlinarith [mul_nonneg (TorsionTower.extensionDegreeBound n).cast_nonneg (add_nonneg hs (hD a))])
       (add_nonneg zero_le_one (hD _))
     B.cast_nonneg)
 
 theorem effective_enlarged_height_transfer : EffectiveEnlargedHeightTransfer := by
   refine ⟨_, degree_discriminant_bound_computable, ?_⟩
-  rintro _ M d B C hM hAuxBound h hB K _ A S σ U t u hK rfl good x
+  rintro _ M d B C hM hBound104 h hB K _ A S σ U t u hK rfl good x
   obtain ⟨e, rfl⟩ : ∃ e : RationalAlgebraicClosure →+* ℂ, e.comp (algebraMap K RationalAlgebraicClosure) = σ := by
     let _ := σ.toAlgebra
     have : Algebra.IsAlgebraic ℚ RationalAlgebraicClosure := AlgebraicClosure.isAlgebraic ℚ
     have : Algebra.IsAlgebraic K RationalAlgebraicClosure := .tower_top (K := ℚ) K
     exact ⟨_, (IsAlgClosed.lift : RationalAlgebraicClosure →ₐ[K] ℂ).comp_algebraMap⟩
-  obtain ⟨ε, hε⟩ := HasJacobianPowerIdentity.exists_algebraic_exp_pi_i_lift e
+  obtain ⟨ε, hε⟩ := oddChar.exists_algebraic_exp_pi_i_lift e
   obtain ⟨_, _, X, ρ, k⟩ :=
-    LevelBounds.exists_compatible_torsion_model (g := dimension6 A) (LevelBounds.toVariety4 A) hε rfl
+    Abelian2.exists_compatible_torsion_model (g := dimension6 A) (Abelian2.toVariety4 A) hε rfl
   obtain ⟨W, φ, l, ψ, χ, z, z₁, z₂, z₃, hmLeZ, hSqLeZ, hTwoPowLe5⟩ :=
-    LevelBounds.exists_split_eightfold_period_family (n := Fin (8 * dimension6 A)) k
+    Abelian2.exists_split_eightfold_period_family (n := Fin (8 * dimension6 A)) k
     (Fintype.equivOfCardEq (by simp))
   obtain ⟨N, P, p₁, p₂, p₃⟩ :=
-    LevelBounds.period_realization_of_split_maps k z.sg z₂ z₃ hSqLeZ hmLeZ hTwoPowLe5 (U := U) (t := t) (u := u)
+    Abelian2.period_realization_of_split_maps k z.sg z₂ z₃ hSqLeZ hmLeZ hTwoPowLe5 (U := U) (t := t) (u := u)
     ⟨x.1, x.2, x.3, x.4⟩
   obtain ⟨L, _, y, rfl, deg, additional_joint_input_proof⟩ :=
     level_bounds_of_period_model_transport (n := dimension6 A + M + d) (hK.trans (by omega))
-    (by omega) hM (by omega) hAuxBound good z (by omega) one_ne_zero (by omega) fun γ a b => z₁ γ ⟨b, a⟩
+    (by omega) hM (by omega) hBound104 good z (by omega) one_ne_zero (by omega) fun γ a b => z₁ γ ⟨b, a⟩
   exact ⟨L, inferInstance, y, N, P, deg.trans le_self_add, p₁, p₂, p₃, h.le hB y deg (by
     positivity) additional_joint_input_proof⟩
 
 theorem effective_fixed_period_transfer : EffectiveFixedPeriodTransfer := by
   refine ⟨_, degree_discriminant_bound_computable, ?_⟩
-  rintro _ M d m B C hM hAuxBound hm h hB K _ A S σ U t u Ω N hK rfl good x hOmegaPos hN ker exp
+  rintro _ M d m B C hM hBound104 hm h hB K _ A S σ U t u Ω N hK rfl good x hOmegaPos hN ker exp
   obtain ⟨e, ε, _, _, X, ρ, b, rfl, -, q⟩ :=
-    LevelBounds.period_uniformization_of_kernel_data (A := LevelBounds.toVariety4 A) (g := dimension6 A)
+    Abelian2.period_uniformization_of_kernel_data (A := Abelian2.toVariety4 A) (g := dimension6 A)
     (u := u) rfl
     ⟨x.1, x.2, x.3, x.4⟩ hOmegaPos hN hm ker exp
   obtain ⟨L, _, y, e, deg, additional_joint_input_proof⟩ :=
     level_bounds_of_period_model_transport (n := dimension6 A + M + d + m) (hK.trans (by omega))
-    (by omega) hM (by omega) hAuxBound good (b.identity_period_family hm q) (by omega) hm (by
+    (by omega) hM (by omega) hBound104 good (b.identity_period_family hm q) (by omega) hm (by
       omega) fun _ => b.identity_level_eight_action_lift hm q
   exact ⟨L, inferInstance, y, e, deg.trans le_self_add, h.le hB y deg (by positivity) additional_joint_input_proof⟩
 
-end PeriodLatticeRealization
+end Reduction24
 
 end

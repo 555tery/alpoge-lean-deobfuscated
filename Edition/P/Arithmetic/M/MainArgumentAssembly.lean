@@ -14,8 +14,10 @@ public import P.Vojta.G.GrowthIterationAndJumpClosure
 
 noncomputable section
 namespace ArithmeticCore.ProofSteps
-open StatementData NumberField Height MvPolynomial Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.SchemeSetting2 ArithmeticCore.Complete2 ArithmeticCore.EffectiveHeights
-open ArithmeticCore.EffectiveHeights.LiftedPairHeightBounds (withDerivationBasis exists_admissible_basis_change form_family_bounded_of_basis_change exceptional_mono alg_of_size_mono2
+open StatementData NumberField Height MvPolynomial Module ArithmeticCore.V ArithmeticCore.V.Vojta
+    ArithmeticCore.V.SchemeSetting2 ArithmeticCore.Complete2 ArithmeticCore.EffectiveHeights
+open ArithmeticCore.EffectiveHeights.LiftedPairHeightBounds (withDerivationBasis exists_admissible_basis_change
+    form_family_bounded_of_basis_change exceptional_mono alg_of_size_mono2
   pair_bounded_mono val_eq_phi_of_mem23 mem_and_val_mul aeval_mem_and_val_eq5 log_height_le_of_cross_mul_eq log_abs_discr_nonneg36)
 
 private theorem basis_change_divisible {m k : ℕ} {P : Pair} {b : Basis (Fin P.n) P.K (Derivation ℚ P.K P.K)}

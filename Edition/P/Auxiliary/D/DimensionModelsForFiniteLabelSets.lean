@@ -29,7 +29,8 @@ theorem span_one_eq_pow [DecidableEq ρ] (V : M.Sub Unit) : span_bounded_element
     simp [Pi.single_apply, Matrix.one_apply]
 
 theorem span_from_cols_one_eq_sup_pow [DecidableEq ρ] (v : Matrix ρ κ R) (U : κ → M.Sub Unit) (V : M.Sub Unit) :
-    span_bounded_elements_eq_top (Matrix.fromCols v (1 : Matrix ρ ρ R)) (Sum.elim U fun _ => V) = span_bounded_elements_eq_top v U ⊔ V.pow ρ := by
+    span_bounded_elements_eq_top (Matrix.fromCols v (1 : Matrix ρ ρ R)) (Sum.elim U fun _ =>
+        V) = span_bounded_elements_eq_top v U ⊔ V.pow ρ := by
   rw [← span_one_eq_pow, span_bounded_elements_eq_top, ← Finset.univ_disjSum_univ, Finset.sup_disjSum]
   rfl
 

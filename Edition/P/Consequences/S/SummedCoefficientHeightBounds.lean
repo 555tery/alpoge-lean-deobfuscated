@@ -25,8 +25,8 @@ theorem bounded_mono18 {g g' : ℕ} {τ : Type} {q : MvPolynomial τ ℤ} (h : A
 theorem system_of_size_mono {g g' : ℕ} {k : Type} [Field k] [NumberField k] {θ : k} {r : ℕ} {ι : Type} [Fintype ι]
     {ρ : ι → MvPolynomial (Fin (r + 1)) k} {ω : importedLogForms ρ} (h : DataOfSize2 g θ ρ ω) (hg : g ≤ g') :
     DataOfSize2 g' θ ρ ω := by
-  obtain ⟨h1, ⟨μ, hμ, hSpan5, hRelBound4⟩, h3, h4, h5, h6, h7, hAuxBound⟩ := h
-  refine ⟨h1, ⟨μ, hμ, bounded_mono18 hSpan5 hg, hRelBound4⟩, h3.trans hg, h4.trans hg, h5.trans hg, h6.trans hg,
+  obtain ⟨h1, ⟨μ, hμ, hBounded32, hRelBound4⟩, h3, h4, h5, h6, h7, hAuxBound⟩ := h
+  refine ⟨h1, ⟨μ, hμ, bounded_mono18 hBounded32 hg, hRelBound4⟩, h3.trans hg, h4.trans hg, h5.trans hg, h6.trans hg,
     fun i => ?_, fun a b l => ?_⟩
   · obtain ⟨q, hq, e⟩ := h7 i
     exact ⟨q, bounded_mono18 hq hg, e⟩
@@ -179,10 +179,10 @@ theorem coefficient_height_reduction_holds : CoefficientHeightReduction := by
     simp [hy', Pi.smul_apply]
   have hhy : logHeight y' = logHeight y := by rw [hy']; exact logHeight_smul_eq_logHeight y (inv_ne_zero hb)
   have hy0 : 0 ≤ logHeight y := logHeight_nonneg y
-  obtain ⟨μ, hμ, hSpan5, hRelBound4⟩ := hD.2.1
+  obtain ⟨μ, hμ, hBounded32, hRelBound4⟩ := hD.2.1
   have hr : r + 1 ≤ g := hD.2.2.2.1
   choose s w hs hZeroTerm hHeight using fun d : Fin (g ^ 2 + 1) =>
-    exists_relations_with_coeff_height_bound hμ hSpan5 hRelBound4 hσ hDistEq F F' E y' b hyOne (d : ℕ)
+    exists_relations_with_coeff_height_bound hμ hBounded32 hRelBound4 hσ hDistEq F F' E y' b hyOne (d : ℕ)
   have hFamily18 : Homogeneous2 fun p : (Σ d : Fin (g ^ 2 + 1), Fin (s d)) => homogeneousOfCoeffs (w p.1 p.2) :=
     fun p => ⟨_, is_homogeneous_of_coeffs _⟩
   have hN : ∀ d : Fin (g ^ 2 + 1), Fintype.card (DegreeExponent r d) ≤ (g ^ 2 + 1) ^ (r + 1) := fun d =>
@@ -203,7 +203,7 @@ theorem coefficient_height_reduction_holds : CoefficientHeightReduction := by
     haveI : CharZero E := charZero_of_injective_algebraMap (algebraMap F E).injective
     exact Infinite.of_injective (fun n : ℕ => (n : E)) Nat.cast_injective
   have hOn : P.On2 fun p : (Σ d : Fin (g ^ 2 + 1), Fin (s d)) => homogeneousOfCoeffs (w p.1 p.2) := by
-    rw [RationalPoint2.Has2.on_iff_fixed_by_preserving_maps hFamily18 hP]
+    rw [RationalPoint2.Has2.isOn_iff_of_chart_coordinates hFamily18 hP]
     rintro ⟨d, i⟩
     rw [aeval_homogeneous_of_coeffs]
     refine (hZeroTerm d _).2 (fun f i' j => ?_) i
@@ -221,7 +221,7 @@ theorem coefficient_height_reduction_holds : CoefficientHeightReduction := by
     have hon := hOn5 c hc
     rw [show P - Q + c = P + c - Q by abel]
     have hx := RationalPoint2.has_rep (P + c)
-    rw [RationalPoint2.Has2.on_iff_fixed_by_preserving_maps hFamily18 hx] at hon
+    rw [RationalPoint2.Has2.isOn_iff_of_chart_coordinates hFamily18 hx] at hon
     refine sub_on_of_aeval_substitution_zero hρ G hSigmaHalf hx hQ' fun i j => ?_
     have hcomp : ∀ d ≤ g ^ 2, aeval (P + c).1.rep
         (homogeneousComponent d (translatePoly (σ i) (G.law j) fun l => algebraMap F' E (y' l))) = 0 := by

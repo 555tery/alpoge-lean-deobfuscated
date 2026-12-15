@@ -59,10 +59,12 @@ theorem dim_inf_comap_sub_eq (e : ℕ) (T : M.Sub (Σ v, Fin (q v))) :
     size2 (M := M) (𝔟.b (e + ∑ v, q v) ⊓ T.comap2 (stackedTruncMatrix g q _)) - size2 (𝔟.b e) =
       size2 (M := M) ((𝔟.b (e + ∑ v, q v)).map (stackedTruncMatrix g q _) ⊓ T) := by
   have hTruncAux := exactComap_linearFormProduct 𝔟 q hg
-  have hTruncKernel : comap2 (stackedTruncMatrix g q (e + ∑ v, q v)) (⊥ : M.Sub _) = _ := (distinct_chart_jet_matrix g hg pairwise_first_rows_independent q e).2
+  have hTruncKernel : comap2 (stackedTruncMatrix g q (e + ∑ v, q v)) (⊥ : M.Sub _) = _ :=
+      (distinct_chart_jet_matrix g hg pairwise_first_rows_independent q e).2
   have htop : (T.comap2 (stackedTruncMatrix g q (e + ∑ v, q v))).comap2 (multMatrix (∏ v, linearForm (g v) 0 ^ q v) e _) = ⊤ :=
     top_unique (map_le_iff_le_comap2.1 (hTruncKernel.ge.trans (comap_mono2 _ bot_le)))
-  rw [dim_eq_map_add_comap_of_exact (comap_multMatrix_bot (linearFormProduct_ne_zero q hg) e _ hTruncAux.deg) hTruncKernel, map_inf_comap, comap_inf2, htop,
+  rw [dim_eq_map_add_comap_of_exact (comap_multMatrix_bot (linearFormProduct_ne_zero q hg) e _ hTruncAux.deg) hTruncKernel,
+      map_inf_comap, comap_inf2, htop,
     inf_top_eq, hTruncAux.comap_eq e _ rfl, add_sub_cancel_right]
 
 theorem tendsto_dim_distinct_jet_constraints (Λ : ∀ v, M.Sub (Fin (q v))) :

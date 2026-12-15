@@ -15,7 +15,7 @@ public import P.Arithmetic.J.JacobianNonvanishingUnderSpecialization
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3.Compatibility
+namespace ArithmeticCore.V.Main7.Compatibility
 namespace ExceptionalOfLargePlaceLogJacobianSum
 open StatementData NumberField Height MvPolynomial Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.Field.ForwardStep
 open Fintype (card)
@@ -353,4 +353,4 @@ theorem exceptional_of_large_tangent_score_holds : TangentExceptionalnessOfCutof
   have h3 : (finrank ℚ F : ℝ) * (S / ((g₂ : ℝ) + 1)) = finrank ℚ F * S * (1 / ((g₂ : ℝ) + 1)) := by ring
   nlinarith
 
-end ArithmeticCore.V.HeightBounds3.Compatibility
+end ArithmeticCore.V.Main7.Compatibility

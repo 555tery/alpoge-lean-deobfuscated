@@ -165,12 +165,12 @@ private theorem exists_rep_add_compatible {K M A : Type} [Field K] [Algebra S.k 
 
 private theorem exists_sum_rep_joint_spec (i : C →ₐ[S.E] K₂) (i' : L →ₐ[S.E] K₂)
     (hi : Function.Injective (Algebra.TensorProduct.productMap i i')) {κ : S.G.RationalPoint2 C}
-    {hcAux7 : Fin (S.r + 1) → C} (hκ : κ.Has2 hcAux7) {pt0 : Fin (S.r + 1)} (hOrderTauBound : hcAux7 pt0 = 1) (δ : S.G.RationalPoint2 L)
+    {hcAux7 : Fin (S.r + 1) → C} (hκ : κ.Has2 hcAux7) {chartIndex4 : Fin (S.r + 1)} (hOrderTauBound : hcAux7 chartIndex4 = 1) (δ : S.G.RationalPoint2 L)
     {M : Type} [Field M] [Algebra S.k M] [Algebra S.E M] [IsScalarTower S.k S.E M] {X η : S.G.RationalPoint2 M}
-    {x y : Fin (S.r + 1) → M} (hX : X.Has2 x) (hxo : x pt0 = 1) (hη : η.Has2 y) (hyo : y pt0 = 1)
+    {x y : Fin (S.r + 1) → M} (hX : X.Has2 x) (hxo : x chartIndex4 = 1) (hη : η.Has2 y) (hyo : y chartIndex4 = 1)
     (hκη : κ.Specialises2 S.E η) (hEtaBound13 : δ.Specialises2 S.E (X - η)) :
     ∃ x₂ : Fin (S.r + 1) → K₂, (S.G.map S.homogeneous (i.restrictScalars S.k) κ +
-      S.G.map S.homogeneous (i'.restrictScalars S.k) δ).Has2 x₂ ∧ x₂ pt0 = 1 ∧
+      S.G.map S.homogeneous (i'.restrictScalars S.k) δ).Has2 x₂ ∧ x₂ chartIndex4 = 1 ∧
       SpecializesPolynomialRelations S.E (Sum.elim x₂ fun l => i (hcAux7 l)) (Sum.elim x y) := by
   obtain ⟨b', ξ, hExpBound12, hDeltaSpec11, hDistBound3, -, -, hs⟩ := hEtaBound13.local_model_log_estimate S.homogeneous
   obtain ⟨liftLeft, hLift19⟩ := SpecialisationsClosedUnderSubAdd.exists_lift_of_relations (E := S.E) hcAux7 y
@@ -197,14 +197,14 @@ private theorem exists_sum_rep_joint_spec (i : C →ₐ[S.E] K₂) (i' : L →�
   rw [add_sub_cancel] at hWeightAux4
   obtain ⟨u, -, hxu⟩ := hWeightAux4.exists_finite_approx_smul hX
   have hxl : ∀ l, x l = u * liftMap4 (w l) := fun l => by rw [hxu]; rfl
-  have hu : u * liftMap4 (w pt0) = 1 := (hxl pt0).symm.trans hxo
-  have hDistO : liftMap4 (w pt0) ≠ 0 := right_ne_zero_of_mul_eq_one hu
-  have hd : iR (w pt0) ≠ 0 := fun h => hDistO (by rw [hiAux3 (h.trans (map_zero iR).symm), map_zero])
-  have hspec := spec_div_of_inj_algHom iR hiAux3 liftMap4 (w pt0) hDistO w z
-  have hx' : ∀ l, liftMap4 (w l) / liftMap4 (w pt0) = x l := fun l => by
+  have hu : u * liftMap4 (w chartIndex4) = 1 := (hxl chartIndex4).symm.trans hxo
+  have hDistO : liftMap4 (w chartIndex4) ≠ 0 := right_ne_zero_of_mul_eq_one hu
+  have hd : iR (w chartIndex4) ≠ 0 := fun h => hDistO (by rw [hiAux3 (h.trans (map_zero iR).symm), map_zero])
+  have hspec := spec_div_of_inj_algHom iR hiAux3 liftMap4 (w chartIndex4) hDistO w z
+  have hx' : ∀ l, liftMap4 (w l) / liftMap4 (w chartIndex4) = x l := fun l => by
     rw [hxl, eq_inv_of_mul_eq_one_left hu, div_eq_mul_inv, mul_comm]
   simp only [hx', e1, e3] at hspec
-  refine ⟨fun l => iR (w l) / iR (w pt0), ?_, div_self hd, hspec⟩
+  refine ⟨fun l => iR (w l) / iR (w chartIndex4), ?_, div_self hd, hspec⟩
   have := hw1.smul (inv_ne_zero hd)
   convert this using 1
   funext l
@@ -213,8 +213,8 @@ private theorem exists_sum_rep_joint_spec (i : C →ₐ[S.E] K₂) (i' : L →�
 private theorem sum_rep_mem_adjoin (i : C →ₐ[S.E] K₂) (i' : L →ₐ[S.E] K₂)
     (hi : Function.Injective (Algebra.TensorProduct.productMap i i')) {κ : S.G.RationalPoint2 C}
     {hcAux7 : Fin (S.r + 1) → C} (hκ : κ.Has2 hcAux7) {δ : S.G.RationalPoint2 L} {b : Fin (S.r + 1) → L} (hb : δ.Has2 b)
-    {pt0 : Fin (S.r + 1)} {x₂ : Fin (S.r + 1) → K₂} (h : (S.G.map S.homogeneous (i.restrictScalars S.k) κ +
-      S.G.map S.homogeneous (i'.restrictScalars S.k) δ).Has2 x₂) (hxo : x₂ pt0 = 1) (l : Fin (S.r + 1)) :
+    {chartIndex4 : Fin (S.r + 1)} {x₂ : Fin (S.r + 1) → K₂} (h : (S.G.map S.homogeneous (i.restrictScalars S.k) κ +
+      S.G.map S.homogeneous (i'.restrictScalars S.k) δ).Has2 x₂) (hxo : x₂ chartIndex4 = 1) (l : Fin (S.r + 1)) :
     x₂ l ∈ IntermediateField.adjoin S.E (Set.range (Sum.elim (fun l => i (hcAux7 l)) fun l => i' (b l))) := by
   set V := IntermediateField.adjoin S.E (Set.range (Sum.elim (fun l => i (hcAux7 l)) fun l => i' (b l)))
   let A := (aeval hcAux7 : MvPolynomial (Fin (S.r + 1)) S.E →ₐ[S.E] C).range
@@ -243,7 +243,7 @@ private theorem sum_rep_mem_adjoin (i : C →ₐ[S.E] K₂) (i' : L →ₐ[S.E] 
     | add c c' hc hc' => rw [map_add]; exact add_mem hc hc'
   obtain ⟨u, -, hxu⟩ := hw.exists_finite_approx_smul h
   have hxl : ∀ l, x₂ l = u * iR (w l) := fun l => by rw [hxu]; rfl
-  have hu : u * iR (w pt0) = 1 := (hxl pt0).symm.trans hxo
+  have hu : u * iR (w chartIndex4) = 1 := (hxl chartIndex4).symm.trans hxo
   rw [hxl, eq_inv_of_mul_eq_one_left hu]
   exact mul_mem (inv_mem (hmem _)) (hmem _)
 
@@ -255,16 +255,16 @@ variable (S : ProductCompatibility) {Ω C : Type} [Field Ω] [Algebra S.k Ω] [A
 
 theorem joint_spec_of_sub_spec (δ : S.G.RationalPoint2 L) (b : Fin (S.r + 1) → L) (T : Finset (Fin (S.r + 1)))
     (hb : δ.Has2 b) (hba : ∀ l, IsAlgebraic (IntermediateField.adjoin S.E (Set.range fun t : T => b t)) (b l))
-    (monomialOf : S.G.RationalPoint2 Ω) (pt0 : Fin (S.r + 1)) (indexedWittVariables : Fin (S.r + 1) → Ω) (hx : monomialOf.Has2 indexedWittVariables) (hxo : indexedWittVariables pt0 = 1)
+    (monomialOf : S.G.RationalPoint2 Ω) (chartIndex4 : Fin (S.r + 1)) (indexedWittVariables : Fin (S.r + 1) → Ω) (hx : monomialOf.Has2 indexedWittVariables) (hxo : indexedWittVariables chartIndex4 = 1)
     (T₀ : Finset (Fin (S.r + 1))) (hxi : AlgebraicIndependent S.E fun t : T₀ => indexedWittVariables t)
-    (κ : S.G.RationalPoint2 C) (hcAux7 : Fin (S.r + 1) → C) (hκ : κ.Has2 hcAux7) (hOrderTauBound : hcAux7 pt0 = 1) (t : Finset (Fin (S.r + 1)))
+    (κ : S.G.RationalPoint2 C) (hcAux7 : Fin (S.r + 1) → C) (hκ : κ.Has2 hcAux7) (hOrderTauBound : hcAux7 chartIndex4 = 1) (t : Finset (Fin (S.r + 1)))
     (hka : ∀ l, IsAlgebraic (IntermediateField.adjoin S.E (hcAux7 '' ↑(T₀ \ t))) (hcAux7 l))
     (hcard : (T₀ \ t).card + T.card ≤ T₀.card)
     (hδ : δ.Specialises2 S.E (monomialOf - S.G.map S.homogeneous (IsScalarTower.toAlgHom S.k C Ω) κ))
     (M : Type) [Field M] [Algebra S.k M] [Algebra S.E M] [IsScalarTower S.k S.E M]
-    (X : S.G.RationalPoint2 M) (x : Fin (S.r + 1) → M) (hX : X.Has2 x) (hoPrimeSpec : x pt0 = 1)
+    (X : S.G.RationalPoint2 M) (x : Fin (S.r + 1) → M) (hX : X.Has2 x) (hoPrimeSpec : x chartIndex4 = 1)
     (η : S.G.RationalPoint2 M) (y : Fin (S.r + 1) → M) (hκη : κ.Specialises2 S.E η) (hEtaBound13 : δ.Specialises2 S.E (X - η))
-    (hη : η.Has2 y) (hyo : y pt0 = 1) :
+    (hη : η.Has2 y) (hyo : y chartIndex4 = 1) :
     SpecializesPolynomialRelations S.E (Sum.elim indexedWittVariables fun l => algebraMap C Ω (hcAux7 l)) (Sum.elim x y) := by
   classical
   obtain ⟨K₂, _, _, _, _, i, i', hi⟩ := SpecialisationsClosedUnderSubAdd.exists_compositum_injective S.k S.E C L

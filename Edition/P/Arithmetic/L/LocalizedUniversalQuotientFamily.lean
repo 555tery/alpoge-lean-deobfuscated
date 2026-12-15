@@ -8,7 +8,7 @@ import P.Arithmetic.W.WittStageChainsAndArithmeticReductions
 
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.WittPolynomialInputs
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.SplitGadget
 
 namespace LocalizedUniversalFamily
 
@@ -118,7 +118,7 @@ theorem localizedLift_algebraMap (hn : 0 < n) {S : Type} [CommRing S] [Algebra K
 theorem ev_eq_lift_quotient [CharP (LocalizedRing p K n den) p] (hn : 0 < n) {S : Type} [CommRing S]
     [Algebra K S]
     (x : CoordinateFamily p (α ⊕ β) S) (h : IsUnit ((evalWittPolynomial p K (x ∘ .inl) den).coeff 0))
-    (hComponents : ∀ l, evalWittPolynomial p K (x ∘ .inl) den * x (.inr l) = evalWittPolynomial p K (x ∘ .inl) (num l))
+    (hEvalRel : ∀ l, evalWittPolynomial p K (x ∘ .inl) den * x (.inr l) = evalWittPolynomial p K (x ∘ .inl) (num l))
     (A : JetCoeffIndex K n (α ⊕ β)) :
     ev K _ x A = localizedLift p K n den hn (x ∘ .inl) h (ev K _ (localizedQuotientFamily p K n den num) A) := by
   set ψ := localizedLift p K n den hn (x ∘ .inl) h
@@ -149,7 +149,7 @@ theorem ev_eq_lift_quotient [CharP (LocalizedRing p K n den) p] (hn : 0 < n) {S 
       have e : CoordinateFamily.map ψ.toRingHom (localizedQuotientFamily p K n den num) (.inr l) =
           WittVector.map ψ.toRingHom ↑(denUnit p K n den)⁻¹ *
             WittVector.map ψ.toRingHom (evalWittPolynomial p K (localizedUniversal p K n den) (num l)) := map_mul _ _ _
-      rw [e, map_mul, hP, ← hComponents l, map_mul, ← mul_assoc, hinv, one_mul]
+      rw [e, map_mul, hP, ← hEvalRel l, map_mul, ← mul_assoc, hinv, one_mul]
   rw [← ev_map_algHom, ev_eq_of_truncate_eq n x (CoordinateFamily.map ψ.toRingHom (localizedQuotientFamily p K n den num))]
   intro l j hj
   have := congrArg (fun w => TruncatedWittVector.coeff ⟨j, hj⟩ w) (key l)
@@ -158,7 +158,7 @@ theorem ev_eq_lift_quotient [CharP (LocalizedRing p K n den) p] (hn : 0 < n) {S 
 end Universal
 
 theorem quotient_family_factors : VanishingAtPolesCriterion := by
-  intro p _ K α β S _ _ _ _ n den num x A hn hinj h0 hComponents hA
+  intro p _ K α β S _ _ _ _ n den num x A hn hinj h0 hEvalRel hA
   have hu : IsUnit ((evalWittPolynomial p K (x ∘ .inl) den).coeff 0) := isUnit_iff_ne_zero.mpr h0
   have : Nontrivial (LocalizedRing p K n den) :=
     (localizedLift p K n den hn _ hu).toRingHom.domain_nontrivial
@@ -168,7 +168,7 @@ theorem quotient_family_factors : VanishingAtPolesCriterion := by
     obtain ⟨⟨r, m⟩, hrm⟩ := IsLocalization.surj (Submonoid.powers (denLeadingCoeff p K n den))
       (ev K _ (localizedQuotientFamily p K n den num) A)
     have h1 := congrArg (localizedLift p K n den hn _ hu) hrm
-    rw [map_mul, ← ev_eq_lift_quotient p K n den num hn x hu hComponents A, hA, zero_mul, localizedLift_algebraMap] at h1
+    rw [map_mul, ← ev_eq_lift_quotient p K n den num hn x hu hEvalRel A, hA, zero_mul, localizedLift_algebraMap] at h1
     have hr : r = 0 := hinj (by rw [← h1, map_zero])
     rw [hr, map_zero] at hrm
     exact (IsLocalization.map_units _ m).mul_left_eq_zero.mp hrm

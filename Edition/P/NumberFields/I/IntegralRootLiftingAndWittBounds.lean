@@ -25,7 +25,7 @@ theorem weaken_factorial_parameter (ha : 1 ≤ a) (l : Fin 5) : wt a l ≤ a := 
 theorem IntegralRootLifting.mono {Λ Λ' h : ℝ} {m₀ : 𝓞 F} {z : Fin 5 → 𝓞 F} (hz : IntegralRootLifting a N Λ G h m₀ z)
     (hΛ : Λ ≤ Λ') : IntegralRootLifting a N Λ' G h m₀ z where
   rel i := ⟨(hz.rel i).1, fun m => ((hz.rel i).2.1 m).trans hΛ, (hz.rel i).2.2⟩
-  hLift4 := hz.hLift4.trans hΛ
+  baseBound11 := hz.baseBound11.trans hΛ
   size l := (hz.size l).trans (mul_le_mul_of_nonneg_left (by linarith) (wt_nonneg a l))
   norm := le_trans (by linarith) hz.norm
   ne := hz.ne

@@ -7,7 +7,7 @@ import P.NumberFields.Z.ZeroEvaluationDegreeAndDefectBounds
 
 open MeasureTheory
 noncomputable section
-namespace ArithmeticCore.NumberFields.BoxEstimates.TowerAuxiliary
+namespace ArithmeticCore.NumberFields.BoxEstimates.Inputs3
 open AuxiliaryTheory ArithmeticCore.NumberFields.SlopeEstimates
 
 namespace DegreeIndexWeightSum
@@ -48,4 +48,4 @@ theorem degree_eq_neg_sum_index_weight : DegreeIndexWeightSum := by
   rw [LocalExpansionData.D, funext (DegreeIndexWeightSum.index_weight_eq_sum_indicators hl), integral_finsetSum _ hint]
   simp only [DegreeIndexWeightSum.integral_unit_Ioc_indicator_const]
 
-end ArithmeticCore.NumberFields.BoxEstimates.TowerAuxiliary
+end ArithmeticCore.NumberFields.BoxEstimates.Inputs3

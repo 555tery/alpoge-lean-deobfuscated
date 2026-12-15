@@ -180,9 +180,9 @@ private theorem isBlowupOverOpen_of_blowup {X Z : Scheme.{u}} {I : X.IdealSheafD
     exact ⟨p.base v, by simp⟩
   · rw [Scheme.IdealSheafData.comap_comp]
     exact h.1
-  · intro Y y hy hDistLe
+  · intro Y y hy hRangeSubset8
     have hr : Set.range ⇑y.base ⊆ Set.range ⇑W.ι.base := by
-      rw [hrange]; exact hDistLe
+      rw [hrange]; exact hRangeSubset8
     have hfac : IsOpenImmersion.lift W.ι y hr ≫ W.ι = y := IsOpenImmersion.lift_fac W.ι y hr
     have hy2 : isEffectiveCartierIdeal ((I.comap W.ι).comap (IsOpenImmersion.lift W.ι y hr)) := by
       rw [← Scheme.IdealSheafData.comap_comp, hfac]; exact hy
@@ -191,10 +191,10 @@ private theorem isBlowupOverOpen_of_blowup {X Z : Scheme.{u}} {I : X.IdealSheafD
     · show a ≫ p ≫ W.ι = y
       rw [← Category.assoc, ha, hfac]
     · intro b hb
-      have hbSq : b ≫ (p ≫ W.ι) = y := hb
+      have hbComp2 : b ≫ (p ≫ W.ι) = y := hb
       refine hu b ?_
       have hMixedPrime : (b ≫ p) ≫ W.ι = IsOpenImmersion.lift W.ι y hr ≫ W.ι := by
-        rw [Category.assoc, hbSq, hfac]
+        rw [Category.assoc, hbComp2, hfac]
       exact (cancel_mono W.ι).mp hMixedPrime
 
 private theorem isBlowupOverOpen_inf {X Z : Scheme.{u}} {I : X.IdealSheafData} {S : X.Opens}
@@ -220,8 +220,8 @@ private theorem isBlowupOverOpen_inf {X Z : Scheme.{u}} {I : X.IdealSheafData} {
     · show IsOpenImmersion.lift (z ⁻¹ᵁ T).ι a hra ≫ ((z ⁻¹ᵁ T).ι ≫ z) = y
       rw [← Category.assoc, IsOpenImmersion.lift_fac, ha]
     · intro b hb
-      have hbSq : b ≫ ((z ⁻¹ᵁ T).ι ≫ z) = y := hb
-      have hb' : (b ≫ (z ⁻¹ᵁ T).ι) ≫ z = y := by rw [Category.assoc]; exact hbSq
+      have hbComp2 : b ≫ ((z ⁻¹ᵁ T).ι ≫ z) = y := hb
+      have hb' : (b ≫ (z ⁻¹ᵁ T).ι) ≫ z = y := by rw [Category.assoc]; exact hbComp2
       have h1 : b ≫ (z ⁻¹ᵁ T).ι = a := hu _ hb'
       have h2 : IsOpenImmersion.lift (z ⁻¹ᵁ T).ι a hra ≫ (z ⁻¹ᵁ T).ι = a :=
         IsOpenImmersion.lift_fac _ _ _
@@ -557,14 +557,14 @@ private theorem chart_lifts_agree_in_gluedBlowup {X P : Scheme.{u}} (I : X.Ideal
     (x y : X.affineOpens) (q : P ⟶ X) (hq : isEffectiveCartierIdeal (I.comap q))
     (hx : Set.range ⇑q.base ⊆ ((x : X.Opens) : Set X))
     (hy : Set.range ⇑q.base ⊆ ((y : X.Opens) : Set X))
-    {horizontalPoints : P ⟶ affineOpenBlowup I x} {ay : P ⟶ affineOpenBlowup I y}
-    (hax : horizontalPoints ≫ chartToBase I x = q) (hay : ay ≫ chartToBase I y = q) :
-    horizontalPoints ≫ chartInclusion2 I x = ay ≫ chartInclusion2 I y := by
+    {ax : P ⟶ affineOpenBlowup I x} {ay : P ⟶ affineOpenBlowup I y}
+    (hax : ax ≫ chartToBase I x = q) (hay : ay ≫ chartToBase I y = q) :
+    ax ≫ chartInclusion2 I x = ay ≫ chartInclusion2 I y := by
   have hxy : Set.range ⇑q.base ⊆ (((x : X.Opens) ⊓ (y : X.Opens)) : Set X) :=
     fun w hw => TopologicalSpace.Opens.mem_inf.mpr ⟨hx hw, hy hw⟩
   have hb1 : openLift (overlapToBase_isBlowupOverOpen I x y) q hq hxy ≫ overlapToBase I x y = q :=
     openLift_comp _ _ _ _
-  have e1 : horizontalPoints = openLift (overlapToBase_isBlowupOverOpen I x y) q hq hxy ≫ overlapInclusion I x y := by
+  have e1 : ax = openLift (overlapToBase_isBlowupOverOpen I x y) q hq hxy ≫ overlapInclusion I x y := by
     refine open_lift_unique (chartToBase_isBlowupOverOpen I x) q hq hx hax ?_
     rw [Category.assoc, ← overlapToBase_eq, hb1]
   have e2 : ay = (openLift (overlapToBase_isBlowupOverOpen I x y) q hq hxy ≫ overlapTransition I x y)
@@ -643,7 +643,7 @@ private theorem chartLift_overlap_compat {X W : Scheme.{u}} (I : X.IdealSheafDat
     rintro _ ⟨p, rfl⟩
     rw [comp_base_apply]
     exact range_restrictedBaseMap_subset g x (Set.mem_range_self _)
-  have hDistLe : Set.range ⇑(pullback.fst (affineOpenPreimage g x).ι (affineOpenPreimage g y).ι ≫ restrictedBaseMap g x).base
+  have hRangeSubset8 : Set.range ⇑(pullback.fst (affineOpenPreimage g x).ι (affineOpenPreimage g y).ι ≫ restrictedBaseMap g x).base
       ⊆ ((y : X.Opens) : Set X) := by
     rw [hxy]
     rintro _ ⟨p, rfl⟩
@@ -651,7 +651,7 @@ private theorem chartLift_overlap_compat {X W : Scheme.{u}} (I : X.IdealSheafDat
     exact range_restrictedBaseMap_subset g y (Set.mem_range_self _)
   rw [← Category.assoc, ← Category.assoc]
   refine chart_lifts_agree_in_gluedBlowup I x y
-    (pullback.fst (affineOpenPreimage g x).ι (affineOpenPreimage g y).ι ≫ restrictedBaseMap g x) hCenterAux hrx hDistLe ?_ ?_
+    (pullback.fst (affineOpenPreimage g x).ι (affineOpenPreimage g y).ι ≫ restrictedBaseMap g x) hCenterAux hrx hRangeSubset8 ?_ ?_
   · rw [Category.assoc, chartLift_comp_chartToBase]
   · rw [Category.assoc, chartLift_comp_chartToBase, hxy]
 

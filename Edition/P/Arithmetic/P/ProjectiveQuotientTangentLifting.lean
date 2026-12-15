@@ -96,7 +96,8 @@ theorem filtration_of_eq_zero (V : D.T → F) (a : ι) (h : D.y a = 0) : D.filtr
 theorem aeval_bind_phi (P : MvPolynomial ι ℤ) : aeval D.x (bind₁ D.φ P) = aeval D.t P := by
   rw [aeval_bind₁, show (fun a => aeval D.x (D.φ a)) = D.t from funext D.aeval_phi_eq_t]
 
-theorem weightTarget_bind_phi (V : D.T → F) (P : MvPolynomial ι ℤ) : weightTarget D.x V (bind₁ D.φ P) = weightTarget D.t (D.filtration V) P := by
+theorem weightTarget_bind_phi (V : D.T → F) (P : MvPolynomial ι ℤ) : weightTarget D.x V (bind₁ D.φ P) =
+    weightTarget D.t (D.filtration V) P := by
   rw [weightTarget_bind, show (fun a => aeval D.x (D.φ a)) = D.t from funext D.aeval_phi_eq_t]
   rfl
 
@@ -140,7 +141,8 @@ theorem bounded_relation {g : ℕ} (hg : 1 ≤ g) (hp : ∀ j k, (D.p j k).IsHom
   have h := D.num_den_bounded hg hp hf l.1 (D.num_ne_zero2 l)
   bounded_X_mul_sub (bounded_bind_zero_or_X h.1 D.φ D.phi_eq_zero_or_X) (bounded_bind_zero_or_X h.2 D.φ D.phi_eq_zero_or_X) l
 
-theorem aeval_relation_eq_zero2 (hom : ∀ c, (D.numerator5 c).IsHomogeneous (D.indexWeight c) ∧ (D.den c).IsHomogeneous (D.indexWeight c)) (l : D.T) :
+theorem aeval_relation_eq_zero2 (hom : ∀ c, (D.numerator5 c).IsHomogeneous (D.indexWeight c) ∧
+    (D.den c).IsHomogeneous (D.indexWeight c)) (l : D.T) :
     aeval D.x (D.rel l) = 0 := by
   obtain ⟨hN, hD⟩ := hom l.1
   unfold rel
@@ -151,14 +153,16 @@ theorem aeval_relation_eq_zero2 (hom : ∀ c, (D.numerator5 c).IsHomogeneous (D.
     linear_combination hx
   exact (mul_eq_zero.mp h).resolve_left (pow_ne_zero _ D.hb₀)
 
-theorem tangent_coordinate_eq_quotient_derivative (hom : ∀ c, (D.numerator5 c).IsHomogeneous (D.indexWeight c) ∧ (D.den c).IsHomogeneous (D.indexWeight c)) {g : ℕ}
+theorem tangent_coordinate_eq_quotient_derivative (hom : ∀ c, (D.numerator5 c).IsHomogeneous (D.indexWeight c) ∧
+    (D.den c).IsHomogeneous (D.indexWeight c)) {g : ℕ}
     (V : D.T → F) (hV : TangentToBoundedRelations g D.x V) (hrel : ∀ l, Bounded2 g (D.rel l)) (l : D.T) :
     V l = (weightTarget D.y (D.v V) (D.numerator5 l.1) * aeval D.y (D.den l.1) -
       aeval D.y (D.numerator5 l.1) * weightTarget D.y (D.v V) (D.den l.1)) / aeval D.y (D.den l.1) ^ 2 := by
   obtain ⟨hN, hD⟩ := hom l.1
   have h0 := hV _ (hrel l) (D.aeval_relation_eq_zero2 hom l)
   unfold rel at h0
-  rw [weightTarget_sub, weight_target_mul, weight_target_X, aeval_X, D.aeval_bind_phi, D.weightTarget_bind_phi, D.weightTarget_bind_phi] at h0
+  rw [weightTarget_sub, weight_target_mul, weight_target_X, aeval_X, D.aeval_bind_phi, D.weightTarget_bind_phi,
+      D.weightTarget_bind_phi] at h0
   have h1 : V l * aeval D.y (D.den l.1) + D.x l * weightTarget D.y (D.v V) (D.den l.1) -
       weightTarget D.y (D.v V) (D.numerator5 l.1) = 0 := by
     rw [D.aeval_eq_base_pow_mul hD, D.weightTarget_eq_base_pow_mul V hD, D.weightTarget_eq_base_pow_mul V hN]
@@ -166,7 +170,8 @@ theorem tangent_coordinate_eq_quotient_derivative (hom : ∀ c, (D.numerator5 c)
   rw [eq_div_iff (pow_ne_zero 2 l.2.2)]
   linear_combination aeval D.y (D.den l.1) * h1 - weightTarget D.y (D.v V) (D.den l.1) * D.x_mul_den_eq_num l
 
-theorem lift_annihilates_homogeneous_relation {g : ℕ} (V : D.T → F) (hV : TangentToBoundedRelations g D.x V) {r : MvPolynomial ι ℤ} {m : ℕ}
+theorem lift_annihilates_homogeneous_relation {g : ℕ} (V : D.T → F) (hV : TangentToBoundedRelations g D.x V)
+    {r : MvPolynomial ι ℤ} {m : ℕ}
     (hr : r.IsHomogeneous m) (hb : Bounded2 g r) (h0 : aeval D.y r = 0) : weightTarget D.y (D.v V) r = 0 := by
   have h1 : aeval D.x (bind₁ D.φ r) = 0 := by
     rw [D.aeval_bind_phi]

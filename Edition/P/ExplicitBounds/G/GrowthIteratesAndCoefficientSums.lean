@@ -12,7 +12,8 @@ import P.ExplicitBounds.A.ArithmeticEncodingAndHeightEstimates
 namespace ArithBounds.EffectiveChain.HomogeneousIndices
 
 open ArithmeticCore ArithmeticCore.V
-open MvPolynomial ArithmeticCore.V.QuotientAndDeterminantSizeBounds ArithmeticCore.V.QuotientAndDeterminantSizeBounds.AuxiliaryPolynomials2
+open MvPolynomial ArithmeticCore.V.QuotientAndDeterminantSizeBounds
+    ArithmeticCore.V.QuotientAndDeterminantSizeBounds.AuxiliaryPolynomials2
 
 section CoordinateBounds2
 
@@ -213,7 +214,8 @@ theorem bounded_auxiliary_polynomial (den : MvPolynomial (γ ⊕ α) ℤ) (num :
     · exact bounded_of_degree_coeff_le (degree_coeff_sub_le (degree_coeff_X_le _) (degree_coeff_mul_le (degree_coeff_X_pow_le _ a)
         (degree_coeff_X_pow_le _ E))) (by omega) (by omega)
   · exact bounded_of_degree_coeff_le (degree_coeff_sub_le (degree_coeff_X_le _) (degree_coeff_add_le
-      (degree_coeff_mul_le (degree_coeff_X_le _) (degree_coeff_rename_le _ (hmo i))) (degree_coeff_mul_le (degree_coeff_X_le _) (degree_coeff_X_le _))))
+      (degree_coeff_mul_le (degree_coeff_X_le _) (degree_coeff_rename_le _ (hmo i))) (degree_coeff_mul_le
+          (degree_coeff_X_le _) (degree_coeff_X_le _))))
       (by omega) (by omega)
 
 end Relations
@@ -257,10 +259,12 @@ section Balancing
 
 open _root_.NumberField Module
 
-theorem exists_mul_log_house_norm_height_bounds (hImported2 : PeriodBounds.QuotientAndDeterminantSizeBounds.IdealLogApproximationStatement) {F : Type} [Field F]
+theorem exists_mul_log_house_norm_height_bounds (hImported2 :
+    PeriodBounds.QuotientAndDeterminantSizeBounds.IdealLogApproximationStatement) {F : Type} [Field F]
     [NumberField F] (D : 𝓞 F) (hD : D ≠ 0) :
     ∃ ζ : 𝓞 F, ζ ≠ 0 ∧
-      HeightElimination.logHouse (ζ * D) ≤ HeightElimination.logHouse D + 2 * finrank ℚ F * HeightElimination.onePlusLogAbsDiscriminant F ∧
+      HeightElimination.logHouse (ζ * D) ≤ HeightElimination.logHouse D + 2 * finrank ℚ F *
+          HeightElimination.onePlusLogAbsDiscriminant F ∧
       finrank ℚ F * (HeightElimination.logHouse D - 2 * finrank ℚ F * HeightElimination.onePlusLogAbsDiscriminant F) ≤
         ArithmeticCore.integerLogHeight (Algebra.norm ℤ (ζ * D)) := by
   classical

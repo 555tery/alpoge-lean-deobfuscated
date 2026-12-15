@@ -13,7 +13,7 @@ public import P.Vojta.L.LogJacobianSpecializationFramework
 
 noncomputable section
 namespace ArithmeticCore.Complete2
-open StatementData NumberField Height Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3 ArithmeticCore.V.HeightBounds3.HeightTransfer2 ArithmeticCore.V.SchemeSetting2 Variety2
+open StatementData NumberField Height Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticCore.V.Main7.HeightTransfer2 ArithmeticCore.V.SchemeSetting2 Variety2
 
 def ProductFormulaProperties : Prop := ∀ (F : Type) [Field F] [NumberField F],
   (∀ (w : IndexSet F) (x y : F), w.norm (x * y) = w.norm x * w.norm y ∧ w.norm x⁻¹ = (w.norm x)⁻¹ ∧ 0 ≤ w.norm x ∧

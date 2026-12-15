@@ -15,7 +15,8 @@ open StatementData IsDedekindDomain NumberField Real Module UpperHalfPlane Matri
 open scoped MatrixGroups
 
 open Classical in
-theorem torsion_action_det_eq_cyclotomic_character (hPowLe8 : GaloisDetCyclotomicCompatibility) (hTB : GeometricTorsionProductIdentity) {K L : Type}
+theorem torsion_action_det_eq_cyclotomic_character (hPowLe8 : GaloisDetCyclotomicCompatibility) (hTB :
+    GeometricTorsionProductIdentity) {K L : Type}
     [Field K] [NumberField K] [Field L] [Algebra K L] [IsGalois K L]
     (W : WeierstrassCurve K) (hW : W.Δ ≠ 0) (p : ℕ) [Fact p.Prime] (hp : 3 ≤ p)
     (e : (Fin 2 → ZMod p) →+ (W.baseChange L).toAffine.Point)

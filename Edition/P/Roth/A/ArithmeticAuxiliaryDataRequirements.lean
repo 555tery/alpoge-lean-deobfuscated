@@ -18,7 +18,7 @@ def localWeightAllowance {N : ℕ} (q t : ℕ) (c : Fin N → ℝ) : ℝ := expo
 section Field
 variable {F : Type} [Field F] [NumberField F]
 
-structure InfinitePlaceLiftBounds (N q d t : ℕ) (B : Fin q → Matrix (Fin N) (Fin N) (𝓞 F)) (fI2 : InfinitePlace F → Fin q)
+structure InfinitePlaceLiftBounds (N q d t : ℕ) (B : Fin q → Matrix (Fin N) (Fin N) (𝓞 F)) (archIndex : InfinitePlace F → Fin q)
     (y : Fin (N - 1) → Fin N → 𝓞 F) (c : InfinitePlace F → Fin N → ℝ) (J : ℝ) (num : InfinitePlace F → Fin d)
     (ε : Fin d → 𝓞 F) (θ : 𝓞 F) : Prop where
   inj : Function.Injective num
@@ -26,7 +26,7 @@ structure InfinitePlaceLiftBounds (N q d t : ℕ) (B : Fin q → Matrix (Fin N) 
   hYHeight : ∀ b i, HeightElimination.logHouse (y b i) ≤ (1 + 1 / (8 * (N : ℝ))) * J
   hEpsHeight : ∀ ρ, HeightElimination.logHouse (ε ρ) ≤ (2 * heightParam2 N q d t + 1 / (2 * approxDenominator N q d t)) * J
   hThetaHeight : HeightElimination.logHouse θ ≤ 2 * heightParam2 N q d t * J
-  hEpsCombHeight : ∀ w i b, HeightElimination.logHouse (ε (num w) * ∑ j, B (fI2 w) i j * y b j) ≤
+  hEpsCombHeight : ∀ w i b, HeightElimination.logHouse (ε (num w) * ∑ j, B (archIndex w) i j * y b j) ≤
     (2 * heightParam2 N q d t + c w i + 1 / (2 * approxDenominator N q d t)) * J
   hEpsilonThetaHeight : ∀ w, HeightElimination.logHouse (ε (num w) * θ) ≤ (3 * heightParam2 N q d t - localWeightAllowance q t (c w) + 1 / (2 * approxDenominator N q d t)) * J
   hSumPowHeight : HeightElimination.logHouse ((∑ ρ, ε ρ) ^ approxDenominator N q d t * θ) ≤
@@ -76,25 +76,25 @@ def InfinitePlaceLiftExistence (cI2 : ℕ → ℕ → ℕ → ℕ → ℕ → �
   ∀ (N q d t u : ℕ), 2 ≤ N →
   ∀ (F : Type) [Field F] [NumberField F], Module.finrank ℚ F = d →
   ∀ (B : Fin q → Matrix (Fin N) (Fin N) (𝓞 F)), (∀ f, (B f).det ≠ 0) →
-  ∀ (fI2 : InfinitePlace F → Fin q) (y : Fin (N - 1) → Fin N → 𝓞 F),
+  ∀ (archIndex : InfinitePlace F → Fin q) (y : Fin (N - 1) → Fin N → 𝓞 F),
     LinearIndependent F (fun b i => ((y b i : 𝓞 F) : F)) →
   ∀ (c : InfinitePlace F → Fin N → ℝ) (J : ℝ), (∀ w i, c w i ≤ 1) → (∀ w i, -(2 * (d : ℝ) * N) ≤ c w i) →
-    (∀ w i b, w (blockMatrixRow B (fI2 w) i fun j => ((y b j : 𝓞 F) : F)) ≤ Real.exp (c w i * J)) →
+    (∀ w i b, w (blockMatrixRow B (archIndex w) i fun j => ((y b j : 𝓞 F) : F)) ≤ Real.exp (c w i * J)) →
     (cI2 N q d t u : ℝ) * matrixDiscriminantHeight B ≤ J →
-    ∃ (num : InfinitePlace F → Fin d) (ε : Fin d → 𝓞 F) (θ : 𝓞 F), InfinitePlaceLiftBounds N q d t B fI2 y c J num ε θ
+    ∃ (num : InfinitePlace F → Fin d) (ε : Fin d → 𝓞 F) (θ : 𝓞 F), InfinitePlaceLiftBounds N q d t B archIndex y c J num ε θ
 
 def FinitePlaceLiftExistence (cN : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) : Prop :=
   ∀ (N q d t u : ℕ), 2 ≤ N →
   ∀ (F : Type) [Field F] [NumberField F], Module.finrank ℚ F = d →
   ∀ (B : Fin q → Matrix (Fin N) (Fin N) (𝓞 F)), (∀ f, (B f).det ≠ 0) →
-  ∀ (T : Finset (FinitePlace F)) (fF2 : FinitePlace F → Fin q) (y : Fin (N - 1) → Fin N → 𝓞 F),
+  ∀ (T : Finset (FinitePlace F)) (finiteIndex3 : FinitePlace F → Fin q) (y : Fin (N - 1) → Fin N → 𝓞 F),
     LinearIndependent F (fun b i => ((y b i : 𝓞 F) : F)) →
   ∀ (a : FinitePlace F → Fin N → ℕ) (J : ℝ),
     (∀ f i, ∃ b, blockMatrixRow B f i (fun j => ((y b j : 𝓞 F) : F)) ≠ 0) →
     (∀ v ∈ T, 2 ≤ ∑ i, a v i) →
     (∀ v ∈ T, Real.log (Ideal.absNorm v.maximalIdeal.asIdeal) ≤ ((d : ℝ) + 1) * J) →
     finiteExponentSum T a ≤ 6 * (d : ℝ) * N * J →
-    (∀ v ∈ T, ∀ i b, v (blockMatrixRow B (fF2 v) i fun j => ((y b j : 𝓞 F) : F)) ≤
+    (∀ v ∈ T, ∀ i b, v (blockMatrixRow B (finiteIndex3 v) i fun j => ((y b j : 𝓞 F) : F)) ≤
       ((Ideal.absNorm v.maximalIdeal.asIdeal : ℝ) ^ a v i)⁻¹) →
     (∀ b i, HeightElimination.logHouse (y b i) ≤ (1 + 1 / (8 * (N : ℝ))) * J) →
     (cN N q d t u : ℝ) * matrixDiscriminantHeight B ≤ J →

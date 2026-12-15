@@ -11,7 +11,7 @@ public import P.Arithmetic.Q.QuarticExceptionalPolynomialDescent
 
 noncomputable section
 
-namespace ArithmeticCore.ExceptionalCubicIntegralPointBound
+namespace ArithmeticCore.Heights6
 
 open StatementData ArithmeticCore.UniformDegreeBound2 IsDedekindDomain NumberField Real Module Height
 
@@ -330,4 +330,4 @@ theorem cubic_cross_ratio_bound : CubicCrossRatioHeightBound := by
   refine ⟨(Fintype.card (Fin 4 ↪ Fin 5) * 420 : ℝ), fun F _ _ a b x y t hD hc ht => ?_⟩
   exact ⟨roots_injective hQ hD hc ht, crossRatioConductor_le hQ hD hc ht, crossRatioHeight_le hc ht⟩
 
-end ArithmeticCore.ExceptionalCubicIntegralPointBound
+end ArithmeticCore.Heights6

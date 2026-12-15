@@ -63,7 +63,7 @@ private lemma fricke_function_sl_two_smul (k : Fin 3) {p : ℕ} [Fact p.Prime] (
 
 end DistanceBounds
 
-section Bounds9
+section NumberFieldBounds5
 
 variable {L : Type} [Field L] [NumberField L] (w : HeightOneSpectrum (𝓞 L))
 
@@ -103,7 +103,7 @@ theorem valuations_eq_one_of_order_six_mul_eq_zero {p : ℕ} (hp : p ≠ 0) (hOr
   exact ⟨h2', eq_one_of_mul_eq_one_of_le_one h3 (valuation_nat_cast_le_one w p) hValThreeP,
     eq_one_of_mul_eq_one_of_le_one (valuation_nat_cast_le_one w p) h3 (by rw [mul_comm]; exact hValThreeP)⟩
 
-end Bounds9
+end NumberFieldBounds5
 
 theorem cyclotomic_le_integer_map {L : Type} [Field L] [NumberField L] {ι : L →+* ℂ}
     {w : HeightOneSpectrum (𝓞 L)} {p : ℕ} [Fact p.Prime] {ζ : L} (hζ : IsPrimitiveRoot ζ p) :

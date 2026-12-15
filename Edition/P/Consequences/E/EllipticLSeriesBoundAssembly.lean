@@ -92,8 +92,8 @@ theorem abc_implies_elliptic_lseries_bounds2 (hIntegralScale : WeierstrassLFunct
     (hCover21 : GrowthBoundsImplyDerivativeBound) (hSumMul : CentralPeriodRatioBoundAssembly) (hMin : MinimalModelCommonScaleBound)
     (hRank : CanonicalHeightConvergence) (hMinimal : ShortModelReductionOfScaleBound) (hLatticeInput : CanonicalHeightParallelogram) (hMatrixScale2 : ReducedBasisProductBound)
     (hWeight3 : RegulatorLowerBoundOfBasisReduction) (hGenHeight : DerivativeRegulatorBoundAssembly) (hRealization2 : RealPeriodLowerBound)
-    (hRepr2 : SmallGeneratorsOfRegulatorBound) (hPeriodOfAbc : AbcConjecture → PeriodConductorLowerBounds) (hHeightLower : AbcConjecture → CanonicalHeightLowerBound2)
-    (hTorsionCard : AbcConjecture → UniformTorsionCardBound) : AbcImpliesEllipticLSeriesBounds := fun habc ↦
+    (hRepr2 : SmallGeneratorsOfRegulatorBound) (hPeriodOfAbc : ExplicitEstimateStatements → PeriodConductorLowerBounds) (hHeightLower : ExplicitEstimateStatements → CanonicalHeightLowerBound2)
+    (hTorsionCard : ExplicitEstimateStatements → UniformTorsionCardBound) : AbcImpliesEllipticLSeriesBounds := fun habc ↦
   ⟨derivative_regulator_bound_of_inputs hIntegralScale hConsequence3 hConductorBound2 hModularInput hReductionInput6 hTailContraction hDivisibility hCuspFormSize hProj7 hInv hHeight6 hCountInput5 hDiv
       hFricke hCover21 (hPeriodOfAbc habc) hMin hRank hMinimal (hTorsionCard habc) hLatticeInput (hHeightLower habc) hMatrixScale2 hWeight3 hGenHeight,
     central_period_ratio_of_inputs hIntegralScale hConsequence3 hIter5 hConductorBound2 hPeriodMultiplier hModularInput hEichlerPeriod hPeriodAux3 hPrime2 hReductionInput6 hTailContraction

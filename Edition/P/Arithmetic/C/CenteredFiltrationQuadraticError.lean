@@ -45,9 +45,9 @@ theorem exceptionalPrime_holds : ExceptionalPrimeReduction := by
   have hR := initialInput K dep τ hK hS
   have hG := hInitialConsequence K dep τ hK hS
   have L := firstConsequence K hK (IsPlaneNorm dep)
-  have hAuxBound := (auxiliaryInput K hK R.F R.F (budget K dep ∘ base_proof K dep τ) 1 R.geodesicProfile
+  have hAuxBound := (auxiliaryInput K hK R.F R.F (budget K dep ∘ base_proof K dep τ) 1 R.hFrameFixed2
     (fun α => (hR.size (base_proof K dep τ α)).2) hR.card.2.2).2.1
-  have hΘ : K.WittRepresentable R.F (exceptionRateNNReal K dep τ ω) (R.Θ ω) (K.invLogPow 60) 100 1 := R.nonneg3 ω
+  have hΘ : K.WittRepresentable R.F (exceptionRateNNReal K dep τ ω) (R.Θ ω) (K.invLogPow 60) 100 1 := R.thetaProp ω
   have hSmulMem := L.smul _ _ _ _ _ _ (K.Q ^ 13) hx
   have hQPowSumLe : 1 + (K.Q ^ 13 + 1) * K.Q ^ 10 ≤ K.Q ^ 59 := by
     have h₁ := hK.hundred_mul_q_pow_le_of_lt (i := 23) (j := 59) (by norm_num)
@@ -67,10 +67,10 @@ theorem exceptionalPrime_holds : ExceptionalPrimeReduction := by
     refine ⟨zero_le_one, ?_⟩
     rcases hω (G.SignedDigitExpansion.slot β) with h | h <;> rw [h]
     exacts [hS.tau _, zero_le_one]
-  have hFirstEstimate := (hG.digitWeightEstimate 1 0 (fun β => ω (G.SignedDigitExpansion.slot β)) hWeightBounds).1
+  have hFirstEstimate := (hG.weight_bounds 1 0 (fun β => ω (G.SignedDigitExpansion.slot β)) hWeightBounds).1
   simp only [Nat.cast_one, one_smul, one_mul] at hFirstEstimate
-  have hGSpec := hG.restrictedWeightEstimate ω hω
-  have hExceptionRate := hG.exceptionRateBound ω
+  have hGSpec := hG.hScaledBound14 ω hω
+  have hExceptionRate := hG.hExceptionBound2 ω
   have hQ := hK.hundred_le_q_real2
   have hQNe : (K.Q : ℝ) ≠ 0 := hK.qpow_pos.ne'
   have hLamOneLe := hK.eventually_one_le_lam
@@ -143,8 +143,8 @@ theorem exceptionalPrime_holds : ExceptionalPrimeReduction := by
     rw [MetricCone.smul_box]
     have g1 := scalingLaws.exact.g1 A q ((m : ℝ≥0) • R.y₀) ((m : ℝ≥0) • R.Θ ω) v
     rw [Filtration2.truncation_smul, MetricCone.inner_smul_right2, NNReal.coe_natCast] at g1
-    have my : K.HasScaledBounds 1 R.y₀ := R.hInitial2.1
-    have mΘ : K.HasScaledBounds 1 (R.Θ ω) := (R.nonneg3 ω).1
+    have my : K.HasScaledBounds 1 R.y₀ := R.hBase45.1
+    have mΘ : K.HasScaledBounds 1 (R.Θ ω) := (R.thetaProp ω).1
     have g2 := scalingLaws.exact.g2 A d q R.y₀ (R.Θ ω) (1 * K.ρ) (K.Q ^ 24) (m : ℝ≥0) my.1 mΘ.1 my.2.1 mΘ.2.1
       (pow_pos (by linarith [hK.Q_lower_bound]) _)
     rw [NNReal.coe_natCast] at g2

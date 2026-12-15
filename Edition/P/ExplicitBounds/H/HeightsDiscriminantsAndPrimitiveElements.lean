@@ -87,22 +87,22 @@ theorem mulHeight_algebraMap2 [Algebra K M] (z : ι → K) :
   · simpa using mulHeight_zero
   obtain ⟨b, hb⟩ := IsLocalization.exist_integer_multiples_of_finite (nonZeroDivisors (𝓞 K)) z
   choose x hx' using hb
-  have prodB : ((b : 𝓞 K) : K) ≠ 0 := by simpa using nonZeroDivisors.coe_ne_zero b
+  have hCastBNeZero : ((b : 𝓞 K) : K) ≠ 0 := by simpa using nonZeroDivisors.coe_ne_zero b
   have ex : (fun i => (x i : K)) = ((b : 𝓞 K) : K) • z := funext fun i => hx' i
-  have hx : x ≠ 0 := fun h => smul_ne_zero prodB hz (by rw [← ex, h]; rfl)
+  have hx : x ≠ 0 := fun h => smul_ne_zero hCastBNeZero hz (by rw [← ex, h]; rfl)
   let y : ι → 𝓞 M := fun i => algebraMap (𝓞 K) (𝓞 M) (x i)
   have hy : y ≠ 0 := fun h => hx (funext fun i => FaithfulSMul.algebraMap_injective (𝓞 K) (𝓞 M)
     ((congrFun h i).trans (map_zero _).symm))
-  have hScale8 : (fun i => (y i : M)) = algebraMap K M (b : 𝓞 K) • fun i => algebraMap K M (z i) :=
+  have hCastYEqSmul : (fun i => (y i : M)) = algebraMap K M (b : 𝓞 K) • fun i => algebraMap K M (z i) :=
     funext fun i => (congrArg (algebraMap K M) (congrFun ex i)).trans (map_mul _ _ _)
   have h1 := mulHeight_mul_absNorm_eq hx
   have h2 := mulHeight_mul_absNorm_eq hy
   have e : Ideal.span (Set.range y) = (Ideal.span (Set.range x)).map (algebraMap (𝓞 K) (𝓞 M)) := by
     rw [Ideal.map_span, ← Set.range_comp]
     rfl
-  rw [e, Ideal.absNorm_algebraMap, ← IsFractionRing.finrank_eq (𝓞 K) K (𝓞 M) M, hScale8,
-    mulHeight_smul_eq_mulHeight _ (by simpa using prodB)] at h2
-  rw [ex, mulHeight_smul_eq_mulHeight _ prodB] at h1
+  rw [e, Ideal.absNorm_algebraMap, ← IsFractionRing.finrank_eq (𝓞 K) K (𝓞 M) M, hCastYEqSmul,
+    mulHeight_smul_eq_mulHeight _ (by simpa using hCastBNeZero)] at h2
+  rw [ex, mulHeight_smul_eq_mulHeight _ hCastBNeZero] at h1
   have h3 := prod_embeddings_comp_algebraMap2 (M := M) fun ψ : K →+* ℂ => ⨆ i, ‖ψ (x i)‖
   have n0 : ((Ideal.span (Set.range x)).absNorm : ℝ) ≠ 0 := by
     rw [Nat.cast_ne_zero, Ne, Ideal.absNorm_eq_zero_iff, Ideal.span_eq_bot]
@@ -149,7 +149,7 @@ theorem logHeight_le_of_absValue_bound {x : ι → K} {y : κ → K} (hy : y ≠
     (h₁ : ∀ (v : AbsoluteValue K ℝ) i, v (x i) ≤ N * ⨆ j, v (y j))
     (h₂ : ∀ v : AbsoluteValue K ℝ, IsNonarchimedean v → ∀ i, v (x i) ≤ ⨆ j, v (y j)) :
     logHeight x ≤ Module.finrank ℚ K * Real.log N + logHeight y := by
-  have hPos13 : 0 < N := zero_lt_one.trans_le hN
+  have hNPos : 0 < N := zero_lt_one.trans_le hN
   rcases eq_or_ne x 0 with rfl | hx
   · rw [logHeight_zero]
     exact add_nonneg (mul_nonneg (Nat.cast_nonneg _) (Real.log_nonneg hN)) (logHeight_nonneg _)

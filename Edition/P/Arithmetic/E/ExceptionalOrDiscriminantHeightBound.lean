@@ -66,7 +66,7 @@ theorem exceptional_or_height_bound {G G' : ℕ → ℕ}
     rcases Finset.mem_union.mp ha with ha | ha
     · exact alg_of_size_mono2 (by omega) (hnAux3.2 a ha)
     · exact alg_of_size_mono2 (by omega) (hSecondAux7.2 a ha)
-  obtain ⟨h, hSizeBound, formHeight, hHSpec⟩ := hAssume E _ (Fin (P.M + 1)) P.x (mappedFamily ∪ secondFamily2) hEmbed P.adjoin_eq_top hUnionCtrl
+  obtain ⟨h, hSizeBound, formHeight, hHSpec⟩ := hAssume E _ (Fin (P.M + 1)) P.x (mappedFamily ∪ secondFamily2) hEmbed P.auxProof hUnionCtrl
   by_cases hyh : aeval y h = 0
   · obtain ⟨H, hHNonneg, hEntropyB, hEstimate⟩ :=
       hEstimates.2.2.2.2.2.2.2.2.1 E (G (G g + G (G g))) (Fin (P.M + 1)) P.x T h rfl
@@ -75,7 +75,7 @@ theorem exceptional_or_height_bound {G G' : ℕ → ℕ}
     exact Or.inl ⟨H, hHNonneg, polynomial_bound_mono hb2 hEntropyB, hEstimate F y hy hyh⟩
   obtain ⟨z, hzMem, hzx⟩ := hHSpec F y hy hyh
   have hzEval : (fun b => z.val (P.x b)) = y := funext fun b => (hzx b).2
-  rcases hSecondSpec2 F z (fun a ha => hzMem a (Finset.mem_union_right _ ha)) with hE | hFAux
+  rcases hSecondSpec2 F z (fun a ha => hzMem a (Finset.mem_union_right _ ha)) with hE | hSumBound39
   · refine Or.inl (exceptional_mono hb1 ?_)
     convert hE using 1
     funext i
@@ -105,7 +105,7 @@ theorem exceptional_or_height_bound {G G' : ℕ → ℕ}
       (fun a i => z.val (u a i)) (archChart l) (hLoc2 l) ≤ m * ((1 / (G g + 1) : ℝ) * logHeight y +
         (G (G g + finrank ℚ F) : ℝ) * (1 + Real.log |(discr F : ℝ)|)) := by
     have := Finset.sum_le_card_nsmul (Finset.univ : Finset (Fin m)) _ _
-      fun l _ => hFAux (archChart l) (hLoc2 l)
+      fun l _ => hSumBound39 (archChart l) (hLoc2 l)
     rw [Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, hzEval] at this
     exact_mod_cast this
   rw [(trunc_count_properties P F y).1]

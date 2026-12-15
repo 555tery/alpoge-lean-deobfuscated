@@ -44,7 +44,8 @@ theorem dist_sq_eq_inner (x y : Filtration2 L) : dist x y ^ 2 = gram2 x x + gram
         rw [dist_sq_eq_integral_shiftOverlap]; congr 1; ext p; ring
     _ = gram2 x x + gram2 y y - 2 * gram2 x y := by rw [integral_quadratic_eq_inner]; ring
 
-theorem inner_scale_scale (s t : ℝ≥0) (x y : Filtration2 L) : gram2 (scale_transfer_props s x) (scale_transfer_props t y) = s * t * gram2 x y := by
+theorem inner_scale_scale (s t : ℝ≥0) (x y : Filtration2 L) : gram2 (scale_transfer_props s x)
+    (scale_transfer_props t y) = s * t * gram2 x y := by
   rw [gram2, jointMeasure_scale, integral_map (by fun_prop) (by fun_prop), gram2, ← integral_const_mul]
   congr 1; ext p; ring
 
@@ -73,13 +74,15 @@ theorem inner_self_sum (x y : Filtration2 L) : gram2 x (sum2 x y) = gram2 x x + 
 
 theorem filtration_box_structure : CompleteCATZeroSpace (Filtration2 L) := by
   have := importedComplete (L := L)
-  refine CompleteCATZeroSpace.of_dense_midpoint_inequality dense_finite_step_range fun x hx y hy => ⟨scale_transfer_props (1 / 2) (sum2 x y), fun z _ => ?_⟩
+  refine CompleteCATZeroSpace.of_dense_midpoint_inequality dense_finite_step_range fun x hx y hy =>
+      ⟨scale_transfer_props (1 / 2) (sum2 x y), fun z _ => ?_⟩
   have hDist4 := gram_add_le_gram_sum z hx hy
   rw [dist_sq_eq_inner, dist_sq_eq_inner, dist_sq_eq_inner, dist_sq_eq_inner, inner_scale_scale, inner_scale_right, inner_sum_self]
   push_cast
   linarith
 
-theorem scale_mul (s t : ℝ≥0) (x : Filtration2 L) : scale_transfer_props (s * t) x = scale_transfer_props s (scale_transfer_props t x) := by
+theorem scale_mul (s t : ℝ≥0) (x : Filtration2 L) : scale_transfer_props (s * t) x = scale_transfer_props s
+    (scale_transfer_props t x) := by
   rcases eq_or_ne s 0 with rfl | hs
   · rw [zero_mul, scale_zero, scale_zero]
   ext a
@@ -90,7 +93,8 @@ theorem scale_mul (s t : ℝ≥0) (x : Filtration2 L) : scale_transfer_props (s 
   · rw [step_scale_of_ne_zero (mul_ne_zero hs ht), step_scale_of_ne_zero hs, step_scale_of_ne_zero ht, NNReal.coe_mul, div_div]
 
 theorem dist_scale_scale (t : ℝ≥0) (x y : Filtration2 L) : dist (scale_transfer_props t x) (scale_transfer_props t y) = t * dist x y := by
-  rw [← sq_eq_sq₀ dist_nonneg (by positivity), mul_pow, dist_sq_eq_inner, dist_sq_eq_inner, inner_scale_scale, inner_scale_scale, inner_scale_scale]
+  rw [← sq_eq_sq₀ dist_nonneg (by positivity), mul_pow, dist_sq_eq_inner, dist_sq_eq_inner, inner_scale_scale,
+      inner_scale_scale, inner_scale_scale]
   ring
 
 theorem dist_scale_same_point (s t : ℝ≥0) (x : Filtration2 L) :

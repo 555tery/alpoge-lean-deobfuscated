@@ -18,13 +18,13 @@ variable {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} {ι : Type} [Finty
 theorem Good.exponent_log_bounds (hN : K.Admissible6) (hS : RectangleRepresentation K dep τ) (hR : ChainLayout K dep τ) {R : boundedProductExpansion K dep τ}
     {q : Nat.Primes} {m : ℕ} (hg : Good R q m) (l : ι) :
     τ l * K.J ≤ (m * slotExponent K τ l : ℕ) * Real.log (q : ℕ) ∧ (m * slotExponent K τ l : ℕ) * Real.log (q : ℕ) ≤ 2 * K.J := by
-  obtain ⟨-, -, h3, h4⟩ := hR.mem_ker_of_span l
+  obtain ⟨-, -, h3, h4⟩ := hR.hRowBounds l
   have hcast : ((m * slotExponent K τ l : ℕ) : ℝ) * Real.log (q : ℕ) = (slotExponent K τ l : ℝ) * ((m : ℝ) * Real.log (q : ℕ)) := by
     push_cast; ring
   rw [hcast]
   have hlo := hg.lo
   have hhi := hg.hi
-  have hzSpec4 := hN.xs2.1
+  have hFirstBound16 := hN.xs2.1
   have hp : (100 : ℝ) ≤ (K.Q : ℝ) ^ 13 := by simpa using hN.hundred_mul_q_pow_le_of_lt_real (i := 0) (j := 13) (by norm_num)
   have hpL : (K.Q : ℝ) ^ 13 * K.L = K.J := hN.q_pow_thirteen_mul_l_eq_j
   have hb : (K.Q : ℝ) ^ 13 * (K.J / (K.Q : ℝ) ^ 60) = K.J / (K.Q : ℝ) ^ 47 := hN.q_pow_mul_div_q_pow_of_eq_add K.J (by norm_num)
@@ -55,22 +55,22 @@ theorem Good.exponent_log_bounds (hN : K.Admissible6) (hS : RectangleRepresentat
 
 theorem base_separated_by_true_slots (hR : ChainLayout K dep τ) :
     SeparatedByPoints (fun β : SignedDigitExpansion dep => base_proof K dep τ (β, false)) fun β => (Sum.inr (β, true) : LayeredIndex K dep) := by
-  refine ⟨fun β β' h => (Prod.mk.inj (hR.three_injective h)).1, fun β β' h => ?_⟩
-  exact Bool.false_ne_true (Prod.mk.inj (hR.three_injective (show base_proof K dep τ (β, false) = base_proof K dep τ (β', true) from h))).2
+  refine ⟨fun β β' h => (Prod.mk.inj (hR.injective8 h)).1, fun β β' h => ?_⟩
+  exact Bool.false_ne_true (Prod.mk.inj (hR.injective8 (show base_proof K dep τ (β, false) = base_proof K dep τ (β', true) from h))).2
 
 theorem Good.abs_coord_mul_exp_le_budget (hN : K.Admissible6) (hR : ChainLayout K dep τ) {R : boundedProductExpansion K dep τ} {q : Nat.Primes} {m : ℕ}
     (hg : Good R q m) {z : ι → ℤ} (hz : HasScaledCoefficientBound K q (fun l => m * slotExponent K τ l) z) (β : SignedDigitExpansion dep) :
     |(z (G.SignedDigitExpansion.slot β) : ℝ)| * Real.exp (budget K dep (Sum.inr (β, true)) + K.hXAux) ≤
       Real.exp (budget K dep (base_proof K dep τ (β, false))) := by
   have hX : budget K dep (Sum.inr (β, true)) = K.hXAux := rfl
-  have hW : budget K dep (base_proof K dep τ (β, false)) = K.zInW + (slotExponent K τ (G.SignedDigitExpansion.slot β) : ℕ) * K.L :=
-    hR.budgetChainIndex β _ (hR.mem_ker_of_span _).2.1
+  have hW : budget K dep (base_proof K dep τ (β, false)) = K.kernelMap + (slotExponent K τ (G.SignedDigitExpansion.slot β) : ℕ) * K.L :=
+    hR.hChainLevel β _ (hR.hRowBounds _).2.1
   rw [hX, hW]
   have hq : (0 : ℝ) < ((q : ℕ) : ℝ) := Nat.cast_pos.2 q.2.pos
-  have hzSpec4 := hN.xs2.1
+  have hFirstBound16 := hN.xs2.1
   have hzs := hN.xs2.2.2.2.1
   have hhi := hg.hi
-  have hr1 : (1 : ℝ) ≤ (slotExponent K τ (G.SignedDigitExpansion.slot β) : ℕ) := by exact_mod_cast (hR.mem_ker_of_span _).1
+  have hr1 : (1 : ℝ) ≤ (slotExponent K τ (G.SignedDigitExpansion.slot β) : ℕ) := by exact_mod_cast (hR.hRowBounds _).1
   have hQPowLeExp : ((q : ℕ) : ℝ) ^ (m * slotExponent K τ (G.SignedDigitExpansion.slot β)) ≤ Real.exp ((slotExponent K τ (G.SignedDigitExpansion.slot β) : ℕ) * K.L) := by
     rw [← Real.exp_log (pow_pos hq _), Real.log_pow, Real.exp_le_exp]
     push_cast
@@ -83,7 +83,7 @@ theorem Good.abs_coord_mul_exp_le_budget (hN : K.Admissible6) (hR : ChainLayout 
           (Real.exp_pos _).le
     _ = Real.exp ((slotExponent K τ (G.SignedDigitExpansion.slot β) : ℕ) * K.L + K.J / (K.Q : ℝ) ^ 12 + (K.hXAux + K.hXAux)) := by
         simp only [Real.exp_add]
-    _ ≤ Real.exp (K.zInW + (slotExponent K τ (G.SignedDigitExpansion.slot β) : ℕ) * K.L) := Real.exp_le_exp.2 (by linarith)
+    _ ≤ Real.exp (K.kernelMap + (slotExponent K τ (G.SignedDigitExpansion.slot β) : ℕ) * K.L) := Real.exp_le_exp.2 (by linarith)
 
 theorem isAdapted_frontSlot_zero (hN : K.Admissible6) (Z : LayeredIndex K dep → IntegerObservable) : IsAdapted (renameFamily2 1 Z) (map_mem2 (embeddedDigitShear K dep τ 0) Z) K.π := by
   have e1 : renameFamily2 1 Z = Z := rfl
@@ -91,7 +91,7 @@ theorem isAdapted_frontSlot_zero (hN : K.Admissible6) (Z : LayeredIndex K dep �
     funext x ω
     simp [map_mem2, embeddedDigitShear, coordinateShear2]
   rw [e1, e2]
-  simp [IsAdapted, AuxiliaryTheory.PrimeCoordinates.prob, hN.hProb2.1.le]
+  simp [IsAdapted, AuxiliaryTheory.PrimeCoordinates.prob, hN.piBound2.1.le]
 
 theorem growthControl_holds : GrowthControlReduction := by
   intro scalingLaws hScalingAux hSAux hSM A d n ι _ _ K dep τ hN hS R q m hg
@@ -106,7 +106,7 @@ theorem growthControl_holds : GrowthControlReduction := by
         (fun β => z (G.SignedDigitExpansion.slot β)) R.Z (budget K dep) (base_separated_by_true_slots hR) hS.card R.hCoordFamily (hg.abs_coord_mul_exp_le_budget hN hR hz)
       refine ⟨g, fun _ => ?_⟩
       unfold IsAdapted at hg' ⊢
-      exact hg'.trans (by linarith [hN.hProb2.1])
+      exact hg'.trans (by linarith [hN.piBound2.1])
     · exact ⟨1, fun h => absurd h hz⟩
   classical
   refine ⟨fun z => if z = 0 then 1 else Classical.choose (hex z), if_pos rfl, fun z hz => ?_⟩
@@ -121,7 +121,7 @@ theorem growthControl_holds : GrowthControlReduction := by
   have hVarSpec := scalingLaws.var.2.2.2.2.1 _ _ _ key (fun α v => v (base_proof K dep τ α))
   have e : (fun (α : IsPlaneNorm dep) (ω : SampleDomain) => map_mem2 (embeddedDigitShear K dep τ z) R.Z (base_proof K dep τ α) ω) = G.survives dep z R.F := by
     funext α ω
-    have h := congrFun (hSSpec.frontSlotComp z fun x => R.Z x ω) α
+    have h := congrFun (hSSpec.hCompat36 z fun x => R.Z x ω) α
     simp only [Function.comp_apply] at h
     rw [show map_mem2 (embeddedDigitShear K dep τ z) R.Z (base_proof K dep τ α) ω = embeddedDigitShear K dep τ z (fun x => R.Z x ω) (base_proof K dep τ α) from rfl, h]
     rcases α with ⟨β, _ | _⟩ <;> rfl

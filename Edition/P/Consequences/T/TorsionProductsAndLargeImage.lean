@@ -110,15 +110,18 @@ theorem exceptional_denominator_bound (hu : CompatiblePeriodPairExists) (hf : We
     (torsion_points_from_closure isAlgebraic_of_finite_aut_stable) pTorsion_basis_of_card_sq hc
   torsion_representation_result exists_galois_representation exists_galois_extension_of_kernel ht
     invariant_line_or_contains_sl_two
-    (stable_line_bound_of_product_bounds (torsion_reduction_of_galois_stability point_op_comm_baseChange_map cyclic_quantity_eq_of_generator_change)
+    (stable_line_bound_of_product_bounds (torsion_reduction_of_galois_stability point_op_comm_baseChange_map
+        cyclic_quantity_eq_of_generator_change)
       descended_torsion_product_bounds (embedded_torsion_bound_of_complex point_op_comm_baseChange_map hb)
       (global_weight_bound_of_local_sum vanishingOrder_product_formula))
     (prime_to_p_bound_of_pole_alternative
-      (local_result_of_base_change_estimates point_op_comm_baseChange_map exists_extension_of_vanishing_order fixed_geometric_point_descends
+      (local_result_of_base_change_estimates point_op_comm_baseChange_map exists_extension_of_vanishing_order
+          fixed_geometric_point_descends
         torsion_product_valuation_bounds ht)
       (denominator_bound_of_local_orders vanishingOrder_product_formula))
 
-theorem exceptional_j_bounds_of_uniform_abc (hu : CompatiblePeriodPairExists) (hf : WeierstrassPFiberDescription) (hs : LatticePeriodLowerBound)
+theorem exceptional_j_bounds_of_uniform_abc (hu : CompatiblePeriodPairExists) (hf : WeierstrassPFiberDescription)
+    (hs : LatticePeriodLowerBound)
     (hj : UniformAbcImpliesJHeightBound) : UniformImpliesExceptionalJBounds := fun h =>
   exceptional_j_height_and_finiteness (exceptional_denominator_bound hu hf hs) conductor_le_j_plus_twice_additive (hj h)
 

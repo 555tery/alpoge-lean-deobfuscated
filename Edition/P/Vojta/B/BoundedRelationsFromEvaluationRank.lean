@@ -47,8 +47,8 @@ private theorem mem_restrict_degree_of_total_degree_le {σ : Type} {p : MvPolyno
   (mem_restrictDegree _ _ _).2 fun _ hm i => (monomial_le_degreeOf i hm).trans ((degreeOf_le_totalDegree p i).trans hp)
 
 private theorem finrank_aeval_range_le_of_relation {K : Type} [Field K] [Algebra κ K] {s g M : ℕ} (t : Option (Fin s) → K)
-    {W : MvPolynomial (Option (Fin s)) κ} (hW : W ≠ 0) (hDegLe21 : W.totalDegree ≤ g) (hWAux2 : aeval t W = 0)
-    (hMemSpan : g ≤ M) :
+    {W : MvPolynomial (Option (Fin s)) κ} (hW : W ≠ 0) (hDegLe21 : W.totalDegree ≤ g) (hEval39 : aeval t W = 0)
+    (hGLe19 : g ≤ M) :
     Module.finrank κ (LinearMap.range ((aeval t).toLinearMap.domRestrict (restrictDegree _ κ M))) ≤
       (s + 1) * g * (M + 1) ^ s := by
   set ev := (aeval t).toLinearMap.domRestrict (restrictDegree (Option (Fin s)) κ M)
@@ -62,7 +62,7 @@ private theorem finrank_aeval_range_le_of_relation {K : Type} [Field K] [Algebra
     simp only [Finsupp.add_apply]
     omega
   let toKer2 : restrictDegree (Option (Fin s)) κ (M - g) →ₗ[κ] LinearMap.ker ev :=
-    { toFun := fun p => ⟨⟨W * p, hmem p⟩, by simp [ev, hWAux2]⟩
+    { toFun := fun p => ⟨⟨W * p, hmem p⟩, by simp [ev, hEval39]⟩
       map_add' := fun p q => by ext; simp [mul_add]
       map_smul' := fun c p => by ext; simp }
   have hinj : Function.Injective toKer2 := fun p q hpq => by
@@ -78,17 +78,17 @@ private theorem finrank_aeval_range_le_of_relation {K : Type} [Field K] [Algebra
 
 private theorem exists_nonzero_relation_of_card_ge {K : Type} [Field K] [Algebra κ K] {s g h : ℕ} {E : Type} [Fintype E]
     (t : Option (Fin s) → K) {W den : MvPolynomial (Option (Fin s)) κ} (e : E → K)
-    (N : E → MvPolynomial (Option (Fin s)) κ) (hW : W ≠ 0) (hDegLe21 : W.totalDegree ≤ g) (hWAux2 : aeval t W = 0)
-    (hden : aeval t den ≠ 0) (hh : 0 < h) (hDerivAux : den.totalDegree ≤ h)
+    (N : E → MvPolynomial (Option (Fin s)) κ) (hW : W ≠ 0) (hDegLe21 : W.totalDegree ≤ g) (hEval39 : aeval t W = 0)
+    (hden : aeval t den ≠ 0) (hh : 0 < h) (hDenDeg : den.totalDegree ≤ h)
     (hN : ∀ i, (N i).totalDegree ≤ h ∧ aeval t den * e i = aeval t (N i)) (hE : s + 1 ≤ Fintype.card E) :
     ∃ P : MvPolynomial E κ, P ≠ 0 ∧
       P ∈ restrictDegree E κ ((s + 1) * g * (Fintype.card E * h + 1) ^ s) ∧ aeval e P = 0 := by
   have hg : 0 < g := by
     by_contra h0
-    have hZeroAux : W.totalDegree = 0 := by omega
-    rw [totalDegree_eq_zero_iff_eq_C] at hZeroAux
-    rw [hZeroAux, aeval_C] at hWAux2
-    exact hW (by rw [hZeroAux, (map_eq_zero_iff _ (algebraMap κ K).injective).1 hWAux2, C_0])
+    have hDegZero : W.totalDegree = 0 := by omega
+    rw [totalDegree_eq_zero_iff_eq_C] at hDegZero
+    rw [hDegZero, aeval_C] at hEval39
+    exact hW (by rw [hDegZero, (map_eq_zero_iff _ (algebraMap κ K).injective).1 hEval39, C_0])
   set k := Fintype.card E
   set D := (s + 1) * g * (k * h + 1) ^ s with hDDef
   set d := aeval t den
@@ -98,7 +98,7 @@ private theorem exists_nonzero_relation_of_card_ge {K : Type} [Field K] [Algebra
       _ ≤ (s + 1) * (k * h + 1) ^ s * g := Nat.mul_le_mul_right _ this
       _ = D := by rw [hDDef]; ring
   have hk : 1 ≤ k := by omega
-  have hMemSpan : g ≤ k * D * h := le_trans hD (by
+  have hGLe19 : g ≤ k * D * h := le_trans hD (by
     calc D = 1 * D * 1 := by ring
       _ ≤ k * D * h := Nat.mul_le_mul (Nat.mul_le_mul hk le_rfl) hh)
   set V := LinearMap.range ((aeval t).toLinearMap.domRestrict (restrictDegree (Option (Fin s)) κ (k * D * h)))
@@ -111,7 +111,7 @@ private theorem exists_nonzero_relation_of_card_ge {K : Type} [Field K] [Algebra
     · calc (den ^ (k * D - ∑ i, m i) * ∏ i, N i ^ m i).totalDegree
             ≤ (k * D - ∑ i, m i) * h + ∑ i, m i * h := by
               refine (totalDegree_mul _ _).trans (add_le_add ((totalDegree_pow _ _).trans ?_) ?_)
-              · exact Nat.mul_le_mul_left _ hDerivAux
+              · exact Nat.mul_le_mul_left _ hDenDeg
               · refine (totalDegree_finsetProd _ _).trans (Finset.sum_le_sum fun i _ => ?_)
                 exact (totalDegree_pow _ _).trans (Nat.mul_le_mul_left _ (hN i).1)
         _ = k * D * h := by rw [← Finset.sum_mul, ← add_mul, Nat.sub_add_cancel hsum]
@@ -132,7 +132,7 @@ private theorem exists_nonzero_relation_of_card_ge {K : Type} [Field K] [Algebra
   have hlt : Module.finrank κ V < Module.finrank κ (restrictDegree E κ D) := by
     rw [finrank_restrict_degree_eq]
     have hM : k * D * h + 1 ≤ D * (k * h + 1) := by nlinarith
-    calc Module.finrank κ V ≤ (s + 1) * g * (k * D * h + 1) ^ s := finrank_aeval_range_le_of_relation t hW hDegLe21 hWAux2 hMemSpan
+    calc Module.finrank κ V ≤ (s + 1) * g * (k * D * h + 1) ^ s := finrank_aeval_range_le_of_relation t hW hDegLe21 hEval39 hGLe19
       _ ≤ (s + 1) * g * (D * (k * h + 1)) ^ s := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left hM _)
       _ = (s + 1) * g * (k * h + 1) ^ s * D ^ s := by rw [mul_pow]; ring
       _ = D ^ (s + 1) := by rw [← hDDef, pow_succ']
@@ -156,14 +156,14 @@ private theorem exists_linear_form_of_span {K ι : Type} [Field K] [Algebra κ K
     exact ⟨X i, (totalDegree_X _).le, by simp, num (some i), (hnum _).1, (hnum _).2⟩
   | zero => exact ⟨0, by simp, by simp, 0, by simp, by simp⟩
   | add x y _ _ hx hy =>
-    obtain ⟨L, hL, hLogAux2, N, hN, hMulX⟩ := hx
-    obtain ⟨L', hL', hFactorEq5, N', hN', hSmooth2⟩ := hy
-    exact ⟨L + L', (totalDegree_add _ _).trans (max_le hL hL'), by simp [hLogAux2, hFactorEq5], N + N',
-      (totalDegree_add _ _).trans (max_le hN hN'), by simp [mul_add, hMulX, hSmooth2]⟩
+    obtain ⟨L, hL, hEq57, N, hN, hEqN⟩ := hx
+    obtain ⟨L', hL', hLEq, N', hN', hNEq⟩ := hy
+    exact ⟨L + L', (totalDegree_add _ _).trans (max_le hL hL'), by simp [hEq57, hLEq], N + N',
+      (totalDegree_add _ _).trans (max_le hN hN'), by simp [mul_add, hEqN, hNEq]⟩
   | smul c x _ hx =>
-    obtain ⟨L, hL, hLogAux2, N, hN, hMulX⟩ := hx
-    exact ⟨c • L, (totalDegree_smul_le _ _).trans hL, by simp [hLogAux2], c • N, (totalDegree_smul_le _ _).trans hN,
-      by rw [map_smul, ← hMulX, mul_smul_comm]⟩
+    obtain ⟨L, hL, hEq57, N, hN, hEqN⟩ := hx
+    exact ⟨c • L, (totalDegree_smul_le _ _).trans hL, by simp [hEq57], c • N, (totalDegree_smul_le _ _).trans hN,
+      by rw [map_smul, ← hEqN, mul_smul_comm]⟩
 
 private theorem total_degree_eval_le_of_degree_le_one {σ τ : Type} (v : σ → MvPolynomial τ κ) (hWitness : ∀ i, (v i).totalDegree ≤ 1)
     (p : MvPolynomial σ κ) : (eval₂ C v p).totalDegree ≤ p.totalDegree := by
@@ -190,13 +190,13 @@ private theorem is_integral_of_subalgebra_le2 {K : Type} [Field K] [Algebra κ K
 
 private theorem relation_degree_le_forward_growth {a s g : ℕ} {G G' : ℕ → ℕ} (hStepDistLe : ForwardStep a G G') (hs : s ≤ a) :
     (s + 1) * ((s + 1) * g * ((s + 1) * (g + 1) + 1) ^ s) ≤ G' g := by
-  obtain ⟨⟨-, hGrowth2⟩, hGrowth⟩ := hStepDistLe
+  obtain ⟨⟨-, hSplit⟩, hExpansion⟩ := hStepDistLe
   have h1 : s + 1 ≤ a + g + 2 := by omega
   have h2 : g ≤ a + g + 2 := by omega
   have h3 : (s + 1) * (g + 1) + 1 ≤ (a + g + 2) ^ 2 := by nlinarith
   have hG : ∀ x, x ≤ G x := fun x =>
-    le_trans (le_trans (by omega : x ≤ a + x + 2) (Nat.le_self_pow (by positivity) _)) (hGrowth2 x)
-  have CanMatch : ∀ m y, y ≤ G^[m] y := by
+    le_trans (le_trans (by omega : x ≤ a + x + 2) (Nat.le_self_pow (by positivity) _)) (hSplit x)
+  have hLeIterate : ∀ m y, y ≤ G^[m] y := by
     intro m
     induction m with
     | zero => simp
@@ -205,16 +205,16 @@ private theorem relation_degree_le_forward_growth {a s g : ℕ} {G G' : ℕ → 
       ≤ (a + g + 2) * ((a + g + 2) * (a + g + 2) * ((a + g + 2) ^ 2) ^ s) := by gcongr
     _ = (a + g + 2) ^ (2 * s + 3) := by rw [← pow_mul]; ring
     _ ≤ (a + g + 2) ^ ((a + 10) ^ 2) := Nat.pow_le_pow_right (by omega) (by nlinarith)
-    _ ≤ G g := hGrowth2 g
-    _ ≤ G^[8] (G g) := CanMatch 8 (G g)
+    _ ≤ G g := hSplit g
+    _ ≤ G^[8] (G g) := hLeIterate 8 (G g)
     _ = G^[9] g := (Function.iterate_succ_apply G 8 g).symm
-    _ ≤ G' g := hGrowth g
+    _ ≤ G' g := hExpansion g
 
 end RationalExpressionDegreeBound
 
 open RationalExpressionDegreeBound in
 theorem degree_bound_of_linear_and_minpoly : integralEquationFromNormalization := by
-  intro hLin2 hMin2 a G G' hStepDistLe g s κ K ι _ _ _ _ _ t W den num f hs hW hDegLe21 hWAux2 third_joint_of_generation_and_bounds hden hnum ht hint
+  intro hNoether hMin a G G' hStepDistLe g s κ K ι _ _ _ _ _ t W den num f hs hW hDegLe21 hEval39 hIntCond hden hnum ht hint
   classical
   set A := Algebra.adjoin κ (Set.range (f ∘ some))
   let z : ι → A := fun i => ⟨f (some i), Algebra.subset_adjoin ⟨i, rfl⟩⟩
@@ -222,78 +222,78 @@ theorem degree_bound_of_linear_and_minpoly : integralEquationFromNormalization :
     apply Subalgebra.map_injective (f := A.val) Subtype.val_injective
     rw [AlgHom.map_adjoin, Algebra.map_top, Subalgebra.range_val, ← Set.range_comp]
     rfl
-  obtain ⟨n, ψ, hψ, hSpan17, hPsiAux8⟩ := hLin2 κ A ι z hz
+  obtain ⟨n, ψ, hψ, hIntegral2, hPsiAux8⟩ := hNoether κ A ι z hz
   set phiMap : Fin n → K := A.val ∘ ψ
-  have hPsiEq5 : AlgebraicIndependent κ phiMap := hψ.map' Subtype.val_injective
+  have hPhiIndep : AlgebraicIndependent κ phiMap := hψ.map' Subtype.val_injective
   have hLinearRep : ∀ i, ∃ L : MvPolynomial ι κ, L.totalDegree ≤ 1 ∧ aeval (R := κ) (f ∘ Option.some) L = phiMap i ∧
       ∃ N : MvPolynomial (Option (Fin s)) κ, N.totalDegree ≤ g ∧ aeval t den * phiMap i = aeval t N := by
     intro i
     refine exists_linear_form_of_span t den num f hnum ?_
-    have := Submodule.mem_map_of_mem (f := A.val.toLinearMap) (hSpan17 i)
+    have := Submodule.mem_map_of_mem (f := A.val.toLinearMap) (hIntegral2 i)
     rw [Submodule.map_span, ← Set.range_comp] at this
     exact this
-  choose lift5 hRep7 using hLinearRep
+  choose preimage5 hRep7 using hLinearRep
   set R := Algebra.adjoin κ (Set.range phiMap)
   have hRA : R ≤ A := Algebra.adjoin_le (Set.range_subset_iff.2 fun i => (ψ i).2)
-  have hMapRange : (Algebra.adjoin κ (Set.range ψ)).map A.val = R := by
+  have hAdjoinEq : (Algebra.adjoin κ (Set.range ψ)).map A.val = R := by
     rw [AlgHom.map_adjoin, ← Set.range_comp]
   have hyR : IsIntegral R (f none) := by
     let _ : Algebra R A := (Subalgebra.inclusion hRA).toRingHom.toAlgebra
     have : IsScalarTower R A K := IsScalarTower.of_algebraMap_eq fun _ => rfl
     have : Algebra.IsIntegral R A := ⟨fun x => by
-      let φ : Algebra.adjoin κ (Set.range ψ) →+* R := ((Subalgebra.equivOfEq _ _ hMapRange).toAlgHom.comp
+      let φ : Algebra.adjoin κ (Set.range ψ) →+* R := ((Subalgebra.equivOfEq _ _ hAdjoinEq).toAlgHom.comp
         (Subalgebra.equivMapOfInjective _ A.val Subtype.val_injective).toAlgHom).toRingHom
       exact IsIntegral.map_of_comp_eq φ (RingHom.id A) (RingHom.ext fun _ => rfl) (hPsiAux8.isIntegral x)⟩
     exact isIntegral_trans _ hint
-  let SquareMatrix := AlgebraicIndependent.matroid κ K
-  have hI : SquareMatrix.Indep (Set.range phiMap) := AlgebraicIndependent.matroid_indep_iff.2 hPsiEq5.to_subtype_range
-  obtain ⟨J, hIndexJ, hPsiIdeal⟩ := hI.subset_isBasis_of_subset (Set.subset_union_left (t := Set.range (t ∘ some)))
-    (by simp [SquareMatrix])
-  have hJX : J ⊆ Set.range phiMap ∪ Set.range (t ∘ some) := hIndexJ.subset
+  let algMatroid := AlgebraicIndependent.matroid κ K
+  have hI : algMatroid.Indep (Set.range phiMap) := AlgebraicIndependent.matroid_indep_iff.2 hPhiIndep.to_subtype_range
+  obtain ⟨J, hJBasis, hRangeSubJ⟩ := hI.subset_isBasis_of_subset (Set.subset_union_left (t := Set.range (t ∘ some)))
+    (by simp [algMatroid])
+  have hJX : J ⊆ Set.range phiMap ∪ Set.range (t ∘ some) := hJBasis.subset
   have hJFinite : J.Finite := ((Set.finite_range _).union (Set.finite_range _)).subset hJX
   let _ := hJFinite.fintype
-  have hIndep44 : AlgebraicIndependent κ ((↑) : J → K) := AlgebraicIndependent.matroid_indep_iff.1 hIndexJ.indep
-  have hsBound : s ≤ Fintype.card J := by
+  have hJIndep : AlgebraicIndependent κ ((↑) : J → K) := AlgebraicIndependent.matroid_indep_iff.1 hJBasis.indep
+  have hSLeCard : s ≤ Fintype.card J := by
     have h1 := (AlgebraicIndependent.matroid_indep_iff.2 ht.to_subtype_range).encard_le_eRk_of_subset
-      (M := SquareMatrix) (X := Set.range phiMap ∪ Set.range (t ∘ some)) Set.subset_union_right
-    rw [← hIndexJ.encard_eq_eRk, ht.injective.encard_range, Set.encard_eq_coe_toFinset_card, Set.toFinset_card,
+      (M := algMatroid) (X := Set.range phiMap ∪ Set.range (t ∘ some)) Set.subset_union_right
+    rw [← hJBasis.encard_eq_eRk, ht.injective.encard_range, Set.encard_eq_coe_toFinset_card, Set.toFinset_card,
       ENat.card_eq_coe_fintype_card, Fintype.card_fin] at h1
     exact_mod_cast h1
   have hRangeRep : ∀ x ∈ Set.range phiMap ∪ Set.range (t ∘ some), ∃ N : MvPolynomial (Option (Fin s)) κ,
       N.totalDegree ≤ g + 1 ∧ aeval t den * x = aeval t N := by
     rintro x (⟨i, rfl⟩ | ⟨i, rfl⟩)
-    · obtain ⟨-, -, N, hN, hMulX⟩ := hRep7 i
-      exact ⟨N, hN.trans (Nat.le_succ g), hMulX⟩
+    · obtain ⟨-, -, N, hN, hEqN⟩ := hRep7 i
+      exact ⟨N, hN.trans (Nat.le_succ g), hEqN⟩
     · refine ⟨X (some i) * den, (totalDegree_mul _ _).trans ?_, by simp [mul_comm]⟩
       rw [totalDegree_X]
       omega
-  choose numSome hAbsNormNeZero using fun x : J => hRangeRep x (hJX x.2)
+  choose numSome hMem103 using fun x : J => hRangeRep x (hJX x.2)
   have hJs : Fintype.card J ≤ s := by
     by_contra hlt
-    obtain ⟨P, hP0, -, hP⟩ := exists_nonzero_relation_of_card_ge t ((↑) : J → K) numSome hW hDegLe21 hWAux2 hden (Nat.succ_pos g)
-      (third_joint_of_generation_and_bounds.trans (Nat.le_succ g)) hAbsNormNeZero (by convert Nat.succ_le_of_lt (not_le.1 hlt) using 1)
-    exact hP0 (hIndep44.eq_zero_of_aeval_eq_zero P hP)
-  have hNotConstant : Nat.card J = s := by rw [← Fintype.card_eq_nat_card]; omega
-  have hcard : Fintype.card (Option J) = s + 1 := by rw [Fintype.card_option, Fintype.card_eq_nat_card, hNotConstant]
+    obtain ⟨P, hP0, -, hP⟩ := exists_nonzero_relation_of_card_ge t ((↑) : J → K) numSome hW hDegLe21 hEval39 hden (Nat.succ_pos g)
+      (hIntCond.trans (Nat.le_succ g)) hMem103 (by convert Nat.succ_le_of_lt (not_le.1 hlt) using 1)
+    exact hP0 (hJIndep.eq_zero_of_aeval_eq_zero P hP)
+  have hCardEq : Nat.card J = s := by rw [← Fintype.card_eq_nat_card]; omega
+  have hcard : Fintype.card (Option J) = s + 1 := by rw [Fintype.card_option, Fintype.card_eq_nat_card, hCardEq]
   obtain ⟨P, hP0, hPdeg, hP⟩ := exists_nonzero_relation_of_card_ge (E := Option J) t (fun o => o.elim (f none) (↑))
-    (fun o => o.elim (num none) numSome) hW hDegLe21 hWAux2 hden (Nat.succ_pos g) (third_joint_of_generation_and_bounds.trans (Nat.le_succ g))
+    (fun o => o.elim (num none) numSome) hW hDegLe21 hEval39 hden (Nat.succ_pos g) (hIntCond.trans (Nat.le_succ g))
     (fun o => by
       cases o with
       | none => exact ⟨(hnum none).1.trans (Nat.le_succ g), (hnum none).2⟩
-      | some x => exact hAbsNormNeZero x) (by omega)
+      | some x => exact hMem103 x) (by omega)
   rw [hcard] at hPdeg
   have hDegCard := total_degree_le_card_mul_of_restrict hPdeg
   rw [hcard] at hDegCard
   have hbound := relation_degree_le_forward_growth (g := g) hStepDistLe hs
-  have hJAux6 : IsIntegral (Algebra.adjoin κ (Set.range ((↑) : J → K))) (f none) :=
-    is_integral_of_subalgebra_le2 (Algebra.adjoin_mono (by rw [Subtype.range_coe]; exact hPsiIdeal)) hyR
-  obtain ⟨hExponentPos, hW13, hWDeg2, hWProp2, hWNeZero⟩ := hMin2 κ K J (↑) (f none) _ P hIndep44 hJAux6 hP0 hDegCard hP
-  set GrowthStatement : Set K := J \ Set.range phiMap
+  have hIntegral : IsIntegral (Algebra.adjoin κ (Set.range ((↑) : J → K))) (f none) :=
+    is_integral_of_subalgebra_le2 (Algebra.adjoin_mono (by rw [Subtype.range_coe]; exact hRangeSubJ)) hyR
+  obtain ⟨minPoly, hW13, hWDeg2, hWProp2, hMinAux⟩ := hMin κ K J (↑) (f none) _ P hJIndep hIntegral hP0 hDegCard hP
+  set extraVars : Set K := J \ Set.range phiMap
   let S := Algebra.adjoin R {f none}
   have : Algebra.IsIntegral R S := Algebra.IsIntegral.adjoin (by simpa using hyR)
-  have hT : AlgebraicIndependent S ((↑) : GrowthStatement → K) := by
+  have hT : AlgebraicIndependent S ((↑) : extraVars → K) := by
     have hinj : Function.Injective
-        (fun o : GrowthStatement ⊕ Fin n => (o.elim (fun x => ⟨x.1, Set.sdiff_subset x.2⟩) (fun i => ⟨phiMap i, hPsiIdeal ⟨i, rfl⟩⟩) : J)) := by
+        (fun o : extraVars ⊕ Fin n => (o.elim (fun x => ⟨x.1, Set.sdiff_subset x.2⟩) (fun i => ⟨phiMap i, hRangeSubJ ⟨i, rfl⟩⟩) : J)) := by
       intro o o' h
       rcases o with x | i <;> rcases o' with y | j
       · have h' : (x : K) = y := congrArg (fun u : J => (u : K)) h
@@ -303,19 +303,19 @@ theorem degree_bound_of_linear_and_minpoly : integralEquationFromNormalization :
       · have h' : phiMap i = y := congrArg (fun u : J => (u : K)) h
         exact absurd ⟨i, h'⟩ ((Set.mem_sdiff _).1 y.2).2
       · have h' : phiMap i = phiMap j := congrArg (fun u : J => (u : K)) h
-        exact congrArg Sum.inr (hPsiEq5.injective h')
-    have hsum : AlgebraicIndependent κ (Sum.elim ((↑) : GrowthStatement → K) phiMap) := by
-      convert hIndep44.comp _ hinj using 1
+        exact congrArg Sum.inr (hPhiIndep.injective h')
+    have hsum : AlgebraicIndependent κ (Sum.elim ((↑) : extraVars → K) phiMap) := by
+      convert hJIndep.comp _ hinj using 1
       funext o
       cases o <;> rfl
     exact (AlgebraicIndependent.sumElim_iff.1 hsum).2.extendScalars_of_isIntegral S
-  have hMemS : ∀ x ∈ Set.range phiMap, x ∈ S := fun x hx =>
+  have hRangeMemS : ∀ x ∈ Set.range phiMap, x ∈ S := fun x hx =>
     Subalgebra.algebraMap_mem S (⟨x, Algebra.subset_adjoin hx⟩ : R)
-  let v : J → MvPolynomial GrowthStatement S := fun x =>
-    if hx : (x : K) ∈ Set.range phiMap then C ⟨x, hMemS x hx⟩ else X ⟨x, Set.mem_sdiff_of_mem x.2 hx⟩
-  let φ : MvPolynomial J κ →+* MvPolynomial GrowthStatement S :=
-    eval₂Hom ((C : S →+* MvPolynomial GrowthStatement S).comp ((algebraMap R S).comp (algebraMap κ R))) v
-  have hGDivSub : (aeval ((↑) : GrowthStatement → K) : MvPolynomial GrowthStatement S →ₐ[S] K).toRingHom.comp φ =
+  let v : J → MvPolynomial extraVars S := fun x =>
+    if hx : (x : K) ∈ Set.range phiMap then C ⟨x, hRangeMemS x hx⟩ else X ⟨x, Set.mem_sdiff_of_mem x.2 hx⟩
+  let φ : MvPolynomial J κ →+* MvPolynomial extraVars S :=
+    eval₂Hom ((C : S →+* MvPolynomial extraVars S).comp ((algebraMap R S).comp (algebraMap κ R))) v
+  have hAevalComp : (aeval ((↑) : extraVars → K) : MvPolynomial extraVars S →ₐ[S] K).toRingHom.comp φ =
       (aeval ((↑) : J → K)).toRingHom := by
     refine ringHom_ext (fun r => ?_) (fun x => ?_)
     · simp [φ]
@@ -324,26 +324,26 @@ theorem degree_bound_of_linear_and_minpoly : integralEquationFromNormalization :
       split_ifs with hx
       · rw [aeval_C]; rfl
       · rw [aeval_X]
-  set hyPos : S := ⟨f none, Algebra.self_mem_adjoin_singleton R _⟩
-  have hQNonneg : hExponentPos.eval₂ φ (C hyPos) = 0 := by
+  set fNoneElem : S := ⟨f none, Algebra.self_mem_adjoin_singleton R _⟩
+  have hEvalZero : minPoly.eval₂ φ (C fNoneElem) = 0 := by
     refine hT.eq_zero_of_aeval_eq_zero _ ?_
-    have := Polynomial.hom_eval₂ hExponentPos φ (aeval ((↑) : GrowthStatement → K) : MvPolynomial GrowthStatement S →ₐ[S] K).toRingHom (C hyPos)
-    have hC : (aeval ((↑) : GrowthStatement → K) : MvPolynomial GrowthStatement S →ₐ[S] K).toRingHom (C hyPos) = f none := aeval_C _ _
-    rw [hGDivSub, hC] at this
-    exact this.trans hWNeZero
-  let ρ : MvPolynomial GrowthStatement S →+* K := (algebraMap S K).comp constantCoeff
-  have h0 : hExponentPos.eval₂ (ρ.comp φ) (f none) = 0 := by
-    have := Polynomial.hom_eval₂ hExponentPos φ ρ (C hyPos)
-    rw [hQNonneg, map_zero] at this
+    have := Polynomial.hom_eval₂ minPoly φ (aeval ((↑) : extraVars → K) : MvPolynomial extraVars S →ₐ[S] K).toRingHom (C fNoneElem)
+    have hC : (aeval ((↑) : extraVars → K) : MvPolynomial extraVars S →ₐ[S] K).toRingHom (C fNoneElem) = f none := aeval_C _ _
+    rw [hAevalComp, hC] at this
+    exact this.trans hMinAux
+  let ρ : MvPolynomial extraVars S →+* K := (algebraMap S K).comp constantCoeff
+  have h0 : minPoly.eval₂ (ρ.comp φ) (f none) = 0 := by
+    have := Polynomial.hom_eval₂ minPoly φ ρ (C fNoneElem)
+    rw [hEvalZero, map_zero] at this
     convert this.symm using 2
-    simp [ρ, hyPos]
-  let ℓ : J → MvPolynomial ι κ := fun x => if hx : (x : K) ∈ Set.range phiMap then lift5 hx.choose else 0
+    simp [ρ, fNoneElem]
+  let ℓ : J → MvPolynomial ι κ := fun x => if hx : (x : K) ∈ Set.range phiMap then preimage5 hx.choose else 0
   have hℓ : ∀ x, (ℓ x).totalDegree ≤ 1 := fun x => by
     simp only [ℓ]
     split_ifs with hx
     · exact (hRep7 _).1
     · simp
-  have hRatioLe5 : (aeval (f ∘ some)).toRingHom.comp (eval₂Hom C ℓ) = ρ.comp φ := by
+  have hCompEq : (aeval (f ∘ some)).toRingHom.comp (eval₂Hom C ℓ) = ρ.comp φ := by
     refine ringHom_ext (fun r => ?_) (fun x => ?_)
     · simp [ρ, φ]
     · simp only [ℓ, ρ, φ, v, RingHom.coe_comp, Function.comp_apply, coe_eval₂Hom, eval₂_X, AlgHom.toRingHom_eq_coe,
@@ -351,11 +351,11 @@ theorem degree_bound_of_linear_and_minpoly : integralEquationFromNormalization :
       split_ifs with hx
       · rw [(hRep7 _).2.1, hx.choose_spec, constantCoeff_C]; rfl
       · rw [map_zero, constantCoeff_X, map_zero]
-  refine ⟨hExponentPos.map (eval₂Hom C ℓ), hW13.map _, Polynomial.natDegree_map_le.trans (hWDeg2.trans hbound),
+  refine ⟨minPoly.map (eval₂Hom C ℓ), hW13.map _, Polynomial.natDegree_map_le.trans (hWDeg2.trans hbound),
     fun k => ?_, ?_⟩
   · rw [Polynomial.coeff_map]
     exact (total_degree_eval_le_of_degree_le_one ℓ hℓ _).trans ((hWProp2 k).trans hbound)
-  · rw [Polynomial.eval₂_map, hRatioLe5]
+  · rw [Polynomial.eval₂_map, hCompEq]
     exact h0
 
 end ArithmeticCore.V.FourPointHypotheses

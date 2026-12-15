@@ -13,7 +13,8 @@ noncomputable section
 namespace ArithmeticCore.Roth2.Subspace2
 open NumberField ArithmeticCore
 
-theorem finite_place_auxiliary_existence (hExistsMultiplier : BoundedComplementaryProductRepresentation) (hTS : WeightedExponentRescalingBound) : FinitePlaceLiftExistence kappa26_2 := by
+theorem finite_place_auxiliary_existence (hExistsMultiplier : BoundedComplementaryProductRepresentation) (hTS :
+    WeightedExponentRescalingBound) : FinitePlaceLiftExistence kappa26_2 := by
   classical
   intro N q d t u hN F _ _ hd B _hB T fF y _hy a J hJ hValAux hValCondition hValEq hSubseq hSeqBound hBound
   have hN1 : 1 ≤ N := by omega
@@ -28,7 +29,8 @@ theorem finite_place_auxiliary_existence (hExistsMultiplier : BoundedComplementa
   have hlg : ∀ v : FinitePlace F, 0 ≤ Real.log (Ideal.absNorm v.maximalIdeal.asIdeal) := fun v =>
     Real.log_nonneg (hNormGtOne v).le
   have hAbsNormEq : ∀ g, (Ideal.absNorm (placeClassIdeal N q t hN1 T fF a g) : ℝ) =
-      ∏ v ∈ T.filter (fun v => placeMultiIndex N q t hN1 fF a v = g), (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ) ^ exponentDivisor (baseScale3 N t) (a v) := by
+      ∏ v ∈ T.filter (fun v => placeMultiIndex N q t hN1 fF a v = g), (Ideal.absNorm v.maximalIdeal.asIdeal :
+          ℝ) ^ exponentDivisor (baseScale3 N t) (a v) := by
     intro g
     simp only [placeClassIdeal, map_prod, map_pow, Nat.cast_prod, Nat.cast_pow]
   have hAbsNormPos : ∀ g, (0 : ℝ) < Ideal.absNorm (placeClassIdeal N q t hN1 T fF a g) := by
@@ -44,7 +46,8 @@ theorem finite_place_auxiliary_existence (hExistsMultiplier : BoundedComplementa
     have h1 := hAbsNormPos g
     rw [h, Ideal.absNorm_bot] at h1
     simp at h1
-  have hLog2 : ∀ g, Real.log (Ideal.absNorm (placeClassIdeal N q t hN1 T fF a g)) = ∑ v ∈ T.filter (fun v => placeMultiIndex N q t hN1 fF a v = g),
+  have hLog2 : ∀ g, Real.log (Ideal.absNorm (placeClassIdeal N q t hN1 T fF a g)) = ∑ v ∈ T.filter (fun v =>
+      placeMultiIndex N q t hN1 fF a v = g),
       (exponentDivisor (baseScale3 N t) (a v) : ℝ) * Real.log (Ideal.absNorm v.maximalIdeal.asIdeal) := by
     intro g
     rw [hAbsNormEq, Real.log_prod (fun v _ => (pow_pos (by linarith [hNormGtOne v]) _).ne')]
@@ -81,11 +84,14 @@ theorem finite_place_auxiliary_existence (hExistsMultiplier : BoundedComplementa
     have := Nat.mul_le_mul_left (discriminantHeightConstant d) hX
     omega
   have hKappaBound : ∀ X Y : ℕ, discriminantHeightConstant d * X + Y ≤ kappa26_2 N q d t u →
-      (X : ℝ) * discriminantHeightBound F d + Y * matrixDiscriminantHeight B ≤ (kappa26_2 N q d t u : ℝ) * matrixDiscriminantHeight B := by
+      (X : ℝ) * discriminantHeightBound F d + Y * matrixDiscriminantHeight B ≤ (kappa26_2 N q d t u :
+          ℝ) * matrixDiscriminantHeight B := by
     intro X Y h
-    have h1 : ((discriminantHeightConstant d * X + Y : ℕ) : ℝ) * matrixDiscriminantHeight B ≤ (kappa26_2 N q d t u : ℝ) * matrixDiscriminantHeight B :=
+    have h1 : ((discriminantHeightConstant d * X + Y : ℕ) : ℝ) * matrixDiscriminantHeight B ≤ (kappa26_2 N q d t u :
+        ℝ) * matrixDiscriminantHeight B :=
       mul_le_mul_of_nonneg_right (by exact_mod_cast h) (by linarith)
-    have h2 : (X : ℝ) * discriminantHeightBound F d ≤ X * (discriminantHeightConstant d * matrixDiscriminantHeight B) := mul_le_mul_of_nonneg_left hSLe (Nat.cast_nonneg _)
+    have h2 : (X : ℝ) * discriminantHeightBound F d ≤ X * (discriminantHeightConstant d * matrixDiscriminantHeight B) :=
+        mul_le_mul_of_nonneg_left hSLe (Nat.cast_nonneg _)
     push_cast at h1
     linarith
   have hSLeJ : discriminantHeightBound F d ≤ J := by
@@ -117,7 +123,8 @@ theorem finite_place_auxiliary_existence (hExistsMultiplier : BoundedComplementa
   have hmM : ∀ g, m g ∣ Ideal.span {(M : 𝓞 F)} := fun g =>
     (hMDvdSpan g).trans (Ideal.span_singleton_dvd_span_singleton_iff_dvd.mpr
       (Int.cast_dvd_cast _ _ (by rw [hMDef]; exact Finset.dvd_prod_of_mem _ (Finset.mem_univ g))))
-  have hnorm : ∀ g, |(Algebra.norm ℤ (upperUnit g) : ℝ)| = (Ideal.absNorm (placeClassIdeal N q t hN1 T fF a g) : ℝ) * Ideal.absNorm (m g) := by
+  have hnorm : ∀ g, |(Algebra.norm ℤ (upperUnit g) : ℝ)| = (Ideal.absNorm (placeClassIdeal N q t hN1 T fF a g) :
+      ℝ) * Ideal.absNorm (m g) := by
     intro g
     have h1 := congrArg Ideal.absNorm (hm g)
     rw [Ideal.absNorm_span_singleton, map_mul] at h1
@@ -125,7 +132,8 @@ theorem finite_place_auxiliary_existence (hExistsMultiplier : BoundedComplementa
       rw [← Int.cast_natCast, Int.natCast_natAbs, Int.cast_abs]
     rw [← h2]
     exact_mod_cast h1
-  have hHeightUpper2 : ∀ g, HeightElimination.logHouse (upperUnit g) ≤ discriminantHeightBound F d + Real.log (Ideal.absNorm (placeClassIdeal N q t hN1 T fF a g)) / d := by
+  have hHeightUpper2 : ∀ g, HeightElimination.logHouse (upperUnit g) ≤ discriminantHeightBound F d +
+      Real.log (Ideal.absNorm (placeClassIdeal N q t hN1 T fF a g)) / d := by
     intro g
     have hR1 : 1 ≤ Real.exp (discriminantHeightBound F d) * (Ideal.absNorm (placeClassIdeal N q t hN1 T fF a g) : ℝ) ^ ((1 : ℝ) / d) :=
       one_le_mul_of_one_le_of_one_le (Real.one_le_exp hS0) (Real.one_le_rpow (hOneLeAbsNorm g) (by positivity))
@@ -142,13 +150,16 @@ theorem finite_place_auxiliary_existence (hExistsMultiplier : BoundedComplementa
       rw [div_le_iff₀ (by positivity)]
       linarith [hLogNorm2 g]
     linarith
-  have hSumUpperUnitBound : ∑ g, HeightElimination.logHouse (upperUnit g) ≤ controlCount N q t * discriminantHeightBound F d + 6 * N * J := by
+  have hSumUpperUnitBound : ∑ g, HeightElimination.logHouse (upperUnit g) ≤ controlCount N q t *
+      discriminantHeightBound F d + 6 * N * J := by
     have h1 : (∑ g, Real.log (Ideal.absNorm (placeClassIdeal N q t hN1 T fF a g))) / d ≤ 6 * N * J := by
       rw [div_le_iff₀ (by positivity)]
       linarith [hUSum]
-    calc ∑ g, HeightElimination.logHouse (upperUnit g) ≤ ∑ g, (discriminantHeightBound F d + Real.log (Ideal.absNorm (placeClassIdeal N q t hN1 T fF a g)) / d) :=
+    calc ∑ g, HeightElimination.logHouse (upperUnit g) ≤ ∑ g, (discriminantHeightBound F d + Real.log
+        (Ideal.absNorm (placeClassIdeal N q t hN1 T fF a g)) / d) :=
           Finset.sum_le_sum fun g _ => hHeightUpper2 g
-      _ = controlCount N q t * discriminantHeightBound F d + (∑ g, Real.log (Ideal.absNorm (placeClassIdeal N q t hN1 T fF a g))) / d := by
+      _ = controlCount N q t * discriminantHeightBound F d + (∑ g, Real.log (Ideal.absNorm
+          (placeClassIdeal N q t hN1 T fF a g))) / d := by
           rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, card_matrixMultiIndex, Finset.sum_div,
             nsmul_eq_mul]
       _ ≤ _ := by linarith
@@ -222,11 +233,13 @@ theorem finite_place_auxiliary_existence (hExistsMultiplier : BoundedComplementa
       v ((∏ g' ∈ Finset.univ.erase g, upperUnit g' ^ controlExponent N q t g' : 𝓞 F) : F) := by
     intro v
     refine ⟨placeMultiIndex N q t hN1 fF a v, ?_⟩
-    have hnot : ¬ (∏ g' ∈ Finset.univ.erase (placeMultiIndex N q t hN1 fF a v), placeClassIdeal N q t hN1 T fF a g' ^ controlExponent N q t g') ≤
+    have hnot : ¬ (∏ g' ∈ Finset.univ.erase (placeMultiIndex N q t hN1 fF a v),
+        placeClassIdeal N q t hN1 T fF a g' ^ controlExponent N q t g') ≤
         v.maximalIdeal.asIdeal := by
       intro hle
       obtain ⟨g', hg', hle'⟩ := (Ideal.IsPrime.prod_le v.maximalIdeal.isPrime).mp hle
-      have hWitness := mem_of_prod_pow_le_maximalIdeal v (T.filter (fun v' => placeMultiIndex N q t hN1 fF a v' = g')) (fun v' => exponentDivisor (baseScale3 N t) (a v'))
+      have hWitness := mem_of_prod_pow_le_maximalIdeal v (T.filter (fun v' => placeMultiIndex N q t hN1 fF a v' =
+          g')) (fun v' => exponentDivisor (baseScale3 N t) (a v'))
         (Ideal.IsPrime.le_of_pow_le hle')
       exact (Finset.mem_erase.mp hg').1 (Finset.mem_filter.mp hWitness).2.symm
     obtain ⟨z, hZMem, hZNotMem⟩ := SetLike.not_le_iff_exists.mp hnot
@@ -243,7 +256,8 @@ theorem finite_place_auxiliary_existence (hExistsMultiplier : BoundedComplementa
       rw [Finset.prod_mul_distrib]
       apply mul_dvd_mul_left
       calc ∏ g' ∈ Finset.univ.erase (placeMultiIndex N q t hN1 fF a v), m g' ^ controlExponent N q t g'
-          ∣ ∏ g' ∈ Finset.univ.erase (placeMultiIndex N q t hN1 fF a v), Ideal.span {((Ideal.absNorm (m g') : ℤ) : 𝓞 F)} ^ maxExponent2 N q t :=
+          ∣ ∏ g' ∈ Finset.univ.erase (placeMultiIndex N q t hN1 fF a v), Ideal.span {((Ideal.absNorm (m g') :
+              ℤ) : 𝓞 F)} ^ maxExponent2 N q t :=
             Finset.prod_dvd_prod_of_dvd _ _ fun g' _ =>
               (pow_dvd_pow_of_dvd (hMDvdSpan g') _).trans (pow_dvd_pow _ (multiIndexWeight_le_bound N q t g'))
         _ ∣ ∏ g', Ideal.span {((Ideal.absNorm (m g') : ℤ) : 𝓞 F)} ^ maxExponent2 N q t :=
@@ -253,7 +267,8 @@ theorem finite_place_auxiliary_existence (hExistsMultiplier : BoundedComplementa
             push_cast
             rfl
     exact Ideal.dvd_iff_le.mp hDivEq2 (Ideal.mul_mem_mul hZMem (Ideal.mem_span_singleton_self _))
-  obtain ⟨A, hASpec, hABound⟩ := hExistsMultiplier d F hd (ControlIndex N q (rankBound2 N t)) (fun g => upperUnit g ^ controlExponent N q t g)
+  obtain ⟨A, hASpec, hABound⟩ := hExistsMultiplier d F hd (ControlIndex N q (rankBound2 N t)) (fun g =>
+      upperUnit g ^ controlExponent N q t g)
     (M ^ maxExponent2 N q t) (fun g => pow_ne_zero _ (huNeZero g)) (pow_ne_zero _ hMPos.ne') hW
 
   have hHeightNonneg : ∀ g, 0 ≤ HeightElimination.logHouse (upperUnit g) := fun g => logHouse_nonneg3 (upperUnit g)
@@ -272,13 +287,16 @@ theorem finite_place_auxiliary_existence (hExistsMultiplier : BoundedComplementa
   have hAUpperBound : ∀ g, HeightElimination.logHouse (A g) ≤ heightCap N q d t * J := by
     intro g
     have h1 := hABound g
-    have hV : ∑ g', HeightElimination.logHouse (upperUnit g' ^ controlExponent N q t g') ≤ maxExponent2 N q t * (controlCount N q t * discriminantHeightBound F d + 6 * N * J) := by
-      calc ∑ g', HeightElimination.logHouse (upperUnit g' ^ controlExponent N q t g') ≤ ∑ g', (maxExponent2 N q t : ℝ) * HeightElimination.logHouse (upperUnit g') :=
+    have hV : ∑ g', HeightElimination.logHouse (upperUnit g' ^ controlExponent N q t g') ≤ maxExponent2 N q t *
+        (controlCount N q t * discriminantHeightBound F d + 6 * N * J) := by
+      calc ∑ g', HeightElimination.logHouse (upperUnit g' ^ controlExponent N q t g') ≤ ∑ g', (maxExponent2 N q t :
+          ℝ) * HeightElimination.logHouse (upperUnit g') :=
             Finset.sum_le_sum fun g' _ => (logHouse_pow_le3 _ _).trans
               (mul_le_mul_of_nonneg_right (by exact_mod_cast multiIndexWeight_le_bound N q t g') (hHeightNonneg g'))
         _ = maxExponent2 N q t * ∑ g', HeightElimination.logHouse (upperUnit g') := by rw [Finset.mul_sum]
         _ ≤ _ := mul_le_mul_of_nonneg_left hSumUpperUnitBound (Nat.cast_nonneg _)
-    have hx : integerLogHeight (M ^ maxExponent2 N q t) ≤ maxExponent2 N q t * (controlCount N q t * d * discriminantHeightBound F d) := by
+    have hx : integerLogHeight (M ^ maxExponent2 N q t) ≤ maxExponent2 N q t * (controlCount N q t * d *
+        discriminantHeightBound F d) := by
       have hOneLeMPow : (1 : ℝ) ≤ ((M ^ maxExponent2 N q t : ℤ) : ℝ) := by push_cast; exact one_le_pow₀ hM1
       unfold integerLogHeight
       rw [abs_of_pos (by linarith), max_eq_right hOneLeMPow]
@@ -287,7 +305,8 @@ theorem finite_place_auxiliary_existence (hExistsMultiplier : BoundedComplementa
       exact mul_le_mul_of_nonneg_left hLogMBound (Nat.cast_nonneg _)
     simp only [card_matrixMultiIndex] at h1
     have h3 := mul_le_mul_of_nonneg_left hV (by positivity : (0 : ℝ) ≤ (d : ℝ) + 2)
-    have h4 := hKappaBound ((d + 2) * maxExponent2 N q t * controlCount N q t + maxExponent2 N q t * controlCount N q t * d + controlCount N q t + 1) 0
+    have h4 := hKappaBound ((d + 2) * maxExponent2 N q t * controlCount N q t + maxExponent2 N q t *
+        controlCount N q t * d + controlCount N q t + 1) 0
       (hNatBounds _ 0 (by omega) (by omega))
     push_cast at h4
     have h5 : ((6 * N * (d + 2) * maxExponent2 N q t + 1 : ℕ) : ℝ) * J ≤ heightCap N q d t * J :=
@@ -360,10 +379,12 @@ theorem finite_place_auxiliary_existence (hExistsMultiplier : BoundedComplementa
               mul_le_mul_of_nonneg_left hce hNormNonneg
           _ = (M : ℝ) ^ rankBound2 N t * ‖φ (((∑ j, B g.1 i j * y b j : 𝓞 F)) : F)‖ := by rw [hn]; ring
           _ ≤ _ := mul_le_mul_of_nonneg_left (hL.trans hHouseSumBound) (pow_nonneg (by linarith) _)
-      calc ‖φ ((scaledEntry g i b : 𝓞 F) : F)‖ = ‖φ ((scaledEntry g i b : 𝓞 F) : F)‖ * (c0 ^ rankBound2 N t * E) := by rw [hCPowMulEEqOne, mul_one]
+      calc ‖φ ((scaledEntry g i b : 𝓞 F) : F)‖ = ‖φ ((scaledEntry g i b : 𝓞 F) : F)‖ * (c0 ^ rankBound2 N t *
+          E) := by rw [hCPowMulEEqOne, mul_one]
         _ = (‖φ ((scaledEntry g i b : 𝓞 F) : F)‖ * c0 ^ rankBound2 N t) * E := by ring
         _ ≤ Q * E := mul_le_mul_of_nonneg_right hQ' (by linarith)
-    have hHeightApply := logHouse_le_log_of_norm_le (scaledEntry g i b) (Q * E) (one_le_mul_of_one_le_of_one_le hOneLeQ hEBound) hEmbedNormLe
+    have hHeightApply := logHouse_le_log_of_norm_le (scaledEntry g i b) (Q * E)
+        (one_le_mul_of_one_le_of_one_le hOneLeQ hEBound) hEmbedNormLe
     have hLogQMulE : Real.log (Q * E) = rankBound2 N t * Real.log M + (Real.log N + (Real.log (matrixFamilyHouse B) +
         (1 + 1 / (8 * (N : ℝ))) * J)) + rankBound2 N t * (((d : ℝ) - 1) * HeightElimination.logHouse (upperUnit g)) := by
       have hMr : (0 : ℝ) < (M : ℝ) ^ rankBound2 N t := pow_pos (by linarith) _
@@ -380,7 +401,8 @@ theorem finite_place_auxiliary_existence (hExistsMultiplier : BoundedComplementa
     have hInvLeOne : (1 / (8 * (N : ℝ))) ≤ 1 := by rw [div_le_one (by positivity)]; linarith
     have hMulLe := mul_le_mul_of_nonneg_right hInvLeOne hJNonneg
     have hFactorLe : (1 + 1 / (8 * (N : ℝ))) * J ≤ 2 * J := by linarith
-    have hScaledUpperUnitBound : ((d : ℝ) - 1) * HeightElimination.logHouse (upperUnit g) ≤ d * (discriminantHeightBound F d + 6 * N * J) :=
+    have hScaledUpperUnitBound : ((d : ℝ) - 1) * HeightElimination.logHouse (upperUnit g) ≤ d *
+        (discriminantHeightBound F d + 6 * N * J) :=
       mul_le_mul (by linarith) (hHeightBound g) (hHeightNonneg g) (by positivity)
     have hKappaMulBound := mul_le_mul_of_nonneg_left hScaledUpperUnitBound (Nat.cast_nonneg (rankBound2 N t))
     have hNLeMul : (N : ℝ) ≤ N * matrixDiscriminantHeight B := le_mul_of_one_le_right (by positivity) hOneLeH
@@ -410,7 +432,8 @@ theorem finite_place_auxiliary_existence (hExistsMultiplier : BoundedComplementa
     have c1 : ∑ P : ↥T, (((∑ i, a P.1 i : ℕ) : ℝ) - 1) * Real.log (Ideal.absNorm P.1.maximalIdeal.asIdeal) =
         ∑ v ∈ T, (((∑ i, a v i : ℕ) : ℝ) - 1) * Real.log (Ideal.absNorm v.maximalIdeal.asIdeal) :=
       Finset.sum_coe_sort T (fun v => (((∑ i, a v i : ℕ) : ℝ) - 1) * Real.log (Ideal.absNorm v.maximalIdeal.asIdeal))
-    have c2 : ∑ P : ↥T, max 0 ((exponentScale N q t : ℝ) * (((∑ i, reducedExponent (baseScale3 N t) (a P.1) i : ℕ) : ℝ) - 1) - logOffset2 N q) *
+    have c2 : ∑ P : ↥T, max 0 ((exponentScale N q t : ℝ) * (((∑ i, reducedExponent (baseScale3 N t) (a P.1) i :
+        ℕ) : ℝ) - 1) - logOffset2 N q) *
           (exponentDivisor (baseScale3 N t) (a P.1) : ℝ) * Real.log (Ideal.absNorm P.1.maximalIdeal.asIdeal) =
         ∑ v ∈ T, max 0 ((exponentScale N q t : ℝ) * (((∑ i, reducedExponent (baseScale3 N t) (a v) i : ℕ) : ℝ) - 1) - logOffset2 N q) *
           (exponentDivisor (baseScale3 N t) (a v) : ℝ) * Real.log (Ideal.absNorm v.maximalIdeal.asIdeal) :=
@@ -428,7 +451,8 @@ theorem finite_place_auxiliary_existence (hExistsMultiplier : BoundedComplementa
     have hSumAux3 : ∑ g, (controlExponent N q t g : ℝ) * Real.log (Ideal.absNorm (placeClassIdeal N q t hN1 T fF a g)) = ∑ v ∈ T,
         max 0 ((exponentScale N q t : ℝ) * (((∑ i, reducedExponent (baseScale3 N t) (a v) i : ℕ) : ℝ) - 1) - logOffset2 N q) *
           (exponentDivisor (baseScale3 N t) (a v) : ℝ) * Real.log (Ideal.absNorm v.maximalIdeal.asIdeal) := by
-      calc ∑ g, (controlExponent N q t g : ℝ) * Real.log (Ideal.absNorm (placeClassIdeal N q t hN1 T fF a g)) = ∑ g, ∑ v ∈ T.filter (fun v => placeMultiIndex N q t hN1 fF a v = g),
+      calc ∑ g, (controlExponent N q t g : ℝ) * Real.log (Ideal.absNorm (placeClassIdeal N q t hN1 T fF a g)) =
+          ∑ g, ∑ v ∈ T.filter (fun v => placeMultiIndex N q t hN1 fF a v = g),
             (controlExponent N q t (placeMultiIndex N q t hN1 fF a v) : ℝ) * (exponentDivisor (baseScale3 N t) (a v) : ℝ) *
               Real.log (Ideal.absNorm v.maximalIdeal.asIdeal) := by
             refine Finset.sum_congr rfl fun g _ => ?_

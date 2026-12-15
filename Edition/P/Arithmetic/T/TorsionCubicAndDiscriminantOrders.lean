@@ -15,7 +15,7 @@ open scoped Classical
 
 namespace TorsionDiscriminantOrderDivisibility
 
-section ValuationPowerRelation
+section FieldScaling
 
 variable {L : Type} [Field L] [NumberField L] (w : HeightOneSpectrum (𝓞 L))
 
@@ -158,7 +158,7 @@ theorem unit_order_two_pow_mul_three_pow (h2 : projectiveVanishingOrder w (2 : L
 theorem inv_ne_zero_and_order_eq_zero {c : L} (hc : c ≠ 0 ∧ projectiveVanishingOrder w c = 0) : c⁻¹ ≠ 0 ∧ projectiveVanishingOrder w c⁻¹ = 0 :=
   ⟨inv_ne_zero hc.1, by rw [order_inv6 w hc.1, hc.2, neg_zero]⟩
 
-end ValuationPowerRelation
+end FieldScaling
 
 section AuxiliaryLemmas10
 

@@ -113,14 +113,14 @@ namespace ArithmeticCore.NumberFields.CoordDual
 open MvPolynomial NumberField ArithmeticCore.HeightElimination ArithmeticCore.SquarefreeHomogeneousForm
 
 theorem exists_bounded_shear_bezout : BoundedShearBezout := by
-  intro F _ _ q j G B hq hG hsq hPair2 hB hCoeffBound
+  intro F _ _ q j G B hq hG hsq hDegree hB hNonsing
   have hShearEq : shearPolynomial j G = shearMatrix (j : 𝓞 F) G := rfl
   obtain ⟨hhom, -, -, hMapEq12, -⟩ := shear_identities (𝓞 F) (j : 𝓞 F) G
-  have hSqrtNonneg : Squarefree (map (algebraMap (𝓞 F) F) (shearPolynomial j G)) := by
+  have hSquarefree : Squarefree (map (algebraMap (𝓞 F) F) (shearPolynomial j G)) := by
     rw [hShearEq, hMapEq12, map_natCast]
     exact squarefree_shear_of_identities shear_identities F _ _ hsq
   exact binary_bezout_from_univariate_bounds dehomogenize_coeff_and_map dehomogenize_degree_and_separable separable_bezout_height_bound F q (shearPolynomial j G) B hq
-      (hhom q hG) hSqrtNonneg hPair2 hB hCoeffBound
+      (hhom q hG) hSquarefree hDegree hB hNonsing
 
 end ArithmeticCore.NumberFields.CoordDual
 
@@ -144,17 +144,17 @@ end WittFactorizationOfBezout
 
 open WittFactorizationOfBezout in
 theorem exists_witt_factorization : WittFactorizationOfBezout := by
-  intro F _ _ p _ σ q G Target2 u w hq hG hrel hg hΔ
-  have hRealization : evalBinaryForm (map σ G) 0 1 = σ (eval ![0, 1] G) := eval_zero_one_map σ G
+  intro F _ _ p _ σ q G hGProp u w hq hG hrel hg hΔ
+  have hEvalMap : evalBinaryForm (map σ G) 0 1 = σ (eval ![0, 1] G) := eval_zero_one_map σ G
   have hMapEq12 : u.map σ * dehomogenizeAtFirstOne (map σ G) + w.map σ * Polynomial.derivative
       (dehomogenizeAtFirstOne (map σ G)) =
-      Polynomial.C (σ Target2) := by
+      Polynomial.C (σ hGProp) := by
     rw [DehomogenizationIdentities.dehomogenize_first_map, Polynomial.derivative_map, ← Polynomial.map_mul,
         ← Polynomial.map_mul,
       ← Polynomial.map_add, hrel, Polynomial.map_C]
-  obtain ⟨θ, hinj, hfac⟩ := witt_form_splitting p q (map σ G) hq (hG.map σ) (hRealization ▸ hg) (σ Target2) (u.map σ)
+  obtain ⟨θ, hinj, hfac⟩ := witt_form_splitting p q (map σ G) hq (hG.map σ) (hEvalMap ▸ hg) (σ hGProp) (u.map σ)
       (w.map σ) hΔ hMapEq12
-  exact ⟨θ, hinj, by rw [hfac, hRealization]; rfl⟩
+  exact ⟨θ, hinj, by rw [hfac, hEvalMap]; rfl⟩
 
 end ArithmeticCore.NumberFields.CoordDual
 

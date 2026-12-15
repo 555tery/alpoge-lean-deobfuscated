@@ -69,7 +69,7 @@ theorem ReducedBasisFamily.PolynomialSizeBound.exists_selective_stack_data (hG :
   let P' : RationalEquationData V.coefficientRing := { P with poly8 := w, degree12 := P.n.natDegree }
   have hcan : ∀ o, (V.C o).IsCoverCertificate A B (P'.filtrationRingMap (V.value2 o)) := fun o =>
     ⟨(hP o).num, (hP o).den, (hP o).n_eq, hw.map _, (hP o).polar, (hP o).eqn, (hP o).lcInv, (hP o).wronskian,
-      (hP o).degree_lt, (hP o).hBezout4⟩
+      (hP o).degree_lt, (hP o).hCoeffDvd2⟩
   have hb : b ≤ (jump2^[5] G)^[1] b := (hG.jump_iterate_step_bounded 5).le_growth_iterate 1 b
   have hs' : s.PolynomialSizeBound ((jump2^[5] G)^[1] b) := hs.mono hb
   have hUpper : ∀ o, (V.C o).ChartExpressionBounds (V.J o) ((jump2^[5] G)^[1] b) := fun o => by

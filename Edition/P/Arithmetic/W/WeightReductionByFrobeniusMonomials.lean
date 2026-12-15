@@ -9,8 +9,8 @@ public import P.Arithmetic.W.WittPerturbationAndDivisibilityStatements
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Gadget.MonicPolynomialData
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.Gadget
 
 namespace WeightBoundAfterFactorRemoval
 
@@ -43,9 +43,9 @@ theorem weight_bound_of_dividing_variable_power : WeightBoundAfterFactorRemoval 
   have hs : Finsupp.single (zeroCoordIndex6 r m y) (p ^ m * N) + a ∈ Q.support := by
     rw [mem_support_iff, hQ, aux_variable_pow_eq_monomial, coeff_monomial_mul, one_mul]
     exact mem_support_iff.mp (Finset.mem_coe.mp ha)
-  have hdeg : indexWeight p ω (Finsupp.single (zeroCoordIndex6 r m y) (p ^ m * N) + a) ≤ γ := hmem (Finset.mem_coe.mpr hs)
-  rw [multiIndexWeight_add, index_weight_single_pow_mul] at hdeg
+  have hValLe : indexWeight p ω (Finsupp.single (zeroCoordIndex6 r m y) (p ^ m * N) + a) ≤ γ := hmem (Finset.mem_coe.mpr hs)
+  rw [multiIndexWeight_add, index_weight_single_pow_mul] at hValLe
   show indexWeight p ω a ≤ γ - N * ω y
   linarith
 
-end ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
+end ArithmeticCore.Gadget.MonicPolynomialData

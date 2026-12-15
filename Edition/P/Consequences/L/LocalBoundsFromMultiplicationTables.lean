@@ -187,7 +187,7 @@ theorem local_basis_value_bounds : LocalBasisBoundsFromPointProperties := by
     rw [← value_mul_of_hom hφ (hω l) (hω l'), 𝓑.mul_eq, (sum_mem_and_value_eq_sum hφ hc _ _ hmem).2]
     refine Finset.sum_congr rfl fun a _ => ?_
     rw [value_mul_of_hom hφ (aeval_mem_and_value_eq_eval hφ hc ht _).1 (hω a), (aeval_mem_and_value_eq_eval hφ hc ht _).2]
-  have hx0 : residueValue O (𝓑.ω 0) = 1 := by rw [𝓑.s_zero, hBase4]
+  have hx0 : residueValue O (𝓑.ω 0) = 1 := by rw [𝓑.atZero, hBase4]
   refine ⟨fun hτ1 l => ?_, fun hτ1 l => ?_⟩
   · refine locally_bounded_of_table_bounds w hν hcard hN (fun l => residueValue O (𝓑.ω l)) hx0
       (fun l l' a => (𝓑.table l l' a).eval τ) hrel (fun l l' a => ?_) (fun hw' l l' a => ?_) l

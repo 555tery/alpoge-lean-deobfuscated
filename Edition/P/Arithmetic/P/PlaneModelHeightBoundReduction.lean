@@ -20,7 +20,7 @@ private lemma log_abs_discr_nonneg51 (K : Type) [Field K] [NumberField K] :
   simpa [Int.cast_abs] using h'
 
 private lemma one_le_degree_bound_of_large_height {K : Type} [Field K] (i : K →+* AlgNumbers) {G : MvPolynomial (Fin 2) K} {δ : ℕ}
-    (hG : G.totalDegree ≤ δ) (hLargeHeight : IsIrreduciblePlaneModelOfGenusAtLeastTwo (MvPolynomial.map i G)) : 1 ≤ δ := by
+    (hG : G.totalDegree ≤ δ) (hLargeHeight : IrreducibleWithGenusAtLeastTwo (MvPolynomial.map i G)) : 1 ≤ δ := by
   by_contra hδ
   have h0 : G.totalDegree = 0 := by omega
   have hirr := hLargeHeight.1

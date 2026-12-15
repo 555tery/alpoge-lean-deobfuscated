@@ -92,7 +92,8 @@ theorem aeval_eq_zero_of_zariskiClosure {A : Set (S.G.RationalPoint2 S.E)} {P : 
     · simp [h0]
     · have hx := (RationalPoint2.has_rep p).smul (inv_ne_zero h0)
       have hxb : ((p.1.rep b)⁻¹ • p.1.rep) b = 1 := by simp [h0]
-      rw [aeval_eq_zero_iff_of_homogeneous S (RationalPoint2.has_rep p) hx hXq, map_mul, hRealization S.E _ hxb, hQ p hp _ hx hxb, mul_zero]
+      rw [aeval_eq_zero_iff_of_homogeneous S (RationalPoint2.has_rep p) hx hXq, map_mul, hRealization S.E _ hxb,
+          hQ p hp _ hx hxb, mul_zero]
   rw [aeval_eq_zero_iff_of_homogeneous S (RationalPoint2.has_rep P) hξ hXq, map_mul, hRealization K ξ hb, aeval_X, hb, one_mul] at h
   exact h
 
@@ -142,7 +143,8 @@ theorem const_self_eq (c : S.G.RationalPoint2 S.E) : S.const S.E c = c :=
   (S.G.map_has_coords S.homogeneous _ (RationalPoint2.has_rep c)).ext (by simpa using RationalPoint2.has_rep c)
 
 theorem divisible_le_stabilizer_nsmul {P : S.G.RationalPoint2 K} (hP : S.Generates2 P) {S₀ : AddSubgroup (S.G.RationalPoint2 S.E)}
-    (hSZero : S₀ ≤ S.specialisationStabilizer P) (hDivEq2 : isDivisibleSubgroup S₀) {R : ℕ} (hR : R ≠ 0) : S₀ ≤ S.specialisationStabilizer (R • P) := by
+    (hSZero : S₀ ≤ S.specialisationStabilizer P) (hDivEq2 : isDivisibleSubgroup S₀) {R : ℕ} (hR : R ≠ 0) :
+        S₀ ≤ S.specialisationStabilizer (R • P) := by
   intro s hs
   obtain ⟨s', hs', rfl⟩ := hDivEq2 R hR s hs
   obtain ⟨τ, hτ⟩ := ProductCompatibility.Generates2.exists_stabilizer_galois_action S hP

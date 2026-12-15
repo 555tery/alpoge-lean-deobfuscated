@@ -12,7 +12,7 @@ namespace ArithmeticCore.Roth2.Subspace2
 open ArithmeticCore.E.TowerArith
 open StatementData (expTower)
 
-def signsExplicit2 (k H : ℕ) : ℕ := (fun x : ℕ => 2 ^ x)^[7] (k.factorial + H + 490)
+def sevenfoldSignBound (k H : ℕ) : ℕ := (fun x : ℕ => 2 ^ x)^[7] (k.factorial + H + 490)
 
 namespace ExplicitConstantsForm2
 section
@@ -28,7 +28,7 @@ theorem below_lower_height (ha : ImportedBelow (h + 1) y c a) : ImportedBelow h 
 
 theorem below_raise_height (ha : ImportedBelow h (2 ^ (y + c)) c' a) : ImportedBelow (h + 1) y (c + c') a := by
   rw [ImportedBelow, tower_succ_eq_tower_two_pow, ← add_assoc]
-  exact ha.trans (tower_mono_input (h + 2) (tower_add_le_tower_add_input 1 (y + c) c'))
+  exact ha.trans (tower_mono10 (h + 2) (tower_add_le_tower_add_input 1 (y + c) c'))
 
 theorem below_sup_range_succ {f : ℕ → ℕ} (hf : ∀ i ≤ n, ImportedBelow h y c (f i)) : ImportedBelow h y c ((Finset.range (n + 1)).sup f) :=
   Finset.sup_le fun i hi => hf i (Nat.lt_succ_iff.1 (Finset.mem_range.1 hi))
@@ -165,16 +165,16 @@ theorem iterate_two_pow_eq_tower2 (h z : ℕ) : (fun x : ℕ => 2 ^ x)^[h] z = e
 theorem finite_of_le_explicit_positivity {S R : ℕ → ℕ → ℕ → ℕ}
     (hS : ∀ y n d t, 20 ≤ y → n ≤ y → d ≤ y → ImportedBelow 0 y 0 t → ImportedBelow 4 y 380 (S n d t))
     (hR : ∀ y n d, 20 ≤ y → n ≤ y → d ≤ y → ImportedBelow 4 y 420 (R n 0 d)) (k H : ℕ) :
-    totalZeroBound (exponentialSumThreshold S R heightGapDenominator) cubicDegreeBound k H ≤ signsExplicit2 k H := by
+    totalZeroBound (exponentialSumThreshold S R heightGapDenominator) cubicDegreeBound k H ≤ sevenfoldSignBound k H := by
   have hy : 20 ≤ k.factorial + H + 20 := by omega
   have key := finite_of_below (k := k) (H := H) hy hS (fun n d => hR _ n d hy) (fun _ => dim_bound_below hy)
     (by omega) (by omega)
-  rw [signsExplicit2, iterate_two_pow_eq_tower2, expTower, expTower, show k.factorial + H + 490 = k.factorial + H + 20 + 470 by omega]
+  rw [sevenfoldSignBound, iterate_two_pow_eq_tower2, expTower, expTower, show k.factorial + H + 490 = k.factorial + H + 20 + 470 by omega]
   exact key
 
 end ExplicitConstantsForm2
 
-theorem explicitPositivityThresholdAndFiniteTestProof : PositivityThresholdWith2 signsExplicit2 ∧ PositivityFiniteWith2 signsExplicit2 := by
+theorem sevenfold_bound_for_both_sign_tests : EventualNonnegativityCutoff sevenfoldSignBound ∧ FiniteNonnegativityTest sevenfoldSignBound := by
   obtain ⟨threshold, finite⟩ := positivity_bounds_of_inputs _ _ (step_bound_of_place_bound default_kappa39_valid
     default_rec_bound_valid height_gap_of_not_root_of_unity unit_sum_local_height_bound expPolySum_large_index_nonvanishing
     exponential_term_height_estimates exponent_height_threshold_ineq) cube_bound_valid

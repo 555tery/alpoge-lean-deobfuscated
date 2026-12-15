@@ -9,12 +9,12 @@ public import P.Vojta.D.DifferentialModelAssembly
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.FrameSpecialization
+namespace ArithmeticCore.V.Derivations2
 
 theorem finiteDimensional_adjoin_frame : FiniteOverFrameGenerators := by
   intro X γ c hκ
   set L := IntermediateField.adjoin ℚ (Set.range (Sum.elim c X.T))
-  have hLAux6 : X.κ ≤ L := by
+  have hKappaLe : X.κ ≤ L := by
     rw [hκ]
     exact IntermediateField.adjoin.mono _ _ _ (by rw [Set.Sum.elim_range]; exact Set.subset_union_left)
   have hTMemL : ∀ i, X.T i ∈ L := fun i => IntermediateField.subset_adjoin _ _ ⟨Sum.inr i, rfl⟩
@@ -24,7 +24,7 @@ theorem finiteDimensional_adjoin_frame : FiniteOverFrameGenerators := by
     have h2 : IsAlgebraic ((Algebra.adjoin X.κ (Set.range X.T)).restrictScalars ℚ) y := h1
     have hle : (Algebra.adjoin X.κ (Set.range X.T)).restrictScalars ℚ ≤ L.toSubalgebra := by
       intro z hz
-      have hsub : Algebra.adjoin X.κ (Set.range X.T) ≤ (IntermediateField.extendScalars hLAux6).toSubalgebra :=
+      have hsub : Algebra.adjoin X.κ (Set.range X.T) ≤ (IntermediateField.extendScalars hKappaLe).toSubalgebra :=
         Algebra.adjoin_le (Set.range_subset_iff.2 hTMemL)
       exact hsub hz
     have h3 : IsAlgebraic L y := IsAlgebraic.tower_top_of_subalgebra_le hle h2
@@ -33,13 +33,13 @@ theorem finiteDimensional_adjoin_frame : FiniteOverFrameGenerators := by
   have htop : IntermediateField.adjoin L (S : Set X.K) = ⊤ := by
     apply IntermediateField.restrictScalars_injective ℚ
     rw [IntermediateField.restrictScalars_adjoin, IntermediateField.restrictScalars_top, eq_top_iff]
-    have hKappa5 : IntermediateField.restrictScalars ℚ (IntermediateField.adjoin X.κ (S : Set X.K)) = ⊤ := by
+    have hAdjoinTop : IntermediateField.restrictScalars ℚ (IntermediateField.adjoin X.κ (S : Set X.K)) = ⊤ := by
       rw [hS, IntermediateField.restrictScalars_top]
-    rw [← hKappa5, IntermediateField.restrictScalars_adjoin]
-    exact IntermediateField.adjoin.mono _ _ _ (Set.union_subset_union_left _ (SetLike.coe_subset_coe.2 hLAux6))
+    rw [← hAdjoinTop, IntermediateField.restrictScalars_adjoin]
+    exact IntermediateField.adjoin.mono _ _ _ (Set.union_subset_union_left _ (SetLike.coe_subset_coe.2 hKappaLe))
   have hfin : FiniteDimensional L (IntermediateField.adjoin L (S : Set X.K)) :=
     IntermediateField.finiteDimensional_adjoin fun y _ => hint y
   rw [htop] at hfin
   exact IntermediateField.topEquiv.toLinearEquiv.finiteDimensional
 
-end ArithmeticCore.V.FrameSpecialization
+end ArithmeticCore.V.Derivations2

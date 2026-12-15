@@ -25,7 +25,8 @@ theorem PlaceEmbedding.exists_continuous_lub_map {M : FiniteRankModel.{0} ℚ} {
       IsLUB (Set.range fun β : ℝ => T.scale2 (-β) (b.placeImage (y.step β))) (lubMap y).pt.1 :=
   T.exists_continuous_lub_map (𝔏 := M.Sub Unit) hm b.placeImage (fun S => (b.pure S).1) fun S => (b.pure S).2
 
-def PlaceEmbedding.stageFactor {M : FiniteRankModel.{0} ℚ} {T : Closed2} (b : PlaceEmbedding M T) (hm : M.mass2 = 1) : IndexSet (M.Sub Unit) where
+def PlaceEmbedding.stageFactor {M : FiniteRankModel.{0} ℚ} {T : Closed2} (b : PlaceEmbedding M T) (hm : M.mass2 =
+    1) : IndexSet (M.Sub Unit) where
   T := T
   mass_eq_one := hm
   placeImage := b.placeImage

@@ -33,7 +33,7 @@ private theorem cleared_monomial_mem_filtration (hQ : ClearedWittQuotientCoeffBo
       ((Finsupp.weight (fun q => (1 + σ q.1.1.2 * q.1.2) * p ^ q.1.2) J : ℕ) / p ^ m : ℝ) := by
   obtain ⟨-, hBase4, hmul, -⟩ :=
     PeriodRepresentation.weighted_span_laws p K (m + 1) (Option (Fin N × Fin N)) S (fun o => o.elim v b)
-  have hAdd2 : ∀ f g : WittMultiIndex fun _ : Fin N × Fin N => m + 1,
+  have hEvalCompat : ∀ f g : WittMultiIndex fun _ : Fin N × Fin N => m + 1,
       v.coeff 0 ^ Finsupp.weight (fun q => σ q.1.1.2 * (q.1.2 + 1) * p ^ q.1.2) f *
           ev K _ a (monomial f 1) ∈ PeriodRepresentation.evalSpace p K (m + 1)
         (fun o : Option (Fin N × Fin N) => o.elim v b)
@@ -56,11 +56,11 @@ private theorem cleared_monomial_mem_filtration (hQ : ClearedWittQuotientCoeffBo
       ring
   induction J using Finsupp.induction_linear with
   | zero => simpa using hBase4
-  | add f g hf hg => exact hAdd2 f g hf hg
+  | add f g hf hg => exact hEvalCompat f g hf hg
   | single q n =>
     have h1 := hQ p m (σ q.1.1.2) K S (Option (Fin N × Fin N)) (fun o => o.elim v b) none
       (some q.1.1) (a q.1.1) hWitness (hab q.1.1) q.1.2 (Nat.lt_succ_iff.mp q.2)
-    have hFirst : v.coeff 0 ^ Finsupp.weight (fun q => σ q.1.1.2 * (q.1.2 + 1) * p ^ q.1.2)
+    have hCoeffPow : v.coeff 0 ^ Finsupp.weight (fun q => σ q.1.1.2 * (q.1.2 + 1) * p ^ q.1.2)
           (Finsupp.single q 1) * ev K _ a (monomial (Finsupp.single q 1) 1) ∈
         PeriodRepresentation.evalSpace p K (m + 1) (fun o : Option (Fin N × Fin N) => o.elim v b)
           ((Finsupp.weight (fun q => (1 + σ q.1.1.2 * q.1.2) * p ^ q.1.2)
@@ -70,13 +70,13 @@ private theorem cleared_monomial_mem_filtration (hQ : ClearedWittQuotientCoeffBo
     | zero => simpa using hBase4
     | succ n ih =>
       simp only [Finsupp.single_add]
-      exact hAdd2 _ _ ih hFirst
+      exact hEvalCompat _ _ ih hCoeffPow
 
 theorem cleared_monomial_bound_reduction : ClearedMonomialBoundReduction := by
   intro hQ p _ m N K S _ _ _ _ a b v σ J E hWitness hab hE
   obtain ⟨hmono, -, hmul, hgen, -⟩ :=
     PeriodRepresentation.weighted_span_laws p K (m + 1) (Option (Fin N × Fin N)) S (fun o => o.elim v b)
-  have hAux := cleared_monomial_mem_filtration hQ p m N K S a b v σ hWitness hab J
+  have hWeightBound := cleared_monomial_mem_filtration hQ p m N K S a b v σ hWitness hab J
   set W := Finsupp.weight (fun q : CoordIndex fun _ : Fin N × Fin N => m + 1 =>
     σ q.1.1.2 * (q.1.2 + 1) * p ^ q.1.2) J
   set D := Finsupp.weight (fun q : CoordIndex fun _ : Fin N × Fin N => m + 1 =>
@@ -90,7 +90,7 @@ theorem cleared_monomial_bound_reduction : ClearedMonomialBoundReduction := by
       ring
     rw [e]
     exact hgen none 0 (Nat.succ_pos m)
-  have hDBound3 : D ≤ P + W := by
+  have hDLeSum : D ≤ P + W := by
     simp only [D, P, W, Finsupp.weight_apply, ← Finsupp.sum_add]
     refine Finset.sum_le_sum fun q _ => ?_
     simp only [smul_eq_mul]
@@ -102,7 +102,7 @@ theorem cleared_monomial_bound_reduction : ClearedMonomialBoundReduction := by
   have hsplit : v.coeff 0 ^ E = v.coeff 0 ^ (E - W) * v.coeff 0 ^ W := by
     rw [← pow_add, Nat.sub_add_cancel hE]
   rw [hsplit, mul_assoc]
-  refine hmono ?_ (hmul _ _ _ _ (pow_mem_evaluatedFiltration2 p K (m + 1) _ h0 (E - W)) hAux)
+  refine hmono ?_ (hmul _ _ _ _ (pow_mem_evaluatedFiltration2 p K (m + 1) _ h0 (E - W)) hWeightBound)
   have hle : ((E - W : ℕ) : ℝ) + D ≤ ((E + P : ℕ) : ℝ) := by exact_mod_cast (by omega)
   calc ((E - W : ℕ) : ℝ) * (1 / p ^ m) + (D : ℝ) / p ^ m
         = (((E - W : ℕ) : ℝ) + D) / p ^ m := by ring

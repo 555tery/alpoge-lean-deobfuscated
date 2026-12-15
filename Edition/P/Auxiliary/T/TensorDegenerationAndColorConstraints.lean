@@ -23,12 +23,15 @@ theorem DegeneratesWith.tensorPow_eq_sum_localApply (A : ∀ v, X v → Y v → 
       (∀ j v, v ≠ o → ∀ a : X v → Y v → ℚ, (∀ x y, A v x y = Polynomial.C (a x y)) →
         ∀ x y, B j v x y = ∏ i, a (x i) (y i)) ∧
       ∀ S T, DegeneratesWith A e S T → scale2 n S = ∑ j, localApply (B j) (scale2 n T) := by
-  refine ⟨TensorDegeneration.indexWeight A, fun n => ⟨fun j v a b => (if v = o then (TensorDegeneration.lagrangeBasis j).coeff (e * n) else 1) *
+  refine ⟨TensorDegeneration.indexWeight A, fun n => ⟨fun j v a b => (if v =
+      o then (TensorDegeneration.lagrangeBasis j).coeff (e * n) else 1) *
     ∏ i, (A v (a i) (b i)).eval (TensorDegeneration.branchSpace j), fun j v hWitness a ha x y => ?_, fun S T h => funext fun x => ?_⟩⟩
   · simp only [ite_eq_right hWitness, ha, Polynomial.eval_C, one_mul]
-  · simp only [TensorDegeneration.tensor_pow_eq_interpolation_sum h n x, Finset.sum_apply, TensorDegeneration.local_apply_scale_one_factor]
+  · simp only [TensorDegeneration.tensor_pow_eq_interpolation_sum h n x, Finset.sum_apply,
+      TensorDegeneration.local_apply_scale_one_factor]
 
-theorem TensorValuation.val_le_of_degenerates_with {P : Type} (F : TensorValuation P) {A : ∀ v, X v → Y v → Polynomial ℚ} {e : ℕ} {S : (∀ v, X v) → ℚ}
+theorem TensorValuation.val_le_of_degenerates_with {P : Type} (F : TensorValuation P) {A : ∀ v, X v → Y v →
+    Polynomial ℚ} {e : ℕ} {S : (∀ v, X v) → ℚ}
     {T : (∀ v, Y v) → ℚ} (h : DegeneratesWith A e S T) (y : V → P) : F.val (mkLabeled S y) ≤ F.val (mkLabeled T y) := by
   rcases isEmpty_or_nonempty V with hV | ⟨⟨o⟩⟩
   · rw [F.preservesRelation2 S y fun u => hV.elim u, F.preservesRelation2 T y fun u => hV.elim u]
@@ -51,7 +54,8 @@ theorem exists_diagonalColor_degeneration [∀ v, DecidableEq (X v)] (M : ℕ) [
     ∃ (A : ∀ v, X v × Fin M → X v × Fin (2 * S.card * M + 1) → Polynomial ℚ) (e : ℕ),
       (∀ v ∉ insert q S, ∀ a b, A v a b = if b = (a.1, 0) then 1 else 0) ∧
       ∀ T : (∀ v, X v) → ℚ, (∀ x, T x ≠ 0 → ∀ u ∈ S, ∀ v ∈ S, c u (x u) = c v (x v)) →
-        DegeneratesWith A e (diagonalColorTensor S q c T) (tensor2 T (diagonalIndicator (A := Fin (2 * S.card * M + 1)) (insert q S))) := by
+        DegeneratesWith A e (diagonalColorTensor S q c T) (tensor2 T (diagonalIndicator (A :=
+            Fin (2 * S.card * M + 1)) (insert q S))) := by
   obtain ⟨s₀, hs⟩ := hS
   refine ⟨TensorDegeneration.extendedLocalWeight (insert q S) (TensorDegeneration.degenerationFactor _ ((S.erase s₀).card * M) q s₀ c),
     2 * M * ((S.erase s₀).card * M) + M ^ 2, fun v hWitness a b => ite_eq_right hWitness, fun T hT x i hi => ?_⟩
@@ -74,13 +78,15 @@ private theorem color_val_le_with_overhead {P : Type} (F : TensorValuation P) {M
   let e := Fintype.equivFin M
   obtain ⟨A, k, -, hA⟩ := exists_diagonalColor_degeneration (Fintype.card M) S hS q hq fun v a => e (c v a)
   have hMappedSpec := F.val_le_of_degenerates_with (hA T fun x hx u hu v hWitness => congrArg e (hc x hx u hu v hWitness)) y
-  have hres : RatRestricts (tensor2 (colorConstraintTensor S q c T) (diagonalIndicator (A := M) S)) (diagonalColorTensor S q (fun v a => e (c v a)) T) := by
+  have hres : RatRestricts (tensor2 (colorConstraintTensor S q c T) (diagonalIndicator (A :=
+      M) S)) (diagonalColorTensor S q (fun v a => e (c v a)) T) := by
     refine RatRestricts.sub' (fun v z => (z.1.1, e (if v = q then z.1.2 else z.2))) fun z => ?_
     have hu : (∀ u ∈ S, ∀ v ∈ S, (if u = q then (z u).1.2 else (z u).2) = if v = q then (z v).1.2 else (z v).2) ↔
         ∀ u ∈ S, ∀ v ∈ S, (z u).2 = (z v).2 :=
       forall₂_congr fun u hu => forall₂_congr fun v hWitness => by
         rw [ite_eq_right (ne_of_mem_of_not_mem hu hq), ite_eq_right (ne_of_mem_of_not_mem hWitness hq)]
-    simp only [tensor2, colorConstraintTensor, diagonalIndicator, diagonalColorTensor, e.apply_eq_iff_eq, ite_true, hu, ite_and, mul_ite, mul_one, mul_zero]
+    simp only [tensor2, colorConstraintTensor, diagonalIndicator, diagonalColorTensor, e.apply_eq_iff_eq,
+        ite_true, hu, ite_and, mul_ite, mul_one, mul_zero]
     split_ifs <;> rfl
   have h1 := F.upper_companion hres y
   have h2 := F.val_prod_le_add T (diagonalIndicator (A := Fin (2 * S.card * Fintype.card M + 1)) (insert q S)) y
@@ -123,7 +129,8 @@ private theorem color_val_le_of_notMem {P : Type} (F : TensorValuation P) {M : T
   rw [F.pow, Fintype.card_fun, Fintype.card_fin, Nat.cast_pow, Real.log_pow] at h1
   linarith
 
-theorem TensorValuation.val_colorConstraint_le {P : Type} (F : TensorValuation P) {M : Type} [Fintype M] [DecidableEq M] (T : (∀ v, X v) → ℚ)
+theorem TensorValuation.val_colorConstraint_le {P : Type} (F : TensorValuation P) {M : Type} [Fintype M]
+    [DecidableEq M] (T : (∀ v, X v) → ℚ)
     (y : V → P) (S : Finset V) (hS : S.Nonempty) (c : ∀ v, X v → M)
     (hc : ∀ x, T x ≠ 0 → ∀ u ∈ S, ∀ v ∈ S, c u (x u) = c v (x v)) (q : V) :
     F.val (mkLabeled (fun z : ∀ v, X v × M => if ∀ u ∈ S, c u (z u).1 = (z q).2 then T fun v => (z v).1 else 0) y)

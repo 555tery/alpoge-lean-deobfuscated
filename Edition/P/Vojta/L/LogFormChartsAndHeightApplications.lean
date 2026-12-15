@@ -17,16 +17,16 @@ def chartEval2 (P : Pair) (b : Fin (P.M + 1)) (p : MvPolynomial (Fin (P.M + 1)) 
   aeval (fun i => P.x i / P.x b) p
 
 structure PeriodRepresentation (P : Pair) (m k : ℕ) {N : ℕ} (f : Fin N → P.K) where
-  gradedRepresentative : ℕ
+  hPair6 : ℕ
   pairing_radical_bound : ℕ
-  chart2 : Fin gradedRepresentative → Fin (P.M + 1)
-  s : Fin gradedRepresentative → MvPolynomial (Fin (P.M + 1)) ℤ
-  r : Fin gradedRepresentative → MvPolynomial (Fin (P.M + 1)) ℤ
+  chart2 : Fin hPair6 → Fin (P.M + 1)
+  s : Fin hPair6 → MvPolynomial (Fin (P.M + 1)) ℤ
+  r : Fin hPair6 → MvPolynomial (Fin (P.M + 1)) ℤ
   den : ℕ
   den_pos : 0 < den
   partition : ∀ b, ∑ t with chart2 t = b, chartEval2 P b (r t * s t) = den
-  c : Fin gradedRepresentative → Fin N → Fin pairing_radical_bound → MvPolynomial (Fin (P.M + 1)) ℤ
-  u : Fin gradedRepresentative → Fin pairing_radical_bound → Fin m → Fin P.n → P.K
+  c : Fin hPair6 → Fin N → Fin pairing_radical_bound → MvPolynomial (Fin (P.M + 1)) ℤ
+  u : Fin hPair6 → Fin pairing_radical_bound → Fin m → Fin P.n → P.K
   expand : ∀ t i, chartEval2 P (chart2 t) (s t) * (f i / P.x (chart2 t) ^ k) =
     ∑ a, chartEval2 P (chart2 t) (c t i a) * ∏ l, P.logJacobian2 (u t a l)
   unit : ∀ t a l i, u t a l i ≠ 0 ∧ ∀ j, ∃ (n : ℕ) (p p' : MvPolynomial (Fin (P.M + 1)) ℤ),
@@ -40,11 +40,11 @@ def IsBadFinitePlace (P : Pair) {F : Type} [Field F] [NumberField F] (y : Fin (P
   ∀ j, ∃ b, w (aeval y (P.g j)) < w (y b) ^ P.deg j
 
 structure LocalChartBounds {F B ι κ μ : Type} [Field F] [NumberField F] {m : ℕ} (k R : ℕ) (y : κ → F) (x : μ → F)
-    (J : B → F) (U : B → ι → F) (badLocus : FinitePlace F → Prop) (archChart : Fin m → InfinitePlace F → B)
-    (hLoc2 : Fin m → FinitePlace F → B) : Prop where
-  infinite : ∀ (w : InfinitePlace F) i, w (y i) ≤ R * (⨆ b, w (x b)) ^ k * ∏ l, w (J (archChart l w))
-  finite : ∀ (w : FinitePlace F) i, w (R : F) * w (y i) ≤ (⨆ b, w (x b)) ^ k * ∏ l, w (J (hLoc2 l w))
-  unit : ∀ w : FinitePlace F, w (R : F) = 1 → ¬ badLocus w → ∀ l i, w (U (hLoc2 l w) i) = 1
+    (J : B → F) (U : B → ι → F) (badLocus : FinitePlace F → Prop) (infiniteIdx : Fin m → InfinitePlace F → B)
+    (finiteIdx : Fin m → FinitePlace F → B) : Prop where
+  infinite : ∀ (w : InfinitePlace F) i, w (y i) ≤ R * (⨆ b, w (x b)) ^ k * ∏ l, w (J (infiniteIdx l w))
+  finite : ∀ (w : FinitePlace F) i, w (R : F) * w (y i) ≤ (⨆ b, w (x b)) ^ k * ∏ l, w (J (finiteIdx l w))
+  unit : ∀ w : FinitePlace F, w (R : F) = 1 → ¬ badLocus w → ∀ l i, w (U (finiteIdx l w) i) = 1
 
 def PreservesHomogeneousRelations (P : Pair) {F : Type} [Field F] [CharZero F] (y : Fin (P.M + 1) → F) : Prop :=
   ∀ (e : ℕ) (p : MvPolynomial (Fin (P.M + 1)) ℚ), p.IsHomogeneous e → aeval P.x p = 0 → aeval y p = 0
@@ -57,15 +57,15 @@ def LocalBoundsFromChartCover : Prop := ∀ (P : Pair) (m k N : ℕ) (f : Fin N 
     (∀ a, P.logJacobian2 (u a) ≠ 0) ∧ ∀ (F : Type) [Field F] [NumberField F] (z : RationalPoint2 P.K F), (∀ g ∈ G, g ∈ z.A) →
       (fun i => z.val (f i)) ≠ 0 ∧ (∀ a, z.val (P.logJacobian2 (u a)) ≠ 0) ∧ (∀ a i, z.val (u a i) ≠ 0) ∧
       (∃ j, aeval (fun b => z.val (P.x b)) (P.g j) ≠ 0) ∧
-      ∃ (archChart : Fin m → InfinitePlace F → Fin n) (hLoc2 : Fin m → FinitePlace F → Fin n),
+      ∃ (infiniteIdx : Fin m → InfinitePlace F → Fin n) (finiteIdx : Fin m → FinitePlace F → Fin n),
         LocalChartBounds k R (fun i => z.val (f i)) (fun b => z.val (P.x b)) (fun a => z.val (P.logJacobian2 (u a)))
-          (fun a i => z.val (u a i)) (IsBadFinitePlace P fun b => z.val (P.x b)) archChart hLoc2
+          (fun a i => z.val (u a i)) (IsBadFinitePlace P fun b => z.val (P.x b)) infiniteIdx finiteIdx
 
 def HeightBoundFromLocalEstimates : Prop := ∀ (F B ι κ μ : Type) [Field F] [NumberField F] [Fintype B] [Fintype ι] [Fintype κ]
   [Fintype μ] (m k R : ℕ) (y : κ → F) (x : μ → F) (J : B → F) (U : B → ι → F) (badLocus : FinitePlace F → Prop)
-  (archChart : Fin m → InfinitePlace F → B) (hLoc2 : Fin m → FinitePlace F → B), 0 < R → y ≠ 0 → x ≠ 0 →
-  (∀ a, J a ≠ 0) → (∀ a i, U a i ≠ 0) → {w | badLocus w}.Finite → LocalChartBounds k R y x J U badLocus archChart hLoc2 →
-  logHeight y ≤ k * logHeight x + ∑ l, placeLogSum J U (archChart l) (hLoc2 l) + m * (∑ᶠ (w) (_ : badLocus w), logNorm2 w) +
+  (infiniteIdx : Fin m → InfinitePlace F → B) (finiteIdx : Fin m → FinitePlace F → B), 0 < R → y ≠ 0 → x ≠ 0 →
+  (∀ a, J a ≠ 0) → (∀ a i, U a i ≠ 0) → {w | badLocus w}.Finite → LocalChartBounds k R y x J U badLocus infiniteIdx finiteIdx →
+  logHeight y ≤ k * logHeight x + ∑ l, placeLogSum J U (infiniteIdx l) (finiteIdx l) + m * (∑ᶠ (w) (_ : badLocus w), logNorm2 w) +
     (m + 2) * finrank ℚ F * log R
 
 def TruncatedCountProperties : Prop := ∀ (P : Pair) (F : Type) [Field F] [NumberField F] (y : Fin (P.M + 1) → F),
@@ -103,7 +103,7 @@ structure ImportedModel {K : Type} [Field K] (P : Pair) (F : MvPolynomial (Fin (
   e : Fin (P.M + 1) → Fin (P.n + 2)
   γ : Fin (P.M + 1) → K
   aeval_sum_eq_zero_iff_coeffs_eq_zero : e 0 = 0
-  hCoordOrOne : ∀ b, P.x b = ι (γ b) * z (e b)
+  hXOneOrVar : ∀ b, P.x b = ι (γ b) * z (e b)
   jet_block_map_eq_top : ∀ i, ∃ b, e b = i
   algebra_map_mem_gen_of_primitive_element : ∀ b c, ι c ∈ P.chart2 b
   empty : ∀ j, P.g j = 1
@@ -122,8 +122,8 @@ def HypersurfaceResidueLogForms : Prop := ∀ (K : Type) [Field K] [NumberField 
 def NonDensityFromHypersurfaceModel : Prop := ExtensionOfHomogeneousPoints → SmoothHomogeneousPolynomialPrime → HypersurfaceModelExistence → HypersurfaceResidueLogForms → ConductorConsequence
 
 theorem height_consequences_of_chart_bounds (cover : LogFormChartCover) (bounds2 : LocalBoundsFromChartCover) (sum : HeightBoundFromLocalEstimates) (count : TruncatedCountProperties)
-    (forms2 : SpecializationFromChartEstimates) (error_bound_chain : HeightConsequencesFromSpecialization) : HeightToPairBoundStep ∧ AdditiveErrorToSharpBound :=
-  error_bound_chain count (forms2 cover bounds2 sum count)
+    (forms2 : SpecializationFromChartEstimates) (hCount7 : HeightConsequencesFromSpecialization) : HeightToPairBoundStep ∧ AdditiveErrorToSharpBound :=
+  hCount7 count (forms2 cover bounds2 sum count)
 
 theorem radical_reduction_of_pair (pair : RadicalInequalityPair) (glue : RadicalReductionFromPair) : CombinedConsequences := glue pair
 

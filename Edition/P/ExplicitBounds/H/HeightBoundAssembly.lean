@@ -87,7 +87,8 @@ private theorem div_le_mul_sub_quadratic {s b n c : ℕ} {J Y : ℝ} (hs : 0 < s
 
 variable {d : ℕ} {G : ℕ → ℕ} {countBound3 : ℕ → ℕ → ℕ} {F : Type} [Field F] [NumberField F] {x₀ : F}
 
-private theorem small_relation_or_height_estimate (hH : LeftCoordinateHeightBound G) (hS : SmallRelationOrFrameSpecialization G) (hW : FrameSpecializationEstimate d G countBound3)
+private theorem small_relation_or_height_estimate (hH : LeftCoordinateHeightBound G) (hS :
+    SmallRelationOrFrameSpecialization G) (hW : FrameSpecializationEstimate d G countBound3)
     (hP : FrameProductFormulaBound) (hF : OrbitValueFixedByAutomorphism) (hd : Module.finrank ℚ F = d) (h0 : x₀ ≠ 0) (h1 : x₀ ≠ 1)
     {X b s r m n : ℕ} (S₀ : SumProductState X b s r (charpolyCoefficients d x₀)) (hsr : s + r = d) (hs : 0 < s)
     (hX : 2 ≤ X) (hb : d ≤ b) (hG : b ≤ G b) (hn : 2 * (n + 2) ≤ b)
@@ -115,7 +116,8 @@ private theorem small_relation_or_height_estimate (hH : LeftCoordinateHeightBoun
       simp only [hβ, OrbitIndex.value2, valuation_pow_eq_one_iff _ _ d.factorial_ne_zero]
       exact (π q).forall_congr_right
         (q := fun a => (w q).valuation L ((H q a).base_proof ζ fun i => σ i x₀) = 1)
-    simp only [fun q => normalized_val_eq_neg_of_sq_mul_eq_one (w q) (q : Nat.Primes) (hph q), eps, log_norm_eq_neg_of_sq_mul_eq_one τ hBetaSpec,
+    simp only [fun q => normalized_val_eq_neg_of_sq_mul_eq_one (w q) (q : Nat.Primes) (hph q), eps,
+        log_norm_eq_neg_of_sq_mul_eq_one τ hBetaSpec,
       sub_neg_eq_add]
     exact (div_le_mul_sub_quadratic hs (by omega) hat.card (hn.trans hG) hY hIndexJ).trans hsum
 

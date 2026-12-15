@@ -9,7 +9,7 @@ import P.Vojta.U.UniformBoundsByFiniteSystemReindexing
 
 noncomputable section
 namespace ArithmeticCore.WeightedCopyFamily
-open WeightedHeightBounds StatementData NumberField Height MvPolynomial Module V V.CenteredGaussianCombinations
+open HeightFunctions StatementData NumberField Height MvPolynomial Module V V.CenteredGaussianCombinations
 
 open Classical in
 private theorem system_bound_of_equiv {S T : System} (sigmaAux : S.σ ≃ T.σ) (indexMap : S.ν ≃ T.ν)
@@ -143,7 +143,7 @@ private theorem system_bound_of_equiv {S T : System} (sigmaAux : S.σ ≃ T.σ) 
         simp only [hb]
     have hUniform2 : ∀ b (hb : b ∈ Set.range S.β), blockLogHeight T.β x' (eB ⟨b, hb⟩) = blockLogHeight S.β x b := by
       intro b hb
-      unfold WeightedHeightBounds.blockLogHeight
+      unfold HeightFunctions.blockLogHeight
       let K : {l // S.β l = b} ≃ {l // T.β l = eB ⟨b, hb⟩} :=
         E.subtypeEquiv fun l => by rw [hβ, eB.apply_eq_iff_eq, Subtype.mk.injEq]
       rw [← logHeight_comp_equiv K]
@@ -216,7 +216,7 @@ theorem uniform_bound_of_system_bounds : weightedBoundFromStageBounds := by
     { σ := σ, ν := ν, B := L, β := β, ρ := ρ
       homogeneous := fun i => by
         have hs := hUpper i
-        unfold WeightedHeightBounds.Small2 at hs
+        unfold HeightFunctions.Small2 at hs
         exact hs.1 }
   obtain ⟨sigmaAux⟩ : Nonempty (σ ≃ Fin (Fintype.card σ)) := ⟨Fintype.equivFin σ⟩
   obtain ⟨indexMap⟩ : Nonempty (ν ≃ Fin (Fintype.card ν)) := ⟨Fintype.equivFin ν⟩
@@ -232,7 +232,7 @@ theorem uniform_bound_of_system_bounds : weightedBoundFromStageBounds := by
   have hp : (β', ρ') ∈ smallSystemData n _ _ _ := by
     rw [smallSystemData, Set.mem_ofPred_eq]
     intro i
-    show WeightedHeightBounds.Small2 β' n (ρ' i)
+    show HeightFunctions.Small2 β' n (ρ' i)
     rw [hRhoBound2 i]
     refine small_rename_of_weight_map _ (restrictWeights (Set.range β) eB) (fun l => ?_) (hUpper (indexMap.symm i))
     have hb : β' (Equiv.sumCongr sigmaAux indexMap l) = eB ⟨β l, Set.mem_range_self l⟩ := by

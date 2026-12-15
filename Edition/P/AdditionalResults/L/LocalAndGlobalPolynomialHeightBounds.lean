@@ -201,7 +201,7 @@ theorem mulHeight_le_of_local_bounds4 (K : Type) [Field K] [NumberField K] (ι :
           rw [finprod_mul_distrib hg1 hg2, hP2, ← finprod_pow hfm k]
   have hF0 : 0 ≤ ∏ᶠ v : FinitePlace K, (⨆ o, v (prependOne y o)) :=
     finprod_nonneg (fun v => (zero_le_one).trans (one_le_iSup_prependOne (fun z => v z) (map_one v) y))
-  have hCNonneg : 0 ≤ c ^ d * (∏ v : InfinitePlace K, max (v l) 1 ^ v.mult) ^ k := by
+  have hProdNonneg23 : 0 ≤ c ^ d * (∏ v : InfinitePlace K, max (v l) 1 ^ v.mult) ^ k := by
     have : 0 ≤ ∏ v : InfinitePlace K, max (v l) 1 ^ v.mult :=
       Finset.prod_nonneg (fun v _ => pow_nonneg ((zero_le_one).trans (le_max_right _ _)) _)
     have hc0 : 0 ≤ c := by linarith
@@ -209,7 +209,7 @@ theorem mulHeight_le_of_local_bounds4 (K : Type) [Field K] [NumberField K] (ι :
   calc (∏ v : InfinitePlace K, (⨆ o, v (prependOne y o)) ^ v.mult) * ∏ᶠ v : FinitePlace K, (⨆ o, v (prependOne y o))
       ≤ (c ^ d * (∏ v : InfinitePlace K, max (v l) 1 ^ v.mult) ^ k) *
           ((∏ᶠ v : FinitePlace K, max (v l) 1) ^ k * (n : ℝ) ^ (d * m)) :=
-        mul_le_mul hA hB hF0 hCNonneg
+        mul_le_mul hA hB hF0 hProdNonneg23
     _ = _ := by ring
 
 end
@@ -245,7 +245,7 @@ noncomputable section
 
 variable {K : Type} [Field K]
 
-lemma stein_error_single (w : AbsoluteValue K ℝ) {ι : Type} (ξ : ι → K) (M : ℝ) (h1 : 1 ≤ M)
+lemma abs_monomial_le (w : AbsoluteValue K ℝ) {ι : Type} (ξ : ι → K) (M : ℝ) (h1 : 1 ≤ M)
     (hle : ∀ i, w (ξ i) ≤ M) (G : MvPolynomial ι ℤ) (s : ι →₀ ℕ) (hs : s ∈ G.support) :
     w (∏ i ∈ s.support, ξ i ^ s i) ≤ M ^ G.totalDegree := by
   rw [map_prod]
@@ -267,7 +267,7 @@ lemma aeval_abs_le_coeffNorm_mul_pow (w : AbsoluteValue K ℝ) (hw : ∀ z : ℤ
         apply Finset.sum_le_sum
         intro d hd
         rw [map_mul, eq_intCast]
-        exact mul_le_mul (hw _) (stein_error_single w ξ M h1 hle G d hd) (w.nonneg _) (abs_nonneg _)
+        exact mul_le_mul (hw _) (abs_monomial_le w ξ M h1 hle G d hd) (w.nonneg _) (abs_nonneg _)
     _ = (mvPolynomialCoeffNorm G : ℝ) * M ^ G.totalDegree := by
         rw [← Finset.sum_mul, mvPolynomialCoeffNorm, Nat.cast_sum]
         congr 1
@@ -284,7 +284,7 @@ lemma aeval_nonarchimedean_le_pow (w : AbsoluteValue K ℝ) (hna : IsNonarchimed
   refine Real.iSup_le (fun d => ?_) (pow_nonneg (zero_le_one.trans h1) _)
   rw [map_mul, eq_intCast]
   calc _ ≤ 1 * M ^ G.totalDegree :=
-        mul_le_mul (hw _) (stein_error_single w ξ M h1 hle G d d.2) (w.nonneg _) zero_le_one
+        mul_le_mul (hw _) (abs_monomial_le w ξ M h1 hle G d d.2) (w.nonneg _) zero_le_one
     _ = _ := one_mul _
 
 lemma one_le_mvPolynomialCoeffNorm {ι : Type} (G : MvPolynomial ι ℤ) (hG : G ≠ 0) : (1 : ℝ) ≤ mvPolynomialCoeffNorm G := by
@@ -339,7 +339,7 @@ theorem mulHeight_aeval_le2 (K : Type) [Field K] [NumberField K] (ι : Type) [Fi
       _ = _ := (finprod_pow (hasFiniteMulSupport_iSup_prependOne ξ) D).symm
   have hF0 : 0 ≤ ∏ᶠ v : FinitePlace K, max (v (MvPolynomial.aeval ξ G)) 1 :=
     finprod_nonneg (fun v => (zero_le_one).trans (le_max_right _ _))
-  have hCNonneg : 0 ≤ (mvPolynomialCoeffNorm G : ℝ) ^ d * (∏ v : InfinitePlace K, (⨆ o, v (prependOne ξ o)) ^ v.mult) ^ D := by
+  have hProdNonneg23 : 0 ≤ (mvPolynomialCoeffNorm G : ℝ) ^ d * (∏ v : InfinitePlace K, (⨆ o, v (prependOne ξ o)) ^ v.mult) ^ D := by
     have : 0 ≤ ∏ v : InfinitePlace K, (⨆ o, v (prependOne ξ o)) ^ v.mult :=
       Finset.prod_nonneg (fun v _ =>
         pow_nonneg ((zero_le_one).trans (one_le_iSup_prependOne (fun z => v z) (map_one v) ξ)) _)
@@ -348,7 +348,7 @@ theorem mulHeight_aeval_le2 (K : Type) [Field K] [NumberField K] (ι : Type) [Fi
         ∏ᶠ v : FinitePlace K, max (v (MvPolynomial.aeval ξ G)) 1
       ≤ ((mvPolynomialCoeffNorm G : ℝ) ^ d * (∏ v : InfinitePlace K, (⨆ o, v (prependOne ξ o)) ^ v.mult) ^ D) *
           (∏ᶠ v : FinitePlace K, (⨆ o, v (prependOne ξ o))) ^ D :=
-        mul_le_mul hA hB hF0 hCNonneg
+        mul_le_mul hA hB hF0 hProdNonneg23
     _ = _ := by ring
 
 end
@@ -445,7 +445,7 @@ lemma root_nonarchimedean_le_inv_leading (w : AbsoluteValue K ℝ) (hna : IsNona
           mul_le_mul_of_nonneg_left h3 (inv_nonneg.mpr ha.le)
       _ = _ := mul_one _
 
-lemma natDegree_pos_of_root {R : Type} [Field R] [CharZero R] (G : ℤ[X]) (x : R) (hG : G ≠ 0)
+lemma one_le_natDegree {R : Type} [Field R] [CharZero R] (G : ℤ[X]) (x : R) (hG : G ≠ 0)
     (hx : aeval x G = 0) : 1 ≤ G.natDegree := by
   by_contra h
   have h0 : G.natDegree = 0 := by omega
@@ -468,7 +468,7 @@ theorem mulHeight_root_le_coeffNorm_pow (K : Type) [Field K] [NumberField K] (G 
     (hα : aeval α G = 0) : mulHeight₁ α ≤ (polynomialCoeffNorm2 G : ℝ) ^ Module.finrank ℚ K := by
   set d := Module.finrank ℚ K with hd
   obtain ⟨m, hm⟩ : ∃ m, G.natDegree = m + 1 := ⟨G.natDegree - 1, by
-    have := natDegree_pos_of_root G α hG hα
+    have := one_le_natDegree G α hG hα
     omega⟩
   have ha : G.coeff (m + 1) ≠ 0 := by
     rw [← hm]
@@ -541,7 +541,7 @@ theorem polynomial_root_height_bound : CyclicIsogenyBounds.G.PolynomialRootHeigh
     · rw [Polynomial.aeval_map_algebraMap]
       exact hl
   have hint : IsIntegral ℚ l := halg.isIntegral
-  have hPolynomialBound := HeightEstimates12.natDegree_pos_of_root G l hG hl
+  have hPolynomialBound := HeightEstimates12.one_le_natDegree G l hG hl
   have hLogDeg : 0 ≤ Real.log (G.natDegree : ℝ) :=
     Real.log_nonneg (by exact_mod_cast hPolynomialBound)
   have : FiniteDimensional ℚ ℚ⟮l⟯ := IntermediateField.adjoin.finiteDimensional hint

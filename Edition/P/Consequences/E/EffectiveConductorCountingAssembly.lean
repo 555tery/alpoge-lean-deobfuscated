@@ -127,7 +127,8 @@ theorem large_prime_series_and_moment : LargePrimeEulerFactorBounds :=
       (scaled_disc_density_of_unit_density sum_periodic_rectangle (singular_density_mod_prime_pow sum_periodic_rectangle)))
     local_weight_series_spec
 
-theorem small_prime_coefficient_bounds : SmallPrimeCoefficientBounds := small_prime_coefficients_of_density small_prime_primitive_density_bound
+theorem small_prime_coefficient_bounds : SmallPrimeCoefficientBounds :=
+    small_prime_coefficients_of_density small_prime_primitive_density_bound
 
 theorem small_prime_series_and_moment : SmallPrimeEulerFactorBounds := small_prime_series_of_coefficients small_prime_coefficient_bounds
 

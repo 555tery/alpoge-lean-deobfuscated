@@ -10,11 +10,11 @@ import P.Vojta.S.SpecializationOfClearedAuxiliaryRelations
 import P.NumberFields.B.BalancedAlgebraicIntegerFactorization
 
 noncomputable section
-namespace ArithmeticCore.NumberFields.PeriodBounds.ExplicitInequalities2.ClearedSubstitutionBounds
+namespace ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2.ClearedSubstitutionBounds
 open MvPolynomial NumberField Module ArithmeticCore.V
 open ArithmeticCore.V.QuotientClosure (specialize)
 open ArithmeticCore.V.Vojta (Bounded2)
-open ArithmeticCore.V.Vojta.TransferCertificate.ClearedMonomialBounds (bounded_X bounded_sub bounded_monomial_one2)
+open ArithmeticCore.V.Vojta.TransferCertificate.FixedDegree4 (bounded_X bounded_sub bounded_monomial_one2)
 open ArithmeticCore.V.Vojta.Size2.MonicRootAddMulBound (bounded_add2 bounded_mul26 bounded_mono92)
 open ArithmeticCore.V.Vojta.ExplicitBoundsAndTwoVarietyInputs.HomogeneousHypersurfaceHeightBound (bounded_rename22)
 open ArithmeticCore.V.QuotientClosure.AuxiliaryPolynomials2 (specialize_rename specialize_rename_inr)
@@ -40,17 +40,17 @@ theorem eval_cleared_monomial {R : Type} [CommRing R] (den : MvPolynomial (γ �
     fun v => by simp [specialize]
   have hsub : ∀ P Q : MvPolynomial (γ ⊕ AuxiliaryRelationVar α β μ) ℤ, specialize c (P - Q) = specialize c P - specialize c Q :=
     fun P Q => map_sub _ P Q
-  have hAdd2 : ∀ P Q : MvPolynomial (γ ⊕ AuxiliaryRelationVar α β μ) ℤ, specialize c (P + Q) = specialize c P + specialize c Q :=
+  have hSpecializeAdd : ∀ P Q : MvPolynomial (γ ⊕ AuxiliaryRelationVar α β μ) ℤ, specialize c (P + Q) = specialize c P + specialize c Q :=
     fun P Q => map_add _ P Q
   have hmul : ∀ P Q : MvPolynomial (γ ⊕ AuxiliaryRelationVar α β μ) ℤ, specialize c (P * Q) = specialize c P * specialize c Q :=
     fun P Q => map_mul _ P Q
-  have hPowBound8 : ∀ (P : MvPolynomial (γ ⊕ AuxiliaryRelationVar α β μ) ℤ) (m : ℕ), specialize c (P ^ m) = specialize c P ^ m :=
+  have hSpecializePow : ∀ (P : MvPolynomial (γ ⊕ AuxiliaryRelationVar α β μ) ℤ) (m : ℕ), specialize c (P ^ m) = specialize c P ^ m :=
     fun P m => map_pow _ P m
-  have hBase4 : specialize c (1 : MvPolynomial (γ ⊕ AuxiliaryRelationVar α β μ) ℤ) = 1 := map_one _
+  have hSpecializeOne : specialize c (1 : MvPolynomial (γ ⊕ AuxiliaryRelationVar α β μ) ℤ) = 1 := map_one _
   rcases q with l | _ | ⟨b, i⟩
   · simp only [clearedMonomial, clearedSubstitution, hsub, hmul, hX, specialize_rename]
-  · simp only [clearedMonomial, clearedSubstitution, hsub, hAdd2, hmul, hPowBound8, hBase4, hX, specialize_rename]
-  · simp only [clearedMonomial, clearedSubstitution, hsub, hAdd2, hmul, hX]
+  · simp only [clearedMonomial, clearedSubstitution, hsub, hSpecializeAdd, hmul, hSpecializePow, hSpecializeOne, hX, specialize_rename]
+  · simp only [clearedMonomial, clearedSubstitution, hsub, hSpecializeAdd, hmul, hX]
     rw [show (Sum.inr ∘ Sum.inl ∘ Sum.inl ∘ e : σ → γ ⊕ AuxiliaryRelationVar α β μ) = Sum.inr ∘ (Sum.inl ∘ Sum.inl ∘ e) from rfl,
       specialize_rename_inr]
     simp
@@ -69,9 +69,9 @@ theorem bounded_pow {τ : Type} {g : ℕ} {P : MvPolynomial τ ℤ} (hP : Bounde
 
 theorem specialize_den_num_relation (den : MvPolynomial (γ ⊕ α) ℤ) (num : β → MvPolynomial (γ ⊕ α) ℤ) (e : σ → α)
     (E : ℕ) (mon : μ → σ →₀ ℕ) {g : ℕ} (hg : 1 ≤ g) (hden : Bounded2 g den) (hnum : ∀ l, Bounded2 g (num l))
-    (hE : E ≤ g) (hMon : ∀ i, (mon i).degree ≤ g) (q : β ⊕ Unit ⊕ μ × μ) :
+    (hE : E ≤ g) (hMonDeg : ∀ i, (mon i).degree ≤ g) (q : β ⊕ Unit ⊕ μ × μ) :
     Bounded2 (g * g + g + 4) (clearedMonomial den num e E mon q) := by
-  have hTowerLe : g * E ≤ g * g := Nat.mul_le_mul_left g hE
+  have hMulELeMulG : g * E ≤ g * g := Nat.mul_le_mul_left g hE
   rcases q with l | _ | ⟨b, i⟩
   · simp only [clearedMonomial]
     exact bounded_mono92 (by omega) (bounded_sub (bounded_mul26 (bounded_rename22 _ hden) (bounded_X _))
@@ -86,7 +86,7 @@ theorem specialize_den_num_relation (den : MvPolynomial (γ ⊕ α) ℤ) (num : 
       (bounded_rename22 (Sum.inr ∘ Sum.inl ∘ Sum.inl ∘ e) (bounded_monomial_one2 (mon i)))
     have h2 := bounded_mul26 (bounded_X (Sum.inr (Sum.inr (Sum.inl 2)) : γ ⊕ AuxiliaryRelationVar α β μ))
       (bounded_X (Sum.inr (Sum.inr (Sum.inr (Sum.inr (b, i, false)))) : γ ⊕ AuxiliaryRelationVar α β μ))
-    have h3 := bounded_add2 (bounded_mono92 (by have := hMon i; omega : 1 + (mon i).degree ≤ g + 1) h1)
+    have h3 := bounded_add2 (bounded_mono92 (by have := hMonDeg i; omega : 1 + (mon i).degree ≤ g + 1) h1)
       (bounded_mono92 (by omega : 1 + 1 ≤ g + 1) h2)
     exact bounded_mono92 (by nlinarith) (bounded_sub (bounded_mono92 (by omega : 1 ≤ g + 1 + 1) (bounded_X _)) h3)
 
@@ -114,4 +114,4 @@ theorem coeff_zero_ne_zero_of_is_unit3 {p : ℕ} [Fact p.Prime] {x : ResidueClos
   have h := hx.map WittVector.constantCoeff
   exact h.ne_zero
 
-end ArithmeticCore.NumberFields.PeriodBounds.ExplicitInequalities2.ClearedSubstitutionBounds
+end ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2.ClearedSubstitutionBounds

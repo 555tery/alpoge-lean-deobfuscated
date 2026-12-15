@@ -13,7 +13,7 @@ noncomputable section
 namespace ArithmeticCore.G
 open AuxiliaryTheory
 open AuxiliaryTheory.CoordinateModels (InfiniteDepthScaling)
-open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (GaussianFiltrationData AffineWeightedSystem Orthogonal2 AsympMonotone WittLiftWithBasis coordLevel four_point_height_bound ratIndicator uniform_rel_eval_approx exists_scaled_parameters eventually_nonempty_geometric_lift
+open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (GaussianFiltrationData AffineWeightedSystem Orthogonal2 AsympMonotone WittLiftWithBasis coordLevel coordinatesOverSlots ratIndicator uniform_rel_eval_approx exists_scaled_parameters eventually_nonempty_geometric_lift
   nonempty_witt_lift_of_degree_cutoff atomCount)
 
 structure ScaleEvalCompatibility : Prop where
@@ -33,8 +33,8 @@ structure ScaleEvalCompatibility : Prop where
     {P : Orthogonal2}, Nonempty (SignedDigitExpansion dep) → P.A = s.A * σ → P.N = s.N * σ → P.Δ = s.ε * P.N →
     ∀ (z : ι → ZMod (p ^ n)) (T : Finset ι) (θ : ℝ),
       (InfiniteDepthScaling.S dep s (.t z T θ)).eval (stageSubspace ζ E σ) =
-        d.interp.M P ⊓ d.interp.Y (fun β => ((z β.1.1).val : ℤ)) (ratIndicator (four_point_height_bound dep T)) 0
-          ((four_point_height_bound dep T).card * P.A - θ * P.N) ⊔ d.interp.CoordPolynomial P
+        d.interp.M P ⊓ d.interp.Y (fun β => ((z β.1.1).val : ℤ)) (ratIndicator (coordinatesOverSlots dep T)) 0
+          ((coordinatesOverSlots dep T).card * P.A - θ * P.N) ⊔ d.interp.CoordPolynomial P
   eval_weight_constraint : ∀ {ι : Type} [Fintype ι] [DecidableEq ι] {dep : ι → ℕ} {p : ℕ} [Fact p.Prime]
     [NeZero p] {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ} {ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination W n} {κ : ℝ}
     {E : IsPlaneNorm dep → PrimeCoordinates.SampleDomain → ZMod (p ^ n)} (d : GaussianFiltrationData ζ κ (coordLevel dep) E) {σ : ℝ} {s : InfiniteDepthScaling}

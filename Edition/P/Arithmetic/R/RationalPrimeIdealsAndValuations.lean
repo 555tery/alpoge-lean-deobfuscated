@@ -34,12 +34,12 @@ theorem intCast_mem_iff_absNorm_dvd (I : Ideal (𝓞 ℚ)) (n : ℤ) :
 
 theorem prime_absNorm_heightOne (v : HeightOneSpectrum (𝓞 ℚ)) : (Ideal.absNorm v.asIdeal).Prime := by
   haveI := v.isPrime
-  have hIndexJ : (v.asIdeal.map ratIntegersEquivInt).IsPrime := Ideal.map_isPrime_of_equiv ratIntegersEquivInt
-  rw [← span_absNorm_eq_map] at hIndexJ
+  have hMapPrime : (v.asIdeal.map ratIntegersEquivInt).IsPrime := Ideal.map_isPrime_of_equiv ratIntegersEquivInt
+  rw [← span_absNorm_eq_map] at hMapPrime
   have h0 : ((Ideal.absNorm v.asIdeal : ℕ) : ℤ) ≠ 0 := by
     rw [Nat.cast_ne_zero, Ne, Ideal.absNorm_eq_zero_iff]
     exact v.ne_bot
-  exact Nat.prime_iff_prime_int.2 ((Ideal.span_singleton_prime h0).1 hIndexJ)
+  exact Nat.prime_iff_prime_int.2 ((Ideal.span_singleton_prime h0).1 hMapPrime)
 
 theorem prime_norm_and_valuation_ne_one_iff : PrimeNormValuationCriterion := by
   intro v

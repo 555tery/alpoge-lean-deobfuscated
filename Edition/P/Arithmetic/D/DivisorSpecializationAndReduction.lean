@@ -18,18 +18,18 @@ open coordinateData.V FunctionFields IntermediateField Module Polynomial
 
 namespace FrobeniusPointReduction
 
-variable {k L hFirstCoord2 ExtendedLabel : Type} [Field k] [Field L] [Algebra k L] [Field hFirstCoord2] [Field ExtendedLabel] [Algebra hFirstCoord2 ExtendedLabel]
-  {R : FrobeniusPointReduction k L hFirstCoord2 ExtendedLabel}
-variable [IsAlgClosed k] [hasGraphSizeBound k L] [IsAlgClosed hFirstCoord2] [hasGraphSizeBound hFirstCoord2 ExtendedLabel]
+variable {k L residueField6 boundedField : Type} [Field k] [Field L] [Algebra k L] [Field residueField6] [Field boundedField] [Algebra residueField6 boundedField]
+  {R : FrobeniusPointReduction k L residueField6 boundedField}
+variable [IsAlgClosed k] [hasGraphSizeBound k L] [IsAlgClosed residueField6] [hasGraphSizeBound residueField6 boundedField]
 
-variable {sp : Place2 k L → Place2 hFirstCoord2 ExtendedLabel}
+variable {sp : Place2 k L → Place2 residueField6 boundedField}
 
-omit [IsAlgClosed k] [hasGraphSizeBound k L] [IsAlgClosed hFirstCoord2] [hasGraphSizeBound hFirstCoord2 ExtendedLabel] in
-theorem degree_map_domain2 (sp : Place2 k L → Place2 hFirstCoord2 ExtendedLabel) (D : Divisor3 k L) : (D.mapDomain sp).degree = D.degree :=
+omit [IsAlgClosed k] [hasGraphSizeBound k L] [IsAlgClosed residueField6] [hasGraphSizeBound residueField6 boundedField] in
+theorem degree_map_domain2 (sp : Place2 k L → Place2 residueField6 boundedField) (D : Divisor3 k L) : (D.mapDomain sp).degree = D.degree :=
   Finsupp.degree_mapDomain sp D
 
-omit [IsAlgClosed k] [hasGraphSizeBound k L] [IsAlgClosed hFirstCoord2] [hasGraphSizeBound hFirstCoord2 ExtendedLabel] in
-theorem map_domain_nonneg_and_coeff_le (sp : Place2 k L → Place2 hFirstCoord2 ExtendedLabel) {D : Divisor3 k L} (hD : 0 ≤ D) (P : Place2 k L) :
+omit [IsAlgClosed k] [hasGraphSizeBound k L] [IsAlgClosed residueField6] [hasGraphSizeBound residueField6 boundedField] in
+theorem map_domain_nonneg_and_coeff_le (sp : Place2 k L → Place2 residueField6 boundedField) {D : Divisor3 k L} (hD : 0 ≤ D) (P : Place2 k L) :
     0 ≤ D.mapDomain sp ∧ D P ≤ D.mapDomain sp (sp P) := by
   classical
   refine ⟨Finsupp.mapDomain_nonneg hD, ?_⟩
@@ -46,8 +46,8 @@ theorem map_domain_nonneg_and_coeff_le (sp : Place2 k L → Place2 hFirstCoord2 
   omega
 
 theorem preservesStageValues.principal_divisor_reduce_eq (homogeneous_eq_span_variable_pow : R.preservesStageValues sp) {f : L} (hf : R.valuation4 f = 1) :
-    principalDivisorOfFunction hFirstCoord2 (R.localBallFamily f) = (principalDivisorOfFunction k f).mapDomain sp := by
-  have hfb : R.localBallFamily f ≠ 0 := reduce_ne_zero_iff_valuation_eq_one.2 hf
+    principalDivisorOfFunction residueField6 (R.residueMap8 f) = (principalDivisorOfFunction k f).mapDomain sp := by
+  have hfb : R.residueMap8 f ≠ 0 := reduce_ne_zero_iff_valuation_eq_one.2 hf
   have hfNe : f ≠ 0 := by
     rintro rfl
     exact hfb reduce_zero2
@@ -56,14 +56,14 @@ theorem preservesStageValues.principal_divisor_reduce_eq (homogeneous_eq_span_va
   have hn : Finsupp.mapDomain sp (-principalDivisorOfFunction k f) = -Finsupp.mapDomain sp (principalDivisorOfFunction k f) :=
     map_neg (Finsupp.mapDomain.addMonoidHom sp) _
   rw [hn] at hle
-  have e := divisor_eq_of_le_of_degree_ge (D := -principalDivisorOfFunction hFirstCoord2 (R.localBallFamily f)) (E := -(principalDivisorOfFunction k f).mapDomain sp)
+  have e := divisor_eq_of_le_of_degree_ge (D := -principalDivisorOfFunction residueField6 (R.residueMap8 f)) (E := -(principalDivisorOfFunction k f).mapDomain sp)
     (by rw [← sub_nonneg, sub_neg_eq_add]; simpa [add_comm] using hle)
     (by rw [map_neg, map_neg, degree_map_domain2, degree_principal_divisor, degree_principal_divisor])
   exact neg_inj.1 e
 
 theorem preservesStageValues.pole_divisor_reduce_eq (homogeneous_eq_span_variable_pow : R.preservesStageValues sp) {t : L} (ht : R.IsGoodReductionParameter t) :
-    (principalDivisorOfFunction hFirstCoord2 (R.localBallFamily t))⁻ = (principalDivisorOfFunction k t)⁻.mapDomain sp := by
-  have htBound5 : R.localBallFamily t ≠ 0 := fun e => ht.transcendental (e ▸ isAlgebraic_zero)
+    (principalDivisorOfFunction residueField6 (R.residueMap8 t))⁻ = (principalDivisorOfFunction k t)⁻.mapDomain sp := by
+  have htBound5 : R.residueMap8 t ≠ 0 := fun e => ht.transcendental (e ▸ isAlgebraic_zero)
   have hle := (mem_riemann_roch_iff_effective htBound5).1 (homogeneous_eq_span_variable_pow _ t (mem_riemannRoch_pole_divisor t))
   refine divisor_eq_of_le_of_degree_ge ?_ (by rw [degree_map_domain2, ht.pole_degree_eq])
   rw [negPart_def]
@@ -74,9 +74,9 @@ theorem preservesStageValues.pole_divisor_reduce_eq (homogeneous_eq_span_variabl
 theorem IsGoodReduction.riemann_roch_dim_map_domain_eq (h : R.IsGoodReduction) {D : Divisor3 k L}
     (hD : 2 * (genus2 k L : ℤ) - 1 ≤ D.degree) : divisorSpaceDimension (D.mapDomain sp) = divisorSpaceDimension D := by
   have e₁ := riemann_roch_eq_of_degree_ge hD
-  have e₂ := riemann_roch_eq_of_degree_ge (k := hFirstCoord2) (L := ExtendedLabel) (D := D.mapDomain sp)
-    (by rw [degree_map_domain2, ← h.genus_eq_sum_basis_degrees_sub_one]; exact hD)
-  rw [degree_map_domain2, ← h.genus_eq_sum_basis_degrees_sub_one] at e₂
+  have e₂ := riemann_roch_eq_of_degree_ge (k := residueField6) (L := boundedField) (D := D.mapDomain sp)
+    (by rw [degree_map_domain2, ← h.genusEq]; exact hD)
+  rw [degree_map_domain2, ← h.genusEq] at e₂
   omega
 
 theorem preservesStageValues.reduced_riemann_roch_eq (homogeneous_eq_span_variable_pow : R.preservesStageValues sp) (h : R.IsGoodReduction) {D : Divisor3 k L}
@@ -85,8 +85,8 @@ theorem preservesStageValues.reduced_riemann_roch_eq (homogeneous_eq_span_variab
   exact ht.reduced_submodule_eq_of_finrank_le (fun f hf => homogeneous_eq_span_variable_pow D f hf) (h.riemann_roch_dim_map_domain_eq hD).le
 
 theorem preservesStageValues.order_eq_of_reduced_order_eq (homogeneous_eq_span_variable_pow : R.preservesStageValues sp) {D : Divisor3 k L} {s : L}
-    (hs : s ∈ combinedStageValue D) (h0 : R.localBallFamily s ≠ 0) {P : Place2 k L}
-    (hP : (sp P).ord2 (R.localBallFamily s) = -D.mapDomain sp (sp P)) : P.ord2 s = -D P := by
+    (hs : s ∈ combinedStageValue D) (h0 : R.residueMap8 s ≠ 0) {P : Place2 k L}
+    (hP : (sp P).ord2 (R.residueMap8 s) = -D.mapDomain sp (sp P)) : P.ord2 s = -D P := by
   have hWitness : R.valuation4 s = 1 := reduce_ne_zero_iff_valuation_eq_one.1 h0
   have hs0 : s ≠ 0 := by
     rintro rfl
@@ -98,8 +98,8 @@ theorem preservesStageValues.order_eq_of_reduced_order_eq (homogeneous_eq_span_v
   have lo := (mem_riemann_roch_iff_neg_le_order hs0).1 hs P
   omega
 
-theorem good_parameter_of_pole_degree_le {x : L} (hx : Transcendental hFirstCoord2 (R.localBallFamily x)) {D : Divisor3 k L} (hD : 0 ≤ D)
-    (hm : x ∈ combinedStageValue D) (hd : D.degree ≤ (principalDivisorOfFunction hFirstCoord2 (R.localBallFamily x))⁻.degree) : R.IsGoodReductionParameter x := by
+theorem good_parameter_of_pole_degree_le {x : L} (hx : Transcendental residueField6 (R.residueMap8 x)) {D : Divisor3 k L} (hD : 0 ≤ D)
+    (hm : x ∈ combinedStageValue D) (hd : D.degree ≤ (principalDivisorOfFunction residueField6 (R.residueMap8 x))⁻.degree) : R.IsGoodReductionParameter x := by
   have hWitness := valuation_eq_one_of_transcendental hx
   have hxk : Transcendental k x := transcendental_of_residue_transcendental hx
   have hx0 : x ≠ 0 := fun e => hxk (e ▸ isAlgebraic_zero)

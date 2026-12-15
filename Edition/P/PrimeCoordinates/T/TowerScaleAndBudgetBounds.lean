@@ -32,8 +32,11 @@ theorem eventually_scaled_bound_le_exception (c : ℕ) : ∀ᶠ s : Sc in scaleF
   filter_upwards [eventually_entropy_error_le c, eventually_le_J 0] with s h h0
   exact h _ _ (by positivity) le_rfl le_rfl
 
-theorem eventually_good_prime_parameters (n : ℕ) {C₀ : ℕ} (h₀ : 10 ≤ C₀) : ∀ᶠ s : Sc in scaleFilter, ∀ p : PowerOfTwoConstraints C₀ s.J, ParameterSet s n C₀ p.1 := by
-  filter_upwards [eventually_le_J 10, eventually_scale_pos, eventually_le_log (n + 1), eventually_mul_log_pow_le_lambda 1 2, eventually_scaled_bound_le_exception 3, eventually_le_lambda 16, eventually_size_and_log_bounds n (by omega : 1 ≤ C₀),
+theorem eventually_good_prime_parameters (n : ℕ) {C₀ : ℕ} (h₀ : 10 ≤ C₀) : ∀ᶠ s : Sc in scaleFilter,
+    ∀ p : PowerOfTwoConstraints C₀ s.J, ParameterSet s n C₀ p.1 := by
+  filter_upwards [eventually_le_J 10, eventually_scale_pos, eventually_le_log (n + 1),
+      eventually_mul_log_pow_le_lambda 1 2, eventually_scaled_bound_le_exception 3, eventually_le_lambda 16,
+      eventually_size_and_log_bounds n (by omega : 1 ≤ C₀),
     eventually_mul_log_pow_le_lambda ((2 * n + 52) * ((n + 4) * C₀ + 21)) 1, eventually_le_log ((n + 4) * C₀ + 21)]
     with s hIndexJ ⟨ht, hLe3, hLamPowLeJ⟩ hn hsq hκ hKappa11 ⟨_, hSecond8, hbase⟩ hLogBound28 hc p
   set b : ℝ := (s.base_proof n C₀ : ℝ) with hb

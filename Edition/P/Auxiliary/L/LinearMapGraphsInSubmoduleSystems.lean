@@ -68,7 +68,8 @@ def scalarGraph (M : SubmoduleModel.{u} R) (r : R) : M.Sub (Unit ⊕ Unit) :=
   Sub.comap2 (selectionMatrix R Sum.inr - r • selectionMatrix R Sum.inl) (⊥ : M.Sub Unit)
 
 theorem isGraph_scalarGraph (r : R) : IsGraph (scalarGraph M r) (algebraMap R (Module.End R M.W) r) := fun x => by
-  rw [scalarGraph, Sub.mem_comap2, arithmeticAction_sub_apply, arithmeticAction_smul_apply, arithmeticAction_selection_apply, arithmeticAction_selection_apply, Sub.val_bot2, Submodule.mem_bot,
+  rw [scalarGraph, Sub.mem_comap2, arithmeticAction_sub_apply, arithmeticAction_smul_apply,
+      arithmeticAction_selection_apply, arithmeticAction_selection_apply, Sub.val_bot2, Submodule.mem_bot,
     sub_eq_zero]
   exact ⟨fun h => congrFun h (), fun h => funext fun _ => h⟩
 
@@ -112,7 +113,8 @@ theorem app_graphAdd (φ : M.Hom N) (Γ Δ : M.Sub (Unit ⊕ Unit)) :
   rw [graphAdd, φ.mapComm, φ.app_inf, app_pair, app_pair, graphAdd]
 
 def graphImage (G : M.Sub (ι ⊕ κ)) (A : M.Sub ι) : M.Sub κ := (G ⊓ A.comap2 (selectionMatrix R Sum.inl)).map (selectionMatrix R Sum.inr)
-def graphPreimage (G : M.Sub (ι ⊕ κ)) (B : M.Sub κ) : M.Sub ι := (G ⊓ B.comap2 (selectionMatrix R Sum.inr)).map (selectionMatrix R Sum.inl)
+def graphPreimage (G : M.Sub (ι ⊕ κ)) (B : M.Sub κ) : M.Sub ι := (G ⊓ B.comap2 (selectionMatrix R Sum.inr)).map
+    (selectionMatrix R Sum.inl)
 
 section
 variable {G : M.Sub (ι ⊕ κ)} {F : (ι → M.W) →ₗ[R] (κ → M.W)}
@@ -160,7 +162,8 @@ theorem mem_matrixGraph_iff {Γ : κ → ι → M.Sub (Unit ⊕ Unit)} {f : κ �
     classical
     simp [arithmeticAction_apply, selectionMatrix, Fintype.sum_prod_type_right]
   simp only [matrixGraph, Sub.mem_map2, Sub.val_finset_inf, Submodule.mem_finsetInf, Finset.mem_univ, forall_const,
-    (h _ _).mem_pair_iff, arithmeticAction_fromRows, arithmeticAction_fromCols, arithmeticAction_zero_apply, zero_add, arithmeticAction_selection_apply]
+    (h _ _).mem_pair_iff, arithmeticAction_fromRows, arithmeticAction_fromCols, arithmeticAction_zero_apply,
+        zero_add, arithmeticAction_selection_apply]
   constructor
   · rintro ⟨y, hy, rfl⟩ k
     exact (fibre _ k).trans (Finset.sum_congr rfl fun i _ => hy (k, i))
@@ -174,7 +177,8 @@ theorem exists_projection_graph_of_isCompl {A B : M.Sub Unit} (h : IsCompl A B) 
     IsGraph Γ e ∧ ∀ w v, v = e w ↔ (fun _ => v) ∈ A.1 ∧ (fun _ => w - v) ∈ B.1 := by
   let Γ : M.Sub (Unit ⊕ Unit) := A.comap2 (selectionMatrix R Sum.inr) ⊓ B.comap2 (selectionMatrix R Sum.inl - selectionMatrix R Sum.inr)
   have mem : ∀ x, x ∈ Γ.1 ↔ x ∘ Sum.inr ∈ A.1 ∧ x ∘ Sum.inl - x ∘ Sum.inr ∈ B.1 := fun x =>
-    and_congr Sub.mem_comap_reindex (by rw [SetLike.mem_coe, Sub.mem_comap2, arithmeticAction_sub_apply, arithmeticAction_selection_apply, arithmeticAction_selection_apply])
+    and_congr Sub.mem_comap_reindex (by rw [SetLike.mem_coe, Sub.mem_comap2, arithmeticAction_sub_apply,
+        arithmeticAction_selection_apply, arithmeticAction_selection_apply])
   have total : Γ.map (selectionMatrix R Sum.inl) = ⊤ := top_unique fun y hy => by
     obtain ⟨a, ha, b, hb, rfl⟩ := Submodule.mem_sup.1 (h.sup_eq_top.ge hy)
     exact Sub.mem_map_reindex.2 ⟨Sum.elim (a + b) a, (mem _).2 ⟨ha, by simpa using hb⟩, rfl⟩

@@ -13,7 +13,8 @@ noncomputable section
 namespace ArithmeticCore.V.QuotientClosure.IndependentSections
 open NumberField Module StatementData Height
 open ArithmeticCore.HeightElimination (logHouse onePlusLogAbsDiscriminant)
-open ArithmeticCore.V.QuotientClosure.PeriodEstimates ArithmeticCore.V.QuotientClosure.SectionConstruction ArithmeticCore.V.QuotientClosure.SectionBounds
+open ArithmeticCore.V.QuotientClosure.PeriodEstimates ArithmeticCore.V.QuotientClosure.SectionConstruction
+    ArithmeticCore.V.QuotientClosure.SectionBounds
 
 variable {F : Type} [Field F] [NumberField F]
 

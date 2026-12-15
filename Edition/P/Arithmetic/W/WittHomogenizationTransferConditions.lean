@@ -110,8 +110,8 @@ def ConstraintReductionAssembly : Prop := HomogenizationLaws → SubstitutionLaw
 
 def stageHomogenizationParameterBounds : Prop := ∀ (ι κ φ : Type) [Fintype ι] [Fintype κ] [Fintype φ] (n s k : ℕ),
   Fintype.card φ ≤ k → 0 < n → n ≤ k →
-  ∀ (heightScale : ℕ) (J : ℝ) (z : ι → ℤ) (ρ : κ → MvPolynomial ι ℤ) (u : ℕ → φ → MvPolynomial ι ℤ) (g : ℕ → φ → ℕ)
-    (τ : ι → ℝ) (γ : ℕ → ℝ), 0 < J → ConstantTuple2.arithmeticHypotheses s k heightScale J z ρ u g τ γ →
+  ∀ (count6 : ℕ) (J : ℝ) (z : ι → ℤ) (ρ : κ → MvPolynomial ι ℤ) (u : ℕ → φ → MvPolynomial ι ℤ) (g : ℕ → φ → ℕ)
+    (τ : ι → ℝ) (γ : ℕ → ℝ), 0 < J → ConstantTuple2.arithmeticHypotheses s k count6 J z ρ u g τ γ →
   (∀ l, 0 ≤ τ l ∧ (ackermannBound2 n k τ l : ℝ) ≤ stageCount n k * τ l + 1 ∧ ackermannBound2 n k τ l ≤ (n + 1) * k ^ 2) ∧
   (∀ i < s, 0 ≤ γ i ∧ γ i ≤ (k : ℝ) ^ 2 / 4 ∧ (stageCount n k : ℝ) * γ i + n * k ≤ levelExponent n k γ i ∧
     n * k + levelExponent n k γ i ≤ degreeBudget2 n k ∧ baseWeight3 n k * levelExponent n k γ i ≤ levelWeight3 k γ i) ∧

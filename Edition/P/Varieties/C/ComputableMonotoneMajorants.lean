@@ -6,9 +6,9 @@ built by primitive recursion as the running partial sums of its values.
 import Mathlib
 set_option autoImplicit false
 
-namespace ProjectiveVarieties2.E.baseKernel
+namespace ProjectiveVarieties2.E.Proof6
 
-theorem reduction_main (f : ℕ → ℕ) (h : Computable f) : ∃ g : ℕ → ℕ, Computable g ∧ Monotone g ∧ f ≤ g := by
+theorem exists_monotone_computable_majorant (f : ℕ → ℕ) (h : Computable f) : ∃ g : ℕ → ℕ, Computable g ∧ Monotone g ∧ f ≤ g := by
   refine ⟨fun n => Nat.rec (motive := fun _ => ℕ) (f 0) (fun y ih => ih + f (y + 1)) n,
     Computable.nat_rec (h := fun _ p => p.2 + f (p.1 + 1)) Computable.id (Computable.const _)
       (Primrec.nat_add.to_comp.comp (Computable.snd.comp Computable.snd)
@@ -18,4 +18,4 @@ theorem reduction_main (f : ℕ → ℕ) (h : Computable f) : ∃ g : ℕ → �
   | zero => exact le_rfl
   | succ n => exact Nat.le_add_left _ _
 
-end ProjectiveVarieties2.E.baseKernel
+end ProjectiveVarieties2.E.Proof6

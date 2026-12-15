@@ -7,8 +7,8 @@ import P.Arithmetic.W.WittStageChainsAndArithmeticReductions
 
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField Module ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.UniformSelection.WittPolynomialInputs HeightElimination
-open ArithmeticCore.NumberFields ArithmeticCore.NumberFields.PeriodBounds
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField Module ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.UniformSelection.SplitGadget HeightElimination
+open ArithmeticCore.NumberFields ArithmeticCore.NumberFields.Constants2
 open ArithmeticCore.V.QuotientClosure (specialize QuotientRepresentation GridBoundary HasTranscendenceBound)
 open ArithmeticCore.V.Vojta (Bounded2 QuotientHeightBound)
 open StatementData (ht)
@@ -21,10 +21,10 @@ private theorem evalParamsVars_eq_aeval8 {γ ι F : Type} [Field F] (c : γ → 
 private theorem eval_params_vars_quotient_height_le {γ ι : Type} [Fintype γ] [Fintype ι] {G : ℕ → ℕ} (quot : QuotientHeightBound G) {g : ℕ}
     (hγ : card γ ≤ g) (hι : card ι ≤ g) (F : Type) [Field F] [NumberField F] (J : ℝ) (c : γ → F) (t : ι → F)
     (hIndexJ : 1 ≤ J) (hc : ∀ a, ht (c a) ≤ J) (hct : ∀ l, ht (t l) ≤ g * J) {P D : MvPolynomial (γ ⊕ ι) ℤ}
-    (hP : Bounded2 g P) (hDBound6 : Bounded2 g D) (hD : evaluationHom2 c t D ≠ 0) :
+    (hP : Bounded2 g P) (hDenBounded2 : Bounded2 g D) (hD : evaluationHom2 c t D ≠ 0) :
     ht (evaluationHom2 c t P / evaluationHom2 c t D) ≤ (G g * (g * g + g + 1) : ℕ) * J := by
   have hq : ArithmeticCore.V.Vojta.QuotOfSize2 g (Sum.elim c t) (evaluationHom2 c t P / evaluationHom2 c t D) := by
-    refine ⟨P, D, hP, hDBound6, ?_, ?_⟩
+    refine ⟨P, D, hP, hDenBounded2, ?_, ?_⟩
     · rwa [← evalParamsVars_eq_aeval8]
     · rw [← evalParamsVars_eq_aeval8, ← evalParamsVars_eq_aeval8, mul_div_cancel₀ _ hD]
   have h := quot g F (γ ⊕ ι) (Sum.elim c t) _ hq
@@ -54,8 +54,8 @@ theorem basis_quotient_height_bounds {γ ι ζ φ μ κ : Type} [Fintype γ] [Fi
     (hct : ∀ l, ht (t l) ≤ g * J) (hD : evaluationHom2 c t 𝒜.D ≠ 0) :
     (∀ j f i, ht (evaluationHom2 c t (𝒜.z j f i) / evaluationHom2 c t 𝒜.D) ≤ (G g * (g * g + g + 1) : ℕ) * J) ∧
       ∀ j f, ht (evaluationHom2 c t (𝒜.β j f) / evaluationHom2 c t 𝒜.D) ≤ (G g * (g * g + g + 1) : ℕ) * J := by
-  obtain ⟨hDBound6, hz, hβ, -⟩ := hsize
-  exact ⟨fun j f i => eval_params_vars_quotient_height_le quot hγ hι F J c t hIndexJ hc hct (hz j f i) hDBound6 hD,
-    fun j f => eval_params_vars_quotient_height_le quot hγ hι F J c t hIndexJ hc hct (hβ j f) hDBound6 hD⟩
+  obtain ⟨hDenBounded2, hz, hβ, -⟩ := hsize
+  exact ⟨fun j f i => eval_params_vars_quotient_height_le quot hγ hι F J c t hIndexJ hc hct (hz j f i) hDenBounded2 hD,
+    fun j f => eval_params_vars_quotient_height_le quot hγ hι F J c t hIndexJ hc hct (hβ j f) hDenBounded2 hD⟩
 
 end ArithmeticCore.FixedDegree2

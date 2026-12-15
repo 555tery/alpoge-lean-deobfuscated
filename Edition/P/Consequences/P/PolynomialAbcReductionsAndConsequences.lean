@@ -159,6 +159,6 @@ def ApproximationOfAugmentedRadical : Prop := RadicalHeightBound → AlgebraicIr
 
 def WeightedFinitenessOfHeightBound : Prop := ∀ (F : Type) [Field F] [NumberField F], FieldGapPrincipleAll F → WeightedPolynomialPointsFinite F
 
-def GeometricSumsOfAbcAndPowerfulValues : Prop := AbcConjecture → PowerfulPolynomialValuesFinite → EqualGeometricSumSolutionsFinite
+def GeometricSumsOfAbcAndPowerfulValues : Prop := ExplicitEstimateStatements → PowerfulPolynomialValuesFinite → EqualGeometricSumSolutionsFinite
 
 end ArithmeticResults

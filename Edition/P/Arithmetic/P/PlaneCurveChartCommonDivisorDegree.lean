@@ -14,7 +14,7 @@ import P.Arithmetic.R.ResultantWithDerivativeNonzero
 import P.Arithmetic.S.ShearCoefficientAvoidsSingularities
 
 noncomputable section
-namespace ArithmeticCore.ControlledApproximation.PlaneCurveChart
+namespace ArithmeticCore.ControlledApproximation.heights
 open D Polynomial
 
 variable {F : Type} [Field F]
@@ -42,4 +42,4 @@ theorem exists_direction_common_divisor_degree_lt [CharZero F] {N : ℕ} (hN : 4
   rw [one_mul, show k + 4 - 1 = k + 3 by omega]
   nlinarith
 
-end ArithmeticCore.ControlledApproximation.PlaneCurveChart
+end ArithmeticCore.ControlledApproximation.heights

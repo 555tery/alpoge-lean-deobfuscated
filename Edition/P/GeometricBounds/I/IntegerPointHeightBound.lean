@@ -73,7 +73,7 @@ theorem derive_integer_point_bound : DifferenceHeightToIntegerRadical := by
   have hε : 0 < ε := by positivity
   set B : ℝ := (G g : ℝ)
   have hB := hP g d third_joint_of_generation_and_bounds
-  set P : ℤ := ∏ i, ∏ j ∈ Finset.Ioi i, (y i - y j) with hPEq
+  set P : ℤ := ∏ i, ∏ j ∈ Finset.Ioi i, (y i - y j) with hMonic71
   have hP0 : P ≠ 0 := Finset.prod_ne_zero_iff.2 fun i _ => Finset.prod_ne_zero_iff.2 fun j hj =>
     sub_ne_zero.2 (hy.ne (Finset.mem_Ioi.1 hj).ne)
   have hMemRadical : 0 < radical3 P :=
@@ -99,7 +99,7 @@ theorem derive_integer_point_bound : DifferenceHeightToIntegerRadical := by
       have := ArithmeticModel.integer_estimate_reduction.finite_place_int_cast_le_one7 w (y a' - y b')
       push_cast at this
       exact this
-    rw [hPEq, hc]
+    rw [hMonic71, hc]
     push_cast
     rw [map_mul]
     calc w ((y i : ℚ) - y j) * w (c : ℚ) ≤ w ((y i : ℚ) - y j) * 1 :=

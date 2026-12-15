@@ -67,7 +67,8 @@ theorem exists_torsion_fixed_element_of_order
       ∃ m : ℤ, ¬ (p : ℤ) ∣ m ∧ (p : ℤ) * projectiveVanishingOrder w y = relativeRamificationIndex (F := F) w * m := by
   have hpp : (p : ℕ).Prime := Fact.out
   have hN : 0 < relativeRamificationIndex (F := F) w := w.asIdeal.ramificationIdx_pos (𝓞 F)
-  have hValAux3 : projectiveVanishingOrder w (algebraMap F L (jInv2 W)) = relativeRamificationIndex (F := F) w * projectiveVanishingOrder v (jInv2 W) :=
+  have hValAux3 : projectiveVanishingOrder w (algebraMap F L (jInv2 W)) = relativeRamificationIndex (F :=
+      F) w * projectiveVanishingOrder v (jInv2 W) :=
     order_algebraMap_eq_ramification_mul hwv _
   have hjOrderNeg : projectiveVanishingOrder w (algebraMap F L (jInv2 W)) < 0 := by
     rw [hValAux3]

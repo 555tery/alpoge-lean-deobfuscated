@@ -34,14 +34,14 @@ def pBasisExpansion {R : Type} [CommRing R] (p : ℕ) {g : ℕ} (x : Fin g → R
 variable (p : ℕ) (K)
 
 structure IsCartierOperator (C : Ω[K⁄k] →+ Ω[K⁄k]) : Prop where
-  differential_power_smul2 : ∀ (f : K) (ω : Ω[K⁄k]), C (f ^ p • ω) = f • C ω
+  pLinear : ∀ (f : K) (ω : Ω[K⁄k]), C (f ^ p • ω) = f • C ω
   map_exact : ∀ f : K, C (KaehlerDifferential.D k K f) = 0
   cartierD : ∀ f : K,
     C (f ^ (p - 1) • KaehlerDifferential.D k K f) = KaehlerDifferential.D k K f
 
 end Field
 
-section CombinationSystem
+section BasicSection
 
 variable (p : ℕ) [Fact p.Prime] (k : Type) [CommRing k] (σ : Type)
 
@@ -62,7 +62,7 @@ def renameToZerothCoordinate (P : MvPolynomial σ k) : MvPolynomial (σ × Fin 2
 def wittConstantCoeffReduction (F : MvPolynomial σ (WittVector p k)) : MvPolynomial σ k :=
   map (WittVector.constantCoeff : WittVector p k →+* k) F
 
-end CombinationSystem
+end BasicSection
 
 
 section Module
@@ -105,8 +105,8 @@ def evalWittReduction (ξ : σ → K) (F : MvPolynomial σ (WittVector p k)) : K
 
 structure IsRegularPresentation [Fintype σ] (ξ : σ → K) (G : κ → MvPolynomial σ (WittVector p k)) :
     Prop where
-  isUnit_ratio : IntermediateField.adjoin k (Set.range ξ) = ⊤
-  pull_zero_eq_one : ∀ i, evalWittReduction p k ξ (G i) = 0
+  adjoinTop : IntermediateField.adjoin k (Set.range ξ) = ⊤
+  vanishes2 : ∀ i, evalWittReduction p k ξ (G i) = 0
   independent : LinearIndependent K fun i => residueGradient2 p k ξ (G i)
   relations : ∀ b : σ → K, ∑ j, b j • KaehlerDifferential.D k K (ξ j) = 0 ↔
     b ∈ Submodule.span K (Set.range fun i => residueGradient2 p k ξ (G i))

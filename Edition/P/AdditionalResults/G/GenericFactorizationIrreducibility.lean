@@ -21,24 +21,24 @@ section Factorisation
 
 variable {A σ : Type*} [CommRing A] [Finite σ]
 
-noncomputable def monomialsUpTo (σ : Type*) [Finite σ] (n : ℕ) : Finset (σ →₀ ℕ) :=
+noncomputable def monomialsDegreeLe2 (σ : Type*) [Finite σ] (n : ℕ) : Finset (σ →₀ ℕ) :=
   (Finsupp.finite_of_degree_le (σ := σ) n).toFinset
 
-lemma mem_monomials_up_to {n : ℕ} {m : σ →₀ ℕ} :
-    m ∈ monomialsUpTo σ n ↔ (m.sum fun _ e => e) ≤ n := by
-  simp only [monomialsUpTo, Set.Finite.mem_toFinset, Set.mem_ofPred_eq]
+lemma mem_monomialsDegreeLe_iff2 {n : ℕ} {m : σ →₀ ℕ} :
+    m ∈ monomialsDegreeLe2 σ n ↔ (m.sum fun _ e => e) ≤ n := by
+  simp only [monomialsDegreeLe2, Set.Finite.mem_toFinset, Set.mem_ofPred_eq]
   rfl
 
 abbrev FactorCoeffVars (σ : Type*) [Finite σ] (n : ℕ) : Type _ :=
-  monomialsUpTo σ n ⊕ monomialsUpTo σ n
+  monomialsDegreeLe2 σ n ⊕ monomialsDegreeLe2 σ n
 
 noncomputable def genericPoly3 (A σ : Type*) [CommRing A] [Finite σ] (n : ℕ)
-    (side : monomialsUpTo σ n → FactorCoeffVars σ n) : MvPolynomial σ (MvPolynomial (FactorCoeffVars σ n) A) :=
-  ∑ m : monomialsUpTo σ n, monomial (m : σ →₀ ℕ) (X (side m))
+    (side : monomialsDegreeLe2 σ n → FactorCoeffVars σ n) : MvPolynomial σ (MvPolynomial (FactorCoeffVars σ n) A) :=
+  ∑ m : monomialsDegreeLe2 σ n, monomial (m : σ →₀ ℕ) (X (side m))
 
 open Classical in
-lemma coeff_generic_poly (n : ℕ) (side : monomialsUpTo σ n → FactorCoeffVars σ n) (m : σ →₀ ℕ) :
-    (genericPoly3 A σ n side).coeff m = if h : m ∈ monomialsUpTo σ n then X (side ⟨m, h⟩) else 0 := by
+lemma coeff_generic_poly (n : ℕ) (side : monomialsDegreeLe2 σ n → FactorCoeffVars σ n) (m : σ →₀ ℕ) :
+    (genericPoly3 A σ n side).coeff m = if h : m ∈ monomialsDegreeLe2 σ n then X (side ⟨m, h⟩) else 0 := by
   classical
   simp only [genericPoly3, coeff_sum, coeff_monomial]
   split_ifs with h
@@ -54,14 +54,14 @@ lemma coeff_generic_poly (n : ℕ) (side : monomialsUpTo σ n → FactorCoeffVar
     exact (h b.2).elim
 
 omit [Finite σ] in
-lemma map_totalDegree_le {R S : Type*} [CommSemiring R] [CommSemiring S] (f : R →+* S)
+lemma totalDegree_map_le6 {R S : Type*} [CommSemiring R] [CommSemiring S] (f : R →+* S)
     (p : MvPolynomial σ R) : (map f p).totalDegree ≤ p.totalDegree :=
   Finset.sup_mono (support_map_subset f p)
 
-lemma total_degree_generic_poly_le (n : ℕ) (side : monomialsUpTo σ n → FactorCoeffVars σ n) :
+lemma total_degree_generic_poly_le (n : ℕ) (side : monomialsDegreeLe2 σ n → FactorCoeffVars σ n) :
     (genericPoly3 A σ n side).totalDegree ≤ n := by
   refine (totalDegree_finsetSum _ _).trans (Finset.sup_le fun m _ => ?_)
-  exact (totalDegree_monomial_le _ _).trans (mem_monomials_up_to.1 m.2)
+  exact (totalDegree_monomial_le _ _).trans (mem_monomialsDegreeLe_iff2.1 m.2)
 
 noncomputable def factorizationIdeal (F : MvPolynomial σ A) (n : ℕ) :
     Ideal (MvPolynomial (FactorCoeffVars σ n) A) :=
@@ -78,8 +78,8 @@ lemma exists_factorization_of_alg_hom {K : Type*} [CommRing K] [Algebra A K] (F 
   set ψ : MvPolynomial (FactorCoeffVars σ n) A →+* K :=
     (φ.comp (Ideal.Quotient.mkₐ A (factorizationIdeal F n))).toRingHom
   refine ⟨map ψ (genericPoly3 A σ n Sum.inl), map ψ (genericPoly3 A σ n Sum.inr), ?_,
-    (map_totalDegree_le _ _).trans (total_degree_generic_poly_le _ _),
-    (map_totalDegree_le _ _).trans (total_degree_generic_poly_le _ _)⟩
+    (totalDegree_map_le6 _ _).trans (total_degree_generic_poly_le _ _),
+    (totalDegree_map_le6 _ _).trans (total_degree_generic_poly_le _ _)⟩
   have hPsiC : ψ.comp C = algebraMap A K := by
     ext a
     exact (φ.comp (Ideal.Quotient.mkₐ A (factorizationIdeal F n))).commutes a
@@ -99,7 +99,7 @@ lemma nonempty_alg_hom_of_factorization {K : Type*} [CommRing K] [Algebra A K] (
   classical
   set ψ : MvPolynomial (FactorCoeffVars σ n) A →ₐ[A] K :=
     aeval (Sum.elim (fun m => G.coeff (m : σ →₀ ℕ)) (fun m => H.coeff (m : σ →₀ ℕ)))
-  have key : ∀ (P : MvPolynomial σ K) (side : monomialsUpTo σ n → FactorCoeffVars σ n),
+  have key : ∀ (P : MvPolynomial σ K) (side : monomialsDegreeLe2 σ n → FactorCoeffVars σ n),
       P.totalDegree ≤ n → (∀ m, ψ (X (side m)) = P.coeff (m : σ →₀ ℕ)) →
       map ψ.toRingHom (genericPoly3 A σ n side) = P := by
     intro P side hP hPSide
@@ -109,7 +109,7 @@ lemma nonempty_alg_hom_of_factorization {K : Type*} [CommRing K] [Algebra A K] (
     · exact hPSide _
     · symm
       by_contra hNonzero
-      exact h (mem_monomials_up_to.2 ((le_totalDegree (mem_support_iff.2 hNonzero)).trans hP))
+      exact h (mem_monomialsDegreeLe_iff2.2 ((le_totalDegree (mem_support_iff.2 hNonzero)).trans hP))
   have hKeyG := key G Sum.inl hG fun m => by simp [ψ]
   have hKeyApp := key H Sum.inr hH fun m => by simp [ψ]
   have hPsiC : ψ.toRingHom.comp C = algebraMap A K := by
@@ -135,7 +135,7 @@ lemma not_is_unit_of_total_degree_pos {K σ : Type*} [Field K] {P : MvPolynomial
   rw [total_degree_eq_zero_of_is_unit hu] at h
   exact h.false
 
-lemma isUnit_of_ne_zero_totalDegree_zero {K σ : Type*} [Field K] {P : MvPolynomial σ K} (h0 : P ≠ 0)
+lemma isUnit_of_totalDegree_eq_zero {K σ : Type*} [Field K] {P : MvPolynomial σ K} (h0 : P ≠ 0)
     (h : P.totalDegree = 0) : IsUnit P := by
   rw [totalDegree_eq_zero_iff_eq_C] at h
   rw [h] at h0 ⊢
@@ -144,7 +144,7 @@ lemma isUnit_of_ne_zero_totalDegree_zero {K σ : Type*} [Field K] {P : MvPolynom
 lemma total_degree_map_eq_of_top_coeff {A σ K : Type*} [CommRing A] [Field K] (f : A →+* K)
     (F : MvPolynomial σ A) (m : σ →₀ ℕ) (hm : (m.sum fun _ e => e) = F.totalDegree)
     (hc : f (F.coeff m) ≠ 0) : (map f F).totalDegree = F.totalDegree :=
-  le_antisymm (map_totalDegree_le f F)
+  le_antisymm (totalDegree_map_le6 f F)
     (hm ▸ le_totalDegree (mem_support_iff.2 (by rwa [coeff_map])))
 
 theorem exists_irreducible_specialization {A σ : Type*} (Ω : Type*) [CommRing A] [Finite σ] [Field Ω]
@@ -167,13 +167,13 @@ theorem exists_irreducible_specialization {A σ : Type*} (Ω : Type*) [CommRing 
   have hTotalDegMap : (map (algebraMap A Ω) F).totalDegree = d := total_degree_map_eq_of_top_coeff _ F m hDegSum hcMapNe
   have hDPos : 0 < d := by
     rw [← hTotalDegMap, Nat.pos_iff_ne_zero]
-    exact fun h => hF.not_isUnit (isUnit_of_ne_zero_totalDegree_zero hF.ne_zero h)
+    exact fun h => hF.not_isUnit (isUnit_of_totalDegree_eq_zero hF.ne_zero h)
   have hempty : IsEmpty (FactorizationAlgebra F (d - 1) →ₐ[A] Ω) := by
     refine ⟨fun φ => ?_⟩
     obtain ⟨G, H, hGH, hG, hH⟩ := exists_factorization_of_alg_hom F (d - 1) φ
-    have hGNonneg : G ≠ 0 := by rintro rfl; exact hF.ne_zero (by rw [← hGH, zero_mul])
-    have hHNonneg : H ≠ 0 := by rintro rfl; exact hF.ne_zero (by rw [← hGH, mul_zero])
-    have hsum := totalDegree_mul_of_isDomain hGNonneg hHNonneg
+    have hGNe8 : G ≠ 0 := by rintro rfl; exact hF.ne_zero (by rw [← hGH, zero_mul])
+    have hHNe2 : H ≠ 0 := by rintro rfl; exact hF.ne_zero (by rw [← hGH, mul_zero])
+    have hsum := totalDegree_mul_of_isDomain hGNe8 hHNe2
     rw [hGH, hTotalDegMap] at hsum
     rcases hF.isUnit_or_isUnit hGH.symm with hu | hu <;>
       · rw [total_degree_eq_zero_of_is_unit hu] at hsum
@@ -195,12 +195,12 @@ theorem exists_irreducible_specialization {A σ : Type*} (Ω : Type*) [CommRing 
   refine ⟨not_is_unit_of_total_degree_pos (hdk ▸ hDPos), fun G H hGH => ?_⟩
   by_contra hNonzero
   rw [not_or] at hNonzero
-  have hGNonneg : G ≠ 0 := by rintro rfl; exact hP0 (by rw [hGH, zero_mul])
-  have hHNonneg : H ≠ 0 := by rintro rfl; exact hP0 (by rw [hGH, mul_zero])
-  have hsum := totalDegree_mul_of_isDomain hGNonneg hHNonneg
+  have hGNe8 : G ≠ 0 := by rintro rfl; exact hP0 (by rw [hGH, zero_mul])
+  have hHNe2 : H ≠ 0 := by rintro rfl; exact hP0 (by rw [hGH, mul_zero])
+  have hsum := totalDegree_mul_of_isDomain hGNe8 hHNe2
   rw [← hGH, hdk] at hsum
-  have hGDegNe : G.totalDegree ≠ 0 := fun h => hNonzero.1 (isUnit_of_ne_zero_totalDegree_zero hGNonneg h)
-  have hHDegNe : H.totalDegree ≠ 0 := fun h => hNonzero.2 (isUnit_of_ne_zero_totalDegree_zero hHNonneg h)
+  have hGDegNe : G.totalDegree ≠ 0 := fun h => hNonzero.1 (isUnit_of_totalDegree_eq_zero hGNe8 h)
+  have hHDegNe : H.totalDegree ≠ 0 := fun h => hNonzero.2 (isUnit_of_totalDegree_eq_zero hHNe2 h)
   obtain ⟨φ⟩ := nonempty_alg_hom_of_factorization F (d - 1) G H hGH.symm (by omega) (by omega)
   apply hA1Ne
   rw [← φ.commutes, hA1Spec2, map_zero]

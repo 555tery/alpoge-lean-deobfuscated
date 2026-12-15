@@ -63,13 +63,13 @@ theorem ceil_div_bounds {x L : ℝ} {A : ℕ} (hA : 0 < A) (hx : 0 < x) (hL : 0 
     x ≤ A * (⌈x / (A * L)⌉₊ * L) ∧ (L ≤ x → (⌈x / (A * L)⌉₊ + 1) * L ≤ 3 * x) ∧
       (2 ≤ ⌈x / (A * L)⌉₊ → ⌈x / (A * L)⌉₊ * L ≤ 2 * x / A) := by
   have hA' : (1 : ℝ) ≤ A := by exact_mod_cast hA
-  have hAL : 0 < (A : ℝ) * L := by positivity
+  have hALPos : 0 < (A : ℝ) * L := by positivity
   have hle := Nat.le_ceil (x / (A * L))
-  have hlt := Nat.ceil_lt_add_one (div_nonneg hx.le hAL.le)
+  have hlt := Nat.ceil_lt_add_one (div_nonneg hx.le hALPos.le)
   set k : ℕ := ⌈x / (A * L)⌉₊
   have hq : x / (A * L) * L = x / A := by field_simp
-  refine ⟨?_, fun hLogAux2 => ?_, fun hk => ?_⟩
-  · rw [div_le_iff₀ hAL] at hle
+  refine ⟨?_, fun hK => ?_, fun hk => ?_⟩
+  · rw [div_le_iff₀ hALPos] at hle
     nlinarith
   · have h1 : (k : ℝ) * L < x / A * 1 + L := by nlinarith
     have h2 : x / A ≤ x := div_le_self hx.le hA'
@@ -84,19 +84,19 @@ end SmallUnitReduction
 
 open SmallUnitReduction in
 theorem finite_place_height_of_approximation : SmallUnitReduction := by
-  intro hPathApprox3 _ d
-  obtain ⟨C, hC⟩ := hPathApprox3 d
+  intro hExistsConstant _ d
+  obtain ⟨C, hC⟩ := hExistsConstant d
   refine ⟨3 + |C|, ?_⟩
   intro F _ _ n A hd hA hfin hn
   have hD := log_abs_discr_nonneg31 (F := F)
-  have hnNonneg : ∀ w, 0 ≤ n w := fun w => (hn w).elim (fun h => h.ge) (fun h => (log_absNorm_pos3 w).le.trans h)
+  have hNNonneg : ∀ w, 0 ≤ n w := fun w => (hn w).elim (fun h => h.ge) (fun h => (log_absNorm_pos3 w).le.trans h)
   set T := hfin.toFinset with hT
   have hsum : ∑ᶠ w, n w = ∑ w ∈ T, n w := finsum_eq_sum _ hfin
-  have hSum : 0 ≤ ∑ᶠ w, n w := finsum_nonneg hnNonneg
+  have hSumNonneg : 0 ≤ ∑ᶠ w, n w := finsum_nonneg hNNonneg
   have hC' : C * (1 + Real.log |(discr F : ℝ)|) ≤ |C| * (1 + Real.log |(discr F : ℝ)|) :=
     mul_le_mul_of_nonneg_right (le_abs_self C) (by linarith)
   have habs := abs_nonneg C
-  by_cases hETBound : T = ∅
+  by_cases hEmpty7 : T = ∅
   · refine ⟨1, ∅, one_ne_zero, ?_, by simp, ?_, ?_⟩
     · have h1 : StatementData.ht ((1 : 𝓞 F) : F) = 0 := by simp [StatementData.ht]
       rw [h1]
@@ -105,7 +105,7 @@ theorem finite_place_height_of_approximation : SmallUnitReduction := by
       left
       by_contra h
       have hw : w ∈ T := hfin.mem_toFinset.mpr h
-      rw [hETBound] at hw
+      rw [hEmpty7] at hw
       exact absurd hw (Finset.notMem_empty w)
     · rw [Finset.sum_empty]
       exact div_nonneg (by linarith) (Nat.cast_nonneg _)
@@ -117,13 +117,13 @@ theorem finite_place_height_of_approximation : SmallUnitReduction := by
     (fun i _ j _ hij h => hij (FinitePlace.maximalIdeal_injective (IsDedekindDomain.HeightOneSpectrum.ext h))) (fun w => a w)
   set m : ℕ := ∏ w ∈ T, Ideal.absNorm w.maximalIdeal.asIdeal ^ (k w + 1) with hmDef
   have hm : m ≠ 0 := Finset.prod_ne_zero_iff.mpr fun w _ => pow_ne_zero _ (by have := two_le_absNorm4 w; omega)
-  obtain ⟨z, hz, hEvalZero5⟩ := (hC F hd).1 y m hm
+  obtain ⟨z, hz, hZBound⟩ := (hC F hd).1 y m hm
   have hzw : ∀ w ∈ T, z ∈ w.maximalIdeal.asIdeal ^ k w ∧ z ∉ w.maximalIdeal.asIdeal ^ (k w + 1) := by
     intro w hw
     have hy' := exact_order_of_congruent _ _ (ha w) (ha' w) (hy w hw)
     apply exact_order_of_congruent _ _ hy'.1 hy'.2
     obtain ⟨c, hc⟩ := hz
-    have hwAux : ((Ideal.absNorm w.maximalIdeal.asIdeal : ℕ) : 𝓞 F) ^ (k w + 1) ∈ w.maximalIdeal.asIdeal ^ (k w + 1) :=
+    have hNormPowMem : ((Ideal.absNorm w.maximalIdeal.asIdeal : ℕ) : 𝓞 F) ^ (k w + 1) ∈ w.maximalIdeal.asIdeal ^ (k w + 1) :=
       Ideal.pow_mem_pow (Ideal.absNorm_mem _) _
     have hdvd : ((Ideal.absNorm w.maximalIdeal.asIdeal : ℕ) : 𝓞 F) ^ (k w + 1) ∣ (m : 𝓞 F) := by
       rw [hmDef, Nat.cast_prod]
@@ -134,28 +134,28 @@ theorem finite_place_height_of_approximation : SmallUnitReduction := by
       rw [← neg_sub, hc, he]
       ring
     rw [hzy]
-    exact Ideal.mul_mem_right _ _ hwAux
-  obtain ⟨w₀, hw₀⟩ := Finset.nonempty_iff_ne_empty.mpr hETBound
+    exact Ideal.mul_mem_right _ _ hNormPowMem
+  obtain ⟨w₀, hw₀⟩ := Finset.nonempty_iff_ne_empty.mpr hEmpty7
   have hZNeZero : z ≠ 0 := by
     rintro rfl
     exact (hzw w₀ hw₀).2 (Ideal.zero_mem _)
-  have hVal2 : ∀ w ∈ T, w (z : F) = ((Ideal.absNorm w.maximalIdeal.asIdeal : ℝ) ^ k w)⁻¹ :=
+  have hValuationEq : ∀ w ∈ T, w (z : F) = ((Ideal.absNorm w.maximalIdeal.asIdeal : ℝ) ^ k w)⁻¹ :=
     fun w hw => place_eq_inv_norm_pow_of_exact_order w z _ (hzw w hw).1 (hzw w hw).2
-  have hlog : ∀ w ∈ T, -Real.log (w (z : F)) = k w * Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) := by
+  have hNegLogValuation : ∀ w ∈ T, -Real.log (w (z : F)) = k w * Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) := by
     intro w hw
-    rw [hVal2 w hw, Real.log_inv, Real.log_pow, neg_neg]
+    rw [hValuationEq w hw, Real.log_inv, Real.log_pow, neg_neg]
   have hpos : ∀ w ∈ T, 0 < n w := fun w hw =>
-    lt_of_le_of_ne (hnNonneg w) (Ne.symm (hfin.mem_toFinset.mp hw))
-  have hPowLe : ∀ w ∈ T, Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) ≤ n w := fun w hw =>
+    lt_of_le_of_ne (hNNonneg w) (Ne.symm (hfin.mem_toFinset.mp hw))
+  have hLogNormLeN : ∀ w ∈ T, Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) ≤ n w := fun w hw =>
     (hn w).resolve_left (hpos w hw).ne'
   have hb := fun w (hw : w ∈ T) => ceil_div_bounds hA (hpos w hw) (log_absNorm_pos3 w)
-  have hkBound5 : ∀ w ∈ T, 1 ≤ k w := fun w hw =>
+  have hOneLeK : ∀ w ∈ T, 1 ≤ k w := fun w hw =>
     Nat.one_le_iff_ne_zero.mpr (Nat.ceil_pos.mpr (div_pos (hpos w hw) (by
       have := log_absNorm_pos3 w
       have : (0 : ℝ) < A := by exact_mod_cast hA
       positivity))).ne'
   refine ⟨z, T.filter fun w => 2 ≤ k w, hZNeZero, ?_, ?_, ?_, ?_⟩
-  · have hLogM : Real.log m ≤ 3 * ∑ᶠ w, n w := by
+  · have hLogMLe : Real.log m ≤ 3 * ∑ᶠ w, n w := by
       rw [hmDef, Nat.cast_prod, Real.log_prod (fun w _ => by
         have := two_le_absNorm4 w
         positivity), hsum, Finset.mul_sum]
@@ -163,42 +163,42 @@ theorem finite_place_height_of_approximation : SmallUnitReduction := by
       intro w hw
       rw [Nat.cast_pow, Real.log_pow]
       push_cast
-      exact (hb w hw).2.1 (hPowLe w hw)
+      exact (hb w hw).2.1 (hLogNormLeN w hw)
     nlinarith
   · intro w hw
-    obtain ⟨hTEstimate, hkBound6⟩ := Finset.mem_filter.mp hw
+    obtain ⟨hMem81, hkBound6⟩ := Finset.mem_filter.mp hw
     refine ⟨?_, ?_⟩
-    · rw [hVal2 w hTEstimate]
+    · rw [hValuationEq w hMem81]
       apply inv_lt_one_of_one_lt₀
       apply one_lt_pow₀ _ (by omega)
       have := two_le_absNorm4 w
       exact_mod_cast (show 1 < Ideal.absNorm w.maximalIdeal.asIdeal by omega)
-    · rw [hlog w hTEstimate]
-      exact (hb w hTEstimate).1
+    · rw [hNegLogValuation w hMem81]
+      exact (hb w hMem81).1
   · intro w hw
-    by_cases hTEstimate : w ∈ T
+    by_cases hMem81 : w ∈ T
     · right
       have hkBound6 : k w = 1 := by
-        have := hkBound5 w hTEstimate
+        have := hOneLeK w hMem81
         by_contra h
-        exact hw (Finset.mem_filter.mpr ⟨hTEstimate, by omega⟩)
-      refine ⟨by rw [hVal2 w hTEstimate, hkBound6, pow_one], ?_⟩
-      have := (hb w hTEstimate).1
+        exact hw (Finset.mem_filter.mpr ⟨hMem81, by omega⟩)
+      refine ⟨by rw [hValuationEq w hMem81, hkBound6, pow_one], ?_⟩
+      have := (hb w hMem81).1
       rw [show ⌈n w / (A * Real.log (Ideal.absNorm w.maximalIdeal.asIdeal))⌉₊ = 1 from hkBound6] at this
       simpa using this
     · left
       by_contra h
-      exact hTEstimate (hfin.mem_toFinset.mpr h)
+      exact hMem81 (hfin.mem_toFinset.mpr h)
   · calc ∑ w ∈ T.filter (fun w => 2 ≤ k w), -Real.log (w (z : F))
         ≤ ∑ w ∈ T.filter (fun w => 2 ≤ k w), 2 * n w / A := by
           apply Finset.sum_le_sum
           intro w hw
-          obtain ⟨hTEstimate, hkBound6⟩ := Finset.mem_filter.mp hw
-          rw [hlog w hTEstimate]
-          exact (hb w hTEstimate).2.2 hkBound6
+          obtain ⟨hMem81, hkBound6⟩ := Finset.mem_filter.mp hw
+          rw [hNegLogValuation w hMem81]
+          exact (hb w hMem81).2.2 hkBound6
       _ ≤ ∑ w ∈ T, 2 * n w / A :=
           Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
-            (fun w _ _ => div_nonneg (by linarith [hnNonneg w]) (Nat.cast_nonneg _))
+            (fun w _ _ => div_nonneg (by linarith [hNNonneg w]) (Nat.cast_nonneg _))
       _ = 2 * (∑ᶠ w, n w) / A := by
           rw [hsum, Finset.mul_sum, Finset.sum_div]
 

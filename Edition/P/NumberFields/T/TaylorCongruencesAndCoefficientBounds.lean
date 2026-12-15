@@ -10,7 +10,7 @@ noncomputable section
 namespace ArithmeticCore.NumberFields.TaylorCongruences
 open NumberField Module MvPolynomial
 
-section CombinationSystem
+section RingSections
 variable {R : Type} [CommRing R] {r : ℕ}
 
 theorem congr_iff_sub_congr_zero {m : ℕ} {η η' : MvPolynomial (Fin r) R} : congrBelowDegree m η η' ↔ congrBelowDegree m (η - η') 0
@@ -60,12 +60,12 @@ theorem mul_congr_zero_of_congr_zero {m k : ℕ} {α β : MvPolynomial (Fin r) R
 
 theorem congrBelowDegree.mul {m k : ℕ} {α β α' β' : MvPolynomial (Fin r) R} (h : congrBelowDegree (m + 1) α β) (h0 :
     congrBelowDegree m α 0)
-    (h' : congrBelowDegree (k + 1) α' β') (hAtZero : congrBelowDegree k α' 0) : congrBelowDegree (m + k + 1) (α * α') (β * β') := by
+    (h' : congrBelowDegree (k + 1) α' β') (hCongrZero : congrBelowDegree k α' 0) : congrBelowDegree (m + k + 1) (α * α') (β * β') := by
   have hβ : congrBelowDegree m β 0 := congrBelowDegree.trans' (congrBelowDegree.symm' (congrBelowDegree.mono h (Nat.le_succ m))) h0
   rw [congr_iff_sub_congr_zero] at h h' ⊢
   have e : α * α' - β * β' = (α - β) * α' + β * (α' - β') := by ring
   rw [e]
-  have h1 := mul_congr_zero_of_congr_zero h hAtZero
+  have h1 := mul_congr_zero_of_congr_zero h hCongrZero
   have h2 := mul_congr_zero_of_congr_zero hβ h'
   have h3 := congrBelowDegree.add (congrBelowDegree.mono h1 (show m + k + 1 ≤ m + 1 + k by omega))
     (congrBelowDegree.mono h2 (show m + k + 1 ≤ m + (k + 1) by omega))
@@ -111,15 +111,15 @@ theorem congr_homogeneous_part_of_vanishing {a : ℕ} {η : MvPolynomial (Fin r)
     omega
   · rw [Finset.sum_eq_single ν]
     · simp
-    · intro μ _ hNonzero
-      exact ite_eq_right_iff.mpr fun h => absurd h hNonzero
+    · intro μ _ hNe
+      exact ite_eq_right_iff.mpr fun h => absurd h hNe
     · intro hν'
       exfalso
       apply hν'
       rw [Finset.mem_finsuppAntidiag]
       exact ⟨by rw [← Finsupp.degree_eq_sum]; exact heq, Finset.subset_univ _⟩
 
-end CombinationSystem
+end RingSections
 
 section Taylor
 variable {F : Type} [Field F] [NumberField F] {r : ℕ}
@@ -168,26 +168,26 @@ theorem subst_taylor_ideal_pow_congr_sum {ι : Type} [Fintype ι] (s : Fin r →
     (hx : x ∈ Ideal.span (Set.range κ) ^ n) : ∃ q : (Fin n → ι) → 𝓞 F,
       congrBelowDegree (n + 1) (taylorExpansion s x) (∑ f, C (q f) * taylorExpansion s (∏ k, κ (f k))) := by
   classical
-  have hKappaLe : ∀ j, congrBelowDegree 1 (taylorExpansion s (κ j)) 0 := fun j => by
+  have hKappaOrder : ∀ j, congrBelowDegree 1 (taylorExpansion s (κ j)) 0 := fun j => by
     have h := subst_taylor_congr_constant s (κ j)
     rwa [hκ j, map_zero] at h
-  have hZeroTerm : ∀ α : MvPolynomial (Fin r) (𝓞 F), congrBelowDegree 0 α 0 := fun _ μ hμ => absurd hμ
+  have hZeroCase : ∀ α : MvPolynomial (Fin r) (𝓞 F), congrBelowDegree 0 α 0 := fun _ μ hμ => absurd hμ
       (Nat.not_lt_zero _)
-  have hProdBound : ∀ (i : ℕ) (f : Fin i → ι), congrBelowDegree i (taylorExpansion s (∏ k, κ (f k))) 0 := by
+  have hMonomial : ∀ (i : ℕ) (f : Fin i → ι), congrBelowDegree i (taylorExpansion s (∏ k, κ (f k))) 0 := by
     intro i
     induction i with
-    | zero => exact fun _ => hZeroTerm _
+    | zero => exact fun _ => hZeroCase _
     | succ i ih =>
       intro f
-      have h := mul_congr_zero_of_congr_zero (hKappaLe (f 0)) (ih (fun k => f k.succ))
+      have h := mul_congr_zero_of_congr_zero (hKappaOrder (f 0)) (ih (fun k => f k.succ))
       rw [show 1 + i = i + 1 by omega] at h
       simpa only [Fin.prod_univ_succ, taylorExpansion, map_mul] using h
-  have hPointwise : ∀ (i : ℕ) (q : (Fin i → ι) → 𝓞 F),
+  have hSum : ∀ (i : ℕ) (q : (Fin i → ι) → 𝓞 F),
       congrBelowDegree i (∑ f, C (q f) * taylorExpansion s (∏ k, κ (f k))) 0 := by
     intro i q
     have h := congrBelowDegree.sum2 (m := i) (Finset.univ : Finset (Fin i → ι))
       (α := fun f => C (q f) * taylorExpansion s (∏ k, κ (f k))) (β := fun _ => 0)
-      (fun f _ => by simpa only [zero_add] using mul_congr_zero_of_congr_zero (hZeroTerm (C (q f))) (hProdBound i f))
+      (fun f _ => by simpa only [zero_add] using mul_congr_zero_of_congr_zero (hZeroCase (C (q f))) (hMonomial i f))
     simpa only [Finset.sum_const_zero] using h
   refine Submodule.pow_induction_on_left' (M := Ideal.span (Set.range κ))
     (C := fun n x _ => ∃ q : (Fin n → ι) → 𝓞 F,
@@ -203,29 +203,29 @@ theorem subst_taylor_ideal_pow_congr_sum {ι : Type} [Fintype ι] (s : Fin r →
   · rintro m hm i x - ⟨q, hq⟩
     obtain ⟨c, rfl⟩ := Ideal.mem_span_range_iff_exists_fun.mp hm
     set A : MvPolynomial (Fin r) (𝓞 F) := ∑ j, C (aeval s (c j)) * taylorExpansion s (κ j) with hADef
-    set BoundedWittIndex : MvPolynomial (Fin r) (𝓞 F) := ∑ f, C (q f) * taylorExpansion s (∏ k, κ (f k)) with hBDef
+    set sumPoly : MvPolynomial (Fin r) (𝓞 F) := ∑ f, C (q f) * taylorExpansion s (∏ k, κ (f k)) with hBDef
     have hA : congrBelowDegree 2 (taylorExpansion s (∑ j, c j * κ j)) A := by
       have h := congrBelowDegree.sum2 (m := 2) (Finset.univ : Finset ι)
         (α := fun j => taylorExpansion s (c j) * taylorExpansion s (κ j))
         (β := fun j => C (aeval s (c j)) * taylorExpansion s (κ j))
-        (fun j _ => congrBelowDegree.mul (m := 0) (k := 1) (subst_taylor_congr_constant s (c j)) (hZeroTerm _)
-          (fun μ _ => rfl) (hKappaLe j))
+        (fun j _ => congrBelowDegree.mul (m := 0) (k := 1) (subst_taylor_congr_constant s (c j)) (hZeroCase _)
+          (fun μ _ => rfl) (hKappaOrder j))
       rw [hADef]
       simpa only [taylorExpansion, map_sum, map_mul] using h
-    have hNonneg : congrBelowDegree 1 A 0 := by
+    have hA2 : congrBelowDegree 1 A 0 := by
       have h := congrBelowDegree.sum2 (m := 1) (Finset.univ : Finset ι)
         (α := fun j => C (aeval s (c j)) * taylorExpansion s (κ j)) (β := fun _ => 0)
-        (fun j _ => by simpa only [zero_add] using mul_congr_zero_of_congr_zero (hZeroTerm (C (aeval s (c j)))) (hKappaLe
+        (fun j _ => by simpa only [zero_add] using mul_congr_zero_of_congr_zero (hZeroCase (C (aeval s (c j)))) (hKappaOrder
             j))
       rw [hADef]
       simpa only [Finset.sum_const_zero] using h
     have hm0 : congrBelowDegree 1 (taylorExpansion s (∑ j, c j * κ j)) 0 := congrBelowDegree.trans' (congrBelowDegree.mono hA (by
-        norm_num)) hNonneg
-    have hx0 : congrBelowDegree i (taylorExpansion s x) 0 := congrBelowDegree.trans' (congrBelowDegree.mono hq (Nat.le_succ i)) (hPointwise i q)
+        norm_num)) hA2
+    have hx0 : congrBelowDegree i (taylorExpansion s x) 0 := congrBelowDegree.trans' (congrBelowDegree.mono hq (Nat.le_succ i)) (hSum i q)
     have h := congrBelowDegree.mul (m := 1) (k := i) hA hm0 hq hx0
     rw [show 1 + i + 1 = i.succ + 1 by omega] at h
     refine ⟨fun g => aeval s (c (g 0)) * q (fun k => g k.succ), ?_⟩
-    have hsum : A * BoundedWittIndex = ∑ g : Fin (i + 1) → ι,
+    have hsum : A * sumPoly = ∑ g : Fin (i + 1) → ι,
         C (aeval s (c (g 0)) * q (fun k => g k.succ)) * taylorExpansion s (∏ k, κ (g k)) := by
       rw [hADef, hBDef, Finset.sum_mul_sum, ← Fintype.sum_prod_type']
       refine Fintype.sum_equiv (Fin.consEquiv fun _ : Fin (i + 1) => ι) _ _ ?_
@@ -289,14 +289,14 @@ theorem hasWeightedPolynomialBound.pow
     have h1 := hmul (n * k) k (p ^ n) p _ _ ih h
     rw [← pow_succ] at h1
     refine hasWeightedPolynomialBound.mono h1 (le_of_eq (by ring)) ?_
-    have hkBound : (0 : ℝ) ≤ k * r := by positivity
+    have hKRNonneg : (0 : ℝ) ≤ k * r := by positivity
     calc Real.exp (((n * k : ℕ) : ℝ) * r) * (b ^ n * Real.exp (k * r * (n : ℝ) ^ 2) * b)
         = b ^ (n + 1) * Real.exp (((n * k : ℕ) : ℝ) * r + k * r * (n : ℝ) ^ 2) := by
           rw [Real.exp_add, pow_succ]; ring
       _ ≤ b ^ (n + 1) * Real.exp (k * r * ((n + 1 : ℕ) : ℝ) ^ 2) := by
           refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) (pow_nonneg hb _)
           push_cast
-          nlinarith [mul_nonneg hkBound (by positivity : (0 : ℝ) ≤ (n : ℝ) + 1)]
+          nlinarith [mul_nonneg hKRNonneg (by positivity : (0 : ℝ) ≤ (n : ℝ) + 1)]
 
 theorem hasWeightedPolynomialBound.prod_pow2
     (hmul : ∀ (k k' : ℕ) (P P' : MvPolynomial (Fin r) ℤ) (B B' : ℝ), hasWeightedPolynomialBound ℓ k P B → hasWeightedPolynomialBound ℓ k'
@@ -322,7 +322,7 @@ theorem hasWeightedPolynomialBound.prod_pow2
     · have h1 := hmul (N * k) (m * k) _ _ _ _ ih' hp
       rw [mul_comm (∏ i ∈ t, p i ^ n i)] at h1
       refine hasWeightedPolynomialBound.mono h1 (le_of_eq (by ring)) ?_
-      have hkBound : (0 : ℝ) ≤ k * r := by positivity
+      have hKRNonneg : (0 : ℝ) ≤ k * r := by positivity
       have hm1 : (1 : ℝ) ≤ m := by exact_mod_cast hm
       have hN : (0 : ℝ) ≤ N := by positivity
       calc Real.exp (((N * k : ℕ) : ℝ) * r) * (b ^ N * Real.exp (k * r * (N : ℝ) ^ 2) *
@@ -333,7 +333,7 @@ theorem hasWeightedPolynomialBound.prod_pow2
         _ ≤ b ^ (m + N) * Real.exp (k * r * ((m + N : ℕ) : ℝ) ^ 2) := by
             refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) (pow_nonneg hb _)
             push_cast
-            nlinarith [mul_nonneg (mul_nonneg hkBound hN) (by linarith : (0 : ℝ) ≤ 2 * m - 1)]
+            nlinarith [mul_nonneg (mul_nonneg hKRNonneg hN) (by linarith : (0 : ℝ) ≤ 2 * m - 1)]
 
 end Bounds
 

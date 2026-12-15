@@ -41,12 +41,14 @@ theorem uniform_comparison_of_complete_family (all : Complete2) (cmp : Comparabl
     exact ⟨c + c', fun F _ _ P v gen hWitness => (abs_sub_le _ _ _).trans
       (add_le_add (hc F P gen (deg Ψ F P v hWitness)) (hc' F P v gen hWitness))⟩
 
-theorem combined_bound_of_complete_family {G : ℕ → ℕ} (all : Complete2) (exists_linear_descent_of_rank_le : WeilOfDiscs2) (additional_joint_input_proof : DiscMordell2 G) :
+theorem combined_bound_of_complete_family {G : ℕ → ℕ} (all : Complete2) (exists_linear_descent_of_rank_le :
+    WeilOfDiscs2) (additional_joint_input_proof : DiscMordell2 G) :
     EffectiveHeightConductorBound G := by
   intro γ n hn hyp h H
   obtain ⟨N, Φ, hΦ⟩ := all γ (n - 1) (by omega)
   choose c hc using fun j => H (Φ j)
-  choose c' hc' using fun j => exists_linear_descent_of_rank_le γ (n - 1) (by omega) (Φ j).toPointedFamily2 _ _ _ _ _ (Φ j).isAmple (Φ j).pos
+  choose c' hc' using fun j => exists_linear_descent_of_rank_le γ (n - 1) (by omega) (Φ j).toPointedFamily2 _ _ _ _ _
+      (Φ j).isAmple (Φ j).pos
     (Φ j).presentation
   obtain ⟨b, hb⟩ := exists_upper_bound_fin c
   obtain ⟨b', hb'⟩ := exists_upper_bound_fin c'

@@ -8,7 +8,7 @@ import P.Arithmetic.S.SmallPolynomialClosure
 
 noncomputable section
 namespace ArithmeticCore.UniformExplicitBoundsForm.NonzeroCoordinateExtension
-open MvPolynomial ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Vojta ArithmeticCore.UniformSelection.HeightDescent
+open MvPolynomial ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Vojta ArithmeticCore.UniformSelection.PolyNorms
 
 theorem coeffL1Norm_rename2 {σ τ : Type} {f : σ → τ} (hf : Function.Injective f) (P : MvPolynomial σ ℤ) :
     coeffNatAbsSum5 (rename f P) = coeffNatAbsSum5 P := by

@@ -60,7 +60,8 @@ theorem finite_difference_support (hF : FiniteVanishingOrderSupport) {k : ℕ} (
 
 theorem finite_bad_primes (hF : FiniteVanishingOrderSupport) {k : ℕ} (ρ : Fin (k + 1) → L) (hρ : IsNormalizedRootConfiguration ρ) :
     (badRootPlaces ρ).Finite := by
-  have h : badRootPlaces ρ ⊆ ⋃ a, ⋃ b, {v | a ≠ b ∧ projectiveVanishingOrder v (exists_fourth_root_of_vanishing ρ a - exists_fourth_root_of_vanishing ρ b) ≠ 0} := by
+  have h : badRootPlaces ρ ⊆ ⋃ a, ⋃ b, {v | a ≠ b ∧ projectiveVanishingOrder v (exists_fourth_root_of_vanishing ρ a -
+      exists_fourth_root_of_vanishing ρ b) ≠ 0} := by
     rintro v ⟨a, b, hab, hWitness⟩
     exact Set.mem_iUnion₂.mpr ⟨a, b, hab, hWitness⟩
   refine Set.Finite.subset (Set.finite_iUnion fun a => Set.finite_iUnion fun b => ?_) h
@@ -68,9 +69,11 @@ theorem finite_bad_primes (hF : FiniteVanishingOrderSupport) {k : ℕ} (ρ : Fin
   · simp [hab]
   · exact (hF L _ (sub_ne_zero.mpr (hρ.2.ne hab))).subset fun v hWitness => hWitness.2
 
-theorem prime_log_sum_le_base_add_new (hF : FiniteVanishingOrderSupport) {k n : ℕ} (ρ : Fin (k + 1) → L) (hρ : IsNormalizedRootConfiguration ρ)
+theorem prime_log_sum_le_base_add_new (hF : FiniteVanishingOrderSupport) {k n : ℕ} (ρ : Fin (k + 1) →
+    L) (hρ : IsNormalizedRootConfiguration ρ)
     {x₀ : L} (hx₀ : rootDifferenceProduct4 ρ x₀ ≠ 0) (x : Fin n → L) (hx : ∀ i, rootDifferenceProduct4 ρ (x i) ≠ 0) :
-    placeLogNormSum (badRootPlaces ρ ∪ ⋃ i, pointDifferencePlaces ρ (x i)) ≤ placeLogNormSum (badRootPlaces ρ ∪ pointDifferencePlaces ρ x₀) +
+    placeLogNormSum (badRootPlaces ρ ∪ ⋃ i, pointDifferencePlaces ρ (x i)) ≤ placeLogNormSum (badRootPlaces ρ ∪
+        pointDifferencePlaces ρ x₀) +
       ∑ i, placeLogNormSum (pointDifferencePlaces ρ (x i) \ (badRootPlaces ρ ∪ pointDifferencePlaces ρ x₀)) := by
   set S := badRootPlaces ρ ∪ pointDifferencePlaces ρ x₀
   have hS : S.Finite := (finite_bad_primes hF ρ hρ).union (finite_difference_support hF ρ hx₀)
@@ -231,7 +234,8 @@ theorem height_bound_from_prime_estimates : HeightBoundFromPrimeEstimates := by
     have h := hMainBound2 L N k ρ (x i) x₀ z hρ (hx i).1 hx₀ hz
     rw [hfin] at h
     exact normalize_height_inequality hA hBA hl hDeltaDef h
-  have h₃ : ∑ i, placeLogNormSum (pointDifferencePlaces ρ (x i) \ (badRootPlaces ρ ∪ pointDifferencePlaces ρ x₀)) ≤ (1 - δ) * T + ((n : ℝ) + 1) * l := by
+  have h₃ : ∑ i, placeLogNormSum (pointDifferencePlaces ρ (x i) \ (badRootPlaces ρ ∪ pointDifferencePlaces ρ x₀)) ≤
+      (1 - δ) * T + ((n : ℝ) + 1) * l := by
     calc _ ≤ ∑ i, ((1 - δ) * reciprocalDifferenceHeight ρ (x i) + l) := Finset.sum_le_sum fun i _ => hInf i
       _ = _ := by
         rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← hTDef]

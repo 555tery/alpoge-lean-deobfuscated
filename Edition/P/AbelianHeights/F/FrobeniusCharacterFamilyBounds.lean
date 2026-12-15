@@ -30,7 +30,8 @@ theorem fixing_subgroup_fixes_algebraic {s : Set (algClosureRatFunc k)} (σ : fi
   have := (mem_fixingSubgroup_iff _).mp h x (Or.inr hx)
   rwa [AlgEquiv.smul_def] at this
 
-theorem card_le_of_unramified_characters (constantLift : IntegralAtZeroAndInftyConstant) (distancePotential : ArtinSchreierIntegralSolution) {s : Set (algClosureRatFunc k)}
+theorem card_le_of_unramified_characters (constantLift : IntegralAtZeroAndInftyConstant) (distancePotential :
+    ArtinSchreierIntegralSolution) {s : Set (algClosureRatFunc k)}
     (v : Finset (algClosureRatFunc k))
     (hWitness : ∀ y ∈ integralClosureOver (rationalVariable k), ∀ y' ∈ integralClosureOver (rationalVariable k)⁻¹,
       (∀ σ ∈ fixingGroupOverT s, σ (y - y') = y - y') → ∃ i : ℕ, ∃ a ∈ integralClosureOver (rationalVariable k),

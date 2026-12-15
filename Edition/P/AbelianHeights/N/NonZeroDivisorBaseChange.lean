@@ -19,11 +19,11 @@ theorem nonZeroDivisor_of_localized_base_change {B A : Type} [CommRing B] [CommR
     {N : ℕ} (H : ∀ (k : Type) [Field k], (N : k) ≠ 0 → (1 : k) ⊗ₜ[ℤ] x ∈ nonZeroDivisors (k ⊗[ℤ] A))
     (k L : Type) [Field k] [CommRing L] [Algebra (k ⊗[ℤ] B) L] [Algebra B L] (S : Submonoid (k ⊗[ℤ] B))
     [IsLocalization S L] (hN : (N : k) ≠ 0)
-    (hB2 : ∀ b : B, algebraMap B L b = algebraMap (k ⊗[ℤ] B) L (1 ⊗ₜ b)) :
+    (hAlgebraMapCompat : ∀ b : B, algebraMap B L b = algebraMap (k ⊗[ℤ] B) L (1 ⊗ₜ b)) :
     (1 : L) ⊗ₜ[B] x ∈ nonZeroDivisors (L ⊗[B] A) := by
   have H₀ := H k hN
   let _ : Algebra B (k ⊗[ℤ] B) := Algebra.TensorProduct.rightAlgebra
-  have : IsScalarTower B (k ⊗[ℤ] B) L := IsScalarTower.of_algebraMap_eq fun b ↦ hB2 b
+  have : IsScalarTower B (k ⊗[ℤ] B) L := IsScalarTower.of_algebraMap_eq fun b ↦ hAlgebraMapCompat b
   have : Module.Flat (k ⊗[ℤ] B) L := IsLocalization.flat L S
   let e₂ : (k ⊗[ℤ] B) ⊗[B] A ≃+* k ⊗[ℤ] A :=
     ((Algebra.TensorProduct.comm B (k ⊗[ℤ] B) A).trans

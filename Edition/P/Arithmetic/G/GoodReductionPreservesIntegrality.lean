@@ -18,9 +18,9 @@ open coordinateData.V FunctionFields IntermediateField Module Polynomial
 
 namespace FrobeniusPointReduction
 
-variable {k L hFirstCoord2 ExtendedLabel : Type} [Field k] [Field L] [Algebra k L] [Field hFirstCoord2] [Field ExtendedLabel] [Algebra hFirstCoord2 ExtendedLabel]
-  {R : FrobeniusPointReduction k L hFirstCoord2 ExtendedLabel}
-variable [IsAlgClosed k] [hasGraphSizeBound k L] [IsAlgClosed hFirstCoord2] [hasGraphSizeBound hFirstCoord2 ExtendedLabel]
+variable {k L residueField6 boundedField : Type} [Field k] [Field L] [Algebra k L] [Field residueField6] [Field boundedField] [Algebra residueField6 boundedField]
+  {R : FrobeniusPointReduction k L residueField6 boundedField}
+variable [IsAlgClosed k] [hasGraphSizeBound k L] [IsAlgClosed residueField6] [hasGraphSizeBound residueField6 boundedField]
 
 variable {t f : L}
 
@@ -50,7 +50,7 @@ private theorem aeval_aeval_eq_eval_map6 {A B : Type} [CommRing A] [CommRing B] 
     ringHom_ext (fun a => by simp) (by simp)
   exact congrArg (fun φ : A[X][X] →+* B => φ G) h
 
-omit [IsAlgClosed hFirstCoord2] in
+omit [IsAlgClosed residueField6] in
 theorem IsGoodReductionParameter.exists_monic_aeval_aeval_eq_zero (ht : R.IsGoodReductionParameter t) (hf : f ∈ affineRegularRing k t) (hW : f ∈ R.W) :
     ∃ p : R.baseValuationSubring[X][X], p.Monic ∧ aevalAeval t f p = 0 := by
   classical
@@ -106,9 +106,9 @@ theorem IsGoodReductionParameter.exists_monic_aeval_aeval_eq_zero (ht : R.IsGood
   simp only [RingHom.coe_coe, RingHom.comp_apply, coe_mapRingHom, coe_eval₂RingHom] at h3
   rw [h3, hMaxIdeal2, ← aeval_def, minpoly.aeval]
 
-omit [IsAlgClosed hFirstCoord2] in
+omit [IsAlgClosed residueField6] in
 theorem IsGoodReductionParameter.reduce_mem_integral_closure (ht : R.IsGoodReductionParameter t) (hf : f ∈ affineRegularRing k t) :
-    R.localBallFamily f ∈ affineRegularRing hFirstCoord2 (R.localBallFamily t) := by
+    R.residueMap8 f ∈ affineRegularRing residueField6 (R.residueMap8 t) := by
   by_cases hW : f ∈ R.W
   · obtain ⟨p, hpPow, hp⟩ := ht.exists_monic_aeval_aeval_eq_zero hf hW
     have h := (aevalAeval_mem_and_reduce ht.mem hW p).2
@@ -121,7 +121,7 @@ theorem IsGoodReductionParameter.reduce_mem_integral_closure (ht : R.IsGoodReduc
   · rw [reduce_of_not_mem hW]
     exact zero_mem _
 
-omit [IsAlgClosed hFirstCoord2] in
+omit [IsAlgClosed residueField6] in
 theorem IsGoodReductionParameter.ev_mem_base_valuation_subring (ht : R.IsGoodReductionParameter t) (hf : f ∈ affineRegularRing k t) (hW : f ∈ R.W) {P : Place2 k L}
     (hP : P.1 t ≤ 1) (hWitness : P.ev t ∈ R.baseValuationSubring) : P.ev f ∈ R.baseValuationSubring := by
   obtain ⟨p, hpPow, hp⟩ := ht.exists_monic_aeval_aeval_eq_zero hf hW

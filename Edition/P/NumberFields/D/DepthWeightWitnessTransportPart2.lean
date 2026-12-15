@@ -128,7 +128,7 @@ theorem dist_le_sqrt_of_rel_le (lim : FiltrationApproximationLaws) {x y : W.M.F}
     dist x y ≤ ε :=
   (lim p W.M fun _ => x).2.2 x y ε W.mass hε h
 
-theorem depth_shear_eq_teichmuller_lift (lim : FiltrationApproximationLaws) (hLim3 : frameTransport ξ) (exists_universal_exponential : HasIdentityDepthWitness ξ κ) {A σ : Type} [Fintype A]
+theorem depth_shear_eq_teichmuller_lift (lim : FiltrationApproximationLaws) (hLim3 : frameTransport ξ) (standard_statement : HasIdentityDepthWitness ξ κ) {A σ : Type} [Fintype A]
     [DecidableEq A] [Fintype σ] [DecidableEq σ] (Z : A → SampleDomain → ZMod (p ^ n)) (w : Matrix σ A (ResidueClosureWittVectors p)) {α γ : σ}
     (j : Fin n) (hαγ : α ≠ γ) (hDataZ : Uniform2 (fun ω α => Z α ω)) (hw : IsFrame2 w) (t : PrimeCoordinates.PrimeFieldClosure p) (t' : ResidueClosureWittVectors p)
     (ht : t'.coeff 0 = t) :
@@ -137,7 +137,7 @@ theorem depth_shear_eq_teichmuller_lift (lim : FiltrationApproximationLaws) (hLi
   obtain ⟨E, hE, controlled_approx_of_same_point⟩ := hLim3 (I := Bool) (τ := fun _ => σ) Z w
     (fun b => rowShear α γ (if b then t' else WittVector.teichmuller p t) 1) (fun _ => adjacentPairWeights α γ j) hDataZ hw
     (fun _ => isFrame_row_shear hαγ _ is_frame_one5)
-  obtain ⟨c, -, -, B, hB, fib⟩ := exists_universal_exponential E α γ j {t} hαγ hE
+  obtain ⟨c, -, -, B, hB, fib⟩ := standard_statement E α γ j {t} hαγ hE
   have hTNotMemB : t ∉ B := Finset.disjoint_singleton_right.1 hB
   have hXiTeichmullerEq : ξ E (rowShear α γ t' 1) (adjacentPairWeights α γ j) =
       ξ E (rowShear α γ (WittVector.teichmuller p t) 1) (adjacentPairWeights α γ j) :=
@@ -151,7 +151,7 @@ theorem depth_shear_eq_teichmuller_lift (lim : FiltrationApproximationLaws) (hLi
     (ξ Z (rowShear α γ (WittVector.teichmuller p t) w) (adjacentPairWeights α γ j))
     (CoordinateModels.mapFilt hΦ (ξ E (rowShear α γ (WittVector.teichmuller p t) 1) (adjacentPairWeights α γ j)))]
 
-theorem exists_eventually_reindex_sequence (lim : FiltrationApproximationLaws) (hLim3 : frameTransport ξ) (hR : WittFrameCombinationLaws ζ ξ κ) (exists_universal_exponential : HasIdentityDepthWitness ξ κ)
+theorem exists_eventually_reindex_sequence (lim : FiltrationApproximationLaws) (hLim3 : frameTransport ξ) (hR : WittFrameCombinationLaws ζ ξ κ) (standard_statement : HasIdentityDepthWitness ξ κ)
     {A σ : Type} [Fintype A] [DecidableEq A] [Fintype σ] [DecidableEq σ] (Z : A → SampleDomain → ZMod (p ^ n))
     (w : Matrix σ A (ResidueClosureWittVectors p)) {α γ : σ} (j : Fin n) (hαγ : α ≠ γ) (hDataZ : Uniform2 (fun ω α => Z α ω)) (hw : IsFrame2 w)
     (T : Finset (PrimeCoordinates.PrimeFieldClosure p)) {ε : ℝ} (hε : 0 < ε) :
@@ -163,7 +163,7 @@ theorem exists_eventually_reindex_sequence (lim : FiltrationApproximationLaws) (
   obtain ⟨E, hE, controlled_approx_of_same_point⟩ := hLim3 (I := T) (τ := fun _ => σ) Z w
     (fun t => rowShear α γ (WittVector.teichmuller p t.1) 1) (fun _ => adjacentPairWeights α γ j) hDataZ hw
     (fun _ => isFrame_row_shear hαγ _ is_frame_one5)
-  obtain ⟨c, fin, dg, B, hB, fib⟩ := exists_universal_exponential E α γ j T hαγ hE
+  obtain ⟨c, fin, dg, B, hB, fib⟩ := standard_statement E α γ j T hαγ hE
   obtain ⟨Φ, -, hΦ, -, -, h⟩ := controlled_approx_of_same_point ε hε
   have hFiberOutsideB : ∀ t ∉ B, c.eval2 t = ξ E (rowShear α γ (WittVector.teichmuller p t) 1) (adjacentPairWeights α γ j) ∧
       norm2 (ξ E 1 (adjacentPairWeights α γ j)) ^ 2 ≤
@@ -193,7 +193,7 @@ theorem tendsto_const_div_nat_add_one (C : ℝ) : Tendsto (fun k : ℕ => C / ((
   have h := (tendsto_add_atTop_iff_nat 1).2 (tendsto_const_div_atTop_nhds_zero_nat C)
   simpa only [Nat.cast_add, Nat.cast_one] using h
 
-theorem exists_analytic_tangent_curve (lim : FiltrationApproximationLaws) (hLim3 : frameTransport ξ) (hR : WittFrameCombinationLaws ζ ξ κ) (exists_universal_exponential : HasIdentityDepthWitness ξ κ)
+theorem exists_analytic_tangent_curve (lim : FiltrationApproximationLaws) (hLim3 : frameTransport ξ) (hR : WittFrameCombinationLaws ζ ξ κ) (standard_statement : HasIdentityDepthWitness ξ κ)
     {A σ : Type} [Fintype A] [DecidableEq A] [Fintype σ] [DecidableEq σ] (Z : A → SampleDomain → ZMod (p ^ n))
     (w : Matrix σ A (ResidueClosureWittVectors p)) {α γ : σ} (j : Fin n) (F : Finset (PrimeCoordinates.PrimeFieldClosure p)) (hαγ : α ≠ γ)
     (hDataZ : Uniform2 (fun ω α => Z α ω)) (hw : IsFrame2 w) : ∃ c, GenericFiberPairingData ξ κ Z w α γ (adjacentPairWeights α γ j) F c := by
@@ -211,7 +211,7 @@ theorem exists_analytic_tangent_curve (lim : FiltrationApproximationLaws) (hLim3
   have hMemOfIndexLe : ∀ t k, q.symm t ≤ k → t ∈ T k := fun t k h =>
     Finset.mem_map.2 ⟨q.symm t, Finset.mem_range.2 (by omega), q.apply_symm_apply t⟩
   choose c fin dg norm controlled_approx_of_same_point using fun k : ℕ =>
-    exists_eventually_reindex_sequence lim hLim3 hR exists_universal_exponential Z w j hαγ hDataZ hw (T k) (ε := 1 / ((k : ℝ) + 1)) (by positivity)
+    exists_eventually_reindex_sequence lim hLim3 hR standard_statement Z w j hαγ hDataZ hw (T k) (ε := 1 / ((k : ℝ) + 1)) (by positivity)
   have con : ∀ k, ∀ t ∈ T k, r ^ 2 - r / ((k : ℝ) + 1) ≤ (c k).localPairing t (z t) := fun k t ht => by
     have l := LocalModels.ProjectiveFiltration.local_pairing_sub_le_dist_mul_norm (c k) (t : OnePoint (PrimeCoordinates.PrimeFieldClosure p)) ((c k).eval2 t) (z t)
     have d := mul_le_mul_of_nonneg_right (controlled_approx_of_same_point k t ht).1 (normOf_nonneg (c k))
@@ -262,14 +262,14 @@ theorem exists_analytic_tangent_curve (lim : FiltrationApproximationLaws) (hLim3
     rw [hz] at l
     linarith [con k t (hMemOfIndexLe t k hk)]
   refine ⟨c', hLimitFinite, ENNReal.toReal_le_of_le_ofReal hD Dg, ∅, Finset.disjoint_empty_left F, fun t _ t' ht => ?_⟩
-  rw [depth_shear_eq_teichmuller_lift lim hLim3 exists_universal_exponential Z w j hαγ hDataZ hw t t' ht]
+  rw [depth_shear_eq_teichmuller_lift lim hLim3 standard_statement Z w j hαγ hDataZ hw t t' ht]
   exact ⟨hCoordEq t, hRadiusSqLe t⟩
 
 end Rule
 
 end DepthWitnessOfIdentityFrame
 theorem depth_witness_of_identity_frame : DepthWitnessOfIdentityFrame := by
-  intro lim p _ _ W n ζ ξ κ _ _ _ _ hLim3 hR exists_universal_exponential A σ _ _ _ _ Z w α γ j F hαγ hDataZ hw
-  exact DepthWitnessOfIdentityFrame.exists_analytic_tangent_curve lim hLim3 hR exists_universal_exponential Z w j F hαγ hDataZ hw
+  intro lim p _ _ W n ζ ξ κ _ _ _ _ hLim3 hR standard_statement A σ _ _ _ _ Z w α γ j F hαγ hDataZ hw
+  exact DepthWitnessOfIdentityFrame.exists_analytic_tangent_curve lim hLim3 hR standard_statement Z w j F hαγ hDataZ hw
 
 end ArithmeticCore.NumberFields.AuxiliaryEstimates.SaturatedFiltration

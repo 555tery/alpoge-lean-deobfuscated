@@ -59,14 +59,17 @@ private lemma aeval_pderiv_eq_tangentDeriv2 (P) (l₀ : Fin 2 ⊕ Fin 10) (p : M
 private def auxCoordIndex : Fin 9 → Fin 3 := ![0, 1, 2, 0, 1, 2, 0, 1, 2]
 
 private lemma tangentDeriv_sphere_eq (c : Fin 3) (P v) :
-    verticalDirectionalDerivative P v (sphereSystem c 0) = 2 * ∑ i, P (.inr (chartCoordinateIndex c i)) * v (chartCoordinateIndex c i) := by
-  simp [sphereSystem, vertical_directional_derivative_add, vertical_directional_derivative_sub, tangentDeriv_sq, tangentDeriv_param_var, tangentDeriv_X, Fin.sum_univ_three]
+    verticalDirectionalDerivative P v (sphereSystem c 0) = 2 * ∑ i, P (.inr (chartCoordinateIndex c i)) *
+        v (chartCoordinateIndex c i) := by
+  simp [sphereSystem, vertical_directional_derivative_add, vertical_directional_derivative_sub, tangentDeriv_sq,
+      tangentDeriv_param_var, tangentDeriv_X, Fin.sum_univ_three]
   ring
 
 private lemma tangentDeriv_linear_eq (c : Fin 3) (P v) (k : Fin 9) :
     verticalDirectionalDerivative P v (sphereSystem c k.succ) = v (.inr k.succ) - v (chartCoordinateIndex c (auxCoordIndex k)) := by
   fin_cases k <;>
-    simp [sphereSystem, auxCoordIndex, vertical_directional_derivative_add, vertical_directional_derivative_sub, tangentDeriv_one, tangentDeriv_param_var, tangentDeriv_X]
+    simp [sphereSystem, auxCoordIndex, vertical_directional_derivative_add, vertical_directional_derivative_sub,
+        tangentDeriv_one, tangentDeriv_param_var, tangentDeriv_X]
 
 private lemma pairVar_ne_succ (c i : Fin 3) (k : Fin 9) : chartCoordinateIndex c i ≠ .inr k.succ := by
   fin_cases c <;> fin_cases i <;> simp [chartCoordinateIndex, eq_comm, Fin.succ_ne_zero]

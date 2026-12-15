@@ -7,7 +7,7 @@ import P.Arithmetic.P.PlaneCurveShearChart
 import P.Arithmetic.V.VectorFieldDerivativeHeights
 
 noncomputable section
-namespace ArithmeticCore.ControlledApproximation.PlaneCurveChart
+namespace ArithmeticCore.ControlledApproximation.heights
 open D Polynomial
 
 variable {F : Type} [Field F]
@@ -185,4 +185,4 @@ theorem exists_direction_nonzero_over_discriminant [CharZero F] {N : ℕ} {G : (
   rw [hJDef]
   exact Finset.mem_biUnion.2 ⟨_, hb, Finset.mem_biUnion.2 ⟨_, hy, Multiset.mem_toFinset.2 ((mem_roots hScaledQNeZero).2 hJRoot)⟩⟩
 
-end ArithmeticCore.ControlledApproximation.PlaneCurveChart
+end ArithmeticCore.ControlledApproximation.heights

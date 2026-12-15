@@ -205,30 +205,30 @@ private theorem prime_log_sum_bound_mono {g : Nat.Primes → ℝ} {X X' : ℝ} (
 
 theorem global_height_reduction : SlopeEstimateImplication := by
   intro mk A n S y y' hy hy'
-  obtain ⟨hFixE, ly, hYBound8⟩ := hy
-  obtain ⟨hEqvMono, hLastLe, liftedPoint3⟩ := hy'
+  obtain ⟨hYAdmissible, ly, hYBound⟩ := hy
+  obtain ⟨hOtherYAdmissible, hOtherYStep, hOtherYBound⟩ := hy'
   have hc := S.additionLawsExistIff.nonneg
   have hR : (1 : ℝ) ≤ S.depth5 := by exact_mod_cast S.one_le
-  have hη := S.etaPos
-  obtain ⟨hcol, hdist, hip⟩ := S.additionLawsExistIff.box.box y y' S.depth5 S.one_le hFixE hEqvMono ly hLastLe
-  have D_one_pos := A.D_nonneg hFixE
-  have hDValue := A.D_nonneg hEqvMono
-  have hBoxBound5 := A.D_nonneg (hFixE.box hEqvMono)
-  have hlog : Real.log (2 * S.depth5) ≤ 2 * S.depth5 :=
+  have hη := S.inv_sq_pos
+  obtain ⟨hcol, hdist, hip⟩ := S.additionLawsExistIff.box.box y y' S.depth5 S.one_le hYAdmissible hOtherYAdmissible ly hOtherYStep
+  have hDYNonneg := A.D_nonneg hYAdmissible
+  have hDOtherYNonneg := A.D_nonneg hOtherYAdmissible
+  have hDBoxNonneg := A.D_nonneg (hYAdmissible.box hOtherYAdmissible)
+  have hLogDoubleWidthLe : Real.log (2 * S.depth5) ≤ 2 * S.depth5 :=
     (Real.log_le_sub_one_of_pos (by positivity)).trans (by linarith)
-  have hProductBound3 : S.c₀ * S.depth5 * Real.log (2 * S.depth5) ≤ S.sizeLogCost := by
+  have hWidthLogBound : S.c₀ * S.depth5 * Real.log (2 * S.depth5) ≤ S.sizeLogCost := by
     calc S.c₀ * S.depth5 * Real.log (2 * S.depth5) ≤ S.c₀ * S.depth5 * (2 * S.depth5) := by gcongr
       _ = S.sizeLogCost := by rw [IntervalDimensionModel.sizeLogCost]; ring
-  have hCostNonneg : 0 ≤ S.sizeLogCost := by rw [IntervalDimensionModel.sizeLogCost]; positivity
+  have hErrorNonneg : 0 ≤ S.sizeLogCost := by rw [IntervalDimensionModel.sizeLogCost]; positivity
   have hX : logWeightedSumBound (fun ℓ => A.B.mapVector ℓ y y') (2 * S.Db + S.sizeLogCost) := prime_log_sum_bound_mono hcol (by linarith)
   have hempty := hcol.2 ∅
   rw [Finset.sum_empty] at hempty
   refine ⟨by linarith, div_nonneg (by linarith) hη.le, ?_⟩
-  have hAuxBound : 0 < 8 * (S.depth5 : ℝ) * S.η := by positivity
+  have hRadicandPos : 0 < 8 * (S.depth5 : ℝ) * S.η := by positivity
   have h4 : 0 < 4 * (S.depth5 : ℝ) * S.η := by positivity
   have m₁ := (mk S).of_prime hX hη
-  have m₂ := (mk S).of_bound2 hdist (prime_log_sum_bound_smul hX (k := 8 * S.depth5) (by positivity)) hAuxBound
-  have m₃ := (mk S).of_bound2 hip (prime_log_sum_bound_smul hX (k := 4 * S.depth5) (by positivity)) h4
+  have m₂ := (mk S).bound_of_rel hdist (prime_log_sum_bound_smul hX (k := 8 * S.depth5) (by positivity)) hRadicandPos
+  have m₃ := (mk S).bound_of_rel hip (prime_log_sum_bound_smul hX (k := 4 * S.depth5) (by positivity)) h4
   refine (mk S).mono ((mk S).and m₁ ((mk S).and m₂ m₃)) ?_ fun P _ ⟨c₁, c₂, c₃⟩ => ?_
   · have e₈ : 2 * (8 * S.depth5 * (2 * S.Db + S.sizeLogCost)) / (8 * S.depth5 * S.η) =
         2 * (2 * S.Db + S.sizeLogCost) / S.η := by
@@ -238,8 +238,8 @@ theorem global_height_reduction : SlopeEstimateImplication := by
       field_simp
     rw [e₈, e₄, IntervalDimensionModel.levelBounds3, ← add_div, ← add_div]
     exact div_le_div_of_nonneg_right (by linarith) hη.le
-  · have hStepError : S.translateWitt ^ 2 = 8 * (S.depth5 : ℝ) * S.η := Real.sq_sqrt hAuxBound.le
-    have hSqrtNonneg2 : 0 ≤ S.translateWitt := Real.sqrt_nonneg _
+  · have hSqrtTermSq : S.translateWitt ^ 2 = 8 * (S.depth5 : ℝ) * S.η := Real.sq_sqrt hRadicandPos.le
+    have hSqrtTermNonneg : 0 ≤ S.translateWitt := Real.sqrt_nonneg _
     have d₀ := dist_nonneg (x := A.restrictValue P y) (y := A.restrictValue P y')
     have d₁ := dist_nonneg (x := y) (y := y')
     have c₃' := c₃
@@ -247,7 +247,7 @@ theorem global_height_reduction : SlopeEstimateImplication := by
     refine ⟨c₁, ?_, ?_, by linarith⟩
     · exact (le_abs_self _).trans (Real.abs_le_sqrt c₂)
     · have hsq : dist y y' ^ 2 ≤ dist (A.restrictValue P y) (A.restrictValue P y') ^ 2 + S.translateWitt ^ 2 := by linarith
-      nlinarith [mul_nonneg d₀ hSqrtNonneg2]
+      nlinarith [mul_nonneg d₀ hSqrtTermNonneg]
 
 end ArithmeticCore.NumberFields.SlopeEstimates
 
@@ -275,7 +275,7 @@ private lemma sum_same_block_abs_mul (S : IntervalDimensionModel A n) (c : σ ×
 
 private lemma gram_self_le_sum_sq_sum_abs (S : IntervalDimensionModel A n) (c : σ × Fin n → ℝ) :
     product_le_sections S c c ≤ n * S.κ * ∑ α, (∑ j, |c (α, j)|) ^ 2 := by
-  have hκ := S.hKappaNonneg
+  have hκ := S.kappa_nonneg3
   have step : product_le_sections S c c ≤
       ∑ x, ∑ y, (if x.1 = y.1 then (n : ℝ) * S.κ * (|c x| * |c y|) else 0) := by
     unfold product_le_sections
@@ -285,12 +285,12 @@ private lemma gram_self_le_sum_sq_sum_abs (S : IntervalDimensionModel A n) (c : 
     · have hm : ((min (x.2 : ℕ) (y.2 : ℕ) : ℕ) : ℝ) + 1 ≤ n := by
         exact_mod_cast Nat.lt_of_le_of_lt (min_le_left _ _) x.2.isLt
       have hg0 : 0 ≤ (((min (x.2 : ℕ) (y.2 : ℕ) : ℕ) : ℝ) + 1) * S.κ := by positivity
-      have hPointwiseLe : (((min (x.2 : ℕ) (y.2 : ℕ) : ℕ) : ℝ) + 1) * S.κ ≤ n * S.κ :=
+      have hMinLe : (((min (x.2 : ℕ) (y.2 : ℕ) : ℕ) : ℝ) + 1) * S.κ ≤ n * S.κ :=
         mul_le_mul_of_nonneg_right hm hκ
       have hcc : c x * c y ≤ |c x| * |c y| := by rw [← abs_mul]; exact le_abs_self _
       have hab : 0 ≤ |c x| * |c y| := by positivity
-      push_cast at hg0 hPointwiseLe ⊢
-      nlinarith [mul_le_mul_of_nonneg_left hcc hg0, mul_le_mul_of_nonneg_right hPointwiseLe hab]
+      push_cast at hg0 hMinLe ⊢
+      nlinarith [mul_le_mul_of_nonneg_left hcc hg0, mul_le_mul_of_nonneg_right hMinLe hab]
     · simp
   refine step.trans (le_of_eq ?_)
   rw [Finset.sum_congr rfl fun x _ => sum_same_block_abs_mul S c x, Fintype.sum_prod_type, Finset.mul_sum]
@@ -303,7 +303,7 @@ private lemma block_distance_sq_le (S : IntervalDimensionModel A n) (a b : σ ×
     weightDist S a b ^ 2 ≤ n * S.κ * ∑ α, (∑ j, |(a (α, j) : ℝ) - b (α, j)|) ^ 2 := by
   have key := gram_self_le_sum_sq_sum_abs S (fun x => (a x : ℝ) - b x)
   have hR : 0 ≤ (n : ℝ) * S.κ * ∑ α, (∑ j, |(a (α, j) : ℝ) - b (α, j)|) ^ 2 := by
-    have := S.hKappaNonneg; positivity
+    have := S.kappa_nonneg3; positivity
   unfold weightDist
   by_cases h0 : 0 ≤ product_le_sections S (fun x => (a x : ℝ) - b x) fun x => (a x : ℝ) - b x
   · rw [Real.sq_sqrt h0]; exact key
@@ -311,7 +311,7 @@ private lemma block_distance_sq_le (S : IntervalDimensionModel A n) (a b : σ ×
 
 private lemma block_distance_zero_le (S : IntervalDimensionModel A n) (a : σ × Fin n → ℝ≥0) :
     weightDist S a 0 ≤ √(n * S.κ) * ∑ x, (a x : ℝ) := by
-  have hκ := S.hKappaNonneg
+  have hκ := S.kappa_nonneg3
   have hsum : ∑ α, (∑ j, |(a (α, j) : ℝ) - ((0 : σ × Fin n → ℝ≥0) (α, j) : ℝ)|) ^ 2 ≤
       (∑ x, (a x : ℝ)) ^ 2 := by
     simp only [Pi.zero_apply, NNReal.coe_zero, sub_zero, NNReal.abs_eq]
@@ -345,7 +345,7 @@ theorem common_prime_transfer : CommonPrimeTransferReduction := by
   intro hLink hMetric hPAux A n S 𝒜 σ _ _ _ _ Z w a b y y' e e' p m m' hF hy hy' hR hR' hlt
   have L := hLink S
   obtain ⟨P, hP, ⟨h1, h2⟩, -, -, hd, hip⟩ :=
-    L.of_dense (L.and (L.and hR hR') (hMetric S y y' hy hy').2.2) hlt
+    L.exists_of_lt_card (L.and (L.and hR hR') (hMetric S y y' hy hy').2.2) hlt
   obtain ⟨E, hE⟩ := hF P hP
   have d1 : dist (A.restrictValue P y) (S.point2 w a P E) ≤ e := h1.2 E hE
   have d2 : dist (A.restrictValue P y') (S.point2 w b P E) ≤ e' := h2.2 E hE
@@ -387,12 +387,12 @@ theorem common_prime_transfer : CommonPrimeTransferReduction := by
       rw [mul_comm]; exact mul_le_mul_of_nonneg_right d1 hg
     have hMulLe : e' * norm2 y ≤ e' * (weightDist S a 0 + e) :=
       mul_le_mul_of_nonneg_left (by linarith [(abs_le.1 hNormSub).2]) hENonneg
-    have hProdBound : |y.mean2 * y'.mean2| ≤ e * e' := by
+    have hFirstMomentProdLe : |y.mean2 * y'.mean2| ≤ e * e' := by
       rw [abs_mul]
       exact mul_le_mul hIntegralA hIntegralB (abs_nonneg _) ((abs_nonneg _).trans hIntegralA)
     have hFirstAbsBounds := abs_le.1 hInnerYY
     have hAbsBound := abs_le.1 hInnerBA
-    have hAbsBoundY := abs_le.1 hProdBound
+    have hAbsBoundY := abs_le.1 hFirstMomentProdLe
     rw [abs_le]
     constructor <;> nlinarith [hFirstAbsBounds.1, hFirstAbsBounds.2, hAbsBound.1, hAbsBound.2, hAbsBoundY.1, hAbsBoundY.2]
   · have hc : A.restrictValue P y.center2 = (A.restrictValue P y).center2 := by

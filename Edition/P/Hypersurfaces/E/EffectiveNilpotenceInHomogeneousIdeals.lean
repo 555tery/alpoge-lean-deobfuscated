@@ -22,13 +22,15 @@ theorem monomial_mem_range_of_bounded {m : ℕ} {α : σ →₀ ℕ} (h : ∀ i,
   ⟨fun i => ⟨α i, Nat.lt_succ_of_le (h i)⟩, congrArg (monomial · (1 : L)) (Finsupp.ext fun _ => rfl)⟩
 
 omit [Fintype σ] in
-theorem mem_of_support_monomials_mem2 (W : Submodule L (MvPolynomial σ L)) (f : MvPolynomial σ L) (h : ∀ α ∈ f.support, monomial α (1 : L) ∈ W) : f ∈ W := by
+theorem mem_of_support_monomials_mem2 (W : Submodule L (MvPolynomial σ L)) (f : MvPolynomial σ L) (h : ∀ α ∈ f.support,
+    monomial α (1 : L) ∈ W) : f ∈ W := by
   rw [f.as_sum]
   refine W.sum_mem fun α hα => ?_
   have := W.smul_mem (f.coeff α) (h α hα)
   rwa [smul_monomial, smul_eq_mul, mul_one] at this
 
-theorem exists_bounded_degree_span_representation {e k : ℕ} (he : 0 < e) (P : σ → MvPolynomial σ L) (hP : ∀ j, (P j).IsHomogeneous e) {f : MvPolynomial σ L}
+theorem exists_bounded_degree_span_representation {e k : ℕ} (he : 0 < e) (P : σ → MvPolynomial σ L) (hP : ∀ j,
+    (P j).IsHomogeneous e) {f : MvPolynomial σ L}
     (hf : f.IsHomogeneous (k + 1)) (h : f ∈ Ideal.span (Set.range P)) :
     ∃ G : σ → MvPolynomial σ L, (∀ j, (G j).totalDegree ≤ k) ∧ f = ∑ j, G j * P j := by
   obtain ⟨G, hG⟩ := Ideal.mem_span_range_iff_exists_fun.1 h
@@ -73,7 +75,8 @@ theorem fin {k : ℕ} (P : σ → MvPolynomial σ L) (G : σ → σ → MvPolyno
       exact this
   exact ⟨Submodule.fg_def.2 ⟨_, Set.finite_range _, top_unique fun f _ => this _ f (Nat.lt_succ_self _)⟩⟩
 
-theorem linearIndependent_pows_of_le_degree {A R : Type} [CommRing A] [IsDomain A] [IsIntegrallyClosed A] [CommRing R] [IsDomain R] [Algebra A R]
+theorem linearIndependent_pows_of_le_degree {A R : Type} [CommRing A] [IsDomain A] [IsIntegrallyClosed A]
+    [CommRing R] [IsDomain R] [Algebra A R]
     [Module.IsTorsionFree A R] {x : R} (hx : IsIntegral A x) {D : ℕ} (h : D ≤ (minpoly A x).natDegree) :
     LinearIndependent A fun a : Fin D => x ^ (a : ℕ) := by
   refine Fintype.linearIndependent_iff.2 fun g hg i => ?_
@@ -84,7 +87,8 @@ theorem linearIndependent_pows_of_le_degree {A R : Type} [CommRing A] [IsDomain 
     exact Nat.cast_le.2 h
   simpa [Polynomial.coeff_X_pow, Fin.val_inj] using congrArg (Polynomial.coeff · i) e
 
-theorem pow_eq_zero_of_nilpotent_of_aeval_eq_zero {S : Type} [CommRing S] [Algebra L S] {x : S} {k D : ℕ} (hk : x ^ k = 0) {q : Polynomial L} (q0 : q ≠ 0)
+theorem pow_eq_zero_of_nilpotent_of_aeval_eq_zero {S : Type} [CommRing S] [Algebra L S] {x : S} {k D : ℕ} (hk : x ^ k =
+    0) {q : Polynomial L} (q0 : q ≠ 0)
     (hq : Polynomial.aeval x q = 0) (hD : q.natDegree ≤ D) : x ^ D = 0 := by
   obtain ⟨j, -, hj⟩ := (dvd_prime_pow Polynomial.prime_X k).1 (minpoly.dvd L x (p := Polynomial.X ^ k) (by simpa using hk))
   have := Polynomial.natDegree_le_of_dvd (hj.symm.dvd.trans (minpoly.dvd L x hq)) q0
@@ -126,7 +130,8 @@ theorem bounded_pow_x_mem_span {e : ℕ} (he : 0 < e) (P : σ → MvPolynomial �
     (h : ∀ i, ∃ k : ℕ, X i ^ k ∈ Ideal.span (Set.range P)) (i : σ) :
     X i ^ (Fintype.card σ * e + 1) ^ Fintype.card σ ∈ Ideal.span (Set.range P) := by
   choose k hk using h
-  choose G g1 g2 using fun i => exists_bounded_degree_span_representation (k := ∑ i, k i) he P hP (isHomogeneous_X_pow i _) (Ideal.pow_mem_of_pow_mem _ (hk i)
+  choose G g1 g2 using fun i => exists_bounded_degree_span_representation (k :=
+      ∑ i, k i) he P hP (isHomogeneous_X_pow i _) (Ideal.pow_mem_of_pow_mem _ (hk i)
     ((Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ i)).trans (Nat.le_succ _)))
   have := fin P G g1 g2
   let π := Ideal.Quotient.mkₐ L (Ideal.span (Set.range P))
@@ -136,7 +141,8 @@ theorem bounded_pow_x_mem_span {e : ℕ} (he : 0 < e) (P : σ → MvPolynomial �
     show π p ∈ (⊥ : Subalgebra L _)
     rw [this]
     exact zero_mem _
-  obtain ⟨q, hFirstProduct, hSecondProduct, hDeltaLe4⟩ := Polynomial.lifts_and_natDegree_eq_and_monic (f := algebraMap L _) ((Polynomial.lifts_iff_coeff_lifts _).2 fun m => by
+  obtain ⟨q, hFirstProduct, hSecondProduct, hDeltaLe4⟩ := Polynomial.lifts_and_natDegree_eq_and_monic (f :=
+      algebraMap L _) ((Polynomial.lifts_iff_coeff_lifts _).2 fun m => by
     rw [Polynomial.coeff_map]
     exact Algebra.mem_bot.1 (le (Subtype.prop _))) ((minpoly.monic (Algebra.IsIntegral.isIntegral (X i : MvPolynomial σ L))).map ρ)
   refine Ideal.Quotient.eq_zero_iff_mem.1 ((map_pow π _ _).trans (pow_eq_zero_of_nilpotent_of_aeval_eq_zero (k := k i)

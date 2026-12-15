@@ -25,14 +25,21 @@ import P.PolynomialCriteria.F.FirstStageWeightedCertificateMembership
 namespace ArithmeticCore
 open AbcCriteria
 
-theorem AbcCriteria.log_radical_above_enlarged_cutoff (j : ℕ) (hj : 2 ≤ j) : LogRadicalLowerBoundAboveCutoff j (cutoffAt enlargeGrowth j) :=
-  radical_bound_of_uniform_selection dyadic_balance admissible_parameters (certificate_of_auxiliary_and_elimination AuxiliaryPolynomials.auxiliary_polynomial PolynomialElimination.elim)
+theorem AbcCriteria.log_radical_above_enlarged_cutoff (j : ℕ) (hj : 2 ≤ j) : LogRadicalLowerBoundAboveCutoff j
+    (cutoffAt enlargeGrowth j) :=
+  radical_bound_of_uniform_selection dyadic_balance admissible_parameters (certificate_of_auxiliary_and_elimination
+      AuxiliaryPolynomials.auxiliary_polynomial PolynomialElimination.elim)
     (contradiction_reduction polynomial_bounds (point_and_weights_reduction power_factorization_log_bound)
-      (second_stage_reduction weight_transfer_spec (first_stage_implication weight_transfer_spec (factor_membership_step coordinate_substitution_spec substitution_weight_bounds))))
+      (second_stage_reduction weight_transfer_spec (first_stage_implication weight_transfer_spec
+          (factor_membership_step coordinate_substitution_spec substitution_weight_bounds))))
     _ uniform_prime_selection_bound j hj
 
-theorem abc_triple_tower_thirty_six : StatementData.AbcTripleTowerThirtySix := (explicit_bounds_of_radical_cutoffs log_radical_above_enlarged_cutoff size_bound2 threshold_reduction2 log_gap_reduction).1
+theorem abc_triple_tower_thirty_six : StatementData.AbcTripleTowerThirtySix :=
+    (explicit_bounds_of_radical_cutoffs log_radical_above_enlarged_cutoff size_bound2 threshold_reduction2
+    log_gap_reduction).1
 
-theorem abc_triple_log_gap_thirty_six : StatementData.AbcTripleLogGapThirtySix := (explicit_bounds_of_radical_cutoffs log_radical_above_enlarged_cutoff size_bound2 threshold_reduction2 log_gap_reduction).2
+theorem abc_triple_log_gap_thirty_six : StatementData.AbcTripleLogGapThirtySix :=
+    (explicit_bounds_of_radical_cutoffs log_radical_above_enlarged_cutoff size_bound2 threshold_reduction2
+    log_gap_reduction).2
 
 end ArithmeticCore

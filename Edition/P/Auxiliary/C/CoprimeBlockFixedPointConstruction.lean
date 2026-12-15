@@ -35,15 +35,15 @@ theorem exists_congruence_stabilizers {Z : σ → IntegerProcess} {z} (h : R.Joi
     (ht : ∀ α, m * (k α * w) < R.budget (z α)) :
     ∃ H : Fin m → Set ProjectiveVarieties2, GrowthScale.DisjointCoordinateStabilizers H ∧
       ∀ b, ∀ g ∈ H b, ∀ α, R.CompatibleOrder (fun i => u b i ^ k α) (Z α) (g • Z α) := by
-  have secondaryExponentRate := fun α => tendsto_log_prod_pow_div_J Finset.univ h0 hu (k α)
-  simp only [Finset.sum_const, Finset.card_fin, nsmul_eq_mul] at secondaryExponentRate
+  have hSumConst := fun α => tendsto_log_prod_pow_div_J Finset.univ h0 hu (k α)
+  simp only [Finset.sum_const, Finset.card_fin, nsmul_eq_mul] at hSumConst
   refine exists_stabilizers_of_uniform_residues h.1 (fun b α i => u b i ^ k α) ?_
-    (h.modular_uniform_below_budget (fun α i => ∏ b, u b i ^ k α) (fun α i => ?_) (fun α => batched_rep_of_log_div_J_tendsto (secondaryExponentRate α)) fun α => ?_)
+    (h.modular_uniform_below_budget (fun α i => ∏ b, u b i ^ k α) (fun α i => ?_) (fun α => batched_rep_of_log_div_J_tendsto (hSumConst α)) fun α => ?_)
   · filter_upwards [eventually_all.2 fun b => eventually_two_le_of_pos_log_limit hw (hu b)] with i hi
     exact ⟨fun b α => (hi b).trans (Nat.le_self_pow (hk α).ne' _),
       fun α b b' h => Nat.Coprime.pow _ _ (hcop i h)⟩
   · exact Finset.prod_pos fun b _ => pow_pos (h0 b i) _
-  · exact Or.inr ((GrowthScale.ultralimit_eq_of_tendsto (secondaryExponentRate α)).trans_lt (ht α))
+  · exact Or.inr ((GrowthScale.ultralimit_eq_of_tendsto (hSumConst α)).trans_lt (ht α))
 
 theorem exists_fixed_point_approx (W : HeightModel R) {Z : σ → IntegerProcess} {z} (h : R.JointBoxLaw Z z) {k : σ → ℕ} {a : σ × Fin R.n → ℝ≥0}
     {e : ℝ} (st : BoundedTensorSublattice W Z z k a e) {Ps : ℕ → Finset ℕ} (hJoinShiftedUnit : ∀ i, Ps i ⊆ R.joinShiftedUnit i)
@@ -67,21 +67,21 @@ theorem exists_coprime_block_fixed_points {a' b c : ℕ → ℕ} (W : HeightEsti
       (∀ i, Pairwise fun β β' => Nat.Coprime (u β i) (u β' i)) ∧ (∀ β i, Squarefree (u β i)) ∧
       (∃ H : Fin m → Set ProjectiveVarieties2, GrowthScale.DisjointCoordinateStabilizers H ∧ ∀ β, ∀ g ∈ H β, g • pt β = pt β) ∧
       ∀ β, dist (pt β) (W.ν _ (W.K Z a)) ≤ e := by
-  obtain ⟨𝒢, hJoinShiftedUnit, hMain2, hGrowth18⟩ := W.good (intermediate_bounds_of_final_bound R z) (Set.countable_range _)
-  obtain ⟨Ps, hPs, hdisj, -, hArith⟩ :=
-    R.exists_disjoint_prime_products 𝒢 hJoinShiftedUnit hMain2 1 (GrowthScale.exponential_bound_const 1) (fun _ => one_pos) m hw
+  obtain ⟨𝒢, hJoinShiftedUnit, hCountable, hGrowth18⟩ := W.good (intermediate_bounds_of_final_bound R z) (Set.countable_range _)
+  obtain ⟨Ps, hPs, hdisj, -, hProdBound⟩ :=
+    R.exists_disjoint_prime_products 𝒢 hJoinShiftedUnit hCountable 1 (GrowthScale.exponential_bound_const 1) (fun _ => one_pos) m hw
   have prime : ∀ β i, ∀ P ∈ Ps β i, P.Prime := fun β i P hP => (Finset.mem_filter.1 (hJoinShiftedUnit i (hPs β i hP))).2
   have hcop : ∀ i, Pairwise fun β β' => Nat.Coprime (∏ P ∈ Ps β i, P) (∏ P ∈ Ps β' i, P) := fun i β β' h =>
     Nat.Coprime.prod_left fun P hP => Nat.Coprime.prod_right fun P' hP' =>
       (Nat.coprime_primes (prime β i P hP) (prime β' i P' hP')).2 ((hdisj i h).forall_ne_finset hP hP')
-  obtain ⟨H, hH, hEq2⟩ := exists_congruence_stabilizers h (u := fun β i => ∏ P ∈ Ps β i, P)
-    (fun β i => Finset.prod_pos fun P hP => (prime β i P hP).pos) hw hArith hcop hk ht
+  obtain ⟨H, hH, hHBound⟩ := exists_congruence_stabilizers h (u := fun β i => ∏ P ∈ Ps β i, P)
+    (fun β i => Finset.prod_pos fun P hP => (prime β i P hP).pos) hw hProdBound hcop hk ht
   have point := fun β => (hH.exists_subgroup β).elim fun G hG => (exists_fixed_point_approx W.toHeightModel h st
     (fun i => (hPs β i).trans (hJoinShiftedUnit i)) (fun P hP => hGrowth18 P (hP.mono fun i hi => hPs β i hi))
-    (fin_within_bounds_of_pos_log_limit hw (hArith β)) G fun g hg α => hEq2 β g (hG ▸ hg) α).imp fun p hp =>
+    (fin_within_bounds_of_pos_log_limit hw (hProdBound β)) G fun g hg α => hHBound β g (hG ▸ hg) α).imp fun p hp =>
       And.intro (fun g (hg : g ∈ H β) => hp.1 g (by rwa [← hG] at hg)) hp.2
   choose pt fix controlled_approx_of_same_point using point
-  refine ⟨fun β i => ∏ P ∈ Ps β i, P, pt, fun β => ⟨fin_within_bounds_of_pos_log_limit hw (hArith β), GrowthScale.ultralimit_eq_of_tendsto (hArith β)⟩, hcop,
+  refine ⟨fun β i => ∏ P ∈ Ps β i, P, pt, fun β => ⟨fin_within_bounds_of_pos_log_limit hw (hProdBound β), GrowthScale.ultralimit_eq_of_tendsto (hProdBound β)⟩, hcop,
     fun β i => ?_, ⟨H, hH, fix⟩, controlled_approx_of_same_point⟩
   refine Finset.squarefree_prod_of_pairwise_isCoprime (fun P hP P' hP' h => ?_)
     fun P hP => (prime β i P hP).squarefree

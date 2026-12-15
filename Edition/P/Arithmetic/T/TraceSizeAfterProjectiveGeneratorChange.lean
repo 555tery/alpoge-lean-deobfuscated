@@ -26,7 +26,8 @@ variable {F K : Type} [Field F] [NumberField F] [Field K] [Algebra F K] {J : ℝ
   {i b : ℕ}
 include hG
 
-theorem PlaneCoordinateData.PolynomialSizeBound.trace_poly_size_le_jump {κ : Type} {L : PlaneCoordinateData κ F} (hL : L.PolynomialSizeBound (scaledHeightSize F J) (G^[i] b))
+theorem PlaneCoordinateData.PolynomialSizeBound.trace_poly_size_le_jump {κ : Type} {L : PlaneCoordinateData κ F}
+    (hL : L.PolynomialSizeBound (scaledHeightSize F J) (G^[i] b))
     {n m : ℕ} (hn : 0 < n) (hm : 0 < m) (hShiftLift2 : L.GeneratorChangeConditions n m) {x y : K} (hxy : IsPlaneModel x y L.G)
     {η : Frame F K} (hη : η.T = L.coord2 x) {u : K} (hu : HasBoundedRationalExpression2 F J x y (G^[i] b) u)
     (hreg : η.IsIntegralOverParameter u) : (scaledHeightSize F J).doubleCoverPoly.size (η.tracePoly u) ≤ G^[i + 120] b := by
@@ -37,7 +38,8 @@ theorem PlaneCoordinateData.PolynomialSizeBound.trace_poly_size_le_jump {κ : Ty
   have hmBound6 : m ≤ G^[i] b := by
     rw [← hShiftLift2.hPiSpec5.natDegree_eq3]
     exact (scaledHeightSize F J).natDegree_le2 hG hL.poly
-  obtain ⟨U, D, hU, hD, hdvd, hD0⟩ := (scaledHeightSize F J).exists_coordinate_denominator2 hG hn hm hShiftLift2.hGSpec13 hShiftLift2.hPiSpec5 hShiftLift2.unit
+  obtain ⟨U, D, hU, hD, hdvd, hD0⟩ := (scaledHeightSize F J).exists_coordinate_denominator2 hG hn hm
+      hShiftLift2.hGSpec13 hShiftLift2.hPiSpec5 hShiftLift2.unit
     hUpperBound11 hmBound6 hL.equation2 hQ hL.poly hL.centre hL.radius hL.inverseOffset
   have hxy' : IsPlaneModel x y (L.G.map (mapRingHom (RingHom.id F))) := by simpa using hxy
   have hQMapNe2 : aevalAeval x y (Q.map (mapRingHom (RingHom.id F))) ≠ 0 := by simpa using hQNonneg
@@ -59,7 +61,8 @@ theorem PlaneCoordinateData.PolynomialSizeBound.trace_poly_size_le_jump {κ : Ty
       (hG.up hL.equation2 (by omega)) (hG.up hL.poly (by omega)) hU4
   have hLin2 : (scaledHeightSize F J).doubleCoverPoly.size (C L.ρ * X + C L.b) ≤ G^[i + 3] b :=
     (scaledHeightSize F J).doubleCoverPoly.val_add_le hG
-      ((scaledHeightSize F J).doubleCoverPoly.val_prod_le_add hG (hG.up ((scaledHeightSize F J).polySize_C_le_iterate hG hL.radius) (by omega))
+      ((scaledHeightSize F J).doubleCoverPoly.val_prod_le_add hG (hG.up ((scaledHeightSize F J).polySize_C_le_iterate
+          hG hL.radius) (by omega))
         ((scaledHeightSize F J).polySize_X_le_iterate hG))
       (hG.up ((scaledHeightSize F J).polySize_C_le_iterate hG hL.centre) (by omega))
   have hcomp : (scaledHeightSize F J).doubleCoverPoly.size ((iteratedPolynomialTrace n m L.G L.π (P * U)).comp (C L.ρ * X + C L.b)) ≤

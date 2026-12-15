@@ -11,7 +11,9 @@ noncomputable section
 namespace ArithmeticCore.NumberFields.PositivelyHomogeneous
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField
 open ArithmeticCore.HeightElimination (logHouse)
-open ArithmeticCore.E.PositivelyHomogeneous (ExtendedIndex2 RelationIndex pairGradingTwist hQBound8 stageCount smallSlack ackermannBound2 hSecondCoord weightDenominator baseWeight3 variableWeights levelWeight3 stageChoice hQIndep)
+open ArithmeticCore.E.PositivelyHomogeneous (ExtendedIndex2 RelationIndex pairGradingTwist hQBound8 stageCount
+    smallSlack ackermannBound2 hSecondCoord weightDenominator baseWeight3 variableWeights levelWeight3
+    stageChoice hQIndep)
 
 private theorem offset_nonneg (F : Type) [Field F] [NumberField F] : 0 ≤ rootDiscriminantScale F := by
   unfold rootDiscriminantScale; positivity
@@ -60,7 +62,8 @@ theorem bezout_slot_coordinate_bounds : bezoutSlotCoordinateBounds := by
   ·
     have hden : (extendedDenominatorExponent (s := s) n k q J τ z u (hQBound8 j () 2) : ℝ) = i + 1 := by
       show ((to_exp_poly q (z (u j)) + 1 : ℕ) : ℝ) = _; push_cast; rfl
-    have hZero12 : extendedVariableWeights (s := s) n k τ u (hQBound8 j () 2) * (weightDenominator k * J) = (1 / 4 + smallSlack k) * J := by
+    have hZero12 : extendedVariableWeights (s := s) n k τ u (hQBound8 j () 2) * (weightDenominator k * J) =
+        (1 / 4 + smallSlack k) * J := by
       show (1 / 4 + smallSlack k) / (weightDenominator k : ℝ) * (weightDenominator k * J) = _
       field_simp
     rw [hden, hZero12]
@@ -90,7 +93,8 @@ theorem bezout_slot_coordinate_bounds : bezoutSlotCoordinateBounds := by
   ·
     have hden : (extendedDenominatorExponent (s := s) n k q J τ z u (hQBound8 j () 3) : ℝ) = hQIndep n k q J + 1 := by
       show ((hQIndep n k q J + 1 : ℕ) : ℝ) = _; push_cast; rfl
-    have hZero12 : extendedVariableWeights (s := s) n k τ u (hQBound8 j () 3) * (weightDenominator k * J) = (1 / (stageCount n k : ℝ) + 2 * smallSlack k) * J := by
+    have hZero12 : extendedVariableWeights (s := s) n k τ u (hQBound8 j () 3) * (weightDenominator k * J) =
+        (1 / (stageCount n k : ℝ) + 2 * smallSlack k) * J := by
       show (1 / (stageCount n k : ℝ) + 2 * smallSlack k) / (weightDenominator k : ℝ) * (weightDenominator k * J) = _
       field_simp
     rw [hden, hZero12]

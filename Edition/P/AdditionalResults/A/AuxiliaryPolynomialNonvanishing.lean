@@ -10,7 +10,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
 noncomputable section
-namespace TwoEmbeddingInterpolation.HasLocalProductExpansion
+namespace TwoEmbeddingInterpolation.Resultant3
 open Polynomial NumberField Finset Module Height
 open Polynomial.Bivariate (swap)
 open scoped Classical
@@ -31,7 +31,7 @@ private theorem weight_pos_and_height_bounds (localStep : embeddingDist_pseudome
   obtain ⟨f₁, f₂, f₃⟩ := f x hx
   have hs₀ : 0 < S.P.s₀ := Nat.pos_of_ne_zero fun h => by have := S.P.hm; simp [h] at this
   have hM : 0 < S.P.M := by have := S.P.hM; omega
-  have hm : 0 < S.P.m := by have := S.P.hCubeLe; omega
+  have hm : 0 < S.P.m := by have := S.P.m_ge_three; omega
   have hE : S.P.s₁ ≤ S.P.E := le_trans (Nat.le_mul_of_pos_left _ (by positivity)) S.P.hE
   have a : (S.P.s₀ : ℝ) ≤ S.P.E * S.P.s₀ := by
     exact_mod_cast Nat.le_mul_of_pos_left _ (by have := S.P.hs₁; omega)
@@ -68,10 +68,10 @@ theorem exists_vanishing_relation_of_balanced : hErrorNonneg2 → embeddingDist_
   intro _ localStep pairStep weighted_distance_sum_bound _ extension2 K L _ _ _ _ S τ A hA
   by_contra hn
   obtain ⟨hwt, hU, scaleChain⟩ := weight_pos_and_height_bounds localStep S
-  have combinedOffset : (A.image S.s).card = S.P.m + 1 := by rw [card_image_of_injective _ S.s.injective, hA.2.1]
+  have hImageCard : (A.image S.s).card = S.P.m + 1 := by rw [card_image_of_injective _ S.s.injective, hA.2.1]
   have hCardAux2 : (A.image S.s').card = S.P.m + 1 := by rw [card_image_of_injective _ S.s'.injective, hA.2.1]
-  have hj := S.P.hjZero
-  have hm := S.P.hCubeLe
+  have hj := S.P.j_bound
+  have hm := S.P.m_ge_three
   rw [mul_assoc] at hj
   have g := fun p (hp : p ≤ S.P.m) => (extension2 L p p (A.image S.s) (A.image S.s') (by omega)).1 (by omega)
   obtain ⟨T, hT, T', hT', hCard7, -, h⟩ := weighted_distance_sum_bound K L S.s S.s' S.P.p₀ S.P.D S.P.s₀ S.P.m S.P.j₀ S.Λ S.U _ _
@@ -83,12 +83,12 @@ theorem exists_vanishing_relation_of_balanced : hErrorNonneg2 → embeddingDist_
       · obtain ⟨a, ha, e⟩ := mem_image.1 (mem_product.1 hz).1
         obtain ⟨b, hb, e'⟩ := mem_image.1 (mem_product.1 hz).2
         rw [← e, ← e']
-        exact ⟨(scaleChain _ _ S.admissibleScale_weightTarget a (hA.1 ha)).1, (scaleChain _ _ S.fits' b (hA.1 hb)).1⟩
+        exact ⟨(scaleChain _ _ S.fits2 a (hA.1 ha)).1, (scaleChain _ _ S.fits' b (hA.1 hb)).1⟩
       · obtain ⟨x, hx, rfl⟩ := mem_image.1 hz
         rcases mem_union.1 hx with hx' | hx'
-        · exact ⟨(scaleChain _ _ S.admissibleScale_weightTarget x hx').1, (scaleChain _ _ S.fits' x hx').1⟩
+        · exact ⟨(scaleChain _ _ S.fits2 x hx').1, (scaleChain _ _ S.fits' x hx').1⟩
         · obtain ⟨y, hy, rfl⟩ := mem_image.1 hx'
-          exact ⟨(scaleChain _ _ S.admissibleScale_weightTarget y hy).2.2, (scaleChain _ _ S.fits' y hy).2.2⟩)
+          exact ⟨(scaleChain _ _ S.fits2 y hy).2.2, (scaleChain _ _ S.fits' y hy).2.2⟩)
     (fun G hG => by
       constructor
       · intro h z _; rw [(g _ le_rfl).1 G hG h]; simp [ev]
@@ -105,7 +105,7 @@ theorem exists_vanishing_relation_of_balanced : hErrorNonneg2 → embeddingDist_
       have c : 2 * S.P.s₁ ^ 2 ≤ 4 * S.P.m * S.P.s₁ ^ 2 := Nat.mul_le_mul_right _ (by omega)
       omega)
   rw [(g _ le_rfl).2] at hCard7
-  rw [(g _ le_rfl).2, (g _ (Nat.sub_le _ _)).2, eq_of_subset_of_card_le hT (by rw [card_product, combinedOffset, hCardAux2, hCard7])] at h
+  rw [(g _ le_rfl).2, (g _ (Nat.sub_le _ _)).2, eq_of_subset_of_card_le hT (by rw [card_product, hImageCard, hCardAux2, hCard7])] at h
   simp only [affine_expression_eq_normalization] at h
   rw [sum_eq_zero (s := T') fun z hz => by
     obtain ⟨x, -, rfl⟩ := mem_image.1 (hT' hz)
@@ -126,10 +126,10 @@ theorem conclusion_of_auxiliary_hypotheses : hErrorNonneg2 → embeddingDist_pse
   intro _ localStep weighted_distance_sum_bound _ extension2 K L _ _ _ _ S τ A hA c B hB
   by_contra hn
   obtain ⟨hwt, hU, scaleChain⟩ := weight_pos_and_height_bounds localStep S
-  have combinedOffset : (A.image S.s).card = S.P.m + 1 := by rw [card_image_of_injective _ S.s.injective, hA.2.1]
+  have hImageCard : (A.image S.s).card = S.P.m + 1 := by rw [card_image_of_injective _ S.s.injective, hA.2.1]
   obtain ⟨y, hy⟩ := card_pos.1 (show 0 < S.X.card by have := S.hX; omega)
-  have hj := S.P.hjZero
-  have hm := S.P.hCubeLe
+  have hj := S.P.j_bound
+  have hm := S.P.m_ge_three
   rw [mul_assoc] at hj
   have g := fun p (hp : p ≤ S.P.m) => (extension2 L p p (A.image S.s) ∅ (by omega)).2 (S.s' y)
   have g' := (extension2 L S.P.m S.P.m B ∅ (by omega)).2 (S.s' y)
@@ -140,7 +140,7 @@ theorem conclusion_of_auxiliary_hypotheses : hErrorNonneg2 → embeddingDist_pse
       rintro z (hz | hz)
       · obtain ⟨a, ha, e⟩ := mem_image.1 (mem_product.1 hz).1
         rw [← e, mem_singleton.1 (mem_product.1 hz).2]
-        exact ⟨(scaleChain _ _ S.admissibleScale_weightTarget a (hA.1 ha)).1, (scaleChain _ _ S.fits' y hy).1⟩
+        exact ⟨(scaleChain _ _ S.fits2 a (hA.1 ha)).1, (scaleChain _ _ S.fits' y hy).1⟩
       · rw [mem_singleton.1 (mem_product.1 hz).2]
         exact ⟨(hB _ (mem_product.1 hz).1).1, (scaleChain _ _ S.fits' y hy).1⟩)
     (fun G hG => by
@@ -160,7 +160,7 @@ theorem conclusion_of_auxiliary_hypotheses : hErrorNonneg2 → embeddingDist_pse
       omega)
   rw [(g _ le_rfl).1] at hCard7 hCardImage
   rw [(g _ le_rfl).1, (g _ (Nat.sub_le _ _)).1,
-    eq_of_subset_of_card_le hT (by rw [card_product, combinedOffset, card_singleton, hCard7, mul_one])] at h
+    eq_of_subset_of_card_le hT (by rw [card_product, hImageCard, card_singleton, hCard7, mul_one])] at h
   simp only [affine_expression_eq_normalization, zero_mul, zero_add, sum_product, sum_singleton] at h
   have a := card_mul_weight_le_twice_sum_dist localStep S hA c
   have b := sum_le_sum (s := T') fun z hz => (hB z.1 (mem_product.1 (hT' hz)).1).2
@@ -188,7 +188,7 @@ theorem hFrame6 : embeddingDist_pseudometric_facts → unitB_degree_eq_zero → 
       not_lt.1 fun h₅ => h₂ (hf.mem_toFinset.2 ⟨h₁, h₃, h₄, h₅⟩)⟩
   intro Z hDataZ
   by_contra hn
-  have hm := S.P.hCubeLe
+  have hm := S.P.m_ge_three
   have hs := S.P.hs₁
   have hs' := Nat.le_self_pow two_ne_zero S.P.s₁
   obtain ⟨k, hk⟩ : ∃ k, S.P.s₁ ^ 2 = k + 1 := ⟨S.P.s₁ ^ 2 - 1, by omega⟩
@@ -224,7 +224,7 @@ theorem hFrame6 : embeddingDist_pseudometric_facts → unitB_degree_eq_zero → 
       rintro z (hz | hz)
       · exact ⟨(hDataZ z hz).2.1, (hDataZ z hz).2.2.1⟩
       · obtain ⟨x, hx, rfl⟩ := mem_image.1 hz
-        exact ⟨(scaleChain _ _ S.admissibleScale_weightTarget x (mem_filter.1 hx).1).2.1, (scaleChain _ _ S.fits' x (mem_filter.1 hx).1).2.1⟩)
+        exact ⟨(scaleChain _ _ S.fits2 x (mem_filter.1 hx).1).2.1, (scaleChain _ _ S.fits' x (mem_filter.1 hx).1).2.1⟩)
     (fun G hG => (transfer_coefficient_sum_vanishing Z (fun z hz => (hDataZ z hz).1) (by omega) G hG).trans (transfer_coefficient_sum_vanishing _ (fun z hz => by
       obtain ⟨x, hx, rfl⟩ := mem_image.1 hz
       exact (mem_filter.1 hx).2) (by rwa [card_image_of_injective _ inj]) G hG).symm)
@@ -262,4 +262,4 @@ theorem hFrame6 : embeddingDist_pseudometric_facts → unitB_degree_eq_zero → 
   · have : (32 : ℝ) * S.P.T * S.P.Q * S.P.s₁ < S.P.j₁ := by exact_mod_cast S.P.hJOneLower
     linarith
 
-end TwoEmbeddingInterpolation.HasLocalProductExpansion
+end TwoEmbeddingInterpolation.Resultant3

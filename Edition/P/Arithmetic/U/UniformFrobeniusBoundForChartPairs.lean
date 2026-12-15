@@ -11,7 +11,8 @@ public import P.Arithmetic.U.UniformWittFiltrationRepresentatives
 
 noncomputable section
 
-open AuxiliaryTheory coordinateData.V FunctionFields Polynomial IntermediateField Module ArithmeticCore.FrobeniusProjectiveFiltration.WittTwo
+open AuxiliaryTheory coordinateData.V FunctionFields Polynomial IntermediateField Module
+    ArithmeticCore.FrobeniusProjectiveFiltration.WittTwo
 open scoped WithZero Polynomial.Bivariate
 
 namespace ArithmeticCore.FrobeniusProjectiveFiltration
@@ -22,7 +23,8 @@ theorem ChartPairTables.Valid2.has_uniform_frobenius_bound {s : WeightedBasisSet
   classical
   have hP : ∀ f, ∃ k : ℕ, ∀ (p : ℕ) [Fact p.Prime] (i j : WeightedBasisIndex s.σ.g) (m : ℕ), i.1.1 * m + j.1.1 = p + 1 →
       ∃ r ∈ weightedLevel p ((t.pair f).selectiveStack t.base (c.first f) c.power) (k * p), ∀ (x : WittPoint p A)
-        (C : WittChartRealization t.base x), C.basisPairing i j m = r x := fun f => (h.pair f).exists_homogeneous_chart_numerator c.power_pos
+        (C : WittChartRealization t.base x), C.basisPairing i j m = r x := fun f =>
+            (h.pair f).exists_homogeneous_chart_numerator c.power_pos
   choose hCompat8 hkLe4 using hP
   obtain ⟨transpose_killing_mul, hkLeT⟩ := h.exists_pivot_entry_factor hT
   let _ : Fintype ψ := Fintype.ofFinite ψ

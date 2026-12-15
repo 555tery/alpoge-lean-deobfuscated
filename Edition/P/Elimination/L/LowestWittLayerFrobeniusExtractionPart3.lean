@@ -18,7 +18,8 @@ namespace LowestLayerExtraction
 
 variable {p : ℕ} [Fact p.Prime] {ι : Type} {dep : ι → ℕ} {K : Type} [Field K]
 
-def ordinaryAdditionPullback : CoordPolynomial K dep →ₐ[K] MvPolynomial (CoordIndex dep) (CoordPolynomial K dep) := aeval fun v => C (X v) + X v
+def ordinaryAdditionPullback : CoordPolynomial K dep →ₐ[K] MvPolynomial (CoordIndex dep) (CoordPolynomial K dep) :=
+    aeval fun v => C (X v) + X v
 
 omit [Fact p.Prime] in
 theorem ordinary_addition_coeff_zero (F : CoordPolynomial K dep) : (ordinaryAdditionPullback F).coeff 0 = F := by
@@ -45,10 +46,12 @@ theorem witt_addition_eq_ordinary_of_lowest {G : CoordPolynomial K dep} (hG : G 
 
 omit [Fact p.Prime] in
 theorem ordinary_addition_monomial_lead (β : WittMultiIndex dep) :
-    (∀ j, (ordinaryAdditionPullback (monomial β (1 : K))).coeff j ≠ 0 → j ≤ β) ∧ (ordinaryAdditionPullback (monomial β (1 : K))).coeff β = 1 := by
+    (∀ j, (ordinaryAdditionPullback (monomial β (1 : K))).coeff j ≠ 0 → j ≤ β) ∧
+        (ordinaryAdditionPullback (monomial β (1 : K))).coeff β = 1 := by
   classical
   have step : ∀ (γ : WittMultiIndex dep) (a : CoordIndex dep),
-      ((∀ j, (ordinaryAdditionPullback (monomial γ (1 : K))).coeff j ≠ 0 → j ≤ γ) ∧ (ordinaryAdditionPullback (monomial γ (1 : K))).coeff γ = 1) →
+      ((∀ j, (ordinaryAdditionPullback (monomial γ (1 : K))).coeff j ≠ 0 → j ≤ γ) ∧
+          (ordinaryAdditionPullback (monomial γ (1 : K))).coeff γ = 1) →
       ((∀ j, (ordinaryAdditionPullback (monomial (γ + single a 1) (1 : K))).coeff j ≠ 0 → j ≤ γ + single a 1) ∧
         (ordinaryAdditionPullback (monomial (γ + single a 1) (1 : K))).coeff (γ + single a 1) = 1) := by
     intro γ a ⟨hs, ht⟩
@@ -56,7 +59,8 @@ theorem ordinary_addition_monomial_lead (β : WittMultiIndex dep) :
         (ordinaryAdditionPullback (monomial γ (1 : K))).coeff j * X a +
           if a ∈ j.support then (ordinaryAdditionPullback (monomial γ (1 : K))).coeff (j - single a 1) else 0 := by
       intro j
-      rw [monomial_add_single, pow_one, map_mul, ordinaryAdditionPullback, aeval_X, ← ordinaryAdditionPullback, mul_add, AddMonoidAlgebra.coeff_add, Finsupp.add_apply, mul_comm,
+      rw [monomial_add_single, pow_one, map_mul, ordinaryAdditionPullback, aeval_X, ← ordinaryAdditionPullback,
+          mul_add, AddMonoidAlgebra.coeff_add, Finsupp.add_apply, mul_comm,
         coeff_C_mul, mul_comm, coeff_mul_X']
     refine ⟨fun j hj => ?_, ?_⟩
     · rw [hc] at hj
@@ -114,14 +118,16 @@ theorem pow_dvd_addition_monomial_support [CharP K p] (i : ℕ) (b : WittMultiIn
     (hk : k ∈ (ordinaryAdditionPullback (monomial (PolynomialElimination.up id (fun _ => p ^ i) b) c)).support) (v : CoordIndex dep) :
     p ^ i ∣ k v := by
   let φK : CoordPolynomial K dep →ₐ[K] CoordPolynomial K dep := aeval fun v => X v ^ p ^ i
-  let coordEndomorphism : MvPolynomial (CoordIndex dep) (CoordPolynomial K dep) →ₐ[CoordPolynomial K dep] MvPolynomial (CoordIndex dep) (CoordPolynomial K dep) :=
+  let coordEndomorphism : MvPolynomial (CoordIndex dep) (CoordPolynomial K dep) →ₐ[CoordPolynomial K dep] MvPolynomial
+      (CoordIndex dep) (CoordPolynomial K dep) :=
     aeval fun v => X v ^ p ^ i
   let χ : CoordPolynomial K dep →ₐ[K] MvPolynomial (CoordIndex dep) (CoordPolynomial K dep) := aeval fun v => C (X v ^ p ^ i) + X v
   have hK : monomial (PolynomialElimination.up id (fun _ => p ^ i) b) c = φK (monomial b c) :=
     (PolynomialElimination.map_monomial_of_map_X_pow (f := id) (fun v => aeval_X _ _) b c).symm
   have hc : ordinaryAdditionPullback.comp φK = (coordEndomorphism.restrictScalars K).comp χ := by
     refine algHom_ext fun v => ?_
-    simp only [AlgHom.comp_apply, AlgHom.restrictScalars_apply, φK, coordEndomorphism, χ, aeval_X, map_pow, ordinaryAdditionPullback, map_add,
+    simp only [AlgHom.comp_apply, AlgHom.restrictScalars_apply, φK, coordEndomorphism, χ, aeval_X, map_pow,
+        ordinaryAdditionPullback, map_add,
       aeval_C, algebraMap_eq]
     rw [add_pow_char_pow, ← map_pow]
   rw [hK, ← AlgHom.comp_apply, hc, AlgHom.comp_apply, AlgHom.restrictScalars_apply] at hk
@@ -187,13 +193,15 @@ theorem homogeneousLiftFromLevelZero : BaseHomogeneousLiftExtraction := by
       · exact (coeff_monomial _ _ _).trans (ite_eq_left rfl)
       · intro a ha hNonzero
         refine (coeff_monomial _ _ _).trans (ite_eq_right fun he => hNonzero ?_)
-        rw [← tsub_add_cancel_of_le (hBetaLePreimage (Finset.mem_filter.1 ha).2), he, tsub_add_cancel_of_le (hBetaLePreimage hImageAZeroEqBeta)]
+        rw [← tsub_add_cancel_of_le (hBetaLePreimage (Finset.mem_filter.1 ha).2), he,
+            tsub_add_cancel_of_le (hBetaLePreimage hImageAZeroEqBeta)]
       · exact fun h => absurd (Finset.mem_filter.2 ⟨ha₀, hImageAZeroEqBeta⟩) h
     exact fun h => MvPolynomial.mem_support_iff.1 ha₀ (by rw [← hc, h]; simp)
   have h0 : ∀ l, 1 ≤ constantDepth r (m + 1) l := fun _ => Nat.le_add_left 1 m
   have hFrobeniusLiftX : ∀ l, wittFrobeniusSubstitution p (constantDepth r (m + 1)) K (X l) =
       X (PolynomialElimination.map_const_bot h0 l) ^ (fun l => p ^ (constantDepth r (m + 1) l - 1)) l := fun l => by
-    rw [wittFrobeniusSubstitution, aeval_X, ← PolynomialElimination.witt_variable_coeff_of_lt (p := p) (PolynomialElimination.map_const_bot h0 l)]
+    rw [wittFrobeniusSubstitution, aeval_X, ← PolynomialElimination.witt_variable_coeff_of_lt (p :=
+        p) (PolynomialElimination.map_const_bot h0 l)]
     rfl
   obtain ⟨h, hh, hsupp⟩ := PolynomialElimination.exists_preimage_of_support_in_range hFrobeniusLiftX (R := H) fun b hb => by
     obtain ⟨a, ha, hBetaLe9, rfl⟩ := hHs b hb
@@ -221,7 +229,8 @@ theorem homogeneousLiftFromLevelZero : BaseHomogeneousLiftExtraction := by
   refine ⟨β, h, Finsupp.weight (1 : Fin r → ℕ) a₁, ?_, hNonzero, fun b hb => ?_, ?_, hh.trans hD.symm⟩
   ·
     have hBetaSupportLevelZero : ∀ v ∈ β.support, v.1.2 = 0 := fun v hWitness => by_contra fun h =>
-      Finsupp.mem_support_iff.1 hWitness (Nat.eq_zero_of_le_zero ((hBetaLePreimage hImageAZeroEqBeta v).trans (hOffZeroLevelVanish a₀ ha₀ v h).le))
+      Finsupp.mem_support_iff.1 hWitness (Nat.eq_zero_of_le_zero ((hBetaLePreimage hImageAZeroEqBeta v).trans
+          (hOffZeroLevelVanish a₀ ha₀ v h).le))
     have hBetaTermLeOne : ∀ v ∈ β.support, (β v : ℝ) * ((1 : Fin r → ℝ) v.1.1 * coordWeight p v) ≤ 1 := fun v hWitness => by
       have hp : (0 : ℝ) < p := Nat.cast_pos.2 (Fact.out : p.Prime).pos
       have hle : (β v : ℝ) * p ≤ (p : ℝ) ^ (m + 1) := by

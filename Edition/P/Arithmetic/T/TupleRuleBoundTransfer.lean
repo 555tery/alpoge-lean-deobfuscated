@@ -21,7 +21,8 @@ theorem mul_le_of_le_left_of_nonneg_bound2 {Q Q' a J : ℝ} (hQ : 0 ≤ Q) (hQQ'
     linarith
 
 theorem conic_approx_certificate : conicApproxCertificate := by
-  intro hStep ι κ φ _ _ _ n s k c1 c2 hFiniteness slotLabels widthFactor hLocalBound Q J pl w g τ γ M q y e ρ x hIndexJ hτ hw hMBound hyEq hρ hRepCondition hA
+  intro hStep ι κ φ _ _ _ n s k c1 c2 hFiniteness slotLabels widthFactor hLocalBound Q J pl w g τ γ M q y e ρ
+      x hIndexJ hτ hw hMBound hyEq hρ hRepCondition hA
   have hk : 1 ≤ k := by omega
   obtain ⟨lowerConstant, upperConstant, hConstantSpec, hL⟩ := size_and_grid_log_bounds hLocalBound hk
   have hSizePos : (0:ℝ) < Size2.sz k := by linarith
@@ -83,28 +84,34 @@ theorem conic_approx_certificate : conicApproxCertificate := by
     · by_cases hji : j ≤ i
       · have hWitness : vertexCoordValue (s := s) (k := k) n y w ρ pl (.inr (.inl i)) (.inr (.inr (.inr (.inl (j, m))))) = y m :=
           if_pos hji
-        have homogeneousEvaluation : vertexCoordExponent (κ := κ) (s := s) (k := k) n e pl (.inr (.inl i)) (.inr (.inr (.inr (.inl (j, m))))) =
+        have homogeneousEvaluation : vertexCoordExponent (κ := κ) (s := s) (k := k) n e pl (.inr (.inl i))
+            (.inr (.inr (.inr (.inl (j, m))))) =
             e m := if_pos hji
         rw [hWitness, homogeneousEvaluation]; exact ⟨le_sub_inv_mul_of_weight_gap hJNonneg (hyEq m).1 (hA2 m).1 he1, hHeightDiffBound m⟩
       · have hWitness : vertexCoordValue (s := s) (k := k) n y w ρ pl (.inr (.inl i)) (.inr (.inr (.inr (.inl (j, m))))) = 0 :=
           if_neg hji
-        have homogeneousEvaluation : vertexCoordExponent (κ := κ) (s := s) (k := k) n e pl (.inr (.inl i)) (.inr (.inr (.inr (.inl (j, m))))) =
+        have homogeneousEvaluation : vertexCoordExponent (κ := κ) (s := s) (k := k) n e pl (.inr (.inl i))
+            (.inr (.inr (.inr (.inl (j, m))))) =
             0 := if_neg hji
         rw [hWitness, homogeneousEvaluation]; exact ⟨hZeroLogLe _, hs0 _ (mul_integer_log_height_zero_le hJNonneg)⟩
     · exact ⟨hZeroLogLe _, hs0 _ (mul_integer_log_height_zero_le hJNonneg)⟩
-    · exact ⟨hZeroLogLe _, hs0 _ (mul_le_of_additive_bound hQNonneg (integer_log_height_nat_cast_le_mul_log k (hgp gp m)) hL hConstantSpec hSizePos hJ')⟩
-    · exact ⟨hZeroLogLe _, hs0 _ (mul_le_of_le_div_add hQNonneg (hStep ι k _ (hRename2 (Fintype.card ι) n k s) J (ρ c) (fun m => (gp m : ℕ)) c1
+    · exact ⟨hZeroLogLe _, hs0 _ (mul_le_of_additive_bound hQNonneg (integer_log_height_nat_cast_le_mul_log k
+        (hgp gp m)) hL hConstantSpec hSizePos hJ')⟩
+    · exact ⟨hZeroLogLe _, hs0 _ (mul_le_of_le_div_add hQNonneg (hStep ι k _ (hRename2 (Fintype.card ι) n k s) J (ρ c)
+        (fun m => (gp m : ℕ)) c1
         hMulSizePos (hgp gp) (hρ c)) hMulSizeCastLe lowerConstant hL hConstantSpec hJ')⟩
     · have hWitness : vertexCoordValue (s := s) (k := k) n y w ρ pl (.inr (.inr (i, gp))) (.inr (.inr (.inl (j, f)))) =
           ((gp (pl j f) : ℕ) : ℤ) := by
         show eval (fun m => ((gp m : ℕ) : ℤ)) (X (pl j f) : MvPolynomial ι ℤ) = _
         rw [MvPolynomial.eval_X]
       rw [hWitness]
-      exact ⟨hZeroLogLe _, hs0 _ (mul_le_of_additive_bound hQNonneg (integer_log_height_nat_cast_le_mul_log k (hgp gp _)) hL hConstantSpec hSizePos hJ')⟩
+      exact ⟨hZeroLogLe _, hs0 _ (mul_le_of_additive_bound hQNonneg (integer_log_height_nat_cast_le_mul_log k
+          (hgp gp _)) hL hConstantSpec hSizePos hJ')⟩
     · by_cases hji : j ≤ i
       · have hWitness : vertexCoordValue (s := s) (k := k) n y w ρ pl (.inr (.inr (i, gp))) (.inr (.inr (.inr (.inl (j, m))))) =
             ((gp m : ℕ) : ℤ) := if_pos hji
-        rw [hWitness]; exact ⟨hZeroLogLe _, hs0 _ (mul_le_of_additive_bound hQNonneg (integer_log_height_nat_cast_le_mul_log k (hgp gp m)) hL hConstantSpec hSizePos hJ')⟩
+        rw [hWitness]; exact ⟨hZeroLogLe _, hs0 _ (mul_le_of_additive_bound hQNonneg
+            (integer_log_height_nat_cast_le_mul_log k (hgp gp m)) hL hConstantSpec hSizePos hJ')⟩
       · have hWitness : vertexCoordValue (s := s) (k := k) n y w ρ pl (.inr (.inr (i, gp))) (.inr (.inr (.inr (.inl (j, m))))) =
             0 := if_neg hji
         rw [hWitness]; exact ⟨hZeroLogLe _, hs0 _ (mul_integer_log_height_zero_le hJNonneg)⟩
@@ -136,7 +143,8 @@ theorem conic_approx_certificate : conicApproxCertificate := by
       obtain ⟨f, -, rfl⟩ := List.mem_map.1 hpf
       obtain ⟨-, hw0, hNotDvdWeight, hWeightBound⟩ := (hw i i.2).1 f
       change 0 < w i f ∧ ¬ (q : ℤ) ∣ w i f ∧ 2 * integerLogHeight (w i f) ≤ (((1 : ℝ≥0) : ℝ) - 1 / (Size2.sz k : ℝ)) * J
-      exact ⟨hw0, fun hq => hMBound (hq.trans hNotDvdWeight), two_mul_le_sub_inv_mul_of_le_quarter NNReal.coe_one hJNonneg hWeightBound lowerConstant⟩
+      exact ⟨hw0, fun hq => hMBound (hq.trans hNotDvdWeight),
+          two_mul_le_sub_inv_mul_of_le_quarter NNReal.coe_one hJNonneg hWeightBound lowerConstant⟩
     · refine List.pairwise_map.2 ?_
       exact List.Pairwise.imp (fun hab => (hw i i.2).2 hab) (List.Nodup.filter _ (Finset.nodup_toList _))
 

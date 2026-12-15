@@ -43,6 +43,7 @@ def iteratedNormalizationStatement : Prop := ∀ (F : ℕ → ℕ), Monotone F �
       ∀ i, IsIntegral (Algebra.adjoin (gen c) (Set.range fun k => ∑ i, ℓ k i * z i)) (z i)
 
 def normalizationAssemblyStatement : Prop :=
-  nonvanishingSmallPointStatement → shiftIntegralityImplication → boundedShiftLiftStatement → iteratedNormalizationStatement → NormalizationOfRelativeRelation
+  nonvanishingSmallPointStatement → shiftIntegralityImplication → boundedShiftLiftStatement →
+      iteratedNormalizationStatement → NormalizationOfRelativeRelation
 
 end ArithmeticCore.V.Vojta.Size2

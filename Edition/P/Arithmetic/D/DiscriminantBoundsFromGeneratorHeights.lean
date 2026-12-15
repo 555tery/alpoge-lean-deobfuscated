@@ -92,7 +92,7 @@ theorem generator_discriminant_reduction : GeneratorDiscriminantReduction := by
   have hdisc : 0 < |(discr F : ℝ)| := abs_pos.2 (Int.cast_ne_zero.2 (discr_ne_zero F))
   have hLogBound28 := (log_le_log hdisc h1).trans h2
   subst hd
-  have hBasicBound : (1 : ℝ) ≤ finrank ℚ F := by exact_mod_cast Module.finrank_pos
+  have hOneLeFinrank : (1 : ℝ) ≤ finrank ℚ F := by exact_mod_cast Module.finrank_pos
   have hJNonneg : (0 : ℝ) ≤ J := zero_le_one.trans hIndexJ
   have hpos := zero_le_logHeight₁ (∑ t ∈ T, (c t : F) * t)
   have hA : 2 * ((finrank ℚ F : ℝ) - 1) * logHeight₁ ((n : F) * ∑ t ∈ T, (c t : F) * t) ≤

@@ -7,7 +7,7 @@ import P.NumberFields.S.ShearedSectionsAndShiftedFiberDefectsPart2
 
 open scoped NNReal ENNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.NumberFields.BoxEstimates.TowerAuxiliary
+namespace ArithmeticCore.NumberFields.BoxEstimates.Inputs3
 open AuxiliaryTheory AuxiliaryTheory.LocalModels MetricCone AuxiliaryTheory.SubmoduleModel.Sub ArithmeticCore.NumberFields
 
 theorem sections_le_sheared_fiber_steps : SectionsLeShearedFiberSteps := by
@@ -34,4 +34,4 @@ theorem sections_le_sheared_fiber_steps : SectionsLeShearedFiberSteps := by
   have hk' : (2 : ℝ) ≤ k := by exact_mod_cast hk
   nlinarith
 
-end ArithmeticCore.NumberFields.BoxEstimates.TowerAuxiliary
+end ArithmeticCore.NumberFields.BoxEstimates.Inputs3

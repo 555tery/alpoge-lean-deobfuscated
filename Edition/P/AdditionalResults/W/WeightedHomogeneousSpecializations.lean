@@ -22,7 +22,7 @@ theorem wt {σ K : Type} [Field K] (π : σ → ℕ) (u : ℕ → K) (m : σ →
     rw [Finsupp.weight_apply, Finsupp.sum_single_index, Finsupp.smul_single, smul_eq_mul, mul_one,
       Finsupp.prod_single_index, Finsupp.prod_single_index] <;> simp
 
-theorem degree_scaleCols_le {σ k K : Type} [Field k] [Field K] (π : σ → ℕ) (f : k →+* K) (t : σ → K) (u : ℕ → K) {P : MvPolynomial σ k}
+theorem eval_weighted_scaling_eq_prod_mul {σ k K : Type} [Field k] [Field K] (π : σ → ℕ) (f : k →+* K) (t : σ → K) (u : ℕ → K) {P : MvPolynomial σ k}
     {d : ℕ →₀ ℕ} (h : P.IsWeightedHomogeneous (fun v => Finsupp.single (π v) 1) d) :
     eval₂ f (fun v => t v * u (π v)) P = (d.prod fun a e => u a ^ e) * eval₂ f t P := by
   rw [eval₂_eq, eval₂_eq, Finset.mul_sum]
@@ -46,10 +46,10 @@ theorem stageFactor {k K : Type} [Field k] [Field K] {n : ℕ → ℕ} (ψ : MvP
       exact (map_eq_zero O.valuation).1 this
     · rw [← div_eq_mul_inv, map_div₀]
       exact div_le_one_of_le₀ (hj i) zero_le
-  choose j hInvJNonneg cVar using hMax2
-  let s : (Σ a, Fin (n a)) → O := fun v => ⟨ψ (X v) * (ψ (X ⟨v.1, j v.1⟩))⁻¹, cVar v.1 v.2⟩
+  choose j hPivotNeZero2 hRatioMem10 using hMax2
+  let s : (Σ a, Fin (n a)) → O := fun v => ⟨ψ (X v) * (ψ (X ⟨v.1, j v.1⟩))⁻¹, hRatioMem10 v.1 v.2⟩
   refine ⟨ξ ∘ s, fun a => ⟨j a, ?_⟩, fun P d hP z => ?_⟩
-  · have : s ⟨a, j a⟩ = 1 := Subtype.ext (mul_inv_cancel₀ (hInvJNonneg a))
+  · have : s ⟨a, j a⟩ = 1 := Subtype.ext (mul_inv_cancel₀ (hPivotNeZero2 a))
     rw [Function.comp_apply, this, map_one]
     exact one_ne_zero
   · have e1 : O.subtype.comp φ = ψ.comp C := RingHom.ext h1
@@ -57,7 +57,7 @@ theorem stageFactor {k K : Type} [Field k] [Field K] {n : ℕ → ℕ} (ψ : MvP
     have e3 : eval₂ (ψ.comp C) (ψ ∘ X) P = 0 := by rw [← eval₂_comp_left, eval₂_eta, z]
     have hEstimate12 : O.subtype (eval₂ φ s P) = 0 := by
       rw [eval₂_comp_left, e1]
-      have := degree_scaleCols_le (fun v : (Σ a, Fin (n a)) => v.1) (ψ.comp C) (ψ ∘ X) (fun a => (ψ (X ⟨a, j a⟩))⁻¹) hP
+      have := eval_weighted_scaling_eq_prod_mul (fun v : (Σ a, Fin (n a)) => v.1) (ψ.comp C) (ψ ∘ X) (fun a => (ψ (X ⟨a, j a⟩))⁻¹) hP
       rw [e3, mul_zero] at this
       exact this
     have hRelBound : eval₂ φ s P = 0 := Subtype.ext hEstimate12
@@ -68,14 +68,14 @@ theorem stageFactor {k K : Type} [Field k] [Field K] {n : ℕ → ℕ} (ψ : MvP
 section
 variable {σ k : Type} [Field k] (V : ℕ → ValuationSubring k) (U : Ultrafilter ℕ) (T : ℕ → σ → k)
 
-theorem eval_mvPolynomial_mem (hm : ∀ c, ∀ᶠ p in U, c ∈ V p) (hT : ∀ v, ∀ᶠ p in U, T p v ∈ V p) (P : MvPolynomial σ k) :
+theorem eventually_eval_mem2 (hm : ∀ c, ∀ᶠ p in U, c ∈ V p) (hT : ∀ v, ∀ᶠ p in U, T p v ∈ V p) (P : MvPolynomial σ k) :
     ∀ᶠ p in U, eval (T p) P ∈ V p := by
   induction P using MvPolynomial.induction_on with
   | C a => exact (hm a).mono fun p h => by rwa [eval_C]
   | add p q hp hq => exact (hp.and hq).mono fun _ h => by rw [map_add]; exact add_mem h.1 h.2
   | mul_X p i hp => exact (hp.and (hT i)).mono fun _ h => by rw [map_mul, eval_X]; exact mul_mem h.1 h.2
 
-theorem embeddingPrime (hm : ∀ c, ∀ᶠ p in U, c ∈ V p) (hT : ∀ v, ∀ᶠ p in U, T p v ∈ V p) : ∃ I : Ideal (MvPolynomial σ k), I.IsPrime ∧
+theorem exists_prime_ideal_eventually_val_lt_one (hm : ∀ c, ∀ᶠ p in U, c ∈ V p) (hT : ∀ v, ∀ᶠ p in U, T p v ∈ V p) : ∃ I : Ideal (MvPolynomial σ k), I.IsPrime ∧
     ∀ P, P ∈ I ↔ ∀ᶠ p in U, (V p).valuation (eval (T p) P) < 1 := by
   let I : Ideal (MvPolynomial σ k) :=
     { carrier := {P | ∀ᶠ p in U, (V p).valuation (eval (T p) P) < 1}
@@ -85,7 +85,7 @@ theorem embeddingPrime (hm : ∀ c, ∀ᶠ p in U, c ∈ V p) (hT : ∀ v, ∀�
       zero_mem' := Eventually.of_forall fun p => by
         rw [map_zero, map_zero]
         exact zero_lt_one
-      smul_mem' := fun c a ha => ((eval_mvPolynomial_mem V U T hm hT c).and ha).mono fun p h => by
+      smul_mem' := fun c a ha => ((eventually_eval_mem2 V U T hm hT c).and ha).mono fun p h => by
         rw [smul_eq_mul, map_mul, map_mul]
         exact (mul_le_of_le_one_left' (((V p).valuation_le_one_iff _).2 h.1)).trans_lt h.2 }
   have hI : ∀ P, P ∈ I ↔ ∀ᶠ p in U, (V p).valuation (eval (T p) P) < 1 := fun _ => Iff.rfl

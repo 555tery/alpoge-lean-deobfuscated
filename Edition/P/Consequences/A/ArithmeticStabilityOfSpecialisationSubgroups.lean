@@ -29,7 +29,8 @@ private theorem exists_factor_vanish_on_family {P : S.G.RationalPoint2 K} {ι : 
   obtain ⟨i, hi, h0⟩ := h0
   exact ⟨i, hi, fun p hp => hp (f i) (e i) (hf i hi) h0⟩
 
-private theorem exists_homogeneous_separator_of_not_mem {P : S.G.RationalPoint2 K} {p : S.G.RationalPoint2 S.E} (hp : p ∉ S.specialisations P) :
+private theorem exists_homogeneous_separator_of_not_mem {P : S.G.RationalPoint2 K} {p : S.G.RationalPoint2 S.E}
+    (hp : p ∉ S.specialisations P) :
     ∃ (q : MvPolynomial (Fin (S.r + 1)) S.E) (e : ℕ), q.IsHomogeneous e ∧
       (∀ p' ∈ S.specialisations P, aeval p'.1.rep q = 0) ∧ aeval p.1.rep q ≠ 0 := by
   have h : ¬ S.zariskiDominated (S.specialisations P) p := fun h => hp ((S.locus_vanishing_iff_specialises P p).1 h)
@@ -50,7 +51,8 @@ private theorem arithmetic_action_vanish_iff (τ : S.E ≃ₐ[S.k] S.E) (p : S.G
     aeval (S.act2 τ p).1.rep (map (τ : S.E →+* S.E) q) = 0 ↔ aeval p.1.rep q = 0 := by
   have hx : (S.act2 τ p).Has2 fun l => (τ : S.E →ₐ[S.k] S.E) (p.1.rep l) :=
     S.G.map_has_coords S.homogeneous _ (importedLogForms.RationalPoint2.has_rep p)
-  obtain ⟨u, hu, hrep⟩ := importedLogForms.RationalPoint2.Has2.exists_finite_approx_smul hx (importedLogForms.RationalPoint2.has_rep (S.act2 τ p))
+  obtain ⟨u, hu, hrep⟩ := importedLogForms.RationalPoint2.Has2.exists_finite_approx_smul hx
+      (importedLogForms.RationalPoint2.has_rep (S.act2 τ p))
   rw [hrep, SpecialisationsClosedUnderSubAdd.aeval_smul_of_is_homogeneous4 (hq.map _), mul_eq_zero,
     or_iff_right (pow_ne_zero _ hu)]
   rw [aeval_map_aut_coords, map_eq_zero_iff _ τ.injective]

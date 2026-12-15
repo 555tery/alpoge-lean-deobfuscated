@@ -10,7 +10,7 @@ import P.Arithmetic.W.WittArithmeticCoordinateWeights
 noncomputable section
 namespace ArithmeticCore.Flat.One
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial HeightElimination ArithmeticCore.NumberFields
-open ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData (BoundedWittInverseNumerator WittArithmeticWeightBounds)
+open ArithmeticCore.Gadget.MonicPolynomialData (BoundedWittInverseNumerator WittArithmeticWeightBounds)
 
 namespace RootConstraintExpansion
 
@@ -25,26 +25,26 @@ theorem mem_weight_le_of_le {ω : ι → ℝ} {γ γ' : ℝ} {Q : CoordPolynomia
     (hγ : γ ≤ γ') : Q ∈ weightAtMost p (constDepthSucc ι m) K ω γ' :=
   mem_weightAtMost_iff.2 fun a ha => (mem_weightAtMost_iff.1 h a ha).trans hγ
 
-theorem CoeffWeightBounded2.mono {ω : ι → ℝ} {lam alpha2 : ℝ} {x : WittVector p (CoordPolynomial K (constDepthSucc ι m))}
-    (h : CoeffWeightBounded2 p K ι m ω lam x) (hle : lam ≤ alpha2) : CoeffWeightBounded2 p K ι m ω alpha2 x := fun j hj =>
+theorem CoeffWeightBounded2.mono {ω : ι → ℝ} {lam lamLarger : ℝ} {x : WittVector p (CoordPolynomial K (constDepthSucc ι m))}
+    (h : CoeffWeightBounded2 p K ι m ω lam x) (hle : lam ≤ lamLarger) : CoeffWeightBounded2 p K ι m ω lamLarger x := fun j hj =>
   mem_weight_le_of_le (h j hj) (by gcongr)
 
 variable {ω : ι → ℝ}
 
 theorem CoeffWeightBounded2.mul (hW : WittArithmeticWeightBounds) (hω : ∀ l, 0 ≤ ω l) {lam mu : ℝ} {x y : WittVector p (CoordPolynomial K (constDepthSucc ι m))}
-    (hLamLowerBound : 0 ≤ lam) (hmAux : 0 ≤ mu) (hx : CoeffWeightBounded2 p K ι m ω lam x) (hy : CoeffWeightBounded2 p K ι m ω mu y) :
+    (hLamLowerBound : 0 ≤ lam) (hMuNonneg6 : 0 ≤ mu) (hx : CoeffWeightBounded2 p K ι m ω lam x) (hy : CoeffWeightBounded2 p K ι m ω mu y) :
     CoeffWeightBounded2 p K ι m ω (lam + mu) (x * y) := fun j hj =>
-  ((hW p K (constDepthSucc ι m) m ω hω).1 x y lam mu hLamLowerBound hmAux hx hy j hj).1
+  ((hW p K (constDepthSucc ι m) m ω hω).1 x y lam mu hLamLowerBound hMuNonneg6 hx hy j hj).1
 
 theorem CoeffWeightBounded2.add (hW : WittArithmeticWeightBounds) (hω : ∀ l, 0 ≤ ω l) {lam mu : ℝ} {x y : WittVector p (CoordPolynomial K (constDepthSucc ι m))}
-    (hLamLowerBound : 0 ≤ lam) (hmAux : 0 ≤ mu) (hx : CoeffWeightBounded2 p K ι m ω lam x) (hy : CoeffWeightBounded2 p K ι m ω mu y) :
+    (hLamLowerBound : 0 ≤ lam) (hMuNonneg6 : 0 ≤ mu) (hx : CoeffWeightBounded2 p K ι m ω lam x) (hy : CoeffWeightBounded2 p K ι m ω mu y) :
     CoeffWeightBounded2 p K ι m ω (max lam mu) (x + y) := fun j hj =>
-  ((hW p K (constDepthSucc ι m) m ω hω).1 x y lam mu hLamLowerBound hmAux hx hy j hj).2.1
+  ((hW p K (constDepthSucc ι m) m ω hω).1 x y lam mu hLamLowerBound hMuNonneg6 hx hy j hj).2.1
 
 theorem CoeffWeightBounded2.sub2 (hW : WittArithmeticWeightBounds) (hω : ∀ l, 0 ≤ ω l) {lam mu : ℝ} {x y : WittVector p (CoordPolynomial K (constDepthSucc ι m))}
-    (hLamLowerBound : 0 ≤ lam) (hmAux : 0 ≤ mu) (hx : CoeffWeightBounded2 p K ι m ω lam x) (hy : CoeffWeightBounded2 p K ι m ω mu y) :
+    (hLamLowerBound : 0 ≤ lam) (hMuNonneg6 : 0 ≤ mu) (hx : CoeffWeightBounded2 p K ι m ω lam x) (hy : CoeffWeightBounded2 p K ι m ω mu y) :
     CoeffWeightBounded2 p K ι m ω (max lam mu) (x - y) := fun j hj =>
-  ((hW p K (constDepthSucc ι m) m ω hω).1 x y lam mu hLamLowerBound hmAux hx hy j hj).2.2
+  ((hW p K (constDepthSucc ι m) m ω hω).1 x y lam mu hLamLowerBound hMuNonneg6 hx hy j hj).2.2
 
 theorem CoeffWeightBounded2.const (hW : WittArithmeticWeightBounds) (hω : ∀ l, 0 ≤ ω l) (c : WittVector p K) :
     CoeffWeightBounded2 p K ι m ω 0 (WittVector.map C c) := fun j _ => by
@@ -104,7 +104,7 @@ theorem exists_stage_representative_of_log [CharP K p] (hInv : BoundedWittInvers
 
 end Algebra
 
-section Resultant2
+section WittHeights
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {ι : Type} {m : ℕ}
 
 variable (ι m) in
@@ -148,7 +148,7 @@ theorem weight_bound_of_lift_pow_mul (y : ι) (N : ℕ) {Q R : CoordPolynomial K
   show indexWeight p ω a ≤ γ - N * ω y
   linarith
 
-end Resultant2
+end WittHeights
 
 end RootConstraintExpansion
 end ArithmeticCore.Flat.One

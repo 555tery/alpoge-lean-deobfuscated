@@ -91,7 +91,8 @@ lemma one_le_localRatio (hd : 3 ≤ d) (hα : Function.Injective α) (w : Finite
   rw [hi]
   exact (one_le_div (omitDiam_pos hd hα w i)).mpr (omitDiam_le_pairDiam hd w i)
 
-lemma pairDiam_eq_one_of_not_mem_badLocus (hd : 3 ≤ d) {w : FinitePlace E} (hw : w ∉ nonunitDifferencePlaces α) : localDiameter α w = 1 := by
+lemma pairDiam_eq_one_of_not_mem_badLocus (hd : 3 ≤ d) {w : FinitePlace E} (hw : w ∉ nonunitDifferencePlaces α) :
+    localDiameter α w = 1 := by
   have hPair2 : (⟨0, by omega⟩ : Fin d) ≠ ⟨1, by omega⟩ := by simp [Fin.ext_iff]
   have : Nonempty (Fin d × Fin d) := ⟨(⟨0, by omega⟩, ⟨0, by omega⟩)⟩
   refine le_antisymm (ciSup_le fun p => place_sub_le_one_of_not_mem_badLocus hw _ _) ?_

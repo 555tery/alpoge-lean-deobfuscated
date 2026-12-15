@@ -6,7 +6,7 @@ logarithmic norm as a weighted sum over infinite places.
 import P.Arithmetic.B.BinaryFormHeightAndShearStatements
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Gadget
 open NumberField Module ArithmeticCore.HeightElimination ArithmeticCore.F
 
 namespace ProjectiveHeightFromQuotientFormula
@@ -42,4 +42,4 @@ theorem projective_height_of_quotient_formula : ProjectiveHeightFromQuotientForm
   refine Finset.sum_congr rfl fun w _ => ?_
   rw [← mul_add, log_place_add_log_max_div w _ _ hy']
 
-end ArithmeticCore.SquarefreeHomogeneousForm
+end ArithmeticCore.Gadget

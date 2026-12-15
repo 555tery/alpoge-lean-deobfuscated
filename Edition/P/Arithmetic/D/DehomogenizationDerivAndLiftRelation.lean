@@ -149,7 +149,7 @@ theorem laurent_poly_const_mul {a : ℕ} {n : ℤ} {u : K[X][X]} (hu : LaurentPo
 
 theorem laurent_poly_sum2 (h0 : WeightedMulStatement) {a : ℕ} {n : ℤ} {ι : Type*} (s : Finset ι) (f : ι → K[X][X])
     (hf : ∀ i ∈ s, LaurentPoly a n (f i)) : LaurentPoly a n (∑ i ∈ s, f i) :=
-  Finset.sum_induction f (LaurentPoly a n) (fun u v hu hWitness => ((h0 K a).2.1 n u v hu hWitness).1) (laurent_poly_zero2 a n) hf
+  Finset.sum_induction f (LaurentPoly a n) (fun u v hu hv => ((h0 K a).2.1 n u v hu hv).1) (laurent_poly_zero2 a n) hf
 
 theorem laurent_poly_pow (h0 : WeightedMulStatement) {a : ℕ} {n : ℤ} {u : K[X][X]} (hu : LaurentPoly a n u) (k : ℕ) : LaurentPoly a (k * n) (u ^ k) := by
   induction k with
@@ -162,9 +162,9 @@ theorem laurent_poly_pow (h0 : WeightedMulStatement) {a : ℕ} {n : ℤ} {u : K[
 theorem weightedDegBound_dehomogPoly {a N : ℕ} {G : (BinaryPolynomial K)[X]} (hG : WeightedMonicForm a N G) : LaurentPoly a (a * N) (dehomogenizePermuted G) := by
   intro i hi
   rw [coeff_dehomogenizePermuted] at hi ⊢
-  by_cases upperScaleNN : i ≤ N
-  · have h1 := nat_degree_dehomogenize_le2 (hG.hom i upperScaleNN)
-    have h2 : a * (N - i) + a * i = a * N := by rw [← mul_add, Nat.sub_add_cancel upperScaleNN]
+  by_cases hILe5 : i ≤ N
+  · have h1 := nat_degree_dehomogenize_le2 (hG.hom i hILe5)
+    have h2 : a * (N - i) + a * i = a * N := by rw [← mul_add, Nat.sub_add_cancel hILe5]
     have h3 : ((dehomogenize2 (G.coeff i)).natDegree : ℤ) + a * i ≤ ((a * (N - i) + a * i : ℕ) : ℤ) := by
       push_cast; exact_mod_cast Nat.add_le_add_right h1 _
     rw [h2] at h3; exact_mod_cast h3
@@ -322,7 +322,7 @@ theorem exists_lift_relation_of_res_hom (h0 : WeightedMulStatement) (hZero10 : c
     (hres : ∀ {K : Type} [Field K] {a N w : ℕ} {G H : (BinaryPolynomial K)[X]}, WeightedMonicForm a N G →
       (∀ i, (H.coeff i).IsHomogeneous (w - a * i)) → (∀ i, w < a * i → H.coeff i = 0) →
         (normInAdjoinRoot G H).IsHomogeneous (N * w)) : LiftCongruenceExistsStatement := by
-  intro p _ K _ _ _ a N LatticeInputIndex C0 hL
+  intro p _ K _ _ _ a N hN3 C0 hL
   obtain ⟨α, β, lam, hd⟩ := hL.data
   have hF := hd.form
   have hm := dehomogenize_permuted_monic hF
@@ -331,39 +331,39 @@ theorem exists_lift_relation_of_res_hom (h0 : WeightedMulStatement) (hZero10 : c
   have hN2 := hd.N2
   have hD := hres hF (is_homogeneous_coeff_derivative2 hF) (fun i hi => coeff_derivative_eq_zero_of_weight_lt2 hF hi)
   have hΦ := hres hF (isHomogeneous_coeff_directionalDeriv hF ha α β hd.lambdaHomogeneous) (fun i hi => coeff_directionalDeriv_eq_zero_of_lt hF ha α β lam hi)
-  have hnorm : dehomogenize2 (normInAdjoinRoot (LatticeInputIndex.map (MvPolynomial.map wittConstCoeff)) (derivative (LatticeInputIndex.map (MvPolynomial.map wittConstCoeff)))) =
-      Algebra.norm K[X] (AdjoinRoot.mk (dehomogenizePermuted (LatticeInputIndex.map (MvPolynomial.map wittConstCoeff)))
-        (derivative (dehomogenizePermuted (LatticeInputIndex.map (MvPolynomial.map wittConstCoeff))))) := by
+  have hnorm : dehomogenize2 (normInAdjoinRoot (hN3.map (MvPolynomial.map wittConstCoeff)) (derivative (hN3.map (MvPolynomial.map wittConstCoeff)))) =
+      Algebra.norm K[X] (AdjoinRoot.mk (dehomogenizePermuted (hN3.map (MvPolynomial.map wittConstCoeff)))
+        (derivative (dehomogenizePermuted (hN3.map (MvPolynomial.map wittConstCoeff))))) := by
     rw [derivative_dehomogPoly]; exact map_adjoin_root_norm_mk (MvPolynomial.aeval ![(1 : K[X]), X]).toRingHom hF.monic _
-  have hTotalDeg : (dehomogenize2 (normInAdjoinRoot (LatticeInputIndex.map (MvPolynomial.map wittConstCoeff)) (derivative (LatticeInputIndex.map (MvPolynomial.map wittConstCoeff))))).natDegree =
+  have hNatDegreeEq : (dehomogenize2 (normInAdjoinRoot (hN3.map (MvPolynomial.map wittConstCoeff)) (derivative (hN3.map (MvPolynomial.map wittConstCoeff))))).natDegree =
       a * N * (N - 1) := by
-    rw [nat_degree_dehomogenize_eq2 hD hL.hD01]; ring
+    rw [nat_degree_dehomogenize_eq2 hD hL.hDiscNe7]; ring
   have hpos : 0 < a * N * (N - 1) := Nat.mul_pos (Nat.mul_pos ha (by omega)) (by omega)
   refine ⟨normCofactor _ hm, ?_⟩
-  refine ⟨ha, hN2, hm, hIndexWeightEq, weightedDegBound_dehomogPoly hF, irreducible_dehomogenize_permuted hF hd.geometricallyIrreducible, hnorm, hTotalDeg,
+  refine ⟨ha, hN2, hm, hIndexWeightEq, weightedDegBound_dehomogPoly hF, irreducible_dehomogenize_permuted hF hd.geometricallyIrreducible, hnorm, hNatDegreeEq,
     weightedDegBound_derivNormCofactor h0 hZero10 hm hIndexWeightEq (by omega) (weightedDegBound_dehomogPoly hF), ?_, ?_, ?_, ?_, ?_⟩
   · rw [hnorm]; exact dvd_norm_derivative_sub _ hm
   · have := weightedDegBound_dehomog3 hL.hom
     convert this using 1; push_cast; ring
-  · have h1 : specializeCorrection (MvPolynomial.pderiv 1 (embedCurveThreeVars (LatticeInputIndex.map (MvPolynomial.map wittConstCoeff)))) =
-        derivative (dehomogenizePermuted (LatticeInputIndex.map (MvPolynomial.map wittConstCoeff))) := by rw [← derivative_dehomog3, dehomog3_toTrivariate]
-    have h2 := dehomog3_toTrivariate (LatticeInputIndex.map (MvPolynomial.map wittConstCoeff))
+  · have h1 : specializeCorrection (MvPolynomial.pderiv 1 (embedCurveThreeVars (hN3.map (MvPolynomial.map wittConstCoeff)))) =
+        derivative (dehomogenizePermuted (hN3.map (MvPolynomial.map wittConstCoeff))) := by rw [← derivative_dehomog3, dehomog3_toTrivariate]
+    have h2 := dehomog3_toTrivariate (hN3.map (MvPolynomial.map wittConstCoeff))
     have h3 : specializeCorrection (MvPolynomial.X 1 : MvPolynomial (Fin 3) K) = X := by simp [specializeCorrection]
-    rw [derivative_dehomog3, hL.hBSize 1, map_toTrivariate]
+    rw [derivative_dehomog3, hL.hPderivC 1, map_toTrivariate]
     simp only [specializeCorrection] at h1 h2 h3 ⊢
     simp only [map_sub, map_mul, map_pow, h1, h2, h3]
-  · have h1 : specializeCorrection (MvPolynomial.pderiv 2 (embedCurveThreeVars (LatticeInputIndex.map (MvPolynomial.map wittConstCoeff)))) =
-        coeffwiseDerivative2 (dehomogenizePermuted (LatticeInputIndex.map (MvPolynomial.map wittConstCoeff))) := by rw [← coeffDeriv_dehomog3, dehomog3_toTrivariate]
-    have h2 := dehomog3_toTrivariate (LatticeInputIndex.map (MvPolynomial.map wittConstCoeff))
+  · have h1 : specializeCorrection (MvPolynomial.pderiv 2 (embedCurveThreeVars (hN3.map (MvPolynomial.map wittConstCoeff)))) =
+        coeffwiseDerivative2 (dehomogenizePermuted (hN3.map (MvPolynomial.map wittConstCoeff))) := by rw [← coeffDeriv_dehomog3, dehomog3_toTrivariate]
+    have h2 := dehomog3_toTrivariate (hN3.map (MvPolynomial.map wittConstCoeff))
     have h3 : specializeCorrection (MvPolynomial.X 2 : MvPolynomial (Fin 3) K) = C X := by simp [specializeCorrection]
-    rw [coeffDeriv_dehomog3, hL.hBSize 2, map_toTrivariate]
+    rw [coeffDeriv_dehomog3, hL.hPderivC 2, map_toTrivariate]
     simp only [specializeCorrection] at h1 h2 h3 ⊢
     simp only [map_sub, map_mul, map_pow, h1, h2, h3, htPos2]
-  · refine ⟨C (dehomogenize2 lam) - C (C ((a : K) * α)) * X, C (C β - C α * X), fun h hΔ hPhiAux => ?_⟩
-    have key : AdjoinRoot.mk (dehomogenizePermuted (LatticeInputIndex.map (MvPolynomial.map wittConstCoeff)))
-        ((C (dehomogenize2 lam) - C (C ((a : K) * α)) * X) * derivative (dehomogenizePermuted (LatticeInputIndex.map (MvPolynomial.map wittConstCoeff))) +
-          C (C β - C α * X) * coeffwiseDerivative2 (dehomogenizePermuted (LatticeInputIndex.map (MvPolynomial.map wittConstCoeff)))) =
-        AdjoinRoot.mk (dehomogenizePermuted (LatticeInputIndex.map (MvPolynomial.map wittConstCoeff))) (dehomogenizePermuted (weightedDirectionalDerivative (LatticeInputIndex.map (MvPolynomial.map wittConstCoeff)) α β lam)) := by
+  · refine ⟨C (dehomogenize2 lam) - C (C ((a : K) * α)) * X, C (C β - C α * X), fun h hΔ hEval => ?_⟩
+    have key : AdjoinRoot.mk (dehomogenizePermuted (hN3.map (MvPolynomial.map wittConstCoeff)))
+        ((C (dehomogenize2 lam) - C (C ((a : K) * α)) * X) * derivative (dehomogenizePermuted (hN3.map (MvPolynomial.map wittConstCoeff))) +
+          C (C β - C α * X) * coeffwiseDerivative2 (dehomogenizePermuted (hN3.map (MvPolynomial.map wittConstCoeff)))) =
+        AdjoinRoot.mk (dehomogenizePermuted (hN3.map (MvPolynomial.map wittConstCoeff))) (dehomogenizePermuted (weightedDirectionalDerivative (hN3.map (MvPolynomial.map wittConstCoeff)) α β lam)) := by
       rw [AdjoinRoot.mk_eq_mk]
       refine ⟨C (C (-(((a * N : ℕ) : K) * α))), ?_⟩
       have e := euler_identity_dehomog hF
@@ -371,18 +371,18 @@ theorem exists_lift_relation_of_res_hom (h0 : WeightedMulStatement) (hZero10 : c
       simp only [map_mul, map_sub, map_neg, map_natCast] at e ⊢
       push_cast at e ⊢
       linear_combination (-(C (C α) : K[X][X])) * e
-    have hn2 : dehomogenize2 (normInAdjoinRoot (LatticeInputIndex.map (MvPolynomial.map wittConstCoeff)) (weightedDirectionalDerivative (LatticeInputIndex.map (MvPolynomial.map wittConstCoeff)) α β lam)) =
-        Algebra.norm K[X] (AdjoinRoot.mk (dehomogenizePermuted (LatticeInputIndex.map (MvPolynomial.map wittConstCoeff)))
-          (dehomogenizePermuted (weightedDirectionalDerivative (LatticeInputIndex.map (MvPolynomial.map wittConstCoeff)) α β lam))) :=
+    have hn2 : dehomogenize2 (normInAdjoinRoot (hN3.map (MvPolynomial.map wittConstCoeff)) (weightedDirectionalDerivative (hN3.map (MvPolynomial.map wittConstCoeff)) α β lam)) =
+        Algebra.norm K[X] (AdjoinRoot.mk (dehomogenizePermuted (hN3.map (MvPolynomial.map wittConstCoeff)))
+          (dehomogenizePermuted (weightedDirectionalDerivative (hN3.map (MvPolynomial.map wittConstCoeff)) α β lam))) :=
       map_adjoin_root_norm_mk (MvPolynomial.aeval ![(1 : K[X]), X]).toRingHom hF.monic _
-    rw [key, ← hn2] at hPhiAux
-    have hD0 : dehomogenize2 (normInAdjoinRoot (LatticeInputIndex.map (MvPolynomial.map wittConstCoeff)) (derivative (LatticeInputIndex.map (MvPolynomial.map wittConstCoeff)))) ≠ 0 := by
-      intro e; rw [e, natDegree_zero] at hTotalDeg; omega
+    rw [key, ← hn2] at hEval
+    have hD0 : dehomogenize2 (normInAdjoinRoot (hN3.map (MvPolynomial.map wittConstCoeff)) (derivative (hN3.map (MvPolynomial.map wittConstCoeff)))) ≠ 0 := by
+      intro e; rw [e, natDegree_zero] at hNatDegreeEq; omega
     have hZero10 : h ≠ 0 := by rintro rfl; exact hD0 (zero_dvd_iff.mp hΔ)
-    have := hd.R (mapFilt h.natDegree h) (homogenize_dvd_of_dvd_dehomogenize2 hD hΔ) (homogenize_dvd_of_dvd_dehomogenize2 hΦ hPhiAux)
+    have := hd.R (mapFilt h.natDegree h) (homogenize_dvd_of_dvd_dehomogenize2 hD hΔ) (homogenize_dvd_of_dvd_dehomogenize2 hΦ hEval)
     rwa [total_degree_homogenize hZero10] at this
 
 theorem exists_lift_relation (h0 : WeightedMulStatement) (hZero10 : charpolyCoeffDegreeBound) : LiftCongruenceExistsStatement :=
-  exists_lift_relation_of_res_hom h0 hZero10 fun hG hH hHReal => adjoin_root_norm_is_homogeneous hG hH hHReal
+  exists_lift_relation_of_res_hom h0 hZero10 fun hG hH hRel => adjoin_root_norm_is_homogeneous hG hH hRel
 
 end ArithmeticCore.D

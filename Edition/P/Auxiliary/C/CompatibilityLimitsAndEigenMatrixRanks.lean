@@ -32,7 +32,8 @@ theorem radius_mul (e : Compatibility A) (e' : Compatibility B) : (e.mul e').rad
     exacts [le_max_of_le_left (e.norm_le_radius l), le_max_of_le_right (e'.norm_le_radius l)]
   · exact Real.iSup_le (fun l => (e.mul e').norm_le_radius (.inl l)) (radius_nonneg _)
   · exact Real.iSup_le (fun l => (e.mul e').norm_le_radius (.inr l)) (radius_nonneg _)
-theorem radius_stack_le_sum {P : Type} [Fintype P] {A : P → Type} (e : ∀ p, Compatibility (A p)) : (stack e).radius2 ≤ ∑ p, (e p).radius2 := by
+theorem radius_stack_le_sum {P : Type} [Fintype P] {A : P → Type} (e : ∀ p, Compatibility (A p)) :
+    (stack e).radius2 ≤ ∑ p, (e p).radius2 := by
   have h0 (p) : 0 ≤ (e p).radius2 := Real.iSup_nonneg fun _ => norm_nonneg _
   refine Real.iSup_le (fun l => le_trans ?_ (single_le_sum (fun p _ => h0 p) (mem_univ l.1)))
     (sum_nonneg fun p _ => h0 p)
@@ -44,28 +45,35 @@ theorem radius_reflect (e : Compatibility A) : e.reflect2.radius2 = e.radius2 :=
 omit [Fintype A] in
 theorem Reaches.refl2 (e : Compatibility A) : e.Reaches e := Relation.ReflTransGen.refl
 omit [Fintype A] in
-theorem Reaches.trans {e e' e'' : Compatibility A} (h : e.Reaches e') (h' : e'.Reaches e'') : e.Reaches e'' := Relation.ReflTransGen.trans h h'
+theorem Reaches.trans {e e' e'' : Compatibility A} (h : e.Reaches e') (h' : e'.Reaches e'') : e.Reaches e'' :=
+    Relation.ReflTransGen.trans h h'
 theorem Reaches.of_local_factorization {e e' : Compatibility A} (h : e'.L → e.L) (hd : ∀ l, e'.d l = e.d (h l))
     (hn : ∀ l, e.d l = 0 ∨ ∃ l', e'.d l' = e.d l) (f : ∀ l, e.X l → ℚ) (r : ∀ l, e.X (h l) → e'.X l)
     (hT : ∀ ω z, e.T ω z = (∏ l, f l (z l)) * e'.T ω fun l => r l (z (h l)))
     (hw : ∀ ω z, e.T ω z ≠ 0 → e.UpperStack z ≤ e'.UpperStack fun l => r l (z (h l))) : e.Reaches e' :=
   (Loc.of_weighted_pullback _ (fun l _ _ hx => congrArg (r l) (hx (h l) (hd l).symm)) _
-    (prod_mem_local_kernel_monoid _ fun l _ => DependsOnLabel.mem_hom_iff_intertwines (z := e.d l) fun _ _ _ _ hx _ => congrArg (f l) (hx l rfl)) hT hw).commutant_bound_of_pow_sub hn
+    (prod_mem_local_kernel_monoid _ fun l _ => DependsOnLabel.mem_hom_iff_intertwines (z := e.d l) fun _ _ _ _ hx _ =>
+        congrArg (f l) (hx l rfl)) hT hw).commutant_bound_of_pow_sub hn
 theorem Reaches.comap2 {e e' : Compatibility A} (h : e.Reaches e') (f : B → A) : (e.comap2 f).Reaches (e'.comap2 f) :=
   h.lift (Compatibility.comap2 · f) fun _ _ ho hl => ⟨ho, hl.comap2 f⟩
 theorem Reaches.up {e e' : Compatibility A} (h : e.Reaches e') {c c' : ℝ} (hc : c ≤ c') : (e.up c).Reaches (e'.up c') :=
-  (h.lift (Compatibility.up · c) fun _ _ ho hl => ⟨ho, hl.up le_rfl⟩).trans (((Loc.refl2 e').up hc).commutant_bound_of_pow_sub (DirectionsIncluded.refl2 e'))
-theorem Reaches.mul {e e' : Compatibility A} {f f' : Compatibility B} (h : e.Reaches e') (h' : f.Reaches f') : (e.mul f).Reaches (e'.mul f') :=
+  (h.lift (Compatibility.up · c) fun _ _ ho hl => ⟨ho,
+      hl.up le_rfl⟩).trans (((Loc.refl2 e').up hc).commutant_bound_of_pow_sub (DirectionsIncluded.refl2 e'))
+theorem Reaches.mul {e e' : Compatibility A} {f f' : Compatibility B} (h : e.Reaches e') (h' : f.Reaches f') :
+    (e.mul f).Reaches (e'.mul f') :=
   (h.lift (Compatibility.mul · f) fun _ _ ho hl => ⟨ho.mul (DirectionsIncluded.refl2 f), hl.mul (Loc.refl2 f)⟩).trans
     (h'.lift e'.mul fun _ _ ho hl => ⟨(DirectionsIncluded.refl2 e').mul ho, (Loc.refl2 e').mul hl⟩)
 theorem Reaches.reflect2 {e e' : Compatibility A} (h : e.Reaches e') : e.reflect2.Reaches e'.reflect2 :=
   h.lift Compatibility.reflect2 fun _ _ ho hl => ⟨fun l => (ho l).imp (fun h => (congrArg reflectY h).trans reflect_plane_zero)
     fun ⟨l', h⟩ => ⟨l', congrArg reflectY h⟩, hl.reflect2⟩
-theorem Reaches.scale_transfer_props {e e' : Compatibility A} (h : e.Reaches e') {t : ℝ} (ht : 0 ≤ t) : (e.scale_transfer_props t).Reaches (e'.scale_transfer_props t) :=
-  h.lift (Compatibility.scale_transfer_props · t) fun _ _ ho hl => ⟨fun l => (ho l).imp (fun h => (congrArg (t • ·) h).trans (smul_zero t))
+theorem Reaches.scale_transfer_props {e e' : Compatibility A} (h : e.Reaches e') {t : ℝ} (ht : 0 ≤ t) :
+    (e.scale_transfer_props t).Reaches (e'.scale_transfer_props t) :=
+  h.lift (Compatibility.scale_transfer_props · t) fun _ _ ho hl => ⟨fun l => (ho l).imp (fun h =>
+      (congrArg (t • ·) h).trans (smul_zero t))
     fun ⟨l', h⟩ => ⟨l', congrArg (t • ·) h⟩, hl.scale_transfer_props ht⟩
 
-private theorem eqv_identity_of_indicator (e : Compatibility A) (hd : ∀ l, e.d l = 0) (hw : ∀ x, e.UpperStack x = 0) (φ : (∀ l, e.X l) ≃ A)
+private theorem eqv_identity_of_indicator (e : Compatibility A) (hd : ∀ l, e.d l = 0) (hw : ∀ x, e.UpperStack x =
+    0) (φ : (∀ l, e.X l) ≃ A)
     (hT : ∀ ω x, e.T ω x = ratIndicator (φ x = ω)) : e.IsBasis2 := by
   have hp (ω : A) (z) : (basis2 A).T ω z = ratIndicator (z () = ω) := (ite_eq_rat_indicator_mul 1).trans (mul_one _)
   have hp' (z) : (basis2 A).UpperStack z = 0 := (add_zero _).trans sum_const_zero
@@ -139,18 +147,24 @@ theorem ex_identity_pair_eq_one [Nonempty A] {s : ℝ} (hs : 0 ≤ s) (G : ℝ) 
   have hV : Flat.halfSupportIntegral y = s := by
     rw [halfSupport_congr_range y ![!₂[0, s], 0] (by simp [y, Set.union_comm]), halfSupport_pair]
     simp [EuclideanSpace.norm_eq, Real.sqrt_sq hs]
-  rw [pair2, WeightedTensor.ex_up, WeightedTensor.ex_eq_of_mutual_reachability F G (b := WeightedTensor.scaleParameter A y), WeightedTensor.ex, ite_eq_right h0, WeightedTensor.value_diagonal, hV, ← Real.exp_add,
+  rw [pair2, WeightedTensor.ex_up, WeightedTensor.ex_eq_of_mutual_reachability F G (b :=
+      WeightedTensor.scaleParameter A y), WeightedTensor.ex, ite_eq_right h0, WeightedTensor.value_diagonal,
+      hV, ← Real.exp_add,
     neg_div, neg_add_cancel, Real.exp_zero]
-  · refine WeightedTensor.Reaches.of_local_factorization id (fun _ => rfl) (fun _ _ => 1) (Sum.rec (fun _ => id) fun _ => id) (fun z => ?_)
+  · refine WeightedTensor.Reaches.of_local_factorization id (fun _ => rfl) (fun _ _ => 1) (Sum.rec (fun _ =>
+      id) fun _ => id) (fun z => ?_)
       fun z _ => ((hw' _ z).trans (hw _).symm).le
     rw [prod_const_one, one_mul]
     exact Eq.symm ((hU _).trans (hT _ _).symm)
-  · refine WeightedTensor.Reaches.of_local_factorization id (fun _ => rfl) (fun _ _ => 1) (Sum.rec (fun _ => id) fun _ => id) (fun z => ?_)
+  · refine WeightedTensor.Reaches.of_local_factorization id (fun _ => rfl) (fun _ _ => 1) (Sum.rec (fun _ =>
+      id) fun _ => id) (fun z => ?_)
       fun z _ => ((hw z).trans (hw' _ _).symm).le
     rw [prod_const_one, one_mul]
     exact (hU _).trans (hT _ _).symm
-theorem ex_matrix_pair_scale (hF : F.PositivelyHomogeneous) {t : ℝ} (ht : 0 < t) (s G : ℝ) (b : κ → Compatibility A) (a : ι → Compatibility A)
-    (m : Matrix κ ι ℚ) : (matrixPair (t * s) (fun k => (b k).scale_transfer_props t) (fun i => (a i).scale_transfer_props t) m).ex F (t * G) =
+theorem ex_matrix_pair_scale (hF : F.PositivelyHomogeneous) {t : ℝ} (ht : 0 < t) (s G : ℝ) (b : κ →
+    Compatibility A) (a : ι → Compatibility A)
+    (m : Matrix κ ι ℚ) : (matrixPair (t * s) (fun k => (b k).scale_transfer_props t) (fun i =>
+        (a i).scale_transfer_props t) m).ex F (t * G) =
       (matrixPair s b a m).ex F G := by
   refine Eq.trans (congrArg (WeightedTensor.ex F (t * G)) ?_) (WeightedTensor.ex_scale F hF (matrixPair s b a m) ht)
   have h {y y' w w' c c'} (hy : y = y') (hw : w = w') (hc : c = c') :
@@ -172,17 +186,20 @@ theorem ex_matrix_pair_scale (hF : F.PositivelyHomogeneous) {t : ℝ} (ht : 0 < 
   · change 0 + 0 + -(t * s * _) = t * (0 + 0 + -(s * _))
     ring
 omit [Fintype A] in
-private theorem reflect_matrix_block (a : ι → Compatibility A) : (Compatibility.matrixBlock a).reflect2 = Compatibility.matrixBlock fun i => (a i).reflect2 := by
+private theorem reflect_matrix_block (a : ι → Compatibility A) : (Compatibility.matrixBlock a).reflect2 =
+    Compatibility.matrixBlock fun i => (a i).reflect2 := by
   simp only [Compatibility.reflect2, Compatibility.matrixBlock]
   congr 1
   funext o
   cases o
   exacts [Compatibility.reflect_plane_zero, rfl]
-theorem ex_matrix_pair_reflect_transpose {F F' : Flat} (h : IsVerticalReflection F F') (s G : ℝ) (b : κ → Compatibility A) (a : ι → Compatibility A)
+theorem ex_matrix_pair_reflect_transpose {F F' : Flat} (h : IsVerticalReflection F F') (s G : ℝ) (b : κ →
+    Compatibility A) (a : ι → Compatibility A)
     (m : Matrix κ ι ℚ) : (matrixPair s b a m).ex F' G =
       (matrixPair s (fun i => (a i).reflect2) (fun k => (b k).reflect2) m.transpose).ex F G := by
   classical
-  rw [matrixPair, matrixPair, WeightedTensor.ex_up, WeightedTensor.ex_up, WeightedTensor.ex_eq_reflected_ex h, reflect_kernel_pair, kernel_pair_ex_swap, neg_neg, reflect_matrix_block, reflect_matrix_block]
+  rw [matrixPair, matrixPair, WeightedTensor.ex_up, WeightedTensor.ex_up, WeightedTensor.ex_eq_reflected_ex h,
+      reflect_kernel_pair, kernel_pair_ex_swap, neg_neg, reflect_matrix_block, reflect_matrix_block]
   congr 3
   exact funext₂ fun α β => if_congr eq_comm rfl rfl
 theorem ex_matrix_pair_le_sum_pairs {s R G : ℝ} (hs : 0 ≤ s) (b : κ → Compatibility A) (a : ι → Compatibility A) (m : Matrix κ ι ℚ)
@@ -193,22 +210,26 @@ theorem ex_matrix_pair_le_sum_pairs {s R G : ℝ} (hs : 0 ≤ s) (b : κ → Com
 
 variable {S C R : Type} {𝒜 : S → Type} [∀ σ, Fintype (𝒜 σ)]
 
-theorem exists_eigen_rank_ultralimit (𝒰 : Ultrafilter S) {s : ℝ} (hs : 0 < s) (u : C → ∀ σ, Compatibility (𝒜 σ)) (t : R → ∀ σ, Compatibility (𝒜 σ))
+theorem exists_eigen_rank_ultralimit (𝒰 : Ultrafilter S) {s : ℝ} (hs : 0 < s) (u : C → ∀ σ, Compatibility (𝒜 σ)) (t : R →
+    ∀ σ, Compatibility (𝒜 σ))
     (hu : VanishingRadius (𝒰 : Filter S) u) (ht : VanishingRadius (𝒰 : Filter S) t)
     (hb : ∀ c r, ∃ B : ℝ, ∀ᶠ σ in (𝒰 : Filter S), (pair2 s (t r σ) (u c σ)).ex F s ≤ B) :
     ∃ r : TaggedMatrixRank C R, ConvergesToForm F 𝒰 s u t r ∧ r.IsEigen := by
-  refine TaggedMatrixLimits.exists_eigen_of_tagged_limits hs hu ht (fun b a m => (exists_ultrafilter_limit 𝒰 fun σ => (TaggedMatrixLimits.scaledGermValuation s u t b a m σ).ex F s).toNNReal)
+  refine TaggedMatrixLimits.exists_eigen_of_tagged_limits hs hu ht (fun b a m => (exists_ultrafilter_limit 𝒰 fun σ =>
+      (TaggedMatrixLimits.scaledGermValuation s u t b a m σ).ex F s).toNNReal)
     fun b a m => ?_
   obtain ⟨B, hB⟩ := TaggedMatrixLimits.eventually_abs_ex_le_of_pair_bounds hs hu ht hb b a m
   have h := tendsto_ultrafilterLimit_of_bounded 𝒰 hB
   rwa [Real.coe_toNNReal _ (ge_of_tendsto' h fun _ => WeightedTensor.ex_nonneg ..)]
 
-theorem ConvergesToForm.one2 {𝒰 : Filter S} {s : ℝ} {u : C → ∀ σ, Compatibility (𝒜 σ)} {t : R → ∀ σ, Compatibility (𝒜 σ)} {r : TaggedMatrixRank C R}
+theorem ConvergesToForm.one2 {𝒰 : Filter S} {s : ℝ} {u : C → ∀ σ, Compatibility (𝒜 σ)} {t : R →
+    ∀ σ, Compatibility (𝒜 σ)} {r : TaggedMatrixRank C R}
     (h : ConvergesToForm F 𝒰 s u t r) (c : C) (k : R) :
     Tendsto (fun σ => (pair2 s (t k σ) (u c σ)).ex F s) 𝒰 (𝓝 (r.one2 ⟨k, 0⟩ ⟨c, 0⟩)) :=
   (h (fun _ : Unit => ⟨k, 0⟩) (fun _ : Unit => ⟨c, 0⟩) 1).congr fun σ => by simp [ex_unit_matrix_eq_pair, pair_ex_up]
 
-theorem ConvergesToForm.congr {𝒰 : Filter S} {s : ℝ} (hs : 0 < s) {u u' : C → ∀ σ, Compatibility (𝒜 σ)} {t t' : R → ∀ σ, Compatibility (𝒜 σ)}
+theorem ConvergesToForm.congr {𝒰 : Filter S} {s : ℝ} (hs : 0 < s) {u u' : C → ∀ σ, Compatibility (𝒜 σ)} {t t' : R →
+    ∀ σ, Compatibility (𝒜 σ)}
     {r : TaggedMatrixRank C R} (h : ConvergesToForm F 𝒰 s u t r) (hu : ∀ c, ∀ᶠ σ in 𝒰, (u c σ).Eqv (u' c σ))
     (ht : ∀ k, ∀ᶠ σ in 𝒰, (t k σ).Eqv (t' k σ)) : ConvergesToForm F 𝒰 s u' t' r := by
   have _ := hs
@@ -220,7 +241,8 @@ theorem ConvergesToForm.congr {𝒰 : Filter S} {s : ℝ} (hs : 0 < s) {u u' : C
 
 def Tag.mapLattice {C C' : Type} (f : C → C') : Tag C →o Tag C' := ⟨Tag.map f, fun _ _ h => ⟨congrArg f h.1, h.2⟩⟩
 
-theorem ConvergesToForm.pull {𝒰 : Filter S} {s : ℝ} {u : C → ∀ σ, Compatibility (𝒜 σ)} {t : R → ∀ σ, Compatibility (𝒜 σ)} {r : TaggedMatrixRank C R}
+theorem ConvergesToForm.pull {𝒰 : Filter S} {s : ℝ} {u : C → ∀ σ, Compatibility (𝒜 σ)} {t : R →
+    ∀ σ, Compatibility (𝒜 σ)} {r : TaggedMatrixRank C R}
     (h : ConvergesToForm F 𝒰 s u t r) {C' R' : Type} (f : C' → C) (g : R' → R) :
     ConvergesToForm F 𝒰 s (u ∘ f) (t ∘ g) (r.pull (Tag.mapLattice f) (Tag.mapLattice g)) :=
   fun b a m => h (Tag.map g ∘ b) (Tag.map f ∘ a) m

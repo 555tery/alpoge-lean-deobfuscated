@@ -13,12 +13,12 @@ open Matrix
 theorem exists_integral_kernel_basis : integerAndRealKernelBasisStatement := by
   classical
   intro d N M
-  obtain ⟨r, w, ρ, hwi, hCompactSupport, -, hDecomp⟩ := exists_kernel_projection_complement M
+  obtain ⟨r, w, ρ, hwi, hWSpec, -, hRhoSpec⟩ := exists_kernel_projection_complement M
   let K : Submodule ℤ (Fin N → ℤ) := LinearMap.ker M.mulVecLin
   obtain ⟨n, B⟩ := Submodule.basisOfPid (Pi.basisFun ℤ (Fin N)) K
   set bv : Fin n → Fin N → ℤ := fun i => (B i : Fin N → ℤ) with hbv
   have hBK : ∀ i, M.mulVec (bv i) = 0 := fun i => LinearMap.mem_ker.1 (B i).2
-  have hKernelSpan : ∀ k : Fin N → ℤ, M.mulVec k = 0 →
+  have hKerSpan : ∀ k : Fin N → ℤ, M.mulVec k = 0 →
       ∃ c : Fin n → ℤ, ∑ i, c i • bv i = k := by
     intro k hk
     refine ⟨B.equivFun ⟨k, LinearMap.mem_ker.2 hk⟩, ?_⟩
@@ -31,14 +31,14 @@ theorem exists_integral_kernel_basis : integerAndRealKernelBasisStatement := by
     convert h using 1
     funext i j
     simp
-  · obtain ⟨c, hc⟩ := hKernelSpan k hk
+  · obtain ⟨c, hc⟩ := hKerSpan k hk
     exact (Submodule.mem_span_range_iff_exists_fun ℤ).2 ⟨c, hc⟩
   · have hunit : ∀ j, ∃ (c : Fin n → ℤ) (a : Fin r → ℤ), ∀ m,
         (((Pi.single j 1 : Fin N → ℤ) m : ℤ) : ℝ) =
           ∑ i, (c i : ℝ) * (bv i m : ℝ) + ∑ l, (a l : ℝ) * (w l m : ℝ) := by
       intro j
-      obtain ⟨a, ha⟩ := hDecomp (Pi.single j 1)
-      obtain ⟨c, hc⟩ := hKernelSpan _ (hCompactSupport (Pi.single j 1))
+      obtain ⟨a, ha⟩ := hRhoSpec (Pi.single j 1)
+      obtain ⟨c, hc⟩ := hKerSpan _ (hWSpec (Pi.single j 1))
       refine ⟨c, a, fun m => ?_⟩
       have h := congrFun ha m
       rw [← hc] at h
@@ -60,7 +60,7 @@ theorem exists_integral_kernel_basis : integerAndRealKernelBasisStatement := by
     have hβ : β = 0 := by
       have h0 : ∑ l, β l • (fun p => ((M.mulVec (w l)) p : ℝ)) = 0 := by
         funext p
-        have hBMax : ∀ i, ∑ m, (M p m : ℝ) * (bv i m : ℝ) = 0 := by
+        have hRowZero : ∀ i, ∑ m, (M p m : ℝ) * (bv i m : ℝ) = 0 := by
           intro i
           have h := congrFun (hBK i) p
           simp only [Matrix.mulVec, dotProduct, Pi.zero_apply] at h
@@ -70,7 +70,7 @@ theorem exists_integral_kernel_basis : integerAndRealKernelBasisStatement := by
         rw [Finset.sum_comm] at hxp
         have h1 : ∑ i, ∑ m, (M p m : ℝ) * (α i * (bv i m : ℝ)) = 0 := by
           refine Finset.sum_eq_zero fun i _ => ?_
-          rw [← mul_zero (α i), ← hBMax i, Finset.mul_sum]
+          rw [← mul_zero (α i), ← hRowZero i, Finset.mul_sum]
           exact Finset.sum_congr rfl fun _ _ => by ring
         rw [h1, zero_add, Finset.sum_comm] at hxp
         simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply, Matrix.mulVec,

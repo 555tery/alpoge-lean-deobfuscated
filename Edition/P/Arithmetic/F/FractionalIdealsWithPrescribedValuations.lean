@@ -50,14 +50,14 @@ theorem valuation_eq_exp_neg_count (v : HeightOneSpectrum (𝓞 K)) {u : K} (hu 
   have hn : n ≠ 0 := by
     rintro rfl
     simp at hu
-  have hSpan : FractionalIdeal.spanSingleton (𝓞 K)⁰ (IsLocalization.mk' K n d) =
+  have hSpanEq : FractionalIdeal.spanSingleton (𝓞 K)⁰ (IsLocalization.mk' K n d) =
       FractionalIdeal.spanSingleton (𝓞 K)⁰ ((algebraMap (𝓞 K) K) d)⁻¹ *
         ((Ideal.span {n} : Ideal (𝓞 K)) : FractionalIdeal (𝓞 K)⁰ K) := by
     rw [FractionalIdeal.coeIdeal_span_singleton, FractionalIdeal.spanSingleton_mul_spanSingleton]
     apply congr_arg
     rw [IsFractionRing.mk'_eq_div, div_eq_mul_inv, mul_comm]
   rw [FractionalIdeal.count_well_defined K v
-      (by rw [ne_eq, FractionalIdeal.spanSingleton_eq_zero_iff]; exact hu) hSpan,
+      (by rw [ne_eq, FractionalIdeal.spanSingleton_eq_zero_iff]; exact hu) hSpanEq,
     HeightOneSpectrum.valuation_of_mk', HeightOneSpectrum.intValuation_if_neg _ hn,
     HeightOneSpectrum.intValuation_if_neg _ (nonZeroDivisors.coe_ne_zero d), ← WithZero.exp_sub]
   congr 1
@@ -68,21 +68,21 @@ theorem apply_eq_residue_norm_pow_neg_count (w : FinitePlace K) {a : K} (ha : a 
       (FractionalIdeal.spanSingleton (𝓞 K)⁰ a)) := by
   rw [← FinitePlace.norm_embedding_eq, FinitePlace.norm_embedding', valuation_eq_exp_neg_count _ ha,
     WithZeroMulInt.toNNReal_neg_apply _ WithZero.exp_ne_zero]
-  have hlog : ∀ n : ℤ, Multiplicative.toAdd (WithZero.unzero (WithZero.exp_ne_zero (a := n))) = n :=
+  have hToAddUnzero : ∀ n : ℤ, Multiplicative.toAdd (WithZero.unzero (WithZero.exp_ne_zero (a := n))) = n :=
     fun _ => rfl
-  rw [hlog]
+  rw [hToAddUnzero]
   simp [residueNorm]
 
 theorem le_one_of_count_nonneg {X : FractionalIdeal (𝓞 K)⁰ K} (hX : X ≠ 0)
     (h : ∀ v : HeightOneSpectrum (𝓞 K), 0 ≤ FractionalIdeal.count K v X) : X ≤ 1 := by
   rw [← FractionalIdeal.finprod_heightOneSpectrum_factorization' K hX]
-  have hPowBound8 : ∀ v : HeightOneSpectrum (𝓞 K),
+  have hPowCount : ∀ v : HeightOneSpectrum (𝓞 K),
       (v.asIdeal : FractionalIdeal (𝓞 K)⁰ K) ^ FractionalIdeal.count K v X =
         ((v.asIdeal ^ (FractionalIdeal.count K v X).toNat : Ideal (𝓞 K)) :
             FractionalIdeal (𝓞 K)⁰ K) := by
     intro v
     rw [FractionalIdeal.coeIdeal_pow, ← zpow_natCast, Int.toNat_of_nonneg (h v)]
-  simp_rw [hPowBound8]
+  simp_rw [hPowCount]
   rw [← FractionalIdeal.coeIdeal_finprod (𝓞 K)⁰ K (le_refl _)]
   exact FractionalIdeal.coeIdeal_le_one
 
@@ -140,7 +140,7 @@ open PrescribedValuationIdeal in
 theorem exists_prescribed_valuation_ideal : PrescribedValuationIdeal := by
   intro K _ _ e he
   classical
-  have hCount : ∀ w, FractionalIdeal.count K w.maximalIdeal
+  have hCountEq : ∀ w, FractionalIdeal.count K w.maximalIdeal
       (primePowerIdeal he.toFinset e : FractionalIdeal (𝓞 K)⁰ K) = e w := by
     intro w
     rw [count_primePowerIdeal]
@@ -158,11 +158,11 @@ theorem exists_prescribed_valuation_ideal : PrescribedValuationIdeal := by
             (primePowerIdeal he.toFinset e : FractionalIdeal (𝓞 K)⁰ K) ≤
           FractionalIdeal.count K w.maximalIdeal (FractionalIdeal.spanSingleton (𝓞 K)⁰ a) := by
       intro w
-      rw [apply_eq_residue_norm_pow_neg_count w ha, zpow_le_zpow_iff_right₀ (one_lt_residueNorm w), hCount, neg_le_neg_iff]
+      rw [apply_eq_residue_norm_pow_neg_count w ha, zpow_le_zpow_iff_right₀ (one_lt_residueNorm w), hCountEq, neg_le_neg_iff]
     simp_rw [key]
     refine ⟨fun h w => h _, fun h v => ?_⟩
-    have hWitness := h (FinitePlace.mk v)
-    rwa [FinitePlace.maximalIdeal_mk] at hWitness
+    have hPlace := h (FinitePlace.mk v)
+    rwa [FinitePlace.maximalIdeal_mk] at hPlace
   · rw [absNorm_primePowerIdeal, finsum_eq_sum_of_support_subset _ (s := he.toFinset) fun w hw => by
       simp only [Function.mem_support, ne_eq, mul_eq_zero, Int.cast_eq_zero, not_or] at hw
       simpa using hw.1, Real.exp_sum]

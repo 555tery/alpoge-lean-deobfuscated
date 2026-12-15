@@ -89,25 +89,25 @@ private theorem presheaf_map_eq_to_hom_comp_germ {T : Scheme.{u}} {U V : T.Opens
   simp
 
 private theorem app_iso_inv_comp_germ_stalk_map {Y T : Scheme.{u}} (g : T ⟶ Y) [IsOpenImmersion g]
-    (U : T.Opens) (z : ↥T) (hz : z ∈ U) (hzSpec3 : g.base z ∈ (g ''ᵁ U : Y.Opens)) :
-    (Scheme.Hom.appIso g U).inv ≫ Y.presheaf.germ (g ''ᵁ U) (g.base z) hzSpec3 ≫
+    (U : T.Opens) (z : ↥T) (hz : z ∈ U) (hImageMem24 : g.base z ∈ (g ''ᵁ U : Y.Opens)) :
+    (Scheme.Hom.appIso g U).inv ≫ Y.presheaf.germ (g ''ᵁ U) (g.base z) hImageMem24 ≫
         Scheme.Hom.stalkMap g z = T.presheaf.germ U z hz := by
-  have h1 : Y.presheaf.germ (g ''ᵁ U) (g.base z) hzSpec3 ≫ Scheme.Hom.stalkMap g z
-      = Scheme.Hom.app g (g ''ᵁ U) ≫ T.presheaf.germ (g ⁻¹ᵁ (g ''ᵁ U)) z hzSpec3 :=
-    Scheme.Hom.germ_stalkMap g (g ''ᵁ U) z hzSpec3
+  have h1 : Y.presheaf.germ (g ''ᵁ U) (g.base z) hImageMem24 ≫ Scheme.Hom.stalkMap g z
+      = Scheme.Hom.app g (g ''ᵁ U) ≫ T.presheaf.germ (g ⁻¹ᵁ (g ''ᵁ U)) z hImageMem24 :=
+    Scheme.Hom.germ_stalkMap g (g ''ᵁ U) z hImageMem24
   rw [h1, ← Category.assoc]
   simp
-  exact presheaf_map_eq_to_hom_comp_germ _ z hz hzSpec3
+  exact presheaf_map_eq_to_hom_comp_germ _ z hz hImageMem24
 
 private theorem stalk_map_germ_app_iso_inv_apply {Y T : Scheme.{u}} (g : T ⟶ Y) [IsOpenImmersion g]
-    (U : T.Opens) (z : ↥T) (hz : z ∈ U) (hzSpec3 : g.base z ∈ (g ''ᵁ U : Y.Opens))
+    (U : T.Opens) (z : ↥T) (hz : z ∈ U) (hImageMem24 : g.base z ∈ (g ''ᵁ U : Y.Opens))
     (a : Γ(T, U)) :
     (ConcreteCategory.hom (Scheme.Hom.stalkMap g z))
-        ((ConcreteCategory.hom (Y.presheaf.germ (g ''ᵁ U) (g.base z) hzSpec3))
+        ((ConcreteCategory.hom (Y.presheaf.germ (g ''ᵁ U) (g.base z) hImageMem24))
           ((ConcreteCategory.hom (Scheme.Hom.appIso g U).inv) a))
       = (ConcreteCategory.hom (T.presheaf.germ U z hz)) a := by
   have h := congrArg (fun m : Γ(T, U) ⟶ T.presheaf.stalk z => (ConcreteCategory.hom m) a)
-    (app_iso_inv_comp_germ_stalk_map g U z hz hzSpec3)
+    (app_iso_inv_comp_germ_stalk_map g U z hz hImageMem24)
   simpa only [CommRingCat.comp_apply] using h
 
 theorem top_map_preimage_nonsmooth_preimage (d : LocalSequenceCover k f s) (i : d.cover.I₀)
@@ -146,18 +146,18 @@ private theorem parameter_product_of_open_neighbors {Y : Scheme.{u}} (I : Y.Idea
   obtain ⟨E, hE⟩ : ∃ E : (↑(Y.presheaf.stalk (g.base z)) : Type u) ≃+* ↑(T.presheaf.stalk z),
       ∀ x, E x = (ConcreteCategory.hom (Scheme.Hom.stalkMap g z)) x :=
     ⟨(asIso (Scheme.Hom.stalkMap g z)).commRingCatIsoToRingEquiv, fun _ => rfl⟩
-  have hzSpec3 : g.base z ∈ (g ''ᵁ (U : T.Opens) : Y.Opens) := ⟨z, hzMem, rfl⟩
+  have hImageMem24 : g.base z ∈ (g ''ᵁ (U : T.Opens) : Y.Opens) := ⟨z, hzMem, rfl⟩
   have hAffineOpen : IsAffineOpen (g ''ᵁ (U : T.Opens)) :=
     (U.2 : IsAffineOpen (U : T.Opens)).image_of_isOpenImmersion g
   have hsurj : Function.Surjective
       (CommRingCat.Hom.hom (Scheme.Hom.appIso g (U : T.Opens)).inv) :=
     surjective_ring_iso_inv (Scheme.Hom.appIso g (U : T.Opens))
   refine ⟨IsRegularLocalRing.of_ringEquiv E.symm,
-    ⟨g ''ᵁ (U : T.Opens), hAffineOpen⟩, hzSpec3, n,
+    ⟨g ''ᵁ (U : T.Opens), hAffineOpen⟩, hImageMem24, n,
     fun i => (ConcreteCategory.hom (Scheme.Hom.appIso g (U : T.Opens)).inv) (F i), J, ?_, ?_⟩
   · refine parameters_of_ring_equiv_apply_eq E.symm n _ _ ?_ growthLabelVertex
     intro i
-    have hGerm3 := stalk_map_germ_app_iso_inv_apply g (U : T.Opens) z hzMem hzSpec3 (F i)
+    have hGerm3 := stalk_map_germ_app_iso_inv_apply g (U : T.Opens) z hzMem hImageMem24 (F i)
     rw [← hE] at hGerm3
     rw [← hGerm3, E.symm_apply_apply]
   · have h1 := Scheme.IdealSheafData.ideal_comap_of_isOpenImmersion I g U

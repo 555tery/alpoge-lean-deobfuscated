@@ -69,7 +69,7 @@ theorem integral_faltings_bound_implies_abc : IntegralFaltingsBoundImpliesAbc :=
   integral_faltings_implies_abc complex_period_integrability complex_period_lower_of_integrability exists_curveArea_upper_bound
     invariant_bound_of_faltings_bound abc_triple_minimal_curve_exists abc_of_triple_curve_bound
 
-theorem abc_iff_integral_faltings_bound : StatementData.AbcConjecture ↔ IntegralFaltingsConductorBound :=
+theorem abc_iff_integral_faltings_bound : StatementData.ExplicitEstimateStatements ↔ IntegralFaltingsConductorBound :=
   abc_iff_integral_faltings abc_implies_integral_curve_bounds integral_faltings_bound_implies_abc
 
 theorem complex_period_eq_covolume2 : ComplexPeriodEqualsCovolume :=

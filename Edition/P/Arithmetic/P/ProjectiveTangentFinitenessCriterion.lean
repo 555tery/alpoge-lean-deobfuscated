@@ -31,7 +31,7 @@ structure LogTangentForms (ρ : ι → MvPolynomial (Fin (r + 1)) F) where
     (σ a b).IsWeightedHomogeneous (Sum.elim (fun _ => ((1, 0) : ℕ × ℕ)) fun _ => (0, 1)) (M, m)
   glue : ∀ (L : Type) [Field L] [Algebra F L] (x y : Fin (r + 1) → L), IsTangentVectorAt3 ρ x y → ∀ a b c,
     x c ^ (M + m + 1) * aeval (Sum.elim x y) (σ a b) = x b ^ (M + m + 1) * aeval (Sum.elim x y) (σ a c)
-  radial2 : ∀ (L : Type) [Field L] [Algebra F L] (x y : Fin (r + 1) → L), IsTangentVectorAt3 ρ x y → ∀ a b (t : L),
+  pairCondition : ∀ (L : Type) [Field L] [Algebra F L] (x y : Fin (r + 1) → L), IsTangentVectorAt3 ρ x y → ∀ a b (t : L),
     aeval (Sum.elim x (y + t • x)) (σ a b) = aeval (Sum.elim x y) (σ a b)
 
 def LogTangentForms.SeparatesTangentDirections {ρ : ι → MvPolynomial (Fin (r + 1)) F} (s : LogTangentForms ρ)

@@ -41,10 +41,10 @@ private theorem exists_bounded_poly_minor (M : Matrix ι (Fin n) L) {m : ℕ} (h
       MvPolynomial.aeval (fun q : ι × Fin n => M q.1 q.2) P = (M.submatrix r f).det := by
   classical
   let A : Matrix (Fin m) (Fin m) (MvPolynomial (ι × Fin n) ℤ) := Matrix.of fun a b => MvPolynomial.X (r a, f b)
-  obtain ⟨-, -, hX, -, -, -, -, -, -, -, -, -, -, hDetAux4, -, -, -⟩ :=
+  obtain ⟨-, -, hX, -, -, -, -, -, -, -, -, -, -, hProp, -, -, -⟩ :=
     polynomial_bound_properties2 (ι × Fin n) (Fin m) 1 0 0 0
   obtain ⟨mono, -⟩ := polynomial_bound_properties2 (ι × Fin n) (Fin m) (m * (1 + m)) ((n + 1) ^ 2) A.det 0
-  refine ⟨A.det, mono ?_ (by simpa using hDetAux4 A fun a b => hX _), ?_⟩
+  refine ⟨A.det, mono ?_ (by simpa using hProp A fun a b => hX _), ?_⟩
   · have := Nat.mul_le_mul hm (Nat.add_le_add_left hm 1)
     nlinarith
   · rw [AlgHom.map_det]
@@ -67,24 +67,24 @@ private theorem exists_triangular_factorization (M : Matrix ι (Fin n) L) (τ : 
   let d : Fin n → L := fun i => lead M τ i.succ / lead M τ i.castSucc
   have hd : ∀ i, d i ≠ 0 := fun i => div_ne_zero (h _) (h _)
   have hC : C.IsUpperTriangular := fun i j hji => h₂ j i hji
-  have jacDet : IsUnit C.det := by
+  have hDetUnit : IsUnit C.det := by
     rw [det_of_isUpperTriangular hC, Finset.prod_eq_one fun i _ => h₁ i]
     exact isUnit_one
-  have _inst : Invertible C := C.invertibleOfIsUnitDet jacDet
-  have hConst2 : C⁻¹.IsUpperTriangular := blockTriangular_inv_of_blockTriangular hC
+  have _inst : Invertible C := C.invertibleOfIsUnitDet hDetUnit
+  have hInvUpper : C⁻¹.IsUpperTriangular := blockTriangular_inv_of_blockTriangular hC
   have diag : ∀ i, C⁻¹ i i = 1 := fun i => by
-    have e := congrFun (congrFun (C.nonsing_inv_mul jacDet) i) i
+    have e := congrFun (congrFun (C.nonsing_inv_mul hDetUnit) i) i
     rw [mul_apply, Finset.sum_eq_single i (fun j _ hj => ?_) (by simp), one_apply_eq] at e
     · simpa [C, h₁] using e
     · rcases lt_or_gt_of_ne hj with hj | hj
-      · rw [hConst2 hj, zero_mul]
+      · rw [hInvUpper hj, zero_mul]
       · rw [show C j i = 0 from hC hj, mul_zero]
   refine ⟨M * C * diagonal fun i => (d i)⁻¹, diagonal d * C⁻¹, ?_, fun i k hki => ?_, fun i => ?_,
     fun l i => ?_, fun a i hai => ?_⟩
   · rw [Matrix.mul_assoc (M * C), ← Matrix.mul_assoc (diagonal _), diagonal_mul_diagonal,
       show (fun i => (d i)⁻¹ * d i) = fun _ => (1 : L) from funext fun i => inv_mul_cancel₀ (hd i), diagonal_one,
-      Matrix.one_mul, mul_nonsing_inv_cancel_right _ _ jacDet]
-  · rw [diagonal_mul, hConst2 hki, mul_zero]
+      Matrix.one_mul, mul_nonsing_inv_cancel_right _ _ hDetUnit]
+  · rw [diagonal_mul, hInvUpper hki, mul_zero]
   · rw [diagonal_mul, diag, mul_one]
     exact div_mul_cancel₀ _ (h _)
   · rw [mul_diagonal, mul_apply, bordered_minor_eq_lead_mul_sum M τ i (h₁ i) (h₂ i) (h₃ i) l]
@@ -102,12 +102,12 @@ private theorem submatrix_mul_truncate {M Y : Matrix ι (Fin n) L} {B : Matrix (
   rw [hM, submatrix_apply, mul_apply, mul_apply]
   exact (sum_cast_le_eq_sum_of_zero_tail hm _ fun p hp => h a b p hp).symm
 
-private theorem det_unitriangular_submatrix_eq_one {Y : Matrix ι (Fin n) L} {τ : Fin n → ι} (hYBound : ∀ i, Y (τ i) i = 1)
-    (hYNonneg : ∀ a i, a < i → Y (τ a) i = 0) {m : ℕ} (hm : m ≤ n) :
+private theorem det_unitriangular_submatrix_eq_one {Y : Matrix ι (Fin n) L} {τ : Fin n → ι} (hDiagOne3 : ∀ i, Y (τ i) i = 1)
+    (hNormNonneg8 : ∀ a i, a < i → Y (τ a) i = 0) {m : ℕ} (hm : m ≤ n) :
     (Y.submatrix (τ ∘ Fin.castLE hm) (Fin.castLE hm)).det = 1 := by
   rw [det_of_isLowerTriangular _ fun a b hab => ?_]
-  · exact Finset.prod_eq_one fun a _ => hYBound _
-  · exact hYNonneg _ _ (Fin.lt_def.2 (by simpa using hab))
+  · exact Finset.prod_eq_one fun a _ => hDiagOne3 _
+  · exact hNormNonneg8 _ _ (Fin.lt_def.2 (by simpa using hab))
 
 private theorem lead_eq_det_mul_diag_prod {M Y : Matrix ι (Fin n) L} {B : Matrix (Fin n) (Fin n) L} (hM : M = Y * B)
     (hB : ∀ i k, k < i → B i k = 0) (r : Fin n → ι) (j : Fin (n + 1)) :
@@ -120,15 +120,15 @@ private theorem lead_eq_det_mul_diag_prod {M Y : Matrix ι (Fin n) L} {B : Matri
   rfl
 
 private theorem lead_mul_entry_eq_minor {M Y : Matrix ι (Fin n) L} {B : Matrix (Fin n) (Fin n) L} {τ : Fin n → ι}
-    (hM : M = Y * B) (hB : ∀ i k, k < i → B i k = 0) (hYBound : ∀ i, Y (τ i) i = 1)
-    (hYNonneg : ∀ a i, a < i → Y (τ a) i = 0) (i k : Fin n) :
+    (hM : M = Y * B) (hB : ∀ i k, k < i → B i k = 0) (hDiagOne3 : ∀ i, Y (τ i) i = 1)
+    (hNormNonneg8 : ∀ a i, a < i → Y (τ a) i = 0) (i k : Fin n) :
     lead M τ i.castSucc * B i k =
       (M.submatrix (τ ∘ Fin.castLE i.2) (Function.update (Fin.castLE i.2) (Fin.last i) k)).det := by
   classical
   rw [submatrix_mul_truncate hM i.2 (τ ∘ Fin.castLE i.2) (Function.update (Fin.castLE i.2) (Fin.last i) k) fun a b p hp =>
-      mul_eq_zero_of_left (hYNonneg _ _ (Fin.lt_def.2 (by simp only [Fin.val_castLE]; omega))) _,
-    det_mul, det_unitriangular_submatrix_eq_one hYBound hYNonneg, one_mul, det_of_isUpperTriangular fun a b hab => ?_, Fin.prod_univ_castSucc,
-    lead_eq_det_mul_diag_prod hM hB, det_unitriangular_submatrix_eq_one hYBound hYNonneg, one_mul]
+      mul_eq_zero_of_left (hNormNonneg8 _ _ (Fin.lt_def.2 (by simp only [Fin.val_castLE]; omega))) _,
+    det_mul, det_unitriangular_submatrix_eq_one hDiagOne3 hNormNonneg8, one_mul, det_of_isUpperTriangular fun a b hab => ?_, Fin.prod_univ_castSucc,
+    lead_eq_det_mul_diag_prod hM hB, det_unitriangular_submatrix_eq_one hDiagOne3 hNormNonneg8, one_mul]
   · simp only [submatrix_apply, Function.update_of_ne (Fin.castSucc_lt_last _).ne, Function.update_self]
     rfl
   · have hb : b ≠ Fin.last i := (lt_of_lt_of_le hab (Fin.le_last a)).ne
@@ -146,20 +146,20 @@ private theorem sum_two_pow_lt_eq (a : Fin n) :
   norm_num
 
 private theorem triangular_entry_bound {M Y : Matrix ι (Fin n) L} {B : Matrix (Fin n) (Fin n) L} {τ : Fin n → ι} (hM : M = Y * B)
-    (hYBound : ∀ i, Y (τ i) i = 1) (hYNonneg : ∀ a i, a < i → Y (τ a) i = 0) {w : AbsoluteValue L ℝ}
+    (hDiagOne3 : ∀ i, Y (τ i) i = 1) (hNormNonneg8 : ∀ a i, a < i → Y (τ a) i = 0) {w : AbsoluteValue L ℝ}
     (hY : ∀ l i, w (Y l i) ≤ 1) (k : Fin n) {X : ℝ} (hX : ∀ l, w (M l k) ≤ X) (a : Fin n) :
     w (B a k) ≤ 2 ^ (a : ℕ) * X ∧ (IsNonarchimedean w → w (B a k) ≤ X) := by
   classical
   induction a using WellFoundedLT.induction with
   | _ a ih =>
-  have hNonneg7 : 0 ≤ X := (w.nonneg _).trans (hX (τ a))
+  have hXNonneg25 : 0 ≤ X := (w.nonneg _).trans (hX (τ a))
   have single : ∑ j ∈ Finset.univ.filter (fun j => ¬ j < a), Y (τ a) j * B j k = B a k := by
-    rw [Finset.sum_eq_single_of_mem a (by simp) fun j hj hajNe => ?_, hYBound, one_mul]
-    rw [hYNonneg _ _ (lt_of_le_of_ne (not_lt.1 (Finset.mem_filter.1 hj).2) (Ne.symm hajNe)), zero_mul]
+    rw [Finset.sum_eq_single_of_mem a (by simp) fun j hj hjNe => ?_, hDiagOne3, one_mul]
+    rw [hNormNonneg8 _ _ (lt_of_le_of_ne (not_lt.1 (Finset.mem_filter.1 hj).2) (Ne.symm hjNe)), zero_mul]
   have key : B a k = M (τ a) k + -∑ j ∈ Finset.univ.filter (· < a), Y (τ a) j * B j k := by
     rw [hM, mul_apply, ← Finset.sum_filter_add_sum_filter_not Finset.univ (· < a), single]
     ring
-  have hPointwise : ∀ j ∈ Finset.univ.filter (· < a), w (Y (τ a) j * B j k) ≤ 2 ^ (j : ℕ) * X ∧
+  have hEntryBound : ∀ j ∈ Finset.univ.filter (· < a), w (Y (τ a) j * B j k) ≤ 2 ^ (j : ℕ) * X ∧
       (IsNonarchimedean w → w (Y (τ a) j * B j k) ≤ X) := fun j hj => by
     have hj := ih j (Finset.mem_filter.1 hj).2
     rw [map_mul]
@@ -168,53 +168,53 @@ private theorem triangular_entry_bound {M Y : Matrix ι (Fin n) L} {B : Matrix (
   rw [key]
   refine ⟨(w.add_le _ _).trans ?_, fun hw => (hw _ _).trans (max_le (hX _) ?_)⟩
   · rw [w.map_neg]
-    have hs := (w.sum_le _ _).trans (Finset.sum_le_sum fun j hj => (hPointwise j hj).1)
+    have hs := (w.sum_le _ _).trans (Finset.sum_le_sum fun j hj => (hEntryBound j hj).1)
     rw [← Finset.sum_mul, sum_two_pow_lt_eq] at hs
     linarith [hX (τ a)]
   · rw [w.map_neg]
-    exact nonarchimedean_sum_le hw _ _ hNonneg7 fun j hj => (hPointwise j hj).2 hw
+    exact nonarchimedean_sum_le hw _ _ hXNonneg25 fun j hj => (hEntryBound j hj).2 hw
 
 end
 
 theorem gaussian_elimination_bound : TriangularFactorization := by
   intro L ι _ n M τ h
-  obtain ⟨Y, B, hM, hB, hBAux, hY3, hYNonneg⟩ := exists_triangular_factorization M τ h
-  have hYBound : ∀ i, Y (τ i) i = 1 := fun i =>
-    mul_right_cancel₀ (h i.succ) (((hY3 (τ i) i).trans (bordered_minor_self_eq_lead_succ M τ i)).trans (one_mul _).symm)
-  have factorial_succ_le_first_bound : ∀ m ≤ n, (m.factorial : ℝ) ≤ 2 ^ n ^ 2 := fun m hm => by
+  obtain ⟨Y, B, hM, hB, hBDiag, hY2, hNormNonneg8⟩ := exists_triangular_factorization M τ h
+  have hDiagOne3 : ∀ i, Y (τ i) i = 1 := fun i =>
+    mul_right_cancel₀ (h i.succ) (((hY2 (τ i) i).trans (bordered_minor_self_eq_lead_succ M τ i)).trans (one_mul _).symm)
+  have hFactLe : ∀ m ≤ n, (m.factorial : ℝ) ≤ 2 ^ n ^ 2 := fun m hm => by
     have h1 := (Nat.factorial_le hm).trans (Nat.factorial_le_pow n)
     have h2 : n ^ n ≤ 2 ^ n ^ 2 := by
       rw [sq, pow_mul]
       exact Nat.pow_le_pow_left Nat.lt_two_pow_self.le n
     exact_mod_cast h1.trans h2
-  refine ⟨Y, B, hM, hB, hBAux, fun l i => ?_, fun i k => ?_, fun w hw c hc => ?_⟩
+  refine ⟨Y, B, hM, hB, hBDiag, fun l i => ?_, fun i k => ?_, fun w hw c hc => ?_⟩
   · obtain ⟨a, ha, hae⟩ := exists_bounded_poly_lead M (Function.update (τ : Fin n → ι) i l) i.succ
     obtain ⟨b, hb, hbe⟩ := exists_bounded_poly_lead M τ i.succ
     refine ⟨a, b, ha, hb, by rw [hbe]; exact h _, ?_⟩
     rw [hbe, hae, mul_comm]
-    exact hY3 l i
+    exact hY2 l i
   · obtain ⟨a, ha, hae⟩ := exists_bounded_poly_minor M i.2 (τ ∘ Fin.castLE i.2)
       (Function.update (Fin.castLE i.2) (Fin.last i) k)
     obtain ⟨b, hb, hbe⟩ := exists_bounded_poly_lead M τ i.castSucc
     refine ⟨a, b, ha, hb, by rw [hbe]; exact h _, ?_⟩
     rw [hbe, hae]
-    exact lead_mul_entry_eq_minor hM hB hYBound hYNonneg i k
-  · have hYNe : ∀ l i, w (Y l i) ≤ 1 := fun l i =>
-      le_of_mul_le_mul_right (by rw [one_mul, ← map_mul, hY3 l i]; exact hw i l) (w.pos (h i.succ))
+    exact lead_mul_entry_eq_minor hM hB hDiagOne3 hNormNonneg8 i k
+  · have hYLeOne : ∀ l i, w (Y l i) ≤ 1 := fun l i =>
+      le_of_mul_le_mul_right (by rw [one_mul, ← map_mul, hY2 l i]; exact hw i l) (w.pos (h i.succ))
     have c1 : 1 ≤ c := hc.elim (fun hc => le_trans (one_le_pow₀ one_le_two) hc) And.left
-    refine ⟨hYNe, fun k X hX i => ?_, fun τ' j => ?_⟩
-    · obtain ⟨h₁, h₂⟩ := triangular_entry_bound hM hYBound hYNonneg hYNe k hX i
-      have hNonneg7 : 0 ≤ X := (w.nonneg _).trans (hX (τ i))
+    refine ⟨hYLeOne, fun k X hX i => ?_, fun τ' j => ?_⟩
+    · obtain ⟨h₁, h₂⟩ := triangular_entry_bound hM hDiagOne3 hNormNonneg8 hYLeOne k hX i
+      have hXNonneg25 : 0 ≤ X := (w.nonneg _).trans (hX (τ i))
       rcases hc with hc | ⟨-, hw'⟩
-      · refine h₁.trans (mul_le_mul_of_nonneg_right (le_trans ?_ hc) hNonneg7)
+      · refine h₁.trans (mul_le_mul_of_nonneg_right (le_trans ?_ hc) hXNonneg25)
         exact pow_le_pow_right₀ one_le_two (i.2.le.trans (Nat.le_self_pow two_ne_zero n))
-      · exact (h₂ hw').trans (le_mul_of_one_le_left hNonneg7 c1)
-    · rw [lead_eq_det_mul_diag_prod hM hB τ' j, lead_eq_det_mul_diag_prod hM hB τ j, det_unitriangular_submatrix_eq_one hYBound hYNonneg, one_mul, map_mul]
+      · exact (h₂ hw').trans (le_mul_of_one_le_left hXNonneg25 c1)
+    · rw [lead_eq_det_mul_diag_prod hM hB τ' j, lead_eq_det_mul_diag_prod hM hB τ j, det_unitriangular_submatrix_eq_one hDiagOne3 hNormNonneg8, one_mul, map_mul]
       refine mul_le_mul_of_nonneg_right ?_ (w.nonneg _)
       obtain ⟨h₁, h₂⟩ := det_le_factorial_of_entries_le_one w (Y.submatrix (τ' ∘ Fin.castLE j.is_le) (Fin.castLE j.is_le))
-        fun a b => hYNe _ _
+        fun a b => hYLeOne _ _
       rcases hc with hc | ⟨-, hw'⟩
-      · exact h₁.trans ((factorial_succ_le_first_bound j j.is_le).trans hc)
+      · exact h₁.trans ((hFactLe j j.is_le).trans hc)
       · exact (h₂ hw').trans c1
 
 end ArithmeticCore.FixedDegree2

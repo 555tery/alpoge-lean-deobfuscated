@@ -30,7 +30,7 @@ theorem vojta_bound_of_gate (gate : ModelRelationOfPrimeSelection) : EffectiveHe
   assemble_effective_height_bounds growth_closure_properties_hold baseBound_properties state_reduction_of_lift2 size_holds_of_iterated_lift gate (descent_alternatives_of_model_relation quot_height_bound_holds tangent_minor_bounds_of_lift) tangent_exception_of_state_descent2
     (height_bounds_of_quotient_and_tangent quot_height_bound_holds tangent_minor_bounds_of_lift) uniform_integer_vanishing number_field_vanishing_reduction
 
-theorem weighted_height_bounds_effective (gate : ModelRelationOfPrimeSelection) : WeightedHeightBounds.IsEffective :=
+theorem weighted_height_bounds_effective (gate : ModelRelationOfPrimeSelection) : HeightFunctions.IsEffective :=
   (imported_bound_computable computable_amplify_growth E.importedConstantZero importedBlockSize D.computable_importedConstantZero (E.AdmissibleBounds.computable_transfer_bound E.AdmissibleBounds.primrec_two_nat_pow E.AdmissibleBounds.computable_nat_arithmetic)
     (vojta_bound_of_gate gate)).2
 

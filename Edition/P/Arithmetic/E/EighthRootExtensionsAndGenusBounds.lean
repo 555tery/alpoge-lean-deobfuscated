@@ -555,9 +555,9 @@ theorem minpoly_coeff_le_one_of_mem_all (K F L : Type) [Field K] [Field F] [Fiel
     by_contra hn
     have hxR : x ∉ (integralClosure A L).toSubring := fun h =>
       hn ((mem_integralClosure_iff _ _).1 h)
-    obtain ⟨V, hSubset2, hxV⟩ := Subring.exists_le_valuationSubring_of_isIntegrallyClosedIn hxR
+    obtain ⟨V, hRV, hxV⟩ := Subring.exists_le_valuationSubring_of_isIntegrallyClosedIn hxR
     have hA : ∀ g, w g ≤ 1 → algebraMap F L g ∈ V := fun g hg =>
-      hSubset2 ((mem_integralClosure_iff A L).2 (isIntegral_algebraMap (x := (⟨g, hg⟩ : A))))
+      hRV ((mem_integralClosure_iff A L).2 (isIntegral_algebraMap (x := (⟨g, hg⟩ : A))))
     by_cases imported_bound_spec : ∀ g, algebraMap F L g ∈ V
     · exact hxV (mem_of_finite_extension_of_field F L V imported_bound_spec x)
     obtain ⟨hStepAux5, hg0⟩ := not_forall.1 imported_bound_spec

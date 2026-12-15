@@ -43,8 +43,8 @@ theorem hom {A : Type} [CommRing A] {n d : ℕ} (y : Finset.finsuppAntidiag (Fin
 theorem discriminant_estimates_le_bound (a : ℝ) {d : ℕ} (d0 : 0 < d) (b : ℕ) : ∃ c : ℕ, b ≤ c ∧ ∀ (N : ℕ) (D : ℝ), 0 < N → 1 ≤ D → ∃ H ≥ (1 : ℝ),
     (∀ h ≤ a * (1 + Real.log (N * d : ℕ) + Real.log D), Real.exp h ≤ H) ∧ b * H ^ b ≤ c * (N * D) ^ c := by
   obtain ⟨m, hm⟩ := exists_nat_ge a
-  refine ⟨b * (3 * d) ^ (m * b) + m * b + b, by omega, fun N D hPos13 D1 => ?_⟩
-  have n1 : (1 : ℝ) ≤ N := by exact_mod_cast hPos13
+  refine ⟨b * (3 * d) ^ (m * b) + m * b + b, by omega, fun N D hNSize D1 => ?_⟩
+  have n1 : (1 : ℝ) ≤ N := by exact_mod_cast hNSize
   have d1 : (1 : ℝ) ≤ d := by exact_mod_cast d0
   have p := one_le_mul_of_one_le_of_one_le n1 D1
   refine ⟨(3 * d * (N * D)) ^ m, one_le_pow₀ (one_le_mul_of_one_le_of_one_le (by linarith) p), fun h l => ?_, ?_⟩

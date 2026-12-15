@@ -9,7 +9,7 @@ public import P.Arithmetic.W.WittPerturbationAndDivisibilityStatements
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
+namespace ArithmeticCore.Gadget.MonicPolynomialData
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
 
 namespace WittEvaluationWeightBound
@@ -58,4 +58,4 @@ theorem witt_evaluation_weight_bound : WittEvaluationWeightBound := by
         exact Finset.sum_congr rfl fun v _ => by ring
     _ ≤ Λ * D' := mul_le_mul_of_nonneg_left (mem_weightAtMost_iff.1 hQ a ha) hΛ
 
-end ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
+end ArithmeticCore.Gadget.MonicPolynomialData

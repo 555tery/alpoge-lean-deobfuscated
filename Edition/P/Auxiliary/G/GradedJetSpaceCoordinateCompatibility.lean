@@ -28,7 +28,8 @@ theorem nat_smul_translate {n : ℕ} (hn : n ≠ 0) (x : M.F) (a : ℝ) :
   have hn' : (n : ℝ≥0) ≠ 0 := Nat.cast_ne_zero.2 hn
   have hn'' : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.2 hn
   ext b
-  rw [Filtration2.smul_step_of_ne_zero hn', Filtration2.step_translate, Filtration2.step_translate, Filtration2.smul_step_of_ne_zero hn', NNReal.coe_natCast, sub_div,
+  rw [Filtration2.smul_step_of_ne_zero hn', Filtration2.step_translate, Filtration2.step_translate,
+      Filtration2.smul_step_of_ne_zero hn', NNReal.coe_natCast, sub_div,
     mul_div_cancel_left₀ a hn'']
 
 variable {g : Matrix (Fin 2) (Fin 2) K} (hg : g.det ≠ 0) (𝔟 : SaturatedFamily M) {c c' : CellDecomposition M}
@@ -55,7 +56,8 @@ theorem gradedJetSpace_changeCoordinates [DecidableEq K] (γ : GL (Fin 2) K) (s 
   obtain ⟨a, ha⟩ : ∃ a : K, (chartMatrix (γ • s) * (γ : Matrix (Fin 2) (Fin 2) K)) 0 = a • chartMatrix s 0 := by
     generalize chartMatrix (γ • s) * (γ : Matrix (Fin 2) (Fin 2) K) = t at hFirstRowIdentity
     cases s with
-    | infty => exact ⟨t 0 1, funext (Fin.forall_fin_two.2 ⟨by simpa [point2, chartMatrix] using hFirstRowIdentity, by simp [chartMatrix]⟩)⟩
+    | infty => exact ⟨t 0 1, funext (Fin.forall_fin_two.2 ⟨by simpa [point2,
+        chartMatrix] using hFirstRowIdentity, by simp [chartMatrix]⟩)⟩
     | coe b =>
       refine ⟨t 0 0, funext (Fin.forall_fin_two.2 ⟨by simp [chartMatrix], ?_⟩)⟩
       simpa [point2, chartMatrix] using eq_neg_of_add_eq_zero_right hFirstRowIdentity

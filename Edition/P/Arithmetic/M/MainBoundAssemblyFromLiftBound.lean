@@ -34,7 +34,7 @@ theorem combinedHeightThreshold_holds {countable_algebraicClosure_rat : ℕ → 
   combined_threshold_of_components (root_height_bound_of_resultant_bound norm_coeff_bound_holds) hq (fun h2 hr hs => divisor_degree_mod_p_of_auxiliary h2 hr hs)
     (factorReduction_bound_holds polynomial_matrix_rank_criteria matrix_entry_log_house_bounds exists_integer_preserving_rank constant_mod_of_curve_derivation homogeneous_factor_bounds)
 
-def mainBoundFromLift (countable_algebraicClosure_rat : ℕ → ℕ → ℕ → ℕ) : ℕ → ℕ → ℕ → ℕ := gramBoundConstant importedConstantZero importedBlockSize (combinedHeightThreshold2 countable_algebraicClosure_rat)
+def mainBoundFromLift (countable_algebraicClosure_rat : ℕ → ℕ → ℕ → ℕ) : ℕ → ℕ → ℕ → ℕ := HasBoundedAlgebraicRelation4 importedConstantZero importedBlockSize (combinedHeightThreshold2 countable_algebraicClosure_rat)
 
 theorem mainBoundFromLift_holds {countable_algebraicClosure_rat : ℕ → ℕ → ℕ → ℕ} (hq : IntegralPointConstructionStatement countable_algebraicClosure_rat) : WeightedCurveHeightBoundFamily (mainBoundFromLift countable_algebraicClosure_rat) :=
   bounds_of_block_size uniform_integer_vanishing number_field_vanishing_reduction (combinedHeightThreshold_holds hq) single_witt_witness embedding_product_nonvanishing_holds
@@ -49,15 +49,15 @@ def ThresholdComputabilityPreserved : Prop := ∀ countable_algebraicClosure_rat
   Computable (fun q : ℕ × ℕ × ℕ => combinedHeightThreshold2 countable_algebraicClosure_rat q.1 q.2.1 q.2.2)
 
 theorem exists_computable_bound_of_lift {countable_algebraicClosure_rat : ℕ → ℕ → ℕ → ℕ} (hq : IntegralPointConstructionStatement countable_algebraicClosure_rat) (hc : ThresholdComputabilityPreserved)
-    (hTwoSided : Computable (fun q : ℕ × ℕ × ℕ => countable_algebraicClosure_rat q.1 q.2.1 q.2.2)) : computableWeightedCurveHeightBound :=
-  computable_main_bound_of_inputs gramBoundConstant_computable_holds computable_importedConstantZero (AdmissibleBounds.computable_transfer_bound AdmissibleBounds.primrec_two_nat_pow AdmissibleBounds.computable_nat_arithmetic) (hc countable_algebraicClosure_rat hTwoSided) uniform_integer_vanishing
+    (hComputable11 : Computable (fun q : ℕ × ℕ × ℕ => countable_algebraicClosure_rat q.1 q.2.1 q.2.2)) : computableWeightedCurveHeightBound :=
+  computable_main_bound_of_inputs gramBoundConstant_computable_holds computable_importedConstantZero (AdmissibleBounds.computable_transfer_bound AdmissibleBounds.primrec_two_nat_pow AdmissibleBounds.computable_nat_arithmetic) (hc countable_algebraicClosure_rat hComputable11) uniform_integer_vanishing
     number_field_vanishing_reduction (combinedHeightThreshold_holds hq) single_witt_witness embedding_product_nonvanishing_holds
 
 theorem public_exists_real_bound_of_lift {countable_algebraicClosure_rat : ℕ → ℕ → ℕ → ℕ} (hq : IntegralPointConstructionStatement countable_algebraicClosure_rat) : BinaryFormRootHeights.EffectiveRootHeightBound :=
   BinaryFormRootHeights.effectiveBound_of_imported (exists_real_bound_of_lift hq)
 
 theorem public_computable_bound_of_lift {countable_algebraicClosure_rat : ℕ → ℕ → ℕ → ℕ} (hq : IntegralPointConstructionStatement countable_algebraicClosure_rat) (hc : ThresholdComputabilityPreserved)
-    (hTwoSided : Computable (fun q : ℕ × ℕ × ℕ => countable_algebraicClosure_rat q.1 q.2.1 q.2.2)) : BinaryFormRootHeights.ComputableRootHeightBound :=
-  BinaryFormRootHeights.computableBound_of_imported (exists_computable_bound_of_lift hq hc hTwoSided)
+    (hComputable11 : Computable (fun q : ℕ × ℕ × ℕ => countable_algebraicClosure_rat q.1 q.2.1 q.2.2)) : BinaryFormRootHeights.ComputableRootHeightBound :=
+  BinaryFormRootHeights.computableBound_of_imported (exists_computable_bound_of_lift hq hc hComputable11)
 
 end ArithmeticCore.D

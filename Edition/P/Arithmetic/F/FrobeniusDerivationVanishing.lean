@@ -17,7 +17,8 @@ variable {p : ℕ} [Fact p.Prime] {k K A : Type} [Field k] [Field K] [Algebra k 
   [Algebra (WittTwo p k) A] [CharP K p] {red : A →+* K}
 
 omit [Algebra k K] in
-theorem IsFrobeniusDerivation.derivation_aeval_aeval_of_fst_eq_zero {D : A → K} (hD : IsFrobeniusDerivation p k red D) {x : A} (hx : D x = 0) (y : A)
+theorem IsFrobeniusDerivation.derivation_aeval_aeval_of_fst_eq_zero {D : A → K} (hD : IsFrobeniusDerivation p k red D)
+    {x : A} (hx : D x = 0) (y : A)
     (Q : (WittTwo p k)[X][Y]) : D (aevalAeval x y Q) = red (aevalAeval x y (derivative Q)) ^ p * D y := by
   have hp : p ≠ 0 := (Fact.out : p.Prime).ne_zero
   have hDAdd : ∀ u v, D (u + v) = D u + D v := hD.map_add

@@ -24,7 +24,7 @@ def sourceSmoothPlane : Prop := ∀ N d : ℕ, 4 ≤ N →
 
 def GenusTwoOrMoreCoordinateBound : Prop := ∀ (d δ : ℕ) (K : Type) [Field K] [NumberField K] (i : K →+* PlaneModel2.AlgNumbers)
   (G : MvPolynomial (Fin 2) K) (H : ℝ), Module.finrank ℚ K = d → G.totalDegree ≤ δ →
-    PlaneModel2.IsIrreduciblePlaneModelOfGenusAtLeastTwo (MvPolynomial.map i G) → (∀ m, StatementData.ht (G.coeff m) ≤ H) →
+    PlaneModel2.IrreducibleWithGenusAtLeastTwo (MvPolynomial.map i G) → (∀ m, StatementData.ht (G.coeff m) ≤ H) →
     ∀ P : Fin 2 → K, MvPolynomial.eval P G = 0 → ∀ j,
       StatementData.ht (P j) ≤ (15 * δ * d : ℝ) ^ (10 ^ 17 * d) * (1 + H + Real.log |(discr K : ℝ)|)
 

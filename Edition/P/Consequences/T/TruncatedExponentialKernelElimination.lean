@@ -384,7 +384,8 @@ private theorem one_sub_kernel_entry_mem (hsum : SumIntDetClosure) {g n s : ℕ}
       A l k i j ∈ S.V (Pi.single l (k + 1 : ℤ) + Pi.single i (j : ℤ)) 6 g)
     (p q : M × Fin n) :
     (1 - kernel c A n) p q ∈
-      (truncatedSeriesRestriction hsum S s n).V (-kernelIndexWeight p + kernelIndexWeight q) (truncatedWeight s p + 0) (g + 4 * n + 1) := by
+      (truncatedSeriesRestriction hsum S s n).V (-kernelIndexWeight p + kernelIndexWeight q) (truncatedWeight s p +
+          0) (g + 4 * n + 1) := by
   refine ⟨fun h => absurd h (by omega), fun m hm => ?_⟩
   have hLogBound5 : 0 ≤ truncatedWeight s p + 0 + (m : ℝ) / s :=
     add_nonneg (add_nonneg (le_max_left _ _) le_rfl) (by positivity)

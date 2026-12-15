@@ -24,7 +24,8 @@ def DirectionalRigidity {σ : Type} [Fintype σ] (g M : ℕ) (e : σ → ℚ) : 
 
 variable (G : ℕ → ℕ)
 
-def MinimalPolynomialRigidity2 : Prop := ∀ (g n m : ℕ) (π : Fin (n + 1) → Fin (n + 1)) (z : Fin (n + 1) → ℂ), n ≤ g → ArithBounds.FieldCounting.MinimalConjugateVector m π z →
+def MinimalPolynomialRigidity2 : Prop := ∀ (g n m : ℕ) (π : Fin (n + 1) → Fin (n + 1)) (z : Fin (n + 1) →
+    ℂ), n ≤ g → ArithBounds.FieldCounting.MinimalConjugateVector m π z →
   DirectionalRigidity (G g) (m * (G g).factorial) fun i : Fin (minpoly ℚ (z 0)).natDegree => (minpoly ℚ (z 0)).coeff i
 
 def MinimalPolynomialCoefficientBound : Prop := ∀ (n m : ℕ) (π : Fin (n + 1) → Fin (n + 1)) (L : ℝ) (z : Fin (n + 1) → ℂ), 0 ≤ L →

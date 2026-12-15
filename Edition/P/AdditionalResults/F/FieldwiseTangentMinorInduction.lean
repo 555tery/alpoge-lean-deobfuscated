@@ -6,12 +6,12 @@ the height gap r·η.
 
 import P.AdditionalResults.D.DiscriminantGapBoundWithHeightBudget
 
-namespace IteratedDegreeBounds
+namespace Bound3
 
-open WeightedHeightBounds MvPolynomial NumberField Height Module Function Set
+open HeightFunctions MvPolynomial NumberField Height Module Function Set
 
-open private inl_mem_range_sumMap_iff inr_mem_range_iff nondegenerate_combined_system tangent_frame_split_minor_product from P.AdditionalResults.C.CombinedSystemHeightDichotomy
-open private nondegenerate_erase_update from P.AdditionalResults.D.DiscriminantGapBoundWithHeightBudget
+open private mem_support_iff_aux inr_mem_range_iff nondegenerate_combined_system local_bound_aux from P.AdditionalResults.C.CombinedSystemHeightDichotomy
+open private step_bound_aux from P.AdditionalResults.D.DiscriminantGapBoundWithHeightBudget
 
 def admissibleExtension (F : Type) [Field F] [NumberField F] (e : ℕ → ℕ) (t : ℕ → ℝ) : Prop :=
   ∀ (n : ℕ) (σ ν B : Type) [Fintype σ] [DecidableEq σ] [Fintype ν] [DecidableEq ν] [Fintype B] [DecidableEq B]
@@ -43,14 +43,14 @@ theorem relation_or_minor_height_bound2 (h : admissibleExtension F e t) {σ ι B
       residueRatio x (w ∘ E.symm) (ρ l) := fun w l => (derivAlong_rename E.symm (x ∘ E) w (ρ l)).trans (by rw [hxE])
   set M : Matrix {l // l ∉ range f} {l // l ∉ range f} F :=
     .of fun i j => aeval (x ∘ E) (pderiv (.inr j) (rename E.symm (ρ i))) with hM
-  have hDetAux4 : M.det ≠ 0 := fun h0 => by
-    obtain ⟨u, hu, hMAux3⟩ := Matrix.exists_mulVec_eq_zero_iff.2 h0
+  have hDetNeZero : M.det ≠ 0 := fun h0 => by
+    obtain ⟨u, hu, hMulVecZero⟩ := Matrix.exists_mulVec_eq_zero_iff.2 h0
     have := hx.unique (Sum.elim 0 u ∘ E.symm) (fun s => by simp [hE]) fun l hl => by
-      rw [← key, Fintype.sum_sum_type, ← Pi.zero_apply (M := fun _ => F) (⟨l, hl⟩ : {l // l ∉ range f}), ← hMAux3]
+      rw [← key, Fintype.sum_sum_type, ← Pi.zero_apply (M := fun _ => F) (⟨l, hl⟩ : {l // l ∉ range f}), ← hMulVecZero]
       simp [hM, Matrix.mulVec, dotProduct, mul_comm]
     exact hu (funext fun j => by simpa using congrFun this (E (.inr j)))
   choose u hu using fun s : σ => Matrix.mulVec_surjective_iff_isUnit.2
-    ((Matrix.isUnit_iff_isUnit_det M).2 hDetAux4.isUnit) fun i => -aeval (x ∘ E) (pderiv (.inl s) (rename E.symm (ρ i)))
+    ((Matrix.isUnit_iff_isUnit_det M).2 hDetNeZero.isUnit) fun i => -aeval (x ∘ E) (pderiv (.inl s) (rename E.symm (ρ i)))
   have htan : ∀ s (i : {l // l ∉ range f}), ∑ m, Sum.elim (fun t => if s = t then 1 else 0) (u s) m *
       aeval (x ∘ E) (pderiv m (rename E.symm (ρ i))) = 0 := fun s i => by
     have := congrFun (hu s) i
@@ -62,7 +62,7 @@ theorem relation_or_minor_height_bound2 (h : admissibleExtension F e t) {σ ι B
   refine (h n σ _ B (β ∘ E) (fun i => rename E.symm (ρ i)) ((Fintype.card_congr E).trans_le hn)
     (fun i => small_rename_of_injective id (fun l => by simp) E.symm.injective (hρ i i.2)) (x ∘ E)
     (fun s => Sum.elim (fun t => if s = t then 1 else 0) (u s))
-    (fun i => by rw [aeval_rename, hxE]; exact hx.zero i i.2) hDetAux4 (fun _ _ => rfl) htan).imp_right fun hI => ?_
+    (fun i => by rw [aeval_rename, hxE]; exact hx.zero i i.2) hDetNeZero (fun _ _ => rfl) htan).imp_right fun hI => ?_
   refine ⟨fun s => Sum.elim (fun t => if s = t then 1 else 0) (u s) ∘ E.symm,
     ⟨fun s t => by simp [hE], fun s l hl => (key _ l).symm.trans (htan s ⟨l, hl⟩)⟩, le_trans ?_ (hI.trans ?_)⟩
   · refine logHeight_le_of_entries_subset fun I => ⟨⟨E.symm ∘ I.1, funext fun s => ?_⟩, rfl⟩
@@ -87,7 +87,7 @@ theorem product_relation_or_minor_height_bound (h : admissibleExtension F e t) (
   refine (relation_or_minor_height_bound2 (n := n) h glue2 (ha.sumMap (injective_id.prodMap hf)) (by simpa using hn) ?_
     (nondegenerate_combined_system hz hx)).imp ?_ ?_
   · rintro (i | ⟨j, b⟩) hl
-    · exact small_rename_of_injective (fun _ => none) (fun _ => rfl) Sum.inl_injective (hG i (mt inl_mem_range_sumMap_iff.2 hl))
+    · exact small_rename_of_injective (fun _ => none) (fun _ => rfl) Sum.inl_injective (hG i (mt mem_support_iff_aux.2 hl))
     · exact small_rename_of_injective (fun c => if c then none else some j) (by rintro (_ | _) <;> rfl)
         (injective_id.sumMap (Prod.mk_right_injective j)) (hR b (mt inr_mem_range_iff.2 hl))
   · rintro ⟨H, h0, hs, hH⟩
@@ -96,7 +96,7 @@ theorem product_relation_or_minor_height_bound (h : admissibleExtension F e t) (
     congr 2
     ext (s | s) <;> rfl
   · rintro ⟨v, hWitness, hI⟩
-    obtain ⟨h1, h2⟩ := tangent_frame_split_minor_product hz hx hWitness
+    obtain ⟨h1, h2⟩ := local_bound_aux hz hx hWitness
     refine ⟨_, h1, le_trans ?_ (hI.trans ?_)⟩
     · rw [← logHeight_fun_prod_eq fun j h0 => ?_]
       · exact logHeight_le_of_entries_subset fun I => ⟨⟨_, by ext1 (s | s) <;> rfl⟩, h2 I⟩
@@ -134,23 +134,23 @@ private theorem gap_bound_by_elimination_induction (h : admissibleExtension F e 
   have hT' : exists_power_series_correction e n ≤ T := (le_iterate_correction e k _).trans hT
   have hs : n ≤ exists_power_series_correction e n := le_iterate_correction e 1 n
   by_cases hc : ∃ H : MvPolynomial (A ⊕ Fin r × σ) ℤ, H ≠ 0 ∧ Small2 glue2 (e n) H ∧ stableLead (z ∘ Subtype.val) H = 0
-  · obtain ⟨H, h0, hH, hZero⟩ := hc
+  · obtain ⟨H, h0, hH, hSum21⟩ := hc
     obtain ⟨G₀, h1, h2, h3⟩ := exists_small_relation_of_specialize_zero h0
-      (by simpa using small_rename_of_injective (β' := fun _ => ()) (fun _ => ()) (fun _ => rfl) injective_id hH) hZero
+      (by simpa using small_rename_of_injective (β' := fun _ => ()) (fun _ => ()) (fun _ => rfl) injective_id hH) hSum21
     obtain ⟨G', h4, h5, s, h6⟩ := exists_small_relation_nonsingular h1 h2 h3
     refine ih (exists_power_series_correction e n) _ _ (by have := Finset.card_erase_lt_of_mem s.2; omega) (hn.trans hs) (hr.trans hs)
-      (fun b hb => structure_constant_bound_mono (hR b hb) hs) (fun i hi => ?_) (nondegenerate_erase_update hz h5 h6) hT
+      (fun b hb => structure_constant_bound_mono (hR b hb) hs) (fun i hi => ?_) (step_bound_aux hz h5 h6) hT
     by_cases his : i = s
     · rw [his, update_self]
       exact small_rename_of_injective (fun _ => ()) (fun _ => rfl) Subtype.val_injective
         (structure_constant_bound_mono h4 ((Nat.le_add_left _ _).trans (Nat.le_add_right _ _)))
     · rw [update_of_ne his]
       exact structure_constant_bound_mono (hG i (by simpa [his] using hi)) hs
-  have hLinearEq : Fintype.card A ≤ Fintype.card Z := Fintype.card_subtype_le _
+  have hCardLe : Fintype.card A ≤ Fintype.card Z := Fintype.card_subtype_le _
   obtain ⟨S, hS, hmem⟩ := exists_finset_small_polys (ι := A ⊕ Fin r × σ) (n := n) (by
     rw [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin]
-    exact (add_le_add hLinearEq (Nat.mul_le_mul_left r (Fintype.card_le_of_injective f hf))).trans hn) (e n)
-  obtain ⟨x, hx, hNonzero⟩ := hd ((S.filter fun H => H ≠ 0 ∧ Small2 glue2 (e n) H).image (stableLead (z ∘ Subtype.val)))
+    exact (add_le_add hCardLe (Nat.mul_le_mul_left r (Fintype.card_le_of_injective f hf))).trans hn) (e n)
+  obtain ⟨x, hx, hxSpec⟩ := hd ((S.filter fun H => H ≠ 0 ∧ Small2 glue2 (e n) H).image (stableLead (z ∘ Subtype.val)))
     (by
       refine (Finset.sum_le_card_nsmul _ _ (e n) (Finset.forall_mem_image.2 fun H hH =>
         (totalDegree_specialize_le2 _ H).trans (Finset.mem_filter.1 hH).2.2.2.1)).trans (le_trans ?_ hT')
@@ -159,9 +159,9 @@ private theorem gap_bound_by_elimination_induction (h : admissibleExtension F e 
       exact Nat.le_add_left _ _)
     (Finset.forall_mem_image.2 fun H hH => have := (Finset.mem_filter.1 hH).2
       ⟨fun h0 => hc ⟨H, this.1, this.2, h0⟩, IsBlockHomogeneous.stableLead _ this.2.1⟩)
-  obtain ⟨H, h0, hH, hZero⟩ | ⟨v, hWitness, hI⟩ := product_relation_or_minor_height_bound h hf Subtype.val_injective hn
+  obtain ⟨H, h0, hH, hSum21⟩ | ⟨v, hWitness, hI⟩ := product_relation_or_minor_height_bound h hf Subtype.val_injective hn
     (fun i hi => hG i (by simpa using hi)) hR hz fun j => (hP _ (hx j)).1
-  · exact absurd hZero (hNonzero _ (Finset.mem_image_of_mem _ (Finset.mem_filter.2 ⟨hmem H hH.2.1 hH.2.2, h0, hH⟩)))
+  · exact absurd hSum21 (hxSpec _ (Finset.mem_image_of_mem _ (Finset.mem_filter.2 ⟨hmem H hH.2.1 hH.2.2, h0, hH⟩)))
   have h1 : r * η + Fintype.card σ * ∑ j, logHeight (x j) ≤ ∑ j, logHeight (restrictedTuple (v j)) := by
     simpa [Finset.sum_add_distrib, Finset.mul_sum] using
       Finset.sum_le_sum fun j (_ : j ∈ Finset.univ) => (hP _ (hx j)).2.2 _ (hWitness j)
@@ -172,7 +172,7 @@ private theorem gap_bound_by_elimination_induction (h : admissibleExtension F e 
     rw [one_div_mul_eq_div, div_le_iff₀ (by positivity)]
     nlinarith [mul_le_mul_of_nonneg_right (Nat.cast_le (α := ℝ).2 hr) hμ, mul_nonneg h3 (Nat.cast_nonneg (α := ℝ) n)]
   nlinarith [hτ n (lt_of_lt_of_le (by unfold exists_power_series_correction; omega) hT'),
-    mul_le_mul_of_nonneg_right (Nat.cast_le (α := ℝ).2 hLinearEq) h3]
+    mul_le_mul_of_nonneg_right (Nat.cast_le (α := ℝ).2 hCardLe) h3]
 
 theorem gap_mul_le_of_dense_points (h : admissibleExtension F e t) (hf : Injective f) (hn : Fintype.card Z + r * Fintype.card ι ≤ n) (hr : r ≤ n)
     (hR : ∀ b ∉ range f, Small2 Sum.isLeft n (R b)) {P : Set (ι → F)} {η μ : ℝ} (hμ : 0 ≤ μ)
@@ -184,4 +184,4 @@ theorem gap_mul_le_of_dense_points (h : admissibleExtension F e t) (hf : Injecti
     (fun i hi => absurd (Finset.mem_univ i) hi) ⟨fun _ _ => map_zero _, fun _ hw _ =>
       funext fun i => hw ⟨i, Finset.mem_univ i⟩⟩ le_rfl
 
-end IteratedDegreeBounds
+end Bound3

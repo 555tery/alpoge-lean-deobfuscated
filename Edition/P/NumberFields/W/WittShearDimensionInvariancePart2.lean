@@ -226,39 +226,39 @@ theorem translated_stage_dimension_eq : translatedStageDimensionEquality := by
   have hEpsDelta : P.ε * P.Δ = P.ε ^ 2 * P.N := by rw [ok.delta_eq_eps_mul_N]; ring
   have hN : 0 < P.N := pos_of_mul_pos_right (by linarith [ok.hundred_le_lam] : 0 < P.ε ^ 2 * P.N) (sq_nonneg _)
   have hε := ok.ε_pos
-  have hAMem := ok.A_pos
+  have hOk := ok.A_pos
   have hq : 0 < P.ε * P.A / P.N := by positivity
   set c := √(P.ε * P.A / P.N) with hc
   have pos_coeff : 0 < c := Real.sqrt_pos.2 hq
   have hCSq : c ^ 2 = P.ε * P.A / P.N := Real.sq_sqrt hq.le
   let s : InfiniteDepthScaling := ⟨c, P.ε, pos_coeff, hε⟩
   set σ := P.A / c with hσ
-  have hSigmaNe2 : σ ≠ 0 := (div_pos hAMem pos_coeff).ne'
+  have hSigmaNe2 : σ ≠ 0 := (div_pos hOk pos_coeff).ne'
   have hA : P.A = s.A * σ := by
     show P.A = c * (P.A / c)
     field_simp
-  have hNBound3 : P.N = s.N * σ := by
+  have hNEq : P.N = s.N * σ := by
     show P.N = P.ε / c * (P.A / c)
     rw [div_mul_div_comm, ← sq, hCSq]
     field_simp
   have hΔ : P.Δ = s.ε * P.N := ok.delta_eq_eps_mul_N
   let x : LatticeExpression (G.StageDatum dep (ι → ResidueClosureWittVectors p)) :=
-    G.InfiniteDepthScaling.M dep s ⊓ .atom ⟨0, ratIndicator (four_point_height_bound dep T), 0, a / σ⟩ ⊔ G.InfiniteDepthScaling.CoordPolynomial dep s
+    G.InfiniteDepthScaling.M dep s ⊓ .atom ⟨0, ratIndicator (coordinatesOverSlots dep T), 0, a / σ⟩ ⊔ G.InfiniteDepthScaling.CoordPolynomial dep s
   have IsAdmissibleUniformization : (G.InfiniteDepthScaling.M dep s (V := ι → ResidueClosureWittVectors p)).eval (stageSubmodule2 ξ E (standardFrame dep p) σ) = d.interp.M P :=
     (eval_base_congr_on_zero s (stageSubmodule2 ξ E (standardFrame dep p) σ) (G.stageSubspace ζ E σ) (standard_stage_eq_subspace_at_zero hξ hE σ)).trans (G.ScaleEvaluation.eval_M_eq_geometric_M d hB hA)
-  have hLocalSpec4 : (G.InfiniteDepthScaling.CoordPolynomial dep s (V := ι → ResidueClosureWittVectors p)).eval (stageSubmodule2 ξ E (standardFrame dep p) σ) = d.interp.CoordPolynomial P :=
-    (eval_cutoff_congr_on_zero s (stageSubmodule2 ξ E (standardFrame dep p) σ) (G.stageSubspace ζ E σ) (standard_stage_eq_subspace_at_zero hξ hE σ)).trans (G.ScaleEvaluation.eval_lower_eq_geometric_lower d hB hA hNBound3 hΔ)
-  have VanishesOnScalings : (G.InfiniteDepthScaling.M dep s (V := ι → ResidueClosureWittVectors p)).eval (stageSubmodule2 ξ E (G.survives dep z (standardFrame dep p)) σ) = d.interp.M P := by
+  have hWittEval : (G.InfiniteDepthScaling.CoordPolynomial dep s (V := ι → ResidueClosureWittVectors p)).eval (stageSubmodule2 ξ E (standardFrame dep p) σ) = d.interp.CoordPolynomial P :=
+    (eval_cutoff_congr_on_zero s (stageSubmodule2 ξ E (standardFrame dep p) σ) (G.stageSubspace ζ E σ) (standard_stage_eq_subspace_at_zero hξ hE σ)).trans (G.ScaleEvaluation.eval_lower_eq_geometric_lower d hB hA hNEq hΔ)
+  have hMEval : (G.InfiniteDepthScaling.M dep s (V := ι → ResidueClosureWittVectors p)).eval (stageSubmodule2 ξ E (G.survives dep z (standardFrame dep p)) σ) = d.interp.M P := by
     rw [← IsAdmissibleUniformization]
     exact eval_congr_of_every_atom (LatticeExpression.everyAtom.mono (fun ⟨y, a, b, e⟩ ⟨hy, hab⟩ => by subst hy; exact sheared_stage_eq_standard_of_le hξ hE σ z hab e)
       (every_atom_scaling_m s))
-  have hTransport6 : (G.InfiniteDepthScaling.CoordPolynomial dep s (V := ι → ResidueClosureWittVectors p)).eval (stageSubmodule2 ξ E (G.survives dep z (standardFrame dep p)) σ) = d.interp.CoordPolynomial P := by
-    rw [← hLocalSpec4]
+  have hWittEvalSurv : (G.InfiniteDepthScaling.CoordPolynomial dep s (V := ι → ResidueClosureWittVectors p)).eval (stageSubmodule2 ξ E (G.survives dep z (standardFrame dep p)) σ) = d.interp.CoordPolynomial P := by
+    rw [← hWittEval]
     exact eval_congr_of_every_atom (LatticeExpression.everyAtom.mono (fun ⟨y, a, b, e⟩ ⟨hy, hab⟩ => by subst hy; exact sheared_stage_eq_standard_of_le hξ hE σ z hab e)
       (every_atom_scaling_expression s))
-  have hPairEval : (stageSubmodule2 ξ E (G.survives dep z (standardFrame dep p)) σ) ⟨0, ratIndicator (four_point_height_bound dep T), 0, a / σ⟩ = translatedStage ξ E z T a := by
+  have hStageEval2 : (stageSubmodule2 ξ E (G.survives dep z (standardFrame dep p)) σ) ⟨0, ratIndicator (coordinatesOverSlots dep T), 0, a / σ⟩ = translatedStage ξ E z T a := by
     simp only [stageSubmodule2, translatedStage, shear_zero2, div_mul_cancel₀ a hSigmaNe2, mul_one]
-  have hStageEval : (stageSubmodule2 ξ E (standardFrame dep p) σ) ⟨0, ratIndicator (four_point_height_bound dep T), 0, a / σ⟩ = d.interp.Y 0 (ratIndicator (four_point_height_bound dep T)) 0 a := by
+  have hStageEval : (stageSubmodule2 ξ E (standardFrame dep p) σ) ⟨0, ratIndicator (coordinatesOverSlots dep T), 0, a / σ⟩ = d.interp.Y 0 (ratIndicator (coordinatesOverSlots dep T)) 0 a := by
     rw [standard_stage_eq_subspace_at_zero hξ hE σ, G.ScaleEvaluation.frame_step_eq_geometric_step d, div_mul_cancel₀ a hSigmaNe2]
     congr 1
     funext β
@@ -267,7 +267,7 @@ theorem translated_stage_dimension_eq : translatedStageDimensionEquality := by
     rw [← partial_shear_univ_eq_shear]
     exact (partial_shear_frame_and_invariance hξ hE z (le_refl (0 : G.SignedDigitExpansion dep → ℝ≥0)) _).1
   have := hF p W n ζ ξ κ σ l dep E (standardFrame dep p) E (G.survives dep z (standardFrame dep p)) x hC hE isFrame_standard hE frame
-  simp only [x, LatticeExpression.eval_sup, LatticeExpression.eval_inf, LatticeExpression.eval_atom, IsAdmissibleUniformization, hLocalSpec4, VanishesOnScalings, hTransport6, hPairEval, hStageEval] at this
+  simp only [x, LatticeExpression.eval_sup, LatticeExpression.eval_inf, LatticeExpression.eval_atom, IsAdmissibleUniformization, hWittEval, hMEval, hWittEvalSurv, hStageEval2, hStageEval] at this
   rw [← FiniteRankModel.val_eq_dim, ← FiniteRankModel.val_eq_dim]
   exact this.symm
 

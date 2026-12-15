@@ -25,7 +25,8 @@ theorem MonicPowerValueRigidity.mono (h : MonicPowerValueRigidity B) (hB : ∀ g
     MonicPowerValueRigidity B' :=
   fun r hr f h₁ h₂ h₃ => h r hr f h₁ h₂ fun i hi => h₃ i (hi.trans_le (hB r))
 
-theorem SeparableSquareValueObstruction.mono (h : SeparableSquareValueObstruction B) (hB : ∀ g, B g ≤ B' g) : SeparableSquareValueObstruction B' :=
+theorem SeparableSquareValueObstruction.mono (h : SeparableSquareValueObstruction B) (hB : ∀ g, B g ≤ B' g) :
+    SeparableSquareValueObstruction B' :=
   fun r hr f h₁ h₂ h₃ => h r hr f h₁ h₂ fun i hi => h₃ i (hi.trans_le (hB r))
 
 theorem NonsquareValueObstruction.mono (h : NonsquareValueObstruction B) (hB : ∀ g, B g ≤ B' g) :

@@ -22,12 +22,12 @@ private lemma finitePlace_natCast_le_one {F : Type} [Field F] [NumberField F] (w
 
 theorem finite_place_log_inv_sum_natCast : InverseNatFiniteLogSum := by
   intro F _ _ n hn
-  have hnNonneg : (n : F) ≠ 0 := Nat.cast_ne_zero.2 (by omega)
-  obtain ⟨hfin, hsum⟩ := log_product_formula3 F (n : F) hnNonneg
+  have hnNe : (n : F) ≠ 0 := Nat.cast_ne_zero.2 (by omega)
+  obtain ⟨hfin, hsum⟩ := log_product_formula3 F (n : F) hnNe
   have heq : (fun w : FinitePlace F => Real.log (max 1 (w (n : F)⁻¹))) =
       fun w => -Real.log (w (n : F)) := by
     funext w
-    have hpos : 0 < w (n : F) := w.pos_iff.2 hnNonneg
+    have hpos : 0 < w (n : F) := w.pos_iff.2 hnNe
     rw [map_inv₀, max_eq_right ((one_le_inv₀ hpos).2 (finitePlace_natCast_le_one w n)),
       Real.log_inv]
   have hsub : (Function.support fun w : FinitePlace F => -Real.log (w (n : F))) ⊆

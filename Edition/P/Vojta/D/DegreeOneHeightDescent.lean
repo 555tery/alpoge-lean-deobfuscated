@@ -29,7 +29,8 @@ private lemma univariate_coefficient_bound_mono {σ : Type} {q : Polynomial (MvP
     (h : UnivariateCoefficientBound g q) (hg : g ≤ g') : UnivariateCoefficientBound g' q :=
   ⟨h.1.trans hg, fun k => bounded_mono30 (h.2 k) hg⟩
 
-private lemma period_representation_bound_mono2 {γ ι ζ φ : Type} {𝒜 : PeriodRepresentation γ ι ζ φ} {g g' : ℕ} (h : periodRepresentationBound g 𝒜)
+private lemma period_representation_bound_mono2 {γ ι ζ φ : Type} {𝒜 : PeriodRepresentation γ ι ζ φ} {g g' :
+    ℕ} (h : periodRepresentationBound g 𝒜)
     (hg : g ≤ g') : periodRepresentationBound g' 𝒜 :=
   ⟨bounded_mono30 h.1 hg, univariate_coefficient_bound_mono h.2.1 hg, fun f i => univariate_coefficient_bound_mono (h.2.2.1 f i) hg,
     fun f => univariate_coefficient_bound_mono (h.2.2.2 f) hg⟩

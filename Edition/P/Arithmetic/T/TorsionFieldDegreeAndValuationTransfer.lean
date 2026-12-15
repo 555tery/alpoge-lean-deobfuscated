@@ -16,7 +16,7 @@ namespace TorsionFieldValuationTransfer
 open ArithmeticResults StatementData IsDedekindDomain NumberField WeierstrassCurve Matrix
 open scoped Classical
 
-section ValuationPowerRelation
+section FieldScaling
 
 variable {K : Type} [Field K] [NumberField K] (v : HeightOneSpectrum (𝓞 K))
 
@@ -42,7 +42,7 @@ theorem order_pow_zero_of_valuation_eq_one {x : K} (hx : v.valuation K x = 1) (n
     projectiveVanishingOrder v (x ^ n) = 0 := by
   simp [projectiveVanishingOrder, map_pow, hx]
 
-end ValuationPowerRelation
+end FieldScaling
 
 theorem exists_order_extension_factor_dvd_finrank {F K : Type} [Field F] [NumberField F] [Field K] [NumberField K] [Algebra F K]
     [IsGalois F K] (w : HeightOneSpectrum (𝓞 F)) :

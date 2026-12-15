@@ -118,10 +118,10 @@ private lemma optionEquiv_rename_some {ι : Type} (p : MvPolynomial ι K) :
 private lemma degree_bounded_cofactors_of_monic {ι : Type} {n g E : ℕ} (f : κ → MvPolynomial ι K)
     (ψ : Fin n → MvPolynomial (Option ι) K) (ℓ : Fin n → MvPolynomial ι K)
     (hψ : ∀ j, (ψ j).totalDegree ≤ g + 1) (hℓ : ∀ j, (ℓ j).totalDegree ≤ 1)
-    (hPsiBound3 : ∀ j, inIdealWithDegree (scaledGenerators f) 0 (ψ j - rename some (ℓ j)))
+    (hDiv5 : ∀ j, inIdealWithDegree (scaledGenerators f) 0 (ψ j - rename some (ℓ j)))
     (m : Polynomial (MvPolynomial (Fin n) K)) (hm : m.Monic)
     (hdeg : ∀ k ≤ m.natDegree, (m.coeff k).totalDegree + k ≤ E)
-    (hRoot5 : m.eval₂ (aeval ψ).toRingHom (X none) = 0) :
+    (hEvalZero40 : m.eval₂ (aeval ψ).toRingHom (X none) = 0) :
     ∃ h : κ → MvPolynomial ι K, (∀ i, (h i).totalDegree ≤ E * (g + 1)) ∧ ∑ i, h i * f i = 1 := by
   have hb : ∀ j, (rename some (ℓ j) : MvPolynomial (Option ι) K).totalDegree ≤ g + 1 :=
     fun j => (totalDegree_rename_le _ _).trans ((hℓ j).trans (by omega))
@@ -133,12 +133,12 @@ private lemma degree_bounded_cofactors_of_monic {ι : Type} {n g E : ℕ} (f : �
     rw [← sub_mul]
     have hX : ((X none : MvPolynomial (Option ι) K) ^ k).totalDegree ≤ k :=
       (totalDegree_pow _ _).trans (by simp [totalDegree_X])
-    have := (inIdealWithDegree.aeval_sub2 hPsiBound3 hψ hb (m.coeff k)).mul_left2 hX
+    have := (inIdealWithDegree.aeval_sub2 hDiv5 hψ hb (m.coeff k)).mul_left2 hX
     have hbound : k + (m.coeff k).totalDegree * (g + 1) ≤ E * (g + 1) := by nlinarith [hdeg k hk']
     have h2 := this.mono hbound
     rw [mul_comm (X none ^ k)] at h2
     exact h2
-  rw [hRoot5, zero_sub] at hdiff
+  rw [hEvalZero40, zero_sub] at hdiff
   obtain ⟨H, hH, hsum⟩ := hdiff
   have hL : optionEquivLeft K ι (m.eval₂ (aeval fun j => rename some (ℓ j)).toRingHom (X none)) =
       m.map (aeval ℓ).toRingHom := by
@@ -284,13 +284,13 @@ theorem effective_nullstellensatz : NullstellensatzOfNormalizationAndDependence 
   obtain ⟨n, ψ, hind, hPsiSpec, hint⟩ := hNormalization K (MvPolynomial (Option ι) K) (ι ⊕ κ) (variablesAndScaledGenerators f)
     (adjoin_scaled_eq_top f u hu)
   have hn : n = Fintype.card (Option ι) := card_eq_of_noether_normalization hind hint
-  choose hPsiDegree ℓ hℓ hPsiBound3 using fun j => span_element_decomposition f hf (hPsiSpec j)
+  choose hDegLe31 ℓ hℓ hDiv5 using fun j => span_element_decomposition f hf (hPsiSpec j)
   let e : Option ι ≃ Fin n := Fintype.equivFinOfCardEq hn.symm
   obtain ⟨W, hWNeZero, hWDeg2, hWVanish⟩ := hVanishPoly K (Option ι) (g + 1)
     (fun o => o.elim (X none) fun o' => ψ (e o')) (Nat.succ_pos g) (by
       rintro (_ | o)
       · simp [totalDegree_X]
-      · exact hPsiDegree _)
+      · exact hDegLe31 _)
   set E := (Fintype.card (Option ι) + 1) * (g + 1) ^ Fintype.card (Option ι) with hE
   set W₂ := rename (Option.map e) W with hW₂
   have hW2NeZero : W₂ ≠ 0 := fun h => hWNeZero (rename_injective _ (Option.map_injective e.injective) (by
@@ -317,7 +317,7 @@ theorem effective_nullstellensatz : NullstellensatzOfNormalizationAndDependence 
       | some j =>
         rw [optionEquivLeft_X_some, Polynomial.eval₂_C, aeval_X]
         exact congrArg _ (aeval_X ψ j)
-  obtain ⟨m, hm, hdvd, hRoot5⟩ := exists_monic_min_factor hind (hint.isIntegral (X none))
+  obtain ⟨m, hm, hdvd, hEvalZero40⟩ := exists_monic_min_factor hind (hint.isIntegral (X none))
     ((heval W₂).trans hW2Eval)
   have hCoeffDegLe : ∀ k ≤ m.natDegree, (m.coeff k).totalDegree + k ≤ E := by
     set m' := (optionEquivLeft K (Fin n)).symm m with hm'
@@ -337,7 +337,7 @@ theorem effective_nullstellensatz : NullstellensatzOfNormalizationAndDependence 
     have := totalDegree_coeff_optionEquivLeft_add_le K (Fin n) m' k hkLeDeg
     rw [hcoe] at this
     omega
-  obtain ⟨h, hh, hsum⟩ := degree_bounded_cofactors_of_monic f ψ ℓ hPsiDegree hℓ hPsiBound3 m hm hCoeffDegLe hRoot5
+  obtain ⟨h, hh, hsum⟩ := degree_bounded_cofactors_of_monic f ψ ℓ hDegLe31 hℓ hDiv5 m hm hCoeffDegLe hEvalZero40
   refine ⟨h, fun i => (hh i).trans (le_of_eq ?_), hsum⟩
   simp only [hE, certificateDegreeBound2, Fintype.card_option]
   ring

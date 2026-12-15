@@ -82,14 +82,17 @@ variable (S : ProductCompatibility) {C : Type} [Field C] [CharZero C] [Algebra S
 
 open Classical in
 theorem shifted_ratio_mem_aux_coordinates (hθ : IntermediateField.adjoin ℚ {θ} = ⊤) (n : Fin N → ℕ) {d : ℕ}
-    (shiftDerivation : Basis (Fin d) (gen (coordinateGenerators θ lam y)) (Derivation ℚ (gen (coordinateGenerators θ lam y)) (gen (coordinateGenerators θ lam y))))
-    (j : Fin N) (b l : Fin (S.r + 1)) (ε : Fin 2) : shiftedChartRatio2 S θ lam y j b l ε ∈ specialisationGenerators S θ lam y hθ n shiftDerivation := by
+    (shiftDerivation : Basis (Fin d) (gen (coordinateGenerators θ lam y)) (Derivation ℚ (gen
+        (coordinateGenerators θ lam y)) (gen (coordinateGenerators θ lam y))))
+    (j : Fin N) (b l : Fin (S.r + 1)) (ε : Fin 2) : shiftedChartRatio2 S θ lam y j b l ε ∈
+        specialisationGenerators S θ lam y hθ n shiftDerivation := by
   simp only [specialisationGenerators, shiftedChartRatios, Finset.mem_union]
   exact Or.inl (Or.inl (Or.inl (Or.inl (Or.inl (Finset.mem_image.2 ⟨(j, b, l, ε), Finset.mem_univ _, rfl⟩)))))
 
 open Classical in
 theorem chart_coeff_mem_aux_coordinates (hθ : IntermediateField.adjoin ℚ {θ} = ⊤) (n : Fin N → ℕ) {d : ℕ}
-    (shiftDerivation : Basis (Fin d) (gen (coordinateGenerators θ lam y)) (Derivation ℚ (gen (coordinateGenerators θ lam y)) (gen (coordinateGenerators θ lam y))))
+    (shiftDerivation : Basis (Fin d) (gen (coordinateGenerators θ lam y)) (Derivation ℚ (gen
+        (coordinateGenerators θ lam y)) (gen (coordinateGenerators θ lam y))))
     (j : Fin N) (b : Fin (S.r + 1)) (i : Fin p) (l : Fin (S.r + 1)) :
     chartCoeff S θ lam y hθ j b i l ∈ specialisationGenerators S θ lam y hθ n shiftDerivation := by
   simp only [specialisationGenerators, Finset.mem_union]
@@ -97,14 +100,16 @@ theorem chart_coeff_mem_aux_coordinates (hθ : IntermediateField.adjoin ℚ {θ}
 
 open Classical in
 theorem inv_natCast_mem_aux_coordinates (hθ : IntermediateField.adjoin ℚ {θ} = ⊤) (n : Fin N → ℕ) {d : ℕ}
-    (shiftDerivation : Basis (Fin d) (gen (coordinateGenerators θ lam y)) (Derivation ℚ (gen (coordinateGenerators θ lam y)) (gen (coordinateGenerators θ lam y))))
+    (shiftDerivation : Basis (Fin d) (gen (coordinateGenerators θ lam y)) (Derivation ℚ (gen
+        (coordinateGenerators θ lam y)) (gen (coordinateGenerators θ lam y))))
     (j : Fin N) : ((n j : gen (coordinateGenerators θ lam y)))⁻¹ ∈ specialisationGenerators S θ lam y hθ n shiftDerivation := by
   simp only [specialisationGenerators, Finset.mem_union]
   exact Or.inl (Or.inl (Or.inl (Or.inr (Finset.mem_image.2 ⟨j, Finset.mem_univ _, rfl⟩))))
 
 open Classical in
 theorem mem_frames_and_log_jacobian_mem (hθ : IntermediateField.adjoin ℚ {θ} = ⊤) (n : Fin N → ℕ) {d : ℕ}
-    (shiftDerivation : Basis (Fin d) (gen (coordinateGenerators θ lam y)) (Derivation ℚ (gen (coordinateGenerators θ lam y)) (gen (coordinateGenerators θ lam y))))
+    (shiftDerivation : Basis (Fin d) (gen (coordinateGenerators θ lam y)) (Derivation ℚ (gen
+        (coordinateGenerators θ lam y)) (gen (coordinateGenerators θ lam y))))
     (β : Fin d → gen (coordinateGenerators θ lam y)) (hβ : ∀ i, β i ∈ shiftedChartRatios S θ lam y)
     (h0 : frameLogJacobian3 S θ lam y shiftDerivation β ≠ 0) : β ∈ frames S θ lam y shiftDerivation ∧
       frameLogJacobian3 S θ lam y shiftDerivation β ∈ specialisationGenerators S θ lam y hθ n shiftDerivation := by
@@ -114,8 +119,10 @@ theorem mem_frames_and_log_jacobian_mem (hθ : IntermediateField.adjoin ℚ {θ}
   exact Or.inr (Finset.mem_image.2 ⟨β, hF, rfl⟩)
 
 theorem val_shifted_chart_ratio2 (hθ : IntermediateField.adjoin ℚ {θ} = ⊤) (n : Fin N → ℕ) {d : ℕ}
-    (shiftDerivation : Basis (Fin d) (gen (coordinateGenerators θ lam y)) (Derivation ℚ (gen (coordinateGenerators θ lam y)) (gen (coordinateGenerators θ lam y))))
-    {F : Type} [Field F] (z : RationalPoint2 (gen (coordinateGenerators θ lam y)) F) (hA : ∀ t ∈ specialisationGenerators S θ lam y hθ n shiftDerivation, t ∈ z.A)
+    (shiftDerivation : Basis (Fin d) (gen (coordinateGenerators θ lam y)) (Derivation ℚ (gen
+        (coordinateGenerators θ lam y)) (gen (coordinateGenerators θ lam y))))
+    {F : Type} [Field F] (z : RationalPoint2 (gen (coordinateGenerators θ lam y)) F) (hA :
+        ∀ t ∈ specialisationGenerators S θ lam y hθ n shiftDerivation, t ∈ z.A)
     (hx : ∀ b, pairCoords (coordinateGenerators θ lam y) b ∈ z.A) (j : Fin N) (b l : Fin (S.r + 1)) (ε : Fin 2)
     (hb : z.val (trivialAbelianVariety S θ lam y j b) ≠ 0) :
     z.val (shiftedChartRatio2 S θ lam y j b l ε) =
@@ -124,8 +131,10 @@ theorem val_shifted_chart_ratio2 (hθ : IntermediateField.adjoin ℚ {θ} = ⊤)
   have hLabelBound := coordinate_mem_local_ring S θ lam y z hx j l
   have hpb := coordinate_mem_local_ring S θ lam y z hx j b
   have hyb : trivialAbelianVariety S θ lam y j b ≠ 0 := fun h0 => hb (by rw [h0, val_zero2])
-  have hq : shiftedChartRatio2 S θ lam y j b l ε - ((ε : ℕ) : gen (coordinateGenerators θ lam y)) ∈ z.A := sub_mem hAAux6 (natCast_mem _ _)
-  have hK : (shiftedChartRatio2 S θ lam y j b l ε - ((ε : ℕ) : gen (coordinateGenerators θ lam y))) * trivialAbelianVariety S θ lam y j b =
+  have hq : shiftedChartRatio2 S θ lam y j b l ε - ((ε : ℕ) : gen (coordinateGenerators θ lam y)) ∈ z.A :=
+      sub_mem hAAux6 (natCast_mem _ _)
+  have hK : (shiftedChartRatio2 S θ lam y j b l ε - ((ε : ℕ) : gen (coordinateGenerators θ lam y))) *
+      trivialAbelianVariety S θ lam y j b =
       trivialAbelianVariety S θ lam y j l := by
     simp [shiftedChartRatio2, div_mul_cancel₀ _ hyb]
   have h1 := mem_and_val_mul z hq hpb
@@ -141,7 +150,8 @@ theorem val_shifted_determinant_expansion (hθ : IntermediateField.adjoin ℚ {�
     (hy : ∀ j, 0 < n j ∧ S.ω.InChart2 (o j) (fun l => y (j, l)) ∧ ∀ (D : Derivation S.E C C) i,
       ∑ b, lam (i, b) • S.ω.value2 b (o j) (fun l => y (j, l)) D = n j • w D i)
     (j₀ : Fin N) {d : ℕ}
-    (shiftDerivation : Basis (Fin d) (gen (coordinateGenerators θ lam y)) (Derivation ℚ (gen (coordinateGenerators θ lam y)) (gen (coordinateGenerators θ lam y))))
+    (shiftDerivation : Basis (Fin d) (gen (coordinateGenerators θ lam y)) (Derivation ℚ (gen
+        (coordinateGenerators θ lam y)) (gen (coordinateGenerators θ lam y))))
     (J : Fin d → Fin p) {F : Type} [Field F] [CharZero F] (z : RationalPoint2 (gen (coordinateGenerators θ lam y)) F)
     (hA : ∀ t ∈ specialisationGenerators S θ lam y hθ n shiftDerivation, t ∈ z.A) (j : Fin N) (b : Fin (S.r + 1))
     (hb : z.val (trivialAbelianVariety S θ lam y j b) ≠ 0) (ε : Fin (S.r + 1) → Fin 2) (hε0 : ∀ l ∈ S.ω.Λ b, ε l = 0)

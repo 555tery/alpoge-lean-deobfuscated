@@ -24,9 +24,9 @@ private theorem le_exp_neg_one_of_lt_one {x : ℤᵐ⁰} (hx : x < 1) : x ≤ Wi
     rw [← WithZero.exp_zero, WithZero.exp_lt_exp] at hx
     exact WithZero.exp_le_exp.2 (by omega)
 
-private theorem regular_after_sub_log_deriv (P : Place2 k F) {g f : F}
+private theorem valuation_sub_residue_logDerivative_le_one (P : Place2 k F) {g f : F}
     (hg : P.1 g ≤ WithZero.exp 1) (hf : P.1 (f - P.u) = WithZero.exp (-2)) :
-    P.1 (g - algebraMap k F (P.ev (g * P.u)) * (derivWithRespectTo k P.u f / f)) ≤ 1 := by
+    P.1 (g - algebraMap k F (P.ev (g * P.u)) * (derivativeWrt k P.u f / f)) ≤ 1 := by
   have hu0 : P.u ≠ 0 := P.uniformizer_spec.2.2
   have hu : P.1 P.u = WithZero.exp (-1) := P.uniformizer_spec.1
   set r := f - P.u with hr
@@ -45,15 +45,15 @@ private theorem regular_after_sub_log_deriv (P : Place2 k F) {g f : F}
   have hfNeZero : f ≠ 0 := fun e => by
     rw [e, map_zero] at hfv
     exact WithZero.exp_ne_zero hfv.symm
-  set s := derivWithRespectTo k P.u r with hsDef2
+  set s := derivativeWrt k P.u r with hsDef2
   have hs : P.1 s ≤ WithZero.exp (-1) := by
-    have := valuation_uniformizer_deriv_le P hr0
+    have := valuation_derivative_le P hr0
     rw [hJointEqTwo] at this
     exact this.trans (WithZero.exp_le_exp.2 (by norm_num))
-  have hDerivEqOneAdd : derivWithRespectTo k P.u f = 1 + s := by
-    rw [hfu, map_add, deriv_self_of_separating (uniformizer_is_separating P)]
+  have hDerivEqOneAdd : derivativeWrt k P.u f = 1 + s := by
+    rw [hfu, map_add, derivative_self (uniformizer_isSeparating P)]
   set A := algebraMap k F (P.ev (g * P.u)) with hA
-  have key : g - A * (derivWithRespectTo k P.u f / f) =
+  have key : g - A * (derivativeWrt k P.u f / f) =
       (g * P.u - A) / P.u + A * (r - P.u * s) / (P.u * f) := by
     rw [hDerivEqOneAdd]
     field_simp
@@ -83,14 +83,14 @@ private theorem regular_after_sub_log_deriv (P : Place2 k F) {g f : F}
           by gcongr; exact valuation_constant_le_one P _
       _ = 1 := by rw [one_mul, ← WithZero.exp_add]; norm_num
 
-private theorem const_mul_log_deriv_unit_regular (P : Place2 k F) (a : k) {f : F} (hf : P.1 f = 1) :
-    P.1 (algebraMap k F a * (derivWithRespectTo k P.u f / f)) ≤ 1 := by
+private theorem valuation_const_logDerivative_le_one (P : Place2 k F) (a : k) {f : F} (hf : P.1 f = 1) :
+    P.1 (algebraMap k F a * (derivativeWrt k P.u f / f)) ≤ 1 := by
   rw [map_mul, map_div₀, hf, div_one]
-  exact mul_le_one' (valuation_constant_le_one P a) (uniformizer_deriv_preserves_integral P hf.le)
-theorem exists_log_derivs_cancel_simple_poles {w : F} (hw : isSeparatingParameter k w) (S : Finset (Place2 k F)) {h : F}
-    (hh : ∀ Q ∈ S, Q.1 (h * derivWithRespectTo k Q.u w) ≤ WithZero.exp 1) :
+  exact mul_le_one' (valuation_constant_le_one P a) (valuation_derivative_le_one P hf.le)
+theorem exists_logDerivative_approximation {w : F} (hw : IsSeparatingElement k w) (S : Finset (Place2 k F)) {h : F}
+    (hh : ∀ Q ∈ S, Q.1 (h * derivativeWrt k Q.u w) ≤ WithZero.exp 1) :
     ∃ (f : Place2 k F → F) (a : Place2 k F → k), (∀ Q ∈ S, f Q ≠ 0) ∧ ∀ P ∈ S,
-      P.1 ((h - ∑ Q ∈ S, algebraMap k F (a Q) * (derivWithRespectTo k w (f Q) / f Q)) * derivWithRespectTo k P.u w) ≤ 1 := by
+      P.1 ((h - ∑ Q ∈ S, algebraMap k F (a Q) * (derivativeWrt k w (f Q) / f Q)) * derivativeWrt k P.u w) ≤ 1 := by
   classical
   have hExistsLocalFunction : ∀ Q : Place2 k F, ∃ f : F, (Q ∈ S → Q.1 (f - Q.u) = WithZero.exp (-2)) ∧
       ∀ P ∈ S, P ≠ Q → P.1 (f - 1) = WithZero.exp (-1) := fun Q => by
@@ -110,16 +110,16 @@ theorem exists_log_derivs_cancel_simple_poles {w : F} (hw : isSeparatingParamete
     rw [e, zero_sub, Valuation.map_neg, Q.uniformizer_spec.1] at hWitness
     have := congrArg WithZero.log hWitness
     simp at this
-  refine ⟨f, fun Q => Q.ev (h * derivWithRespectTo k Q.u w * Q.u), ne_zero, fun P hP => ?_⟩
-  have hEvalProduct : ∀ Q, algebraMap k F (Q.ev (h * derivWithRespectTo k Q.u w * Q.u)) * (derivWithRespectTo k w (f Q) / f Q) *
-      derivWithRespectTo k P.u w = algebraMap k F (Q.ev (h * derivWithRespectTo k Q.u w * Q.u)) *
-        (derivWithRespectTo k P.u (f Q) / f Q) := fun Q => by
-    rw [normalized_deriv_chain_rule (uniformizer_is_separating P) hw (f Q)]
+  refine ⟨f, fun Q => Q.ev (h * derivativeWrt k Q.u w * Q.u), ne_zero, fun P hP => ?_⟩
+  have hEvalProduct : ∀ Q, algebraMap k F (Q.ev (h * derivativeWrt k Q.u w * Q.u)) * (derivativeWrt k w (f Q) / f Q) *
+      derivativeWrt k P.u w = algebraMap k F (Q.ev (h * derivativeWrt k Q.u w * Q.u)) *
+        (derivativeWrt k P.u (f Q) / f Q) := fun Q => by
+    rw [derivative_chain_rule2 (uniformizer_isSeparating P) hw (f Q)]
     ring
   rw [sub_mul, Finset.sum_mul, Finset.sum_congr rfl fun Q _ => hEvalProduct Q,
     ← Finset.add_sum_erase S _ hP, ← sub_sub]
-  refine P.1.map_sub_le (regular_after_sub_log_deriv P (hh P hP) (hfVal P hP))
-    (P.1.map_sum_le fun Q hQ => const_mul_log_deriv_unit_regular P _
+  refine P.1.map_sub_le (valuation_sub_residue_logDerivative_le_one P (hh P hP) (hfVal P hP))
+    (P.1.map_sum_le fun Q hQ => valuation_const_logDerivative_le_one P _
       (hOffDiagValueOne Q P hP (Finset.ne_of_mem_erase hQ).symm))
 
 end FunctionFields

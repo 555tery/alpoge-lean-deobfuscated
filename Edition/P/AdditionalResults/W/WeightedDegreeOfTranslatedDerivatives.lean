@@ -25,13 +25,13 @@ def GroundRelation (A : Set σ) (g : σ → ℕ) (N : ℕ) : Submodule ℂ (MvPo
 
 variable {A : Set σ} {g : σ → ℕ}
 
-theorem split_monotone {N N' : ℕ} (h : N ≤ N') {p : MvPolynomial σ ℂ} (hp : p ∈ GroundRelation A g N) :
+theorem groundRelation_mono {N N' : ℕ} (h : N ≤ N') {p : MvPolynomial σ ℂ} (hp : p ∈ GroundRelation A g N) :
     p ∈ GroundRelation A g N' := by
   rw [GroundRelation, mem_restrictSupport_iff] at hp ⊢
   intro s hs
   exact ⟨(hp hs).1, (hp hs).2.trans h⟩
 
-theorem quadratic_exp_growth_mul {N N' : ℕ} {p q : MvPolynomial σ ℂ} (hp : p ∈ GroundRelation A g N) (hq : q ∈ GroundRelation A g N') :
+theorem mul_mem_groundRelation {N N' : ℕ} {p q : MvPolynomial σ ℂ} (hp : p ∈ GroundRelation A g N) (hq : q ∈ GroundRelation A g N') :
     p * q ∈ GroundRelation A g (N + N') := by
   classical
   rw [GroundRelation, mem_restrictSupport_iff] at hp hq ⊢
@@ -64,13 +64,13 @@ theorem variable_mem_weighted_support2 {x : σ} (hx : x ∈ A) : (X x : MvPolyno
     exact hy hx
   · rw [Finsupp.weight_apply, Finsupp.sum_single_index] <;> simp
 
-theorem quadratic_exp_growth_pow {N : ℕ} {p : MvPolynomial σ ℂ} (hp : p ∈ GroundRelation A g N) (n : ℕ) :
+theorem pow_mem_groundRelation {N : ℕ} {p : MvPolynomial σ ℂ} (hp : p ∈ GroundRelation A g N) (n : ℕ) :
     p ^ n ∈ GroundRelation A g (n * N) := by
   induction n with
   | zero => simpa using constant_mem_weighted_support (A := A) (g := g) 1
   | succ n ih =>
     rw [pow_succ, Nat.succ_mul]
-    exact quadratic_exp_growth_mul ih hp
+    exact mul_mem_groundRelation ih hp
 
 theorem prod_mem_weighted_support {ι : Type} (t : Finset ι) (f : ι → MvPolynomial σ ℂ) (a : ι → ℕ)
     (h : ∀ i ∈ t, f i ∈ GroundRelation A g (a i)) : (∏ i ∈ t, f i) ∈ GroundRelation A g (∑ i ∈ t, a i) := by
@@ -79,7 +79,7 @@ theorem prod_mem_weighted_support {ι : Type} (t : Finset ι) (f : ι → MvPoly
   | empty => simpa using constant_mem_weighted_support (A := A) (g := g) 1
   | insert j t hj ih =>
     rw [Finset.prod_insert hj, Finset.sum_insert hj]
-    exact quadratic_exp_growth_mul (h j (Finset.mem_insert_self _ _))
+    exact mul_mem_groundRelation (h j (Finset.mem_insert_self _ _))
       (ih fun i hi => h i (Finset.mem_insert_of_mem hi))
 
 theorem map_mem_of_monomial_mem {τ : Type} {B : Set τ} {g' : τ → ℕ} {N N' : ℕ}
@@ -113,7 +113,7 @@ theorem aeval_mem_of_weight_zero {N : ℕ} (P : Polynomial ℂ) {q : MvPolynomia
     Polynomial.aeval q P ∈ GroundRelation A g N := by
   rw [Polynomial.aeval_eq_sum_range]
   refine Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ ?_
-  exact split_monotone (Nat.zero_le _) (by simpa using quadratic_exp_growth_pow hq i)
+  exact groundRelation_mono (Nat.zero_le _) (by simpa using pow_mem_groundRelation hq i)
 
 theorem mem_weighted_support_iff {N : ℕ} {p : MvPolynomial σ ℂ} :
     p ∈ GroundRelation A g N ↔ ∀ s ∈ p.support, (∀ x, x ∉ A → s x = 0) ∧ Finsupp.weight g s ≤ N := by
@@ -138,54 +138,54 @@ theorem left_x_mem_weight_one {J : Finset (Fin 4)} {i : Fin 4} (hi : i ∈ J) : 
 theorem left_y_mem_weight_one {J : Finset (Fin 4)} {i : Fin 4} (hi : i ∈ J) : fixCoord i ∈ GroundRelation (allowedPairVariables J) leftVariableWeight 1 :=
   variable_mem_weighted_support2 (g := leftVariableWeight) (fun k hk => by cases hk; exact right_index_mem_selected_coords hi)
 
-theorem right_x_mem_weight_bound {J : Finset (Fin 4)} (i : Fin 4) {N : ℕ} : thetaVar2 i ∈ GroundRelation (allowedPairVariables J) leftVariableWeight N :=
-  split_monotone (Nat.zero_le _) (variable_mem_weighted_support2 (g := leftVariableWeight) (fun k hk => by cases hk))
+theorem right_x_mem_weight_bound {J : Finset (Fin 4)} (i : Fin 4) {N : ℕ} : secondVariable i ∈ GroundRelation (allowedPairVariables J) leftVariableWeight N :=
+  groundRelation_mono (Nat.zero_le _) (variable_mem_weighted_support2 (g := leftVariableWeight) (fun k hk => by cases hk))
 
-theorem right_y_mem_weight_bound {J : Finset (Fin 4)} (i : Fin 4) {N : ℕ} : activeLayerWeight i ∈ GroundRelation (allowedPairVariables J) leftVariableWeight N :=
-  split_monotone (Nat.zero_le _) (variable_mem_weighted_support2 (g := leftVariableWeight) (fun k hk => by cases hk))
+theorem right_y_mem_weight_bound {J : Finset (Fin 4)} (i : Fin 4) {N : ℕ} : fourthVariable i ∈ GroundRelation (allowedPairVariables J) leftVariableWeight N :=
+  groundRelation_mono (Nat.zero_le _) (variable_mem_weighted_support2 (g := leftVariableWeight) (fun k hk => by cases hk))
 
 theorem add_x_numerator_mem_weight_three (l : ℂ) {J : Finset (Fin 4)} {i : Fin 4} (hi : i ∈ J) :
     additionXNumerator l i ∈ GroundRelation (allowedPairVariables J) leftVariableWeight 3 := by
-  have h1 : fixCoord i - activeLayerWeight i ∈ GroundRelation (allowedPairVariables J) leftVariableWeight 1 := Submodule.sub_mem _ (left_y_mem_weight_one hi) (right_y_mem_weight_bound i)
-  have h2 : hFixX i - thetaVar2 i ∈ GroundRelation (allowedPairVariables J) leftVariableWeight 1 := Submodule.sub_mem _ (left_x_mem_weight_one hi) (right_x_mem_weight_bound i)
-  have h3 : MvPolynomial.C (alpha_vanishes_on_grade_two l) + hFixX i + thetaVar2 i ∈ GroundRelation (allowedPairVariables J) leftVariableWeight 1 :=
-    Submodule.add_mem _ (Submodule.add_mem _ (split_monotone (Nat.zero_le _) (constant_mem_weighted_support _)) (left_x_mem_weight_one hi))
+  have h1 : fixCoord i - fourthVariable i ∈ GroundRelation (allowedPairVariables J) leftVariableWeight 1 := Submodule.sub_mem _ (left_y_mem_weight_one hi) (right_y_mem_weight_bound i)
+  have h2 : hFixX i - secondVariable i ∈ GroundRelation (allowedPairVariables J) leftVariableWeight 1 := Submodule.sub_mem _ (left_x_mem_weight_one hi) (right_x_mem_weight_bound i)
+  have h3 : MvPolynomial.C (legendreA2Coeff l) + hFixX i + secondVariable i ∈ GroundRelation (allowedPairVariables J) leftVariableWeight 1 :=
+    Submodule.add_mem _ (Submodule.add_mem _ (groundRelation_mono (Nat.zero_le _) (constant_mem_weighted_support _)) (left_x_mem_weight_one hi))
       (right_x_mem_weight_bound i)
-  have := quadratic_exp_growth_mul h3 (quadratic_exp_growth_pow h2 2)
-  exact Submodule.sub_mem _ (split_monotone (by norm_num) (quadratic_exp_growth_pow h1 2)) this
+  have := mul_mem_groundRelation h3 (pow_mem_groundRelation h2 2)
+  exact Submodule.sub_mem _ (groundRelation_mono (by norm_num) (pow_mem_groundRelation h1 2)) this
 
 theorem cleared_translate_mem_weight_bound (l : ℂ) (J : Finset (Fin 4)) (D : ℕ) (F : MvPolynomial (Fin 4) ℂ)
-    (hF : ∀ i, F.degreeOf i < D) : ParameterSet l J D F ∈ GroundRelation (allowedPairVariables J) leftVariableWeight (12 * D) := by
+    (hF : ∀ i, F.degreeOf i < D) : transformedPolynomial2 l J D F ∈ GroundRelation (allowedPairVariables J) leftVariableWeight (12 * D) := by
   refine Submodule.sum_mem _ fun m hm => ?_
   have hfac : ∀ i ∈ (Finset.univ : Finset (Fin 4)),
-      (if i ∈ J then (hFixX i - thetaVar2 i) ^ (2 * D - 2 * m i) * additionXNumerator l i ^ m i else thetaVar2 i ^ m i) ∈
+      (if i ∈ J then (hFixX i - secondVariable i) ^ (2 * D - 2 * m i) * additionXNumerator l i ^ m i else secondVariable i ^ m i) ∈
         GroundRelation (allowedPairVariables J) leftVariableWeight (3 * D) := by
     intro i _
     have hmi : m i < D := lt_of_le_of_lt (monomial_le_degreeOf i hm) (hF i)
     split_ifs with hi
-    · have h2 : hFixX i - thetaVar2 i ∈ GroundRelation (allowedPairVariables J) leftVariableWeight 1 := Submodule.sub_mem _ (left_x_mem_weight_one hi) (right_x_mem_weight_bound i)
-      refine split_monotone ?_ (quadratic_exp_growth_mul (quadratic_exp_growth_pow h2 _) (quadratic_exp_growth_pow (add_x_numerator_mem_weight_three l hi) _))
+    · have h2 : hFixX i - secondVariable i ∈ GroundRelation (allowedPairVariables J) leftVariableWeight 1 := Submodule.sub_mem _ (left_x_mem_weight_one hi) (right_x_mem_weight_bound i)
+      refine groundRelation_mono ?_ (mul_mem_groundRelation (pow_mem_groundRelation h2 _) (pow_mem_groundRelation (add_x_numerator_mem_weight_three l hi) _))
       omega
-    · exact split_monotone (Nat.zero_le _) (by simpa using quadratic_exp_growth_pow (right_x_mem_weight_bound (J := J) (N := 0) i) (m i))
+    · exact groundRelation_mono (Nat.zero_le _) (by simpa using pow_mem_groundRelation (right_x_mem_weight_bound (J := J) (N := 0) i) (m i))
   have := prod_mem_weighted_support Finset.univ _ (fun _ => 3 * D) hfac
   simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul] at this
   have h12 : 4 * (3 * D) = 12 * D := by ring
   rw [h12] at this
-  simpa using quadratic_exp_growth_mul (constant_mem_weighted_support (A := allowedPairVariables J) (g := leftVariableWeight) (F.coeff m)) this
+  simpa using mul_mem_groundRelation (constant_mem_weighted_support (A := allowedPairVariables J) (g := leftVariableWeight) (F.coeff m)) this
 
-theorem right_curve_deriv_mem_weight_bound {l : ℂ} (Λ : UnitSubobject l) {J : Finset (Fin 4)} {N : ℕ} (i : Fin 4) {q : PairedCoordinatePolynomial}
+theorem right_curve_deriv_mem_weight_bound {l : ℂ} (Λ : PeriodData l) {J : Finset (Fin 4)} {N : ℕ} (i : Fin 4) {q : PairedCoordinatePolynomial}
     (hq : q ∈ GroundRelation (allowedPairVariables J) leftVariableWeight N) : rightCurveDerivation Λ i q ∈ GroundRelation (allowedPairVariables J) leftVariableWeight N := by
   simp only [rightCurveDerivation, Derivation.add_apply, Derivation.smul_apply, smul_eq_mul]
   refine Submodule.add_mem _ ?_ ?_
   · rw [two_mul, add_mul]
-    have := quadratic_exp_growth_mul (right_y_mem_weight_bound (J := J) (N := 0) i) (pderiv_mem_weighted_support (Sum.inr (Fin.castAdd 4 i)) hq)
+    have := mul_mem_groundRelation (right_y_mem_weight_bound (J := J) (N := 0) i) (pderiv_mem_weighted_support (Sum.inr (Fin.castAdd 4 i)) hq)
     rw [zero_add] at this
     exact Submodule.add_mem _ this this
-  · have := quadratic_exp_growth_mul (aeval_mem_of_weight_zero (N := 0) (Polynomial.derivative (Λ.toPoint2 i)) (right_x_mem_weight_bound (J := J) (N := 0) i))
+  · have := mul_mem_groundRelation (aeval_mem_of_weight_zero (N := 0) (Polynomial.derivative (Λ.toPoint2 i)) (right_x_mem_weight_bound (J := J) (N := 0) i))
       (pderiv_mem_weighted_support (Sum.inr (Fin.natAdd 4 i)) hq)
     rwa [zero_add] at this
 
-theorem right_directional_mem_weight_bound {l : ℂ} (Λ : UnitSubobject l) {J : Finset (Fin 4)} {N : ℕ} (v : Fin 4 → ℂ) {q : PairedCoordinatePolynomial}
+theorem right_directional_mem_weight_bound {l : ℂ} (Λ : PeriodData l) {J : Finset (Fin 4)} {N : ℕ} (v : Fin 4 → ℂ) {q : PairedCoordinatePolynomial}
     (hq : q ∈ GroundRelation (allowedPairVariables J) leftVariableWeight N) : rightDirectionalDerivation Λ v q ∈ GroundRelation (allowedPairVariables J) leftVariableWeight N := by
   have key : ∀ t : Finset (Fin 4), (∑ i ∈ t, v i • rightCurveDerivation Λ i) q ∈ GroundRelation (allowedPairVariables J) leftVariableWeight N := by
     intro t
@@ -197,7 +197,7 @@ theorem right_directional_mem_weight_bound {l : ℂ} (Λ : UnitSubobject l) {J :
       exact Submodule.add_mem _ (Submodule.smul_mem _ _ (right_curve_deriv_mem_weight_bound Λ j hq)) ih
   exact key Finset.univ
 
-theorem mixed_deriv_mem_weight_bound {l : ℂ} (Λ : UnitSubobject l) {J : Finset (Fin 4)} {N : ℕ} (κ : Fin 2 → ℕ) {q : PairedCoordinatePolynomial}
+theorem mixed_deriv_mem_weight_bound {l : ℂ} (Λ : PeriodData l) {J : Finset (Fin 4)} {N : ℕ} (κ : Fin 2 → ℕ) {q : PairedCoordinatePolynomial}
     (hq : q ∈ GroundRelation (allowedPairVariables J) leftVariableWeight N) : rightMixedDerivative Λ κ q ∈ GroundRelation (allowedPairVariables J) leftVariableWeight N := by
   have it : ∀ (v : Fin 4 → ℂ) (k : ℕ) (r : PairedCoordinatePolynomial), r ∈ GroundRelation (allowedPairVariables J) leftVariableWeight N →
       (⇑(rightDirectionalDerivation Λ v))^[k] r ∈ GroundRelation (allowedPairVariables J) leftVariableWeight N := by
@@ -228,13 +228,13 @@ theorem spec_mem_weighted_support {J : Finset (Fin 4)} {N : ℕ} (a : Fin 8 → 
     rcases x with k | k
     · rw [spec_inl_X]
       by_cases hk : k ∈ terms J
-      · have := quadratic_exp_growth_pow (variable_mem_weighted_support2 (A := terms J) (g := fun _ => 1) hk) (s (Sum.inl k))
+      · have := pow_mem_groundRelation (variable_mem_weighted_support2 (A := terms J) (g := fun _ => 1) hk) (s (Sum.inl k))
         simpa only [leftVariableWeight, Sum.elim_inl] using this
       · have h0 : s (Sum.inl k) = 0 := hA _ (fun h => hk (h k rfl))
         rw [h0, pow_zero, zero_mul]
         simpa using constant_mem_weighted_support (A := terms J) (g := fun _ => 1) (1 : ℂ)
     · rw [spec_inr_X]
-      have := quadratic_exp_growth_pow (constant_mem_weighted_support (A := terms J) (g := fun _ => 1) (a k)) (s (Sum.inr k))
+      have := pow_mem_groundRelation (constant_mem_weighted_support (A := terms J) (g := fun _ => 1) (a k)) (s (Sum.inr k))
       simpa only [leftVariableWeight, Sum.elim_inr, mul_zero] using this
   have := prod_mem_weighted_support s.support _ _ hfac
   have hw' : ∑ x ∈ s.support, s x * leftVariableWeight x = Finsupp.weight leftVariableWeight s := by
@@ -243,9 +243,9 @@ theorem spec_mem_weighted_support {J : Finset (Fin 4)} {N : ℕ} (a : Fin 8 → 
   rw [hw'] at this
   have hC : spec a (C c) = C c := by rw [spec, aeval_C, algebraMap_eq]
   rw [hC]
-  have h2 := quadratic_exp_growth_mul (constant_mem_weighted_support (A := terms J) (g := fun _ => 1) c) this
+  have h2 := mul_mem_groundRelation (constant_mem_weighted_support (A := terms J) (g := fun _ => 1) c) this
   rw [zero_add] at h2
-  exact split_monotone hw h2
+  exact groundRelation_mono hw h2
 
 theorem supported_and_degree_of_unit_weight {J : Finset (Fin 4)} {N : ℕ} {b : ArithmeticCompatibleForms} (hb : b ∈ GroundRelation (terms J) (fun _ => 1) N) :
     b ∈ MvPolynomial.supported ℂ (terms J) ∧ b.totalDegree ≤ N := by

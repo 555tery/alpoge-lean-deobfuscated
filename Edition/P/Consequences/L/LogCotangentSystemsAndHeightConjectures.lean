@@ -11,7 +11,7 @@ public import P.Consequences.U.UniformProjectiveHeightHypotheses
 
 noncomputable section
 namespace ArithmeticResults.LogCotangent2
-open NumberField Height Module MvPolynomial IsDedekindDomain ArithmeticCore.AmpleCotangent2
+open NumberField Height Module MvPolynomial IsDedekindDomain ArithmeticCore.Specialization16
 variable {k : Type} [Field k] {r : ℕ} {ι ι' : Type}
 
 def Homogeneous2 {L : Type} [Field L] (ρ : ι → MvPolynomial (Fin (r + 1)) L) : Prop :=
@@ -32,7 +32,7 @@ structure importedLogForms (ρ : ι → MvPolynomial (Fin (r + 1)) k) where
   homogeneous : ∀ a b l, (c a b l).IsHomogeneous M
   unit : ∀ (L : Type) [Field L] [Algebra k L] (x : Fin (r + 1) → L), (∀ i, aeval x (ρ i) = 0) → Interior2 Λ x →
     ∀ b, x b ≠ 0 → ∀ l ∈ Λ b, x l ≠ 0
-  radial2 : ∀ (L : Type) [Field L] [Algebra k L] (x : Fin (r + 1) → L), (∀ i, aeval x (ρ i) = 0) → Interior2 Λ x →
+  linearRelation2 : ∀ (L : Type) [Field L] [Algebra k L] (x : Fin (r + 1) → L), (∀ i, aeval x (ρ i) = 0) → Interior2 Λ x →
     ∀ a b, x b ≠ 0 → logValue2 M (c a b) (Λ b) b x x = 0
   glue : ∀ (L : Type) [Field L] [Algebra k L] (x y : Fin (r + 1) → L), IsTangentData ρ x y → Interior2 Λ x →
     ∀ a b b', x b ≠ 0 → x b' ≠ 0 → logValue2 M (c a b) (Λ b) b x y = logValue2 M (c a b') (Λ b') b' x y
@@ -86,9 +86,9 @@ structure importedGroupLaw where
     ∃ j l, aeval (Sum.elim x y) (law j l) ≠ 0
   sound : ∀ (L : Type) [Field L] [Algebra k L] (P Q : ω.RationalPoint2 L) x y, P.Has2 x → Q.Has2 y → ∀ j l,
     aeval (Sum.elim x y) (law j l) ≠ 0 → ((group L).sub P Q).Has2 fun l => aeval (Sum.elim x y) (law j l)
-  invariant : ∀ (L : Type) [Field L] [Algebra k L] (P Q : ω.RationalPoint2 L) x y z o o' oDoublePrime, P.Has2 x → Q.Has2 y →
-    ((group L).sub P Q).Has2 z → ω.InChart2 o x → ω.InChart2 o' y → ω.InChart2 oDoublePrime z →
-      ∀ a (D : Derivation k L L), ω.value2 a oDoublePrime z D = ω.value2 a o x D - ω.value2 a o' y D
+  invariant : ∀ (L : Type) [Field L] [Algebra k L] (P Q : ω.RationalPoint2 L) x y z o o' chartIdx, P.Has2 x → Q.Has2 y →
+    ((group L).sub P Q).Has2 z → ω.InChart2 o x → ω.InChart2 o' y → ω.InChart2 chartIdx z →
+      ∀ a (D : Derivation k L L), ω.value2 a chartIdx z D = ω.value2 a o x D - ω.value2 a o' y D
 
 def importedGroupLaw.RationalPoint2 {ω : importedLogForms ρ} (_ : ω.importedGroupLaw) (L : Type) [Field L] [Algebra k L] : Type := ω.RationalPoint2 L
 

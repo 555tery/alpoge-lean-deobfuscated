@@ -9,7 +9,7 @@ public import P.AbelianHeights.K.KrullDimensionStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.AbelianHeights2.coefficientRing
+namespace ArithmeticCore.AbelianHeights2.Growth4
 
 open Ideal
 
@@ -24,19 +24,19 @@ theorem dimension_statement_of_noether_normalization : HeightOneCodimOfPrereqs :
   refine ⟨d, (hint P A hinj inferInstance).trans hKrullDim, fun Q _ hQ => ?_⟩
   have : IsNoetherianRing A := Algebra.FiniteType.isNoetherianRing k A
   set q := Q.under P
-  have hqNeBot : q ≠ ⊥ := under_ne_bot P (Q.ne_bot_of_height_eq_one hQ)
+  have hQNeBot : q ≠ ⊥ := under_ne_bot P (Q.ne_bot_of_height_eq_one hQ)
   have hq : q.height = 1 := by
     refine le_antisymm ?_ ?_
     · rw [← hQ, height_eq_height_add_of_liesOver_of_hasGoingDown q Q]
       exact le_self_add
     · rw [Order.one_le_iff_ne_zero, Ne, height_eq_zero_iff_eq_bot]
-      exact hqNeBot
+      exact hQNeBot
   obtain ⟨h, hh⟩ := UniqueFactorizationMonoid.isPrincipal_of_height_eq_one hq
   have hdim := hint (P ⧸ q) (A ⧸ Q) algebraMap_quotient_injective inferInstance
   rw [hdim, hh, hquot k d h]
   · rintro rfl
-    exact hqNeBot (by simpa using hh)
+    exact hQNeBot (by simpa using hh)
   · intro hu
     exact (show q.IsPrime from inferInstance).ne_top (hh.trans (span_singleton_eq_top.mpr hu))
 
-end ArithmeticCore.AbelianHeights2.coefficientRing
+end ArithmeticCore.AbelianHeights2.Growth4

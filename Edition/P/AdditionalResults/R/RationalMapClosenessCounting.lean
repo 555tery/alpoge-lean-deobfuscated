@@ -9,7 +9,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
 noncomputable section
-namespace TwoEmbeddingInterpolation.HasLocalProductExpansion
+namespace TwoEmbeddingInterpolation.Resultant3
 open Polynomial NumberField Finset Module
 open scoped Classical
 
@@ -125,4 +125,4 @@ theorem rational_map_close_values_holds : hErrorNonneg2 → NonarchPolyPerturbat
       simp only [nu]
       ring
 
-end TwoEmbeddingInterpolation.HasLocalProductExpansion
+end TwoEmbeddingInterpolation.Resultant3

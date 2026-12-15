@@ -12,7 +12,7 @@ namespace ArithmeticCore.E.InfiniteDepthScaling
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E.DegreeCompatible
 
 theorem mul_exp_le_inv_sqrt {J t k x : ℝ} (hIndexJ : 1 ≤ J) (ht : 3 ≤ t) (hk : k ≤ t)
-    (hExp : Real.exp (-t) ≤ J⁻¹) (hx : x ≤ -t ^ 2) : k * Real.exp x ≤ J ^ (-1 / 2 : ℝ) := by
+    (hExpLe25 : Real.exp (-t) ≤ J⁻¹) (hx : x ≤ -t ^ 2) : k * Real.exp x ≤ J ^ (-1 / 2 : ℝ) := by
   have hJNonneg : 0 < J := by linarith
   have h1 : Real.exp x ≤ Real.exp (-t) * Real.exp (-t) * Real.exp (-t) := by
     rw [← Real.exp_add, ← Real.exp_add]
@@ -31,7 +31,7 @@ theorem mul_exp_le_inv_sqrt {J t k x : ℝ} (hIndexJ : 1 ≤ J) (ht : 3 ≤ t) (
   calc k * Real.exp x ≤ t * Real.exp x := mul_le_mul_of_nonneg_right hk (Real.exp_pos x).le
     _ ≤ t * (Real.exp (-t) * Real.exp (-t) * Real.exp (-t)) := mul_le_mul_of_nonneg_left h1 (by linarith)
     _ = (t * Real.exp (-t)) * (Real.exp (-t) * Real.exp (-t)) := by ring
-    _ ≤ 1 * (J⁻¹ * J⁻¹) := mul_le_mul h2 (mul_le_mul hExp hExp e0 hInvJNonneg) (by positivity) zero_le_one
+    _ ≤ 1 * (J⁻¹ * J⁻¹) := mul_le_mul h2 (mul_le_mul hExpLe25 hExpLe25 e0 hInvJNonneg) (by positivity) zero_le_one
     _ ≤ J⁻¹ := by nlinarith
     _ ≤ _ := h3
 
@@ -50,8 +50,8 @@ theorem height_neg_nat_le {J : ℝ} (hIndexJ : 9 ≤ J) (s : ℕ) (hs : (s : ℝ
   rw [h32]
   nlinarith
 
-theorem sq_mul_log_le {J t : ℝ} {k X : ℕ} (ht : 186 ≤ t) (hkBound5 : 1 ≤ k) (hk : (k : ℝ) ≤ t)
-    (hX : (X : ℝ) ≤ J ^ (1 / 10 : ℝ)) (hThirtyLe : t ^ 30 ≤ J ^ (1 / 10 : ℝ)) (hExp : Real.exp (-t) ≤ J⁻¹)
+theorem sq_mul_log_le {J t : ℝ} {k X : ℕ} (ht : 186 ≤ t) (hkPos7 : 1 ≤ k) (hk : (k : ℝ) ≤ t)
+    (hX : (X : ℝ) ≤ J ^ (1 / 10 : ℝ)) (hPowTLe : t ^ 30 ≤ J ^ (1 / 10 : ℝ)) (hExpLe25 : Real.exp (-t) ≤ J⁻¹)
     (hIndexJ : 1 ≤ J) : 186 * (X : ℝ) ^ 2 * Real.log (2 * k * X) ≤ J := by
   have hJNonneg : 0 < J := by linarith
   set w := J ^ (1 / 10 : ℝ) with hw
@@ -59,17 +59,17 @@ theorem sq_mul_log_le {J t : ℝ} {k X : ℕ} (ht : 186 ≤ t) (hkBound5 : 1 ≤
     rw [hw, ← Real.rpow_natCast, ← Real.rpow_mul hJNonneg.le]
     norm_num
   have hOneLeT4 : 1 ≤ t := by linarith
-  have hTSqLeW : t ^ 2 ≤ w := (pow_le_pow_right₀ hOneLeT4 (by norm_num)).trans hThirtyLe
+  have hTSqLeW : t ^ 2 ≤ w := (pow_le_pow_right₀ hOneLeT4 (by norm_num)).trans hPowTLe
   have hw1 : 1 ≤ w := (one_le_pow₀ hOneLeT4).trans hTSqLeW
   have hLogJLeT : Real.log J ≤ t := by
     rw [Real.log_le_iff_le_exp hJNonneg]
-    rw [Real.exp_neg] at hExp
-    exact (inv_le_inv₀ (Real.exp_pos t) hJNonneg).1 hExp
+    rw [Real.exp_neg] at hExpLe25
+    exact (inv_le_inv₀ (Real.exp_pos t) hJNonneg).1 hExpLe25
   rcases Nat.eq_zero_or_pos X with hXZero | hPos3
   · subst hXZero
     have e : (186 : ℝ) * ((0 : ℕ) : ℝ) ^ 2 * Real.log (2 * k * ((0 : ℕ) : ℝ)) = 0 := by simp
     linarith
-  have hOneLeK : (1 : ℝ) ≤ k := by exact_mod_cast hkBound5
+  have hOneLeK : (1 : ℝ) ≤ k := by exact_mod_cast hkPos7
   have hX1 : (1 : ℝ) ≤ X := by exact_mod_cast hPos3
   have hOneLeTwoKX : (1 : ℝ) ≤ 2 * k * X := by nlinarith
   have a1 : 2 * (k : ℝ) ≤ t * t := by nlinarith
@@ -129,7 +129,7 @@ theorem scale_estimates_of_preconditions : shiftedTransvectionReduction := by
   have hNF : WindowWeightTheory.TransvectionWittRepresentationBound := hScalingLaws.window_weight_conclusion
   have hExactConsequence : IsAdmissibleZeta.growthStatement := hScalingLaws.exact.hPowerLower2
   have hN := hNormAux S b C J t Q hpre
-  obtain ⟨hBInitialBound, hLambdaLower, -, htJ, hExp⟩ := hBControl S b C J t Q hpre
+  obtain ⟨hBInitialBound, hLambdaLower, -, htJ, hExpLe25⟩ := hBControl S b C J t Q hpre
   set K := frameValueContext S b J t Q with hK
   have hOneLeQ : (1 : ℝ) ≤ Q := by exact_mod_cast (le_trans (by norm_num) hpre.Q_lower_bound : 1 ≤ Q)
   have hQPowLeT : ∀ i, i ≤ 200 → (Q : ℝ) ^ i ≤ t := fun i hi => (pow_le_pow_right₀ hOneLeQ hi).trans hpre.t_lower_bound
@@ -161,15 +161,15 @@ theorem scale_estimates_of_preconditions : shiftedTransvectionReduction := by
   refine ⟨fun s => F.eval2 (-(s : ℤ), 1), fun s hs => ?_, fun s u G L a₀ hs hu hL => ?_⟩
   · have hπ : (K.k : ℝ) * Real.exp (z γ - z α) ≤ K.π := by
       have hZGammaAddSqLeZAlpha : z γ + t ^ 2 ≤ z α := hYConditions.importedHeightGapProof
-      exact mul_exp_le_inv_sqrt hJ1 (by linarith) hKkLeT hExp (by linarith)
+      exact mul_exp_le_inv_sqrt hJ1 (by linarith) hKkLeT hExpLe25 (by linarith)
     have hPairHeightLe : ht (-(s : ℤ), 1) ≤ J ^ (3 / 2 : ℝ) := height_neg_nat_le hNineLeJ s hs
     have hsum : ∑ x, (a x : ℝ) ≤ t ^ 3 :=
       hYConditions.sum.trans ((hQPowLeT 28 (by norm_num)).trans (le_self_pow₀ hOneLeT4 (by norm_num)))
     have hKkLeTNine : (K.k : ℝ) ≤ t ^ 9 := hKkLeT.trans (le_self_pow₀ hOneLeT4 (by norm_num))
     have hKkLeTTen : (K.k : ℝ) ≤ t ^ 10 := hKkLeT.trans (le_self_pow₀ hOneLeT4 (by norm_num))
     have hρ : (K.ρ₀ : ℝ) ≤ t ^ (b + 16) := Nat.floor_le (by positivity)
-    obtain ⟨-, hD, -, hrep⟩ := hNF F S b C J t a _ _ _ (-(s : ℤ), 1) hpre.num hpre.hundred_le_lam hpre.hNPos5 hYConditions.ne
-      hYConditions.hCoordFamily.1 hfin hYConditions.shifted_power_root_bound.2 hsum hYConditions.interleave2 ⟨hKPos, hKkLeTNine⟩ hKkLeTTen hρ hYConditions.hCardBound4.2 (hNegSuccPair s) hPairHeightLe
+    obtain ⟨-, hD, -, hrep⟩ := hNF F S b C J t a _ _ _ (-(s : ℤ), 1) hpre.num hpre.hundred_le_lam hpre.bitsBound hYConditions.ne
+      hYConditions.hCoordFamily.1 hfin hYConditions.shifted_power_root_bound.2 hsum hYConditions.isPairCompatible ⟨hKPos, hKkLeTNine⟩ hKkLeTTen hρ hYConditions.hCardBound4.2 (hNegSuccPair s) hPairHeightLe
     have fib := hFiberCondition F S (-(s : ℤ), 1) hfin (hNegSuccPair s)
     have h2 := hRepCondition S _ _ _ _ _ _ (K.k : ℝ≥0) hrep
     rw [smul_inv_smul₀ (by exact_mod_cast hKPos.ne' : (K.k : ℝ≥0) ≠ 0)] at h2
@@ -208,8 +208,8 @@ theorem scale_estimates_of_preconditions : shiftedTransvectionReduction := by
       have h1 : K.k * K.ρ₀ ≤ K.ρ := hN.nodes.2.1
       have h2 : (K.ρ : ℝ) ≤ J ^ (1 / 10 : ℝ) := Nat.floor_le (Real.rpow_nonneg (by linarith) _)
       exact (Nat.cast_le.2 h1).trans h2
-    have hThirtyLe : t ^ 30 ≤ J ^ (1 / 10 : ℝ) := (pow_le_pow_right₀ hOneLeT4 (by omega)).trans htJ
-    have htail := sq_mul_log_le (by linarith) hKPos hKkLeT hX hThirtyLe hExp hJ1
+    have hPowTLe : t ^ 30 ≤ J ^ (1 / 10 : ℝ) := (pow_le_pow_right₀ hOneLeT4 (by omega)).trans htJ
+    have htail := sq_mul_log_le (by linarith) hKPos hKkLeT hX hPowTLe hExpLe25 hJ1
     have hKJEqJ : K.J = J := rfl
     unfold IsAdmissibleZeta.DegreeBound3
     simp only [hz, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, hSumEqKRho, F.H_eq_map_weight, hKJEqJ]

@@ -30,7 +30,7 @@ end PolynomialEvalHeightBound2
 open PolynomialEvalHeightBound2 in
 theorem logHeight_aeval_rat_le : PolynomialEvalHeightBound2 := by
   intro γ _ g P y hP
-  obtain ⟨hdeg, hsum⟩ := hP
+  obtain ⟨hPProp, hsum⟩ := hP
   set n : γ → ℤ := fun k => (y k).num
   set d : γ → ℕ := fun k => (y k).den
   set H : γ → ℝ := fun k => mulHeight₁ (y k)
@@ -40,13 +40,13 @@ theorem logHeight_aeval_rat_le : PolynomialEvalHeightBound2 := by
   have hn : ∀ k, |(n k : ℝ)| ≤ H k := fun k => by
     rw [hH]; simp [Nat.cast_natAbs, Int.cast_abs]
   have hd : ∀ k, (d k : ℝ) ≤ H k := fun k => by rw [hH]; exact le_max_right _ _
-  have hdPos : ∀ k, 0 < d k := fun k => (y k).den_pos
+  have hDenPos : ∀ k, 0 < d k := fun k => (y k).den_pos
   have hle : ∀ a ∈ P.support, ∀ k, a k ≤ g := fun a ha k =>
-    ((Finsupp.le_degree k a).trans (le_totalDegree ha)).trans hdeg
+    ((Finsupp.le_degree k a).trans (le_totalDegree ha)).trans hPProp
   set D : ℕ := ∏ k, d k ^ g
-  have hD : 0 < D := Finset.prod_pos fun k _ => pow_pos (hdPos k) g
+  have hD : 0 < D := Finset.prod_pos fun k _ => pow_pos (hDenPos k) g
   set N : ℤ := ∑ a ∈ P.support, P.coeff a * ∏ k, n k ^ a k * (d k : ℤ) ^ (g - a k)
-  have hVal2 : aeval y P = (N : ℚ) / D := by
+  have hEvalEq : aeval y P = (N : ℚ) / D := by
     have hy : ∀ k, y k = (n k : ℚ) / d k := fun k => (Rat.num_div_den (y k)).symm
     rw [aeval_def, eval₂_eq']
     simp only [N, D]
@@ -56,13 +56,13 @@ theorem logHeight_aeval_rat_le : PolynomialEvalHeightBound2 := by
     rw [mul_div_assoc, ← Finset.prod_div_distrib, algebraMap_int_eq, eq_intCast]
     congr 1
     refine Finset.prod_congr rfl fun k _ => ?_
-    have hdk : (d k : ℚ) ≠ 0 := by exact_mod_cast (hdPos k).ne'
+    have hdk : (d k : ℚ) ≠ 0 := by exact_mod_cast (hDenPos k).ne'
     obtain ⟨e, he⟩ : ∃ e, g = a k + e := ⟨g - a k, by have := hle a ha k; omega⟩
     rw [hy k, show g - a k = e by omega, he, pow_add]
     field_simp
     rw [← mul_pow, div_mul_cancel₀ _ hdk]
-  have hEvalBound7 : 0 ≤ ∏ k, H k ^ g := Finset.prod_nonneg fun k _ => pow_nonneg (zero_le_one.trans (hOneLeH k)) g
-  have hNLeMul : (N.natAbs : ℝ) ≤ 2 ^ g * ∏ k, H k ^ g := by
+  have hProdNonneg : 0 ≤ ∏ k, H k ^ g := Finset.prod_nonneg fun k _ => pow_nonneg (zero_le_one.trans (hOneLeH k)) g
+  have hNumLe : (N.natAbs : ℝ) ≤ 2 ^ g * ∏ k, H k ^ g := by
     rw [Nat.cast_natAbs]
     simp only [N]
     push_cast
@@ -82,20 +82,20 @@ theorem logHeight_aeval_rat_le : PolynomialEvalHeightBound2 := by
       _ = (∑ a ∈ P.support, ((P.coeff a).natAbs : ℝ)) * ∏ k, H k ^ g := by
           rw [Finset.sum_mul]; simp [Nat.cast_natAbs]
       _ ≤ 2 ^ g * ∏ k, H k ^ g := by
-          refine mul_le_mul_of_nonneg_right ?_ hEvalBound7
+          refine mul_le_mul_of_nonneg_right ?_ hProdNonneg
           exact_mod_cast hsum
-  have hDBound2 : (D : ℝ) ≤ 2 ^ g * ∏ k, H k ^ g := by
+  have hDenLe : (D : ℝ) ≤ 2 ^ g * ∏ k, H k ^ g := by
     have h1 : (D : ℝ) ≤ ∏ k, H k ^ g := by
       simp only [D]
       push_cast
       exact Finset.prod_le_prod₀ (fun k _ => by positivity) fun k _ => pow_le_pow_left₀ (by positivity) (hd k) g
     calc (D : ℝ) ≤ 1 * ∏ k, H k ^ g := by rw [one_mul]; exact h1
-      _ ≤ 2 ^ g * ∏ k, H k ^ g := mul_le_mul_of_nonneg_right (one_le_pow₀ (by norm_num)) hEvalBound7
-  have hMainBound : mulHeight₁ (aeval y P) ≤ 2 ^ g * ∏ k, H k ^ g := by
-    rw [hVal2]; exact (mulHeight_div_int_le_max N D hD).trans (max_le hNLeMul hDBound2)
+      _ ≤ 2 ^ g * ∏ k, H k ^ g := mul_le_mul_of_nonneg_right (one_le_pow₀ (by norm_num)) hProdNonneg
+  have hHeightLe : mulHeight₁ (aeval y P) ≤ 2 ^ g * ∏ k, H k ^ g := by
+    rw [hEvalEq]; exact (mulHeight_div_int_le_max N D hD).trans (max_le hNumLe hDenLe)
   have hpos : ∀ k, 0 < H k := fun k => mulHeight₁_pos _
   calc logHeight₁ (aeval y P) ≤ Real.log (2 ^ g * ∏ k, H k ^ g) :=
-        Real.log_le_log (mulHeight₁_pos _) hMainBound
+        Real.log_le_log (mulHeight₁_pos _) hHeightLe
     _ = g * Real.log 2 + g * ∑ k, logHeight₁ (y k) := by
         rw [Real.log_mul (by positivity) (by positivity), Real.log_pow,
           Real.log_prod (fun k _ => by positivity), Finset.mul_sum]

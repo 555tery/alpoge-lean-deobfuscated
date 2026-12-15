@@ -6,7 +6,7 @@ establishing nonnegativity of the discriminant and coefficient size contribution
 import P.Arithmetic.C.CoordinateDualTowerPrerequisites
 
 namespace ArithmeticCore.ExtendedVars.ExplicitInequalities2.BinaryFormBounds.CoordDual
-open ArithmeticCore.SquarefreeHomogeneousForm
+open ArithmeticCore.Gadget
 
 namespace HeightMultiplierMonotonicity
 

@@ -54,17 +54,20 @@ end importedLogarithmicGeneralBound
 section delta5
 variable (p : ℕ) [Fact p.Prime]
 
-theorem twisted_derivative_C2 (b : ℕ) (q : BivariatePolynomial p) : twistedDerivative p b (Polynomial.C q) = Polynomial.C (MvPolynomial.pderiv 0 q) := by
+theorem twisted_derivative_C2 (b : ℕ) (q : BivariatePolynomial p) : twistedDerivative p b (Polynomial.C q) =
+    Polynomial.C (MvPolynomial.pderiv 0 q) := by
   simp [twistedDerivative, Polynomial.sum_C_index]
 
 theorem twisted_derivative_X2 (b : ℕ) :
-    twistedDerivative p b Polynomial.X = Polynomial.C (-(MvPolynomial.C (b : ResidueFieldClosure p) * MvPolynomial.X 1 ^ p * MvPolynomial.X 0 ^ (p - 1))) := by
+    twistedDerivative p b Polynomial.X = Polynomial.C (-(MvPolynomial.C (b : ResidueFieldClosure p) *
+        MvPolynomial.X 1 ^ p * MvPolynomial.X 0 ^ (p - 1))) := by
   simp [twistedDerivative, Polynomial.sum_X_index]
 
 def twistedDerivativeAddHom (hReduction29 : TwistedDerivativeLaws) (b : ℕ) : AuxiliaryPolynomial2 p →+ AuxiliaryPolynomial2 p :=
   AddMonoidHom.mk' (twistedDerivative p b) fun f g => (hReduction29 p 0 b 0 f g).2.2.2
 
-theorem twisted_derivative_isSplitGadget (hReduction29 : TwistedDerivativeLaws) (b : ℕ) : IsSplitGadget (twistedDerivativeAddHom p hReduction29 b) where
+theorem twisted_derivative_isSplitGadget (hReduction29 : TwistedDerivativeLaws) (b : ℕ) :
+    IsSplitGadget (twistedDerivativeAddHom p hReduction29 b) where
   mul f g := by
     change twistedDerivative p b (f * g) = f * twistedDerivative p b g + g * twistedDerivative p b f
     rw [(hReduction29 p 0 b 0 f g).2.2.1]
@@ -74,11 +77,13 @@ theorem twisted_derivative_isSplitGadget (hReduction29 : TwistedDerivativeLaws) 
 
 end delta5
 
-theorem twisted_wronskian_det_ne_zero (hPremise2 : TwistedDerivativePrimeIterate) (hReduction29 : TwistedDerivativeLaws) : TwistedDeterminantNonvanishing := by
+theorem twisted_wronskian_det_ne_zero (hPremise2 : TwistedDerivativePrimeIterate) (hReduction29 :
+    TwistedDerivativeLaws) : TwistedDeterminantNonvanishing := by
   intro p _ b T Q hNonneg6 hDistSwap hQ hT hTPow5
   subst hT
   haveI : CharP (ResidueFieldClosure p) p := charP_of_injective_algebraMap (algebraMap (ZMod p) (ResidueFieldClosure p)).injective p
-  haveI : CharP (BivariatePolynomial p) p := charP_of_injective_algebraMap (algebraMap (ResidueFieldClosure p) (BivariatePolynomial p)).injective p
+  haveI : CharP (BivariatePolynomial p) p := charP_of_injective_algebraMap (algebraMap (ResidueFieldClosure p)
+      (BivariatePolynomial p)).injective p
   have hb : (b : ResidueFieldClosure p) ≠ 0 := by
     rw [Ne, CharP.cast_eq_zero_iff (ResidueFieldClosure p) p]
     exact fun h => absurd (Nat.le_of_dvd hNonneg6 h) (not_le.2 hDistSwap)

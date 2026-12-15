@@ -20,7 +20,8 @@ theorem ext_blocks (h : ∀ a b, G.π a * f * G.π b = G.π a * g * G.π b) : f 
   G.ext_proj_mul fun a => G.ext_mul_proj (h a)
 
 theorem mul_eq_sum_proj_mul (s : Finset ℤ) (h : ∀ c ∉ s, f * G.π c * g = 0) : f * g = ∑ c ∈ s, f * G.π c * g := by
-  refine sub_eq_zero.1 (eq_zero_of_rank_bound_tendsto_zero G.rank_one_sub_sum_proj_tendsto_zero ((eventually_ge_atTop s).mono fun t ht => ?_))
+  refine sub_eq_zero.1 (eq_zero_of_rank_bound_tendsto_zero G.rank_one_sub_sum_proj_tendsto_zero
+      ((eventually_ge_atTop s).mono fun t ht => ?_))
   rw [Finset.sum_subset ht fun c _ => h c, ← Finset.sum_mul, ← Finset.mul_sum, ← sub_mul, ← mul_one_sub]
   exact (FiniteRankModel.rank_mul_le_both _ _).1.trans (FiniteRankModel.rank_mul_le_both _ _).2
 
@@ -30,7 +31,8 @@ theorem mul_eq_proj_mul_of_single (c : ℤ) (h : ∀ d ≠ c, f * G.π d * g = 0
 theorem mul_eq_zero_of_proj (h : ∀ d, f * G.π d * g = 0) : f * g = 0 := mul_eq_sum_proj_mul G ∅ fun d _ => h d
 
 theorem proj_mul_eq_zero_of_range_le {s : Set ℤ} (h : endoRange f ≤ endoRange (G.prob s)) {a : ℤ} (ha : a ∉ s) : G.π a * f = 0 := by
-  rw [← (endoRange_le_iff_mul_eq (G.setProj_idempotent s)).1 h, ← mul_assoc, IntegerGrading.prob, G.proj_mul_diagonal, Set.indicator_of_notMem ha, zero_smul,
+  rw [← (endoRange_le_iff_mul_eq (G.setProj_idempotent s)).1 h, ← mul_assoc, IntegerGrading.prob, G.proj_mul_diagonal,
+      Set.indicator_of_notMem ha, zero_smul,
     zero_mul]
 
 theorem proj_mul_eq_zero_of_lowerTail {c a : ℤ} (h : endoRange f ≤ G.lowerTail c) (ha : c ≤ a) : G.π a * f = 0 :=
@@ -41,7 +43,8 @@ theorem proj_mul_eq_zero_of_upperTail {c a : ℤ} (h : endoRange f ≤ G.upperTa
 
 theorem block_diag_mul_diag (φ ψ : ℤ → K) (f : M.toSubmoduleModel.endomorphismAlgebra) (a b : ℤ) :
     G.π a * (G.subst_computed_inputs φ * f * G.subst_computed_inputs ψ) * G.π b = (φ a * ψ b) • (G.π a * f * G.π b) := by
-  calc G.π a * (G.subst_computed_inputs φ * f * G.subst_computed_inputs ψ) * G.π b = G.π a * G.subst_computed_inputs φ * f * (G.subst_computed_inputs ψ * G.π b) := by noncomm_ring
+  calc G.π a * (G.subst_computed_inputs φ * f * G.subst_computed_inputs ψ) * G.π b =
+      G.π a * G.subst_computed_inputs φ * f * (G.subst_computed_inputs ψ * G.π b) := by noncomm_ring
     _ = _ := by rw [G.proj_mul_diagonal, G.diagonal_mul_proj, smul_mul_assoc, smul_mul_smul_comm]
 
 theorem stab_diagonal_upperTail (φ : ℤ → K) (j : ℤ) : Stab (G.subst_computed_inputs φ) (G.upperTail j) :=
@@ -55,10 +58,12 @@ theorem reverse_lowerTail (i : ℤ) : G.reverse2.lowerTail i = G.upperTail (-i) 
 
 theorem reverse_proj (i : ℤ) : G.reverse2.π (-i - 1) = G.π i := by simp [IntegerGrading.reverse2]
 
-theorem reverse_diagonal (φ : ℤ → K) : G.reverse2.subst_computed_inputs φ = G.subst_computed_inputs fun i => φ (-i - 1) := G.ext_mul_proj fun i => by
+theorem reverse_diagonal (φ : ℤ → K) : G.reverse2.subst_computed_inputs φ = G.subst_computed_inputs fun i =>
+    φ (-i - 1) := G.ext_mul_proj fun i => by
   rw [G.diagonal_mul_proj, ← reverse_proj, G.reverse2.diagonal_mul_proj]
 
-theorem dim_upperTail_sub_succ (i : ℤ) : FiniteRankModel.size2 (G.upperTail i) - FiniteRankModel.size2 (G.upperTail (i + 1)) = FiniteRankModel.size2 (endoRange (G.π i)) := by
+theorem dim_upperTail_sub_succ (i : ℤ) : FiniteRankModel.size2 (G.upperTail i) - FiniteRankModel.size2 (G.upperTail (i +
+    1)) = FiniteRankModel.size2 (endoRange (G.π i)) := by
   have := FiniteRankModel.rank_add_orthogonal_idempotents (G.idem i) (G.setProj_idempotent (Set.Ici (i + 1)))
     (proj_mul_eq_zero_of_range_le G le_rfl (by simp)) (by rw [G.setProj_mul_proj, ite_eq_right (by simp)])
   rw [← eq_add_of_sub_eq (G.setProj_Ici_sub_succ i)] at this
@@ -68,14 +73,16 @@ theorem exists_grading_with_upperTails {P : ℤ → M.Sub Unit} (anti : Antitone
     ∃ G' : IntegerGrading M, (∀ i, G'.upperTail i = P i) ∧ ∀ i, G'.lowerTail i = G.lowerTail i := by
   have hDimEq : ∀ i, FiniteRankModel.size2 (P i) = FiniteRankModel.size2 (G.upperTail i) := fun i => by
     linarith [FiniteRankModel.dim_add_eq_mass_of_isCompl (c i), FiniteRankModel.dim_add_eq_mass_of_isCompl (G.isCompl_step_of_no_atom i)]
-  refine IntegerGrading.exists_grading_of_compl_tails anti G.lowerTail_monotone c ?_ ?_ (by simpa only [hDimEq, dim_upperTail_sub_succ] using G.sq)
+  refine IntegerGrading.exists_grading_of_compl_tails anti G.lowerTail_monotone c ?_ ?_ (by simpa only [hDimEq,
+      dim_upperTail_sub_succ] using G.sq)
   · have lim := CompleteValuedLattice.tendsto_val_iSup (a := fun i => G.upperTail (-i)) fun i j h => G.upperTail_antitone (neg_le_neg h)
     rw [neg_surjective.iSup_comp G.upperTail, G.iSup_upperTail_eq_top] at lim
     exact FiniteRankModel.eq_of_le_of_dim_le le_top
       (le_of_tendsto' lim fun i => (hDimEq (-i)).ge.trans (FiniteRankModel.dim_mono (le_iSup P (-i))))
   · have lim := CompleteValuedLattice.tendsto_val_iInf G.upperTail_antitone
     rw [G.iInf_upperTail_eq_bot, CompleteValuedLattice.val_bot] at lim
-    exact CompleteValuedLattice.eq_bot_of_val_nonpos (ge_of_tendsto' lim fun i => (FiniteRankModel.dim_mono (iInf_le P i)).trans (hDimEq i).le)
+    exact CompleteValuedLattice.eq_bot_of_val_nonpos (ge_of_tendsto' lim fun i =>
+        (FiniteRankModel.dim_mono (iInf_le P i)).trans (hDimEq i).le)
 
 section Pair
 variable {G} {G' : IntegerGrading M} (h : ∀ i, G'.lowerTail i = G.lowerTail i)

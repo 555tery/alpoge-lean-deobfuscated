@@ -63,9 +63,11 @@ variable (T : FiltrationConfiguration M)
 
 def threeBranchMatrices (K : Type) [Field K] : Fin 3 → Matrix (Fin 2) (Fin 2) K := ![1, !![0, 1; 1, 0], !![1, -1; 0, 1]]
 
-theorem det_cycle_matrix_ne_zero (v : Fin 3) : (threeBranchMatrices K v).det ≠ 0 := by fin_cases v <;> simp [threeBranchMatrices, Matrix.det_fin_two]
+theorem det_cycle_matrix_ne_zero (v : Fin 3) : (threeBranchMatrices K v).det ≠
+    0 := by fin_cases v <;> simp [threeBranchMatrices, Matrix.det_fin_two]
 
-theorem chart_first_rows_pairwise_distinct : Pairwise fun v w => threeBranchMatrices K v 0 0 * threeBranchMatrices K w 0 1 ≠ threeBranchMatrices K v 0 1 * threeBranchMatrices K w 0 0 := by
+theorem chart_first_rows_pairwise_distinct : Pairwise fun v w => threeBranchMatrices K v 0 0 *
+    threeBranchMatrices K w 0 1 ≠ threeBranchMatrices K v 0 1 * threeBranchMatrices K w 0 0 := by
   intro v w h
   fin_cases v <;> fin_cases w <;> simp_all [threeBranchMatrices]
 
@@ -73,14 +75,16 @@ theorem isIntegerStep_three_point (v : Fin 3) : IsIntegerStep (![T.x₀, T.x', T
   fin_cases v
   exacts [T.hStepLeft2, T.boundedBy_dual, T.hStepRight]
 
-def exists_geometric_base_change : Data2 M 3 := ⟨threeBranchMatrices K, det_cycle_matrix_ne_zero, chart_first_rows_pairwise_distinct, ![T.x₀, T.x', T.x₁], fun _ => T.R, T.isIntegerStep_three_point⟩
+def exists_geometric_base_change : Data2 M 3 := ⟨threeBranchMatrices K, det_cycle_matrix_ne_zero,
+    chart_first_rows_pairwise_distinct, ![T.x₀, T.x', T.x₁], fun _ => T.R, T.isIntegerStep_three_point⟩
 def A (i : ℕ) : M.Sub Unit := T.x₀.step (T.R - i)
 def A' (i : ℕ) : M.Sub Unit := T.x'.step (T.R - i)
 def P (l : ℤ) : M.Sub Unit := T.x₁.step l
 
 theorem monotone_A : Monotone T.A := fun i j h => T.x₀.anti (by gcongr)
 theorem monotone_A_complement : Monotone T.A' := fun i j h => T.x'.anti (by gcongr)
-theorem totalRadius_eq_three_mul : T.exists_geometric_base_change.degree2 = 3 * T.R := by simp [Data2.degree2, exists_geometric_base_change]
+theorem totalRadius_eq_three_mul : T.exists_geometric_base_change.degree2 = 3 * T.R := by simp [Data2.degree2,
+    exists_geometric_base_change]
 
 theorem inf_eq_bot_of_le_twice_radius {e i : ℕ} (he : e ≤ 2 * T.R) (hi : i < e) : T.A i ⊓ T.A' (e - 1 - i) = ⊥ := by
   have h := (T.compl (T.R - i)).inf_eq_bot
@@ -107,7 +111,8 @@ theorem firstMoment_add_eq_zero : T.x₀.mean2 + T.x'.mean2 = 0 := by
       rw [← dim_sup_add_dim_inf, h.sup_eq_top, h.inf_eq_bot, dim_bot, add_zero, FiniteRankModel.mass2]
   linarith
 
-theorem symPow_swap_action_eq_rev (e : ℕ) (y : Fin e → M.W) (i : Fin e) : act2 M.W (symPowMatrix (threeBranchMatrices K 1) e) y i = y i.rev := by
+theorem symPow_swap_action_eq_rev (e : ℕ) (y : Fin e → M.W) (i : Fin e) : act2 M.W (symPowMatrix
+    (threeBranchMatrices K 1) e) y i = y i.rev := by
   rw [arithmeticAction_apply, Finset.sum_eq_single i.rev (fun j _ hj => ?_) (by simp)]
   · have : e - 1 - (e - (i + 1)) = i := by have := i.2; omega
     simp [symPowMatrix, linearForm, threeBranchMatrices, this]
@@ -116,20 +121,24 @@ theorem symPow_swap_action_eq_rev (e : ℕ) (y : Fin e → M.W) (i : Fin e) : ac
 
 theorem binomialMatrix_mul_symPow_sub_one (e : ℕ) : binomialMatrix K e * symPowMatrix (threeBranchMatrices K 2) e = 1 := by
   ext j k
-  have bas : PolynomialAction.right_independent_of_basis_change (threeBranchMatrices K 2) e k = (X - C 1) ^ (k : ℕ) := by simp [PolynomialAction.right_independent_of_basis_change, linearForm, threeBranchMatrices, sub_eq_add_neg]
-  have h := PolynomialAction.sum_coeff_mul_eq_coeff_apply (taylor (1 : K)) (PolynomialAction.degree_transformed_monomial_lt (threeBranchMatrices K 2) k.2) j
+  have bas : PolynomialAction.right_independent_of_basis_change (threeBranchMatrices K 2) e k = (X - C 1) ^ (k :
+      ℕ) := by simp [PolynomialAction.right_independent_of_basis_change, linearForm, threeBranchMatrices, sub_eq_add_neg]
+  have h := PolynomialAction.sum_coeff_mul_eq_coeff_apply (taylor (1 : K))
+      (PolynomialAction.degree_transformed_monomial_lt (threeBranchMatrices K 2) k.2) j
   have hTaylorEq : taylor (1 : K) (PolynomialAction.right_independent_of_basis_change (threeBranchMatrices K 2) e k) = X ^ (k : ℕ) := by
     rw [bas, taylor_pow, map_sub, taylor_X, taylor_C, add_sub_cancel_right]
   simp only [hTaylorEq, taylor_X_pow, C_1, coeff_X_add_one_pow] at h
   refine h.trans ?_
   simp [coeff_X_pow, Matrix.one_apply, Fin.val_inj]
 
-theorem step_fiber_le_interpolation_bound (e : ℕ) : T.exists_geometric_base_change.product_le_sections e ≤ coefficientSpace T.A T.A' T.P e T.R := by
+theorem step_fiber_le_interpolation_bound (e : ℕ) : T.exists_geometric_base_change.product_le_sections e ≤
+    coefficientSpace T.A T.A' T.P e T.R := by
   intro f hf
   have mem : ∀ v, ∃ y : Fin e → M.W, (∀ j : Fin e, y j ∈ toSubmodule2 ((T.exists_geometric_base_change.z v).step (T.R - j))) ∧
       act2 M.W (symPowMatrix (threeBranchMatrices K v) e) y = f := fun v => by
     obtain ⟨y, hy, h⟩ := iInf_le (fun v => (productSub fun j : Fin e =>
-      (T.exists_geometric_base_change.z v).step (T.exists_geometric_base_change.R v - j)).map (symPowMatrix (T.exists_geometric_base_change.g v) e)) v hf
+      (T.exists_geometric_base_change.z v).step (T.exists_geometric_base_change.R v - j)).map (symPowMatrix
+          (T.exists_geometric_base_change.g v) e)) v hf
     exact ⟨y, (mem_sigmaTensor_iff _ _).1 hy, h⟩
   refine ⟨(mem_sigmaTensor_iff _ _).2 fun i => ⟨?_, ?_⟩, ?_⟩
   · obtain ⟨y, hy, rfl⟩ := mem 0
@@ -139,7 +148,8 @@ theorem step_fiber_le_interpolation_bound (e : ℕ) : T.exists_geometric_base_ch
     rw [symPow_swap_action_eq_rev, show e - 1 - i = i.rev by rw [Fin.val_rev]; omega]
     exact hy i.rev
   · obtain ⟨y, hy, rfl⟩ := mem 2
-    rw [SubmoduleModel.Sub.val_comap, SetLike.mem_coe, Submodule.mem_comap, arithmeticAction_comp_apply, binomialMatrix_mul_symPow_sub_one, arithmeticAction_one_apply]
+    rw [SubmoduleModel.Sub.val_comap, SetLike.mem_coe, Submodule.mem_comap, arithmeticAction_comp_apply,
+        binomialMatrix_mul_symPow_sub_one, arithmeticAction_one_apply]
     refine (mem_sigmaTensor_iff _ _).2 fun j => ?_
     rw [P, Int.cast_sub, Int.cast_natCast, Int.cast_natCast]
     exact hy j
@@ -148,7 +158,8 @@ def mapVector (s d : ℕ) : ℝ := size2 (T.P (T.R - s)) - size2 (Val T.A T.A' T
 
 theorem map_vector_nonneg (s d : ℕ) : 0 ≤ T.mapVector s d := sub_nonneg.2 (dim_mono (val_le_step _ _))
 
-def sectionDefect (e : ℕ) : ℝ := ∑ j ∈ Finset.range e, size2 (T.x₁.step ((3 * T.R : ℕ) - j)) - size2 (T.exists_geometric_base_change.product_le_sections e)
+def sectionDefect (e : ℕ) : ℝ := ∑ j ∈ Finset.range e, size2 (T.x₁.step ((3 * T.R : ℕ) - j)) -
+    size2 (T.exists_geometric_base_change.product_le_sections e)
 
 theorem sectionDefect_nonneg_of_le_twice_radius {e : ℕ} (he : e ≤ 2 * T.R) : 0 ≤ T.sectionDefect e := by
   have := dim_mono (T.step_fiber_le_interpolation_bound e)
@@ -179,7 +190,8 @@ theorem sum_step_dims_eq_moments {z : M.F} {ρ : ℕ} (hz : IsIntegerStep z ρ) 
   exact h
 
 theorem sum_sectionDefect_eq_norm_sq_sub_half {q : K × K} (hq : q ≠ 0) :
-    ∑ e ∈ Finset.range (2 * (3 * T.R)), T.sectionDefect (e + 1) = (norm2 T.x₁ ^ 2 - norm2 (T.exists_geometric_base_change.supportFiltration.eval2 q) ^ 2) / 2 := by
+    ∑ e ∈ Finset.range (2 * (3 * T.R)), T.sectionDefect (e + 1) = (norm2 T.x₁ ^ 2 -
+        norm2 (T.exists_geometric_base_change.supportFiltration.eval2 q) ^ 2) / 2 := by
   have h := T.exists_geometric_base_change.sum_dim_product_eq_norm_sq hq
   have hm : ∑ v, (T.exists_geometric_base_change.z v).mean2 = T.x₁.mean2 := by
     rw [Fin.sum_univ_three]
@@ -190,7 +202,8 @@ theorem sum_sectionDefect_eq_norm_sq_sub_half {q : K × K} (hq : q ≠ 0) :
   ring
 
 theorem exists_window_entry_le_norm_gap {q : K × K} (hq : q ≠ 0) {s₀ W : ℕ} (hW : 0 < W) (hT : s₀ + 2 * W ≤ 4 * T.R) :
-    ∃ a < W, ∃ u < W, (W : ℝ) ^ 2 * T.mapVector (s₀ + a) (u + 1) ≤ (norm2 T.x₁ ^ 2 - norm2 (T.exists_geometric_base_change.supportFiltration.eval2 q) ^ 2) / 2 := by
+    ∃ a < W, ∃ u < W, (W : ℝ) ^ 2 * T.mapVector (s₀ + a) (u + 1) ≤ (norm2 T.x₁ ^ 2 -
+        norm2 (T.exists_geometric_base_change.supportFiltration.eval2 q) ^ 2) / 2 := by
   refine exists_restriction T.map_vector_nonneg hW hT ?_
   rw [← T.sum_sectionDefect_eq_norm_sq_sub_half hq, show 2 * (3 * T.R) = 2 * T.R + 4 * T.R by ring, Finset.sum_range_add]
   refine le_add_of_nonneg_of_le (Finset.sum_nonneg fun e he => T.sectionDefect_nonneg_of_le_twice_radius (Finset.mem_range.1 he)) ?_

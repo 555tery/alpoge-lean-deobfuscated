@@ -83,11 +83,13 @@ theorem relative_log_height_nonneg {n : ℕ} (x : Fin n → K) : 0 ≤ relativeM
   mul_nonneg (Finset.prod_nonneg fun w _ => pow_nonneg (infinite_norm_nonneg w x) _)
     (finprod_nonneg fun v => finite_norm_nonneg v x)
 
-private theorem one_le_relative_log_height_cons_one {n : ℕ} (x : Fin n → K) : 1 ≤ relativeMultiplicativeHeight (Fin.cons 1 x : Fin (n + 1) → K) :=
+private theorem one_le_relative_log_height_cons_one {n : ℕ} (x : Fin n → K) : 1 ≤ relativeMultiplicativeHeight
+    (Fin.cons 1 x : Fin (n + 1) → K) :=
   one_le_mul_of_one_le_of_one_le (Finset.one_le_prod₀ fun w _ => one_le_pow₀ (one_le_infinite_norm_cons_one3 w x))
     (one_le_finprod fun v => one_le_finite_norm_cons_one3 v x)
 
-theorem relative_log_height_le_cons_one {n : ℕ} (x : Fin n → K) : relativeMultiplicativeHeight x ≤ relativeMultiplicativeHeight (Fin.cons 1 x : Fin (n + 1) → K) :=
+theorem relative_log_height_le_cons_one {n : ℕ} (x : Fin n → K) : relativeMultiplicativeHeight x ≤
+    relativeMultiplicativeHeight (Fin.cons 1 x : Fin (n + 1) → K) :=
   mul_le_mul
     (Finset.prod_le_prod₀ (fun w _ => pow_nonneg (infinite_norm_nonneg w x) _)
       fun w _ => pow_le_pow_left₀ (infinite_norm_nonneg w x) (infinite_norm_le_cons_one w x) _)

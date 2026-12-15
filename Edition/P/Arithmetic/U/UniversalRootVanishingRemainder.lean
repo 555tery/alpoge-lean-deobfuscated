@@ -32,12 +32,12 @@ theorem vanishing_iff_spec_mod_by_monic_zero (p : π → S) {W f : (MvPolynomial
     (∀ (K : Type) [Field K] [Algebra S K] (t : Fin s → K) (θ : K),
       evalCoeffPoly (algebraMap S K ∘ p) t θ W = 0 → evalCoeffPoly (algebraMap S K ∘ p) t θ f = 0) ↔
     (f ^ W.natDegree %ₘ W).map (spec p) = 0 := by
-  have hWAux : (W.map (spec p)).Monic := hW.map _
-  have hdeg : (W.map (spec (s := s) p)).natDegree = W.natDegree := hW.natDegree_map _
+  have hMapMonic : (W.map (spec p)).Monic := hW.map _
+  have hMapNatDegree : (W.map (spec (s := s) p)).natDegree = W.natDegree := hW.natDegree_map _
   constructor
   · intro hf
-    rw [map_modByMonic _ hW, Polynomial.map_pow, ← hdeg]
-    refine MonicRootVanishing.pow_mod_monic_eq_zero_of_vanishing hWAux fun K _ _ θ hθ => ?_
+    rw [map_modByMonic _ hW, Polynomial.map_pow, ← hMapNatDegree]
+    refine MonicRootVanishing.pow_mod_monic_eq_zero_of_vanishing hMapMonic fun K _ _ θ hθ => ?_
     let _ : Algebra S K := ((algebraMap (MvPolynomial (Fin s) S) K).comp MvPolynomial.C).toAlgebra
     have h := hf K (fun i => algebraMap (MvPolynomial (Fin s) S) K (MvPolynomial.X i)) θ
     have e := eval_coeff_poly_eq_eval_map_spec p (algebraMap (MvPolynomial (Fin s) S) K) θ

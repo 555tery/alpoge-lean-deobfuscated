@@ -126,12 +126,12 @@ theorem exists_place_pole_bounded_derivations (pole : ArithmeticCore.V.LogJacobi
   obtain ⟨q, v, R', B, e, hq, hvRho, -, hR', hB, hBe, hBMem, hunit⟩ := pole L κ hfg s T hT ρ hRhoLeT
   have hinj : ∀ p : MvPolynomial (Fin s) κ, aeval T p = 0 → p = 0 := fun p h =>
     hT.1 (h.trans (map_zero _).symm)
-  have hNonzero : ∀ b : MvPolynomial (Fin s) κ, ¬ q ∣ b → aeval T b ≠ 0 := fun b hb h =>
+  have hNonDivNe : ∀ b : MvPolynomial (Fin s) κ, ¬ q ∣ b → aeval T b ≠ 0 := fun b hb h =>
     hb (by rw [hinj b h]; exact dvd_zero q)
   have hEval14 : ∀ p : MvPolynomial (Fin s) κ, aeval T p ∈ R' := fun p =>
     (hR' _).mpr ⟨p, 1, fun h => hq.not_isUnit (isUnit_of_dvd_one h), by rw [map_one, mul_one]⟩
   have hInvAux4 : ∀ b : MvPolynomial (Fin s) κ, ¬ q ∣ b → (aeval T b)⁻¹ ∈ R' := fun b hb =>
-    (hR' _).mpr ⟨1, b, hb, by rw [map_one, inv_mul_cancel₀ (hNonzero b hb)]⟩
+    (hR' _).mpr ⟨1, b, hb, by rw [map_one, inv_mul_cancel₀ (hNonDivNe b hb)]⟩
   have hRRestrict : R' ≤ B := fun r hr => (hB r).mpr (isIntegral_algebraMap (R := R') (A := L) (x := ⟨r, hr⟩))
   have hvAux3 : ∀ r ∈ R', v r ≤ 1 := fun r hr => hBMem r (hRRestrict hr)
   have hSubsetRPrime : ∀ y ∈ adjoinT, y ∈ R' := by
@@ -175,7 +175,7 @@ theorem exists_place_pole_bounded_derivations (pole : ArithmeticCore.V.LogJacobi
       have h1 := congrArg (fun y => d j y) hab
       simp only [Derivation.leibniz, smul_eq_mul] at h1
       have h2 : d j r = (d j (aeval T a) - r * d j (aeval T b)) * (aeval T b)⁻¹ := by
-        rw [eq_mul_inv_iff_mul_eq₀ (hNonzero b hb)]
+        rw [eq_mul_inv_iff_mul_eq₀ (hNonDivNe b hb)]
         linear_combination h1
       rw [h2, map_mul]
       refine mul_le_one' ((v.map_sub _ _).trans (max_le (hDeriv10 a) ?_)) (hvAux3 _ (hInvAux4 b hb))
@@ -209,6 +209,6 @@ theorem exists_place_pole_bounded_derivations (pole : ArithmeticCore.V.LogJacobi
   have hVal2 : aeval T (rename i.succAbove (map (algebraMap ℚ κ) P)) = aeval (T ∘ i.succAbove) P := by
     rw [aeval_rename, aeval_map_algebraMap]
   rw [← hVal2]
-  exact valuation_eq_one_of_inv_le_one v (hNonzero _ hdvd) (hvAux3 _ (hEval14 _)) (hvAux3 _ (hInvAux4 _ hdvd))
+  exact valuation_eq_one_of_inv_le_one v (hNonDivNe _ hdvd) (hvAux3 _ (hEval14 _)) (hvAux3 _ (hInvAux4 _ hdvd))
 
 end ArithmeticCore.Complete2.IdealSheafHeightBounds.DivisorialValuationReduction

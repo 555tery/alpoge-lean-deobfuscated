@@ -12,7 +12,7 @@ public import P.Vojta.W.WeightedMatrixDescentGrowth
 
 noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses
-open AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial Finset ArithmeticCore.UniformSelection.WittPolynomialInputs ArithmeticCore.V.QuotientClosure.QuantitativeMatrixDescent
+open AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial Finset ArithmeticCore.UniformSelection.SplitGadget ArithmeticCore.V.QuotientClosure.QuantitativeMatrixDescent
   ArithmeticCore.V.Vojta.TransferCertificate
 
 private theorem product_chain_weight_le_quartic (d a c : ℕ) (Γ : Fin d → ℕ) :

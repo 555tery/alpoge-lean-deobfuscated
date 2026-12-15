@@ -45,7 +45,8 @@ theorem IsLinearProduct.natDegree_le2 {q : K[X]} {m : ℕ} (h : IsLinearProduct 
   | one => simp
   | cons _ _ ih => exact natDegree_mul_le.trans ((add_le_add (natDegree_linear_le_one _ _) ih).trans_eq (add_comm _ _))
 
-theorem IsLinearProduct.mul {q q' : K[X]} {m m' : ℕ} (h : IsLinearProduct q m) (h' : IsLinearProduct q' m') : IsLinearProduct (q * q') (m' + m) := by
+theorem IsLinearProduct.mul {q q' : K[X]} {m m' : ℕ} (h : IsLinearProduct q m) (h' : IsLinearProduct q' m') :
+    IsLinearProduct (q * q') (m' + m) := by
   induction h with
   | one => simpa using h'
   | cons h₀ _ ih => exact mul_assoc _ _ q' ▸ ih.cons h₀
@@ -73,7 +74,8 @@ abbrev LinearProductIndex (K : Type) [Field K] := {x : K[X] × ℕ // IsLinearPr
 
 instance : Nonempty (LinearProductIndex K) := ⟨⟨(1, 0), .one⟩⟩
 
-def final_consequence (a : StructuralData M) (e : ℕ) (x : LinearProductIndex K) : M.Sub (Fin e) := (a (e + x.1.2)).comap2 (multMatrix x.1.1 e (e + x.1.2))
+def final_consequence (a : StructuralData M) (e : ℕ) (x : LinearProductIndex K) : M.Sub (Fin e) :=
+    (a (e + x.1.2)).comap2 (multMatrix x.1.1 e (e + x.1.2))
 
 theorem saturation_eq_iSup_comap (a : StructuralData M) (e : ℕ) : a.saturation2 e = ⨆ x, final_consequence a e x := by
   refine le_antisymm (iSup_le fun m => iSup₂_le fun l hl => le_iSup (final_consequence a e) ⟨(_, m), is_linear_product_finset_prod l hl⟩)

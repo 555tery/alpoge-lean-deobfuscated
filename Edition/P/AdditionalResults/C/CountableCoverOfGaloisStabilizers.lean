@@ -39,14 +39,14 @@ theorem exists_agreement_set_in_closed_cover {ι : Type} [Countable ι] (S₀ : 
     obtain ⟨S, hS⟩ := h₂ _ g g1 hComp10
     exact ⟨(⟨g, g1⟩, insert (z n).2 (x.2 ∪ S)), fun a ha => by simp [ha], by simp, g2,
       fun g' a b => hS g' a fun c hc => b c (by simp [hc])⟩
-  choose F f1 f2 hCombined3 hConstraint using st
+  choose F f1 f2 hAnalytic47 hConstraint using st
   let x : ℕ → {g : absoluteGaloisGroup M // ∀ z ∈ S₀, g.1 z = z} × Finset AlgNumbers :=
     Nat.rec (⟨1, fun _ _ => rfl⟩, ∅) F
   have mono : ∀ n, ∀ a ∈ (x n).2, ∀ m, n ≤ m → a ∈ (x m).2 ∧ (x m).1.1.1 a = (x n).1.1.1 a :=
     fun n a ha m l => by
       induction l with
       | refl => exact ⟨ha, rfl⟩
-      | step _ ih => exact ⟨f1 _ _ ih.1, (hCombined3 _ _ a ih.1).trans ih.2⟩
+      | step _ ih => exact ⟨f1 _ _ ih.1, (hAnalytic47 _ _ a ih.1).trans ih.2⟩
   choose G hG using fun a : AlgNumbers => show ∃ b, ∀ᶠ m in Filter.atTop, (x m).1.1.1 a = b by
     obtain ⟨n, hn⟩ := hz (i₀, a)
     exact ⟨_, Filter.eventually_atTop.2 ⟨n + 1, fun m l =>

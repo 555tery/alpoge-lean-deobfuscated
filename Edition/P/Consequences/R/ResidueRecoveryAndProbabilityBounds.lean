@@ -28,7 +28,8 @@ open scoped Classical
 
 variable {K : Type} [Field K] [NumberField K]
 
-private lemma coupling_is_probability {Ω γ : Type} (μ : FiniteDistribution Ω) (hμ : μ.IsProbability) (W : Ω → γ) : (μ.copyFiltration W).IsProbability := by
+private lemma coupling_is_probability {Ω γ : Type} (μ : FiniteDistribution Ω) (hμ : μ.IsProbability) (W : Ω →
+    γ) : (μ.copyFiltration W).IsProbability := by
   refine ⟨ResiduePredictionCopyBound.conditional_copy_weight_nonneg μ hμ W, ?_⟩
   have h := DistributionIdentities.coupling_fst_prob μ W hμ fun _ => True
   simp only [FiniteDistribution.hProb2, filter_true] at h
@@ -60,19 +61,23 @@ private lemma representative_mem_of_nonempty {X : Type} [Zero X] {s : Set X} (h 
   exact h.some_mem
 
 private def recoverRatioCoset (q : HeightOneSpectrum (𝓞 K)) (Δ : ℕ) (v : ℤ × Set K × Set K × Set K × Set K) : ℤ × Set K :=
-  (v.1, valuationResidueClass q (lift Δ + v.1) ((representativeOrZero v.2.2.1 - representativeOrZero v.2.1) / (representativeOrZero v.2.2.2.1 - representativeOrZero v.2.2.2.2)))
+  (v.1, valuationResidueClass q (lift Δ + v.1) ((representativeOrZero v.2.2.1 - representativeOrZero v.2.1) /
+      (representativeOrZero v.2.2.2.1 - representativeOrZero v.2.2.2.2)))
 
 private lemma recover_ratio_coset_eq {P : Finset (HeightOneSpectrum (𝓞 K))} {B C : Finset K} {σ : SumProductState K}
     (hZero7 : (0 : K) ∉ C) {q : HeightOneSpectrum (𝓞 K)} (hq : q ∈ P) {Δ : ℕ} (hΔ : 1 ≤ Δ) (m : K → ℤ)
     {x : (K × K × K) × (K × K × K)}
     (hx : x ∈ ((σ.extendedGroupLaw B C).copyFiltration fun ω => (ω.1 + ω.2.1, localBallFamily P σ.n ω.1)).supp)
     (hG : x.1.1 - x.2.1 ∉ valuationSubgroup q (σ.n q + 1)) :
-    recoverRatioCoset q Δ (importedProjectiveLevelBound q m Δ x.1.2.2, valuationResidueClass q (σ.n q + lift Δ + importedProjectiveLevelBound q m Δ x.1.2.2) (x.1.1 * x.1.2.2),
+    recoverRatioCoset q Δ (importedProjectiveLevelBound q m Δ x.1.2.2, valuationResidueClass q (σ.n q + lift Δ +
+        importedProjectiveLevelBound q m Δ x.1.2.2) (x.1.1 * x.1.2.2),
         valuationResidueClass q (σ.n q + lift Δ + importedProjectiveLevelBound q m Δ x.1.2.2) (x.2.1 * x.1.2.2),
         valuationResidueClass q (σ.n q + lift Δ) x.1.2.1, valuationResidueClass q (σ.n q + lift Δ) x.2.2.1) =
-      (importedProjectiveLevelBound q m Δ x.1.2.2, valuationResidueClass q (lift Δ + importedProjectiveLevelBound q m Δ x.1.2.2) x.1.2.2) := by
+      (importedProjectiveLevelBound q m Δ x.1.2.2, valuationResidueClass q (lift Δ +
+          importedProjectiveLevelBound q m Δ x.1.2.2) x.1.2.2) := by
   obtain ⟨⟨a, b, c⟩, ⟨a', b', c'⟩⟩ := x
-  simp only [FiniteDistribution.copyFiltration, SumProductState.extendedGroupLaw, FiniteDistribution.uniform2, mem_filter, mem_product, Prod.mk.injEq] at hx
+  simp only [FiniteDistribution.copyFiltration, SumProductState.extendedGroupLaw, FiniteDistribution.uniform2,
+      mem_filter, mem_product, Prod.mk.injEq] at hx
   obtain ⟨⟨⟨-, -, hc⟩, -⟩, hsum, hres⟩ := hx
   simp only at hG ⊢
   have hc0 : c ≠ 0 := fun h => hZero7 (h ▸ hc)
@@ -96,15 +101,20 @@ private lemma recover_ratio_coset_eq {P : Finset (HeightOneSpectrum (𝓞 K))} {
   have hY' := representative_mem_of_nonempty ⟨b', mem_own_coset q k b'⟩
   have hX := representative_mem_of_nonempty ⟨a * c, mem_own_coset q (k + e) (a * c)⟩
   have hX' := representative_mem_of_nonempty ⟨a' * c, mem_own_coset q (k + e) (a' * c)⟩
-  have ht₀ : (representativeOrZero (valuationResidueClass q k b) - representativeOrZero (valuationResidueClass q k b')) - (a' - a) ∈ valuationSubgroup q (σ.n q + lift Δ) := by
+  have ht₀ : (representativeOrZero (valuationResidueClass q k b) - representativeOrZero (valuationResidueClass q k b')) -
+      (a' - a) ∈ valuationSubgroup q (σ.n q + lift Δ) := by
     have h1 : (representativeOrZero (valuationResidueClass q k b) - representativeOrZero (valuationResidueClass q k b')) - (a' - a) =
-        (representativeOrZero (valuationResidueClass q k b) - b) - (representativeOrZero (valuationResidueClass q k b') - b') + ((a + b) - (a' + b')) := by ring
+        (representativeOrZero (valuationResidueClass q k b) - b) - (representativeOrZero (valuationResidueClass q k b') -
+            b') + ((a + b) - (a' + b')) := by ring
     rw [h1, hsum, sub_self, add_zero]
     exact (valuationSubgroup q k).sub_mem hY hY'
-  have hAux4 : (representativeOrZero (valuationResidueClass q (k + e) (a' * c)) - representativeOrZero (valuationResidueClass q (k + e) (a * c))) - (a' - a) * c ∈
+  have hAux4 : (representativeOrZero (valuationResidueClass q (k + e) (a' * c)) - representativeOrZero
+      (valuationResidueClass q (k + e) (a * c))) - (a' - a) * c ∈
       valuationSubgroup q (σ.n q + lift Δ + e) := by
-    have h1 : (representativeOrZero (valuationResidueClass q (k + e) (a' * c)) - representativeOrZero (valuationResidueClass q (k + e) (a * c))) - (a' - a) * c =
-        (representativeOrZero (valuationResidueClass q (k + e) (a' * c)) - a' * c) - (representativeOrZero (valuationResidueClass q (k + e) (a * c)) - a * c) := by ring
+    have h1 : (representativeOrZero (valuationResidueClass q (k + e) (a' * c)) - representativeOrZero
+        (valuationResidueClass q (k + e) (a * c))) - (a' - a) * c =
+        (representativeOrZero (valuationResidueClass q (k + e) (a' * c)) - a' * c) - (representativeOrZero
+            (valuationResidueClass q (k + e) (a * c)) - a * c) := by ring
     rw [h1]
     exact (valuationSubgroup q (k + e)).sub_mem hX' hX
   have hmem := quotient_approx_sub_mem q ht hn hlift hc0 he ht₀ hAux4
@@ -113,15 +123,18 @@ private lemma recover_ratio_coset_eq {P : Finset (HeightOneSpectrum (𝓞 K))} {
   have := (valuationSubgroup q (lift Δ + e)).neg_mem hmem
   rwa [neg_sub] at this
 
-private theorem probability_lower_bound_of_entropy (hE : EntropyBasics) (hC' : ConditionalGuessing) {ε κ auxConst boundConst : ℝ} (hκ : 0 < κ) {R₀ : ℕ}
+private theorem probability_lower_bound_of_entropy (hE : EntropyBasics) (hC' : ConditionalGuessing)
+    {ε κ auxConst boundConst : ℝ} (hκ : 0 < κ) {R₀ : ℕ}
     {P : Finset (HeightOneSpectrum (𝓞 K))} {A B C : Finset K} {σ : SumProductState K} (hB : B.Nonempty)
     (hC : C.Nonempty) (hZero7 : (0 : K) ∉ C) (hst : σ.IsStuck P A B C ε κ R₀) {q : HeightOneSpectrum (𝓞 K)}
     (hq : q ∈ P) {Δ : ℕ} (hΔ : 1 ≤ Δ) (m : K → ℤ)
     (h1 : κ < ((σ.extendedGroupLaw B C).copyFiltration fun ω => (ω.1 + ω.2.1, localBallFamily P σ.n ω.1)).hProb2
       fun p => p.1.1 - p.2.1 ∉ valuationSubgroup q (σ.n q + 1))
-    (hy : (σ.extendedGroupLaw B C).condEntropy (fun ω => valuationResidueClass q (σ.n q + lift Δ) ω.2.1) (fun ω => localBallFamily P σ.n ω.2.1) ≤ auxConst)
+    (hy : (σ.extendedGroupLaw B C).condEntropy (fun ω => valuationResidueClass q (σ.n q + lift Δ) ω.2.1) (fun ω =>
+        localBallFamily P σ.n ω.2.1) ≤ auxConst)
     (hξ : (σ.extendedGroupLaw B C).condEntropy
-      (fun ω => (importedProjectiveLevelBound q m Δ ω.2.2, valuationResidueClass q (σ.n q + lift Δ + importedProjectiveLevelBound q m Δ ω.2.2) (ω.1 * ω.2.2)))
+      (fun ω => (importedProjectiveLevelBound q m Δ ω.2.2, valuationResidueClass q (σ.n q + lift Δ +
+          importedProjectiveLevelBound q m Δ ω.2.2) (ω.1 * ω.2.2)))
       (fun ω => Quotient.mk σ.F (ω.1, ω.2.2)) ≤ boundConst) :
     (κ / 8 * Real.exp (-8 * (2 * auxConst + 2 * boundConst) / κ)) ^ 2 ≤ σ.nearPairMass B C q Δ R₀ := by
   have hμ := ResiduePredictionCopyBound.triple_law_is_probability2 hst.1.2.1 hB hC
@@ -336,7 +349,8 @@ theorem explicit_residue_probability_bound : ExplicitValuationClosenessBound := 
   have hK₁ : (0 : ℝ) < t := by exact_mod_cast Nat.pos_of_ne_zero htBound6
   have hκ₁ : (0 : ℝ) < 1 / t := by positivity
   set auxConst := 2 * Real.log 2 / (ε * ResiduePrediction.predictionFraction ε (1 / t) t) with hAuxConstNonneg2
-  set boundConst := RefinedProductEntropy.valuationEntropyBound t + (RefinedProductEntropy.valuationEntropyBound t + auxConst) / ε with hQuotientBound3
+  set boundConst := RefinedProductEntropy.valuationEntropyBound t + (RefinedProductEntropy.valuationEntropyBound t +
+      auxConst) / ε with hQuotientBound3
   have hqAux2 : q ∈ P := (mem_filter.1 hq).1
   have h1 := NearPairMassBound.TripleCopyResidueSeparation.triple_copy_disagreement_gt_kappa hA hB hC hst hqAux2
   obtain ⟨x₀, hx₀⟩ := ResiduePrediction.exists_refined_residue_predictor hE hC' hε hκ₁ hK₁ hB hC hZero7 hst hqAux2 hFourK
@@ -344,7 +358,8 @@ theorem explicit_residue_probability_bound : ExplicitValuationClosenessBound := 
     unfold ResiduePrediction.predictionFraction; positivity
   have hy := ResidueEntropyTransfer.residue_entropy_le_of_predictor hE hε hpos hB hC hst hqAux2 hFourK.1 x₀ hx₀
   have hξ := RefinedProductEntropy.refined_product_residue_entropy_le hE hε hK₁ hB hC hZero7 hst hqAux2 hFourK hy
-  exact (double_exp_le_probability_bound t ε κ hOneLe4 hRelation23).trans (probability_lower_bound_of_entropy hE hC' hκ hB hC hZero7 hst hqAux2 hFourK.1 m h1 hy hξ)
+  exact (double_exp_le_probability_bound t ε κ hOneLe4 hRelation23).trans (probability_lower_bound_of_entropy
+      hE hC' hκ hB hC hZero7 hst hqAux2 hFourK.1 m h1 hy hξ)
 
 
 end ArithmeticResults.SumProduct2.ExplicitConstantsForm2

@@ -43,7 +43,7 @@ theorem product_size_one (d b : ℕ) : ScaledSizeBound d b 0 (1 : (MvPolynomial 
   simp only [zero_mul]
   rw [coeff_one]
   split_ifs
-  · exact ArithmeticCore.ExceptionalCubicIntegralPointBound.ExplicitInequalities2.Sized2.ProductBoundFromSubmultiplicativity.bounded_one
+  · exact ArithmeticCore.Heights6.ExplicitInequalities2.Sized2.ProductBoundFromSubmultiplicativity.bounded_one
   · exact bounded_zero5 0
 
 theorem product_size_mul {d b k : ℕ} {X F : (MvPolynomial τ ℤ)[X]} (hX : ScaledSizeBound d b k X) (hF : Sized2 d b F) :
@@ -81,20 +81,20 @@ theorem sized_sum_int_smul {κ : Type} (s : Finset κ) (c : κ → ℤ) {e : ℕ
   refine ⟨(MvPolynomial.totalDegree_finsetSum _ _).trans (Finset.sup_le fun i hi => ?_), ?_⟩
   · rw [coeff_smul]
     exact (MvPolynomial.totalDegree_smul_le _ _).trans ((hT i hi).2 k |>.1.trans (Nat.le_add_right _ _))
-  · show ArithmeticCore.ExceptionalCubicIntegralPointBound.ExplicitInequalities2.Sized2.coeffAbsSum _ ≤ _
-    refine (ArithmeticCore.ExceptionalCubicIntegralPointBound.ExplicitInequalities2.Sized2.SubstitutionBoundFromSumProduct.coeffAbsSum_sum_le
-      ArithmeticCore.ExceptionalCubicIntegralPointBound.ExplicitInequalities2.Sized2.coeffAbsSum_add_subadditive s _).trans ?_
-    have hPointwise : ∀ i ∈ s, ArithmeticCore.ExceptionalCubicIntegralPointBound.ExplicitInequalities2.Sized2.coeffAbsSum ((c i • T i).coeff k) ≤ (c i).natAbs * 2 ^ b := by
+  · show ArithmeticCore.Heights6.ExplicitInequalities2.Sized2.coeffAbsSum _ ≤ _
+    refine (ArithmeticCore.Heights6.ExplicitInequalities2.Sized2.SubstitutionBoundFromSumProduct.coeffAbsSum_sum_le
+      ArithmeticCore.Heights6.ExplicitInequalities2.Sized2.coeffAbsSum_add_subadditive s _).trans ?_
+    have hCoeffLe14 : ∀ i ∈ s, ArithmeticCore.Heights6.ExplicitInequalities2.Sized2.coeffAbsSum ((c i • T i).coeff k) ≤ (c i).natAbs * 2 ^ b := by
       intro i hi
       rw [coeff_smul]
-      have h2 : ArithmeticCore.ExceptionalCubicIntegralPointBound.ExplicitInequalities2.Sized2.coeffAbsSum ((T i).coeff k) ≤ 2 ^ b := ((hT i hi).2 k).2
+      have h2 : ArithmeticCore.Heights6.ExplicitInequalities2.Sized2.coeffAbsSum ((T i).coeff k) ≤ 2 ^ b := ((hT i hi).2 k).2
       refine le_trans ?_ (Nat.mul_le_mul_left _ h2)
-      unfold ArithmeticCore.ExceptionalCubicIntegralPointBound.ExplicitInequalities2.Sized2.coeffAbsSum
+      unfold ArithmeticCore.Heights6.ExplicitInequalities2.Sized2.coeffAbsSum
       rw [Finset.mul_sum]
       refine (Finset.sum_le_sum_of_subset_of_nonneg (MvPolynomial.support_smul) (fun _ _ _ => Nat.zero_le _)).trans
         (Finset.sum_le_sum fun a _ => ?_)
       rw [MvPolynomial.coeff_smul, smul_eq_mul, Int.natAbs_mul]
-    calc _ ≤ ∑ i ∈ s, (c i).natAbs * 2 ^ b := Finset.sum_le_sum hPointwise
+    calc _ ≤ ∑ i ∈ s, (c i).natAbs * 2 ^ b := Finset.sum_le_sum hCoeffLe14
       _ = (∑ i ∈ s, (c i).natAbs) * 2 ^ b := by rw [Finset.sum_mul]
       _ ≤ 2 ^ e * 2 ^ b := Nat.mul_le_mul_right _ hc
       _ = 2 ^ (b + e) := by rw [← pow_add, add_comm]
@@ -103,7 +103,7 @@ theorem sized_homogenized_substitution {d b D : ℕ} (ρ : MvPolynomial ι ℤ) 
     (B : (MvPolynomial τ ℤ)[X]) (hA : ∀ l, Sized2 d b (A l)) (hB : Sized2 d b B) :
     Sized2 (D * d) (D * (b + D * d + 1) + D) (homogeneousSubstitution4 ρ A B D) := by
   classical
-  have hPointwise : ∀ m ∈ ρ.support, ScaledSizeBound d b D ((∏ l, A l ^ m l) * B ^ (D - ∑ l, m l)) := by
+  have hCoeffLe14 : ∀ m ∈ ρ.support, ScaledSizeBound d b D ((∏ l, A l ^ m l) * B ^ (D - ∑ l, m l)) := by
     intro m hm
     have hm' : ∑ l, m l ≤ D := by
       have h := MvPolynomial.le_totalDegree hm
@@ -111,7 +111,7 @@ theorem sized_homogenized_substitution {d b D : ℕ} (ρ : MvPolynomial ι ℤ) 
       exact h.trans hρ.1
     have := product_size_mul_pow (product_size_prod_pow A hA (fun l => m l) Finset.univ) hB (D - ∑ l, m l)
     rwa [Nat.add_sub_cancel' hm'] at this
-  have h := sized_sum_int_smul ρ.support (fun m => ρ.coeff m) (e := D) hρ.2 _ hPointwise
+  have h := sized_sum_int_smul ρ.support (fun m => ρ.coeff m) (e := D) hρ.2 _ hCoeffLe14
   exact sized_mono h le_rfl (by omega)
 
 end ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.PositivelyHomogeneous

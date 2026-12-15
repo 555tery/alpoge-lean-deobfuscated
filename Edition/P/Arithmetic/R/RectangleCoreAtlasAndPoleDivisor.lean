@@ -118,16 +118,16 @@ private theorem Core.base_section_order_bounds (h : Core x) (hc : σ.PlaneChartC
   rw [← WithZero.exp_nsmul, ← WithZero.exp_nsmul, ← WithZero.exp_nsmul, ← WithZero.exp_add, ← WithZero.exp_add,
     le_max_iff, WithZero.exp_le_exp, WithZero.exp_le_exp] at hv'
   simp only [nsmul_eq_mul, Nat.cast_ofNat] at hv'
-  have hW : differentialDivisor k ξ P = P.ord2 (derivWithRespectTo k P.u ξ) := differential_divisor_apply hsep P
+  have hW : differentialDivisor k ξ P = P.ord2 (derivativeWrt k P.u ξ) := differentialDivisor_apply hsep P
   have hUpperEstimate : ¬P.1 ξ ≤ 1 := fun hreg => by
-    have := (P.order_nonneg_iff_valuation_le_one2 _).2 (uniformizer_deriv_preserves_integral P hreg)
+    have := (P.order_nonneg_iff_valuation_le_one2 _).2 (valuation_derivative_le_one P hreg)
     omega
   have hWeight2 : ¬0 ≤ P.ord2 ξ := fun h0 => hUpperEstimate ((P.order_nonneg_iff_valuation_le_one2 ξ).1 h0)
-  have hdNonneg : derivWithRespectTo k P.u ξ ≠ 0 := fun h0 => by
+  have hdNonneg : derivativeWrt k P.u ξ ≠ 0 := fun h0 => by
     rw [h0] at hW
     simp only [Place2.ord2, map_zero, WithZero.log_zero, neg_zero] at hW
     omega
-  have hd := valuation_uniformizer_deriv_le P hξ
+  have hd := valuation_derivative_le P hξ
   rw [P.v_eq_sum_V hdNonneg, WithZero.exp_le_exp] at hd
   omega
 
@@ -154,7 +154,7 @@ theorem Core.realizes_atlas_of_plane_model (h : Core x) (hk : NonzeroNatCastsThr
   obtain ⟨-, hsep, -⟩ := hp.base_chart_properties
   have hdeg : ∀ c, (principalDivisorOfFunction k (σ.chartX3 ξ υ (equation2 x) (baseNumerator x) c))⁻.degree = σ.chartDegree2 := fun c => by
     rw [degree_pole_divisor_eq_finrank (hp.importedPlaneHeightTheorem c).transcendental, ← (hp.importedPlaneHeightTheorem c).natDegree_eq, hp.natDegree_eq c]
-  have hdx := (canonical_degree_and_dimension hsep).1
+  have hdx := (degree_and_dimension_differentialDivisor hsep).1
   have hg := σ.two_le
   have hGenusAux : genus2 k K = σ.g := by
     have h1 := hdeg σ.baseChart
@@ -172,13 +172,13 @@ theorem Core.realizes_atlas_of_plane_model (h : Core x) (hk : NonzeroNatCastsThr
         simp only [Nat.cast_ofNat, smul_eq_mul]
         omega
   exact
-    { genus_eq_sum_basis_degrees_sub_one := hGenusAux
+    { genusEq := hGenusAux
       natDegree_eq := hp.natDegree_eq
       chart2 := fun c =>
         { mem := h.chartTriple_mem_four_canonical hp c
           free := hVanish c
           transcendental := (hp.importedPlaneHeightTheorem c).transcendental
-          adjoin_eq_top2 := (hp.importedPlaneHeightTheorem c).adjoin_eq_top2
+          heightBound22 := (hp.importedPlaneHeightTheorem c).heightBound22
           importedPlaneHeightTheorem := hp.importedPlaneHeightTheorem c
           isDeg := by rw [hp.natDegree_eq c]; exact hp.isDeg c
           is_separating_parameter2 := hp.is_separating_parameter2 c }
@@ -186,7 +186,7 @@ theorem Core.realizes_atlas_of_plane_model (h : Core x) (hk : NonzeroNatCastsThr
       yEq := hp.yEq
       mem := h.sectionValue_mem_pluricanonicalSpace hp
       cover := h.base_chart_good_at_or hp
-      exists_bad_primes := (h.simple_poles_and_pole_divisor_eq hp).1
+      degreeEq2 := (h.simple_poles_and_pole_divisor_eq hp).1
       value := h.sectionValue_eq_chartSectionEval hp }
 
 theorem RealizesPlaneAtlas.section_values_linear_independent_and_span (h : RealizesPlaneAtlas x ξ υ) {α : Type} [Fintype α] [DecidableEq α] {d w : ℕ} {f : α → σ.coefficientSpace}
@@ -217,8 +217,8 @@ theorem RealizesPlaneAtlas.section_values_linear_independent_and_span (h : Reali
     rw [hf a] at hm
     exact hm
   have hg := σ.two_le
-  have hrank := pluricanonical_finrank hsep hw (h.genus_eq_sum_basis_degrees_sub_one ▸ hg)
-  rw [h.genus_eq_sum_basis_degrees_sub_one] at hrank
+  have hrank := finrank_pluricanonicalSpace hsep hw (h.genusEq ▸ hg)
+  rw [h.genusEq] at hrank
   have hfin : Module.finrank k (pluricanonicalSpace k ξ w) = Fintype.card α := by
     have hCardEstimate4 : ((Fintype.card α : ℕ) : ℤ) = (2 * (w : ℤ) - 1) * ((σ.g : ℤ) - 1) := by
       rw [hcard, Nat.cast_mul, Nat.cast_sub (by omega), Nat.cast_sub (by omega)]

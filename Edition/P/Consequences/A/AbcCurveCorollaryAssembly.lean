@@ -38,13 +38,13 @@ theorem primitive_radical_route_corollary (h : SecondPrimaryOfRadicalInputs) : N
 theorem invariant_bound_route_corollary (h : ThirdPrimaryOfInvariantInputs) : NaturalAbcImpliesThirdPrimary :=
   h abc_bound_implies_gcd_scaled_bound gcd_scaled_abc_implies_radical_bound minimal_model_common_scale_bound invariant_power_of_radical_power
 
-theorem invariant_route_first_corollary (hRepr2 : ThirdPrimaryOfInvariantInputs) (h : ThirdPrimaryImpliesAltAndFourth) :
+theorem invariant_route_first_corollary (hThird12 : ThirdPrimaryOfInvariantInputs) (h : ThirdPrimaryImpliesAltAndFourth) :
     NaturalAbcImpliesThirdPrimaryAlt :=
-  (h (invariant_bound_route_corollary hRepr2)).1
+  (h (invariant_bound_route_corollary hThird12)).1
 
-theorem invariant_route_second_corollary (hRepr2 : ThirdPrimaryOfInvariantInputs) (h : ThirdPrimaryImpliesAltAndFourth) :
+theorem invariant_route_second_corollary (hThird12 : ThirdPrimaryOfInvariantInputs) (h : ThirdPrimaryImpliesAltAndFourth) :
     NaturalAbcImpliesFourthPrimary :=
-  (h (invariant_bound_route_corollary hRepr2)).2
+  (h (invariant_bound_route_corollary hThird12)).2
 
 theorem explicit_faltings_corollary (h : FifthPrimaryOfFaltingsBound) : NaturalAbcImpliesFifthPrimary :=
   h explicit_abc_faltings_bound
@@ -53,9 +53,9 @@ theorem period_route_corollary (h : SixthPrimaryOfPeriodAndPowerBounds) : Natura
   h (real_period_lower_bound real_period_integrability real_lower_bound_of_integrability)
     (lattice_period_lower_bound2 even_eisenstein_recurrence period_lower_bound) invariant_power_bound_of_natural
 
-theorem divisibility_invariant_corollary (hDiv : ExplicitDivisorCountBound) (hRepr2 : ThirdPrimaryOfInvariantInputs)
+theorem divisibility_invariant_corollary (hDiv : ExplicitDivisorCountBound) (hThird12 : ThirdPrimaryOfInvariantInputs)
     (h : SeventhPrimaryOfDivisorAndThird) : NaturalAbcImpliesSeventhPrimary :=
-  h hDiv (invariant_bound_route_corollary hRepr2)
+  h hDiv (invariant_bound_route_corollary hThird12)
 
 theorem disc_j_height_corollary (h : SecondarySharpOfUniformInputs) : UniformAbcImpliesSecondarySharp :=
   h disc_j_height_bound_of_aux (local_bound_of_minimal_model_bound divAt_six_of_minimal_invariants) invariant_bounds_of_normalized_j
@@ -73,12 +73,12 @@ theorem pointwise_faltings_variant (h : GeneralisedSzpiroOfHeightComparisons) :
     SharpAbcImpliesGeneralisedSzpiro :=
   h pointwise_abc_curve_height_bound2 faltings_height_upper_comparison2
 
-theorem conductor_height_corollary (hSharp : SecondarySharpOfUniformInputs)
+theorem conductor_height_corollary (hInput45 : SecondarySharpOfUniformInputs)
     (h : SecondaryThirdOfSharpCompanion) : UniformAbcImpliesSecondaryThird :=
-  fun A hA ↦ h A (disc_j_height_corollary hSharp A hA).2
+  fun A hA ↦ h A (disc_j_height_corollary hInput45 A hA).2
 
-theorem density_route_corollary (hCases4 : ComplexPeriodUpperBound2) (hDensity : MinimalCurveBoundOfPeriodBounds)
+theorem density_route_corollary (hPeriod9 : ComplexPeriodUpperBound2) (hMinimalCurve : MinimalCurveBoundOfPeriodBounds)
     (h : NaturalInequalityOfMinimalCurveBound) : NaturalInequalityOfFifthPrimary :=
-  h (hDensity exists_minimal_triple_curve complex_period_lower_bound hCases4)
+  h (hMinimalCurve exists_minimal_triple_curve complex_period_lower_bound hPeriod9)
 
 end ArithmeticResults

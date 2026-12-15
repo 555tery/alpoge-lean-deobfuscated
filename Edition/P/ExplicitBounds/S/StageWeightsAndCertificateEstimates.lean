@@ -44,7 +44,8 @@ theorem partial_sum_recurrence_bound {r : ℕ → ℝ} {A B : ℝ} {s : ℕ} (hr
 section ImportedGeneralCase
 variable {ι V : Type} [Fintype ι] [DecidableEq ι] {p : ℕ} [Fact p.Prime] {dep : ι → ℕ}
 
-theorem eval_eq_zero_of_translated_modEq {y y' : ι → ℤ} {T : Finset ι} {x : ℝ} {F : CoordPolynomial (PrimeFieldClosure p) dep} (hx : 0 ≤ x)
+theorem eval_eq_zero_of_translated_modEq {y y' : ι → ℤ} {T : Finset ι} {x : ℝ} {F : CoordPolynomial
+    (PrimeFieldClosure p) dep} (hx : 0 ≤ x)
     (hCongr4 : ∀ l ∈ T, y l ≡ y' l [ZMOD (p : ℤ) ^ dep l])
     (hF : F ∈ translatedWeightAbove dep (PrimeFieldClosure p) (integerWittPoint p (PrimeFieldClosure p) y) (indicatorWeight2 T) x) :
     ev (PrimeFieldClosure p) dep (integerWittPoint p (PrimeFieldClosure p) y') F = 0 := by
@@ -52,7 +53,8 @@ theorem eval_eq_zero_of_translated_modEq {y y' : ι → ℤ} {T : Finset ι} {x 
       (by simpa [indexWeight] using hx)
   rwa [D_zero, Module.End.one_apply] at h
 
-theorem length_t_atoms_le_of_modEq {N e : ℝ} {k : ℕ} {y : V → ι → ℤ} {len : LatticeExpression (Constraint ι V) → LatticeExpression (Constraint ι V) → ℝ}
+theorem length_t_atoms_le_of_modEq {N e : ℝ} {k : ℕ} {y : V → ι → ℤ} {len : LatticeExpression (Constraint ι V) →
+    LatticeExpression (Constraint ι V) → ℝ}
     (additionLawsExistIff : AdmissibleLength p dep N e k y len) (hN : 0 ≤ N) {z w : V} {T T' : Finset ι} {a c : ℝ}
     (hT : T.Nonempty)
     (sub : T ⊆ T') (hc : a + 2 * e ≤ c) (hCongr4 : ∀ l ∈ T, y w l ≡ y z l [ZMOD (p : ℤ) ^ dep l]) :
@@ -189,7 +191,8 @@ theorem grid_extension_length_estimate (span : FiltrationTransfer) (hL : SizeCon
   have s0 : (0 : ℝ) ≤ s := Nat.cast_nonneg s
   obtain ⟨η, hη⟩ : ∃ η : ℝ, η = 1 / (Size2.sz k : ℕ) := ⟨_, rfl⟩
   have hEtaPos : 0 < η := hη ▸ one_div_pos.2 hSzPos
-  let S : Fin s → LatticeExpression (Constraint (PrimeDefects ι κ φ s) (PointBounds2 ι s (PrimeDefectBounds.tupleGridBound ι n s k))) := fun i =>
+  let S : Fin s → LatticeExpression (Constraint (PrimeDefects ι κ φ s) (PointBounds2 ι s
+      (PrimeDefectBounds.tupleGridBound ι n s k))) := fun i =>
     .atom (.t (.inr (.inl i)) (stageSlots κ i)
         (vertexWeight e (.inr (.inl i) : PointBounds2 ι s (PrimeDefectBounds.tupleGridBound ι n s k))))
   have top : ∀ i : Fin s, vertexWeight e (.inr (.inl i) :

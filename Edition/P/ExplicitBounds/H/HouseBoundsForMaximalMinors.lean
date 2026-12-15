@@ -67,11 +67,13 @@ theorem house_signed_maximal_minor_le {N : ℕ} (y : Fin (N - 1) → Fin N → F
 
 end Field
 
-theorem auxiliary_bound_imported_kappa27 (hMN : CofactorsProportionalToNormal) (hSeparating : HeightControlledByTwoCoords) (hP : TwoTermGcdReduction) :
+theorem auxiliary_bound_imported_kappa27 (hMN : CofactorsProportionalToNormal) (hSeparating :
+    HeightControlledByTwoCoords) (hP : TwoTermGcdReduction) :
     SignedMinorAuxiliaryExistence importedKappa27 := by
   intro N q d t u hN F _ _ hd B y hy J hJAux hBound ξ hξ hOrth hXiAux
   obtain ⟨hHeightSmul, -, -, -, hint, -, hHeightBound, -⟩ := height_and_frame_norm_properties
-  have hcoe : ∀ j, ((signedMaximalMinor y j : 𝓞 F) : F) = signedMaximalMinor (fun b i => ((y b i : 𝓞 F) : F)) j := coe_signed_maximal_minor y
+  have hcoe : ∀ j, ((signedMaximalMinor y j : 𝓞 F) : F) = signedMaximalMinor (fun b i => ((y b i : 𝓞 F) : F)) j :=
+      coe_signed_maximal_minor y
   obtain ⟨μ, hμ, hCoordScale⟩ := hMN N F hN (fun b i => ((y b i : 𝓞 F) : F)) hy ξ hξ hOrth
   obtain ⟨X, hX⟩ : ∃ X : Fin N → F, X = signedMaximalMinor (fun b i => ((y b i : 𝓞 F) : F)) := ⟨_, rfl⟩
   rw [← hX] at hCoordScale

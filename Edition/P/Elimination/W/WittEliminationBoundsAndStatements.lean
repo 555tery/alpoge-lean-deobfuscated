@@ -15,7 +15,8 @@ def gridBound (d n M : ℕ) : ℕ := (n - 1).factorial * (2 * n * d * M + 1) ^ n
 
 def auxiliaryEliminationBound (s m l : ℕ) : ℕ := certificateDegreeBound 2 m (2 * (8 * (m + 1) ^ 2 * (l + s)))
 
-def parameterEliminationBound (l : ℕ) : ℕ := auxiliaryEliminationBound (E.GrowthParameters.combinedOffset + 2) (E.GrowthParameters.basePowerFourBound l) l
+def parameterEliminationBound (l : ℕ) : ℕ := auxiliaryEliminationBound (E.GrowthParameters.combinedOffset + 2)
+    (E.GrowthParameters.basePowerFourBound l) l
 
 end ArithmeticCore.PolynomialElimination
 

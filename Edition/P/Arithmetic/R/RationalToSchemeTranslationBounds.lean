@@ -17,7 +17,7 @@ open coreReductionFromLocalInputs AuxiliaryTheory.CoordinateModels.WittPolynomia
 
 theorem scheme_bound_of_witt_reduction (hRepr2 : universalWittCertificateTransfer) {γ σ ν η ζ φ : Type} [Fintype σ] [Fintype ν] [Fintype η] [Fintype ζ] [Fintype φ]
     (𝒜 : MonicPolynomialData γ (σ ⊕ ν) η ζ φ) {δ n growthBound5 integerShift k hDecomp8 rowEquiv k' κ m J₀' Q' J₀ Q : ℕ} (hn : 0 < n) (hk : 0 < k) (hDense : 𝒜.W.natDegree ≤ δ)
-    (hAux32 : ∀ f i, (𝒜.hMemSet f i).natDegree ≤ δ) (hMemA : wittRepresentationReduction δ n growthBound5)
+    (hAux32 : ∀ f i, (𝒜.secondaryRate f i).natDegree ≤ δ) (hMemA : wittRepresentationReduction δ n growthBound5)
     {D' : Option φ → MvPolynomial (γ ⊕ (σ ⊕ ExtendedVariableIndex ν ζ φ δ)) ℤ} {M N : Option φ → ℕ}
     {b' : ∀ f, Fin (M f) → MvPolynomial (γ ⊕ (σ ⊕ ExtendedVariableIndex ν ζ φ δ)) ℤ}
     (hSmooth : ∀ f, LocalCertificate (universalFrameScheme 𝒜 δ f) (growthBound5 * integerShift) (k2 growthBound5 integerShift k) (D' f) (N f) (b' f))
@@ -26,7 +26,7 @@ theorem scheme_bound_of_witt_reduction (hRepr2 : universalWittCertificateTransfe
     (hS : ∀ (J : ℝ) (c : γ → ℤ), J₀ ≤ J → (∀ g, Q * integerLogHeight (c g) ≤ J) → SmallHeight k' Q' J (evalParameters c X (scaledDenominator D' N)) ∧
       (∀ f w, SmallHeight k' Q' J (evalParameters c X (scaledBlockCoefficients D' N M b' f w))) ∧ ∀ w, SmallHeight k' Q' J (evalParameters c X (scaledBaseCoefficients D' N M w)))
     (hApprox : rationalPointCriterion σ (ExtendedVariableIndex ν ζ φ δ) (CombinedCoefficientIndex σ φ M) (Option φ) n k' κ m J₀' Q') (hJ₀ : J₀' + 2 * k + 2 * Q' * rowEquiv + 1 ≤ J₀)
-    (hQ : 2 * Q' * rowEquiv + 1 ≤ Q) : UniformCountConsequences.schemeTranslationBoundAt 𝒜 δ n (δ * (δ + 1) ^ 4 * (growthBound5 + 1)) integerShift k κ m J₀ Q := by
+    (hQ : 2 * Q' * rowEquiv + 1 ≤ Q) : Height4.schemeTranslationBoundAt 𝒜 δ n (δ * (δ + 1) ^ 4 * (growthBound5 + 1)) integerShift k κ m J₀ Q := by
   classical
   let auxPoly3 : Option (Option φ) → CombinedCoefficientIndex σ φ M → MvPolynomial (γ ⊕ (σ ⊕ ExtendedVariableIndex ν ζ φ δ)) ℤ := fun o =>
     o.elim (scaledBlockCoefficients D' N M b' none) fun o' => o'.elim (scaledBaseCoefficients D' N M) fun g => scaledBlockCoefficients D' N M b' (some g)
@@ -163,14 +163,14 @@ theorem scheme_bound_of_witt_reduction (hRepr2 : universalWittCertificateTransfe
         simp
     rw [hfin]
     have hPointwise : ∀ q ∈ Ps, (normalizedValue2 (w q) q (𝒜.normalizedBe c t ϑ (cls q)) - 1 -
-        if 𝒜.badPrime (cls q) then ((δ * (δ + 1) ^ 4 * (growthBound5 + 1) : ℕ) : ℝ) * (integerShift + 1) else 0) * Real.log (q : ℕ) ≤
+        if 𝒜.isActive2 (cls q) then ((δ * (δ + 1) ^ 4 * (growthBound5 + 1) : ℕ) : ℝ) * (integerShift + 1) else 0) * Real.log (q : ℕ) ≤
         (padicValRat q (HasModel2 (cls q) (.inr (.inr 1))) : ℝ) * Real.log (q : ℕ) := by
       intro q hq
       refine mul_le_mul_of_nonneg_right ?_ (Real.log_natCast_nonneg _)
       have h1 := hValEq19 (cls q) q (Finset.mem_filter.2 ⟨hq, rfl⟩)
       refine le_trans ?_ h1
-      have : (conditionalDegreeBound δ (𝒜.badPrime (cls q)) : ℝ) * (((growthBound5 * integerShift : ℕ) : ℝ) + 1) ≤
-          if 𝒜.badPrime (cls q) then ((δ * (δ + 1) ^ 4 * (growthBound5 + 1) : ℕ) : ℝ) * (integerShift + 1) else 0 := by
+      have : (conditionalDegreeBound δ (𝒜.isActive2 (cls q)) : ℝ) * (((growthBound5 * integerShift : ℕ) : ℝ) + 1) ≤
+          if 𝒜.isActive2 (cls q) then ((δ * (δ + 1) ^ 4 * (growthBound5 + 1) : ℕ) : ℝ) * (integerShift + 1) else 0 := by
         unfold conditionalDegreeBound
         split_ifs
         · push_cast
@@ -221,7 +221,7 @@ theorem scheme_bound_of_witt_reduction (hRepr2 : universalWittCertificateTransfe
     exact ⟨Q₀, hQ0Spec, hQNonneg, mem_weight_at_most_of_le31 hKLe hQCondition, hWeightSpec4⟩
 
 theorem polynomial_bound_specialize_int {γ ι : Type} [Fintype γ] {F : MvPolynomial (γ ⊕ ι) ℤ} {s g Q T : ℕ} {J : ℝ} {c : γ → ℤ}
-    (hF : UniformCountConsequences.Bounded2 s F) (hγ : Fintype.card γ ≤ g) (hT : 2 * Q * s * (g + 1) ≤ T) (hIndexJ : T ≤ J)
+    (hF : Height4.Bounded2 s F) (hγ : Fintype.card γ ≤ g) (hT : 2 * Q * s * (g + 1) ≤ T) (hIndexJ : T ≤ J)
     (hc : ∀ x, T * integerLogHeight (c x) ≤ J) : SmallHeight s Q J (evalParameters c X F) := by
   refine ⟨(total_degree_specialize_le3 c F).trans hF.1, fun a => ?_⟩
   have relativeMass : ∀ x, 0 ≤ integerLogHeight (c x) := fun x => Real.log_nonneg (le_max_left _ _)
@@ -247,28 +247,28 @@ theorem polynomial_bound_specialize_int {γ ι : Type} [Fintype γ] {F : MvPolyn
   have h₄ : (0 : ℝ) ≤ Q * s * g := by positivity
   linarith [mul_le_mul_of_nonneg_left h₁ (Nat.cast_nonneg (α := ℝ) Q)]
 
-theorem bounded_X {ι : Type} (v : ι) : UniformCountConsequences.Bounded2 1 (X v : MvPolynomial ι ℤ) :=
-  ⟨(totalDegree_X v).le, (HeightDescent.coeff_l1_norm_monomial _ _).trans_le (by norm_num)⟩
+theorem bounded_X {ι : Type} (v : ι) : Height4.Bounded2 1 (X v : MvPolynomial ι ℤ) :=
+  ⟨(totalDegree_X v).le, (PolyNorms.coeff_l1_norm_monomial _ _).trans_le (by norm_num)⟩
 
-theorem bounded_rename_of_le {ι ι' : Type} (f : ι → ι') {g G : ℕ} (hG : g ≤ G) {P : MvPolynomial ι ℤ} (h : UniformCountConsequences.Bounded2 g P) :
-    UniformCountConsequences.Bounded2 G (rename f P) := by
+theorem bounded_rename_of_le {ι ι' : Type} (f : ι → ι') {g G : ℕ} (hG : g ≤ G) {P : MvPolynomial ι ℤ} (h : Height4.Bounded2 g P) :
+    Height4.Bounded2 G (rename f P) := by
   refine (intMvPolynomialFiltration ι').mono ⟨(totalDegree_rename_le f P).trans h.1, le_trans ?_ h.2⟩ hG
   conv_lhs => rw [P.as_sum, map_sum]
-  refine (HeightDescent.coeff_l1_norm_sum_le _ _).trans (Finset.sum_le_sum fun a _ => ?_)
-  rw [rename_monomial, HeightDescent.coeff_l1_norm_monomial]
+  refine (PolyNorms.coeff_l1_norm_sum_le _ _).trans (Finset.sum_le_sum fun a _ => ?_)
+  rw [rename_monomial, PolyNorms.coeff_l1_norm_monomial]
 
-theorem universal_frame_scheme_bounded {γ σ ν η ζ φ : Type} {𝒜 : MonicPolynomialData γ (σ ⊕ ν) η ζ φ} {δ g G : ℕ} (h : UniformCountConsequences.schemeDataBounded g 𝒜) (hδ : δ ≤ g)
+theorem universal_frame_scheme_bounded {γ σ ν η ζ φ : Type} {𝒜 : MonicPolynomialData γ (σ ⊕ ν) η ζ φ} {δ g G : ℕ} (h : Height4.schemeDataBounded g 𝒜) (hδ : δ ≤ g)
     (hG : g + 1 ≤ G) (f : Option φ) : (universalFrameScheme 𝒜 δ f).Bounded2 G := by
   obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ := h
-  have up : ∀ {q}, UniformCountConsequences.BoundedCoeffPoly g q → UniformCountConsequences.BoundedCoeffPoly G (q.map
+  have up : ∀ {q}, Height4.BoundedCoeffPoly g q → Height4.BoundedCoeffPoly G (q.map
       (rename (R := ℤ) (Sum.map (id : γ → γ) (to_combined_input (σ := σ) (ν := ν) (ζ := ζ) (φ := φ) (δ := δ)))).toRingHom) := fun hq =>
     ⟨Polynomial.natDegree_map_le.trans (hq.1.trans (by omega)), fun k => by
       rw [Polynomial.coeff_map]
       exact bounded_rename_of_le _ (by omega) (hq.2 k)⟩
-  have var : ∀ v, UniformCountConsequences.Bounded2 G (X v : MvPolynomial (γ ⊕ (σ ⊕ ExtendedVariableIndex ν ζ φ δ)) ℤ) := fun v =>
+  have var : ∀ v, Height4.Bounded2 G (X v : MvPolynomial (γ ⊕ (σ ⊕ ExtendedVariableIndex ν ζ φ δ)) ℤ) := fun v =>
     (intMvPolynomialFiltration _).mono (bounded_X v) (by omega)
   have new : ∀ v : Fin δ → γ ⊕ (σ ⊕ ExtendedVariableIndex ν ζ φ δ),
-      UniformCountConsequences.BoundedCoeffPoly G (∑ k : Fin δ, Polynomial.C (X (v k) : MvPolynomial _ ℤ) * Polynomial.X ^ (k : ℕ)) := fun v =>
+      Height4.BoundedCoeffPoly G (∑ k : Fin δ, Polynomial.C (X (v k) : MvPolynomial _ ℤ) * Polynomial.X ^ (k : ℕ)) := fun v =>
     ⟨Polynomial.natDegree_sum_le_of_forall_le _ _ fun k _ =>
       (Polynomial.natDegree_C_mul_X_pow_le _ _).trans (by omega), fun k => by
       rw [Polynomial.finset_sum_coeff]
@@ -294,7 +294,7 @@ variable {growthBound5 hDecomp8 rowEquiv ce}
 
 theorem rational_to_scheme_transfer (hRepr2 : universalWittCertificateTransfer) (hP : ∀ δ n, wittRepresentationReduction δ n (growthBound5 δ n)) (hMemA : ∀ δ n g, δ ≤ g → n ≤ g → growthBound5 δ n ≤ growthBound5 g g)
     (hF : uniformFinitePlaceValues hDecomp8) (hI : uniformArchimedeanValues rowEquiv) (hC : CertificateFamily ce) :
-    UniformCountConsequences.rationalToSchemeTransfer (schemeTransferCost growthBound5) (explicitSizeBound growthBound5 hDecomp8 rowEquiv ce) := by
+    Height4.rationalToSchemeTransfer (schemeTransferCost growthBound5) (explicitSizeBound growthBound5 hDecomp8 rowEquiv ce) := by
   classical
   intro ackermannBound2 dyadicThreshold hPAux2 δ n γ σ ν η ζ φ _ _ _ _ _ _ 𝒜 integerShift k g m hn hk hDense hAux32 hg hA
   have c1 := hMemA δ n g (by omega) (by omega)
@@ -302,7 +302,7 @@ theorem rational_to_scheme_transfer (hRepr2 : universalWittCertificateTransfer) 
   have finiteness_branch_of_auxiliary_results : k2 (growthBound5 δ n) integerShift k ≤ k2 (growthBound5 g g) g g := by
     unfold k2
     gcongr <;> omega
-  simp only [UniformCountConsequences.rescaledThreshold, Function.comp]
+  simp only [Height4.rescaledThreshold, Function.comp]
   obtain ⟨S, hS⟩ : ∃ S, S = explicitSizeBound growthBound5 hDecomp8 rowEquiv ce g := ⟨_, rfl⟩
   obtain ⟨K, hK⟩ : ∃ K, K = combinedLocalInputSize growthBound5 hDecomp8 rowEquiv ce g := ⟨_, rfl⟩
   obtain ⟨s, hs⟩ : ∃ s, s = certificateSpecializationSize growthBound5 ce g := ⟨_, rfl⟩
@@ -312,9 +312,9 @@ theorem rational_to_scheme_transfer (hRepr2 : universalWittCertificateTransfer) 
   rw [combinedLocalInputSize, ← hs, ← hG] at hK
   rw [certificateSpecializationSize, ← hG] at hs
   rw [frameSchemeInputSize] at hG
-  have poly : ∀ {q : Polynomial (MvPolynomial (γ ⊕ (σ ⊕ ν)) ℤ)}, UniformCountConsequences.BoundedCoeffPoly g q → UniformCountConsequences.BoundedCoeffPoly G q := fun h =>
+  have poly : ∀ {q : Polynomial (MvPolynomial (γ ⊕ (σ ⊕ ν)) ℤ)}, Height4.BoundedCoeffPoly g q → Height4.BoundedCoeffPoly G q := fun h =>
     ⟨h.1.trans (by omega), fun i => (intMvPolynomialFiltration _).mono (h.2 i) (by omega)⟩
-  have hA' : UniformCountConsequences.schemeDataBounded G 𝒜 := ⟨(intMvPolynomialFiltration _).mono hA.1 (by omega), poly hA.2.1, fun f => poly (hA.2.2.1 f),
+  have hA' : Height4.schemeDataBounded G 𝒜 := ⟨(intMvPolynomialFiltration _).mono hA.1 (by omega), poly hA.2.1, fun f => poly (hA.2.2.1 f),
     fun f i => poly (hA.2.2.2.1 f i), fun f i => poly (hA.2.2.2.2.1 f i), fun f i => poly (hA.2.2.2.2.2.1 f i),
     fun f i => poly (hA.2.2.2.2.2.2 f i)⟩
   choose D' M N b' hSmooth hM hN hD hb using fun f : Option φ => hC _ η ζ (universalFrameScheme 𝒜 δ f) (growthBound5 δ n * integerShift) (k2 (growthBound5 δ n) integerShift k) G

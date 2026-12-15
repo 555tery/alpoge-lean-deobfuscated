@@ -56,11 +56,11 @@ private theorem mem_support_of_mem_sub_point {D : Divisor3 k F} {P : Place2 k F}
   simp at this
   omega
 
-theorem exists_pole_sections_without_common_zero {x : F} (hx : isSeparatingParameter k x) {n : ℕ} (hn : 2 ≤ n)
+theorem exists_pole_sections_without_common_zero {x : F} (hx : IsSeparatingElement k x) {n : ℕ} (hn : 2 ≤ n)
     (hg : 2 ≤ genus2 k F) :
     ∃ s ∈ pluricanonicalSpace k x n, ∃ s' ∈ pluricanonicalSpace k x n, s ≠ 0 ∧ s' ≠ 0 ∧
       ∀ P : Place2 k F, P.ord2 s = -((n : ℤ) • differentialDivisor k x) P ∨ P.ord2 s' = -((n : ℤ) • differentialDivisor k x) P := by
-  have hW := differential_divisor_is_canonical hx
+  have hW := isCanonicalDivisor_differentialDivisor hx
   obtain ⟨hIndexWeightEq, -⟩ := hW.indexWeight
   set W := differentialDivisor k x
   set D : Divisor3 k F := (n : ℤ) • W with hD
@@ -101,11 +101,11 @@ theorem exists_pole_sections_without_common_zero {x : F} (hx : isSeparatingParam
     simpa [p] using hv'
   · exact Or.inl (valuation_eq_neg_of_not_mem_sub_point hs h)
 
-theorem span_mul_pole_spaces_eq {x : F} (hx : isSeparatingParameter k x) {n m : ℕ} (hn : 2 ≤ n) (hm : n + 2 ≤ m)
+theorem span_mul_pole_spaces_eq {x : F} (hx : IsSeparatingElement k x) {n m : ℕ} (hn : 2 ≤ n) (hm : n + 2 ≤ m)
     (hg : 2 ≤ genus2 k F) :
     Submodule.span k (Set.image2 (· * ·) (pluricanonicalSpace k x n : Set F) (pluricanonicalSpace k x m)) = pluricanonicalSpace k x (n + m) := by
   obtain ⟨s, hs, s', hs', hs0, hsPos, hVanish⟩ := exists_pole_sections_without_common_zero hx hn hg
-  have hW := differential_divisor_is_canonical hx
+  have hW := isCanonicalDivisor_differentialDivisor hx
   obtain ⟨hIndexWeightEq, -⟩ := hW.indexWeight
   set W := differentialDivisor k x
   have hsum : (m : ℤ) • W + (n : ℤ) • W = ((n + m : ℕ) : ℤ) • W := by

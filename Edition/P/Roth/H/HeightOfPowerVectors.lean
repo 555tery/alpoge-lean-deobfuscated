@@ -71,7 +71,8 @@ private theorem has_finite_mul_support_max_place_one [NumberField K] (α : K) :
   · exact (FinitePlace.hasFiniteMulSupport h0).max Function.hasFiniteMulSupport_one
 
 theorem relative_height_power_vector [NumberField K] (k : ℕ) (α : K) :
-    relativeMultiplicativeHeight (Fin.cons 1 (powerVector k α) : Fin (k + 1 + 1) → K) = relativeMultiplicativeHeight (Fin.cons 1 ![α] : Fin (1 + 1) → K) ^ k := by
+    relativeMultiplicativeHeight (Fin.cons 1 (powerVector k α) : Fin (k + 1 + 1) →
+        K) = relativeMultiplicativeHeight (Fin.cons 1 ![α] : Fin (1 + 1) → K) ^ k := by
   have hI : ∀ w : InfinitePlace K,
       infiniteNorm2 w (Fin.cons 1 (powerVector k α) : Fin (k + 1 + 1) → K) = max (w α) 1 ^ k := fun w =>
     iSup_cons_one_powers w k α (map_one w) (map_pow w α) (apply_nonneg w α)

@@ -38,13 +38,13 @@ theorem partialShift_eq_of_not_mem_support [DecidableEq 𝒜] {s : Set 𝒜} {f 
   simp [partialShift2, hfNeZero2 _ β hβ]
 
 theorem partialShift_insert [DecidableEq 𝒜] {s : Set 𝒜} {f : (𝒜 → ℤ) → 𝒜 → ℤ}
-    (hFrameEstimate : ∀ α, DependsOn (fun v => f v α) sᶜ) (hfNeZero2 : ∀ v, ∀ α ∉ s, f v α = 0)
+    (hDepends10 : ∀ α, DependsOn (fun v => f v α) sᶜ) (hfNeZero2 : ∀ v, ∀ α ∉ s, f v α = 0)
     (Z : 𝒜 → IntegerObservable) {a : 𝒜} {t : Finset 𝒜} (ha : a ∉ t) :
     partialShift2 f Z (insert a t) = Function.update (partialShift2 f Z t) a
       (fun ω => partialShift2 f Z t a ω + f (fun β => partialShift2 f Z t β ω) a) := by
   funext α ω
   have key : f (fun β => partialShift2 f Z t β ω) a = f (fun β => Z β ω) a :=
-    hFrameEstimate a fun β hβ => partialShift_eq_of_not_mem_support hfNeZero2 Z t ω hβ
+    hDepends10 a fun β hβ => partialShift_eq_of_not_mem_support hfNeZero2 Z t ω hβ
   by_cases h : α = a
   · subst h
     simp only [Function.update_self]
@@ -53,10 +53,10 @@ theorem partialShift_insert [DecidableEq 𝒜] {s : Set 𝒜} {f : (𝒜 → ℤ
   · simp [partialShift2, h]
 
 theorem dependsOn_compl_singleton {s : Set 𝒜} {f : (𝒜 → ℤ) → 𝒜 → ℤ}
-    (hFrameEstimate : ∀ α, DependsOn (fun v => f v α) sᶜ) (hfNeZero2 : ∀ v, ∀ α ∉ s, f v α = 0) (a : 𝒜) :
+    (hDepends10 : ∀ α, DependsOn (fun v => f v α) sᶜ) (hfNeZero2 : ∀ v, ∀ α ∉ s, f v α = 0) (a : 𝒜) :
     DependsOn (fun v => f v a) ({a}ᶜ : Set 𝒜) := by
   by_cases ha : a ∈ s
-  · refine (hFrameEstimate a).mono fun β hβ => ?_
+  · refine (hDepends10 a).mono fun β hβ => ?_
     rintro rfl
     exact hβ ha
   · intro v w _
@@ -65,7 +65,7 @@ theorem dependsOn_compl_singleton {s : Set 𝒜} {f : (𝒜 → ℤ) → 𝒜 �
 theorem profile_partialShift [Fintype 𝒜] [DecidableEq 𝒜] (hAdd : profileBoundedCoordinateShift) {Z : 𝒜 → IntegerObservable} {z : 𝒜 → ℝ} {x : ℝ}
     (hDataZ : JointLawApproximation Z z 0)
     {s : Set 𝒜} {f : (𝒜 → ℤ) → 𝒜 → ℤ}
-    (hFrameEstimate : ∀ α, DependsOn (fun v => f v α) sᶜ) (hfNeZero2 : ∀ v, ∀ α ∉ s, f v α = 0)
+    (hDepends10 : ∀ α, DependsOn (fun v => f v α) sᶜ) (hfNeZero2 : ∀ v, ∀ α ∉ s, f v α = 0)
     (hMeasurable2 : ∀ v : 𝒜 → ℤ, (∀ β, |(v β : ℝ)| ≤ Real.exp (z β)) →
       ∀ α, |(f v α : ℝ)| ≤ Real.exp (z α - x))
     (t : Finset 𝒜) : JointLawApproximation (partialShift2 f Z t) z (t.card * (2 * Real.exp (-x))) := by
@@ -73,8 +73,8 @@ theorem profile_partialShift [Fintype 𝒜] [DecidableEq 𝒜] (hAdd : profileBo
   | empty => simpa [partialShift_empty] using hDataZ
   | insert a t ha ih =>
     have h := hAdd (partialShift2 f Z t) z _ ih a (fun v => f v a)
-      (dependsOn_compl_singleton hFrameEstimate hfNeZero2 a) (Real.exp (z a - x)) fun v hWitness => hMeasurable2 v hWitness a
-    rw [← partialShift_insert hFrameEstimate hfNeZero2 Z ha] at h
+      (dependsOn_compl_singleton hDepends10 hfNeZero2 a) (Real.exp (z a - x)) fun v hWitness => hMeasurable2 v hWitness a
+    rw [← partialShift_insert hDepends10 hfNeZero2 Z ha] at h
     have e : 2 * Real.exp (z a - x) / Real.exp (z a) = 2 * Real.exp (-x) := by
       rw [mul_div_assoc, ← Real.exp_sub]
       congr 2
@@ -84,9 +84,9 @@ theorem profile_partialShift [Fintype 𝒜] [DecidableEq 𝒜] (hAdd : profileBo
     push_cast
     ring
 
-theorem nat_pow_le_exp_of_log_le {p : ℕ} (hp : 0 < p) {linearTerm : ℝ} (h : Real.log p ≤ linearTerm) (n : ℕ) :
-    ((p ^ n : ℕ) : ℝ) ≤ Real.exp (n * linearTerm) := by
-  have h1 : (p : ℝ) ≤ Real.exp linearTerm := (Real.log_le_iff_le_exp (by exact_mod_cast hp)).1 h
+theorem nat_pow_le_exp_of_log_le {p : ℕ} (hp : 0 < p) {logP2 : ℝ} (h : Real.log p ≤ logP2) (n : ℕ) :
+    ((p ^ n : ℕ) : ℝ) ≤ Real.exp (n * logP2) := by
+  have h1 : (p : ℝ) ≤ Real.exp logP2 := (Real.log_le_iff_le_exp (by exact_mod_cast hp)).1 h
   rw [Real.exp_nat_mul]
   push_cast
   exact pow_le_pow_left₀ (Nat.cast_nonneg _) h1 n
@@ -116,19 +116,19 @@ end CoordinateShiftProfileEstimates
 open CoordinateShiftProfileEstimates in
 theorem coordinate_shift_profile_estimates : CoordinateShiftProfileReduction := by
   obtain ⟨-, -, -, -, -, -, hAdd, -, -, -, -, -, -, -, hRule, hRuleNext, -, -, -, -, -, -, -, -, -, -, -,
-    -, -, hExistsInterp⟩ := ArithmeticCore.E.witt_coordinate_laws
+    -, -, hExtend8⟩ := ArithmeticCore.E.witt_coordinate_laws
   intro 𝒜 _ _ Z z x hDataZ
-  refine ⟨fun {A} {n} S hx => ?_, fun s f hFrameEstimate hfNeZero2 hMeasurable2 => ?_⟩
+  refine ⟨fun {A} {n} S hx => ?_, fun s f hDepends10 hfNeZero2 hMeasurable2 => ?_⟩
   · intro P hP
     have hp : 0 < (P.1 : ℕ) := P.1.2.pos
     have hR := hRule Z z 0 hDataZ (fun _ => (P.1 : ℕ) ^ n) fun _ => Nat.one_le_pow _ _ hp
-    have hR' : ControlData Z (fun _ => (P.1 : ℕ) ^ n) (2 * Fintype.card 𝒜 * Real.exp (n * S.linearTerm - x)) := by
+    have hR' : ControlData Z (fun _ => (P.1 : ℕ) ^ n) (2 * Fintype.card 𝒜 * Real.exp (n * S.logP2 - x)) := by
       unfold ControlData at hR ⊢
       refine hR.trans ?_
       rw [zero_add]
       exact sum_scaled_exp_ratio_le hx (nat_pow_le_exp_of_log_le hp (S.hP P hP).2 n)
     exact hRuleNext _ Z _ hDataZ.1 hR'
-  · obtain ⟨g, hg⟩ := hExistsInterp Z _ z 0 _ hDataZ (profile_partialShift hAdd hDataZ hFrameEstimate hfNeZero2 hMeasurable2 Finset.univ)
+  · obtain ⟨g, hg⟩ := hExtend8 Z _ z 0 _ hDataZ (profile_partialShift hAdd hDataZ hDepends10 hfNeZero2 hMeasurable2 Finset.univ)
     refine ⟨g, ?_⟩
     rw [partialShift_univ2] at hg
     unfold IsAdapted at hg ⊢
@@ -410,10 +410,10 @@ open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone N
 private theorem logHouse_sub_int_le (hF : LogNormAndHouseBounds) {F : Type} [Field F] [NumberField F]
     (s : 𝓞 F) {N : ℤ} {H : ℕ} (hN : |N| ≤ H) : logHouse (s - (N : 𝓞 F)) ≤ logHouse s + H + 1 := by
   obtain ⟨-, -, -, -, hneg, -, hint, -⟩ := hF (N : 𝓞 F) s
-  obtain ⟨-, -, -, hAdd2, -⟩ := hF s (-(N : 𝓞 F))
-  have hNReal : |(N : ℝ)| ≤ (H : ℝ) := by exact_mod_cast hN
+  obtain ⟨-, -, -, hNegProp, -⟩ := hF s (-(N : 𝓞 F))
+  have hAbsNLeH : |(N : ℝ)| ≤ (H : ℝ) := by exact_mod_cast hN
   have hExp : (H : ℝ) ≤ Real.exp H := by linarith [Real.add_one_le_exp (H : ℝ)]
-  have hN' := hint N H (Nat.cast_nonneg H) (hNReal.trans hExp)
+  have hN' := hint N H (Nat.cast_nonneg H) (hAbsNLeH.trans hExp)
   rw [sub_eq_add_neg]
   linarith
 
@@ -421,7 +421,7 @@ private theorem eq_of_zmod_eq_of_abs_le {p H : ℕ} {a b : ℤ} (hp : 2 * H < p)
     (hb : |b| ≤ H) (e : (a : ZMod p) = (b : ZMod p)) : a = b := by
   have hd : (p : ℤ) ∣ b - a := (ZMod.intCast_eq_intCast_iff_dvd_sub _ _ _).1 e
   obtain ⟨a1, a2⟩ := abs_le.1 ha
-  obtain ⟨b1, b2⟩ := abs_le.1 hb
+  obtain ⟨hLower, hUpper⟩ := abs_le.1 hb
   have hlt : |b - a| < (p : ℤ) := abs_lt.2 ⟨by omega, by omega⟩
   exact (Int.eq_of_sub_eq_zero (Int.eq_zero_of_abs_lt_dvd hd hlt)).symm
 
@@ -429,18 +429,18 @@ theorem bounded_integer_reduction_estimate : BoundedIntegerReduction := by
   intro hM hF A n S k R H N z C s X T hs hH hX hT
   have L := hM S
   obtain ⟨f, g, hfg, hg, hDistLe17⟩ := S.additionLawsExistIff.saturated_of_lift_base.red C
-  have hCast : (0 : ℝ) ≤ 2 * (k * R) := by positivity
+  have hTwoKRNonneg : (0 : ℝ) ≤ 2 * (k * R) := by positivity
   have hg' : logWeightedSumBound g (2 * (k * R) * X) :=
-    ⟨hg.1, fun t => (hg.2 t).trans (mul_le_mul_of_nonneg_left hX hCast)⟩
-  have m1 := L.of_bound2 hfg hg' S.etaPos
-  have hlog : ∀ v, logNorm2 (s - (N v : A.CoordPolynomial)) ≤ T := fun v =>
+    ⟨hg.1, fun t => (hg.2 t).trans (mul_le_mul_of_nonneg_left hX hTwoKRNonneg)⟩
+  have m1 := L.bound_of_rel hfg hg' S.inv_sq_pos
+  have hSizeLe : ∀ v, logNorm2 (s - (N v : A.CoordPolynomial)) ≤ T := fun v =>
     (hF (s - (N v : A.CoordPolynomial)) 0).2.1.trans ((logHouse_sub_int_le hF s (C.le v)).trans hT)
-  have rho_inv_mul_rho := L.all Finset.univ (2 * T) (fun v P => IsUnit (P.2 (s - (N v : A.CoordPolynomial))))
-    fun v _ => L.unit _ T (sub_ne_zero.2 (hs v)) (hlog v)
-  have hBound2_2 : S.ForMostGoodPrimes 0 fun P : A.pairConsistencyIndicator => Function.Injective fun v => (N v : ZMod P.1) :=
+  have hAll := L.all Finset.univ (2 * T) (fun v P => IsUnit (P.2 (s - (N v : A.CoordPolynomial))))
+    fun v _ => L.unit _ T (sub_ne_zero.2 (hs v)) (hSizeLe v)
+  have hInjMod : S.ForMostGoodPrimes 0 fun P : A.pairConsistencyIndicator => Function.Injective fun v => (N v : ZMod P.1) :=
     L.of_forall fun P hP v w e =>
       C.inj (eq_of_zmod_eq_of_abs_le (hH.trans_le (S.hP P hP).1) (C.le v) (C.le w) e)
-  refine L.mono (L.and (L.and hBound2_2 rho_inv_mul_rho) m1) ?_ ?_
+  refine L.mono (L.and (L.and hInjMod hAll) m1) ?_ ?_
   · simp only [Finset.card_univ, Fintype.card_fin]
     exact le_of_eq (by ring)
   · rintro P hP ⟨⟨hinj, hunit⟩, hfP⟩

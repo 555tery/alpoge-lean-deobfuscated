@@ -230,7 +230,7 @@ theorem model_properness_and_smoothness : ModelPropertiesOfAuxiliaryBounds := by
         rw [G.rightComp, spec]
         exact HasRingHomProperty.Spec_iff.mpr (hft _ (hfin _ hMem7))
       · change LocallyOfFiniteType (G.a ≫ G.t)
-        rw [G.entry_bound, spec]
+        rw [G.leftComp, spec]
         exact HasRingHomProperty.Spec_iff.mpr (hft _ (hfin _ hmem))
     have hCompact4 : CompactSpace G.X := by
       refine ⟨?_⟩
@@ -244,9 +244,9 @@ theorem model_properness_and_smoothness : ModelPropertiesOfAuxiliaryBounds := by
       rw [inv_inv, sup_comm] at hB
       have hx : S.i₁ default ∈ Set.range G.a ∪ Set.range G.b := by rw [G.cover]; trivial
       rcases hx with h | h
-      · exact ModelPropernessAndSmoothness.has_lift_of_mem_chart_range G.t φ φ⁻¹ (mul_inv_cancel₀ hφ) G.a G.b G.entry_bound G.rightComp
+      · exact ModelPropernessAndSmoothness.has_lift_of_mem_chart_range G.t φ φ⁻¹ (mul_inv_cancel₀ hφ) G.a G.b G.leftComp G.rightComp
           le_sup_left le_sup_right G.meet.w hA S h
-      · exact ModelPropernessAndSmoothness.has_lift_of_mem_chart_range G.t φ⁻¹ φ (inv_mul_cancel₀ hφ) G.b G.a G.rightComp G.entry_bound
+      · exact ModelPropernessAndSmoothness.has_lift_of_mem_chart_range G.t φ⁻¹ φ (inv_mul_cancel₀ hφ) G.b G.a G.rightComp G.leftComp
           le_sup_right le_sup_left G.meet.w.symm hB S h
     exact { toIsSeparated := hsep, toUniversallyClosed := huc, toLocallyOfFiniteType := hLocallyFiniteType6 }
   · refine IsZariskiLocalAtSource.of_openCover (P := @Smooth) 𝒰 (fun i => ?_)
@@ -255,7 +255,7 @@ theorem model_properness_and_smoothness : ModelPropertiesOfAuxiliaryBounds := by
       rw [G.rightComp, spec]
       exact HasRingHomProperty.Spec_iff.mpr (RingHom.smooth_algebraMap.mpr (hOff2 _ hMem7))
     · change Smooth (G.a ≫ G.t)
-      rw [G.entry_bound, spec]
+      rw [G.leftComp, spec]
       exact HasRingHomProperty.Spec_iff.mpr (RingHom.smooth_algebraMap.mpr (hOff2 _ hmem))
 
 end ArithmeticCore.SmoothCurveData

@@ -17,7 +17,7 @@ open Fintype (card)
 
 namespace ProjectiveTangentHeight
 
-theorem quotient_derivative_height_bound (hA3 : FinitePlaceRamificationDiscriminantBounds) {G G' : ℕ → ℕ} (hL : Lift G G') (hQ : QuotientHeightBound G)
+theorem quotient_derivative_height_bound (hSetup26 : FinitePlaceRamificationDiscriminantBounds) {G G' : ℕ → ℕ} (hL : Lift G G') (hQ : QuotientHeightBound G)
     (hT : SingleTangentLogSumBound G) {g : ℕ} {ι κ μ ν F : Type} [Fintype ι] [Fintype κ] [Fintype μ] [Fintype ν]
     [Field F] [NumberField F] (D : Data2 ι κ μ ν F) (hcard : card ι + card κ + card μ + card ν ≤ g)
     (hp : ∀ j k, (D.p j k).IsHomogeneous (D.e j) ∧ Bounded2 g (D.p j k))
@@ -110,7 +110,7 @@ theorem quotient_derivative_height_bound (hA3 : FinitePlaceRamificationDiscrimin
         exact h.trans hGLe3
   · intro b k hb hk size
     by_cases hNonzero : ∃ a, D.filtration V a ≠ 0
-    · obtain ⟨hS, a', b', hle⟩ := D.local_log_size_sum_bound hA3 hom (fun j k => (hp j k).1) V hV1 hrel hD hNonzero b k hb hk
+    · obtain ⟨hS, a', b', hle⟩ := D.local_log_size_sum_bound hSetup26 hom (fun j k => (hp j k).1) V hV1 hrel hD hNonzero b k hb hk
       refine ⟨hS, ?_⟩
       change ∑ w : InfinitePlace F, (w.mult : ℝ) * D.localLogSize V b k w.1 +
         ∑ᶠ w : FinitePlace F, D.localLogSize V b k w.1 ≤ _
@@ -168,8 +168,8 @@ end ProjectiveTangentHeight
 
 open ProjectiveTangentHeight in
 theorem projective_tangent_height_reduction : HeightTransferFromQuotientBound := by
-  intro hA3 G G' hL hQ hT g ι κ μ ν _ _ _ _ p e f n hcard hp hf F _ _ y hIndexWeightEq hy hD
+  intro hSetup26 G G' hL hQ hT g ι κ μ ν _ _ _ _ p e f n hcard hp hf F _ _ y hIndexWeightEq hy hD
   obtain ⟨b₀, hb₀⟩ : ∃ b, y b ≠ 0 := Function.ne_iff.mp hy
-  exact quotient_derivative_height_bound hA3 hL hQ hT ⟨p, e, f, n, y, b₀, hb₀⟩ hcard hp hf hIndexWeightEq hD
+  exact quotient_derivative_height_bound hSetup26 hL hQ hT ⟨p, e, f, n, y, b₀, hb₀⟩ hcard hp hf hIndexWeightEq hD
 
 end ArithmeticCore.TangentBounds

@@ -162,7 +162,8 @@ private lemma chord_slope_bounds (hWitness : IsNonarchimedean v) (hW : Integral 
     have e : B - 1 = W.a₁ * z₂ + W.a₃ * (w₁ + w₂) - W.a₂ * z₂ ^ 2 - W.a₄ * (z₂ * (w₁ + w₂)) -
         W.a₆ * (w₁ ^ 2 + w₁ * w₂ + w₂ ^ 2) := by rw [hB]; ring
     rw [e]
-    refine nonarch_sub_le2 hWitness (nonarch_sub_le2 hWitness (nonarch_sub_le2 hWitness (nonarch_add_le2 hWitness (mul_le_of_le_one_left2 h1 hr₂)
+    refine nonarch_sub_le2 hWitness (nonarch_sub_le2 hWitness (nonarch_sub_le2 hWitness (nonarch_add_le2 hWitness
+        (mul_le_of_le_one_left2 h1 hr₂)
       (mul_le_of_le_one_left2 h3 hws)) (mul_le_of_le_one_left2 h2 ?_)) (mul_le_of_le_one_left2 h4 ?_)) (mul_le_of_le_one_left2 h6 ?_)
     · rw [sq]; exact (map_mul_le_of_le hr₂ hr₂ hr0).trans hrSq
     · exact (map_mul_le_of_le hr₂ hws hr0).trans hrSq
@@ -176,7 +177,8 @@ private lemma chord_slope_bounds (hWitness : IsNonarchimedean v) (hW : Integral 
   have hvAux7 : v A ≤ r ^ 2 := by
     have hz : ∀ a b : K, v a ≤ r → v b ≤ r → v (a * b) ≤ r ^ 2 := fun a b ha hb => by
       rw [sq]; exact map_mul_le_of_le ha hb hr0
-    refine nonarch_sub_le2 hWitness (nonarch_sub_le2 hWitness (nonarch_sub_le2 hWitness (mul_le_of_le_one_left2 h1 (hwOneAux.trans r32)) ?_)
+    refine nonarch_sub_le2 hWitness (nonarch_sub_le2 hWitness (nonarch_sub_le2 hWitness (mul_le_of_le_one_left2 h1
+        (hwOneAux.trans r32)) ?_)
       (mul_le_of_le_one_left2 h2 ?_)) (mul_le_of_le_one_left2 h4 ?_)
     · refine nonarch_add_le2 hWitness (nonarch_add_le2 hWitness ?_ (hz _ _ hr₁ hr₂)) ?_
       · rw [sq]; exact hz _ _ hr₁ hr₁
@@ -288,7 +290,8 @@ private lemma tangent_intercept_bounds (hWitness : IsNonarchimedean v) (hW : Int
       rw [← hQ, eq_div_iff (mul_ne_zero hSignBound hdNonneg)]; field_simp
     have hWeightEq : v (2 * y + W.a₁ * x + W.a₃) ≤ v y := by
       have hFirstBound4 : v (2 : K) ≤ 1 := by simpa using natCast_le_one hWitness 2
-      exact nonarch_add_le2 hWitness (nonarch_add_le2 hWitness (mul_le_of_le_one_left2 hFirstBound4 le_rfl) (mul_le_of_le_one_left2 h1 hxy.le))
+      exact nonarch_add_le2 hWitness (nonarch_add_le2 hWitness (mul_le_of_le_one_left2 hFirstBound4 le_rfl)
+          (mul_le_of_le_one_left2 h1 hxy.le))
         (h3.trans hvy.le)
     rw [e, map_div₀, hQEval2]
     calc _ ≤ v y / v y ^ 2 := div_le_div_of_nonneg_right hWeightEq hValYSqPos.le
@@ -355,7 +358,8 @@ private lemma third_intersection_parameter_bounds (hWitness : IsNonarchimedean v
   have hcTwoBound3 : v c₂ ≤ r ^ 2 := by
     have hFirstBound4 : v (2 : K) ≤ 1 := by simpa using natCast_le_one hWitness 2
     have sampleDegrees : v (3 : K) ≤ 1 := by simpa using natCast_le_one hWitness 3
-    refine nonarch_sub_le2 hWitness (nonarch_add_le2 hWitness (nonarch_add_le2 hWitness (nonarch_sub_le2 hWitness ?_ (mul_le_of_le_one_left2 h2
+    refine nonarch_sub_le2 hWitness (nonarch_add_le2 hWitness (nonarch_add_le2 hWitness (nonarch_sub_le2 hWitness ?_
+        (mul_le_of_le_one_left2 h2
       (hm.trans r32))) (mul_le_of_le_one_left2 h3 (hlk 2 (by norm_num)))) (mul_le_of_le_one_left2 hFirstBound4
       (mul_le_of_le_one_left2 h4 hBetaAux22))) (mul_le_of_le_one_left2 sampleDegrees (mul_le_of_le_one_left2 h6 ?_))
     · rw [v.map_neg]; exact mul_le_of_le_one_left2 h1 hl
@@ -426,7 +430,8 @@ private lemma formalParameter_zero : formalParameter (0 : W.toAffine.Point) = 0 
 
 private lemma add_parameter_bounds (hWitness : IsNonarchimedean v) (hW : Integral v W) {r : ℝ} (hr : r < 1)
     {P Q : W.toAffine.Point} (hP : ReducesToInfinity v P) (hQ : ReducesToInfinity v Q) (hPBound : v (formalParameter P) ≤ r)
-    (hQReal : v (formalParameter Q) ≤ r) : ReducesToInfinity v (P + Q) ∧ v (formalParameter (P + Q) - formalParameter P - formalParameter Q) ≤ r ^ 2 := by
+    (hQReal : v (formalParameter Q) ≤ r) : ReducesToInfinity v (P + Q) ∧ v (formalParameter (P + Q) -
+        formalParameter P - formalParameter Q) ≤ r ^ 2 := by
   have hr0 : 0 ≤ r := (v.nonneg _).trans hPBound
   have hR5 : 0 ≤ r ^ 2 := by positivity
   rcases P with _ | ⟨x₁, y₁, h₁⟩

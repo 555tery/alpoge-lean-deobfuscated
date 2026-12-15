@@ -114,7 +114,7 @@ open NumberField Module ExpansionOfTensorValuationBound
 theorem tower_estimate_of_det_coordinates : ExpansionOfTensorValuationBound := by
   classical
   intro hAAux6 K K₁ _ _ _ _ _ s 𝒯 u
-  have := 𝒯.hAlgebraic2
+  have := 𝒯.logDeriv6
   obtain ⟨𝒮, G₀, n, hτ, S₀, hSZero, hMainBound⟩ := hAAux6 K₁ (𝒯.κ.map (IsScalarTower.toAlgHom ℚ K K₁)) s
     (algebraMap K K₁ ∘ 𝒯.T) 𝒯.D (transcendence_basis_algebraic_map 𝒯.κ 𝒯.T 𝒯.basis)
     ⟨fun a y hy => by

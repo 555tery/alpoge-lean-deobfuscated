@@ -116,7 +116,8 @@ theorem exists_integral_basis_pair_of_bounds : ∃ c : ℕ → ℕ → ℕ,
   have : FiniteDimensional F E := Module.Finite.of_basis (basisOfBounds h)
   have hm : finrank F E = m := by simpa using Module.finrank_eq_card_basis (basisOfBounds h)
   obtain ⟨b', lam, N₀, C, hmem, -, hN₀, hint, hnorm, hCoord, hNLe11, hUpperBound3⟩ :=
-    hc₀ F E (infinitePlaceNormsOfBounds h hAdd2 hSmulCompat) (restrictedLattice E Λ) (restricted_lattice_fg h) (span_restricted_lattice_eq_top h)
+    hc₀ F E (infinitePlaceNormsOfBounds h hAdd2 hSmulCompat) (restrictedLattice E Λ) (restricted_lattice_fg h)
+        (span_restricted_lattice_eq_top h)
   subst hm
   refine ⟨fun a => (b' a : K), lam, ⟨?_, ?_, fun a => hmem a, ?_, fun v a => hnorm a v, ?_⟩⟩
   · exact b'.linearIndependent.map' E.subtype (Submodule.ker_subtype E)

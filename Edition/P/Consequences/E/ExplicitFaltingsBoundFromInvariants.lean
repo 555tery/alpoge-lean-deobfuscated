@@ -37,8 +37,8 @@ private lemma faltings_height_le_log_size_div_twelve (hA : ComplexPeriodLowerBou
   have hDeltaNe6 : V.Δ ≠ 0 := by simpa [V, WeierstrassCurve.map_Δ] using hΔ
   have hLow4 := hA V hDeltaNe6
   have hpos : 0 < invariantSize V ^ (-(1 / 6 : ℝ)) := rpow_pos_of_pos hs _
-  have hlog := log_le_log hpos hLow4
-  rw [log_rpow hs] at hlog
+  have hLogLe58 := log_le_log hpos hLow4
+  rw [log_rpow hs] at hLogLe58
   unfold importedFaltingsHeightInt
   linarith
 
@@ -69,9 +69,9 @@ theorem explicit_faltings_of_invariant_bound : ExplicitFaltingsOfInvariantEstima
   have hPowMono3 : 0 < 36 * (curveWeightedRadical W : ℝ) := by positivity
   have hK0 : 0 < K := by linarith
   have hX : 0 < K * (36 * (curveWeightedRadical W : ℝ)) ^ (1 + ε) := mul_pos hK0 (rpow_pos_of_pos hPowMono3 _)
-  have hlog := log_le_log hs hM
+  have hLogLe58 := log_le_log hs hM
   rw [log_mul (by positivity) (rpow_pos_of_pos hX _).ne', log_rpow hX, log_mul hK0.ne'
-    (rpow_pos_of_pos hPowMono3 _).ne', log_rpow hPowMono3, log_pow] at hlog
+    (rpow_pos_of_pos hPowMono3 _).ne', log_rpow hPowMono3, log_pow] at hLogLe58
   have hh := faltings_height_le_log_size_div_twelve hA W hΔ hs
   have key : (1 / 12 : ℝ) * (↑(12 : ℕ) * log 6 + 6 / (1 - 5 * ε) *
       (log K + (1 + ε) * log (36 * (curveWeightedRadical W : ℝ)))) =

@@ -80,8 +80,8 @@ theorem step_bound_of_place_bound {A R : ℕ → ℕ → ℕ → ℕ} {c1_2 : �
       calc (A m d (4 * d * (t + 1)) : ℝ) * (1 + Real.log |(discr K : ℝ)|)
           ≤ (maxAdjustedSubspaceBound A n d t : ℝ) * X := mul_le_mul hle' (by linarith) (by linarith) (Nat.cast_nonneg _)
         _ < absoluteLogProjectiveHeight y := hComposite.1 hHalfBound
-    obtain ⟨fI2, fF2, hFApplied, hMain7⟩ := hP K m hHalfBound y hy0 hu0 T hT w
-    have hs1 := hS m d (4 * d * (t + 1)) hHalfBound K hd x hx0 hNormV hAs T fI2 fF2 hFApplied
+    obtain ⟨archIndex, finiteIndex3, hFApplied, hMain7⟩ := hP K m hHalfBound y hy0 hu0 T hT w
+    have hs1 := hS m d (4 * d * (t + 1)) hHalfBound K hd x hx0 hNormV hAs T archIndex finiteIndex3 hFApplied
     rw [hxs] at hs1
     have hdAux2 : (Module.finrank ℚ K : ℝ) = d := by rw [hd]
     rw [hdAux2] at hMain7 hs1
@@ -184,7 +184,7 @@ theorem step_bound_of_alt_place_bound {A R : ℕ → ℕ → ℕ → ℕ} {c1_2 
     set x : Fin (m + 1) → K := Fin.cons (-(∑ l, y l)) y with hx
     have hxs : (fun j : Fin m => x j.succ) = y := funext fun j => by simp [hx]
     have hx0 : ∑ j, x j = 0 := by simp [hx, Fin.sum_cons]
-    obtain ⟨fI2, fF2, hFApplied, hMain7, hnorm⟩ := hP K m hHalfBound y hy0 hu0 T hT v
+    obtain ⟨archIndex, finiteIndex3, hFApplied, hMain7, hnorm⟩ := hP K m hHalfBound y hy0 hu0 T hT v
     have hdNonneg : (0 : ℝ) < d := by exact_mod_cast hBasicBound
     have hdCastNe : (d : ℝ) ≠ 0 := hdNonneg.ne'
     have hm0 : (1 : ℝ) ≤ m := by exact_mod_cast hm1
@@ -205,7 +205,7 @@ theorem step_bound_of_alt_place_bound {A R : ℕ → ℕ → ℕ → ℕ} {c1_2 
       calc (A m d (4 * d * (t + 1)) : ℝ) * (1 + Real.log |(discr K : ℝ)|)
           ≤ (maxAdjustedSubspaceBound A n d t : ℝ) * X := mul_le_mul hle' (by linarith) (by linarith) (Nat.cast_nonneg _)
         _ < absoluteLogProjectiveHeight y := hComposite.1 hHalfBound
-    have hs1 := hS m d (4 * d * (t + 1)) hHalfBound K hd x hx0 hNormV hAs _ fI2 fF2 hFApplied
+    have hs1 := hS m d (4 * d * (t + 1)) hHalfBound K hd x hx0 hNormV hAs _ archIndex finiteIndex3 hFApplied
     rw [hxs] at hs1
     have hdAux2 : (Module.finrank ℚ K : ℝ) = d := by rw [hd]
     rw [hdAux2] at hMain7 hs1

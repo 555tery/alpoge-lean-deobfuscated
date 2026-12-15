@@ -160,7 +160,8 @@ theorem IsGradeExposed.tripleForm {g : CoordinateGenerator M} (h : IsGradeExpose
   · intro k hk hn
     exact on_pull (CoordinateGenerator.range_inputs_subset_outside (not_lt.1 fun hlt => hn (Finset.mem_filter.2 ⟨hk, hlt⟩))) _
 
-theorem IsGradeExposed.le_tripleForm_of_degree_zero {g : CoordinateGenerator M} (hg : g.n = 0) (hA : On2 M (range g.output) A) (h : IsGradeExposed c A) : Le c g.tripleForm A := by
+theorem IsGradeExposed.le_tripleForm_of_degree_zero {g : CoordinateGenerator M} (hg : g.n = 0) (hA :
+    On2 M (range g.output) A) (h : IsGradeExposed c A) : Le c g.tripleForm A := by
   classical
   have : IsEmpty (Fin g.n) := hg ▸ Fin.isEmpty'
   have hd : g.depth = 0 := by simp [CoordinateGenerator.depth]

@@ -132,7 +132,8 @@ theorem exists_nearby_integer_step (h : K.NumericalBounds3) (hs : DepthWeightBou
     unfold LocalDegreeBounds.adjustedFiltrationDegree at htop hD hEstimate
     linarith [mul_pos (h.scaled_lambda_pos 9) (mul_pos h.lambda_pos hIndexJ)]
 
-private theorem exists_finite_basic_with_degree_bounds (h : K.ScaleHypotheses2) (hs : DepthWeightBounds K dep τ) (s t : SignedDigitExpansion dep → ℝ≥0) :
+private theorem exists_finite_basic_with_degree_bounds (h : K.ScaleHypotheses2) (hs : DepthWeightBounds K dep τ)
+    (s t : SignedDigitExpansion dep → ℝ≥0) :
     ∃ y : A.M.F, A.isFiniteBasic y ∧ ((∀ β, s β ≤ 1 ∧ t β ≤ 1) → K.smallFiltration y ∧
       K.representsWeights a.frame (G.wt dep s t) y (K.levelLambdaDivPow 60) 100 1 ∧
       d.D y ≤ K.weightedMass a.offset7 (G.wt dep s t) + K.levelLambdaDivPow 60 * K.lambdaScale * K.J ∧

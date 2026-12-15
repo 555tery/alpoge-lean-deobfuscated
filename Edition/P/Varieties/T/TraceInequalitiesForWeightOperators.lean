@@ -6,10 +6,10 @@ quantity.
 
 import Mathlib
 set_option autoImplicit false
-namespace ProjectiveVarieties2.OperatorModel.ArithmeticComputability
+namespace ProjectiveVarieties2.OperatorModel.commData
 open Matrix Finset
 
-theorem degreeBlock {V : Type} [NormedAddCommGroup V] [InnerProductSpace ℂ V] {p : ℕ} {y : Fin p → V} (o : Orthonormal ℂ y) (z : Fin p → V) (c : Fin p → ℂ) :
+theorem norm_sq_combination_le_orthonormal {V : Type} [NormedAddCommGroup V] [InnerProductSpace ℂ V] {p : ℕ} {y : Fin p → V} (o : Orthonormal ℂ y) (z : Fin p → V) (c : Fin p → ℂ) :
     ‖∑ a, c a • z a‖ ^ 2 ≤ ‖∑ a, c a • y a‖ ^ 2 * ∑ a, ‖z a‖ ^ 2 := by
   have h : ‖∑ a, c a • y a‖ ^ 2 = ∑ a, ‖c a‖ ^ 2 := by
     rw [← inner_self_eq_norm_sq (𝕜 := ℂ), o.inner_sum, map_sum]
@@ -19,13 +19,13 @@ theorem degreeBlock {V : Type} [NormedAddCommGroup V] [InnerProductSpace ℂ V] 
     (sum_mul_sq_le_sq_mul_sq _ _ _)
 
 variable {r n : ℕ} {N T : Matrix (Fin r) (Fin r) ℂ}
-theorem trace_height_bound (h : N * T - T * N = (-2 : ℂ) • T) : trace (N * (Tᴴ * T - T * Tᴴ)) = 2 * trace (Tᴴ * T) := by
+theorem trace_mul_commutator_eq_two_trace (h : N * T - T * N = (-2 : ℂ) • T) : trace (N * (Tᴴ * T - T * Tᴴ)) = 2 * trace (Tᴴ * T) := by
   have h1 : trace (Tᴴ * (N * T - T * N)) = trace (Tᴴ * ((-2 : ℂ) • T)) := by rw [h]
   rw [mul_sub, trace_sub, Matrix.mul_smul, trace_smul, smul_eq_mul] at h1
   rw [mul_sub, trace_sub, trace_mul_comm N (Tᴴ * T), ← mul_assoc N T, trace_mul_comm (N * T), mul_assoc Tᴴ T N]
   linear_combination -h1
 
-theorem pairedFlagCount {P : ℕ → Matrix (Fin r) (Fin r) ℂ} (h1 : ∑ k ∈ range (n + 1), P k = 1) (h2 : ∀ k, N * P k = ((n : ℂ) - 2 * (k : ℂ)) • P k)
+theorem trace_sq_le_of_weight_decomposition {P : ℕ → Matrix (Fin r) (Fin r) ℂ} (h1 : ∑ k ∈ range (n + 1), P k = 1) (h2 : ∀ k, N * P k = ((n : ℂ) - 2 * (k : ℂ)) • P k)
     (h3 : ∀ k, 0 ≤ (trace (P k)).re) : (trace (N * N)).re ≤ (n : ℝ) ^ 2 * r := by
   have e1 : N * N = ∑ k ∈ range (n + 1), ((((n : ℝ) - 2 * k) ^ 2 : ℝ) : ℂ) • P k := by
     rw [← mul_one (N * N), ← h1, Finset.mul_sum]
@@ -43,11 +43,11 @@ theorem pairedFlagCount {P : ℕ → Matrix (Fin r) (Fin r) ℂ} (h1 : ∑ k ∈
   have hK6 : (0 : ℝ) ≤ k := Nat.cast_nonneg k
   exact mul_le_mul_of_nonneg_right (by nlinarith) (h3 k)
 
-theorem stabilizer_proj_eq_of_cond_indep {p : ℕ} (X : Matrix (Fin r) (Fin r) ℂ) (c : Fin p → ℂ) (Y : Fin p → Matrix (Fin r) (Fin r) ℂ) :
+theorem commutator_finset_sum_smul {p : ℕ} (X : Matrix (Fin r) (Fin r) ℂ) (c : Fin p → ℂ) (Y : Fin p → Matrix (Fin r) (Fin r) ℂ) :
     X * (∑ a, c a • Y a) - (∑ a, c a • Y a) * X = ∑ a, c a • (X * Y a - Y a * X) := by
   simp only [Finset.mul_sum, Finset.sum_mul, Matrix.mul_smul, Matrix.smul_mul, smul_sub, sum_sub_distrib]
 
-theorem discriminant_estimates_le_bound {t a b S : ℝ} (t0 : 0 ≤ t) (S0 : 0 ≤ S) (h1 : 2 * t ≤ a * b) (h2 : a ^ 2 ≤ (n : ℝ) ^ 2 * r) (h3 : b ^ 2 ≤ t * S) :
+theorem lower_bound_of_product_bounds {t a b S : ℝ} (t0 : 0 ≤ t) (S0 : 0 ≤ S) (h1 : 2 * t ≤ a * b) (h2 : a ^ 2 ≤ (n : ℝ) ^ 2 * r) (h3 : b ^ 2 ≤ t * S) :
     4 / ((n : ℝ) + 1) ^ 2 * (t / r) ≤ S := by
   have n0 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
   have hrZeroCond : (0 : ℝ) ≤ r := Nat.cast_nonneg r
@@ -61,4 +61,4 @@ theorem discriminant_estimates_le_bound {t a b S : ℝ} (t0 : 0 ≤ t) (S0 : 0 �
     have h6 : (n : ℝ) ^ 2 * (r * S) ≤ (n + 1) ^ 2 * (r * S) := mul_le_mul_of_nonneg_right (by nlinarith) (mul_nonneg hrZeroCond S0)
     linarith
 
-end ProjectiveVarieties2.OperatorModel.ArithmeticComputability
+end ProjectiveVarieties2.OperatorModel.commData

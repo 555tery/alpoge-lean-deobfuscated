@@ -29,7 +29,7 @@ open MetricCone ForwardStep
 variable {A : ArithmeticModel} {d : DegreeTheory A} {C : ℝ} {n C₀ : ℕ} (hA : DegreeEstimates d C) (h₀ : 10 ≤ C₀)
 include hA h₀
 theorem _root_.ArithmeticCore.canTransfer.dist_proj_le_of_lift (a c : ℕ) (ha : 1 ≤ a)
-    [ArithmeticCore.canTransfer.Control (n : ℝ)] [ArithmeticCore.canTransfer.Control (C : ℝ)] (hCoeffAux3 : a + 1 ≤ ArithmeticCore.canTransfer.logT.al) (hOffNe : c + 1 ≤ ArithmeticCore.canTransfer.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ (𝒮 : StructuralData A n C₀ s) (j : ℕ), j < n →
+    [ArithmeticCore.canTransfer.Control (n : ℝ)] [ArithmeticCore.canTransfer.Control (C : ℝ)] (hAlpha8 : a + 1 ≤ ArithmeticCore.canTransfer.logT.al) (hExp3 : c + 1 ≤ ArithmeticCore.canTransfer.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ (𝒮 : StructuralData A n C₀ s) (j : ℕ), j < n →
     ∀ (B : BudgetBox s n C₀ j) (G : A.M.F), OffCoordinateLift d 𝒮 B G (s.invLogPow a) (s.lam ^ c) → dist G (stabilizerProj B.Y G) ≤ 3 * s.invLogPow a := by
   filter_upwards [ArithmeticCore.canTransfer.dist_le_reduced_dist_mostPrimes hA h₀ 1 (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.canTransfer.eventually_integerLift_sizeParams n (le_trans (by norm_num) h₀),
@@ -41,7 +41,7 @@ theorem _root_.ArithmeticCore.canTransfer.dist_proj_le_of_lift (a c : ℕ) (ha :
     ArithmeticCore.canTransfer.eventually_mul_log_pow_le_lambda 2 1 (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.canTransfer.eventually_mul_lambda_pow_le_J 1 c (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.canTransfer.eventually_le_J 1 (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num))] with s hd eventually_sizeParams_of_large_radius hat hP invLambdaPow invLogPow ht hl hIndexJ hJ₁ 𝒮 j hj B G hG
-  clear hCoeffAux3 hOffNe
+  clear hAlpha8 hExp3
   have size : s.base_proof n C₀ ≤ s.budget n C₀ (ex n j) := (Nat.le_self_pow (by unfold ex; omega) _).trans (Nat.le_add_right _ _)
   have exists_uniform_multiplier_of_lifts : Uniform2 B.Y := (nondegenerate_pair_iff.1 (B.exists_uniform_multiplier_of_lifts (s.two_le_budget ..) (s.two_le_budget ..))).2.1
   have hBound := eventually_sizeParams_of_large_radius _ B.Y size exists_uniform_multiplier_of_lifts
@@ -128,7 +128,7 @@ private theorem _root_.ArithmeticCore.canTransfer.eventually_exists_good_injecti
   linarith [sample_correction_nonneg A.mass (ν := castSuccIndex ℚ) (ϑ := s.exceptionRateNNReal 16) (z := z) σ]
 omit hA in
 private theorem _root_.ArithmeticCore.canTransfer.eventually_shift_increment_dist_le (a' : ℕ)
-    [ArithmeticCore.canTransfer.Control (n : ℝ)] [ArithmeticCore.canTransfer.Control (C₀ : ℝ)] (hCoeffAux3 : 2 * a' + 3 ≤ ArithmeticCore.canTransfer.logT.al) : ∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ (𝒮 : StructuralData A n C₀ s) (j : ℕ), j < n →
+    [ArithmeticCore.canTransfer.Control (n : ℝ)] [ArithmeticCore.canTransfer.Control (C₀ : ℝ)] (hAlpha8 : 2 * a' + 3 ≤ ArithmeticCore.canTransfer.logT.al) : ∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ (𝒮 : StructuralData A n C₀ s) (j : ℕ), j < n →
     ∀ (B : BudgetBox s n C₀ j) (G y z₀ : A.M.F) (R D D' D'' ε ς : ℝ) (r : ℕ), OffCoordinateLift d 𝒮 B G ς D' → SumProductState d 𝒮 B y R D ε →
     GridApproximation d C₀ s y G R D'' r z₀ → ε ≤ 1 / 2 → norm2 y ≤ 2 * s.t * s.lam → (r : ℝ) * s.exceptionRateNNReal 16 ≤ s.lam ^ 4 →
     ∃ (u : ∀ p, (𝒮 p).W.M.F) (err : PowerOfTwoConstraints C₀ s.J → (Fin (2 * r) → Fin (s.floorJPower C₀ + 1)) → ℝ), (∀ p σ, 0 ≤ err p σ) ∧
@@ -143,7 +143,7 @@ private theorem _root_.ArithmeticCore.canTransfer.eventually_shift_increment_dis
     ArithmeticCore.canTransfer.eventually_le_log 3 (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)),
     ArithmeticCore.canTransfer.eventually_le_lambda 0 (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num))] with s loc ht hl 𝒮 j hj B G y z₀ R D D' D'' ε ς r
     hG hy hz hε hn hr
-  clear hCoeffAux3
+  clear hAlpha8
   obtain ⟨hRed, card, good⟩ := (hy.shadow.conj2 hG.lift).conj2 hz.red
   have one : ∀ p : PowerOfTwoConstraints C₀ s.J, ∃ (u : (𝒮 p).W.M.F) (err : (Fin (2 * r) → Fin (s.floorJPower C₀ + 1)) → ℝ),
       (∀ σ, 0 ≤ err σ) ∧ (𝔼 σ, err σ) ≤ 5 * r * (s.exceptionRateNNReal 16 : ℝ) ^ 2 ∧ (p.1.1 ∉ hRed →
@@ -172,7 +172,7 @@ private theorem _root_.ArithmeticCore.canTransfer.eventually_shift_increment_dis
   choose u err e₀ e₁ e₂ using one
   exact ⟨u, err, e₀, e₁, hRed, card, e₂⟩
 private theorem _root_.ArithmeticCore.canTransfer.eventually_norm_sq_decrease (a c : ℕ) (ha : 1 ≤ a)
-    [ArithmeticCore.canTransfer.Control (n : ℝ)] [ArithmeticCore.canTransfer.Control (C : ℝ)] (hCoeffAux3 : a + 1 ≤ ArithmeticCore.canTransfer.logT.al) (hOffNe : c + 1 ≤ ArithmeticCore.canTransfer.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ (𝒮 : StructuralData A n C₀ s) (j : ℕ), j < n →
+    [ArithmeticCore.canTransfer.Control (n : ℝ)] [ArithmeticCore.canTransfer.Control (C : ℝ)] (hAlpha8 : a + 1 ≤ ArithmeticCore.canTransfer.logT.al) (hExp3 : c + 1 ≤ ArithmeticCore.canTransfer.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ (𝒮 : StructuralData A n C₀ s) (j : ℕ), j < n →
     ∀ (B : BudgetBox s n C₀ j) (G y z₀ u y' : A.M.F) (R D D' ε Ψ : ℝ) (r : ℕ), OffCoordinateLift d 𝒮 B G (s.invLogPow a) (s.lam ^ c) →
     SumProductState d 𝒮 B y R D ε → GridApproximation d C₀ s y G R D' r z₀ → norm2 y ≤ 2 * s.t * s.lam → norm2 u ≤ s.lam ^ 4 →
     u.mean2 = z₀.mean2 → pairing2 z₀ (stabilizerProj B.Y G) ≤ pairing2 u (stabilizerProj B.Y G) → dist y' (stabilizerProj B.X u.center2) ≤ s.invLambdaPow 16 →
@@ -184,7 +184,7 @@ private theorem _root_.ArithmeticCore.canTransfer.eventually_norm_sq_decrease (a
     ArithmeticCore.canTransfer.eventually_one_le_invLogPow_mul_lambda a (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.canTransfer.eventually_invPowers_pos_antitone]
     with s offCoordinateLift_of_bounded_lifts ht hl hl' one anti 𝒮 j hj B G y z₀ u y' R D D' ε Ψ r hG hy hz hn hu mean pos controlled_approx_of_same_point hΨ
-  clear hCoeffAux3 hOffNe
+  clear hAlpha8 hExp3
   have l₀ : 0 < s.lam := by linarith
   have ϱ := upperScaleNN_le_two_mul l₀.le (by linarith)
   have t₁ : s.invLambdaPow 1 * s.lam = 1 := by rw [Sc.invLambdaPow, pow_one, inv_mul_cancel₀ l₀.ne']
@@ -225,14 +225,14 @@ private theorem _root_.ArithmeticCore.canTransfer.eventually_norm_sq_decrease (a
   have e₇ : s.invLambdaPow 1 * (10 * s.invLambdaPow 1) ≤ s.invLambdaPow 1 * 1 := by gcongr
   linarith
 theorem _root_.ArithmeticCore.canTransfer.exists_energy_decrement (a' : ℕ)
-    [ArithmeticCore.canTransfer.Control (n : ℝ)] [ArithmeticCore.canTransfer.Control (C₀ : ℝ)] [ArithmeticCore.canTransfer.Control (C : ℝ)] (hCoeffAux3 : 2 * a' + 3 ≤ ArithmeticCore.canTransfer.logT.al) : ∃ a : ℕ, a = a' + 1 ∧ (∀ c : ℕ, c + 95 ≤ ArithmeticCore.canTransfer.logT.be → ∃ C' : ℕ, C' = c + 622 ∧ (∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ (𝒮 : StructuralData A n C₀ s) (j : ℕ), j < n →
+    [ArithmeticCore.canTransfer.Control (n : ℝ)] [ArithmeticCore.canTransfer.Control (C₀ : ℝ)] [ArithmeticCore.canTransfer.Control (C : ℝ)] (hAlpha8 : 2 * a' + 3 ≤ ArithmeticCore.canTransfer.logT.al) : ∃ a : ℕ, a = a' + 1 ∧ (∀ c : ℕ, c + 95 ≤ ArithmeticCore.canTransfer.logT.be → ∃ C' : ℕ, C' = c + 622 ∧ (∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ (𝒮 : StructuralData A n C₀ s) (j : ℕ), j < n →
     ∀ (B : BudgetBox s n C₀ j) (G y : A.M.F) (R D ε : ℝ), OffCoordinateLift d 𝒮 B G (s.invLogPow a) (s.lam ^ c) → SumProductState d 𝒮 B y R D ε →
     R ≤ s.lam ^ 3 → D ≤ s.J → ε ≤ 1 / 2 → norm2 y ≤ 2 * s.t * s.lam →
     ∃ (y' : A.M.F) (Ψ : ℝ), 0 ≤ Ψ ∧ SumProductState d 𝒮 B y' (R + 4 * s.lam * s.t) (D + s.lam ^ C') (ε + s.invLogPow a') ∧
       norm2 y' ^ 2 ≤ norm2 y ^ 2 - Ψ + s.invLogPow a' * s.lam ^ 2 ∧ HasLabelSymmetry B y G (s.invLogPow a') (3 * √Ψ + 1))) := by
-  refine ⟨a' + 1, by omega, fun c hOffNe => ?_⟩
-  obtain ⟨C₁, hConstPos, label⟩ := ArithmeticCore.canTransfer.exists_eventually_forward_step_data hA h₀ c (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
-  obtain ⟨C₂, hConstantPos, proj⟩ := ArithmeticCore.canTransfer.exists_rational_projection_approx (n := n) hA h₀ 16 (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
+  refine ⟨a' + 1, by omega, fun c hExp3 => ?_⟩
+  obtain ⟨C₁, hCLabel, label⟩ := ArithmeticCore.canTransfer.exists_eventually_forward_step_data hA h₀ c (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
+  obtain ⟨C₂, hCProj, proj⟩ := ArithmeticCore.canTransfer.exists_rational_projection_approx (n := n) hA h₀ 16 (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
   refine ⟨C₁ + C₂ + 43, by omega, ?_⟩
   filter_upwards [label,
     proj,
@@ -252,7 +252,7 @@ theorem _root_.ArithmeticCore.canTransfer.exists_energy_decrement (a' : ℕ)
     ArithmeticCore.canTransfer.eventually_invLambda_le_invLogPow 4 (a' + 1) (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))]
     with s label proj exists_shadow_approx nodes hNodeBounds drop sizes ht hl hl' hIndexJ hJ' anti invLogPow one invLambdaPow
       𝒮 j hj B G y R D ε hG hy hR hD hε hn
-  clear hCoeffAux3 hOffNe hConstPos hConstantPos
+  clear hAlpha8 hExp3 hCLabel hCProj
   have l₀ : 0 < s.lam := by linarith
   have l₁ : 1 ≤ s.lam := by linarith
   have hLamMono : ∀ {a b : ℕ}, a ≤ b → s.lam ^ a ≤ s.lam ^ b := fun h => pow_le_pow_right₀ l₁ h

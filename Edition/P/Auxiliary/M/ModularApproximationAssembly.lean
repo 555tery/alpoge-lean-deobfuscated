@@ -31,7 +31,8 @@ theorem prod_prime_pow_eq_exp_sum_log {S : Finset ℕ} (hS : ∀ ℓ ∈ S, ℓ.
   exact prod_congr rfl fun ℓ hℓ => by rw [Real.exp_nat_mul, Real.exp_log (by exact_mod_cast (hS ℓ hℓ).pos)]
 
 omit [∀ v, Fintype (Wo v)] in
-theorem sum_log_prime_valuation_le_height (hT : Integral T) (h0 : T ≠ 0) (hh : HasSequentialBound T ord h) {S : Finset ℕ} (hS : ∀ ℓ ∈ S, ℓ.Prime)
+theorem sum_log_prime_valuation_le_height (hT : Integral T) (h0 : T ≠ 0) (hh : HasSequentialBound T ord h) {S :
+    Finset ℕ} (hS : ∀ ℓ ∈ S, ℓ.Prime)
     {b : ℕ → ℕ} (hb : ∀ ℓ ∈ S, ∀ x, ∃ n : ℤ, T x = ℓ ^ b ℓ * n) : ∑ ℓ ∈ S, b ℓ * Real.log ℓ ≤ h := by
   obtain ⟨x, hx⟩ := Function.ne_iff.1 h0
   obtain ⟨k, hk⟩ := hT x
@@ -86,7 +87,8 @@ theorem exists_log_le_linear (A : ℝ) {ε : ℝ} (hε : 0 < ε) {basePoint5 : �
   rw [Real.norm_of_nonneg (by positivity)] at h2
   nlinarith
 
-theorem exists_modularTensorApprox [Nonempty V] {F : Flat} (hF : F.PositivelyHomogeneous) (hT : Integral T) (h0 : T ≠ 0) (y : V → EuclideanPlane)
+theorem exists_modularTensorApprox [Nonempty V] {F : Flat} (hF : F.PositivelyHomogeneous) (hT : Integral T) (h0 :
+    T ≠ 0) (y : V → EuclideanPlane)
     (hh : HasSequentialBound T ord h) (hR : 0 < R) {S : Finset ℕ} (hS : ∀ ℓ ∈ S, ℓ.Prime) {U : ℕ → (∀ v, Input2 v × Wo v) → ℚ}
     {b : ℕ → ℕ} {η κ : ℝ} (hU : ∀ ℓ ∈ S, Integral (U ℓ) ∧ (∀ x, ∃ n : ℤ, T x - U ℓ x = ℓ ^ b ℓ * n) ∧
       (U ℓ ≠ 0 → F.val (mkLabeled (U ℓ) y) ≤ F.val (mkLabeled T y) - η)) (hη : 0 ≤ η) (hκ : κ ∈ Set.Icc 0 1)
@@ -94,7 +96,8 @@ theorem exists_modularTensorApprox [Nonempty V] {F : Flat} (hF : F.PositivelyHom
     (hε : ∀ n ≥ ν, Flat.halfSupportIntegral (stackedPositions y m) * Real.log ((n : ℕ) + 1) ≤ ε * n)
     (hc : ν * (m + 1) ^ Fintype.card V * (h + Real.log R) + c + ∑ ℓ ∈ S, b ℓ * Real.log ℓ ≤
       (1 - κ) * (ν * (m + 1) ^ Fintype.card V) * ∑ ℓ ∈ S, b ℓ * Real.log ℓ) :
-    ∃ H, F.ModularTensorApproximation (mkLabeled (sigmaTensor (X := fun _ s => Fin ν → Input2 s.1.2 × Wo s.1.2) a) fun s => t • stackedPositions y m s) S
+    ∃ H, F.ModularTensorApproximation (mkLabeled (sigmaTensor (X := fun _ s => Fin ν →
+        Input2 s.1.2 × Wo s.1.2) a) fun s => t • stackedPositions y m s) S
       (t * (ν * (m + 1) ^ Fintype.card V * (F.val (mkLabeled T y) + Flat.halfSupportIntegral y * Real.log 4 - κ * η + ε) +
         Flat.halfSupportIntegral (stackedPositions y m) * Real.log (Fintype.card (Fin r)))) H c := by
   choose! H hH using fun ℓ hℓ => exists_controlledApprox_wordProduct F y hT h0 (hU ℓ hℓ).1 (N := ℓ ^ b ℓ)

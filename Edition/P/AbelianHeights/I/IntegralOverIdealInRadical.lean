@@ -10,7 +10,7 @@ public import P.AbelianHeights.I.IntegralOverIdealLocalizationStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.AbelianHeights2.coefficientRing
+namespace ArithmeticCore.AbelianHeights2.Growth4
 
 theorem mem_radical_of_integral_over_ideal : integralOverIdealRadicalStatement := by
   rintro A _ J x ⟨p, hm, hc, he⟩
@@ -20,4 +20,4 @@ theorem mem_radical_of_integral_over_ideal : integralOverIdealRadicalStatement :
   refine J.neg_mem (J.sum_mem fun i hi => J.mul_mem_right _ ?_)
   exact Ideal.pow_le_self (by simp at hi; omega) (hc i)
 
-end ArithmeticCore.AbelianHeights2.coefficientRing
+end ArithmeticCore.AbelianHeights2.Growth4

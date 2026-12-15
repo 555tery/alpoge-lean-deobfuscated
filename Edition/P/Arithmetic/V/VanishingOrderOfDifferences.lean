@@ -16,7 +16,8 @@ open NumberField IsDedekindDomain
 
 private theorem min_order_le_of_valuation_le {F : Type} [Field F] [NumberField F]
     (v : HeightOneSpectrum (𝓞 F)) {x y z : F} (hy : y ≠ 0) (hz : z ≠ 0)
-    (h : v.valuation F z ≤ v.valuation F y) : min (projectiveVanishingOrder v x) (projectiveVanishingOrder v y) ≤ projectiveVanishingOrder v z := by
+    (h : v.valuation F z ≤ v.valuation F y) : min (projectiveVanishingOrder v x) (projectiveVanishingOrder v y) ≤
+        projectiveVanishingOrder v z := by
   have hlog : (v.valuation F z).log ≤ (v.valuation F y).log :=
     (WithZero.log_le_log ((map_ne_zero _).mpr hz) ((map_ne_zero _).mpr hy)).2 h
   exact (min_le_right _ _).trans (by unfold projectiveVanishingOrder; exact neg_le_neg hlog)

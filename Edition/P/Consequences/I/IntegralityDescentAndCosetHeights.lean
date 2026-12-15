@@ -10,7 +10,8 @@ noncomputable section
 namespace ArithmeticResults.LogCotangent2
 open NumberField Height Module MvPolynomial
 
-def importedLogForms.importedGroupLaw.IntegralityDescendsAwayFrom {k : Type} [Field k] {r : ℕ} {ι : Type} {ρ : ι → MvPolynomial (Fin (r + 1)) k}
+def importedLogForms.importedGroupLaw.IntegralityDescendsAwayFrom {k : Type} [Field k] {r : ℕ} {ι : Type} {ρ : ι →
+    MvPolynomial (Fin (r + 1)) k}
     {ω : importedLogForms ρ} (G : ω.importedGroupLaw) (N : ℕ) : Prop :=
   ∀ (L : Type) [Field L] [Algebra k L] (O : ValuationSubring L), (N : L)⁻¹ ∈ O →
     ∀ (n : ℕ) (P : G.RationalPoint2 L) x y, n ≠ 0 → P.Has2 x → (n • P).Has2 y →

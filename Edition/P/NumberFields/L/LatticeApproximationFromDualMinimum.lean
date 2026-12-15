@@ -18,15 +18,15 @@ theorem lattice_approx_of_dual_bound {d : ℕ} (b : Fin d → E) (hb : LinearInd
     (hρ : ∀ y ∈ span ℝ (Set.range b), y ≠ 0 → isTraceFreeDualVector (span ℤ (Set.range b)) y → 1 ≤ ρ * ‖y‖) :
     ∀ x ∈ span ℝ (Set.range b), ∃ u ∈ span ℤ (Set.range b), ‖x - u‖ ≤ d * √d * ρ / 2 := by
   intro x hx
-  obtain ⟨b', hb', hSpanEq10, hK3⟩ := exists_projection_reduced_basis E d b hb
-  have hSpanEq8 : span ℝ (Set.range b') = span ℝ (Set.range b) := by
-    rw [← Submodule.span_span_of_tower ℤ ℝ (Set.range b'), hSpanEq10, Submodule.span_span_of_tower]
-  have hRhoBound2 : ∀ y ∈ span ℝ (Set.range b'), y ≠ 0 → isTraceFreeDualVector (span ℤ (Set.range b')) y → 1 ≤ ρ * ‖y‖ := by
-    rw [hSpanEq8, hSpanEq10]
+  obtain ⟨b', hb', hSub, hProp⟩ := exists_projection_reduced_basis E d b hb
+  have hSpan : span ℝ (Set.range b') = span ℝ (Set.range b) := by
+    rw [← Submodule.span_span_of_tower ℤ ℝ (Set.range b'), hSub, Submodule.span_span_of_tower]
+  have hShort : ∀ y ∈ span ℝ (Set.range b'), y ≠ 0 → isTraceFreeDualVector (span ℤ (Set.range b')) y → 1 ≤ ρ * ‖y‖ := by
+    rw [hSpan, hSub]
     exact hρ
-  have hgs := gram_schmidt_le_of_dual_minimum E d b' ρ hb' hK3 hRhoBound2
-  obtain ⟨u, hu, hxu⟩ := gramSchmidt_lattice_approximation E d b' hb' x (by rw [hSpanEq8]; exact hx)
-  refine ⟨u, by rw [← hSpanEq10]; exact hu, ?_⟩
+  have hgs := gram_schmidt_le_of_dual_minimum E d b' ρ hb' hProp hShort
+  obtain ⟨u, hu, hxu⟩ := gramSchmidt_lattice_approximation E d b' hb' x (by rw [hSpan]; exact hx)
+  refine ⟨u, by rw [← hSub]; exact hu, ?_⟩
   have hc : 0 ≤ (d : ℝ) * ρ := by
     rcases Nat.eq_zero_or_pos d with rfl | hd
     · simp

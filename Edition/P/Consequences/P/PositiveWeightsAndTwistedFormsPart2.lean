@@ -67,7 +67,8 @@ private lemma auxCoeff_neg (ψ : Matrix (Fin 2) (Fin 2) (ZMod p)) (i m : ℕ)
 
 end Classes
 
-theorem twisted_form_construction (hL : MatrixFourierIdentities) (hW : frickeInvariance) (hE : frickeIntegralExpansion) (hG : frickeGaloisAction)
+theorem twisted_form_construction (hL : MatrixFourierIdentities) (hW : frickeInvariance) (hE :
+    frickeIntegralExpansion) (hG : frickeGaloisAction)
     (hS : wpDifferenceUnits) (hIndexJ : latticeJEqJ) (hR : frickeRelations) (hGen4 : jSurjectiveOrbits) (hO : jRamificationOrder)
     (hT : RationalWeightApproximation) : AuxiliaryFunctionExists := by
   intro p _ t hp ht

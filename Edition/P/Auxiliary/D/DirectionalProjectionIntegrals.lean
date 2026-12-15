@@ -58,14 +58,16 @@ theorem integral_abs_projection_half_period (d : EuclideanPlane) (a : ℝ) : ∫
 theorem integral_max_projection_half_period (p q : EuclideanPlane) (a : ℝ) :
     ∫ θ in a..a + π, max (directionalProjection θ p) (directionalProjection θ q) =
       -((p 0 + q 0) * sin a) + (p 1 + q 1) * cos a + dist p q := by
-  have hmax : ∀ θ, max (directionalProjection θ p) (directionalProjection θ q) = (directionalProjection θ (p + q) + |directionalProjection θ (p - q)|) / 2 := fun θ => by
+  have hmax : ∀ θ, max (directionalProjection θ p) (directionalProjection θ q) = (directionalProjection θ (p +
+      q) + |directionalProjection θ (p - q)|) / 2 := fun θ => by
     rw [directional_projection_add, directional_projection_sub]
     rcases le_total (directionalProjection θ p) (directionalProjection θ q) with h | h
     · rw [max_eq_right h, abs_of_nonpos (sub_nonpos.2 h)]; ring
     · rw [max_eq_left h, abs_of_nonneg (sub_nonneg.2 h)]; ring
   simp only [hmax]
   rw [intervalIntegral.integral_div, integral_add ((continuous_projection_angle _).intervalIntegrable _ _)
-    ((continuous_projection_angle _).abs.intervalIntegrable _ _), integral_abs_projection_half_period, integral_directional_projection, dist_eq_norm,
+    ((continuous_projection_angle _).abs.intervalIntegrable _ _), integral_abs_projection_half_period,
+        integral_directional_projection, dist_eq_norm,
     sin_add_pi, cos_add_pi, PiLp.add_apply, PiLp.add_apply]
   ring
 
@@ -106,8 +108,10 @@ theorem const_mul_length_le_integral {f : ℝ → ℝ} {a b c : ℝ} (hab : a �
     (h : ∀ θ ∈ Set.Icc a b, c ≤ f θ) : (b - a) * c ≤ ∫ θ in a..b, f θ := by
   simpa using interval_integral_mono_of_continuous hab continuous_const hf h
 
-theorem half_support_le_of_projection_error {K K' : Set EuclideanPlane} (hK : IsBounded K) (hK' : IsBounded K') (p : EuclideanPlane) (δ : ℝ)
-    (h : ∀ θ, supportFunction K θ ≤ supportFunction K' θ + directionalProjection θ p + δ) : halfSupportIntegral2 K ≤ halfSupportIntegral2 K' + π * δ := by
+theorem half_support_le_of_projection_error {K K' : Set EuclideanPlane} (hK : IsBounded K) (hK' : IsBounded K')
+    (p : EuclideanPlane) (δ : ℝ)
+    (h : ∀ θ, supportFunction K θ ≤ supportFunction K' θ + directionalProjection θ p + δ) : halfSupportIntegral2 K ≤
+        halfSupportIntegral2 K' + π * δ := by
   have hc := continuous_supportFun hK'
   have hp := continuous_projection_angle p
   have hint := interval_integral_mono_of_continuous two_pi_pos.le (continuous_supportFun hK) ((hc.fun_add hp).fun_add continuous_const)
@@ -119,7 +123,8 @@ theorem half_support_le_of_projection_error {K K' : Set EuclideanPlane} (hK : Is
   linarith
 
 theorem half_support_sub_le_of_support_sub_le {A B C D : Set EuclideanPlane} (hA : IsBounded A) (hB : IsBounded B) (hC : IsBounded C)
-    (hD : IsBounded D) (h : ∀ θ, supportFunction A θ - supportFunction B θ ≤ supportFunction C θ - supportFunction D θ) : halfSupportIntegral2 A - halfSupportIntegral2 B ≤ halfSupportIntegral2 C - halfSupportIntegral2 D := by
+    (hD : IsBounded D) (h : ∀ θ, supportFunction A θ - supportFunction B θ ≤ supportFunction C θ - supportFunction D θ) :
+        halfSupportIntegral2 A - halfSupportIntegral2 B ≤ halfSupportIntegral2 C - halfSupportIntegral2 D := by
   have hint := interval_integral_mono_of_continuous two_pi_pos.le ((continuous_supportFun hA).fun_sub (continuous_supportFun hB))
     ((continuous_supportFun hC).fun_sub (continuous_supportFun hD)) fun θ _ => h θ
   rw [integral_sub ((continuous_supportFun hA).intervalIntegrable _ _) ((continuous_supportFun hB).intervalIntegrable _ _),

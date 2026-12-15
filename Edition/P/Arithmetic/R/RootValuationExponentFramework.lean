@@ -19,7 +19,8 @@ def coefficientExponentCondition (w : AbsoluteValue L ℝ) (N : ℝ) (ρ : L) (n
   ∀ s ∈ rootInvariants2 n g, s ≠ 0 → ∃ e : ℤ, w (PowerSeries.coeff 0 s) = N ^ (-e) ∧ w (logDerivativeAtZero s - ρ * e) < 1
 
 def rootExponentConclusion (w : AbsoluteValue L ℝ) (q : ℕ) (N : ℝ) (ρ : L) (n : ℕ) : Prop :=
-  ∀ g : (PowerSeries L)[X], g.Monic → g.natDegree = n → LevelConstantCoeffAndLogDerivCondition w n g → coefficientExponentCondition w N ρ n g →
+  ∀ g : (PowerSeries L)[X], g.Monic → g.natDegree = n → LevelConstantCoeffAndLogDerivCondition w n g →
+      coefficientExponentCondition w N ρ n g →
     ∀ x, g.eval x = 0 → x ≠ 0 → ∃ e : ℚ, ¬ q ∣ e.den ∧ w (PowerSeries.coeff 0 x) = N ^ (-(e : ℝ)) ∧
       w (logDerivativeAtZero x - ρ * e) < 1
 end Defs
@@ -46,7 +47,9 @@ def rootExponentInductionStep : Prop := ∀ (L : Type) [Field L] [CharZero L] [I
   (N : ℝ) (ρ : L), q.Prime → n + 1 < q → IsNonarchimedean w → w (q : L) < 1 → 1 < N → w ρ ≤ 1 →
     rootExponentConclusion w q N ρ n → rootExponentConclusion w q N ρ (n + 1)
 
-def ValuationExponentPropagation : Prop := coprimeNatAbsValueOne → CoeffBoundOfCriticalPointsAwayFromOne → NonzeroRootHasNonzeroConstantCoeff → TranslatedRootLogDerivIdentity → RootRescalingAtNearestCriticalPoint → ExistenceOfHasseCenter →
+def ValuationExponentPropagation : Prop := coprimeNatAbsValueOne → CoeffBoundOfCriticalPointsAwayFromOne →
+    NonzeroRootHasNonzeroConstantCoeff → TranslatedRootLogDerivIdentity → RootRescalingAtNearestCriticalPoint →
+    ExistenceOfHasseCenter →
   rootNormRationalExponent → weightedLogDerivCongruence → rootExponentInductionStep
 
 end ArithmeticCore.UniformExplicitBoundsForm

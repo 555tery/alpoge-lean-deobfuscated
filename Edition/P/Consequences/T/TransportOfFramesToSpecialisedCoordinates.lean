@@ -96,8 +96,8 @@ theorem exists_transferred_frame_of_spec {G : ℕ → ℕ} (hG : Good G) (hT : Q
       refine ⟨?_, ?_, fun t => hsize _⟩
       · exact (Fintype.card_subtype_le _).trans hcard
       · exact (Fintype.card_subtype_le _).trans ((Fintype.card_fin _).le.trans hr)
-    obtain ⟨H, hHNonneg, hErrorBound, hEstimate11⟩ := (hT.1.2.2.1 : Size2.HasTranscendenceBound G) _ m T _ hFrameCond hCoordinateDependence
-    refine hgen.2 ⟨H, hHNonneg, hErrorBound.mono he, ?_⟩
+    obtain ⟨H, hHNeZero7, hHSpec18, hEstimate11⟩ := (hT.1.2.2.1 : Size2.HasTranscendenceBound G) _ m T _ hFrameCond hCoordinateDependence
+    refine hgen.2 ⟨H, hHNeZero7, hHSpec18.mono he, ?_⟩
     have h1 := hspec (MvPolynomial.map (algebraMap ℤ S.E) (rename (fun t : T => coordIndex3 t) H))
       (by rw [aeval_map_algebraMap, aeval_rename]; exact hEstimate11)
     rw [aeval_map_algebraMap, aeval_rename] at h1
@@ -136,8 +136,8 @@ theorem exists_transferred_frame_of_spec {G : ℕ → ℕ} (hG : Good G) (hT : Q
     have e2 := S.exists_derivation_map_iff f AnalyticCoverData v
     rw [hMapPoint] at e2
     exact (Ψ.frame v).trans (e1.trans e2.symm)
-  · obtain ⟨H, hHNonneg, hErrorBound, hEstimate11⟩ := Ψ.has_transfer.2.2 l
-    refine ⟨H, hHNonneg, hErrorBound, ?_⟩
+  · obtain ⟨H, hHNeZero7, hHSpec18, hEstimate11⟩ := Ψ.has_transfer.2.2 l
+    refine ⟨H, hHNeZero7, hHSpec18, ?_⟩
     have hK0 : aeval (fun o : Option T => o.elim (⟨Ψ.η l, hEtaMem5 l⟩ : K) fun t => ⟨ξ t, hXiMem8 t⟩) H = 0 :=
       Subtype.val_injective ((map_aeval_option_int K.val.toRingHom _ _ H).trans hEstimate11)
     have h := map_aeval_option_int f.toRingHom (⟨Ψ.η l, hEtaMem5 l⟩ : K) (fun t : T => ⟨ξ t, hXiMem8 t⟩) H

@@ -22,7 +22,8 @@ def wittLinearSubstitution (p : ℕ) [Fact p.Prime] (K : Type) [CommRing K] (ι 
 def SubstPreservesWeight : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (ι : Type) (d n : ℕ) (c : Fin d → Fin d → WittVector p K)
     (ω : ι → ℝ) (a : WittMultiIndex (fun _ : ι × Fin d => n)),
-    wittLinearSubstitution p K ι d n c (monomial a 1) ∈ exactWeight p (fun _ : ι × Fin d => n) K (fun q => ω q.1) (indexWeight p (fun q => ω q.1) a)
+    wittLinearSubstitution p K ι d n c (monomial a 1) ∈ exactWeight p (fun _ : ι × Fin d => n) K (fun q =>
+        ω q.1) (indexWeight p (fun q => ω q.1) a)
 
 def EvalCompSubst : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (ι : Type) (d n : ℕ) (c : Fin d → Fin d → WittVector p K)
@@ -38,8 +39,10 @@ def SubstFrobeniusLift : Prop :=
 
 def NullSpaceMonotone : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (ν κ κ' φ : Type) (n k k' s : ℕ)
-    (ψ : CoordPolynomial K (fun _ : ν => n) →ₐ[K] CoordPolynomial K (fun _ : ν => n)) (r : CoordinateFamily p κ (CoordPolynomial K fun _ : ν => n))
-    (r' : CoordinateFamily p κ' (CoordPolynomial K fun _ : ν => n)) (τ τ' : ν → ℝ) (γ γ' : ℕ → ℝ) (U U' : ℕ → φ → CoordPolynomial K fun _ : ν => n),
+    (ψ : CoordPolynomial K (fun _ : ν => n) →ₐ[K] CoordPolynomial K (fun _ : ν =>
+        n)) (r : CoordinateFamily p κ (CoordPolynomial K fun _ : ν => n))
+    (r' : CoordinateFamily p κ' (CoordPolynomial K fun _ : ν => n)) (τ τ' : ν → ℝ) (γ γ' : ℕ → ℝ) (U U' : ℕ →
+        φ → CoordPolynomial K fun _ : ν => n),
     (weightAtMost p (fun _ : ν => n) K 1 k).map ψ.toLinearMap ≤ weightAtMost p (fun _ : ν => n) K 1 k' →
     (∀ j < s, (weightAtMost p (fun _ : ν => n) K 1 k ⊓ weightAtMost p (fun _ : ν => n) K τ (γ j)).map ψ.toLinearMap ≤
       weightAtMost p (fun _ : ν => n) K 1 k' ⊓ weightAtMost p (fun _ : ν => n) K τ' (γ' j)) →
@@ -72,7 +75,8 @@ def RestrictedScalarsRelations : Prop :=
           (fun q a => Ring.inverse (Δ : WittVector p (PrimeCoordinates.PrimeFieldClosure p)) * σ q (θ ^ (a : ℕ)))).toRingHom
         (eval₂ ((WittVector.map C).comp (σ q))
           (fun l => wittVariables p (fun _ : ι × Fin d => n) (PrimeCoordinates.PrimeFieldClosure p) (l, q)) (ρ i))).coeff j =
-      (∑ b : Fin d, WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι × Fin d => n))
+      (∑ b : Fin d, WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial
+          (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι × Fin d => n))
           (Ring.inverse (Δ : WittVector p (PrimeCoordinates.PrimeFieldClosure p)) ^ (k + 1) * σ q (θ ^ (b : ℕ))) *
         aeval (wittVariables p (fun _ : ι × Fin d => n) (PrimeCoordinates.PrimeFieldClosure p)) (ρ' (i, b))).coeff j
 
@@ -84,7 +88,8 @@ def NormFormFactorization : Prop :=
     ∏ i : Fin d, ∑ a : Fin d, C (σ i (θ ^ (a : ℕ))) * X a = map (Int.castRingHom _) Nf
 
 def WittLemmasImplyTransfer : Prop :=
-  SubstPreservesWeight → EvalCompSubst → SubstFrobeniusLift → NullSpaceMonotone → WeightSpaceShift → RelationSpaceMonotone → RestrictedScalarsRelations → NormFormFactorization → IntegerVanishingTransfers
+  SubstPreservesWeight → EvalCompSubst → SubstFrobeniusLift → NullSpaceMonotone → WeightSpaceShift →
+      RelationSpaceMonotone → RestrictedScalarsRelations → NormFormFactorization → IntegerVanishingTransfers
 
 def HenselWittLift : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (f : Polynomial ℤ) (a : PrimeCoordinates.PrimeFieldClosure p), f.Monic → Polynomial.aeval a f = 0 →

@@ -82,7 +82,8 @@ theorem bounded_esymm (m j : ℕ) :
   have := (hEstimate13_2 _ (fun t => ∏ i ∈ t, (X i : MvPolynomial (Fin m) ℤ)) hProdBound).1
   simpa [MvPolynomial.esymm, Finset.card_powersetCard] using this
 
-theorem alg_of_size_coeff_of_split_roots (G : ℕ → ℕ) (hResult2 : Size2.QuotientClosure G) (EB : IndependentParameterField) (p : Polynomial EB.K)
+theorem alg_of_size_coeff_of_split_roots (G : ℕ → ℕ) (hResult2 : Size2.QuotientClosure G) (EB :
+    IndependentParameterField) (p : Polynomial EB.K)
     (hp : p.Monic) (hsplit : p.roots.card = p.natDegree) (b M g2 : ℕ)
     (hRoot5 : ∀ r ∈ p.roots, AlgOfSize2 b EB.y r) (hdeg : p.natDegree ≤ M) (hb : b ≤ g2)
     (hM : M + 2 ^ M ≤ g2) (k : ℕ) (hk : k ≤ p.natDegree) :
@@ -139,7 +140,8 @@ theorem expansion_descent_from_monic_generator : ExpansionDescentFromMonicGenera
     · intro i; simp [genericFiberComparison]
   have hy0 : Polynomial.aeval y (W.map genericFiberComparison) = 0 := by
     rw [Polynomial.aeval_def, Polynomial.eval₂_map, hPhiNonneg]; exact hWAt
-  have hint : IsIntegral hFirstFamily y := ⟨W.map genericFiberComparison, hWAux.map genericFiberComparison, by rwa [Polynomial.aeval_def] at hy0⟩
+  have hint : IsIntegral hFirstFamily y := ⟨W.map genericFiberComparison, hWAux.map genericFiberComparison, by rwa
+      [Polynomial.aeval_def] at hy0⟩
   have hprim : IntermediateField.adjoin hFirstFamily {y} = ⊤ := by
     apply IntermediateField.restrictScalars_injective ℚ
     rw [IntermediateField.adjoin_adjoin_left, IntermediateField.restrictScalars_top, ← hgen]
@@ -179,7 +181,8 @@ theorem expansion_descent_from_monic_generator : ExpansionDescentFromMonicGenera
       (minpoly.dvd_map_of_isScalarTower hFirstFamily K y).trans
         (Polynomial.map_dvd _ (minpoly.dvd hFirstFamily y hy0))
     have h2 := Polynomial.map_dvd e (Polynomial.map_dvd (algebraMap K Y.K) h1)
-    have h3 : ((((W.map genericFiberComparison).map (algebraMap hFirstFamily K)).map (algebraMap K Y.K)).map e) = consequencesOfThetaComparison := by
+    have h3 : ((((W.map genericFiberComparison).map (algebraMap hFirstFamily K)).map (algebraMap K Y.K)).map e) =
+        consequencesOfThetaComparison := by
       simp only [Polynomial.map_map, consequencesOfThetaComparison]
       congr 1
       apply MvPolynomial.ringHom_ext
@@ -211,7 +214,8 @@ theorem expansion_descent_from_monic_generator : ExpansionDescentFromMonicGenera
       have := hGrowth9.add_two_le_growth s; simp only [Function.iterate_one]; omega
     have first_index_card_le_two_pow_T : 2 * G s ≤ G^[2] s := hGrowth9.val_prod_le_add b2 b1
     have first_construction_cost_le_size : 1 ≤ G^[2] s := hGrowth9.up (by omega : 1 ≤ G^[1] s) (by norm_num)
-    have first_size_le_two_pow_T : 2 * G s + 1 ≤ G^[3] s := hGrowth9.val_add_le first_index_card_le_two_pow_T first_construction_cost_le_size
+    have first_size_le_two_pow_T : 2 * G s + 1 ≤ G^[3] s :=
+        hGrowth9.val_add_le first_index_card_le_two_pow_T first_construction_cost_le_size
     have hFirstBound : BinaryPolynomial2 ≤ G^[3] s := hP2 ▸ hGrowth9.up (hGrowth9.two_pow_le_growth b1) (by norm_num)
     have hSecondBound : g2 ≤ G^[4] s := hgTwo3 ▸ hGrowth9.val_add_le first_size_le_two_pow_T hFirstBound
     exact hLift2.le (hGrowth9.growth_le_step hSecondBound) (by norm_num)
@@ -220,7 +224,8 @@ theorem expansion_descent_from_monic_generator : ExpansionDescentFromMonicGenera
     have hk : (k : ℕ) ≤ (g.map e).natDegree := by rw [hDegreeFormula2]; omega
     have hPAux10 : 2 ^ M ≤ BinaryPolynomial2 := hP2 ▸ Nat.pow_le_pow_right (by norm_num) hSizeBound
     have hE : AlgOfSize2 (G g2) EB.y ((g.map e).coeff k) :=
-      expansion_descent_from_monic_generator.alg_of_size_coeff_of_split_roots G hResult2 EB _ hg4 hsplit (2 * G s + 1) M g2 hRoot5 hDegreeFormula2.le
+      expansion_descent_from_monic_generator.alg_of_size_coeff_of_split_roots G hResult2 EB _ hg4 hsplit (2 *
+          G s + 1) M g2 hRoot5 hDegreeFormula2.le
         (by omega) (hgTwo3 ▸ Nat.add_le_add (by omega) hPAux10) k hk
     rw [Polynomial.coeff_map] at hE
     have hY : AlgOfSize2 (G g2) Y.τ (c k) := expansion_descent_from_monic_generator.alg_of_size_of_injective_map4 e e.injective hE

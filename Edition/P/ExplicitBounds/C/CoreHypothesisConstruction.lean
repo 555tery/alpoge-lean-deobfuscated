@@ -74,7 +74,8 @@ private theorem normalized_rule_sum_le {κ : Type} [Fintype κ] (lm ln g : κ �
   rw [← Finset.sum_div, ← sub_div, ← sub_div, ← sub_le_iff_le_add, le_div_iff₀ hc]
   linarith
 
-theorem PrimeFrame.StageRepresentatives.exists_coreHypothesis_matching_eval {A : ArithmeticModel} {d : DegreeTheory A} (T : ArithmeticCore.RuleSystem)
+theorem PrimeFrame.StageRepresentatives.exists_coreHypothesis_matching_eval {A : ArithmeticModel} {d :
+    DegreeTheory A} (T : ArithmeticCore.RuleSystem)
     {K : ScaleParameters d T.n} {a : PrimeFrame K T.dep T.τ} (V : a.StageRepresentatives) (s :
         CoordinateModels.InfiniteDepthScaling)
     (m Q' : ℕ) (y : T.V → T.ι → ℤ) (e : T.V → T.ι → ℕ) (h : K.ScaleHypotheses2)
@@ -110,7 +111,8 @@ theorem PrimeFrame.StageRepresentatives.exists_coreHypothesis_matching_eval {A :
       fun hb => ⟨hadm _, hb.1, hb.2.1⟩
   have hEvery : ∀ {x : LatticeExpression (LatticeRealization.StageAtom T)}, x.everyAtom (LatticeRealization.StageAtom.IsBounded2 T m)
       → (x.map atomMap).everyAtom a.admissibleStage :=
-    fun hx => LatticeExpression.everyAtom.compose_sum (q' := a.admissibleStage) (g := fun b => LatticeExpression.atom (atomMap b)) (fun _ hb => hLabeledProperty hb) hx
+    fun hx => LatticeExpression.everyAtom.compose_sum (q' := a.admissibleStage) (g := fun b =>
+        LatticeExpression.atom (atomMap b)) (fun _ hb => hLabeledProperty hb) hx
   have hMkLabeledZero : ∀ s t β, atomMap ⟨0, s, t, β⟩ = ⟨0, s, t, β⟩ := fun s t β => by
     simp only [hat, G.StageDatum.map]
     exact congrArg (fun z => (⟨z, s, t, β⟩ : G.StageDatum T.dep (T.ι → ℤ))) hz
@@ -189,7 +191,8 @@ theorem PrimeFrame.StageRepresentatives.exists_coreHypothesis_matching_eval {A :
         (mul_pos hpos (pow_pos (by exact_mod_cast a.q.2.pos) _))
         (dvd_mul_of_dvd_left (Int.natAbs_dvd.2 dvd_rfl) _) hg0 hGAux
         (fun β => by simp only [Finset.mem_singleton])
-      have e1 : atomMap (G.InfiniteDepthScaling.controlled_approx_of_same_point T.dep s (0 : LatticeRealization.TaggedVertex T) {f.ϖ} (f.g +
+      have e1 : atomMap (G.InfiniteDepthScaling.controlled_approx_of_same_point T.dep s (0 :
+          LatticeRealization.TaggedVertex T) {f.ϖ} (f.g +
           r.θ)) =
           ⟨0, fun β => if G.SignedDigitExpansion.slot β ∈ ({f.ϖ} : Finset T.ι) then 1 else 0, 0,
             G.o097893 T.dep {f.ϖ} * s.A - r.θ * s.N - f.g * s.N⟩ := by

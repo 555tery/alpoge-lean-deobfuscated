@@ -13,7 +13,7 @@ def sourceFieldTerm (K : Type) [Field K] [NumberField K] : ℝ :=
   Real.log |(discr K : ℝ)| / finrank ℚ K + (1 + Real.log (finrank ℚ K)) ^ 2 ^ 55
 
 def sourceMordell : Prop := ∀ (δ : ℕ) (K : Type) [Field K] [NumberField K] (i : K →+* AlgNumbers) (G : MvPolynomial (Fin 2) K) (H : ℝ),
-  G.totalDegree ≤ δ → IsIrreduciblePlaneModelOfGenusAtLeastTwo (map i G) → (∀ m, StatementData.ht (G.coeff m) ≤ H) → ∀ P : Fin 2 → K, eval P G = 0 → ∀ j,
+  G.totalDegree ≤ δ → IrreducibleWithGenusAtLeastTwo (map i G) → (∀ m, StatementData.ht (G.coeff m) ≤ H) → ∀ P : Fin 2 → K, eval P G = 0 → ∀ j,
     StatementData.ht (P j) ≤ (δ : ℝ) ^ 2 ^ 420 * (H + sourceFieldTerm K)
 
 def sourceSiegel : Prop := ∀ (δ g n : ℕ) (K : Type) [Field K] [NumberField K] (i : K →+* AlgNumbers) (G : MvPolynomial (Fin 2) K)

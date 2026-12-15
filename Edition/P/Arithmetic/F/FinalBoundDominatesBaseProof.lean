@@ -7,7 +7,7 @@ successor level.
 import P.Arithmetic.F.FinalBoundPropositions
 
 namespace ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.ExplicitGrowthBounds
-open ArithmeticCore.E ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3
+open ArithmeticCore.E ArithmeticCore.V.Vojta ArithmeticCore.V.Main7
 
 theorem final_bound_dominates_base_holds : FinalBoundDominatesBase := by
   intro b

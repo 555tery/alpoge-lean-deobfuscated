@@ -5,7 +5,7 @@ polynomial excluding derivative zeros and zeros of a chosen coordinate on the cl
 
 import Mathlib
 
-namespace BoundedFourierSystems
+namespace HeightConstants
 
 open MvPolynomial
 
@@ -27,14 +27,14 @@ theorem exists_relation_derivative_dvd_scalar {A R : Type} [CommRing A] [IsDomai
   have ne : Polynomial.aeval x Q.derivative ≠ 0 := fun h =>
     absurd (least _ (fun h0 => pos (Polynomial.derivative_eq_zero.1 h0)) h)
       (not_le.2 (Polynomial.natDegree_derivative_lt pos))
-  have exists_poly_eval_ne_zero : IsAlgebraic A x := ⟨P, hP, hx⟩
+  have hXAlgebraic : IsAlgebraic A x := ⟨P, hP, hx⟩
   have alg : ∀ S : Polynomial A, IsAlgebraic A (Polynomial.aeval x S) := by
     intro S
     induction S using Polynomial.induction_on' with
     | add p q hp hq => rw [map_add]; exact hp.add hq
     | monomial n a =>
       rw [Polynomial.aeval_monomial]
-      exact (isAlgebraic_algebraMap a).mul (exists_poly_eval_ne_zero.pow n)
+      exact (isAlgebraic_algebraMap a).mul (hXAlgebraic.pow n)
   obtain ⟨D, hD, hdvd⟩ := (alg _).exists_nonzero_dvd (mem_nonZeroDivisors_of_ne_zero ne)
   exact ⟨Q, D, least P hP hx, hQx, hD, hdvd⟩
 
@@ -58,7 +58,7 @@ theorem exists_generically_separable_coord_relations {ι τ : Type} [Fintype ι]
   classical
   obtain ⟨ψ, hψ⟩ := exists_polynomial_pullback_of_linear_map w
   have hψ' : ∀ p q, eval p (ψ q) = eval (w p) q := fun p q => by rw [← hψ p]; rfl
-  have hRealization : ∀ p i (Q : Polynomial (MvPolynomial τ ℂ)),
+  have hPolyCondition : ∀ p i (Q : Polynomial (MvPolynomial τ ℂ)),
       eval p (Q.eval₂ ψ (X i)) = Q.eval₂ (eval (w p)) (p i) := fun p i Q => by
     rw [Polynomial.hom_eval₂, hψ, eval_X]
   let I : Ideal (MvPolynomial ι ℂ) := RingHom.ker (RingHom.pi fun p : T => eval p.1)
@@ -68,12 +68,12 @@ theorem exists_generically_separable_coord_relations {ι τ : Type} [Fintype ι]
   have : I.IsPrime := ⟨fun h => by simpa using (mem 1).1 (h ▸ Submodule.mem_top) p₀ hp₀,
     fun {G H} h => by rw [mem, mem]; exact prime G H ((mem _).1 h)⟩
   let : Algebra (MvPolynomial τ ℂ) (MvPolynomial ι ℂ ⧸ I) := ((Ideal.Quotient.mk I).comp ψ).toAlgebra
-  have haLe4 : ∀ q, algebraMap (MvPolynomial τ ℂ) (MvPolynomial ι ℂ ⧸ I) q = Ideal.Quotient.mk I (ψ q) :=
+  have hAlgebraMapEqMk : ∀ q, algebraMap (MvPolynomial τ ℂ) (MvPolynomial ι ℂ ⧸ I) q = Ideal.Quotient.mk I (ψ q) :=
     fun _ => rfl
   have inj : Function.Injective (algebraMap (MvPolynomial τ ℂ) (MvPolynomial ι ℂ ⧸ I)) := by
     rw [injective_iff_map_eq_zero]
     intro q hq
-    rw [haLe4, Ideal.Quotient.eq_zero_iff_mem, mem] at hq
+    rw [hAlgebraMapEqMk, Ideal.Quotient.eq_zero_iff_mem, mem] at hq
     exact free q fun p hp => by rw [← hψ', hq p hp]
   have hae : ∀ i (Q : Polynomial (MvPolynomial τ ℂ)),
       Polynomial.aeval (Ideal.Quotient.mk I (X i)) Q = Ideal.Quotient.mk I (Q.eval₂ ψ (X i)) := fun i Q => by
@@ -82,7 +82,7 @@ theorem exists_generically_separable_coord_relations {ι τ : Type} [Fintype ι]
       ∀ p ∈ closure T, eval (w p) q ≠ 0 → eval p G ≠ 0 := by
     rintro G q ⟨H, hH⟩ p hp hq hG
     obtain ⟨H, rfl⟩ := Ideal.Quotient.mk_surjective H
-    rw [haLe4, ← map_mul, Ideal.Quotient.eq, mem] at hH
+    rw [hAlgebraMapEqMk, ← map_mul, Ideal.Quotient.eq, mem] at hH
     have h : closure T ⊆ {p | eval p (ψ q - G * H) = 0} :=
       closure_minimal hH (isClosed_eq (MvPolynomial.continuous_eval _) continuous_const)
     have h' : eval p (ψ q - G * H) = 0 := h hp
@@ -98,25 +98,25 @@ theorem exists_generically_separable_coord_relations {ι τ : Type} [Fintype ι]
       exact (degreeOf_le_totalDegree _ _).trans hr.totalDegree_le
     · rw [hae, Ideal.Quotient.eq_zero_iff_mem, mem]
       intro p hp
-      rw [hRealization, ← Polynomial.eval_map, ← optionEquivLeft_elim_eval, ← hz p hp]
+      rw [hPolyCondition, ← Polynomial.eval_map, ← optionEquivLeft_elim_eval, ← hz p hp]
       congr 2
       funext o
       cases o <;> rfl
   choose P₀ hP₀ hr₀ hz₀ using rel
-  choose P D hdeg hz hD hdvd using fun i => exists_relation_derivative_dvd_scalar inj (hP₀ i) (hz₀ i)
-  have hDep : Ideal.Quotient.mk I (X f) ≠ 0 := by
+  choose P D hDegLt8 hz hD hdvd using fun i => exists_relation_derivative_dvd_scalar inj (hP₀ i) (hz₀ i)
+  have hMkXNeZero : Ideal.Quotient.mk I (X f) ≠ 0 := by
     rw [Ne, Ideal.Quotient.eq_zero_iff_mem, mem]
     exact fun h => hf₀ (by simpa using h p₀ hp₀)
-  obtain ⟨E, hE, hDiff2⟩ := IsAlgebraic.exists_nonzero_dvd ⟨P₀ f, hP₀ f, hz₀ f⟩
-    (mem_nonZeroDivisors_of_ne_zero hDep)
+  obtain ⟨E, hE, hEDvd⟩ := IsAlgebraic.exists_nonzero_dvd ⟨P₀ f, hP₀ f, hz₀ f⟩
+    (mem_nonZeroDivisors_of_ne_zero hMkXNeZero)
   refine ⟨E * ∏ i, D i, P, mul_ne_zero hE (Finset.prod_ne_zero_iff.2 fun i _ => hD i),
-    fun i => (hdeg i).trans (hr₀ i), fun p hp i => ?_, fun p hp h => ?_⟩
+    fun i => (hDegLt8 i).trans (hr₀ i), fun p hp i => ?_, fun p hp h => ?_⟩
   · have h := hz i
     rw [hae, Ideal.Quotient.eq_zero_iff_mem, mem] at h
-    rw [← hRealization, h p hp]
+    rw [← hPolyCondition, h p hp]
   · rw [map_mul, map_prod, mul_ne_zero_iff, Finset.prod_ne_zero_iff] at h
-    refine ⟨by simpa using pass _ _ hDiff2 p hp h.1, fun i => ?_⟩
-    rw [← hRealization]
+    refine ⟨by simpa using pass _ _ hEDvd p hp h.1, fun i => ?_⟩
+    rw [← hPolyCondition]
     exact pass _ _ (hae i _ ▸ hdvd i) p hp (h.2 i (Finset.mem_univ i))
 
-end BoundedFourierSystems
+end HeightConstants

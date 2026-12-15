@@ -64,7 +64,8 @@ def auxiliaryAssignment {N q d t : ℕ} (B : Fin q → Matrix (Fin N) (Fin N) (�
   | .inr (.inr (.inr (.inr (.inr (.inl x))))) => y' x
   | .inr (.inr (.inr (.inr (.inr (.inr (.inl g)))))) => A g
   | .inr (.inr (.inr (.inr (.inr (.inr (.inr k)))))) =>
-    ![θ, (∑ ρ, ε ρ) ^ importedKappa13 N q d t * θ, (∑ ρ, ε ρ) ^ importedKappa13 N q d t * θ * ∏ g, upperUnit g ^ multiIndexProductExponent N q t g,
+    ![θ, (∑ ρ, ε ρ) ^ importedKappa13 N q d t * θ, (∑ ρ, ε ρ) ^ importedKappa13 N q d t * θ * ∏ g,
+        upperUnit g ^ multiIndexProductExponent N q t g,
       a, cc, gg, s₀, t₀] k
 
 omit [NumberField F] in

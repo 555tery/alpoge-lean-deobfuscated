@@ -49,17 +49,21 @@ theorem map_C_witt_degree_bound_zero {ι : Type} {dep : ι → ℕ} (Φ : WittAu
   rw [WittVector.map_coeff, zero_mul]
   exact hΦ _
 
-theorem witt_degree_bound_linear_combination {ι κ : Type} [Fintype κ] {dep : ι → ℕ} (Φ : WittAuxiliary.Filtration2 (CoordPolynomial K dep))
+theorem witt_degree_bound_linear_combination {ι κ : Type} [Fintype κ] {dep : ι →
+    ℕ} (Φ : WittAuxiliary.Filtration2 (CoordPolynomial K dep))
     (hΦ : ∀ c : K, C c ∈ Φ.F 0) {γ : ℤ} {m : ℕ} (c : κ → WittVector p K) (w : κ → WittVector p (CoordPolynomial
         K dep))
-    (hw : ∀ b, WittAuxiliary.HasWittDegreeBound Φ γ m (w b)) : WittAuxiliary.HasWittDegreeBound Φ γ m (∑ b, WittVector.map (C : K →+* CoordPolynomial K dep) (c b)
+    (hw : ∀ b, WittAuxiliary.HasWittDegreeBound Φ γ m (w b)) : WittAuxiliary.HasWittDegreeBound Φ γ m (∑ b,
+        WittVector.map (C : K →+* CoordPolynomial K dep) (c b)
         * w b) :=
   WittAuxiliary.HasWittDegreeBound.sum2 fun b _ => ((map_C_witt_degree_bound_zero Φ hΦ m (c b)).mul (hw b)).of_eq2 (zero_add γ)
 
-theorem map_ev_witt_variables_degree_bound {ι ι' : Type} {depPrime : ι' → ℕ} (Φ : WittAuxiliary.Filtration2 (CoordPolynomial K depPrime)) {γ : ℤ} {m :
+theorem map_ev_witt_variables_degree_bound {ι ι' : Type} {depPrime : ι' → ℕ} (Φ : WittAuxiliary.Filtration2
+    (CoordPolynomial K depPrime)) {γ : ℤ} {m :
     ℕ}
     (z : CoordinateFamily p ι (CoordPolynomial K depPrime)) (l : ι) (h : WittAuxiliary.HasWittDegreeBound Φ γ m (z l)) :
-    WittAuxiliary.HasWittDegreeBound Φ γ m (WittVector.map (ev K (fun _ : ι => m + 1) z : CoordPolynomial K (fun _ : ι => m + 1) →+* CoordPolynomial K
+    WittAuxiliary.HasWittDegreeBound Φ γ m (WittVector.map (ev K (fun _ : ι => m + 1) z : CoordPolynomial K (fun _ : ι =>
+        m + 1) →+* CoordPolynomial K
         depPrime)
       (wittVariables p (fun _ : ι => m + 1) K l)) := fun j hj => by
   rw [AdditionPullback.truncate_eq_iff_coeff.1 (truncate_map_ev_witt_variables (m + 1) z l) j (Nat.lt_succ_of_le hj)]
@@ -68,13 +72,15 @@ theorem map_ev_witt_variables_degree_bound {ι ι' : Type} {depPrime : ι' → �
 variable {ι : Type} [Fintype ι] [DecidableEq ι]
 
 theorem witt_variables_degree_bound2 (m : ℕ) (l : ι) :
-    WittAuxiliary.HasWittDegreeBound (weightFiltration p (fun _ : ι => m + 1) K (m + 1) Finset.univ) 1 m (wittVariables p (fun _ : ι => m + 1)
+    WittAuxiliary.HasWittDegreeBound (weightFiltration p (fun _ : ι => m + 1) K (m + 1) Finset.univ) 1 m
+        (wittVariables p (fun _ : ι => m + 1)
         K l) :=
   (genericWitt_degreeBound (p := p) (dep := fun _ : ι => m + 1) (K := K) Finset.univ l m).of_eq2 (by simp)
 
 omit [Fact p.Prime] in
 theorem witt_variables_neg_weight_degree_bound (m : ℕ) (l : ι) :
-    WittAuxiliary.HasWittDegreeBound (WittAuxiliary.weightFiltration2 K fun v : CoordIndex (fun _ : ι => m + 1) => -(scaledCoordWeight p (m + 1) Finset.univ v :
+    WittAuxiliary.HasWittDegreeBound (WittAuxiliary.weightFiltration2 K fun v : CoordIndex (fun _ : ι =>
+        m + 1) => -(scaledCoordWeight p (m + 1) Finset.univ v :
         ℤ)) (-1) m
       (wittVariables p (fun _ : ι => m + 1) K l) := by
   intro j hj
@@ -105,7 +111,8 @@ theorem coeff_mem_weight_at_most_of_degree_bound {m : ℕ} {z : WittVector p (Co
 
 theorem coeff_mem_exact_weight_of_degree_bounds {m : ℕ} {z : WittVector p (CoordPolynomial K fun _ : ι => m + 1)}
     (hu : WittAuxiliary.HasWittDegreeBound (weightFiltration p (fun _ : ι => m + 1) K (m + 1) Finset.univ) 1 m z)
-    (hd : WittAuxiliary.HasWittDegreeBound (WittAuxiliary.weightFiltration2 K fun v : CoordIndex (fun _ : ι => m + 1) => -(scaledCoordWeight p (m + 1) Finset.univ v :
+    (hd : WittAuxiliary.HasWittDegreeBound (WittAuxiliary.weightFiltration2 K fun v : CoordIndex (fun _ : ι =>
+        m + 1) => -(scaledCoordWeight p (m + 1) Finset.univ v :
         ℤ)) (-1) m z)
     {l : ℕ} (hl : l < m + 1) :
     z.coeff l ∈ exactWeight p (fun _ : ι => m + 1) K 1 ((p : ℝ) ^ (l + 1) / (p : ℝ) ^ (m + 1)) := by

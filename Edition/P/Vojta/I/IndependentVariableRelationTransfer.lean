@@ -10,7 +10,7 @@ public import P.Vojta.D.DifferentialModelAssembly
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.FrameSpecialization
+namespace ArithmeticCore.V.Derivations2
 open MvPolynomial
 
 theorem int_mv_polynomial_ring_hom_ext3 {σ A : Type} [CommRing A] {f g : MvPolynomial σ ℤ →+* A} (h : ∀ i, f (X i) = g (X i)) :
@@ -42,11 +42,11 @@ theorem independent_relations_specialize : IndependentRelationsSpecialize := by
   have h0 : aeval x (map φ.toRingHom F) = 0 := by
     rw [aeval_def, eval₂_map, hcomp, hF, ← eval_pair_eq_eval_two_split_variables]
     exact hf
-  have hMapEq12 : map φ.toRingHom F = 0 := algebraicIndependent_iff.mp hx _ h0
+  have hMapZero : map φ.toRingHom F = 0 := algebraicIndependent_iff.mp hx _ h0
   have hcoeff : ∀ m, aeval c (F.coeff m) = 0 := by
     intro m
     have h1 : φ.toRingHom (F.coeff m) = 0 := by
-      have := congrArg (fun p => p.coeff m) hMapEq12
+      have := congrArg (fun p => p.coeff m) hMapZero
       simpa [coeff_map] using this
     have h2 := RingHom.congr_fun hcomp (F.coeff m)
     rw [RingHom.comp_apply, h1, map_zero] at h2
@@ -58,4 +58,4 @@ theorem independent_relations_specialize : IndependentRelationsSpecialize := by
     simpa using hSpecialization _ (RingHom.mem_ker.mpr (hcoeff m))
   rw [hMapAevalZero, map_zero]
 
-end ArithmeticCore.V.FrameSpecialization
+end ArithmeticCore.V.Derivations2

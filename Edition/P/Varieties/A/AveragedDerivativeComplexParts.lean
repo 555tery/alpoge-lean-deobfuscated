@@ -13,7 +13,7 @@ noncomputable section
 open Filter Topology Complex
 open scoped ContDiff
 
-namespace ProjectiveVarieties2.OperatorModel.AlgebraicNumberDescent
+namespace ProjectiveVarieties2.OperatorModel.selection3
 
 variable {E F : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F] {a : ℕ}
 
@@ -55,4 +55,4 @@ theorem dbar_scaled_sum_eq {n : ℕ} (r : ℝ) (D : Fin a → E →L[ℝ] ℂ) (
   simp only [smul_eq_mul]
   ring
 
-end ProjectiveVarieties2.OperatorModel.AlgebraicNumberDescent
+end ProjectiveVarieties2.OperatorModel.selection3

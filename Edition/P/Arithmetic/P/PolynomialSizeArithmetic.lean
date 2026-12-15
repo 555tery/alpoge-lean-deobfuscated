@@ -15,7 +15,7 @@ public import P.Arithmetic.B.BoundedPolynomialProducts
 noncomputable section
 namespace ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.PolynomialSizeArithmetic
 open Polynomial ArithmeticCore.V.Vojta
-open ArithmeticCore.ExceptionalCubicIntegralPointBound.ExplicitInequalities2.Sized2 (coeffAbsSum coeffAbsSum_mul_le3 coeffAbsSum_add_subadditive)
+open ArithmeticCore.Heights6.ExplicitInequalities2.Sized2 (coeffAbsSum coeffAbsSum_mul_le3 coeffAbsSum_add_subadditive)
 
 variable {σ : Type}
 
@@ -32,7 +32,7 @@ theorem bounded_add5 {b : ℕ} {P Q : MvPolynomial σ ℤ} (hP : Bounded2 b P) (
     ?_⟩
   have h := coeffAbsSum_add_subadditive P Q
   have hP2 : coeffAbsSum P ≤ 2 ^ b := hP.2
-  have hQBound : coeffAbsSum Q ≤ 2 ^ b := hQ.2
+  have hQCoeff : coeffAbsSum Q ≤ 2 ^ b := hQ.2
   show coeffAbsSum (P + Q) ≤ 2 ^ (b + 1)
   rw [pow_succ]
   omega
@@ -48,7 +48,7 @@ theorem bounded_sub5 {b : ℕ} {P Q : MvPolynomial σ ℤ} (hP : Bounded2 b P) (
 
 theorem bounded_mul7 {b b' : ℕ} {P Q : MvPolynomial σ ℤ} (hP : Bounded2 b P) (hQ : Bounded2 b' Q) :
     Bounded2 (b + b') (P * Q) :=
-  ArithmeticCore.ExceptionalCubicIntegralPointBound.ExplicitInequalities2.Sized2.ProductBoundFromSubmultiplicativity.bounded_mul44 coeffAbsSum_mul_le3 hP hQ
+  ArithmeticCore.Heights6.ExplicitInequalities2.Sized2.ProductBoundFromSubmultiplicativity.bounded_mul44 coeffAbsSum_mul_le3 hP hQ
 
 theorem bounded_sum7 {ι : Type} (s : Finset ι) {b : ℕ} (f : ι → MvPolynomial σ ℤ) (hf : ∀ i ∈ s, Bounded2 b (f i)) :
     Bounded2 (b + s.card) (∑ i ∈ s, f i) := by
@@ -131,7 +131,7 @@ theorem sized_pow {d b : ℕ} {F : (MvPolynomial σ ℤ)[X]} (hF : Sized2 d b F)
     refine ⟨by simp, fun j => ?_⟩
     rw [pow_zero, coeff_one]
     split_ifs
-    · exact ArithmeticCore.ExceptionalCubicIntegralPointBound.ExplicitInequalities2.Sized2.ProductBoundFromSubmultiplicativity.bounded_one
+    · exact ArithmeticCore.Heights6.ExplicitInequalities2.Sized2.ProductBoundFromSubmultiplicativity.bounded_one
     · exact bounded_zero5 0
   | succ k ih =>
     rw [pow_succ]
@@ -161,9 +161,9 @@ theorem sized_derivative {d b : ℕ} {F : (MvPolynomial σ ℤ)[X]} (hF : Sized2
           (Finset.sum_le_sum fun a _ => ?_)
         rw [MvPolynomial.coeff_smul, smul_eq_mul, Int.natAbs_mul]
         exact Nat.mul_le_mul_right _ (by omega)
-      have hkBound6 : k + 1 ≤ 2 ^ d := hk.trans (Nat.lt_two_pow_self).le
+      have hKSuccLe : k + 1 ≤ 2 ^ d := hk.trans (Nat.lt_two_pow_self).le
       calc _ ≤ (k + 1) * coeffAbsSum (F.coeff (k + 1)) := hs
-        _ ≤ 2 ^ d * 2 ^ b := Nat.mul_le_mul hkBound6 h2
+        _ ≤ 2 ^ d * 2 ^ b := Nat.mul_le_mul hKSuccLe h2
         _ = 2 ^ (b + d) := by rw [pow_add, mul_comm]
   · rw [coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt hF.1 (by omega)), zero_mul]
     exact bounded_zero5 _
@@ -177,20 +177,20 @@ theorem sized_mod_by_monic {g d D b : ℕ} {W F : (MvPolynomial σ ℤ)[X]} (hW 
     refine Finset.sum_congr rfl fun k _ => ?_
     rw [modByMonicHom_apply, ← C_mul_X_pow_eq_monomial, ← smul_eq_C_mul, smul_modByMonic, smul_eq_C_mul]
   rw [hsplit]
-  have hPointwise : ∀ k ∈ Finset.range (D + 1), Sized2 d (b + (g + 1) * D + 1) (C (F.coeff k) * (X ^ k %ₘ W)) := by
+  have hTermsBounded : ∀ k ∈ Finset.range (D + 1), Sized2 d (b + (g + 1) * D + 1) (C (F.coeff k) * (X ^ k %ₘ W)) := by
     intro k hk
     have hk' : k ≤ D := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
     refine ⟨?_, fun j => ?_⟩
     · refine natDegree_C_mul_le _ _ |>.trans ?_
-      by_cases hAux6 : W = 1
-      · subst hAux6; simp
+      by_cases hOneLeW4 : W = 1
+      · subst hOneLeW4; simp
       · exact (natDegree_modByMonic_le _ hW).trans hWs.1
     · rw [coeff_C_mul]
       have h1 := ArithmeticCore.V.Vojta.Size2.bounded_coeff_pow_mod_by_monic σ g k W hW (fun i => hWs.2 i) j
       refine bounded_mono133 (bounded_mul7 (hF.2 k) h1) ?_
       have : (g + 1) * k ≤ (g + 1) * D := Nat.mul_le_mul_left _ hk'
       omega
-  have := sized_sum _ _ hPointwise
+  have := sized_sum _ _ hTermsBounded
   rw [Finset.card_range] at this
   exact sized_mono this le_rfl (by omega)
 

@@ -14,7 +14,7 @@ open Polynomial NumberField
 
 theorem rational_form_eval_identity : RationalFormEvalIdentity := by
   intro g a b
-  simp only [ArithmeticCore.SquarefreeHomogeneousForm.evalBinaryForm, yHomogenization, ArithmeticResults.homogenizedEval2, MvPolynomial.eval_mul,
+  simp only [ArithmeticCore.Gadget.evalBinaryForm, yHomogenization, ArithmeticResults.homogenizedEval2, MvPolynomial.eval_mul,
     MvPolynomial.eval_X, map_sum, MvPolynomial.eval_C, map_pow, Matrix.cons_val_zero,
     Matrix.cons_val_one]
   push_cast

@@ -14,7 +14,8 @@ open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.PositivelyHomogeneous
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
-open ArithmeticCore.E.PositivelyHomogeneous (ExtendedIndex2 RelationIndex pairGradingTwist hQBound8 ackermannBound2 weightedDegree2 hom relationPolys relationWittFamily liftedConstraintPow slotFrobeniusPow stageChoice2)
+open ArithmeticCore.E.PositivelyHomogeneous (ExtendedIndex2 RelationIndex pairGradingTwist hQBound8 ackermannBound2
+    weightedDegree2 hom relationPolys relationWittFamily liftedConstraintPow slotFrobeniusPow stageChoice2)
 
 namespace SelectedFrobeniusPowerTransfer
 
@@ -80,7 +81,8 @@ theorem aux_relation_eq_extended_relation {ι κ : Type} {s : ℕ} (p : ℕ) [Fa
       wittRelationFamily4 p n (extendedRelationPolys n k τ E ρ u) (Sum.map Empty.elim id x) := by
   rcases x with i | ⟨⟨j, f⟩, a⟩
   · exact i.elim
-  · fin_cases a <;> simp [relationWittFamily, wittRelationFamily4, extendedRelationPolys, relationPolys, selectedVariableFamily, hom_weighted_degree_X]
+  · fin_cases a <;> simp [relationWittFamily, wittRelationFamily4, extendedRelationPolys, relationPolys,
+      selectedVariableFamily, hom_weighted_degree_X]
 
 theorem selected_family_frobenius_pow_eq {ι : Type} (p : ℕ) [Fact p.Prime] (n : ℕ) (u : ℕ → ι) (g : ℕ → ℕ) (j : ℕ) :
     liftedConstraintPow p n (selectedVariableFamily u) (fun j _ => g j) j () = selectedFrobeniusPower p n u g j () := by
@@ -97,19 +99,23 @@ open SelectedFrobeniusPowerTransfer in
 theorem selected_frobenius_power_transfer : SelectedFrobeniusPowerTransfer := by
   intro ι κ _ _ n s k hn hnk τ u g p _ ρ E hτ j hj hg A hA
   have hk : 1 ≤ k := le_trans hn hnk
-  obtain ⟨h1, h2⟩ := ArithmeticCore.E.PositivelyHomogeneous.constraint_reduction_assembly ArithmeticCore.E.PositivelyHomogeneous.homogenization_laws ArithmeticCore.E.PositivelyHomogeneous.substitution_laws
-    ArithmeticCore.E.PositivelyHomogeneous.relation_lift_membership ι Empty Unit n s k hn hnk τ (fun i => i.elim) (selectedVariableFamily u)
+  obtain ⟨h1, h2⟩ := ArithmeticCore.E.PositivelyHomogeneous.constraint_reduction_assembly
+      ArithmeticCore.E.PositivelyHomogeneous.homogenization_laws ArithmeticCore.E.PositivelyHomogeneous.substitution_laws
+    ArithmeticCore.E.PositivelyHomogeneous.relation_lift_membership ι Empty Unit n s k hn hnk τ (fun i =>
+        i.elim) (selectedVariableFamily u)
         (fun j _ => g j) p hτ j hj ()
     (by simpa [selectedVariableFamily] using hk) hg A hA
   rw [selected_family_frobenius_pow_eq] at h1 h2
   rw [slot_frobenius_pow_eq_aux_pow] at h2
   refine ⟨h1, ?_⟩
   have hr : relationWittFamily (s := s) p n k τ (fun i => i.elim) (selectedVariableFamily u) =
-      wittRelationFamily4 p n (extendedRelationPolys n k τ E ρ u) ∘ Sum.map Empty.elim id := funext (aux_relation_eq_extended_relation p n k τ u ρ E)
+      wittRelationFamily4 p n (extendedRelationPolys n k τ E ρ u) ∘ Sum.map Empty.elim id :=
+          funext (aux_relation_eq_extended_relation p n k τ u ρ E)
   have hinj : Function.Injective (Sum.map (Empty.elim : Empty → κ)
       (id : (Fin s × Unit) × Fin 2 → _)) :=
     Sum.map_injective.2 ⟨fun a => a.elim, Function.injective_id⟩
   rw [hr] at h2
-  have hle := relation_space_comp_embedding_le p (PrimeCoordinates.PrimeFieldClosure p) n (ArithmeticCore.E.PositivelyHomogeneous.hSecondCoord k)
+  have hle := relation_space_comp_embedding_le p (PrimeCoordinates.PrimeFieldClosure p) n
+      (ArithmeticCore.E.PositivelyHomogeneous.hSecondCoord k)
       (wittRelationFamily4 p n (extendedRelationPolys n k τ E ρ u)) hinj
   exact (mul_le_mul' (sup_le_sup_left hle _) le_rfl) h2

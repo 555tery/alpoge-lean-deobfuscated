@@ -12,7 +12,8 @@ open AuxiliaryTheory ArithmeticCore.NumberFields.SlopeEstimates
 
 namespace StepDegreeLowerBound
 
-theorem step_eq_right_endpoint_of_mem_Ioc {A : LocalExpansionData} {y : A.M.F} {R : ℕ} (hl : LocalModels.IsIntegerStep y R) (l : ℤ) {a : ℝ}
+theorem step_eq_right_endpoint_of_mem_Ioc {A : LocalExpansionData} {y : A.M.F} {R : ℕ} (hl :
+    LocalModels.IsIntegerStep y R) (l : ℤ) {a : ℝ}
     (ha : a ∈ Set.Ioc ((l : ℝ) - 1) l) : y.step a = y.step l := by
   rw [hl.1 a, Int.ceil_eq_iff.2 ha]
 

@@ -25,7 +25,8 @@ def cut2 (s : ℝ) : ℝ := ((F.shift s).inf2 G).volume3
 def distancePotential (τ s : ℝ) : ℝ :=
   dist H ((F.shift s).inf2 G) ^ 2 - 2 * (1 - τ) * (s * cut2 F G s - ∫ r in (0:ℝ)..s, cut2 F G r)
 
-theorem shifted_meet_pt (β γ : ℝ) : (leadingCoefficientSpace F G β γ).pt = ShiftValuedLattice.shift β F.pt ⊓ ShiftValuedLattice.shift γ G.pt := rfl
+theorem shifted_meet_pt (β γ : ℝ) : (leadingCoefficientSpace F G β γ).pt = ShiftValuedLattice.shift β F.pt ⊓
+    ShiftValuedLattice.shift γ G.pt := rfl
 
 theorem shifted_meet_eq_shift (β γ : ℝ) : leadingCoefficientSpace F G β γ = ((F.shift (β - γ)).inf2 G).shift γ :=
   ImportedChain.ext (by simp only [shifted_meet_pt, shift_pt, inf_pt, OrderIso.map_inf, ← shift_add, add_sub_cancel])
@@ -94,7 +95,8 @@ theorem bounded_step_inf_next_term (a : ℝ) {δ : ℝ} (hδ : 0 ≤ δ) (k : �
   · exact inf_le_inf_right _ (F.monotone_shift_pt (by nlinarith [mul_nonneg hτ.1 hδ]))
 
 theorem combined_span_mono (s : ℝ) {δ : ℝ} (hδ : 0 ≤ δ) : dist H (term F G τ s) ^ 2 -
-    dist H (leadingCoefficientSpace F G (τ * (s - δ)) (-(1 - τ) * s)) ^ 2 ≤ distancePotential F G H τ s - distancePotential F G H τ (s - τ * δ) := by
+    dist H (leadingCoefficientSpace F G (τ * (s - δ)) (-(1 - τ) * s)) ^ 2 ≤ distancePotential F G H τ s -
+        distancePotential F G H τ (s - τ * δ) := by
   have t₀ : 0 ≤ τ * δ := mul_nonneg hτ.1 hδ
   have int := fun a b => (monotone_meet_volume F G).intervalIntegrable (μ := volume) (a := a) (b := b)
   have low : ∫ _ in (s - τ * δ)..s, cut2 F G (s - τ * δ) ≤ ∫ r in (s - τ * δ)..s, cut2 F G r :=
@@ -127,9 +129,11 @@ theorem rel_term_le (s t : ℝ) : rel (term F G τ s).pt (term F G τ t).pt ≤ 
 
 omit hτ
 
-theorem endpoint_bound_eq_overlap_integrals (τ c : ℝ) : dist H (term F G τ (-c)) ^ 2 + τ * (distancePotential F G H τ c - distancePotential F G H τ (-c)) =
+theorem endpoint_bound_eq_overlap_integrals (τ c : ℝ) : dist H (term F G τ (-c)) ^ 2 + τ * (distancePotential F G H τ c -
+    distancePotential F G H τ (-c)) =
     (1 - τ) * dist H ((G.shift c).inf2 F) ^ 2 + τ * dist H ((F.shift c).inf2 G) ^ 2 - τ * (1 - τ) *
-      (2 * (((∫ r in (0:ℝ)..c, shiftOverlap F G r) - c * shiftOverlap F G c) + ((∫ r in (0:ℝ)..c, shiftOverlap G F r) - c * shiftOverlap G F c))) := by
+      (2 * (((∫ r in (0:ℝ)..c, shiftOverlap F G r) - c * shiftOverlap F G c) + ((∫ r in (0:ℝ)..c,
+          shiftOverlap G F r) - c * shiftOverlap G F c))) := by
   have right : ∀ F G : ImportedChain L, ∫ r in (0:ℝ)..c, cut2 F G r = c * G.volume3 - ∫ r in (0:ℝ)..c, shiftOverlap G F r := fun F G => by
     simp only [signedStep_eq]
     rw [intervalIntegral.integral_sub intervalIntegrable_const (shiftOverlap_antitone G F).intervalIntegrable]
@@ -150,7 +154,8 @@ theorem endpoint_bound_eq_overlap_integrals (τ c : ℝ) : dist H (term F G τ (
 theorem tendsto_bound (τ : ℝ) :
     Tendsto (fun c => dist H (term F G τ (-c)) ^ 2 + τ * (distancePotential F G H τ c - distancePotential F G H τ (-c))) atTop
       (𝓝 ((1 - τ) * dist H F ^ 2 + τ * dist H G ^ 2 - τ * (1 - τ) * dist F G ^ 2)) := by
-  have tail := fun F G : ImportedChain L => tendsto_integral_sub_mul (shiftOverlap_antitone F G) (shiftOverlap_nonneg F G) (integrableOn_pair F G)
+  have tail := fun F G : ImportedChain L => tendsto_integral_sub_mul (shiftOverlap_antitone F G)
+      (shiftOverlap_nonneg F G) (integrableOn_pair F G)
   have hTendstoDistSq := fun F G : ImportedChain L => (tendsto_const_nhds (x := H).dist (tendsto_shift_inf_atTop F G)).pow 2
   simp only [endpoint_bound_eq_overlap_integrals]
   rw [dist_sq_eq_integral_shiftOverlap F G, integral_add (integrableOn_pair F G) (integrableOn_pair G F)]

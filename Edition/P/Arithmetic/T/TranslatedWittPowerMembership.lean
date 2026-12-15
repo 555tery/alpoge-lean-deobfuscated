@@ -80,11 +80,11 @@ theorem translate_frobeniusLift_sub_eval_mem {T : Finset (AuxiliaryBounds ι κ 
       X (zeroCoordIndex10 _ h0) := by
     rw [witt_variables_coeff_zero11 l (Nat.succ_pos m)]
     exact rename_X _ _
-  have e3 : ((y (.inl l) : ℤ) : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (coordinateDepth ι κ φ (m + 1) s)) ^ p ^ m = y (.inl l) :=
+  have hPowFixed : ((y (.inl l) : ℤ) : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (coordinateDepth ι κ φ (m + 1) s)) ^ p ^ m = y (.inl l) :=
     map_intCast (iterateFrobenius (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (coordinateDepth ι κ φ (m + 1) s)) p m) _
   show translateWitt (coordinateDepth ι κ φ (m + 1) s) _ (integerWittPoint p _ y) (copyIndex p (m + 1) (wittFrobeniusSubstitution p (fun _ : ι => m + 1) (PrimeCoordinates.PrimeFieldClosure p)
     (MvPolynomial.map (Int.castRingHom _) (X l)))) - _ ∈ _
-  rw [map_X, wittFrobeniusSubstitution, aeval_X, map_pow, map_pow, e2, translateWitt_X_zeroDigit, Nat.add_sub_cancel, add_pow_char_pow, e3,
+  rw [map_X, wittFrobeniusSubstitution, aeval_X, map_pow, map_pow, e2, translateWitt_X_zeroDigit, Nat.add_sub_cancel, add_pow_char_pow, hPowFixed,
     add_sub_cancel_left]
   have := SevenSlotEmbedding.mem_weightAtLeast_of_exact (zero_coord_pow_pow_mem_exact_weight (p := p) (K := PrimeCoordinates.PrimeFieldClosure p) (ω := indicatorWeight2 T) h0 rfl 1)
   rwa [pow_one, Nat.cast_one, one_mul, indicatorWeight2, if_pos (hT l)] at this
@@ -92,61 +92,61 @@ end IndexSet
 open IndexSet
 
 theorem frobenius_power_statement_holds : FrobeniusPowerMembership := by
-  intro h1f ι κ φ _ _ _ n s k _ _ _ slotLabels widthFactor _ z ρ u p _ N y' hu _ _ hy i f gg E A weightBound _ hE hA hN
+  intro h1f ι κ φ _ _ _ n s k _ _ _ hSlotLabels hWidthFactor _ z ρ u p _ N y' hu _ _ hy i f gg E A hAux _ hE hA hN
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   have hk : (1 : ℝ) ≤ k := Nat.one_le_cast.2 (by omega)
-  have hLiftCongr : ∀ v l, vertexInput (s := s) (k := k) (m + 1) z ρ u v l ≡ y' v l [ZMOD (p : ℤ) ^ coordinateDepth ι κ φ (m + 1) s l] :=
+  have hCongrSucc : ∀ v l, vertexInput (s := s) (k := k) (m + 1) z ρ u v l ≡ y' v l [ZMOD (p : ℤ) ^ coordinateDepth ι κ φ (m + 1) s l] :=
     fun v l => (hy v l).symm.of_dvd (pow_dvd_pow _ (by unfold coordinateDepth; split <;> omega))
-  have hMem9 := (copied_substitution_weight_bounds ι κ φ (m + 1) s k (fun _ => 0) u p slotLabels (fun _ => by simp) hu).1 i i.2 f
+  have hBaseCase := (copied_substitution_weight_bounds ι κ φ (m + 1) s k (fun _ => 0) u p hSlotLabels (fun _ => by simp) hu).1 i i.2 f
   have iU := fun y : AuxiliaryBounds ι κ φ s → ℤ => translate_frobeniusLift_sub_eval_mem (p := p) (m := m) (T := stageSlots2 (ι := ι) (φ := φ) κ i)
     (fun l => by simp [stageSlots2]) y (u i f)
   generalize copyIndex (κ := κ) (φ := φ) (s := s) p (m + 1) (wittFrobeniusSubstitution p _ _ (MvPolynomial.map (Int.castRingHom _) (u i f))) = U
-    at hMem9 iU ⊢
+    at hBaseCase iU ⊢
   have h0 : 0 < coordinateDepth ι κ φ (m + 1) s (.inr (.inr (.inl (i, f)))) := Nat.one_pos
-  have hResidue := fun y => translateWitt_X_zeroDigit (p := p) (K := PrimeCoordinates.PrimeFieldClosure p) y _ h0
-  have hZeroWeight := fun ω j => zero_coord_pow_pow_mem_exact_weight (p := p) (K := PrimeCoordinates.PrimeFieldClosure p) (ω := ω) (m := 0) h0 rfl j
-  simp only [pow_zero, pow_one] at hZeroWeight
-  generalize (X (zeroCoordIndex10 _ h0) : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (coordinateDepth ι κ φ (m + 1) s)) = π at hResidue hZeroWeight
+  have hValBound := fun y => translateWitt_X_zeroDigit (p := p) (K := PrimeCoordinates.PrimeFieldClosure p) y _ h0
+  have hCoordAtZero := fun ω j => zero_coord_pow_pow_mem_exact_weight (p := p) (K := PrimeCoordinates.PrimeFieldClosure p) (ω := ω) (m := 0) h0 rfl j
+  simp only [pow_zero, pow_one] at hCoordAtZero
+  generalize (X (zeroCoordIndex10 _ h0) : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (coordinateDepth ι κ φ (m + 1) s)) = π at hValBound hCoordAtZero
   have hPiMem : π ∈ weightAtMost p _ _ 1 k := by
-    have := SevenSlotEmbedding.exactWeight_implies_upper_bound (hZeroWeight 1 1)
+    have := SevenSlotEmbedding.exactWeight_implies_upper_bound (hCoordAtZero 1 1)
     rw [pow_one] at this
     exact weightAtMost_mono5 (by simpa using hk) this
   refine mem_expression_image_iff.1 ?_
-  have coordValue : U ^ E = (π + (U - π)) ^ E := by rw [add_sub_cancel]
-  rw [expression_image_inf_eq_sup, coordValue, add_pow, Finset.sum_mul]
+  have hBinomRewrite : U ^ E = (π + (U - π)) ^ E := by rw [add_sub_cancel]
+  rw [expression_image_inf_eq_sup, hBinomRewrite, add_pow, Finset.sum_mul]
   refine Submodule.sum_mem _ fun j hj => ?_
   have hjLeE : j ≤ E := Nat.lt_succ_iff.1 (Finset.mem_range.1 hj)
   rw [mul_right_comm, ← nsmul_eq_mul']
   refine nsmul_mem ?_ _
-  have hTerm : π ^ j * (U - π) ^ (E - j) * A ∈ truncatedSpace p (coordinateDepth ι κ φ (m + 1) s) (PrimeCoordinates.PrimeFieldClosure p) N :=
-    SevenSlotEmbedding.mem_weightBelow_of_atMost (mul_mem_weightAtMost (mul_mem_weightAtMost (pow_mem_weight_le hPiMem j) (pow_mem_weight_le (Submodule.sub_mem _ hMem9 hPiMem) _)) hA) (by
+  have hTermMem2 : π ^ j * (U - π) ^ (E - j) * A ∈ truncatedSpace p (coordinateDepth ι κ φ (m + 1) s) (PrimeCoordinates.PrimeFieldClosure p) N :=
+    SevenSlotEmbedding.mem_weightBelow_of_atMost (mul_mem_weightAtMost (mul_mem_weightAtMost (pow_mem_weight_le hPiMem j) (pow_mem_weight_le (Submodule.sub_mem _ hBaseCase hPiMem) _)) hA) (by
       rw [Nat.cast_sub hjLeE]
       linarith)
   by_cases hj' : (gg + errorThreshold2 k s) * N < j
-  · refine Submodule.mem_sup_right (mem_expression_image_iff.2 ⟨hTerm, h1f p _ _ _ _ _ _ (fun l _ => hLiftCongr (.inl ()) l) subset_rfl ?_⟩)
+  · refine Submodule.mem_sup_right (mem_expression_image_iff.2 ⟨hTermMem2, h1f p _ _ _ _ _ _ (fun l _ => hCongrSucc (.inl ()) l) subset_rfl ?_⟩)
     have e : integerWittPoint p (PrimeCoordinates.PrimeFieldClosure p) (vertexInput (κ := κ) (s := s) (k := k) (m + 1) z ρ u (.inl ())) = 0 :=
       funext fun _ => Int.cast_zero
     show π ^ j * (U - π) ^ (E - j) * A ∈ _
     rw [e, vanishing_space_zero, mul_assoc]
     refine SevenSlotEmbedding.mul_mem_weightAbove (SevenSlotEmbedding.indicatorWeight_nonneg _)
-      (SevenSlotEmbedding.mem_weightAbove_of_atLeast (SevenSlotEmbedding.mem_weightAtLeast_of_exact (hZeroWeight _ j)) ?_) _
+      (SevenSlotEmbedding.mem_weightAbove_of_atLeast (SevenSlotEmbedding.mem_weightAtLeast_of_exact (hCoordAtZero _ j)) ?_) _
     rwa [indicatorWeight2, if_pos (Finset.mem_singleton_self _), mul_one]
   · have idx : ∀ y : AuxiliaryBounds ι κ φ s → ℤ, y (.inr (.inr (.inl (i, f)))) = eval (fun l => y (.inl l)) (u i f) →
         π ^ j * (U - π) ^ (E - j) * A ∈ translatedWeightAbove (coordinateDepth ι κ φ (m + 1) s) (PrimeCoordinates.PrimeFieldClosure p) (integerWittPoint p (PrimeCoordinates.PrimeFieldClosure p) y)
           (indicatorWeight2 (stageSlots2 κ i)) (2 * errorThreshold2 k s * N) := fun y e => by
-      have h1 := SevenSlotEmbedding.mem_weightAtLeast_of_exact (hZeroWeight (indicatorWeight2 (stageSlots2 κ i)) 1)
+      have h1 := SevenSlotEmbedding.mem_weightAtLeast_of_exact (hCoordAtZero (indicatorWeight2 (stageSlots2 κ i)) 1)
       rw [pow_one, Nat.cast_one, one_mul, indicatorWeight2, if_pos (by simp [stageSlots2])] at h1
       refine mul_pow_mem_translatedWeightAbove (SevenSlotEmbedding.indicatorWeight_nonneg _) ?_ ?_ _ _
-      · rw [map_sub, hResidue, ← sub_sub, e]
+      · rw [map_sub, hValBound, ← sub_sub, e]
         exact Submodule.sub_mem _ (iU y) h1
       · rw [Nat.cast_sub hjLeE]
         linarith
-    have exists_bounded_coeffs_det_ne_zero : ∀ g, π ^ j * (U - π) ^ (E - j) * A ∈ LevelVector p (coordinateDepth ι κ φ (m + 1) s) N y'
+    have hTermMem : ∀ g, π ^ j * (U - π) ^ (E - j) * A ∈ LevelVector p (coordinateDepth ι κ φ (m + 1) s) N y'
         (.atom (.t (.inr (.inr (i, g))) (stageSlots2 κ i) (2 * errorThreshold2 k s))) := fun g =>
-      mem_expression_image_iff.2 ⟨hTerm, h1f p _ _ _ _ _ _ (fun l _ => hLiftCongr (.inr (.inr (i, g))) l) subset_rfl
+      mem_expression_image_iff.2 ⟨hTermMem2, h1f p _ _ _ _ _ _ (fun l _ => hCongrSucc (.inr (.inr (i, g))) l) subset_rfl
         (idx _ (by simp only [vertexInput]))⟩
-    refine Submodule.mem_sup_left (mem_expression_image_joinExpressions (exists_bounded_coeffs_det_ne_zero _) fun w hw => ?_)
+    refine Submodule.mem_sup_left (mem_expression_image_joinExpressions (hTermMem _) fun w hw => ?_)
     obtain ⟨g, -, rfl⟩ := List.mem_map.1 hw
-    exact exists_bounded_coeffs_det_ne_zero g
+    exact hTermMem g
 
 end ArithmeticCore.ConstantTuple2

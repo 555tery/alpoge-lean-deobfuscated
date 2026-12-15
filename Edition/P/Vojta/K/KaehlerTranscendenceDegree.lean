@@ -108,7 +108,7 @@ theorem isAlgebraic_over_algebraicIndependent : TranscendenceBasisAlgebraic := b
   classical
   intro P r hr
   have : Algebra.EssFiniteType ℚ P.K := by
-    rw [← IntermediateField.fg_top_iff, ← P.adjoin_eq_top]
+    rw [← IntermediateField.fg_top_iff, ← P.auxProof]
     exact ⟨Finset.univ.image P.x, by rw [Finset.coe_image, Finset.coe_univ, Set.image_univ]⟩
   have : Module.Finite P.K (Derivation ℚ P.K P.K) := .of_basis P.shiftDerivation
   constructor

@@ -55,7 +55,7 @@ private theorem low_add_complement_eq_one (j : ℕ) : (lowWindowWeights η l j +
 
 variable [W.IsDense]
 theorem weightedDigitSum_single {n k : ℕ} (hk : k < n) {L : SampleDomain → ZMod (p ^ n)} (hL : Uniform2 L) (γ : ℝ → ℝ≥0) :
-    weighted_digit_sum_mem D n (fun i => if i = k then γ else 0) L = D.fibre_interp_indicator_eq_box_add γ (slotCompression p k ∘ L) := by
+    weightedDigitConeSum D n (fun i => if i = k then γ else 0) L = D.fibre_interp_indicator_eq_box_add γ (slotCompression p k ∘ L) := by
   have := (flat_subcone_two_generators (D.fibre_interp_indicator_eq_box_add γ (slotCompression p k ∘ L)) 0).finsetBoxSum_eq_single
     (u := fun i => D.fibre_interp_indicator_eq_box_add (if i = k then γ else 0) (slotCompression p i ∘ L)) (Finset.mem_range.2 hk) ⟨1, 0, by simp⟩
     fun i hi ne => by rw [ite_eq_right ne, D.topPath (hL.comp (balanced_digit (Finset.mem_range.1 hi)))]
@@ -63,7 +63,7 @@ theorem weightedDigitSum_single {n k : ℕ} (hk : k < n) {L : SampleDomain → Z
 
 variable {j : ℕ} {E₁ E₂ : SampleDomain → ZMod (p ^ (j + 1))} (hE : Uniform2 (pair2 E₁ E₂))
 private def projectiveDigitLift (D : WeightedSupportSystem W) (η l : ℝ) (γ : ℝ → ℝ≥0) (E₁ E₂ : SampleDomain → ZMod (p ^ (j + 1))) (v : OnePoint (ZMod p)) :
-    W.M.F := weighted_digit_sum_mem D _ (splitWeights η l j γ) (shearCombination E₁ E₂ v)
+    W.M.F := weightedDigitConeSum D _ (splitWeights η l j γ) (shearCombination E₁ E₂ v)
 include hE
 
 private theorem projectiveDigitLift_eq {γ} (hγ : isAdmissibleWeight p γ) (v) : projectiveDigitLift D η l γ E₁ E₂ v =
@@ -75,7 +75,7 @@ private theorem projectiveDigitLift_eq {γ} (hγ : isAdmissibleWeight p γ) (v) 
     weightedDigitSum_single j.lt_succ_self hFirstNondeg, digit_shearCombination _ _ _ j.succ_pos, digit_shearCombination _ _ _ j.lt_succ_self]
 
 private theorem pairedWindowLift_eq_box (v) : pairedWindowLift D η l j E₁ E₂ =
-    weighted_digit_sum_mem D _ (lowWindowWeights η l j) (shearCombination E₁ E₂ v) ⊞₂ weighted_digit_sum_mem D _ (lowWindowWeights η l j) (projectiveCompanion E₁ E₂ v) := by
+    weightedDigitConeSum D _ (lowWindowWeights η l j) (shearCombination E₁ E₂ v) ⊞₂ weightedDigitConeSum D _ (lowWindowWeights η l j) (projectiveCompanion E₁ E₂ v) := by
   obtain ⟨h₁, h₂, -⟩ := nondegenerate_pair_iff.1 hE
   rw [digitSum_shear_box v hE (lowWindowWeights_admissible j), pairedWindowLift, windowDigitSum, weighted_digit_sum_up j.le_succ (fun _ => window_indicator_admissible η l) h₁,
     weighted_digit_sum_up j.le_succ (fun _ => window_indicator_admissible η l) h₂]
@@ -94,14 +94,14 @@ private theorem exists_opposite_window {γ} (hγ : isAdmissibleWeight p γ) : �
   have on : ∀ v, ∀ z ∈ 𝒦 v, InFixedPolar z ∧ B.On2 z := fun v z hz => ⟨(hClosed16 v).outputNode z hz, (((hClosed16 v).fix z hz).mono
     (Z' := pair2 E₁ E₂) fun ω ω' e => ((shear_preserves_digits E₁ E₂ v).nsmul_eq_zero_of_mem_kernel ω ω').1 (funext (Fin.forall_fin_two.2
       ⟨congrArg Prod.fst e, congrArg Prod.snd e⟩))).on hB.ge⟩
-  have hWeightedPairMem : ∀ {δ : ℕ → ℝ → ℝ≥0}, (∀ i, isAdmissibleWeight p (δ i)) → ∀ v, weighted_digit_sum_mem D _ δ E₁ ⊞₂ weighted_digit_sum_mem D _ δ E₂ ∈ 𝒦 v :=
+  have hWeightedPairMem : ∀ {δ : ℕ → ℝ → ℝ≥0}, (∀ i, isAdmissibleWeight p (δ i)) → ∀ v, weightedDigitConeSum D _ δ E₁ ⊞₂ weightedDigitConeSum D _ δ E₂ ∈ 𝒦 v :=
     fun hδ v => by
       rw [← digitSum_shear_box v hE hδ]
       exact (hClosed16 v).flat.box _ ((hClosed16 v).digitFlat_mem_pair hδ).1 _ ((hClosed16 v).digitFlat_mem_pair hδ).2
   have hWindowLiftEq : pairedWindowLift D η l j E₁ E₂ = _ := (pairedWindowLift_eq_box hE OnePoint.infty).trans (digitSum_shear_box _ hE low)
   have hWindowLiftMem : ∀ v, pairedWindowLift D η l j E₁ E₂ ∈ 𝒦 v := fun v => hWindowLiftEq ▸ hWeightedPairMem low v
-  have sum : pairedWindowLift D η l j E₁ E₂ ⊞₂ (weighted_digit_sum_mem D _ (fun i => 1 - lowWindowWeights η l j i) E₁ ⊞₂
-      weighted_digit_sum_mem D _ (fun i => 1 - lowWindowWeights η l j i) E₂) = B.top W := by
+  have sum : pairedWindowLift D η l j E₁ E₂ ⊞₂ (weightedDigitConeSum D _ (fun i => 1 - lowWindowWeights η l j i) E₁ ⊞₂
+      weightedDigitConeSum D _ (fun i => 1 - lowWindowWeights η l j i) E₂) = B.top W := by
     obtain ⟨targetSet, h₀⟩ := exists_digit_flat_subcone D (nondegenerate_fin_two_iff_pair.2 hE)
     rw [hWindowLiftEq, h₀.flat.box_box_comm2 (h₀.digitFlat_mem_pair low).1 (h₀.digitFlat_mem_pair low).2 (h₀.digitFlat_mem_pair compl).1
       (h₀.digitFlat_mem_pair compl).2,
@@ -109,7 +109,7 @@ private theorem exists_opposite_window {γ} (hγ : isAdmissibleWeight p γ) : �
       (weighted_digit_sum_linear_and_gram low compl 0 h₁).1, (weighted_digit_sum_linear_and_gram low compl 0 h₂).1]
   obtain ⟨of_equiv2, outputNode, hComposeSpec, hComposeSum⟩ := composeLeft (on _ _ (hWindowLiftMem OnePoint.infty)) (on _ _ (hWeightedPairMem compl OnePoint.infty)) sum
   refine ⟨_, of_equiv2, (on _ _ (hWindowLiftMem OnePoint.infty)).imp_right SignedDigitExpansion.On2.finitely_supported, ⟨outputNode, hComposeSpec.finitely_supported⟩, fun v => ⟨?_, ?_⟩⟩
-  · have hDigitLiftMem : projectiveDigitLift D η l γ E₁ E₂ v ∈ 𝒦 v := (hClosed16 v).weighted_digit_sum_mem (splitWeights_admissible hγ j) 0
+  · have hDigitLiftMem : projectiveDigitLift D η l γ E₁ E₂ v ∈ 𝒦 v := (hClosed16 v).weightedDigitConeSum (splitWeights_admissible hγ j) 0
     rw [hComposeSum _ (on v _ hDigitLiftMem).2, ← sum, (hClosed16 v).flat.add _ (hWindowLiftMem v) _ (hWeightedPairMem compl v) _ hDigitLiftMem]
   · obtain ⟨u₁, secondVolume, u₁₂⟩ := nondegenerate_pair_iff.1 (nondegenerate_shear_pair v hE)
     have zero : ∀ i μ, (lowWindowWeights η l j i μ * splitWeights η l j γ i μ : ℝ) = 0 := fun i μ => by
@@ -124,7 +124,7 @@ private theorem exists_opposite_window {γ} (hγ : isAdmissibleWeight p γ) : �
 private theorem norm_sq_pairedWindowLift (h : Orthogonal2 p η l) : norm2 (pairedWindowLift D η l j E₁ E₂) ^ 2 = 2 * (j * dyadicScale η) := by
   obtain ⟨h₁, h₂, h₁₂⟩ := nondegenerate_pair_iff.1 hE
   have low := lowWindowWeights_admissible (p := p) (η := η) (l := l) j
-  have sq : ∀ L, Uniform2 L → norm2 (weighted_digit_sum_mem D (j + 1) (lowWindowWeights η l j) L) ^ 2 = j * dyadicScale η := fun L hL => by
+  have sq : ∀ L, Uniform2 L → norm2 (weightedDigitConeSum D (j + 1) (lowWindowWeights η l j) L) ^ 2 = j * dyadicScale η := fun L hL => by
     simpa [degree4, transitionWeights_zero, inner_self] using
       gram_transition_digit_sums (D := D) h (ϱ := 1) (secondWeight := 1) (γ := 0) (γ' := 0) (isAdmissibleWeight.const 0) (isAdmissibleWeight.const 0) hL
   rw [pairedWindowLift_eq_box hE OnePoint.infty, digitSum_shear_box _ hE low, normOf_box_sq, sq _ h₁, sq _ h₂,
@@ -194,7 +194,7 @@ theorem fibreInterp_shifted_bound (h : Orthogonal2 p η l) {ϱ : ℝ≥0} {γ} (
     intro v _
     have pr : ∀ i, determinedBy (pair2 (slotCompression p i ∘ E₁) (slotCompression p i ∘ E₂)) fun ω α => slotCompression p i (![E₁, E₂] α ω) :=
       fun i _ _ e => Prod.ext (congrFun e 0) (congrFun e 1)
-    have line : ∀ {δ : ℕ → ℝ → ℝ≥0}, (∀ i, isAdmissibleWeight p (δ i)) → ∀ v, weighted_digit_sum_mem D _ δ (shearCombination E₁ E₂ v) ∈
+    have line : ∀ {δ : ℕ → ℝ → ℝ≥0}, (∀ i, isAdmissibleWeight p (δ i)) → ∀ v, weightedDigitConeSum D _ δ (shearCombination E₁ E₂ v) ∈
         {x | Filtration2.CancelsOnSteps (familyPrefixPartitionSum W (j + 1) ![E₁, E₂]) stepLevel x} := fun hδ v => cone.coneSum fun i hi => by
       have hi := Finset.mem_range.1 hi
       rw [digit_shearCombination _ _ _ hi]

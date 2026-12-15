@@ -15,7 +15,7 @@ public import P.Vojta.I.IntegerPolynomialBoundProperties
 noncomputable section
 namespace ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.UniformBoundsImplyCenteredGaussian
 open MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.FourPointHypotheses ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.PolynomialSizeArithmetic ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.PositivelyHomogeneous
-  ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.isTangentSolution
+  ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.SumLift
 open Fintype (card)
 
 namespace TangentRelation2
@@ -37,18 +37,18 @@ end Eval
 variable {γ σ π : Type} [Fintype γ] [Fintype σ] {s r : ℕ} (𝒮 : ScaledEmbedding γ s (σ ⊕ Fin r)) (emb : γ → π)
 
 def exists_shift_large_norm_denominator : Polynomial (MvPolynomial (π ⊕ Fin s) ℤ) :=
-  isTangentSolution.lift emb (Polynomial.derivative 𝒮.W * 𝒮.B * ∏ l, 𝒮.A l)
+  SumLift.lift emb (Polynomial.derivative 𝒮.W * 𝒮.B * ∏ l, 𝒮.A l)
 
 def tangentRelationPoly (ρ : MvPolynomial (σ ⊕ Fin r) ℤ) (D : ℕ) (Z : γ ⊕ Fin s → MvPolynomial (π ⊕ Fin s) ℤ) :
     Polynomial (MvPolynomial (π ⊕ Fin s) ℤ) :=
-  ∑ l, isTangentSolution.lift emb (homogeneousSubstitution4 (pderiv l ρ) 𝒮.A 𝒮.B D) * liftedLogDerivNumerator 𝒮 emb Z l
+  ∑ l, SumLift.lift emb (homogeneousSubstitution4 (pderiv l ρ) 𝒮.A 𝒮.B D) * liftedLogDerivNumerator 𝒮 emb Z l
 
 variable {K : Type} [Field K] (p : π → K) (t : Fin s → K) (ϑ : K)
 
 omit [Fintype γ] in
 theorem evalCoeffPoly_discGuard : evalCoeffPoly p t ϑ (exists_shift_large_norm_denominator 𝒮 emb) = evalCoeffPoly (p ∘ emb) t ϑ (Polynomial.derivative 𝒮.W) *
     evalCoeffPoly (p ∘ emb) t ϑ 𝒮.B * ∏ l, evalCoeffPoly (p ∘ emb) t ϑ (𝒮.A l) := by
-  rw [exists_shift_large_norm_denominator, isTangentSolution.eval_coeff_poly_lift, eval_coeff_poly_mul2, eval_coeff_poly_mul2, evalCoeffPoly_prod]
+  rw [exists_shift_large_norm_denominator, SumLift.eval_coeff_poly_lift, eval_coeff_poly_mul2, eval_coeff_poly_mul2, evalCoeffPoly_prod]
 
 theorem evalCoeffPoly_derivPoly (ρ : MvPolynomial (σ ⊕ Fin r) ℤ) {D : ℕ} (hD : ∀ l, (pderiv l ρ).totalDegree ≤ D)
     (Z : γ ⊕ Fin s → MvPolynomial (π ⊕ Fin s) ℤ) (hB : evalCoeffPoly (p ∘ emb) t ϑ 𝒮.B ≠ 0)
@@ -61,7 +61,7 @@ theorem evalCoeffPoly_derivPoly (ρ : MvPolynomial (σ ⊕ Fin r) ℤ) {D : ℕ}
   have hH : evalCoeffPoly (p ∘ emb) t ϑ (homogeneousSubstitution4 (pderiv l ρ) 𝒮.A 𝒮.B D) =
       evalCoeffPoly (p ∘ emb) t ϑ 𝒮.B ^ D * aeval (𝒮.coord2 (p ∘ emb) t ϑ) (pderiv l ρ) :=
     eval2_homogeneous_substitution (evaluationHom2 (p ∘ emb) t) ϑ _ _ _ (hD l) hB
-  rw [eval_coeff_poly_mul2, isTangentSolution.eval_coeff_poly_lift, hH, eval_log_deriv_numerator 𝒮 emb p t ϑ Z l hW (hA l) hB, ScaledEmbedding.coord2]
+  rw [eval_coeff_poly_mul2, SumLift.eval_coeff_poly_lift, hH, eval_log_deriv_numerator 𝒮 emb p t ϑ Z l hW (hA l) hB, ScaledEmbedding.coord2]
   field_simp
   ring
 
@@ -73,18 +73,18 @@ theorem tangent_condition_iff_eval (ρ : MvPolynomial (σ ⊕ Fin r) ℤ) {D : �
     (evalCoeffPoly (p ∘ emb) t ϑ 𝒮.W = 0 → evalCoeffPoly p t ϑ (exists_shift_large_norm_denominator 𝒮 emb) ≠ 0 →
       evalCoeffPoly p t ϑ (tangentRelationPoly 𝒮 emb ρ D Z) = 0) := by
   constructor
-  · intro h hWNeZero hden
+  · intro h hWitness33 hden
     rw [evalCoeffPoly_discGuard] at hden
     obtain ⟨hWBNeZero, hA⟩ := mul_ne_zero_iff.mp hden
     obtain ⟨hW, hB⟩ := mul_ne_zero_iff.mp hWBNeZero
     rw [Finset.prod_ne_zero_iff] at hA
     rw [evalCoeffPoly_derivPoly 𝒮 emb p t ϑ ρ hD Z hB hW fun l => hA l (Finset.mem_univ l),
-      h ⟨hWNeZero, hW, fun l => div_ne_zero (hA l (Finset.mem_univ l)) hB⟩, mul_zero]
-  · rintro h ⟨hWNeZero, hW, hc⟩
+      h ⟨hWitness33, hW, fun l => div_ne_zero (hA l (Finset.mem_univ l)) hB⟩, mul_zero]
+  · rintro h ⟨hWitness33, hW, hc⟩
     by_cases hB : evalCoeffPoly (p ∘ emb) t ϑ 𝒮.B = 0
     · exact Finset.sum_eq_zero fun l _ => absurd (by rw [ScaledEmbedding.coord2, hB, div_zero]) (hc l)
     have hA : ∀ l, evalCoeffPoly (p ∘ emb) t ϑ (𝒮.A l) ≠ 0 := fun l => (div_ne_zero_iff.mp (hc l)).1
-    have hnum := h hWNeZero (by
+    have hnum := h hWitness33 (by
       rw [evalCoeffPoly_discGuard]
       exact mul_ne_zero (mul_ne_zero hW hB) (Finset.prod_ne_zero_iff.mpr fun l _ => hA l))
     rw [evalCoeffPoly_derivPoly 𝒮 emb p t ϑ ρ hD Z hB hW hA] at hnum
@@ -103,7 +103,7 @@ theorem cube_bounds {x k : ℕ} (hx : 1 ≤ x) (hk : k ≤ x) :
     _ = x ^ 3 := by ring
 
 omit [Fintype γ] in
-theorem sized_discGuard (hEmbedding : Function.Injective emb) {x : ℕ} (hx : 2 ≤ x)
+theorem sized_discGuard (hInj30 : Function.Injective emb) {x : ℕ} (hx : 2 ≤ x)
     (hl : card (σ ⊕ Fin r) ≤ x) (hW : Sized2 x x 𝒮.W) (hB : Sized2 x x 𝒮.B) (hA : ∀ l, Sized2 x x (𝒮.A l)) :
     Sized2 (128 * x ^ 3) (128 * x ^ 3) (exists_shift_large_norm_denominator 𝒮 emb) := by
   have hCardProductBound : Sized2 (card (σ ⊕ Fin r) * x) (card (σ ⊕ Fin r) * (x + card (σ ⊕ Fin r) * x + 1))
@@ -111,22 +111,22 @@ theorem sized_discGuard (hEmbedding : Function.Injective emb) {x : ℕ} (hx : 2 
     have h := product_size_prod_pow 𝒮.A hA (fun _ => 1) Finset.univ
     simp only [pow_one, Finset.sum_const, smul_eq_mul, mul_one, Finset.card_univ] at h
     exact h
-  have h := isTangentSolution.sized_lift hEmbedding (sized_mul (sized_mul (sized_derivative hW) hB) hCardProductBound)
+  have h := SumLift.sized_lift hInj30 (sized_mul (sized_mul (sized_derivative hW) hB) hCardProductBound)
   obtain ⟨h1, h2, h3, h4, h5, -⟩ := cube_bounds (by omega) hl
   refine sized_mono h ?_ ?_
   · linarith
   · nlinarith
 
-theorem sized_derivPoly (hEmbedding : Function.Injective emb) {x : ℕ} (hx : 2 ≤ x) (hγ : card γ ≤ x) (hs : s ≤ x)
+theorem sized_derivPoly (hInj30 : Function.Injective emb) {x : ℕ} (hx : 2 ≤ x) (hγ : card γ ≤ x) (hs : s ≤ x)
     (hl : card (σ ⊕ Fin r) ≤ x) (ρ : MvPolynomial (σ ⊕ Fin r) ℤ) (hρ : Bounded2 x ρ)
     (Z : γ ⊕ Fin s → MvPolynomial (π ⊕ Fin s) ℤ) (hDataZ : ∀ k, Bounded2 x (Z k)) (hW : Sized2 x x 𝒮.W)
     (hB : Sized2 x x 𝒮.B) (hA : ∀ l, Sized2 x x (𝒮.A l)) :
     Sized2 (128 * x ^ 3) (128 * x ^ 3) (tangentRelationPoly 𝒮 emb ρ (2 * x) Z) := by
   have hEntryBound : ∀ l ∈ (Finset.univ : Finset (σ ⊕ Fin r)), Sized2 (2 * x * x + 3 * x)
       (2 * x * (x + 2 * x * x + 1) + 2 * x + (9 * x + 5 + (card γ + s)) + (2 * x * x + 1))
-      (isTangentSolution.lift emb (homogeneousSubstitution4 (pderiv l ρ) 𝒮.A 𝒮.B (2 * x)) * liftedLogDerivNumerator 𝒮 emb Z l) := fun l _ =>
-    sized_mul (isTangentSolution.sized_lift hEmbedding (sized_homogenized_substitution (pderiv l ρ) (PolynomialBoundProperties.bounded_pderiv hρ l) 𝒮.A 𝒮.B hA hB))
-      (sized_log_deriv_numerator 𝒮 hEmbedding hDataZ hW hB l (hA l))
+      (SumLift.lift emb (homogeneousSubstitution4 (pderiv l ρ) 𝒮.A 𝒮.B (2 * x)) * liftedLogDerivNumerator 𝒮 emb Z l) := fun l _ =>
+    sized_mul (SumLift.sized_lift hInj30 (sized_homogenized_substitution (pderiv l ρ) (PolynomialBoundProperties.bounded_pderiv hρ l) 𝒮.A 𝒮.B hA hB))
+      (sized_log_deriv_numerator 𝒮 hInj30 hDataZ hW hB l (hA l))
   obtain ⟨h1, h2, h3, h4, h5, hLastBound⟩ := cube_bounds (by omega) hl
   refine sized_mono (sized_sum _ _ hEntryBound) ?_ ?_
   · nlinarith
@@ -153,7 +153,7 @@ theorem tangent_relation_definable : tangentRelationDefinable := by
   have hσ : card σ ≤ a := by
     rw [Fintype.card_sum] at hl
     omega
-  have hEmbedding : Function.Injective (Sum.inl : γ → γ ⊕ IntegralVars γ σ s r n) := Sum.inl_injective
+  have hInj30 : Function.Injective (Sum.inl : γ → γ ⊕ IntegralVars γ σ s r n) := Sum.inl_injective
   let Z : γ ⊕ Fin s → MvPolynomial ((γ ⊕ IntegralVars γ σ s r n) ⊕ Fin s) ℤ :=
     Sum.elim (fun k => X (Sum.inl (Sum.inr (Sum.inl (b, k))))) 0
   have hDataZ : ∀ k, Bounded2 (a + g + 2) (Z k) := by
@@ -166,8 +166,8 @@ theorem tangent_relation_definable : tangentRelationDefinable := by
   have hA' : ∀ l, Sized2 (a + g + 2) (a + g + 2) (𝒮.A l) := fun l => sized_mono (hA l) (by omega) (by omega)
   have hG' := scaled_cube_le_admissible_growth (g := g) hG
   refine ⟨exists_shift_large_norm_denominator 𝒮 Sum.inl, tangentRelationPoly 𝒮 Sum.inl (ρ i) (2 * (a + g + 2)) Z,
-    sized_mono (sized_discGuard 𝒮 Sum.inl hEmbedding hx (by omega) hW' hB' hA') hG' hG',
-    sized_mono (sized_derivPoly 𝒮 Sum.inl hEmbedding hx (by omega) (by omega) (by omega) (ρ i)
+    sized_mono (sized_discGuard 𝒮 Sum.inl hInj30 hx (by omega) hW' hB' hA') hG' hG',
+    sized_mono (sized_derivPoly 𝒮 Sum.inl hInj30 hx (by omega) (by omega) (by omega) (ρ i)
       (PolynomialBoundProperties.polynomial_bound_mono (by omega) (hρ i)) Z hDataZ hW' hB' hA') hG' hG', ?_⟩
   intro S _ S' _ _ c u t ϑ
   have hD : ∀ l, (pderiv l (ρ i)).totalDegree ≤ 2 * (a + g + 2) := fun l =>

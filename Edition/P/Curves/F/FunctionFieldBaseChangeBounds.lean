@@ -84,9 +84,9 @@ theorem algebraMap_mem_poleBoundedSpace (φ : K) (m : ℕ) (f : K) (hf : f ∈ M
     rwa [map_div₀, map_pow] at this
   exact this hf
 
-theorem kaehlerMap_mem_of_mem (ω : Ω[K⁄k]) (hω : ω ∈ regularDifferentials3 k K) :
-    KaehlerDifferential.map k k' K K' ω ∈ regularDifferentials3 k' K' := by
-  simp only [regularDifferentials3, Submodule.mem_iInf] at hω ⊢
+theorem kaehlerMap_mem_of_mem (ω : Ω[K⁄k]) (hω : ω ∈ regularFormsAtAllValuationRings k K) :
+    KaehlerDifferential.map k k' K K' ω ∈ regularFormsAtAllValuationRings k' K' := by
+  simp only [regularFormsAtAllValuationRings, Submodule.mem_iInf] at hω ⊢
   intro W hW
   let O := W.comap (algebraMap K K')
   have hO : ∀ c : k, algebraMap k K c ∈ O := fun c => by
@@ -114,12 +114,12 @@ theorem genus_base_change_of_inputs : GenusInvarianceOfBaseChange := by
   obtain ⟨hProj3, hFinrank8, hdeg⟩ := hEF k K k' K' hK halg hadj
   have : PerfectField k' := Algebra.IsAlgebraic.perfectField k
   have : Algebra.IsPushout k k' K K' := hProj3.symm
-  have : FiniteDimensional k (regularDifferentials3 k K) := ((hFG k K).2 hK).1
-  have : FiniteDimensional k' (regularDifferentials3 k' K') := ((hFG k' K').2 hFinrank8).1
-  have hg' : HasRiemannRochGenus k' K' (Module.finrank k' (regularDifferentials3 k' K')) :=
+  have : FiniteDimensional k (regularFormsAtAllValuationRings k K) := ((hFG k K).2 hK).1
+  have : FiniteDimensional k' (regularFormsAtAllValuationRings k' K') := ((hFG k' K').2 hFinrank8).1
+  have hg' : HasRiemannRochGenus k' K' (Module.finrank k' (regularFormsAtAllValuationRings k' K')) :=
     ((hFG k' K').1 _).2 ⟨hFinrank8, rfl⟩
-  have hKAux6 : Module.finrank k (regularDifferentials3 k K) = g := (((hFG k K).1 g).1 hg).2
-  have h1 : g ≤ Module.finrank k' (regularDifferentials3 k' K') := hKAux6 ▸
+  have hKAux6 : Module.finrank k (regularFormsAtAllValuationRings k K) = g := (((hFG k K).1 g).1 hg).2
+  have h1 : g ≤ Module.finrank k' (regularFormsAtAllValuationRings k' K') := hKAux6 ▸
     FunctionFieldBaseChange.finrank_le_of_exceptional_generator (KaehlerDifferential.isBaseChange k k' K K') _ _
       fun ω hω => FunctionFieldBaseChange.kaehlerMap_mem_of_mem ω hω
   obtain ⟨⟨φ, hφ⟩, imported_bound_spec⟩ := hg
@@ -129,7 +129,7 @@ theorem genus_base_change_of_inputs : GenusInvarianceOfBaseChange := by
     rintro ⟨c, hc⟩
     exact hGeneric (hc ▸ isAlgebraic_algebraMap c)
   obtain ⟨_, _, hDerivAux5⟩ := hg'.2 _ hφ'
-  set g' := Module.finrank k' (regularDifferentials3 k' K')
+  set g' := Module.finrank k' (regularFormsAtAllValuationRings k' K')
   have hn : 0 < Module.finrank (IntermediateField.adjoin k {φ}) K := Module.finrank_pos
   obtain ⟨m, hm, hm', hProductBound3⟩ :=
     (hRealization.and (hDerivAux5.and (Filter.eventually_ge_atTop (g + g' + 1)))).exists

@@ -96,7 +96,7 @@ private lemma GeneratesModulo.generated_inf_pow_of_distinct_char (T : Finset (Id
   classical
   induction T using Finset.induction_on with
   | empty => intro x; exact ⟨0, by simp⟩
-  | insert P T hPLe ih =>
+  | insert P T hPNotMem ih =>
     rw [Finset.inf_insert]
     have hT' : ∀ Q ∈ T, Q.IsMaximal ∧ Q ≠ ⊥ := fun Q hQ => hT Q (Finset.mem_insert_of_mem hQ)
     have hCharInj : Set.InjOn (fun P : Ideal (𝓞 F) => ringChar (𝓞 F ⧸ P)) T :=
@@ -107,7 +107,7 @@ private lemma GeneratesModulo.generated_inf_pow_of_distinct_char (T : Finset (Id
     have hcop : Nat.Coprime (ringChar (𝓞 F ⧸ P) ^ n P) N := by
       refine Nat.Coprime.pow_left _ (Nat.Coprime.prod_right fun Q hQ => Nat.Coprime.pow_right _ ?_)
       have hq := (residue_char_prime_and_mem Q (hT' Q hQ)).1
-      refine (Nat.coprime_primes hp hq).mpr fun h => hPLe ?_
+      refine (Nat.coprime_primes hp hq).mpr fun h => hPNotMem ?_
       have := hchar (by simp) (by simp [hQ]) h
       exact this ▸ hQ
     obtain ⟨α, β, hαβ⟩ := Nat.isCoprime_iff_coprime.mpr hcop
@@ -128,7 +128,7 @@ private lemma GeneratesModulo.generated_inf_pow_of_distinct_char (T : Finset (Id
       exact Ideal.pow_mem_pow (residue_char_prime_and_mem Q (hT' Q hQ)).2 _
 
 private lemma uniformizer_pow_not_mem_succ {A : Type} [CommRing A] [IsDedekindDomain A] {P : Ideal A}
-    [P.IsPrime] (hP : P ≠ ⊥) {π : A} (hπ : π ∈ P) (hPiSq : π ∉ P ^ 2) (j : ℕ) :
+    [P.IsPrime] (hP : P ≠ ⊥) {π : A} (hπ : π ∈ P) (hPiNotSq : π ∉ P ^ 2) (j : ℕ) :
     π ^ j ∉ P ^ (j + 1) := by
   intro h
   have hprime : Prime P := Ideal.prime_of_isPrime hP inferInstance
@@ -136,7 +136,7 @@ private lemma uniformizer_pow_not_mem_succ {A : Type} [CommRing A] [IsDedekindDo
     Ideal.dvd_iff_le.mpr ((Ideal.span_singleton_le_iff_mem _).mpr hπ)
   have hJP : ¬ P ∣ J := by
     rintro ⟨K, rfl⟩
-    apply hPiSq
+    apply hPiNotSq
     rw [← Ideal.span_singleton_le_iff_mem, hIndexJ, pow_two, ← mul_assoc]
     exact Ideal.mul_le_left
   apply hJP
@@ -147,13 +147,13 @@ private lemma uniformizer_pow_not_mem_succ {A : Type} [CommRing A] [IsDedekindDo
   exact hprime.dvd_of_dvd_pow ((mul_dvd_mul_iff_left (pow_ne_zero j hP)).mp h1)
 
 private lemma prime_pow_le_span_pow_sup_succ {A : Type} [CommRing A] [IsDedekindDomain A] {P : Ideal A}
-    [P.IsPrime] (hP : P ≠ ⊥) {π : A} (hπ : π ∈ P) (hPiSq : π ∉ P ^ 2) (j : ℕ) :
+    [P.IsPrime] (hP : P ≠ ⊥) {π : A} (hπ : π ∈ P) (hPiNotSq : π ∉ P ^ 2) (j : ℕ) :
     P ^ j ≤ Ideal.span {π ^ j} ⊔ P ^ (j + 1) := by
   have hle : Ideal.span {π ^ j} ⊔ P ^ (j + 1) ≤ P ^ j :=
     sup_le ((Ideal.span_singleton_le_iff_mem _).mpr (Ideal.pow_mem_pow hπ j))
       (Ideal.pow_le_pow_right (Nat.le_succ j))
   have hlt : P ^ (j + 1) < Ideal.span {π ^ j} ⊔ P ^ (j + 1) :=
-    lt_of_le_of_ne le_sup_right fun h => uniformizer_pow_not_mem_succ hP hπ hPiSq j (by
+    lt_of_le_of_ne le_sup_right fun h => uniformizer_pow_not_mem_succ hP hπ hPiNotSq j (by
       rw [h]; exact Ideal.mem_sup_left (Ideal.mem_span_singleton_self _))
   exact (Ideal.eq_prime_pow_of_succ_lt_of_le hP hlt hle).ge
 
@@ -383,15 +383,15 @@ private lemma boolean_selector_indicator {R : Type} [CommRing R] {D : ℕ} (g h 
     simp
   · simp only [hgh, ↓reduceIte]
     by_cases hsub : g ⊆ h
-    · obtain ⟨i, hIH2, hig⟩ : ∃ i ∈ h, i ∉ g := by
+    · obtain ⟨i, hiNotMem4, hig⟩ : ∃ i ∈ h, i ∉ g := by
         by_contra hNonzero
         exact hgh (Finset.Subset.antisymm hsub fun i hi => by
           by_contra hig
           exact hNonzero ⟨i, hi, hig⟩)
-      rw [Finset.prod_eq_zero (i := i) (Finset.mem_compl.mpr hig) (by simp [hIH2]),
+      rw [Finset.prod_eq_zero (i := i) (Finset.mem_compl.mpr hig) (by simp [hiNotMem4]),
         mul_zero]
-    · obtain ⟨i, hig, hIH2⟩ := Finset.not_subset.mp hsub
-      rw [Finset.prod_eq_zero (i := i) hig (by simp [hIH2]), zero_mul]
+    · obtain ⟨i, hig, hiNotMem4⟩ := Finset.not_subset.mp hsub
+      rw [Finset.prod_eq_zero (i := i) hig (by simp [hiNotMem4]), zero_mul]
 
 theorem exists_selector_power_representation (a : 𝓞 F) (ha : a ≠ 0) :
     ∃ (u : Fin (dual_core_variant F) → 𝓞 F) (θ : 𝓞 F), ∀ x : 𝓞 F,
@@ -412,9 +412,9 @@ theorem exists_selector_power_representation (a : 𝓞 F) (ha : a ≠ 0) :
   have hLocalGen : ∀ P ∈ S, ∃ θ : 𝓞 F, GeneratesModulo θ (P ^ n P) := fun P hP => by
     have := (hS P hP).1
     exact exists_generator_mod_prime_pow P (hS P hP).2 (n P)
-  choose exists_power_local hLocalGen using hLocalGen
+  choose hCong hLocalGen using hLocalGen
   obtain ⟨θ, hθ⟩ := IsDedekindDomain.exists_forall_sub_mem_ideal id n hprime hcop
-    (fun Q : S => exists_power_local Q.1 Q.2)
+    (fun Q : S => hCong Q.1 Q.2)
   have hGenerates : ∀ P (hP : P ∈ S), GeneratesModulo θ (P ^ n P) := fun P hP =>
     (hLocalGen P hP).congr (by rw [← neg_sub]; exact neg_mem (hθ P hP))
   have hgen : ∀ g : Finset (Fin (dual_core_variant F)),

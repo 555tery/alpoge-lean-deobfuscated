@@ -44,8 +44,10 @@ def MinimalCaseSuffices : Prop :=
     (∀ δ, 2 ≤ δ → ∃ B : ℕ, ∀ f : HomogeneousMap2 F δ, isSizeMinimal f → f.preperiodicCountAtMost B) → UniformBoundOverField F
 
 def UniformBoundAssembly : Prop :=
-  LiftNonvanishing → PreperiodicScaleInvariant → PreperiodicForwardInvariant → BoundFromAffineCount → WeakCrossRatioHeightInequality → CrossRatioHeightSumBound →
-    MinimalCaseSuffices → PreperiodicHeightBound → PreperiodicConfigurationRadicalBound → LargeCrossRatioSumForMinimal → ForGenericSequence → BoundedHeightFiniteness2 →
+  LiftNonvanishing → PreperiodicScaleInvariant → PreperiodicForwardInvariant → BoundFromAffineCount →
+      WeakCrossRatioHeightInequality → CrossRatioHeightSumBound →
+    MinimalCaseSuffices → PreperiodicHeightBound → PreperiodicConfigurationRadicalBound → LargeCrossRatioSumForMinimal →
+        ForGenericSequence → BoundedHeightFiniteness2 →
       ∀ (F : Type) [Field F] [NumberField F], UniformBoundOverField F
 
 def MinimalImpliesBoundedFibers : Prop := LargeCrossRatioSumForMinimal → CrossRatioHeightLowerBound

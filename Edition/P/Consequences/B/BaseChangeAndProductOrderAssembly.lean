@@ -13,7 +13,7 @@ namespace ArithmeticResults
 
 open IsDedekindDomain NumberField Module WeierstrassCurve Finset
 
-section ValuationPowerRelation
+section FieldScaling
 
 variable {K : Type} [Field K] [NumberField K] (w : HeightOneSpectrum (𝓞 K))
 
@@ -36,7 +36,7 @@ private lemma projectiveVanishingOrder_prod {ι : Type} (s : Finset ι) (f : ι 
       (prod_ne_zero_iff.2 fun i hi => hf i (mem_insert_of_mem hi)),
       ih fun i hi => hf i (mem_insert_of_mem hi)]
 
-end ValuationPowerRelation
+end FieldScaling
 
 private lemma j_inv_base_change {F L : Type} [Field F] [NumberField F] [Field L] [NumberField L]
     [Algebra F L] (W : WeierstrassCurve F) : jInv2 (W.baseChange L) = algebraMap F L (jInv2 W) := by

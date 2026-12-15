@@ -9,10 +9,10 @@ set_option autoImplicit false
 
 namespace ProjectiveVarieties2.OperatorModel
 
-theorem SecondAuxIndex.normalize_with_positions {A : Type} [Ring A] [Algebra ℂ A] {L Λ h X : A} {m : ℕ} (s1 : L * Λ - Λ * L = h) (s2 : h * Λ - Λ * h = (-2 : ℂ) • Λ) (hSumEstimate3 : IsNilpotent Λ) (c : Commute L X)
+theorem SlTwo.eq_zero_of_sl2_lowWeight {A : Type} [Ring A] [Algebra ℂ A] {L Λ h X : A} {m : ℕ} (s1 : L * Λ - Λ * L = h) (s2 : h * Λ - Λ * h = (-2 : ℂ) • Λ) (hNilpotent7 : IsNilpotent Λ) (c : Commute L X)
     (w : h * X - X * h = -((m : ℂ) + 1) • X) : X = 0 := by
   obtain ⟨Y, N, hyPos, st, z⟩ : ∃ (Y : ℕ → A) (N : ℕ), Y 0 = X ∧ (∀ k, Y (k + 1) = Λ * Y k - Y k * Λ) ∧ Y N = 0 := by
-    obtain ⟨N, e⟩ := (LinearMap.commute_mulLeft_right (R := ℂ) Λ Λ).isNilpotent_sub ((LinearMap.isNilpotent_mulLeft_iff ℂ Λ).2 hSumEstimate3) ((LinearMap.isNilpotent_mulRight_iff ℂ Λ).2 hSumEstimate3)
+    obtain ⟨N, e⟩ := (LinearMap.commute_mulLeft_right (R := ℂ) Λ Λ).isNilpotent_sub ((LinearMap.isNilpotent_mulLeft_iff ℂ Λ).2 hNilpotent7) ((LinearMap.isNilpotent_mulRight_iff ℂ Λ).2 hNilpotent7)
     exact ⟨fun k => ((LinearMap.mulLeft ℂ Λ - LinearMap.mulRight ℂ Λ) ^ k) X, N, rfl, fun k => LinearMap.congr_fun (pow_succ' (LinearMap.mulLeft ℂ Λ - LinearMap.mulRight ℂ Λ) k) X, LinearMap.congr_fun e X⟩
   have i : ∀ T Z : A, T * (Λ * Z - Z * Λ) - (Λ * Z - Z * Λ) * T = (T * Λ - Λ * T) * Z - Z * (T * Λ - Λ * T) + (Λ * (T * Z - Z * T) - (T * Z - Z * T) * Λ) := fun T Z => by noncomm_ring
   have a : ∀ k : ℕ, h * Y k - Y k * h = -((m : ℂ) + 1 + 2 * k) • Y k := fun k => by

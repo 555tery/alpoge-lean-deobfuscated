@@ -53,8 +53,10 @@ namespace SaturatedFamily
 variable (𝔟 : SaturatedFamily M) {g : Matrix (Fin 2) (Fin 2) K} (hg : g.det ≠ 0)
 include hg
 
-theorem localPairing_eq_truncated_of_integer {z : M.F} {R : ℕ} (hz : IsIntegerStep z R) : 𝔟.localPairing g z = 𝔟.truncatedLocalPairing g z R := by
-  rw [𝔟.localPairing_eq_integral_of_bounded hg (bounded_of_integerStep hz), intervalIntegral.integral_congr_ae (g := fun _ => 𝔟.truncatedLocalPairing g z R)
+theorem localPairing_eq_truncated_of_integer {z : M.F} {R : ℕ} (hz : IsIntegerStep z R) : 𝔟.localPairing g z =
+    𝔟.truncatedLocalPairing g z R := by
+  rw [𝔟.localPairing_eq_integral_of_bounded hg (bounded_of_integerStep hz), intervalIntegral.integral_congr_ae (g :=
+      fun _ => 𝔟.truncatedLocalPairing g z R)
     (.of_forall fun a ha => ?_)]
   · simp
   rw [Set.uIoc_of_le (by linarith)] at ha
@@ -71,7 +73,8 @@ theorem localPairing_mono {z z' : M.F} (h : ∀ a, z.step a ≤ z'.step a) : �
 theorem localPairing_zero : 𝔟.localPairing g 0 = 0 :=
   tendsto_nhds_unique (𝔟.tendsto_jetPairing_div hg 0) (by simp [jetPairing_zero])
 
-theorem tendsto_localPairing_truncate (z : M.F) : Tendsto (fun n : ℕ => 𝔟.localPairing g (z.truncate2 n)) atTop (𝓝 (𝔟.localPairing g z)) := by
+theorem tendsto_localPairing_truncate (z : M.F) : Tendsto (fun n : ℕ => 𝔟.localPairing g (z.truncate2 n)) atTop
+    (𝓝 (𝔟.localPairing g z)) := by
   have lim := (Filtration2.tendsto_dist_truncate z).const_mul √𝔟.growthRate
   rw [mul_zero] at lim
   refine tendsto_iff_dist_tendsto_zero.2 (squeeze_zero (fun _ => dist_nonneg) (fun n => ?_) lim)
@@ -88,7 +91,8 @@ theorem localPairing_truncate_eq_average (z : M.F) (n : ℕ) :
   filter_upwards [compl_mem_ae_iff.2 (measure_singleton (1 : ℝ))] with θ h1 hθ
   rw [Set.uIoc_of_le zero_le_one] at hθ
   have lt : θ < 1 := hθ.2.lt_of_ne h1
-  rw [𝔟.localPairing_eq_truncated_of_integer hg (truncate_discretize_isIntegerStep z θ n), truncatedLocalPairing, jetProfile, jetIntersectionDim, jetStepSpace]
+  rw [𝔟.localPairing_eq_truncated_of_integer hg (truncate_discretize_isIntegerStep z θ n), truncatedLocalPairing,
+      jetProfile, jetIntersectionDim, jetStepSpace]
   congr 4
   funext i
   have hi : ((i : ℕ) : ℝ) + 1 ≤ 2 * n := by exact_mod_cast i.2
@@ -100,7 +104,8 @@ theorem localPairing_truncate_eq_average (z : M.F) (n : ℕ) :
   push_cast
   ring
 
-theorem localPairing_eq_discretized_average (z : M.F) : 𝔟.localPairing g z = ∫ θ in (0 : ℝ)..1, 𝔟.localPairing g (shiftDiscretize z θ) := by
+theorem localPairing_eq_discretized_average (z : M.F) : 𝔟.localPairing g z = ∫ θ in (0 : ℝ)..1,
+    𝔟.localPairing g (shiftDiscretize z θ) := by
   refine tendsto_nhds_unique (𝔟.tendsto_localPairing_truncate hg z) ?_
   simp only [𝔟.localPairing_truncate_eq_average hg z]
   refine intervalIntegral.tendsto_integral_filter_of_dominated_convergence
@@ -131,27 +136,34 @@ theorem localPairing_eq_genericFiber_gram {z : M.F} (h₀ : ∀ a ≤ 0, z.step 
 
 end SaturatedFamily
 
-theorem SaturatedFiltration.jetPairing_eq_integral (c : SaturatedFiltration M) {g : Matrix (Fin 2) (Fin 2) K} (hg : g.det ≠ 0) (z : M.F) (q : ℕ) :
+theorem SaturatedFiltration.jetPairing_eq_integral (c : SaturatedFiltration M) {g : Matrix (Fin 2) (Fin 2) K}
+    (hg : g.det ≠ 0) (z : M.F) (q : ℕ) :
     Integrable (fun a => (c.step a).jetPairing g z q - if a ≤ 0 then z.mean2 * q else 0) ∧
     pairing2 (shiftedJetFiltration z q) (c.jets g hg q) - pairing2 (shiftedJetFiltration (0 : M.F) q) (c.jets g hg q) =
       ∫ a, ((c.step a).jetPairing g z q - if a ≤ 0 then z.mean2 * q else 0) := by
   have mean : (shiftedJetFiltration z q).mean2 - (shiftedJetFiltration (0 : M.F) q).mean2 = z.mean2 * q := by
     have := SaturatedFamily.jetEnergy_const hg ⊤ z q
-    rw [SaturatedFamily.jetPairing, SaturatedFamily.jet_const _ hg, sigmaTensor_top, inner_comm, inner_comm (shiftedJetFiltration 0 q)] at this
+    rw [SaturatedFamily.jetPairing, SaturatedFamily.jet_const _ hg, sigmaTensor_top, inner_comm,
+        inner_comm (shiftedJetFiltration 0 q)] at this
     simpa only [Filtration2.indicator_top, Filtration2.inner_const_left, one_mul] using this
   have e : ∀ a, ((c.step a).jetPairing g z q - if a ≤ 0 then z.mean2 * q else 0) =
-      (pairing2 (Filtration2.indicator2 ((c.jets g hg q).step a)) (shiftedJetFiltration z q) - if a ≤ 0 then (shiftedJetFiltration z q).mean2 else 0) -
-      (pairing2 (Filtration2.indicator2 ((c.jets g hg q).step a)) (shiftedJetFiltration 0 q) - if a ≤ 0 then (shiftedJetFiltration (0 : M.F) q).mean2 else 0) := by
+      (pairing2 (Filtration2.indicator2 ((c.jets g hg q).step a)) (shiftedJetFiltration z q) - if a ≤
+          0 then (shiftedJetFiltration z q).mean2 else 0) -
+      (pairing2 (Filtration2.indicator2 ((c.jets g hg q).step a)) (shiftedJetFiltration 0 q) - if a ≤
+          0 then (shiftedJetFiltration (0 : M.F) q).mean2 else 0) := by
     intro a
     rw [SaturatedFamily.jetPairing, inner_comm, inner_comm (shiftedJetFiltration 0 q), ← mean]
-    change _ = pairing2 (Filtration2.indicator2 ((c.step a).jets g q)) _ - _ - (pairing2 (Filtration2.indicator2 ((c.step a).jets g q)) _ - _)
+    change _ = pairing2 (Filtration2.indicator2 ((c.step a).jets g q)) _ - _ - (pairing2 (Filtration2.indicator2
+        ((c.step a).jets g q)) _ - _)
     split_ifs <;> ring
   simp only [e]
   refine ⟨(Filtration2.integrable_centered_inner_step _ _).sub (Filtration2.integrable_centered_inner_step _ _), ?_⟩
-  rw [integral_sub (Filtration2.integrable_centered_inner_step _ _) (Filtration2.integrable_centered_inner_step _ _), ← Filtration2.inner_eq_integral_centered_step, ← Filtration2.inner_eq_integral_centered_step,
+  rw [integral_sub (Filtration2.integrable_centered_inner_step _ _) (Filtration2.integrable_centered_inner_step _ _),
+      ← Filtration2.inner_eq_integral_centered_step, ← Filtration2.inner_eq_integral_centered_step,
     inner_comm, inner_comm (shiftedJetFiltration 0 q)]
 
-theorem SaturatedFiltration.tendsto_normalized_jet_integral (c : SaturatedFiltration M) {g : Matrix (Fin 2) (Fin 2) K} (hg : g.det ≠ 0) (z : M.F) :
+theorem SaturatedFiltration.tendsto_normalized_jet_integral (c : SaturatedFiltration M) {g : Matrix (Fin 2)
+    (Fin 2) K} (hg : g.det ≠ 0) (z : M.F) :
     Tendsto (fun q : ℕ => ∫ a, ((c.step a).jetPairing g z q - if a ≤ 0 then z.mean2 * q else 0) / q) atTop
       (𝓝 (c.localPairing g z)) := by
   obtain ⟨lo, hlo⟩ := c.low
@@ -182,10 +194,13 @@ theorem SaturatedFiltration.tendsto_normalized_jet_integral (c : SaturatedFiltra
     · rw [not_le, lt_min_iff] at h
       have top : c.step a = SaturatedFamily.const ⊤ :=
         le_antisymm (fun e => le_top.trans (SaturatedFamily.const_top_apply e).ge) (hlo ▸ c.anti h.1.le)
-      rw [top, SaturatedFamily.jetEnergy_const hg, ite_eq_left h.2.le, Filtration2.indicator_top, Filtration2.inner_const_left, one_mul, sub_self]
+      rw [top, SaturatedFamily.jetEnergy_const hg, ite_eq_left h.2.le, Filtration2.indicator_top,
+          Filtration2.inner_const_left, one_mul, sub_self]
     · rw [not_le, max_lt_iff] at h
-      have bot : c.step a = SaturatedFamily.const ⊥ := le_antisymm (hhi ▸ c.anti h.1.le) fun e => (SaturatedFamily.const_bot_apply e).le.trans bot_le
-      rw [bot, SaturatedFamily.jetEnergy_const hg, ite_eq_right (by linarith [h.2]), Filtration2.indicator_bot, inner_zero_left2, zero_mul, sub_self]
+      have bot : c.step a = SaturatedFamily.const ⊥ := le_antisymm (hhi ▸ c.anti h.1.le) fun e =>
+          (SaturatedFamily.const_bot_apply e).le.trans bot_le
+      rw [bot, SaturatedFamily.jetEnergy_const hg, ite_eq_right (by linarith [h.2]), Filtration2.indicator_bot,
+          inner_zero_left2, zero_mul, sub_self]
   · refine (((c.step a).tendsto_jetPairing_div hg z).sub_const _).congr' ?_
     filter_upwards [eventually_gt_atTop 0] with q hq using (div q hq a).symm
 

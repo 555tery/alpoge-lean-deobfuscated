@@ -30,7 +30,8 @@ private theorem shifted_normalized_coeff_mem (P D : (heightControlledRing F H)[X
       heightControlledRing F H := by
   refine mem_of_zero_or_finite_choice (α := Fin (P.natDegree + 1) × Fin (D.natDegree + 1))
     (fun exists_fourth_roots => ⟨fun o => (P.coeff exists_fourth_roots.1).1 o * ((D.coeff exists_fourth_roots.2).1 o)⁻¹,
-      (heightControlledRing F H).mul_mem (P.coeff exists_fourth_roots.1).2 (inv_mem_regularSubalgebra (D.coeff exists_fourth_roots.2).2)⟩) fun o => ?_
+      (heightControlledRing F H).mul_mem (P.coeff exists_fourth_roots.1).2 (inv_mem_regularSubalgebra
+          (D.coeff exists_fourth_roots.2).2)⟩) fun o => ?_
   rw [coeff_X_pow_mul', coeff_C_mul, coeff_map]
   split_ifs with h
   · by_cases hk : i - s o ≤ P.natDegree
@@ -65,7 +66,8 @@ theorem exists_poly_of_fibrewise_quotient (D P : (heightControlledRing F H)[X]) 
     (shifted_normalized_coeff_mem D D s)
   obtain ⟨P', -, hP'⟩ := exists_poly_of_bounded_degree_coeff_mem
     (fun o => X ^ s o * (C (D.map (value2 o)).leadingCoeff⁻¹ * P.map (value2 o))) (D.natDegree + P.natDegree)
-    (fun o => (natDegree_shifted_scaled_map_le P o (s o) _).trans (Nat.add_le_add_right (Nat.sub_le _ _) _)) (shifted_normalized_coeff_mem P D s)
+    (fun o => (natDegree_shifted_scaled_map_le P o (s o) _).trans (Nat.add_le_add_right (Nat.sub_le _ _) _))
+        (shifted_normalized_coeff_mem P D s)
   have hMon : MonicOfDegree D.natDegree D' := values_jointly_detect_zero.monicOfDegree_map fun o => by
     rw [hD']
     exact hAddMem o
@@ -80,7 +82,8 @@ theorem exists_mulCoeffOne (D : (heightControlledRing F H)[X]) (hD : ∀ o, D.ma
   obtain ⟨l, -, hl⟩ := exists_poly_of_bounded_degree_coeff_mem
     (fun o => X ^ s o * (C (D.map (value2 o)).leadingCoeff⁻¹ * (1 : (heightControlledRing F H)[X]).map (value2 o)))
     (D.natDegree + (1 : (heightControlledRing F H)[X]).natDegree)
-    (fun o => (natDegree_shifted_scaled_map_le 1 o (s o) _).trans (Nat.add_le_add_right (Nat.sub_le _ _) _)) (shifted_normalized_coeff_mem 1 D s)
+    (fun o => (natDegree_shifted_scaled_map_le 1 o (s o) _).trans (Nat.add_le_add_right (Nat.sub_le _ _) _))
+        (shifted_normalized_coeff_mem 1 D s)
   refine ⟨l, values_jointly_detect_zero.coeffProduct_eq_one_map fun o => ?_⟩
   unfold MulCoeffOne
   rw [hl, Polynomial.map_one, mul_one, mul_assoc]

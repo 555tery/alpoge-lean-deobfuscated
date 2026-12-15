@@ -49,7 +49,8 @@ private lemma bounded_monomial_of_nat_abs_le_one2 {σ : Type} (s : σ →₀ ℕ
     _ = e.natAbs := by simp
     _ ≤ 2 ^ g := he.trans Nat.one_le_two_pow
 
-private lemma alg_of_size_aeval_monomial {G : ℕ → ℕ} (hR : QuotientClosure G) (E : IndependentParameterField) {g : ℕ} {κ : Type} (w : κ → E.K)
+private lemma alg_of_size_aeval_monomial {G : ℕ → ℕ} (hR : QuotientClosure G) (E : IndependentParameterField)
+    {g : ℕ} {κ : Type} (w : κ → E.K)
     (hw : ∀ l, AlgOfSize2 g E.y (w l)) (s : κ →₀ ℕ) (e : ℤ) (hs : (s.sum fun _ k => k) ≤ g)
     (he : e.natAbs ≤ 1) : AlgOfSize2 (G g) E.y (aeval w (monomial s e)) := by
   refine (hR E g κ).1 w _ hw ⟨monomial s e, 1, bounded_monomial_of_nat_abs_le_one2 s e g hs he, ?_, by simp, by simp⟩
@@ -130,7 +131,8 @@ private lemma exists_relation_of_pderiv_ne_zero {K : Type} [Field K] [CharZero K
 private def multiIndexExponent {ι : Type} [Fintype ι] {D : ℕ} (β : ι → Fin (D + 1)) : ι →₀ ℕ :=
   Finsupp.equivFunOnFinite.symm fun i => (β i : ℕ)
 
-private lemma multi_index_exponent_injective {ι : Type} [Fintype ι] {D : ℕ} : Function.Injective (multiIndexExponent (ι := ι) (D := D)) := by
+private lemma multi_index_exponent_injective {ι : Type} [Fintype ι] {D : ℕ} : Function.Injective (multiIndexExponent (ι :=
+    ι) (D := D)) := by
   intro β β' h
   funext i
   exact Fin.ext (by simpa [multiIndexExponent] using DFunLike.congr_fun h i)
@@ -162,7 +164,8 @@ private lemma neg_pow_mem_span_of_monic_relation {A K : Type} [Field A] [Field K
   classical
   let L : Fin r → MvPolynomial ι A := fun k => ∑ i, C (ℓ k i : A) * X i
   have hL : ∀ k, (L k).totalDegree ≤ 1 := fun k =>
-    (totalDegree_finsetSum _ _).trans (Finset.sup_le fun i _ => (totalDegree_mul _ _).trans (le_of_eq (by rw [totalDegree_C, totalDegree_X, zero_add])))
+    (totalDegree_finsetSum _ _).trans (Finset.sup_le fun i _ => (totalDegree_mul _ _).trans (le_of_eq
+        (by rw [totalDegree_C, totalDegree_X, zero_add])))
   have hLinearAux2 : (fun k => aeval z (L k)) = fun k => ∑ i, (ℓ k i : K) * z i := by
     funext k
     simp [L]
@@ -279,7 +282,8 @@ private lemma monic_relation_eval_eq_zero {K : Type} [Field K] [Algebra A K] (z 
 end Relation
 
 private theorem exists_bounded_monic_relation3 {G : ℕ → ℕ} (hG : Good G) (hDEq : MonicRelationDegreeBound) (hR : QuotientClosure G)
-    (hStandard : RelativeSimpleRelationBound G) (hS : Span G) (hN : IntegralNormalization2 G) (E : IndependentParameterField) (g : ℕ) (γ ι : Type) [Fintype γ]
+    (hStandard : RelativeSimpleRelationBound G) (hS : Span G) (hN : IntegralNormalization2 G) (E :
+        IndependentParameterField) (g : ℕ) (γ ι : Type) [Fintype γ]
     [Fintype ι] (c : γ → E.K) (z : ι → E.K) (x : E.K) (hc : E.StructuralData g c) (hz : E.StructuralData g z)
     (hx : AlgOfSize2 g E.y x) (hxi : IsIntegral (Algebra.adjoin (gen c) (Set.range z)) x) :
     ∃ W : Polynomial (MvPolynomial ι (gen c)), W.Monic ∧ W.natDegree ≤ G (G (G (G (G (G g))))) ∧

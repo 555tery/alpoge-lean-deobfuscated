@@ -19,18 +19,21 @@ private def HasHomogeneousTotalDegree (n : ℕ) (P : (BinaryPolynomial F)[X]) : 
 private theorem homogeneous_total_degree_zero (n : ℕ) : HasHomogeneousTotalDegree n (0 : (BinaryPolynomial F)[X]) :=
   ⟨by simp, fun i _ => by rw [coeff_zero]; exact MvPolynomial.isHomogeneous_zero _ _ _⟩
 
-private theorem homogeneous_total_degree_add {n : ℕ} {P Q : (BinaryPolynomial F)[X]} (hP : HasHomogeneousTotalDegree n P) (hQ : HasHomogeneousTotalDegree n Q) : HasHomogeneousTotalDegree n (P + Q) :=
+private theorem homogeneous_total_degree_add {n : ℕ} {P Q : (BinaryPolynomial F)[X]} (hP : HasHomogeneousTotalDegree n P)
+    (hQ : HasHomogeneousTotalDegree n Q) : HasHomogeneousTotalDegree n (P + Q) :=
   ⟨natDegree_add_le_of_degree_le hP.1 hQ.1, fun i hi => by
     rw [coeff_add]; exact (hP.2 i hi).add (hQ.2 i hi)⟩
 
-private theorem wt_C_mul {n : ℕ} {P : (BinaryPolynomial F)[X]} (c : BinaryPolynomial F) (hc : c.IsHomogeneous 0) (hP : HasHomogeneousTotalDegree n P) :
+private theorem wt_C_mul {n : ℕ} {P : (BinaryPolynomial F)[X]} (c : BinaryPolynomial F) (hc : c.IsHomogeneous 0)
+    (hP : HasHomogeneousTotalDegree n P) :
     HasHomogeneousTotalDegree n (Polynomial.C c * P) :=
   ⟨(natDegree_C_mul_le _ _).trans hP.1, fun i hi => by
     rw [coeff_C_mul]
     have h := hc.mul (hP.2 i hi)
     rwa [zero_add] at h⟩
 
-private theorem homogeneous_total_degree_mul {m n : ℕ} {P Q : (BinaryPolynomial F)[X]} (hP : HasHomogeneousTotalDegree m P) (hQ : HasHomogeneousTotalDegree n Q) :
+private theorem homogeneous_total_degree_mul {m n : ℕ} {P Q : (BinaryPolynomial F)[X]} (hP :
+    HasHomogeneousTotalDegree m P) (hQ : HasHomogeneousTotalDegree n Q) :
     HasHomogeneousTotalDegree (m + n) (P * Q) := by
   refine ⟨natDegree_mul_le.trans (add_le_add hP.1 hQ.1), fun i _ => ?_⟩
   rw [coeff_mul]
@@ -51,7 +54,8 @@ private theorem wt_one : HasHomogeneousTotalDegree 0 (1 : (BinaryPolynomial F)[X
     rw [coeff_one_zero]
     exact MvPolynomial.isHomogeneous_one _ _⟩
 
-private theorem wt_pow {n : ℕ} {P : (BinaryPolynomial F)[X]} (hP : HasHomogeneousTotalDegree n P) (k : ℕ) : HasHomogeneousTotalDegree (k * n) (P ^ k) := by
+private theorem wt_pow {n : ℕ} {P : (BinaryPolynomial F)[X]} (hP : HasHomogeneousTotalDegree n P) (k : ℕ) :
+    HasHomogeneousTotalDegree (k * n) (P ^ k) := by
   induction k with
   | zero => rw [pow_zero, zero_mul]; exact wt_one
   | succ k ih => rw [pow_succ, Nat.succ_mul]; exact homogeneous_total_degree_mul ih hP
@@ -127,7 +131,8 @@ theorem masked_pushforward_coord_dual {N : ℕ} {G : MvPolynomial (Fin 3) F} (hH
     simpa [Finsupp.weight_apply, Finsupp.sum_fintype, Fin.sum_univ_three] using h
   have hW : HasHomogeneousTotalDegree N (shearHom u v G) := by
     rw [hsum]
-    refine Finset.sum_induction _ (HasHomogeneousTotalDegree N) (fun _ _ => homogeneous_total_degree_add) (homogeneous_total_degree_zero N) fun s hs => ?_
+    refine Finset.sum_induction _ (HasHomogeneousTotalDegree N) (fun _ _ => homogeneous_total_degree_add)
+        (homogeneous_total_degree_zero N) fun s hs => ?_
     rw [← hSupportDegree s hs]
     exact wt_chart_monomial u v s _
   have hlead : (shearHom u v G).coeff N = MvPolynomial.C (MvPolynomial.eval ![u, 1, v] G) := by

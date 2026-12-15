@@ -36,7 +36,7 @@ theorem degree_le_twice_one_add_log_discr (F : Type) [Field F] [NumberField F] :
       have hle := Real.log_le_sub_one_of_pos hx
       have e : Real.log (4 / (3 * Real.pi)) = -Real.log (3 * Real.pi / 4) := by
         rw [← Real.log_inv, inv_div]
-      have hUpper : 4 / (3 * Real.pi) ≤ 1 / 2 := by
+      have hFourDivLe : 4 / (3 * Real.pi) ≤ 1 / 2 := by
         rw [div_le_iff₀ (by positivity)]
         nlinarith [Real.pi_gt_three]
       linarith

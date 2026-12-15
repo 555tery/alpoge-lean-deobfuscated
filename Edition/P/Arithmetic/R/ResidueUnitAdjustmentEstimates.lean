@@ -10,8 +10,8 @@ import P.Vojta.L.LogHouseAndIdealElementBounds
 import P.NumberFields.N.NumberFieldHeightRecursionProperties
 
 noncomputable section
-namespace ArithmeticCore.ExtendedVars.ArithmeticHeightEstimates
-open NumberField Module ArithmeticCore.NumberFields ArithmeticCore.NumberFields.PeriodBounds
+namespace ArithmeticCore.ExtendedVars.Arithmetic7
+open NumberField Module ArithmeticCore.NumberFields ArithmeticCore.NumberFields.Constants2
 open ArithmeticCore.HeightElimination (logHouse)
 open StatementData (ht)
 
@@ -29,20 +29,20 @@ theorem one_le_fieldSizeParameter (F : Type) [Field F] [NumberField F] : 1 ≤ f
 theorem height_mul_le2 (x y : F) : ht (x * y) ≤ ht x + ht y := by
   have hd : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos (R := ℚ) (M := F)
   have h := Height.logHeight₁_mul_le x y
-  rw [← PeriodBounds.LatticeConvolution.HeightAndFrameNormProperties.finrank_mul_height_eq_logHeight, ← PeriodBounds.LatticeConvolution.HeightAndFrameNormProperties.finrank_mul_height_eq_logHeight,
-    ← PeriodBounds.LatticeConvolution.HeightAndFrameNormProperties.finrank_mul_height_eq_logHeight, ← mul_add] at h
+  rw [← Constants2.LatticeConvolution.HeightAndFrameNormProperties.finrank_mul_height_eq_logHeight, ← Constants2.LatticeConvolution.HeightAndFrameNormProperties.finrank_mul_height_eq_logHeight,
+    ← Constants2.LatticeConvolution.HeightAndFrameNormProperties.finrank_mul_height_eq_logHeight, ← mul_add] at h
   exact le_of_mul_le_mul_left h hd
 
 theorem height_pow3 (x : F) (n : ℕ) : ht (x ^ n) = n * ht x := by
   have hd : (finrank ℚ F : ℝ) ≠ 0 := by exact_mod_cast (Module.finrank_pos (R := ℚ) (M := F)).ne'
   have h := Height.logHeight₁_pow x n
-  rw [← PeriodBounds.LatticeConvolution.HeightAndFrameNormProperties.finrank_mul_height_eq_logHeight, ← PeriodBounds.LatticeConvolution.HeightAndFrameNormProperties.finrank_mul_height_eq_logHeight] at h
+  rw [← Constants2.LatticeConvolution.HeightAndFrameNormProperties.finrank_mul_height_eq_logHeight, ← Constants2.LatticeConvolution.HeightAndFrameNormProperties.finrank_mul_height_eq_logHeight] at h
   apply mul_left_cancel₀ hd
   rw [h]; ring
 
 theorem height_div_le (x y : F) : ht (x / y) ≤ ht x + ht y := by
   rw [div_eq_mul_inv]
-  exact (height_mul_le2 x y⁻¹).trans_eq (by rw [(PeriodBounds.LatticeConvolution.height_and_frame_norm_properties F).1 y])
+  exact (height_mul_le2 x y⁻¹).trans_eq (by rw [(Constants2.LatticeConvolution.height_and_frame_norm_properties F).1 y])
 
 theorem logHouse_mul_le (x y : 𝓞 F) : logHouse (x * y) ≤ logHouse x + logHouse y := ((ArithmeticCore.V.QuotientClosure.period_height_bounds F).2 x y).1
 
@@ -152,7 +152,7 @@ theorem finite_log_sum_le_of_fiber_bounds {φ : Type} [Fintype φ] (A : ℕ) (R 
         gcongr
 
 theorem explicit_coefficient_inequalities {A k p c E J : ℝ} (hA : 0 ≤ A) (hk : 0 ≤ k) (hp : 0 ≤ p) (hc : 0 ≤ c) (hE : 1 ≤ E)
-    (hDisjoint2 : E ≤ J) :
+    (hELeJ : E ≤ J) :
     p * (A * ((k * c + 2) * J) + c * J + ((p + 2) * E + A * ((k * c + 2) * J) + (p * c + 2) * J + p) +
         (p * c + 2) * J) + (p + 5) * E ≤ 100 * ((A + 2) * (k + p + 2) ^ 2 * (c + 1)) * J ∧
       (k * c + 2) * J ≤ 100 * ((A + 2) * (k + p + 2) ^ 2 * (c + 1)) * J ∧
@@ -178,10 +178,10 @@ theorem explicit_coefficient_inequalities {A k p c E J : ℝ} (hA : 0 ≤ A) (hk
   have hUnitBound := four_factor_le_of_common_bound zero_le_one hOneLeATwo zero_le_one h1s zero_le_one h1s zero_le_one hOneLeCSucc
   have hKCBound := four_factor_le_of_common_bound zero_le_one hOneLeATwo hk hKLeSum zero_le_one h1s hc hcc
   rw [← hK] at m1 hApBound hPcBound hPPBound hPPCBound hPBound hUnitBound hKCBound
-  have e1 : p * (p + 2) * E ≤ p * (p + 2) * J := mul_le_mul_of_nonneg_left hDisjoint2 (by positivity)
-  have e2 : (p + 5) * E ≤ (p + 5) * J := mul_le_mul_of_nonneg_left hDisjoint2 (by positivity)
+  have e1 : p * (p + 2) * E ≤ p * (p + 2) * J := mul_le_mul_of_nonneg_left hELeJ (by positivity)
+  have e2 : (p + 5) * E ≤ (p + 5) * J := mul_le_mul_of_nonneg_left hELeJ (by positivity)
   have hPPLeJ : p * p ≤ p * p * J := le_mul_of_one_le_right (by positivity) (by linarith)
-  have hScaledELeJ : (p + 2) * E ≤ (p + 2) * J := mul_le_mul_of_nonneg_left hDisjoint2 (by positivity)
+  have hScaledELeJ : (p + 2) * E ≤ (p + 2) * J := mul_le_mul_of_nonneg_left hELeJ (by positivity)
   have hTwoALeE : 2 * A ≤ 2 * A * E := le_mul_of_one_le_right (by positivity) hE
   have hM1MulJ := mul_le_mul_of_nonneg_right m1 hJNonneg
   have hRhoMulJ := mul_le_mul_of_nonneg_right hApBound hJNonneg
@@ -222,8 +222,8 @@ theorem residue_to_unit_adjustment : residueToUnitAdjustment := by
     have h := Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) => hZHeightBound f i
     rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul] at h
     rw [hν]; nlinarith
-  choose n w hNormEq hLocalBound12 hFiniteSet2 using fun f => hden F ζ (z f) ν (hSumHeightLe f)
-  have hNNeZero : ∀ f s, (n f s : F) ≠ 0 := fun f s h => (hNormEq f s).1 (by exact_mod_cast h)
+  choose n w hNumSpec hLogHouseBound5 hDenUniform using fun f => hden F ζ (z f) ν (hSumHeightLe f)
+  have hNNeZero : ∀ f s, (n f s : F) ≠ 0 := fun f s h => (hNumSpec f s).1 (by exact_mod_cast h)
   obtain ⟨y, hy, hyEq⟩ := hdom F φ fun f => (n f true : F) ^ A / β f
   obtain ⟨Θ, hΘ⟩ : ∃ x : F, x = ∑ f, (y f : F) * n f true ^ A / β f := ⟨_, rfl⟩
   have hSumEqTheta : ∑ f', (y f' : F) * ((n f' true : F) ^ A / β f') = Θ := by
@@ -241,7 +241,7 @@ theorem residue_to_unit_adjustment : residueToUnitAdjustment := by
   obtain ⟨heightBudget, hBudgetEq⟩ : ∃ x : ℝ, x = ((Fintype.card φ : ℝ) * max C 0 + 2) * J := ⟨_, rfl⟩
   have hInvHeightSum : ∑ f, ht ((β f)⁻¹) + 2 * fieldConstant2 F ≤ heightBudget := by
     have h := Finset.sum_le_sum fun f (_ : f ∈ Finset.univ) =>
-      ((PeriodBounds.LatticeConvolution.height_and_frame_norm_properties F).1 (β f)).trans_le (hBetaHeightBound f)
+      ((Constants2.LatticeConvolution.height_and_frame_norm_properties F).1 (β f)).trans_le (hBetaHeightBound f)
     rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul] at h
     rw [hBudgetEq]; nlinarith
   obtain ⟨D, q, hDenomSpec, -, -⟩ := hden F φ (fun f => (β f)⁻¹) heightBudget hInvHeightSum
@@ -265,7 +265,7 @@ theorem residue_to_unit_adjustment : residueToUnitAdjustment := by
       have h1 := logHouse_mul_le (y f * n f true ^ A) (q true f)
       have h2 := logHouse_mul_le (y f) (n f true ^ A)
       have h3 := logHouse_pow_le (n f true) A
-      have h4 : (A : ℝ) * logHouse (n f true) ≤ A * ν := mul_le_mul_of_nonneg_left (hNormEq f true).2.1 (Nat.cast_nonneg A)
+      have h4 : (A : ℝ) * logHouse (n f true) ≤ A * ν := mul_le_mul_of_nonneg_left (hNumSpec f true).2.1 (Nat.cast_nonneg A)
       linarith [(hy f), ((hDenomSpec true).2.2 f).2]
     rwa [Finset.card_univ] at h
   have hThetaHeight : ht Θ ≤ ((Fintype.card φ + 2 : ℝ) * fieldConstant2 F + A * ν + heightBudget + Fintype.card φ) + heightBudget := by
@@ -281,7 +281,7 @@ theorem residue_to_unit_adjustment : residueToUnitAdjustment := by
     have h2 := height_mul_le2 (β f) Θ
     rw [height_pow3] at h1
     have h3 : (A : ℝ) * ht (n f false : F) ≤ A * ν := mul_le_mul_of_nonneg_left
-      ((ArithmeticCore.V.QuotientClosure.height_le_log_house _).trans (hNormEq f false).2.1) (Nat.cast_nonneg A)
+      ((ArithmeticCore.V.QuotientClosure.height_le_log_house _).trans (hNumSpec f false).2.1) (Nat.cast_nonneg A)
     linarith [hBetaHeightBound f]
   have hQuotSumHeight : ∑ f, ht ((n f false : F) ^ A / (β f * Θ)) + (Fintype.card φ + 5) * fieldConstant2 F ≤
       Fintype.card φ * (A * ν + max C 0 * J + (((Fintype.card φ + 2 : ℝ) * fieldConstant2 F + A * ν + heightBudget +
@@ -317,7 +317,7 @@ theorem residue_to_unit_adjustment : residueToUnitAdjustment := by
     have h1 := Real.log_le_log (by positivity) h
     rw [Real.log_div (by positivity) hPosBeta.ne', Real.log_pow] at h1
     have h2 : (A : ℝ) * (ν - 2) ≤ A * Real.log (v (n (a v) true : F)) :=
-      mul_le_mul_of_nonneg_left (hLocalBound12 (a v) v fun i => hza v i) (Nat.cast_nonneg A)
+      mul_le_mul_of_nonneg_left (hLogHouseBound5 (a v) v fun i => hza v i) (Nat.cast_nonneg A)
     linarith
   have hSumMult : ∑ v : InfinitePlace F, (v.mult : ℝ) = finrank ℚ F := by exact_mod_cast InfinitePlace.sum_mult_eq
   have hMainIneq : (finrank ℚ F : ℝ) * (A * (ν - 2)) - ∑ v : InfinitePlace F, v.mult * Real.log (v (β (a v))) ≤
@@ -328,9 +328,9 @@ theorem residue_to_unit_adjustment : residueToUnitAdjustment := by
     linarith
   have hEstimate := finite_log_sum_le_of_fiber_bounds A (finrank ℚ F * (2 * fieldConstant2 F)) b hUCastNeZero hThetaNeZero (fun f => hNNeZero f false)
     (fun f => (hβ f).1) (fun w => hListSpec w (b w))
-    (fun f S hS => hFiniteSet2 f S fun w hw i => by have h := hzb w i; rwa [hS w hw] at h)
-  have hProdU := PeriodBounds.LatticeConvolution.log_product_formula2 F (U : F) hUCastNeZero
-  have hProdTheta := PeriodBounds.LatticeConvolution.log_product_formula2 F Θ hThetaNeZero
+    (fun f S hS => hDenUniform f S fun w hw i => by have h := hzb w i; rwa [hS w hw] at h)
+  have hProdU := Constants2.LatticeConvolution.log_product_formula2 F (U : F) hUCastNeZero
+  have hProdTheta := Constants2.LatticeConvolution.log_product_formula2 F Θ hThetaNeZero
   have hNormLogEq : ArithmeticCore.integerLogHeight (Algebra.norm ℤ U) = ∑ v : InfinitePlace F, v.mult * Real.log (v (U : F)) :=
     ((ArithmeticCore.V.QuotientClosure.period_height_bounds F).2 U U).2.2.2.2.2.2.2.1 hUNeZero
   have hLocalLogLe : ArithmeticCore.V.negativeLocalLogSum β a b ≤ ArithmeticCore.integerLogHeight (Algebra.norm ℤ U) - finrank ℚ F * A * ν + 2 * finrank ℚ F * A +
@@ -343,7 +343,7 @@ theorem residue_to_unit_adjustment : residueToUnitAdjustment := by
     have e : ArithmeticCore.integerLogHeight (Algebra.norm ℤ U) / finrank ℚ F * finrank ℚ F = ArithmeticCore.integerLogHeight (Algebra.norm ℤ U) :=
       div_mul_cancel₀ _ hDegPos.ne'
     linarith
-  refine ⟨n, w, y, g, U, M, μ, ν, (Fintype.card φ + 2) * fieldConstant2 F, fun f s => hNormEq f s,
+  refine ⟨n, w, y, g, U, M, μ, ν, (Fintype.card φ + 2) * fieldConstant2 F, fun f s => hNumSpec f s,
     fun f => ⟨hy f, hLogHouseG f⟩, ?_, ?_, hUNeZero, hLogHouseU, hMBound, ?_, hLogHouseMu, ?_, ?_, ?_⟩
   · rw [hν]; linarith
   · linarith
@@ -358,4 +358,4 @@ theorem residue_to_unit_adjustment : residueToUnitAdjustment := by
   · unfold ArithmeticCore.NumberFields.logNorm2
     linarith
 
-end ArithmeticCore.ExtendedVars.ArithmeticHeightEstimates
+end ArithmeticCore.ExtendedVars.Arithmetic7

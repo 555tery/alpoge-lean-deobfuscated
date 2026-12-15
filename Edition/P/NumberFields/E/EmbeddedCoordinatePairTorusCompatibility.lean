@@ -9,13 +9,16 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
-open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel WeightedSupportSystem Core)
+open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels
+    ArithmeticCore.NumberFields
+open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel
+    WeightedSupportSystem Core)
 
 variable {p o : ℕ}
 
 private theorem coord_pair_zero_nondegenerate [Fact p.Prime] (ι : ℕ ↪ ℕ) :
-    Uniform2 (fun ω b => shearedPair (coordForm ι (basisVector 0 : LevelVector p o)) (coordForm ι (basisVector 1 : LevelVector p o)) 0 b ω) := by
+    Uniform2 (fun ω b => shearedPair (coordForm ι (basisVector 0 : LevelVector p o)) (coordForm ι (basisVector 1 :
+        LevelVector p o)) 0 b ω) := by
   have h := (coord_forms_nondegenerate (ι := ι) (1 : LinearGroup p o) 2).comp
     (PrimeCoordinates.uniform_fibers_equiv (Equiv.arrowCongr finTwoEquiv (Equiv.refl (ZMod (p ^ (o + 1))))))
   convert h using 1
@@ -31,7 +34,8 @@ private theorem update_coord_pair_eq_shear (ι : ℕ ↪ ℕ) (z : ZMod (p ^ (o 
   cases b <;> simp [shearedPair, add_comm]
 
 private theorem linear_combo_pair_eq_to_family_sum (z : ZMod (p ^ (o + 1))) :
-    linearCombo (basisVector 0 + z • basisVector 1 : LevelVector p o) (o + 1) = toFamily2 (∑ k : Bool, (if k then z else 1) • basisVector k.toNat : LevelVector p o) := by
+    linearCombo (basisVector 0 + z • basisVector 1 : LevelVector p o) (o + 1) = toFamily2 (∑ k : Bool,
+        (if k then z else 1) • basisVector k.toNat : LevelVector p o) := by
   simp [linearCombo, toFamily2, add_comm]
 
 theorem embedded_coord_pair_compatibility : EmbeddedCoordPairCompatibility := by

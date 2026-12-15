@@ -54,8 +54,8 @@ theorem log_height_eq_sum_places {ι : Type} [Finite ι] [Nonempty ι] {x : ι �
     log_prod (fun v _ => pow_ne_zero _ (hinf v).ne'), log_prod (fun w _ => (hfin w).ne')]
   · simp only [log_pow]
   · intro w hw
-    by_contra hwAux4
-    exact hw (by simp [hS w hwAux4])
+    by_contra hMem128
+    exact hw (by simp [hS w hMem128])
 
 variable {y : Fin (m + 3) → F} (hy : Function.Injective y)
 include hy
@@ -117,8 +117,8 @@ theorem exists_place_choices (hr : 5 ≤ r) (τ₁ : Fin r ⊕ Fin r ≃ Fin (m 
         exact .inr ⟨k, log_abs_norm_le_abs_log w (hb w k).2 hk⟩
       · exact .inl le_rfl)
   rw [truncatedDistanceSum, finsum_eq_sum_of_support_subset _ (s := S) fun w hw => by
-    by_contra hwAux4
-    have hu := fun k => (hS w hwAux4).2.2 (linear_combination_not_torsion k, b w k) (hb w k).2
+    by_contra hMem128
+    have hu := fun k => (hS w hMem128).2.2 (linear_combination_not_torsion k, b w k) (hb w k).2
     exact hw (by simp [map_prod, hu]), hM, hH, ← hd]
   simp only [← InfinitePlace.coe_apply, ← FinitePlace.coe_apply, sub_zero, mul_one, mul_zero, add_zero, mul_add,
     mul_left_comm (InfinitePlace.mult _ : ℝ), sum_add_distrib, ← mul_sum, ← sum_mul] at h1 h2

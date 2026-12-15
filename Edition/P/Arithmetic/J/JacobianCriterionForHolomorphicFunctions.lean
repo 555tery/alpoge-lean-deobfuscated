@@ -86,37 +86,37 @@ private theorem eq_zero_of_mul_eq_zero_of_preconnected [Fintype ι] {U : Opens (
     rw [← e1, ← e2] at h1
     exact (mul_eq_zero.1 h1).resolve_left hz
   set T : Set (ι → ℂ) := {y | y ∈ U ∧ y ∉ S} with hT
-  have hBaseGe : IsOpen T := by
+  have hTOpen : IsOpen T := by
     rw [Metric.isOpen_iff]
     rintro y ⟨hyU, hyS⟩
-    obtain ⟨r, hr, hRangeEq⟩ := Metric.isOpen_iff.1 U.isOpen y hyU
-    refine ⟨r, hr, fun z hz => ⟨hRangeEq hz, fun hzLeS => hyS ?_⟩⟩
+    obtain ⟨r, hr, hBallSubset⟩ := Metric.isOpen_iff.1 U.isOpen y hyU
+    refine ⟨r, hr, fun z hz => ⟨hBallSubset hz, fun hMem109 => hyS ?_⟩⟩
     let B : Opens (ι → ℂ) := ⟨Metric.ball y r, Metric.isOpen_ball⟩
-    have hBSubsetU : Set.MapsTo id (B : Set (ι → ℂ)) U := fun w hw => hRangeEq hw
-    have hRealization : ∀ᶠ w in nhds (⟨z, hz⟩ : B), holomorphicAlgebra.extend2 b w.1 = 0 :=
-      (continuous_subtype_val.continuousAt (x := (⟨z, hz⟩ : B))).eventually hzLeS
-    have hg0 : holomorphicAlgebra.renameWittVariables id contDiffOn_id hBSubsetU b = 0 :=
+    have hMapsToU : Set.MapsTo id (B : Set (ι → ℂ)) U := fun w hw => hBallSubset hw
+    have hEventuallyZero : ∀ᶠ w in nhds (⟨z, hz⟩ : B), holomorphicAlgebra.extend2 b w.1 = 0 :=
+      (continuous_subtype_val.continuousAt (x := (⟨z, hz⟩ : B))).eventually hMem109
+    have hg0 : holomorphicAlgebra.comap7 id contDiffOn_id hMapsToU b = 0 :=
       holomorphicAlgebra.eq_zero_of_eventually_zero (convex_ball y r) _ ⟨z, hz⟩ (by
-        filter_upwards [hRealization] with w hw
-        exact (holomorphicAlgebra.extend_apply2 b ⟨w.1, hBSubsetU w.2⟩).symm.trans hw)
+        filter_upwards [hEventuallyZero] with w hw
+        exact (holomorphicAlgebra.extend_apply2 b ⟨w.1, hMapsToU w.2⟩).symm.trans hw)
     filter_upwards [Metric.ball_mem_nhds y hr] with w hw
-    have hw0 : b.1 ⟨w, hRangeEq hw⟩ = 0 :=
+    have hw0 : b.1 ⟨w, hBallSubset hw⟩ = 0 :=
       congrArg (fun k : holomorphicAlgebra B => k.1 ⟨w, hw⟩) hg0
-    exact (holomorphicAlgebra.extend_apply2 b ⟨w, hRangeEq hw⟩).trans hw0
-  have imported_bound_spec : ∀ y ∈ (U : Set (ι → ℂ)), y ∈ S := by
+    exact (holomorphicAlgebra.extend_apply2 b ⟨w, hBallSubset hw⟩).trans hw0
+  have hUSubsetS : ∀ y ∈ (U : Set (ι → ℂ)), y ∈ S := by
     by_contra! H
     obtain ⟨y, hyU, hyS⟩ := H
-    obtain ⟨z, -, hzLeS, hzBound3⟩ := hU S T hSo hBaseGe
+    obtain ⟨z, -, hMem109, hzSpec⟩ := hU S T hSo hTOpen
       (fun w hw => by
-        by_cases hwAux4 : w ∈ S
-        exacts [Or.inl hwAux4, Or.inr ⟨hw, hwAux4⟩])
+        by_cases hMem110 : w ∈ S
+        exacts [Or.inl hMem110, Or.inr ⟨hw, hMem110⟩])
       ⟨x, x.2, hxS⟩ ⟨y, hyU, hyU, hyS⟩
-    exact hzBound3.2 hzLeS
+    exact hzSpec.2 hMem109
   apply Subtype.ext
   funext y
   change b.1 y = 0
   rw [← holomorphicAlgebra.extend_apply2]
-  exact (imported_bound_spec y y.2).self_of_nhds
+  exact (hUSubsetS y y.2).self_of_nhds
 
 theorem holomorphicAlgebra.algebraic_independent_of_jacobian_ne {ι : Type} [Fintype ι] [DecidableEq ι]
     {U : TopologicalSpace.Opens (ι → ℂ)} (hU : IsPreconnected (U : Set (ι → ℂ))) {f : ι → holomorphicAlgebra U}
@@ -127,10 +127,10 @@ theorem holomorphicAlgebra.algebraic_independent_of_jacobian_ne {ι : Type} [Fin
   obtain ⟨P₀, hPZeroNe, hP₀⟩ := H
   have hex : ∃ n, ∃ P : MvPolynomial ι ℂ, P ≠ 0 ∧ MvPolynomial.aeval f P = 0 ∧ P.totalDegree = n :=
     ⟨_, P₀, hP₀, hPZeroNe, rfl⟩
-  obtain ⟨P, hP, hPf, hPrimePowLe⟩ := Nat.find_spec hex
-  have hMin2 : ∀ Q : MvPolynomial ι ℂ, Q ≠ 0 → MvPolynomial.aeval f Q = 0 → Nat.find hex ≤ Q.totalDegree :=
+  obtain ⟨P, hP, hPf, hPDegree⟩ := Nat.find_spec hex
+  have hMinDegree : ∀ Q : MvPolynomial ι ℂ, Q ≠ 0 → MvPolynomial.aeval f Q = 0 → Nat.find hex ≤ Q.totalDegree :=
     fun Q hQ hQf => Nat.find_min' hex ⟨Q, hQ, hQf, rfl⟩
-  have hdeg : P.totalDegree ≠ 0 := by
+  have hDegreeNeZero : P.totalDegree ≠ 0 := by
     intro h0
     have hC := MvPolynomial.totalDegree_eq_zero_iff_eq_C.1 h0
     have hc : P.coeff 0 ≠ 0 := fun hc => hP (by rw [hC, hc, map_zero])
@@ -138,20 +138,20 @@ theorem holomorphicAlgebra.algebraic_independent_of_jacobian_ne {ι : Type} [Fin
     have h1 : (1 : holomorphicAlgebra U) = 0 := by
       rw [← map_one (algebraMap ℂ (holomorphicAlgebra U)), ← inv_mul_cancel₀ hc, map_mul, hPf, mul_zero]
     exact hf (by rw [← mul_one (holomorphicAlgebra.jacobianDet6 f), h1, mul_zero])
-  obtain ⟨s, hs⟩ := exists_pderiv_ne_zero_of_total_degree_ne_zero2 hdeg
-  have hWitness : MvPolynomial.aeval f (MvPolynomial.pderiv s P) ≠ 0 := fun h0 => by
-    have h1 := hMin2 _ hs h0
+  obtain ⟨s, hs⟩ := exists_pderiv_ne_zero_of_total_degree_ne_zero2 hDegreeNeZero
+  have hDerivEvalNeZero : MvPolynomial.aeval f (MvPolynomial.pderiv s P) ≠ 0 := fun h0 => by
+    have h1 := hMinDegree _ hs h0
     have h2 := total_degree_pderiv_lt_of_ne_zero7 hs
     omega
   let J : Matrix ι ι (holomorphicAlgebra U) := Matrix.of fun s t : ι => holomorphicAlgebra.directionalDerivation3 U (Pi.single t 1) (f s)
-  have hKer : J.transpose.mulVec (fun s => MvPolynomial.aeval f (MvPolynomial.pderiv s P)) = 0 := by
+  have hJacMulVecZero : J.transpose.mulVec (fun s => MvPolynomial.aeval f (MvPolynomial.pderiv s P)) = 0 := by
     funext t
     rw [Matrix.mulVec_transpose]
     simp only [Matrix.vecMul, dotProduct, J, Matrix.of_apply, Pi.zero_apply]
     rw [← derivation_aeval_eq_sum_pderiv_mul3, hPf, map_zero]
-  have hDetAux4 := Matrix.det_eq_zero_of_mulVec_eq_zero_of_mem_nonZeroDivisors hKer (i := s)
-    (mem_nonZeroDivisors_iff_right.2 fun a ha => eq_zero_of_mul_eq_zero_of_preconnected hU (by rw [mul_comm]; exact ha) hWitness)
-  rw [Matrix.det_transpose] at hDetAux4
-  exact hf hDetAux4
+  have hDetZero := Matrix.det_eq_zero_of_mulVec_eq_zero_of_mem_nonZeroDivisors hJacMulVecZero (i := s)
+    (mem_nonZeroDivisors_iff_right.2 fun a ha => eq_zero_of_mul_eq_zero_of_preconnected hU (by rw [mul_comm]; exact ha) hDerivEvalNeZero)
+  rw [Matrix.det_transpose] at hDetZero
+  exact hf hDetZero
 
 end ArithmeticCore.HeightUnderFieldExtension

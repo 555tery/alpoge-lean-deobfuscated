@@ -5,7 +5,7 @@ subgroup while retaining the allowed steps.
 
 import Mathlib.LinearAlgebra.Matrix.PosDef
 
-namespace IntegralMatrixReduction
+namespace LatticeBasis2
 
 open Matrix
 
@@ -24,9 +24,9 @@ structure AdmissibleForm (A : σ → Matrix κ κ ℤ) (adj : σ → σ) (t : �
 def HasShortBasis (ρ : ℕ) (P : Matrix κ κ ℝ) : Prop :=
   ∃ x : Matrix κ κ ℤ, x.det ≠ 0 ∧ ∀ i, value2 P ((↑) ∘ x i) ≤ ρ
 
-end IntegralMatrixReduction
+end LatticeBasis2
 
-namespace IntegralMatrixReduction
+namespace LatticeBasis2
 
 theorem exists_short_product_mod_subgroup {G X : Type} [Group G] (H : Subgroup G) (T : Set G) (c : G → X)
     (hc : ∀ g g', c g = c g' → g' * g⁻¹ ∈ H) (hH : ∀ u ∈ H, ∀ g, c (u * g) = c g) (C : Finset X)
@@ -77,4 +77,4 @@ theorem exists_short_product_mod_subgroup {G X : Type} [Group G] (H : Subgroup G
   rw [p₂ _ (by omega), p₁ 0 (Nat.zero_le i), Nat.sub_add_cancel (by omega), ← mul_assoc] at h₃
   exact ⟨_, H.mul_mem hu' hu, l, h₁, h₂, h₃⟩
 
-end IntegralMatrixReduction
+end LatticeBasis2

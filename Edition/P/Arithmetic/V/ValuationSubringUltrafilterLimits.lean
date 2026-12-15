@@ -22,13 +22,13 @@ theorem exists_valuation_subring_nonunits {ι : Type} (g : ι → K)
   have hmem : ∀ y, y ∈ I ↔
       ∃ P ∈ RingHom.ker (MvPolynomial.constantCoeff (R := k) (σ := ι)), f.rangeRestrict P = y :=
     fun y => Ideal.mem_map_iff_of_surjective _ f.rangeRestrict_surjective
-  have hNonzero : I ≠ ⊤ := by
+  have hINeTop : I ≠ ⊤ := by
     intro htop
     obtain ⟨P, hP, hP1⟩ := (hmem 1).1 (htop ▸ Submodule.mem_top)
     exact h P hP (by simpa [hf] using congrArg Subtype.val hP1)
-  obtain ⟨V, hAV, hLocalIdeal⟩ := Ideal.image_subset_nonunits_valuationSubring I hNonzero
-  refine ⟨V, fun c => hAV (RingHom.mem_range.2 ⟨MvPolynomial.C c, by simp [hf]⟩), fun i => ?_⟩
-  refine hLocalIdeal ⟨f.rangeRestrict (MvPolynomial.X i), (hmem _).2 ⟨_, ?_, rfl⟩, ?_⟩
+  obtain ⟨V, hVSub, hImageNonunits⟩ := Ideal.image_subset_nonunits_valuationSubring I hINeTop
+  refine ⟨V, fun c => hVSub (RingHom.mem_range.2 ⟨MvPolynomial.C c, by simp [hf]⟩), fun i => ?_⟩
+  refine hImageNonunits ⟨f.rangeRestrict (MvPolynomial.X i), (hmem _).2 ⟨_, ?_, rfl⟩, ?_⟩
   · simp
   · simp [hf]
 

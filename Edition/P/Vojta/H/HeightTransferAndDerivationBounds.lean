@@ -11,7 +11,7 @@ public import P.Vojta.S.SharpDiscriminantHeightCompatibility
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3.HeightTransfer2
+namespace ArithmeticCore.V.Main7.HeightTransfer2
 open StatementData NumberField MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.TensorValuationExtension ArithmeticCore.V.AbcCriteria ArithmeticCore.V.AbcCriteria.Compatibility
 open Fintype (card)
 variable (G : ℕ → ℕ)
@@ -91,4 +91,4 @@ def LocalLogJacobianReduction : Prop := LogJacobianBounds.DualDerivationsExist2 
 def KernelSeriesExpansionReduction : Prop := LogJacobianBounds.DerivationBasisExtensionality → DerivationStatement → UnitPreferredMaximizer → ∀ G G', Lift G G' → Size2.BoxEstimates G →
   BoundedAlgebraicElementCount G → AlgebraicDerivativeGrowthBound G → ValuationToAbsoluteValueTransfer G → UniformKernelSeriesExpansion G'
 
-end ArithmeticCore.V.HeightBounds3.HeightTransfer2
+end ArithmeticCore.V.Main7.HeightTransfer2

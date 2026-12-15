@@ -42,7 +42,8 @@ def mixedDifferenceSubring (γ γ' : O.ValueGroup) : Subring (E × E × E × E) 
     O.valuation (a.1 - a.2.1) ≤ γ' ∧ O.valuation (a.2.2.1 - a.2.2.2) ≤ γ' ∧
     O.valuation (a.1 - a.2.1 - a.2.2.1 + a.2.2.2) ≤ γ * γ'}
   mul_mem' := by
-    rintro ⟨a₁₁, a₁₀, a01, a00⟩ ⟨b₁₁, bOneZero, bZeroOne, bZeroZero⟩ ⟨ha₁, ha₂, ha₃, haFour, hColBound, haSix, hRowBound2, hEntryBound9, hMatrixSpec5⟩
+    rintro ⟨a₁₁, a₁₀, a01, a00⟩ ⟨b₁₁, bOneZero, bZeroOne, bZeroZero⟩ ⟨ha₁, ha₂, ha₃, haFour, hColBound, haSix,
+        hRowBound2, hEntryBound9, hMatrixSpec5⟩
       ⟨hb₁, hb₂, hWeightEstimate, hB4, hColLe, hB6_2, hRowLe, hbEight, hSecondSummand⟩
     dsimp only at *
     simp only [← O.valuation_le_one_iff] at ha₁ ha₂ ha₃ haFour hb₁ hb₂ hWeightEstimate hB4
@@ -56,7 +57,8 @@ def mixedDifferenceSubring (γ γ' : O.ValueGroup) : Subring (E × E × E × E) 
     simpa using mul_le_mul' haFour hSecondSummand
   one_mem' := by simp
   add_mem' := by
-    rintro ⟨a₁₁, a₁₀, a01, a00⟩ ⟨b₁₁, bOneZero, bZeroOne, bZeroZero⟩ ⟨ha₁, ha₂, ha₃, haFour, hColBound, haSix, hRowBound2, hEntryBound9, hMatrixSpec5⟩
+    rintro ⟨a₁₁, a₁₀, a01, a00⟩ ⟨b₁₁, bOneZero, bZeroOne, bZeroZero⟩ ⟨ha₁, ha₂, ha₃, haFour, hColBound, haSix,
+        hRowBound2, hEntryBound9, hMatrixSpec5⟩
       ⟨hb₁, hb₂, hWeightEstimate, hB4, hColLe, hB6_2, hRowLe, hbEight, hSecondSummand⟩
     dsimp only at *
     simp only [Prod.mk_add_mk, Set.mem_setOf_eq]

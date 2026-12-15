@@ -22,7 +22,8 @@ namespace UltrafilterScale
 variable {σ : UltrafilterScale} {m m' : ℕ → ℕ}
 def CubicGrowthBound (σ : UltrafilterScale) (m : ℕ → ℕ) : Prop := ∃ c : ℝ, ∀ᶠ J in (σ.𝒰 : Filter ℕ), (m J : ℝ) ^ 3 ≤ c * σ.u J
 
-theorem eventually_one_le_scale (σ : UltrafilterScale) : ∀ᶠ J in (σ.𝒰 : Filter ℕ), 1 ≤ σ.u J := σ.first_supplement_of_conjugation.eventually_ge_atTop 1
+theorem eventually_one_le_scale (σ : UltrafilterScale) : ∀ᶠ J in (σ.𝒰 : Filter ℕ), 1 ≤ σ.u J :=
+    σ.first_supplement_of_conjugation.eventually_ge_atTop 1
 
 theorem CubicGrowthBound.mono (h : σ.CubicGrowthBound m) (le : ∀ J, m' J ≤ m J) : σ.CubicGrowthBound m' :=
   h.imp fun _ hc => hc.mono fun J hIndexJ => (pow_le_pow_left₀ (by positivity) (Nat.cast_le.2 (le J)) 3).trans hIndexJ
@@ -44,7 +45,8 @@ theorem CubicGrowthBound.const_mul2 (h : σ.CubicGrowthBound m) (k : ℕ) : σ.C
   rw [mul_pow, mul_assoc]
   exact mul_le_mul_of_nonneg_left hIndexJ (by positivity)
 
-theorem cubicGrowthBound_one (σ : UltrafilterScale) : σ.CubicGrowthBound fun _ => 1 := ⟨1, σ.eventually_one_le_scale.mono fun J hIndexJ => by simpa using hIndexJ⟩
+theorem cubicGrowthBound_one (σ : UltrafilterScale) : σ.CubicGrowthBound fun _ => 1 :=
+    ⟨1, σ.eventually_one_le_scale.mono fun J hIndexJ => by simpa using hIndexJ⟩
 
 theorem CubicGrowthBound.tendsto_div_scale_of_sizeLogCost_bound (h : σ.CubicGrowthBound m) {f : ℕ → ℝ} {C : ℝ}
     (hf : ∀ᶠ J in (σ.𝒰 : Filter ℕ), |f J| ≤ C * (m J * sizeLogCost (m J))) :
@@ -56,7 +58,8 @@ theorem CubicGrowthBound.tendsto_div_scale_of_sizeLogCost_bound (h : σ.CubicGro
   rw [Real.norm_eq_abs, abs_div, abs_of_pos (a := σ.u J) (by linarith), ← mul_div_assoc]
   gcongr
 
-theorem CubicGrowthBound.tendsto_rank_error_div_zero (h : σ.CubicGrowthBound m) : Tendsto (fun J => sizeLogCost (m J) / σ.u J) σ.𝒰 (𝓝 0) := by
+theorem CubicGrowthBound.tendsto_rank_error_div_zero (h : σ.CubicGrowthBound m) : Tendsto (fun J =>
+    sizeLogCost (m J) / σ.u J) σ.𝒰 (𝓝 0) := by
   refine h.tendsto_div_scale_of_sizeLogCost_bound (C := 1) (.of_forall fun J => ?_)
   rw [abs_of_nonneg (sizeLogCost_nonneg _), one_mul]
   rcases Nat.eq_zero_or_pos (m J) with e | e
@@ -71,7 +74,8 @@ variable {A : ArithmeticModel} {σ : UltrafilterScale} {l : StageRepresentative 
 
 theorem shift_sub_le_iff_importedBelow {hS : ∀ J, A.Generated (S J)} {ϑ : ℝ} :
     shift2 ϑ (sub2 S hS) ≤ l ↔ ImportedBelow σ S (fun J => rationalExp (σ.u J) ϑ • 1) l.S l.t :=
-  le_iff_eventuallyBelow.trans (eventuallyBelow_reindex_left (S' := S) (t' := fun J => rationalExp (σ.u J) ϑ • 1) fun _ => Fintype.equivFin Unit)
+  le_iff_eventuallyBelow.trans (eventuallyBelow_reindex_left (S' := S) (t' := fun J => rationalExp (σ.u J) ϑ • 1) fun _ =>
+      Fintype.equivFin Unit)
 
 variable {d : DegreeTheory A} (R : (rankStructure d σ).Real)
 theorem tendsto_rationalVolume_join_shift (h : l.BoundedBelowByShift) (hS : ∀ J, A.Generated (S J)) (φ : ℝ) :

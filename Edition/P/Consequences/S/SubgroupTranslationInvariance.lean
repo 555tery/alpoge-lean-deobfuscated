@@ -72,7 +72,7 @@ theorem zero_coord_exceptional_bound {G : ℕ → ℕ} (hG : Good G) (hT : Quant
   rw [heAux]
   exact exceptional_quotient_of_bounded_eval hG hT W hW (hB l) (hB o) hB0
 
-theorem exists_translation_invariant_point {G : ℕ → ℕ} (hG : Good G) (hT : QuantitativeInputs G) (hG3 : BoundedSpecialisation2 G) (hSLe7 : BoundedDifferenceEquations G)
+theorem exists_translation_invariant_point {G : ℕ → ℕ} (hG : Good G) (hT : QuantitativeInputs G) (specialisation2 : BoundedSpecialisation2 G) (hSLe7 : BoundedDifferenceEquations G)
     (hConst : BoundedSpecializationEquations G) (S : ProductCompatibility) {g : ℕ} {θ : S.k} (hA : S.BoundedDataWithUniversalPoint g θ) {L : Type} [Field L]
     [Algebra S.k L] [Algebra S.E L] [IsScalarTower S.k S.E L] {δ : S.G.RationalPoint2 L} {pivot2 : Fin (S.r + 1)}
     {b : Fin (S.r + 1) → L} {T : Finset (Fin (S.r + 1))} (hδ : S.PointOfSize g δ pivot2 b T)
@@ -133,7 +133,7 @@ theorem exists_translation_invariant_point {G : ℕ → ℕ} (hG : Good G) (hT :
       · rfl
       · simp [IsScalarTower.algebraMap_apply S.E K₀ Ω]
     rw [h1, aeval_algebraMap_apply, hAtZero, map_zero]
-  obtain ⟨q, adExp, -, hq, hqAux12, hqBound8⟩ := exists_bounded_point_aeval_ne_zero hG hT hG3 S hgLeM2 (hr.trans hgLeM2) hDataZ c hc (A l₀) (hAStep l₀) hF0
+  obtain ⟨q, adExp, -, hq, hqAux12, hqBound8⟩ := exists_bounded_point_aeval_ne_zero hG hT specialisation2 S hgLeM2 (hr.trans hgLeM2) hDataZ c hc (A l₀) (hAStep l₀) hF0
   have hEvalANeZero : eval adExp (a l₀) ≠ 0 := by
     rw [← coe_aeval_eq_eval]
     change aeval adExp (aeval (Sum.elim X fun i => C (c i)) (A l₀) : MvPolynomial (Fin (S.r + 1)) S.E) ≠ 0

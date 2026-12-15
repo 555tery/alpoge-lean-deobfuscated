@@ -6,8 +6,8 @@ varieties in every positive dimension where inertia acts nontrivially on torsion
 import P.Periods.C.CertificateReductionAwayFromDivisors
 import P.Periods.I.InfinitesimalProductsAndInertia
 
-open ArithBounds ArithBounds.IsArithmeticSubgroup ArithBounds.ThetaUniformization ArithBounds.importedTwoVarietyStatement ArithBounds.ThetaAlgebraization ArithBounds.CoordinateBoundParameters
-namespace PeriodLatticeRealization
+open ArithBounds ArithBounds.IsArithmeticSubgroup ArithBounds.ThetaUniformization ArithBounds.Embedding6 ArithBounds.ThetaAlgebraization ArithBounds.CoordinateBoundParameters
+namespace Reduction24
 
 open Matrix Complex Filter Topology
 
@@ -37,48 +37,48 @@ private theorem norm_rational_ex_eq_one (r : ℚ) : ‖j (expPiI r)‖ = 1 := by
 noncomputable def ellipticDivisionTheta (τ : ℂ) (r : ℕ) (m n : ℤ) : ℂ :=
   theta7 (diagonal fun _ : Unit => τ) (fun _ => m / (2 * r), fun _ => n / (2 * r))
 
-theorem elliptic_theta_fourth_power_identity (h : 0 < τ.im) (ne : ∀ s t, cellsFromWires s t ≠ cellsFromWires 1 1 →
-    jacobiThetaChar s t τ ≠ 0) (x : RealCoordinatePair Unit) :
+theorem elliptic_theta_fourth_power_identity (h : 0 < τ.im) (ne : ∀ s t, unitCharacteristic s t ≠ unitCharacteristic 1 1 →
+    thetaOneDim s t τ ≠ 0) (x : RealCoordinatePair Unit) :
     4 * theta7 (diagonal fun _ => τ) ((1 / 2 : ℝ) • x) ^ 4 = ∑ b ∈ [(0, 0), (0, 1),
-      (1, 0)].toFinset, jacobiThetaChar b.1 b.2 τ ^ 3 *
-      (trivialAbelianVariety 2 (diagonal fun _ => τ) x (cellsFromWires b.1 b.2) + trivialAbelianVariety 2 (diagonal fun _ =>
-        τ) (-x) (cellsFromWires b.1 b.2)) := by
-  have h₁ := siegel_scalar_diagonal (ν := Unit) h
+      (1, 0)].toFinset, thetaOneDim b.1 b.2 τ ^ 3 *
+      (thetaCoordinate2 2 (diagonal fun _ => τ) x (unitCharacteristic b.1 b.2) + thetaCoordinate2 2 (diagonal fun _ =>
+        τ) (-x) (unitCharacteristic b.1 b.2)) := by
+  have h₁ := isPeriodMatrix_scalar_diagonal (ν := Unit) h
   obtain ⟨e₁, e₂⟩ := theta_odd_zero_and_jacobi_quartic h
-  obtain ⟨c, hc, hc'⟩ := exists_theta_fourth_power_expansion h₁
+  obtain ⟨c, hc, hc'⟩ := theta_fourth_power_expansion h₁
   have sum : ∀ f : BoundedCoordinatePair Unit 2 → ℂ, ∑ b,
-    f b = f (cellsFromWires 0 0) + f (cellsFromWires 0 1) + (f (cellsFromWires 1 0) + f (cellsFromWires 1 1)) := fun f => by
+    f b = f (unitCharacteristic 0 0) + f (unitCharacteristic 0 1) + (f (unitCharacteristic 1 0) + f (unitCharacteristic 1 1)) := fun f => by
     rw [← ((Equiv.funUnique Unit (Fin 2)).prodCongr (Equiv.funUnique Unit (Fin 2))).symm.sum_comp,
       Fintype.sum_prod_type, Fin.sum_univ_two, Fin.sum_univ_two, Fin.sum_univ_two]
     rfl
   have p : expPiI 1 = -1 := by simpa using exp_pi_i_int 1
   have m : expPiI (-1) = -1 := by simpa using exp_pi_i_int (-1)
-  have k : ∀ s t, cellsFromWires s t ≠ cellsFromWires 1 1 → c (cellsFromWires s t) = 2 * jacobiThetaChar s t τ ^ 3 := fun s t o => by
-    have := hc' (cellsFromWires s t)
-    simp only [sum, ← jacobiThetaChar.eq_1, e₁] at this
+  have k : ∀ s t, unitCharacteristic s t ≠ unitCharacteristic 1 1 → c (unitCharacteristic s t) = 2 * thetaOneDim s t τ ^ 3 := fun s t o => by
+    have := hc' (unitCharacteristic s t)
+    simp only [sum, ← thetaOneDim.eq_1, e₁] at this
     refine mul_right_cancel₀ (ne s t o) (this.trans ?_)
-    fin_cases s <;> fin_cases t <;> simp [symplecticPairing3, cellsFromWires, boundedToRealPair, integerToRealPair,
+    fin_cases s <;> fin_cases t <;> simp [symplecticPairing3, unitCharacteristic, boundedToRealPair, integerToRealPair,
       integerRepresentatives, dotProduct, exp_pi_i_zero, p, m] at o ⊢
     exacts [by linear_combination -e₂, by linear_combination e₂, by linear_combination e₂]
   have a := hc x
   have b := hc (-x)
   rw [smul_neg, theta_neg2] at b
   rw [sum, k 0 0 (by decide), k 0 1 (by decide), k 1 0 (by decide)] at a b
-  rw [theta_odd_char_neg h₁] at b
+  rw [odd_thetaCoordinate_neg h₁] at b
   simp only [Fintype.card_prod, Fintype.card_fun, Fintype.card_fin, Fintype.card_unique] at a b
   rw [List.sum_toFinset _ (by decide)]
   simp only [List.map, List.sum_cons, List.sum_nil]
   push_cast at a b
   linear_combination (a + b) / 2
 
-theorem norm_dyadic_division_theta_le (h : 0 < τ.im) (n₁ : jacobiThetaChar 1 0 τ ≠ 0) (small : ‖j (jacobiThetaChar 1 0 τ)‖ < ‖j
-    (jacobiThetaChar 0 0 τ)‖) (k : ℕ)
-    (m n : ℤ) : ‖j (ellipticDivisionTheta τ (2 ^ k) m n)‖ ≤ ‖j (jacobiThetaChar 0 0 τ)‖ ∧
-      (Odd m → ‖j (ellipticDivisionTheta τ (2 ^ k) m n)‖ < ‖j (jacobiThetaChar 0 0 τ)‖) := by
-  have h₁ := siegel_scalar_diagonal (ν := Unit) h
+theorem norm_dyadic_division_theta_le (h : 0 < τ.im) (n₁ : thetaOneDim 1 0 τ ≠ 0) (small : ‖j (thetaOneDim 1 0 τ)‖ < ‖j
+    (thetaOneDim 0 0 τ)‖) (k : ℕ)
+    (m n : ℤ) : ‖j (ellipticDivisionTheta τ (2 ^ k) m n)‖ ≤ ‖j (thetaOneDim 0 0 τ)‖ ∧
+      (Odd m → ‖j (ellipticDivisionTheta τ (2 ^ k) m n)‖ < ‖j (thetaOneDim 0 0 τ)‖) := by
+  have h₁ := isPeriodMatrix_scalar_diagonal (ν := Unit) h
   obtain ⟨e₁, e₂⟩ := theta_odd_zero_and_jacobi_quartic h
   have pos := (norm_nonneg _).trans_lt small
-  have eq : ‖j (jacobiThetaChar 0 1 τ)‖ = ‖j (jacobiThetaChar 0 0 τ)‖ :=
+  have eq : ‖j (thetaOneDim 0 1 τ)‖ = ‖j (thetaOneDim 0 0 τ)‖ :=
     (pow_left_inj₀ (norm_nonneg _) pos.le four_ne_zero).1 (by
     rw [← norm_pow, ← norm_pow]
     refine IndexSet.norm_eq_of_sub_lt ?_
@@ -91,37 +91,37 @@ theorem norm_dyadic_division_theta_le (h : 0 < τ.im) (n₁ : jacobiThetaChar 1 
     obtain ⟨t, b, rfl⟩ : ∃ (t : Fin 2) (b : ℤ), n = t + 2 * b :=
       ⟨⟨(n % 2).toNat, by omega⟩, n / 2, by simp; omega⟩
     have e : ellipticDivisionTheta τ (2 ^ 0) (s + 2 * a) (t + 2 * b) = expPiI
-      (a * b - (a * (t : ℕ) - b * (s : ℕ)) / 2 : ℚ) * jacobiThetaChar s t τ := by
-      rw [ellipticDivisionTheta, show (_, _) = boundedToRealPair (cellsFromWires s t) + integerToRealPair (fun _ => a,
+      (a * b - (a * (t : ℕ) - b * (s : ℕ)) / 2 : ℚ) * thetaOneDim s t τ := by
+      rw [ellipticDivisionTheta, show (_, _) = boundedToRealPair (unitCharacteristic s t) + integerToRealPair (fun _ => a,
         fun _ => b) by
-        ext <;> simp [boundedToRealPair, cellsFromWires, integerToRealPair] <;> ring,
-          theta_add_integral_pair h₁, ← exp_pi_i_int, ← exp_pi_i_add, jacobiThetaChar]
+        ext <;> simp [boundedToRealPair, unitCharacteristic, integerToRealPair] <;> ring,
+          theta_add_integral_pair h₁, ← exp_pi_i_int, ← exp_pi_i_add, thetaOneDim]
       congr 2
-      simp [symplecticPairing3, boundedToRealPair, cellsFromWires, integerToRealPair, dotProduct]
+      simp [symplecticPairing3, boundedToRealPair, unitCharacteristic, integerToRealPair, dotProduct]
       ring
     rw [e, map_mul, norm_mul, norm_rational_ex_eq_one, one_mul]
     fin_cases s <;> fin_cases t <;> simp [eq, e₁, small, small.le, pos, pos.le]
   | succ k ih =>
     have two : (2 : ℝ) ^ k ≠ 0 := by positivity
-    have value : ∀ (m n : ℤ) s t, ‖j (trivialAbelianVariety 2 (diagonal fun _ => τ) (fun _ => m / (2 * 2 ^ k),
+    have value : ∀ (m n : ℤ) s t, ‖j (thetaCoordinate2 2 (diagonal fun _ => τ) (fun _ => m / (2 * 2 ^ k),
       fun _ => n / (2 * 2 ^ k))
-        (cellsFromWires s t))‖ = ‖j (ellipticDivisionTheta τ (2 ^ k) (m + (s : ℕ) * 2 ^ k) (n + (t : ℕ) * 2 ^ k))‖ :=
+        (unitCharacteristic s t))‖ = ‖j (ellipticDivisionTheta τ (2 ^ k) (m + (s : ℕ) * 2 ^ k) (n + (t : ℕ) * 2 ^ k))‖ :=
           fun m n s t => by
       rw [theta_coord_eq_translate h₁, twisted_translate, map_mul, norm_mul, ellipticDivisionTheta]
       convert one_mul _ using 2
       · refine .trans ?_ (norm_rational_ex_eq_one j (((s : ℕ) * n - (t : ℕ) * m) / (4 * 2 ^ k)))
         congr 3
-        simp [symplecticPairing3, boundedToRealPair, cellsFromWires, dotProduct]
+        simp [symplecticPairing3, boundedToRealPair, unitCharacteristic, dotProduct]
         ring
       · congr 2
-        ext <;> simp [boundedToRealPair, cellsFromWires] <;> field_simp
+        ext <;> simp [boundedToRealPair, unitCharacteristic] <;> field_simp
     have e := congrArg (‖j ·‖) (elliptic_theta_fourth_power_identity h (by
       simp only [Fin.forall_fin_two]
       exact ⟨⟨fun _ => (map_ne_zero j).1 (norm_pos_iff.1 pos), fun _ =>
         (map_ne_zero j).1 (norm_pos_iff.1 (eq ▸ pos))⟩,
         fun _ => n₁, fun o => (o rfl).elim⟩) (fun _ => m / (2 * 2 ^ k), fun _ => n / (2 * 2 ^ k)))
     have four : ‖(4 : PadicAlgCl 3)‖ = 1 := le_antisymm (IsUltrametricDist.norm_natCast_le_one _ 4)
-      (not_lt.1 (mt (ImportedEmbedding.norm_natCast_lt_one_iff_dvd (n := 4)).1 (by decide)))
+      (not_lt.1 (mt (torsionInput.norm_natCast_lt_one_iff_dvd (n := 4)).1 (by decide)))
     rw [show (1 / 2 : ℝ) • _ = ((fun _ => m / (2 * (2 ^ (k + 1) : ℕ)), fun _ =>
       n / (2 * (2 ^ (k + 1) : ℕ))) : RealCoordinatePair Unit) by
       ext <;> simp <;> ring, ← ellipticDivisionTheta, show -_ = ((fun _ => (-m : ℤ) / (2 * 2 ^ k), fun _ =>
@@ -144,8 +144,8 @@ theorem norm_dyadic_division_theta_le (h : 0 < τ.im) (n₁ : jacobiThetaChar 1 
       by gcongr; exact lt o _, by rw [eq]; gcongr; exact lt o _,
       mul_lt_mul_of_lt_of_le_of_nonneg_of_pos (by gcongr) (le _ _) (by positivity) pos]
 
-theorem exists_small_modular_fraction : ∃ τ : ℂ, 0 < τ.im ∧ IsAlgebraic ℚ (jacobiThetaChar 1 0 τ / jacobiThetaChar 0 0 τ) ∧
-    jacobiThetaChar 1 0 τ / jacobiThetaChar 0 0 τ ≠ 0 ∧ ‖j (jacobiThetaChar 1 0 τ / jacobiThetaChar 0 0 τ)‖ < 1 := by
+theorem exists_algebraic_theta_quotient_small_j : ∃ τ : ℂ, 0 < τ.im ∧ IsAlgebraic ℚ (thetaOneDim 1 0 τ / thetaOneDim 0 0 τ) ∧
+    thetaOneDim 1 0 τ / thetaOneDim 0 0 τ ≠ 0 ∧ ‖j (thetaOneDim 1 0 τ / thetaOneDim 0 0 τ)‖ < 1 := by
   obtain ⟨u, ⟨alg, u₀⟩, hu⟩ :=
     (dense_algebraic_complex.sdiff_finite (Set.finite_singleton 0)).inter_nhds_nonempty
     (interior_mem_nhds.2 theta_ratio_image_mem_nhds)
@@ -153,13 +153,13 @@ theorem exists_small_modular_fraction : ∃ τ : ℂ, 0 < τ.im ∧ IsAlgebraic 
     (x := (3⁻¹ : ℂ))
     (by norm_num)).const_add 1) (by simp)
   have t₂ := (tendsto_pow_atTop_nhds_zero_of_norm_lt_one
-    ((ImportedEmbedding.norm_natCast_lt_one_iff_dvd (p := 3) (n := 3)).2 dvd_rfl))
+    ((torsionInput.norm_natCast_lt_one_iff_dvd (p := 3) (n := 3)).2 dvd_rfl))
   have t₃ := ((t₂.const_mul (j u)).div (t₂.add_const 1) (by simp)).norm
   rw [add_zero, div_one] at t₁
   obtain ⟨m, ⟨τ, h, e⟩, lt⟩ := ((t₁.eventually (mem_interior_iff_mem_nhds.1 hu)).and
     (t₃.eventually (gt_mem_nhds (show _ < (1 : ℝ) by simp)))).exists
   have ne : ((3 ^ m + 1 : ℕ) : ℂ) ≠ 0 := Nat.cast_ne_zero.2 (Nat.succ_ne_zero _)
-  replace e : jacobiThetaChar 1 0 τ / jacobiThetaChar 0 0 τ = u * (3 ^ m : ℕ) / (3 ^ m + 1 : ℕ) := e.trans (by
+  replace e : thetaOneDim 1 0 τ / thetaOneDim 0 0 τ = u * (3 ^ m : ℕ) / (3 ^ m + 1 : ℕ) := e.trans (by
     push_cast at ne ⊢
     simp only [Pi.div_apply, inv_pow]
     field_simp)
@@ -172,37 +172,37 @@ theorem exists_period_data_of_even_levels {g : ℕ} {Ω : Matrix (Fin g) (Fin g)
     (key : ∀ M, M ≠ 0 → 2 ∣ M →
       ∃ (L : Type) (_ : Field L) (_ : NumberField L) (z : AlgebraicThetaPoint g M L),
         z.Ω = Ω) (e : RationalAlgebraicClosure →+* ℂ) :
-    ∃ (K : AlgebraicIntermediateField2) (_ : NumberField K) (A : AbelianVariety5 K) (F : UniformizationData A e g),
-      isEverywhereRegular F.exp.ker Ω 1 := by
+    ∃ (K : AlgebraicIntermediateField2) (_ : NumberField K) (A : AbelianVariety5 K) (F : AnalyticUniformization2 A e g),
+      IsCommensuratePeriodLattice F.exp.ker Ω 1 := by
   obtain ⟨Λ, hΛ, k⟩ := exists_theta_parametrization h
   obtain ⟨P, hP⟩ := h.exists_period_map_equiv
   have tor : ProjectiveLatticeUniformization e Λ (holomorphicThetaCoordinates 4 _) :=
-    ⟨k.diff, k.ne, k.inj, k.theta_tangent_eq_zero_of_proportional, k.hCompact2, fun z n n₀ m => by
+    ⟨k.diff, k.ne, k.inj, k.vanishing4, k.exists_compact, fun z n n₀ m => by
     obtain ⟨a, rfl⟩ := P.surjective z
     rw [← map_nsmul, hP, hΛ, mem_standard_lattice_iff_int_pair] at m
     obtain ⟨l, hl⟩ := m
     obtain ⟨L, _, _, z, hz⟩ := key (4 * n) (by omega) (by omega)
     obtain ⟨x, ⟨κ, -, hx⟩, -⟩ :=
       theta_height_at_division_points g 4 _ L z (by omega) (dvd_mul_right _ _) ((16 : ℤ) • l)
-    choose y hy using fun b => importedTwoVarietyStatement.exists_preimage_of_is_algebraic e
+    choose y hy using fun b => Embedding6.exists_preimage_of_is_algebraic e
       ((Algebra.IsAlgebraic.isAlgebraic (R := ℚ) (x b)).algHom z.i.toRatAlgHom)
-    have e₁ : torsion_of_smooth_case (4 * n) ((16 : ℤ) • l) = ((4 : ℕ) : ℝ) • a := by
+    have e₁ : scaledLatticePoint (4 * n) ((16 : ℤ) • l) = ((4 : ℕ) : ℝ) • a := by
       have : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.2 n₀
-      rw [torsion_of_smooth_case, lattice_cast_zsmul, ← hl, ← Nat.cast_smul_eq_nsmul ℝ, smul_smul, smul_smul]
+      rw [scaledLatticePoint, lattice_cast_zsmul, ← hl, ← Nat.cast_smul_eq_nsmul ℝ, smul_smul, smul_smul]
       congr 1
       push_cast
       field_simp
       norm_num
-    rw [hz, e₁, show trivialAbelianVariety 4 _ _ = thetaCoordinates 4 _ a from funext fun b =>
+    rw [hz, e₁, show thetaCoordinate2 4 _ _ = thetaCoordinates 4 _ a from funext fun b =>
       theta_coord_eq_translate h _ b, h.theta_coords_eq_phase_smul,
       ← eq_inv_smul_iff₀ (exp_pi_i_ne_zero _), smul_smul, ← hP] at hx
     exact ⟨_, y, hx.trans (congrArg _ (funext fun b => (hy b).symm))⟩⟩
-  obtain ⟨K, _, A, c, u, hu⟩ := exists_number_field_realization tor
+  obtain ⟨K, _, A, c, u, hu⟩ := exists_abelian_model tor
   obtain rfl : dimension6 ⟨A.X, A.grp, A.proper, A.integral⟩ = g :=
     (hu.dimension_eq_complex_finrank tor).trans (by simp)
   obtain ⟨F⟩ := ((exists_period_data_and_finite_fixers K).2 ⟨A.X, A.grp, A.proper, A.integral⟩ e).1
   obtain ⟨T, hT⟩ :=
-    hu.exists_linear_equiv_from_exp tor (w := F.exp) ⟨F.expCompat.1, F.expCompat.2, F.expCompat.3, F.expCompat.4⟩
+    hu.exists_linear_equiv_from_exp tor (w := F.exp) ⟨F.exponential.1, F.exponential.2, F.exponential.3, F.exponential.4⟩
   have mem : ∀ v, LinearMap.toMatrix' T.symm.toLinearMap *ᵥ v ∈ F.exp.ker ↔ v ∈ periodLattice3 Ω :=
     fun v => by
     obtain ⟨a, rfl⟩ := P.surjective v
@@ -223,7 +223,7 @@ theorem exists_period_data_of_even_levels {g : ℕ} {Ω : Matrix (Fin g) (Fin g)
 theorem exists_nontrivial_inertia_every_dim : NontrivialInertiaEveryDimension := by
   intro g g₀
   obtain ⟨j⟩ := (nonempty_complex_padic_alg_equiv 3).map RingEquiv.toRingHom
-  obtain ⟨τ, h, alg, u₀, small⟩ := exists_small_modular_fraction j
+  obtain ⟨τ, h, alg, u₀, small⟩ := exists_algebraic_theta_quotient_small_j j
   have key := fun M => exists_algebraic_theta_point_of_ratio h alg (fun e => by
     have := congrArg (‖j ·‖) (mul_right_cancel₀ u₀ (((pow_succ _ 4).symm.trans e).trans
       (one_mul _).symm))
@@ -233,19 +233,19 @@ theorem exists_nontrivial_inertia_every_dim : NontrivialInertiaEveryDimension :=
   rw [map_div₀, norm_div, div_lt_one (norm_pos_iff.2 ((map_ne_zero j).2 n₀))] at small
   have := AlgebraicClosure.isAlgebraic ℚ
   let e : RationalAlgebraicClosure →+* ℂ := (IsAlgClosed.lift : RationalAlgebraicClosure →ₐ[ℚ] ℂ)
-  obtain ⟨K, _, A, F, cover⟩ := exists_period_data_of_even_levels (siegel_scalar_diagonal h) key e
+  obtain ⟨K, _, A, F, cover⟩ := exists_period_data_of_even_levels (isPeriodMatrix_scalar_diagonal h) key e
   obtain ⟨L, _, _, z, hz⟩ := key 8 (by decide) (by decide)
-  obtain ⟨κ, kappa, hκ⟩ := z.hChartBounds
-  choose y hy using fun b => importedTwoVarietyStatement.exists_preimage_of_is_algebraic e
+  obtain ⟨κ, kappa, hκ⟩ := z.hMatches
+  choose y hy using fun b => Embedding6.exists_preimage_of_is_algebraic e
     ((Algebra.IsAlgebraic.isAlgebraic (R := ℚ) (z.y b)).algHom z.i.toRatAlgHom)
   rw [hz, show z.i ∘ z.y = e ∘ y from funext fun b => (hy b).symm] at hκ
   let E : PadicEmbeddingAtPlace (IndexSet.primeOfPadicEmbedding ((j.comp e).comp (algebraMap K _))) :=
     ⟨3, j.comp e, fun _ => Iff.rfl⟩
   refine ⟨K, ‹_›, A, IndexSet.primeOfPadicEmbedding ((j.comp e).comp (algebraMap K _)), F.dim_eq,
     fun good => ?_⟩
-  obtain ⟨b, t, hb, b₀, le⟩ := ((F.good_reduction_iff_enumeration one_ne_zero cover ⟨κ, kappa, hκ⟩
-    (mt (place_divides_iff_prime_dvd E 2).1 (show ¬ 3 ∣ 2 by decide))).1 good E).1 0 (1, 0)
-  obtain ⟨c, c₀, hc⟩ := prod_eventually_eq_hecke (ν := Fin g) h
+  obtain ⟨b, t, hb, b₀, le⟩ := ((F.inertiaFixesTorsion_iff one_ne_zero cover ⟨κ, kappa, hκ⟩
+    (mt (dividesInteger_iff_dvd E 2).1 (show ¬ 3 ∣ 2 by decide))).1 good E).1 0 (1, 0)
+  obtain ⟨c, c₀, hc⟩ := theta_diagonal_eq_prod (ν := Fin g) h
   have value : ∀ b : BoundedCoordinatePair (Fin g) 8, ‖j κ‖ * ‖E.e (y b)‖ =
       ‖j c‖ * ∏ i, ‖j (ellipticDivisionTheta τ (2 ^ 2) ((integerRepresentatives b).1 i) ((integerRepresentatives b).2 i))‖ :=
         fun b => by
@@ -263,6 +263,6 @@ theorem exists_nontrivial_inertia_every_dim : NontrivialInertiaEveryDimension :=
       Finset.mem_univ _⟩)
   refine ((norm_dyadic_division_theta_le j h n₁ small 2 _ _).2 ⟨t.1 i, by
     rw [hb]; simp [integerRepresentatives, add_comm]⟩).trans_eq ?_
-  simp [ellipticDivisionTheta, jacobiThetaChar, cellsFromWires, boundedToRealPair, integerRepresentatives]
+  simp [ellipticDivisionTheta, thetaOneDim, unitCharacteristic, boundedToRealPair, integerRepresentatives]
 
-end PeriodLatticeRealization
+end Reduction24

@@ -142,7 +142,8 @@ theorem factorization_has_bounded_witness :
       (by omega) (by omega)
     have t2 := (hRightWeight.derivative2.mul (hBracketWeight hLeftWeight.derivative2)).mono (A' := 2 * N) (T' := 2 * a * N)
       (by omega) (by omega)
-    have hDerivativeProductBound := (hLeftWeight.derivative2.mul (hBracketWeight hRightWeight.derivative2)).mono (A' := 2 * N) (T' := 2 * a * N)
+    have hDerivativeProductBound := (hLeftWeight.derivative2.mul (hBracketWeight hRightWeight.derivative2)).mono (A' :=
+        2 * N) (T' := 2 * a * N)
       (by omega) (by omega)
     have t11 := t1.add t1
     rw [← two_mul] at t11

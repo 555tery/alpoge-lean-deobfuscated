@@ -79,63 +79,63 @@ theorem eq_zero_of_vanishing_at_finite_set (h : Cone U f) : ∃ (A : Finset E) (
     (∀ a ∈ A, (fun y => eval (f (a + y)) Q) =O[𝓝 0] fun y => ‖y‖ ^ (N + 1)) →
       ∀ u ∈ U, eval (f u) Q = 0 := by
   have := FiniteDimensional.proper ℂ E
-  obtain ⟨K, k1_2, k2, hLower8⟩ := h.hCompact2
+  obtain ⟨K, hCompact, hSubset, hSpanRep⟩ := h.hCompact2
   rcases K.eq_empty_or_nonempty with rfl | ne
-  · exact ⟨∅, 0, by simp, fun _ _ _ _ _ _ u hu => by simpa using hLower8 u hu⟩
-  obtain ⟨δ, δ0, hδ⟩ := k1_2.exists_cthickening_subset_open h.isOpen k2
-  obtain ⟨A, a1, a2, a3⟩ := k1_2.finite_cover_balls (half_pos δ0)
-  obtain ⟨M, hM⟩ := (k1_2.cthickening (r := δ)).exists_bound_of_continuousOn
+  · exact ⟨∅, 0, by simp, fun _ _ _ _ _ _ u hu => by simpa using hSpanRep u hu⟩
+  obtain ⟨δ, δ0, hδ⟩ := hCompact.exists_cthickening_subset_open h.isOpen hSubset
+  obtain ⟨A, a1, a2, a3⟩ := hCompact.finite_cover_balls (half_pos δ0)
+  obtain ⟨M, hM⟩ := (hCompact.cthickening (r := δ)).exists_bound_of_continuousOn
     (h.hAnalytic2.continuousOn.mono hδ)
-  obtain ⟨x₀, x1, scaled_C_zero_add_beta_le_C_zero_aux⟩ := k1_2.exists_isMinOn ne (h.hAnalytic2.continuousOn.mono k2).norm
-  have m0 : 0 < ‖f x₀‖ := norm_pos_iff.2 (h.ne _ (k2 x1))
+  obtain ⟨x₀, x1, hMinOn⟩ := hCompact.exists_isMinOn ne (h.hAnalytic2.continuousOn.mono hSubset).norm
+  have m0 : 0 < ‖f x₀‖ := norm_pos_iff.2 (h.ne _ (hSubset x1))
   obtain ⟨L, hL⟩ := pow_unbounded_of_one_lt (M / ‖f x₀‖) (one_lt_two (α := ℝ))
-  refine ⟨a2.toFinset, L, by simpa using a1.trans k2, fun l N Q hQ hN H => ?_⟩
-  have hAgreement2 : ContinuousOn (fun x => eval (f x) Q) U := fun u hu =>
+  refine ⟨a2.toFinset, L, by simpa using a1.trans hSubset, fun l N Q hQ hN H => ?_⟩
+  have hContOn : ContinuousOn (fun x => eval (f x) Q) U := fun u hu =>
     (hAnalytic2 h Q hu).continuousAt.continuousWithinAt
-  obtain ⟨z, hOneLeZ2, topGram⟩ := k1_2.exists_isMaxOn ne (hAgreement2.mono k2).norm
-  obtain ⟨a, ha, hz⟩ := Set.mem_iUnion₂.1 (a3 hOneLeZ2)
+  obtain ⟨z, hzMem, hMaxOn⟩ := hCompact.exists_isMaxOn ne (hContOn.mono hSubset).norm
+  obtain ⟨a, ha, hz⟩ := Set.mem_iUnion₂.1 (a3 hzMem)
   have sub : ball a δ ⊆ cthickening δ K :=
     ball_subset_closedBall.trans (closedBall_subset_cthickening (a1 ha) δ)
   have H' : (fun w => eval (f w) Q) =O[𝓝 a] fun w => ‖w - a‖ ^ (N + 1) := by
     have := (H a (a2.mem_toFinset.2 ha)).comp_tendsto
       (k := fun w => w - a) (l' := 𝓝 a) (tendsto_sub_nhds_zero_iff.2 tendsto_id)
     simpa [Function.comp_def] using this
-  have hStepAux5 : eval (f a) Q = 0 := by
+  have hEvalZero : eval (f a) Q = 0 := by
     obtain ⟨C, hC⟩ := H'.bound
     simpa using hC.self_of_nhds
   have S := Complex.dist_le_mul_div_pow_of_mapsTo_ball_of_isLittleO (f := fun w => eval (f w) Q)
     (R₂ := 2 ^ N * ‖eval (f z) Q‖) (n := N)
     (fun w hw => (hAnalytic2 h Q (hδ (sub hw))).differentiableAt.differentiableWithinAt)
     (fun w hw => by
-      obtain ⟨k, hk, c, e⟩ := hLower8 w (hδ (sub hw))
+      obtain ⟨k, hk, c, e⟩ := hSpanRep w (hδ (sub hw))
       have c1 : ‖c‖ ≤ 2 ^ L := by
         refine le_trans ?_ hL.le
         rw [le_div_iff₀ m0]
-        refine (mul_le_mul_of_nonneg_left (scaled_C_zero_add_beta_le_C_zero_aux hk) (norm_nonneg c)).trans ?_
+        refine (mul_le_mul_of_nonneg_left (hMinOn hk) (norm_nonneg c)).trans ?_
         rw [← norm_smul, ← e]
         exact hM w (sub hw)
       beta_reduce
-      rw [hStepAux5, mem_closedBall_zero_iff, e, eval_smul_of_isHomogeneous2 hQ, norm_mul, norm_pow]
-      refine mul_le_mul ((pow_le_pow_left₀ (norm_nonneg c) c1 l).trans ?_) (topGram hk) (norm_nonneg _)
+      rw [hEvalZero, mem_closedBall_zero_iff, e, eval_smul_of_isHomogeneous2 hQ, norm_mul, norm_pow]
+      refine mul_le_mul ((pow_le_pow_left₀ (norm_nonneg c) c1 l).trans ?_) (hMaxOn hk) (norm_nonneg _)
         (by positivity)
       rw [← pow_mul]
       exact pow_le_pow_right₀ one_le_two hN)
     (by
-      simp only [hStepAux5, sub_zero]
+      simp only [hEvalZero, sub_zero]
       exact H'.trans_isLittleO ((isLittleO_pow_pow N.lt_succ_self).comp_tendsto
         (tendsto_norm_sub_self a)))
     (ball_subset_ball (half_le_self δ0.le) hz)
   have d : dist z a / δ ≤ 1 / 2 := by
     rw [div_le_iff₀ δ0]
     linarith [mem_ball.1 hz]
-  rw [hStepAux5, dist_zero_right] at S
+  rw [hEvalZero, dist_zero_right] at S
   replace S := S.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) d _)
     (by positivity))
   rw [pow_succ, mul_right_comm, ← mul_assoc, ← mul_pow] at S
   norm_num at S
   intro u hu
-  obtain ⟨k, hk, c, e⟩ := hLower8 u hu
-  have : ‖eval (f k) Q‖ ≤ ‖eval (f z) Q‖ := topGram hk
+  obtain ⟨k, hk, c, e⟩ := hSpanRep u hu
+  have : ‖eval (f k) Q‖ ≤ ‖eval (f z) Q‖ := hMaxOn hk
   rw [e, eval_smul_of_isHomogeneous2 hQ, norm_le_zero_iff.1 (by linarith : ‖eval (f k) Q‖ ≤ 0), mul_zero]
 
 end CellAssignment

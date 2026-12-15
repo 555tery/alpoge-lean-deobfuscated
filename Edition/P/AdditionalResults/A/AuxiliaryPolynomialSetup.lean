@@ -17,7 +17,7 @@ open Polynomial.Bivariate (swap)
 
 abbrev AlgNumbers : Type := AlgebraicClosure ℚ
 
-section Curves2
+section FieldAux2
 variable {L : Type} [Field L]
 
 def ev (G : L[X][X]) (z : L × L) : L := evalEval z.1 z.2 G
@@ -53,9 +53,9 @@ theorem admissibleSpec_succ_iff (G : L[X][X]) (n : ℕ) (v : L) : SplitsToDepth 
 def logDetDefect2 {r : ℕ} (v : AbsoluteValue L ℝ) (M : Matrix (Fin r) (Fin r) L) : ℝ :=
   ∑ i, Real.log (⨆ l, v (M i l)) - Real.log (v M.det)
 
-end Curves2
+end FieldAux2
 
-section KernelLocalData
+section NumberFieldPlaces2
 variable {K L : Type} [Field K] [Field L] [NumberField L]
 
 structure CongruencePlaces (s s' : K →+* L) (p₀ : ℕ) where
@@ -90,15 +90,15 @@ def HasSmallEvaluationBasis (U : ℝ) (n : ℕ) (A : Set L) : Prop :=
   ∃ g : Fin (n ^ 2) → L[X], Submodule.span L (Set.range g) = degreeLT L (n ^ 2) ∧
     ∀ x ∈ A, logHeight (fun a => (g a).eval x) ≤ 2 * n * U
 
-end KernelLocalData
+end NumberFieldPlaces2
 
 structure Orthogonal2 where
   (D Q s₀ m j₀ M M' T s₁ j₁ E N p₀ : ℕ)
   hD : 1 ≤ D
   hQ : 1 ≤ Q
   hm : s₀ ^ 2 = m + 1
-  hCubeLe : 3 ≤ m
-  hjZero : 8 * j₀ * D ≤ m + 1
+  m_ge_three : 3 ≤ m
+  j_bound : 8 * j₀ * D ≤ m + 1
   hJMap : 64 * Q * s₀ < j₀
   hM : 6 * (m + 1) + 1 ≤ M
   hM' : 5760 * m ^ 2 * Q * D ≤ M'
@@ -127,9 +127,9 @@ structure HeightApproximation (L : Type) [Field L] [NumberField L] (P : Orthogon
   close : ∀ x, |hh x - logHeight₁ x| ≤ U
   B₀ : L[X]
   B₁ : L[X]
-  negativeDegree : B₀.natDegree ≤ P.E
-  hSecondRow : B₁.natDegree ≤ P.E
-  hLeftNe : B₁ ≠ 0
+  natDegree_B0_le : B₀.natDegree ≤ P.E
+  natDegree_B1_le : B₁.natDegree ≤ P.E
+  B1_ne_zero : B₁ ≠ 0
   hNonzero7 : ∀ c : L, B₀ - C c * B₁ ≠ 0
   mul : ∀ x, B₁.eval x ≠ 0 → hh (B₀.eval x / B₁.eval x) = P.E * hh x
   jetIndexZero : HasSmallEvaluationBasis U P.s₀ {x | P.s₀ * hh x ≤ U}
@@ -152,7 +152,7 @@ structure PairedEmbeddingData (K L : Type) [Field K] [NumberField K] [Field L] [
   hU : (finrank ℚ L : ℝ) ≤ U
   hwt : U ≤ P.Q * Λ.wt
   hX : P.m + 1 ≤ X.card
-  admissibleScale_weightTarget : A.Fits s X t
+  fits2 : A.Fits s X t
   fits' : A'.Fits s' X t
 
 namespace PairedEmbeddingData

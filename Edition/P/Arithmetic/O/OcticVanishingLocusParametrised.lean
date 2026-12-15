@@ -11,7 +11,8 @@ noncomputable section
 
 namespace ArithmeticCore.PlaneOctic2
 
-open NumberField IsDedekindDomain Height Module ArithmeticCore.DiophantineExamples ArithmeticCore.DiophantineExamples.Field ArithmeticCore.PadicCubicGrowth ArithmeticCore.GaussNorm
+open NumberField IsDedekindDomain Height Module ArithmeticCore.DiophantineExamples
+    ArithmeticCore.DiophantineExamples.Field ArithmeticCore.PadicCubicGrowth ArithmeticCore.GaussNorm
 
 namespace core_property_holds
 
@@ -154,7 +155,8 @@ theorem core_property_holds : IsRightInvertible := by
         show c * (x ^ 2 + 3 - 2 * y) ^ 2 + c * (x ^ 2 + 3 + 2 * y) ^ 2 + c * (-2 * (x + 1) ^ 4)
           + c * (-32) = 0
         linear_combination (8 * c) * hy
-      · rw [core_property_holds.plane_octic_form_smul2, core_property_holds.curvePointMap_apply, core_property_holds.octic_eq_quartic_composite]
+      · rw [core_property_holds.plane_octic_form_smul2, core_property_holds.curvePointMap_apply,
+          core_property_holds.octic_eq_quartic_composite]
         have hz : octicAuxiliaryPolynomial (4 * (((x + 1) ^ 4 - 16) ^ 2 - (x + 1 - 2) ^ 8)) ((x + 1 - 2) ^ 8)
             (64 * (x + 1) ^ 4) = 0 := by
           rw [core_property_holds.octic_auxiliary_poly_factorization]

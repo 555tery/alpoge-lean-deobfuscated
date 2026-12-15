@@ -48,7 +48,8 @@ theorem coeff_mul_weighted_component {σ R : Type} [CommSemiring R] {w : σ → 
 theorem exact_weight_decomposition : BoundedWeightCoefficientSelection := by
   intro p _ ω n F G A w g hF hG hsum
   classical
-  have hom : ∀ {Q : CoordPolynomial (ResidueFieldClosure p) binaryDepthTwo} {γ : ℝ}, Q ∈ exactWeight p binaryDepthTwo (ResidueFieldClosure p) ω γ →
+  have hom : ∀ {Q : CoordPolynomial (ResidueFieldClosure p) binaryDepthTwo} {γ : ℝ},
+      Q ∈ exactWeight p binaryDepthTwo (ResidueFieldClosure p) ω γ →
       Q.IsWeightedHomogeneous (fun v : CoordIndex binaryDepthTwo => ω v.1.1 * coordWeight p v) γ :=
     fun h _ hd => mem_exactWeight_iff.1 h _ (mem_support_iff.2 hd)
   refine ⟨fun j => weightedHomogeneousComponent (fun v : CoordIndex binaryDepthTwo => ω v.1.1 * coordWeight p v) (w - g j) (A j),

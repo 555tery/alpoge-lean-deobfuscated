@@ -11,7 +11,7 @@ namespace ProjectiveVarieties2.JacobianTools
 open MvPolynomial Set
 variable {k A L σ : Type} [Field k] [CommRing A] [Field L] [Algebra k L]
 
-theorem degree_scaleCols_le (φ : A →+* L) {P : MvPolynomial σ A} {m : ℕ} (h : P.IsHomogeneous m) (c : L) (x : σ → L) :
+theorem eval2_smul_of_isHomogeneous2 (φ : A →+* L) {P : MvPolynomial σ A} {m : ℕ} (h : P.IsHomogeneous m) (c : L) (x : σ → L) :
     eval₂ φ (c • x) P = c ^ m * eval₂ φ x P := by
   rw [eval₂_eq, eval₂_eq, Finset.mul_sum]
   refine Finset.sum_congr rfl fun α a => ?_
@@ -27,10 +27,10 @@ theorem diagonal_equalizer_stable (δ : Derivation k L L) {W : Set L} {B : Subal
   | add _ _ _ _ p q => rw [map_add]; exact add_mem p q
   | mul _ _ a b p q => rw [δ.leibniz]; exact add_mem (mul_mem (Algebra.adjoin_le l a) q) (mul_mem (Algebra.adjoin_le l b) p)
 
-theorem map_filter_compl (δ : Derivation k L L) {W : Set L} (h : ∀ w ∈ W, δ w = 0) : ∀ w ∈ Algebra.adjoin k W, δ w = 0 := fun _ m =>
+theorem derivation_eq_zero_on_adjoin4 (δ : Derivation k L L) {W : Set L} (h : ∀ w ∈ W, δ w = 0) : ∀ w ∈ Algebra.adjoin k W, δ w = 0 := fun _ m =>
   Derivation.eqOn_adjoin (D2 := 0) h m
 
-theorem scaleParameter {O : ValuationSubring L} {w : O} (h : IsUnit w) : (w : L) ≠ 0 ∧ (w : L)⁻¹ ∈ O := by
+theorem ne_zero_and_inv_mem_of_unit {O : ValuationSubring L} {w : O} (h : IsUnit w) : (w : L) ≠ 0 ∧ (w : L)⁻¹ ∈ O := by
   obtain ⟨v, e⟩ := h.exists_right_inv
   have e' : (w : L) * v = 1 := congrArg Subtype.val e
   exact ⟨left_ne_zero_of_mul_eq_one e', eq_inv_of_mul_eq_one_right e' ▸ v.2⟩
@@ -47,7 +47,7 @@ theorem rescaleUnit {W : Set L} (h : IntermediateField.adjoin k W = ⊤) : IsFra
 
 variable [Fintype σ] [DecidableEq σ]
 
-theorem chain_of_normal (δ : Derivation k L L) {B : Subalgebra k L} (φ : A →+* L) {x : σ → L} (hφ : ∀ c, δ (φ c) ∈ B) (hx : ∀ j, x j ∈ B)
+theorem derivation_eval2_sub_chain_mem (δ : Derivation k L L) {B : Subalgebra k L} (φ : A →+* L) {x : σ → L} (hφ : ∀ c, δ (φ c) ∈ B) (hx : ∀ j, x j ∈ B)
     (f : MvPolynomial σ A) : δ (eval₂ φ x f) - ∑ j, eval₂ φ x (pderiv j f) * δ (x j) ∈ B := by
   induction f using MvPolynomial.induction_on with
   | C c => simpa using hφ c
@@ -62,17 +62,17 @@ theorem chain_of_normal (δ : Derivation k L L) {B : Subalgebra k L} (φ : A →
       mul_sub, Finset.mul_sum, mul_assoc]
     ring
 
-theorem restrictedStabilizer (δ : Derivation k L L) {B : Subalgebra k L} (φ : A →+* L) {x : σ → L} (h0 : ∀ c, φ c ∈ B) (hφ : ∀ c, δ (φ c) ∈ B) (hx : ∀ j, x j ∈ B)
+theorem derivation_mem_of_jacobian_unit (δ : Derivation k L L) {B : Subalgebra k L} (φ : A →+* L) {x : σ → L} (h0 : ∀ c, φ c ∈ B) (hφ : ∀ c, δ (φ c) ∈ B) (hx : ∀ j, x j ∈ B)
     {c : ℕ} (F : Fin c → MvPolynomial σ A) (κ : Fin c → σ) (hF : ∀ i, eval₂ φ x (F i) = 0) {μ : L}
-    (e : μ = eval₂ φ x (Matrix.of fun i j => pderiv (κ j) (F i)).det) (hMuPos2 : μ ≠ 0) (hμ : μ⁻¹ ∈ B) (off : ∀ j, j ∉ range κ → δ (x j) ∈ B) :
+    (e : μ = eval₂ φ x (Matrix.of fun i j => pderiv (κ j) (F i)).det) (hMuNeZero2 : μ ≠ 0) (hμ : μ⁻¹ ∈ B) (off : ∀ j, j ∉ range κ → δ (x j) ∈ B) :
     (∀ j, δ (x j) ∈ B) ∧ δ μ⁻¹ ∈ B := by
   have ev : ∀ f, eval₂ φ x f ∈ B := fun f => eval₂_mem (fun _ _ => h0 _) hx
   obtain ⟨Q, hQ⟩ : ∃ Q, Q = Matrix.of fun i j => pderiv (κ j) (F i) := ⟨_, rfl⟩
   rw [← hQ] at e
-  have inj : Function.Injective κ := fun i j u => by_contra fun n => hMuPos2 (by
+  have inj : Function.Injective κ := fun i j u => by_contra fun n => hMuNeZero2 (by
     rw [e, Matrix.det_zero_of_column_eq n fun r => by simp [hQ, u], eval₂_zero])
   have row : ∀ i, ∑ j, eval₂ φ x (Q i j) * δ (x (κ j)) ∈ B := fun i => by
-    have u := chain_of_normal δ φ hφ hx (F i)
+    have u := derivation_eval2_sub_chain_mem δ φ hφ hx (F i)
     rw [hF, map_zero, zero_sub, neg_mem_iff, ← Finset.sum_add_sum_compl (Finset.univ.image κ), Finset.sum_image fun _ _ _ _ h => inj h] at u
     rw [hQ]
     exact (add_mem_cancel_right (sum_mem fun j m => mul_mem (ev _) (off j fun ⟨r, v⟩ =>
@@ -90,14 +90,14 @@ theorem restrictedStabilizer (δ : Derivation k L L) {B : Subalgebra k L} (φ : 
     simp only [Finset.mul_sum _ _ (eval₂ φ x _), ← mul_assoc] at u
     rw [Finset.sum_comm] at u
     simp only [← Finset.sum_mul, v, ite_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, if_true] at u
-    rwa [inv_mul_cancel_left₀ hMuPos2] at u
+    rwa [inv_mul_cancel_left₀ hMuNeZero2] at u
   refine ⟨all, ?_⟩
   rw [Derivation.leibniz_inv]
   refine mul_mem (neg_mem (pow_mem hμ 2)) ?_
-  have u := add_mem (chain_of_normal δ φ hφ hx Q.det) (sum_mem (t := Finset.univ) fun j _ => mul_mem (ev (pderiv j Q.det)) (all j))
+  have u := add_mem (derivation_eval2_sub_chain_mem δ φ hφ hx Q.det) (sum_mem (t := Finset.univ) fun j _ => mul_mem (ev (pderiv j Q.det)) (all j))
   rwa [sub_add_cancel, ← e] at u
 
-theorem eventual_base_mem (D : σ → Derivation k L L) (z : σ → L) (h : (Matrix.of fun a b => D a (z b)).det ≠ 0) :
+theorem exists_dual_derivations_det_factor (D : σ → Derivation k L L) (z : σ → L) (h : (Matrix.of fun a b => D a (z b)).det ≠ 0) :
     ∃ (D' : σ → Derivation k L L) (M : Matrix σ σ L), (∀ a w, D' a w = ∑ c, M a c * D c w) ∧ (∀ a b, D' a (z b) = if a = b then 1 else 0) ∧
       ∀ u : σ → L, (Matrix.of fun a b => D a (u b)).det = (Matrix.of fun a b => D a (z b)).det * (Matrix.of fun a b => D' a (u b)).det := by
   have s : ∀ (s : Finset σ) (f : σ → Derivation k L L) w, (∑ c ∈ s, f c) w = ∑ c ∈ s, f c w := fun s f w => by

@@ -21,7 +21,7 @@ theorem eq_self_of_doubling_and_separated (sep : ∀ x : B, (∀ k : ℕ, ∃ y 
     obtain ⟨z, hz, f⟩ := step x hx y hy _ (sub_eq_iff_eq_add'.1 e)
     exact ⟨z, hz, by rw [e, f, pow_succ]⟩
 
-theorem finite_order_congruent_four_eq_id (atomEval : ∀ x : B, 2 • x = 0 → x = 0) (sep : ∀ x : B, (∀ k : ℕ, ∃ y ∈ O, x = 2 ^ k • y) → x = 0) (n : ℕ) :
+theorem finite_order_congruent_four_eq_id (hNoTwoTorsion : ∀ x : B, 2 • x = 0 → x = 0) (sep : ∀ x : B, (∀ k : ℕ, ∃ y ∈ O, x = 2 ^ k • y) → x = 0) (n : ℕ) :
     n ≠ 0 → ∀ T : B →+ B, (∀ x ∈ O, ∃ y ∈ O, T x = x + 4 • y) → (∀ x, T^[n] x = x) → ∀ x ∈ O, T x = x := by
   induction n using Nat.strong_induction_on with
   | _ n ih =>
@@ -39,7 +39,7 @@ theorem finite_order_congruent_four_eq_id (atomEval : ∀ x : B, 2 • x = 0 →
       have := hn x
       rwa [Function.iterate_mul] at this) x hx
     rw [e, map_add, map_nsmul, e, e'] at sq
-    refine ⟨-y', O.neg_mem hy', sub_eq_zero.1 (atomEval _ ?_)⟩
+    refine ⟨-y', O.neg_mem hy', sub_eq_zero.1 (hNoTwoTorsion _ ?_)⟩
     rw [← sub_eq_zero.2 sq]
     module
   · have it : ∀ j : ℕ, ∃ z ∈ O, T^[j] x = x + c • (j • y + 2 • z) := fun j => by

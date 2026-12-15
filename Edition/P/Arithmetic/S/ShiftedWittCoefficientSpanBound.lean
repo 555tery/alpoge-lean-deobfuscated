@@ -9,9 +9,9 @@ import P.Arithmetic.P.PerturbedWittEvaluationReductions
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex)
 
-section Witt2
+section PrimeCharSection
 variable {p : ℕ} [Fact p.Prime] {m : ℕ} {K : Type} [Field K]
 
 private def powerWeight (p : ℕ) {κ : Type} (dep : κ → ℕ) (a : WittMultiIndex dep) : ℕ :=
@@ -71,14 +71,14 @@ private theorem monomial_mem_filtered_of_weight_bounds {κ : Type} {k : ℕ} {a 
   have hpos : (0 : ℝ) < (p : ℝ) ^ m :=
     pow_pos (by exact_mod_cast (Fact.out : p.Prime).pos) _
   have e := indexWeight_mul_pow5 (p := p) a
-  have hFirst : (1 : ℝ) * (p : ℝ) ^ m ≤ indexWeight p 1 a * (p : ℝ) ^ m := by
+  have hScaleLe : (1 : ℝ) * (p : ℝ) ^ m ≤ indexWeight p 1 a * (p : ℝ) ^ m := by
     rw [e, one_mul]; exact_mod_cast h1
   have h2' : indexWeight p 1 a * (p : ℝ) ^ m ≤ (k : ℝ) * (p : ℝ) ^ m := by
     rw [e]; exact_mod_cast h2
   refine Submodule.mem_inf.2 ⟨(mem_restrictSupport_iff K).2 ?_, (mem_restrictSupport_iff K).2 ?_⟩
   · intro b hb
     obtain rfl := Finset.mem_singleton.1 (support_monomial_subset (Finset.mem_coe.1 hb))
-    exact le_of_mul_le_mul_right hFirst hpos
+    exact le_of_mul_le_mul_right hScaleLe hpos
   · intro b hb
     obtain rfl := Finset.mem_singleton.1 (support_monomial_subset (Finset.mem_coe.1 hb))
     exact le_of_mul_le_mul_right h2' hpos
@@ -241,22 +241,22 @@ private theorem coeff_add_congr {R : Type} [CommRing R] {x y x' y' : WittVector 
     TruncatedWittVector.ext fun i => by
       rw [WittVector.coeff_truncate, WittVector.coeff_truncate]
       exact hx i (Nat.lt_succ_iff.1 i.2)
-  have hScaledY : WittVector.truncate (j + 1) y = WittVector.truncate (j + 1) y' :=
+  have hTruncEq : WittVector.truncate (j + 1) y = WittVector.truncate (j + 1) y' :=
     TruncatedWittVector.ext fun i => by
       rw [WittVector.coeff_truncate, WittVector.coeff_truncate]
       exact hy i (Nat.lt_succ_iff.1 i.2)
   have h := congrArg (TruncatedWittVector.coeff (⟨j, Nat.lt_succ_self j⟩ : Fin (j + 1)))
     (show WittVector.truncate (j + 1) (x + y) = WittVector.truncate (j + 1) (x' + y') by
-      rw [map_add, map_add, htx, hScaledY])
+      rw [map_add, map_add, htx, hTruncEq])
   rwa [WittVector.coeff_truncate, WittVector.coeff_truncate] at h
 
-end Witt2
+end PrimeCharSection
 
 theorem shifted_coeff_filtered_span_bound : ShiftedCoeffFilteredSpanBound := by
   intro p _ m t k K S σ ν _ _ _ _ _ _ _ _ r M I hM hI
   set χ : (CoordPolynomial K fun _ : ν ⊕ ν => m + 1) →ₐ[K] CoordPolynomial S fun _ : σ ⊕ ν => m + 1 :=
     (mapAlgHom (ev K (fun _ : ν => m + 1) r)).comp (splitVariables5 m K σ ν) with hχ
-  have hFun : ∀ v : CoordIndex fun _ : ν => m + 1,
+  have hCoeffMap : ∀ v : CoordIndex fun _ : ν => m + 1,
       χ ((sumWittVariables p m K ν v.1.1).coeff v.1.2) =
         (WittVector.map C (r v.1.1) + wittVariables p (fun _ : σ ⊕ ν => m + 1) S (.inr v.1.1)).coeff v.1.2 := by
     rintro ⟨⟨i, j⟩, hj⟩
@@ -266,7 +266,7 @@ theorem shifted_coeff_filtered_span_bound : ShiftedCoeffFilteredSpanBound := by
     rw [show χ ((sumWittVariables p m K ν i).coeff j) =
         (WittVector.map χ.toRingHom (sumWittVariables p m K ν i)).coeff j from
         (WittVector.map_coeff _ _ _).symm, sumWittVariables, map_add]
-    refine coeff_add_congr j (fun j' hIndexWitness => ?_) (fun j' hIndexWitness => ?_)
+    refine coeff_add_congr j (fun j' hLt16 => ?_) (fun j' hLt16 => ?_)
     · have h3 : j' < m + 1 := by omega
       rw [WittVector.map_coeff, WittVector.map_coeff]
       simp only [wittVariables, WittVector.coeff_mk, h3, dite_true, ↓reduceDIte, AlgHom.toRingHom_eq_coe,
@@ -287,7 +287,7 @@ theorem shifted_coeff_filtered_span_bound : ShiftedCoeffFilteredSpanBound := by
       (fun i => WittVector.map C (r i) + wittVariables p (fun _ : σ ⊕ ν => m + 1) S (.inr i)) M =
       χ (ev K (fun _ : ν => m + 1) (sumWittVariables p m K ν) M) := by
     simp only [ev]
-    rw [← AlgHom.comp_apply, comp_aeval, funext hFun]
+    rw [← AlgHom.comp_apply, comp_aeval, funext hCoeffMap]
   rw [key, hχ, AlgHom.comp_apply, mapAlgHom_apply, coeff_map]
   exact Submodule.mem_map_of_mem (complementSum_coeff_mem_filtered hM I hI)
 

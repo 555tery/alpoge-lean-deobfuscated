@@ -12,7 +12,7 @@ public import P.Arithmetic.T.TangentChartsAndHeightReductions
 noncomputable section
 namespace ArithmeticCore.One
 open MvPolynomial ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Vojta
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
+open ArithmeticCore.V.Main7.SubstMap (subst)
 
 namespace TowerExponentReduction
 
@@ -167,7 +167,7 @@ section Growth
 lemma self_le_double_exp (n : ℕ) : n ≤ 2 ^ 2 ^ n :=
   (Nat.lt_two_pow_self).le.trans (Nat.pow_le_pow_right two_pos (Nat.lt_two_pow_self).le)
 
-lemma tower_mono_input {p q : ℕ} (h : p ≤ q) : 2 ^ 2 ^ p ≤ 2 ^ 2 ^ q :=
+lemma tower_mono10 {p q : ℕ} (h : p ≤ q) : 2 ^ 2 ^ p ≤ 2 ^ 2 ^ q :=
   Nat.pow_le_pow_right two_pos (Nat.pow_le_pow_right two_pos h)
 
 lemma double_exp_succ_eq_mul_self (p : ℕ) : 2 ^ 2 ^ (p + 1) = 2 ^ 2 ^ p * 2 ^ 2 ^ p := by
@@ -194,14 +194,14 @@ lemma extensionSup_le (L K l : ℕ) :
   have one : ∀ p, 1 ≤ 2 ^ 2 ^ p := fun p => Nat.one_le_two_pow
   have hD : 2 ^ 2 ^ L + 1 ≤ 2 ^ 2 ^ (L + 1) := add_le_double_exp_succ le_rfl (one L)
   have hSuccTowerPowBound : (2 ^ 2 ^ L + 1) ^ K ≤ 2 ^ 2 ^ (L + 1 + K) := pow_le_double_exp_add hD (Nat.lt_two_pow_self).le
-  have hK : K ≤ 2 ^ 2 ^ (L + 1 + K) := (self_le_double_exp K).trans (tower_mono_input (by omega))
+  have hK : K ≤ 2 ^ 2 ^ (L + 1 + K) := (self_le_double_exp K).trans (tower_mono10 (by omega))
   have h1 : K * (2 ^ 2 ^ L + 1) ^ K ≤ 2 ^ 2 ^ (L + 1 + K + 1) := mul_le_double_exp_succ hK hSuccTowerPowBound
-  have h2 : 2 ^ 2 ^ L + 1 ≤ 2 ^ 2 ^ (L + 1 + K + 1) := hD.trans (tower_mono_input (by omega))
-  have hg := (add_le_double_exp_succ h1 h2).trans (tower_mono_input (p := L + 1 + K + 1 + 1) (q := L + K + l + 3) (by omega))
+  have h2 : 2 ^ 2 ^ L + 1 ≤ 2 ^ 2 ^ (L + 1 + K + 1) := hD.trans (tower_mono10 (by omega))
+  have hg := (add_le_double_exp_succ h1 h2).trans (tower_mono10 (p := L + 1 + K + 1 + 1) (q := L + K + l + 3) (by omega))
   have ha : 2 ^ (l + 1) ≤ 2 ^ 2 ^ (L + K + l + 3) :=
-    (Nat.pow_le_pow_right two_pos (Nat.lt_two_pow_self).le).trans (tower_mono_input (by omega))
+    (Nat.pow_le_pow_right two_pos (Nat.lt_two_pow_self).le).trans (tower_mono10 (by omega))
   have hGrowthEstimate := add_le_double_exp_succ ha hg
-  have htwo : 2 ≤ 2 ^ 2 ^ (L + K + l + 3 + 1) := (self_le_double_exp 2).trans (tower_mono_input (by omega))
+  have htwo : 2 ≤ 2 ^ 2 ^ (L + K + l + 3 + 1) := (self_le_double_exp 2).trans (tower_mono10 (by omega))
   exact add_le_double_exp_succ hGrowthEstimate htwo
 
 lemma iterate_growth_le_tower (hImported3 : GrowthIterationProperties) (l g Z : ℕ) (hDataZ : 2 ^ (l + 1) + g + 2 ≤ 2 ^ 2 ^ Z) :
@@ -312,7 +312,7 @@ lemma card_constraint_term_index_le {D K : ℕ} (hD : ∀ i, (ρ i).totalDegree 
     _ = r * (D + 1) ^ K := by simp
     _ ≤ K * (D + 1) ^ K := Nat.mul_le_mul_right _ (by omega)
 
-lemma tangent_system_height_le {X D : ℕ} (hX : 2 ≤ X) (hρ : ∀ i, UniformSelection.HeightDescent.Small2 X D (ρ i)) :
+lemma tangent_system_height_le {X D : ℕ} (hX : 2 ≤ X) (hρ : ∀ i, UniformSelection.PolyNorms.Small2 X D (ρ i)) :
     (tangentSystem ρ).height2 ≤ 1 + Fintype.card (ConstraintTermIndex ρ) * (D * Real.log X) := by
   show 1 + ∑ k : ConstraintTermIndex ρ, StatementData.ht (constraintCoeffs ρ k) ≤ _
   have h : ∀ k : ConstraintTermIndex ρ, StatementData.ht (constraintCoeffs ρ k) ≤ D * Real.log X := by
@@ -344,7 +344,7 @@ lemma tangent_system_height_conductor_bound (x : Fin s ⊕ Fin r → ℚ) (V : M
     (tangentSystem ρ).FieldInequalityAt x V V where
   ne_zero := hx
   zero i := by rw [eval_params_vars_constraint]; exact hZeroTerm i
-  hRoots := by rw [aeval_dependent_jacobian_det_subst]; exact hNotVanish2
+  isGood2 := by rw [aeval_dependent_jacobian_det_subst]; exact hNotVanish2
   etale := ⟨fun i hi => (hi (Finset.mem_map.mpr ⟨i, Finset.mem_univ _, rfl⟩)).elim,
     fun v hWitness _ => funext fun l => hWitness l (Finset.mem_map.mpr ⟨l, Finset.mem_univ _, rfl⟩)⟩
   dual := htan.1
@@ -353,8 +353,8 @@ lemma tangent_system_height_conductor_bound (x : Fin s ⊕ Fin r → ℚ) (V : M
     intro i
     simp only [eval_params_vars_pderiv_constraint]
     exact htan.2 a i
-  hIdentityBlock a j := htan.1 a j
-  hTangent a := by
+  A_inl a j := htan.1 a j
+  hSolutions2 a := by
     refine ⟨?_, fun i hi => (hi (Finset.mem_map.mpr ⟨i, Finset.mem_univ _, rfl⟩)).elim⟩
     unfold RationalPolynomialData.IsTangentVectorAt
     intro i
@@ -413,8 +413,8 @@ theorem tower_exponent_reduction : TowerExponentReduction := by
     have hLe16 : E ^ 2 ≤ 2 ^ 2 ^ (W + 1) := by
       rw [sq]
       exact mul_le_double_exp_succ hGLeTower hGLeTower
-    have hKAddThreeLeTower : K + 3 ≤ 2 ^ 2 ^ (W + 1) := (self_le_double_exp _).trans (tower_mono_input hKW)
-    exact (mul_le_double_exp_succ hKAddThreeLeTower hLe16).trans (tower_mono_input (by omega))
+    have hKAddThreeLeTower : K + 3 ≤ 2 ^ 2 ^ (W + 1) := (self_le_double_exp _).trans (tower_mono10 hKW)
+    exact (mul_le_double_exp_succ hKAddThreeLeTower hLe16).trans (tower_mono10 (by omega))
   have hPowerEstimate := pow_mul_le_add_two_pow m E s K g (2 ^ 2 ^ L) _ hOneLeE hgLe3 hTowerLeG (by omega) hB
   have hOneLeTwiceLogX : 1 ≤ 2 * Real.log X := by
     have h2 : Real.log 2 ≤ Real.log X := Real.log_le_log (by norm_num) (by exact_mod_cast hX)

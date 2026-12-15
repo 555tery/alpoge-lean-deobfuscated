@@ -51,7 +51,7 @@ import P.Consequences.M.MonicPointBoundsAcrossPositiveGenera
 import P.Consequences.M.MonicReductionByRationalShears
 
 namespace ArithmeticCore.FinalExplicitBounds
-open ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3 ArithmeticCore.ReciprocalDifferenceHeights ArithmeticResults ArithmeticResults.Curves2 ArithmeticResults.RelativeHeightBounds ArithmeticResults.IntegralPointCounting
+open ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticCore.ReciprocalDifferenceHeights ArithmeticResults ArithmeticResults.Curves2 ArithmeticResults.RelativeHeightBounds ArithmeticResults.IntegralPointCounting
 
 def finalBound : ℕ → ℕ := jump2^[22] fun b => ack (4 * b + 21) (b + 5)
 

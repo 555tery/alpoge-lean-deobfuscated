@@ -7,7 +7,7 @@ import P.NumberFields.L.LiftedConvolutionEstimateConditions
 
 open scoped NNReal ENNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.NumberFields.BoxEstimates.LiftedConvolution
+namespace ArithmeticCore.NumberFields.BoxEstimates.BoxBounds
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 variable {A : LocalExpansionData}
@@ -44,4 +44,4 @@ theorem dyadic_bound_of_growth_laws (good : GrowthFunctionLatticeLaws) : DyadicL
   simp only [← lifted_convolution_fst]
   exact sub_le_iff_le_add.2 (by have := sub_le_iff_le_add.1 key; simp only [liftedConvolution, canonicalLift] at this ⊢; linarith)
 
-end ArithmeticCore.NumberFields.BoxEstimates.LiftedConvolution
+end ArithmeticCore.NumberFields.BoxEstimates.BoxBounds

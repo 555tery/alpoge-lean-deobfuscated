@@ -13,11 +13,13 @@ public import P.Consequences.S.SpecializationValueArithmetic
 
 noncomputable section
 namespace ArithmeticResults.Curves2
-open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData ArithmeticResults.RelativeHeightBounds
+open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData
+    ArithmeticResults.RelativeHeightBounds
 open ModelHeightInterpolation SpecializationArithmetic
 
 
-private lemma exists_specialized_ratio_relation (hVLoc : PlaceResidueProperties) (hFAux : DifferentialBasisProperties) (hModelBound5 : Constructions3 modelDegreeBound)
+private lemma exists_specialized_ratio_relation (hVLoc : PlaceResidueProperties) (hFAux : DifferentialBasisProperties)
+    (hModelBound5 : Constructions3 modelDegreeBound)
     {F K : Type} [Field F] [NumberField F] [Field K] [Algebra F K] (𝓑 : IntegralBasisData F K) (y : K) (H : ℝ)
     (q : 𝓑.Index2 → points2 F K) (M : Type) [DecidableEq M] (P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ M))
     (j : 𝓑.Index2 ↪ M) (o : M) (a₀ a₁ : 𝓑.Index2) (x : M → points2 F K) (z : RationalPoint2 P.L F) (i₀ : M)
@@ -29,7 +31,8 @@ private lemma exists_specialized_ratio_relation (hVLoc : PlaceResidueProperties)
       z.val (normalizedEvaluation P j a₀ i) ≠ 0 ∧ z.val (normalizedFactor2 P j o a₀ a₁ i) ≠ 0) :
     ∃ (hasMonomialDominance : F[X][X]) (htu2 cutAtSix : K) (e : ℕ) (eqv : Fin (genus2 F K) ≃ 𝓑.Index2),
       e ≤ modelDegreeBound (genus2 F K) ∧
-      importedIsModel hasMonomialDominance htu2 cutAtSix ∧ DegreeLe2 hasMonomialDominance (modelDegreeBound (genus2 F K)) ∧ hasMonomialDominance.IsPrimitive ∧
+      importedIsModel hasMonomialDominance htu2 cutAtSix ∧ DegreeLe2 hasMonomialDominance (modelDegreeBound
+          (genus2 F K)) ∧ hasMonomialDominance.IsPrimitive ∧
       ∀ i ∉ insert o (Set.range j), hasMonomialDominance.evalEval (z.val (ratio_const_of_sq_eq P j o a₀ a₁ i))
         (∑ a : Fin (genus2 F K), (e : F) ^ (a : ℕ) *
           (z.val (normalizedFactor2 P j o a₀ a₁ i₀) / z.val (normalizedFactor2 P j o a₀ a₁ i) *
@@ -62,7 +65,8 @@ private lemma exists_specialized_ratio_relation (hVLoc : PlaceResidueProperties)
   set V : Matrix 𝓑.Index2 𝓑.Index2 F := Matrix.of fun b c => residueValue (x (j c)) (𝓑.s b) with hV
   have hγ : ∀ a b, inverseEvaluationEntry P j a b ∈ z.A ∧ z.val (inverseEvaluationEntry P j a b) = V⁻¹ a b := by
     intro a b
-    let LevelState : Matrix 𝓑.Index2 𝓑.Index2 z.A := fun b' c => ⟨mul_vec_eq_of_cm_fixed_torsion P (.inr (j c)) b', (thetaLevel (j c) b').1⟩
+    let LevelState : Matrix 𝓑.Index2 𝓑.Index2 z.A := fun b' c => ⟨mul_vec_eq_of_cm_fixed_torsion P (.inr (j c)) b',
+        (thetaLevel (j c) b').1⟩
     have h2 : z.φ.mapMatrix LevelState = V := by
       ext b' c
       change z.φ ⟨_, (thetaLevel (j c) b').1⟩ = residueValue (x (j c)) (𝓑.s b')
@@ -153,7 +157,8 @@ private lemma exists_specialized_ratio_relation (hVLoc : PlaceResidueProperties)
           normalizedEvaluation P j a₁ i * P.pd (.inr i) (normalizedEvaluation P j a₀ i)) := by
     intro i hSup2 hi h0 h1 h2
     have hr : ratio_const_of_sq_eq P j o a₀ a₁ i =
-        normalizedEvaluation P j a₀ o / normalizedEvaluation P j a₁ o * normalizedEvaluation P j a₁ i / normalizedEvaluation P j a₀ i := by
+        normalizedEvaluation P j a₀ o / normalizedEvaluation P j a₁ o * normalizedEvaluation P j a₁ i /
+            normalizedEvaluation P j a₀ i := by
       simp only [ratio_const_of_sq_eq, div_eq_mul_inv, mul_inv, inv_inv]
       ring
     have hκ : P.pd (.inr i) (normalizedEvaluation P j a₀ o / normalizedEvaluation P j a₁ o) = 0 := by
@@ -330,7 +335,8 @@ private lemma exists_specialized_ratio_relation (hVLoc : PlaceResidueProperties)
   have hBoundE2 := sum_mem_and_value_sum (hPhiDual i) Finset.univ
     (fun a : Fin (genus2 F K) => (σ' ∘ eqv) a * (e : K) ^ a.val)
     (fun a _ => mul_mem (hValSigma (eqv a)).1 (hPowBound8 a.val).1)
-  have hMainBound := evalEval_value_eq_zero (hPhiDual i) (hφc i) hasMonomialDominance relation_consequence_of_bounds hBoundE2.1 hGProperty.root
+  have hMainBound := evalEval_value_eq_zero (hPhiDual i) (hφc i) hasMonomialDominance relation_consequence_of_bounds
+      hBoundE2.1 hGProperty.root
   rw [hDtuAux, hBoundE2.2] at hMainBound
   convert hMainBound using 2
   refine Finset.sum_congr rfl fun a _ => ?_

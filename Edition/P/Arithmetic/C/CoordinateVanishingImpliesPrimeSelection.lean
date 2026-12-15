@@ -23,8 +23,10 @@ theorem coordinate_vanishing_to_prime_selection : CoordinateVanishingToPrimeSele
     have h1 : ((J₀ : ℕ) : ℝ) ≤ J := (Nat.cast_le.mpr (le_max_left J₀ _)).trans hIndexJ
     have h2 : (1 : ℝ) ≤ weightDenominator k := by exact_mod_cast (show 1 ≤ weightDenominator k by unfold weightDenominator; omega)
     exact h1.trans (le_mul_of_one_le_left hJPos.le h2)
-  obtain ⟨hτ', hLabelBound, hMBound, hBaseEq⟩ := height_transfer_bounds ι κ φ n s k hι hκ hφ hn hnk hs (Q + 1) J z ρ u g τ γ M hJPos hH hM hLeJ
-  obtain ⟨q, hq, hMBound3, hTwoLe7, imported_bound_spec⟩ := hC (weightDenominator k * J) (stageChoice s) (fun j f => eval z (u j f)) g (variableWeights n k τ u) (levelWeight3 k γ)
+  obtain ⟨hτ', hLabelBound, hMBound, hBaseEq⟩ := height_transfer_bounds ι κ φ n s k hι hκ hφ hn hnk hs (Q +
+      1) J z ρ u g τ γ M hJPos hH hM hLeJ
+  obtain ⟨q, hq, hMBound3, hTwoLe7, imported_bound_spec⟩ := hC (weightDenominator k * J) (stageChoice s) (fun j f =>
+      eval z (u j f)) g (variableWeights n k τ u) (levelWeight3 k γ)
     (M' s z u M) hJNonneg hτ' hLabelBound hMBound hBaseEq
   obtain ⟨hrel, hRelBound5⟩ := relation_polys_bound_and_vanishing ι κ φ n s k hι hκ hφ hn hnk hs (Q + 1) Q J z ρ u g τ γ q hJ'
     le_rfl hH hq hTwoLe7

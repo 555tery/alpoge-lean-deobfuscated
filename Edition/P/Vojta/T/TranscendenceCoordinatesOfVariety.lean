@@ -126,7 +126,8 @@ theorem exists_transcendence_coords_spanning (hK : DifferentialRankEqDim) {k : T
     refine ⟨hxb, ?_⟩
     have := hxb.isAlgebraic_field
     exact Algebra.IsAlgebraic.isSeparable_of_perfectField
-  obtain ⟨hli, homogeneous_eq_span_variable_pow⟩ := ArithmeticCore.AbelianHeights2.deriv_basis_of_separating_basis ArithmeticCore.AbelianHeights2.deriv_independent_and_spanning
+  obtain ⟨hli, homogeneous_eq_span_variable_pow⟩ := ArithmeticCore.AbelianHeights2.deriv_basis_of_separating_basis
+      ArithmeticCore.AbelianHeights2.deriv_independent_and_spanning
     ArithmeticCore.AbelianHeights2.deriv_basis_of_separable_extension k V.K g x hsep
   have hg : g = V.dim := by
     have h1 := rank_eq_card_basis (Basis.mk hli homogeneous_eq_span_variable_pow.ge)

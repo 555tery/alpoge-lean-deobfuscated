@@ -105,20 +105,20 @@ variable {γ : Type} [Primcodable γ]
 theorem computable_reindexEven {v : γ × ℕ → ℕ} (hWitness : Computable v) :
     Computable fun p : γ × ℕ => reindexEven (fun i => v (p.1, i)) p.2 := by
   simp only [reindexEven]
-  exact squareSlot.tailComplementSum.ite_guard (squareSlot.tailComplementSum.pred_eq (by fun_prop) (by fun_prop)) (by fun_prop) (by fun_prop)
+  exact Computable2.tailComplementSum.ite_guard (Computable2.tailComplementSum.pred_eq (by fun_prop) (by fun_prop)) (by fun_prop) (by fun_prop)
 
 theorem computable_pairOddIndex {k : γ → ℕ} (hk : Computable k) : Computable fun p : γ × ℕ => pairOddIndex (k p.1) p.2 := by
   simp only [pairOddIndex]
-  exact squareSlot.tailComplementSum.ite_guard (squareSlot.tailComplementSum.pred_eq (by fun_prop) (by fun_prop)) (by fun_prop) (by fun_prop)
+  exact Computable2.tailComplementSum.ite_guard (Computable2.tailComplementSum.pred_eq (by fun_prop) (by fun_prop)) (by fun_prop) (by fun_prop)
 
 theorem computable_shiftedPairOddIndex {k : γ → ℕ} (hk : Computable k) : Computable fun p : γ × ℕ => shiftedPairOddIndex (k p.1) p.2 := by
   simp only [shiftedPairOddIndex]
-  exact squareSlot.tailComplementSum.ite_guard (squareSlot.tailComplementSum.pred_eq (by fun_prop) (by fun_prop)) (by fun_prop) (by fun_prop)
+  exact Computable2.tailComplementSum.ite_guard (Computable2.tailComplementSum.pred_eq (by fun_prop) (by fun_prop)) (by fun_prop) (by fun_prop)
 
 theorem computable_reassocIndex : Computable fun p : γ × ℕ => reassocIndex p.2 := by
   simp only [reassocIndex]
-  exact squareSlot.tailComplementSum.ite_guard (squareSlot.tailComplementSum.pred_eq (by fun_prop) (by fun_prop)) (by fun_prop)
-    (squareSlot.tailComplementSum.ite_guard (squareSlot.tailComplementSum.pred_eq (by fun_prop) (by fun_prop)) (by fun_prop) (by fun_prop))
+  exact Computable2.tailComplementSum.ite_guard (Computable2.tailComplementSum.pred_eq (by fun_prop) (by fun_prop)) (by fun_prop)
+    (Computable2.tailComplementSum.ite_guard (Computable2.tailComplementSum.pred_eq (by fun_prop) (by fun_prop)) (by fun_prop) (by fun_prop))
 
 end Computability
 

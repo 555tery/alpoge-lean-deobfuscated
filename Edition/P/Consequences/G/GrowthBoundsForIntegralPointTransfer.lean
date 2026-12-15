@@ -61,16 +61,16 @@ theorem bounded_point_mono {S : ProductCompatibility} {g g' : ℕ} (h : g ≤ g'
 theorem integral_transfer_of_arithmetic_shifts {G G' : ℕ → ℕ} (hAC : UsesStepsOfStabilizerClosure) (hIS : IntegralDifferenceTransfer) (hIndexJ : IteratedLift 1 G G')
     (hT : QuantitativeInputs G) (hRS : AlgebraicRootSizeBound G) (hFP : BoundedSubgroupDecomposition G) (hSLe7 : BoundedDifferenceEquations G)
     (S : ProductCompatibility) (g : ℕ) (θ : S.k) (hS : S.DataAndLawsOfSize g θ) (K₀ : Type) [Field K₀] [Algebra S.k K₀] [Algebra S.E K₀]
-    [IsScalarTower S.k S.E K₀] (Z : S.G.RationalPoint2 K₀) (pt0 : Fin (S.r + 1)) (ζ : Fin (S.r + 1) → K₀)
-    (T₀ : Finset (Fin (S.r + 1))) (hDataZ : S.PointOfSize g Z pt0 ζ T₀) (hZNondeg : S.specialisations Z = Set.univ)
+    [IsScalarTower S.k S.E K₀] (Z : S.G.RationalPoint2 K₀) (chartIndex4 : Fin (S.r + 1)) (ζ : Fin (S.r + 1) → K₀)
+    (T₀ : Finset (Fin (S.r + 1))) (hDataZ : S.PointOfSize g Z chartIndex4 ζ T₀) (hZNondeg : S.specialisations Z = Set.univ)
     (Ω C : Type) [Field Ω] [CharZero Ω] [IsAlgClosed Ω] [Algebra S.k Ω] [Algebra S.E Ω]
     [IsScalarTower S.k S.E Ω] [Field C] [Algebra S.k C] [Algebra S.E C] [IsScalarTower S.k S.E C] [Algebra C Ω]
     [IsScalarTower S.E C Ω] [IsScalarTower S.k C Ω] (P : S.G.RationalPoint2 Ω) (o : Fin (S.r + 1)) (ξ : Fin (S.r + 1) → Ω)
     (Γ : S.DifferentialBasisData g θ P o ξ C) :
     ∃ q : MvPolynomial (Fin (S.r + 1)) ℤ, Bounded2 (G^[3] g) q ∧ aeval ζ q ≠ 0 ∧
-      ∀ (s : S.G.RationalPoint2 S.E) (cutAtSix : Fin (S.r + 1) → S.E), s.Has2 cutAtSix →
-        (∀ l, Exceptional2 (G^[4] g) fun _ : Unit => cutAtSix l) →
-        (∀ τ, ∃ x, (P - S.const Ω (S.act2 τ s)).Has2 x ∧ x pt0 = 1 ∧ aeval x q ≠ 0) →
+      ∀ (s : S.G.RationalPoint2 S.E) (gens8 : Fin (S.r + 1) → S.E), s.Has2 gens8 →
+        (∀ l, Exceptional2 (G^[4] g) fun _ : Unit => gens8 l) →
+        (∀ τ, ∃ x, (P - S.const Ω (S.act2 τ s)).Has2 x ∧ x chartIndex4 = 1 ∧ aeval x q ≠ 0) →
         ∃ (n : ℕ) (o' : Fin (S.r + 1)) (y : Fin (S.r + 1) → C), 0 < n ∧ n ≤ G' g ∧ S.ω.InChart2 o' y ∧
           (∀ l, AlgOfSize2 (G' g) Γ.u (y l) ∧
             algebraMap C Ω (y l) ∈ gen fun i : Option (Fin (S.r + 1)) => i.elim (algebraMap S.k Ω θ) ξ) ∧
@@ -79,7 +79,7 @@ theorem integral_transfer_of_arithmetic_shifts {G G' : ℕ → ℕ} (hAC : UsesS
             ∀ i, algebraMap C Ω (∑ b, Γ.lam i b • S.ω.value2 b o' y D') =
               n • ∑ b, Γ.lam i b • S.logDerivative D P b) ∧
           ∀ O : ValuationSubring Ω, (∀ c, algebraMap S.E Ω c ∈ O) →
-            (∀ τ, ∃ x, (P - S.const Ω (S.act2 τ s)).Has2 x ∧ x pt0 = 1 ∧ aeval x q ≠ 0 ∧ (∀ l, x l ∈ O) ∧
+            (∀ τ, ∃ x, (P - S.const Ω (S.act2 τ s)).Has2 x ∧ x chartIndex4 = 1 ∧ aeval x q ≠ 0 ∧ (∀ l, x l ∈ O) ∧
               (aeval x q)⁻¹ ∈ O) →
             HasIntegralChartWithEmptyBoundary S.ω.Λ O fun l => algebraMap C Ω (y l) := by
   classical
@@ -87,9 +87,9 @@ theorem integral_transfer_of_arithmetic_shifts {G G' : ℕ → ℕ} (hAC : UsesS
   have hResult2 : Size2.QuotientClosure G := hT.1.2.1
   haveI : CharZero C := charZero_of_injective_algebraMap (algebraMap S.k C).injective
   obtain ⟨q, hqb, hSupport25, hA⟩ :=
-    integral_of_arithmetic_translates hAC hG hT hRS hFP hSLe7 S g θ hS K₀ Z pt0 ζ T₀ hDataZ hZNondeg Ω C P o ξ Γ
-  refine ⟨q, hqb, hSupport25, fun s cutAtSix hs hBoundE2 hGood => ?_⟩
-  obtain ⟨A, hNeBot, hCardA2, hAEval, hATC, hAProperty, hInO⟩ := hA s cutAtSix hs hBoundE2 hGood
+    integral_of_arithmetic_translates hAC hG hT hRS hFP hSLe7 S g θ hS K₀ Z chartIndex4 ζ T₀ hDataZ hZNondeg Ω C P o ξ Γ
+  refine ⟨q, hqb, hSupport25, fun s gens8 hs hBoundE2 hGood => ?_⟩
+  obtain ⟨A, hNeBot, hCardA2, hAEval, hATC, hAProperty, hInO⟩ := hA s gens8 hs hBoundE2 hGood
   choose! a' optionExtend orderedDeltaFourthPowerValue hMapEq12 hya hHLocal hsa using hATC
   have hu : AlgebraicIndependent ℚ Γ.u := by
     have h1 : AlgebraicIndependent ℚ (fun i => algebraMap C Ω (Γ.u i)) := by

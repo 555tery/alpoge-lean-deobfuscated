@@ -6,7 +6,7 @@ outside the exceptional hypersurface contains at least its degree in distinct po
 import P.AdditionalResults.L.LocalPolynomialityFromGrowth
 import P.AdditionalResults.G.GenericFibresAndHypersurfaceClosure
 
-namespace BoundedFourierSystems
+namespace HeightConstants
 
 open MvPolynomial Filter Topology
 
@@ -74,29 +74,29 @@ private theorem exists_local_fibre_branches (root : ∀ z ∈ Z, P.eval₂ (eval
     {V : (τ → ℂ) → Finset ℂ} (hV : ∀ u, eval u D ≠ 0 → ∀ v, v ∈ V u ↔ (u, v) ∈ Z) {u : τ → ℂ}
     (h : eval u D ≠ 0) : ∃ b : ℂ → (τ → ℂ) → ℂ, (∀ v ∈ V u, DifferentiableAt ℂ (b v) u) ∧
       ∀ᶠ w in 𝓝 u, V w = (V u).image (b · w) ∧ Set.InjOn (b · w) (V u) := by
-  choose! b b1 b2 first_index_card_le_two_pow_T using fun v (hWitness : v ∈ V u) => branch (u, v) ((hV u h v).1 hWitness) h
-  refine ⟨b, b1, ?_⟩
+  choose! b hBranchDiff hEventuallyEq6 first_index_card_le_two_pow_T using fun v (hWitness : v ∈ V u) => branch (u, v) ((hV u h v).1 hWitness) h
+  refine ⟨b, hBranchDiff, ?_⟩
   have inj : ∀ᶠ w in 𝓝 u, ∀ v ∈ V u, ∀ v' ∈ V u, b v w = b v' w → v = v' := by
     simp only [eventually_all_finset]
     intro v hWitness v' hv'
     rcases eq_or_ne v v' with rfl | hNonzero
     · exact .of_forall fun _ _ => rfl
-    · have := ((b1 v hWitness).continuousAt.sub (b1 v' hv').continuousAt).eventually_ne (y := 0)
-        (by simpa only [Pi.sub_apply, b2 v hWitness, b2 v' hv', sub_ne_zero] using hNonzero)
+    · have := ((hBranchDiff v hWitness).continuousAt.sub (hBranchDiff v' hv').continuousAt).eventually_ne (y := 0)
+        (by simpa only [Pi.sub_apply, hEventuallyEq6 v hWitness, hEventuallyEq6 v' hv', sub_ne_zero] using hNonzero)
       exact this.mono fun w hw e => absurd (sub_eq_zero.2 e) hw
   have surj : ∀ᶠ w in 𝓝 u, ∀ y ∈ Metric.closedBall (0 : ℂ) (C * ‖u‖ + 1), (w, y) ∈ Z → ∃ v ∈ V u, b v w = y := by
     refine (isCompact_closedBall _ _).eventually_forall_of_forall_eventually fun y _ => ?_
     by_cases hy : (u, y) ∈ Z
     · have hWitness := (hV u h y).2 hy
-      have := eventually_unique_of_derivative_ne_zero (P := P) (b1 y hWitness).continuousAt (by rw [b2 y hWitness]; exact simple _ hy h)
-      rw [b2 y hWitness] at this
+      have := eventually_unique_of_derivative_ne_zero (P := P) (hBranchDiff y hWitness).continuousAt (by rw [hEventuallyEq6 y hWitness]; exact simple _ hy h)
+      rw [hEventuallyEq6 y hWitness] at this
       filter_upwards [this, (continuousAt_fst (p := (u, y))).eventually (first_index_card_le_two_pow_T y hWitness)] with z h1 h2 h3
       exact ⟨y, hWitness, (h1 ((root _ h3).trans (root _ h2).symm)).symm⟩
     · filter_upwards [isClosed_closure.isOpen_compl.mem_nhds fun c => hy (closed _ c h)] with z h1 h2
       exact absurd (subset_closure h2) h1
-  have controlled_approx_of_same_point : ∀ᶠ w in 𝓝 u, C * ‖w‖ < C * ‖u‖ + 1 :=
+  have hEventuallyNormLt : ∀ᶠ w in 𝓝 u, C * ‖w‖ < C * ‖u‖ + 1 :=
     ContinuousAt.eventually_lt (by fun_prop) continuousAt_const (lt_add_one _)
-  filter_upwards [inj, surj, controlled_approx_of_same_point, (eventually_all_finset _).2 first_index_card_le_two_pow_T,
+  filter_upwards [inj, surj, hEventuallyNormLt, (eventually_all_finset _).2 first_index_card_le_two_pow_T,
     (MvPolynomial.continuous_eval D).continuousAt.eventually_ne h] with w h1 h2 h3 h4 h5
   refine ⟨Finset.ext fun y => ?_, fun v hWitness v' hv' => h1 v hWitness v' hv'⟩
   rw [hV w h5, Finset.mem_image]
@@ -127,8 +127,8 @@ theorem exists_monic_of_simple_fibres (root : ∀ z ∈ Z, P.eval₂ (eval z.1) 
     refine exists_local_mvpoly_of_growth (D := D) (a := fun u => (R u).coeff j) (C := (1 + |C|) ^ P.natDegree)
       (e := P.natDegree) (fun u hu => ?_)
       (fun u hu => ?_) h₀
-    · obtain ⟨b, b1, b2⟩ := exists_local_fibre_branches root simple branch closed bound hV hu
-      refine (differentiable_at_prod_linear_coeff b1 j).congr_of_eventuallyEq (b2.mono fun w hw => ?_)
+    · obtain ⟨b, hBranchDiff, hEventuallyEq6⟩ := exists_local_fibre_branches root simple branch closed bound hV hu
+      refine (differentiable_at_prod_linear_coeff hBranchDiff j).congr_of_eventuallyEq (hEventuallyEq6.mono fun w hw => ?_)
       simp only [R]
       rw [hw.1, Finset.prod_image hw.2]
     · refine (norm_coeff_prod_linear_le (B := |C| * ‖u‖) (fun v hWitness => (bound _ ((hV u hu v).1 hWitness)).trans
@@ -138,7 +138,7 @@ theorem exists_monic_of_simple_fibres (root : ∀ z ∈ Z, P.eval₂ (eval z.1) 
       exact (pow_le_pow_right₀ (by linarith) (card u)).trans
         (pow_le_pow_left₀ (by linarith) (by nlinarith [abs_nonneg C, norm_nonneg u]) _)
   choose q hq using poly
-  obtain ⟨b, -, b2⟩ := exists_local_fibre_branches root simple branch closed bound hV h₀
+  obtain ⟨b, -, hEventuallyEq6⟩ := exists_local_fibre_branches root simple branch closed bound hV h₀
   have hd := Polynomial.degree_sum_fin_lt fun j : Fin (V u₀).card => q j
   have deg := Polynomial.natDegree_eq_of_degree_eq_some
     ((Polynomial.degree_add_eq_left_of_degree_lt (hd.trans_eq (Polynomial.degree_X_pow _).symm)).trans
@@ -150,7 +150,7 @@ theorem exists_monic_of_simple_fibres (root : ∀ z ∈ Z, P.eval₂ (eval z.1) 
     obtain ⟨b, -, k⟩ := exists_local_fibre_branches root simple branch closed bound hV hw
     exact ((continuousAt_const (y := (V w).card)).congr (k.mono fun x hx => by
       simp only [hx.1, Finset.card_image_of_injOn hx.2])).continuousWithinAt
-  filter_upwards [b2, eventually_all.2 fun j : Fin (V u₀).card => hq j,
+  filter_upwards [hEventuallyEq6, eventually_all.2 fun j : Fin (V u₀).card => hq j,
     (MvPolynomial.continuous_eval D).continuousAt.eventually_ne h₀] with u h1 h2 h3 v hWitness
   have m : (R u).Monic := Polynomial.monic_prod_of_monic _ _ fun v _ => Polynomial.monic_X_sub_C v
   have d : (R u).natDegree = (V u₀).card := by
@@ -161,4 +161,4 @@ theorem exists_monic_of_simple_fibres (root : ∀ z ∈ Z, P.eval₂ (eval z.1) 
   rw [m.as_sum, d, Finset.sum_range] at e
   simpa [Polynomial.eval₂_finsetSum, Polynomial.eval_finsetSum, h2] using e
 
-end BoundedFourierSystems
+end HeightConstants

@@ -32,8 +32,10 @@ def sumGradedProjections (x : Fin n → M.W) : M.W := ∑ i : Fin n, prob c (N -
 
 variable {c n N}
 
-theorem proj_sum_graded_projections (x : Fin n → M.W) (i : Fin n) : prob c (N - i) (sumGradedProjections c n N x) = prob c (N - i) (x i) := by
-  rw [sumGradedProjections, map_sum, Finset.sum_eq_single i (fun k _ hk => projection_orthogonal c (by omega) _) (by simp), projection_idempotent]
+theorem proj_sum_graded_projections (x : Fin n → M.W) (i : Fin n) : prob c (N - i) (sumGradedProjections c n N x) =
+    prob c (N - i) (x i) := by
+  rw [sumGradedProjections, map_sum, Finset.sum_eq_single i (fun k _ hk => projection_orthogonal c (by omega) _)
+      (by simp), projection_idempotent]
 
 theorem lead_mono {S S' : M.Sub (Fin n)} (h : S ≤ S') : lead c n N S ≤ lead c n N S' :=
   map_mono2 _ (inf_le_inf_right _ (sup_le_sup_right h _))
@@ -43,7 +45,8 @@ private theorem mem_next_step_block_iff {x : Fin n → M.W} :
   simp only [mem_coefficient_window_iff, add_sub_right_comm]
 
 private theorem proj_eq_of_mem_graded_block {d : Fin n → M.W} (hd : d ∈ (diagonal2 c n N).1) (i : Fin n) :
-    prob c (N - i) (d i) = d i := projection_eq_self_of_mem_both (mem_coefficient_window_iff.1 hd i).1 (mem_coefficient_window_iff.1 hd i).2
+    prob c (N - i) (d i) = d i := projection_eq_self_of_mem_both (mem_coefficient_window_iff.1 hd i).1
+        (mem_coefficient_window_iff.1 hd i).2
 
 private theorem projections_mem_graded_block (x : Fin n → M.W) : (fun i : Fin n => prob c (N - i) (x i)) ∈ (diagonal2 c n N).1 :=
   mem_coefficient_window_iff.2 fun _ => mem_inf_toSubmodule.2 ⟨projection_mem_intStep c _ _, projection_mem_opposite_intStep c _ _⟩
@@ -57,13 +60,15 @@ theorem mem_lead_iff {w : M.W} : w ∈ (lead c n N S).toSubmodule2 ↔ ∃ x ∈
   · rintro ⟨d, ⟨hd, hd'⟩, rfl⟩
     obtain ⟨x, hx, t, ht, rfl⟩ := mem_sup2.1 hd
     refine ⟨x, hx, Finset.sum_congr rfl fun i _ => ?_⟩
-    rw [← proj_eq_of_mem_graded_block hd' i, Pi.add_apply, map_add, mem_intStep_iff_projections_below.1 (mem_next_step_block_iff.1 ht i) _ (by omega), add_zero]
+    rw [← proj_eq_of_mem_graded_block hd' i, Pi.add_apply, map_add, mem_intStep_iff_projections_below.1
+        (mem_next_step_block_iff.1 ht i) _ (by omega), add_zero]
   · rintro ⟨x, hx, rfl⟩
     refine ⟨_, ⟨mem_sup2.2 ⟨x, hx, _, ?_, add_sub_cancel x _⟩, projections_mem_graded_block x⟩, rfl⟩
     rw [← neg_sub]
     exact Submodule.neg_mem _ (mem_next_step_block_iff.2 fun i => sub_projection_mem_next_step (mem_coefficient_window_iff.1 (hS hx) i))
 
-theorem dimension_lead : FiniteRankModel.size2 (lead c n N S) = FiniteRankModel.size2 S - FiniteRankModel.size2 (M := M) (S ⊓ joinShiftedUnit (intStep c.z) n (N + 1)) := by
+theorem dimension_lead : FiniteRankModel.size2 (lead c n N S) = FiniteRankModel.size2 S - FiniteRankModel.size2 (M :=
+    M) (S ⊓ joinShiftedUnit (intStep c.z) n (N + 1)) := by
   set P := joinShiftedUnit (intStep c.z) n (N + 1)
   have ker : (S ⊔ P) ⊓ diagonal2 c n N ⊓ Sub.comap2 (sumRow K n) ⊥ = ⊥ := le_bot_iff.1 fun d hd => by
     have h₀ : sumGradedProjections c n N d = 0 := by
@@ -73,7 +78,8 @@ theorem dimension_lead : FiniteRankModel.size2 (lead c n N S) = FiniteRankModel.
     refine mem_bot2.2 (funext fun i => ?_)
     rw [← proj_eq_of_mem_graded_block hd.1.2 i, ← proj_sum_graded_projections, h₀, map_zero, Pi.zero_apply]
   have hInterBot : (S ⊔ P) ⊓ diagonal2 c n N ⊓ P = ⊥ := le_bot_iff.1 fun d hd =>
-    mem_bot2.2 (funext fun i => eq_zero_of_mem_separated_steps (mem_next_step_block_iff.1 hd.2 i) (mem_coefficient_window_iff.1 hd.1.2 i).2)
+    mem_bot2.2 (funext fun i => eq_zero_of_mem_separated_steps (mem_next_step_block_iff.1 hd.2 i)
+        (mem_coefficient_window_iff.1 hd.1.2 i).2)
   have span : (S ⊔ P) ⊓ diagonal2 c n N ⊔ P = S ⊔ P := by
     refine le_antisymm (sup_le inf_le_left le_sup_right) (sup_le (fun x hx => ?_) le_sup_right)
     have ht : (x - fun i : Fin n => prob c (N - i) (x i)) ∈ P.1 :=
@@ -98,7 +104,8 @@ variable (hg : g.det ≠ 0)
 include hg
 
 theorem dimension_stable_lead (c : CellDecomposition M) : FiniteRankModel.size2 (stableLead 𝔟 g c) = 𝔟.growthRate := by
-  rw [stableLead, dimension_lead (filtered_window_le_window _ _), ← dim_filtered_window_difference 𝔟 (intStep c.z) hg (N := c.R) (n := 2 * c.R)
+  rw [stableLead, dimension_lead (filtered_window_le_window _ _), ← dim_filtered_window_difference 𝔟 (intStep c.z) hg (N :=
+      c.R) (n := 2 * c.R)
     (intStep_eq_bot_of_lt c.int (by omega)) (intStep_eq_top_of_le_neg c.int (by omega)), filteredWindow, inf_assoc,
     inf_eq_right.2 (coefficient_window_succ_le (intStep_antitone _) _ _), filteredWindow]
 
@@ -107,7 +114,8 @@ private theorem lead_extend_upper (h : (c.R : ℤ) ≤ N) :
   have cons : ∀ x : Fin n → M.W, sumGradedProjections c (n + 1) (N + 1) (Fin.cons 0 x) = sumGradedProjections c n N x := fun x => by
     simp [sumGradedProjections, Fin.sum_univ_succ]
   refine Sub.ext fun w => ?_
-  rw [mem_iff_mem_toSubmodule, mem_iff_mem_toSubmodule, mem_lead_iff (filtered_window_le_window _ _), mem_lead_iff (filtered_window_le_window _ _),
+  rw [mem_iff_mem_toSubmodule, mem_iff_mem_toSubmodule, mem_lead_iff (filtered_window_le_window _ _),
+      mem_lead_iff (filtered_window_le_window _ _),
     filtered_window_eq_map_mul_X 𝔟 _ hg (intStep_eq_bot_of_lt c.int (by omega))]
   constructor
   · rintro ⟨_, ⟨x, hx, rfl⟩, e⟩
@@ -119,10 +127,12 @@ private theorem lead_extend_lower (h : N - n < -c.R) :
     lead c (n + 1) N (filteredWindow 𝔟 (intStep c.z) g (n + 1) N) = lead c n N (filteredWindow 𝔟 (intStep c.z) g n N) := by
   have init : ∀ x : Fin (n + 1) → M.W, sumGradedProjections c (n + 1) N x = sumGradedProjections c n N (act2 M.W (trunc K n (n + 1)) x) :=
     fun x => by
-      rw [trunc_action_eq_restrict n.le_succ, sumGradedProjections, Fin.sum_univ_castSucc, Fin.val_last, projection_zero_below_bound h, add_zero]
+      rw [trunc_action_eq_restrict n.le_succ, sumGradedProjections, Fin.sum_univ_castSucc, Fin.val_last,
+          projection_zero_below_bound h, add_zero]
       rfl
   refine Sub.ext fun w => ?_
-  rw [mem_iff_mem_toSubmodule, mem_iff_mem_toSubmodule, mem_lead_iff (filtered_window_le_window _ _), mem_lead_iff (filtered_window_le_window _ _),
+  rw [mem_iff_mem_toSubmodule, mem_iff_mem_toSubmodule, mem_lead_iff (filtered_window_le_window _ _),
+      mem_lead_iff (filtered_window_le_window _ _),
     ← map_trunc_filtered_window 𝔟 _ hg (intStep_eq_top_of_le_neg c.int h.le)]
   constructor
   · rintro ⟨x, hx, e⟩
@@ -130,7 +140,8 @@ private theorem lead_extend_lower (h : N - n < -c.R) :
   · rintro ⟨_, ⟨x, hx, rfl⟩, e⟩
     exact ⟨x, hx, by rw [← e, init]⟩
 
-theorem lead_eq_stable_lead (h₀ : (c.R : ℤ) ≤ N) (h₁ : N + c.R < n) : lead c n N (filteredWindow 𝔟 (intStep c.z) g n N) = stableLead 𝔟 g c := by
+theorem lead_eq_stable_lead (h₀ : (c.R : ℤ) ≤ N) (h₁ : N + c.R < n) : lead c n N (filteredWindow 𝔟 (intStep c.z) g n N) =
+    stableLead 𝔟 g c := by
   obtain ⟨a, rfl⟩ := Int.le.dest h₀
   obtain ⟨b, rfl⟩ : ∃ b, n = 2 * c.R + 1 + a + b := ⟨n - (2 * c.R + 1 + a), by omega⟩
   clear h₀ h₁

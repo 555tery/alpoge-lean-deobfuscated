@@ -39,7 +39,7 @@ private theorem value_eq_sum_repr_mul {k : Type} [Field k] {r : ℕ} {ι : Type}
   have hD : ∀ y, D y = ∑ j, Φ.D.repr D j * Φ.D j y := fun y => by
     conv_lhs => rw [← Φ.D.sum_repr D]
     simp only [derivation_finset_sum_apply4, Derivation.smul_apply, smul_eq_mul]
-  simp only [← Φ.wordTerm_eq_sum_extensions, importedLogForms.value2, hD, Finset.mul_sum]
+  simp only [← Φ.coeffEq, importedLogForms.value2, hD, Finset.mul_sum]
   rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun l _ => by ring
 
@@ -146,7 +146,7 @@ theorem algOfSize_derivation_apply {G : ℕ → ℕ} (hG : Good G) (hL : Size2.B
     ext j i'
     rw [Matrix.mul_apply, Matrix.one_apply]
     have h := hVal2 (Φ.D i') j
-    rw [Φ.wordTerm_eq_sum_extensions, ha] at h
+    rw [Φ.coeffEq, ha] at h
     rw [← h]
     by_cases hij : i' = j
     · subst hij

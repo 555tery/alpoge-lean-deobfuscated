@@ -18,7 +18,8 @@ theorem eight_jump_implicit_derivative_holds : EightJumpImplicitDerivativeHeight
   intro G hG _ H hH
   have hK : Good (jump2^[7] G) := hG.jump_iterate_step_bounded 7
   have hM : Lift (jump2^[7] G) (jump2^[7] G)^[99] := ⟨hK, fun _ => le_rfl⟩
-  refine ArithmeticCore.V.Bounded2.ExplicitInequalities2.coeff_height_bound_of_quotient_bounds _ H ⟨hK.iterate (by norm_num), fun b => ?_⟩ (quot_height_bound_holds _ _ hM)
+  refine ArithmeticCore.V.Bounded2.ExplicitInequalities2.coeff_height_bound_of_quotient_bounds _ H ⟨hK.iterate
+      (by norm_num), fun b => ?_⟩ (quot_height_bound_holds _ _ hM)
   rw [← Function.iterate_mul]
   refine (hK.iterate_le_of_le_ninety_nine (i := 2) (by norm_num) b).trans ?_
   have hAuxBound : jump2^[8] G b = jump2 (jump2^[7] G) b := by rw [Function.iterate_succ_apply']

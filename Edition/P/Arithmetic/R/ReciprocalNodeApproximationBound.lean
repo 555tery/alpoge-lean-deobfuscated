@@ -333,7 +333,8 @@ theorem short_interval_approximation_bound : ShortIntervalApproximationBound := 
   have hCOneBound2 : 0 ≤ C1 := Finset.sum_nonneg fun j _ => by positivity
   have hTermNonneg24 : 0 ≤ FieldEmbeddingTransfer := by positivity
   set K := (e + 1) * (e + 2) with hK
-  obtain ⟨N, hN⟩ := exists_nat_gt ((C1 + FieldEmbeddingTransfer) * 2 ^ d0 / powAct + (C1 + FieldEmbeddingTransfer) * D * ((W : ℝ) + 1) ^ K)
+  obtain ⟨N, hN⟩ := exists_nat_gt ((C1 + FieldEmbeddingTransfer) * 2 ^ d0 / powAct + (C1 + FieldEmbeddingTransfer) *
+      D * ((W : ℝ) + 1) ^ K)
   refine ⟨max N (max W 1), fun n hn T hApproximation hT => ?_⟩
   have hnN : N ≤ n := le_of_max_le_left hn
   have hNormS : W ≤ n := le_trans (le_max_left _ _) (le_of_max_le_right hn)
@@ -415,7 +416,8 @@ theorem short_interval_approximation_bound : ShortIntervalApproximationBound := 
       rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
       rcases lt_or_gt_of_ne (Finset.ne_of_mem_erase hjm) with hlt | hgt
       · rcases lt_or_ge j (e + 1) with hjProp | hjProp
-        · rw [(power_divided_difference_low_degrees reciprocalNode (e + 1) S (by omega) reciprocal_node_injective.injOn).1 j hjProp, abs_zero,
+        · rw [(power_divided_difference_low_degrees reciprocalNode (e +
+            1) S (by omega) reciprocal_node_injective.injOn).1 j hjProp, abs_zero,
             mul_zero]
           positivity
         · have hc : PowerSeries.coeff j η = 0 := by

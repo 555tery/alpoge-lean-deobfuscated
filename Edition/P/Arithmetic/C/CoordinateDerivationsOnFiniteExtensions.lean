@@ -9,7 +9,7 @@ public import Mathlib.RingTheory.Etale.Field
 
 @[expose] public section
 
-namespace ArithmeticCore.UniformSelection.HeightDescent
+namespace ArithmeticCore.UniformSelection.PolyNorms
 open TrivSqZeroExt
 
 theorem exists_coordinate_derivation {s : ℕ} {K : Type} [Field K] [Algebra (RationalFunctionField4 s) K] [FiniteDimensional (RationalFunctionField4 s) K]
@@ -55,7 +55,7 @@ theorem exists_coordinate_derivation {s : ℕ} {K : Type} [Field K] [Algebra (Ra
   let π : TrivSqZeroExt K K →ₐ[RationalFunctionField4 s] K :=
     { (fstHom ℤ K K).toRingHom with commutes' := fun f => hfst f }
   have hπ : Function.Surjective π := fun y => ⟨inl y, rfl⟩
-  have hKer : IsNilpotent (RingHom.ker π) := by
+  have hKerNilpotent : IsNilpotent (RingHom.ker π) := by
     refine ⟨2, ?_⟩
     rw [pow_two, Ideal.zero_eq_bot, eq_bot_iff, Ideal.mul_le]
     intro a ha b hb
@@ -65,8 +65,8 @@ theorem exists_coordinate_derivation {s : ℕ} {K : Type} [Field K] [Algebra (Ra
     rw [Ideal.mem_bot]
     ext <;> simp [ha, hb]
   let σ : K →ₐ[RationalFunctionField4 s] TrivSqZeroExt K K :=
-    Algebra.FormallySmooth.liftOfSurjective (AlgHom.id (RationalFunctionField4 s) K) π hπ hKer
-  have hσ : ∀ y, (σ y).fst = y := fun y => Algebra.FormallySmooth.liftOfSurjective_apply _ π hπ hKer y
+    Algebra.FormallySmooth.liftOfSurjective (AlgHom.id (RationalFunctionField4 s) K) π hπ hKerNilpotent
+  have hσ : ∀ y, (σ y).fst = y := fun y => Algebra.FormallySmooth.liftOfSurjective_apply _ π hπ hKerNilpotent y
   let f : K →+ K :=
     { toFun := fun y => (σ y).snd
       map_zero' := by simp
@@ -87,4 +87,4 @@ theorem coordinate_derivations_exist : CoordinateDerivationsExist := by
   choose D hD using fun i => exists_coordinate_derivation (s := s) (K := K) i
   exact ⟨⟨D, hD⟩⟩
 
-end ArithmeticCore.UniformSelection.HeightDescent
+end ArithmeticCore.UniformSelection.PolyNorms

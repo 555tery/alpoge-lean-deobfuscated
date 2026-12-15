@@ -88,7 +88,7 @@ theorem HasPolynomialExpansion.sum2 {α : Type} (s : Finset α) {f : α → Y.E}
   Finset.sum_induction _ _ (fun _ _ => HasPolynomialExpansion.add) ⟨0, by simp⟩ hf
 
 theorem map_basis_zero_eq_one : Y.y (𝓑.ω 0) = 1 := by
-  rw [𝓑.s_zero]
+  rw [𝓑.atZero]
   simp
 
 theorem aeval_has_polynomial_expansion (h : P.L[X]) : HasPolynomialExpansion Y (aeval (coord2 Y) h) :=
@@ -401,7 +401,7 @@ theorem basis_trace_eq_ite (l : Fin (𝓑.m + 1)) :
     Algebra.trace k⟮𝓑.t⟯ K (𝓑.ω l) = if l = 0 then ((𝓑.m + 1 : ℕ) : k⟮𝓑.t⟯) else 0 := by
   split_ifs with h
   · subst h
-    rw [𝓑.s_zero, ← map_one (algebraMap k⟮𝓑.t⟯ K), Algebra.trace_algebraMap,
+    rw [𝓑.atZero, ← map_one (algebraMap k⟮𝓑.t⟯ K), Algebra.trace_algebraMap,
       Module.finrank_eq_card_basis 𝓑.ω]
     simp
   · exact 𝓑.trace_pow_eq l h

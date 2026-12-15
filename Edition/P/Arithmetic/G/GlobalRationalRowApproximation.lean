@@ -10,7 +10,7 @@ noncomputable section
 
 namespace ArithmeticCore.TangentBounds
 
-open ArithmeticCore.V ArithmeticCore.V.AbcCriteria ArithmeticCore.V.AbcCriteria.Compatibility ArithmeticCore.V.HeightBounds3
+open ArithmeticCore.V ArithmeticCore.V.AbcCriteria ArithmeticCore.V.AbcCriteria.Compatibility ArithmeticCore.V.Main7
 open Fintype (card)
 
 namespace RationalRowExtension
@@ -62,7 +62,7 @@ lemma exists_rational_row_of_local_bounds {Φ τ : Type} [Fintype Φ] [Fintype �
       ∀ q : Nat.Primes, ∃ d : τ → ℚ, (∀ a, padicNorm q (d a) ≤ 1) ∧
         ∀ φ, padicNorm q (h φ + ∑ a, r a * m φ a - padicValRat q (f φ) * ∑ a, d a * ρ q a) ≤ 1 := by
   classical
-  choose netParams hWeightLeFour using hloc
+  choose coeffs24 hPlaceBound13 using hloc
   obtain ⟨N, hN⟩ : ∃ N : ℕ, N = ∏ φ, (h φ).den := ⟨_, rfl⟩
   have hNBound : 0 < N := hN ▸ Finset.prod_pos fun φ _ => (h φ).pos
   obtain ⟨S, hSd⟩ : ∃ S : Finset Nat.Primes, S = (Finset.range (N + 1)).subtype Nat.Prime := ⟨_, rfl⟩
@@ -75,28 +75,28 @@ lemma exists_rational_row_of_local_bounds {Φ τ : Type} [Fintype Φ] [Fintype �
     have := Nat.le_of_dvd hNBound h1
     exact Finset.mem_subtype.2 (Finset.mem_range.2 (by omega))
   choose part hp1 hp2 using fun (q : Nat.Primes) (x : ℚ) => exists_rational_padic_principal_part q.2 x
-  obtain ⟨r, hr⟩ : ∃ r : τ → ℚ, r = fun a => (∑ q ∈ S, part q (netParams (some q) a)) +
-      round (netParams none a - ∑ q ∈ S, part q (netParams (some q) a)) := ⟨_, rfl⟩
-  have hri : ∀ a, |r a - netParams none a| ≤ 1 := by
+  obtain ⟨r, hr⟩ : ∃ r : τ → ℚ, r = fun a => (∑ q ∈ S, part q (coeffs24 (some q) a)) +
+      round (coeffs24 none a - ∑ q ∈ S, part q (coeffs24 (some q) a)) := ⟨_, rfl⟩
+  have hri : ∀ a, |r a - coeffs24 none a| ≤ 1 := by
     intro a
-    have h1 := abs_sub_round (netParams none a - ∑ q ∈ S, part q (netParams (some q) a))
-    have e : r a - netParams none a = -((netParams none a - ∑ q ∈ S, part q (netParams (some q) a)) -
-        round (netParams none a - ∑ q ∈ S, part q (netParams (some q) a))) := by rw [hr]; ring
+    have h1 := abs_sub_round (coeffs24 none a - ∑ q ∈ S, part q (coeffs24 (some q) a))
+    have e : r a - coeffs24 none a = -((coeffs24 none a - ∑ q ∈ S, part q (coeffs24 (some q) a)) -
+        round (coeffs24 none a - ∑ q ∈ S, part q (coeffs24 (some q) a))) := by rw [hr]; ring
     rw [e, abs_neg]
     linarith
   refine ⟨r, fun φ => ?_, fun q => ?_⟩
-  · have h0 := hWeightLeFour none φ
+  · have h0 := hPlaceBound13 none φ
     simp only [placeNorm, bound, Option.elim_none] at h0
-    have e : h φ + ∑ a, r a * m φ a = (h φ + ∑ a, netParams none a * m φ a) + ∑ a, (r a - netParams none a) * m φ a := by
+    have e : h φ + ∑ a, r a * m φ a = (h φ + ∑ a, coeffs24 none a * m φ a) + ∑ a, (r a - coeffs24 none a) * m φ a := by
       rw [add_assoc, ← Finset.sum_add_distrib]
       congr 1
       exact Finset.sum_congr rfl fun a _ => by ring
-    have hsum : |(((∑ a, (r a - netParams none a) * m φ a : ℚ)) : ℝ)| ≤ card τ * Real.exp Λ := by
+    have hsum : |(((∑ a, (r a - coeffs24 none a) * m φ a : ℚ)) : ℝ)| ≤ card τ * Real.exp Λ := by
       rw [Rat.cast_sum]
       refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
-      calc ∑ a, |(((r a - netParams none a) * m φ a : ℚ) : ℝ)| ≤ ∑ _a : τ, Real.exp Λ := Finset.sum_le_sum fun a _ => by
+      calc ∑ a, |(((r a - coeffs24 none a) * m φ a : ℚ) : ℝ)| ≤ ∑ _a : τ, Real.exp Λ := Finset.sum_le_sum fun a _ => by
             rw [Rat.cast_mul, abs_mul]
-            have h1 : |((r a - netParams none a : ℚ) : ℝ)| ≤ 1 := by exact_mod_cast hri a
+            have h1 : |((r a - coeffs24 none a : ℚ) : ℝ)| ≤ 1 := by exact_mod_cast hri a
             calc _ ≤ 1 * Real.exp Λ := mul_le_mul h1 (hm φ a) (abs_nonneg _) zero_le_one
               _ = _ := one_mul _
         _ = card τ * Real.exp Λ := by rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
@@ -109,11 +109,11 @@ lemma exists_rational_row_of_local_bounds {Φ τ : Type} [Fintype Φ] [Fintype �
     have a1 := abs_le.1 hsum
     exact abs_le.2 ⟨by linarith, by linarith⟩
   · haveI := Fact.mk q.2
-    obtain ⟨c0, hc0⟩ : ∃ c0 : τ → ℚ, c0 = fun a => if q ∈ S then netParams (some q) a else 0 := ⟨_, rfl⟩
+    obtain ⟨c0, hc0⟩ : ∃ c0 : τ → ℚ, c0 = fun a => if q ∈ S then coeffs24 (some q) a else 0 := ⟨_, rfl⟩
     have hd : ∀ a, padicNorm q (r a - c0 a) ≤ 1 := by
       intro a
-      have e : r a - c0 a = (∑ q' ∈ S, (part q' (netParams (some q') a) - if q' = q then netParams (some q') a else 0)) +
-          (round (netParams none a - ∑ q ∈ S, part q (netParams (some q) a)) : ℚ) := by
+      have e : r a - c0 a = (∑ q' ∈ S, (part q' (coeffs24 (some q') a) - if q' = q then coeffs24 (some q') a else 0)) +
+          (round (coeffs24 none a - ∑ q ∈ S, part q (coeffs24 (some q) a)) : ℚ) := by
         rw [hr, hc0, Finset.sum_sub_distrib, Finset.sum_ite_eq']
         ring
       rw [e]
@@ -134,15 +134,15 @@ lemma exists_rational_row_of_local_bounds {Φ τ : Type} [Fintype Φ] [Fintype �
       ring
     rw [e]
     refine padicNorm.nonarchimedean.trans (max_le ?_ (padicNorm.sum_le' (fun a _ => ?_) zero_le_one))
-    · by_cases hq2 : q ∈ S
-      · have h1 := hWeightLeFour (some q) φ
+    · by_cases hqMem25 : q ∈ S
+      · have h1 := hPlaceBound13 (some q) φ
         simp only [placeNorm, bound, Option.elim_some] at h1
         rw [hc0]
-        simp only [if_pos hq2]
+        simp only [if_pos hqMem25]
         exact_mod_cast h1
       · rw [hc0]
-        simp only [if_neg hq2, zero_mul, Finset.sum_const_zero, add_zero]
-        exact hS q hq2 φ
+        simp only [if_neg hqMem25, zero_mul, Finset.sum_const_zero, add_zero]
+        exact hS q hqMem25 φ
     · rw [padicNorm.mul]
       calc padicNorm q (r a - c0 a) * padicNorm q (m φ a - padicValRat q (f φ) * ρ q a) ≤ 1 * 1 :=
             mul_le_mul (hd a) (hRhoAux4 q φ a) (padicNorm.nonneg _) zero_le_one

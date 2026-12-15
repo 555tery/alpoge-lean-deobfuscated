@@ -10,7 +10,7 @@ open Matrix
 
 theorem exists_strict_preserving_rel {F σ : Type} [Field F] [Fintype σ] [DecidableEq σ] {s r : ℕ}
     (P : Matrix (Fin s) σ F) (G : Matrix (Fin r) σ F) (hP : LinearIndependent F fun a => P a)
-    (hSpan : ∀ z : σ → F, ∃ y y', z = y ᵥ* P + y' ᵥ* G) :
+    (hSpanSum2 : ∀ z : σ → F, ∃ y y', z = y ᵥ* P + y' ᵥ* G) :
     ∃ (κ : Type) (_ : Fintype κ) (_ : DecidableEq κ) (g : κ → Fin r) (e : σ ≃ Fin s ⊕ κ),
       ((Matrix.of (Sum.elim (fun a => P a) fun c => G (g c))).submatrix e id).det ≠ 0 := by
   classical
@@ -43,7 +43,7 @@ theorem exists_strict_preserving_rel {F σ : Type} [Field F] [Fintype σ] [Decid
   rw [← hrange, ← Set.range_comp, ← hwv] at hBasisIndep2
   have htop : ⊤ ≤ Submodule.span F (Set.range w) := by
     intro z _
-    obtain ⟨y, y', rfl⟩ := hSpan z
+    obtain ⟨y, y', rfl⟩ := hSpanSum2 z
     rw [vecMul_eq_sum, vecMul_eq_sum]
     refine add_mem (Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ ?_)
       (Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ ?_)

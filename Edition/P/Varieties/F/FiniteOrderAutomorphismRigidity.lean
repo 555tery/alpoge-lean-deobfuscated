@@ -5,9 +5,9 @@ maximal ideal of a suitable valuation ring is the identity.
 
 import Mathlib
 
-namespace ProjectiveVarieties2.D.ValuationMatrixBounds
+namespace ProjectiveVarieties2.D.Construction18
 
-theorem pairModel_property {K R : Type} [Field K] [Field R] [Algebra K R] (V : ValuationSubring R) (γ : R ≃ₐ[K] R) (e : ℕ)
+theorem eq_one_of_inertia_finite_order {K R : Type} [Field K] [Field R] [Algebra K R] (V : ValuationSubring R) (γ : R ≃ₐ[K] R) (e : ℕ)
     (h : ∀ w, ∃ c, V.valuation w = V.valuation (algebraMap K R c)) (i : ∀ w ∈ V, V.valuation (γ w - w) < 1) (p : γ ^ e = 1)
     (u : V.valuation (e : R) = 1) : γ = 1 := by
   have l : ∀ w, V.valuation w ≠ 0 → V.valuation (γ w - w) < V.valuation w := fun w n => by
@@ -32,4 +32,4 @@ theorem pairModel_property {K R : Type} [Field K] [Field R] [Algebra K R] (V : V
   rw [s, Valuation.map_neg, map_mul, u, one_mul] at this
   exact lt_irrefl _ this
 
-end ProjectiveVarieties2.D.ValuationMatrixBounds
+end ProjectiveVarieties2.D.Construction18

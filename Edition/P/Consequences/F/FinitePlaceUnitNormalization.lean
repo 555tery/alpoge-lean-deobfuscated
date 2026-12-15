@@ -16,7 +16,7 @@ namespace ArithmeticResults.LogCotangent2
 namespace FinitePlaceUnitReduction
 open NumberField Height Module MvPolynomial ArithmeticCore.V.Vojta
 
-section TranscendenceBasisAlgSize
+section Evaluation6
 variable {τ R : Type} [CommRing R] {y : τ → R}
 
 theorem alg_of_size_mono {x : R} {a b : ℕ} (h : a ≤ b) (hx : AlgOfSize2 a y x) : AlgOfSize2 b y x := by
@@ -28,7 +28,7 @@ theorem alg_of_size_zero {s : ℕ} (hs : 1 ≤ s) : AlgOfSize2 s y 0 := by
   · rw [totalDegree_X]; exact hs
   · rw [support_X]; simpa using Nat.one_le_two_pow
 
-end TranscendenceBasisAlgSize
+end Evaluation6
 
 section Values
 variable {K F : Type} [Field K] [Field F] (z : ArithmeticCore.V.RationalPoint2 K F)
@@ -236,8 +236,8 @@ theorem finite_place_unit_reduction : FinitePlaceUnitReduction := by
   let candidates2 : FinitePlace F → Finset _ := fun w => insert none (Finset.univ.image (cand w))
   have hCandidates : ∀ w, ∃ β ∈ candidates2 w, ∀ β' ∈ candidates2 w, w (idx5 β') ≤ w (idx5 β) := fun w =>
     Finset.exists_max_image (candidates2 w) (fun β => w (idx5 β)) ⟨none, Finset.mem_insert_self _ _⟩
-  choose choice2 hChoice5 hbmax using hCandidates
-  let μ : FinitePlace F → ℝ := fun w => w (idx5 (choice2 w))
+  choose maxIndex3 hChoice5 hbmax using hCandidates
+  let μ : FinitePlace F → ℝ := fun w => w (idx5 (maxIndex3 w))
   have hμ1 : ∀ w, 1 ≤ μ w := fun w => by
     have := hbmax w none (Finset.mem_insert_self _ _)
     simpa [idx5] using this
@@ -268,7 +268,7 @@ theorem finite_place_unit_reduction : FinitePlaceUnitReduction := by
     · exact translate_to_unit_val_eq_one z w (hvm w p.1) (invert_if_large_val_le_one z w (hpPow p.1).1 (hpPow p.1).2)
     · simp [isUniformizer_of]
   let logChordalDist : FinitePlace F → Option {β : K × Fin Φ.n // AlgOfSize2 g2 (combinedParameters c U ξ T) β.1 ∧ Φ.D β.2 β.1 ≠ 0} :=
-    fun w => if w ∈ V then choice2 w else none
+    fun w => if w ∈ V then maxIndex3 w else none
   have hframe : ArithmeticCore.V.placeLogSum idx5 isUniformizer_of (fun _ => none) logChordalDist = ∑ w ∈ V, Real.log (μ w) := by
     unfold ArithmeticCore.V.placeLogSum
     have h0 : ∑ v : InfinitePlace F, (v.mult : ℝ) * Real.log (v (idx5 none)) = 0 := by simp [idx5]
@@ -277,7 +277,7 @@ theorem finite_place_unit_reduction : FinitePlaceUnitReduction := by
       simp only [logChordalDist, if_pos hw]
       rw [if_neg, sub_zero]
       push_neg
-      exact hunit w (choice2 w) (hChoice5 w)
+      exact hunit w (maxIndex3 w) (hChoice5 w)
     · intro w hw
       by_contra hwV
       have hV' : w ∉ V := fun h => hwV (Finset.mem_coe.2 h)

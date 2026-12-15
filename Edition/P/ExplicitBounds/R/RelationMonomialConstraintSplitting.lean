@@ -85,17 +85,20 @@ private theorem monotone_filtration (T : Finset τ) (y : CoordinateFamily p τ (
   fun _ _ h _ hP => AddSubgroup.mem_comap.2 (WittAuxiliary.weightFiltration_monotone _ h (AddSubgroup.mem_comap.1 hP))
 
 private theorem mem_translateFiltration_zero (T : Finset τ) (y : CoordinateFamily p τ (PrimeCoordinates.PrimeFieldClosure p))
-    (P : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) dep) : P ∈ (vanishingFiltration dep (PrimeCoordinates.PrimeFieldClosure p) n T y).F 0 :=
+    (P : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) dep) : P ∈ (vanishingFiltration dep
+        (PrimeCoordinates.PrimeFieldClosure p) n T y).F 0 :=
   AddSubgroup.mem_comap.2 (mem_neg_weight_filtration_zero _ _)
 
 variable [Fintype τ]
 
 private theorem wittVariables_degree_bound_one (l : τ) (hl : dep l = n) (m : ℕ) :
-    WittAuxiliary.HasWittDegreeBound (weightFiltration p dep (PrimeCoordinates.PrimeFieldClosure p) n Finset.univ) 1 m (wittVariables p dep (PrimeCoordinates.PrimeFieldClosure p) l) := by
+    WittAuxiliary.HasWittDegreeBound (weightFiltration p dep (PrimeCoordinates.PrimeFieldClosure p) n Finset.univ) 1 m
+        (wittVariables p dep (PrimeCoordinates.PrimeFieldClosure p) l) := by
   simpa [hl] using genericWitt_degreeBound (p := p) (K := PrimeCoordinates.PrimeFieldClosure p) (dep := dep) (n := n) .univ l m
 
 private theorem wittVariables_neg_degree_bound (l : τ) (hl : dep l = n) (m : ℕ) :
-    WittAuxiliary.HasWittDegreeBound (WittAuxiliary.weightFiltration2 (PrimeCoordinates.PrimeFieldClosure p) fun v : CoordIndex dep => -(scaledCoordWeight p n Finset.univ v : ℤ)) (-1) m
+    WittAuxiliary.HasWittDegreeBound (WittAuxiliary.weightFiltration2 (PrimeCoordinates.PrimeFieldClosure p) fun v :
+        CoordIndex dep => -(scaledCoordWeight p n Finset.univ v : ℤ)) (-1) m
       (wittVariables p dep (PrimeCoordinates.PrimeFieldClosure p) l) := by
   intro j _
   by_cases hj : j < dep l
@@ -122,7 +125,8 @@ def differenceSlots : Finset (Bool × κ) := Finset.univ.filter fun quarterMin =
 variable (φ n s) in
 def splitRelationFamily (ρ : κ → MvPolynomial ι ℤ) :
     CoordinateFamily p (Bool × κ) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (defectDepth ι κ φ n s)) := fun quarterMin =>
-  if quarterMin.1 then aeval (fun m => wittVariables p (defectDepth ι κ φ n s) (PrimeCoordinates.PrimeFieldClosure p) (.inl m)) (ρ quarterMin.2) -
+  if quarterMin.1 then aeval (fun m => wittVariables p (defectDepth ι κ φ n s) (PrimeCoordinates.PrimeFieldClosure p)
+      (.inl m)) (ρ quarterMin.2) -
       wittVariables p (defectDepth ι κ φ n s) (PrimeCoordinates.PrimeFieldClosure p) (.inr (.inl quarterMin.2))
   else wittVariables p (defectDepth ι κ φ n s) (PrimeCoordinates.PrimeFieldClosure p) (.inr (.inl quarterMin.2))
 
@@ -159,9 +163,11 @@ private theorem split_coeff_mem_translateFiltration (hn : 0 < n) {k : ℕ} (z : 
   cases b
   · rw [show (scaledCoordWeight p n (differenceSlots κ) ⟨((false, c), j), hj⟩ : ℤ) = 0 by simp [scaledCoordWeight, differenceSlots]]
     exact mem_translateFiltration_zero p _ _ _
-  let constantFamily := CoordinateFamily.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (defectDepth ι κ φ n s)) y
+  let constantFamily := CoordinateFamily.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial
+      (PrimeCoordinates.PrimeFieldClosure p) (defectDepth ι κ φ n s)) y
   have hU : ∀ l ∈ stageSlots κ i, defectDepth ι κ φ n s l = n →
-      WittAuxiliary.HasWittDegreeBound (vanishingFiltration (defectDepth ι κ φ n s) (PrimeCoordinates.PrimeFieldClosure p) n (stageSlots κ i) y) (-1) (n - 1)
+      WittAuxiliary.HasWittDegreeBound (vanishingFiltration (defectDepth ι κ φ n s)
+          (PrimeCoordinates.PrimeFieldClosure p) n (stageSlots κ i) y) (-1) (n - 1)
         (wittVariables p (defectDepth ι κ φ n s) (PrimeCoordinates.PrimeFieldClosure p) l - constantFamily l) := fun l hl hd => by
     exact (sub_const_vanishing_degree_bound (p := p) (K := PrimeCoordinates.PrimeFieldClosure p) (dep := defectDepth ι κ φ n s) (n := n)
       (stageSlots κ i) y l (m := n - 1) (by rw [hd]; omega)).of_eq2 (by simp [hl, hd])
@@ -179,7 +185,8 @@ private theorem split_coeff_mem_translateFiltration (hn : 0 < n) {k : ℕ} (z : 
     (fun m => hU (.inl m) (by simp [stageSlots]) rfl) (ρ c)
   have he : splitRelationFamily φ n s p ρ (true, c) = (aeval (fun m => wittVariables p (defectDepth ι κ φ n s)
       (PrimeCoordinates.PrimeFieldClosure p) (.inl m)) (ρ c) - aeval (fun m => constantFamily (.inl m)) (ρ c)) +
-      -(wittVariables p (defectDepth ι κ φ n s) (PrimeCoordinates.PrimeFieldClosure p) (.inr (.inl c)) - constantFamily (.inr (.inl c))) := by
+      -(wittVariables p (defectDepth ι κ φ n s) (PrimeCoordinates.PrimeFieldClosure p) (.inr (.inl c)) -
+          constantFamily (.inr (.inl c))) := by
     rw [hAevalRho]; simp only [splitRelationFamily, ↓reduceIte]; ring
   rw [show -(scaledCoordWeight p n (differenceSlots κ) ⟨((true, c), j), hj⟩ : ℤ) = -1 * (p : ℤ) ^ j by
     simp [scaledCoordWeight, differenceSlots, pairedDepth], he]
@@ -204,7 +211,8 @@ theorem pairedSum_support_weight (B : WittMultiIndex (fun _ : κ => n)) (a : Wit
     rw [WittAuxiliary.weight_nat_cast, WittAuxiliary.weight_nat_cast] at h2
     exact_mod_cast h2
   · have h := eval_monomial_mem_filtration
-      (WittAuxiliary.weightFiltration2 (PrimeCoordinates.PrimeFieldClosure p) fun v : CoordIndex (pairedDepth κ n) => -(scaledCoordWeight p n .univ v : ℤ))
+      (WittAuxiliary.weightFiltration2 (PrimeCoordinates.PrimeFieldClosure p) fun v : CoordIndex (pairedDepth κ n) =>
+          -(scaledCoordWeight p n .univ v : ℤ))
       (WittAuxiliary.C_mem_weightFiltration _) (fun v => -(scaledCoordWeight p n .univ v : ℤ)) (pairedSum κ n p) (fun v => by
         rw [show -(scaledCoordWeight p n .univ v : ℤ) = -1 * (p : ℤ) ^ v.1.2 by simp [scaledCoordWeight]]
         exact ((wittVariables_neg_degree_bound p (dep := pairedDepth κ n) (false, v.1.1) rfl v.1.2).add
@@ -224,9 +232,11 @@ theorem eval_splitRelation_pairedSum (ρ : κ → MvPolynomial ι ℤ) (B : Witt
   refine congrArg (fun f => aeval f (monomial B 1)) (funext fun v => ?_)
   obtain ⟨⟨c, j⟩, hj⟩ := v
   have hj' : j < n := hj
-  let σ : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (pairedDepth κ n) →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (defectDepth ι κ φ n s) :=
+  let σ : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (pairedDepth κ n) →+* CoordPolynomial
+      (PrimeCoordinates.PrimeFieldClosure p) (defectDepth ι κ φ n s) :=
     (ev (PrimeCoordinates.PrimeFieldClosure p) (pairedDepth κ n) (splitRelationFamily φ n s p ρ)).toRingHom
-  let ε : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n) →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (defectDepth ι κ φ n s) :=
+  let ε : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι =>
+      n) →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (defectDepth ι κ φ n s) :=
     (embedBase (κ := κ) (φ := φ) (s := s) p n).toRingHom
   have hε : ∀ m, WittVector.map ε (wittVariables p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) m) =
       wittVariables p (defectDepth ι κ φ n s) (PrimeCoordinates.PrimeFieldClosure p) (.inl m) := fun m => by
@@ -253,11 +263,13 @@ theorem eval_splitRelation_pairedSum (ρ : κ → MvPolynomial ι ℤ) (B : Witt
 theorem split_monomial_weight_le (hn : 0 < n) {k : ℕ} (hk : 1 ≤ k)
     (ρ : κ → MvPolynomial ι ℤ) (hρ : ∀ c, (ρ c).totalDegree ≤ k) (a : WittMultiIndex (pairedDepth κ n)) :
     ev (PrimeCoordinates.PrimeFieldClosure p) (pairedDepth κ n) (splitRelationFamily φ n s p ρ) (monomial a 1) ∈
-      weightAtMost p (defectDepth ι κ φ n s) (PrimeCoordinates.PrimeFieldClosure p) (indicatorWeight2 .univ) (k * indexWeight p (indicatorWeight2 .univ) a) := by
+      weightAtMost p (defectDepth ι κ φ n s) (PrimeCoordinates.PrimeFieldClosure p) (indicatorWeight2 .univ)
+          (k * indexWeight p (indicatorWeight2 .univ) a) := by
   have hm : Monotone (weightFiltration p (defectDepth ι κ φ n s) (PrimeCoordinates.PrimeFieldClosure p) n .univ).F :=
     WittAuxiliary.weightFiltration_monotone _
   have hw : ∀ l : PrimeDefects ι κ φ s, defectDepth ι κ φ n s l = n → ∀ m, WittAuxiliary.HasWittDegreeBound
-      (weightFiltration p _ (PrimeCoordinates.PrimeFieldClosure p) n .univ) 1 m (wittVariables p _ (PrimeCoordinates.PrimeFieldClosure p) l) :=
+      (weightFiltration p _ (PrimeCoordinates.PrimeFieldClosure p) n .univ) 1 m (wittVariables p _
+          (PrimeCoordinates.PrimeFieldClosure p) l) :=
     fun l hl m => wittVariables_degree_bound_one p l hl m
   have hsplit : ∀ quarterMin m, WittAuxiliary.HasWittDegreeBound (weightFiltration p _ (PrimeCoordinates.PrimeFieldClosure p) n .univ) k m
       (splitRelationFamily φ n s p ρ quarterMin) := fun ⟨b, c⟩ m => by
@@ -312,15 +324,18 @@ theorem translated_split_monomial_weight_ge (hn : 0 < n) {k : ℕ} (z : ι → �
 end split
 
 private theorem mem_satisfying_joinExpressions (p : ℕ) [Fact p.Prime] {τ V : Type} [DecidableEq τ]
-    (dep : τ → ℕ) (N : ℝ) (y : V → τ → ℤ) (x₀ : LatticeExpression (ArithmeticCore.Constraint τ V)) (l : List (LatticeExpression (ArithmeticCore.Constraint τ
+    (dep : τ → ℕ) (N : ℝ) (y : V → τ → ℤ) (x₀ : LatticeExpression (ArithmeticCore.Constraint τ V)) (l :
+        List (LatticeExpression (ArithmeticCore.Constraint τ
         V)))
-    {q : truncatedSpace p dep (PrimeCoordinates.PrimeFieldClosure p) N} (h₀ : q ∈ ArithmeticCore.ConstantTuple2.expressionSubmodule p dep N y x₀)
+    {q : truncatedSpace p dep (PrimeCoordinates.PrimeFieldClosure p) N} (h₀ :
+        q ∈ ArithmeticCore.ConstantTuple2.expressionSubmodule p dep N y x₀)
     (h : ∀ x ∈ l, q ∈ ArithmeticCore.ConstantTuple2.expressionSubmodule p dep N y x) :
     q ∈ ArithmeticCore.ConstantTuple2.expressionSubmodule p dep N y (LatticeExpression.joinExpressions x₀ l) := by
   induction l with
   | nil => exact h₀
   | cons x l ih =>
-    change q ∈ ArithmeticCore.ConstantTuple2.expressionSubmodule p dep N y x ⊓ ArithmeticCore.ConstantTuple2.expressionSubmodule p dep N y (LatticeExpression.joinExpressions x₀ l)
+    change q ∈ ArithmeticCore.ConstantTuple2.expressionSubmodule p dep N y x ⊓
+        ArithmeticCore.ConstantTuple2.expressionSubmodule p dep N y (LatticeExpression.joinExpressions x₀ l)
     exact Submodule.mem_inf.2 ⟨h x List.mem_cons_self, ih fun x' hx' => h x' (.tail _ hx')⟩
 
 theorem map_mul_eq_sum_filter_add_sum_filter {τ K S : Type} [CommRing K] [CommRing S] [Algebra K S]
@@ -379,7 +394,8 @@ theorem relation_monomial_constraint : RelationMonomialConstraint := by
   have hFilteredSum : ∀ g : ι → Fin (tupleGridBound ι n s k + 1),
       ∑ a ∈ G.support.filter (fun a => ¬ baseMargin k s * N < indexWeight p (indicatorWeight2 (variableSlots κ)) a),
         G.coeff a • σ (monomial a 1) * A ∈
-        translatedWeightAbove (defectDepth ι κ φ n s) (PrimeCoordinates.PrimeFieldClosure p) (integerWittPoint p _ (y' (.inr (.inr (i, g)))))
+        translatedWeightAbove (defectDepth ι κ φ n s) (PrimeCoordinates.PrimeFieldClosure p)
+            (integerWittPoint p _ (y' (.inr (.inr (i, g)))))
           (indicatorWeight2 (stageSlots κ i)) (2 * baseMargin k s * N) := fun g => by
     refine hmono p _ (evaluationTuple (s := s) (k := k) n z ρ u (.inr (.inr (i, g)))) _ _ _ _
       (fun l _ => hLiftCongr _ l) subset_rfl (Submodule.sum_mem _ fun a ha => ?_)

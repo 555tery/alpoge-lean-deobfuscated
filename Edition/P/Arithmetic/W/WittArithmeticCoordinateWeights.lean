@@ -11,7 +11,7 @@ public import P.Arithmetic.U.UniversalWittRootCoordinates
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
+namespace ArithmeticCore.Gadget.MonicPolynomialData
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
 
 namespace WittArithmeticWeightBounds
@@ -201,4 +201,4 @@ theorem witt_arithmetic_weight_bounds : WittArithmeticWeightBounds := by
     fun c j => witt_map_const_coeff_mem_weight_zero c j,
     fun l hl j hj => witt_variable_coeff_mem_weight_at_most m l hl j hj⟩
 
-end ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
+end ArithmeticCore.Gadget.MonicPolynomialData

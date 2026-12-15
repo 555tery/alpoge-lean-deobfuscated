@@ -9,7 +9,7 @@ public import P.AdditionalResults.G.GeneralizedAbcAndLogarithmicPairBounds
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.AmpleCotangent2
+namespace ArithmeticCore.Specialization16
 open NumberField Height Module MvPolynomial
 variable {F : Type} [Field F] {r : ℕ} {ι : Type}
 
@@ -25,7 +25,7 @@ structure LogTangentForms (ρ : ι → MvPolynomial (Fin (r + 1)) F) where
   homogeneous : ∀ a b, (σ a b).IsWeightedHomogeneous (Sum.elim (fun _ => ((1, 0) : ℕ × ℕ)) fun _ => (0, 1)) (M, m)
   glue : ∀ (L : Type) [Field L] [Algebra F L] (x y : Fin (r + 1) → L), IsTangentData ρ x y → ∀ a b c,
     x c ^ (M + m + 1) * aeval (Sum.elim x y) (σ a b) = x b ^ (M + m + 1) * aeval (Sum.elim x y) (σ a c)
-  radial2 : ∀ (L : Type) [Field L] [Algebra F L] (x y : Fin (r + 1) → L), IsTangentData ρ x y → ∀ a b (t : L),
+  linearRelation2 : ∀ (L : Type) [Field L] [Algebra F L] (x y : Fin (r + 1) → L), IsTangentData ρ x y → ∀ a b (t : L),
     aeval (Sum.elim x (y + t • x)) (σ a b) = aeval (Sum.elim x y) (σ a b)
 
 def LogTangentForms.SeparatesTangentDirections {ρ : ι → MvPolynomial (Fin (r + 1)) F} (s : LogTangentForms ρ) (g : MvPolynomial (Fin (r + 1)) F) :
@@ -60,4 +60,4 @@ def ProjectiveTangentHeightUpperBound : Prop := ∀ (F : Type) [Field F] [Number
 def TangentHeightLowerBoundReduction : Prop := UniformHomogeneousIdealGeneration → HomogeneousSubstitutionDeterminant → TangentMinorHeightLowerBound
 def PairHeightToTangentUpperBound : Prop := StatementData.PairHeightConjecture → ProjectiveTangentHeightUpperBound
 def ProjectiveFinitenessFromTangentBounds : Prop := TangentMinorHeightLowerBound → ProjectiveTangentHeightUpperBound → ProjectivePointFiniteness
-end ArithmeticCore.AmpleCotangent2
+end ArithmeticCore.Specialization16

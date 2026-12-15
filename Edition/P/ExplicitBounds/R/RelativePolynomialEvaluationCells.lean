@@ -70,7 +70,8 @@ theorem relative_evaluation_cells : RelativeEvaluationCells := by
   intro c σ Φ _ ξ L Λ hξ hL2 hΛ
   refine ⟨Fintype.card (Φ → Option (Bool × Fin (CountingFieldsBounds2.LogarithmicColoring.top c L Λ + 1))),
     fun e => Fintype.equivFin _ fun i =>
-        CountingFieldsBounds2.LogarithmicColoring.signedLogBin (CountingFieldsBounds2.LogarithmicColoring.top c L Λ) Λ (aeval e (ξ i)), ?_,
+        CountingFieldsBounds2.LogarithmicColoring.signedLogBin (CountingFieldsBounds2.LogarithmicColoring.top c L Λ) Λ
+            (aeval e (ξ i)), ?_,
             ?_⟩
   · have hC : Fintype.card (Φ → Option (Bool × Fin (CountingFieldsBounds2.LogarithmicColoring.top c L Λ + 1))) =
         (2 * (CountingFieldsBounds2.LogarithmicColoring.top c L Λ + 1) + 1) ^ Fintype.card Φ := by

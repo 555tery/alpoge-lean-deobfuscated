@@ -6,8 +6,8 @@ encodings, predicate indicators and summation over encoded finite index types.
 import P.AdditionalResults.C.ComplexDefinabilityClosureAxioms
 
 set_option autoImplicit false
-namespace FieldClosureComparison.NumericalDefinability
-open FieldClosureComparison.complementDigitSum FieldClosureComparison.complementDigitSum.NatCoded
+namespace Complexes.NumericalDefinability
+open Complexes.FirstOrder3 Complexes.FirstOrder3.NatCoded
 
 theorem primrec_sum_range {b : ℕ → ℕ} {h : ℕ → ℕ → ℕ} (hb : Primrec b) (hh : Primrec₂ h) : Primrec fun k => ∑ n ∈ Finset.range (b k), h k n :=
   (Primrec.nat_rec' hb (Primrec.const 0) (h := fun k p => p.2 + h k p.1)
@@ -70,4 +70,4 @@ theorem discriminant_estimates_le_bound : PrimrecClosureProperties := by
     rw [← e, Finset.sum_eq_zero_iff]
     simp
 
-end FieldClosureComparison.NumericalDefinability
+end Complexes.NumericalDefinability

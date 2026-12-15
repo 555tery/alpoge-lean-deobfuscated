@@ -227,7 +227,7 @@ private def boundaryCorrection (p : ℕ) [Fact p.Prime] (n : ℕ) (j : μ) (c : 
   ∑ f, coordVar p (PrimeFieldClosure p) n (.inl (.inr (j, .inl (f, c)))) * pull p (PrimeFieldClosure p) n
       (clearingVariableEmbedding j f b) (R' f)
 
-theorem exists_weighted_cleared_jet_pair (hRegularBound : WittConstruction.HomogeneousClearing) (p : ℕ) [Fact p.Prime] (n k : ℕ) (hn : 0 < n) (j : μ)
+theorem exists_weighted_cleared_jet_pair (hClearing : WittConstruction.HomogeneousClearing) (p : ℕ) [Fact p.Prime] (n k : ℕ) (hn : 0 < n) (j : μ)
     (R : φ → JetCoeffIndex (PrimeFieldClosure p) n ζ) (hR : ∀ f, R f ∈ weightAtMost p _ _ 1 k)
     (τ : (Option ι ⊕ μ × (φ × Fin 4 ⊕ Fin 2)) ⊕ μ × ExceptionalFamily ζ φ → ℝ) (s s' : ℝ)
     (hτ : 0 ≤ s ∧ ∀ f, τ (.inl (.inr (j, .inl (f, 1)))) ≤ s ∧
@@ -248,7 +248,7 @@ theorem exists_weighted_cleared_jet_pair (hRegularBound : WittConstruction.Homog
           frobeniusFirstCoeff p n (x (.inr (j, none))) * ∑ f, frobeniusFirstCoeff p n (x (.inl (.inr (j, .inl (f, 2))))) *
             frobeniusFirstCoeff p n (x (.inl (.inr (j, .inl (f, 1))))) ^ (n * k) * ev (PrimeFieldClosure p) _ (Z f) (R f) := by
   have hpf : HasInjectivePullbackProperties p (PrimeFieldClosure p) n := ArithmeticCore.UniformSelection.IsSplitGadget.split_gadget_property_all_levels p (PrimeFieldClosure p) n
-  choose R' hR' using fun f => hRegularBound p (PrimeFieldClosure p) ζ n k (R f) hn (hR f)
+  choose R' hR' using fun f => hClearing p (PrimeFieldClosure p) ζ n k (R f) hn (hR f)
   have hnk : (0 : ℝ) ≤ ((n * k : ℕ) : ℝ) := Nat.cast_nonneg _
   have hPullWeight : ∀ f b, pull p (PrimeFieldClosure p) n (clearingVariableEmbedding (ι := ι) j f b) (R' f) ∈ weightAtMost p _ _ 1
       ((n * k : ℕ) : ℝ) :=

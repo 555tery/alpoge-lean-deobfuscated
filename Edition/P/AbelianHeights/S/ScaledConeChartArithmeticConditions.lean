@@ -31,8 +31,8 @@ def monicPolynomialOfRatios (m : ℕ) (n : ℤ) (N : Fin m → ℤ) : Polynomial
 
 variable (𝒞 L L') in
 structure AuxiliaryPointData where
-  uVec : L'
-  exceptionRateNNReal : L
+  scalar5 : L'
+  primElt : L
   s : L
   G : L'
   A : 𝒞.Φ → L'
@@ -46,14 +46,14 @@ def trivialAbelianVariety (t : 𝒞.θ → L) (y : 𝒞.η → L') : 𝒞.θ ⊕
 def omega (t : 𝒞.θ → L) (y : 𝒞.η → L') (f : 𝒞.Φ) : L' := aeval (D.trivialAbelianVariety t y) (𝒞.W f) / D.G
 
 def isValidScaledChart (g : ℕ) (t : 𝒞.θ → L) (y : 𝒞.η → L') : Prop :=
-  IntermediateField.adjoin ℚ {D.uVec} = ⊤ ∧ IntermediateField.adjoin ℚ {D.exceptionRateNNReal} = ⊤ ∧ D.s ≠ 0 ∧
+  IntermediateField.adjoin ℚ {D.scalar5} = ⊤ ∧ IntermediateField.adjoin ℚ {D.primElt} = ⊤ ∧ D.s ≠ 0 ∧
     D.G ≠ 0 ∧ ∑ f, D.A f * aeval (D.trivialAbelianVariety t y) (𝒞.W f) ^ g = D.G ^ g
 
 def hasArchimedeanBounds (C : ℝ) (t : 𝒞.θ → L) (y : 𝒞.η → L') : Prop :=
-  (∀ φ : L' →+* ℂ, ‖φ D.uVec‖ ≤ Real.exp C) ∧
-  (∀ φ ψ : L' →+* ℂ, φ ≠ ψ → Real.exp (-C) ≤ ‖φ D.uVec - ψ D.uVec‖) ∧
-  (∀ φ : L →+* ℂ, ‖φ D.exceptionRateNNReal‖ ≤ Real.exp C) ∧
-  (∀ φ ψ : L →+* ℂ, φ ≠ ψ → Real.exp (-C) ≤ ‖φ D.exceptionRateNNReal - ψ D.exceptionRateNNReal‖) ∧
+  (∀ φ : L' →+* ℂ, ‖φ D.scalar5‖ ≤ Real.exp C) ∧
+  (∀ φ ψ : L' →+* ℂ, φ ≠ ψ → Real.exp (-C) ≤ ‖φ D.scalar5 - ψ D.scalar5‖) ∧
+  (∀ φ : L →+* ℂ, ‖φ D.primElt‖ ≤ Real.exp C) ∧
+  (∀ φ ψ : L →+* ℂ, φ ≠ ψ → Real.exp (-C) ≤ ‖φ D.primElt - ψ D.primElt‖) ∧
   (∀ φ : L' →+* ℂ, (∃ a, Real.exp (-C) ≤ ‖φ (D.trivialAbelianVariety t y (Sum.inl a))‖) ∧
     ∀ v, ‖φ (D.trivialAbelianVariety t y v)‖ ≤ Real.exp C) ∧
   (∀ φ : L' →+* ℂ, (∃ f, Real.exp (-C) ≤ ‖φ (D.omega t y f)‖) ∧
@@ -68,9 +68,9 @@ def isPrimitiveAbove {ι : Type} (q : ℕ) (v : ι → L') : Prop :=
     (∀ i, w.valuation L' (v i) ≤ 1) ∧ ∃ i, w.valuation L' (v i) = 1
 
 def hasLocalBoundsOn (S : Finset ℕ) (c₀ : ℕ) (t : 𝒞.θ → L) (y : 𝒞.η → L') : Prop :=
-  (∃ θ : 𝓞 L, D.exceptionRateNNReal = θ ∧ ∀ q ∈ S, padicValNat q
+  (∃ θ : 𝓞 L, D.primElt = θ ∧ ∀ q ∈ S, padicValNat q
     (Algebra.adjoin ℤ {θ}).toSubmodule.toAddSubgroup.index ≤ padicValNat q c₀) ∧
-  (∃ θ : 𝓞 L', D.uVec = θ ∧ ∀ q ∈ S, padicValNat q
+  (∃ θ : 𝓞 L', D.scalar5 = θ ∧ ∀ q ∈ S, padicValNat q
     (Algebra.adjoin ℤ {θ}).toSubmodule.toAddSubgroup.index ≤ padicValNat q c₀) ∧
   ∀ q ∈ S, isPrimitiveAbove q (fun a => D.trivialAbelianVariety t y (Sum.inl a)) ∧
     (∀ j, isIntegralAbove q (D.trivialAbelianVariety t y (Sum.inr j))) ∧ (∀ f, isIntegralAbove q (D.A f)) ∧
@@ -80,7 +80,7 @@ def GoodOutsidePrimes (S : Finset ℕ) (n : ℤ) (t : 𝒞.θ → L) (y : 𝒞.�
   (∀ q : ℕ, q.Prime → (q : ℤ) ∣ n → q ∈ S) ∧
   ∀ q : ℕ, q.Prime → q ∉ S →
     (∀ w : IsDedekindDomain.HeightOneSpectrum (𝓞 L'), (q : 𝓞 L') ∈ w.asIdeal →
-      w.valuation L' (algebraMap L L' (Polynomial.aeval D.exceptionRateNNReal (Polynomial.derivative (minpoly ℚ D.exceptionRateNNReal)))) = 1 ∧
+      w.valuation L' (algebraMap L L' (Polynomial.aeval D.primElt (Polynomial.derivative (minpoly ℚ D.primElt)))) = 1 ∧
       w.valuation L' D.G = 1) ∧
     isPrimitiveAbove q (fun a => D.trivialAbelianVariety t y (Sum.inl a)) ∧
     (∀ j, isIntegralAbove q (D.trivialAbelianVariety t y (Sum.inr j))) ∧
@@ -90,32 +90,32 @@ variable (d₀ d' : ℕ)
 
 def EncodesScaledChart (c : Bool) (t : 𝒞.θ → L) (y : 𝒞.η → L') (ζ : AtlasAssembly 𝒞 d₀ d' → ℤ) : Prop :=
   0 < ζ (den c) ∧
-  minpoly ℚ D.uVec = monicPolynomialOfRatios d' (ζ (den c)) (fun k => ζ (extMinpolyCoeffCoord c k)) ∧
-  minpoly ℚ D.exceptionRateNNReal = monicPolynomialOfRatios d₀ (ζ (den c)) (fun k => ζ (baseIndex6 c k)) ∧
-  hasPowerBasisExpansion D.uVec (ζ (den c)) (fun k => ζ (embeddingCoord c k)) (algebraMap L L' D.exceptionRateNNReal) ∧
-  (∀ a, hasPowerBasisExpansion D.exceptionRateNNReal (ζ (den c)) (fun k => ζ (baseVarCoord c a k)) (D.s * t a)) ∧
-  (∀ j, hasPowerBasisExpansion D.uVec (ζ (den c)) (fun k => ζ (extVarCoord c j k)) (D.trivialAbelianVariety t y (Sum.inr j))) ∧
-  hasPowerBasisExpansion D.uVec (ζ (den c)) (fun k => ζ (auxiliaryIndex c k)) D.G ∧
-  ∀ f, hasPowerBasisExpansion D.uVec (ζ (den c)) (fun k => ζ (formCoeffCoord c f k)) (D.A f)
+  minpoly ℚ D.scalar5 = monicPolynomialOfRatios d' (ζ (den c)) (fun k => ζ (extMinpolyCoeffCoord c k)) ∧
+  minpoly ℚ D.primElt = monicPolynomialOfRatios d₀ (ζ (den c)) (fun k => ζ (baseIndex6 c k)) ∧
+  hasPowerBasisExpansion D.scalar5 (ζ (den c)) (fun k => ζ (embeddingCoord c k)) (algebraMap L L' D.primElt) ∧
+  (∀ a, hasPowerBasisExpansion D.primElt (ζ (den c)) (fun k => ζ (baseVarCoord c a k)) (D.s * t a)) ∧
+  (∀ j, hasPowerBasisExpansion D.scalar5 (ζ (den c)) (fun k => ζ (extVarCoord c j k)) (D.trivialAbelianVariety t y (Sum.inr j))) ∧
+  hasPowerBasisExpansion D.scalar5 (ζ (den c)) (fun k => ζ (auxiliaryIndex c k)) D.G ∧
+  ∀ f, hasPowerBasisExpansion D.scalar5 (ζ (den c)) (fun k => ζ (formCoeffCoord c f k)) (D.A f)
 
 end AuxiliaryPointData
 
 variable (d₀ d' : ℕ)
 
-def encodesChartTransition (D replicatedSquareIndex : AuxiliaryPointData 𝒞 L L') (ζ : AtlasAssembly 𝒞 d₀ d' → ℤ) : Prop :=
-  0 < ζ sharedDen ∧ hasPowerBasisExpansion D.uVec (ζ sharedDen) (fun k => ζ (transitionCoord k)) replicatedSquareIndex.uVec ∧
-    hasPowerBasisExpansion replicatedSquareIndex.uVec (ζ sharedDen) (fun k => ζ (inverseTransitionCoord k)) D.uVec ∧
-    hasPowerBasisExpansion D.exceptionRateNNReal (ζ sharedDen) (fun k => ζ (scaleCoord2 k)) (replicatedSquareIndex.s / D.s)
+def encodesChartTransition (D liftData4 : AuxiliaryPointData 𝒞 L L') (ζ : AtlasAssembly 𝒞 d₀ d' → ℤ) : Prop :=
+  0 < ζ sharedDen ∧ hasPowerBasisExpansion D.scalar5 (ζ sharedDen) (fun k => ζ (transitionCoord k)) liftData4.scalar5 ∧
+    hasPowerBasisExpansion liftData4.scalar5 (ζ sharedDen) (fun k => ζ (inverseTransitionCoord k)) D.scalar5 ∧
+    hasPowerBasisExpansion D.primElt (ζ sharedDen) (fun k => ζ (scaleCoord2 k)) (liftData4.s / D.s)
 
 def AuxiliaryPointData.derivativeScaleNormPower (D : AuxiliaryPointData 𝒞 L L') (g a : ℕ) : ℚ :=
-  Algebra.norm ℚ (algebraMap L L' (Polynomial.aeval D.exceptionRateNNReal (Polynomial.derivative (minpoly ℚ D.exceptionRateNNReal))) * D.G) ^
+  Algebra.norm ℚ (algebraMap L L' (Polynomial.aeval D.primElt (Polynomial.derivative (minpoly ℚ D.primElt))) * D.G) ^
     (g * a)
 
-def chartNormRatio (D replicatedSquareIndex : AuxiliaryPointData 𝒞 L L') (n floorJPower : ℤ) (g e a a' : ℕ) : ℚ :=
+def chartNormRatio (D liftData4 : AuxiliaryPointData 𝒞 L L') (n denomNat : ℤ) (g e a a' : ℕ) : ℚ :=
   (n : ℚ) ^ a' * D.derivativeScaleNormPower g a *
-      Algebra.norm ℚ (algebraMap L L' (replicatedSquareIndex.s / D.s)) ^ (-(normExponent2 (𝒞 := 𝒞) g e a)).toNat /
-    ((floorJPower : ℚ) ^ a' * replicatedSquareIndex.derivativeScaleNormPower g a *
-      Algebra.norm ℚ (algebraMap L L' (replicatedSquareIndex.s / D.s)) ^ (normExponent2 (𝒞 := 𝒞) g e a).toNat)
+      Algebra.norm ℚ (algebraMap L L' (liftData4.s / D.s)) ^ (-(normExponent2 (𝒞 := 𝒞) g e a)).toNat /
+    ((denomNat : ℚ) ^ a' * liftData4.derivativeScaleNormPower g a *
+      Algebra.norm ℚ (algebraMap L L' (liftData4.s / D.s)) ^ (normExponent2 (𝒞 := 𝒞) g e a).toNat)
 
 def primeSetPart (S : Finset ℕ) (A : ℤ) : ℕ := ∏ q ∈ S, q ^ padicValInt q A
 
@@ -146,8 +146,8 @@ def BoundedArchimedeanChartExistence : Prop :=
     ∀ (L L' : Type) [Field L] [NumberField L] [Field L'] [NumberField L'] [Algebra L L']
       (t : 𝒞.θ → L) (y : 𝒞.η → L'), 𝒞.isAdmissibleChartPoint d K a₀ α t y →
       ∃ D : AuxiliaryPointData 𝒞 L L', D.isValidScaledChart g t y ∧ D.hasArchimedeanBounds C t y ∧
-        logHeight ![(1 : L'), D.uVec] / finrank ℚ L' ≤ C * (normalizedLogHeight3 t + 1) ∧
-        logHeight ![(1 : L), D.exceptionRateNNReal] / finrank ℚ L ≤ C * (normalizedLogHeight3 t + 1) ∧
+        logHeight ![(1 : L'), D.scalar5] / finrank ℚ L' ≤ C * (normalizedLogHeight3 t + 1) ∧
+        logHeight ![(1 : L), D.primElt] / finrank ℚ L ≤ C * (normalizedLogHeight3 t + 1) ∧
         (∀ v, logHeight ![(1 : L'), D.trivialAbelianVariety t y v] / finrank ℚ L' ≤ C * (normalizedLogHeight3 t + 1)) ∧
         logHeight ![(1 : L'), D.G] / finrank ℚ L' ≤ C * (normalizedLogHeight3 t + 1) ∧
         ∀ f, logHeight ![(1 : L'), D.A f] / finrank ℚ L' ≤ C * (normalizedLogHeight3 t + 1)
@@ -157,8 +157,8 @@ def ArchimedeanChartEncodingBound : Prop :=
     ∀ (L L' : Type) [Field L] [NumberField L] [Field L'] [NumberField L'] [Algebra L L']
       (t : 𝒞.θ → L) (y : 𝒞.η → L') (D : AuxiliaryPointData 𝒞 L L'), 𝒞.isAdmissibleChartPoint d K a₀ α t y →
       D.isValidScaledChart g t y → D.hasArchimedeanBounds C₀ t y →
-      logHeight ![(1 : L'), D.uVec] / finrank ℚ L' ≤ C₀ * (normalizedLogHeight3 t + 1) →
-      logHeight ![(1 : L), D.exceptionRateNNReal] / finrank ℚ L ≤ C₀ * (normalizedLogHeight3 t + 1) →
+      logHeight ![(1 : L'), D.scalar5] / finrank ℚ L' ≤ C₀ * (normalizedLogHeight3 t + 1) →
+      logHeight ![(1 : L), D.primElt] / finrank ℚ L ≤ C₀ * (normalizedLogHeight3 t + 1) →
       (∀ v, logHeight ![(1 : L'), D.trivialAbelianVariety t y v] / finrank ℚ L' ≤ C₀ * (normalizedLogHeight3 t + 1)) →
       logHeight ![(1 : L'), D.G] / finrank ℚ L' ≤ C₀ * (normalizedLogHeight3 t + 1) →
       (∀ f, logHeight ![(1 : L'), D.A f] / finrank ℚ L' ≤ C₀ * (normalizedLogHeight3 t + 1)) →
@@ -171,8 +171,8 @@ def ExceptionalPrimeSetBound : Prop :=
     ∀ (L L' : Type) [Field L] [NumberField L] [Field L'] [NumberField L'] [Algebra L L']
       (t : 𝒞.θ → L) (y : 𝒞.η → L') (D : AuxiliaryPointData 𝒞 L L') (n : ℤ), 𝒞.isAdmissibleChartPoint d K a₀ α t y →
       D.isValidScaledChart g t y → D.hasArchimedeanBounds C₀ t y →
-      logHeight ![(1 : L'), D.uVec] / finrank ℚ L' ≤ C₀ * (normalizedLogHeight3 t + 1) →
-      logHeight ![(1 : L), D.exceptionRateNNReal] / finrank ℚ L ≤ C₀ * (normalizedLogHeight3 t + 1) →
+      logHeight ![(1 : L'), D.scalar5] / finrank ℚ L' ≤ C₀ * (normalizedLogHeight3 t + 1) →
+      logHeight ![(1 : L), D.primElt] / finrank ℚ L ≤ C₀ * (normalizedLogHeight3 t + 1) →
       (∀ v, logHeight ![(1 : L'), D.trivialAbelianVariety t y v] / finrank ℚ L' ≤ C₀ * (normalizedLogHeight3 t + 1)) →
       logHeight ![(1 : L'), D.G] / finrank ℚ L' ≤ C₀ * (normalizedLogHeight3 t + 1) →
       0 < n → Real.log n ≤ C₀ * (normalizedLogHeight3 t + 1) →
@@ -186,26 +186,26 @@ def LocallyBoundedChartExistence : Prop :=
       𝒞.isAdmissibleChartPoint d K a₀ α t y → D.isValidScaledChart g t y → D.hasArchimedeanBounds C₀ t y →
       (∀ v, logHeight ![(1 : L'), D.trivialAbelianVariety t y v] / finrank ℚ L' ≤ C₀ * (normalizedLogHeight3 t + 1)) →
       (∀ q ∈ S, q.Prime) → D.GoodOutsidePrimes S n t y → ∑ q ∈ S, Real.log q ≤ C₀ * (normalizedLogHeight3 t + 1) →
-      ∃ replicatedSquareIndex : AuxiliaryPointData 𝒞 L L', replicatedSquareIndex.isValidScaledChart g t y ∧ replicatedSquareIndex.hasLocalBoundsOn S c₀ t y ∧
-        logHeight ![(1 : L'), replicatedSquareIndex.uVec] / finrank ℚ L' ≤ C * (normalizedLogHeight3 t + 1) ∧
-        logHeight ![(1 : L), replicatedSquareIndex.exceptionRateNNReal] / finrank ℚ L ≤ C * (normalizedLogHeight3 t + 1) ∧
-        logHeight ![(1 : L), replicatedSquareIndex.s / D.s] / finrank ℚ L ≤ C * (normalizedLogHeight3 t + 1) ∧
-        (∀ v, logHeight ![(1 : L'), replicatedSquareIndex.trivialAbelianVariety t y v] / finrank ℚ L' ≤ C * (normalizedLogHeight3 t + 1)) ∧
-        logHeight ![(1 : L'), replicatedSquareIndex.G] / finrank ℚ L' ≤ C * (normalizedLogHeight3 t + 1) ∧
-        ∀ f, logHeight ![(1 : L'), replicatedSquareIndex.A f] / finrank ℚ L' ≤ C * (normalizedLogHeight3 t + 1)
+      ∃ liftData4 : AuxiliaryPointData 𝒞 L L', liftData4.isValidScaledChart g t y ∧ liftData4.hasLocalBoundsOn S c₀ t y ∧
+        logHeight ![(1 : L'), liftData4.scalar5] / finrank ℚ L' ≤ C * (normalizedLogHeight3 t + 1) ∧
+        logHeight ![(1 : L), liftData4.primElt] / finrank ℚ L ≤ C * (normalizedLogHeight3 t + 1) ∧
+        logHeight ![(1 : L), liftData4.s / D.s] / finrank ℚ L ≤ C * (normalizedLogHeight3 t + 1) ∧
+        (∀ v, logHeight ![(1 : L'), liftData4.trivialAbelianVariety t y v] / finrank ℚ L' ≤ C * (normalizedLogHeight3 t + 1)) ∧
+        logHeight ![(1 : L'), liftData4.G] / finrank ℚ L' ≤ C * (normalizedLogHeight3 t + 1) ∧
+        ∀ f, logHeight ![(1 : L'), liftData4.A f] / finrank ℚ L' ≤ C * (normalizedLogHeight3 t + 1)
 
 def LocalChartEncodingBound : Prop :=
   ∀ (𝒞 : Cone) (g d : ℕ) (K C₀ : ℝ) (c₀ : ℕ) (a₀ : 𝒞.θ) (α : 𝒞.A), ∃ C : ℝ,
     ∀ (L L' : Type) [Field L] [NumberField L] [Field L'] [NumberField L'] [Algebra L L']
-      (t : 𝒞.θ → L) (y : 𝒞.η → L') (replicatedSquareIndex : AuxiliaryPointData 𝒞 L L') (S : Finset ℕ),
+      (t : 𝒞.θ → L) (y : 𝒞.η → L') (liftData4 : AuxiliaryPointData 𝒞 L L') (S : Finset ℕ),
       (∀ q ∈ S, q.Prime) →
-      𝒞.isAdmissibleChartPoint d K a₀ α t y → replicatedSquareIndex.isValidScaledChart g t y → replicatedSquareIndex.hasLocalBoundsOn S c₀ t y →
-      logHeight ![(1 : L'), replicatedSquareIndex.uVec] / finrank ℚ L' ≤ C₀ * (normalizedLogHeight3 t + 1) →
-      logHeight ![(1 : L), replicatedSquareIndex.exceptionRateNNReal] / finrank ℚ L ≤ C₀ * (normalizedLogHeight3 t + 1) →
-      (∀ v, logHeight ![(1 : L'), replicatedSquareIndex.trivialAbelianVariety t y v] / finrank ℚ L' ≤ C₀ * (normalizedLogHeight3 t + 1)) →
-      logHeight ![(1 : L'), replicatedSquareIndex.G] / finrank ℚ L' ≤ C₀ * (normalizedLogHeight3 t + 1) →
-      (∀ f, logHeight ![(1 : L'), replicatedSquareIndex.A f] / finrank ℚ L' ≤ C₀ * (normalizedLogHeight3 t + 1)) →
-      ∃ ζ : AtlasAssembly 𝒞 (finrank ℚ L) (finrank ℚ L') → ℤ, replicatedSquareIndex.EncodesScaledChart _ _ false t y ζ ∧
+      𝒞.isAdmissibleChartPoint d K a₀ α t y → liftData4.isValidScaledChart g t y → liftData4.hasLocalBoundsOn S c₀ t y →
+      logHeight ![(1 : L'), liftData4.scalar5] / finrank ℚ L' ≤ C₀ * (normalizedLogHeight3 t + 1) →
+      logHeight ![(1 : L), liftData4.primElt] / finrank ℚ L ≤ C₀ * (normalizedLogHeight3 t + 1) →
+      (∀ v, logHeight ![(1 : L'), liftData4.trivialAbelianVariety t y v] / finrank ℚ L' ≤ C₀ * (normalizedLogHeight3 t + 1)) →
+      logHeight ![(1 : L'), liftData4.G] / finrank ℚ L' ≤ C₀ * (normalizedLogHeight3 t + 1) →
+      (∀ f, logHeight ![(1 : L'), liftData4.A f] / finrank ℚ L' ≤ C₀ * (normalizedLogHeight3 t + 1)) →
+      ∃ ζ : AtlasAssembly 𝒞 (finrank ℚ L) (finrank ℚ L') → ℤ, liftData4.EncodesScaledChart _ _ false t y ζ ∧
         (∀ q ∈ S, padicValInt q (ζ (den false)) ≤ padicValNat q c₀) ∧
         Real.log (ζ (den false)) ≤ C * (normalizedLogHeight3 t + 1) ∧
         ∀ l, InComponent false l → ArithmeticCore.integerLogHeight (ζ l) ≤ C * (normalizedLogHeight3 t + 1)
@@ -213,13 +213,13 @@ def LocalChartEncodingBound : Prop :=
 def ChartTransitionEncodingBound : Prop :=
   ∀ (𝒞 : Cone) (g d : ℕ) (K C₀ : ℝ) (a₀ : 𝒞.θ) (α : 𝒞.A), ∃ C : ℝ,
     ∀ (L L' : Type) [Field L] [NumberField L] [Field L'] [NumberField L'] [Algebra L L']
-      (t : 𝒞.θ → L) (y : 𝒞.η → L') (D replicatedSquareIndex : AuxiliaryPointData 𝒞 L L'), 𝒞.isAdmissibleChartPoint d K a₀ α t y →
-      D.isValidScaledChart g t y → replicatedSquareIndex.isValidScaledChart g t y →
-      logHeight ![(1 : L'), D.uVec] / finrank ℚ L' ≤ C₀ * (normalizedLogHeight3 t + 1) →
-      logHeight ![(1 : L'), replicatedSquareIndex.uVec] / finrank ℚ L' ≤ C₀ * (normalizedLogHeight3 t + 1) →
-      logHeight ![(1 : L), D.exceptionRateNNReal] / finrank ℚ L ≤ C₀ * (normalizedLogHeight3 t + 1) →
-      logHeight ![(1 : L), replicatedSquareIndex.s / D.s] / finrank ℚ L ≤ C₀ * (normalizedLogHeight3 t + 1) →
-      ∃ ζ : AtlasAssembly 𝒞 (finrank ℚ L) (finrank ℚ L') → ℤ, encodesChartTransition _ _ D replicatedSquareIndex ζ ∧
+      (t : 𝒞.θ → L) (y : 𝒞.η → L') (D liftData4 : AuxiliaryPointData 𝒞 L L'), 𝒞.isAdmissibleChartPoint d K a₀ α t y →
+      D.isValidScaledChart g t y → liftData4.isValidScaledChart g t y →
+      logHeight ![(1 : L'), D.scalar5] / finrank ℚ L' ≤ C₀ * (normalizedLogHeight3 t + 1) →
+      logHeight ![(1 : L'), liftData4.scalar5] / finrank ℚ L' ≤ C₀ * (normalizedLogHeight3 t + 1) →
+      logHeight ![(1 : L), D.primElt] / finrank ℚ L ≤ C₀ * (normalizedLogHeight3 t + 1) →
+      logHeight ![(1 : L), liftData4.s / D.s] / finrank ℚ L ≤ C₀ * (normalizedLogHeight3 t + 1) →
+      ∃ ζ : AtlasAssembly 𝒞 (finrank ℚ L) (finrank ℚ L') → ℤ, encodesChartTransition _ _ D liftData4 ζ ∧
         ∀ l : SharedCoord (finrank ℚ L) (finrank ℚ L'), ArithmeticCore.integerLogHeight (ζ (Sum.inr (Sum.inl l))) ≤
           C * (normalizedLogHeight3 t + 1)
 
@@ -232,41 +232,41 @@ def NormRatioNumeratorPartLowerBound : Prop :=
   ∀ (𝒞 : Cone) (g e d : ℕ) (K C₀ : ℝ) (c₀ : ℕ) (a₀ : 𝒞.θ) (α : 𝒞.A), ∃ C : ℝ, ∀ a a' : ℕ,
     0 < a →
     ∀ (L L' : Type) [Field L] [NumberField L] [Field L'] [NumberField L'] [Algebra L L']
-      (t : 𝒞.θ → L) (y : 𝒞.η → L') (D replicatedSquareIndex : AuxiliaryPointData 𝒞 L L') (n floorJPower : ℤ) (S : Finset ℕ),
+      (t : 𝒞.θ → L) (y : 𝒞.η → L') (D liftData4 : AuxiliaryPointData 𝒞 L L') (n denomNat : ℤ) (S : Finset ℕ),
       𝒞.isAdmissibleChartPoint d K a₀ α t y → D.isValidScaledChart g t y → D.hasArchimedeanBounds C₀ t y →
       (∀ q ∈ S, q.Prime) → D.GoodOutsidePrimes S n t y → 0 < n →
-      replicatedSquareIndex.isValidScaledChart g t y → replicatedSquareIndex.hasLocalBoundsOn S c₀ t y → 0 < floorJPower →
-      (∀ q ∈ S, padicValInt q floorJPower ≤ padicValNat q c₀) →
+      liftData4.isValidScaledChart g t y → liftData4.hasLocalBoundsOn S c₀ t y → 0 < denomNat →
+      (∀ q ∈ S, padicValInt q denomNat ≤ padicValNat q c₀) →
       (a' : ℝ) * Real.log n + a * finrank ℚ L' * (g * (logHeight
           (fun f => aeval (𝒞.combineConeCoordinates t y) (𝒞.W f)) / finrank ℚ L') - e * normalizedLogHeight3 t -
           g * (Real.log |(discr L : ℝ)| / finrank ℚ L)) - finrank ℚ L' * normalizedLogHeight3 t -
           C * (a + a' + 1) ≤
-        Real.log (primeSetPart S (chartNormRatio D replicatedSquareIndex n floorJPower g e a a').num)
+        Real.log (primeSetPart S (chartNormRatio D liftData4 n denomNat g e a a').num)
 
 def ChartEncodingEquationValidity : Prop :=
   ∀ (𝒞 : Cone) (g e d a a' : ℕ) (K : ℝ) (a₀ : 𝒞.θ) (α : 𝒞.A) (L L' : Type) [Field L]
     [NumberField L] [Field L'] [NumberField L'] [Algebra L L'] (t : 𝒞.θ → L) (y : 𝒞.η → L')
-    (D replicatedSquareIndex : AuxiliaryPointData 𝒞 L L') (S : Finset ℕ) (ζ : AtlasAssembly 𝒞 (finrank ℚ L) (finrank ℚ L') → ℤ),
-    𝒞.isAdmissibleChartPoint d K a₀ α t y → D.isValidScaledChart g t y → replicatedSquareIndex.isValidScaledChart g t y →
-    D.EncodesScaledChart _ _ true t y ζ → replicatedSquareIndex.EncodesScaledChart _ _ false t y ζ → encodesChartTransition _ _ D replicatedSquareIndex ζ →
-    encodesRatioBezoutData _ _ (chartNormRatio D replicatedSquareIndex (ζ (den true)) (ζ (den false)) g e a a') S ζ →
+    (D liftData4 : AuxiliaryPointData 𝒞 L L') (S : Finset ℕ) (ζ : AtlasAssembly 𝒞 (finrank ℚ L) (finrank ℚ L') → ℤ),
+    𝒞.isAdmissibleChartPoint d K a₀ α t y → D.isValidScaledChart g t y → liftData4.isValidScaledChart g t y →
+    D.EncodesScaledChart _ _ true t y ζ → liftData4.EncodesScaledChart _ _ false t y ζ → encodesChartTransition _ _ D liftData4 ζ →
+    encodesRatioBezoutData _ _ (chartNormRatio D liftData4 (ζ (den true)) (ζ (den false)) g e a a') S ζ →
     (∀ i, eval ζ (allEquations (𝒞 := 𝒞) (d₀ := finrank ℚ L) (d' := finrank ℚ L') g e a a' i) = 0) ∧
       eval ζ (nondegeneracyPoly (𝒞 := 𝒞) (d₀ := finrank ℚ L) (d' := finrank ℚ L') a₀ α) ≠ 0
 
 def NormRatioHeightBound : Prop :=
   ∀ (𝒞 : Cone) (g e d : ℕ) (K C₀ : ℝ) (a₀ : 𝒞.θ) (α : 𝒞.A), ∃ C : ℝ, ∀ a a' : ℕ,
     ∀ (L L' : Type) [Field L] [NumberField L] [Field L'] [NumberField L'] [Algebra L L']
-      (t : 𝒞.θ → L) (y : 𝒞.η → L') (D replicatedSquareIndex : AuxiliaryPointData 𝒞 L L') (n floorJPower : ℤ),
-      𝒞.isAdmissibleChartPoint d K a₀ α t y → D.isValidScaledChart g t y → replicatedSquareIndex.isValidScaledChart g t y →
-      logHeight ![(1 : L), D.exceptionRateNNReal] / finrank ℚ L ≤ C₀ * (normalizedLogHeight3 t + 1) →
-      logHeight ![(1 : L), replicatedSquareIndex.exceptionRateNNReal] / finrank ℚ L ≤ C₀ * (normalizedLogHeight3 t + 1) →
+      (t : 𝒞.θ → L) (y : 𝒞.η → L') (D liftData4 : AuxiliaryPointData 𝒞 L L') (n denomNat : ℤ),
+      𝒞.isAdmissibleChartPoint d K a₀ α t y → D.isValidScaledChart g t y → liftData4.isValidScaledChart g t y →
+      logHeight ![(1 : L), D.primElt] / finrank ℚ L ≤ C₀ * (normalizedLogHeight3 t + 1) →
+      logHeight ![(1 : L), liftData4.primElt] / finrank ℚ L ≤ C₀ * (normalizedLogHeight3 t + 1) →
       logHeight ![(1 : L'), D.G] / finrank ℚ L' ≤ C₀ * (normalizedLogHeight3 t + 1) →
-      logHeight ![(1 : L'), replicatedSquareIndex.G] / finrank ℚ L' ≤ C₀ * (normalizedLogHeight3 t + 1) →
-      logHeight ![(1 : L), replicatedSquareIndex.s / D.s] / finrank ℚ L ≤ C₀ * (normalizedLogHeight3 t + 1) →
-      0 < n → 0 < floorJPower → Real.log n ≤ C₀ * (normalizedLogHeight3 t + 1) →
-      Real.log floorJPower ≤ C₀ * (normalizedLogHeight3 t + 1) →
-      chartNormRatio D replicatedSquareIndex n floorJPower g e a a' ≠ 0 ∧
-        logHeight₁ (chartNormRatio D replicatedSquareIndex n floorJPower g e a a') ≤ C * (a + a' + 1) * (normalizedLogHeight3 t + 1)
+      logHeight ![(1 : L'), liftData4.G] / finrank ℚ L' ≤ C₀ * (normalizedLogHeight3 t + 1) →
+      logHeight ![(1 : L), liftData4.s / D.s] / finrank ℚ L ≤ C₀ * (normalizedLogHeight3 t + 1) →
+      0 < n → 0 < denomNat → Real.log n ≤ C₀ * (normalizedLogHeight3 t + 1) →
+      Real.log denomNat ≤ C₀ * (normalizedLogHeight3 t + 1) →
+      chartNormRatio D liftData4 n denomNat g e a a' ≠ 0 ∧
+        logHeight₁ (chartNormRatio D liftData4 n denomNat g e a a') ≤ C * (a + a' + 1) * (normalizedLogHeight3 t + 1)
 
 def AssemblyFromScaledChartBounds : Prop :=
   weightedHeightBound → BoundedArchimedeanChartExistence → ArchimedeanChartEncodingBound → ExceptionalPrimeSetBound →

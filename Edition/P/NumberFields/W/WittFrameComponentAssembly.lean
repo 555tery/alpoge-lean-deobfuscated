@@ -31,7 +31,9 @@ namespace ArithmeticCore.NumberFields
 open AuxiliaryEstimates AuxiliaryEstimates.ProjectiveLineIndex
 
 theorem orbit_lines_of_orbit_points : OrbitLinesOfOrbitPoints :=
-  orbitLines_of_orbitPoints exists_teichmuller_expansion_mod_pow zero_distance_eq shift_cancellation over_closed_under_limits teichmuller_words_of_digits orbitPoint_eq_of_compatible orbit_line_base_case line_law_generator_move
+  orbitLines_of_orbitPoints exists_teichmuller_expansion_mod_pow zero_distance_eq shift_cancellation
+      over_closed_under_limits teichmuller_words_of_digits orbitPoint_eq_of_compatible orbit_line_base_case
+      line_law_generator_move
       line_law_torus_move
     swap_fixes_line_zeta swap_commutes_of_fixes swap_fixes_torus_limit primitive_mem_of_closure_props
 
@@ -41,9 +43,11 @@ namespace ArithmeticCore.NumberFields
 open AuxiliaryEstimates AuxiliaryEstimates.ProjectiveLineIndex
 
 theorem orbit_line_renaming_compat : OrbitLineRenamingCompatibility :=
-  orbitLineRenaming_of_inputs swapped_line_law swap_generator_exists liftedGeneratorAction_properties exists_fixed_fresh_coordinate basis_lines_supported renaming_line_compatibility
+  orbitLineRenaming_of_inputs swapped_line_law swap_generator_exists liftedGeneratorAction_properties
+      exists_fixed_fresh_coordinate basis_lines_supported renaming_line_compatibility
       (supported_teichmuller_words_exist exists_teichmuller_expansion_mod_pow)
-    swap_renaming_word_compat renaming_orbit_point_compat coordinate_filtration_renaming supported_step_cancellation renaming_preserves_steps shifted_line_cancellation
+    swap_renaming_word_compat renaming_orbit_point_compat coordinate_filtration_renaming supported_step_cancellation
+        renaming_preserves_steps shifted_line_cancellation
 
 end ArithmeticCore.NumberFields
 
@@ -52,9 +56,11 @@ namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
 open ArithmeticCore.NumberFields
 
 theorem frame_gradings_of_orbit_lines : FrameGradingsOfOrbitLines :=
-  frame_gradings_of_orbit_line_laws realization_of_orbit_lines rename_tagged_basis_coord realized_line_renaming_of_compat orbit_frame_base_of_renaming frame_combination_congrMod frame_combination_rename tagged_basis_transport
+  frame_gradings_of_orbit_line_laws realization_of_orbit_lines rename_tagged_basis_coord realized_line_renaming_of_compat
+      orbit_frame_base_of_renaming frame_combination_congrMod frame_combination_rename tagged_basis_transport
       frame_combination_matrix_pullback tagged_grading_cancels_combination
-    tagged_column_torus_approximation common_extension_column_gradings digit_shear_compatibility weighted_basis_line_grading coordinate_filtration_renaming column_torus_compatibility_rename
+    tagged_column_torus_approximation common_extension_column_gradings digit_shear_compatibility
+        weighted_basis_line_grading coordinate_filtration_renaming column_torus_compatibility_rename
 
 end ArithmeticCore.NumberFields.AuxiliaryEstimates
 
@@ -73,7 +79,9 @@ namespace ArithmeticCore.NumberFields
 open AuxiliaryEstimates.Frames2
 
 theorem combination_laws_of_transport : FrameCombinationLawsOfTransport :=
-  combination_laws_of_transport_inputs frame_weight_laws_of_transport frame_gram_of_transport row_restriction_of_transport gaussian_limits_of_frame_transport left_invariance_of_transport teichmuller_diagonal_of_transport teichmuller_shear_invariance
+  combination_laws_of_transport_inputs frame_weight_laws_of_transport frame_gram_of_transport row_restriction_of_transport
+      gaussian_limits_of_frame_transport left_invariance_of_transport teichmuller_diagonal_of_transport
+      teichmuller_shear_invariance
       principal_unit_diagonal_of_estimates diagonal_unit_invariance
     shear_base_of_unit_invariance admissible_row_addition_invariance
 
@@ -83,7 +91,8 @@ namespace ArithmeticCore.NumberFields
 open AuxiliaryEstimates AuxiliaryEstimates.Frames2
 
 theorem frame_continuity_of_combination : FrameContinuityOfCombinationLaws :=
-  frame_continuity_of_row_estimates exists_teichmuller_expansion_mod_pow expanded_frame_averaging auxiliary_witt_row_distance_bound single_row_bound_of_averaging frame_distance_of_single_row
+  frame_continuity_of_row_estimates exists_teichmuller_expansion_mod_pow expanded_frame_averaging
+      auxiliary_witt_row_distance_bound single_row_bound_of_averaging frame_distance_of_single_row
 
 end ArithmeticCore.NumberFields
 
@@ -94,7 +103,8 @@ open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels
-open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel WeightedSupportSystem Core)
+open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel
+    WeightedSupportSystem Core)
 
 namespace ComponentAssembly
 variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {n : ℕ}
@@ -134,7 +144,8 @@ theorem combination_law_unit_row (F : WittFrameCombinationLaws ζ ξ κ) {A : Ty
 
 end Rule
 
-theorem limit_eq_of_controlled_approx (lim : FiltrationApproximationLaws) {M : FiniteRankModel.{0} (PrimeFieldClosure p)} {x x' : ℕ → M.F} {y y' : M.F}
+theorem limit_eq_of_controlled_approx (lim : FiltrationApproximationLaws) {M : FiniteRankModel.{0}
+    (PrimeFieldClosure p)} {x x' : ℕ → M.F} {y y' : M.F}
     (hx : HasGeometricApproximation p x y) (hx' : HasGeometricApproximation p x' y')
     (controlled_approx_of_same_point : ∃ C : ℝ, ∀ᶠ D in atTop, ControlledApprox (x D) (x' D) (C / (p : ℝ) ^ D)) : y = y' := by
   obtain ⟨C, hC⟩ := controlled_approx_of_same_point

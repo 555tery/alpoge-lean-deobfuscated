@@ -84,9 +84,9 @@ theorem exists_adjoin_combination_eq_one [CharZero K] {B : Type} [Fintype B] (h 
   let y : B → A := fun β => ⟨h β, hA β⟩
   have hI : Ideal.span (Set.range y) = ⊤ := by
     by_contra hI
-    obtain ⟨V, hAV, hV⟩ := Ideal.image_subset_nonunits_valuationSubring _ hI
+    obtain ⟨V, hRangeLe, hV⟩ := Ideal.image_subset_nonunits_valuationSubring _ hI
     obtain ⟨β, hβ⟩ := hdom V fun q =>
-      hAV (Subalgebra.mem_toSubring.mpr (by simpa using (Algebra.adjoin ℚ (Set.range h)).algebraMap_mem q))
+      hRangeLe (Subalgebra.mem_toSubring.mpr (by simpa using (Algebra.adjoin ℚ (Set.range h)).algebraMap_mem q))
     have hn : h β ∈ V.nonunits := hV ⟨y β, Ideal.subset_span ⟨β, rfl⟩, rfl⟩
     exact (V.mem_nonunits_iff_or.mp hn).elim (hh β) (· hβ)
   obtain ⟨c, hc⟩ := Ideal.mem_span_range_iff_exists_fun.mp (hI ▸ Submodule.mem_top : (1 : A) ∈ Ideal.span _)
@@ -142,35 +142,35 @@ theorem specialization_bound_of_valuation_cover : ValuativeSpecializationBound :
   choose n hn hnc using fun β => exists_nat_denominator_in_int_adjoin (hc β)
   set N := ∏ β, n β
   have hN : 0 < N := Finset.prod_pos fun β _ => hn β
-  have hLeading : ∀ β, (N : K) * c β ∈ Algebra.adjoin ℤ (Set.range h) :=
+  have hNcMem : ∀ β, (N : K) * c β ∈ Algebra.adjoin ℤ (Set.range h) :=
     fun β => hnc β N (Finset.dvd_prod_of_mem n (Finset.mem_univ β))
-  choose M hM using fun β => exists_bound_of_mem_int_adjoin h (hLeading β)
+  choose M hM using fun β => exists_bound_of_mem_int_adjoin h (hNcMem β)
   classical
   refine ⟨insert f (insert f⁻¹ (Finset.univ.image g)), N, N + ∑ β, M β, hN, fun F _ _ z hG w => ?_⟩
   have hfA : f ∈ z.A := hG f (by simp)
-  have hInvMem19 : f⁻¹ ∈ z.A := hG _ (by simp)
+  have hfInvMem : f⁻¹ ∈ z.A := hG _ (by simp)
   have hgA : ∀ β, g β ∈ z.A := fun β => hG _ (by simp)
-  have hhMem : ∀ β, h β ∈ z.A := fun β => by simpa [h, div_eq_mul_inv] using mul_mem (hgA β) hInvMem19
+  have hhMem : ∀ β, h β ∈ z.A := fun β => by simpa [h, div_eq_mul_inv] using mul_mem (hgA β) hfInvMem
   have hff : z.val f * z.val f⁻¹ = 1 := by
-    rw [← mem_and_val_mul z hfA hInvMem19, mul_inv_cancel₀ hf, ← Int.cast_one, val_int_cast5, Int.cast_one]
+    rw [← mem_and_val_mul z hfA hfInvMem, mul_inv_cancel₀ hf, ← Int.cast_one, val_int_cast5, Int.cast_one]
   set S := ⨆ β, w (z.val (g β))
-  have hFix : ∀ β, w (z.val (g β)) ≤ S := fun β =>
+  have hgLeS : ∀ β, w (z.val (g β)) ≤ S := fun β =>
     le_ciSup (f := fun β => w (z.val (g β))) (Finite.bddAbove_range _) β
   have hS : 0 ≤ S := Real.iSup_nonneg fun β => w.nonneg _
   have ha : 0 < w (z.val f) := w.pos (left_ne_zero_of_mul_eq_one hff)
-  have hNSetAux : w N ≤ N := w.apply_nat_le_self N
+  have hwNLe : w N ≤ N := w.apply_nat_le_self N
   have hC : (N : ℝ) ≤ ((N + ∑ β, M β : ℕ) : ℝ) := by exact_mod_cast Nat.le_add_right _ _
   have hC' : ((∑ β, M β : ℕ) : ℝ) ≤ ((N + ∑ β, M β : ℕ) : ℝ) := by exact_mod_cast Nat.le_add_left _ _
   rcases le_or_gt (w (z.val f)) S with hle | hlt
-  · calc w N * w (z.val f) ≤ N * S := mul_le_mul hNSetAux hle ha.le (Nat.cast_nonneg _)
+  · calc w N * w (z.val f) ≤ N * S := mul_le_mul hwNLe hle ha.le (Nat.cast_nonneg _)
       _ ≤ _ := mul_le_mul_of_nonneg_right hC hS
   have hw1 : ∀ β, w (z.val (h β)) ≤ 1 := by
     intro β
-    have hScaleEq10 : z.val (h β) = z.val (g β) * z.val f⁻¹ := by
+    have hValH : z.val (h β) = z.val (g β) * z.val f⁻¹ := by
       simp only [h, div_eq_mul_inv]
-      exact mem_and_val_mul z (hgA β) hInvMem19
-    rw [hScaleEq10, map_mul, eq_inv_of_mul_eq_one_right hff, map_inv₀, ← div_eq_mul_inv, div_le_one ha]
-    exact (hFix β).trans hlt.le
+      exact mem_and_val_mul z (hgA β) hfInvMem
+    rw [hValH, map_mul, eq_inv_of_mul_eq_one_right hff, map_inv₀, ← div_eq_mul_inv, div_le_one ha]
+    exact (hgLeS β).trans hlt.le
   have hK : (N : K) * f = ∑ β, (N : K) * c β * g β := by
     have hhf : ∀ β, h β * f = g β := fun β => div_mul_cancel₀ (g β) hf
     calc (N : K) * f = N * f * ∑ β, c β * h β := by rw [hsum, mul_one]
@@ -178,16 +178,16 @@ theorem specialization_bound_of_valuation_cover : ValuativeSpecializationBound :
         rw [Finset.mul_sum]
         exact Finset.sum_congr rfl fun β _ => by ring
       _ = _ := by simp only [hhf]
-  have hAux : (N : F) * z.val f = ∑ β, z.val ((N : K) * c β) * z.val (g β) := by
+  have hNValF : (N : F) * z.val f = ∑ β, z.val ((N : K) * c β) * z.val (g β) := by
     rw [← val_nat_cast6 z N, ← mem_and_val_mul z (natCast_mem _ N) hfA, hK,
       val_sum_of_mem6 z _ _ fun β => mul_mem (hM β F z w hhMem hw1).1 (hgA β)]
     exact Finset.sum_congr rfl fun β _ => mem_and_val_mul z (hM β F z w hhMem hw1).1 (hgA β)
-  calc w N * w (z.val f) = w (∑ β, z.val ((N : K) * c β) * z.val (g β)) := by rw [← map_mul, hAux]
+  calc w N * w (z.val f) = w (∑ β, z.val ((N : K) * c β) * z.val (g β)) := by rw [← map_mul, hNValF]
     _ ≤ ∑ β, w (z.val ((N : K) * c β)) * w (z.val (g β)) := by
       refine (w.sum_le _ _).trans (le_of_eq ?_)
       simp only [map_mul]
     _ ≤ ∑ β, (M β : ℝ) * S := Finset.sum_le_sum fun β _ =>
-      mul_le_mul (hM β F z w hhMem hw1).2 (hFix β) (w.nonneg _) (Nat.cast_nonneg _)
+      mul_le_mul (hM β F z w hhMem hw1).2 (hgLeS β) (w.nonneg _) (Nat.cast_nonneg _)
     _ = ((∑ β, M β : ℕ) : ℝ) * S := by rw [← Finset.sum_mul]; push_cast; rfl
     _ ≤ _ := mul_le_mul_of_nonneg_right hC' hS
 

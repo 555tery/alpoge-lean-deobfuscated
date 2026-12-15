@@ -17,9 +17,13 @@ public import P.Vojta.S.SpecializationHeightBoundReductions
 namespace ArithmeticCore.V.importedCharts
 
 theorem height_to_pair_bound_step : HeightToPairBoundStep :=
-  (height_consequences_of_chart_bounds exists_period_representation local_bounds_from_chart_cover height_bound_from_local_estimates trunc_count_properties form_estimates_of_cover_and_count height_steps_of_count_and_forms).1
+  (height_consequences_of_chart_bounds exists_period_representation local_bounds_from_chart_cover
+      height_bound_from_local_estimates trunc_count_properties form_estimates_of_cover_and_count
+      height_steps_of_count_and_forms).1
 
 theorem additive_error_to_sharp_bound : AdditiveErrorToSharpBound :=
-  (height_consequences_of_chart_bounds exists_period_representation local_bounds_from_chart_cover height_bound_from_local_estimates trunc_count_properties form_estimates_of_cover_and_count height_steps_of_count_and_forms).2
+  (height_consequences_of_chart_bounds exists_period_representation local_bounds_from_chart_cover
+      height_bound_from_local_estimates trunc_count_properties form_estimates_of_cover_and_count
+      height_steps_of_count_and_forms).2
 
 end ArithmeticCore.V.importedCharts

@@ -85,9 +85,9 @@ theorem reduction_main (A : AbelianVariety3 F) : ∃ (g : ℕ) (e : OpenPartialH
       refine h4 (hMulLeftLe hS f ?_ ▸ Ideal.zero_mem _)
       filter_upwards [(continuous_affine_point_map θ).continuousAt.preimage_mem_nhds (ho ▸ range_pow_mem_nhds_one hc hN)] with w hw
       obtain ⟨Q, hQ⟩ := hw
-      by_contra h6
+      by_contra hAnalytic48
       exact h5 (PrimeSpectrum.comap w.toRingHom (IsLocalRing.closedPoint ℂ))
-        (fun h => (IsLocalRing.mem_maximalIdeal _).1 h (Ne.isUnit h6))
+        (fun h => (IsLocalRing.mem_maximalIdeal _).1 h (Ne.isUnit hAnalytic48))
         ⟨hasCompatibleGaloisLift Q (IsLocalRing.closedPoint ℂ),
           congrArg (fun P => hasCompatibleGaloisLift P (IsLocalRing.closedPoint ℂ)) ((hφ Q).trans hQ)⟩⟩
     obtain ⟨Q, hQ⟩ := exists_complex_point_lift φ.left (hasCompatibleGaloisLift P)

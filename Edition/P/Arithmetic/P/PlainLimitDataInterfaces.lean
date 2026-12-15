@@ -10,7 +10,7 @@ import P.Arithmetic.S.ScaleApproximationSetup
 open Filter Topology
 open scoped NNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.E.ScaleApproximation
+namespace ArithmeticCore.E.scaleParams
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly MetricCone
 
 structure Setup2 {A : ArithmeticModel} (d : DegreeTheory A) (n : ℕ) where
@@ -20,10 +20,10 @@ structure Setup2 {A : ArithmeticModel} (d : DegreeTheory A) (n : ℕ) where
   J : ℝ
   t : ℝ
   hA : d.DegreeEstimates c₀
-  hGrowth3 : ContainsSpecialLinear2 n b C c₀ J t
+  special_linear : ContainsSpecialLinear2 n b C c₀ J t
   ζ : ∀ P : Nat.Primes, PrimePowerCombination (p := P) (A.res P) n
   ζ' : ∀ P : Nat.Primes, PrimePowerCombination (p := P) (A.res P) n
-  hValid4 : ScaleHypotheses d b C J t (geometricGrid (1 / 2) (etaOfScale t) (t ^ b)) ζ
+  hScheme2 : ScaleHypotheses d b C J t (geometricGrid (1 / 2) (etaOfScale t) (t ^ b)) ζ
   frameApproximation : ∀ P : Nat.Primes, J ^ 10 ≤ (P : ℕ) → (P : ℕ) ≤ 2 * J ^ 10 →
     CoordinateModels.FrameApproximation.FrameApproximationData (etaOfScale t) (geometricGrid (1 / 2) (etaOfScale t) (t ^ b)) (ceilLogPow b t) (ζ' P) (ζ P)
 
@@ -79,4 +79,4 @@ def FrobeniusDataOfPrescribedSizes : Prop := ∀ {A : ArithmeticModel} {d : Degr
 
 def FrobeniusDataOfScaleEstimates : Prop := primeIntervalSelection → SingleCoordReductionApproximation → InterlacingAndCoordinateGramBounds → PrimeIntervalZetaLaws → AckermannAndIntervalFirstMomentBounds → FrobeniusDataOfPrescribedSizes
 
-end ArithmeticCore.E.ScaleApproximation
+end ArithmeticCore.E.scaleParams

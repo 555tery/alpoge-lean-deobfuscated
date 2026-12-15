@@ -145,7 +145,8 @@ private theorem exists_ultrafilter_point_hom (S : ProductCompatibility) {I : Typ
       funext fun l => hs _
     rw [e] at h1
     have h2 := hHas4 (fun i => S.act2 σ (t i)) (fun i l => σ ((t i).1.rep l)) (Filter.Eventually.of_forall fun i =>
-      importedLogForms.importedGroupLaw.map_has_coords S.G S.homogeneous (σ : S.E →ₐ[S.k] S.E) (importedLogForms.RationalPoint2.has_rep (t i)))
+      importedLogForms.importedGroupLaw.map_has_coords S.G S.homogeneous (σ : S.E →ₐ[S.k] S.E)
+          (importedLogForms.RationalPoint2.has_rep (t i)))
     exact importedLogForms.RationalPoint2.Has2.ext h1 h2
 
 private def germRingEquiv {E I : Type} [Field E] (l : Filter I) (σ : E ≃+* E) : l.Germ E ≃+* l.Germ E where

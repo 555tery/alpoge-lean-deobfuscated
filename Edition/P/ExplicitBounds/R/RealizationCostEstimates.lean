@@ -44,9 +44,11 @@ theorem AlmostSuperadditive.cost_tagged_atom_le (L : AlmostSuperadditive T s m d
   have hw1 : (1 : ℝ) ≤ w := by exact_mod_cast (show 1 ≤ w by nlinarith)
   set M : LatticeExpression (StageAtom T) := G.InfiniteDepthScaling.M T.dep s
   set O : LatticeExpression (StageAtom T) := G.InfiniteDepthScaling.CoordPolynomial T.dep s
-  set Y : LatticeExpression (StageAtom T) := .atom (G.InfiniteDepthScaling.controlled_approx_of_same_point T.dep s ((r.z, true) : TaggedVertex T) {f.ϖ}
+  set Y : LatticeExpression (StageAtom T) := .atom (G.InfiniteDepthScaling.controlled_approx_of_same_point T.dep s ((r.z,
+      true) : TaggedVertex T) {f.ϖ}
       r.θ)
-  set Y' : LatticeExpression (StageAtom T) := .atom (G.InfiniteDepthScaling.controlled_approx_of_same_point T.dep s (0 : TaggedVertex T) {f.ϖ} (f.g +
+  set Y' : LatticeExpression (StageAtom T) := .atom (G.InfiniteDepthScaling.controlled_approx_of_same_point T.dep s (0 :
+      TaggedVertex T) {f.ϖ} (f.g +
       r.θ))
   have hValidY : ((M ⊓ Y) ⊔ O).everyAtom
       (fun a => StageAtom.IsBounded2 T m a ∧ StageAtom.matchesSlot T (some r.z) a) :=

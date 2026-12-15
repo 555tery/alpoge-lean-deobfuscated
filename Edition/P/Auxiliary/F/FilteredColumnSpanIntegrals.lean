@@ -75,7 +75,8 @@ theorem columnSpanProfile_fromCols_one (hm : M.mass2 = 1) (v : Matrix ρ κ ℤ)
       if b ≤ φ then (Fintype.card ρ : ℝ) else columnSpanProfile v (fun i => y (.inl i)) β b := by
   simp only [columnSpanProfile, columnSpan_fromCols2, hy, Sum.elim_inl, Sum.elim_inr, Filtration2.zero_step, sub_nonpos]
   split_ifs
-  · rw [show columnSpan (1 : Matrix ρ ρ ℤ) (fun _ => ⊤) = ⊤ from columnSpan_top_of_has_basis_columns fun j => ⟨j, fun _ => Matrix.one_apply⟩,
+  · rw [show columnSpan (1 : Matrix ρ ρ ℤ) (fun _ => ⊤) = ⊤ from columnSpan_top_of_has_basis_columns fun j =>
+      ⟨j, fun _ => Matrix.one_apply⟩,
       sup_top_eq, FiniteRankModel.dim_top, hm, mul_one]
   · rw [show columnSpan (1 : Matrix ρ ρ ℤ) (fun _ => ⊥) = ⊥ from columnSpan_bot _, sup_bot_eq]
 

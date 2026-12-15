@@ -109,7 +109,8 @@ theorem invariant_forms_of_growth_and_divisibility : InvariantFormsOfGrowthAndDi
     fin_cases v
     · exact ⟨δ, hB, hA, h1, h2⟩
     · exact ⟨δ, (isHomogeneous_bind_linear hB swap_vars_homogeneous).neg, isHomogeneous_bind_linear hA swap_vars_homogeneous, h1, h2⟩
-    · exact ⟨δ, (isHomogeneous_bind_linear hB swap_sub_vars_homogeneous).neg, isHomogeneous_bind_linear hHerm swap_sub_vars_homogeneous, h1, h2⟩
+    · exact ⟨δ, (isHomogeneous_bind_linear hB swap_sub_vars_homogeneous).neg,
+        isHomogeneous_bind_linear hHerm swap_sub_vars_homogeneous, h1, h2⟩
   · intro S _ _ a b i v
     fin_cases v
     · rfl

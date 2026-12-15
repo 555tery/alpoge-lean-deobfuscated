@@ -142,13 +142,13 @@ theorem witt_weight_transfer_of_universal : labelFamilyEffectiveStep := by
   have form := hom γ Φ B s 𝓜 I hI p c hc 𝒜 g₁ ρ M hM l (2 ^ l) (27 * g₁ * s ^ 2 * (4 * C))
     (4 * (2 ^ l * s * (l + 4 * C) + 4 * C)) Q κ
   obtain ⟨hA, ⟨he, hε, hN⟩ | ⟨he, hε, hN⟩ | ⟨hε, hN⟩⟩ := hκ
-  · obtain ⟨R, hRAux, hF⟩ := form (by rw [he, hε, hN, zero_mul]; exact (hQ κ.frame).1)
-    exact ⟨R, mem_weight_at_most_mono6 hRAux hR, hF⟩
+  · obtain ⟨R, hRSpec19, hF⟩ := form (by rw [he, hε, hN, zero_mul]; exact (hQ κ.frame).1)
+    exact ⟨R, mem_weight_at_most_mono6 hRSpec19 hR, hF⟩
   · obtain ⟨i, hi⟩ := Function.ne_iff.1 he
     have hpi : ¬ (p : ℤ) ∣ κ.e i := not_dvd_of_natAbs_lt hi (lt_of_le_of_lt (hA i) hAMem)
-    obtain ⟨R, hRAux, hF⟩ := form (by rw [hε, hN]; exact (hQ κ.frame).2.1 κ.e ⟨i, hpi⟩)
-    exact ⟨R, mem_weight_at_most_mono6 hRAux hR, hF⟩
-  · obtain ⟨R, hRAux, hF⟩ := form (by rw [hε, hN]; exact (hQ κ.frame).2.2 κ.e)
-    exact ⟨R, mem_weight_at_most_mono6 hRAux hR, hF⟩
+    obtain ⟨R, hRSpec19, hF⟩ := form (by rw [hε, hN]; exact (hQ κ.frame).2.1 κ.e ⟨i, hpi⟩)
+    exact ⟨R, mem_weight_at_most_mono6 hRSpec19 hR, hF⟩
+  · obtain ⟨R, hRSpec19, hF⟩ := form (by rw [hε, hN]; exact (hQ κ.frame).2.2 κ.e)
+    exact ⟨R, mem_weight_at_most_mono6 hRSpec19 hR, hF⟩
 
 end ArithmeticCore.V.Vojta.TransferCertificate

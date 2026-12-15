@@ -36,11 +36,13 @@ theorem mul_inv_diagonalTorus_entries (i : Fin 2) :
   simp [diagonalTorus, mul_comm]
 end Entries
 
-theorem finiteVanishingProduct_eq_nodePoly_sq : finiteVanishingProduct n Finset.univ (fun v => (b v : OnePoint K)) = nodePoly b n * nodePoly b n := by
+theorem finiteVanishingProduct_eq_nodePoly_sq : finiteVanishingProduct n Finset.univ (fun v => (b v : OnePoint K)) =
+    nodePoly b n * nodePoly b n := by
   rw [finiteVanishingProduct, nodePoly, ← Finset.prod_mul_distrib]
   exact Finset.prod_congr rfl fun v _ => by simp [two_mul, pow_add]
 
-theorem node_pow_dvd_of_jets {D : ℕ} {x y : K[X]} (h : SatisfiesJetConstraints n Finset.univ (fun v => (b v : OnePoint K)) l D x y) (v : Fin k) :
+theorem node_pow_dvd_of_jets {D : ℕ} {x y : K[X]} (h : SatisfiesJetConstraints n Finset.univ (fun v =>
+    (b v : OnePoint K)) l D x y) (v : Fin k) :
     (X - C (b v)) ^ (2 * n v) ∣ C ((weylOrUnipotent (l v))⁻¹ 1 0) * x + C ((weylOrUnipotent (l v))⁻¹ 1 1) * y := by
   have hd : (X - C (b v)) ^ (2 * n v) ∣ targetPolynomial (l v) x y := by
     rcases eq_or_ne (targetPolynomial (l v) x y) 0 with h₀ | h₀
@@ -59,13 +61,15 @@ theorem node_pow_dvd_of_jets {D : ℕ} {x y : K[X]} (h : SatisfiesJetConstraints
 
 theorem matrixRegularAt_node_of_jets (hb : Function.Injective b) (g : SpecialLinearGroup (Fin 2) (RatFunc K)) {D : Fin 2 → ℕ}
     {x y : Fin 2 → K[X]} (h : ∀ j, SatisfiesJetConstraints n Finset.univ (fun v => (b v : OnePoint K)) l (D j) (x j) (y j))
-    (h₀ : ∀ j, g 0 j = right_base_of_compatible_forms (x j) / right_base_of_compatible_forms (nodePoly b n)) (h₁ : ∀ j, g 1 j = right_base_of_compatible_forms (y j) / right_base_of_compatible_forms (nodePoly b n)) (v : Fin k) :
+    (h₀ : ∀ j, g 0 j = right_base_of_compatible_forms (x j) / right_base_of_compatible_forms (nodePoly b n)) (h₁ : ∀ j,
+        g 1 j = right_base_of_compatible_forms (y j) / right_base_of_compatible_forms (nodePoly b n)) (v : Fin k) :
     matrixRegularAt (b v : OnePoint K) ((constantLift (weylOrUnipotent (l v)) * diagonalTorus (xSubCPowUnit (b v) (n v)))⁻¹ * g) := by
   obtain ⟨q, hq, e⟩ := nodePoly_factor_at n hb v
   have hu := pow_ne_zero (n v) (xSubC_ne_zero (b v))
   have hq₀ : right_base_of_compatible_forms q ≠ 0 := algebraMap_ne_zero2 (by rintro rfl; simp at hq)
   have row (i j) : ((constantLift (weylOrUnipotent (l v)))⁻¹ * g) i j =
-      right_base_of_compatible_forms (C ((weylOrUnipotent (l v))⁻¹ i 0) * x j + C ((weylOrUnipotent (l v))⁻¹ i 1) * y j) / (wittVariables (b v) ^ n v * right_base_of_compatible_forms q) := by
+      right_base_of_compatible_forms (C ((weylOrUnipotent (l v))⁻¹ i 0) * x j + C ((weylOrUnipotent (l v))⁻¹ i 1) *
+          y j) / (wittVariables (b v) ^ n v * right_base_of_compatible_forms q) := by
     rw [← map_inv, sl2_mul_apply, h₀, h₁, e]
     simp only [map_add, map_mul, map_pow, algebraMap_X_sub_C, RatFunc.algebraMap_C, add_div, mul_div_assoc]
     rfl
@@ -74,7 +78,8 @@ theorem matrixRegularAt_node_of_jets (hb : Function.Injective b) (g : SpecialLin
   · rw [(inv_diagonalTorus_mul_entries _ _ j).1, row, xSubCPowUnit, Units.val_mk0, ← mul_div_assoc, mul_div_mul_left _ _ hu]
     exact div_mem_regularSubalgebra _ hq
   · obtain ⟨p, hp⟩ := node_pow_dvd_of_jets (h j) v
-    rw [(inv_diagonalTorus_mul_entries _ _ j).2, row, hp, xSubCPowUnit, Units.val_inv_eq_inv_val, Units.val_mk0, map_mul, map_pow, algebraMap_X_sub_C]
+    rw [(inv_diagonalTorus_mul_entries _ _ j).2, row, hp, xSubCPowUnit, Units.val_inv_eq_inv_val, Units.val_mk0,
+        map_mul, map_pow, algebraMap_X_sub_C]
     convert div_mem_regularSubalgebra p hq using 1
     field_simp
     ring
@@ -83,10 +88,15 @@ theorem exists_affineCompatible_of_jets (hb : Function.Injective b) {G : ℕ} {x
     (h : SatisfiesJetConstraints n Finset.univ (fun v => (b v : OnePoint K)) l (∑ v, n v - G) x y)
     (h' : SatisfiesJetConstraints n Finset.univ (fun v => (b v : OnePoint K)) l (∑ v, n v + G) x' y')
     (hd : x * y' - y * x' = finiteVanishingProduct n Finset.univ fun v => (b v : OnePoint K)) :
-    ∃ g, AffineCompatible b (fun v => weylOrUnipotent (l v)) n G g ∧ g 0 0 = right_base_of_compatible_forms x / right_base_of_compatible_forms (nodePoly b n) ∧ g 1 0 = right_base_of_compatible_forms y / right_base_of_compatible_forms (nodePoly b n) := by
+    ∃ g, AffineCompatible b (fun v => weylOrUnipotent (l v)) n G g ∧ g 0 0 = right_base_of_compatible_forms x /
+        right_base_of_compatible_forms (nodePoly b n) ∧ g 1 0 = right_base_of_compatible_forms y /
+        right_base_of_compatible_forms (nodePoly b n) := by
   have hQ := algebraMap_ne_zero2 (nodePoly_ne_zero b n)
   let g : SpecialLinearGroup (Fin 2) (RatFunc K) :=
-    ⟨!![right_base_of_compatible_forms x / right_base_of_compatible_forms (nodePoly b n), right_base_of_compatible_forms x' / right_base_of_compatible_forms (nodePoly b n); right_base_of_compatible_forms y / right_base_of_compatible_forms (nodePoly b n), right_base_of_compatible_forms y' / right_base_of_compatible_forms (nodePoly b n)], by
+    ⟨!![right_base_of_compatible_forms x / right_base_of_compatible_forms (nodePoly b n),
+        right_base_of_compatible_forms x' / right_base_of_compatible_forms (nodePoly b n); right_base_of_compatible_forms y /
+        right_base_of_compatible_forms (nodePoly b n), right_base_of_compatible_forms y' /
+        right_base_of_compatible_forms (nodePoly b n)], by
       have := congrArg right_base_of_compatible_forms hd
       rw [finiteVanishingProduct_eq_nodePoly_sq, map_sub, map_mul, map_mul, map_mul] at this
       rw [det_fin_two_of]

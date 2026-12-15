@@ -60,7 +60,7 @@ def AuxPolynomialModPStatement : Prop :=
 
 def EmbeddingProductNonvanishingStatement : Prop :=
   ∀ (a N d k p : ℕ) [Fact p.Prime] {R : Type} [CommRing R] (σ : Fin d → (R →+* WittVector p (PrimeFieldClosure p)))
-    (G : (MvPolynomial (Fin 2) R)[X]) (m0 : R) (z : Fin 5 → R) (tauExt : ℝ), 0 ≤ tauExt → 2 * d * hCompat8 a N ≤ k →
+    (G : (MvPolynomial (Fin 2) R)[X]) (m0 : R) (z : Fin 5 → R) (epsilon6 : ℝ), 0 ≤ epsilon6 → 2 * d * hCompat8 a N ≤ k →
     (∀ i, ∃ P : CoordPolynomial (PrimeFieldClosure p) depthTwo, P ∈ weightAtMost p depthTwo (PrimeFieldClosure p) 1 (hCompat8 a N) ∧ P ∈ weightAtMost p depthTwo (PrimeFieldClosure p) (wt a) (degreeBound17 a N) ∧
       P ∈ (Submodule.span (PrimeFieldClosure p) {wittFrobeniusSubstitution p depthTwo (PrimeFieldClosure p) (MvPolynomial.X 0) ^ (degreeBound17 a N + 1)} ⊔
           relationSpace p (PrimeFieldClosure p) 2 (hCompat8 a N) (fun q => MvPolynomial.eval₂ (WittVector.map MvPolynomial.C) (wittVariables p depthTwo (PrimeFieldClosure p))
@@ -70,28 +70,28 @@ def EmbeddingProductNonvanishingStatement : Prop :=
     ∃ TaggedIndex ∈ null (ι := Fin 5 × Fin d) (κ := Fin 2 × Fin d) (φ := Unit) p (PrimeFieldClosure p) 2 k
         (fun q => MvPolynomial.eval₂ ((WittVector.map MvPolynomial.C).comp (σ q.2))
           (fun l => wittVariables p (fun _ : Fin 5 × Fin d => 2) (PrimeFieldClosure p) (l, q.2)) (rho2 G m0 q.1))
-        (fun q => (fun l => tauExt * wt a l) q.1) (fun _ => d * degreeBound17 a N * tauExt)
+        (fun q => (fun l => epsilon6 * wt a l) q.1) (fun _ => d * degreeBound17 a N * epsilon6)
         (fun j _ => (∏ i, wittFrobeniusSubstitution p _ _ (MvPolynomial.X ((fun _ : ℕ => (0 : Fin 5)) j, i))) ^ (fun _ : ℕ => degreeBound17 a N + 1) j) 1,
       ev (PrimeFieldClosure p) (fun _ : Fin 5 × Fin d => 2) (fun q => σ q.2 (z q.1)) TaggedIndex ≠ 0
 
-def HeightBoundStatement (hCompatR2 : ℕ → ℕ → ℕ → ℕ) : Prop :=
+def HeightBoundStatement (coeffBound6 : ℕ → ℕ → ℕ → ℕ) : Prop :=
   ∀ (a N d J₀ Q : ℕ) (F : Type) [Field F] [NumberField F], Module.finrank ℚ F = d →
   ∀ (G : (BinaryPolynomial F)[X]) (α β : F) (lam : BinaryPolynomial F), WeightedCurveData a N G α β lam →
   ∀ s t : F, G.eval₂ (MvPolynomial.eval ![1, t]) s = 0 →
-    ((hCompatR2 a N d * (J₀ + Q + 1) : ℕ) : ℝ) *
+    ((coeffBound6 a N d * (J₀ + Q + 1) : ℕ) : ℝ) *
         (1 + nestedCoeffHeightSum G + StatementData.ht α + StatementData.ht β + multivariateCoeffHeightSum lam + Real.log |(discr F : ℝ)|) < StatementData.ht t →
-    ∃ (J : ℝ) (ParameterInputIndex : (MvPolynomial (Fin 2) (𝓞 F))[X]) (m0 : 𝓞 F) (z : Fin 5 → 𝓞 F) (tauExt : ℝ) (M : ℤ),
-      (J₀ : ℝ) ≤ J ∧ Q * (1 + Real.log |(discr F : ℝ)|) ≤ J ∧ 0 ≤ tauExt ∧
-      (∀ l, Real.log (max 1 (house (z l : F))) ≤ tauExt * wt a l * J ∧ tauExt * wt a l ≤ 1 / 5) ∧
+    ∃ (J : ℝ) (ParameterInputIndex : (MvPolynomial (Fin 2) (𝓞 F))[X]) (m0 : 𝓞 F) (z : Fin 5 → 𝓞 F) (epsilon6 : ℝ) (M : ℤ),
+      (J₀ : ℝ) ≤ J ∧ Q * (1 + Real.log |(discr F : ℝ)|) ≤ J ∧ 0 ≤ epsilon6 ∧
+      (∀ l, Real.log (max 1 (house (z l : F))) ≤ epsilon6 * wt a l * J ∧ epsilon6 * wt a l ≤ 1 / 5) ∧
       (∀ i, (rho2 ParameterInputIndex m0 i).totalDegree ≤ scaledPrimeThreshold a N d ∧
         (∀ m, Q * Real.log (max 1 (house (((rho2 ParameterInputIndex m0 i).coeff m : 𝓞 F) : F))) ≤ J) ∧
         MvPolynomial.eval z (rho2 ParameterInputIndex m0 i) = 0) ∧
       integerLogHeight (Algebra.norm ℤ (z 0)) ≤ J / 5 ∧
-      (d * degreeBound17 a N * tauExt : ℝ) + 1 / scaledPrimeThreshold a N d ≤ (degreeBound17 a N + 1 : ℕ) * (integerLogHeight (Algebra.norm ℤ (z 0)) / J) ∧
+      (d * degreeBound17 a N * epsilon6 : ℝ) + 1 / scaledPrimeThreshold a N d ≤ (degreeBound17 a N + 1 : ℕ) * (integerLogHeight (Algebra.norm ℤ (z 0)) / J) ∧
       M ≠ 0 ∧ integerLogHeight M ≤ scaledPrimeThreshold a N d * J ∧
       ∀ (p : ℕ) [Fact p.Prime] (σ : 𝓞 F →+* WittVector p (PrimeFieldClosure p)), ¬ (p : ℤ) ∣ M → scaledPrimeThreshold a N d < p →
-        ∃ (α' β' : PrimeFieldClosure p) (alpha2 : BinaryPolynomial (PrimeFieldClosure p)), HomogeneousMonicForm a N (ParameterInputIndex.map (MvPolynomial.map σ)) ∧
-          NondegenerateCurveData a N ((ParameterInputIndex.map (MvPolynomial.map σ)).map (MvPolynomial.map wittConstCoeff)) α' β' alpha2 ∧
+        ∃ (α' β' : PrimeFieldClosure p) (bivariatePoly3 : BinaryPolynomial (PrimeFieldClosure p)), HomogeneousMonicForm a N (ParameterInputIndex.map (MvPolynomial.map σ)) ∧
+          NondegenerateCurveData a N ((ParameterInputIndex.map (MvPolynomial.map σ)).map (MvPolynomial.map wittConstCoeff)) α' β' bivariatePoly3 ∧
           MvPolynomial.eval ![0, 1] (normInAdjoinRoot ((ParameterInputIndex.map (MvPolynomial.map σ)).map (MvPolynomial.map wittConstCoeff))
             (derivative ((ParameterInputIndex.map (MvPolynomial.map σ)).map (MvPolynomial.map wittConstCoeff)))) ≠ 0 ∧
           MvPolynomial.eval ![wittConstCoeff (σ (z 0)), wittConstCoeff (σ (z 2))]

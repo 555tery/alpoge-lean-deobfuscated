@@ -176,12 +176,12 @@ theorem specialise_differential_relations : DifferentialRelationSpecialisation :
       ((aeval u (map (algebraMap k E) P) : S) : K₂) = aeval (fun v => (u v : K₂)) P := fun u P => by
     rw [← aeval_map_algebraMap E (fun v => (u v : K₂)) P]
     exact (SpecialisationsClosedUnderSubAdd.aeval_comp_alg_hom4 S.val u _).symm
-  have hRecover : ∀ {oDoublePrime : Fin (r + 1)} (u : Fin (r + 1) → S), ω.InChart2 oDoublePrime (fun l => (u l : K₂)) →
-      ω.InChart2 oDoublePrime (fun l => evalHom6 (u l)) := by
-    intro oDoublePrime u hu
+  have hRecover : ∀ {chartIdx : Fin (r + 1)} (u : Fin (r + 1) → S), ω.InChart2 chartIdx (fun l => (u l : K₂)) →
+      ω.InChart2 chartIdx (fun l => evalHom6 (u l)) := by
+    intro chartIdx u hu
     refine ⟨hu.1, ?_, fun j => ?_⟩
-    · show evalHom6 (u oDoublePrime) = 1
-      rw [show u oDoublePrime = 1 from Subtype.ext hu.2.1, map_one]
+    · show evalHom6 (u chartIdx) = 1
+      rw [show u chartIdx = 1 from Subtype.ext hu.2.1, map_one]
     · rw [← tr, show aeval u (map (algebraMap k E) (ρ j)) = 0 from
         Subtype.ext ((exists_nonzero_coeff u (ρ j)).trans (hu.2.2 j)), map_zero]
   have hxc : ω.InChart2 pt0 x := by
@@ -189,7 +189,7 @@ theorem specialise_differential_relations : DifferentialRelationSpecialisation :
     rwa [show (fun l => evalHom6 (zetaS l)) = x from funext hEvalZeta] at h
   have hbc : ω.InChart2 o (fun l => evalHom6 (betaS l)) := hRecover betaS hBetaTwo
   have hChartAux : ω.InChart2 o' (fun l => evalHom6 (evalPoint2 l)) := hRecover evalPoint2 hInChart
-  have hint : ∀ {oDoublePrime : Fin (r + 1)} {v : Fin (r + 1) → L}, ω.InChart2 oDoublePrime v → Interior2 ω.Λ v :=
+  have hint : ∀ {chartIdx : Fin (r + 1)} {v : Fin (r + 1) → L}, ω.InChart2 chartIdx v → Interior2 ω.Λ v :=
     fun h => ⟨_, h.1, by rw [h.2.1]; exact one_ne_zero⟩
   obtain ⟨projectiveNumerator, hpx⟩ := importedLogForms.RationalPoint2.exists_point_of_equations (ω := ω) hρ hxc.2.2 (hint hxc)
   obtain ⟨pb, hpb⟩ := importedLogForms.RationalPoint2.exists_point_of_equations (ω := ω) hρ hbc.2.2 (hint hbc)

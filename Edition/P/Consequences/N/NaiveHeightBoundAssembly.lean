@@ -27,18 +27,18 @@ private lemma linear_bound_rearrange {n X T a D : ℝ} (hn : 0 ≤ n) (ha : 0 �
   have hmul := mul_le_mul_of_nonneg_left h hk.le
   have l1 : (36 * n + 41) / (6 * (n + 1)) * (6 * (n + 1) / (36 * n + 41) * X) = X := by
     field_simp
-  have routing_lower_bound : (36 * n + 41) / (6 * (n + 1)) *
+  have hExpandEq : (36 * n + 41) / (6 * (n + 1)) *
       ((36 * n + 42) / (36 * n + 41) * (T + 8) + a * (1 + D)) =
         (6 + 1 / (n + 1)) * (T + 8) + (36 * n + 41) / (6 * (n + 1)) * (a * (1 + D)) := by
     field_simp; ring
-  rw [l1, routing_lower_bound] at hmul
-  have hPowSevenEq : (36 * n + 41) / (6 * (n + 1)) ≤ 7 := by
+  rw [l1, hExpandEq] at hmul
+  have hRatioLe : (36 * n + 41) / (6 * (n + 1)) ≤ 7 := by
     rw [div_le_iff₀ (by positivity)]; linarith
   have hp : 0 ≤ a * (1 + D) := by positivity
   have hRatioLeSevenMul : (36 * n + 41) / (6 * (n + 1)) * (a * (1 + D)) ≤ 7 * (a * (1 + D)) :=
-    mul_le_mul_of_nonneg_right hPowSevenEq hp
+    mul_le_mul_of_nonneg_right hRatioLe hp
   have hδ : 1 / (n + 1) ≤ 1 := by rw [div_le_one hm]; linarith
-  have hAuxBound : (6 + 1 / (n + 1)) * (T + 8) = (6 + 1 / (n + 1)) * T + 8 * (6 + 1 / (n + 1)) := by
+  have hDistrib : (6 + 1 / (n + 1)) * (T + 8) = (6 + 1 / (n + 1)) * T + 8 * (6 + 1 / (n + 1)) := by
     ring
   linarith
 
@@ -57,7 +57,7 @@ private lemma log_1728_le : log (1728 : ℝ) ≤ 28 := by
   linarith
 
 theorem naive_height_bound_of_hypotheses : SecondarySharpOfUniformInputs := by
-  intro hApprox hCount4 hSumSpec3 hEstimateAux8 A hA
+  intro hFirstHyp hSecondHyp hThirdHyp hEstimateAux8 A hA
   have key : ∀ (d m : ℕ) (F : Type) [Field F] [NumberField F], finrank ℚ F = d →
       ∀ W : WeierstrassCurve F, W.Δ ≠ 0 →
         max (logMinDisc2 W) (ht (jInv2 W) - log 1728) ≤
@@ -68,9 +68,9 @@ theorem naive_height_bound_of_hypotheses : SecondarySharpOfUniformInputs := by
       simp only [szpiroIndex2]; push_cast; ring
     have hm : (0 : ℝ) ≤ m := Nat.cast_nonneg m
     have hε0 : (0 : ℝ) < 1 / ((szpiroIndex2 m : ℝ) + 1) := by rw [hidx]; positivity
-    have hLeOne : 1 / ((szpiroIndex2 m : ℝ) + 1) < 1 / 5 := by
+    have hInvLtFifth : 1 / ((szpiroIndex2 m : ℝ) + 1) < 1 / 5 := by
       rw [hidx, div_lt_div_iff₀ (by positivity) (by norm_num)]; linarith
-    have h := hApprox d _ _ hε0 hLeOne (hA d (szpiroIndex2 m)) hCount4 hSumSpec3 hEstimateAux8 F hd W hΔ
+    have h := hFirstHyp d _ _ hε0 hInvLtFifth (hA d (szpiroIndex2 m)) hSecondHyp hThirdHyp hEstimateAux8 F hd W hΔ
     rw [hidx] at h
     exact linear_bound_rearrange hm (Nat.cast_nonneg _) (log_abs_discr_nonneg11 F) h
   have hfin : ∀ (d m : ℕ) (F : Type) [Field F] [NumberField F], finrank ℚ F = d →
@@ -89,7 +89,7 @@ theorem naive_height_bound_of_hypotheses : SecondarySharpOfUniformInputs := by
           84 * log |(discr F : ℝ)| := by ring
     rw [e]
     linarith
-  have hlog : 0 ≤ log (1728 : ℝ) := Real.log_nonneg (by norm_num)
+  have hLog1728Nonneg : 0 ≤ log (1728 : ℝ) := Real.log_nonneg (by norm_num)
   refine ⟨fun d m F _ _ hd W hΔ => ?_, fun d m F _ _ hd W hΔ => ?_⟩
   · have := hfin d m F hd W hΔ
     have := le_max_left (logMinDisc2 W) (ht (jInv2 W) - log 1728)

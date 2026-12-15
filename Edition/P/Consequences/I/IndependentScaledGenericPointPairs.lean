@@ -44,7 +44,8 @@ theorem exists_independent_scaled_pair {K₀ : Type} [Field K₀] [Algebra S.k K
     convert h2 using 1
     funext v
     rcases v with (t | u) | (t | u) <;> rfl
-  have hSqrtBound3 : hNearlyUniform ≠ 0 := fun h => X_ne_zero (R := S.E) () (IsFractionRing.injective _ updatedFamily2 (h.trans (map_zero _).symm))
+  have hSqrtBound3 : hNearlyUniform ≠ 0 := fun h => X_ne_zero (R := S.E) () (IsFractionRing.injective _ updatedFamily2
+      (h.trans (map_zero _).symm))
   have thetaLevel : ∀ (f : K₀ →ₐ[S.E] K₂) (c : K₂), c ≠ 0 → ∀ (o : Fin (S.r + 1)), ζ o ≠ 0 →
       ∀ j, aeval (fun l => c * (f (ζ l) / f (ζ o))) (S.ρ j) = 0 := by
     intro f c hc o ho j

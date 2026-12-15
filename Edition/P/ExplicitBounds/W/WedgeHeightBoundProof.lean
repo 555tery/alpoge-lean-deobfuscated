@@ -138,7 +138,8 @@ theorem wedge_height_bound_assembly : GapBoundFromIngredients := by
   set sumLogLam := ∑ i, Real.log (lam i) with hSumIdentity2
   have hMk := hM n R d K hd L h₁ hL hh₁ T fI fF hFApplied a b x lam hAntitone7
   rw [Real.log_prod (s := Finset.univ) (f := lam) (fun i _ => (hLamPos i).ne')] at hMk
-  have hSumLogBound : (d : ℝ) * sumLogLam + logVolume (LocalFormMatrices.ofLinearForms L T fI fF) a b ≤ C₃ n R d * heightDiscriminantBound K h₁ :=
+  have hSumLogBound : (d : ℝ) * sumLogLam + logVolume (LocalFormMatrices.ofLinearForms L T fI fF) a b ≤
+      C₃ n R d * heightDiscriminantBound K h₁ :=
     (abs_le.mp hMk).2
   have hSumLogLamLe : sumLogLam ≤ R * h + S₀ + C₃ n R d * heightDiscriminantBound K h₁ := by
     have h2 : (C₃ n R d : ℝ) * heightDiscriminantBound K h₁ ≤ d * (C₃ n R d * heightDiscriminantBound K h₁) :=
@@ -168,7 +169,8 @@ theorem wedge_height_bound_assembly : GapBoundFromIngredients := by
     fun c i => ⟨y c i, hyIntegral c i⟩
   have hLIntegral : ∀ r j, IsIntegral ℤ (L r j) := fun r j => (hL r j).1
   have hDetInfNeZero : ∀ w, (selectedRowsMatrix L (fI w)).det ≠ 0 := fun w => det_ne_zero_of_independent_rows (hFApplied.1 w)
-  have hDetNeZero : ∀ v ∈ T, (selectedRowsMatrix L (fF v)).det ≠ 0 := fun v hWitness => det_ne_zero_of_independent_rows (hFApplied.2 v hWitness)
+  have hDetNeZero : ∀ v ∈ T, (selectedRowsMatrix L (fF v)).det ≠ 0 := fun v hWitness =>
+      det_ne_zero_of_independent_rows (hFApplied.2 v hWitness)
   let tailSet : Finset (Fin n) :=
     Finset.univ.image fun a : Fin (n - k) => (⟨k + a.val, by have := a.isLt; omega⟩ : Fin n)
   let cond : InfinitePlace K → Fin (n.choose (n - k)) → Prop := fun w I =>
@@ -416,7 +418,8 @@ theorem wedge_height_bound_assembly : GapBoundFromIngredients := by
   have hDiffEq : logVolume (LocalFormMatrices.ofLinearForms L T fI fF) a b = (∑ w, (w.mult : ℝ) * ∑ r, b w r) -
       ∑ v ∈ T, ∑ i, (a v i : ℝ) * Real.log (placeNorm2 v) := rfl
   have hChooseTermLe : (n.choose (n - k) : ℝ) * (Real.log ((n - k).factorial) +
-      ((n - k : ℕ) : ℝ) * (cExp n R d * heightDiscriminantBound K h₁)) ≤ n.factorial * (1 + cExp n R d * heightDiscriminantBound K h₁) := by
+      ((n - k : ℕ) : ℝ) * (cExp n R d * heightDiscriminantBound K h₁)) ≤ n.factorial * (1 + cExp n R d *
+          heightDiscriminantBound K h₁) := by
     have e1 : (n.choose (n - k) * (n - k).factorial : ℝ) ≤ n.factorial := by
       exact_mod_cast choose_mul_factorial_le (Nat.sub_le n k)
     have e2 : Real.log ((n - k).factorial) ≤ (n - k).factorial := by
@@ -454,7 +457,8 @@ theorem wedge_height_bound_assembly : GapBoundFromIngredients := by
       have hScaleSumLe : 1 + cExp n R d * heightDiscriminantBound K h₁ + C₃ n R d * heightDiscriminantBound K h₁ ≤
           ((C₃ n R d : ℝ) + cExp n R d + 1) * X := by
         linarith [mul_le_mul_of_nonneg_left hScaleLeX hcExpNonneg, mul_le_mul_of_nonneg_left hScaleLeX hC3Nonneg]
-      have hdFactSumLe : (d : ℝ) * (n.factorial * (1 + cExp n R d * heightDiscriminantBound K h₁ + C₃ n R d * heightDiscriminantBound K h₁)) ≤
+      have hdFactSumLe : (d : ℝ) * (n.factorial * (1 + cExp n R d * heightDiscriminantBound K h₁ + C₃ n R d *
+          heightDiscriminantBound K h₁)) ≤
           d * (n.factorial * (((C₃ n R d : ℝ) + cExp n R d + 1) * X)) :=
         mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hScaleSumLe (by positivity)) hdNonneg
       linarith

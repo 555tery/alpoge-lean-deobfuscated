@@ -11,7 +11,8 @@ noncomputable section
 namespace ArithmeticCore.GaussNorm
 open Classical ArithmeticCore.ValuationComplexes
 
-theorem le_iff_dim_lt_or_eq_and_order_ge2 {x y : Γ} (hx : x ≠ 0) (hy : y ≠ 0) : x ≤ y ↔ size2 x < size2 y ∨ size2 x = size2 y ∧ secondaryOrder y ≤ secondaryOrder x := by
+theorem le_iff_dim_lt_or_eq_and_order_ge2 {x y : Γ} (hx : x ≠ 0) (hy : y ≠ 0) : x ≤ y ↔ size2 x < size2 y ∨
+    size2 x = size2 y ∧ secondaryOrder y ≤ secondaryOrder x := by
   lift x to Multiplicative (ℝ ×ₗ ℤ) using hx
   lift y to Multiplicative (ℝ ×ₗ ℤ) using hy
   rw [WithZero.coe_le_coe, ← Multiplicative.toAdd_le, Prod.Lex.le_iff]
@@ -20,7 +21,8 @@ theorem le_iff_dim_lt_or_eq_and_order_ge2 {x y : Γ} (hx : x ≠ 0) (hy : y ≠ 
 variable {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F} (S : DirectionalValuationSystem 2 K F D)
 local notation "ι" => algebraMap K F
 
-theorem base_indicator_le_of_direction_le2 {g h : F} (d : S.Dir) (a : S.w d g ≤ S.w d h) : S.projectedUnitValuation g ≤ S.projectedUnitValuation h := by
+theorem base_indicator_le_of_direction_le2 {g h : F} (d : S.Dir) (a : S.w d g ≤ S.w d h) : S.projectedUnitValuation g ≤
+    S.projectedUnitValuation h := by
   rcases eq_or_ne g 0 with rfl | hg
   · simp
   have hh : h ≠ 0 := by rintro rfl; simp [hg] at a
@@ -32,35 +34,44 @@ theorem dir_lt_of_base_lt2 {g h : F} (d : S.Dir) (a : S.projectedUnitValuation g
   lt_of_not_ge fun b => a.not_ge (base_indicator_le_of_direction_le2 S d b)
 theorem dir_lt_one_of_base_lt_one {g : F} (d : S.Dir) (a : S.projectedUnitValuation g < 1) : S.w d g < 1 := by
   simpa using dir_lt_of_base_lt2 S (h := 1) d (by simpa using a)
-theorem dir_le_const_iff_order_nonneg {g : F} {c : K} (d : S.Dir) (hg : g ≠ 0) (a : S.projectedUnitValuation g = S.projectedUnitValuation (ι c)) :
+theorem dir_le_const_iff_order_nonneg {g : F} {c : K} (d : S.Dir) (hg : g ≠ 0) (a : S.projectedUnitValuation g =
+    S.projectedUnitValuation (ι c)) :
     S.w d g ≤ S.w d (ι c) ↔ 0 ≤ secondaryOrder (S.w d g) := by
   have hc : ι c ≠ 0 := fun e => by simp [e, hg] at a
   rw [le_iff_dim_lt_or_eq_and_order_ge2 (by simpa using hg) ((S.w d).ne_zero_iff.2 hc), S.size, S.size, a, S.const]
   simp
 
 abbrev ResidueField4 : Type := IsLocalRing.ResidueField S.projectedUnitValuation.valuationSubring
-def residue3 (f : F) : ResidueField4 S := if h : S.projectedUnitValuation f ≤ 1 then IsLocalRing.residue S.projectedUnitValuation.valuationSubring ⟨f, h⟩ else 0
+def residue3 (f : F) : ResidueField4 S := if h : S.projectedUnitValuation f ≤
+    1 then IsLocalRing.residue S.projectedUnitValuation.valuationSubring ⟨f, h⟩ else 0
 variable {S} {f g : F}
-theorem residue_of_le_one (a : S.projectedUnitValuation f ≤ 1) : residue3 S f = IsLocalRing.residue S.projectedUnitValuation.valuationSubring ⟨f, a⟩ := dif_pos a
-theorem residue_add5 (a : S.projectedUnitValuation f ≤ 1) (b : S.projectedUnitValuation g ≤ 1) : residue3 S (f + g) = residue3 S f + residue3 S g := by
+theorem residue_of_le_one (a : S.projectedUnitValuation f ≤ 1) : residue3 S f =
+    IsLocalRing.residue S.projectedUnitValuation.valuationSubring ⟨f, a⟩ := dif_pos a
+theorem residue_add5 (a : S.projectedUnitValuation f ≤ 1) (b : S.projectedUnitValuation g ≤ 1) : residue3 S (f + g) =
+    residue3 S f + residue3 S g := by
   rw [residue_of_le_one a, residue_of_le_one b, residue_of_le_one (S.projectedUnitValuation.map_add_le a b), ← map_add]; rfl
-theorem base_indicator_mul_le_one (a : S.projectedUnitValuation f ≤ 1) (b : S.projectedUnitValuation g ≤ 1) : S.projectedUnitValuation (f * g) ≤ 1 := by rw [map_mul]; exact mul_le_one' a b
-theorem residue_mul5 (a : S.projectedUnitValuation f ≤ 1) (b : S.projectedUnitValuation g ≤ 1) : residue3 S (f * g) = residue3 S f * residue3 S g := by
+theorem base_indicator_mul_le_one (a : S.projectedUnitValuation f ≤ 1) (b : S.projectedUnitValuation g ≤ 1) :
+    S.projectedUnitValuation (f * g) ≤ 1 := by rw [map_mul]; exact mul_le_one' a b
+theorem residue_mul5 (a : S.projectedUnitValuation f ≤ 1) (b : S.projectedUnitValuation g ≤ 1) : residue3 S (f * g) =
+    residue3 S f * residue3 S g := by
   rw [residue_of_le_one a, residue_of_le_one b, residue_of_le_one (base_indicator_mul_le_one a b), ← map_mul]; rfl
 theorem residue_one3 : residue3 S 1 = 1 := by rw [residue_of_le_one (by simp)]; exact map_one _
 theorem residue_eq_zero_iff6 (a : S.projectedUnitValuation f ≤ 1) : residue3 S f = 0 ↔ S.projectedUnitValuation f < 1 := by
   rw [residue_of_le_one a, IsLocalRing.residue_eq_zero_iff, Valuation.mem_maximalIdeal_iff]
 theorem reduce_eq_zero_of_lt_one (a : S.projectedUnitValuation f < 1) : residue3 S f = 0 := (residue_eq_zero_iff6 a.le).2 a
-theorem residue_sub (a : S.projectedUnitValuation f ≤ 1) (b : S.projectedUnitValuation g ≤ 1) : residue3 S (f - g) = residue3 S f - residue3 S g := by
+theorem residue_sub (a : S.projectedUnitValuation f ≤ 1) (b : S.projectedUnitValuation g ≤ 1) : residue3 S (f - g) =
+    residue3 S f - residue3 S g := by
   rw [eq_sub_iff_add_eq, ← residue_add5 (S.projectedUnitValuation.map_sub_le a b) b, sub_add_cancel]
-theorem residue_eq_iff_sub_lt_one (a : S.projectedUnitValuation f ≤ 1) (b : S.projectedUnitValuation g ≤ 1) : residue3 S f = residue3 S g ↔ S.projectedUnitValuation (f - g) < 1 := by
+theorem residue_eq_iff_sub_lt_one (a : S.projectedUnitValuation f ≤ 1) (b : S.projectedUnitValuation g ≤ 1) :
+    residue3 S f = residue3 S g ↔ S.projectedUnitValuation (f - g) < 1 := by
   rw [← residue_eq_zero_iff6 (S.projectedUnitValuation.map_sub_le a b), residue_sub a b, sub_eq_zero]
 theorem exists_lift_residue (x : ResidueField4 S) : ∃ f, S.projectedUnitValuation f ≤ 1 ∧ residue3 S f = x := by
   obtain ⟨f, rfl⟩ := IsLocalRing.residue_surjective x
   exact ⟨f, f.2, residue_of_le_one f.2⟩
 def up (x : ResidueField4 S) : F := (exists_lift_residue x).choose
 theorem base_indicator_up_le_one (x : ResidueField4 S) : S.projectedUnitValuation (up x) ≤ 1 := (exists_lift_residue x).choose_spec.1
-theorem lift_reduce_sub_lt_one (a : S.projectedUnitValuation f ≤ 1) : S.projectedUnitValuation (up (residue3 S f) - f) < 1 := (residue_eq_iff_sub_lt_one (base_indicator_up_le_one _) a).1 (exists_lift_residue _).choose_spec.2
+theorem lift_reduce_sub_lt_one (a : S.projectedUnitValuation f ≤ 1) : S.projectedUnitValuation (up (residue3 S f) -
+    f) < 1 := (residue_eq_iff_sub_lt_one (base_indicator_up_le_one _) a).1 (exists_lift_residue _).choose_spec.2
 def directionalResidueValue (d : S.Dir) (x : ResidueField4 S) : Γ := if x = 0 then 0 else S.w d (up x)
 theorem lowerUnit_reduce_eq (d : S.Dir) (a : S.projectedUnitValuation f = 1) : directionalResidueValue d (residue3 S f) = S.w d f := by
   rw [directionalResidueValue, if_neg (fun e => ((residue_eq_zero_iff6 a.le).1 e).ne a)]
@@ -82,7 +93,8 @@ def val (d : S.Dir) : Valuation (ResidueField4 S) Γ where
     · rw [zero_mul, lowerUnit_zero, zero_mul]
     rcases eq_zero_or_unit_lift y with rfl | ⟨g, b, rfl⟩
     · rw [mul_zero, lowerUnit_zero, mul_zero]
-    rw [← residue_mul5 a.le b.le, lowerUnit_reduce_eq d a, lowerUnit_reduce_eq d b, lowerUnit_reduce_eq d (by rw [map_mul, a, b, one_mul]), map_mul]
+    rw [← residue_mul5 a.le b.le, lowerUnit_reduce_eq d a, lowerUnit_reduce_eq d b, lowerUnit_reduce_eq d (by rw [map_mul,
+        a, b, one_mul]), map_mul]
   map_add_le_max' x y := by
     show directionalResidueValue d (x + y) ≤ max (directionalResidueValue d x) (directionalResidueValue d y)
     rcases eq_zero_or_unit_lift x with rfl | ⟨f, a, rfl⟩
@@ -117,18 +129,22 @@ def constants5 : Subfield (ResidueField4 S) where
       rw [← residue_mul5 h1 ha, map_inv₀, inv_mul_cancel₀ h0, residue_one3]
 
 theorem base_two_lt_one : S.projectedUnitValuation 2 < 1 := by simpa using S.small
-theorem base_indicator_mul_lt_one_of_lt_of_le (a : S.projectedUnitValuation f < 1) (b : S.projectedUnitValuation g ≤ 1) : S.projectedUnitValuation (f * g) < 1 := by
+theorem base_indicator_mul_lt_one_of_lt_of_le (a : S.projectedUnitValuation f < 1) (b : S.projectedUnitValuation g ≤ 1) :
+    S.projectedUnitValuation (f * g) < 1 := by
   rw [map_mul]; exact mul_lt_one_of_lt_of_le a b
 
-theorem exists_derivation_scale (h : DiophantineExamples.HasAdaptedDerivativeParameter S ∅) : ∃ c : K, c ≠ 0 ∧ (∀ g, S.projectedUnitValuation (D g / ι c) ≤ S.projectedUnitValuation g) ∧
-    (∀ g, S.projectedUnitValuation g ≤ 1 → S.projectedUnitValuation (D g / ι c) < 1 → ∃ a, S.projectedUnitValuation a ≤ 1 ∧ S.projectedUnitValuation (g - a * a) < 1) ∧
+theorem exists_derivation_scale (h : DiophantineExamples.HasAdaptedDerivativeParameter S ∅) : ∃ c : K, c ≠ 0 ∧
+    (∀ g, S.projectedUnitValuation (D g / ι c) ≤ S.projectedUnitValuation g) ∧
+    (∀ g, S.projectedUnitValuation g ≤ 1 → S.projectedUnitValuation (D g / ι c) < 1 →
+        ∃ a, S.projectedUnitValuation a ≤ 1 ∧ S.projectedUnitValuation (g - a * a) < 1) ∧
     ∀ g d, S.projectedUnitValuation g = 1 → S.projectedUnitValuation (D g / ι c) = 1 → S.w d g ≤ 1 → S.w d (D g / ι c) ≤ 1 := by
   obtain ⟨τ, ⟨⟨h0, h1, h2⟩, h3⟩, h4, h5⟩ := h
   obtain ⟨c, hc⟩ := S.scale (D τ / τ)
   have c0 : ι c ≠ 0 := fun e => by simp [e, h0, h4] at hc
   have p1 : 0 < S.projectedUnitValuation (ι c) := zero_lt_iff.2 (S.projectedUnitValuation.ne_zero_iff.2 c0)
   have p2 : 0 < S.projectedUnitValuation τ := zero_lt_iff.2 (S.projectedUnitValuation.ne_zero_iff.2 h0)
-  have e : S.projectedUnitValuation (D τ) = S.projectedUnitValuation (ι c) * S.projectedUnitValuation τ := by rw [← hc, ← map_mul, div_mul_cancel₀ _ h0]
+  have e : S.projectedUnitValuation (D τ) = S.projectedUnitValuation (ι c) * S.projectedUnitValuation τ := by rw [← hc,
+      ← map_mul, div_mul_cancel₀ _ h0]
   have hE : ∀ g, S.projectedUnitValuation (D g / ι c) ≤ S.projectedUnitValuation g := fun g => by
     have := h3 g
     rw [map_mul, e, ← mul_assoc] at this
@@ -146,8 +162,10 @@ theorem exists_derivation_scale (h : DiophantineExamples.HasAdaptedDerivativePar
       rw [map_mul, map_mul, mul_assoc, pow_two]
       exact mul_le_mul' le_rfl (mul_le_mul' le_rfl (hE b))
     have hImageEq2 : S.projectedUnitValuation (D τ / ι c * b ^ 2) < 1 := by
-      have := S.projectedUnitValuation.map_sub_lt (S.projectedUnitValuation.map_sub_lt (S.projectedUnitValuation.map_sub_lt hD ((hE _).trans_lt r1))
-        (base_indicator_mul_lt_one_of_lt_of_le base_two_lt_one (base_indicator_mul_le_one ha ((hE a).trans ha)))) (base_indicator_mul_lt_one_of_lt_of_le base_two_lt_one hb)
+      have := S.projectedUnitValuation.map_sub_lt (S.projectedUnitValuation.map_sub_lt
+          (S.projectedUnitValuation.map_sub_lt hD ((hE _).trans_lt r1))
+        (base_indicator_mul_lt_one_of_lt_of_le base_two_lt_one (base_indicator_mul_le_one ha ((hE a).trans ha))))
+            (base_indicator_mul_lt_one_of_lt_of_le base_two_lt_one hb)
       convert this using 2
       simp only [map_sub, pow_two, Derivation.leibniz, smul_eq_mul]; ring
     rw [map_mul, map_div₀, e, mul_div_cancel_left₀ _ p1.ne', ← map_mul] at hImageEq2
@@ -162,7 +180,8 @@ theorem exists_derivation_scale (h : DiophantineExamples.HasAdaptedDerivativePar
     rw [map_div₀, div_le_one₀ (zero_lt_iff.2 ((S.w d).ne_zero_iff.2 c0))]
     exact (dir_le_const_iff_order_nonneg S d d0 hD).2 this
 
-theorem reduce_deriv_lift_eq {c : K} (hE : ∀ g, S.projectedUnitValuation (D g / ι c) ≤ S.projectedUnitValuation g) (a : S.projectedUnitValuation f ≤ 1) :
+theorem reduce_deriv_lift_eq {c : K} (hE : ∀ g, S.projectedUnitValuation (D g / ι c) ≤ S.projectedUnitValuation g)
+    (a : S.projectedUnitValuation f ≤ 1) :
     residue3 S (D (up (residue3 S f)) / ι c) = residue3 S (D f / ι c) := by
   rw [residue_eq_iff_sub_lt_one ((hE _).trans (base_indicator_up_le_one _)) ((hE _).trans a), ← sub_div, ← map_sub]
   exact (hE _).trans_lt (lift_reduce_sub_lt_one a)
@@ -171,7 +190,8 @@ def toCharTwoValuedField (h : DiophantineExamples.HasAdaptedDerivativeParameter 
   D := S.Dir
   v := val
   C := constants5 S
-  two := by rw [← one_add_one_eq_two, ← residue_one3, ← residue_add5 (by simp) (by simp), one_add_one_eq_two, reduce_eq_zero_of_lt_one base_two_lt_one]
+  two := by rw [← one_add_one_eq_two, ← residue_one3, ← residue_add5 (by simp) (by simp), one_add_one_eq_two,
+      reduce_eq_zero_of_lt_one base_two_lt_one]
   const := by
     rintro d _ ⟨c, hc, rfl⟩
     refine (lowerUnit_reduce_le d hc).trans ?_
@@ -189,19 +209,23 @@ def toCharTwoValuedField (h : DiophantineExamples.HasAdaptedDerivativeParameter 
     have hE := (exists_derivation_scale h).choose_spec.2.1
     obtain ⟨f, a, rfl⟩ := exists_lift_residue x
     obtain ⟨g, b, rfl⟩ := exists_lift_residue y
-    rw [← residue_add5 a b, reduce_deriv_lift_eq hE a, reduce_deriv_lift_eq hE b, reduce_deriv_lift_eq hE (S.projectedUnitValuation.map_add_le a b), map_add, add_div,
+    rw [← residue_add5 a b, reduce_deriv_lift_eq hE a, reduce_deriv_lift_eq hE b, reduce_deriv_lift_eq hE
+        (S.projectedUnitValuation.map_add_le a b), map_add, add_div,
       residue_add5 ((hE _).trans a) ((hE _).trans b)]
   hDerivSq x y := by
     have hE := (exists_derivation_scale h).choose_spec.2.1
     obtain ⟨f, a, rfl⟩ := exists_lift_residue x
     obtain ⟨g, b, rfl⟩ := exists_lift_residue y
     have a2 := base_indicator_mul_le_one a a
-    rw [pow_two, ← residue_mul5 a a, ← residue_mul5 a2 b, reduce_deriv_lift_eq hE b, reduce_deriv_lift_eq hE (base_indicator_mul_le_one a2 b), ← residue_mul5 a2 ((hE _).trans b),
+    rw [pow_two, ← residue_mul5 a a, ← residue_mul5 a2 b, reduce_deriv_lift_eq hE b, reduce_deriv_lift_eq hE
+        (base_indicator_mul_le_one a2 b), ← residue_mul5 a2 ((hE _).trans b),
       residue_eq_iff_sub_lt_one ((hE _).trans (base_indicator_mul_le_one a2 b)) (base_indicator_mul_le_one a2 ((hE _).trans b))]
-    convert base_indicator_mul_lt_one_of_lt_of_le base_two_lt_one (base_indicator_mul_le_one (base_indicator_mul_le_one a b) ((hE f).trans a)) using 2
+    convert base_indicator_mul_lt_one_of_lt_of_le base_two_lt_one (base_indicator_mul_le_one
+        (base_indicator_mul_le_one a b) ((hE f).trans a)) using 2
     simp only [Derivation.leibniz, smul_eq_mul]; ring
   derivative_one2 := by
-    rw [← residue_one3, reduce_deriv_lift_eq (exists_derivation_scale h).choose_spec.2.1 (by simp)]; exact reduce_eq_zero_of_lt_one (by simp)
+    rw [← residue_one3, reduce_deriv_lift_eq (exists_derivation_scale h).choose_spec.2.1
+        (by simp)]; exact reduce_eq_zero_of_lt_one (by simp)
   ker x hx := by
     obtain ⟨-, hE, h2, -⟩ := (exists_derivation_scale h).choose_spec
     obtain ⟨f, a, rfl⟩ := exists_lift_residue x

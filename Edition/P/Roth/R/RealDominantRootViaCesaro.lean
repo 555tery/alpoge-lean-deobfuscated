@@ -97,10 +97,10 @@ theorem tendsto_eval_mul_pow_div_zero {P : ℂ[X]} {z : ℂ} (hz : ‖z‖ < 1) 
 
 theorem real_dominant_root_of_real_sum {s : ℕ} {β : Fin s → ℂ} {Q : Fin s → ℂ[X]}
     (hinj : Function.Injective β) (hβ : ∀ i, β i ≠ 0) (hQ : ∀ i, Q i ≠ 0)
-    (hNormProd : ∀ m : ℕ, (expPolySum2 β Q m).im = 0) (hs : 0 < s) (hNoNegativeLead : ¬IsOscillatingClass2 β Q) :
-    ∃ i, β i = (dominantModulus2 β : ℂ) ∧ (Q i).natDegree = dominantDegree2 β Q := by
+    (hNormProd : ∀ m : ℕ, (exponentialPolynomialValue β Q m).im = 0) (hs : 0 < s) (hNoNegativeLead : ¬IsOscillatingClass2 β Q) :
+    ∃ i, β i = (dominantModulus2 β : ℂ) ∧ (Q i).natDegree = maximalDominantDegree β Q := by
   obtain ⟨ρ, hRhoDef⟩ : ∃ ρ, dominantModulus2 β = ρ := ⟨_, rfl⟩
-  obtain ⟨e, heDef⟩ : ∃ e, dominantDegree2 β Q = e := ⟨_, rfl⟩
+  obtain ⟨e, heDef⟩ : ∃ e, maximalDominantDegree β Q = e := ⟨_, rfl⟩
   rw [hRhoDef, heDef]
   have hle : ∀ i, ‖β i‖ ≤ ρ := fun i => by
     rw [← hRhoDef, dominantModulus2]
@@ -113,27 +113,27 @@ theorem real_dominant_root_of_real_sum {s : ℕ} {β : Fin s → ℂ} {Q : Fin s
     rw [← hRhoDef, dominantModulus2, hiBound3, coe_nnnorm]
   have hρ : 0 < ρ := hNormBeta ▸ norm_pos_iff.mpr (hβ i0)
   have hRhoNe : (ρ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hρ.ne'
-  have hD : dominantIndices2 β = Finset.univ.filter fun i => ‖β i‖ = ρ := by
-    rw [dominantIndices2, hRhoDef]
-  have hmem : ∀ i, i ∈ dominantIndices2 β ↔ ‖β i‖ = ρ := fun i => by
+  have hD : maximalModulusIndices β = Finset.univ.filter fun i => ‖β i‖ = ρ := by
+    rw [maximalModulusIndices, hRhoDef]
+  have hmem : ∀ i, i ∈ maximalModulusIndices β ↔ ‖β i‖ = ρ := fun i => by
     rw [hD, Finset.mem_filter]
     exact and_iff_right (Finset.mem_univ i)
-  obtain ⟨hInvJNonneg, hjDominant, hj0⟩ := Finset.exists_mem_eq_sup (dominantIndices2 β)
+  obtain ⟨hInvJNonneg, hjDominant, hj0⟩ := Finset.exists_mem_eq_sup (maximalModulusIndices β)
     ⟨i0, (hmem i0).mpr hNormBeta⟩ fun i => (Q i).natDegree
   have he0 : (Q hInvJNonneg).natDegree = e := by
-    rw [← hj0, ← heDef, dominantDegree2]
-  have hdeg : ∀ i ∈ dominantIndices2 β, (Q i).natDegree ≤ e := fun i hi => by
-    rw [← heDef, dominantDegree2]
+    rw [← hj0, ← heDef, maximalDominantDegree]
+  have hdeg : ∀ i ∈ maximalModulusIndices β, (Q i).natDegree ≤ e := fun i hi => by
+    rw [← heDef, maximalDominantDegree]
     exact Finset.le_sup (f := fun i => (Q i).natDegree) hi
   obtain ⟨ω, hω⟩ : ∃ ω : Fin s → ℂ, ∀ i, ω i = β i / ρ := ⟨_, fun _ => rfl⟩
   obtain ⟨c, hc⟩ : ∃ c : Fin s → ℂ, ∀ i, c i = (Q i).coeff e := ⟨_, fun _ => rfl⟩
-  obtain ⟨S, hS4⟩ : ∃ S : ℕ → ℂ, ∀ m, S m = ∑ i ∈ dominantIndices2 β, c i * ω i ^ m :=
+  obtain ⟨S, hS4⟩ : ∃ S : ℕ → ℂ, ∀ m, S m = ∑ i ∈ maximalModulusIndices β, c i * ω i ^ m :=
     ⟨_, fun _ => rfl⟩
   have hNormOmega : ∀ i, ‖ω i‖ = ‖β i‖ / ρ := fun i => by
     rw [hω, norm_div, Complex.norm_real, Real.norm_of_nonneg hρ.le]
-  have hOmega3 : ∀ i ∈ dominantIndices2 β, ‖ω i‖ = 1 := fun i hi => by
+  have hOmega3 : ∀ i ∈ maximalModulusIndices β, ‖ω i‖ = 1 := fun i hi => by
     rw [hNormOmega, (hmem i).mp hi, div_self hρ.ne']
-  have hOmega8 : ∀ i ∉ dominantIndices2 β, ‖ω i‖ < 1 := fun i hi => by
+  have hOmega8 : ∀ i ∉ maximalModulusIndices β, ‖ω i‖ < 1 := fun i hi => by
     rw [hNormOmega, div_lt_one hρ]
     exact lt_of_le_of_ne (hle i) fun h => hi ((hmem i).mpr h)
   have hBetaPow : ∀ i m, β i ^ m = (ρ : ℂ) ^ m * ω i ^ m := fun i m => by
@@ -142,7 +142,7 @@ theorem real_dominant_root_of_real_sum {s : ℕ} {β : Fin s → ℂ} {Q : Fin s
     field_simp
   have hS : ∀ m : ℕ, dominantLead2 β Q m = ρ ^ m * (S m).re := by
     intro m
-    have h : ∑ i ∈ dominantIndices2 β, (Q i).coeff e * β i ^ m = ((ρ ^ m : ℝ) : ℂ) * S m := by
+    have h : ∑ i ∈ maximalModulusIndices β, (Q i).coeff e * β i ^ m = ((ρ ^ m : ℝ) : ℂ) * S m := by
       rw [hS4, Finset.mul_sum]
       refine Finset.sum_congr rfl fun i _ => ?_
       rw [hBetaPow, hc]
@@ -157,8 +157,8 @@ theorem real_dominant_root_of_real_sum {s : ℕ} {β : Fin s → ℂ} {Q : Fin s
   have hSumImZero : ∀ m : ℕ, (∑ i, (Q i).eval (m : ℂ) * ω i ^ m / (m : ℂ) ^ e).im = 0 := by
     intro m
     have h : ∑ i, (Q i).eval (m : ℂ) * ω i ^ m / (m : ℂ) ^ e =
-        expPolySum2 β Q m / (((m : ℝ) ^ e * ρ ^ m : ℝ) : ℂ) := by
-      rw [expPolySum2, Finset.sum_div]
+        exponentialPolynomialValue β Q m / (((m : ℝ) ^ e * ρ ^ m : ℝ) : ℂ) := by
+      rw [exponentialPolynomialValue, Finset.sum_div]
       refine Finset.sum_congr rfl fun i _ => ?_
       rw [hBetaPow, show (Q i).eval (m : ℂ) * ((ρ : ℂ) ^ m * ω i ^ m) =
         (Q i).eval (m : ℂ) * ω i ^ m * (ρ : ℂ) ^ m by ring]
@@ -166,7 +166,7 @@ theorem real_dominant_root_of_real_sum {s : ℕ} {β : Fin s → ℂ} {Q : Fin s
       rw [mul_div_mul_right _ _ (pow_ne_zero m hRhoNe)]
     rw [h, Complex.div_ofReal_im, hNormProd m, zero_div]
   have hdiff : Tendsto (fun m : ℕ => ∑ i, ((Q i).eval (m : ℂ) * ω i ^ m / (m : ℂ) ^ e -
-      if i ∈ dominantIndices2 β then c i * ω i ^ m else 0)) atTop (𝓝 0) := by
+      if i ∈ maximalModulusIndices β then c i * ω i ^ m else 0)) atTop (𝓝 0) := by
     rw [show (0 : ℂ) = ∑ _i : Fin s, (0 : ℂ) by simp]
     refine tendsto_finsetSum _ fun i _ => ?_
     split_ifs with hi
@@ -187,8 +187,8 @@ theorem real_dominant_root_of_real_sum {s : ℕ} {β : Fin s → ℂ} {Q : Fin s
   have key : ∃ i, β i = (ρ : ℂ) ∧ c i ≠ 0 := by
     by_contra hno
     have hA : Tendsto (fun M : ℕ => (M : ℝ)⁻¹ • ∑ m ∈ range M, S m) atTop (𝓝 0) := by
-      have h := cesaro_sum_unit_pows_tendsto (dominantIndices2 β) c ω hOmega3
-      have hz : ∑ i ∈ dominantIndices2 β, (if ω i = 1 then c i else 0) = 0 := by
+      have h := cesaro_sum_unit_pows_tendsto (maximalModulusIndices β) c ω hOmega3
+      have hz : ∑ i ∈ maximalModulusIndices β, (if ω i = 1 then c i else 0) = 0 := by
         refine Finset.sum_eq_zero fun i _ => ?_
         split_ifs with h1
         · rw [hω, div_eq_one_iff_eq hRhoNe] at h1
@@ -214,16 +214,16 @@ theorem real_dominant_root_of_real_sum {s : ℕ} {β : Fin s → ℂ} {Q : Fin s
       gcongr with m
       calc ‖S m‖ ≤ |(S m).re| + |(S m).im| := Complex.norm_le_abs_re_add_abs_im _
         _ = (S m).re + |(S m).im| := by rw [abs_of_nonneg (hTailBound m)]
-    have hZeroTerm : ∀ j ∈ dominantIndices2 β, c j = 0 := by
+    have hZeroTerm : ∀ j ∈ maximalModulusIndices β, c j = 0 := by
       intro j hj
       have hOmegaNe : ω j ≠ 0 := by
         intro h
         have h1 := hOmega3 j hj
         rw [h, norm_zero] at h1
         exact zero_ne_one h1
-      have hlim := cesaro_sum_unit_pows_tendsto (dominantIndices2 β) c (fun i => ω i * (ω j)⁻¹)
+      have hlim := cesaro_sum_unit_pows_tendsto (maximalModulusIndices β) c (fun i => ω i * (ω j)⁻¹)
         (fun i hi => by rw [norm_mul, norm_inv, hOmega3 i hi, hOmega3 j hj, inv_one, mul_one])
-      have hVal2 : ∑ i ∈ dominantIndices2 β, (if ω i * (ω j)⁻¹ = 1 then c i else 0) = c j := by
+      have hVal2 : ∑ i ∈ maximalModulusIndices β, (if ω i * (ω j)⁻¹ = 1 then c i else 0) = c j := by
         rw [Finset.sum_eq_single j]
         · simp [mul_inv_cancel₀ hOmegaNe]
         · intro i _ hij
@@ -237,12 +237,12 @@ theorem real_dominant_root_of_real_sum {s : ℕ} {β : Fin s → ℂ} {Q : Fin s
           exact absurd hj h
       rw [hVal2] at hlim
       have hTendstoZero2 : Tendsto (fun M : ℕ => (M : ℝ)⁻¹ • ∑ m ∈ range M,
-          ∑ i ∈ dominantIndices2 β, c i * (ω i * (ω j)⁻¹) ^ m) atTop (𝓝 0) := by
+          ∑ i ∈ maximalModulusIndices β, c i * (ω i * (ω j)⁻¹) ^ m) atTop (𝓝 0) := by
         refine squeeze_zero_norm (fun M => ?_) hN
         rw [norm_smul, Real.norm_eq_abs, abs_inv, Nat.abs_cast]
         gcongr
         refine (norm_sum_le _ _).trans (le_of_eq (Finset.sum_congr rfl fun m _ => ?_))
-        have h : ∑ i ∈ dominantIndices2 β, c i * (ω i * (ω j)⁻¹) ^ m = S m * ((ω j)⁻¹) ^ m := by
+        have h : ∑ i ∈ maximalModulusIndices β, c i * (ω i * (ω j)⁻¹) ^ m = S m * ((ω j)⁻¹) ^ m := by
           rw [hS4, Finset.sum_mul]
           refine Finset.sum_congr rfl fun i _ => ?_
           rw [mul_pow]

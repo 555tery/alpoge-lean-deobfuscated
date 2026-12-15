@@ -88,7 +88,8 @@ private lemma false_of_trivial_coordinate_ratios (hI : TorsionCoordinateValuatio
       w.valuation L (W.baseChange L).Δ := by
     rw [← hXZero2]; exact pow_lt_pow_left₀ hX zero_le (by norm_num)
   rcases hχ with hc | hc
-  · have hY := valuation_sub_mul_lt_of_close_scalars (inertia_scaled_y_difference_lt hI hIndexJ hG hσ P₀ hP₀ hPZeroNe2 S hS) hc hPowerUpper hEta
+  · have hY := valuation_sub_mul_lt_of_close_scalars (inertia_scaled_y_difference_lt hI hIndexJ hG hσ P₀ hP₀
+      hPZeroNe2 S hS) hc hPowerUpper hEta
     rw [one_mul] at hY
     have hIntBound2 : w.valuation L (scaledY _ (galoisPointMap W σ S) - scaledY _ S) ^ 4 <
         w.valuation L (W.baseChange L).Δ := by
@@ -220,7 +221,8 @@ private lemma inertia_multiplier_alternatives (hG : LocalIntegralJConditions w (
       rw [show α * ((α - 1) * (α + 1)) = (α ^ 3 - χ ^ 2) - (α - χ ^ 2) by ring]
       exact Valuation.map_sub_lt _ haLower2 hc'
     have hSwap : w.valuation L (χ ^ 2 - α) < 1 := by rwa [Valuation.map_sub_swap]
-    rcases valuation_mul_lt_one_cases hAlphaIntegral3.1 hAlphaIntegral3.2 (valuation_lt_one_of_unit_mul hValAlpha2 hPowUpper4) with hm | hp1
+    rcases valuation_mul_lt_one_cases hAlphaIntegral3.1 hAlphaIntegral3.2 (valuation_lt_one_of_unit_mul
+        hValAlpha2 hPowUpper4) with hm | hp1
     · exfalso
       refine hpPow hm (valuation_mul_lt_one_cases hChiIntegral.1 hChiIntegral.2 ?_)
       rw [show (χ - 1) * (χ + 1) = (χ ^ 2 - α) + (α - 1) by ring]
@@ -270,7 +272,8 @@ private lemma inertia_multiplier_alternatives (hG : LocalIntegralJConditions w (
     have hK' : w.valuation L E.c₆ ^ 2 = w.valuation L E.Δ := by
       rw [map_div₀, map_pow, div_eq_one_iff_eq hDiscNeZero] at hK; exact hK
     right
-    rcases valuation_mul_lt_one_cases (valuation_sub_add_le_one hValAlpha2.le hThetaVal.le).1 (valuation_sub_add_le_one hValAlpha2.le hValThetaOneSq.le).1 hf with
+    rcases valuation_mul_lt_one_cases (valuation_sub_add_le_one hValAlpha2.le hThetaVal.le).1
+        (valuation_sub_add_le_one hValAlpha2.le hValThetaOneSq.le).1 hf with
       h | h
     · exact ⟨θ₁, hθ, h, hChiSign, hK', hJ'⟩
     · exact ⟨θ₁ ^ 2, by linear_combination (θ₁ ^ 2 - θ₁ + 1) * hθ, h, hChiSign, hK', hJ'⟩

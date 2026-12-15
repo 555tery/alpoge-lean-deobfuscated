@@ -32,7 +32,8 @@ theorem dist_truncate_le {L : Type*} [CompleteValuedLattice L] (x y : Filtration
   rw [NNReal.coe_one, one_mul, dist_comm y x] at short
   linarith [dist_triangle4 x y (y.truncate2 A) (x.truncate2 A)]
 
-variable {p : ℕ} [Fact p.Prime] [NeZero p] {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ} {ζ : PrimePowerCombination W n} {κ κ₁ : ℝ} {l : ℝ≥0}
+variable {p : ℕ} [Fact p.Prime] [NeZero p] {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ} {ζ :
+    PrimePowerCombination W n} {κ κ₁ : ℝ} {l : ℝ≥0}
   (h : PrimePowerCombinationLaws ζ κ κ₁ l) {σ : Type} [Fintype σ] [DecidableEq σ] {E : σ → SampleDomain → ZMod (p ^ n)}
   (hE : Uniform2 fun ω α => E α ω)
 include h hE

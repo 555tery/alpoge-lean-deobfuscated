@@ -10,7 +10,8 @@ import P.Auxiliary.I.IntegralEvaluationAndFiltrationNorms
 open scoped NNReal ENNReal BigOperators
 noncomputable section
 namespace ArithBounds.LocalDegreeBounds
-open AuxiliaryTheory AuxiliaryTheory.ArithmeticModel AuxiliaryTheory.LocalModels MetricCone AuxiliaryTheory.SubmoduleModel.Sub AuxiliaryTheory.Closed2
+open AuxiliaryTheory AuxiliaryTheory.ArithmeticModel AuxiliaryTheory.LocalModels MetricCone
+    AuxiliaryTheory.SubmoduleModel.Sub AuxiliaryTheory.Closed2
 
 theorem sections_le_translated_fiber_tensor {A : ArithmeticModel} {k : ℕ} (E : IntegralSupportData A k) (s : ℤ) (j : ℕ) (hk : 2 ≤ k)
     (hs : E.IsAdapted ((s : ℚ), 1)) :
@@ -57,7 +58,8 @@ theorem shifted_rel_le_evaluation_bound {A : ArithmeticModel} {k : ℕ} (E : Int
     fun i => (E.eval2 ((s : ℚ), 1)).step ((E.degree2 : ℝ) - j - (i : ℕ) * k)
   set Z := T.joinShiftedUnit ((G : ℝ) * padicValInt ℓ u)
     (A.placeImage ℓ ((E.eval2 ((s : ℚ), 1)).step ((E.degree2 : ℝ) - j - G * k)))
-  have e0 : commutant_bound_of_pow_sub (EvaluationDefects.ev 0 (j + 1)) (E.product_le_sections (j + 1)) = (E.eval2 (0, 1)).step ((E.degree2 : ℝ) - j) := by
+  have e0 : commutant_bound_of_pow_sub (EvaluationDefects.ev 0 (j + 1)) (E.product_le_sections (j + 1)) =
+      (E.eval2 (0, 1)).step ((E.degree2 : ℝ) - j) := by
     have q : intPairToRat ((0 : ℤ), (1 : ℤ)) = ((0 : ℚ), 1) := by simp [intPairToRat]
     have := IntegralEvaluation.eval_image_eq_step E (p := ((0 : ℤ), (1 : ℤ))) (q ▸ h₀) j
     rw [q] at this

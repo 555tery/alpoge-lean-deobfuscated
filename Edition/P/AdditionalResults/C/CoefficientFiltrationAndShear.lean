@@ -13,12 +13,15 @@ set_option maxSynthPendingDepth 3
 
 namespace CyclicIsogenyBounds.M
 
-theorem decomposition_coeffs_in_filtration_one : CyclicIsogenyBounds.M.DecompositionCoeffsInFirstFiltration := CyclicIsogenyBounds.M.coeff_filtration_of_denominator_bound CyclicIsogenyBounds.E.coordinate_derivative_numerator_bound
+theorem decomposition_coeffs_in_filtration_one : CyclicIsogenyBounds.M.DecompositionCoeffsInFirstFiltration :=
+    CyclicIsogenyBounds.M.coeff_filtration_of_denominator_bound
+    CyclicIsogenyBounds.E.coordinate_derivative_numerator_bound
 
 end CyclicIsogenyBounds.M
 
 namespace CyclicIsogenyBounds.X
 
-theorem exists_shear_with_nonzero_derivative : CyclicIsogenyBounds.X.ShearWithNonzeroDerivative := CyclicIsogenyBounds.X.shear_nonzero_derivative_of_dual CyclicIsogenyBounds.E.exists_unique_dual_derivation
+theorem exists_shear_with_nonzero_derivative : CyclicIsogenyBounds.X.ShearWithNonzeroDerivative :=
+    CyclicIsogenyBounds.X.shear_nonzero_derivative_of_dual CyclicIsogenyBounds.E.exists_unique_dual_derivation
 
 end CyclicIsogenyBounds.X

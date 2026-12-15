@@ -19,11 +19,11 @@ variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {j : ℕ} {η l η
 
 class MeasurableCutSet where
   S : Set ℝ
-  measurable_coe_real : MeasurableSet S
+  measurableSet_carrier : MeasurableSet S
 variable [K : MeasurableCutSet]
 def energy (η l : ℝ) : ℝ → ℝ≥0 := K.S.indicator (PrimeCoordinates.energy η l)
 theorem energy_eq_indicator (η l : ℝ) : energy η l = K.S.indicator (PrimeCoordinates.energy η l) := rfl
-theorem energy_admissible (η l : ℝ) : isAdmissibleWeight p (energy η l) := (PrimeCoordinates.energy_admissible η l).indicator3 K.measurable_coe_real
+theorem energy_admissible (η l : ℝ) : isAdmissibleWeight p (energy η l) := (PrimeCoordinates.energy_admissible η l).indicator3 K.measurableSet_carrier
 section NumericalBounds2
 variable {leftWeight2 rightWeight3 : ℝ → ℝ≥0}
 theorem transitionWeights_sub_branch_cut (hb : BranchWeights p η' l' leftWeight2 rightWeight3) (h' : PrimeCoordinates.Orthogonal2 p η' l') (i : ℕ) {μ : ℝ}
@@ -118,8 +118,8 @@ theorem model_integral_pos (hb : BranchWeights p η' l' leftWeight2 rightWeight3
   have c₁ : residue_zero_iff_exists_nsmul p l' * (2 * (j * dyadicScale η)) ≤ pairing2 V (O.inducedMap u) := by
     rw [hu.inducedMap]
     refine le_trans ?_ ((add_le_add le_rfl (inner_box_left_of_compatible _ _ _)).trans (inner_box_left_of_compatible _ _ _))
-    rw [inner_smul_right2, inner_self, norm_generator_pair_sq O h hG, (hBasisPair.weight3 (hb.hp.indicator3 K.measurable_coe_real)).1 _ (by simp),
-      (hBasisPair.weight3 (hb.hm.indicator3 K.measurable_coe_real)).1 _ (by simp)]
+    rw [inner_smul_right2, inner_self, norm_generator_pair_sq O h hG, (hBasisPair.weight3 (hb.hp.indicator3 K.measurableSet_carrier)).1 _ (by simp),
+      (hBasisPair.weight3 (hb.hm.indicator3 K.measurableSet_carrier)).1 _ (by simp)]
     simp
   have c₂ : ∫ μ, (energy η' l' μ * energy η' l' μ : ℝ) ∂logMeasure p + doubleLowerThreshold η' l' * ∫ μ, (energy η' l' μ : ℝ) ∂logMeasure p ≤
       pairing2 ψ (O.inducedMap u) := by
@@ -132,7 +132,7 @@ theorem model_integral_pos (hb : BranchWeights p η' l' leftWeight2 rightWeight3
     rw [← O.Z.F_add_weight hψ hθ hd, O.Z.gram_F_F_same hψ hψ hd, O.Z.gram_F_F_same hψ hθ hd, O.Z.gram_F_F_same hψ (hψ.add hθ) hd,
       integral_mul_const, mul_comm] at add
     rw [inner_smul_right2, inner_comm, hLiftMem7, (hBasisPair.weight3 hψ).1 _ (reduceCoeffs_basis_ne_zero 0), reduce_coeffs_basis,
-      O.Z.gram_F_F_same hψ (hb.hp.indicator3 K.measurable_coe_real) hd, O.Z.gram_F_F_indep hψ (hb.hm.indicator3 K.measurable_coe_real) (linear_independent_basis_pair zero_ne_one),
+      O.Z.gram_F_F_same hψ (hb.hp.indicator3 K.measurableSet_carrier) hd, O.Z.gram_F_F_indep hψ (hb.hm.indicator3 K.measurableSet_carrier) (linear_independent_basis_pair zero_ne_one),
       mul_zero, zero_add, add_zero, ← O.extendedGroupLaw h hG]
     refine add.trans_eq (integral_congr_ae ?_)
     filter_upwards [show Set.Ico (1 : ℝ) p ∈ ae O.Z.m from O.Z.measure_compl_support_eq_zero] with μ hμ
@@ -163,15 +163,15 @@ theorem exists_limit_of_cauchy (hb : BranchWeights p η' l' leftWeight2 rightWei
     (hu : SaturatedFiltration O (residue_zero_iff_exists_nsmul p l') (K.S.indicator leftWeight2) (K.S.indicator rightWeight3) u) : ∃ Φ, HasTaggedMatrixLimit O η' l' u Φ := by
   have hp : 3 ≤ p := by linarith [h.hScaledBound8]
   have weight3 := fun {a} (ha : isAdmissibleWeight p a) => transition_weights_admissible (η := η) (l := l) (j := j) (ϱ := residue_zero_iff_exists_nsmul p l') ha
-  obtain ⟨C, up⟩ := model_integral_le_pow D hp (weight3 (hb.hp.indicator3 K.measurable_coe_real)) (weight3 (hb.hm.indicator3 K.measurable_coe_real)) (doubleLowerThreshold η' l') hu.fix hu.controlled_approx_of_same_point
+  obtain ⟨C, up⟩ := model_integral_le_pow D hp (weight3 (hb.hp.indicator3 K.measurableSet_carrier)) (weight3 (hb.hm.indicator3 K.measurableSet_carrier)) (doubleLowerThreshold η' l') hu.fix hu.controlled_approx_of_same_point
     (ξ := targetDegree D η l j η' l') (by
       rw [targetDegree, degree4, degree4]
       congr 1
       · exact weighted_digit_sum_congr D (transition_weights_admissible (energy_admissible η' l'))
-          (fun i => (weight3 (hb.hp.indicator3 K.measurable_coe_real) i).sub2 measurable_const)
+          (fun i => (weight3 (hb.hp.indicator3 K.measurableSet_carrier) i).sub2 measurable_const)
           (fun i _ μ hμ => (transitionWeights_sub_branch_cut hb h' i hμ).1.symm) (generalPosition_inputCoord 0).exists_uniform_multiplier_of_lifts
       · exact weighted_digit_sum_congr D (transition_weights_admissible (isAdmissibleWeight.const 0))
-          (fun i => (weight3 (hb.hm.indicator3 K.measurable_coe_real) i).sub2 measurable_const)
+          (fun i => (weight3 (hb.hm.indicator3 K.measurableSet_carrier) i).sub2 measurable_const)
           (fun i _ μ hμ => (transitionWeights_sub_branch_cut hb h' i hμ).2.symm) (generalPosition_inputCoord 1).exists_uniform_multiplier_of_lifts)
   set basisPairValue := limitPair O η' l' (basisVector 0) (basisVector 1)
   set β : ℕ → ℕ → W.M.F := fun m N => prefixBarycenter (fun i => shiftedPairModel j (doubleLowerThreshold η' l') u (m + i)) N with hβ

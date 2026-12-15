@@ -20,7 +20,8 @@ open SubmoduleModel.Sub FiniteRankModel
 open Filter (Tendsto atTop)
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K} (𝔟 : SaturatedFamily M) (Λ : FrobeniusData K)
 
-theorem dim_pull_eq_sum (e : ℕ) : size2 ((𝔟.pull Λ).b e) = ∑ r : Fin Λ.q, size2 (𝔟.b (residueCount Λ.q r e)) := dimension_pull Λ.q_pos 𝔟.b e
+theorem dim_pull_eq_sum (e : ℕ) : size2 ((𝔟.pull Λ).b e) = ∑ r : Fin Λ.q, size2 (𝔟.b (residueCount Λ.q r e)) :=
+    dimension_pull Λ.q_pos 𝔟.b e
 
 theorem dim_pull_succ_sub (e : ℕ) :
     size2 ((𝔟.pull Λ).b (e + 1)) - size2 ((𝔟.pull Λ).b e) = size2 (𝔟.b (e / Λ.q + 1)) - size2 (𝔟.b (e / Λ.q)) := by
@@ -57,7 +58,8 @@ theorem pull_growth_and_degree : (𝔟.pull Λ).degree4 = Λ.q * 𝔟.degree4 :=
   by_cases h : 𝔟.HasFiniteDegree
   · have h' := ((hasFiniteDegree_pull_iff 𝔟 Λ).2 h).tendsto_pairing.comp (Filter.tendsto_id.const_mul_atTop' Λ.q_pos)
     exact tendsto_nhds_unique (h'.congr (pull_defect_at_multiple 𝔟 Λ)) (h.tendsto_pairing.const_mul _)
-  · rw [SaturatedFamily.degree4, SaturatedFamily.degree4, Real.iSup_of_not_bddAbove h, Real.iSup_of_not_bddAbove (mt (hasFiniteDegree_pull_iff 𝔟 Λ).1 h), mul_zero]
+  · rw [SaturatedFamily.degree4, SaturatedFamily.degree4, Real.iSup_of_not_bddAbove h,
+      Real.iSup_of_not_bddAbove (mt (hasFiniteDegree_pull_iff 𝔟 Λ).1 h), mul_zero]
 
 theorem evalRow_submatrix_stepIndex (p : K × K) (e : ℕ) (r : Fin Λ.q) : (evalRow p e).submatrix id (stepIndex e r) =
     (p.1 ^ (r : ℕ) * p.2 ^ (e - 1 - r - Λ.q * (residueCount Λ.q r e - 1))) • evalRow (Λ.φ p.1, Λ.φ p.2) (residueCount Λ.q r e) := by
@@ -78,9 +80,11 @@ theorem generic_fiber_pull {p : K × K} (hp : p ≠ 0) : (𝔟.pull Λ).eval2 p 
       (map_blockProduct_le (step_index_bijective Λ.q_pos e) fun r => ?_)
     rw [evalRow_submatrix_stepIndex]
     exact (map_smul_matrix_le _ _ _).trans (le_iSup (fun e => (𝔟.b e).map (evalRow (Λ.φ p.1, Λ.φ p.2) e)) _)
-  · rw [SaturatedFamily.dim_eval_eq_growthRate _ hp, SaturatedFamily.dim_eval_eq_growthRate _ (frobenius_pair_ne_zero Λ hp), growthRate_pull]
+  · rw [SaturatedFamily.dim_eval_eq_growthRate _ hp, SaturatedFamily.dim_eval_eq_growthRate _ (frobenius_pair_ne_zero Λ hp),
+      growthRate_pull]
 
-theorem linearForm_pow_eq_expand (g : Matrix (Fin 2) (Fin 2) K) (i : Fin 2) : linearForm g i ^ Λ.q = expand K Λ.q (linearForm (g.map Λ.φ) i) :=
+theorem linearForm_pow_eq_expand (g : Matrix (Fin 2) (Fin 2) K) (i : Fin 2) : linearForm g i ^ Λ.q =
+    expand K Λ.q (linearForm (g.map Λ.φ) i) :=
   linear_pow_eq_expand_frobenius Λ (g i 0) (g i 1)
 
 theorem trunc_symPowMatrix_residue_block (g : Matrix (Fin 2) (Fin 2) K) (n m : ℕ) (r' r : Fin Λ.q) :
@@ -89,7 +93,8 @@ theorem trunc_symPowMatrix_residue_block (g : Matrix (Fin 2) (Fin 2) K) (n m : �
         (trunc K (residueCount Λ.q r' n) (residueCount Λ.q r (Λ.q * m)) * symPowMatrix (g.map Λ.φ) (residueCount Λ.q r (Λ.q * m)) :
           Matrix (Fin _) (Fin _) K) := by
   rw [trunc_mul_coordChange, trunc_mul_coordChange]
-  refine coeff_matrix_mul_expand_submatrix (f := fun j => linearForm g 0 ^ (stepIndex _ r j : ℕ) * linearForm g 1 ^ (Λ.q * m - 1 - stepIndex _ r j))
+  refine coeff_matrix_mul_expand_submatrix (f := fun j => linearForm g 0 ^ (stepIndex _ r j :
+      ℕ) * linearForm g 1 ^ (Λ.q * m - 1 - stepIndex _ r j))
     (natDegree_coordChange_column_lt g r) (fun j => ?_) n r'
   have hm := residue_count_mul r.2 m
   obtain ⟨d, hd⟩ : ∃ d, m = j + d + 1 := ⟨m - 1 - j, by have := j.2; omega⟩
@@ -108,7 +113,8 @@ theorem jets_pull_chart {g : Matrix (Fin 2) (Fin 2) K} (hg : g.det ≠ 0) (n : �
   have hg' : (g.map Λ.φ).det ≠ 0 := (Matrix.isUnit_det_of_left_inverse hinv).ne_zero
   refine eq_of_le_of_dim_le2 (iSup_le fun e => ?_) ?_
   · refine (monotone_truncated_images (chart2 _ hg) n (Nat.le_mul_of_pos_left e Λ.q_pos)).trans ?_
-    refine ((congrArg (SubmoduleModel.Sub.map _) (comap_coordChange_eq_map_inv hg _)).trans (SubmoduleModel.Sub.map_map2 _ _ _)).trans_le ?_
+    refine ((congrArg (SubmoduleModel.Sub.map _) (comap_coordChange_eq_map_inv hg _)).trans
+        (SubmoduleModel.Sub.map_map2 _ _ _)).trans_le ?_
     refine map_pull_le_of_submatrix Λ.q_pos fun r' r => ?_
     rw [trunc_symPowMatrix_residue_block, ← Matrix.inv_eq_left_inv hinv]
     refine (map_smul_matrix_le _ _ _).trans ?_

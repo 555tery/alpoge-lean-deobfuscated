@@ -32,7 +32,8 @@ def ofAntitone (a : ℕ → N.L ι) (h : Antitone a) : LatticeTower N ι where
   anti _ _ hq := sup_le_sup (h hq) (shiftedBase_antitone (Nat.cast_le.2 hq))
   ge _ := le_sup_right
 
-def map_const_bot : LatticeTower N ι := ⟨fun q => shiftedBaseLattice N q ι, fun _ _ hq => shiftedBase_antitone (Nat.cast_le.2 hq), fun _ => le_rfl⟩
+def map_const_bot : LatticeTower N ι := ⟨fun q => shiftedBaseLattice N q ι, fun _ _ hq =>
+    shiftedBase_antitone (Nat.cast_le.2 hq), fun _ => le_rfl⟩
 
 def supConst (D : N.L ι) : LatticeTower N ι :=
   ⟨fun q => A.a q ⊔ D, fun _ _ hq => sup_le_sup_right (A.anti hq) D, fun q => (A.ge q).trans le_sup_left⟩
@@ -64,13 +65,16 @@ theorem lim_baseTower : (map_const_bot : LatticeTower N ι).ultralimitFiltration
   simp only [baseSequence_pow, bot_sup_eq]
   rfl
 
-theorem lim_supConst (D : N.L ι) : (A.supConst D).ultralimitFiltration r = A.ultralimitFiltration r ⊔ copyIndex r D.1 := r.sup A.isTower.anti antitone_const
+theorem lim_supConst (D : N.L ι) : (A.supConst D).ultralimitFiltration r = A.ultralimitFiltration r ⊔ copyIndex r D.1 :=
+    r.sup A.isTower.anti antitone_const
 
-theorem lim_mapSup (t : Matrix κ ι ℤ) : (A.mapSup C t).ultralimitFiltration r = (A.ultralimitFiltration r).map t ⊔ C.ultralimitFiltration r := by
+theorem lim_mapSup (t : Matrix κ ι ℤ) : (A.mapSup C t).ultralimitFiltration r = (A.ultralimitFiltration r).map t ⊔
+    C.ultralimitFiltration r := by
   rw [ultralimitFiltration, ultralimitFiltration, ultralimitFiltration, ← r.map t A.isTower.anti]
   exact r.sup (fun _ _ hq => map_mono2 t (A.isTower.anti hq)) C.isTower.anti
 
-theorem lim_infComap (t : Matrix κ ι ℤ) : (A.infComap C t).ultralimitFiltration r = A.ultralimitFiltration r ⊓ (C.ultralimitFiltration r).comap2 t := by
+theorem lim_infComap (t : Matrix κ ι ℤ) : (A.infComap C t).ultralimitFiltration r = A.ultralimitFiltration r ⊓
+    (C.ultralimitFiltration r).comap2 t := by
   rw [ultralimitFiltration, ultralimitFiltration, ultralimitFiltration, ← r.comap t C.isTower]
   exact r.inf A.isTower (C.isTower.comap2 t)
 
@@ -79,9 +83,11 @@ theorem shift_antitone2 (s : ℝ) : Antitone fun q => N.shift s ι (A.a q) := fu
 def shiftedLimit (s : ℝ) : r.N.toSubmoduleModel.Sub ι := r.lim fun q => (N.shift s ι (A.a q)).1
 
 variable {A B} in
-theorem shiftedLimit_mono (s : ℝ) (h : A.ultralimitFiltration r ≤ B.ultralimitFiltration r) : A.shiftedLimit r s ≤ B.shiftedLimit r s := by
+theorem shiftedLimit_mono (s : ℝ) (h : A.ultralimitFiltration r ≤ B.ultralimitFiltration r) : A.shiftedLimit r s ≤
+    B.shiftedLimit r s := by
   refine r.normalized_volume_limit_le (A.shift_antitone2 s) (B.shift_antitone2 s) fun q => ?_
-  refine MeasuredSystem.ControlledApprox.of_eventually_le_tendsto_zero (r.tendsto_rel_zero_of_lim_le A.isTower.anti B.isTower.anti h q) (.of_forall fun q' => ?_)
+  refine MeasuredSystem.ControlledApprox.of_eventually_le_tendsto_zero (r.tendsto_rel_zero_of_lim_le A.isTower.anti
+      B.isTower.anti h q) (.of_forall fun q' => ?_)
   rw [B.isTower.sup_pow_eq_self, ← N.shift5 s]
   exact N.rel_anti_right _ le_sup_left
 
@@ -93,7 +99,8 @@ theorem nonempty_interval_dimension_model (D : N.L ι) : ∃ b ∈ N.L ι, copyI
     (r.normalized_volume_limit_le (A.supConst D).isTower.anti antitone_const fun q =>
       MeasuredSystem.ControlledApprox.of_eventually_le_tendsto_zero lim (.of_forall fun _ => N.rel_anti_right _ le_sup_left))
 
-theorem rel_limit_eq_iSup_sup_shiftedBase : r.N.rel (A.ultralimitFiltration r) (B.ultralimitFiltration r) = ⨆ φ : ℕ, r.N.rel (A.ultralimitFiltration r) (B.ultralimitFiltration r ⊔ copyIndex r (N.shiftedBase φ ι)) := by
+theorem rel_limit_eq_iSup_sup_shiftedBase : r.N.rel (A.ultralimitFiltration r) (B.ultralimitFiltration r) =
+    ⨆ φ : ℕ, r.N.rel (A.ultralimitFiltration r) (B.ultralimitFiltration r ⊔ copyIndex r (N.shiftedBase φ ι)) := by
   refine le_antisymm ?_ (iSup_le fun φ => r.N.rel_anti_right _ le_sup_left)
   rw [ultralimitFiltration, ultralimitFiltration, r.rel A.isTower.anti B.isTower.anti]
   refine iSup_mono fun q => ?_
@@ -148,8 +155,10 @@ theorem app_tensorPow_base (φ : ℝ) : scale2 r φ ((copyIndex r N.o).pow ι) =
   exact tensorPow_copyIndex r φ ⟨_, N.base_mem_closed ι⟩
 
 theorem tensorPow_limit_sup_shiftedBase (t φ : ℝ) (A : LatticeTower N ι) :
-    scale2 r t (A.ultralimitFiltration r) ⊔ copyIndex r (N.shiftedBase φ ι) = scale2 r t (A.ultralimitFiltration r ⊔ copyIndex r (N.shiftedBase (φ - t) ι)) := by
-  rw [← coe_shiftedBaseLattice (φ - t), ← LatticeTower.lim_supConst, tensorPow_limit, tensorPow_limit, LatticeTower.shiftedLimit, LatticeTower.shiftedLimit, copyIndex,
+    scale2 r t (A.ultralimitFiltration r) ⊔ copyIndex r (N.shiftedBase φ ι) = scale2 r t (A.ultralimitFiltration r ⊔
+        copyIndex r (N.shiftedBase (φ - t) ι)) := by
+  rw [← coe_shiftedBaseLattice (φ - t), ← LatticeTower.lim_supConst, tensorPow_limit, tensorPow_limit,
+      LatticeTower.shiftedLimit, LatticeTower.shiftedLimit, copyIndex,
     ← r.sup (A := fun q => (N.shift (-t) ι (A.a q)).1) (A.shift_antitone2 _) antitone_const]
   refine congrArg _ (funext fun q => ?_)
   rw [show (A.supConst (shiftedBaseLattice N (φ - t) ι)).a q = A.a q ⊔ shiftedBaseLattice N (φ - t) ι from rfl, coe_shift_sup_shiftedBase,
@@ -159,7 +168,8 @@ variable (h : N.ShiftChainCondition)
 include h
 
 theorem exists_lift_of_compatible_sequence (S : ℕ → r.N.toSubmoduleModel.Sub ι) (hS : ∀ n, S n ∈ imageLattice r h ι)
-    (step : ∀ n, S n = S (n + 1) ⊔ copyIndex r (N.shiftedBase n ι)) : ∃ T ∈ imC r ι, ∀ n : ℕ, T ⊔ copyIndex r (N.shiftedBase n ι) = S n := by
+    (step : ∀ n, S n = S (n + 1) ⊔ copyIndex r (N.shiftedBase n ι)) : ∃ T ∈ imC r ι, ∀ n : ℕ,
+        T ⊔ copyIndex r (N.shiftedBase n ι) = S n := by
   choose a ha e using hS
   have haStep : ∀ n, a n = a (n + 1) ⊔ N.shiftedBase n ι := fun n => by
     have e' : copyIndex r (a n) = copyIndex r (a (n + 1) ⊔ N.shiftedBase n ι) := by rw [copyIndex_sup, e, e, ← step]
@@ -206,7 +216,8 @@ def closure_subset2 : Closed2 where
     rwa [← N.shift_add, add_neg_cancel, shift_zero2] at this
   tensorPow_limit_sup_shiftedBase t φ ι _ := by
     rintro _ ⟨A, rfl⟩
-    exact (congrArg _ (app_tensorPow_base r φ)).trans ((tensorPow_limit_sup_shiftedBase r t φ A).trans (congrArg (fun X => scale2 r t (_ ⊔ X)) (app_tensorPow_base r _).symm))
+    exact (congrArg _ (app_tensorPow_base r φ)).trans ((tensorPow_limit_sup_shiftedBase r t φ A).trans (congrArg (fun X =>
+        scale2 r t (_ ⊔ X)) (app_tensorPow_base r _).symm))
   supShiftedOriginMem φ ι _ := by
     rintro _ ⟨A, rfl⟩
     obtain ⟨b, hb, e⟩ := A.nonempty_interval_dimension_model r (shiftedBaseLattice N φ ι)
@@ -222,7 +233,8 @@ def closure_subset2 : Closed2 where
   tails := by
     rintro ι _ _ ⟨A, hA, rfl⟩
     refine (h.tails A hA).congr fun φ => ?_
-    rw [← rel_copyIndex r A (vanishingBaseTail_of_mem h (shiftedBase_mem _)), ← rel_copyIndex r _ (vanishingBaseTail_of_mem h hA), ← app_tensorPow_base, ← app_tensorPow_base]
+    rw [← rel_copyIndex r A (vanishingBaseTail_of_mem h (shiftedBase_mem _)),
+        ← rel_copyIndex r _ (vanishingBaseTail_of_mem h hA), ← app_tensorPow_base, ← app_tensorPow_base]
     rfl
 
 end AuxiliaryTheory.TowerCompletion

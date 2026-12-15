@@ -24,7 +24,8 @@ theorem cast_exponent_constant_eq (N q d t u : ℕ) (hd : 1 ≤ d) :
   simp only [stageOverhead]; push_cast; field_simp; ring
 
 theorem exponent_threshold_succ (N q d t u j : ℕ) (h' : ℝ) :
-    nullWeightThreshold N q d t u h' (j + 1) = (d : ℝ) * (initialExponent N q d t * ((2 * importedKappa11 N q d t + 1 / (2 * hDEq2 N q d t)) *
+    nullWeightThreshold N q d t u h' (j + 1) = (d : ℝ) * (initialExponent N q d t * ((2 * importedKappa11 N q d t +
+        1 / (2 * hDEq2 N q d t)) *
       hDEq2 N q d t + 2 * importedKappa11 N q d t) + stageIncrement N q d t * N) + (1 + 1 / (4 * d)) * h' * stageCost2 N q d t u
           (j + 2) :=
   rfl

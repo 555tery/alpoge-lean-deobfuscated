@@ -62,8 +62,8 @@ theorem mul_le_mul_of_product_bound {a h n I X Y S : ℝ} (ha : a ≤ n) (hn : 0
   have h4 : S * X ≤ S * Y := mul_le_mul_of_nonneg_left hXY (by nlinarith)
   nlinarith [mul_nonneg hI0 hX]
 
-theorem lift_first_inequality (hS : tangentFormMinorLowerBound) (unitEdge : Prop) (𝒟 : Set ℕ) (e : ℕ → ℕ) (B C : ℕ → ℕ → ℕ)
-    (hL : pointOrTangentHeightBound unitEdge 𝒟 e B C) : tangentFormHeightBound unitEdge 𝒟 (liftedBound e) (lift e B) (lift e C) := by
+theorem lift_first_inequality (hS : tangentFormMinorLowerBound) (baseProp : Prop) (𝒟 : Set ℕ) (e : ℕ → ℕ) (B C : ℕ → ℕ → ℕ)
+    (hL : pointOrTangentHeightBound baseProp 𝒟 e B C) : tangentFormHeightBound baseProp 𝒟 (liftedBound e) (lift e B) (lift e C) := by
   intro n ι τ F _ _ _ _ Λ ρ s z hd hp hι hτ hρ hm hW hk hΛ hz hA
   have h0 : 0 ≤ logHeight z := logHeight_nonneg z
   have hRhoPos : 0 ≤ coeffHeight2 ρ := logHeight_nonneg _
@@ -108,8 +108,8 @@ theorem lift_first_inequality (hS : tangentFormMinorLowerBound) (unitEdge : Prop
       mul_le_mul_of_nonneg_right (by linarith) hdNonneg
     linarith
 
-theorem lift_second_inequality (hCardIter : planeCurveMinorLowerBound) (unitEdge : Prop) (𝒟 : Set ℕ) (e : ℕ → ℕ) (B C : ℕ → ℕ → ℕ)
-    (hL : pointOrTangentHeightBound unitEdge 𝒟 e B C) : planeCurveHeightBound2 unitEdge 𝒟 (liftedBound e) (lift e B) (lift e C) := by
+theorem lift_second_inequality (hCardIter : planeCurveMinorLowerBound) (baseProp : Prop) (𝒟 : Set ℕ) (e : ℕ → ℕ) (B C : ℕ → ℕ → ℕ)
+    (hL : pointOrTangentHeightBound baseProp 𝒟 e B C) : planeCurveHeightBound2 baseProp 𝒟 (liftedBound e) (lift e B) (lift e C) := by
   intro n N F _ _ Λ G z hd hp hN hG hOff2 hΛ hz
   have h0 : 0 ≤ logHeight z := logHeight_nonneg z
   have hGNonneg : 0 ≤ coeffHeight2 (fun _ : Unit => G) := logHeight_nonneg _
@@ -149,7 +149,7 @@ theorem lift_second_inequality (hCardIter : planeCurveMinorLowerBound) (unitEdge
 
 end TangentAndPlaneCurveHeightReduction
 
-theorem combine_lifted_inequalities : TangentAndPlaneCurveHeightReduction := fun hS hCardIter unitEdge 𝒟 e B C hL =>
-  ⟨TangentAndPlaneCurveHeightReduction.lift_first_inequality hS unitEdge 𝒟 e B C hL, TangentAndPlaneCurveHeightReduction.lift_second_inequality hCardIter unitEdge 𝒟 e B C hL⟩
+theorem combine_lifted_inequalities : TangentAndPlaneCurveHeightReduction := fun hS hCardIter baseProp 𝒟 e B C hL =>
+  ⟨TangentAndPlaneCurveHeightReduction.lift_first_inequality hS baseProp 𝒟 e B C hL, TangentAndPlaneCurveHeightReduction.lift_second_inequality hCardIter baseProp 𝒟 e B C hL⟩
 
 end ArithmeticCore.WeightedCopyFamily

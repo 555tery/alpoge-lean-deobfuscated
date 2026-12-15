@@ -9,7 +9,7 @@ import P.Arithmetic.D.DirectionalWittJetReductions
 noncomputable section
 namespace ArithmeticCore.FixedDegree2.WittGroundRelation
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex evalWittPolynomial)
+open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex evalWittPolynomial)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound)
 open Fintype (card)
 
@@ -120,7 +120,7 @@ private theorem map_C_evalWittPolynomial (x : CoordinateFamily p (σ ⊕ ν) S) 
     WittVector.map (C : S →+* CoordPolynomial S fun _ : κ => m + 1) (evalWittPolynomial p K x P) =
       eval₂ (WittVector.map (algebraMap K (CoordPolynomial S fun _ : κ => m + 1)))
         (fun l => WittVector.map C (x l)) P := by
-  rw [ArithmeticCore.UniformSelection.WittPolynomialInputs.evalWittPolynomial, coe_eval₂Hom, map_eval₂, C_comp_algebraMap]
+  rw [ArithmeticCore.UniformSelection.SplitGadget.evalWittPolynomial, coe_eval₂Hom, map_eval₂, C_comp_algebraMap]
 
 private theorem witt_substitution_inl (ρ : ν → MvPolynomial (σ ⊕ ν) (WittVector p K))
     (x : CoordinateFamily p (σ ⊕ ν) S) (v : Matrix (σ ⊕ ν) κ (WittVector p S)) (s : σ) :

@@ -87,7 +87,7 @@ structure PrimitiveElementPresentation (ι : Type) (d : ℕ) where
   sep : MvPolynomial ι ℂ
   eqn : Polynomial (MvPolynomial (Fin d) ℂ)
   additional_joint_input_proof : MvPolynomial (Fin d) ℂ
-  coordinateNumerator : ι → Polynomial (MvPolynomial (Fin d) ℂ)
+  polys : ι → Polynomial (MvPolynomial (Fin d) ℂ)
 
 namespace PrimitiveElementPresentation
 
@@ -102,7 +102,7 @@ def IsGenericProjection (P : Ideal (MvPolynomial ι ℂ)) (h : MvPolynomial ι �
       ∀ x ∈ zeroLocus ℂ P, nestedEval E (𝒢.coordProjection2 x) (x i) = 0) ∧
     (∀ x ∈ zeroLocus ℂ P, nestedEval 𝒢.eqn (𝒢.coordProjection2 x) (eval x 𝒢.sep) = 0) ∧
     (∀ x ∈ zeroLocus ℂ P, eval (𝒢.coordProjection2 x) 𝒢.additional_joint_input_proof ≠ 0 → eval x h ≠ 0 ∧
-      ∀ i, eval (𝒢.coordProjection2 x) 𝒢.additional_joint_input_proof * x i = nestedEval (𝒢.coordinateNumerator i) (𝒢.coordProjection2 x) (eval x 𝒢.sep)) ∧
+      ∀ i, eval (𝒢.coordProjection2 x) 𝒢.additional_joint_input_proof * x i = nestedEval (𝒢.polys i) (𝒢.coordProjection2 x) (eval x 𝒢.sep)) ∧
     (∀ (s : Fin d → ℂ) (y : ℂ), eval s 𝒢.additional_joint_input_proof ≠ 0 → nestedEval 𝒢.eqn s y = 0 →
       ∃ x ∈ zeroLocus ℂ P, 𝒢.coordProjection2 x = s ∧ eval x 𝒢.sep = y) ∧
     ∀ s : Fin d → ℂ, eval s 𝒢.additional_joint_input_proof ≠ 0 → (𝒢.eqn.map (MvPolynomial.eval s)).Separable

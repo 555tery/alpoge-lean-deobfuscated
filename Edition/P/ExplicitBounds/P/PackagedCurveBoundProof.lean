@@ -24,7 +24,8 @@ theorem large_height_auxiliary_construction : LargeHeightAuxiliaryConstruction c
       Curves2.cubicConstant a N d : ℝ) *
       dataHeight G α β lam < StatementData.ht t :=
     (mul_lt_mul_of_pos_right (Nat.cast_lt.2 hc1) (by linarith)).trans hHeightAboveScaledCost
-  rcases hXAux with hFirstCase | ⟨poly4, α₁, β₁, cofactor, m0, z, hPoly5, hData5, hCoeffHeight6, hFirstBound8, hBaseBound8, hSlotBound3, hScaleNonneg5, hzSpec8, hz,
+  rcases hXAux with hFirstCase | ⟨poly4, α₁, β₁, cofactor, m0, z, hPoly5, hData5, hCoeffHeight6, hFirstBound8,
+      hBaseBound8, hSlotBound3, hScaleNonneg5, hzSpec8, hz,
     hlo, hHigh3, hm0, hZNonneg3, hPairZeroOne, hxz⟩
   · linarith
   obtain ⟨E₃, hEThree, hEThreeBound, hEThreeSpec⟩ := exists_curve_data_reduction_exception a N d F hd poly4 α₁ β₁ cofactor _
@@ -37,9 +38,11 @@ theorem large_height_auxiliary_construction : LargeHeightAuxiliaryConstruction c
   have hLogHouseZTwo : Real.log (max 1 (house ((z 2 : 𝓞 F) : F))) ≤
       StatementData.ht t + c1 a N d * dataHeight G α β lam := by simpa [Curves2.fiveVariableWeights] using hz 2
   obtain ⟨E, hENonneg, hEBound, hESpec, hPair⟩ := exists_point_reduction_exception a N d F hd poly4 m0 z E₃ _ _ hΛ
-    (by linarith) hEThree hPoly5 hCoeffHeight6 hScaleNonneg5 hLogHouseZZero hLogHouseZTwo hm0 hZNonneg3 hPairZeroOne hxz fun q => (hzSpec8 q).2.2
+    (by linarith) hEThree hPoly5 hCoeffHeight6 hScaleNonneg5 hLogHouseZZero hLogHouseZTwo hm0 hZNonneg3
+        hPairZeroOne hxz fun q => (hzSpec8 q).2.2
   obtain ⟨hJPos, -, hQLe, hQBound, hTauNonneg, hTauEstimate, hTauUpper, hTauZero, hLogX, hPrelimBound, hParameterBound⟩ :=
-    large_height_scale_estimates c1 (Curves2.sumConstants (Curves2.curveHeightBound Curves2.heightConstant3) Curves2.combinedHeightConstant2)
+    large_height_scale_estimates c1 (Curves2.sumConstants (Curves2.curveHeightBound Curves2.heightConstant3)
+        Curves2.combinedHeightConstant2)
       (Curves2.resultantDegreeConstant Curves2.heightConstant3) a N d 0 Q hD.a1 hD.N2 scaleX _ _ _
           (integerLogHeight E) hX1 hHeightAboveScaledCost hlo hHigh3
       (by linarith)
@@ -55,6 +58,7 @@ theorem large_height_auxiliary_construction : LargeHeightAuxiliaryConstruction c
   · fin_cases l <;> simp [Curves2.fiveVariableWeights] <;> linarith
   · exact (mul_le_mul_of_nonneg_left ((hzSpec8 i).2.1 m) (Nat.cast_nonneg Q)).trans hQBound
   · obtain ⟨hWittRingAdmissible, hValRatio, hDerivativeNormAtPointNe, hx', hm', hLiftedRelationsVanish⟩ := hPair p σ hPrimeAvoidsExcluded
-    exact ⟨_, _, _, hWittRingAdmissible, hEThreeSpec p σ (fun h => hPrimeAvoidsExcluded (h.trans hEBound)) hkp, hValRatio, hDerivativeNormAtPointNe, hx', hm', hLiftedRelationsVanish⟩
+    exact ⟨_, _, _, hWittRingAdmissible, hEThreeSpec p σ (fun h => hPrimeAvoidsExcluded (h.trans hEBound)) hkp,
+        hValRatio, hDerivativeNormAtPointNe, hx', hm', hLiftedRelationsVanish⟩
 
 end ArithBounds.EffectiveMordell2

@@ -8,7 +8,7 @@ import P.Consequences.B.BoundedPadicFrobeniusLift
 noncomputable section
 namespace ArithmeticResults.LogCotangent2
 namespace PrimeAndFrobeniusLiftStatement
-open NumberField ArithBounds.importedTwoVarietyStatement frobeniusPlaceExists IsDedekindDomain
+open NumberField ArithBounds.Embedding6 frobeniusPlaceExists IsDedekindDomain
 
 variable {p : ℕ} [Fact p.Prime]
 
@@ -54,7 +54,7 @@ theorem exists_padic_norm_power_generator (K : AlgebraicIntermediateField) [Numb
     rw [hπ, ← WithZero.exp_zero, WithZero.exp_le_exp]
     norm_num)
   have hp0 : (0 : ℝ) < (p : ℝ)⁻¹ := inv_pos.2 (Nat.cast_pos.2 (Fact.out : p.Prime).pos)
-  have hpn : ‖ι (p : K)‖ = (p : ℝ)⁻¹ := by rw [map_natCast]; exact ImportedEmbedding.norm_prime_eq_inv3
+  have hpn : ‖ι (p : K)‖ = (p : ℝ)⁻¹ := by rw [map_natCast]; exact torsionInput.norm_prime_eq_inv3
   have hk := IndexSet.norm_eq_uniformizer_norm_pow ι hπ (Nat.cast_ne_zero.2 (Fact.out : p.Prime).ne_zero : (p : K) ≠ 0)
   rw [hpn] at hk
   have hn : ‖ι π‖ ^ Module.finrank ℚ K ≤ (p : ℝ)⁻¹ := by
@@ -128,7 +128,7 @@ theorem inertia_values_card_le (F : IntermediateField k E) [FiniteDimensional k 
       (∀ τ ∈ F.fixingSubgroup, isFrobeniusLift (normValuationSubring hE5) 1 τ → τ a = a) ∧ (normValuationSubring hE5).valuation a = γ} ⊆
       (fun m => (normValuationSubring hE5).valuation (φ.symm (π ^ m))) '' (Finset.range (Module.finrank ℚ F' + 1) : Set ℕ) := by
     rintro γ ⟨hlo, hhi, a, ha, rfl⟩
-    have hp : ‖hE5 (p : E)‖ = (p : ℝ)⁻¹ := by rw [map_natCast]; exact ImportedEmbedding.norm_prime_eq_inv3
+    have hp : ‖hE5 (p : E)‖ = (p : ℝ)⁻¹ := by rw [map_natCast]; exact torsionInput.norm_prime_eq_inv3
     rw [valuation_le_iff_norm_le, hp] at hlo
     rw [← map_one (normValuationSubring hE5).valuation, valuation_le_iff_norm_le, map_one, norm_one] at hhi
     obtain ⟨w, hw⟩ := step a ha

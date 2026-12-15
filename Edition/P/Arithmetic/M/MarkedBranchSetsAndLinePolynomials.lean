@@ -21,30 +21,30 @@ abbrev MarkedBranchSet (ι : Type) : Type := {v : Finset ι × ι × ι // v.2.1
 
 variable {ι : Type} [DecidableEq ι]
 
-abbrev IsAdmissibleMarkedSet (Q : Set (IndexQuadruple ι)) (v : MarkedBranchSet ι) : Prop := FilteredChartTree.GaussianRayAgreement Q v.1.1 v.1.2.1 v.1.2.2
+abbrev IsAdmissibleMarkedSet (Q : Set (IndexQuadruple ι)) (v : MarkedBranchSet ι) : Prop := Difference.GaussianRayAgreement Q v.1.1 v.1.2.1 v.1.2.2
 
 abbrev markedSetPolynomial [Fintype ι] {R : Type} [CommRing R] (r : IndexQuadruple ι → R) (v : MarkedBranchSet ι) : R[X] :=
-  FilteredChartTree.factorProduct2 r v.1.1 v.1.2.1 v.1.2.2
+  Difference.factorProduct2 r v.1.1 v.1.2.1 v.1.2.2
 
 theorem map_markedSetPolynomial [Fintype ι] {R S : Type} [CommRing R] [CommRing S] (f : R →+* S)
     (r : IndexQuadruple ι → R) (v : MarkedBranchSet ι) : markedSetPolynomial (fun q => f (r q)) v = (markedSetPolynomial r v).map f := by
-  simp only [markedSetPolynomial, FilteredChartTree.factorProduct2, FilteredChartTree.chartFactor, Polynomial.map_prod]
+  simp only [markedSetPolynomial, Difference.factorProduct2, Difference.chartFactor, Polynomial.map_prod]
   refine Finset.prod_congr rfl fun k _ => ?_
   split_ifs <;> simp
 
-theorem exists_admissible_marked_set {Q : Set (IndexQuadruple ι)} {A : Finset ι} {i : ι} (h : FilteredChartTree.ShiftChainCondition Q A i) (hA : 2 ≤ A.card) :
+theorem exists_admissible_marked_set {Q : Set (IndexQuadruple ι)} {A : Finset ι} {i : ι} (h : Difference.ShiftChainCondition Q A i) (hA : 2 ≤ A.card) :
     ∃ v, IsAdmissibleMarkedSet Q v := by
   cases h with
   | leaf => simp at hA
   | node _ _ _ hc _ _ _ => exact ⟨⟨(_, _, _), hc.1, hc.2.1, hc.2.2.1⟩, hc⟩
 
 structure ChartTreeHypotheses : Prop where
-  fieldCase : FilteredChartTree.chartTreeResidueSumBound
-  partCase : FilteredChartTree.wittLogDerivFactorization
-  injCase : FilteredChartTree.nonarchimedeanChartTree
-  injEval : FilteredChartTree.chartTreeCardAddOne
-  diffCase : FilteredChartTree.boundedIntegerRescaling
-  heightCase : FilteredChartTree.placeScalingMultipleExists
-  depthCase : FilteredChartTree.integerPowerApproximationBounds
+  fieldCase : Difference.chartTreeResidueSumBound
+  partCase : Difference.wittLogDerivFactorization
+  injCase : Difference.nonarchimedeanChartTree
+  injEval : Difference.chartTreeCardAddOne
+  diffCase : Difference.boundedIntegerRescaling
+  heightCase : Difference.placeScalingMultipleExists
+  depthCase : Difference.integerPowerApproximationBounds
 
 end ArithmeticCore.FrobeniusProjectiveFiltration

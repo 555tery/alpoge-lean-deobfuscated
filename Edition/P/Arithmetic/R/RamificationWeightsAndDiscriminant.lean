@@ -9,7 +9,7 @@ public import P.Arithmetic.L.LocalAndGlobalDeterminantHypotheses
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.UniformSelection.HeightDescent
+namespace ArithmeticCore.UniformSelection.PolyNorms
 open ArithmeticCore.UniformSelection.Core NumberField IsDedekindDomain
 
 section Lemmas
@@ -252,4 +252,4 @@ theorem ramified_prime_sum_bound : RadicalDiscriminantBoundOfPrimeCount := by
   rw [StatementData.logarithmicRadical2, ← add_div, div_le_div_iff₀ hN hn, imported_bound_spec, mul_comm]
   exact mul_le_mul_of_nonneg_right (by linarith) hN.le
 
-end ArithmeticCore.UniformSelection.HeightDescent
+end ArithmeticCore.UniformSelection.PolyNorms

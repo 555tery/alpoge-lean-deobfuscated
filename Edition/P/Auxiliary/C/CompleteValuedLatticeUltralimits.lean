@@ -17,17 +17,21 @@ noncomputable section
 namespace AuxiliaryTheory
 universe u
 
-structure CompleteValuedLattice.UltraLimit {I : Type} (𝒰 : Ultrafilter I) (L : I → Type u) [∀ i, CompleteValuedLattice (L i)] (N : Type u) [CompleteValuedLattice N] where
+structure CompleteValuedLattice.UltraLimit {I : Type} (𝒰 : Ultrafilter I) (L : I → Type u) [∀ i,
+    CompleteValuedLattice (L i)] (N : Type u) [CompleteValuedLattice N] where
   cls : LatticeHom (∀ i, L i) N
   surj : Function.Surjective cls
   regularity2 : ∀ a, val (cls a) = exists_ultrafilter_limit 𝒰 fun i => val (a i)
   bdd : ∃ C, ∀ᶠ i in (𝒰 : Filter I), mass2 (L i) ≤ C
-theorem CompleteValuedLattice.exists_ultraproduct_of_eventually_bdd {I : Type} (𝒰 : Ultrafilter I) (L : I → Type u) [∀ i, CompleteValuedLattice (L i)] (C : ℝ)
+theorem CompleteValuedLattice.exists_ultraproduct_of_eventually_bdd {I : Type} (𝒰 : Ultrafilter I) (L : I →
+    Type u) [∀ i, CompleteValuedLattice (L i)] (C : ℝ)
     (h : ∀ᶠ i in (𝒰 : Filter I), mass2 (L i) ≤ C) :
     ∃ (N : Type u) (_ : CompleteValuedLattice N), Nonempty (CompleteValuedLattice.UltraLimit 𝒰 L N) :=
   letI := UltraproductLattice.Ultraproduct.completeValuedLattice h
-  ⟨UltraproductLattice.Ultraproduct 𝒰 L, this, ⟨⟨UltraproductLattice.Ultraproduct.weightLevelSet 𝒰 L, UltraproductLattice.Ultraproduct.mk_surjective3, fun _ => rfl, C, h⟩⟩⟩
-theorem CompleteValuedLattice.exists_ultraproduct_of_bdd {I : Type} (𝒰 : Ultrafilter I) (L : I → Type u) [∀ i, CompleteValuedLattice (L i)] (C : ℝ)
+  ⟨UltraproductLattice.Ultraproduct 𝒰 L, this, ⟨⟨UltraproductLattice.Ultraproduct.weightLevelSet 𝒰 L,
+      UltraproductLattice.Ultraproduct.mk_surjective3, fun _ => rfl, C, h⟩⟩⟩
+theorem CompleteValuedLattice.exists_ultraproduct_of_bdd {I : Type} (𝒰 : Ultrafilter I) (L : I → Type u) [∀ i,
+    CompleteValuedLattice (L i)] (C : ℝ)
     (h : ∀ i, mass2 (L i) ≤ C) : ∃ (N : Type u) (_ : CompleteValuedLattice N), Nonempty (CompleteValuedLattice.UltraLimit 𝒰 L N) :=
   CompleteValuedLattice.exists_ultraproduct_of_eventually_bdd 𝒰 L C (.of_forall h)
 namespace CompleteValuedLattice.UltraLimit
@@ -59,7 +63,8 @@ include U in
 theorem tendsto_mass : Tendsto (fun i => mass2 (L i)) 𝒰 (𝓝 (mass2 N)) := by
   have h := U.tendsto_val_of_dist_tendsto_zero ⊤
   rwa [U.class_top] at h
-theorem exists_hom_of_kernel_preserving {L' : I → Type u} [∀ i, CompleteValuedLattice (L' i)] {N' : Type u} [CompleteValuedLattice N'] (U' : CompleteValuedLattice.UltraLimit 𝒰 L' N')
+theorem exists_hom_of_kernel_preserving {L' : I → Type u} [∀ i, CompleteValuedLattice (L' i)] {N' : Type u}
+    [CompleteValuedLattice N'] (U' : CompleteValuedLattice.UltraLimit 𝒰 L' N')
     (f : ∀ i, L i → L' i) (C : ℝ) (hf : ∀ᶠ i in (𝒰 : Filter I), Monotone (f i) ∧
       ∀ a b, b ≤ a → val (f i a) - val (f i b) ≤ C * (val a - val b)) :
     ∃ F : N →o N', (∀ a, F (U.cls a) = U'.cls fun i => f i (a i)) ∧
@@ -77,7 +82,8 @@ theorem exists_hom_of_kernel_preserving {L' : I → Type u} [∀ i, CompleteValu
   change val (U'.cls fun i => f i (r (U.cls a) i)) - val (U'.cls fun i => f i (r (U.cls (a ⊓ b)) i)) ≤ _
   rw [hF, hF]
   exact le_of_tendsto_of_tendsto ((U'.tendsto_val_of_dist_tendsto_zero _).sub (U'.tendsto_val_of_dist_tendsto_zero _))
-    (((U.tendsto_val_of_dist_tendsto_zero a).sub (U.tendsto_val_of_dist_tendsto_zero (a ⊓ b))).const_mul C) (hf.mono fun i hi => hi.2 _ _ inf_le_left)
+    (((U.tendsto_val_of_dist_tendsto_zero a).sub (U.tendsto_val_of_dist_tendsto_zero (a ⊓ b))).const_mul C)
+        (hf.mono fun i hi => hi.2 _ _ inf_le_left)
 end CompleteValuedLattice.UltraLimit
 
 end AuxiliaryTheory

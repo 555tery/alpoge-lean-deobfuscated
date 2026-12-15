@@ -36,7 +36,7 @@ theorem sum_ex_vectors_eq_dvd (hN : N ≠ 0) (l : ν → ℤ) : ∑ b : ν → F
   · obtain ⟨i, hi⟩ := not_forall.1 h
     exact Finset.prod_eq_zero (Finset.mem_univ i) (ite_eq_right hi)
 
-private theorem norm_ex_real_eq_one (t : ℝ) : ‖ex t‖ = 1 := by simp [norm_ex]
+private theorem norm_exp_real_eq_one (t : ℝ) : ‖ex t‖ = 1 := by simp [norm_ex]
 
 private theorem fourier_sum_eq_residue_subseries (hN : N ≠ 0) {f : (ν → ℤ) → ℂ} (hf : Summable f) (q : ν → ℤ) :
     ∑ s : ν → Fin N, ∑' l, f l * ex (2 * (∑ i, ((l i - q i : ℤ) : ℂ) * (s i : ℕ)) / N) =
@@ -44,7 +44,7 @@ private theorem fourier_sum_eq_residue_subseries (hN : N ≠ 0) {f : (ν → ℤ
   have hs : ∀ s : ν → Fin N,
       Summable fun l => f l * ex (2 * (∑ i, ((l i - q i : ℤ) : ℂ) * (s i : ℕ)) / N) := fun s => by
     refine Summable.of_norm (hf.norm.congr fun l => ?_)
-    have := norm_ex_real_eq_one (2 * (∑ i, ((l i - q i : ℤ) : ℝ) * (s i : ℕ)) / N)
+    have := norm_exp_real_eq_one (2 * (∑ i, ((l i - q i : ℤ) : ℝ) * (s i : ℕ)) / N)
     push_cast at this ⊢
     rw [norm_mul, this, mul_one]
   have hi : Function.Injective fun (n : ν → ℤ) i => q i + N * n i := fun n n' h => funext fun i =>
@@ -61,9 +61,9 @@ private theorem fourier_sum_eq_residue_subseries (hN : N ≠ 0) {f : (ν → ℤ
     choose n hn using h
     exact ⟨n, funext fun i => by simp only [← hn i]; ring⟩
 
-theorem exists_coeffs_extract_theta_subseries (hN : N ≠ 0) (a : V ν) (m : ν → ℤ) : ∃ c : LayeredIndex ν N → ℂ, ∑ b, ‖c b‖ ≤ 1 ∧
+theorem exists_coeffs_sum_weightedTheta_eq_latticeSum (hN : N ≠ 0) (a : V ν) (m : ν → ℤ) : ∃ c : LayeredIndex ν N → ℂ, ∑ b, ‖c b‖ ≤ 1 ∧
     ∀ (Ω : Matrix ν ν ℂ) (K : ℕ) (p : (ν → ℝ) → ℂ), RationalPairAbove K Ω → IsExpBounded2 p →
-      ∑ b, c b * rootMomentVector Ω (a + point2 b) p = latticeThetaSum N Ω a.2 (fun i => a.1 i + m i / N) p := by
+      ∑ b, c b * weightedThetaConstant Ω (a + point2 b) p = latticeThetaSum N Ω a.2 (fun i => a.1 i + m i / N) p := by
   have hNIntNeZero : (N : ℤ) ≠ 0 := Int.natCast_ne_zero.2 hN
   have hR : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.2 hN
   have hC : (N : ℂ) ^ Fintype.card ν ≠ 0 := pow_ne_zero _ (Nat.cast_ne_zero.2 hN)
@@ -77,14 +77,14 @@ theorem exists_coeffs_extract_theta_subseries (hN : N ≠ 0) (a : V ν) (m : ν 
   let θ : (ν → Fin N) → ℝ := fun s => ∑ i, (u i * (a.2 i + (s i : ℝ) / N) - 2 * (u i + q i) * ((s i : ℝ) / N))
   refine ⟨fun b => if b.1 = r then ((N : ℂ) ^ Fintype.card ν)⁻¹ * ex (θ b.2) else 0, ?_,
     fun Ω K p k hp => ?_⟩
-  · simp [Fintype.sum_prod_type, apply_ite norm, norm_ex_real_eq_one, Finset.sum_ite_eq', Finset.sum_comm (γ := ν → Fin N), hN]
-  · have hf := k.summable_log_mul_toReal hp one_ne_zero a.2 u
+  · simp [Fintype.sum_prod_type, apply_ite norm, norm_exp_real_eq_one, Finset.sum_ite_eq', Finset.sum_comm (γ := ν → Fin N), hN]
+  · have hf := k.summable_weighted_gaussian2 hp one_ne_zero a.2 u
     have key := fourier_sum_eq_residue_subseries hN hf q
     rw [Fintype.sum_prod_type, Finset.sum_eq_single r (fun b _ hb => by simp [hb]) (by simp)]
     simp only [ite_true, mul_assoc, ← Finset.mul_sum]
     rw [inv_mul_eq_iff_eq_mul₀ hC]
     refine Eq.trans (Finset.sum_congr rfl fun s _ => ?_) (key.trans ?_)
-    · rw [rootMomentVector, latticeThetaSum, ← mul_assoc, ← tsum_mul_left]
+    · rw [weightedThetaConstant, latticeThetaSum, ← mul_assoc, ← tsum_mul_left]
       refine tsum_congr fun l => ?_
       have h1 : (a + point2 (r, s)).1 = u := rfl
       have h2 : (a + point2 (r, s)).2 = fun i => a.2 i + (s i : ℝ) / N := rfl

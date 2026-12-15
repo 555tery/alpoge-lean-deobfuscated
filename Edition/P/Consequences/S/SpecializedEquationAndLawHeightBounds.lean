@@ -48,7 +48,8 @@ private theorem exists_bounded_univariate_polynomial {g : ℕ} {H : MvPolynomial
       MvPolynomial.algHom_ext fun _ => by simp [MvPolynomial.pUnitAlgEquiv]
     exact (AlgHom.congr_fun h H).symm
 
-theorem finrank_le_of_exceptional_generator {g : ℕ} {θ : k} (hθ : IntermediateField.adjoin ℚ {θ} = ⊤) (hex : Exceptional2 g fun _ : Unit => θ) :
+theorem finrank_le_of_exceptional_generator {g : ℕ} {θ : k} (hθ : IntermediateField.adjoin ℚ {θ} = ⊤) (hex :
+    Exceptional2 g fun _ : Unit => θ) :
     finrank ℚ k ≤ g := by
   obtain ⟨H, hHNonneg, hErrorBound, hHNonneg2⟩ := hex
   obtain ⟨p, hp0, hpd, -, homogeneousEvaluation⟩ := exists_bounded_univariate_polynomial hHNonneg hErrorBound
@@ -64,7 +65,8 @@ theorem finrank_le_of_exceptional_generator {g : ℕ} {θ : k} (hθ : Intermedia
     _ ≤ p.natDegree := Polynomial.natDegree_map_le
     _ ≤ g := hpd
 
-theorem log_height_one_le_of_exceptional {G : ℕ → ℕ} (hR : Lang2.ImplicitDerivativeHeightBound G) {g : ℕ} {θ : k} (hex : Exceptional2 g fun _ : Unit => θ) :
+theorem log_height_one_le_of_exceptional {G : ℕ → ℕ} (hR : Lang2.ImplicitDerivativeHeightBound G) {g : ℕ} {θ :
+    k} (hex : Exceptional2 g fun _ : Unit => θ) :
     logHeight₁ θ ≤ finrank ℚ k * G g := by
   classical
   obtain ⟨H, hHNonneg, hErrorBound, hHNonneg2⟩ := hex

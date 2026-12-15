@@ -38,7 +38,7 @@ def LocalLogSumBoundStatement (good : ∀ (F : Type) [Field F] [NumberField F], 
 
 def HasLargePrimePrimitiveRoot (F : Type) [Field F] [NumberField F] : Prop :=
   ∃ (m j : ℕ) (ζ : F), m.Prime ∧ IsPrimitiveRoot ζ m ∧ finrank ℚ F = j * (m - 1) ∧ j ^ 2 < m
-def RemovePrimitiveRootRestriction : Prop := sourceSuperelliptic.SimpleRootDiscriminantBound → LocalLogSumBoundStatement HasLargePrimePrimitiveRoot → LocalLogSumBoundStatement fun _ _ _ => True
+def RemovePrimitiveRootRestriction : Prop := WittRelations2.SimpleRootDiscriminantBound → LocalLogSumBoundStatement HasLargePrimePrimitiveRoot → LocalLogSumBoundStatement fun _ _ _ => True
 
 structure GaussianRayAgreement (E F : Type) [Field E] [Field F] [Algebra E F] (d : ℕ) {φ ζ : Type} (z : φ → ζ → F) where
   θ : F

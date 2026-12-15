@@ -42,14 +42,14 @@ theorem derivation_dual_hom_apply {L : Type} [CommRing L] [Algebra k L] (D : Der
 theorem chart_coords_unique {R : Type} [CommRing R] [Algebra k R] {P : T.CoordinateFamily R} {j} {x y : Fin (r + 1) → R}
     (hx : T.FieldInequalityAt P j x) (hy : T.FieldInequalityAt P j y) : x = y := by
   have h := T.compatible3 hx hy
-  rwa [(T.eq_of_heightBound hx).1, one_smul] at h
+  rwa [(T.pointLift hx).1, one_smul] at h
 
 theorem chart_coords_congr {R : Type} [CommRing R] [Algebra k R] {P : T.CoordinateFamily R} {j} {x y : Fin (r + 1) → R}
     (hx : T.FieldInequalityAt P j x) (h : x = y) : T.FieldInequalityAt P j y := h ▸ hx
 
 theorem zero_chart_base_change {o : Fin (r + 1)} {e : Fin (r + 1) → k} (h0 : T.FieldInequalityAt (0 : T.CoordinateFamily k) o e) (R : Type) [CommRing R]
     [Algebra k R] : T.FieldInequalityAt (0 : T.CoordinateFamily R) o fun l => algebraMap k R (e l) := by
-  have h := T.map_ratio_witness_iff (Algebra.ofId k R) h0
+  have h := T.mapsTo3 (Algebra.ofId k R) h0
   rwa [map_zero] at h
 
 theorem eq_of_chart_coords_eq {R : Type} [CommRing R] [Algebra k R] {P Q : T.CoordinateFamily R} {j} {x y : Fin (r + 1) → R}
@@ -110,7 +110,7 @@ theorem identity_chart_sub_of_additive {o : Fin (r + 1)} {e : Fin (r + 1) → k}
     (hQ : T.FieldInequalityAt Q o fun a => inl (algebraMap k R (e a)) + inr (m' a)) :
     T.FieldInequalityAt (P - Q) o fun a => inl (algebraMap k R (e a)) + inr (m a - m' a) := by
   have hN : T.FieldInequalityAt (T.map (negateInfinitesimal R) Q) o fun a => inl (algebraMap k R (e a)) + inr (-m' a) :=
-    chart_coords_congr T (T.map_ratio_witness_iff _ hQ) (by funext a; simp [negate_infinitesimal_apply])
+    chart_coords_congr T (T.mapsTo3 _ hQ) (by funext a; simp [negate_infinitesimal_apply])
   have hz : Q + T.map (negateInfinitesimal R) Q = 0 :=
     eq_of_chart_coords_eq T (ht R m' (fun a => -m' a) Q _ hQ hN) (zero_chart_base_change T h0 _) (by funext a; ext <;> simp [algebraMap_eq_inl'])
   have h := ht R m (fun a => -m' a) P _ hP hN
@@ -118,8 +118,8 @@ theorem identity_chart_sub_of_additive {o : Fin (r + 1)} {e : Fin (r + 1) → k}
   exact chart_coords_congr T h (by funext a; simp [sub_eq_add_neg])
 
 theorem chart_of_invalid_chart {R : Type} [CommRing R] [Algebra k R] {P : T.CoordinateFamily R} {j} {x : Fin (r + 1) → R}
-    (hP : T.FieldInequalityAt P j x) (hj : ¬T.IsChart2 j) (Q : T.CoordinateFamily R) (i) (y : Fin (r + 1) → R) : T.FieldInequalityAt Q i y := by
-  have : Subsingleton R := not_nontrivial_iff_subsingleton.mp fun h => hj (T.isChart_ev_range hP)
+    (hP : T.FieldInequalityAt P j x) (hj : ¬T.degreeBound30 j) (Q : T.CoordinateFamily R) (i) (y : Fin (r + 1) → R) : T.FieldInequalityAt Q i y := by
+  have : Subsingleton R := not_nontrivial_iff_subsingleton.mp fun h => hj (T.chartOf2 hP)
   obtain ⟨I, hI⟩ := T.isOpen Q i
   obtain ⟨z, hz⟩ := (hI R (AlgHom.id k R)).2 (Subsingleton.elim _ _)
   rw [T.map_id] at hz

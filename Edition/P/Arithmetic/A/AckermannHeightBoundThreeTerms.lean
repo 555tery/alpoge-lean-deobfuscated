@@ -1,6 +1,7 @@
 /- Reading edition
-Proves an Ackermann type height bound for weighted N-th power sums with N ≥ 7 and N ≠ 8 by
-reducing three nonzero terms to a unit equation estimate and counting bad places.
+Extends the height estimate for four nonzero terms to allow a zero coordinate. In the
+three-term case it splits a suitable term a into 2a and −a, preserving the sum and
+preventing pairwise cancellation.
 -/
 
 import P.Arithmetic.E.ExceptionalQuadrupleFiniteness
@@ -12,7 +13,7 @@ namespace ArithmeticCore.PlaneOctic2
 
 open NumberField IsDedekindDomain Height Module ArithmeticCore.DiophantineExamples ArithmeticCore.DiophantineExamples.Field ArithmeticCore.PadicCubicGrowth ArithmeticCore.GaussNorm
 
-namespace effective_height_bound
+namespace off_lines_bound_of_four_nonzero_terms
 
 theorem height_special_vector (F : Type) [Field F] [NumberField F] :
     logHeight ![(1 : F), -2, 2, 2] ≤ finrank ℚ F * Real.log 2 := by
@@ -44,11 +45,11 @@ theorem ackermann_absorb (d : ℕ) : d + ack 13 28 * d + ack 13 (d + 28) ≤ ack
 
 theorem count_le_add {F : Type} [Field F] [NumberField F] {P Q R : HeightOneSpectrum (𝓞 F) → Prop}
     (hQ : {v | Q v}.Finite) (hR : {v | R v}.Finite) (h : ∀ v, P v → Q v ∨ R v) :
-    count2 P ≤ count2 Q + count2 R := by
+    primeLogNormSum P ≤ primeLogNormSum Q + primeLogNormSum R := by
   classical
   have hP : {v | P v}.Finite := (hQ.union hR).subset fun v hWitness => h v hWitness
   have e : ∀ (S : HeightOneSpectrum (𝓞 F) → Prop) (hS : {v | S v}.Finite),
-      count2 S = ∑ v ∈ hS.toFinset, Real.log (Ideal.absNorm v.asIdeal) := fun S hS =>
+      primeLogNormSum S = ∑ v ∈ hS.toFinset, Real.log (Ideal.absNorm v.asIdeal) := fun S hS =>
     finsum_mem_eq_finite_toFinset_sum (fun v : HeightOneSpectrum (𝓞 F) =>
       Real.log (Ideal.absNorm v.asIdeal)) hS
   rw [e P hP, e Q hQ, e R hR]
@@ -77,10 +78,10 @@ theorem finite_bad_places {F : Type} [Field F] [NumberField F] {k : F} (hk : k �
   · left; exact h
 
 theorem count_two_nonunit_le {F : Type} [Field F] [NumberField F] :
-    count2 (fun v : HeightOneSpectrum (𝓞 F) => v.valuation F 2 ≠ 1) ≤ finrank ℚ F * Real.log 2 := by
+    primeLogNormSum (fun v : HeightOneSpectrum (𝓞 F) => v.valuation F 2 ≠ 1) ≤ finrank ℚ F * Real.log 2 := by
   classical
   have hT := finite_bad_places (F := F) (k := 2) two_ne_zero
-  rw [show count2 (fun v : HeightOneSpectrum (𝓞 F) => v.valuation F 2 ≠ 1) = _ from
+  rw [show primeLogNormSum (fun v : HeightOneSpectrum (𝓞 F) => v.valuation F 2 ≠ 1) = _ from
     finsum_mem_eq_finite_toFinset_sum (fun v : HeightOneSpectrum (𝓞 F) =>
       Real.log (Ideal.absNorm v.asIdeal)) hT]
   set T := hT.toFinset
@@ -152,7 +153,7 @@ theorem height_inv_scaled_le {F : Type} [Field F] [NumberField F] (c : Fin 4 →
   have := height_special_vector F
   linarith
 
-theorem normalize_with_positions (hD : SignedSumProduct) {F : Type} [Field F] [NumberField F] {N : ℕ} (hN : 7 ≤ N)
+theorem normalize_with_positions (hD : FourNonzeroTermsHeightBound) {F : Type} [Field F] [NumberField F] {N : ℕ} (hN : 7 ≤ N)
     (hEightLower : N ≠ 8) {c x : Fin 4 → F} (hc : ∀ i, c i ≠ 0) (a b e : Fin 4)
     (hcov : ∀ j, x j ≠ 0 → j = a ∨ j = b ∨ j = e) (ha : c a * x a ^ N ≠ 0)
     (hb : c b * x b ^ N ≠ 0) (he : c e * x e ^ N ≠ 0)
@@ -179,9 +180,9 @@ theorem normalize_with_positions (hD : SignedSumProduct) {F : Type} [Field F] [N
   have hfin : {v : HeightOneSpectrum (𝓞 F) | ∃ i, v.valuation F (c i) ≠ 1}.Finite := by
     rw [Set.ofPred_exists]
     exact Set.finite_iUnion fun i => finite_bad_places (hc i)
-  have h3 : (count2 fun v : HeightOneSpectrum (𝓞 F) => ∃ i, v.valuation F (c' i) ≠ 1) ≤
-      (count2 fun v : HeightOneSpectrum (𝓞 F) => ∃ i, v.valuation F (c i) ≠ 1) +
-        count2 fun v : HeightOneSpectrum (𝓞 F) => v.valuation F 2 ≠ 1 := by
+  have h3 : (primeLogNormSum fun v : HeightOneSpectrum (𝓞 F) => ∃ i, v.valuation F (c' i) ≠ 1) ≤
+      (primeLogNormSum fun v : HeightOneSpectrum (𝓞 F) => ∃ i, v.valuation F (c i) ≠ 1) +
+        primeLogNormSum fun v : HeightOneSpectrum (𝓞 F) => v.valuation F 2 ≠ 1 := by
     refine count_le_add hfin (finite_bad_places two_ne_zero) fun v hWitness => ?_
     obtain ⟨i, hi⟩ := hWitness
     by_contra hcon
@@ -204,8 +205,8 @@ theorem normalize_with_positions (hD : SignedSumProduct) {F : Type} [Field F] [N
   have hNBound : (0 : ℝ) ≤ N := Nat.cast_nonneg _
   have hx : (N : ℝ) * logHeight x ≤ N * logHeight (x ∘ f) := mul_le_mul_of_nonneg_left h1 hNBound
   have hdl : (finrank ℚ F : ℝ) * Real.log 2 ≤ finrank ℚ F := by nlinarith
-  have hThree : ((ack 13 28 : ℕ) : ℝ) * (count2 fun v : HeightOneSpectrum (𝓞 F) => ∃ i,
-      v.valuation F (c' i) ≠ 1) ≤ (ack 13 28 : ℕ) * ((count2 fun v : HeightOneSpectrum (𝓞 F) =>
+  have hThree : ((ack 13 28 : ℕ) : ℝ) * (primeLogNormSum fun v : HeightOneSpectrum (𝓞 F) => ∃ i,
+      v.valuation F (c' i) ≠ 1) ≤ (ack 13 28 : ℕ) * ((primeLogNormSum fun v : HeightOneSpectrum (𝓞 F) =>
         ∃ i, v.valuation F (c i) ≠ 1) + finrank ℚ F) :=
     mul_le_mul_of_nonneg_left (by linarith) hK
   have hGapLe : ((ack 13 (finrank ℚ F + 29) : ℕ) - (ack 13 (finrank ℚ F + 28) : ℕ) : ℝ) * 1 ≤
@@ -215,7 +216,7 @@ theorem normalize_with_positions (hD : SignedSumProduct) {F : Type} [Field F] [N
     nlinarith
   nlinarith
 
-theorem source_height_le_of_three_term_relation (hD : SignedSumProduct) {F : Type} [Field F] [NumberField F] {N : ℕ} (hN : 7 ≤ N)
+theorem source_height_le_of_three_term_relation (hD : FourNonzeroTermsHeightBound) {F : Type} [Field F] [NumberField F] {N : ℕ} (hN : 7 ≤ N)
     (hEightLower : N ≠ 8) {c x : Fin 4 → F} (hc : ∀ i, c i ≠ 0) (p q r : Fin 4)
     (hcov : ∀ j, x j ≠ 0 → j = p ∨ j = q ∨ j = r) (hp : c p * x p ^ N ≠ 0)
     (hq : c q * x q ^ N ≠ 0) (hr : c r * x r ^ N ≠ 0)
@@ -232,9 +233,9 @@ theorem source_height_le_of_three_term_relation (hD : SignedSumProduct) {F : Typ
     · intro h; apply hp; linear_combination (hs + 2 * hpr - h) / 3
   exact normalize_with_positions hD hN hEightLower hc p q r hcov hp hq hr hs hpq hpr
 
-end effective_height_bound
+end off_lines_bound_of_four_nonzero_terms
 
-theorem effective_height_bound : DiagonalBoundFromPowerTupleBound := by
+theorem off_lines_bound_of_four_nonzero_terms : OffLinesFromFourNonzeroTerms := by
   intro hD F _ _ N hN hEightLower c x hc hsum hNondeg
   have hNBound : N ≠ 0 := by omega
   by_cases h0 : ∀ i, x i ≠ 0
@@ -257,19 +258,19 @@ theorem effective_height_bound : DiagonalBoundFromPowerTupleBound := by
     rw [h, hi, zero_pow hNBound, mul_zero, add_zero]
   rw [Fin.sum_univ_four] at hsum
   fin_cases i <;> simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue] at hi
-  · refine effective_height_bound.source_height_le_of_three_term_relation hD hN hEightLower hc 1 2 3 (fun j hj => ?_) (ht 1 (by decide))
+  · refine off_lines_bound_of_four_nonzero_terms.source_height_le_of_three_term_relation hD hN hEightLower hc 1 2 3 (fun j hj => ?_) (ht 1 (by decide))
       (ht 2 (by decide)) (ht 3 (by decide))
       (by rw [hi, zero_pow hNBound] at hsum; linear_combination hsum)
     fin_cases j <;> simp_all
-  · refine effective_height_bound.source_height_le_of_three_term_relation hD hN hEightLower hc 0 2 3 (fun j hj => ?_) (ht 0 (by decide))
+  · refine off_lines_bound_of_four_nonzero_terms.source_height_le_of_three_term_relation hD hN hEightLower hc 0 2 3 (fun j hj => ?_) (ht 0 (by decide))
       (ht 2 (by decide)) (ht 3 (by decide))
       (by rw [hi, zero_pow hNBound] at hsum; linear_combination hsum)
     fin_cases j <;> simp_all
-  · refine effective_height_bound.source_height_le_of_three_term_relation hD hN hEightLower hc 0 1 3 (fun j hj => ?_) (ht 0 (by decide))
+  · refine off_lines_bound_of_four_nonzero_terms.source_height_le_of_three_term_relation hD hN hEightLower hc 0 1 3 (fun j hj => ?_) (ht 0 (by decide))
       (ht 1 (by decide)) (ht 3 (by decide))
       (by rw [hi, zero_pow hNBound] at hsum; linear_combination hsum)
     fin_cases j <;> simp_all
-  · refine effective_height_bound.source_height_le_of_three_term_relation hD hN hEightLower hc 0 1 2 (fun j hj => ?_) (ht 0 (by decide))
+  · refine off_lines_bound_of_four_nonzero_terms.source_height_le_of_three_term_relation hD hN hEightLower hc 0 1 2 (fun j hj => ?_) (ht 0 (by decide))
       (ht 1 (by decide)) (ht 2 (by decide))
       (by rw [hi, zero_pow hNBound] at hsum; linear_combination hsum)
     fin_cases j <;> simp_all

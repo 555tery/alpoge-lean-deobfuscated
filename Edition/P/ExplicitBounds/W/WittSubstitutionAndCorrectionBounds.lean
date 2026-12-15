@@ -42,14 +42,16 @@ private theorem constant_witt_degree_zero {ι : Type} {dep : ι → ℕ} (Φ : W
   rw [WittVector.map_coeff, zero_mul]
   exact hΦ _
 
-private theorem witt_degree_bound_linear_combination {ι κ : Type} [Fintype κ] {dep : ι → ℕ} (Φ : WittAuxiliary.Filtration2 (CoordPolynomial K dep))
+private theorem witt_degree_bound_linear_combination {ι κ : Type} [Fintype κ] {dep : ι →
+    ℕ} (Φ : WittAuxiliary.Filtration2 (CoordPolynomial K dep))
     (hΦ : ∀ c : K, C c ∈ Φ.F 0) {γ : ℤ} {m : ℕ} (c : κ → WittVector p K)
     (w : κ → WittVector p (CoordPolynomial K dep))
     (hw : ∀ b, WittAuxiliary.HasWittDegreeBound Φ γ m (w b)) : WittAuxiliary.HasWittDegreeBound Φ γ m
         (∑ b, WittVector.map (C : K →+* CoordPolynomial K dep) (c b) * w b) :=
   WittAuxiliary.HasWittDegreeBound.sum2 fun b _ => ((constant_witt_degree_zero Φ hΦ m (c b)).mul (hw b)).of_eq2 (zero_add γ)
 
-private theorem witt_degree_bound_map_ev_variable {ι ι' : Type} {depPrime : ι' → ℕ} (Φ : WittAuxiliary.Filtration2 (CoordPolynomial K depPrime))
+private theorem witt_degree_bound_map_ev_variable {ι ι' : Type} {depPrime : ι' →
+    ℕ} (Φ : WittAuxiliary.Filtration2 (CoordPolynomial K depPrime))
     {γ : ℤ} {m : ℕ}
     (z : CoordinateFamily p ι (CoordPolynomial K depPrime)) (l : ι) (h : WittAuxiliary.HasWittDegreeBound Φ γ m (z l)) :
     WittAuxiliary.HasWittDegreeBound Φ γ m (WittVector.map (ev K (fun _ : ι => m + 1) z :
@@ -145,13 +147,16 @@ theorem inverse_matrix_det_coeff_zero_ne (σ : Fin d → (R →+* WittVector p (
 
 private theorem scaled_y_combination_degree_bound (M : ℤ) (i : Fin d) (g : Fin q)
     (a : Fin (N - 1) → WittVector p (PrimeCoordinates.PrimeFieldClosure p)) (k : Fin N) :
-    WittAuxiliary.HasWittDegreeBound (weightFiltration p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (wittOrder N q t + 1)
+    WittAuxiliary.HasWittDegreeBound (weightFiltration p (fun _ : PresentationVariable N q d × Fin d =>
+        wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (wittOrder N q t + 1)
       Finset.univ) 1 (wittOrder N q t) (rescaledWittLinearCombination p N q d t M i g a k) :=
-  witt_degree_bound_linear_combination _ (fun c => WittAuxiliary.C_mem_weightFiltration _ c) _ _ fun b => witt_variable_weight_degree_one _ _
+  witt_degree_bound_linear_combination _ (fun c => WittAuxiliary.C_mem_weightFiltration _ c) _ _ fun b =>
+      witt_variable_weight_degree_one _ _
 
 theorem scaled_y_coeff_mem_weightAtMost (M : ℤ) (i : Fin d) (g : Fin q)
     (a : Fin (N - 1) → WittVector p (PrimeCoordinates.PrimeFieldClosure p)) (k : Fin N) {l : ℕ} (hl : l < wittOrder N q t + 1) :
-    (rescaledWittLinearCombination p N q d t M i g a k).coeff l ∈ weightAtMost p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1)
+    (rescaledWittLinearCombination p N q d t M i g a k).coeff l ∈ weightAtMost p (fun _ :
+        PresentationVariable N q d × Fin d => wittOrder N q t + 1)
       (PrimeCoordinates.PrimeFieldClosure p) 1 ((p : ℝ) ^ (l + 1) / (p : ℝ) ^ (wittOrder N q t + 1)) := by
   have h := coeff_weight_of_witt_degree_bound (c := 1) (scaled_y_combination_degree_bound p N q d t M i g a k) hl
   rwa [Nat.cast_one, one_mul] at h
@@ -174,7 +179,8 @@ theorem y_combination_coeff_mem_weightAtMost (i : Fin d) (a : Fin (N - 1) → Wi
         ((p : ℝ) ^ (l + 1) / (p : ℝ) ^ (wittOrder N q t + 1)) := by
   have h := coeff_weight_of_witt_degree_bound (c := 1)
     (witt_degree_bound_linear_combination _ (fun c => WittAuxiliary.C_mem_weightFiltration _ c) a _ fun b =>
-        witt_variable_weight_degree_one (p := p) (K := PrimeCoordinates.PrimeFieldClosure p) (ι := PresentationVariable N q d × Fin d) _ (PresentationVariable.y b j, i)) hl
+        witt_variable_weight_degree_one (p := p) (K := PrimeCoordinates.PrimeFieldClosure p) (ι :=
+            PresentationVariable N q d × Fin d) _ (PresentationVariable.y b j, i)) hl
   rwa [Nat.cast_one, one_mul] at h
 
 theorem formal_correction_coeff_exactWeight (σ : Fin d → (R →+* WittVector p (PrimeCoordinates.PrimeFieldClosure p)))
@@ -186,10 +192,12 @@ theorem formal_correction_coeff_exactWeight (σ : Fin d → (R →+* WittVector 
   coeff_exactWeight_of_two_bounds
     (witt_degree_bound_linear_combination _ (fun c => WittAuxiliary.C_mem_weightFiltration _ c) _ _ fun k =>
       witt_degree_bound_linear_combination _ (fun c => WittAuxiliary.C_mem_weightFiltration _ c) a _ fun b =>
-          witt_variable_weight_degree_one (p := p) (K := PrimeCoordinates.PrimeFieldClosure p) (ι := PresentationEquation N q d × Fin d) _ _)
+          witt_variable_weight_degree_one (p := p) (K := PrimeCoordinates.PrimeFieldClosure p) (ι :=
+              PresentationEquation N q d × Fin d) _ _)
     (witt_degree_bound_linear_combination _ (fun c => WittAuxiliary.C_mem_weightFiltration _ c) _ _ fun k =>
       witt_degree_bound_linear_combination _ (fun c => WittAuxiliary.C_mem_weightFiltration _ c) a _ fun b =>
-          witt_variables_neg_weight_degree_bound2 (p := p) (K := PrimeCoordinates.PrimeFieldClosure p) (ι := PresentationEquation N q d × Fin d) _ _) hl
+          witt_variables_neg_weight_degree_bound2 (p := p) (K := PrimeCoordinates.PrimeFieldClosure p) (ι :=
+              PresentationEquation N q d × Fin d) _ _) hl
 
 private theorem map_ev_linear_combination {K : Type} [Field K] {ι ι' κ : Type} [Fintype κ] (dep : ι → ℕ)
     (depPrime : ι' → ℕ)
@@ -206,11 +214,13 @@ theorem substitution_coeff_mem_weightAtMost (σ : Fin d → (R →+* WittVector 
     (inverseMatrixScaledFamily p N q d t σ B M i g a j).coeff l ∈
       weightAtMost p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) 1
         ((substitutionPower N q t + 1) * ((p : ℝ) ^ (l + 1) / (p : ℝ) ^ (wittOrder N q t + 1))) := by
-  have hz : WittAuxiliary.HasWittDegreeBound (weightFiltration p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
+  have hz : WittAuxiliary.HasWittDegreeBound (weightFiltration p (fun _ : PresentationVariable N q d × Fin d =>
+      wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
       (wittOrder N q t + 1) Finset.univ)
       ((substitutionPower N q t + 1 : ℕ) : ℤ) (wittOrder N q t) (inverseMatrixScaledFamily p N q d t σ B M i g a j) := by
     simp only [inverseMatrixScaledFamily, matrixActionFamily, CoordinateFamily.map, AlgHom.toRingHom_eq_coe, map_ev_linear_combination]
-    exact witt_degree_bound_linear_combination _ (fun c => WittAuxiliary.C_mem_weightFiltration _ c) _ _ fun k => witt_degree_bound_map_ev_variable _ _ _
+    exact witt_degree_bound_linear_combination _ (fun c => WittAuxiliary.C_mem_weightFiltration _ c) _ _ fun k =>
+        witt_degree_bound_map_ev_variable _ _ _
       ((((witt_variable_weight_degree_one _ _).pow _).mul (scaled_y_combination_degree_bound p N q d t M i g a k)).of_eq2
           (by push_cast; ring))
   have h := coeff_weight_of_witt_degree_bound hz hl
@@ -258,14 +268,18 @@ private theorem witt_relation_scaled_y_eq (σ : Fin d → (R →+* WittVector p 
     (i : Fin d)
     (g : Fin q) (k : Fin N) (b : Fin (N - 1)) :
     wittRelationFamily2 p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (wittOrder N q t + 1) (finitePlaceRelationIndex N q d g k b, i) =
-      (M : WittVector p (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1)) ^ substitutionPower N q t *
+      (M : WittVector p (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ :
+          PresentationVariable N q d × Fin d => wittOrder N q t + 1)) ^ substitutionPower N q t *
           ∑ l, WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p)
               fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (σ i (B g k l)) *
-            wittVariables p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (PresentationVariable.y b l, i) -
+            wittVariables p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1)
+                (PrimeCoordinates.PrimeFieldClosure p) (PresentationVariable.y b l, i) -
         wittVariables p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
                 (PresentationVariable.u g k, i) ^ substitutionPower N q t *
-          wittVariables p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (PresentationVariable.y' g k b, i) := by
-  simp only [wittRelationFamily2, auxiliaryRelations, presentationEquationPolynomial, finitePlaceRelationIndex, matrixRowLinearForm, eval₂_sub, eval₂_mul, eval₂_pow, eval₂_C, eval₂_X,
+          wittVariables p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1)
+              (PrimeCoordinates.PrimeFieldClosure p) (PresentationVariable.y' g k b, i) := by
+  simp only [wittRelationFamily2, auxiliaryRelations, presentationEquationPolynomial, finitePlaceRelationIndex,
+      matrixRowLinearForm, eval₂_sub, eval₂_mul, eval₂_pow, eval₂_C, eval₂_X,
     eval₂_sum, RingHom.comp_apply]
   simp only [map_intCast]
 
@@ -274,13 +288,15 @@ private theorem truncate_substitution_eq_matrix_sum (σ : Fin d → (R →+* Wit
     (a : Fin (N - 1) → WittVector p (PrimeCoordinates.PrimeFieldClosure p)) (j : Fin N) :
     WittVector.truncate (wittOrder N q t + 1) (inverseMatrixScaledFamily p N q d t σ B M i g a j) =
       WittVector.truncate (wittOrder N q t + 1) (∑ k,
-          WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : PresentationVariable N q d × Fin d =>
+          WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial
+              (PrimeCoordinates.PrimeFieldClosure p) fun _ : PresentationVariable N q d × Fin d =>
               wittOrder N q t + 1) (inverseWittMatrix p N q d σ B i g j k) *
         (wittVariables p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
             (PresentationVariable.u g k, i) ^ substitutionPower N q t *
           ∑ b, WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ :
               PresentationVariable N q d × Fin d => wittOrder N q t + 1) (inverseIntegerPower p N q t M) * WittVector.map
-                      (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : PresentationVariable N q d × Fin d =>
+                      (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial
+                          (PrimeCoordinates.PrimeFieldClosure p) fun _ : PresentationVariable N q d × Fin d =>
                           wittOrder N q t + 1) (a b) * wittVariables p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1)
                               (PrimeCoordinates.PrimeFieldClosure p) (PresentationVariable.y' g k b, i))) := by
   simp only [inverseMatrixScaledFamily, matrixActionFamily, CoordinateFamily.map, AlgHom.toRingHom_eq_coe, map_ev_linear_combination]
@@ -294,46 +310,64 @@ private theorem truncate_correction_eq_matrix_sum (σ : Fin d → (R →+* WittV
     (g : Fin q) (a : Fin (N - 1) → WittVector p (PrimeCoordinates.PrimeFieldClosure p)) (j : Fin N) :
     WittVector.truncate (wittOrder N q t + 1) (finitePlaceResidualFamily p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ i g a j) =
       WittVector.truncate (wittOrder N q t + 1) (∑ k,
-          WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : PresentationVariable N q d × Fin d =>
+          WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial
+              (PrimeCoordinates.PrimeFieldClosure p) fun _ : PresentationVariable N q d × Fin d =>
               wittOrder N q t + 1) (inverseWittMatrix p N q d σ B i g j k) * WittVector.map
-                  (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : PresentationVariable N q d × Fin d =>
+                  (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ :
+                      PresentationVariable N q d × Fin d =>
                       wittOrder N q t + 1) (inverseIntegerPower p N q t M) *
-        ∑ b, WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : PresentationVariable N q d × Fin d =>
+        ∑ b, WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial
+            (PrimeCoordinates.PrimeFieldClosure p) fun _ : PresentationVariable N q d × Fin d =>
             wittOrder N q t + 1) (a b) * ((M : WittVector p
-                (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1)) ^ substitutionPower N q t *
+                (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : PresentationVariable N q d × Fin d =>
+                    wittOrder N q t + 1)) ^ substitutionPower N q t *
           ∑ l, WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ :
               PresentationVariable N q d × Fin d => wittOrder N q t + 1) (σ i (B g k l)) * wittVariables p
-                      (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (PresentationVariable.y b l, i) -
+                      (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1)
+                          (PrimeCoordinates.PrimeFieldClosure p) (PresentationVariable.y b l, i) -
             wittVariables p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
-                    (PresentationVariable.u g k, i) ^ substitutionPower N q t * wittVariables p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1)
+                    (PresentationVariable.u g k, i) ^ substitutionPower N q t * wittVariables p (fun _ :
+                        PresentationVariable N q d × Fin d => wittOrder N q t + 1)
                         (PrimeCoordinates.PrimeFieldClosure p) (PresentationVariable.y' g k b, i))) := by
-  have hTruncateEq : WittVector.truncate (wittOrder N q t + 1) (finitePlaceResidualFamily p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ i g a j) =
+  have hTruncateEq : WittVector.truncate (wittOrder N q t + 1) (finitePlaceResidualFamily p N q d t σ B
+      matrixIndex M M₀ shiftCoeff2 j₁ j₂ i g a j) =
       WittVector.truncate (wittOrder N q t + 1)
-        (∑ k, WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : PresentationVariable N q d × Fin d =>
+        (∑ k, WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial
+            (PrimeCoordinates.PrimeFieldClosure p) fun _ : PresentationVariable N q d × Fin d =>
             wittOrder N q t + 1) (inverseWittMatrix p N q d σ B i g j k * inverseIntegerPower p N q t M) *
           ∑ b, WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ :
-              PresentationVariable N q d × Fin d => wittOrder N q t + 1) (a b) * wittRelationFamily2 p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂
+              PresentationVariable N q d × Fin d => wittOrder N q t + 1) (a b) *
+                  wittRelationFamily2 p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂
                       (wittOrder N q t + 1) (finitePlaceRelationIndex N q d g k b, i)) := by
-    simp only [finitePlaceResidualFamily, formalFinitePlaceResidualFamily, CoordinateFamily.map, AlgHom.toRingHom_eq_coe, map_sum, map_mul, map_ev_map_C3,
+    simp only [finitePlaceResidualFamily, formalFinitePlaceResidualFamily, CoordinateFamily.map,
+        AlgHom.toRingHom_eq_coe, map_sum, map_mul, map_ev_map_C3,
       MvPolynomial.algebraMap_eq, truncate_map_ev_wittVariables]
-  have hWittMapSumEq : (∑ k, WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ :
+  have hWittMapSumEq : (∑ k, WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial
+      (PrimeCoordinates.PrimeFieldClosure p) fun _ :
       PresentationVariable N q d × Fin d => wittOrder N q t + 1) (inverseWittMatrix p N q d σ B i g j k * inverseIntegerPower p N q t M) *
-      ∑ b, WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : PresentationVariable N q d × Fin d =>
+      ∑ b, WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial
+          (PrimeCoordinates.PrimeFieldClosure p) fun _ : PresentationVariable N q d × Fin d =>
           wittOrder N q t + 1) (a b) * wittRelationFamily2 p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (wittOrder N q t + 1)
               (finitePlaceRelationIndex N q d g k b, i)) = ∑ k,
-                  WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ :
+                  WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial
+                      (PrimeCoordinates.PrimeFieldClosure p) fun _ :
                       PresentationVariable N q d × Fin d => wittOrder N q t + 1)
                               (inverseWittMatrix p N q d σ B i g j k) * WittVector.map
-                              (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : PresentationVariable N q d × Fin d =>
+                              (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial
+                                  (PrimeCoordinates.PrimeFieldClosure p) fun _ : PresentationVariable N q d × Fin d =>
                                   wittOrder N q t + 1) (inverseIntegerPower p N q t M) *
-        ∑ b, WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : PresentationVariable N q d × Fin d =>
+        ∑ b, WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial
+            (PrimeCoordinates.PrimeFieldClosure p) fun _ : PresentationVariable N q d × Fin d =>
             wittOrder N q t + 1) (a b) * ((M : WittVector p
-                (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1)) ^ substitutionPower N q t *
+                (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : PresentationVariable N q d × Fin d =>
+                    wittOrder N q t + 1)) ^ substitutionPower N q t *
           ∑ l, WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ :
               PresentationVariable N q d × Fin d => wittOrder N q t + 1) (σ i (B g k l)) * wittVariables p
-                      (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (PresentationVariable.y b l, i) -
+                      (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1)
+                          (PrimeCoordinates.PrimeFieldClosure p) (PresentationVariable.y b l, i) -
             wittVariables p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
-                    (PresentationVariable.u g k, i) ^ substitutionPower N q t * wittVariables p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1)
+                    (PresentationVariable.u g k, i) ^ substitutionPower N q t * wittVariables p (fun _ :
+                        PresentationVariable N q d × Fin d => wittOrder N q t + 1)
                         (PrimeCoordinates.PrimeFieldClosure p) (PresentationVariable.y' g k b, i)) := by
     simp only [map_mul, witt_relation_scaled_y_eq]
   rw [hTruncateEq, hWittMapSumEq]
@@ -344,76 +378,99 @@ theorem truncate_y_eq_substitution_add_error (σ : Fin d → (R →+* WittVector
     (a : Fin (N - 1) → WittVector p (PrimeCoordinates.PrimeFieldClosure p)) (j : Fin N) :
     WittVector.truncate (wittOrder N q t + 1) (wittLinearCombination p N q d (wittOrder N q t + 1) i a j) =
       WittVector.truncate (wittOrder N q t + 1)
-        ((inverseMatrixScaledFamily p N q d t σ B M i g a + finitePlaceResidualFamily p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ i g a) j) := by
+        ((inverseMatrixScaledFamily p N q d t σ B M i g a + finitePlaceResidualFamily p N q d t σ B matrixIndex
+            M M₀ shiftCoeff2 j₁ j₂ i g a) j) := by
   have hCoeffNe : (M : WittVector p (PrimeCoordinates.PrimeFieldClosure p)).coeff 0 ≠ 0 := by
     have h : (M : WittVector p (PrimeCoordinates.PrimeFieldClosure p)).coeff 0 = (M : PrimeCoordinates.PrimeFieldClosure p) :=
       map_intCast (WittVector.constantCoeff (p := p) (R := PrimeCoordinates.PrimeFieldClosure p)) M
     rw [h]
     exact fun h0 => hM ((CharP.intCast_eq_zero_iff (PrimeCoordinates.PrimeFieldClosure p) p M).1 h0)
-  have hm : WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : PresentationVariable N q d × Fin d =>
+  have hm : WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial
+      (PrimeCoordinates.PrimeFieldClosure p) fun _ : PresentationVariable N q d × Fin d =>
       wittOrder N q t + 1) (inverseIntegerPower p N q t M) * (M : WittVector p
-          (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1)) ^ substitutionPower N q t = 1 := by
+          (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : PresentationVariable N q d × Fin d =>
+              wittOrder N q t + 1)) ^ substitutionPower N q t = 1 := by
     have h1 : inverseIntegerPower p N q t M * (M : WittVector p (PrimeCoordinates.PrimeFieldClosure p)) ^ substitutionPower N q t = 1 :=
       Ring.inverse_mul_cancel _ ((WittVector.isUnit_of_coeff_zero_ne_zero _ hCoeffNe).pow _)
     have h2 := congrArg (WittVector.map (p := p)
-        (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1)) h1
+        (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ :
+            PresentationVariable N q d × Fin d => wittOrder N q t + 1)) h1
     rwa [map_mul, map_pow, map_intCast, map_one] at h2
-  have hLeftInverseRow2 : ∀ l, ∑ k, WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ :
+  have hLeftInverseRow2 : ∀ l, ∑ k, WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial
+      (PrimeCoordinates.PrimeFieldClosure p) fun _ :
       PresentationVariable N q d × Fin d => wittOrder N q t + 1) (inverseWittMatrix p N q d σ B i g j k) * WittVector.map
-              (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1)
+              (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ :
+                  PresentationVariable N q d × Fin d => wittOrder N q t + 1)
                   (σ i (B g k l)) = if j = l then 1 else 0 := by
     intro l
     have hinv : inverseWittMatrix p N q d σ B i g * (B g).map (σ i) = 1 :=
       Matrix.nonsing_inv_mul _ (is_unit_det_map_of_coeff_zero_ne_zero p N q d σ B hDetCoeffNeZero3 i g)
     have h := congrArg (fun A => WittVector.map
-        (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1)
+        (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ :
+            PresentationVariable N q d × Fin d => wittOrder N q t + 1)
             (A j l)) hinv
     simp only [Matrix.mul_apply, Matrix.map_apply, Matrix.one_apply, map_sum, map_mul] at h
     rw [h]
     split_ifs <;> simp
   have key : wittLinearCombination p N q d (wittOrder N q t + 1) i a j =
-      (∑ k, WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : PresentationVariable N q d × Fin d =>
+      (∑ k, WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial
+          (PrimeCoordinates.PrimeFieldClosure p) fun _ : PresentationVariable N q d × Fin d =>
           wittOrder N q t + 1) (inverseWittMatrix p N q d σ B i g j k) *
         (wittVariables p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
             (PresentationVariable.u g k, i) ^ substitutionPower N q t *
           ∑ b, WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ :
               PresentationVariable N q d × Fin d => wittOrder N q t + 1) (inverseIntegerPower p N q t M) * WittVector.map
-                      (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : PresentationVariable N q d × Fin d =>
+                      (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial
+                          (PrimeCoordinates.PrimeFieldClosure p) fun _ : PresentationVariable N q d × Fin d =>
                           wittOrder N q t + 1) (a b) * wittVariables p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1)
                               (PrimeCoordinates.PrimeFieldClosure p) (PresentationVariable.y' g k b, i))) +
                                   (∑ k, WittVector.map
-                                      (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ :
+                                      (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial
+                                          (PrimeCoordinates.PrimeFieldClosure p) fun _ :
                                           PresentationVariable N q d × Fin d =>
                                                   wittOrder N q t + 1)
                                                       (inverseWittMatrix p N q d σ B i g j k) * WittVector.map
-                                                      (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ :
+                                                      (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial
+                                                          (PrimeCoordinates.PrimeFieldClosure p) fun _ :
                                                           PresentationVariable N q d × Fin d =>
                                                                   wittOrder N q t + 1) (inverseIntegerPower p N q t M) *
-        ∑ b, WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : PresentationVariable N q d × Fin d =>
+        ∑ b, WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial
+            (PrimeCoordinates.PrimeFieldClosure p) fun _ : PresentationVariable N q d × Fin d =>
             wittOrder N q t + 1) (a b) * ((M : WittVector p
-                (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1)) ^ substitutionPower N q t *
+                (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : PresentationVariable N q d × Fin d =>
+                    wittOrder N q t + 1)) ^ substitutionPower N q t *
           ∑ l, WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ :
               PresentationVariable N q d × Fin d => wittOrder N q t + 1) (σ i (B g k l)) * wittVariables p
-                      (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (PresentationVariable.y b l, i) -
+                      (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1)
+                          (PrimeCoordinates.PrimeFieldClosure p) (PresentationVariable.y b l, i) -
             wittVariables p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
-                    (PresentationVariable.u g k, i) ^ substitutionPower N q t * wittVariables p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1)
+                    (PresentationVariable.u g k, i) ^ substitutionPower N q t * wittVariables p (fun _ :
+                        PresentationVariable N q d × Fin d => wittOrder N q t + 1)
                         (PrimeCoordinates.PrimeFieldClosure p) (PresentationVariable.y' g k b, i))) := by
     simp only [wittLinearCombination]
     exact sum_mul_eq_transformed_sum_add_remainder (fun k => WittVector.map
-        (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1)
+        (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ :
+            PresentationVariable N q d × Fin d => wittOrder N q t + 1)
             (inverseWittMatrix p N q d σ B i g j k)) (fun k l =>
-                WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ :
+                WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial
+                    (PrimeCoordinates.PrimeFieldClosure p) fun _ :
                     PresentationVariable N q d × Fin d => wittOrder N q t + 1) (σ i (B g k l)))
-      (WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : PresentationVariable N q d × Fin d =>
+      (WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial
+          (PrimeCoordinates.PrimeFieldClosure p) fun _ : PresentationVariable N q d × Fin d =>
           wittOrder N q t + 1) (inverseIntegerPower p N q t M)) ((M :
-              WittVector p (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1)) ^ substitutionPower N q
-                  t) (fun k => wittVariables p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
+              WittVector p (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ :
+                  PresentationVariable N q d × Fin d => wittOrder N q t + 1)) ^ substitutionPower N q
+                  t) (fun k => wittVariables p (fun _ : PresentationVariable N q d × Fin d =>
+                      wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
                       (PresentationVariable.u g k, i) ^ substitutionPower N q t)
-      (fun b => WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ :
+      (fun b => WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial
+          (PrimeCoordinates.PrimeFieldClosure p) fun _ :
           PresentationVariable N q d × Fin d => wittOrder N q t + 1) (a b))
-                  (fun b l => wittVariables p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
+                  (fun b l => wittVariables p (fun _ : PresentationVariable N q d × Fin d =>
+                      wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
                       (PresentationVariable.y b l, i)) (fun k b =>
-                          wittVariables p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
+                          wittVariables p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1)
+                              (PrimeCoordinates.PrimeFieldClosure p)
                                   (PresentationVariable.y' g k b, i)) j hm hLeftInverseRow2
   rw [key, Pi.add_apply, map_add, map_add, truncate_substitution_eq_matrix_sum, truncate_correction_eq_matrix_sum]
 
@@ -421,22 +478,30 @@ private theorem scaled_y_relation_degree_bound (σ : Fin d → (R →+* WittVect
     (B : Fin q → Matrix (Fin N) (Fin N) R) (matrixIndex : Fin d → Fin q) (M M₀ : ℤ) (shiftCoeff2 : ℕ) (j₁ j₂ : Fin N)
     (i : Fin d)
     (g : Fin q) (k : Fin N) (b : Fin (N - 1)) :
-    WittAuxiliary.HasWittDegreeBound (weightFiltration p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (wittOrder N q t + 1)
+    WittAuxiliary.HasWittDegreeBound (weightFiltration p (fun _ : PresentationVariable N q d × Fin d =>
+        wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (wittOrder N q t + 1)
       Finset.univ) ((substitutionPower N q t + 1 : ℕ) : ℤ) (wittOrder N q t)
-      (wittRelationFamily2 p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (wittOrder N q t + 1) (finitePlaceRelationIndex N q d g k b, i)) := by
+      (wittRelationFamily2 p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (wittOrder N q t + 1)
+          (finitePlaceRelationIndex N q d g k b, i)) := by
   rw [witt_relation_scaled_y_eq, sub_eq_add_neg]
-  have hM' : WittAuxiliary.HasWittDegreeBound (weightFiltration p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
+  have hM' : WittAuxiliary.HasWittDegreeBound (weightFiltration p (fun _ : PresentationVariable N q d × Fin d =>
+      wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
       (wittOrder N q t + 1) Finset.univ) 0 (wittOrder N q t)
-      (M : WittVector p (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1)) := by
-    rw [← map_intCast (WittVector.map (p := p) (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p)
+      (M : WittVector p (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ :
+          PresentationVariable N q d × Fin d => wittOrder N q t + 1)) := by
+    rw [← map_intCast (WittVector.map (p := p) (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial
+        (PrimeCoordinates.PrimeFieldClosure p)
       fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1)) M]
     exact constant_witt_degree_zero _ (fun c => WittAuxiliary.C_mem_weightFiltration _ c) _ _
-  have h1 := (hM'.pow (substitutionPower N q t)).mul (witt_degree_bound_linear_combination _ (fun c => WittAuxiliary.C_mem_weightFiltration _ c)
+  have h1 := (hM'.pow (substitutionPower N q t)).mul (witt_degree_bound_linear_combination _ (fun c =>
+      WittAuxiliary.C_mem_weightFiltration _ c)
     (fun l => σ i (B g k l)) _ fun l => witt_variable_weight_degree_one (p := p) (K := PrimeCoordinates.PrimeFieldClosure p)
         (ι := PresentationVariable N q d × Fin d) (wittOrder N q t) (PresentationVariable.y b l, i))
-  have h2 := ((witt_variable_weight_degree_one (p := p) (K := PrimeCoordinates.PrimeFieldClosure p) (ι := PresentationVariable N q d × Fin d) (wittOrder N q t)
+  have h2 := ((witt_variable_weight_degree_one (p := p) (K := PrimeCoordinates.PrimeFieldClosure p) (ι :=
+      PresentationVariable N q d × Fin d) (wittOrder N q t)
       (PresentationVariable.u g k, i)).pow (substitutionPower N q t)).mul
-    (witt_variable_weight_degree_one (p := p) (K := PrimeCoordinates.PrimeFieldClosure p) (ι := PresentationVariable N q d × Fin d) (wittOrder N q t)
+    (witt_variable_weight_degree_one (p := p) (K := PrimeCoordinates.PrimeFieldClosure p) (ι :=
+        PresentationVariable N q d × Fin d) (wittOrder N q t)
         (PresentationVariable.y' g k b, i))
   refine (h1.mono SevenSlotEmbedding.filtration_mono ?_).add (h2.mono SevenSlotEmbedding.filtration_mono ?_).neg2
   · push_cast
@@ -452,10 +517,12 @@ theorem correction_coeff_mem_weightAtMost (σ : Fin d → (R →+* WittVector p 
     (finitePlaceResidualFamily p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ i g a j).coeff l ∈
       weightAtMost p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) 1
         ((substitutionPower N q t + 1) * ((p : ℝ) ^ (l + 1) / (p : ℝ) ^ (wittOrder N q t + 1))) := by
-  have hz : WittAuxiliary.HasWittDegreeBound (weightFiltration p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
+  have hz : WittAuxiliary.HasWittDegreeBound (weightFiltration p (fun _ : PresentationVariable N q d × Fin d =>
+      wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
       (wittOrder N q t + 1) Finset.univ) ((substitutionPower N q t + 1 : ℕ) : ℤ) (wittOrder N q t)
       (finitePlaceResidualFamily p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ i g a j) := by
-    simp only [finitePlaceResidualFamily, formalFinitePlaceResidualFamily, CoordinateFamily.map, AlgHom.toRingHom_eq_coe, map_ev_linear_combination]
+    simp only [finitePlaceResidualFamily, formalFinitePlaceResidualFamily, CoordinateFamily.map,
+        AlgHom.toRingHom_eq_coe, map_ev_linear_combination]
     exact witt_degree_bound_linear_combination _ (fun c => WittAuxiliary.C_mem_weightFiltration _ c) _ _ fun k =>
       witt_degree_bound_linear_combination _ (fun c => WittAuxiliary.C_mem_weightFiltration _ c) a _ fun b =>
         witt_degree_bound_map_ev_variable _ _ _ (scaled_y_relation_degree_bound p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ i g k b)

@@ -14,7 +14,8 @@ import P.Consequences.A.AuxiliaryParameterCountAssembly
 
 noncomputable section
 namespace ArithmeticResults.Curves2
-open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData ArithmeticResults.RelativeHeightBounds Finset
+open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData
+    ArithmeticResults.RelativeHeightBounds Finset
   ArithmeticResults.Curves2.QuotientSizeBounds
 
 private theorem absorb_auxiliary_height_terms {T₀ T a towerBound4 C Hc ℓ κ H₀ H E BoxInputIndex shareChannel levelStepCount : ℝ}
@@ -22,7 +23,8 @@ private theorem absorb_auxiliary_height_terms {T₀ T a towerBound4 C Hc ℓ κ 
     (hC : C ≤ 2 * T₀ ^ 2) (hHeightNonneg16 : 0 ≤ Hc) (hHEstimate : Hc ≤ 4 * T₀ ^ 2 * (1 + H)) (hEllNonneg : 0 ≤ ℓ) (hℓ : ℓ ≤ T)
     (hκ : κ ≤ 8 * T₀ ^ 4) (hInitialHeightNonneg : 0 ≤ H₀) (hH : 0 ≤ H) (hE : 0 ≤ E) (hk : 1 ≤ levelStepCount)
     (hLocalBound : 1000 * T₀ ^ 10 ≤ BoxInputIndex) (hLProdLower : 1000 * T ^ 10 ≤ shareChannel) :
-    a * (1 + H₀ + (E + towerBound4 * (C * Hc / levelStepCount + 2 * ℓ))) ≤ BoxInputIndex * (1 + H₀ + E + H / levelStepCount) + shareChannel ∧
+    a * (1 + H₀ + (E + towerBound4 * (C * Hc / levelStepCount + 2 * ℓ))) ≤ BoxInputIndex * (1 + H₀ + E + H /
+        levelStepCount) + shareChannel ∧
       κ * (E + (C * Hc / levelStepCount + 2 * ℓ)) ≤ BoxInputIndex * (E + H / levelStepCount) + shareChannel := by
   have hkReal : 0 < levelStepCount := by linarith
   have hh' : 0 ≤ H / levelStepCount := div_nonneg hH hkReal.le
@@ -90,7 +92,8 @@ private theorem absorb_auxiliary_height_terms {T₀ T a towerBound4 C Hc ℓ κ 
             linarith
           linarith
 
-private theorem auxiliary_factor_le_explicit (towerBound4 I : ℕ) : heightConstant2 towerBound4 I ≤ 10 ^ 6 * (1 + I * 2 ^ I) * (towerBound4 + 1) ^ 2 := by
+private theorem auxiliary_factor_le_explicit (towerBound4 I : ℕ) : heightConstant2 towerBound4 I ≤ 10 ^ 6 *
+    (1 + I * 2 ^ I) * (towerBound4 + 1) ^ 2 := by
   unfold heightConstant2
   have h1 : (0 : ℝ) ≤ 1 + I * 2 ^ I := by positivity
   have h2 : (1 : ℝ) ≤ towerBound4 + 1 := by linarith [(Nat.cast_nonneg towerBound4 : (0 : ℝ) ≤ towerBound4)]
@@ -106,12 +109,14 @@ private theorem model_height_nonneg2 {F : Type} [Field F] [NumberField F] (G : F
 
 set_option maxHeartbeats 4000000 in
 theorem assemble_local_height_estimates : MainPipelineReduction := by
-  intro hpf hFactor2 hDivBound hFactor hSeparation5 hUltrametric hMaximal5 exists_step_family hgauge eval_bound_of_lift cover_bound_of_gauge low_bound_of_cover
+  intro hpf hFactor2 hDivBound hFactor hSeparation5 hUltrametric hMaximal5 exists_step_family hgauge
+      eval_bound_of_lift cover_bound_of_gauge low_bound_of_cover
     hbl hEvalEq hpe hee hLe3 hFrameEstimate hgd hgEq hgs hSign5 hQuot3 G G' hIndexJ hrep hcov hParamBound2 hfh hFunAux heAux
   classical
   have hLift2 : Lift G G^[99] := ⟨hIndexJ.1, fun _ => le_rfl⟩
   have hData4 := eval_bound_of_lift hbl hQuot3 hEvalEq hgd hgEq G G^[99] hLift2 hrep
-  have hCoverBound3 := cover_bound_of_gauge hgauge hFactor2 hbl hpe hee hLe3 hFrameEstimate hgd hgs hSign5 G G^[99] hLift2 hrep hcov hParamBound2 hfh hFunAux heAux
+  have hCoverBound3 := cover_bound_of_gauge hgauge hFactor2 hbl hpe hee hLe3 hFrameEstimate hgd hgs hSign5 G
+      G^[99] hLift2 hrep hcov hParamBound2 hfh hFunAux heAux
   have hLow4 := low_bound_of_cover hbl hEvalEq hFrameEstimate G G^[99] hLift2 hrep hcov
   intro F K _ _ _ _ 𝓑 P₀ y g k H₀ H q M _ _ P j o a₀ a₁ hAtomCount2 hIterAux3 hq hThreeCases hM ho ha
   have hI2 : 2 ≤ Fintype.card 𝓑.Index2 := Fintype.one_lt_card_iff.2 ⟨a₀, a₁, ha⟩
@@ -122,7 +127,8 @@ theorem assemble_local_height_estimates : MainPipelineReduction := by
   have hgLe : g ≤ G^[99] g := ((hbl G hIndexJ.1).2.2.2.1 0 99 g g (by norm_num) le_rfl)
   obtain ⟨n₁, Φ₁, offData, B₁, hn₁, hΦ₁, hCurveMem, hB₁, hCurveData⟩ :=
     hData4 F K 𝓑 P₀ y g H₀ H q M P j o a₀ a₁ hAtomCount2 hIterAux3 hq hThreeCases hM ho ha
-  obtain ⟨n₂, Φ₂, Λ, rightIndices, Sc, exceptionalSets, h, r, N, B₂, hn₂, hΦ₂, hLambdaCont, hΛ, hLambdaMem3, hScCard, hScSpec, hQuotRule, hh,
+  obtain ⟨n₂, Φ₂, Λ, rightIndices, Sc, exceptionalSets, h, r, N, B₂, hn₂, hΦ₂, hLambdaCont, hΛ, hLambdaMem3,
+      hScCard, hScSpec, hQuotRule, hh,
     hr, hNBound, hN, hB₂, hch⟩ := hCoverBound3 F K 𝓑 P₀ y g k H₀ H q M P j hAtomCount2 hIterAux3 hq hThreeCases ⟨a₀⟩ hM
   obtain ⟨candidates, S₀, B₃, hCandCard, hCandidatesMem, hSZero, hBoundG, hlo⟩ := hLow4 F K 𝓑 P₀ y g H₀ hAtomCount2 hgen
   obtain ⟨coverSet, IsIrreducibleClosed, hCoverCard3, hDerivCompat4, hSApply, hcSpec⟩ := hcov F K 𝓑 P₀ y g H₀ hAtomCount2
@@ -147,7 +153,8 @@ theorem assemble_local_height_estimates : MainPipelineReduction := by
     rcases Finset.mem_insert.1 hu with rfl | hu
     · rw [𝓑.hTrans4]; exact one_ne_zero
     · exact (hDerivCompat4 u hu).1
-  obtain ⟨Ξ, stepLevel, hT, hT', hsub, hdiff, hwAux7, hUnique2⟩ := exists_step_family hgEq F K hAtomCount2.saturated_of_lift_base 𝓑 hAtomCount2.smooth M P j o a₀ a₁ ho
+  obtain ⟨Ξ, stepLevel, hT, hT', hsub, hdiff, hwAux7, hUnique2⟩ :=
+      exists_step_family hgEq F K hAtomCount2.saturated_of_lift_base 𝓑 hAtomCount2.smooth M P j o a₀ a₁ ho
     ha exceptionalSets candidates auxSet hPartialNe (fun u hu => (hCandidatesMem u hu).1) hDNeZero4
   set dt : P.L := (Matrix.of fun b c => mul_vec_eq_of_cm_fixed_torsion P (.inr (j c)) b).det with hdt
   set U : Finset P.L :=
@@ -174,7 +181,8 @@ theorem assemble_local_height_estimates : MainPipelineReduction := by
   have hStepLe2 : (1 : P.L) ∈ U := by
     rw [hU]; simp only [Finset.mem_union]
     exact Or.inl (Or.inl (Or.inl (Or.inl (Or.inr (by simp)))))
-  have hContainment : ∀ i ∉ insert o (Set.range j), ratio_const_of_sq_eq P j o a₀ a₁ i ∈ U ∧ P.pd (.inr i) (ratio_const_of_sq_eq P j o a₀ a₁ i) ∈ U :=
+  have hContainment : ∀ i ∉ insert o (Set.range j), ratio_const_of_sq_eq P j o a₀ a₁ i ∈ U ∧
+      P.pd (.inr i) (ratio_const_of_sq_eq P j o a₀ a₁ i) ∈ U :=
     fun i hi => by
     rw [hU]; simp only [Finset.mem_union]
     exact ⟨Or.inl (Or.inl (Or.inl (Or.inr (Finset.mem_image.2
@@ -197,8 +205,10 @@ theorem assemble_local_height_estimates : MainPipelineReduction := by
       rw [hpd]
       exact hUSub6 _ hStepLe2
     · exact ⟨hUSub6 _ (hContainment i hi).1, hUSub6 _ (hContainment i hi).2⟩
-  have hDegTau := QuotientSizeBounds.auxiliary_parameter_count_bound hbl hQuot3 hgEq hIndexJ hrep P j o a₀ a₁ hAtomCount2 hIterAux3 hM ho ha hg2 hInitialHeightNonneg hH hgLe
-    hn₁ hΦ₁ hCurveMem hB₁ hn₂ hΦ₂ hLambdaCont hLambdaMem3 hScCard hScSpec hNBound hN hB₂ hCandCard hCandidatesMem hSZero hBoundG hCoverCard3 hDerivCompat4 hSApply hBAux9 hT hT' hdiff auxMap Ψ hTransform2 hΨ
+  have hDegTau := QuotientSizeBounds.auxiliary_parameter_count_bound hbl hQuot3 hgEq hIndexJ hrep P j o a₀ a₁
+      hAtomCount2 hIterAux3 hM ho ha hg2 hInitialHeightNonneg hH hgLe
+    hn₁ hΦ₁ hCurveMem hB₁ hn₂ hΦ₂ hLambdaCont hLambdaMem3 hScCard hScSpec hNBound hN hB₂ hCandCard hCandidatesMem
+        hSZero hBoundG hCoverCard3 hDerivCompat4 hSApply hBAux9 hT hT' hdiff auxMap Ψ hTransform2 hΨ
     Φ hPhiSpec2 hPhiMap4 hPhiNatAdd (fun f => by simp [hΦ]) U 𝒰 S B hU h𝒰 hS hB
   refine ⟨n₁ + n₂ + Ψ.card, Φ, 𝒰, S, Ξ, stepLevel, B, hDegTau.1, hDegTau.2.1, hDegTau.2.2.1, hDegTau.2.2.2.1, hT, hT',
     hXiSub, hDegTau.2.2.2.2, ?_⟩
@@ -285,7 +295,8 @@ theorem assemble_local_height_estimates : MainPipelineReduction := by
           z.val (mul_vec_eq_of_cm_fixed_torsion P (.inr i) a) * z.val (P.x (.inr i) (𝓑.D (𝓑.s b))) -
             z.val (P.x (.inr i) (𝓑.D (𝓑.s a))) * z.val (mul_vec_eq_of_cm_fixed_torsion P (.inr i) b) := by
         rw [← (hmem i _ hWAux).2, map_sub, map_mul, map_mul,
-          ArithmeticCore.forAllCurveFunctionFields.heightsBoundedBy.NumberFieldPlaces.val_sub17 z (z.A.mul_mem m1 rho_inv_mul_rho) (z.A.mul_mem hBound2_2 hMul2),
+          ArithmeticCore.forAllCurveFunctionFields.heightsBoundedBy.NumberFieldPlaces.val_sub17 z
+              (z.A.mul_mem m1 rho_inv_mul_rho) (z.A.mul_mem hBound2_2 hMul2),
           ArithmeticCore.forAllCurveFunctionFields.heightsBoundedBy.NumberFieldPlaces.mem_and_val_mul z m1 rho_inv_mul_rho,
           ArithmeticCore.forAllCurveFunctionFields.heightsBoundedBy.NumberFieldPlaces.mem_and_val_mul z hBound2_2 hMul2]
         unfold mul_vec_eq_of_cm_fixed_torsion; ring
@@ -323,7 +334,8 @@ theorem assemble_local_height_estimates : MainPipelineReduction := by
     · exact (hSApply s hs).1
     · exact (hSZero s hs).1
     · exact Nat.cast_ne_zero.2 (by omega)
-  obtain ⟨hSingle4, hRest⟩ := residue_ratio_height_bound hpf hFactor2 hDivBound hFactor hSeparation5 hUltrametric hMaximal5 P j o a₀ a₁ k ho z S Sc valSet
+  obtain ⟨hSingle4, hRest⟩ := residue_ratio_height_bound hpf hFactor2 hDivBound hFactor hSeparation5 hUltrametric
+      hMaximal5 P j o a₀ a₁ k ho z S Sc valSet
     Ξ stepLevel exceptionalSets auxSet candidates c h m e r N E Hc hRealization.const
     (fun i u hu => Finset.mem_inter.1 (hsub i (Finset.mem_union_left _ hu)))
     (fun i f hf => Finset.mem_inter.1 (hsub i (Finset.mem_union_right _

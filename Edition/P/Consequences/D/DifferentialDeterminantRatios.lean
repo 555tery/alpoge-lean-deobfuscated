@@ -50,7 +50,7 @@ open DifferentialDeterminantRatios in
 theorem exists_algIndep_det_ratios {K : Type} [Field K] [CharZero K] (hK : (⊤ : IntermediateField ℚ K).FG)
     {p m : ℕ} (V : Fin p → Fin m → K) (z : Fin m → K) (hNonzero : ∃ D : Derivation ℚ K K, D ≠ 0)
     (hinj : ∀ D : Derivation ℚ K K, (∀ i, ∑ l, V i l * D (z l) = 0) → D = 0)
-    (hRestrict10 : ∀ D : Derivation ℚ K K, (∀ u : Derivation ℚ K K, ∃ s : Derivation ℚ K K,
+    (hPreserves3 : ∀ D : Derivation ℚ K K, (∀ u : Derivation ℚ K K, ∃ s : Derivation ℚ K K,
       ∀ i, D (∑ l, V i l * u (z l)) = ∑ l, V i l * s (z l)) → D = 0) :
     ∃ (n : ℕ) (shiftDerivation : Basis (Fin n) K (Derivation ℚ K K)) (J : Fin (n + 1) → Fin n → Fin p), 0 < n ∧
       (Matrix.of fun i j => ∑ l, V (J 0 i) l * shiftDerivation j (z l)).det ≠ 0 ∧
@@ -74,7 +74,7 @@ theorem exists_algIndep_det_ratios {K : Type} [Field K] [CharZero K] (hK : (⊤ 
   let w : Fin p → Fin n → K := fun i j => W i (shiftDerivation j)
   have hSpan : Submodule.span K (Set.range w) = ⊤ := by
     by_contra h
-    obtain ⟨f, hfNeZero2, hf⟩ := Submodule.exists_le_ker_of_lt_top _ (lt_top_iff_ne_top.2 h)
+    obtain ⟨f, hFNe, hf⟩ := Submodule.exists_le_ker_of_lt_top _ (lt_top_iff_ne_top.2 h)
     let c : Fin n → K := fun j => f fun k => if j = k then 1 else 0
     have hD : ∑ j, c j • shiftDerivation j = 0 := by
       refine hinj _ fun i => ?_
@@ -85,7 +85,7 @@ theorem exists_algIndep_det_ratios {K : Type} [Field K] [CharZero K] (hK : (⊤ 
       refine Finset.sum_congr rfl fun j _ => ?_
       simp [w, c, mul_comm]
     have hc : ∀ j, c j = 0 := Fintype.linearIndependent_iff.1 shiftDerivation.linearIndependent c hD
-    apply hfNeZero2
+    apply hFNe
     refine LinearMap.ext fun x => ?_
     rw [LinearMap.pi_apply_eq_sum_univ, LinearMap.zero_apply]
     simp [show ∀ j, (f fun k => if j = k then (1 : K) else 0) = 0 from hc]
@@ -101,7 +101,7 @@ theorem exists_algIndep_det_ratios {K : Type} [Field K] [CharZero K] (hK : (⊤ 
     intro D hD
     have hDAux5 : ∀ a q, D (W a (δ q)) = 0 := fun a q => by
       rw [hEvalApply]; exact hD _ (IntermediateField.subset_adjoin _ _ ⟨_, rfl⟩)
-    refine hRestrict10 D fun u => ⟨∑ q, D (δ.repr u q) • δ q, fun i => ?_⟩
+    refine hPreserves3 D fun u => ⟨∑ q, D (δ.repr u q) • δ q, fun i => ?_⟩
     rw [← hW, ← hW]
     conv_lhs => rw [← δ.sum_repr u]
     simp only [map_sum]

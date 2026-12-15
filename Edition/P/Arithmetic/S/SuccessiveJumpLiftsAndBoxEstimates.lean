@@ -30,13 +30,15 @@ theorem lift_iterate_of_jump_iterate_le {G G' : ℕ → ℕ} (hG : Good G) (i : 
 end EightJumpBoxConsequence
 
 open EightJumpBoxConsequence in
-theorem eight_jump_bound_of_box_estimates (size : ThreeJumpBoxEstimates) (all : SevenJumpCombinedHypothesis) : EightJumpBoxConsequence := by
+theorem eight_jump_bound_of_box_estimates (size : ThreeJumpBoxEstimates) (all : SevenJumpCombinedHypothesis) :
+    EightJumpBoxConsequence := by
   intro G hG hC G' hG'
   have hS : ∀ i, Size2.BoxEstimates (jump2^[i + 3] G) := fun i =>
     size G hG hC _ fun b => by simpa [Nat.add_comm] using hG.jump_iterate_mono 3 i b
   have hQ : QuotientHeightBound (jump2^[6] G) := quot_height_bound_holds _ _ (lift_to_next_jump hG 5)
   have hR : Field.finiteSetHeightStatement (jump2^[7] G) :=
     Field.independence_of_quotient_bounds _ _ (lift_to_next_jump hG 6) (hS 3) hQ
-  exact ExplicitBoundsAndTwoVarietyInputs.specialised_frame_bound_of_estimates _ _ (lift_iterate_of_jump_iterate_le hG 7 hG') (hS 4) hR (all G hG hC _ fun _ => le_rfl).1
+  exact ExplicitBoundsAndTwoVarietyInputs.specialised_frame_bound_of_estimates _ _
+      (lift_iterate_of_jump_iterate_le hG 7 hG') (hS 4) hR (all G hG hC _ fun _ => le_rfl).1
 
 end ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.ExplicitGrowthBounds

@@ -6,7 +6,7 @@ elimination parameter plus one by a tower.
 import P.Arithmetic.C.CoordinateDualTowerPrerequisites
 
 namespace ArithmeticCore.ExtendedVars.ExplicitInequalities2.BinaryFormBounds.CoordDual
-open ArithmeticCore.SquarefreeHomogeneousForm ArithmeticCore.E.TowerArith
+open ArithmeticCore.Gadget ArithmeticCore.E.TowerArith
 
 private theorem twenty_le_auxiliary_length (q t : ℕ) (hq : 3 ≤ q) : 20 ≤ auxiliaryLength2 q t := by
   unfold auxiliaryLength2 auxiliaryLength

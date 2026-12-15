@@ -144,7 +144,8 @@ end
 
 theorem sum_periodic_residues_add [NeZero m] {X : Type} [AddCommMonoid X] (φ : (n → ℤ) × (n → ℤ) → X)
     (h : ∀ l l', φ (l + (m : ℤ) • l') = φ l) (l : (n → ℤ) × (n → ℤ)) :
-    ∑ c : BoundedCoordinatePair n m, φ (integerRepresentatives c + l) = ∑ c : BoundedCoordinatePair n m, φ (integerRepresentatives c) := by
+    ∑ c : BoundedCoordinatePair n m, φ (integerRepresentatives c + l) = ∑ c : BoundedCoordinatePair n m,
+        φ (integerRepresentatives c) := by
   obtain ⟨r, hr⟩ := exists_residue_translation (m := m) l
   rw [← Equiv.sum_comp (Equiv.addRight r) fun c : BoundedCoordinatePair n m => φ (integerRepresentatives c)]
   exact Finset.sum_congr rfl fun c _ => (hr c).elim fun l' e => by rw [e, h]; rfl

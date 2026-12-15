@@ -32,17 +32,20 @@ theorem sum_filter_right_eq_subtype (D : Finset (κ ⊕ τ)) (f : κ ⊕ τ → 
 
 variable {c : κ → F} {z : τ → F} {n : ℕ} {v : κ ⊕ τ → κ ⊕ τ → F}
 
-theorem coord_eq_dual_sum (hRestrict2 : VerticalTangentProperties) (S : NonsingularRelationSystem Sum.isLeft (Sum.elim c z) n) (hWitness : S.Dual v) (t : τ) :
+theorem coord_eq_dual_sum (hRestrict2 : VerticalTangentProperties) (S : NonsingularRelationSystem Sum.isLeft
+    (Sum.elim c z) n) (hWitness : S.Dual v) (t : τ) :
     z t = ∑ a : {t : τ // Sum.inr t ∉ S.D}, z a * v (Sum.inr a) (Sum.inr t) := by
   have h := (hRestrict2 (κ ⊕ τ) F Sum.isLeft (Sum.elim c z) n S v hWitness).2 (Sum.inr t) rfl
   rw [sum_filter_right_eq_subtype] at h
   simpa using h
 
-theorem dual_right_left_eq_zero (hRestrict2 : VerticalTangentProperties) (S : NonsingularRelationSystem Sum.isLeft (Sum.elim c z) n) (hWitness : S.Dual v)
+theorem dual_right_left_eq_zero (hRestrict2 : VerticalTangentProperties) (S : NonsingularRelationSystem Sum.isLeft
+    (Sum.elim c z) n) (hWitness : S.Dual v)
     (a : {t : τ // Sum.inr t ∉ S.D}) (k : κ) : v (Sum.inr a) (Sum.inl k) = 0 :=
   (hRestrict2 (κ ⊕ τ) F Sum.isLeft (Sum.elim c z) n S v hWitness).1 _ a.2 rfl _ rfl
 
-theorem exists_free_coord_ne_zero (hRestrict2 : VerticalTangentProperties) (S : NonsingularRelationSystem Sum.isLeft (Sum.elim c z) n) (hWitness : S.Dual v)
+theorem exists_free_coord_ne_zero (hRestrict2 : VerticalTangentProperties) (S : NonsingularRelationSystem Sum.isLeft
+    (Sum.elim c z) n) (hWitness : S.Dual v)
     (hz : z ≠ 0) : ∃ a : {t : τ // Sum.inr t ∉ S.D}, z a ≠ 0 := by
   by_contra h
   push Not at h
@@ -109,7 +112,8 @@ theorem isLeft_comp_extend (s : Fin (q + 1) ≃ {t : τ // Sum.inr t ∉ D}) (I 
   funext l
   obtain ⟨l | l, h⟩ := l <;> rfl
 
-theorem det_extend_eq_det_free (hRestrict2 : VerticalTangentProperties) (S : NonsingularRelationSystem Sum.isLeft (Sum.elim c z) n) (hWitness : S.Dual v)
+theorem det_extend_eq_det_free (hRestrict2 : VerticalTangentProperties) (S : NonsingularRelationSystem Sum.isLeft
+    (Sum.elim c z) n) (hWitness : S.Dual v)
     (s : Fin (q + 1) ≃ {t : τ // Sum.inr t ∉ S.D}) (I : Fin (q + 1) → τ) :
     (Matrix.of fun a b : {l // l ∉ S.D} => v a.1 (replaceFreeCoords S.D s I b)).det =
       (Matrix.of fun a b : Fin (q + 1) => v (Sum.inr (s a)) (Sum.inr (I b))).det := by
@@ -139,7 +143,8 @@ theorem prod_ratio_extend_eq (s : Fin (q + 1) ≃ {t : τ // Sum.inr t ∉ D}) (
   rw [← (freeCoordsEquiv D s).symm.prod_comp, Fintype.prod_sum_type]
   simp [extend_symm_inl, extend_symm_inr]
 
-theorem det_cons_eq_mul_det (hRestrict2 : VerticalTangentProperties) (S : NonsingularRelationSystem Sum.isLeft (Sum.elim c z) n) (hWitness : S.Dual v)
+theorem det_cons_eq_mul_det (hRestrict2 : VerticalTangentProperties) (S : NonsingularRelationSystem Sum.isLeft
+    (Sum.elim c z) n) (hWitness : S.Dual v)
     (s : Fin (q + 1) ≃ {t : τ // Sum.inr t ∉ S.D}) (I : Fin (q + 1) → τ) :
     (Matrix.of fun a b => (Fin.cons z fun j : Fin q => v (.inr (s j.succ)) ∘ .inr : Fin (q + 1) → τ → F) a
         (I b)).det = z (s 0) * (Matrix.of fun a b : Fin (q + 1) => v (Sum.inr (s a)) (Sum.inr (I b))).det := by
@@ -163,13 +168,15 @@ theorem det_cons_eq_mul_det (hRestrict2 : VerticalTangentProperties) (S : Nonsin
       | succ k => simp [hA, (show j < k.succ from hij).ne']
   rw [hmul, Matrix.det_mul, hDetAux4]
 
-theorem weighted_copy_eq_mul (hRestrict2 : VerticalTangentProperties) (S : NonsingularRelationSystem Sum.isLeft (Sum.elim c z) n) (hWitness : S.Dual v)
+theorem weighted_copy_eq_mul (hRestrict2 : VerticalTangentProperties) (S : NonsingularRelationSystem Sum.isLeft
+    (Sum.elim c z) n) (hWitness : S.Dual v)
     (s : Fin (q + 1) ≃ {t : τ // Sum.inr t ∉ S.D}) (Λ : Set τ) (I J : Fin (q + 1) → τ) :
     weightedMinor Λ z (Fin.cons z fun j : Fin q => v (.inr (s j.succ)) ∘ .inr) I J =
       z (s 0) * weightedMinor (Sum.inr '' Λ) (Sum.elim c z) (fun l : {l // l ∉ S.D} => v l.1)
         (replaceFreeCoords S.D s I) (replaceFreeCoords S.D s J) := by
   unfold weightedMinor
-  rw [det_extend_eq_det_free hRestrict2 S hWitness s I, prod_ratio_extend_eq s I J Λ, det_cons_eq_mul_det hRestrict2 S hWitness s I, mul_assoc]
+  rw [det_extend_eq_det_free hRestrict2 S hWitness s I, prod_ratio_extend_eq s I J Λ,
+      det_cons_eq_mul_det hRestrict2 S hWitness s I, mul_assoc]
 
 end WeightedCopyReduction
 
@@ -180,7 +187,8 @@ theorem weighted_copy_reduction_holds : WeightedCopyReduction := by
   have h0 : z (s 0) ≠ 0 := hs0 ▸ hPos12
   refine ⟨q, s, h0, WeightedCopyReduction.linearIndependent_cons_dual S hWitness s h0, ?_⟩
   refine le_trans (le_of_eq ?_) (logHeight_comp_le (fun p : (Fin (q + 1) → τ) × (Fin (q + 1) → τ) =>
-    (⟨(WeightedCopyReduction.replaceFreeCoords S.D s p.1, WeightedCopyReduction.replaceFreeCoords S.D s p.2), WeightedCopyReduction.isLeft_comp_extend s p.1,
+    (⟨(WeightedCopyReduction.replaceFreeCoords S.D s p.1, WeightedCopyReduction.replaceFreeCoords S.D s p.2),
+        WeightedCopyReduction.isLeft_comp_extend s p.1,
       WeightedCopyReduction.isLeft_comp_extend s p.2⟩ : {p : ({l // l ∉ S.D} → κ ⊕ τ) × ({l // l ∉ S.D} → κ ⊕ τ) //
         Sum.isLeft ∘ p.1 = Sum.isLeft ∘ Subtype.val ∧ Sum.isLeft ∘ p.2 = Sum.isLeft ∘ Subtype.val})) _)
   refine Eq.trans ?_ (logHeight_smul_eq_logHeight _ h0)

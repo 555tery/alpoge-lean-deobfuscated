@@ -97,7 +97,8 @@ theorem value_stack_of_isEmpty {M : Type} [Fintype M] [IsEmpty M] (Y : M → Wei
 
 theorem value_stack_option {M : Type} [Fintype M] (Y : Option M → WeightedTensor) (h : ∀ m, (Y m).T ≠ 0) :
     (stack Y).eval3 F = ((Y none).mul (stack fun m => Y (some m))).eval3 F := by
-  refine le_antisymm (ForwardStep.value_le F ?_ (stack_tensor_ne_zero h)) (ForwardStep.value_le F ?_ (mul_tensor_ne_zero (h _) (stack_tensor_ne_zero fun _ => h _)))
+  refine le_antisymm (ForwardStep.value_le F ?_ (stack_tensor_ne_zero h)) (ForwardStep.value_le F ?_
+      (mul_tensor_ne_zero (h _) (stack_tensor_ne_zero fun _ => h _)))
   · refine ForwardStep.of_predicate_reindex (a := stack Y) (Sum.elim (fun l => ⟨none, l⟩) fun p => ⟨some p.1, p.2⟩)
       (Sum.rec (fun _ => rfl) fun _ => rfl) (fun _ _ => True) (Sum.rec (fun _ x => x) fun _ x => x)
       (fun z _ => by exact Fintype.prod_option _) (fun _ _ _ => trivial) fun z _ => ?_
@@ -111,7 +112,8 @@ theorem value_stack_option {M : Type} [Fintype M] (Y : Option M → WeightedTens
     exact ((upper_stack_stack ..).trans <| (Fintype.sum_option _).trans <|
       Eq.symm <| (upper_stack_mul ..).trans (congrArg _ (upper_stack_stack ..))).ge
 
-theorem value_stack_eq_sum {M : Type} [Fintype M] (Y : M → WeightedTensor) (h : ∀ m, (Y m).T ≠ 0) : (stack Y).eval3 F = ∑ m, (Y m).eval3 F := by
+theorem value_stack_eq_sum {M : Type} [Fintype M] (Y : M → WeightedTensor) (h : ∀ m, (Y m).T ≠ 0) : (stack Y).eval3 F =
+    ∑ m, (Y m).eval3 F := by
   revert Y
   refine Fintype.induction_empty_option
     (P := fun M _ => ∀ Y : M → WeightedTensor, (∀ m, (Y m).T ≠ 0) → (stack Y).eval3 F = ∑ m, (Y m).eval3 F)
@@ -135,7 +137,8 @@ theorem value_stack_eq_sum {M : Type} [Fintype M] (Y : M → WeightedTensor) (h 
 theorem value_pow_eq_mul (ha : a.T ≠ 0) (n : ℕ) : (pow a n).eval3 F = n * a.eval3 F := by
   rw [eval3, eval3, mul_add, ← WeightedValuationBounds.weighted_tensorPow _ ha]
 
-theorem pow_totalWeight_eq_sum (a : WeightedTensor) (n : ℕ) (z : ∀ v, (pow a n).X v) : (pow a n).UpperStack z = ∑ i, a.UpperStack fun v => z v i := by
+theorem pow_totalWeight_eq_sum (a : WeightedTensor) (n : ℕ) (z : ∀ v, (pow a n).X v) : (pow a n).UpperStack z =
+    ∑ i, a.UpperStack fun v => z v i := by
   have : (pow a n).UpperStack z = ∑ v : a.V, ∑ i, a.wt v (z v i) + n * a.w0 := rfl
   rw [this, sum_comm]
   simp [UpperStack, sum_add_distrib]
@@ -156,11 +159,13 @@ theorem value_le_of_shifted_bounds (ha : a.T ≠ 0) (u : a.V) {M : Type} (c : a.
       (ite_eq_left (count_eq_of_identity_count_eq c ((hz u).trans (counts_eq_of_slice_ne_zero hz₀ u).symm))).symm
   have h0 : (component2 a u c n (left_independent_input_proof c (z₀ u))).T ≠ 0 :=
     Function.ne_iff.2 ⟨z₀, hT z₀ (counts_eq_of_slice_ne_zero hz₀) ▸ hz₀⟩
-  have h1 := (ofFlat F.toTensorValuation a.y).masked_pullback_le_weighted_value (n := 1) (T := (component2 a u c n (left_independent_input_proof c (z₀ u))).T)
+  have h1 := (ofFlat F.toTensorValuation a.y).masked_pullback_le_weighted_value (n := 1) (T :=
+      (component2 a u c n (left_independent_input_proof c (z₀ u))).T)
     (wt := (pow a n).wt) (w := frequencyWeight a.wt τ) (fun _ x _ => x) (fun v x => left_independent_input_proof (fun a => a) x = τ v)
     (fun z hz => by simp [scale2, hT z hz]) (fun _ => slice_eq_zero_of_counts_ne _ _)
     (fun z hz => by simp [frequency_weight_eq_sum a.wt hz]) hp
-  have h2 : (ofFlat F.toTensorValuation a.y).weightedValue (component2 a u c n (left_independent_input_proof c (z₀ u))).T (pow a n).wt + n * a.w0 ≤ n * s := h n _ h0
+  have h2 : (ofFlat F.toTensorValuation a.y).weightedValue (component2 a u c n (left_independent_input_proof c
+      (z₀ u))).T (pow a n).wt + n * a.w0 ≤ n * s := h n _ h0
   rw [Nat.cast_one, one_mul] at h1
   linarith
 

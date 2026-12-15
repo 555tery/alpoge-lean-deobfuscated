@@ -27,7 +27,8 @@ theorem power_basis_coordinate_height_le (F : Type) [Field F] [NumberField F] (d
     (hIndexWeightEq : f.natDegree = d) (hRoot5 : Polynomial.aeval θ f = 0)
     (hind : LinearIndependent ℤ (fun a : Fin d => θ ^ (a : ℕ)))
     (hθ : Real.log (max 1 (house (θ : F))) ≤ 2 * (d + 1) * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F) (hΔ : Δ ≠ 0)
-    (hDeltaHeight : ArithmeticCore.integerLogHeight Δ ≤ 4 * (d + 1) ^ 3 * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F) (x : 𝓞 F) (v : Fin d → ℤ)
+    (hDeltaHeight : ArithmeticCore.integerLogHeight Δ ≤ 4 * (d + 1) ^ 3 *
+        ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F) (x : 𝓞 F) (v : Fin d → ℤ)
     (hWitness : (Δ : 𝓞 F) * x = ∑ a : Fin d, v a • θ ^ (a : ℕ)) (a : Fin d) :
     ArithmeticCore.integerLogHeight (v a) ≤ Real.log (max 1 (house (x : F))) + coordinateHeightFactor d *
         ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F := by
@@ -125,7 +126,8 @@ theorem power_basis_coordinate_height_le (F : Type) [Field F] [NumberField F] (d
   have hLogBound := (Real.log_le_log (by positivity) hbound).trans_eq hLogEq
   have hLogDLe : Real.log d ≤ d := (Real.log_le_sub_one_of_pos hdPos).trans (by linarith)
   have t1 : (d : ℝ) * Real.log d ≤ d * d := mul_le_mul_of_nonneg_left hLogDLe hdPos.le
-  have t2 : (d : ℝ) * (d * Real.log H) ≤ d * (d * (2 * (d + 1) * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F)) := by gcongr
+  have t2 : (d : ℝ) * (d * Real.log H) ≤ d * (d * (2 * (d + 1) *
+      ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F)) := by gcongr
   have hLogCLe : Real.log C ≤ 4 * (d + 1) ^ 3 * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F := hDeltaHeight
   change Real.log (max 1 |(v a : ℝ)|) ≤ _
   simp only [coordinateHeightFactor]

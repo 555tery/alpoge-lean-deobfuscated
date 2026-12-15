@@ -21,6 +21,15 @@ project-11	P.M72643	232	w439130.w846084.w063794	theorem	RationalAbcReading.Elimi
 project-11	P.M90124	83	w439130.w846084.w805746	def	RationalAbcReading.Elimination.IdealPowerDescent	RationalAbc/Elimination/IdealPowerDescent.lean	31
 project-11	P.M90124	100	w439130.w846084.w917975	def	RationalAbcReading.Elimination.IdealPowerDescentFromReduction	RationalAbc/Elimination/IdealPowerDescent.lean	38
 project-11	P.M90617	141	w439130.w846084.w550129	theorem	RationalAbcReading.Elimination.descend_from_ideal_power	RationalAbc/Elimination/IdealPowerDescent.lean	185
+project-11	P.M00775	43	w439130.w846084.w457580	def	RationalAbcReading.Elimination.IrreducibleFactorCriterion	RationalAbc/Elimination/IrreducibleFactor.lean	25
+project-11	P.M00775	86	w439130.w846084.w451583	def	RationalAbcReading.Elimination.IrreducibleFactorFromExtremes	RationalAbc/Elimination/IrreducibleFactor.lean	34
+project-11	P.M30838	24	w439130.w846084.w770320	theorem	RationalAbcReading.Elimination.extract_irreducible_factor	RationalAbc/Elimination/IrreducibleFactor.lean	57
+project-11	P.M00775	70	w439130.w846084.w401401	def	RationalAbcReading.Elimination.OneSlotGridVanishing	RationalAbc/Elimination/OneSlotGrid.lean	25
+project-11	P.M62557	8	w439130.w846084.w415241	def	RationalAbcReading.Elimination.zeroCoord	RationalAbc/Elimination/OneSlotGrid.lean	31
+project-11	P.M62557	10	w439130.w846084.w482363	theorem	RationalAbcReading.Elimination.eq_zeroCoord	RationalAbc/Elimination/OneSlotGrid.lean	34
+project-11	P.M62557	17	w439130.w846084.w714700	theorem	RationalAbcReading.Elimination.coeff_aeval_zeroCoord	RationalAbc/Elimination/OneSlotGrid.lean	42
+project-11	P.M62557	27	w439130.w846084.w923577	theorem	RationalAbcReading.Elimination.indexWeight_single_zeroCoord	RationalAbc/Elimination/OneSlotGrid.lean	53
+project-11	P.M62557	34	w439130.w846084.w200089	theorem	RationalAbcReading.Elimination.one_slot_grid_vanishing	RationalAbc/Elimination/OneSlotGrid.lean	61
 project-11	P.M00775	64	w439130.w846084.w560482	def	RationalAbcReading.Elimination.HomogeneousLiftFromLevelZero	RationalAbc/Elimination/HomogeneousLiftLevelZero.lean	23
 project-11	P.M26972	16	w439130.w846084.w457950.w027527	def	RationalAbcReading.Elimination.OrdinaryShift.ordinaryShift	RationalAbc/Elimination/HomogeneousLiftLevelZero.lean	34
 project-11	P.M26972	19	w439130.w846084.w457950.w617504	theorem	RationalAbcReading.Elimination.OrdinaryShift.constant_coeff_shift	RationalAbc/Elimination/HomogeneousLiftLevelZero.lean	38

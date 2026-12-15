@@ -85,7 +85,8 @@ private lemma radical_le_of_torsion_product_bounds (hsum : NumberFieldOrderAndHe
       2 * (max (-(projectiveVanishingOrder v j : ℝ)) 0 * L v) - (projectiveVanishingOrder v ρ : ℝ) * L v +
         12 * (p - 1) * ((projectiveVanishingOrder v (6 : F) : ℝ) * L v) := by
     intro v
-    have hz := Int.cast_le (R := ℝ).2 (prime_weighted_neg_indicator_le hp (projective_vanishing_order_six_nonneg v) (hValEq v).1 (hValEq v).2)
+    have hz := Int.cast_le (R := ℝ).2 (prime_weighted_neg_indicator_le hp (projective_vanishing_order_six_nonneg v)
+        (hValEq v).1 (hValEq v).2)
     push_cast at hz
     have := mul_le_mul_of_nonneg_right hz (hL v)
     split_ifs at this ⊢ <;> linarith

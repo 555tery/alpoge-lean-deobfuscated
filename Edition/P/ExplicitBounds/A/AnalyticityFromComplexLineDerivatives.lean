@@ -55,7 +55,7 @@ theorem analyticOnNhd_prod_of_line_deriv2 {U : Set (E × ℂ)} (hU : IsOpen U) {
       (∀ u ∈ V, ∀ t, DifferentiableAt ℂ (fun s : ℂ => g (u + s • t)) 0) → AnalyticOnNhd ℂ g V) :
     AnalyticOnNhd ℂ f U := by
   rintro ⟨a, b⟩ hu
-  obtain ⟨r, hrZeroCond, hr⟩ := nhds_basis_closedBall.mem_iff.1 (hU.mem_nhds hu)
+  obtain ⟨r, hDivNe, hr⟩ := nhds_basis_closedBall.mem_iff.1 (hU.mem_nhds hu)
   rw [← closedBall_prod_same] at hr
   have line : ∀ (u t : E × ℂ) (s : ℂ), u + s • t ∈ U →
       DifferentiableAt ℂ (fun s : ℂ => f (u + s • t)) s := fun u t s h => by
@@ -66,7 +66,7 @@ theorem analyticOnNhd_prod_of_line_deriv2 {U : Set (E × ℂ)} (hU : IsOpen U) {
   have hTwoPiNonneg : (0 : ℝ) ≤ 2 * Real.pi := by positivity
   let T := Icc 0 (2 * Real.pi)
   let γ : C(T, ℂ) := ⟨fun θ => circleMap b r θ, by fun_prop⟩
-  have hGammaMem : ∀ θ, γ θ ∈ sphere b r := fun θ => circleMap_mem_sphere b hrZeroCond.le _
+  have hGammaMem : ∀ θ, γ θ ∈ sphere b r := fun θ => circleMap_mem_sphere b hDivNe.le _
   have mem : ∀ x ∈ ball a r, ∀ θ, (x, γ θ) ∈ U := fun x hx θ =>
     hr ⟨ball_subset_closedBall hx, sphere_subset_closedBall (hGammaMem θ)⟩
   let Φ : E → C(T, F) := fun x => ContinuousMap.mkD (fun θ => f (x, γ θ)) 0
@@ -75,16 +75,16 @@ theorem analyticOnNhd_prod_of_line_deriv2 {U : Set (E × ℂ)} (hU : IsOpen U) {
   have hPhiCont : ContinuousOn Φ (ball a r) := ContinuousMap.continuousOn_mkD_of_uncurry _ _
     (hc.comp (f := fun z : E × T => (z.1, γ z.2)) (by fun_prop) fun z hz => mem _ hz.1 _)
   have hInduct4 := ih isOpen_ball Φ hPhiCont (fun x hx t => by
-    obtain ⟨ρ, hRhoPositive, hρ⟩ :=
+    obtain ⟨ρ, hRhoPos23, hρ⟩ :=
       nhds_basis_closedBall.mem_iff.1 ((show Continuous fun s : ℂ => x + s • t by
       fun_prop).continuousAt (x := 0).preimage_mem_nhds (isOpen_ball.mem_nhds (by simpa using hx)))
-    refine differentiableAt_of_pointwise_on_disc hRhoPositive (hPhiCont.comp (by fun_prop) hρ) fun θ =>
+    refine differentiableAt_of_pointwise_on_disc hRhoPos23 (hPhiCont.comp (by fun_prop) hρ) fun θ =>
       DifferentiableOn.congr
       (f := fun s : ℂ => f ((x, γ θ) + s • (t, 0))) (fun s hs =>
         (line _ _ s ?_).differentiableWithinAt)
       fun s hs => ?_
     · simpa using mem _ (hρ hs) θ
-    · simpa using hPhiEq _ (hρ hs) θ) a (mem_ball_self hrZeroCond)
+    · simpa using hPhiEq _ (hρ hs) θ) a (mem_ball_self hDivNe)
   have int : ∀ φ : C(T, F), IntervalIntegrable (fun θ => φ (projIcc _ _ hTwoPiNonneg θ))
       MeasureTheory.volume 0 (2 * Real.pi) := fun φ =>
     (φ.continuous.comp continuous_projIcc).intervalIntegrable _ _
@@ -104,14 +104,14 @@ theorem analyticOnNhd_prod_of_line_deriv2 {U : Set (E × ℂ)} (hU : IsOpen U) {
   have : IsScalarTower ℂ C(T, ℂ) C(T, F) := ⟨fun c k φ => ContinuousMap.ext fun θ =>
     smul_assoc c (k θ) (φ θ)⟩
   have hInvAnalytic : AnalyticAt ℂ (fun z : E × ℂ => Ring.inverse (γ - algebraMap ℂ C(T, ℂ) z.2)) (a, b) :=
-    (analyticAt_inverse (un b (mem_ball_self hrZeroCond)).unit).comp_of_eq (analyticAt_const.sub
+    (analyticAt_inverse (un b (mem_ball_self hDivNe)).unit).comp_of_eq (analyticAt_const.sub
       (((algebraMapCLM ℂ C(T, ℂ)).analyticAt b).comp_of_eq analyticAt_snd rfl)) rfl
   have hIntegrandAnalytic : AnalyticAt ℂ (fun z : E × ℂ => (2 * Real.pi * I : ℂ)⁻¹ •
       L ((δ * Ring.inverse (γ - algebraMap ℂ C(T, ℂ) z.2)) • Φ z.1)) (a, b) :=
     analyticAt_const.smul ((L.analyticAt _).comp
       ((analyticAt_const.mul hInvAnalytic).smul (hInduct4.comp_of_eq analyticAt_fst rfl)))
-  refine hIntegrandAnalytic.congr (Filter.eventually_of_mem (prod_mem_nhds (ball_mem_nhds a hrZeroCond)
-    (ball_mem_nhds b hrZeroCond)) ?_)
+  refine hIntegrandAnalytic.congr (Filter.eventually_of_mem (prod_mem_nhds (ball_mem_nhds a hDivNe)
+    (ball_mem_nhds b hDivNe)) ?_)
   rintro ⟨x, s⟩ ⟨hx, hs⟩
   have h1 : DifferentiableOn ℂ (fun w => f (x, w)) (closedBall b r) := fun w hw => by
     have := line (x, 0) (0, 1) w (by
@@ -211,9 +211,9 @@ theorem exists_compact_norm_control_ne_zero {V : Set E} (hV : IsOpen V) {x : E} 
       simpa [L] using (hAnalytic2.mono m).eqOn_zero_of_preconnected_of_eventuallyEq_zero
         (convex_closedBall _ _).isPreconnected (mem_closedBall_self zero_le_one) e
         (show (1 : ℂ) ∈ closedBall 0 1 by simp))
-  obtain ⟨ρ, hRhoPositive, hρ⟩ := Metric.mem_nhdsWithin_iff.1 ne
-  obtain ⟨r, hrZeroCond, r1, r2⟩ : ∃ r : ℝ, 0 < r ∧ r < ρ ∧ r ≤ 1 :=
-    ⟨min (ρ / 2) 1, by positivity, (min_le_left _ _).trans_lt (half_lt_self hRhoPositive), min_le_right _ _⟩
+  obtain ⟨ρ, hRhoPos23, hρ⟩ := Metric.mem_nhdsWithin_iff.1 ne
+  obtain ⟨r, hDivNe, r1, r2⟩ : ∃ r : ℝ, 0 < r ∧ r < ρ ∧ r ≤ 1 :=
+    ⟨min (ρ / 2) 1, by positivity, (min_le_left _ _).trans_lt (half_lt_self hRhoPos23), min_le_right _ _⟩
   have o : IsOpen {w | w ∈ V ∧ b w ≠ 0} :=
     hb.continuousOn.isOpen_inter_preimage hV isOpen_compl_singleton
   have e1 := (isCompact_closedBall (0 : ℂ) r).eventually_forall_of_forall_eventually (x₀ := x)
@@ -223,17 +223,17 @@ theorem exists_compact_norm_control_ne_zero {V : Set E} (hV : IsOpen V) {x : E} 
     (P := fun z ζ => L z ζ ∈ V ∧ b (L z ζ) ≠ 0) fun ζ hζ => (c1_2.tendsto (x, ζ)).eventually
       (p := fun w => w ∈ V ∧ b w ≠ 0) (o.mem_nhds ⟨hε (m ζ (closedBall_subset_closedBall r2
         (sphere_subset_closedBall hζ))),
-        (hρ ⟨sphere_subset_ball r1 hζ, ne_of_mem_sphere hζ hrZeroCond.ne'⟩ :)⟩)
+        (hρ ⟨sphere_subset_ball r1 hζ, ne_of_mem_sphere hζ hDivNe.ne'⟩ :)⟩)
   obtain ⟨η, hEtaPos, hη⟩ := nhds_basis_closedBall.mem_iff.1 (e1.and e2)
   refine ⟨_, _, ((isCompact_closedBall x η).prod (isCompact_sphere (0 : ℂ) r)).image c1_2,
     closedBall_mem_nhds x hEtaPos, ?_, fun g hg z hz => ?_⟩
   · rintro _ ⟨q, hq, rfl⟩
     exact (hη hq.1).2 _ hq.2
   obtain ⟨ζ, hZetaX, hMax3⟩ := Complex.exists_mem_frontier_isMaxOn_norm (f := fun ζ => g (L z ζ))
-    (isBounded_ball (x := 0) (r := r)) ⟨0, mem_ball_self hrZeroCond⟩ (DifferentiableOn.diffContOnCl (by
-      rw [closure_ball _ hrZeroCond.ne']
+    (isBounded_ball (x := 0) (r := r)) ⟨0, mem_ball_self hDivNe⟩ (DifferentiableOn.diffContOnCl (by
+      rw [closure_ball _ hDivNe.ne']
       exact hg.comp (by fun_prop) (hη hz).1))
-  rw [frontier_ball _ hrZeroCond.ne'] at hZetaX
-  exact ⟨_, ⟨(z, ζ), ⟨hz, hZetaX⟩, rfl⟩, by simpa [L] using hMax3 (subset_closure (mem_ball_self hrZeroCond))⟩
+  rw [frontier_ball _ hDivNe.ne'] at hZetaX
+  exact ⟨_, ⟨(z, ζ), ⟨hz, hZetaX⟩, rfl⟩, by simpa [L] using hMax3 (subset_closure (mem_ball_self hDivNe))⟩
 
 end ArithBounds.HolomorphicDivision

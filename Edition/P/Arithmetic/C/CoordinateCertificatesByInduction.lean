@@ -9,7 +9,7 @@ public import P.Arithmetic.E.EffectiveCommonZeroCertificateStatements
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.Nullstellensatz2
+namespace ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.HeightGrowth
 open MvPolynomial StatementData ArithmeticCore.V.Vojta
 open Fintype (card)
 
@@ -53,10 +53,10 @@ def CoordinateCertificate {γ ι F : Type} [Field F] (E : ℕ) (c : γ → F) (y
 
 theorem normalize_with_positions (hStepDistLe : BoundedCoordinateElimination) (m : ℕ) : ∀ (γ ι κ F : Type) [Fintype γ] [Fintype ι] [Fintype κ] [Field F]
     [CharZero F] (M g : ℕ) (Y : κ → MvPolynomial (γ ⊕ ι) ℤ) (c : γ → F) (S : Finset ι), S.card = m →
-    card ι ≤ M → (∀ i, Bounded2 g (Y i)) → ArithmeticCore.Nullstellensatz2.HasCommonZeroAt Y (algebraMap F (AlgebraicClosure F) ∘ c) →
+    card ι ≤ M → (∀ i, Bounded2 g (Y i)) → ArithmeticCore.HeightGrowth.HasCommonZeroAt Y (algebraMap F (AlgebraicClosure F) ∘ c) →
     ∃ (y : ι → AlgebraicClosure F) (n : ι → ℕ) (P : ι → Polynomial (MvPolynomial (γ ⊕ ι) ℤ)),
       (∀ i, aeval (Sum.elim (algebraMap F _ ∘ c) y) (Y i) = 0) ∧
-      ∀ l, n l ≤ ArithmeticCore.Nullstellensatz2.certificateBound M g ∧ (l ∈ S → CoordinateCertificate (ArithmeticCore.Nullstellensatz2.certificateBound M g) c y n P l) := by
+      ∀ l, n l ≤ ArithmeticCore.HeightGrowth.certificateBound M g ∧ (l ∈ S → CoordinateCertificate (ArithmeticCore.HeightGrowth.certificateBound M g) c y n P l) := by
   induction m with
   | zero =>
     intro γ ι κ F _ _ _ _ _ M g Y c S hS _ _ hSolution
@@ -77,7 +77,7 @@ theorem normalize_with_positions (hStepDistLe : BoundedCoordinateElimination) (m
     have hcomp : ∀ w : ι → AlgebraicClosure F,
         Sum.elim (algebraMap F _ ∘ c) (w ∘ φ) ∘ Sum.map id φ.symm = Sum.elim (algebraMap F _ ∘ c) w := by
       intro w; funext x; rcases x with j | i <;> simp
-    rcases hStepDistLe γ {i // i ≠ l} κ F M g Y' c hM' hBounded7 with ⟨t, ht, hTEval⟩ | ⟨Q, hQAux, hQb, hQNonneg, hIsRoot⟩
+    rcases hStepDistLe γ {i // i ≠ l} κ F M g Y' c hM' hBounded7 with ⟨t, ht, hTEval⟩ | ⟨Q, hQDegLe, hQb, hQNeZero6, hIsRoot⟩
     ·
       set S'' : Finset {i // i ≠ l} := (S.erase l).subtype (· ≠ l)
       have hS'' : S''.card = m := by
@@ -132,7 +132,7 @@ theorem normalize_with_positions (hStepDistLe : BoundedCoordinateElimination) (m
           rw [map_aeval_map_rename]; rfl
         right
         simp only [↓reduceIte, hMapEq]
-        refine ⟨Polynomial.natDegree_map_le.trans hQAux, fun k => ?_, hQNonneg, ?_⟩
+        refine ⟨Polynomial.natDegree_map_le.trans hQDegLe, fun k => ?_, hQNeZero6, ?_⟩
         · rw [Polynomial.coeff_map]; exact bounded_rename_of_injective22 Sum.inl_injective (hQb k)
         · have := hIsRoot (y ∘ φ) fun k => by
             rw [hY', aeval_rename, hcomp]; exact hy k
@@ -147,4 +147,4 @@ theorem coordinate_certificates_of_step : CoordinateCertificateInduction := by
   obtain ⟨y, n, P, hy, h⟩ := CoordinateCertificateInduction.normalize_with_positions hStepDistLe _ γ ι κ F M g Y c Finset.univ rfl hM hY hSolution
   exact ⟨y, n, P, hy, fun l => ⟨(h l).1, (h l).2 (Finset.mem_univ l)⟩⟩
 
-end ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.Nullstellensatz2
+end ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.HeightGrowth

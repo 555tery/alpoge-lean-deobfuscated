@@ -36,7 +36,7 @@ public import P.Vojta.D.DifferentialBasesFromSmoothCharts
 @[expose] public section
 
 namespace ArithmeticCore.V.SchemeSetting2
-open ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3
+open ArithmeticCore.V.Vojta ArithmeticCore.V.Main7
 
 theorem jump_iterate_transfers_bounds {G : ℕ → ℕ} (h₀ : Good G) (additionLawsExistIff : HoldsAbove G Size2.BoxEstimates) :
     (EffectiveDerivationBounds.ShiftedErrorHeightBound (jump2^[3] G) → SharpLogFormHeightBound (jump2 (jump2^[3] G))) ∧

@@ -32,9 +32,9 @@ theorem weighted_congruence_of_le {n : ℕ} (s t : SignedDigitExpansion dep → 
   split_ifs <;> (try simp_all) <;> exact mul_le_mul_of_nonneg_left hst ξ.2
 
 theorem survives_bound_of_shear_bound : LatticeTransferReduction := by
-  intro _ hInput2 A d n K ι _ _ dep F z s t ξ y e i m hst
+  intro _ hBase A d n K ι _ _ dep F z s t ξ y e i m hst
   rw [survives_eq_map_shear]
-  refine hInput2 K (fun β : SignedDigitExpansion dep => ((β, false) : IsPlaneNorm dep)) (fun β => (β, true)) (fun β => z (G.SignedDigitExpansion.slot β)) F _ y e i m
+  refine hBase K (fun β : SignedDigitExpansion dep => ((β, false) : IsPlaneNorm dep)) (fun β => (β, true)) (fun β => z (G.SignedDigitExpansion.slot β)) F _ y e i m
     separated_by_points_false_true fun β => ?_
   rcases hst β with h | h
   · exact Or.inr (weighted_congruence_of_le s t ξ β h)

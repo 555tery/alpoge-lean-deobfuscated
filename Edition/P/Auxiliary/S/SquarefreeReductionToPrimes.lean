@@ -62,10 +62,12 @@ theorem weightedDist_squarefree {u : ℕ → ℕ} {i : ℕ} (h : Squarefree (u i
 theorem weightedDist_le_maxPrime {u P : ℕ → ℕ} {i : ℕ} (h : Squarefree (u i)) (h2 : 2 ≤ u i) {y y' : ℕ → S.A.M.F}
     {selectedPrime : Nat.Primes} (hP : P i = selectedPrime) (hMaxDist : ∀ ℓ ∈ supportFunction (u i),
       dist ((S.A.pl ℓ).nu2 (y i)) ((S.A.pl ℓ).nu2 (y' i)) ≤ dist ((S.A.pl selectedPrime).nu2 (y i)) ((S.A.pl selectedPrime).nu2 (y' i))) :
-    S.weightedDistSq u (S.scaledLocalProj u y) (S.scaledLocalProj u y') i ≤ S.weightedDistSq P (S.scaledLocalProj P y) (S.scaledLocalProj P y') i := by
+    S.weightedDistSq u (S.scaledLocalProj u y) (S.scaledLocalProj u y') i ≤ S.weightedDistSq P (S.scaledLocalProj P y)
+        (S.scaledLocalProj P y') i := by
   have hu : 0 < Real.log (u i) := Real.log_pos (by exact_mod_cast h2)
   have hℓ : 0 < Real.log selectedPrime := Real.log_pos (by exact_mod_cast selectedPrime.2.one_lt)
-  rw [S.weightedDist_squarefree h, S.weightedDist_squarefree (hP ▸ selectedPrime.2.squarefree), hP, primeSupport_prime, Finset.sum_singleton,
+  rw [S.weightedDist_squarefree h, S.weightedDist_squarefree (hP ▸ selectedPrime.2.squarefree), hP,
+      primeSupport_prime, Finset.sum_singleton,
     mul_div_mul_left _ _ hℓ.ne', ← mul_div_mul_left _ ((S.lam i : ℝ) ^ 2) hu.ne']
   refine div_le_div_of_nonneg_right ?_ (by positivity)
   rw [← sum_log_primeSupport h, Finset.sum_mul]

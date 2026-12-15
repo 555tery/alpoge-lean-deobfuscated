@@ -57,7 +57,7 @@ theorem weighted_dist_extend_zero_zero (S : IntervalDimensionModel A n) {f : σ 
 
 end Extend
 
-section ComputableBound
+section OrderLift
 variable {A : LocalExpansionData} {n : ℕ} {ι : Type} [Fintype ι] [DecidableEq ι]
 
 theorem affine_height_eq_weighted_sum (K : ValueContext A n) {σ : Type} [Fintype σ] (z : σ → ℝ) (a : σ × Fin n → ℝ≥0) :
@@ -73,7 +73,7 @@ theorem affine_height_eq_weighted_sum (K : ValueContext A n) {σ : Type} [Fintyp
 theorem mul_kappa_height_error_le {K : ValueContext A n} (hK : K.Admissible6) {m z : ℝ} (hm0 : 0 ≤ m) (hm : m ≤ K.Q) (hZNonneg3 : 0 ≤ z)
     (hz : z ≤ 5 / 2 * (K.J / (K.Q : ℝ) ^ 12)) :
     m * K.S.κ * z ≤ K.Q * (2 / 5 * K.lam ^ 2) * (5 / 2 * (K.J / (K.Q : ℝ) ^ 12)) := by
-  have hκ := K.S.hKappaNonneg
+  have hκ := K.S.kappa_nonneg3
   have hκ' : K.S.κ ≤ 2 / 5 * K.lam ^ 2 := hK.ackermannBound2.2
   have h1 : m * K.S.κ ≤ K.Q * (2 / 5 * K.lam ^ 2) := mul_le_mul hm hκ' hκ hK.qpow_pos.le
   exact mul_le_mul h1 hz hZNonneg3 (mul_nonneg hK.qpow_pos.le (by positivity))
@@ -84,7 +84,7 @@ theorem stein_error_single {K : ValueContext A n} {dep : ι → ℕ} {τ : ι �
       ℓ * ((G.wt dep s t p : ℝ) *
         ∑ y, blockMinGram (LayeredIndex K dep) n K.S.κ (Prod.map (base_proof K dep τ) id p) y * (prodA K dep τ y : ℝ)) +
       (G.wt dep s t p : ℝ) * (K.Q * (2 / 5 * K.lam ^ 2) * (5 / 2 * (K.J / (K.Q : ℝ) ^ 12))) := by
-  have hκ := K.S.hKappaNonneg
+  have hκ := K.S.kappa_nonneg3
   have hJNonneg := hK.j_pos.le
   have h12 : 0 ≤ K.J / (K.Q : ℝ) ^ 12 := div_nonneg hJNonneg (hK.prime_pow_real_pos 12).le
   have hDivPowLe : K.J / (K.Q : ℝ) ^ 60 ≤ K.J / (K.Q : ℝ) ^ 12 :=
@@ -130,9 +130,9 @@ theorem stein_error_single {K : ValueContext A n} {dep : ι → ℕ} {τ : ι �
     have := mul_nonneg hEllNonneg hSumNonneg
     linarith
   | false =>
-    have hSlot := R.mem_ker_of_span (G.SignedDigitExpansion.slot β)
-    have hBudgetFalse : budget K dep (base_proof K dep τ (β, false)) = K.zInW + (slotExponent K τ (G.SignedDigitExpansion.slot β) : ℝ) * K.L :=
-      R.budgetChainIndex β _ hSlot.2.1
+    have hSlot := R.hRowBounds (G.SignedDigitExpansion.slot β)
+    have hBudgetFalse : budget K dep (base_proof K dep τ (β, false)) = K.kernelMap + (slotExponent K τ (G.SignedDigitExpansion.slot β) : ℝ) * K.L :=
+      R.valueAt β _ hSlot.2.1
     rw [hBudgetFalse]
     set r : ℝ := (slotExponent K τ (G.SignedDigitExpansion.slot β) : ℝ) with hr
     have hr0 : 0 ≤ r := Nat.cast_nonneg _
@@ -147,19 +147,19 @@ theorem stein_error_single {K : ValueContext A n} {dep : ι → ℕ} {τ : ι �
           · positivity
           · exact le_rfl) (Finset.mem_univ (base_proof K dep τ (β, false), j))
       refine le_trans (le_of_eq ?_) hy
-      simp only [R.prodABaseFalse, blockMinGram, Prod.map_fst, Prod.map_snd, id_eq, if_true, min_self, scaledCoordWeight, hj, hr]
+      simp only [R.hBaseEq7, blockMinGram, Prod.map_fst, Prod.map_snd, id_eq, if_true, min_self, scaledCoordWeight, hj, hr]
       push_cast
       ring
     have hScaledLower : (K.L - K.J / (K.Q : ℝ) ^ 60) * ((((j : ℕ) : ℝ) + 1) * K.S.κ * r) ≤
         ℓ * ∑ y, blockMinGram (LayeredIndex K dep) n K.S.κ (Prod.map (base_proof K dep τ) id ((β, false), j)) y * (prodA K dep τ y : ℝ) :=
       mul_le_mul hℓ hSumLower (mul_nonneg (mul_nonneg hm0 hκ) hr0) hEllNonneg
-    have hZNonneg3 : 0 ≤ K.zInW + r * (K.J / (K.Q : ℝ) ^ 60) := by
+    have hZNonneg3 : 0 ≤ K.kernelMap + r * (K.J / (K.Q : ℝ) ^ 60) := by
       have := hK.xs2.2.2.2.1
       have hxr : 0 ≤ 2 * K.x * K.r := mul_nonneg (mul_nonneg zero_le_two hK.xs2.2.2.2.2.2) (Nat.cast_nonneg _)
       have := hK.xs2.1
       have := mul_nonneg hr0 (div_nonneg hJNonneg (hK.prime_pow_real_pos 60).le)
       linarith
-    have hz : K.zInW + r * (K.J / (K.Q : ℝ) ^ 60) ≤ 5 / 2 * (K.J / (K.Q : ℝ) ^ 12) := by
+    have hz : K.kernelMap + r * (K.J / (K.Q : ℝ) ^ 60) ≤ 5 / 2 * (K.J / (K.Q : ℝ) ^ 12) := by
       have hW := hK.xs2.2.2.2.2.1
       have hrLe : r ≤ 2 * (K.Q : ℝ) ^ 13 := by
         have : (slotExponent K τ (G.SignedDigitExpansion.slot β) : ℝ) ≤ (K.Q : ℝ) ^ 13 + 1 := by exact_mod_cast hSlot.2.1
@@ -174,13 +174,13 @@ theorem stein_error_single {K : ValueContext A n} {dep : ι → ℕ} {τ : ι �
       have h2 : 100 * (K.J / (K.Q : ℝ) ^ 47) ≤ K.J / (K.Q : ℝ) ^ 12 := hK.hundred_mul_div_pow_le hJNonneg (by norm_num)
       linarith
     have hc := mul_kappa_height_error_le hK hm0 hm hZNonneg3 hz
-    have hsplit : (((j : ℕ) : ℝ) + 1) * K.S.κ * (K.zInW + r * K.L) =
+    have hsplit : (((j : ℕ) : ℝ) + 1) * K.S.κ * (K.kernelMap + r * K.L) =
         (K.L - K.J / (K.Q : ℝ) ^ 60) * ((((j : ℕ) : ℝ) + 1) * K.S.κ * r) +
-          (((j : ℕ) : ℝ) + 1) * K.S.κ * (K.zInW + r * (K.J / (K.Q : ℝ) ^ 60)) := by ring
+          (((j : ℕ) : ℝ) + 1) * K.S.κ * (K.kernelMap + r * (K.J / (K.Q : ℝ) ^ 60)) := by ring
     rw [hsplit]
     linarith
 
-end ComputableBound
+end OrderLift
 
 end SupportedWeightExtension
 
@@ -188,20 +188,20 @@ open SupportedWeightExtension in
 theorem supported_weight_extension_reduction : SupportedWeightExtensionReduction := by
   intro _ hAux hAuxBound A n ι _ _ K dep τ hK hS N s t ℓ hst hℓ
   have R := hAux K dep τ hK hS
-  have hG := (hAuxBound K dep τ hK hS).digitWeightEstimate N s t hst
-  have hF : Injective (Prod.map (base_proof K dep τ) (id : Fin n → Fin n)) := R.three_injective.prodMap injective_id
+  have hG := (hAuxBound K dep τ hK hS).weighted_bound_le N s t hst
+  have hF : Injective (Prod.map (base_proof K dep τ) (id : Fin n → Fin n)) := R.injective9.prodMap injective_id
   refine ⟨Function.extend (Prod.map (base_proof K dep τ) id) ((N : ℝ≥0) • G.wt dep s t) 0, fun α j => ?_, fun x hx => ?_, ?_, ?_⟩
   · exact hF.extend_apply _ 0 (α, j)
   · rw [Function.extend_apply' _ _ _ ?_]
     · rfl
     · rintro ⟨p, rfl⟩
       exact hx ⟨p.1, rfl⟩
-  · rw [weighted_dist_extend_zero_zero K.S R.three_injective]
+  · rw [weighted_dist_extend_zero_zero K.S R.injective9]
     refine hG.1.trans (mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg N))
     have := mul_pos hK.qpow_pos hK.eventually_lam_pos
     nlinarith
-  · rw [gram_pairing_extend_zero_left K.S R.three_injective]
-    have hκ := K.S.hKappaNonneg
+  · rw [gram_pairing_extend_zero_left K.S R.injective9]
+    have hκ := K.S.kappa_nonneg3
     have hc0 : 0 ≤ (K.Q : ℝ) * (2 / 5 * K.lam ^ 2) * (5 / 2 * (K.J / (K.Q : ℝ) ^ 12)) :=
       mul_nonneg (mul_nonneg hK.qpow_pos.le (by positivity)) (mul_nonneg (by norm_num)
         (div_nonneg hK.j_pos.le (hK.prime_pow_real_pos 12).le))

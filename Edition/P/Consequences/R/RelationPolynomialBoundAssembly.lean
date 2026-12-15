@@ -23,7 +23,9 @@ theorem relation_polynomial_bounds2 : RelationPolynomialBounds := by
   have hEstimates : Size2.BoxEstimates G := hT.1
   obtain ⟨-, hResult2, -, -, -, hSpan4, -, -, -, -, hInt, -⟩ := hT.1
   have hG : Good G := hIndexJ.1
-  obtain ⟨b1, b2, first_index_card_le_two_pow_T, first_construction_cost_le_size, first_size_le_two_pow_T, hFirstBound, hSecondBound, hBBound3, hCw, hPowLeIterate, hPowLe34, ad_mulVec_eq_zero, topRightBlock⟩ := bounds2 hIndexJ g
+  obtain ⟨b1, b2, first_index_card_le_two_pow_T, first_construction_cost_le_size, first_size_le_two_pow_T,
+      hFirstBound, hSecondBound, hBBound3, hCw, hPowLeIterate, hPowLe34, ad_mulVec_eq_zero, topRightBlock⟩ :=
+      bounds2 hIndexJ g
   have hGAux2 : ∀ {a b : ℕ}, a ≤ b → G a ≤ G b := fun h => hG.1 h
   have mono : ∀ {a b : ℕ} {x : Ω}, a ≤ b → AlgOfSize2 a v x → AlgOfSize2 b v x :=
     fun hab h => BoundedTranslatesFromSpecialisation.exceptional_mono h hab
@@ -100,7 +102,8 @@ theorem relation_polynomial_bounds2 : RelationPolynomialBounds := by
       rw [Polynomial.aeval_def] at this
       exact this,
       fun Q hQ => minpoly.isIntegrallyClosed_dvd (huIntegralPoly t) (by rw [Polynomial.aeval_def]; exact hQ)⟩
-  have hProduct3 : ∀ t : ι → ℕ, (∀ i, t i ≤ auxiliarySizeBound G g) → (linearFormSubstitution ℓ (P t) t).totalDegree ≤ 2 * combinedStageBound G g ∧
+  have hProduct3 : ∀ t : ι → ℕ, (∀ i, t i ≤ auxiliarySizeBound G g) → (linearFormSubstitution ℓ (P t) t).totalDegree ≤
+      2 * combinedStageBound G g ∧
       ∀ β, Exceptional2 (finalRelationBound G g) fun _ : Unit => (linearFormSubstitution ℓ (P t) t).coeff β := by
     intro t ht
     have hCubeLe : auxiliarySizeBound G g + 1 + Fintype.card ι ≤ auxiliarySizeBound G g * g + tripleGrowth G g := by
@@ -113,16 +116,20 @@ theorem relation_polynomial_bounds2 : RelationPolynomialBounds := by
       · have : auxiliarySizeBound G g ≤ auxiliarySizeBound G g * g := Nat.le_mul_of_pos_right _ h0
         omega
     have hb : Bounded2 (auxiliarySizeBound G g + 1 + Fintype.card ι) (∑ i, C (t i : ℤ) * X i : MvPolynomial ι ℤ) := by
-      have := AlgebraicRootSizeReduction.bounded_sum5 (g := auxiliarySizeBound G g + 1) Finset.univ (fun i => (C (t i : ℤ) * X i : MvPolynomial ι ℤ))
+      have := AlgebraicRootSizeReduction.bounded_sum5 (g := auxiliarySizeBound G g + 1) Finset.univ (fun i =>
+          (C (t i : ℤ) * X i : MvPolynomial ι ℤ))
         fun i _ => AlgebraicRootSizeReduction.bounded_mul46 (BoundedSpecialisation.bounded_C _ (by
           simpa using (ht i).trans (Nat.lt_two_pow_self).le)) (BoundedSpecialisation.bounded_X i)
       simpa using this
     have hq : QuotOfSize2 (auxiliarySizeBound G g * g + tripleGrowth G g) w (u t) :=
-      ⟨_, 1, BoundedSpecialisation.bounded_mono91 hCubeLe hb, BoundedSpecialisation.bounded_C 1 (by simpa using Nat.one_le_two_pow), by simp, by simp [u]⟩
-    have hu : AlgOfSize2 (relationSizeBound G g) v (u t) := (hResult2 B _ ι).1 w (u t) (fun l => mono first_construction_cost_le_size (hw l)) hq
+      ⟨_, 1, BoundedSpecialisation.bounded_mono91 hCubeLe hb, BoundedSpecialisation.bounded_C 1
+          (by simpa using Nat.one_le_two_pow), by simp, by simp [u]⟩
+    have hu : AlgOfSize2 (relationSizeBound G g) v (u t) := (hResult2 B _ ι).1 w (u t) (fun l =>
+        mono first_construction_cost_le_size (hw l)) hq
     have hyGradedBound : B.StructuralData (relationSizeBound G g) y := ⟨by simp only [B]; omega, by simp; omega,
       fun k => mono (by omega) (hrBound7.2.2 k)⟩
-    obtain ⟨Q, hQ2, hQAux, hDenPos, hQNonneg⟩ := hInt B (relationSizeBound G g) Empty (Fin r) c y (u t) (hcGraded _ (by omega)) hyGradedBound hu
+    obtain ⟨Q, hQ2, hQAux, hDenPos, hQNonneg⟩ := hInt B (relationSizeBound G g) Empty (Fin r) c y (u t)
+        (hcGraded _ (by omega)) hyGradedBound hu
       (huIntegralAdjoin t)
     obtain ⟨hNatDegEq, hPc, hPs⟩ := monic_factor_degree_and_coeff_size hEstimates hG B (σ := Fin r) (m := nextStageBound G g) (P := P t)
       (Q := Q.map (MvPolynomial.map ρ)) (hP t).1 (hQ2.map _) ((hP t).2.2 _ (by rw [hPolyEval4]; exact hQNonneg))

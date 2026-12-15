@@ -359,11 +359,11 @@ end Bounds
 private theorem exists_controlled_formal_inverse [Fintype ι] [DecidableEq ι] (Φ : ℕ → AddSubgroup A) (c t : ℕ)
     (h : ι → MvPolynomial ι A) (B : Matrix ι ι A) (hmono : Monotone Φ) (h1 : (1 : A) ∈ Φ 0)
     (hmul : ∀ a b y z, y ∈ Φ a → z ∈ Φ b → y * z ∈ Φ (a + b)) (h0 : ∀ i, (h i).coeff 0 = 0)
-    (hc : ∀ i a, (h i).coeff a ∈ Φ c) (hB : ∀ i j, B i j ∈ Φ c) (hB2 : B * linearPart h = 1) :
+    (hc : ∀ i a, (h i).coeff a ∈ Φ c) (hB : ∀ i j, B i j ∈ Φ c) (hLeftInv11 : B * linearPart h = 1) :
     ∃ g : ι → MvPolynomial ι A, (∀ i, isControlled Φ c 1 (g i)) ∧
       (∀ i, aeval g (h i) - X i ∈ degreeIdeal (t + 1)) ∧
       ∀ i, g i - linearSubst B X i ∈ degreeIdeal 2 := by
-  have hBAux7 : linearPart h * B = 1 := mul_eq_one_comm.1 hB2
+  have hBAux7 : linearPart h * B = 1 := mul_eq_one_comm.1 hLeftInv11
   obtain ⟨hbs, hdiff⟩ := inverseStep_iterate_converges hmono h1 hmul h0 hc hB t
   refine ⟨(inverseStep h B)^[t + 1] 0, (inverseStep_iterate_converges hmono h1 hmul h0 hc hB (t + 1)).1, ?_⟩
   rw [Function.iterate_succ_apply'] at hdiff ⊢
@@ -386,10 +386,10 @@ private theorem exists_controlled_formal_inverse [Fintype ι] [DecidableEq ι] (
     exact neg_mem (aeval_mem_degreeIdeal (fun l => (hbs l).1) (nonlinearPart_mem_degreeIdeal_two h0 j))
 
 theorem formal_inverse_bound : FormalInverseWithGrowth := by
-  intro A ι _ _ _ Φ c t h B hmono h1 hmul hh hB hB2
+  intro A ι _ _ _ Φ c t h B hmono h1 hmul hh hB hLeftInv11
   have h0 : ∀ i, (h i).coeff 0 = 0 := fun i => (hh i).1
   have hc : ∀ i a, (h i).coeff a ∈ Φ c := fun i => (hh i).2
-  have hMassEstimate : B * linearPart h = 1 := hB2
+  have hMassEstimate : B * linearPart h = 1 := hLeftInv11
   obtain ⟨g, hgb, hIdentity3, hExpansion30⟩ := exists_controlled_formal_inverse Φ c t h B hmono h1 hmul h0 hc hB hMassEstimate
   have hMatEqPrime : linearPart g = B := by
     ext i j

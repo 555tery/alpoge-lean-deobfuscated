@@ -138,7 +138,7 @@ theorem teichmuller_shear_invariance : TeichmullerShearInvariance := by
       rowShearMatrix α γ ((p : ResidueClosureWittVectors p) ^ i * WittVector.teichmuller p (u : PrimeCoordinates.PrimeFieldClosure p)) =
       scaleWittColumn γ u (rowShearMatrix α γ ((p : ResidueClosureWittVectors p) ^ i)) := by
     rw [← shear_mul_teichmuller_diagonal hPowNeZero i u, TeichmullerDiagonalSymmetry.mul_diagonal_eq_scaleWittColumn]
-  obtain ⟨N, keep, tor⟩ := hR.torusElement E γ hE
+  obtain ⟨N, keep, tor⟩ := hR.lim_mem E γ hE
   have h := tor (rowShearMatrix α γ ((p : ResidueClosureWittVectors p) ^ i)) a u (frame _)
   beta_reduce at h keep
   rw [int] at h

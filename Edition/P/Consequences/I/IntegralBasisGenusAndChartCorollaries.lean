@@ -163,7 +163,7 @@ theorem mem_finite_chart_iff_expansion (𝓑 : IntegralBasisData k K)
   rw [ArithmeticCore.forAllCurveFunctionFields.finite_chart_integral_char k K]
   refine ⟨hfin x, ?_⟩
   rintro ⟨c, rfl⟩
-  exact integral_sum_of_mul_closed_family _ _ 𝓑.s_zero (fun l l' => ⟨𝓑.table l l', 𝓑.mul_eq l l'⟩) c
+  exact integral_sum_of_mul_closed_family _ _ 𝓑.atZero (fun l l' => ⟨𝓑.table l l', 𝓑.mul_eq l l'⟩) c
 
 theorem mem_inverse_chart_iff_expansion (𝓑 : IntegralBasisData k K)
     (hinf : ∀ f : K, IsIntegral (Algebra.adjoin k {𝓑.t⁻¹}) f →
@@ -173,7 +173,7 @@ theorem mem_inverse_chart_iff_expansion (𝓑 : IntegralBasisData k K)
   rw [ArithmeticCore.forAllCurveFunctionFields.finite_chart_integral_char k K]
   refine ⟨hinf x, ?_⟩
   rintro ⟨c, rfl⟩
-  exact integral_sum_of_mul_closed_family _ _ (by simp [𝓑.s_zero, 𝓑.d_zero]) (reciprocal_basis_mul_expansion 𝓑) c
+  exact integral_sum_of_mul_closed_family _ _ (by simp [𝓑.atZero, 𝓑.d_zero]) (reciprocal_basis_mul_expansion 𝓑) c
 
 theorem natDegree_le_of_aeval_eq {t : K} (ht : Transcendental k t) {p q : k[X]} {n d : ℕ}
     (h : aeval t p = t ^ n * aeval t⁻¹ q / t ^ d) : p.natDegree ≤ n - d := by
@@ -437,11 +437,11 @@ theorem squarefree_model_of_integral_basis (hRE : TwoChartIntegralBasisExistence
     rw [hRoot5]
     exact isIntegral_algebraMap (x := (⟨aeval 𝓑.t f, aeval_mem_adjoin_singleton k _⟩ : Algebra.adjoin k {𝓑.t})))
   obtain ⟨p, hp⟩ := hfin y hyIntegral
-  rw [hsum, 𝓑.s_zero, hω] at hp
+  rw [hsum, 𝓑.atZero, hω] at hp
   have hReverseEq : aeval 𝓑.t (p one_le_I_two) * c = 1 := sub_eq_zero.1 (hind (aeval 𝓑.t (p 0)) (aeval 𝓑.t (p one_le_I_two) * c - 1)
     (aeval_mem_adjoin2 _ _) (sub_mem (mul_mem (aeval_mem_adjoin2 _ _) hc) (one_mem _)) (by linear_combination -hp)).2
   have hEvalEq4 := 𝓑.mul_eq one_le_I_two one_le_I_two
-  rw [hsum, 𝓑.s_zero, hω] at hEvalEq4
+  rw [hsum, 𝓑.atZero, hω] at hEvalEq4
   have hT0 : aeval 𝓑.t (𝓑.table one_le_I_two one_le_I_two 0) = c ^ 2 * aeval 𝓑.t f := (sub_eq_zero.1 (hind
     (aeval 𝓑.t (𝓑.table one_le_I_two one_le_I_two 0) - c ^ 2 * aeval 𝓑.t f) (aeval 𝓑.t (𝓑.table one_le_I_two one_le_I_two one_le_I_two) * c)
     (sub_mem (aeval_mem_adjoin2 _ _) (mul_mem (pow_mem hc 2) (aeval_mem_adjoin2 _ _))) (mul_mem (aeval_mem_adjoin2 _ _) hc)
@@ -476,7 +476,7 @@ theorem squarefree_model_of_integral_basis (hRE : TwoChartIntegralBasisExistence
     exact isIntegral_algebraMap
       (x := (⟨aeval 𝓑.t⁻¹ (reflect (2 * e) f), aeval_mem_adjoin_singleton k _⟩ : Algebra.adjoin k {𝓑.t⁻¹})))
   obtain ⟨q, hq⟩ := hinf _ hzint
-  rw [hsum, 𝓑.s_zero, 𝓑.d_zero, hω] at hq
+  rw [hsum, 𝓑.atZero, 𝓑.d_zero, hω] at hq
   have hrel := sub_eq_zero.1 (hind (-aeval 𝓑.t⁻¹ (q 0))
     ((𝓑.t ^ e)⁻¹ - aeval 𝓑.t⁻¹ (q one_le_I_two) * c / 𝓑.t ^ 𝓑.d one_le_I_two)
     (neg_mem (aeval_inv_mem_adjoin _ _)) (sub_mem (inv_mem (pow_mem (mem_adjoin_simple_self k _) _))

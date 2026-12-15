@@ -184,7 +184,7 @@ theorem specialised_height_of_frame_bounds : DualPeriodHeightOfChartBounds := by
     refine ⟨by simp only [E, Fintype.card_fin]; omega, by simp only [Fintype.card_fin]; omega,
       fun l => exceptional_mono ((lt_growth hG g).le.trans ?_) (hxScale l)⟩
     exact growth_iterate_mono13 hG (i := 1) (by omega) le_rfl
-  obtain ⟨h, hBoundAux5, hxh, hPoint4⟩ := hScale4 E (G^[5] g) (Fin (P.M + 1)) P.x 𝒢 product_le_saturatedFamily P.adjoin_eq_top hFewOpt
+  obtain ⟨h, hBoundAux5, hxh, hPoint4⟩ := hScale4 E (G^[5] g) (Fin (P.M + 1)) P.x 𝒢 product_le_saturatedFamily P.auxProof hFewOpt
   by_cases hyh : aeval y h = 0
   ·
     obtain ⟨H, hH, hErrorBound, hHeightEq3⟩ := hGSize E (G (G^[5] g)) (Fin (P.M + 1)) P.x T h rfl

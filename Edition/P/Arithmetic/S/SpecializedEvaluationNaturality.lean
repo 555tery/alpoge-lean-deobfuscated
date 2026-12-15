@@ -9,7 +9,7 @@ public import P.Arithmetic.W.WittAuxiliaryNormDivisibility
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.ExtendedVars.PeriodBounds.AuxiliaryParameterEstimates
+namespace ArithmeticCore.ExtendedVars.Constants2.AuxiliaryParameterEstimates
 open MvPolynomial ArithmeticCore.V.QuotientClosure
 open ArithmeticCore.V (evaluationHom2)
 
@@ -23,4 +23,4 @@ theorem specialization_evaluation_naturality : SpecializationEvaluationNaturalit
     rw [hp]
     cases v <;> simp
 
-end ArithmeticCore.ExtendedVars.PeriodBounds.AuxiliaryParameterEstimates
+end ArithmeticCore.ExtendedVars.Constants2.AuxiliaryParameterEstimates

@@ -83,7 +83,8 @@ theorem frame_height_criterion_reduction : frameHeightCriterionReduction := by
   have hS1 := mul_le_mul_of_nonneg_left hSumAux (Nat.cast_nonneg l : (0 : ℝ) ≤ l)
   have hS2 := mul_le_mul_of_nonneg_right hl hDisjoint
   have hSBound := mul_le_mul_of_nonneg_left hH (by positivity : (0 : ℝ) ≤ (D : ℝ) + c₀ + s)
-  refine hRhoPrimeSpec2 F hd J c t ϑ v u a' b' (hDiscr3.trans ?_) hSetup13 (fun g => (hc g).trans ?_) hComparisonStep hWitness ?_ hDEstimate2 hW hELocal
+  refine hRhoPrimeSpec2 F hd J c t ϑ v u a' b' (hDiscr3.trans ?_) hSetup13 (fun g =>
+      (hc g).trans ?_) hComparisonStep hWitness ?_ hDEstimate2 hW hELocal
     (fun w => ⟨(ha' w).1, (ha' w).2⟩) (fun w => ⟨(hb' w).1, (hb' w).2⟩) ?_
   · exact mul_le_mul_of_nonneg_right (min_le_left _ _) (by linarith)
   · exact mul_le_mul_of_nonneg_right (min_le_left _ _) (by linarith)

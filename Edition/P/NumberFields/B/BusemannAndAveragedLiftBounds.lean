@@ -36,7 +36,7 @@ theorem dist_sq_le_of_busemann_bounds {x x' : Filtration2 𝔏} {c : ℝ} (h : v
   have short : ∀ y z, dist (v.nu2 y) (v.nu2 z) ≤ dist y.center2 z.center2 := fun y z => (v.center_properties y z).1
   have two : (x ⊞₂ (2 : ℝ≥0) • x').center2 = x.center2 ⊞₂ (2 : ℝ≥0) • x'.center2 := by
     rw [centered_box_add, Filtration2.truncation_smul]
-  have hGramLe6 : pairing2 x.center2 x'.center2 + 2 * norm2 x'.center2 ^ 2 ≤ pairing2 x'.center2 (x.center2 ⊞₂ (2 : ℝ≥0) • x'.center2) := by
+  have hGramIneq : pairing2 x.center2 x'.center2 + 2 * norm2 x'.center2 ^ 2 ≤ pairing2 x'.center2 (x.center2 ⊞₂ (2 : ℝ≥0) • x'.center2) := by
     have := inner_box_left_of_compatible x'.center2 x.center2 ((2 : ℝ≥0) • x'.center2)
     rwa [inner_smul_right2, inner_self, inner_comm, NNReal.coe_ofNat] at this
   have d₀₁ : dist (v.nu2 (x ⊞₂ x')) (v.nu2 x) ≤ norm2 x'.center2 := E.IsAdmissibleZeta.dist_nu_add_le_norm_centered v x x'
@@ -47,7 +47,7 @@ theorem dist_sq_le_of_busemann_bounds {x x' : Filtration2 𝔏} {c : ℝ} (h : v
     rw [two, centered_box_add, e]
     simpa only [dist_self, zero_add, dist_self_box] using dist_box_eq_of_compatible x.center2 x'.center2 x.center2
         (x'.center2 ⊞₂ x'.center2)
-  have hNormSqLe5 : norm2 x'.center2 ^ 2 - 2 * (c / 2) ≤
+  have hNormSqLower : norm2 x'.center2 ^ 2 - 2 * (c / 2) ≤
       (dist (v.nu2 x) (v.nu2 (x ⊞₂ (2 : ℝ≥0) • x')) / 2) ^ 2 := by
     refine sq_sub_le_of_mul_bound ?_
     have distBound2 := (abs_le.1 (E.IsAdmissibleZeta.abs_coord_sub_le_dist_mul v x' (v.nu2 x) (v.nu2 (x ⊞₂ (2 : ℝ≥0) • x')))).1
@@ -59,7 +59,7 @@ theorem dist_sq_le_of_busemann_bounds {x x' : Filtration2 𝔏} {c : ℝ} (h : v
     have h₁ := pow_le_pow_left₀ dist_nonneg d₀₁ 2
     have h₂ := pow_le_pow_left₀ dist_nonneg d₁₂ 2
     linarith
-  have eventually_low_gap_top : norm2 x.center2 ^ 2 - 2 * (c + norm2 x.center2 * √c) ≤
+  have hNormSqLowerX : norm2 x.center2 ^ 2 - 2 * (c + norm2 x.center2 * √c) ≤
       dist (v.nu2 x') (mid (v.nu2 x) (v.nu2 (x ⊞₂ (2 : ℝ≥0) • x'))) ^ 2 := by
     refine sq_sub_le_of_mul_bound ?_
     have distBound2 := (abs_le.1 (E.IsAdmissibleZeta.abs_coord_sub_le_dist_mul v x (v.nu2 x') (v.nu2 (x ⊞₂ x')))).1
@@ -101,7 +101,7 @@ theorem busemann_dist_estimate : CenteredDistanceComparisonReduction := by
     have h₂ := pow_le_pow_left₀ dist_nonneg d₂ 2
     have h₃ := BusemannDistance.dist_sq_le_of_busemann_bounds v h h'
     linarith
-  have hInterp := v.busemann_regular T (v.nu2 x) (v.nu2 x') _ cellsFromWires
+  have hPairBound := v.busemann_regular T (v.nu2 x) (v.nu2 x') _ cellsFromWires
   have distBound2 := (abs_le.1 (E.IsAdmissibleZeta.abs_coord_sub_le_dist_mul v T (v.nu2 ((2 : ℝ≥0)⁻¹ • (x ⊞₂ x')))
       (mid (v.nu2 x) (v.nu2 x')))).1
   have := mul_le_mul_of_nonneg_left controlled_approx_of_same_point (normOf_nonneg T.center2)
@@ -206,15 +206,15 @@ private theorem log_floor_exp_half_bounds {z : ℝ} (hz : 0 ≤ z) :
   have hm1 : (1 : ℝ) ≤ LiftParameters.convolveMatrix z := by
     rw [hm]
     exact_mod_cast Nat.le_floor (by simpa using hy1)
-  have hMeanBound : (LiftParameters.convolveMatrix z : ℝ) ≤ Real.exp (z / 2) := by
+  have hFloorLeExp : (LiftParameters.convolveMatrix z : ℝ) ≤ Real.exp (z / 2) := by
     rw [hm]
     exact Nat.floor_le hy0.le
-  have hMean : Real.exp (z / 2) < LiftParameters.convolveMatrix z + 1 := by
+  have hExpLtFloor : Real.exp (z / 2) < LiftParameters.convolveMatrix z + 1 := by
     rw [hm]
     exact Nat.lt_floor_add_one _
-  have hlog : Real.log (Real.exp (z / 2)) = z / 2 := Real.log_exp _
+  have hLogExp : Real.log (Real.exp (z / 2)) = z / 2 := Real.log_exp _
   constructor
-  · have := Real.log_le_log (by linarith) hMeanBound
+  · have := Real.log_le_log (by linarith) hFloorLeExp
     linarith
   · have h2 : Real.exp (z / 2) / 2 ≤ LiftParameters.convolveMatrix z := by linarith
     have := Real.log_le_log (by positivity) h2
@@ -292,20 +292,20 @@ private theorem sum_padicVal_log_two_le (s : Finset Nat.Primes) {D : ℤ} (hD : 
   exact Real.log_le_log (by positivity) hle'
 
 theorem heights_combination_holds : ModelExistenceFromWittCounts := by
-  intro hCountingInput A n S₀ ξ additionLawsExistIff hκ cont
-  obtain ⟨-, hCount, -⟩ := hCountingInput A.F
-  choose s hs using hCount
+  intro hCountingInput A n S₀ ξ hXi hκ cont
+  obtain ⟨-, hSelect, -⟩ := hCountingInput A.F
+  choose s hs using hSelect
   have mem : ∀ P ∈ S₀.W.sigma s, P.1 ∈ S₀.W := fun P hP => (Finset.mem_sigma.1 hP).1
   refine ⟨
     { c₀ := 2000
-      additionLawsExistIff := additionLawsExistIff
+      hXi := hXi
       W := S₀.W.sigma s
       pmin := S₀.pmin
-      linearTerm := S₀.linearTerm
+      logP2 := S₀.logP2
       hP := fun P hP => S₀.hP P.1 (mem P hP)
       lam := S₀.lam
       κ := S₀.κ'
-      hKappaNonneg := hκ
+      kappa_nonneg3 := hκ
       ζ := S₀.ζ'
       ξ := ξ
       cont := fun P hP => cont P.1 (mem P hP)
@@ -313,7 +313,7 @@ theorem heights_combination_holds : ModelExistenceFromWittCounts := by
       Db := S₀.Db
       η := S₀.η
       one_le := S₀.one_le
-      etaPos := S₀.etaPos },
+      inv_sq_pos := S₀.inv_sq_pos },
     { mem := mem
       card := ?_
       eq := ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
@@ -329,12 +329,12 @@ theorem heights_combination_holds : ModelExistenceFromWittCounts := by
   have hsum' : (S₀.W.card : ℝ) * finrank ℚ A.F ≤
       (S₀.W.sigma s).card + 2 * ((∑ P ∈ S₀.W, padicValInt P (discr A.F) : ℕ) : ℝ) := by
     exact_mod_cast hsum
-  have hWitness := sum_padicVal_log_two_le S₀.W hD
+  have hDiscr := sum_padicVal_log_two_le S₀.W hD
   have hL : 0 ≤ Real.log |(discr A.F : ℝ)| :=
     Real.log_nonneg (by exact_mod_cast Int.one_le_abs hD)
-  have hLogTwo3 := Real.log_two_gt_d9
+  have hLogTwo := Real.log_two_gt_d9
   have hd : (0 : ℝ) < finrank ℚ A.F := Nat.cast_pos.2 finrank_pos
-  have hNz2 : (0 : ℝ) ≤ ((∑ P ∈ S₀.W, padicValInt P (discr A.F) : ℕ) : ℝ) := Nat.cast_nonneg _
+  have hValNonneg : (0 : ℝ) ≤ ((∑ P ∈ S₀.W, padicValInt P (discr A.F) : ℕ) : ℝ) := Nat.cast_nonneg _
   simp only [IntervalDimensionModel.card, LocalExpansionData.dim, logRootDiscriminant]
   rw [mul_div_assoc', sub_le_iff_le_add, ← add_div, le_div_iff₀ hd]
   nlinarith
@@ -393,8 +393,8 @@ theorem lattice_unitDim_pi (κ : ℝ) :
 theorem weighted_bound_adjacent_bounds {A : LocalExpansionData} (S : IntervalDimensionModel A n) :
     S.κ ≤ weightDist S (adjacentLevelWeights j) 0 ^ 2 ∧ weightDist S (adjacentLevelWeights j) 0 ^ 2 ≤
         n * S.κ * (∑ q, (adjacentLevelWeights j q : ℝ)) ^ 2 := by
-  have hK6 := S.hKappaNonneg
-  have hStepAux5 : ∀ x y, 0 ≤ blockMinGram Bool n S.κ x y := fun x y => by unfold blockMinGram; split_ifs <;> positivity
+  have hK6 := S.kappa_nonneg3
+  have hGramNonneg : ∀ x y, 0 ≤ blockMinGram Bool n S.κ x y := fun x y => by unfold blockMinGram; split_ifs <;> positivity
   have g1 : ∀ x y, blockMinGram Bool n S.κ x y ≤ n * S.κ := fun x y => by
     unfold blockMinGram
     split_ifs
@@ -402,7 +402,7 @@ theorem weighted_bound_adjacent_bounds {A : LocalExpansionData} (S : IntervalDim
       exact_mod_cast (show min (x.2 : ℕ) y.2 + 1 ≤ n by have := x.2.2; omega)
     · positivity
   have t0 : ∀ x y, 0 ≤ (adjacentLevelWeights j x : ℝ) * blockMinGram Bool n S.κ x y * adjacentLevelWeights j y := fun x y =>
-    mul_nonneg (mul_nonneg (NNReal.coe_nonneg _) (hStepAux5 x y)) (NNReal.coe_nonneg _)
+    mul_nonneg (mul_nonneg (NNReal.coe_nonneg _) (hGramNonneg x y)) (NNReal.coe_nonneg _)
   simp only [weightDist, product_le_sections, Pi.zero_apply, NNReal.coe_zero, sub_zero]
   rw [Real.sq_sqrt (Finset.sum_nonneg fun x _ => Finset.sum_nonneg fun y _ => t0 x y)]
   constructor

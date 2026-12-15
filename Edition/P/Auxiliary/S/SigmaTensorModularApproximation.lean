@@ -64,7 +64,8 @@ theorem word_sigma_tensor_val_le {Q : Type} (F : TensorValuation Q) (B : (Fin n 
 def ControlledApprox (F : Flat) (p : P → EuclideanPlane) (A B : (∀ s, X s) → ℚ) (N : ℚ) (E s : ℝ) : Prop :=
   Integral B ∧ (∀ z, |(B z : ℝ)| ≤ Real.exp E) ∧ (∀ z, ∃ k : ℤ, A z - B z = N * k) ∧ (B ≠ 0 → F.val (mkLabeled B p) ≤ s)
 
-theorem controlled_approx_sigma_tensor_pow {F : Flat} {p : P → EuclideanPlane} {a : ι → (∀ s, X s) → ℚ} {B : (Fin n → ι) → (∀ s, Fin n → X s) → ℚ}
+theorem controlled_approx_sigma_tensor_pow {F : Flat} {p : P → EuclideanPlane} {a : ι → (∀ s, X s) →
+    ℚ} {B : (Fin n → ι) → (∀ s, Fin n → X s) → ℚ}
     {N : ℚ} {E s : ℝ} (h : ∀ w, ControlledApprox F p (wordTensor a w) (B w) N E s) :
     ControlledApprox F p (scale2 n (sigmaTensor (X := fun _ => X) a)) (wordSigmaTensor B) N E
       (s + Flat.halfSupportIntegral p * (n * Real.log (Fintype.card ι))) := by
@@ -79,7 +80,8 @@ theorem controlled_approx_sigma_tensor_pow {F : Flat} {p : P → EuclideanPlane}
   · rw [← F.g_eq_half_support_integral]
     exact word_sigma_tensor_val_le F.toTensorValuation B p (fun w => (h w).2.2.2) h0
 
-theorem modular_approx_sigma_tensor {F : Flat} (hF : F.PositivelyHomogeneous) (p : P → EuclideanPlane) (a : ι → (∀ s, X s) → ℚ) {t : ℝ} (ht : 0 ≤ t)
+theorem modular_approx_sigma_tensor {F : Flat} (hF : F.PositivelyHomogeneous) (p : P → EuclideanPlane) (a : ι →
+    (∀ s, X s) → ℚ) {t : ℝ} (ht : 0 ≤ t)
     (S : Finset ℕ) {s H c : ℝ} (b : ℕ → ℕ → ℕ)
     (hApprox23 : ∀ n > 0, ∀ ℓ ∈ S, ∀ w : Fin n → ι, ∃ B, ControlledApprox F p (wordTensor a w) B (ℓ ^ b n ℓ) (H * n) (s * n))
     (hMod3 : ∀ n > 0, ∀ (w : Fin n → ι) z, |(wordTensor a w z : ℝ)| * Real.exp (c * n) ≤ ∏ ℓ ∈ S, (ℓ : ℝ) ^ b n ℓ) :

@@ -10,7 +10,8 @@ noncomputable section
 namespace ArithmeticCore.NumberFields.PositivelyHomogeneous
 open MvPolynomial NumberField
 open ArithmeticCore.HeightElimination (logHouse)
-open ArithmeticCore.E.PositivelyHomogeneous (hQBound8 smallSlack ackermannBound2 weightDenominator baseWeight3 variableWeights hQIndep stageCount weightedDegree2)
+open ArithmeticCore.E.PositivelyHomogeneous (hQBound8 smallSlack ackermannBound2 weightDenominator baseWeight3
+    variableWeights hQIndep stageCount weightedDegree2)
 
 private lemma pow_exponent_le_house_lt_succ (hH : HouseAndLogNormLaws) {F : Type} [Field F] [NumberField F] {q : ℕ} (hq : q.Prime)
     {x : 𝓞 F} (hx : x ≠ 0) :
@@ -57,14 +58,16 @@ theorem factor_slot_coordinate_bounds : factorSlotCoordinateBounds := by
     rw [Real.log_pow] at h2; push_cast at h2; linarith
   obtain ⟨tauValue, hTauNonneg, hTauBound⟩ := hz (u j)
   rcases ha with rfl | rfl
-  · simp only [extendedDenominatorExponent, extendedVariableWeights, variableWeights, extendedNumerator, hQBound8, selectedVariableFamily, Matrix.cons_val_zero]
+  · simp only [extendedDenominatorExponent, extendedVariableWeights, variableWeights, extendedNumerator,
+      hQBound8, selectedVariableFamily, Matrix.cons_val_zero]
     refine ⟨?_, ?_⟩
     · have he : 1 / (4 * (weightDenominator k : ℝ)) * (weightDenominator k * J) = J / 4 := by field_simp
       rw [he]; nlinarith
     · calc (Q' : ℝ) * (logHouse (z (u j)) - to_exp_poly q (z (u j)) * Real.log q) ≤ Q' * Real.log q :=
             mul_le_mul_of_nonneg_left hlt.le (Nat.cast_nonneg _)
         _ ≤ weightDenominator k * J := hQ
-  · simp only [extendedDenominatorExponent, extendedVariableWeights, variableWeights, extendedNumerator, hQBound8, selectedVariableFamily, Matrix.cons_val_one, Matrix.cons_val_zero, weighted_degree_X4]
+  · simp only [extendedDenominatorExponent, extendedVariableWeights, variableWeights, extendedNumerator,
+      hQBound8, selectedVariableFamily, Matrix.cons_val_one, Matrix.cons_val_zero, weighted_degree_X4]
     have hR : (0 : ℝ) < stageCount n k := by simp only [stageCount]; push_cast; positivity
     have hDivLeLevelCount : J / (stageCount n k * Real.log q) ≤ hQIndep n k q J := Nat.le_ceil _
     have hLevelCountLt : (hQIndep n k q J : ℝ) < J / (stageCount n k * Real.log q) + 1 := Nat.ceil_lt_add_one (by positivity)
@@ -87,9 +90,11 @@ theorem factor_slot_coordinate_bounds : factorSlotCoordinateBounds := by
         have h4 : τ (u j) * J = (stageCount n k * τ (u j)) * (J / stageCount n k) := by field_simp
         rw [h4]
         exact mul_le_mul hScaledTauLeCeil h3 (by positivity) (Nat.cast_nonneg _)
-      have hneg : (to_exp_poly q (z (u j)) : ℝ) * Real.log q - ((hQIndep n k q J * ackermannBound2 n k τ (u j) : ℕ) : ℝ) * Real.log q ≤ 0 := by
+      have hneg : (to_exp_poly q (z (u j)) : ℝ) * Real.log q - ((hQIndep n k q J * ackermannBound2 n k τ (u j) :
+          ℕ) : ℝ) * Real.log q ≤ 0 := by
         push_cast; nlinarith
-      calc (Q' : ℝ) * ((to_exp_poly q (z (u j)) : ℝ) * Real.log q - ((hQIndep n k q J * ackermannBound2 n k τ (u j) : ℕ) : ℝ) * Real.log q)
+      calc (Q' : ℝ) * ((to_exp_poly q (z (u j)) : ℝ) * Real.log q - ((hQIndep n k q J * ackermannBound2 n k τ (u j) :
+          ℕ) : ℝ) * Real.log q)
           ≤ 0 := mul_nonpos_of_nonneg_of_nonpos (Nat.cast_nonneg _) hneg
         _ ≤ weightDenominator k * J := by positivity
 

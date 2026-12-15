@@ -8,9 +8,9 @@ import P.Arithmetic.N.NamedPointAndTransferSpecifications
 noncomputable section
 namespace ArithmeticCore.UniformExplicitBoundsForm.ImportedModel
 open MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.FourPointHypotheses ArithmeticCore.One
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
+open ArithmeticCore.V.Main7.SubstMap (subst)
 open ArithmeticCore.UniformSelection.Core (ImportedModel)
-open ArithmeticCore.V.FrameSpecialization (differenceChartEquations)
+open ArithmeticCore.V.Derivations2 (differenceChartEquations)
 open Fintype (card)
 open ArithmeticCore.ExtendedVars.PrimeDefects.TransferCertificate
 variable {F : Type} [Field F]
@@ -182,9 +182,9 @@ private theorem baseGrowth_forwardStep_bounds (hF : GrowthIterationProperties) {
 
 private theorem isStandard_mono2 {γ Φ : Type} [Fintype γ] [Fintype Φ] {s : ℕ} {𝓜 : ImportedModel γ s Φ Unit}
     {I : Ideal (MvPolynomial γ ℤ)} {g g' : ℕ} (h : IsStandard g 𝓜 I) (hg : g ≤ g') : IsStandard g' 𝓜 I := by
-  obtain ⟨h1, h2, hc, hdl, hW, heAux, hP⟩ := h
+  obtain ⟨h1, h2, hc, hdl, hW, hAuxCondition, hP⟩ := h
   exact ⟨h1, h2, hc.trans hg, bounded_mono138 hdl hg, ⟨hW.1.trans hg, fun k => bounded_mono138 (hW.2 k) hg⟩,
-    fun f => ⟨(heAux f).1.trans hg, fun k => bounded_mono138 ((heAux f).2 k) hg⟩, fun β => bounded_mono138 (hP β) hg⟩
+    fun f => ⟨(hAuxCondition f).1.trans hg, fun k => bounded_mono138 ((hAuxCondition f).2 k) hg⟩, fun β => bounded_mono138 (hP β) hg⟩
 
 private theorem hasSmallAuxPolynomial_mono6 {σ F : Type} [Field F] [NumberField F] {e e' : ℕ} {r r' : ℝ} {t : σ → F}
     (h : HasBoundedRelation e r t) (he : e ≤ e') (hr : r ≤ r') : HasBoundedRelation e' r' t := by
@@ -203,22 +203,22 @@ end ColumnExchangeModelConstructionReduction
 
 open ColumnExchangeModelConstructionReduction in
 theorem column_exchange_model_construction_reduction : ColumnExchangeModelConstructionReduction := by
-  intro hC hMem2 hSB hL4 hStep12 hGEstimate3 hB hF a G G' hEnergy hM F _ _ σ γ' _ _ _ s r r' δ g D W l' 𝓛 c₀ ε c' x V A ν Λ h0 hsr hr'
+  intro hC hMem hSB hL2 hStep hGEstimate hB hF a G G' hEnergy hM F _ _ σ γ' _ _ _ s r r' δ g D W l' 𝓛 c₀ ε c' x V A ν Λ h0 hsr hr'
     hl' hD hW hsize hγ' hc' hIndexWeightEq hBound27 hN hν
   classical
   have hσ : card σ = s := by simpa using (Fintype.card_congr ε).symm
   have hs : 𝓛.s ≤ card σ := by simpa using Fintype.card_le_of_embedding 𝓛.e
-  obtain ⟨hb1, hb2, hBBound, hProductEstimate, hMulLe2, hLeMul⟩ := hGEstimate3 a g (card σ + r) 𝓛.s W D l' (by omega) (by omega) hW hD hl'
+  obtain ⟨hb1, hb2, hBBound, hProductEstimate, hMulLe2, hLeMul⟩ := hGEstimate a g (card σ + r) 𝓛.s W D l' (by omega) (by omega) hW hD hl'
   set g₀ := masterBound a g
   obtain ⟨hg₀, hG1, hG2⟩ := baseGrowth_forwardStep_bounds hF hEnergy hLeMul
   have hΛ : 0 ≤ Λ := by
     obtain ⟨m, -, h, -⟩ := hN.2.2
     exact (HeightElimination.logHouse_nonneg2 m).trans h
-  have hHeight : ∀ y : F, 0 ≤ StatementData.ht y := fun y =>
+  have hHtNonneg : ∀ y : F, 0 ≤ StatementData.ht y := fun y =>
     div_nonneg (Height.zero_le_logHeight₁ y) (Nat.cast_nonneg _)
-  have hHeightBound4 : 0 ≤ height2 c₀ := by
+  have hHeightCNonneg : 0 ≤ height2 c₀ := by
     unfold height2
-    have := Finset.sum_nonneg fun k (_ : k ∈ Finset.univ) => hHeight (c₀ k)
+    have := Finset.sum_nonneg fun k (_ : k ∈ Finset.univ) => hHtNonneg (c₀ k)
     linarith
   have hsum : 1 + ∑ k, StatementData.ht (Sum.elim c₀ c' k) = height2 c₀ + ∑ k, StatementData.ht (c' k) := by
     rw [Fintype.sum_sum_type]
@@ -233,7 +233,7 @@ theorem column_exchange_model_construction_reduction : ColumnExchangeModelConstr
     obtain ⟨y, y', h⟩ := hN.2.1 w
     exact ⟨y, y', funext h⟩
   obtain ⟨hFiniteSupport, hNonzero2, hSpec⟩ :=
-    hMem2 hB σ γ' s r r' g D W l' 𝓛 ε c' x V A ν span hsize hBound27 (by omega) hν
+    hMem hB σ γ' s r r' g D W l' 𝓛 ε c' x V A ν span hsize hBound27 (by omega) hν
   set P := requiredCoordinateValues 𝓛 c₀ ε W D l' x V A ν span
   let fintypeP : Fintype P := hFiniteSupport.fintype
   have hCardLe : card P ≤ agreementSizeBound (card σ + r) 𝓛.s W := by
@@ -244,40 +244,40 @@ theorem column_exchange_model_construction_reduction : ColumnExchangeModelConstr
         evaluationHom2 (Sum.elim c₀ c') x d ≠ 0 ∧
           evaluationHom2 (Sum.elim c₀ c') x d * f = evaluationHom2 (Sum.elim c₀ c') x n := by
     intro f
-    obtain ⟨n, d, hn, hd, hdNonneg, hnd⟩ := hSpec f.1 f.2
+    obtain ⟨n, d, hn, hd, hNumEval, hnd⟩ := hSpec f.1 f.2
     exact ⟨n, d, hn, hd, by rwa [evalParamsVars_eq_aeval5], by rw [evalParamsVars_eq_aeval5, evalParamsVars_eq_aeval5]; exact hnd⟩
-  choose num den hnum hden hDenAux hnd using hq
-  have hNeZero9 : ∀ f : P, evaluationHom2 (Sum.elim c₀ c') x (num f) ≠ 0 := fun f => by
+  choose num den hnum hden hNumDenEq2 hnd using hq
+  have hNumEvalNeZero : ∀ f : P, evaluationHom2 (Sum.elim c₀ c') x (num f) ≠ 0 := fun f => by
     rw [← hnd f]
-    exact mul_ne_zero (hDenAux f) f.2.1
-  have hComposite := hC σ γ' r g 𝓛 c' x V A hsize hBound27
-  have hAux8 := hM g₀ 𝓛.s F (𝓛.γ ⊕ γ') (σ ⊕ Fin r) P (Sum.elim c₀ c') (𝓛.e.trans Function.Embedding.inl)
+    exact mul_ne_zero (hNumDenEq2 f) f.2.1
+  have hCSpec := hC σ γ' r g 𝓛 c' x V A hsize hBound27
+  have hMSpec := hM g₀ 𝓛.s F (𝓛.γ ⊕ γ') (σ ⊕ Fin r) P (Sum.elim c₀ c') (𝓛.e.trans Function.Embedding.inl)
     (combinedRelations 𝓛 γ') num den x h0 (by simp only [Fintype.card_sum, Fintype.card_fin]; omega)
-    (by have := hsize.1; simp only [Fintype.card_sum]; omega) (fun i => bounded_mono138 (hComposite.1 i) (by omega))
-    hComposite.2 hBound27.ne_zero (fun f => ⟨bounded_mono138 (hnum f) hb2, bounded_mono138 (hden f) hb2, hNeZero9 f, hDenAux f⟩)
-  rcases hAux8 with hrel | ⟨hAux9, Φ, embedUnit, hPhiSupp, 𝓜, hProdEq4, hCommutes, ϑ, v, co, sym, hEPrimeSnd, hSelect, hPAux, hRouting3, hSumBound26, imported_bound_spec⟩
+    (by have := hsize.1; simp only [Fintype.card_sum]; omega) (fun i => bounded_mono138 (hCSpec.1 i) (by omega))
+    hCSpec.2 hBound27.ne_zero (fun f => ⟨bounded_mono138 (hnum f) hb2, bounded_mono138 (hden f) hb2, hNumEvalNeZero f, hNumDenEq2 f⟩)
+  rcases hMSpec with hrel | ⟨auxCount5, Φ, hNumDen, auxDim, 𝓜, kernelIdeal, coordMap11, ϑ, v, co, sym, hEPrimeSnd, phiCount, hWittWeight2, hRouting3, hSumBound26, imported_bound_spec⟩
   · left
     refine hasSmallAuxPolynomial_mono6 hrel hG1 ?_
     rw [hsum]
-    simpa only [add_zero] using scaled_height_sum_le (K := G g₀) (K' := G' g) (Y := 0) hHeightBound4 hΛ le_rfl hHtSumLe hG2
+    simpa only [add_zero] using scaled_height_sum_le (K := G g₀) (K' := G' g) (Y := 0) hHeightCNonneg hΛ le_rfl hHtSumLe hG2
   right
-  have hPreserved : VanishesOnIdeal (differenceChartEquations hProdEq4) hProdEq4 := fun p hp => RingHom.mem_ker.1 hp
-  obtain ⟨-, hquot, -⟩ := imported_bound_spec F hProdEq4 _ ϑ v hPreserved hPAux
+  have hKernelVanishes : VanishesOnIdeal (differenceChartEquations kernelIdeal) kernelIdeal := fun p hp => RingHom.mem_ker.1 hp
+  obtain ⟨-, hquot, -⟩ := imported_bound_spec F kernelIdeal _ ϑ v hKernelVanishes hWittWeight2
   have hWitness : ∀ f : P, v (sym f) = f := by
     intro f
     have h := (hquot f).2
     rw [hEPrimeSnd.1, hRouting3] at h
-    apply mul_left_cancel₀ (hDenAux f)
+    apply mul_left_cancel₀ (hNumDenEq2 f)
     rw [mul_comm, h, hnd f]
   let z := normalizedColumnExchange ε x V A ν
   have hx : ∀ l, z.x l ≠ 0 := hBound27.ne_zero
-  let tagNode : F → Option Φ := fun y => if h : y ∈ P then some (sym ⟨y, h⟩) else none
-  have hDecodeBoxCoord : ∀ k, (tagNode (boxCoord z k)).elim 0 v = boxCoord z k := by
+  let lookupSymbol : F → Option Φ := fun y => if h : y ∈ P then some (sym ⟨y, h⟩) else none
+  have hDecodeBoxCoord : ∀ k, (lookupSymbol (boxCoord z k)).elim 0 v = boxCoord z k := by
     intro k
     by_cases hk : boxCoord z k ∈ P
-    · simp only [tagNode, dite_eq_left hk, Option.elim_some]
+    · simp only [lookupSymbol, dite_eq_left hk, Option.elim_some]
       exact hWitness ⟨_, hk⟩
-    · simp only [tagNode, dite_eq_right hk, Option.elim_none]
+    · simp only [lookupSymbol, dite_eq_right hk, Option.elim_none]
       by_contra hNonzero
       exact hk ⟨Ne.symm hNonzero, Or.inl ⟨k, rfl⟩⟩
   have hmem : ∀ κ : GaussianRayAgreement σ s 𝓛.s r, κ.Regular2 z W → ∀ y : F, y ≠ 0 →
@@ -285,7 +285,7 @@ theorem column_exchange_model_construction_reduction : ColumnExchangeModelConstr
         ∃ i, y = (κ.int_matrix_ext_of_mod_mul_vec z i).1 / (κ.int_matrix_ext_of_mod_mul_vec z i).2.1) → y ∈ P :=
     fun κ hκ y hy h => ⟨hy, Or.inr (Or.inr (Or.inr (Or.inr ⟨κ, hκ, h⟩)))⟩
   have hFiniteKappa : {κ : GaussianRayAgreement σ s 𝓛.s r | κ.Regular2 z W}.Finite :=
-    (hL4 σ s 𝓛.s r W).1.subset fun κ hκ => hκ.1
+    (hL2 σ s 𝓛.s r W).1.subset fun κ hκ => hκ.1
   let ψ := ↥{κ : GaussianRayAgreement σ s 𝓛.s r | κ.Regular2 z W}
   let fintypePsi : Fintype ψ := hFiniteKappa.fintype
   have hgmem : ∀ κ : ψ, (κ.1.auxiliary_structure_of_components z D W l').1 / (κ.1.auxiliary_structure_of_components z D W l').2.1 ∈ P := fun κ =>
@@ -299,14 +299,14 @@ theorem column_exchange_model_construction_reduction : ColumnExchangeModelConstr
       fun κ i => if h : (κ.1.int_matrix_ext_of_mod_mul_vec z i).1 = 0 then none else
         some (sym ⟨_, hRatioMemOfNeZero κ i h⟩, Pi.single (false, κ.1.real) (κ.1.int_matrix_ext_of_mod_mul_vec z i).2.2.1 +
           Pi.single (true, κ.1.real) (κ.1.int_matrix_ext_of_mod_mul_vec z i).2.2.2)⟩
-  let 𝒩 : EncodesPermutation σ s 𝓛.s r r' Φ ψ := ⟨ε, z.map tagNode, span, fun κ => κ.1, 𝒞⟩
+  let 𝒩 : EncodesPermutation σ s 𝓛.s r r' Φ ψ := ⟨ε, z.map lookupSymbol, span, fun κ => κ.1, 𝒞⟩
   have hz : ∀ (κ : ψ) i, (κ.1.int_matrix_ext_of_mod_mul_vec z i).1 = 0 → 𝒩.classes.z κ i = none := fun κ i h => dite_eq_left h
   have hz' : ∀ (κ : ψ) i (h : (κ.1.int_matrix_ext_of_mod_mul_vec z i).1 ≠ 0), 𝒩.classes.z κ i =
       some (sym ⟨_, hRatioMemOfNeZero κ i h⟩, Pi.single (false, κ.1.real) (κ.1.int_matrix_ext_of_mod_mul_vec z i).2.2.1 +
         Pi.single (true, κ.1.real) (κ.1.int_matrix_ext_of_mod_mul_vec z i).2.2.2) := fun κ i h => dite_eq_right h
   have hDecodedName : 𝒩.name.map (fun o => o.elim 0 v) = normalizedColumnExchange ε x V A ν :=
-    boxMap_eq_self (fun y => (tagNode y).elim 0 v) z hDecodeBoxCoord
-  have hAdmissible3 : CoordinateTransferData 𝓛 c₀ 𝒩 δ g W D l' x V A ν v (Sum.elim co sym) :=
+    boxMap_eq_self (fun y => (lookupSymbol y).elim 0 v) z hDecodeBoxCoord
+  have hSymbolSpec : CoordinateTransferData 𝓛 c₀ 𝒩 δ g W D l' x V A ν v (Sum.elim co sym) :=
     { size := hsize
       degree := hIndexWeightEq
       point := hBound27
@@ -314,14 +314,14 @@ theorem column_exchange_model_construction_reduction : ColumnExchangeModelConstr
       names := hDecodedName
       named := by
         intro k φ hk
-        have hk' : tagNode (boxCoord z k) = some φ := (boxCoord_map2 tagNode z k).symm.trans hk
+        have hk' : lookupSymbol (boxCoord z k) = some φ := (boxCoord_map2 lookupSymbol z k).symm.trans hk
         by_cases h : boxCoord z k ∈ P
-        · rw [show tagNode (boxCoord z k) = some (sym ⟨_, h⟩) from dite_eq_left h] at hk'
+        · rw [show lookupSymbol (boxCoord z k) = some (sym ⟨_, h⟩) from dite_eq_left h] at hk'
           obtain rfl := Option.some.inj hk'
           exact ⟨.inr _, rfl⟩
-        · rw [show tagNode (boxCoord z k) = none from dite_eq_right h] at hk'
+        · rw [show lookupSymbol (boxCoord z k) = none from dite_eq_right h] at hk'
           cases hk'
-      jacobian := ⟨.inr ⟨_, hBound27.hRoots, Or.inr (Or.inl rfl)⟩, hWitness _⟩
+      jacobian := ⟨.inr ⟨_, hBound27.isGood2, Or.inr (Or.inl rfl)⟩, hWitness _⟩
       etale := ⟨.inr ⟨_, det_ite_ne_zero_of_regular c₀ 𝓛.e 𝓛.R _ hBound27.etale, Or.inr (Or.inr (Or.inl rfl))⟩, hWitness _⟩
       span := ⟨.inr ⟨_, det_normalizedColumns_ne_zero ε x hBound27.ne_zero V A ν span hSpan,
         Or.inr (Or.inr (Or.inr (Or.inl rfl)))⟩, hWitness _⟩
@@ -352,13 +352,13 @@ theorem column_exchange_model_construction_reduction : ColumnExchangeModelConstr
             change (κ.1.int_matrix_ext_of_mod_mul_vec z i).2.1 * v (sym ⟨_, hRatioMemOfNeZero κ i h⟩) = (κ.1.int_matrix_ext_of_mod_mul_vec z i).1
             rw [hWitness]
             exact mul_div_cancel₀ _ (intMatrixExt_denom_ne_zero κ.1 z hx κ.2 i) }
-  refine ⟨hAux9, Φ, ψ, embedUnit, hPhiSupp, fintypePsi, 𝓜, differenceChartEquations hProdEq4, hProdEq4, hCommutes ∘ Sum.inl, 𝒩, ϑ, v, isStandard_mono2 hSelect hG1, ?_, hPreserved,
-    ?_, ?_, hPAux, ?_, hDecodedName, fun κ hκ => ⟨⟨κ, hκ⟩, rfl⟩⟩
+  refine ⟨auxCount5, Φ, ψ, hNumDen, auxDim, fintypePsi, 𝓜, differenceChartEquations kernelIdeal, kernelIdeal, coordMap11 ∘ Sum.inl, 𝒩, ϑ, v, isStandard_mono2 phiCount hG1, ?_, hKernelVanishes,
+    ?_, ?_, hWittWeight2, ?_, hDecodedName, fun κ hκ => ⟨⟨κ, hκ⟩, rfl⟩⟩
   ·
     refine ⟨?_, fun κ j => ⟨?_, fun i μ hμ => ?_⟩⟩
     · have hψ : card ψ ≤ agreementCountBound (card σ + r) 𝓛.s W := by
         rw [Fintype.card_eq_nat_card, Nat.card_coe_set_eq]
-        exact (Set.ncard_le_ncard (fun κ hκ => hκ.1) (hL4 σ s 𝓛.s r W).1).trans (hL4 σ s 𝓛.s r W).2
+        exact (Set.ncard_le_ncard (fun κ hκ => hκ.1) (hL2 σ s 𝓛.s r W).1).trans (hL2 σ s 𝓛.s r W).2
       have hE := card_adaptedRescalingIndex_le2 (σ := σ) (r := r) (r' := r') (by omega)
       simp only [Fintype.card_prod, Fintype.card_bool]
       linarith only [hψ, hE, hProductEstimate, hg₀]
@@ -374,18 +374,18 @@ theorem column_exchange_model_construction_reduction : ColumnExchangeModelConstr
     intro k
     refine (hEPrimeSnd.2.2 k).trans ?_
     rw [hsum]
-    simpa only [add_zero] using scaled_height_sum_le (K := G g₀) (K' := G' g) (Y := 0) hHeightBound4 hΛ le_rfl hHtSumLe hG2
+    simpa only [add_zero] using scaled_height_sum_le (K := G g₀) (K' := G' g) (Y := 0) hHeightCNonneg hΛ le_rfl hHtSumLe hG2
   ·
     intro S _ c'' T Θ v' hOmegaMem hPoint
     obtain ⟨hT, hq', hBound⟩ := imported_bound_spec S c'' T Θ v' hOmegaMem hPoint
     have hbound : 2 * (transferPolynomialSizeBound (card σ + r) g W D l' + 1) * (card P * certificateHeightBound (card σ + r) g W D l' + 1) ≤ g₀ :=
       le_trans (by gcongr) hBBound
-    exact hStep12 σ γ' hAux9 Φ ψ P s r r' δ g (certificateHeightBound (card σ + r) g W D l') W D l' 𝓛 𝒩 𝓜 (differenceChartEquations hProdEq4) c' hCommutes x V A ν
-      v num den co sym hSelect.1 hRouting3 hAdmissible3 (fun f => ⟨hnum f, hden f, hDenAux f, by rw [hWitness]; exact hnd f⟩)
+    exact hStep σ γ' auxCount5 Φ ψ P s r r' δ g (certificateHeightBound (card σ + r) g W D l') W D l' 𝓛 𝒩 𝓜 (differenceChartEquations kernelIdeal) c' coordMap11 x V A ν
+      v num den co sym phiCount.1 hRouting3 hSymbolSpec (fun f => ⟨hnum f, hden f, hNumDenEq2 f, by rw [hWitness]; exact hnd f⟩)
       S c'' T Θ v' hOmegaMem hPoint (fun i => congrFun hT i) hq' (fun h hh h0 => hBound h (bounded_mono138 hh hbound) h0)
   ·
     intro f
     refine (hSumBound26 f).trans ?_
     rw [hsum]
-    exact scaled_height_sum_le hHeightBound4 hΛ (Finset.sum_nonneg fun l _ => hHeight (x l)) hHtSumLe hG2
+    exact scaled_height_sum_le hHeightCNonneg hΛ (Finset.sum_nonneg fun l _ => hHtNonneg (x l)) hHtSumLe hG2
 end ArithmeticCore.UniformExplicitBoundsForm.ImportedModel

@@ -385,7 +385,7 @@ theorem series_coeff_bound_of_abs_exp_ge_one {E : Type} [Field E] (v : AbsoluteV
   set η : ℝ := 1 / (2 * t ^ 2) with hη
   have hEta : 0 ≤ η := by positivity
   have hEtaT : η * t ^ 2 = 1 / 2 := by rw [hη]; field_simp
-  have hEtaLe : η ≤ 1 := by
+  have hEtaLeOne : η ≤ 1 := by
     rw [hη, div_le_one (by positivity)]
     nlinarith
   have hind : ∀ W, truncatedNorm2 v r W δ ≤ η := by
@@ -400,7 +400,7 @@ theorem series_coeff_bound_of_abs_exp_ge_one {E : Type} [Field E] (v : AbsoluteV
         refine (weighted_norm_sum_le hr0 W _ _).trans ?_
         calc ∑ j ∈ range a, truncatedNorm2 v r W (Z ^ j - 1) ≤ ∑ j ∈ range a, η * t := by
               refine sum_le_sum fun j hj => ?_
-              refine (weighted_norm_pow_sub_one_le hr0 W hEta hEtaLe ih j).trans ?_
+              refine (weighted_norm_pow_sub_one_le hr0 W hEta hEtaLeOne ih j).trans ?_
               refine mul_le_mul_of_nonneg_left ?_ hEta
               exact pow_le_pow_right₀ (by norm_num) (mem_range.mp hj).le
           _ = a * (η * t) := by rw [sum_const, card_range, nsmul_eq_mul]
@@ -469,7 +469,7 @@ theorem series_coeff_bound_of_abs_exp_ge_one {E : Type} [Field E] (v : AbsoluteV
       simp [hk.ne']
     have h1 : v (coeff k Z) * r ^ k ≤ 1 := by
       rw [hHeightBound]
-      exact ((weighted_coeff_le_weighted_norm hr0 le_rfl δ).trans (hind k)).trans hEtaLe
+      exact ((weighted_coeff_le_weighted_norm hr0 le_rfl δ).trans (hind k)).trans hEtaLeOne
     rw [hCLe2]
     rw [hr, one_div_pow, mul_one_div, div_le_one (by positivity)] at h1
     exact h1

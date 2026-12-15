@@ -36,13 +36,15 @@ def mapSubspace (κ : detPreservingGroup p) (U : Sub p) : Sub p := U.map (κ.1 :
 
 theorem det_equiv_apply (κ : detPreservingGroup p) (X : ModMatrix p) : (κ.1 X).det = X.det := κ.2 X
 
-theorem pairing_equiv_apply (κ : detPreservingGroup p) (X Y : ModMatrix p) : traceAdjugatePairing (κ.1 X) (κ.1 Y) = traceAdjugatePairing X Y := by
+theorem pairing_equiv_apply (κ : detPreservingGroup p) (X Y : ModMatrix p) : traceAdjugatePairing (κ.1 X) (κ.1 Y) =
+    traceAdjugatePairing X Y := by
   rw [tracePairing_eq_det_add_sub, tracePairing_eq_det_add_sub, ← map_add, det_equiv_apply, det_equiv_apply, det_equiv_apply]
 
 theorem equiv_mem_image_iff (κ : detPreservingGroup p) (U : Sub p) (X : ModMatrix p) : κ.1 X ∈ mapSubspace κ U ↔ X ∈ U := by
   simp [mapSubspace]
 
-theorem equiv_ortho_image_iff (κ : detPreservingGroup p) (U : Sub p) (X : ModMatrix p) : OrthogonalToSubspace (mapSubspace κ U) (κ.1 X) ↔ OrthogonalToSubspace U X := by
+theorem equiv_ortho_image_iff (κ : detPreservingGroup p) (U : Sub p) (X : ModMatrix p) : OrthogonalToSubspace
+    (mapSubspace κ U) (κ.1 X) ↔ OrthogonalToSubspace U X := by
   refine ⟨fun h Y hY => ?_, fun h Y hY => ?_⟩
   · rw [← pairing_equiv_apply κ]
     exact h _ ((equiv_mem_image_iff κ U Y).2 hY)
@@ -60,8 +62,10 @@ theorem mapSubspace_mul (κ σ : detPreservingGroup p) (U : Sub p) : mapSubspace
   change _ ↔ κ.1 (σ.1 Z) ∈ _
   rw [equiv_mem_image_iff, equiv_mem_image_iff]
 
-theorem sum_equiv_action_invariant {R : Type*} [AddCommMonoid R] (σ : detPreservingGroup p) (f : Sub p → ModMatrix p → R) (U : Sub p) (X : ModMatrix p) :
-    ∑ κ : detPreservingGroup p, f (mapSubspace κ (mapSubspace σ U)) (κ.1 (σ.1 X)) = ∑ κ : detPreservingGroup p, f (mapSubspace κ U) (κ.1 X) := by
+theorem sum_equiv_action_invariant {R : Type*} [AddCommMonoid R] (σ : detPreservingGroup p) (f : Sub p →
+    ModMatrix p → R) (U : Sub p) (X : ModMatrix p) :
+    ∑ κ : detPreservingGroup p, f (mapSubspace κ (mapSubspace σ U)) (κ.1 (σ.1 X)) = ∑ κ : detPreservingGroup p,
+        f (mapSubspace κ U) (κ.1 X) := by
   rw [← Equiv.sum_comp (Equiv.mulRight σ) fun κ : detPreservingGroup p => f (mapSubspace κ U) (κ.1 X)]
   refine Finset.sum_congr rfl fun κ _ => ?_
   rw [← mapSubspace_mul]

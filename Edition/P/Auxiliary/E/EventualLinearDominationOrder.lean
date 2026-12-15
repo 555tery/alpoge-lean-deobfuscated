@@ -46,14 +46,16 @@ theorem height_reindex_eq (d : DegreeTheory A) (e : ι ≃ ι') {S : A.M.Sub ι}
 
 def AffineCompatible (g : Matrix ι ι' ℚ) (S' : A.M.Sub ι') (t' : Matrix Unit ι' ℚ) (S : A.M.Sub ι)
     (t : Matrix Unit ι ℚ) : Prop :=
-  ∀ x ∈ S'.1, AuxiliaryTheory.act2 A.M.W g x ∈ S.1 ∧ AuxiliaryTheory.act2 A.M.W t' x = AuxiliaryTheory.act2 A.M.W t (AuxiliaryTheory.act2 A.M.W g x)
+  ∀ x ∈ S'.1, AuxiliaryTheory.act2 A.M.W g x ∈ S.1 ∧ AuxiliaryTheory.act2 A.M.W t' x =
+      AuxiliaryTheory.act2 A.M.W t (AuxiliaryTheory.act2 A.M.W g x)
 
 variable {S' : A.M.Sub ι'} {t' : Matrix Unit ι' ℚ} {S : A.M.Sub ι} {t : Matrix Unit ι ℚ}
 
 theorem affineCompatible_iff {g : Matrix ι ι' ℚ} : AffineCompatible g S' t' S t ↔
     (S'.map g : A.M.Sub ι) ≤ S ∧ S' ≤ SubmoduleModel.Sub.comap2 (t' - t * g) ⊥ := by
   rw [SubmoduleModel.Sub.map_le_iff_le_comap2]
-  simp only [AffineCompatible, SubmoduleModel.Sub.le_iff_mem, SubmoduleModel.Sub.mem_comap2, SubmoduleModel.Sub.mem_bot2, arithmeticAction_sub_apply, arithmeticAction_mul_apply, sub_eq_zero]
+  simp only [AffineCompatible, SubmoduleModel.Sub.le_iff_mem, SubmoduleModel.Sub.mem_comap2, SubmoduleModel.Sub.mem_bot2,
+      arithmeticAction_sub_apply, arithmeticAction_mul_apply, sub_eq_zero]
   exact ⟨fun h => ⟨fun x hx => (h x hx).1, fun x hx => (h x hx).2⟩, fun h x hx => ⟨h.1 x hx, h.2 x hx⟩⟩
 
 theorem affineCompatible_reindex_source (e : ι' ≃ κ') {g : Matrix ι κ' ℚ} :
@@ -142,7 +144,8 @@ theorem mk_le_iff {w r n} {l : StageRepresentative A σ} : of_dist_le2 S t w r n
 theorem le_mk_iff {w r n} {l : StageRepresentative A σ} : l ≤ of_dist_le2 S t w r n ↔ ImportedBelow σ l.S l.t S t :=
   le_iff_eventuallyBelow.trans (eventuallyBelow_reindex_right _)
 
-theorem mk_le_mk_iff {w r n w' r' n'} : (of_dist_le2 S' t' w' r' n' : StageRepresentative A σ) ≤ of_dist_le2 S t w r n ↔ ImportedBelow σ S' t' S t :=
+theorem mk_le_mk_iff {w r n w' r' n'} : (of_dist_le2 S' t' w' r' n' : StageRepresentative A σ) ≤ of_dist_le2 S t w r n ↔
+    ImportedBelow σ S' t' S t :=
   mk_le_iff.trans (eventuallyBelow_reindex_right _)
 
 theorem const_le_iff {φ : ℝ} {l : StageRepresentative A σ} : shift2 (-φ) o ≤ l ↔
@@ -155,7 +158,8 @@ theorem const_le_mk_iff {φ : ℝ} {w r n} : shift2 (-φ) o ≤ (of_dist_le2 S t
   const_le_iff.trans (eventuallyBelow_reindex_right _)
 
 theorem height_mk (d : DegreeTheory A) {w r n} (J : ℕ) :
-    d.rationalVolume ((of_dist_le2 S t w r n : StageRepresentative A σ).S J) ((of_dist_le2 S t w r n : StageRepresentative A σ).t J) = d.rationalVolume (S J) (t J) :=
+    d.rationalVolume ((of_dist_le2 S t w r n : StageRepresentative A σ).S J) ((of_dist_le2 S t w r n :
+        StageRepresentative A σ).t J) = d.rationalVolume (S J) (t J) :=
   d.rationalVolume_reindex (Fintype.equivFin (ι J)) (Equiv.refl Unit) (w J) (t J)
 end ImportedBelow
 

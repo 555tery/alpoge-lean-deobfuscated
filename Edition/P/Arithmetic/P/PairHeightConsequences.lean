@@ -14,7 +14,8 @@ public import P.Arithmetic.B.BoundedPresentationsOfLogForms
 noncomputable section
 namespace ArithmeticCore.EffectiveDerivationBounds
 
-open StatementData NumberField Height MvPolynomial Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.EffectiveHeights ArithmeticCore.EffectiveHeights.HeightBoundSpecialization
+open StatementData NumberField Height MvPolynomial Module ArithmeticCore.V ArithmeticCore.V.Vojta
+    ArithmeticCore.EffectiveHeights ArithmeticCore.EffectiveHeights.HeightBoundSpecialization
 
 theorem uniform_pair_height_of_linear (G : ℕ → ℕ) (h : LinearErrorHeightBound G) :
     UniformModelPairHeightConjecture := by

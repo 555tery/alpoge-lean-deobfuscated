@@ -63,7 +63,7 @@ private theorem card_sphere_subset_le_box {m : ℕ} (T : Finset (Fin 3 → ℤ))
   rw [h2] at hc
   exact_mod_cast hc
 
-private theorem primitive_cap_card_le (gradedRepresentative : CapColoringExists) {m₀ : ℝ → ℕ} (small : PrimitiveCapThresholdBound m₀) {δ : ℝ}
+private theorem primitive_cap_card_le (hPair6 : CapColoringExists) {m₀ : ℝ → ℕ} (small : PrimitiveCapThresholdBound m₀) {δ : ℝ}
     (hδ : 0 < δ) {n m : ℕ} {g r : ℝ} (hg : 1 ≤ g) (hn : (n : ℝ) = g ^ 2 * m) (hm : 0 < m) (hr : 0 ≤ r)
     (T : Finset (Fin 3 → ℤ)) (hT : ∀ x ∈ T, normSq4 x = m ∧ content2 x = 1)
     (hd : ∀ x ∈ T, ∀ y ∈ T, ∀ i, |((x i - y i : ℤ) : ℝ)| ≤ r / g) :
@@ -95,7 +95,7 @@ private theorem primitive_cap_card_le (gradedRepresentative : CapColoringExists)
       congr 1
       push_cast
       ring
-    obtain ⟨gradedPiece, hUpper, hCount⟩ := gradedRepresentative m (t / 4) (by positivity)
+    obtain ⟨gradedPiece, hUpper, hCount⟩ := hPair6 m (t / 4) (by positivity)
     have hFiberSum : ∀ p ∈ T.image gradedPiece, (({x ∈ T | gradedPiece x = p}).card : ℝ) ≤ (n : ℝ) ^ δ := by
       intro p _
       have hcap := small δ hδ m hNegOne2 {x ∈ T | gradedPiece x = p} (fun x hx => hT x (Finset.mem_filter.1 hx).1) (by
@@ -154,7 +154,7 @@ private theorem primitive_cap_card_le (gradedRepresentative : CapColoringExists)
       _ ≤ 204 * (2 * m₀ δ + 1) ^ 3 * (n : ℝ) ^ (3 * δ) * (1 + r ^ 2 / √(n : ℝ)) := by gcongr
 
 theorem explicit_cap_bound_holds : ExplicitCapBoundFromPrimitive := by
-  intro divisors gradedRepresentative m₀ small ε hε n hn r hr S hS hd
+  intro divisors hPair6 m₀ small ε hε n hn r hr S hS hd
   have hδ : 0 < ε / 8 := by positivity
   have hnNonneg : (0 : ℝ) < n := by exact_mod_cast hn
   have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
@@ -195,7 +195,7 @@ theorem explicit_cap_bound_holds : ExplicitCapBoundFromPrimitive := by
         _ = y i := content_mul_primitive y i
     rw [← Finset.card_image_of_injOn hinj]
     have hgAux : (0 : ℝ) < g := by exact_mod_cast hgPos
-    refine primitive_cap_card_le gradedRepresentative small hδ (g := (g : ℝ)) (by exact_mod_cast hgPos) ?_ hm hr _ ?_ ?_
+    refine primitive_cap_card_le hPair6 small hδ (g := (g : ℝ)) (by exact_mod_cast hgPos) ?_ hm hr _ ?_ ?_
     · have h := congrArg (Int.cast : ℤ → ℝ) hnm
       push_cast at h
       exact h

@@ -46,7 +46,8 @@ private lemma ShortWeierstrassGoodReduction.reduction_equation (hg : ShortWeiers
     rw [short_weierstrass_equation hg.short h]
     exact ((hx.pow 3).add (hg.hA4Reduction.mul hx)).add hg.hA6Reduction)
 
-private lemma ShortWeierstrassGoodReduction.nonsingular_of_reduced_coords (hg : ShortWeierstrassGoodReduction W W₀) {x y : LaurentSeries K}
+private lemma ShortWeierstrassGoodReduction.nonsingular_of_reduced_coords (hg : ShortWeierstrassGoodReduction W W₀)
+    {x y : LaurentSeries K}
     {a b : K} (h : W.toAffine.Equation x y) (hx : IsPowerSeriesConst x a) (hy : IsPowerSeriesConst y b) :
     W₀.toAffine.Nonsingular a b := by
   have e₀ := hg.reduction_equation h hx hy
@@ -304,7 +305,8 @@ private lemma reduce_add_of_left_x_pole (hg : ShortWeierstrassGoodReduction W W�
           (by omega))).add (((d3.mul hxOneOrder).mul (hxTwoReduction.pow 2).orderAtLeast_zero2).mono (by omega))
         |>.sub2 ((r2.mul (hxTwoReduction.pow 3)).orderAtLeast_zero2.mono (by omega))
     simpa only [add_zero] using
-      hxTwoReduction.add (isPowerSeriesConst_zero_of_orderAtLeast_one (((hNoPrimeFactor.mul detInvWeight).mul detInvWeight).mono (by omega)))
+      hxTwoReduction.add (isPowerSeriesConst_zero_of_orderAtLeast_one (((hNoPrimeFactor.mul detInvWeight).mul
+          detInvWeight).mono (by omega)))
   · rw [Affine.slope_of_X_ne hx, addY_of_short hg.short, div_eq_mul_inv, ← upper_scale_eq_lo_mul_exp_variance]
     have hCubeBound3 : -((y₁ - y₂) * i * (((y₁ - y₂) * i) ^ 2 - x₁ - x₂ - x₁) + y₁) =
         y₂ + 2 * y₂ * ((W.a₄ * x₁ + W.a₆ + 3 * x₁ * x₁ * x₂ - 3 * x₁ * x₂ ^ 2 + x₂ ^ 3) *

@@ -18,10 +18,12 @@ def ClosedLocusAndInclusionProperties : Prop :=
     ∀ Y Z : Set A.X.left, IsClosed Y → IsClosed Z →
       (∀ P : A.RationalPoint2 (algebraMap K Algebraic2), Set.range P.left ⊆ Y → Set.range P.left ⊆ Z) → Y ⊆ Z
 
-def HomogeneousGenericPoints : Prop := ProjectiveGroupModel → OrdinaryCotangentRealization → ClosedLocusAndInclusionProperties → DerivativeWitnessOfEmptyBoundary →
+def HomogeneousGenericPoints : Prop := ProjectiveGroupModel → OrdinaryCotangentRealization →
+    ClosedLocusAndInclusionProperties → DerivativeWitnessOfEmptyBoundary →
   ArithmeticResults.LogCotangent2.ReducedDivisorHeightBound → AbelianSetting2.ReducedDivisorHeightBound
 
-def CodimensionTwoHeightTransfer : Prop := ProjectiveGroupModel → ClosedSetHomogeneousCuts → OrdinaryCotangentRealization → ClosedLocusAndInclusionProperties → DerivativeWitnessOfEmptyBoundary →
+def CodimensionTwoHeightTransfer : Prop := ProjectiveGroupModel → ClosedSetHomogeneousCuts →
+    OrdinaryCotangentRealization → ClosedLocusAndInclusionProperties → DerivativeWitnessOfEmptyBoundary →
   ArithmeticResults.LogCotangent2.CodimensionTwoHeightBound → AbelianSetting2.CodimensionTwoHeightBound
 
 end AbelianSetting2

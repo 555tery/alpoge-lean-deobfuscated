@@ -123,7 +123,8 @@ theorem degree_of_linear_combination_le {ι : Type*} [Fintype ι] (i : Fin 2) (c
 
 theorem coeff_sum_smul_monomial2 {l : ℕ} (h : Fin (l + 1) × Fin (l + 1) → ℚ)
     (exists_fourth_roots : Fin (l + 1) × Fin (l + 1)) :
-    (∑ ad_mul_zero, h ad_mul_zero • (monomial (monoExp3 ad_mul_zero.1 ad_mul_zero.2) 1 : BinaryPolynomial2)).coeff (monoExp3 exists_fourth_roots.1 exists_fourth_roots.2) =
+    (∑ ad_mul_zero, h ad_mul_zero • (monomial (monoExp3 ad_mul_zero.1 ad_mul_zero.2) 1 :
+        BinaryPolynomial2)).coeff (monoExp3 exists_fourth_roots.1 exists_fourth_roots.2) =
       h exists_fourth_roots := by
   rw [coeff_sum, Finset.sum_eq_single exists_fourth_roots]
   · simp

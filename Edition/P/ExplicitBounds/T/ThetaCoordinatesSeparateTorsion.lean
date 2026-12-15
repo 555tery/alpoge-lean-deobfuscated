@@ -29,7 +29,7 @@ theorem theta_coords_add_lattice (h : RationalThetaLaws r e θ) {m : ℕ} (m0 : 
     exact ⟨(fun i => (b.1 i : ℤ)) ⬝ᵥ w.2 - (fun i => (b.2 i : ℤ)) ⬝ᵥ w.1, by
       simp [← rational_pairing_eq_form, rationalSymplecticPairing, integerToRationalPair, dotProduct]⟩
   rw [Pi.smul_apply, rationalThetaCoordinates, rationalThetaCoordinates, smul_add, add_right_comm,
-    h.remaining_condition _ _ (nsmul_mem hl m), smul_eq_mul,
+    h.hPeriodic18 _ _ (nsmul_mem hl m), smul_eq_mul,
     ← mul_assoc, ← mul_assoc, ← h.add, ← h.add, ← mul_one (e (m ^ 2 * _ + _)),
       ← character_two_mul_int2 h z, ← h.add,
     ← hz]
@@ -179,21 +179,21 @@ private theorem mem_lattice_of_level_r_proportional (h₀ : (r : k) ≠ 0)
     (ha : r • a ∈ integerLattice2 (Fin g)) {c : k}
       (hc : rationalThetaCoordinates (r ^ 2) e θ a = c • rationalThetaCoordinates (r ^ 2) e θ 0) :
     a ∈ integerLattice2 (Fin g) := by
-  have hrZeroCond : r ≠ 0 := by rintro rfl; exact h₀ Nat.cast_zero
-  have r1 : (r : ℚ) ≠ 0 := Nat.cast_ne_zero.2 hrZeroCond
+  have hrNe : r ≠ 0 := by rintro rfl; exact h₀ Nat.cast_zero
+  have r1 : (r : ℚ) ≠ 0 := Nat.cast_ne_zero.2 hrNe
   have hl : r ^ 2 • a ∈ integerLattice2 (Fin g) := by rw [_root_.sq, mul_smul]; exact nsmul_mem ha r
   have key : ∀ u, r ^ 2 • u ∈ integerLattice2 (Fin g) →
       e ((r ^ 2 • a).1 ⬝ᵥ (r ^ 2 • a).2) * e (2 * rationalSymplecticPairing u (r ^ 2 • a)) = c := fun u hu => by
     obtain ⟨β, b1, b2⟩ := hs u
-    obtain ⟨b, hb⟩ := exists_bounded_torsion_rep (pow_ne_zero 2 hrZeroCond) (u := u + β) (by
+    obtain ⟨b, hb⟩ := exists_bounded_torsion_rep (pow_ne_zero 2 hrNe) (u := u + β) (by
       rw [smul_add]
       exact add_mem hu (by rw [_root_.sq, mul_smul]; exact nsmul_mem b1 r))
-    have p1 := h.remaining_condition (boundedToRationalPair b) _ hb
+    have p1 := h.hPeriodic18 (boundedToRationalPair b) _ hb
     rw [add_sub_cancel] at p1
     have p2 : θ (boundedToRationalPair b) ≠ 0 := right_ne_zero_of_mul (p1 ▸ b2)
     have hStep16 := congrFun hc b
     simp only [rationalThetaCoordinates, Pi.smul_apply, smul_zero, zero_add, smul_eq_mul] at hStep16
-    rw [add_comm, h.remaining_condition _ _ hl, symplectic_skew2 _ 0, symplectic_zero_left, neg_zero,
+    rw [add_comm, h.hPeriodic18 _ _ hl, symplectic_skew2 _ 0, symplectic_zero_left, neg_zero,
       character_zero3 h, one_mul, ← mul_assoc,
       mul_left_inj' p2] at hStep16
     have hSucc : rationalSymplecticPairing β (r ^ 2 • a) ∈ rationalIntegers := by
@@ -241,10 +241,10 @@ theorem mem_lattice_of_torsion_proportional (h : RationalThetaLaws r e θ) (hr :
     (hc : rationalThetaCoordinates (r ^ 2) e θ a = c • rationalThetaCoordinates (r ^ 2) e θ 0) :
       a ∈ integerLattice2 (Fin g) := by
   have L := theta_coordinates_addition_law h hr.two_le h₀ hs
-  have remaining_condition := fun a l hl => theta_coords_add_lattice h (pow_ne_zero 2 hr.ne_zero) a (l := l) hl
+  have hPeriodic18 := fun a l hl => theta_coords_add_lattice h (pow_ne_zero 2 hr.ne_zero) a (l := l) hl
   have st := fun a ha c hc => mem_lattice_of_level_r_proportional h h₀ hs he
     (a := a) ha (c := c) hc
-  generalize rationalThetaCoordinates (r ^ 2) e θ = x at L remaining_condition st hc
+  generalize rationalThetaCoordinates (r ^ 2) e θ = x at L hPeriodic18 st hc
   have m0 : (m : ℚ) ≠ 0 := Nat.cast_ne_zero.2 (by rintro rfl; exact hm Nat.cast_zero)
   have inj : ∀ y, ∀ s s' : k, s • x y = s' • x y → s = s' := fun y s s' e =>
     smul_left_injective k (L.ne y) e
@@ -263,12 +263,12 @@ theorem mem_lattice_of_torsion_proportional (h : RationalThetaLaws r e θ) (hr :
     have e1 : (1 / 2 : ℚ) • (y + z) + (1 / 2 : ℚ) • (y + z) = y + z := by
       rw [← add_smul, add_halves, one_smul]
     generalize (1 / 2 : ℚ) • (y + z) = w at e1
-    have k1_2 := q w w
-    have k2 := q w (y - w)
-    rw [e1, sub_self] at k1_2
+    have hEval65 := q w w
+    have hApplied8 := q w (y - w)
+    rw [e1, sub_self] at hEval65
     rw [add_sub_cancel, show w - (y - w) = z by rw [sub_sub_eq_add_sub, e1, add_sub_cancel_left]]
-      at k2
-    rw [k1_2, k2]
+      at hApplied8
+    rw [hEval65, hApplied8]
   have z0 := C0 0
   have it : ∀ n : ℕ, ∃ K : k, ∀ y, x (y + n • a) = (K * (C y / C 0) ^ n) • x y := fun n => by
     induction n with
@@ -279,34 +279,34 @@ theorem mem_lattice_of_torsion_proportional (h : RationalThetaLaws r e θ) (hr :
       rw [succ_nsmul, ← add_assoc, add_comm _ a, hC, hK, smul_smul, eq_div_of_mul_eq z0 (ad y _)]
       congr 1
       ring
-  have scale2 : ∀ y, ∀ n : ℕ, C (n • y) / C 0 = (C y / C 0) ^ n := fun y n => by
+  have hCPow : ∀ y, ∀ n : ℕ, C (n • y) / C 0 = (C y / C 0) ^ n := fun y n => by
     induction n with
     | zero => simp [z0]
     | succ n ih =>
       rw [succ_nsmul, eq_div_of_mul_eq z0 (ad _ y), pow_succ, ← ih]
       ring
   obtain ⟨K, hK⟩ := it m
-  have K1 := inj 0 _ _ ((hK 0).symm.trans (remaining_condition 0 _ ha))
+  have K1 := inj 0 _ _ ((hK 0).symm.trans (hPeriodic18 0 _ ha))
   rw [div_self z0, one_pow, mul_one, symplectic_zero_left, add_zero] at K1
   have four : r ^ 4 • a ∈ integerLattice2 (Fin g) :=
     mem_lattice_of_integral_pairings2 fun l hl => integral_of_character_twice_eq_one h he hm (by
     rw [← symplectic_smul_right2, Nat.cast_smul_eq_nsmul, smul_comm]
     exact symplectic_pair_integral hl (nsmul_mem ha _)) (by
-    have k1_2 := inj _ _ _ ((hK ((m : ℚ)⁻¹ • l)).symm.trans (remaining_condition _ _ ha))
-    rw [K1, mul_add, h.add, mul_right_inj' (character_ne_zero2 h _), ← scale2,
+    have hEval65 := inj _ _ _ ((hK ((m : ℚ)⁻¹ • l)).symm.trans (hPeriodic18 _ _ ha))
+    rw [K1, mul_add, h.add, mul_right_inj' (character_ne_zero2 h _), ← hCPow,
       ← Nat.cast_smul_eq_nsmul ℚ,
       smul_inv_smul₀ m0, symplectic_smul_left2, ← Nat.cast_smul_eq_nsmul ℚ,
         symplectic_smul_right2, inv_mul_cancel_left₀ m0,
-      div_eq_iff z0] at k1_2
-    have k2 := remaining_condition a l hl
-    have hLower8 := remaining_condition 0 l hl
-    have hFirstTerm := hC 0
-    rw [add_zero] at hFirstTerm
-    rw [zero_add, symplectic_zero_left, add_zero] at hLower8
-    rw [hC, hLower8, hFirstTerm, smul_smul, smul_smul, k1_2, mul_add, h.add, symplectic_skew2 a] at k2
+      div_eq_iff z0] at hEval65
+    have hApplied8 := hPeriodic18 a l hl
+    have hZeroCase := hPeriodic18 0 l hl
+    have hC0 := hC 0
+    rw [add_zero] at hC0
+    rw [zero_add, symplectic_zero_left, add_zero] at hZeroCase
+    rw [hC, hZeroCase, hC0, smul_smul, smul_smul, hEval65, mul_add, h.add, symplectic_skew2 a] at hApplied8
     have hMulLe18 : e ((r ^ 2 : ℕ) ^ 2 * rationalSymplecticPairing l a) = e ((r ^ 2 : ℕ) ^ 2 * -rationalSymplecticPairing l a) :=
       mul_left_cancel₀ (mul_ne_zero z0 (character_ne_zero2 h ((r ^ 2 : ℕ) ^ 2 * l.1 ⬝ᵥ l.2)))
-        (by linear_combination inj 0 _ _ k2)
+        (by linear_combination inj 0 _ _ hApplied8)
     have hLeMulL := character_mul_neg h ((r ^ 2 : ℕ) ^ 2 * rationalSymplecticPairing l a)
     rw [← mul_neg, ← hMulLe18, ← h.add] at hLeMulL
     rw [← hLeMulL, ← Nat.cast_smul_eq_nsmul ℚ, symplectic_smul_right2]
@@ -327,7 +327,7 @@ end ArithBounds.CoordinateBoundParameters
 end
 
 section
-open ArithBounds.AbelianVariety2 ArithBounds.importedTwoVarietyStatement
+open ArithBounds.AbelianVariety2 ArithBounds.Embedding6
 namespace ArithBounds.CoordinateBoundParameters
 
 open CategoryTheory AlgebraicGeometry Matrix Filter Topology
@@ -354,11 +354,11 @@ end
 section
 
 section
-open ArithBounds.importedTwoVarietyStatement
+open ArithBounds.Embedding6
 open Matrix Module
 
 noncomputable section
-namespace ArithBounds.CoordinateBoundParameters.HasJacobianPowerIdentity
+namespace ArithBounds.CoordinateBoundParameters.oddChar
 
 variable {n : Type} [Fintype n] [DecidableEq n] {k : Type} [Field k] {E : ℚ → k} {θ : RationalCoordinatePair n →
     k}
@@ -375,7 +375,7 @@ theorem theta_four_add_lattice (h : RationalThetaLaws 2 E θ) (a : RationalCoord
     exact ⟨(fun i => (b.1 i : ℤ)) ⬝ᵥ w.2 - (fun i => (b.2 i : ℤ)) ⬝ᵥ w.1, by
       simp [← rational_pairing_eq_form, rationalSymplecticPairing, integerToRationalPair, dotProduct]⟩
   rw [Pi.smul_apply, rationalThetaCoordinates, rationalThetaCoordinates, smul_add, add_right_comm,
-    h.remaining_condition _ _ (nsmul_mem hl 4), smul_eq_mul,
+    h.hPeriodic18 _ _ (nsmul_mem hl 4), smul_eq_mul,
     ← mul_assoc, ← mul_assoc, ← h.add, ← h.add, ← mul_one (E (4 ^ 2 * _ + _)),
       ← character_two_mul_int2 h z, ← h.add,
     ← hz]
@@ -401,9 +401,9 @@ theorem exists_nsmul_mem_lattice2 (a : RationalCoordinatePair n) :
   · rw [← Nat.cast_smul_eq_nsmul ℚ]
     exact this _ _ ((Finset.dvd_prod_of_mem _ (Finset.mem_univ i)).mul_left _)
 
-end ArithBounds.CoordinateBoundParameters.HasJacobianPowerIdentity
+end ArithBounds.CoordinateBoundParameters.oddChar
 
-namespace ArithBounds.CoordinateBoundParameters.HasJacobianPowerIdentity
+namespace ArithBounds.CoordinateBoundParameters.oddChar
 
 variable {e : RationalAlgebraicClosure →+* ℂ} {ε : ℚ → RationalAlgebraicClosure}
 
@@ -411,9 +411,9 @@ theorem galois_theta_four_proportional {n : Type} [Fintype n] [DecidableEq n]
     {L : AlgebraicIntermediateField} [NumberField L] (Y : AlgebraicThetaModel L e ε n) {τ : absoluteFixingGroup L}
     (f : FixesTorsion2 Y.Φ τ (2 * 4 ^ 2)) {a a' : RationalCoordinatePair n} (u : Y.Φ τ a = a') :
     ∃ c : RationalAlgebraicClosure, ∀ b, τ.1 (rationalThetaCoordinates 4 ε Y.θ a b) = c * rationalThetaCoordinates 4 ε Y.θ a' b := by
-  have h := Y.mollify.twistMatrix 2 le_rfl
+  have h := Y.thetaData2.hThetaRel2 2 le_rfl
   obtain ⟨m, m₀, hm⟩ := exists_nsmul_mem_lattice2 a
-  obtain ⟨U, u₁, secondVolume, u₃⟩ := exists_theta_lift_fixing_divisors Y.mollify τ (N := 2 * 4 ^ 2 * m) (by
+  obtain ⟨U, u₁, secondVolume, u₃⟩ := exists_theta_lift_fixing_divisors Y.thetaData2 τ (N := 2 * 4 ^ 2 * m) (by
     positivity)
   have ha : (2 * 4 ^ 2 * m) • a ∈ integerLattice2 n :=
     smul_mem_lattice_of_dvd (dvd_mul_left _ _) hm
@@ -429,13 +429,13 @@ theorem galois_theta_four_proportional {n : Type} [Fintype n] [DecidableEq n]
     smul_comm 4 (2 * 4 ^ 2 * m) a ▸ nsmul_mem ha 4
   rw [rationalThetaCoordinates, rationalThetaCoordinates, map_mul, (u₁.2 _ hb).2 _ ha, (u₁.2 _ (by
     rw [smul_add]; exact add_mem ha hb)).1, map_add, map_nsmul,
-    y₂, ← add_assoc, h.remaining_condition _ _ y₁, ← mul_assoc, ← h.add,
+    y₂, ← add_assoc, h.hPeriodic18 _ _ y₁, ← mul_assoc, ← h.add,
       ← mul_one (ε (rationalSymplecticPairing (boundedToRationalPair b) _)), ← y₃, ← h.add]
   congr 2
   simp only [rational_pairing_eq_form, map_add, LinearMap.add_apply]
   linear_combination rational_symplectic_form_swap y (4 • U a)
 
-end ArithBounds.CoordinateBoundParameters.HasJacobianPowerIdentity
+end ArithBounds.CoordinateBoundParameters.oddChar
 
 end
 
@@ -445,7 +445,7 @@ section
 open ArithBounds.ThetaUniformization
 open Matrix Polynomial
 noncomputable section
-namespace ArithBounds.CoordinateBoundParameters.HasJacobianPowerIdentity
+namespace ArithBounds.CoordinateBoundParameters.oddChar
 
 variable {g q N : ℕ} {k : Type} [Field k] {E : ℚ → k} {θ : RationalCoordinatePair (Fin g) → k}
   {φ : AddMonoid.End (RationalCoordinatePair (Fin g) ⧸ integerLattice2 (Fin g))} (h : QuarticThetaLaws E θ)
@@ -457,13 +457,13 @@ theorem torsion_eq_of_theta_four_proportional (z : (N : k) ≠ 0) {b b' : Ration
     (e : rationalThetaCoordinates 4 E θ b = c • rationalThetaCoordinates 4 E θ b') :
       (b : RationalCoordinatePair (Fin g) ⧸ integerLattice2 (Fin g)) = b' := by
   obtain ⟨d, e⟩ :=
-    translate_proportional (theta_coordinates_addition_law h.twistMatrix le_rfl t s) e (-b')
+    translate_proportional (theta_coordinates_addition_law h.hThetaRel2 le_rfl t s) e (-b')
   rw [add_neg_cancel, ← sub_eq_add_neg] at e
-  exact QuotientAddGroup.eq_iff_sub_mem.2 (torsion_theta_separates_zero h.twistMatrix Nat.prime_two t s
+  exact QuotientAddGroup.eq_iff_sub_mem.2 (torsion_theta_separates_zero h.hThetaRel2 Nat.prime_two t s
     r z
     ((QuotientAddGroup.eq_zero_iff _).1 o) e)
 
-end ArithBounds.CoordinateBoundParameters.HasJacobianPowerIdentity
+end ArithBounds.CoordinateBoundParameters.oddChar
 
 end
 

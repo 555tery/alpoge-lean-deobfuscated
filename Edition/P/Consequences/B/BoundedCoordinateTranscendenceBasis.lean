@@ -106,7 +106,8 @@ theorem exists_bounded_coord_trans_basis {G G' : ℕ → ℕ} (hG : Good G) (hGE
   have hRhoVanish : ∀ i, aeval combined (ρ i) = 0 := fun i => hTransfer26 _ (hRhoAux5 i) (hξ.1.2.2 i)
   have hrel : ∀ p : MvPolynomial (Fin (r + 1)) k, aeval ξ p = 0 → aeval combined p = 0 := by
     intro p hp
-    have h := CodimensionTwoHeightTransfer.aeval_normalized_eq_zero_of_generic ω hρ hξ combined hRhoVanish (by rw [hOrigin]; exact one_ne_zero) p hp
+    have h := CodimensionTwoHeightTransfer.aeval_normalized_eq_zero_of_generic ω hρ hξ combined hRhoVanish
+        (by rw [hOrigin]; exact one_ne_zero) p hp
     have he : (fun l => combined l / combined o) = combined := by
       funext l
       rw [hOrigin, div_one]

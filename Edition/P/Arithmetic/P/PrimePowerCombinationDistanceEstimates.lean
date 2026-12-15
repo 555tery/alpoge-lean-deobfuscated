@@ -74,17 +74,17 @@ theorem combination_bound_of_extension : CombinationBoundsReduction := by
   obtain ⟨hu', hMeasureLePAlt⟩ := hRenamed
   have hp0 : 0 ≤ p := le_trans (by exact MeasureTheory.measureReal_nonneg) hpr
   have hPAltNonneg : 0 ≤ p' := le_trans (by exact MeasureTheory.measureReal_nonneg) hMeasureLePAlt
-  have hLogPowLe : Real.log (((P : ℕ) ^ n : ℕ) : ℝ) ≤ n * S.linearTerm := by
+  have hLogPowLe : Real.log (((P : ℕ) ^ n : ℕ) : ℝ) ≤ n * S.logP2 := by
     rw [Nat.cast_pow, Real.log_pow]
     exact mul_le_mul_of_nonneg_left (S.hP P hP).2 (Nat.cast_nonneg n)
-  have hH : ∀ α, PrimeCoordinates.H (fun ω => E α ω - E' α ω) ≤ Real.binEntropy (p + p') + (p + p') * (n * S.linearTerm) := by
+  have hH : ∀ α, PrimeCoordinates.H (fun ω => E α ω - E' α ω) ≤ Real.binEntropy (p + p') + (p + p') * (n * S.logP2) := by
     intro α
     have h1 := hVComponent _ Z E E' p p' ⟨hu, hpr⟩ ⟨hu', hMeasureLePAlt⟩ hpp α
     have h2 := mul_le_mul_of_nonneg_left hLogPowLe (add_nonneg hp0 hPAltNonneg)
     linarith
   refine (dist_zeta_le_sum (S.scheme_tensor_admissible P hP) E E' a hu hu').trans ?_
   calc ∑ α, 4 * (S.lam * ∑ j, a (α, j)) * √(PrimeCoordinates.H fun ω => E α ω - E' α ω)
-      ≤ ∑ α, 4 * (S.lam * ∑ j, a (α, j)) * √(Real.binEntropy (p + p') + (p + p') * (n * S.linearTerm)) := by
+      ≤ ∑ α, 4 * (S.lam * ∑ j, a (α, j)) * √(Real.binEntropy (p + p') + (p + p') * (n * S.logP2)) := by
         gcongr with α
         exact hH α
     _ = (∑ x, (a x : ℝ)) * S.conditionalEntropy_le_error_bound (p + p') := by

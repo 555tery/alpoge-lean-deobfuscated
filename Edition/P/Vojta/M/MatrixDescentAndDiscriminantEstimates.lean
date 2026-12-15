@@ -69,9 +69,9 @@ theorem tangent_bound_of_local_estimates : TangentBoundOfLocalEstimates := by
   set L : ℝ := 1 + Real.log |(discr F : ℝ)|
   have hLBound2 : 1 ≤ L := one_le_one_add_log_abs_discr3 F
   set d := finrank ℚ F with hd
-  have hdNonneg : (0 : ℝ) < d := by exact_mod_cast Module.finrank_pos
+  have hdPos : (0 : ℝ) < d := by exact_mod_cast Module.finrank_pos
   set S : ℝ := ∑ l, ht (x l)
-  have hS0 : 0 ≤ S := Finset.sum_nonneg fun l _ => div_nonneg (zero_le_logHeight₁ _) hdNonneg.le
+  have hS0 : 0 ≤ S := Finset.sum_nonneg fun l _ => div_nonneg (zero_le_logHeight₁ _) hdPos.le
   have hSum : 0 ≤ (1 / (g + 1) : ℝ) * ∑ l, logHeight₁ (x l) :=
     mul_nonneg (by positivity) (Finset.sum_nonneg fun l _ => zero_le_logHeight₁ _)
   by_cases hWitness : IsExceptionalPoint g x v
@@ -87,7 +87,7 @@ theorem tangent_bound_of_local_estimates : TangentBoundOfLocalEstimates := by
         have : logHeight₁ (tangentLogMinor x v I) = d * ht (tangentLogMinor x v I) := by
           simp only [ht, ← hd]; field_simp
         rw [this]
-        exact mul_le_mul_of_nonneg_left h hdNonneg.le
+        exact mul_le_mul_of_nonneg_left h hdPos.le
       have hFrameEstimate := hle F (σ → σ ⊕ ν) σ (tangentLogMinor x v) (fun I s => x (I s)) a b
       have hCard9 : (card (σ → σ ⊕ ν) : ℝ) ≤ ((g + 1) ^ g : ℕ) := by
         rw [Fintype.card_fun]

@@ -121,8 +121,8 @@ private theorem iteratedDeriv_norm_le (hconv : FrickeCentralDerivativeBound)
     rwa [he] at h
 
 private theorem one_le_size_mul_real_period {ε K : ℝ} (hε : 0 < ε)
-    (hEpsSmall : ε < 1 / 5) (hK : 1 ≤ K) (hParameterBounds3 : AbcInequalityAt ε K) (W : WeierstrassCurve ℤ) (hΔ : W.Δ ≠ 0)
-    (hMin2 : ImportedIsGloballyMinimal W) :
+    (hEpsLt2 : ε < 1 / 5) (hK : 1 ≤ K) (hParameterBounds3 : AbcInequalityAt ε K) (W : WeierstrassCurve ℤ) (hΔ : W.Δ ≠ 0)
+    (hIntegralMin : ImportedIsGloballyMinimal W) :
     1 ≤ 3 * importedSizeRoot ε K (curveWeightedRadical W) * realPeriod (W.map (Int.castRingHom ℝ)) := by
   set X : ℝ := max (|(W.c₄ : ℝ)| ^ 3) (|(W.c₆ : ℝ)| ^ 2) with hLiftEq
   have hLatticeEq4 : invariantSize (W.map (Int.castRingHom ℂ)) = X := by
@@ -148,7 +148,7 @@ private theorem one_le_size_mul_real_period {ε K : ℝ} (hε : 0 < ε)
   have hp : 0 < X ^ (1 / 12 : ℝ) := rpow_pos_of_pos hX1 _
   have hle : X ^ (1 / 12 : ℝ) ≤ importedSizeRoot ε K (curveWeightedRadical W) := by
     rw [← hLatticeEq4]
-    exact abc_to_invariant_bound ε K hε hEpsSmall hK hParameterBounds3 W hΔ hMin2
+    exact abc_to_invariant_bound ε K hε hEpsLt2 hK hParameterBounds3 W hΔ hIntegralMin
   rw [hXR, rpow_neg hX1.le] at hR
   have hBase4 : 1 ≤ importedSizeRoot ε K (curveWeightedRadical W) * (X ^ (1 / 12 : ℝ))⁻¹ := by
     rw [← div_eq_mul_inv, one_le_div hp]
@@ -279,7 +279,7 @@ private lemma pow_triangle_le_sq (k : ℕ) : (4 / 3 : ℝ) ^ (k * (k - 1) / 2) �
 private theorem exists_reduced_basis_of_regulator {c : ℝ} (hc : 0 < c)
     (hLattice5 : ∀ A B : ℤ, shortDiscriminantFactor A B ≠ 0 → IsFourthSixthPrimitive A B → ∀ P : ShortCurvePoint A B,
       ¬ IsOfFinAddOrder P → c * shortCurveHeight A B ≤ canonicalHeight4 P)
-    (W : WeierstrassCurve ℤ) (hΔ : W.Δ ≠ 0) (hMin2 : ImportedIsGloballyMinimal W) {k : ℕ}
+    (W : WeierstrassCurve ℤ) (hΔ : W.Δ ≠ 0) (hIntegralMin : ImportedIsGloballyMinimal W) {k : ℕ}
     (P : Fin k → (W.baseChange ℚ).toAffine.Point) (hP : LinearIndependent ℤ P) :
     1 ≤ (4 / 3 : ℝ) ^ (k * k) * (2 / c) ^ k * heightPairingDet2 (W.baseChange ℚ) P ∧
       ∃ Q : Fin k → (W.baseChange ℚ).toAffine.Point,
@@ -287,7 +287,7 @@ private theorem exists_reduced_basis_of_regulator {c : ℝ} (hc : 0 < c)
           canonicalHeight5 (W.baseChange ℚ) (Q i) ≤
             (4 / 3) ^ (k * k) * (2 / c) ^ (k - 1) * heightPairingDet2 (W.baseChange ℚ) P := by
   obtain ⟨A₀, B₀, e, hdisc, hReductionBound, -, hHeightBound4⟩ :=
-    height_bound_via_scaled_short_model minimal_model_common_scale_bound canonicalHeight_properties.1 W hΔ hMin2
+    height_bound_via_scaled_short_model minimal_model_common_scale_bound canonicalHeight_properties.1 W hΔ hIntegralMin
   have growthLabelVertex := canonicalHeight_properties.2.2.1
   have hParallelogram : ∀ x y,
       canonicalHeight5 (W.baseChange ℚ) (x + y) + canonicalHeight5 (W.baseChange ℚ) (x - y) =
@@ -395,16 +395,16 @@ private theorem exists_reduced_basis_of_regulator {c : ℝ} (hc : 0 < c)
 
 theorem rank_bound_assembly (hconv : FrickeCentralDerivativeBound) (hEvalBound8 : LFunctionStripGrowthBound) (hLogAux : ZeroFreeCentralDerivativeBound) :
     ConditionalGeneratorHeightBound := by
-  intro ε K c t hε hEpsSmall hK hParameterBounds3 hc hLattice5 hTorsion2 W L M f G r k B hCurveData hG hB P hP
-  obtain ⟨hΔ, hMin2, -, hM, hf⟩ := hCurveData
-  have hE := weierstrass_lfunction_formula W hΔ hMin2
+  intro ε K c t hε hEpsLt2 hK hParameterBounds3 hc hLattice5 hTorsion2 W L M f G r k B hCurveData hG hB P hP
+  obtain ⟨hΔ, hIntegralMin, -, hM, hf⟩ := hCurveData
+  have hE := weierstrass_lfunction_formula W hΔ hIntegralMin
   have hEstimateStep2 := iteratedDeriv_norm_le hconv hEvalBound8 hLogAux f _ G r B hM hf
     hE.2.1 (coeff_bound_of_curve W _ hE) hG hB
   obtain ⟨A₀, B₀, e, hdisc, -, -, -⟩ :=
-    height_bound_via_scaled_short_model minimal_model_common_scale_bound canonicalHeight_properties.1 W hΔ hMin2
+    height_bound_via_scaled_short_model minimal_model_common_scale_bound canonicalHeight_properties.1 W hΔ hIntegralMin
   have hT : rationalTorsionCard (W.baseChange ℚ) ≤ t := torsion_count_le _ e t (hTorsion2 A₀ B₀ hdisc)
-  have hOmegaPos := one_le_size_mul_real_period hε hEpsSmall hK hParameterBounds3 W hΔ hMin2
-  obtain ⟨hreg, Q, hSpan, hQ⟩ := exists_reduced_basis_of_regulator hc hLattice5 W hΔ hMin2 P hP
+  have hOmegaPos := one_le_size_mul_real_period hε hEpsLt2 hK hParameterBounds3 W hΔ hIntegralMin
+  obtain ⟨hreg, Q, hSpan, hQ⟩ := exists_reduced_basis_of_regulator hc hLattice5 W hΔ hIntegralMin P hP
   refine ⟨?_, Q, hSpan, hQ⟩
   have hB0 : 0 ≤ B := (norm_nonneg _).trans hEstimateStep2
   have h2 : (rationalTorsionCard (W.baseChange ℚ) : ℝ) ^ 2 ≤ (t : ℝ) ^ 2 :=

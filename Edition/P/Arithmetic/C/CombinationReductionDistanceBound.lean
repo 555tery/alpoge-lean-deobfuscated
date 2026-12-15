@@ -44,7 +44,8 @@ theorem reduction_distance : combinationReductionEstimate := by
       hp.2 v ((CharP.intCast_eq_zero_iff _ _ _).1 h)
     have h₁ := hp.1 D ⟨fun _ => rfl, fun _ => rfl, rfl⟩ (Q, 1) off
     have e : D.eval2 ((Q : ℤ), (1 : ℤ)) = hDataZ p.1 (branchSpace k) D.z Q := by
-      rw [eval_int_eq_generic_fiber p.1 hc (A.res p.1).mass D (fun v => LevelStepLifting.cast_matrix_eq_node_chart _ v), ← D.supportFiltration_eval_of_adapted off,
+      rw [eval_int_eq_generic_fiber p.1 hc (A.res p.1).mass D (fun v => LevelStepLifting.cast_matrix_eq_node_chart _ v),
+          ← D.supportFiltration_eval_of_adapted off,
           Int.cast_one]
     have h₂ := dist_eval_int_le_sum p.1 hc D.z x Q
     have h₃ : s.invLambdaPow 5 ≤ 1 := by simpa [Sc.invLambdaPow] using anti (Nat.zero_le 5)

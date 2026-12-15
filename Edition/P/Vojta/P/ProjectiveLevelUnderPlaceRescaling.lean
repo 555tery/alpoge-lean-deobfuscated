@@ -42,15 +42,18 @@ private theorem place_norm_pos_of_ne_zero2 (w : Option Nat.Primes) {x : ℚ} (hx
     simpa [placeNorm] using h
 
 theorem matrix_bound_antitone3 {ι κ β : Type} [Fintype κ] [Fintype β] [DecidableEq κ] [DecidableEq β] {x : ι → ℚ}
-    {V : Matrix κ ι ℚ} {U : Matrix β ι ℚ} {G G' : ℝ} (hG : G' ≤ G) (h : DeterminantDecayBound x V U G) : DeterminantDecayBound x V U G' := by
+    {V : Matrix κ ι ℚ} {U : Matrix β ι ℚ} {G G' : ℝ} (hG : G' ≤ G) (h : DeterminantDecayBound x V U G) :
+        DeterminantDecayBound x V U G' := by
   obtain ⟨o, ho, hs, hb⟩ := h
   exact ⟨o, ho, hG.trans hs, hb⟩
 
 theorem projective_level_of_scaled_lift {ι ι' κ β : Type} [Fintype κ] [Fintype β] [DecidableEq κ] [DecidableEq β] (x : ι → ℚ)
     (x' : ι' → ℚ) (V : Matrix κ ι ℚ) (U : Matrix β ι ℚ) (U' : Matrix β ι' ℚ) (G : ℝ) (c : Option Nat.Primes → ℚ)
     (hc : ∀ w, c w ≠ 0) (hfin : (Function.support fun w => c w - 1).Finite)
-    (hlift : ∀ w (y : β → ℚ), WittCoeffFiltrationBound2 w 1 x' (y ᵥ* U') → ∃ y' : κ → ℚ, WittCoeffFiltrationBound2 w 1 x (y' ᵥ* V + (c w • y) ᵥ* U))
-    (h : DeterminantDecayBound x V U G) : DeterminantDecayBound x' (emptyRowMatrix ι') U' (G + card β * ∑ᶠ w, Real.log (placeNorm w (c w))) := by
+    (hlift : ∀ w (y : β → ℚ), WittCoeffFiltrationBound2 w 1 x' (y ᵥ* U') → ∃ y' : κ →
+        ℚ, WittCoeffFiltrationBound2 w 1 x (y' ᵥ* V + (c w • y) ᵥ* U))
+    (h : DeterminantDecayBound x V U G) : DeterminantDecayBound x' (emptyRowMatrix ι') U' (G + card β * ∑ᶠ w,
+        Real.log (placeNorm w (c w))) := by
   obtain ⟨o, ho, hs, hb⟩ := h
   set l : Option Nat.Primes → ℝ := fun w => Real.log (placeNorm w (c w)) with hl
   have hFinite30 : (Function.support l).Finite := by

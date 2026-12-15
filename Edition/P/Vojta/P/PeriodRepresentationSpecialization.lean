@@ -61,15 +61,15 @@ theorem val_inv_and_ne_zero3 {a : K} (ha : a ∈ z.A) (ha' : a⁻¹ ∈ z.A) (h0
 
 theorem aeval_mem_and_val_aeval27 {σ : Type} (ξ : σ → K) (hξ : ∀ i, ξ i ∈ z.A) (p : MvPolynomial σ ℤ) :
     aeval ξ p ∈ z.A ∧ z.val (aeval ξ p) = aeval (fun i => z.val (ξ i)) p := by
-  let xiSubalgebra : σ → z.A := fun i => ⟨ξ i, hξ i⟩
-  have h1 : aeval ξ p = z.A.subtype (aeval xiSubalgebra p) := by
+  let xiSub : σ → z.A := fun i => ⟨ξ i, hξ i⟩
+  have h1 : aeval ξ p = z.A.subtype (aeval xiSub p) := by
     simp only [aeval_def]
     rw [eval₂_comp_left, RingHom.ext_int (z.A.subtype.comp (algebraMap ℤ z.A)) (algebraMap ℤ K)]
     rfl
-  have hmem : aeval ξ p ∈ z.A := by rw [h1]; exact (aeval xiSubalgebra p).2
+  have hmem : aeval ξ p ∈ z.A := by rw [h1]; exact (aeval xiSub p).2
   refine ⟨hmem, ?_⟩
-  have h2 : (⟨aeval ξ p, hmem⟩ : z.A) = aeval xiSubalgebra p := Subtype.ext h1
-  have h3 : (⇑z.φ ∘ xiSubalgebra) = fun i => z.val (ξ i) := funext fun i => (val_eq_measure z (hξ i)).symm
+  have h2 : (⟨aeval ξ p, hmem⟩ : z.A) = aeval xiSub p := Subtype.ext h1
+  have h3 : (⇑z.φ ∘ xiSub) = fun i => z.val (ξ i) := funext fun i => (val_eq_measure z (hξ i)).symm
   rw [val_eq_measure z hmem, h2]
   simp only [aeval_def]
   rw [eval₂_comp_left, RingHom.ext_int (z.φ.comp (algebraMap ℤ z.A)) (algebraMap ℤ F), h3]
@@ -100,7 +100,7 @@ theorem val_chart_sum_eq_den {m k N : ℕ} {f : Fin N → P.K} (C : PeriodRepres
 
 theorem val_period_expansion {m k N : ℕ} {f : Fin N → P.K} (C : PeriodRepresentation P m k f) (hx : ∀ b, P.x b ∈ z.A)
     (hxi : ∀ b, (P.x b)⁻¹ ∈ z.A) (hf : ∀ i, f i ∈ z.A) (hIndexJ : ∀ t a l, P.logJacobian2 (C.u t a l) ∈ z.A)
-    (t : Fin C.gradedRepresentative) (i : Fin N) :
+    (t : Fin C.hPair6) (i : Fin N) :
     aeval (fun j => z.val (P.x j) / z.val (P.x (C.chart2 t))) (C.s t) *
         (z.val (f i) / z.val (P.x (C.chart2 t)) ^ k) =
       ∑ a, aeval (fun j => z.val (P.x j) / z.val (P.x (C.chart2 t))) (C.c t i a) *
@@ -125,7 +125,7 @@ theorem val_period_expansion {m k N : ℕ} {f : Fin N → P.K} (C : PeriodRepres
 
 theorem val_unit_ne_zero_and_witnesses {m k N : ℕ} {f : Fin N → P.K} (C : PeriodRepresentation P m k f) (hx : ∀ b, P.x b ∈ z.A)
     (hxi : ∀ b, (P.x b)⁻¹ ∈ z.A) (hu : ∀ t a l i, C.u t a l i ∈ z.A) (hui : ∀ t a l i, (C.u t a l i)⁻¹ ∈ z.A)
-    (t : Fin C.gradedRepresentative) (a : Fin C.pairing_radical_bound) (l : Fin m) (i : Fin P.n) (j : Fin P.r) :
+    (t : Fin C.hPair6) (a : Fin C.pairing_radical_bound) (l : Fin m) (i : Fin P.n) (j : Fin P.r) :
     z.val (C.u t a l i) ≠ 0 ∧ ∃ (n : ℕ) (p p' : MvPolynomial (Fin (P.M + 1)) ℤ),
       aeval (fun j => z.val (P.x j) / z.val (P.x (C.chart2 t))) (C.s t) *
           aeval (fun j => z.val (P.x j) / z.val (P.x (C.chart2 t))) (P.g j) ^ n * z.val (C.u t a l i) =
@@ -135,15 +135,15 @@ theorem val_unit_ne_zero_and_witnesses {m k N : ℕ} {f : Fin N → P.K} (C : Pe
         aeval (fun j => z.val (P.x j) / z.val (P.x (C.chart2 t))) p' := by
   obtain ⟨hu0, hj⟩ := C.unit t a l i
   obtain ⟨n, p, p', e1, e2⟩ := hj j
-  have hWitness := val_inv_and_ne_zero3 z (hu t a l i) (hui t a l i) hu0
-  refine ⟨hWitness.2, n, p, p', ?_, ?_⟩
+  have hRootSpec := val_inv_and_ne_zero3 z (hu t a l i) (hui t a l i) hu0
+  refine ⟨hRootSpec.2, n, p, p', ?_, ?_⟩
   · have h := congrArg z.val e1
     rw [mem_and_val_mul z (mem_and_val_chart_eval P z hx hxi _ _).1 (hu t a l i), (mem_and_val_chart_eval P z hx hxi _ _).2,
       (mem_and_val_chart_eval P z hx hxi _ _).2, map_mul, map_pow] at h
     exact h
   · have h := congrArg z.val e2
     rw [mem_and_val_mul z (mem_and_val_chart_eval P z hx hxi _ _).1 (hui t a l i), (mem_and_val_chart_eval P z hx hxi _ _).2,
-      (mem_and_val_chart_eval P z hx hxi _ _).2, map_mul, map_pow, hWitness.1] at h
+      (mem_and_val_chart_eval P z hx hxi _ _).2, map_mul, map_pow, hRootSpec.1] at h
     exact h
 
 end Cover

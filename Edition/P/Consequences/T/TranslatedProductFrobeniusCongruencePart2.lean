@@ -114,7 +114,8 @@ theorem prod_translates_frobenius_congruence {ι : Type*} (p l : ℕ) [Fact p.Pr
       (HasQExpansionIn.pow hp (qParam_integral _) r) ?_
     rw [hgs i hi]
     exact HasQExpansionIn.pow_sub_twist_of_shifted_qexp p l hl hσ (fun n => hc i hi (l * n + r))
-      (has_shifted_q_expansion_residue_class hp hLowerBound (hF i hi) r) (has_shifted_q_expansion_residue_class hp hLowerBound (hH i hi) r)
+      (has_shifted_q_expansion_residue_class hp hLowerBound (hF i hi) r) (has_shifted_q_expansion_residue_class
+          hp hLowerBound (hH i hi) r)
   have hfin := (((HasCoeffQExpansionsIn.natCast_mul2 l (hAux6.sub2 hMulLe2)).sub2 (HasCoeffQExpansionsIn.sum2 s fun i hi =>
     HasCoeffQExpansionsIn.mul hp hM (HasCoeffQExpansionsIn.pow hp (coeffwise_X (some i)) l)
       (coeffwise_C (hExistsE i hi)))))

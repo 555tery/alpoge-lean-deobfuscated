@@ -19,7 +19,8 @@ private theorem finite_order_bound_for_root_product {F : Type} [Field F] [Number
     (hp : 13 ≤ p) (x y : F) (L : Type) [Field L] [NumberField L] [Algebra F L] (r : Fin 2 → L)
     (hr : ∀ i, r i ≠ 0) (hx : algebraMap F L x = r 0 + r 1) (hy : algebraMap F L y = r 0 * r 1)
     (hloc : ∀ (P : HeightOneSpectrum (𝓞 L)) (i : Fin 2),
-        (0 ≤ projectiveVanishingOrder P (algebraMap F L (jInv2 W)) → projectiveVanishingOrder P (r i) ≤ 12 * (p - 1) * projectiveVanishingOrder P (6 : L)) ∧
+        (0 ≤ projectiveVanishingOrder P (algebraMap F L (jInv2 W)) → projectiveVanishingOrder P (r i) ≤ 12 *
+            (p - 1) * projectiveVanishingOrder P (6 : L)) ∧
         (projectiveVanishingOrder P (algebraMap F L (jInv2 W)) < 0 →
           projectiveVanishingOrder P (r i) ≤ (p - 1) * projectiveVanishingOrder P (algebraMap F L (jInv2 W)) ∨
           p * projectiveVanishingOrder P (r i) = -(p - 1) * projectiveVanishingOrder P (algebraMap F L (jInv2 W))))
@@ -89,7 +90,8 @@ private theorem finite_order_bound_for_root_product {F : Type} [Field F] [Number
         exact (vanishingOrder_pos_iff w hy0).1 this
     have hjNe : 1 < w.valuation F (jInv2 W) := (vanishingOrder_neg_iff w _).1 hProdNonneg2
     have canon : ¬ (p * a = -(p - 1) * (e * O) ∧ p * b = -(p - 1) * (e * O)) →
-        projectiveVanishingOrder w y + (p - 2) * -O ≤ 24 * p * projectiveVanishingOrder w ((6 : ℕ) : F) + projectiveVanishingOrder w (p : F) := by
+        projectiveVanishingOrder w y + (p - 2) * -O ≤ 24 * p * projectiveVanishingOrder w ((6 : ℕ) :
+            F) + projectiveVanishingOrder w (p : F) := by
       intro hnot
       have key : (p : ℤ) * (e * projectiveVanishingOrder w y) ≤ p * ((p - 2) * (e * O)) := by
         rw [hab]
@@ -184,7 +186,8 @@ private theorem height_bound_of_local_inequalities {F : Type} [Field F] [NumberF
     (c' k : ℤ)
     (m n : ℕ) (hm : m ≠ 0) (hn : n ≠ 0) (B : ℝ)
     (hfin : ∀ w : HeightOneSpectrum (𝓞 F),
-      projectiveVanishingOrder w y + c' * max 0 (-projectiveVanishingOrder w j) ≤ k * projectiveVanishingOrder w (m : F) + projectiveVanishingOrder w (n : F))
+      projectiveVanishingOrder w y + c' * max 0 (-projectiveVanishingOrder w j) ≤ k * projectiveVanishingOrder w (m :
+          F) + projectiveVanishingOrder w (n : F))
     (hinf : ∀ v : InfinitePlace F, (c' : ℝ) * log⁺ (v j) - B ≤ log (v y)) :
     (c' : ℝ) * Height.logHeight₁ j ≤ finrank ℚ F * (B + k * log m + log n) := by
   have hNBound : ∀ w : HeightOneSpectrum (𝓞 F), 0 ≤ log (Ideal.absNorm w.asIdeal : ℝ) :=

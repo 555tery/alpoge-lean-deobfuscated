@@ -8,7 +8,7 @@ import P.NumberFields.L.LocalWittApproximationConditions
 noncomputable section
 namespace ArithmeticCore.NumberFields.CoordDual.MonicPolynomialData
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.NumberFields
-open ArithmeticCore.SquarefreeHomogeneousForm (wittShear movingDerivativeSupportSpace)
+open ArithmeticCore.Gadget (wittShear movingDerivativeSupportSpace)
 
 namespace MovingDerivativeDivisibility
 

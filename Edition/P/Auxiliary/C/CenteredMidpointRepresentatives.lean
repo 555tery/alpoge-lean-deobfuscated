@@ -86,7 +86,7 @@ theorem exists_centeredMid_representative (h : S.IsAdmissibleExtension y) (hk : 
   linarith [degree_split_additive (a i) (k i) (component2 i), S.d.D_nonneg (isFiniteBasic_shiftedOuter (a i) (k i) (h.fin i))]
 
 theorem exists_remainder_representative (h : S.DegreeCompatible y x.1) (hk : ∀ᶠ i in (R.U : Filter ℕ), 2 * (k i : ℝ) + 1 ≤ c * S.lam i) :
-    ∃ xr : S.X, S.DegreeCompatible (fun i => shiftedOuter (a i) (k i) (y i)) xr.1 := by
+    ∃ remainder5 : S.X, S.DegreeCompatible (fun i => shiftedOuter (a i) (k i) (y i)) remainder5.1 := by
   obtain ⟨ρ, component2, hρ⟩ := h.1.range
   have fin := fun i => isFiniteBasic_shiftedOuter (a i) (k i) (h.1.fin i)
   refine exists_point_of_approx ⟨fin, ⟨_, fun i => isIntegerStep_shiftedOuter _ _ (FiltrationApproximation.mass_eq_one S.A) (component2 i), ?_⟩, ?_,
@@ -106,15 +106,15 @@ theorem centeredMid_height_le_basePairing (h : S.DegreeCompatible y x.1) (least 
     ∃ originalWittFamily : S.X, S.DegreeCompatible (fun i => centeredMid (a i) (k i) (y i)) originalWittFamily.1 ∧ ∀ z, S.exists_geometric_base_change.Top (P₀ R) z → S.basePairing x z = S.D x →
       S.ht (fun i => centeredMid (a i) (k i) (y i)) ≤ S.basePairing originalWittFamily z := by
   obtain ⟨originalWittFamily, hm⟩ := exists_centeredMid_representative (a := a) h.1 hk
-  obtain ⟨xr, hr⟩ := exists_remainder_representative (a := a) h hk
+  obtain ⟨remainder5, hr⟩ := exists_remainder_representative (a := a) h hk
   refine ⟨originalWittFamily, hm, fun z top hConv2 => ?_⟩
   have chain : ∀ᶠ i in (R.U : Filter ℕ), StepsComparable (shiftedOuter (a i) (k i) (y i)) (centeredMid (a i) (k i) (y i)) :=
     .of_forall fun i => outer_centered_comparable _ _ _
   have importedMixedShimuraHeightsProof := hr.height_box_eq_add_of_comparable hm chain
   have sum := (hr.box hm).1
   simp only [outer_box_centered_eq] at importedMixedShimuraHeightsProof sum
-  obtain rfl : x = xr ⊞ originalWittFamily := degree_compatible_unique h sum
-  have combined_hypotheses : S.basePairing xr z ≤ S.D xr := top xr
+  obtain rfl : x = remainder5 ⊞ originalWittFamily := degree_compatible_unique h sum
+  have combined_hypotheses : S.basePairing remainder5 z ≤ S.D remainder5 := top remainder5
   linarith [hr.basePairing_box_add_of_comparable hm chain z, S.D_le_ht hr, show S.ht (fun i => y i) = S.ht y from rfl]
 
 end AuxiliaryTheory.EffectiveMixedShimuraModelForm.UnitIntervalModel

@@ -52,7 +52,8 @@ theorem weight_twelve_exponent_cases {m : Fin 2 →₀ ℕ} (h : 2 * m 0 + 3 * m
   · exact Or.inr (Or.inl (finsupp_fin_two_ext (by simp [h0]) (by simp [h1])))
   · exact Or.inr (Or.inr (finsupp_fin_two_ext (by simp [h0]) (by simp [h1])))
 
-theorem two_thirds_slice_expansion (f : BinaryPolynomial2) : edgePolynomial f (2 / 3) 4 = Polynomial.C (f.coeff sixthPowerExponent) * Polynomial.X ^ 6 +
+theorem two_thirds_slice_expansion (f : BinaryPolynomial2) : edgePolynomial f (2 / 3) 4 =
+    Polynomial.C (f.coeff sixthPowerExponent) * Polynomial.X ^ 6 +
     Polynomial.C (f.coeff cubicSquareExponent) * Polynomial.X ^ 3 + Polynomial.C (f.coeff fourthPowerExponent) := by
   classical
   have hW : ∀ m ∈ ({sixthPowerExponent, cubicSquareExponent, fourthPowerExponent} : Finset (Fin 2 →₀ ℕ)),

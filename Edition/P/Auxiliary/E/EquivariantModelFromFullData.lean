@@ -28,7 +28,8 @@ theorem chain_of_normal : GaussianStepIntersections PartitionPath.IsAdapted2 Z.F
   obtain ⟨left, prod, right⟩ := Filtration2.norm_gram_of_gaussianQuadrant (L := Z.M.Sub Unit) h
   have norm : ∀ {y : PartitionPath CoordSlot}, y.Adapted2 I → norm2 (Z.F y) ^ 2 = PartitionPath.quantileInner I y y := fun hy => by
     rw [(Z.rep.state_comparison_of_same_subset finite_support_chain_closure Z.model ⟨I, hy⟩).2, hy.norm_sq_eq_pairing]
-  rw [pairing2, Z.rep.dist_eq_quantileDist finite_support_chain_closure Z.model hx hx' hc, PartitionPath.dist_sq_eq_pairings hc.1 hc.2.1, norm hc.1,
+  rw [pairing2, Z.rep.dist_eq_quantileDist finite_support_chain_closure Z.model hx hx' hc,
+      PartitionPath.dist_sq_eq_pairings hc.1 hc.2.1, norm hc.1,
     norm hc.2.1] at prod
   rw [h]
   exact gaussianQuadrant_congr_cov (by rw [← left, norm hc.1, hp]) (by linarith) (by rw [← right, norm hc.2.1, hr]) a b
@@ -46,7 +47,8 @@ theorem power2 {m : ℕ} (c : DisjointCopySystem m) {ρ κ : Type} [Fintype ρ] 
     (fun o => c.pow (X o)) (fun o => (c.finite_support_pow_and_list_sum (on o)).2) (fun o => (c.finite_support_pow_and_list_sum (on o)).1)
     ⟨none, c.pow_and_list_sum_zero.2, c.pow_and_list_sum_zero.1⟩ (fun o => ?_)
     (fun w s β hw => Z.hPowMem2 c w (fun i => X (s i)) β hw fun i => on (s i)) v some a
-  rw [← (c.finite_support_pow_and_list_sum (on o)).2.norm_eq_zero_iff2, ← (c.finite_support_pow_and_list_sum (on o)).1.norm_eq_zero_iff2, c.norm_pow_eq_norm_list_sum (on o)]
+  rw [← (c.finite_support_pow_and_list_sum (on o)).2.norm_eq_zero_iff2, ← (c.finite_support_pow_and_list_sum
+      (on o)).1.norm_eq_zero_iff2, c.norm_pow_eq_norm_list_sum (on o)]
 
 def toEquivariantModel2 : EquivariantModel ℚ where
   M := Z.M

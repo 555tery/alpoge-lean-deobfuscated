@@ -10,7 +10,7 @@ import P.AdditionalResults.A.AlgebraicDefinabilityOfProjectiveImages
 import P.AdditionalResults.A.AlgebraicNumberEmbeddingRange
 import P.AdditionalResults.L.LevelTwoThetaNondegeneracy
 
-namespace flagWeightsSatisfy
+namespace Torsion5
 
 open Matrix MvPolynomial Transcendence.K
 variable {n : Type} [Fintype n] [DecidableEq n] {Ω : Matrix n n ℂ}
@@ -197,7 +197,7 @@ theorem dense_pow_torsion {r : ℕ} (hr : 2 ≤ r) : Dense (withTensor '' {b : R
   have r1 : (1 : ℝ) < r := by exact_mod_cast hr
   obtain ⟨j, hj⟩ := pow_unbounded_of_one_lt ε⁻¹ r1
   have m0 : (0 : ℝ) < (r : ℝ) ^ j := by positivity
-  have hrZeroCond : (r : ℚ) ≠ 0 := by positivity
+  have hrNe : (r : ℚ) ≠ 0 := by positivity
   have key : ∀ x : ℝ, dist ((((⌊(r : ℝ) ^ j * x⌋ : ℚ) / r ^ j : ℚ) : ℝ)) x < ε := by
     intro x
     have h1 := Int.floor_le ((r : ℝ) ^ j * x)
@@ -216,20 +216,20 @@ theorem dense_pow_torsion {r : ℕ} (hr : 2 ≤ r) : Dense (withTensor '' {b : R
 
 theorem exists_uniform_torsion_nonvanishing (h : CellAssignment Ω) {r : ℕ} (hr : 2 ≤ r) :
     ∃ j, ∀ a : V n, ∃ b : RatCharSpace n, r ^ j • b ∈ intLattice n ∧ thetaChar Ω (a + withTensor b) ≠ 0 := by
-  obtain ⟨K, k1_2, k2⟩ := exists_compact_fundamental_domain (n := n)
-  have height_bound_of_offdiag := h.holomorphic.continuous2
+  obtain ⟨K, hCoordEq26, hRemaining2⟩ := exists_compact_fundamental_domain (n := n)
+  have hAux := h.holomorphic.continuous2
   have up : ∀ {i j : ℕ} {b : RatCharSpace n}, i ≤ j → r ^ i • b ∈ intLattice n → r ^ j • b ∈ intLattice n := by
     intro i j b e hb
     rw [← Nat.sub_add_cancel e, pow_add, mul_smul]
     exact nsmul_mem hb _
-  obtain ⟨j, hj⟩ := k1_2.elim_directed_family_closed
+  obtain ⟨j, hj⟩ := hCoordEq26.elim_directed_family_closed
     (fun j : ℕ => {a | ∀ b : RatCharSpace n, r ^ j • b ∈ intLattice n → thetaChar Ω (a + withTensor b) = 0})
     (fun j => by
       simp only [Set.ofPred_forall]
       exact isClosed_iInter fun b => isClosed_iInter fun _ =>
-        isClosed_eq (height_bound_of_offdiag.comp (continuous_id.add continuous_const)) continuous_const)
+        isClosed_eq (hAux.comp (continuous_id.add continuous_const)) continuous_const)
     (Set.disjoint_left.2 fun a _ ha => h.thetaChar_ne_zero (by
-      have := Continuous.ext_on (dense_pow_torsion (n := n) hr) (height_bound_of_offdiag.comp (continuous_const_add a))
+      have := Continuous.ext_on (dense_pow_torsion (n := n) hr) (hAux.comp (continuous_const_add a))
         (continuous_const (y := 0)) (by
           rintro _ ⟨b, ⟨j, hb⟩, rfl⟩
           exact Set.mem_iInter.1 ha j b hb)
@@ -237,7 +237,7 @@ theorem exists_uniform_torsion_nonvanishing (h : CellAssignment Ω) {r : ℕ} (h
       simpa using congrFun this (x - a)))
     (directed_of_isDirected_le fun i j e a ha b hb => ha b (up e hb))
   refine ⟨j, fun a => ?_⟩
-  obtain ⟨x, hx, l, rfl⟩ := k2 a
+  obtain ⟨x, hx, l, rfl⟩ := hRemaining2 a
   by_contra! H
   refine Set.disjoint_left.1 hj hx fun b hb => ?_
   have := H b hb
@@ -255,30 +255,30 @@ theorem exists_defining_polys_level_theta (h : CellAssignment Ω) {m : ℕ} (hm 
       (VanishesOnScalings (ι.comp (algebraMap AlgebraicIntegers AbelianVarietyArithmetic.AlgNumbers)) S P ↔
         ∃ u ∈ Set.univ, ∀ j, ∃ c : ℂ, P j = c • thetaLevel m Ω u) := by
   obtain ⟨P, hP⟩ := h.exists_differential_equiv_rat
-  obtain ⟨K, k1_2, k2⟩ := exists_compact_fundamental_domain (n := n)
-  have hAnalytic2 : ∀ m, AnalyticOnNhd ℂ (thetaLevel m Ω) Set.univ := fun m =>
+  obtain ⟨K, hCoordEq26, hRemaining2⟩ := exists_compact_fundamental_domain (n := n)
+  have hThetaAnalytic : ∀ m, AnalyticOnNhd ℂ (thetaLevel m Ω) Set.univ := fun m =>
     analyticOnNhd_thetaLevel (Ω := fun _ => Ω) (z := fun z => z) isOpen_univ (fun _ _ => differentiableOn_const _)
       differentiableOn_id (fun _ _ => h) m
   have ne : ∀ m, Even m → m ≠ 0 → ∀ u, thetaLevel m Ω u ≠ 0 := fun m e e0 u => by
     obtain ⟨a, rfl⟩ := P.surjective u
     rw [hP, level_theta_eq_inv_ex_smul h]
     exact smul_ne_zero (inv_ne_zero (ex_ne_zero2 _)) (h.thetaTorsion_ne_zero e e0 a)
-  have normalize_permutation_endpoints : ∀ m, Even m → ∀ x l, ∃ c : ℂ, thetaLevel m Ω (P (x + localShiftPoint l)) = c • thetaLevel m Ω (P x) :=
+  have hThetaShift : ∀ m, Even m → ∀ x l, ∃ c : ℂ, thetaLevel m Ω (P (x + localShiftPoint l)) = c • thetaLevel m Ω (P x) :=
     fun m e x l => ⟨_, by rw [hP, level_theta_eq_inv_ex_smul h, h.thetaTorsion_add_lattice e, h.shifted_eq_exp_smul, smul_smul, smul_smul]⟩
   have cp : ∃ C, IsCompact C ∧ C ⊆ Set.univ ∧ ∀ u ∈ Set.univ, ∃ x ∈ C,
       (∀ _ : Unit, ∃ c : ℂ, thetaLevel m Ω u = c • thetaLevel m Ω x) ∧
         ∀ _ : Unit, ∃ c : ℂ, thetaLevel 2 Ω u = c • thetaLevel 2 Ω x :=
-    ⟨P '' K, k1_2.image P.continuous, Set.subset_univ _, fun u _ => by
+    ⟨P '' K, hCoordEq26.image P.continuous, Set.subset_univ _, fun u _ => by
       obtain ⟨a, rfl⟩ := P.surjective u
-      obtain ⟨x, hx, l, rfl⟩ := k2 a
-      exact ⟨_, ⟨x, hx, rfl⟩, fun _ => normalize_permutation_endpoints m hm x l, fun _ => normalize_permutation_endpoints 2 even_two x l⟩⟩
+      obtain ⟨x, hx, l, rfl⟩ := hRemaining2 a
+      exact ⟨_, ⟨x, hx, rfl⟩, fun _ => hThetaShift m hm x l, fun _ => hThetaShift 2 even_two x l⟩⟩
   obtain ⟨S, hS⟩ := MultiCone.exists_defining_polynomials_of_auxiliary (K := Unit) (J := Unit) (g := fun _ => thetaLevel 2 Ω)
-    (f := fun _ => thetaLevel m Ω) ⟨isOpen_univ, isPreconnected_univ, fun _ => hAnalytic2 2,
+    (f := fun _ => thetaLevel m Ω) ⟨isOpen_univ, isPreconnected_univ, fun _ => hThetaAnalytic 2,
       fun u _ _ => ne 2 even_two two_ne_zero u,
       cp.imp fun C k => ⟨k.1, k.2.1, fun u hu => (k.2.2 u hu).imp fun x hx => ⟨hx.1, hx.2.2⟩⟩,
-      fun u _ t k => (k ()).elim fun c hc => h.eq_zero_of_fderiv_levelTwo_proportional hc⟩ (fun _ => hAnalytic2 m)
+      fun u _ t k => (k ()).elim fun c hc => h.eq_zero_of_fderiv_levelTwo_proportional hc⟩ (fun _ => hThetaAnalytic m)
     (fun u _ _ => ne m hm m0 u) cp
-  exact VanishesOnScalings.curve_valuation_ratio_cases (fun _ => hAnalytic2 m) (fun u _ _ => ne m hm m0 u) hS ι
+  exact VanishesOnScalings.curve_valuation_ratio_cases (fun _ => hThetaAnalytic m) (fun u _ _ => ne m hm m0 u) hS ι
     (T := P '' (withTensor '' {b : RatCharSpace n | ∃ j, 2 ^ j • b ∈ intLattice n})) (Set.subset_univ _)
     (fun g hg z y _ => congrFun (Continuous.ext_on
       (P.surjective.denseRange.dense_image P.continuous (dense_pow_torsion le_rfl))
@@ -300,29 +300,29 @@ theorem theta_norm_ratio_bounded (h : CellAssignment Ω) {r : ℕ} (hr : 2 ≤ r
   obtain ⟨j, hj⟩ := exists_uniform_torsion_nonvanishing h hr
   obtain ⟨m, hm⟩ : ∃ m, m = 2 * r ^ (j + 1) := ⟨_, rfl⟩
   have m0 : m ≠ 0 := hm ▸ mul_ne_zero two_ne_zero (pow_ne_zero _ (by omega))
-  have hMeetEq : Even m := hm ▸ even_two_mul _
+  have hmEven : Even m := hm ▸ even_two_mul _
   have c0 : c ≠ 0 := by
     obtain ⟨b, -, hb⟩ := hj 0
     rw [zero_add, hθ] at hb
     exact left_ne_zero_of_mul hb
   have up : ∀ b : RatCharSpace n, r ^ (j + 1) • b ∈ intLattice n → m • b ∈ intLattice n := fun b hb => by
     rw [hm, mul_smul]; exact nsmul_mem hb _
-  have periodPoints2 : ∀ a : RatCharSpace n, ∃ (d : ℂ) (w : LayeredIndex n m → AbelianVarietyArithmetic.AlgNumbers), d ≠ 0 ∧ (∀ i, ‖e (w i)‖ = 1) ∧
+  have hDecomp : ∀ a : RatCharSpace n, ∃ (d : ℂ) (w : LayeredIndex n m → AbelianVarietyArithmetic.AlgNumbers), d ≠ 0 ∧ (∀ i, ‖e (w i)‖ = 1) ∧
       thetaLevel m Ω (remaining_condition Ω (withTensor a)) = d • fun i => ι (w i * θ (m • a + hpq2 i)) := fun a => by
-    choose w hWidthBound two_mul_dist_le_of_geodesics using fun i : LayeredIndex n m => exists_root_of_unity_norm_one ι e (hyPolar (hpq2 i) (m • a))
+    choose w hMem115 hNotMemRange using fun i : LayeredIndex n m => exists_root_of_unity_norm_one ι e (hyPolar (hpq2 i) (m • a))
     refine ⟨_, w, mul_ne_zero (inv_ne_zero (ex_ne_zero2
-      (m ^ 2 * (hcLe2 (withTensor a).1 ⬝ᵥ remaining_condition Ω (withTensor a))))) c0, two_mul_dist_le_of_geodesics, ?_⟩
+      (m ^ 2 * (hcLe2 (withTensor a).1 ⬝ᵥ remaining_condition Ω (withTensor a))))) c0, hNotMemRange, ?_⟩
     rw [level_theta_eq_inv_ex_smul h, mul_smul]
     congr 1
     funext i
     simp only [Transcendence.K.mul_vec_eq_of_cm_fixed_torsion, translateWitt, Pi.smul_apply, smul_eq_mul]
-    rw [← to_real_nsmul, ← to_real_torsion_rep, ← to_real_add2, hθ, sym_to_real, map_mul, hWidthBound]
+    rw [← to_real_nsmul, ← to_real_torsion_rep, ← to_real_add2, hθ, sym_to_real, map_mul, hMem115]
     simp only [Complex.ofReal_one, one_mul, Complex.ofReal_ratCast]
     ring
-  obtain ⟨S, hS⟩ := exists_defining_polys_level_theta h hMeetEq m0 ι fun a => by
-    obtain ⟨d, w, -, -, k⟩ := periodPoints2 a
+  obtain ⟨S, hS⟩ := exists_defining_polys_level_theta h hmEven m0 ι fun a => by
+    obtain ⟨d, w, -, -, k⟩ := hDecomp a
     exact ⟨d, _, k⟩
-  have hMemSet : ∀ x : (Σ _ : Unit, LayeredIndex n m) → AbelianVarietyArithmetic.AlgNumbers, (∀ c : AbelianVarietyArithmetic.AlgNumbers, ∀ p ∈ S,
+  have hRelations : ∀ x : (Σ _ : Unit, LayeredIndex n m) → AbelianVarietyArithmetic.AlgNumbers, (∀ c : AbelianVarietyArithmetic.AlgNumbers, ∀ p ∈ S,
       eval₂ (algebraMap AlgebraicIntegers AbelianVarietyArithmetic.AlgNumbers) (fun i => c * x i) p = 0) ↔
       VanishesOnScalings (ι.comp (algebraMap AlgebraicIntegers AbelianVarietyArithmetic.AlgNumbers)) S fun u i => ι (x ⟨u, i⟩) := vanish_alg_iff_vanish_complex ι S
   have nz : ∀ x : (Σ _ : Unit, LayeredIndex n m) → AbelianVarietyArithmetic.AlgNumbers, x ≠ 0 →
@@ -330,36 +330,36 @@ theorem theta_norm_ratio_bounded (h : CellAssignment Ω) {r : ℕ} (hr : 2 ≤ r
     x0 (funext fun i => (map_eq_zero ι).1 (congrFun k i.2))
   obtain ⟨C, hC⟩ := exists_proj_coord_norm_bound e (algebraMap AlgebraicIntegers AbelianVarietyArithmetic.AlgNumbers) S (fun i => r ^ j • hpq2 i.2 ∈ intLattice n)
     fun x hx hIndexJ => by_contra fun x0 => by
-      obtain ⟨u, -, k⟩ := (hS _ (nz x x0)).1 ((hMemSet x).1 hx)
+      obtain ⟨u, -, k⟩ := (hS _ (nz x x0)).1 ((hRelations x).1 hx)
       obtain ⟨d, hd⟩ := k ()
       obtain ⟨P, hP⟩ := h.exists_differential_equiv_rat
       obtain ⟨a, rfl⟩ := P.surjective u
-      obtain ⟨b, b1, b2⟩ := hj ((m : ℝ) • a)
-      obtain ⟨i, l, rfl⟩ := exists_torsion_rep_add_int m0 (up b (by rw [pow_succ', mul_smul]; exact nsmul_mem b1 _))
-      rw [to_real_add2, to_real_of_int_pair, to_real_torsion_rep, ← add_assoc, theta_add_int_lattice h] at b2
-      rw [smul_add] at b1
-      have k1_2 := congrFun hd i
-      rw [hIndexJ ⟨(), i⟩ ((add_mem_cancel_right (nsmul_mem (mem_int_lattice_iff2.2 ⟨l, rfl⟩) _)).1 b1), map_zero, hP,
-        level_theta_eq_inv_ex_smul h] at k1_2
+      obtain ⟨b, hbMem, hTagCapacity⟩ := hj ((m : ℝ) • a)
+      obtain ⟨i, l, rfl⟩ := exists_torsion_rep_add_int m0 (up b (by rw [pow_succ', mul_smul]; exact nsmul_mem hbMem _))
+      rw [to_real_add2, to_real_of_int_pair, to_real_torsion_rep, ← add_assoc, theta_add_int_lattice h] at hTagCapacity
+      rw [smul_add] at hbMem
+      have hCoordEq26 := congrFun hd i
+      rw [hIndexJ ⟨(), i⟩ ((add_mem_cancel_right (nsmul_mem (mem_int_lattice_iff2.2 ⟨l, rfl⟩) _)).1 hbMem), map_zero, hP,
+        level_theta_eq_inv_ex_smul h] at hCoordEq26
       simp only [Pi.smul_apply, smul_eq_mul, Transcendence.K.mul_vec_eq_of_cm_fixed_torsion, translateWitt, zero_eq_mul, mul_eq_zero, inv_eq_zero,
-        ex_ne_zero2, right_ne_zero_of_mul b2, or_false] at k1_2
-      exact nz x x0 () (by rw [hd, k1_2, zero_smul])
+        ex_ne_zero2, right_ne_zero_of_mul hTagCapacity, or_false] at hCoordEq26
+      exact nz x x0 () (by rw [hd, hCoordEq26, zero_smul])
   refine ⟨j, C, fun a b hb => ?_⟩
   obtain ⟨i, l, rfl⟩ := exists_torsion_rep_add_int m0 (up b hb)
-  obtain ⟨d, w, d0, hWidthBound, k⟩ := periodPoints2 ((m : ℚ)⁻¹ • a)
+  obtain ⟨d, w, d0, hMem115, k⟩ := hDecomp ((m : ℚ)⁻¹ • a)
   rw [← Nat.cast_smul_eq_nsmul ℚ m, smul_inv_smul₀ (Nat.cast_ne_zero.2 m0)] at k
   have x0 : (fun i : Σ _ : Unit, LayeredIndex n m => w i.2 * θ (a + hpq2 i.2)) ≠ 0 := fun z => by
-    have k1_2 := h.thetaTorsion_ne_zero hMeetEq m0 (withTensor ((m : ℚ)⁻¹ • a))
-    rw [h.shifted_eq_exp_smul, k] at k1_2
-    refine k1_2 (funext fun i => ?_)
+    have hCoordEq26 := h.thetaTorsion_ne_zero hmEven m0 (withTensor ((m : ℚ)⁻¹ • a))
+    rw [h.shifted_eq_exp_smul, k] at hCoordEq26
+    refine hCoordEq26 (funext fun i => ?_)
     have : w i * θ (a + hpq2 i) = 0 := congrFun z ⟨(), i⟩
     simp only [Pi.smul_apply, this, map_zero, smul_zero, Pi.zero_apply]
   have x1 := (hS _ (nz _ x0)).2 ⟨remaining_condition Ω (withTensor ((m : ℚ)⁻¹ • a)), trivial, fun _ =>
     ⟨d⁻¹, by rw [k, inv_smul_smul₀ d0]⟩⟩
   obtain ⟨i', h1, h2, h3⟩ := hC (fun i : Σ _ : Unit, LayeredIndex n m => w i.2 * θ (a + hpq2 i.2))
-    ((hMemSet _).2 x1) x0 ⟨(), i⟩
+    ((hRelations _).2 x1) x0 ⟨(), i⟩
   refine ⟨hpq2 i'.2, h1, (map_ne_zero e).2 (right_ne_zero_of_mul h2), ?_⟩
-  simp only [map_mul, norm_mul, hWidthBound, one_mul] at h3
+  simp only [map_mul, norm_mul, hMem115, one_mul] at h3
   obtain ⟨v, v1, v2⟩ := exists_root_of_unity_norm_one ι e ((l.1 ⬝ᵥ l.2 : ℤ) - hyPolar (ofIntPair l) (a + hpq2 i))
   have : θ (a + (hpq2 i + ofIntPair l)) = v * θ (a + hpq2 i) := ι.injective (mul_left_cancel₀ c0 (by
     rw [← hθ, ← add_assoc, to_real_add2, to_real_of_int_pair, theta_add_int_lattice h, hθ, map_mul, v1, ← to_real_of_int_pair, sym_to_real]
@@ -367,4 +367,4 @@ theorem theta_norm_ratio_bounded (h : CellAssignment Ω) {r : ℕ} (hr : 2 ≤ r
     ring))
   simpa only [this, map_mul, norm_mul, v2, one_mul] using h3
 
-end flagWeightsSatisfy
+end Torsion5

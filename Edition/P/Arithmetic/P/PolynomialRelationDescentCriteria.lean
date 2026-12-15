@@ -20,7 +20,8 @@ def SpecializedRelationDescent (G : ℕ → ℕ) : Prop := ∀ (g : ℕ) (σ F :
   (c : S.γ → F) (t : σ → F), Fintype.card σ ≤ g → S.Size2 g → S.FieldInequalityAt c t →
   ∀ H : MvPolynomial (S.U ⊕ S.T) ℤ, Bounded2 g H → aeval (S.linear_combination_not_torsion c t) H = 0 →
     aeval (Sum.elim (fun j : S.U => C (c j)) X) H ≠ (0 : MvPolynomial S.T F) →
-    ∃ (S' : SumProductState σ) (c' : S'.γ → F), S'.Size2 (G g) ∧ S'.FieldInequalityAt c' t ∧ (∀ j', ∃ j, c' j' = c j) ∧ S'.T.card < S.T.card
+    ∃ (S' : SumProductState σ) (c' : S'.γ → F), S'.Size2 (G g) ∧ S'.FieldInequalityAt c' t ∧ (∀ j', ∃ j, c' j' =
+        c j) ∧ S'.T.card < S.T.card
 
 def ParameterRelationDescent (G : ℕ → ℕ) : Prop := ∀ (g : ℕ) (σ F : Type) [Fintype σ] [Field F] [NumberField F] (S : SumProductState σ)
   (c : S.γ → F) (t : σ → F), Fintype.card σ ≤ g → S.Size2 g → S.FieldInequalityAt c t →
@@ -30,10 +31,12 @@ def ParameterRelationDescent (G : ℕ → ℕ) : Prop := ∀ (g : ℕ) (σ F : T
 
 def HeightRelationDescent (G : ℕ → ℕ) : Prop := ∀ (g : ℕ) (σ F : Type) [Fintype σ] [Field F] [NumberField F] (S : SumProductState σ)
   (c : S.γ → F) (t : σ → F), Fintype.card σ ≤ g → S.Size2 g → S.FieldInequalityAt c t →
-  ∀ r : ℝ, (HasBoundedRelation g r fun i : S.T => t i) → ∃ (S' : SumProductState σ) (c' : S'.γ → F), S'.Size2 (G g) ∧ S'.FieldInequalityAt c' t ∧
+  ∀ r : ℝ, (HasBoundedRelation g r fun i : S.T => t i) → ∃ (S' : SumProductState σ) (c' : S'.γ → F), S'.Size2 (G g) ∧
+      S'.FieldInequalityAt c' t ∧
     (∀ j', (∃ j, c' j' = c j) ∨ ht (c' j') ≤ r) ∧ S'.T.card < S.T.card
 
-def SpecializedRelationDescentOfCut : Prop := QuantitativeMatrixDescent.CutOutInWeight2 → ∀ G G', Lift G G' → SpecializedRelationDescent G'
+def SpecializedRelationDescentOfCut : Prop := QuantitativeMatrixDescent.CutOutInWeight2 → ∀ G G', Lift G G' →
+    SpecializedRelationDescent G'
 def ParameterRelationDescentOfCut : Prop := QuantitativeMatrixDescent.CutOutInWeight2 → ∀ G G', Lift G G' → ParameterRelationDescent G'
 def HeightRelationDescentOfCut : Prop := QuantitativeMatrixDescent.CutOutInWeight2 → ∀ G G', Lift G G' → HeightRelationDescent G'
 

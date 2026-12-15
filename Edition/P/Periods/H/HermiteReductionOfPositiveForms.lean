@@ -33,10 +33,10 @@ theorem nonempty_lift_int {Y : Matrix (Fin (g + 1)) (Fin (g + 1)) ℝ} (h : Y.Is
       schurComplement2 (unimodularConj U Y) = unimodularConj W (schurComplement2 Y) := by
   set c : Fin g → ℝ := fun j => ∑ k, Y 0 k.succ * (W : Matrix (Fin g) (Fin g) ℤ) k j with hc
   set r : Fin g → ℤ := fun j => -round (c j / Y 0 0) with hr
-  have hDetAux4 : IsUnit (borderMatrix r (W : Matrix (Fin g) (Fin g) ℤ)) := by
+  have hWIsUnit : IsUnit (borderMatrix r (W : Matrix (Fin g) (Fin g) ℤ)) := by
     rw [isUnit_iff_isUnit_det, det_borderMatrix, ← isUnit_iff_isUnit_det]
     exact W.isUnit
-  obtain ⟨U, hU⟩ := hDetAux4
+  obtain ⟨U, hU⟩ := hWIsUnit
   have hs : ∀ k : Fin g, Y k.succ 0 = Y 0 k.succ := fun k => h.apply _ _
   have e0 : unimodularConj U Y 0 0 = Y 0 0 := by
     simp [unimodularConj_apply, hU, borderMatrix, Fin.sum_univ_succ]
@@ -60,12 +60,12 @@ theorem nonempty_lift_int {Y : Matrix (Fin (g + 1)) (Fin (g + 1)) ℝ} (h : Y.Is
     rw [e1, this, abs_mul, abs_of_pos h0, div_eq_mul_one_div (Y 0 0) 2]
     exact mul_le_mul_of_nonneg_left (abs_sub_round _) h0.le
   · ext i j
-    have e3 : unimodularConj W (schurComplement2 Y) i j = ∑ a, ∑ b, (W : Matrix (Fin g) (Fin g) ℤ) a i * Y a.succ b.succ *
+    have hEntrySum : unimodularConj W (schurComplement2 Y) i j = ∑ a, ∑ b, (W : Matrix (Fin g) (Fin g) ℤ) a i * Y a.succ b.succ *
         (W : Matrix (Fin g) (Fin g) ℤ) b j - c i * c j / Y 0 0 := by
       simp only [unimodularConj_apply, schurComplement2, of_apply, hc, Finset.sum_mul_sum, Finset.sum_div,
         ← Finset.sum_sub_distrib]
       exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
-    rw [e3, schurComplement2, of_apply, e0, e1, e1, e2]
+    rw [hEntrySum, schurComplement2, of_apply, e0, e1, e1, e2]
     field_simp
     ring
 

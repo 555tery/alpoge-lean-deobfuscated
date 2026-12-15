@@ -9,7 +9,7 @@ public import P.Arithmetic.F.FilteredChartTreeStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.FrobeniusProjectiveFiltration.FilteredChartTree
+namespace ArithmeticCore.FrobeniusProjectiveFiltration.Difference
 
 private lemma sum_add_single2 {σ : Type} [Fintype σ] [DecidableEq σ] (β : σ → ℕ) (c : σ)
     (i : ℕ) : ∑ d, (β + Pi.single c i : σ → ℕ) d = ∑ d, β d + i := by
@@ -50,4 +50,4 @@ theorem filtration_bound_of_recurrence : filteredRecurrenceBound := by
   have : c₀ * (∑ d, β' d + i + 1) ≤ c₀ * m := Nat.mul_le_mul_left _ (by omega)
   nlinarith
 
-end ArithmeticCore.FrobeniusProjectiveFiltration.FilteredChartTree
+end ArithmeticCore.FrobeniusProjectiveFiltration.Difference

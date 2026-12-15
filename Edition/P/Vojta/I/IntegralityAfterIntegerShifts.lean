@@ -49,17 +49,17 @@ private lemma aeval_linear_degree_and_top_coeff {k A ι : Type} [CommRing k] [Co
     rw [map_sum]
     refine Finset.sum_congr rfl fun s _ => ?_
     rw [aeval_monomial, Finsupp.prod_fintype _ _ (fun _ => pow_zero _), Polynomial.algebraMap_apply]
-  have hdeg : ∀ s ∈ f.support, s.degree ≤ d := fun s hs => (le_totalDegree hs).trans hf
+  have hDegLe66 : ∀ s ∈ f.support, s.degree ≤ d := fun s hs => (le_totalDegree hs).trans hf
   refine ⟨?_, ?_⟩
   · rw [hsum]
     refine Polynomial.natDegree_sum_le_of_forall_le _ _ fun s hs => ?_
-    exact (Polynomial.natDegree_C_mul_le _ _).trans ((hMon s).1.trans (hdeg s hs))
+    exact (Polynomial.natDegree_C_mul_le _ _).trans ((hMon s).1.trans (hDegLe66 s hs))
   · rw [hsum, Polynomial.finsetSum_coeff, homogeneousComponent_apply, map_sum, map_sum, Finset.sum_filter]
     refine Finset.sum_congr rfl fun s hs => ?_
     rw [Polynomial.coeff_C_mul, eval_monomial, Finsupp.prod_fintype _ _ (fun _ => pow_zero _)]
     split_ifs with h
     · rw [← h, (hMon s).2, map_mul]
-    · rw [Polynomial.coeff_eq_zero_of_natDegree_lt ((hMon s).1.trans_lt (lt_of_le_of_ne (hdeg s hs) h)),
+    · rw [Polynomial.coeff_eq_zero_of_natDegree_lt ((hMon s).1.trans_lt (lt_of_le_of_ne (hDegLe66 s hs) h)),
         mul_zero]
 
 private lemma homogeneous_component_total_degree_ne_zero {k ι : Type} [CommRing k] {P : MvPolynomial ι k}
@@ -67,9 +67,9 @@ private lemma homogeneous_component_total_degree_ne_zero {k ι : Type} [CommRing
   classical
   obtain ⟨s, hs, hs2⟩ := Finset.exists_mem_eq_sup P.support (support_nonempty.mpr hP) fun s => s.sum fun _ e => e
   intro h
-  have hdeg : s.degree = P.totalDegree := hs2.symm
+  have hDegLe66 : s.degree = P.totalDegree := hs2.symm
   have hc := congrArg (fun p => p.coeff s) h
-  exact mem_support_iff.mp hs (by simpa [coeff_homogeneousComponent, hdeg] using hc)
+  exact mem_support_iff.mp hs (by simpa [coeff_homogeneousComponent, hDegLe66] using hc)
 
 private lemma eval_smul_of_is_homogeneous6 {k ι : Type} [CommRing k] [Fintype ι] {T : MvPolynomial ι k} {d : ℕ}
     (hT : T.IsHomogeneous d) (c : k) (x : ι → k) : eval (c • x) T = c ^ d * eval x T := by
@@ -123,13 +123,13 @@ private lemma dehomogenize_ne_zero3 {k σ : Type} [Field k] [Infinite k] [Fintyp
   · exact h0 hX
 
 theorem shift_integrality_holds : shiftIntegralityImplication := by
-  intro hInitialBound k K σ _ _ _ _ _ t z P D hP hdeg hRoot5
+  intro hInitialBound k K σ _ _ _ _ _ t z P D hP hDegLe66 hRoot5
   classical
   have : Infinite k := Infinite.of_injective Nat.cast Nat.cast_injective
   have hT : (homogeneousComponent P.totalDegree P).IsHomogeneous P.totalDegree :=
     homogeneousComponent_isHomogeneous _ _
   obtain ⟨n, hn, hNonzero⟩ := hInitialBound k σ _ D (dehomogenize_ne_zero3 hT (homogeneous_component_total_degree_ne_zero hP))
-    ((totalDegree_dehomogenize_le2 _).trans (hT.totalDegree_le.trans hdeg))
+    ((totalDegree_dehomogenize_le2 _).trans (hT.totalDegree_le.trans hDegLe66))
   rw [eval_dehomogenize3] at hNonzero
   refine ⟨n, hn, ?_⟩
   set A := Algebra.adjoin k (Set.range fun i => z i - (n i : K) * t)

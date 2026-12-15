@@ -7,7 +7,7 @@ import P.NumberFields.E.ExplicitHeightReductionStatements
 import P.Vojta.S.SpecialisedPolynomialHeightBounds
 
 noncomputable section
-namespace ArithmeticCore.NumberFields.PeriodBounds.ExplicitInequalities2
+namespace ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2
 open StatementData NumberField Height MvPolynomial Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.importedCharts
 open ArithmeticCore.V.Vojta.ExplicitBoundsAndTwoVarietyInputs.SpecialisedPolynomialHeightBound
 open Fintype (card)
@@ -16,7 +16,7 @@ namespace DualPeriodHeightOfChartBounds
 
 theorem height_ratio_combination_bound {m k g g₁ R : ℕ} {hp hf H S FS d E T : ℝ} (hd : 1 ≤ d) (hH : 0 ≤ H) (hR : 0 < R)
     (hpf : hp ≤ hf) (hsum : hf ≤ k * H + FS + m * S + (m + 2) * d * Real.log R)
-    (hFAux : FS ≤ m * ((1 / (g₁ + 1) : ℝ) * H + d * E)) (hm : m * (g + 1) ≤ g₁ + 1)
+    (hFSBound : FS ≤ m * ((1 / (g₁ + 1) : ℝ) * H + d * E)) (hm : m * (g + 1) ≤ g₁ + 1)
     (hT : m * E + (m + 2) * R ≤ T) :
     hp / d ≤ m * (S / d) + (k + 1 / (g + 1) : ℝ) * (H / d) + T := by
   have hdPos : 0 < d := by linarith
@@ -71,7 +71,7 @@ theorem lift_dominates_double_iterate {G G' : ℕ → ℕ} (hL : Lift G G') {g m
   rw [Nat.two_mul]
   exact h5.trans ((growth_iterate_mono_index7 hG (by norm_num : 5 ≤ 99) g).trans (hL.2 g))
 
-theorem log_height_aeval_le2 (hT : heightRecursionProperties) (hCount4 : TruncatedCountProperties) {B g : ℕ} {P : Pair} {m k N : ℕ}
+theorem log_height_aeval_le2 (hT : heightRecursionProperties) (hLifting : TruncatedCountProperties) {B g : ℕ} {P : Pair} {m k N : ℕ}
     {f : Fin N → P.K} {p : Fin N → MvPolynomial (Fin (P.M + 1)) ℤ} {q : P.K} (hf : f = 0)
     (hpq : ∀ i, q * f i = aeval P.x (p i)) (F : Type) [Field F] [NumberField F] (y : Fin (P.M + 1) → F)
     (hy : Specialises2 P.x y) :
@@ -81,7 +81,7 @@ theorem log_height_aeval_le2 (hT : heightRecursionProperties) (hCount4 : Truncat
     funext i
     exact hy _ (by rw [← hpq i, hf, Pi.zero_apply, mul_zero])
   rw [hEvalZero, logHeight_zero, zero_div]
-  have := (hCount4 P F y).2.1
+  have := (hLifting P F y).2.1
   have := logHeight_nonneg y
   have : (0 : ℝ) ≤ parameterBound4 B F := (Nat.cast_nonneg B).trans ((hT F).2.2.1 B)
   positivity
@@ -91,11 +91,11 @@ end DualPeriodHeightOfChartBounds
 open DualPeriodHeightOfChartBounds in
 theorem specialised_height_of_frame_bounds : DualPeriodHeightOfChartBounds := by
   classical
-  intro hT hSumAux hCount4 G G' hL hEstimates hAssume hPeriod4 hFrames g P T m k N f 𝒞 p q hDual3 hBControl hCB _ hpq F _ _ y hy
+  intro hT hSumAux hLifting G G' hL hEstimates hAssume hPeriod4 hFrames g P T m k N f 𝒞 p q hDual3 hBControl hCB _ hpq F _ _ y hy
   have hG := hL.1
   obtain ⟨hb1, hb2, -, hProductEstimate⟩ := lift_growth_and_weighted_sum_bounds hL g
   by_cases hf : f = 0
-  · exact Or.inr (log_height_aeval_le2 hT hCount4 hf hpq F y hy)
+  · exact Or.inr (log_height_aeval_le2 hT hLifting hf hpq F y hy)
   obtain ⟨n, R, u, mappedFamily, hnR, hMappedProp, hMappedBound, hR, hu, hBound, hSpec⟩ := hPeriod4 g P T m k N f 𝒞 hf hBControl hDual3 hCB
   have hg₁ : g ≤ G g := (Nat.le_add_right g 2).trans (add_two_le_growth hG g)
   obtain ⟨secondFamily, hSecondProp, hSecondSpec⟩ := hFrames (G g) P T (Fin n) u (pair_bounded_mono hg₁ hBControl) hDual3
@@ -113,7 +113,7 @@ theorem specialised_height_of_frame_bounds : DualPeriodHeightOfChartBounds := by
     rcases Finset.mem_union.mp ha with ha | ha
     · exact alg_of_size_mono2 (by omega) (hMappedProp.2 a ha)
     · exact alg_of_size_mono2 (by omega) (hSecondProp.2 a ha)
-  obtain ⟨h, hSizeBound, formHeight, hHSpec⟩ := hAssume E _ (Fin (P.M + 1)) P.x (mappedFamily ∪ secondFamily) hEmbed P.adjoin_eq_top hUnionCtrl
+  obtain ⟨h, hSizeBound, formHeight, hHSpec⟩ := hAssume E _ (Fin (P.M + 1)) P.x (mappedFamily ∪ secondFamily) hEmbed P.auxProof hUnionCtrl
   by_cases hyh : aeval y h = 0
   · obtain ⟨H, hHNonneg, hEntropyB, hEstimate⟩ := hEstimates.2.2.2.2.2.2.2.2.1 E (G (G g + G (G g))) (Fin (P.M + 1)) P.x T h rfl
       (fun l => alg_of_size_mono2 ((hg₁.trans hGLeGG).trans ((Nat.le_add_left _ _).trans
@@ -121,7 +121,7 @@ theorem specialised_height_of_frame_bounds : DualPeriodHeightOfChartBounds := by
     exact Or.inl ⟨H, hHNonneg, bounded_mono117 hb2 hEntropyB, hEstimate F y hy hyh⟩
   obtain ⟨z, hzMem, hzx⟩ := hHSpec F y hy hyh
   have hzEval : (fun b => z.val (P.x b)) = y := funext fun b => (hzx b).2
-  rcases hSecondSpec F z (fun a ha => hzMem a (Finset.mem_union_right _ ha)) with hE | hFAux
+  rcases hSecondSpec F z (fun a ha => hzMem a (Finset.mem_union_right _ ha)) with hE | hFSBound
   · refine Or.inl (exceptional_mono hb1 ?_)
     convert hE using 1
     funext i
@@ -134,7 +134,7 @@ theorem specialised_height_of_frame_bounds : DualPeriodHeightOfChartBounds := by
     have := hy (X 0 - 1) (by simp [P.x_zero])
     simp [h0] at this
   have hS := hSumAux F (Fin n) (Fin P.n) (Fin N) (Fin (P.M + 1)) m k R _ y _ _ _ archChart hLoc hR hfz hy0 hJ hzProp
-    ((hCount4 P F y).2.2 hzSpec) hBAux
+    ((hLifting P F y).2.2 hzSpec) hBAux
   have hmem : ∀ i, f i ∈ z.A := fun i => hzMem _ (Finset.mem_union_left _ (hMappedBound i))
   have hxA : ∀ b, P.x b ∈ z.A := fun b => (hzx b).1
   have hpf : logHeight (fun i => aeval y (p i)) ≤ logHeight (fun i => z.val (f i)) := by
@@ -148,12 +148,12 @@ theorem specialised_height_of_frame_bounds : DualPeriodHeightOfChartBounds := by
     rw [← hi.2, ← hj.2, ← mem_and_val_mul z hi.1 (hmem j), ← mem_and_val_mul z hj.1 (hmem i), hK]
   have hSumChart : ∑ l : Fin m, placeLogSum (fun a => z.val (P.logJacobian2 (u a))) (fun a i => z.val (u a i)) (archChart l)
       (hLoc l) ≤ m * ((1 / (G g + 1) : ℝ) * logHeight y + finrank ℚ F * parameterBound4 (G (G g)) F) := by
-    have := Finset.sum_le_card_nsmul (Finset.univ : Finset (Fin m)) _ _ fun l _ => hFAux (archChart l) (hLoc l)
+    have := Finset.sum_le_card_nsmul (Finset.univ : Finset (Fin m)) _ _ fun l _ => hFSBound (archChart l) (hLoc l)
     rw [Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, hzEval] at this
     exact_mod_cast this
   have hProductBound3 : m ≤ g := by have := hCB.1; omega
-  rw [(hCount4 P F y).1]
+  rw [(hLifting P F y).1]
   exact height_ratio_combination_bound (by exact_mod_cast Module.finrank_pos) (logHeight_nonneg y) hR hpf hS hSumChart
     (by exact_mod_cast hProductEstimate m hProductBound3) (mul_height_recursion_add_le hT F (lift_dominates_double_iterate hL hProductBound3 (by omega)))
 
-end ArithmeticCore.NumberFields.PeriodBounds.ExplicitInequalities2
+end ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2

@@ -21,7 +21,7 @@ structure ExtendedFieldInputs : Prop extends FieldArithmeticInputs where
 structure CurveArithmeticPrerequisites : Prop extends ExtendedFieldInputs where
   hExtension12 : SeparatingDifferentialBasis
   hNormalize4 : DedekindOverringProperties
-  homogeneousComponent_eval_eq_zero2 : ApproximationConditions
+  scaled3 : ApproximationConditions
   hGeneratorData2 : IntegralClosureChartProperties
   hLocalData9 : FieldProperties
   independent' : PairChoiceIndependence
@@ -88,7 +88,7 @@ structure CurveArithmeticPrerequisites : Prop extends ExtendedFieldInputs where
   hChartReduction : SmoothModelRelativeDimensionOne
   hKernelInput : CurveValuationProperties
   hScalarAux2 : AlgebraicFunctionsAreConstant
-  finiteness_step_of_nonempty_scheme : PointsEquivPlaces
+  hSections7 : PointsEquivPlaces
   hKernelAux2 : SubalgebrasOfAffinePairCover
   exists_embedding_extension : ExtensionProperty
   hEquivInput : Birational2
@@ -100,7 +100,7 @@ structure CurveArithmeticPrerequisites : Prop extends ExtendedFieldInputs where
   hGlobalBound : ModelGeometricallyIntegral
   hGroupInput : SmoothCurveOfIntegralClosureModel
   hEquivAux4 : FiniteModelRepresentatives
-  words' : CMFieldProperties2
+  words' : CurveFunctionFieldComparison
   hSectionAux3 : LocalExpansionsExist
   hModelInput6 : CurveFromFunctionField
   hComparisonInput5 : GenusComparison
@@ -111,13 +111,13 @@ theorem AuxiliaryParameterEstimates.before (s : AuxiliaryParameterEstimates) (f 
   have e := f.toFieldArithmeticInputs
   have hExtension12 := s.setup5 e
   have hNormalize4 := s.normalize3
-  have homogeneousComponent_eval_eq_zero2 := s.reduction4 hNormalize4
+  have scaled3 := s.reduction4 hNormalize4
   have hGeneratorData2 := s.lifting e hExtension12 hNormalize4
   have hLocalData9 := s.descent3 hGeneratorData2 hNormalize4
-  have independent' := s.transfer10 hNormalize4 homogeneousComponent_eval_eq_zero2 hLocalData9
+  have independent' := s.transfer10 hNormalize4 scaled3 hLocalData9
   have hGeneratorAux2 := s.comparison7 e hExtension12 hGeneratorData2 hLocalData9
   have hExtensionAuxiliary := s.specialisation e hExtension12 hGeneratorData2
-  have generator' := s.monicRelation2 e hExtension12 hGeneratorData2 hNormalize4 homogeneousComponent_eval_eq_zero2 hLocalData9
+  have generator' := s.monicRelation2 e hExtension12 hGeneratorData2 hNormalize4 scaled3 hLocalData9
   have hIntegralityAux := s.relationBound hExtension12 hLocalData9
   have hIntegrality := s.integrality2 e hExtension12 hGeneratorData2 hNormalize4 generator' hIntegralityAux
   have hArithmeticData2 := s.conjugates hExtension12 hGeneratorData2 independent' hGeneratorAux2 hExtensionAuxiliary hIntegrality
@@ -126,7 +126,7 @@ theorem AuxiliaryParameterEstimates.before (s : AuxiliaryParameterEstimates) (f 
   have hSecondCompanion2 := s.secondCompanion hExtension12 hCompanion4
   have hHeightBound33 := s.heightBound8 e hGeneratorData2 hArithmeticData2 hHeightAux18 hSecondCompanion2
   have hFieldAux14 := s.rootBound
-  have hDiscriminant2 := s.discriminant2 hGeneratorData2 hNormalize4 homogeneousComponent_eval_eq_zero2 hLocalData9 hGeneratorAux2
+  have hDiscriminant2 := s.discriminant2 hGeneratorData2 hNormalize4 scaled3 hLocalData9 hGeneratorAux2
   have hNormAux7 := s.resultant2 hLocalData9
   have hNormBound27 := s.normBound4 e hExtension12 hGeneratorData2 hLocalData9 hDiscriminant2 hNormAux7
   have hDegreeAux13 := s.traceBound e hExtension12 hGeneratorData2
@@ -149,7 +149,7 @@ theorem AuxiliaryParameterEstimates.before (s : AuxiliaryParameterEstimates) (f 
   have hBaseInput9 := s.baseInput5 hNormalize4 hExtrapolationInput hEstimates3 hGenerated11 hFiniteness2 hConclusion8
   have hFiniteAux3 := s.fieldInput hFiniteness2
   have hCurveInput4 := s.curveInput hGeneratorData2 hLocalData9 hEstimates3 hFiniteness2
-  have match' := s.modelInput hGeneratorData2 hLocalData9 hNormalize4 homogeneousComponent_eval_eq_zero2 hGenerated11
+  have match' := s.modelInput hGeneratorData2 hLocalData9 hNormalize4 scaled3 hGenerated11
   have hCurveMatch := s.coordinateInput2 hGeneratorData2 hNormalize4 hEstimates3 hFiniteAux3 hCurveInput4 match'
   have hGenerationAux := s.divisorInput hExtension12 hGeneratorData2 hNonvanishingBound hGenerate match' hCurveMatch
   have hDegreeTheory := s.degreeInput2 hExtension12 hGeneratorData2 hLocalData9 hFiniteness2 hEstimates3 hGenerationAux
@@ -179,7 +179,7 @@ theorem AuxiliaryParameterEstimates.before (s : AuxiliaryParameterEstimates) (f 
   have hChartReduction := s.chartReduction hChartInput2
   have hKernelInput := s.kernelInput hNormalize4 hExtrapolation hExtrapolationInput exists_specialization_subalgebra sections' hAtlasInput2
   have hScalarAux2 := s.penultimateReduction
-  have finiteness_step_of_nonempty_scheme := s.kernelReduction hKernelInput
+  have hSections7 := s.kernelReduction hKernelInput
   have hKernelAux2 := s.mapReduction hNormalize4 hLocalData9 sections' hKernelInput
   have exists_embedding_extension := s.birationalInput hKernelInput
   have hEquivInput := s.birationalWitness exists_embedding_extension
@@ -191,21 +191,21 @@ theorem AuxiliaryParameterEstimates.before (s : AuxiliaryParameterEstimates) (f 
   have hGlobalBound := s.globalBound hCompanion4
   have hGroupInput := s.groupInput e hExtension12 hGeneratorData2 hHeightAux18 hGlobalInput4 hGlobalBound
   have hEquivAux4 := s.semiabelianInput hEquivInput
-  have words' := s.semiabelianBasicExamples hArithmeticData2 hKernelInput hScalarAux2 finiteness_step_of_nonempty_scheme
-  have hSectionAux3 := s.exampleInput hLocalData9 hDegreeBound18 sections' hKernelInput finiteness_step_of_nonempty_scheme
+  have words' := s.semiabelianBasicExamples hArithmeticData2 hKernelInput hScalarAux2 hSections7
+  have hSectionAux3 := s.exampleInput hLocalData9 hDegreeBound18 sections' hKernelInput hSections7
   have hModelInput6 := s.structureInput2 hGlobalMatrixApproximationBound hGroupInput
   have hComparisonInput5 := s.comparisonInput6 hArithmeticData2 hKernelAux2 hEquivInput hGlobalMatrixApproximationBound hGroupInput words'
   have hLocalModel6 := s.finalReduction hSubspaceInput hArithmeticAux2 hAtlasExistenceReduction hChartInput2 hChartReduction hEquivInput hGlobalMatrixApproximationBound
     hGlobalInput4 hLocalBound19 hGroupInput words'
   have hModelAux7 := s.conclusion6 hArithmeticData2 hCoefficients words' hSectionAux3 hModelInput6 hLocalModel6 hFieldInput4
-  ⟨f, hExtension12, hNormalize4, homogeneousComponent_eval_eq_zero2, hGeneratorData2, hLocalData9, independent', hGeneratorAux2, hExtensionAuxiliary, generator', hIntegralityAux,
+  ⟨f, hExtension12, hNormalize4, scaled3, hGeneratorData2, hLocalData9, independent', hGeneratorAux2, hExtensionAuxiliary, generator', hIntegralityAux,
     hIntegrality, hArithmeticData2, hHeightAux18, hCompanion4, hSecondCompanion2, hHeightBound33, hFieldAux14, hDiscriminant2, hNormAux7,
     hNormBound27, hDegreeAux13, hDegreeBound18, hDegreeLe7, hCoefficients, hEstimates3, hAuxiliary5, hExtrapolationInput,
     hExtrapolation, hVanishing6, hNonvanishing6, bounded', hNonvanishingBound, hGenerate, hGenerated11, hClosure17, hFiniteness2,
     hConclusion8, hBaseInput9, hFiniteAux3, hCurveInput4, match', hCurveMatch, hGenerationAux, hDegreeTheory, hCompanionBound, dimension',
     hCurveAux4, hDimensionAux2, hSpaceEq, hDifferentialAux, hModulusInput, hDifferentialInput, hDifferentialEstimate,
     hFiniteEstimate2, derive', hPairingAux2, hPairingInput, hDerived, hFieldInput4, hSubspaceInput, hArithmeticAux2, exists_specialization_subalgebra,
-    sections', hAtlasInput2, hAtlasExistenceReduction, hChartInput2, hChartReduction, hKernelInput, hScalarAux2, finiteness_step_of_nonempty_scheme,
+    sections', hAtlasInput2, hAtlasExistenceReduction, hChartInput2, hChartReduction, hKernelInput, hScalarAux2, hSections7,
     hKernelAux2, exists_embedding_extension, hEquivInput, hMatrixData, hGlobalMatrixApproximationBound, hApproximationInput, hGlobalInput4, hLocalBound19, hGlobalBound,
     hGroupInput, hEquivAux4, words', hSectionAux3, hModelInput6, hComparisonInput5, hLocalModel6, hModelAux7⟩
 

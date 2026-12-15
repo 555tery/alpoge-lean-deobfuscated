@@ -22,16 +22,16 @@ variable {k F : Type} [Field k] [IsAlgClosed k] [Field F] [Algebra k F] [hasGrap
 
 omit [IsAlgClosed k] [hasGraphSizeBound k F] in
 variable (k) in
-def isSeparatingParameter (x : F) : Prop := Transcendental k x ∧ Algebra.IsSeparable k⟮x⟯ F
+def IsSeparatingElement (x : F) : Prop := Transcendental k x ∧ Algebra.IsSeparable k⟮x⟯ F
 
 omit [IsAlgClosed k] [hasGraphSizeBound k F] in
 variable (k) in
 open Classical in
-def derivWithRespectTo (x : F) : Derivation k F F :=
+def derivativeWrt (x : F) : Derivation k F F :=
   if h : ∃ d : Derivation k F F, d x = 1 then h.choose else 0
 
 variable (k) in
-def differentialOrder (x : F) (P : Place2 k F) : ℤ := P.ord2 (derivWithRespectTo k P.u x)
+def differentialOrder (x : F) (P : Place2 k F) : ℤ := P.ord2 (derivativeWrt k P.u x)
 
 variable (k) in
 open Classical in

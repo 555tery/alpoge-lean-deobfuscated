@@ -18,7 +18,8 @@ variable [Fintype B] [DecidableEq B] [Fintype Z] [Fintype W] [Fintype V] [Decida
   [Fintype Z'] [Fintype W'] [Fintype V'] [DecidableEq V'] [∀ v, Fintype (X' v)] {G : ℝ}
 variable (ψ : GradedValuation P B G)
 
-theorem val_mono_of_ne_zero {S : StructuralData B Z' W' V' X'} {T : StructuralData B Z W V X} {y' : V' → P} {y : V → P} (h : LocallyRestricts S y' T y)
+theorem val_mono_of_ne_zero {S : StructuralData B Z' W' V' X'} {T : StructuralData B Z W V X} {y' : V' →
+    P} {y : V → P} (h : LocallyRestricts S y' T y)
     (h0 : S ≠ 0) : ψ.val S y' ≤ ψ.val T y := by
   classical
   obtain ⟨f, κ, c, K, hK, rfl⟩ := h.resolve_left h0
@@ -40,7 +41,8 @@ theorem scalar_entry_restricts (T : StructuralData B Z W V X) (y : V → P) (y�
   classical
   refine LocallyRestricts.trans ?_ (LocallyRestricts.weightedContraction (fun b _ => w b) fun b a => if a = z b then 1 else 0)
   refine LocallyRestricts.reindex_pullback (.refl _) id (g := fun _ => x) (fun _ _ _ _ => rfl) fun _ _ _ => ?_
-  simp only [scalarFamily, StructuralData.trivialGrading, StructuralData.weightedContraction, prod_ite_zero, prod_const_one, mem_univ, forall_const, ← funext_iff]
+  simp only [scalarFamily, StructuralData.trivialGrading, StructuralData.weightedContraction, prod_ite_zero,
+      prod_const_one, mem_univ, forall_const, ← funext_iff]
   simp
 
 open Classical in
@@ -59,7 +61,8 @@ theorem single_entry_restricts_scalar (i : (B → Z) × (B → W) × ∀ v, X v)
     fun a _ => ∏ v, if a v = x v then 1 else 0,
     Loc.abelianProd _ fun v _ => DependsOnlyOnLabel.compare_of_coordinate_dependence (p := y v) fun a a' _ _ h _ => by rw [h v rfl], ?_⟩
   funext z' w' x'
-  simp only [int_matrix_ext_of_mod_mul_vec, applyGradedKernel, applyKernel, weightedGradeMap, scalarFamily, StructuralData.trivialGrading, prod_ite_zero, prod_const_one, mem_univ, forall_const,
+  simp only [int_matrix_ext_of_mod_mul_vec, applyGradedKernel, applyKernel, weightedGradeMap, scalarFamily,
+      StructuralData.trivialGrading, prod_ite_zero, prod_const_one, mem_univ, forall_const,
     ← funext_iff, Fintype.sum_unique, Prod.ext_iff, eq_comm (a := z)]
   by_cases hz : z' = z <;> by_cases hw : w' = w <;> by_cases hx : x' = x <;> simp [hz, hw, hx]
 
@@ -70,17 +73,20 @@ theorem nonneg2 (T : StructuralData B Z W V X) (y : V → P) : 0 ≤ ψ.val T y 
   rw [← val_scalarFamily ψ (T z w x) Empty.elim]
   exact val_mono_of_ne_zero ψ (scalar_entry_restricts T y _ z w x) (graded_ne_zero_iff.2 ⟨default, default, default, h⟩)
 
-theorem val_mono2 {S : StructuralData B Z' W' V' X'} {T : StructuralData B Z W V X} {y' : V' → P} {y : V → P} (h : LocallyRestricts S y' T y) :
+theorem val_mono2 {S : StructuralData B Z' W' V' X'} {T : StructuralData B Z W V X} {y' : V' → P} {y : V →
+    P} (h : LocallyRestricts S y' T y) :
     ψ.val S y' ≤ ψ.val T y := by
   by_cases h0 : S = 0
   · rw [h0, ψ.zero]; exact nonneg2 ψ T y
   · exact val_mono_of_ne_zero ψ h h0
 
-theorem val_eq_of_mutual_local_restrictions {S : StructuralData B Z' W' V' X'} {T : StructuralData B Z W V X} {y' : V' → P} {y : V → P} (h : LocallyRestricts S y' T y)
+theorem val_eq_of_mutual_local_restrictions {S : StructuralData B Z' W' V' X'} {T : StructuralData B Z W V X} {y' : V' →
+    P} {y : V → P} (h : LocallyRestricts S y' T y)
     (h' : LocallyRestricts T y S y') : ψ.val S y' = ψ.val T y := le_antisymm (val_mono2 ψ h) (val_mono2 ψ h')
 
 theorem height_le_pow_mul_sum (T : StructuralData B Z W V X) (y : V → P) (u : B → Z → W) (θ : B → Z → ℚ) :
-    ψ.val (StructuralData.trivialGrading B (T.weightedContraction u θ)) y ≤ ψ.val T y := val_mono2 ψ (LocallyRestricts.weightedContraction u θ)
+    ψ.val (StructuralData.trivialGrading B (T.weightedContraction u θ)) y ≤ ψ.val T y :=
+        val_mono2 ψ (LocallyRestricts.weightedContraction u θ)
 
 theorem exp_val_sum_le {ι : Type} (t : Finset ι) (T : ι → StructuralData B Z W V X) (y : V → P) {e : ℝ} (he : 0 ≤ e)
     (h : ∀ i ∈ t, T i ≠ 0 → Real.exp (ψ.val (T i) y / G) ≤ e) (h0 : ∑ i ∈ t, T i ≠ 0) :
@@ -119,7 +125,8 @@ theorem val_le_of_label_map (hG : 0 < G) (T : StructuralData B Z W V X) (y : V �
   by_cases h0 : T = 0
   · rw [h0, ψ.zero]; exact mul_nonneg hG.le (Real.log_natCast_nonneg _)
   have := val_sum_le_log_card ψ hG (fun i => int_matrix_ext_of_mod_mul_vec i (T i.1 i.2.1 i.2.2)) y (s := 0)
-    (fun i _ => (val_mono2 ψ (single_entry_restricts_scalar i _ y Empty.elim)).trans (val_scalarFamily ψ _ _).le) (by rwa [← eq_sum_single_entries])
+    (fun i _ => (val_mono2 ψ (single_entry_restricts_scalar i _ y Empty.elim)).trans (val_scalarFamily ψ _ _).le)
+        (by rwa [← eq_sum_single_entries])
   rwa [← eq_sum_single_entries, zero_add] at this
 
 theorem tensor_ne_zero {Y : V → Type} {S : StructuralData B Z W V X} {T : StructuralData B Z' W' V Y} (hS : S ≠ 0) (hT : T ≠ 0) :
@@ -128,30 +135,35 @@ theorem tensor_ne_zero {Y : V → Type} {S : StructuralData B Z W V X} {T : Stru
   obtain ⟨z', w', b, hb⟩ := graded_ne_zero_iff.1 hT
   exact graded_ne_zero_iff.2 ⟨fun n => (z n, z' n), fun n => (w n, w' n), fun v => (a v, b v), mul_ne_zero ha hb⟩
 
-theorem tensor_restricts_outerProduct {Y : V → Type} [∀ v, Fintype (Y v)] (S : StructuralData B Z W V X) (T : StructuralData B Z' W' V Y) (y : V → P) :
+theorem tensor_restricts_outerProduct {Y : V → Type} [∀ v, Fintype (Y v)] (S : StructuralData B Z W V X) (T :
+    StructuralData B Z' W' V Y) (y : V → P) :
     LocallyRestricts (S.tensor2 T) y (gradedOuterProduct S T) (Sum.elim y y) :=
   LocallyRestricts.reindex_pullback (.refl _) id (g := fun a => exists_pow_eval_lower_bound (fun v => (a v).1) fun v => (a v).2)
     (fun v a a' H => by rcases v with v | v <;> simp [H v rfl]) fun _ _ _ => rfl
 
-theorem outerProduct_restricts_tensor {Y : V → Type} [∀ v, Fintype (Y v)] (S : StructuralData B Z W V X) (T : StructuralData B Z' W' V Y) (y : V → P) :
+theorem outerProduct_restricts_tensor {Y : V → Type} [∀ v, Fintype (Y v)] (S : StructuralData B Z W V X) (T :
+    StructuralData B Z' W' V Y) (y : V → P) :
     LocallyRestricts (gradedOuterProduct S T) (Sum.elim y y) (S.tensor2 T) y :=
   LocallyRestricts.reindex_pullback (.refl _) id (g := fun a v => (a (.inl v), a (.inr v)))
     (fun v a a' H => by simp only [H (.inl v) rfl, H (.inr v) rfl]) fun _ _ _ => rfl
 
 theorem push_restricts (h : V → V') (T : StructuralData B Z W V X) (y : V' → P) : LocallyRestricts (T.push h) y T (y ∘ h) :=
-  LocallyRestricts.reindex_pullback (.refl _) id (IsLocalMap.of_coordinate_maps (h := h) (fun _ => rfl) fun v (a : ∀ v, X v) => a v) fun _ _ _ => rfl
+  LocallyRestricts.reindex_pullback (.refl _) id (IsLocalMap.of_coordinate_maps (h := h) (fun _ =>
+      rfl) fun v (a : ∀ v, X v) => a v) fun _ _ _ => rfl
 
 theorem locally_restricts_push (h : V → V') (T : StructuralData B Z W V X) (y : V' → P) : LocallyRestricts T (y ∘ h) (T.push h) y := by
   by_cases h0 : T = 0
   · exact Or.inl h0
   obtain ⟨-, -, x₀, -⟩ := graded_ne_zero_iff.1 h0
-  refine LocallyRestricts.reindex_pullback (.refl _) id (g := fun a => patchState h x₀ a) (fun v' a a' H => funext fun v => ?_) fun _ _ _ => ?_
+  refine LocallyRestricts.reindex_pullback (.refl _) id (g := fun a => patchState h x₀ a) (fun v' a a' H =>
+      funext fun v => ?_) fun _ _ _ => ?_
   · by_cases hWitness : h v = v'
     · simp only [patchState, hWitness, ite_true]; exact H v (congrArg y hWitness)
     · simp only [patchState, hWitness, ite_false]
   · simp [StructuralData.push, AuxiliaryTheory.push, patchState]
 
-theorem val_gradedOuterProduct {S : StructuralData B Z W V X} {T : StructuralData B Z' W' V' X'} (hS : S ≠ 0) (hT : T ≠ 0) (y : V → P) (y' : V' → P) :
+theorem val_gradedOuterProduct {S : StructuralData B Z W V X} {T : StructuralData B Z' W' V' X'} (hS : S ≠ 0)
+    (hT : T ≠ 0) (y : V → P) (y' : V' → P) :
     ψ.val (gradedOuterProduct S T) (Sum.elim y y') = ψ.val S y + ψ.val T y' := by
   have l := locally_restricts_push (Sum.inl : V → V ⊕ V') S (Sum.elim y y')
   have r := locally_restricts_push (Sum.inr : V' → V ⊕ V') T (Sum.elim y y')

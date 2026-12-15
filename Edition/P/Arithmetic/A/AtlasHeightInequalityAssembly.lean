@@ -13,7 +13,7 @@ public import P.Arithmetic.A.AtlasPlaceSumAndHeightEstimates
 
 noncomputable section
 namespace ArithmeticCore.Complete2.AtlasInequalityTransfer
-open StatementData NumberField Height Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3 ArithmeticCore.V.HeightBounds3.HeightTransfer2 ArithmeticCore.V.SchemeSetting2 Variety2
+open StatementData NumberField Height Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticCore.V.Main7.HeightTransfer2 ArithmeticCore.V.SchemeSetting2 Variety2
 
 private theorem sub_sub_le_sub_add {X J B B' c N : ℝ} (h : X ≤ J + B) (hc : c ≤ N) (hB : 0 ≤ B') :
     X - N - B ≤ J - c + B' := by

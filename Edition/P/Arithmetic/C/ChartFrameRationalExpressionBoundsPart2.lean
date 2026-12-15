@@ -58,8 +58,8 @@ private theorem line_coordinate_rational_bound (c : s.σ.Γ) (η : s.LineIndex) 
 private theorem line_multiplier_rational_bound (c : s.σ.Γ) (η : s.LineIndex) : C.HasBoundedChartExpression J c (G^[15] b) (C.lineMultiplier η) := by
   rcases η with c' | v
   · exact HasBoundedRationalExpression2.pow hG (polarHom_rational_bound hG h c c') (hG.up (hs.model.plane_degree_le_iterate hG (i := 0)) (by omega))
-  · have hr : ∀ q, (scaledHeightSize X.F J).size (FilteredChartTree.differenceRatio C.a q) ≤ G^[2] b := fun q => by
-      unfold FilteredChartTree.differenceRatio
+  · have hr : ∀ q, (scaledHeightSize X.F J).size (Difference.differenceRatio C.a q) ≤ G^[2] b := fun q => by
+      unfold Difference.differenceRatio
       exact (scaled_height_size_div_le _ _).trans (hG.val_add_le ((scaledHeightSize X.F J).scheme_sub_le_sum_pair hG (i := 0) (h.value _) (h.value _))
         ((scaledHeightSize X.F J).scheme_sub_le_sum_pair hG (i := 0) (h.value _) (h.value _)))
     have hp := (scaledHeightSize X.F J).indexed_polynomial_size_le hG (hG.up (hG.natCard_fin_le_iterate (i := 0) hs.branch.values) (by omega)) hr v
@@ -68,7 +68,7 @@ private theorem line_multiplier_rational_bound (c : s.σ.Γ) (η : s.LineIndex) 
 private theorem trivialization_rational_bound (c : s.σ.Γ) (η : s.LineIndex) {k : ℕ} (hk : k ≤ G^[5] b) {t : X.K}
     (ht : X.BoundedSectionRepresentation J e (la s.σ.baseChart) k (G^[5] b) t) : C.HasBoundedChartExpression J c (G^[55] b) ((C.eventual_base_mem η).triv k t) := by
   have hE : (scaledHeightSize X.F J).importedPlaneHeightTheorem.size (C.G s.σ.baseChart) ≤ G^[15] b := hG.of_le2 15 (h.equation2 _)
-  have hr := (C.isChart_ev_range s.σ.baseChart).plane_model.bounded_expr_derivative hG hE (derivWithRespectTo X.F X.x)
+  have hr := (C.localCharts s.σ.baseChart).plane_model.bounded_expr_derivative hG hE (derivativeWrt X.F X.x)
     ((line_coordinate_rational_bound hG h s.σ.baseChart η).mono (hG.up le_rfl (by omega)))
   have hk' : k ≤ G^[41] b := hG.up hk (by omega)
   have hM : C.HasBoundedChartExpression J s.σ.baseChart (G^[41] b) (C.lineMultiplier η) :=
@@ -76,10 +76,10 @@ private theorem trivialization_rational_bound (c : s.σ.Γ) (η : s.LineIndex) {
   have hw := HasBoundedRationalExpression2.mul hG (i := 43)
     (HasBoundedRationalExpression2.mul hG (i := 42) (ht.small.mono (hG.up le_rfl (by omega))) (HasBoundedRationalExpression2.pow hG hM hk'))
     ((HasBoundedRationalExpression2.pow hG (HasBoundedRationalExpression2.inv2 hr) hk').mono (hG.up le_rfl (by omega)))
-  have heq : (C.eventual_base_mem η).triv k t = t / derivWithRespectTo X.F X.x (C.chartX3 s.σ.baseChart) ^ k * C.lineMultiplier η ^ k *
-      (derivWithRespectTo X.F X.x (C.lineParameter2 η) / derivWithRespectTo X.F X.x (C.chartX3 s.σ.baseChart))⁻¹ ^ k := by
+  have heq : (C.eventual_base_mem η).triv k t = t / derivativeWrt X.F X.x (C.chartX3 s.σ.baseChart) ^ k * C.lineMultiplier η ^ k *
+      (derivativeWrt X.F X.x (C.lineParameter2 η) / derivativeWrt X.F X.x (C.chartX3 s.σ.baseChart))⁻¹ ^ k := by
     obtain ⟨h1, h2⟩ := C.line_differential_reciprocal η
-    have h0 := (C.isChart_ev_range s.σ.baseChart).ne_zero_of_ne_zero.2.2
+    have h0 := (C.localCharts s.σ.baseChart).ne_zero_of_ne_zero.2.2
     have hq := right_ne_zero_of_mul_eq_one h2
     have hT := eq_inv_of_mul_eq_one_left h2
     simp only [Frame.triv_apply, ChartFrameData.eventual_base_mem]

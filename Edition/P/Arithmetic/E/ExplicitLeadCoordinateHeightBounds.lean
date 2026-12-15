@@ -10,7 +10,7 @@ public import P.Vojta.M.MatrixHeightUniformCoordinateBounds
 
 noncomputable section
 namespace ArithmeticCore.ExtendedVars.ExplicitInequalities2.MatrixHeightBoundExists
-open WeightedHeightBounds NumberField Height MvPolynomial Module ArithmeticCore.V.CenteredGaussianCombinations
+open HeightFunctions NumberField Height MvPolynomial Module ArithmeticCore.V.CenteredGaussianCombinations
 open Fintype (card)
 
 def LeadCoordinateHeightBound (S : System) (lead : S.B → S.σ) (d : ℕ) (ε : ℝ) (e : ℕ) (C : ℝ) : Prop :=

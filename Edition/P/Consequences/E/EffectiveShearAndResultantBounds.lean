@@ -11,7 +11,7 @@ public import P.Arithmetic.B.BoundedShearAndLeadingCoefficient
 
 noncomputable section
 namespace ArithmeticResults.IntegralPointCounting
-open MvPolynomial ArithmeticCore.UniformSelection.HeightDescent ArithmeticCore.UniformSelection.HeightDescent.QuantitativeMatrixDescent
+open MvPolynomial ArithmeticCore.UniformSelection.PolyNorms ArithmeticCore.UniformSelection.PolyNorms.QuantitativeMatrixDescent
 
 namespace BoundedShearElimination
 

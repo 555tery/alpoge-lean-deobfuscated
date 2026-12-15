@@ -92,7 +92,8 @@ theorem joint_measure_upper_rectangle (p : IsTailProfile E e) (p' : IsTailProfil
     · rintro ⟨h₀, h₁, h₂⟩
       have hh : h ∈ Ioc 0 E := ⟨h₀, h₁.trans (p.le s)⟩
       exact ⟨⟨(p.le_quantile_iff hh s).2 h₁, (p'.le_quantile_iff hh t).2 h₂⟩, hh⟩
-  rw [measureReal_def, extendedGroupLaw, Measure.map_apply_of_aemeasurable (p.quantile_aemeasurable.prodMk p'.quantile_aemeasurable) hMeasurableIciProd,
+  rw [measureReal_def, extendedGroupLaw, Measure.map_apply_of_aemeasurable (p.quantile_aemeasurable.prodMk
+      p'.quantile_aemeasurable) hMeasurableIciProd,
     Measure.restrict_apply' measurableSet_Ioc, pre, Real.volume_Ioc, sub_zero,
     ENNReal.toReal_ofReal (le_min (p.nonneg2 s) (p'.nonneg2 t))]
 
@@ -105,16 +106,22 @@ theorem integral_law_eq_integral_comp (p : IsTailProfile E e) (p' : IsTailProfil
   rw [extendedGroupLaw, integral_map (p.quantile_aemeasurable.prodMk p'.quantile_aemeasurable) (by fun_prop),
     intervalIntegral.integral_of_le p.total_nonneg2]
 
-theorem integral_quantile_mul_add_of_min_add (hProfileE : IsTailProfile E e) (pe' : IsTailProfile E e') (pf : IsTailProfile F f) (pf' : IsTailProfile F f')
-    (hProfileG : IsTailProfile G g) (hProfileGPrime : IsTailProfile G g') (h : ∀ s t, min (g s) (g' t) = min (e s) (e' t) + min (f s) (f' t)) :
+theorem integral_quantile_mul_add_of_min_add (hProfileE : IsTailProfile E e) (pe' : IsTailProfile E e') (pf :
+    IsTailProfile F f) (pf' : IsTailProfile F f')
+    (hProfileG : IsTailProfile G g) (hProfileGPrime : IsTailProfile G g') (h : ∀ s t, min (g s) (g' t) =
+        min (e s) (e' t) + min (f s) (f' t)) :
     ∫ h in (0 : ℝ)..G, quantile g h * quantile g' h =
       (∫ h in (0 : ℝ)..E, quantile e h * quantile e' h) + ∫ h in (0 : ℝ)..F, quantile f h * quantile f' h := by
-  have sum : extendedGroupLaw G g g' = extendedGroupLaw E e e' + extendedGroupLaw F f f' := Filtration2.measure_ext_Ici_prod_Ici fun s t => by
-    rw [measureReal_add_apply, hProfileG.joint_measure_upper_rectangle hProfileGPrime, hProfileE.joint_measure_upper_rectangle pe', pf.joint_measure_upper_rectangle pf', h]
-  rw [← hProfileG.integral_law_eq_integral_comp hProfileGPrime, ← hProfileE.integral_law_eq_integral_comp pe', ← pf.integral_law_eq_integral_comp pf', sum,
+  have sum : extendedGroupLaw G g g' = extendedGroupLaw E e e' + extendedGroupLaw F f f' :=
+      Filtration2.measure_ext_Ici_prod_Ici fun s t => by
+    rw [measureReal_add_apply, hProfileG.joint_measure_upper_rectangle hProfileGPrime,
+        hProfileE.joint_measure_upper_rectangle pe', pf.joint_measure_upper_rectangle pf', h]
+  rw [← hProfileG.integral_law_eq_integral_comp hProfileGPrime, ← hProfileE.integral_law_eq_integral_comp pe',
+      ← pf.integral_law_eq_integral_comp pf', sum,
     integral_add_measure (hProfileE.integrable_law_iff pe') (pf.integrable_law_iff pf')]
 
-theorem integral_quantile_sq_add (hProfileE : IsTailProfile E e) (pf : IsTailProfile F f) (hProfileG : IsTailProfile G g) (h : ∀ t, g t = e t + f t) :
+theorem integral_quantile_sq_add (hProfileE : IsTailProfile E e) (pf : IsTailProfile F f) (hProfileG :
+    IsTailProfile G g) (h : ∀ t, g t = e t + f t) :
     ∫ h in (0 : ℝ)..G, quantile g h * quantile g h =
       (∫ h in (0 : ℝ)..E, quantile e h * quantile e h) + ∫ h in (0 : ℝ)..F, quantile f h * quantile f h := by
   refine integral_quantile_mul_add_of_min_add hProfileE hProfileE pf pf hProfileG hProfileG fun s t => ?_

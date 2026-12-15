@@ -173,10 +173,13 @@ private theorem count_and_factorial_le_growth_iterate {G : ℕ → ℕ} (hG : Go
   have c1 := le_second_iterate_of_le_46656 hG (c := 1) (by norm_num) g
   have c2 := le_second_iterate_of_le_46656 hG (c := 2) (by norm_num) g
   have finiteness_branch_of_auxiliary_results := le_second_iterate_of_le_46656 hG (c := 3) (by norm_num) g
-  have hA := add_le_iterate_max_succ3 hG (add_le_iterate_max_succ3 hG (mul_le_iterate_max_succ3 hG (pow_le_iterate_max_succ2 hG hg0 finiteness_branch_of_auxiliary_results)
-    (add_le_iterate_max_succ3 hG (mul_le_iterate_max_succ3 hG c2 hg0) c1)) (mul_le_iterate_max_succ3 hG hg0 (add_le_iterate_max_succ3 hG (mul_le_iterate_max_succ3 hG c2 hg0) finiteness_branch_of_auxiliary_results))) c2
+  have hA := add_le_iterate_max_succ3 hG (add_le_iterate_max_succ3 hG (mul_le_iterate_max_succ3 hG
+      (pow_le_iterate_max_succ2 hG hg0 finiteness_branch_of_auxiliary_results)
+    (add_le_iterate_max_succ3 hG (mul_le_iterate_max_succ3 hG c2 hg0) c1)) (mul_le_iterate_max_succ3 hG hg0
+        (add_le_iterate_max_succ3 hG (mul_le_iterate_max_succ3 hG c2 hg0) finiteness_branch_of_auxiliary_results))) c2
   have hFactor2 := (Nat.factorial_le_pow g).trans (pow_le_iterate_max_succ2 hG hg0 hg0)
-  have hB := add_le_iterate_max_succ3 hG (add_le_iterate_max_succ3 hG (mul_le_iterate_max_succ3 hG hFactor2 (add_le_iterate_max_succ3 hG (mul_le_iterate_max_succ3 hG hg0
+  have hB := add_le_iterate_max_succ3 hG (add_le_iterate_max_succ3 hG (mul_le_iterate_max_succ3 hG hFactor2
+      (add_le_iterate_max_succ3 hG (mul_le_iterate_max_succ3 hG hg0
     (pow_le_iterate_max_succ2 hG (add_le_iterate_max_succ3 hG (mul_le_iterate_max_succ3 hG c2 hg0) c1) c2)) c1)) hg0) c1
   exact ⟨le_iterate_of_le_of_le2 hG hA (by norm_num), le_iterate_of_le_of_le2 hG hB (by norm_num)⟩
 

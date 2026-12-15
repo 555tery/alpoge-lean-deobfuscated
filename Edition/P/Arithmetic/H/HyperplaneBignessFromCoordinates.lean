@@ -22,28 +22,28 @@ private theorem mem_chosen_chart (x : V.X) : x ∈ (V.chart2 (chartIndexAt V x))
 private theorem coord_ratio_is_unit_on_overlap {x : V.X} {a b : Fin (V.M + 1)} (ha : x ∈ (V.chart2 a).1)
     (hb : x ∈ (V.chart2 b).1) :
     Variety2.IsUnitAt2 (V := toVariety3 V) x (V.coord a / V.coord b) := by
-  refine ⟨div_ne_zero (V.coord_ne_zero5 a) (V.coord_ne_zero5 b), (V.mem_chart_iff2 b x).1 hb a, ?_⟩
+  refine ⟨div_ne_zero (V.coordNeZero a) (V.coordNeZero b), (V.mem_chart_iff2 b x).1 hb a, ?_⟩
   rw [inv_div]
   exact (V.mem_chart_iff2 a x).1 ha b
 
 private def coordinateHyperplaneDivisor : (toVariety3 V).Divisor2 where
   eqn x := V.coord 0 / V.coord (chartIndexAt V x)
   locally x := ⟨(V.chart2 (chartIndexAt V x)).1, mem_chosen_chart V x, fun y hy => by
-    rw [div_div_div_cancel_left' _ _ (V.coord_ne_zero5 0)]
+    rw [div_div_div_cancel_left' _ _ (V.coordNeZero 0)]
     exact coord_ratio_is_unit_on_overlap V (mem_chosen_chart V y) hy⟩
 
 private theorem is_hyperplane_coordinate_divisor : IsHyperplaneDivisor V (coordinateHyperplaneDivisor V) := by
   intro b x hx
   change Variety2.IsUnitAt2 (V := toVariety3 V) x
     (V.coord 0 / V.coord b / (V.coord 0 / V.coord (chartIndexAt V x)))
-  rw [div_div_div_cancel_left' _ _ (V.coord_ne_zero5 0)]
+  rw [div_div_div_cancel_left' _ _ (V.coordNeZero 0)]
   exact coord_ratio_is_unit_on_overlap V (mem_chosen_chart V x) hx
 
 private theorem coord_ratio_is_section (i : Fin (V.M + 1)) :
     (coordinateHyperplaneDivisor V).PoleOrderAtMost 1 (V.coord i / V.coord 0) := by
   intro x
   change IsRegularAt2 x (V.coord i / V.coord 0 * (V.coord 0 / V.coord (chartIndexAt V x)) ^ 1)
-  rw [pow_one, div_mul_div_cancel₀ (V.coord_ne_zero5 0)]
+  rw [pow_one, div_mul_div_cancel₀ (V.coordNeZero 0)]
   exact (V.mem_chart_iff2 _ x).1 (mem_chosen_chart V x) i
 
 private theorem generic_point_mem_chart_zero : genericPoint V.X ∈ (V.chart2 0).1 :=
@@ -83,7 +83,7 @@ private theorem exists_hyperplane_big_by_one [NumberField k] (hS : RegularFracti
   refine ⟨Fin.cons (1 : V.K) τ, one_pos, by simp, fun l => ?_, ?_⟩
   · refine Fin.cases ?_ (fun j => ?_) l
     · have h := coord_ratio_is_section V 0
-      rwa [div_self (V.coord_ne_zero5 0)] at h
+      rwa [div_self (V.coordNeZero 0)] at h
     · obtain ⟨i, hi⟩ := hTauLe5 j
       simpa [hi] using coord_ratio_is_section V i
   · convert hτ using 1

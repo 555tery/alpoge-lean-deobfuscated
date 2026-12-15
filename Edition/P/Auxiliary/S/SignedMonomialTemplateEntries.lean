@@ -14,22 +14,26 @@ namespace AuxiliaryTheory.SignedSumProduct.GroupTensor
 open Finset FiniteConstructions Classical
 open TensorRestrictions (BinaryVector)
 open W (F)
-open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow binaryEncode_injective binaryEncode_eq_sum)
+open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow
+    binaryEncode_injective binaryEncode_eq_sum)
 open Fintype (card)
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
 noncomputable section
 
-variable {H G StepIndex IsPlaneNorm L Y X : Type} [Fintype H] [Fintype G] [Fintype StepIndex] [Fintype IsPlaneNorm] [Fintype L] [Fintype Y]
+variable {H G StepIndex IsPlaneNorm L Y X : Type} [Fintype H] [Fintype G] [Fintype StepIndex] [Fintype IsPlaneNorm]
+    [Fintype L] [Fintype Y]
   {J z lo hi κ : ℕ}
 
 def HasSignTensorRepresentation (Y : Type) [Fintype Y] (fl : G → Equiv.Perm H) (toX : (H × L → F) → X) (t : X → ℤ) : Prop :=
   ∃ A : H → (L → F) → ((Bool × G) × Y → F) → SignType, ∀ y, t (toX y) =
     ∑ u : (H × G) × Y → F, ∏ v, (A v (fun l => y (v, l)) (fun p => u (incidentEdge2 fl v p.1, p.2)) : ℤ)
 
-lemma edge_dimension_bound_of_factorization {Λ : Type} {M : ℕ} {alpha_add_three_le_two_pow_I_two : DecidableEq H} {one_le_second_constant : Fintype (H × G)}
+lemma edge_dimension_bound_of_factorization {Λ : Type} {M : ℕ} {alpha_add_three_le_two_pow_I_two : DecidableEq H}
+    {one_le_second_constant : Fintype (H × G)}
     {scaled_second_constant_le_aux : DecidableEq (H × G)} {fl : G → Equiv.Perm H} {t : (H → Λ) → ℤ}
-    (h : @IsSignNetwork H (H × G) _ alpha_add_three_le_two_pow_I_two one_le_second_constant scaled_second_constant_le_aux (fun _ => Λ) (fun p c => cond c (fl p.2 p.1) p.1) (fun _ => M) t)
+    (h : @IsSignNetwork H (H × G) _ alpha_add_three_le_two_pow_I_two one_le_second_constant scaled_second_constant_le_aux
+        (fun _ => Λ) (fun p c => cond c (fl p.2 p.1) p.1) (fun _ => M) t)
     (hM : card Y = M) (labelMap : (L → F) → Λ) : HasSignTensorRepresentation Y fl (fun y v => labelMap fun l => y (v, l)) t := by
   obtain ⟨A, h1, h2⟩ := h
   let equivFin : (Y → F) ≃ Fin (2 ^ M) := Fintype.equivFinOfCardEq (by simp [hM])
@@ -60,7 +64,8 @@ lemma extend_mem {α β γ : Type} (Q : γ → Prop) {f : α → β} {g : α →
   split_ifs
   exacts [hg _, he _]
 
-variable (B : SignedDigitExpansion X J z) (lo hi) (I : X → Prop) (toX : (H × L → F) → X) (nm : ExpansionTermIndex J z ↪ (IsPlaneNorm → F)) (v₀ : H)
+variable (B : SignedDigitExpansion X J z) (lo hi) (I : X → Prop) (toX : (H × L → F) →
+    X) (nm : ExpansionTermIndex J z ↪ (IsPlaneNorm → F)) (v₀ : H)
   (A : Fin J → H → (L → F) → ((Bool × G) × Y → F) → SignType)
 
 def decoderEntry (u : (TriBits ⊕ IsPlaneNorm) ⊕ H × L → F) : SignType × ℤ :=
@@ -100,7 +105,8 @@ variable (fl : G → Equiv.Perm H) (hA : ∀ j y, B.t j (toX y) =
 include hA in
 lemma sum_matrix_block_encode (j : ℕ) (st : ExpansionTermIndex J z) (y : H × L → F) :
     ∑ u, (block2 lo hi B I toX nm v₀ A j).matrixBlock fl (encodeState nm st) y u = B.term lo hi j I (toX y) st := by
-  simp only [ControlTemplate.matrixBlock, block2, decoderEntry, vertexEntry, Sum.elim_inl, Sum.elim_inr, (encode_state_injective nm).extend_apply, encode_state_flag_eq_one_iff, ← mul_sum]
+  simp only [ControlTemplate.matrixBlock, block2, decoderEntry, vertexEntry, Sum.elim_inl, Sum.elim_inr,
+      (encode_state_injective nm).extend_apply, encode_state_flag_eq_one_iff, ← mul_sum]
   rcases st with a | o
   · have : ¬ MatchesTermFlag (J := J) (z := z) (.inl a) (.inr true) := fun h => h a rfl
     simp only [this, ite_false, mono_sign_zero, Sum.elim_inl, SignedDigitExpansion.term, hA]
@@ -129,7 +135,8 @@ lemma sum_matrix_block_of_not_encoded (j : ℕ) {c : TriBits ⊕ IsPlaneNorm →
 include hA in
 lemma combined_tensor_eq_expansion (j : ℕ) (s : TriState) (x : StepIndex → H × L → F) :
     (block2 lo hi B I toX nm v₀ A j).combinedTensor fl κ s x = B.evaluate lo hi j κ I (fun b => toX (x b)) s := by
-  rw [ControlTemplate.combinedTensor, sum_admissible_flags_eq nm s (fun b c => ∑ u, (block2 lo hi B I toX nm v₀ A j).matrixBlock fl c (x b) u)
+  rw [ControlTemplate.combinedTensor, sum_admissible_flags_eq nm s (fun b c =>
+      ∑ u, (block2 lo hi B I toX nm v₀ A j).matrixBlock fl c (x b) u)
     fun b c hc => sum_matrix_block_of_not_encoded lo hi B I toX nm v₀ A fl j hc _]
   simp only [sum_matrix_block_encode lo hi B I toX nm v₀ A fl hA, SignedDigitExpansion.evaluate]
 

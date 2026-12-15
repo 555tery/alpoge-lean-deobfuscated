@@ -90,7 +90,7 @@ theorem lifted_constraints_of_frobenius_data (hL : FrobeniusDataAtScale) {T : Ru
     refine le_trans (le_of_eq ?_) (Nat.cast_le.2 ResidueVector)
     push_cast
     norm_num
-  obtain ⟨s₁, s₂⟩ := slope_one_ingredients.hStageData infinite_depth_scaling_laws T.n _ _ _ _ J t (contains_special_linear_of_bounds hT hK hlog) hQ hNormEq2 hQLe2
+  obtain ⟨s₁, s₂⟩ := slope_one_ingredients.chartSize infinite_depth_scaling_laws T.n _ _ _ _ J t (contains_special_linear_of_bounds hT hK hlog) hQ hNormEq2 hQLe2
   obtain ⟨S, num, hundred_le_lam, sizes⟩ := hL d (DegreeConstants.degree_estimates_two_thousand d) T.n J t _ n0 hT hK hlog s₁ s₂
   exact stage_constraints_of_preliminaries infinite_depth_scaling_laws slope_one_ingredients ⟨num, hundred_le_lam, hQ, n0, hNormEq2, hQLe2, sizes⟩ hyp
     (Nat.pow_le_pow_right (by omega) (by omega))
@@ -103,31 +103,31 @@ theorem rule_prime_of_lifted_constraints {T : RuleSystem} {s : CoordinateModels.
   have hPl := derive_rule_piece_finite_index_bound hRuleInput hRuleResult up_false_atom_bounds_and_support up_true_t_atom_bounds_and_support atomCount_up_le rule_K_atomCount_and_piece_bounds2 isWindowWeight.rule_component_bounds_of_wellFormed isWindowWeight.rule_atoms_le_conclusion
   have hR : weightedRuleInequality := derive_weighted_rule_inequality hPl isWindowWeight.psi_lower_bound_of_size up_false_atom_bounds_and_support up_true_t_atom_bounds_and_support atomCount_up_le isWindowWeight.up_eval_le_max isWindowWeight.max_eval_le_digit_val rule_K_atomCount_and_piece_bounds2
     isWindowWeight.rule_component_bounds_of_wellFormed isWindowWeight.rule_atoms_le_conclusion
-  have hRadius : ruleRelativeApproximationBounds := isWindowWeight.derive_rule_relative_approximation eval_constraint_eq_mapped_lift infinite_depth_scaling_laws.cmFieldPropertiesProof rel_diff_le_of_val_bounds
+  have hWindowSpec : ruleRelativeApproximationBounds := isWindowWeight.derive_rule_relative_approximation eval_constraint_eq_mapped_lift infinite_depth_scaling_laws.cmFieldPropertiesProof rel_diff_le_of_val_bounds
   have hT := hH.wf
   intro M hM hLeJ
-  obtain ⟨q, hq, hMBound3, hTwoLe7, hEvalY⟩ := hF M hM hLeJ
-  have hJPos : 0 < J := scale_pos_of_prime_le q J hq hJNonneg hTwoLe7
-  refine ⟨q, hq, hMBound3, hTwoLe7, fun y e hV => ?_⟩
+  obtain ⟨q, hq, hqBound12, hTwoLeQ2, hEvalY⟩ := hF M hM hLeJ
+  have hJPos : 0 < J := scale_pos_of_prime_le q J hq hJNonneg hTwoLeQ2
+  refine ⟨q, hq, hqBound12, hTwoLeQ2, fun y e hV => ?_⟩
   obtain ⟨L, hL⟩ := hEvalY y e hV
-  obtain ⟨p, hp, hp0, W, ζ, σ, E, hNotDvdProduct, hExistsE, hU, hProdNonneg, hSigmaMem, hReductionBound⟩ := hL
-  refine ⟨p, hp, hp0, W, ζ, σ, E, hNotDvdProduct, hExistsE, hU, hProdNonneg, hSigmaMem, fun y' hy' => ?_⟩
+  obtain ⟨p, hp, hp0, W, ζ, σ, E, hNotDvdProduct, hWitness36, hU, hProdNonneg, hEstimate57, hReductionBound⟩ := hL
+  refine ⟨p, hp, hp0, W, ζ, σ, E, hNotDvdProduct, hWitness36, hU, hProdNonneg, hEstimate57, fun y' hy' => ?_⟩
   have h0 := lifted_constraint_estimate_of_zero T _ J q y e p y' hT hV hy'
-  have hrd := hRadius T s m _ _ _ L hH (by positivity) le_rfl p W ζ σ E y' h0 (hReductionBound y' hy')
-  have hDeg5 := rule_piece_height_ratio_bounds T _ J q y e hT hJPos hV
+  have hrd := hWindowSpec T s m _ _ _ L hH (by positivity) le_rfl p W ζ σ E y' h0 (hReductionBound y' hy')
+  have hDimPos := rule_piece_height_ratio_bounds T _ J q y e hT hJPos hV
   have hk : 1 ≤ T.k := hT.card.2.2
   intro r hr
   have hRApplied := hR T s m _ _ _ L hH (by positivity) (by have : 0 ≤ m ^ 3 := Nat.zero_le _; omega) r hr
-  obtain ⟨-, -, -, hGamma, hGammaBound, hlen, hLiftedConstraints⟩ := isWindowWeight.rule_component_bounds_of_wellFormed T hT T.k le_rfl r hr
+  obtain ⟨-, -, -, hGammaNonneg21, hWeightLe15, hlen, hLiftedConstraints⟩ := isWindowWeight.rule_component_bounds_of_wellFormed T hT T.k le_rfl r hr
   have hc : ∀ f ∈ r.pl, 0 ≤ ArithmeticCore.integerLogHeight (y r.z f.ϖ) / J * f.g ∧ ArithmeticCore.integerLogHeight (y r.z f.ϖ) / J * f.g ≤ T.k := by
     intro f hf
-    have hDistConeLe := hDeg5 r hr f hf
+    have hDistConeLe := hDimPos r hr f hf
     have h2' := hLiftedConstraints f hf
     refine ⟨mul_nonneg hDistConeLe.1 h2'.1, ?_⟩
     have := mul_le_mul hDistConeLe.2 h2'.2.1 h2'.1 (by norm_num)
     linarith
   obtain ⟨hDefaultNonneg, hC⟩ := list_sum_bounds_of_length_le r.pl (fun f => ArithmeticCore.integerLogHeight (y r.z f.ϖ) / J * f.g) T.k T.k hlen (Nat.cast_nonneg _) hc
-  obtain ⟨hr1, hR5⟩ := hrd r hr
+  obtain ⟨hr1, hDegreeBound⟩ := hrd r hr
   have ht := rule_inequality_perturbation r.pl (fun f => ArithmeticCore.integerLogHeight (y r.z f.ϖ) / J * f.g)
     (fun f => ValuedLattice.rel (L.ev T true r.S) (L.ev T false f.P))
     (fun f => ValuedLattice.rel (L.ev T true r.S) (L.ev T true (.atom (.t r.z {f.ϖ} r.θ))))
@@ -137,51 +137,51 @@ theorem rule_prime_of_lifted_constraints {T : RuleSystem} {s : CoordinateModels.
     (ValuedLattice.rel (G.evalConstraintExpr s ζ E σ y' r.S) (G.evalConstraintExpr s ζ E σ y' (r.K T.o)))
     (14 * (m : ℝ) * ((35 * m ^ 3 : ℕ) : ℝ) * (1 / (1200 * (m : ℝ) ^ 6)) / s.N)
     (2 * (((35 * m ^ 3 : ℕ) : ℝ) * (1 / (1200 * (m : ℝ) ^ 6)))) (by positivity) (fun f hf => (hc f hf).1)
-    hr1 hR5 hRApplied
-  have he := combined_rule_error_le_inv_m T.k m _ r.γ s.N hk hH.k hH.one_le_mul_N hDefaultNonneg hC hGamma hGammaBound
+    hr1 hDegreeBound hRApplied
+  have he := combined_rule_error_le_inv_m T.k m _ r.γ s.N hk hH.k hH.hOneLeMulN2 hDefaultNonneg hC hGammaNonneg21 hWeightLe15
   exact ht.trans (add_le_add le_rfl he)
 
 open LiftedConstraints in
 theorem scale_to_length_reduction : scaleToLengthReduction := by
   intro hL T a hT hτ hι hn
   have hk : 1 ≤ T.k := hT.card.2.2
-  have hPowSplit : T.k + 1 ≤ 20 * T.k ^ 4 := (comparison_stage_parameter_bounds T.k 1 (2 * T.k * 1) 1 1 hk rfl (by norm_num) le_rfl (by norm_num)).1
-  obtain ⟨s, hsA, hEpsProductBound, hsN, hOneLeRoot, hs⟩ := exists_scaling_for_mass_comparison T.dep T.n a (20 * T.k ^ 4) hT.ne hT.dep hι hn (by omega)
-  obtain ⟨-, hkm2, hBetaPos2, hmN⟩ := comparison_stage_parameter_bounds T.k (UniformDimensionBounds.importedComparisonConstant (a ^ 2) a (20 * T.k ^ 4)) (2 * T.k * UniformDimensionBounds.importedComparisonConstant (a ^ 2) a (20 * T.k ^ 4)) s.A s.N hk rfl hsA hsN hOneLeRoot
+  have hkSuccLe : T.k + 1 ≤ 20 * T.k ^ 4 := (comparison_stage_parameter_bounds T.k 1 (2 * T.k * 1) 1 1 hk rfl (by norm_num) le_rfl (by norm_num)).1
+  obtain ⟨s, hsA, hSNonneg, hsN, hOneLeRoot, hs⟩ := exists_scaling_for_mass_comparison T.dep T.n a (20 * T.k ^ 4) hT.ne hT.dep hι hn (by omega)
+  obtain ⟨-, hMBound, hMNBound, hmN⟩ := comparison_stage_parameter_bounds T.k (UniformDimensionBounds.importedComparisonConstant (a ^ 2) a (20 * T.k ^ 4)) (2 * T.k * UniformDimensionBounds.importedComparisonConstant (a ^ 2) a (20 * T.k ^ 4)) s.A s.N hk rfl hsA hsN hOneLeRoot
   intro J hIndexJ M hM hLeJ
   have hJ1 : ((poweredCubicBound a (2 * T.k * UniformDimensionBounds.importedComparisonConstant (a ^ 2) a (20 * T.k ^ 4)) : ℕ) : ℝ) ≤ J := hIndexJ
   have hJNonneg : 0 ≤ J := le_trans (Nat.cast_nonneg _) hJ1
-  have hMLe3 : ArithmeticCore.integerLogHeight M ≤ ((2 * T.k * UniformDimensionBounds.importedComparisonConstant (a ^ 2) a (20 * T.k ^ 4) : ℕ) : ℝ) * J :=
-    hLeJ.trans (mul_le_mul_of_nonneg_right (by exact_mod_cast hkm2) hJNonneg)
-  obtain ⟨q, hq, hMBound3, hTwoLe7, hy⟩ := rule_prime_of_lifted_constraints ⟨hT, hτ, hkm2, hBetaPos2, hEpsProductBound, hsN, hmN⟩ hJNonneg
-    (lifted_constraints_of_frobenius_data hL ⟨hT, hτ, hkm2, hBetaPos2, hEpsProductBound, hsN, hmN⟩ hn hJ1) M hM hMLe3
-  have hJPos : 0 < J := scale_pos_of_prime_le q J hq hJNonneg hTwoLe7
-  refine ⟨q, hq, hMBound3, hTwoLe7, fun y e hV => ?_⟩
-  obtain ⟨p, hp, hp0, W, ζ, σ, E, hNotDvdProduct, hExistsE, hU, hProdNonneg, hSigmaMem, hR⟩ := hy y e hV
-  obtain ⟨hkLe, hNCubeLe, hkp, hDiff10⟩ :=
-    comparison_scale_and_prime_bounds T.k (UniformDimensionBounds.importedComparisonConstant (a ^ 2) a (20 * T.k ^ 4)) (2 * T.k * UniformDimensionBounds.importedComparisonConstant (a ^ 2) a (20 * T.k ^ 4)) p s.N σ hk rfl hOneLeRoot hsN hProdNonneg hSigmaMem
+  have hLogHeightLe : ArithmeticCore.integerLogHeight M ≤ ((2 * T.k * UniformDimensionBounds.importedComparisonConstant (a ^ 2) a (20 * T.k ^ 4) : ℕ) : ℝ) * J :=
+    hLeJ.trans (mul_le_mul_of_nonneg_right (by exact_mod_cast hMBound) hJNonneg)
+  obtain ⟨q, hq, hqBound12, hTwoLeQ2, hy⟩ := rule_prime_of_lifted_constraints ⟨hT, hτ, hMBound, hMNBound, hSNonneg, hsN, hmN⟩ hJNonneg
+    (lifted_constraints_of_frobenius_data hL ⟨hT, hτ, hMBound, hMNBound, hSNonneg, hsN, hmN⟩ hn hJ1) M hM hLogHeightLe
+  have hJPos : 0 < J := scale_pos_of_prime_le q J hq hJNonneg hTwoLeQ2
+  refine ⟨q, hq, hqBound12, hTwoLeQ2, fun y e hV => ?_⟩
+  obtain ⟨p, hp, hp0, W, ζ, σ, E, hNotDvdProduct, hWitness36, hU, hProdNonneg, hEstimate57, hR⟩ := hy y e hV
+  obtain ⟨hkLe, hNCubeLe, hkp, hDiff⟩ :=
+    comparison_scale_and_prime_bounds T.k (UniformDimensionBounds.importedComparisonConstant (a ^ 2) a (20 * T.k ^ 4)) (2 * T.k * UniformDimensionBounds.importedComparisonConstant (a ^ 2) a (20 * T.k ^ 4)) p s.N σ hk rfl hOneLeRoot hsN hProdNonneg hEstimate57
   refine ⟨p, hp, s.N * σ, hNotDvdProduct, hkp, hkLe, hNCubeLe, fun y' hy' => ?_⟩
-  obtain ⟨hLowerBound, hLabelEstimate⟩ := hs p W ζ σ E y' hExistsE hU hDiff10 hSigmaMem
-  have hRF := hR y' hy'
-  have hDeg5 := rule_piece_height_ratio_bounds T _ J q y e hT hJPos hV
+  obtain ⟨hLocalBound, hLocalSpec⟩ := hs p W ζ σ E y' hWitness36 hU hDiff hEstimate57
+  have hRBound := hR y' hy'
+  have hDimPos := rule_piece_height_ratio_bounds T _ J q y e hT hJPos hV
   intro r hr
-  obtain ⟨hS, hK, hUpAtomCount, hGamma, hGammaBound, hlen, hLiftedConstraints⟩ := isWindowWeight.rule_component_bounds_of_wellFormed T hT (20 * T.k ^ 4) (by omega) r hr
+  obtain ⟨hS, hK, hWeightSpec, hGammaNonneg21, hWeightLe15, hlen, hLiftedConstraints⟩ := isWindowWeight.rule_component_bounds_of_wellFormed T hT (20 * T.k ^ 4) (by omega) r hr
   have hc : ∀ f ∈ r.pl, 0 ≤ ArithmeticCore.integerLogHeight (y r.z f.ϖ) / J * f.g ∧ ArithmeticCore.integerLogHeight (y r.z f.ϖ) / J * f.g ≤ 3 * T.k := by
     intro f hf
-    have hDistConeLe := hDeg5 r hr f hf
+    have hDistConeLe := hDimPos r hr f hf
     have h2' := hLiftedConstraints f hf
     refine ⟨mul_nonneg hDistConeLe.1 h2'.1, ?_⟩
     have := mul_le_mul hDistConeLe.2 h2'.2.1 h2'.1 (by norm_num)
     have : (0 : ℝ) ≤ T.k := Nat.cast_nonneg _
     linarith
   obtain ⟨hDefaultNonneg, hC⟩ := list_sum_bounds_of_length_le r.pl (fun f => ArithmeticCore.integerLogHeight (y r.z f.ϖ) / J * f.g) T.k (3 * T.k) hlen (by positivity) hc
-  have hSumLe := comparison_rule_error_le_inv_k T.k (UniformDimensionBounds.importedComparisonConstant (a ^ 2) a (20 * T.k ^ 4)) (2 * T.k * UniformDimensionBounds.importedComparisonConstant (a ^ 2) a (20 * T.k ^ 4)) _ r.γ _ hk rfl hLowerBound hDefaultNonneg hC hGamma hGammaBound
-  have hValuePos : 0 < G.stageRelativeDimension s ζ E σ := by
+  have hMainIneq := comparison_rule_error_le_inv_k T.k (UniformDimensionBounds.importedComparisonConstant (a ^ 2) a (20 * T.k ^ 4)) (2 * T.k * UniformDimensionBounds.importedComparisonConstant (a ^ 2) a (20 * T.k ^ 4)) _ r.γ _ hk rfl hLocalBound hDefaultNonneg hC hGammaNonneg21 hWeightLe15
+  have hWeightPos : 0 < G.stageRelativeDimension s ζ E σ := by
     by_contra h
     push_neg at h
     have : (UniformDimensionBounds.importedComparisonConstant (a ^ 2) a (20 * T.k ^ 4) : ℝ) * G.stageRelativeDimension s ζ E σ ≤ 0 := mul_nonpos_of_nonneg_of_nonpos (Nat.cast_nonneg _) h
     linarith
-  have hAtomOne : atomCount r.S = 1 := rfl
+  have hSizeOne : atomCount r.S = 1 := rfl
   have ht := isWindowWeight.weighted_ratio_error_bound r.pl (fun f => ArithmeticCore.integerLogHeight (y r.z f.ϖ) / J * f.g)
     (fun f => ValuedLattice.rel (G.evalConstraintExpr s ζ E σ y' r.S) (G.evalConstraintExpr s ζ E σ y' f.P))
     (fun f => ValuedLattice.rel (G.evalConstraintExpr s ζ E σ y' r.S) (G.evalConstraintExpr s ζ E σ y' (.atom (.t r.z {f.ϖ} r.θ))))
@@ -189,11 +189,11 @@ theorem scale_to_length_reduction : scaleToLengthReduction := by
     (fun f => ArithmeticCore.relativeDimensionGain p T.dep (s.N * σ) y' r.S (.atom (.t r.z {f.ϖ} r.θ)))
     r.γ (ValuedLattice.rel (G.evalConstraintExpr s ζ E σ y' r.S) (G.evalConstraintExpr s ζ E σ y' (r.K T.o)))
     (ArithmeticCore.relativeDimensionGain p T.dep (s.N * σ) y' r.S (r.K T.o)) (G.stageRelativeDimension s ζ E σ) (1 / ((20 * T.k ^ 4 : ℕ) : ℝ))
-    (1 / ((2 * T.k * UniformDimensionBounds.importedComparisonConstant (a ^ 2) a (20 * T.k ^ 4) : ℕ) : ℝ)) hValuePos (by positivity) (fun f hf => (hc f hf).1)
-    (hLabelEstimate _ _ hS hK (by rw [hAtomOne]; omega))
-    (fun f hf => ⟨hLabelEstimate _ _ hS (hLiftedConstraints f hf).2.2.1 (by have := (hLiftedConstraints f hf).2.2.2.1; rw [hAtomOne]; omega),
-      hLabelEstimate _ _ hS (hLiftedConstraints f hf).2.2.2.2 (by rw [hAtomOne]; show 1 + 1 ≤ _; omega)⟩)
-    (hRF r hr)
-  exact ht.trans (add_le_add le_rfl hSumLe)
+    (1 / ((2 * T.k * UniformDimensionBounds.importedComparisonConstant (a ^ 2) a (20 * T.k ^ 4) : ℕ) : ℝ)) hWeightPos (by positivity) (fun f hf => (hc f hf).1)
+    (hLocalSpec _ _ hS hK (by rw [hSizeOne]; omega))
+    (fun f hf => ⟨hLocalSpec _ _ hS (hLiftedConstraints f hf).2.2.1 (by have := (hLiftedConstraints f hf).2.2.2.1; rw [hSizeOne]; omega),
+      hLocalSpec _ _ hS (hLiftedConstraints f hf).2.2.2.2 (by rw [hSizeOne]; show 1 + 1 ≤ _; omega)⟩)
+    (hRBound r hr)
+  exact ht.trans (add_le_add le_rfl hMainIneq)
 
 end ArithmeticCore.HasUniformCoordinateApproximation

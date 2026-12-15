@@ -23,7 +23,8 @@ def localJetTuple (v : Fin 3) (e : ℕ) : CoordinateFamily p (Fin 2) (CoordPolyn
 
 def parameterCoord : CoordIndex (constantDepth 3 (m + 1)) := ⟨(1, 0), Nat.succ_pos m⟩
 
-def supportLowerBound (s : ℝ) : Submodule K (CoordPolynomial K (constantDepth 3 (m + 1))) := restrictSupport K {a | s ≤ (a (parameterCoord m) : ℝ) / (p : ℝ) ^ m}
+def supportLowerBound (s : ℝ) : Submodule K (CoordPolynomial K (constantDepth 3 (m + 1))) :=
+    restrictSupport K {a | s ≤ (a (parameterCoord m) : ℝ) / (p : ℝ) ^ m}
 
 def vanishingConditions (v : Fin 3) (e : ℕ) (g : ℝ) : Submodule K (CoordPolynomial K (constantDepth 2 (m + 1))) :=
   ⨅ I : WittMultiIndex (constantDepth 2 (m + 1)), (supportLowerBound p K m (g - (e + m + 1) * indexWeight p 1 I)).comap
@@ -42,7 +43,8 @@ theorem mem_vanishingConditions_iff {v : Fin 3} {e : ℕ} {g : ℝ} : P ∈ vani
     ∀ I, ev K _ (localJetTuple p K m v e) (D p K I P) ∈ supportLowerBound p K m (g - (e + m + 1) * indexWeight p 1 I) := by
   simp [vanishingConditions, Submodule.mem_iInf]
 
-theorem mem_auxiliary_space_iff : P ∈ hasSizeBound p K m r l T s ↔ (∀ i : Fin 2, P ∈ weightAtMost p _ K (indicatorWeight2 {i}) (T * (l + s))) ∧
+theorem mem_auxiliary_space_iff : P ∈ hasSizeBound p K m r l T s ↔ (∀ i : Fin 2, P ∈ weightAtMost p _ K
+    (indicatorWeight2 {i}) (T * (l + s))) ∧
     ∀ (v : Fin 3) (e : ℕ), 1 ≤ e → e ≤ r → P ∈ vanishingConditions p K m v e (T * ((e - 1) * l - s * e)) := by
   simp [hasSizeBound, Submodule.mem_iInf]
 
@@ -51,16 +53,19 @@ private theorem mem_middle_order_ge_iff {Q : CoordPolynomial K (constantDepth 3 
     Q ∈ supportLowerBound p K m s ↔ ∀ a ∈ Q.support, s ≤ (a (parameterCoord m) : ℝ) / (p : ℝ) ^ m := Iff.rfl
 
 omit [Fact p.Prime] in
-private theorem mem_middle_order_ge_of_le {Q : CoordPolynomial K (constantDepth 3 (m + 1))} (h : Q ∈ supportLowerBound p K m s) (hs : s' ≤ s) :
+private theorem mem_middle_order_ge_of_le {Q : CoordPolynomial K (constantDepth 3 (m + 1))} (h :
+    Q ∈ supportLowerBound p K m s) (hs : s' ≤ s) :
     Q ∈ supportLowerBound p K m s' :=
   mem_middle_order_ge_iff.2 fun a ha => hs.trans (mem_middle_order_ge_iff.1 h a ha)
 
 omit [Fact p.Prime] in
-private theorem mem_middle_order_ge_of_nonpos (Q : CoordPolynomial K (constantDepth 3 (m + 1))) (hs : s ≤ 0) : Q ∈ supportLowerBound p K m s :=
+private theorem mem_middle_order_ge_of_nonpos (Q : CoordPolynomial K (constantDepth 3 (m + 1))) (hs : s ≤ 0) :
+    Q ∈ supportLowerBound p K m s :=
   mem_middle_order_ge_iff.2 fun _ _ => hs.trans (by positivity)
 
 omit [Fact p.Prime] in
-private theorem mul_mem_middle_order_ge {Q R : CoordPolynomial K (constantDepth 3 (m + 1))} (h : Q ∈ supportLowerBound p K m s) (h' : R ∈ supportLowerBound p K m s') :
+private theorem mul_mem_middle_order_ge {Q R : CoordPolynomial K (constantDepth 3 (m + 1))} (h :
+    Q ∈ supportLowerBound p K m s) (h' : R ∈ supportLowerBound p K m s') :
     Q * R ∈ supportLowerBound p K m (s + s') := by
   refine mem_middle_order_ge_iff.2 fun a ha => ?_
   obtain ⟨b, hb, c, hc, rfl⟩ := exists_add_of_mem_mul_support ha
@@ -81,12 +86,14 @@ private theorem mem_local_jet_space_of_le {v : Fin 3} {e : ℕ} {g g' : ℝ} (h 
     P ∈ vanishingConditions p K m v e g' :=
   mem_vanishingConditions_iff.2 fun I => mem_middle_order_ge_of_le (mem_vanishingConditions_iff.1 h I) (by linarith)
 
-private theorem mem_local_jet_space_zero (v : Fin 3) (e : ℕ) (P : CoordPolynomial K (constantDepth 2 (m + 1))) : P ∈ vanishingConditions p K m v e 0 := by
+private theorem mem_local_jet_space_zero (v : Fin 3) (e : ℕ) (P : CoordPolynomial K (constantDepth 2 (m + 1))) :
+    P ∈ vanishingConditions p K m v e 0 := by
   refine mem_vanishingConditions_iff.2 fun I => mem_middle_order_ge_of_nonpos _ ?_
   have : 0 ≤ ((e : ℝ) + m + 1) * indexWeight p 1 I := mul_nonneg (by positivity) (unit_index_weight_nonneg I)
   linarith
 
-theorem mul_mem_local_jet_space {v : Fin 3} {e : ℕ} {g g' : ℝ} (h : P ∈ vanishingConditions p K m v e g) (h' : P' ∈ vanishingConditions p K m v e g') :
+theorem mul_mem_local_jet_space {v : Fin 3} {e : ℕ} {g g' : ℝ} (h : P ∈ vanishingConditions p K m v e g) (h' :
+    P' ∈ vanishingConditions p K m v e g') :
     P * P' ∈ vanishingConditions p K m v e (g + g') := by
   refine mem_vanishingConditions_iff.2 fun I => ?_
   rw [diff_mul, map_sum]
@@ -94,10 +101,12 @@ theorem mul_mem_local_jet_space {v : Fin 3} {e : ℕ} {g g' : ℝ} (h : P ∈ va
   have hI : indexWeight p 1 I = indexWeight p 1 q.1 + indexWeight p 1 q.2 := by
     rw [← multiIndexWeight_add, Finset.HasAntidiagonal.mem_antidiagonal.1 hq]
   rw [map_mul]
-  refine mem_middle_order_ge_of_le (mul_mem_middle_order_ge (mem_vanishingConditions_iff.1 h q.1) (mem_vanishingConditions_iff.1 h' q.2)) (le_of_eq ?_)
+  refine mem_middle_order_ge_of_le (mul_mem_middle_order_ge (mem_vanishingConditions_iff.1 h q.1)
+      (mem_vanishingConditions_iff.1 h' q.2)) (le_of_eq ?_)
   rw [hI]; ring
 
-theorem derivative_vanishingConditions {v : Fin 3} {e : ℕ} {g : ℝ} (h : P ∈ vanishingConditions p K m v e g) (I : WittMultiIndex (constantDepth 2 (m + 1))) :
+theorem derivative_vanishingConditions {v : Fin 3} {e : ℕ} {g : ℝ} (h : P ∈ vanishingConditions p K m v e g)
+    (I : WittMultiIndex (constantDepth 2 (m + 1))) :
     D p K I P ∈ vanishingConditions p K m v e (g - (e + m + 1) * indexWeight p 1 I) := by
   refine mem_vanishingConditions_iff.2 fun J => ?_
   rw [← Module.End.mul_apply, diff_mul_diff_eq_sum, LinearMap.sum_apply, map_sum]
@@ -115,20 +124,25 @@ theorem one_mem_auxiliary_space_zero : (1 : CoordPolynomial K (constantDepth 2 (
   · rw [zero_mul]; exact one_mem_weight_le_zero
   · rw [zero_mul]; exact mem_local_jet_space_zero v e 1
 
-theorem mul_mem_auxiliary_space (h : P ∈ hasSizeBound p K m r l T s) (h' : P' ∈ hasSizeBound p K m r l T' s) : P * P' ∈ hasSizeBound p K m r l (T + T') s := by
+theorem mul_mem_auxiliary_space (h : P ∈ hasSizeBound p K m r l T s) (h' : P' ∈ hasSizeBound p K m r l T' s) :
+    P * P' ∈ hasSizeBound p K m r l (T + T') s := by
   obtain ⟨hd, hWitness⟩ := mem_auxiliary_space_iff.1 h
   obtain ⟨hd', hv'⟩ := mem_auxiliary_space_iff.1 h'
   refine mem_auxiliary_space_iff.2 ⟨fun i => ?_, fun v e he preliminary_input_proof => ?_⟩
   · rw [add_mul]; exact mul_mem_weightAtMost (hd i) (hd' i)
   · rw [add_mul]; exact mul_mem_local_jet_space (hWitness v e he preliminary_input_proof) (hv' v e he preliminary_input_proof)
 
-theorem diff_mem_auxiliary_space (h : P ∈ hasSizeBound p K m r l T s) {I : WittMultiIndex (constantDepth 2 (m + 1))} (hI : 2 * (m + 1) * indexWeight p 1 I ≤ T) :
+theorem diff_mem_auxiliary_space (h : P ∈ hasSizeBound p K m r l T s) {I : WittMultiIndex (constantDepth 2 (m +
+    1))} (hI : 2 * (m + 1) * indexWeight p 1 I ≤ T) :
     D p K I P ∈ hasSizeBound p K m r l T (s + 1) := by
   obtain ⟨hd, hWitness⟩ := mem_auxiliary_space_iff.1 h
   have hI0 : 0 ≤ indexWeight p 1 I := unit_index_weight_nonneg I
   have hT : 0 ≤ T := le_trans (by positivity) hI
-  refine mem_auxiliary_space_iff.2 ⟨fun i => mem_weight_le_of_le (deriv_mem_weightedDegLe I (hd i)) ?_, fun v e he preliminary_input_proof => mem_local_jet_space_of_le (derivative_vanishingConditions (hWitness v e he preliminary_input_proof) I) ?_⟩
-  · have : 0 ≤ indexWeight p (indicatorWeight2 {i}) I := indexWeight_nonneg (fun l => by unfold indicatorWeight2; split_ifs <;> norm_num) I
+  refine mem_auxiliary_space_iff.2 ⟨fun i => mem_weight_le_of_le (deriv_mem_weightedDegLe I (hd i)) ?_,
+      fun v e he preliminary_input_proof => mem_local_jet_space_of_le (derivative_vanishingConditions
+      (hWitness v e he preliminary_input_proof) I) ?_⟩
+  · have : 0 ≤ indexWeight p (indicatorWeight2 {i}) I :=
+      indexWeight_nonneg (fun l => by unfold indicatorWeight2; split_ifs <;> norm_num) I
     linarith
   · have hOneLeE4 : (1 : ℝ) ≤ e := by exact_mod_cast he
     have hm : (0 : ℝ) ≤ m := Nat.cast_nonneg m
@@ -141,7 +155,8 @@ theorem auxiliary_space_le_of_scale_gap (hl : 0 ≤ l) (hs : 0 ≤ s) (h0 : 0 �
     hasSizeBound p K m r l T' s ≤ hasSizeBound p K m r l T (s + 1) := by
   intro P h
   obtain ⟨hIndexWeightEq, hWitness⟩ := mem_auxiliary_space_iff.1 h
-  refine mem_auxiliary_space_iff.2 ⟨fun i => mem_weight_le_of_le (hIndexWeightEq i) ?_, fun v e he preliminary_input_proof => mem_local_jet_space_of_le (hWitness v e he preliminary_input_proof) ?_⟩
+  refine mem_auxiliary_space_iff.2 ⟨fun i => mem_weight_le_of_le (hIndexWeightEq i) ?_,
+      fun v e he preliminary_input_proof => mem_local_jet_space_of_le (hWitness v e he preliminary_input_proof) ?_⟩
   · have : T' * (l + s) ≤ T * (l + s) := mul_le_mul_of_nonneg_right hT (by linarith)
     linarith
   · have hOneLeE4 : (1 : ℝ) ≤ e := by exact_mod_cast he
@@ -164,7 +179,8 @@ private def outerSlotWeight (v : CoordIndex (constantDepth 3 (m + 1))) : ℤ := 
 
 omit [Fact p.Prime] in
 private theorem slot_filtration_bound (σ : ℤ) (t : Fin 3) :
-    WittAuxiliary.HasWittDegreeBound (WittAuxiliary.weightFiltration2 K fun v => σ * outerSlotWeight p m v) (if t = 1 then 0 else σ) m (wittVariables p (constantDepth 3 (m + 1)) K t) := by
+    WittAuxiliary.HasWittDegreeBound (WittAuxiliary.weightFiltration2 K fun v => σ * outerSlotWeight p m v) (if t =
+        1 then 0 else σ) m (wittVariables p (constantDepth 3 (m + 1)) K t) := by
   intro j hj
   have hj' : j < constantDepth 3 (m + 1) t := Nat.lt_succ_of_le hj
   let w : CoordIndex (constantDepth 3 (m + 1)) := ⟨(t, j), hj'⟩
@@ -176,7 +192,8 @@ private theorem slot_filtration_bound (σ : ℤ) (t : Fin 3) :
   exact WittAuxiliary.X_mem_weightFiltration (R := K) (fun v => σ * outerSlotWeight p m v) w
 
 private theorem coordinate_filtration_bound (σ : ℤ) (v : Fin 3) (e : ℕ) (i : Fin 2) :
-    WittAuxiliary.HasWittDegreeBound (WittAuxiliary.weightFiltration2 K fun v => σ * outerSlotWeight p m v) σ m (localJetTuple p K m v e i) := by
+    WittAuxiliary.HasWittDegreeBound (WittAuxiliary.weightFiltration2 K fun v =>
+        σ * outerSlotWeight p m v) σ m (localJetTuple p K m v e i) := by
   have h0 := slot_filtration_bound (p := p) (K := K) (m := m) σ 0
   have h1 := slot_filtration_bound (p := p) (K := K) (m := m) σ 1
   have h2 := slot_filtration_bound (p := p) (K := K) (m := m) σ 2
@@ -195,7 +212,9 @@ private theorem eval_monomial_outer_weight {v : Fin 3} {e : ℕ} {a : WittMultiI
     intro σ
     have hEvalMonomialMem : ev K _ (localJetTuple p K m v e) (monomial a c) ∈
         (WittAuxiliary.weightFiltration2 K fun v => σ * outerSlotWeight p m v).F (σ * ∑ i, (slotDegree p a i : ℤ)) := by
-      refine ev_mem_filtration_of_slot_bound (K := K) (dep := constantDepth 2 (m + 1)) (WittAuxiliary.weightFiltration2 K fun v => σ * outerSlotWeight p m v) (WittAuxiliary.weightFiltration_monotone _)
+      refine ev_mem_filtration_of_slot_bound (K := K) (dep := constantDepth 2 (m + 1))
+          (WittAuxiliary.weightFiltration2 K fun v => σ * outerSlotWeight p m v)
+          (WittAuxiliary.weightFiltration_monotone _)
         (fun c => ?_) (z := localJetTuple p K m v e) (g := fun _ => σ) (fun i j hj => ?_) fun a' ha' => ?_
       · rw [algebraMap_eq]; exact WittAuxiliary.C_mem_weightFiltration _ c
       · exact coordinate_filtration_bound σ v e i j (Nat.le_of_lt_succ hj)
@@ -208,9 +227,11 @@ private theorem eval_monomial_outer_weight {v : Fin 3} {e : ℕ} {a : WittMultiI
   have h2 := key (-1)
   linarith
 
-private theorem weight_of_mem_jet_diff_support {v : Fin 3} {e : ℕ} {I : WittMultiIndex (constantDepth 2 (m + 1))} {b : WittMultiIndex (constantDepth 3 (m + 1))}
+private theorem weight_of_mem_jet_diff_support {v : Fin 3} {e : ℕ} {I : WittMultiIndex (constantDepth 2 (m +
+    1))} {b : WittMultiIndex (constantDepth 3 (m + 1))}
     (hb : b ∈ (ev K _ (localJetTuple p K m v e) (D p K I P)).support) :
-    ∃ a ∈ P.support, indexWeight p 1 a = (Finsupp.weight (outerSlotWeight p m) b : ℤ) * ((p : ℝ) / (p : ℝ) ^ (m + 1)) + indexWeight p 1 I := by
+    ∃ a ∈ P.support, indexWeight p 1 a = (Finsupp.weight (outerSlotWeight p m) b : ℤ) * ((p : ℝ) / (p :
+        ℝ) ^ (m + 1)) + indexWeight p 1 I := by
   classical
   rw [(D p K I P).as_sum, map_sum] at hb
   obtain ⟨a', ha', hb'⟩ := Finset.mem_biUnion.1 (support_sum hb)
@@ -222,8 +243,10 @@ private theorem weight_of_mem_jet_diff_support {v : Fin 3} {e : ℕ} {I : WittMu
   ring
 
 private theorem homogeneous_part_mem_local_jet_space {v : Fin 3} {e : ℕ} {g γ : ℝ} (h : P + P' ∈ vanishingConditions p K m v e g)
-    (hP : ∀ a ∈ P.support, indexWeight p 1 a = γ) (hP' : ∀ a ∈ P'.support, indexWeight p 1 a ≠ γ) : P ∈ vanishingConditions p K m v e g := by
-  refine mem_vanishingConditions_iff.2 fun I => mem_middle_order_ge_iff.2 fun b hb => mem_middle_order_ge_iff.1 (mem_vanishingConditions_iff.1 h I) b ?_
+    (hP : ∀ a ∈ P.support, indexWeight p 1 a = γ) (hP' : ∀ a ∈ P'.support, indexWeight p 1 a ≠ γ) :
+        P ∈ vanishingConditions p K m v e g := by
+  refine mem_vanishingConditions_iff.2 fun I => mem_middle_order_ge_iff.2 fun b hb =>
+      mem_middle_order_ge_iff.1 (mem_vanishingConditions_iff.1 h I) b ?_
   have hb' : b ∉ (ev K _ (localJetTuple p K m v e) (D p K I P')).support := fun hb' => by
     obtain ⟨a, ha, hd⟩ := weight_of_mem_jet_diff_support hb
     obtain ⟨a', ha', hd'⟩ := weight_of_mem_jet_diff_support hb'
@@ -256,16 +279,19 @@ theorem exists_nonzero_homogeneous_auxiliary (h : P ∈ hasSizeBound p K m r l T
     rw [add_sub_cancel]
     exact hWitness v e he preliminary_input_proof
 
-theorem mul_mem_auxiliary_product_space (h : P ∈ auxiliaryProductSpace p K m r l T s δ) (h' : P' ∈ auxiliaryProductSpace p K m r l T' s δ') :
+theorem mul_mem_auxiliary_product_space (h : P ∈ auxiliaryProductSpace p K m r l T s δ) (h' :
+    P' ∈ auxiliaryProductSpace p K m r l T' s δ') :
     P * P' ∈ auxiliaryProductSpace p K m r l (T + T') s (δ + δ') := by
-  have hmul : auxiliaryProductSpace p K m r l T s δ * auxiliaryProductSpace p K m r l T' s δ' ≤ auxiliaryProductSpace p K m r l (T + T') s (δ + δ') := by
+  have hmul : auxiliaryProductSpace p K m r l T s δ * auxiliaryProductSpace p K m r l T' s δ' ≤
+      auxiliaryProductSpace p K m r l (T + T') s (δ + δ') := by
     rw [auxiliaryProductSpace, auxiliaryProductSpace, Submodule.span_mul_span]
     refine Submodule.span_mono ?_
     rintro _ ⟨_, ⟨Q, hQ, A, hA, rfl⟩, _, ⟨Q', hQ', A', hA', rfl⟩, rfl⟩
     exact ⟨Q * Q', mul_mem_auxiliary_space hQ hQ', A * A', mul_mem_weightAtMost hA hA', by ring⟩
   exact hmul (Submodule.mul_mem_mul h h')
 
-theorem pow_mem_auxiliary_product_space (h : P ∈ auxiliaryProductSpace p K m r l T s δ) (k : ℕ) : P ^ k ∈ auxiliaryProductSpace p K m r l (k * T) s (k * δ) := by
+theorem pow_mem_auxiliary_product_space (h : P ∈ auxiliaryProductSpace p K m r l T s δ) (k : ℕ) : P ^ k ∈
+    auxiliaryProductSpace p K m r l (k * T) s (k * δ) := by
   induction k with
   | zero =>
     rw [pow_zero, Nat.cast_zero, zero_mul, zero_mul]

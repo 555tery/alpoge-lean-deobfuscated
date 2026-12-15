@@ -11,8 +11,8 @@ import P.ExplicitBounds.T.ThetaCoordinatesAndPeriodParametrization
 
 section
 
-open ArithBounds.ThetaUniformization ArithBounds.importedTwoVarietyStatement
-namespace ArithBounds.CoordinateBoundParameters.QuadraticPackingNormalForm
+open ArithBounds.ThetaUniformization ArithBounds.Embedding6
+namespace ArithBounds.CoordinateBoundParameters.Torsion7
 
 open Matrix Filter Topology
 open scoped ComplexOrder
@@ -26,13 +26,13 @@ structure ThetaCorrespondence (Ω : Matrix (Fin g) (Fin g) ℂ) (σ : RingAut �
     (K : AddSubgroup (RealCoordinatePair (Fin g))) (G : AddSubgroup ((Fin g → ℂ) × RealCoordinatePair (Fin g))) :
       Prop where
   sg : IsPeriodMatrix Ω
-  localShiftPoint : IsFullLattice Λ
+  hLatticeMem4 : IsFullLattice Λ
   le : K ≤ standardLattice g ∧ ∃ m : ℕ, m ≠ 0 ∧ ∀ l ∈ standardLattice g, m • l ∈ K
   left : ∀ z, ∃ a, (z, a) ∈ G
   right : ∀ a, ∃ z, (z, a) ∈ G
   fst : ∀ z, (z, 0) ∈ G ↔ z ∈ Λ
   snd : ∀ a, (0, a) ∈ G ↔ a ∈ K
-  holomorphic : ∀ x, ∃ q : (Fin g → ℂ) → BoundedCoordinatePair (Fin g) 4 → ℂ, ∀ᶠ z in 𝓝 x, DifferentiableAt ℂ q z ∧
+  hTranslate6 : ∀ x, ∃ q : (Fin g → ℂ) → BoundedCoordinatePair (Fin g) 4 → ℂ, ∀ᶠ z in 𝓝 x, DifferentiableAt ℂ q z ∧
     ∀ a, (z, a) ∈ G → ∃ c : ℂ, (fun b => σ (thetaCoordinates 4 Ω a b)) = c • q z
 
 def HasLocalThetaRepresentatives (Ω : Matrix (Fin g) (Fin g) ℂ) (j : RealCoordinatePair (Fin g) →+ A)
@@ -48,7 +48,7 @@ structure ThetaAction (Ω : Matrix (Fin g) (Fin g) ℂ) (j : RealCoordinatePair 
   mem : ∀ σ a, φ σ (j a) ∈ j.range
   tor : ∀ (n : ℕ) y, n ≠ 0 → n • y = 0 → ∃ S : Finset RationalAlgebraicClosure, ∀ σ : pointwiseFixingSubgroup (e '' M),
     (∀ z ∈ S, σ.1 (e z) = e z) → φ σ y = y
-  holomorphic : ∀ σ, HasLocalThetaRepresentatives Ω j σ.1 (φ σ)
+  hTranslate6 : ∀ σ, HasLocalThetaRepresentatives Ω j σ.1 (φ σ)
 
 structure AlgebraicThetaAction {n : Type} [Fintype n] [DecidableEq n] (E : ℚ →
     RationalAlgebraicClosure) (θ : RationalCoordinatePair n → RationalAlgebraicClosure)
@@ -58,7 +58,7 @@ structure AlgebraicThetaAction {n : Type} [Fintype n] [DecidableEq n] (E : ℚ �
   cont : ∀ N : ℕ, N ≠ 0 → ∃ S : Finset RationalAlgebraicClosure, ∀ g : absoluteFixingGroup M, (∀ z ∈ S, g.1 z = z) →
     ∀ y, N • y = 0 → Φ g y = y
 
-end ArithBounds.CoordinateBoundParameters.QuadraticPackingNormalForm
+end ArithBounds.CoordinateBoundParameters.Torsion7
 
 end
 
@@ -66,7 +66,7 @@ section
 
 section
 open ArithBounds.AbelianVariety2
-namespace ArithBounds.CoordinateBoundParameters.QuadraticPackingNormalForm
+namespace ArithBounds.CoordinateBoundParameters.Torsion7
 
 open Filter Topology CategoryTheory AlgebraicGeometry ArithBounds.AbelianVariety2.Complex MonObj Matrix
     TensorProduct
@@ -125,9 +125,9 @@ theorem exists_jacobian_uniformization {F : Type} [Field F] {n : ℕ} {A : Abeli
     | add a b h k => exact (h.add k).congr (.of_forall fun x => (map_add _ _ _).symm)⟩
   have := AbelianVariety2.Complex.compact_space_of_proper2 (X := A.X)
   obtain ⟨-, -, -, hd, -⟩ := AbelianVariety2.Complex.exists_analytic_abelian_variety_chart A
-  obtain ⟨u, u1, hLeMul3, hLeU, ⟨k, k1_2, k2, hLower8⟩, -⟩ := exists_exponential_with_lattice hc hd
+  obtain ⟨u, u1, hLeMul3, hLeU, ⟨k, hEval65, hApplied8, hLower8⟩, -⟩ := exists_exponential_with_lattice hc hd
   have chainDim : ∀ a, DifferentiableAt ℂ (fun x => e₀.symm (k x) a) 0 := fun a =>
-    DifferentiableAt.comp (g := fun x => e₀.symm x a) 0 (by rw [k2]; exact (a3 a).differentiableAt)
+    DifferentiableAt.comp (g := fun x => e₀.symm x a) 0 (by rw [hApplied8]; exact (a3 a).differentiableAt)
       hLower8.differentiableAt
   have key : ∀ (z : Fin n → ℂ) (W : A.X.left.Opens) (s : Γ(A.X.left, W)),
       ⊤ ≤ AbelianVariety2.Complex.underlyingSchemeHom (u z).toMul ⁻¹ᵁ W →
@@ -138,7 +138,7 @@ theorem exists_jacobian_uniformization {F : Type} [Field F] {n : ℕ} {A : Abeli
     have ev_one_of_mem_open : ∀ᶠ x in 𝓝 0, AbelianVariety2.Complex.underlyingSchemeHom (u (z + x)).toMul = Affine.specMap5
       (productMap w (e₀.symm (k x))).toRingHom ≫
         AbelianVariety2.Complex.underlyingSchemeHom ((AbelianVariety2.Complex.specOverMap2 includeLeft ≫ κ) *
-          (AbelianVariety2.Complex.specOverMap2 includeRight ≫ C.θ)) := k1_2.mono fun x hx => by
+          (AbelianVariety2.Complex.specOverMap2 includeRight ≫ C.θ)) := hEval65.mono fun x hx => by
       rw [map_add, toMul_add, hx, hw, e3, AbelianVariety2.Complex.mul_eq_product_map_comp]; rfl
     obtain ⟨hFirstProduct, hSecondProduct⟩ :=
       section_value_differentiableAt_zero (V := W) (Z := fun x =>
@@ -161,13 +161,13 @@ theorem exists_jacobian_uniformization {F : Type} [Field F] {n : ℕ} {A : Abeli
     exact congrArg (evalSection2 · W s) hx
   exact ⟨u, u1, hLeMul3, hLeU, key⟩
 
-end ArithBounds.CoordinateBoundParameters.QuadraticPackingNormalForm
+end ArithBounds.CoordinateBoundParameters.Torsion7
 
 end
 
 section
-open ArithBounds.AbelianVariety2 ArithBounds.ThetaUniformization ArithBounds.importedTwoVarietyStatement ArithBounds.ThetaAlgebraization
-namespace ArithBounds.CoordinateBoundParameters.QuadraticPackingNormalForm
+open ArithBounds.AbelianVariety2 ArithBounds.ThetaUniformization ArithBounds.Embedding6 ArithBounds.ThetaAlgebraization
+namespace ArithBounds.CoordinateBoundParameters.Torsion7
 
 open Matrix Filter Topology
 open scoped ComplexOrder
@@ -241,7 +241,7 @@ theorem exists_variety_of_projective_descent {F k G J : Type} [Field F] [Field k
     have a := h₁ (θ.symm 0)
     rw [Equiv.apply_symm_apply] at a
     obtain ⟨Q, -, hQ⟩ :=
-      ProjectiveCoordinateCover.HasProjectiveCoords.exists_factor_of_surjective c (RingHom.id F) (algebraMap F k) (P := θ.symm 0)
+      ProjectiveCoordinateCover.HasProjectiveCoords.descend4 c (RingHom.id F) (algebraMap F k) (P := θ.symm 0)
       (x := y) (a.coordinates_iff_unit_smul.2 ⟨(Units.mk0 _ hj)⁻¹, funext fun i => by
         simp [hy, div_eq_inv_mul, Units.smul_def]⟩)
     have w : Q.left ≫ X.hom = 𝟙 _ := (Over.w Q).trans (Spec.map_id _)
@@ -279,8 +279,8 @@ theorem exists_variety_of_theta_parametrization {E J : Type} [NormedAddCommGroup
       obtain ⟨d, -, e'⟩ := o z
       exact ⟨z, c * d, by rw [e, mul_smul, ← e']⟩, fun p q H => by
       by_contra! k
-      obtain ⟨⟨a, c, k1_2⟩, b, d, k2⟩ := k
-      obtain ⟨z, -, c, -, -, e⟩ := h.exists_torsion_mul_eval_ne_zero2 ⟨_, c, k1_2⟩ ⟨_, d, k2⟩
+      obtain ⟨⟨a, c, hEval65⟩, b, d, hApplied8⟩ := k
+      obtain ⟨z, -, c, -, -, e⟩ := h.exists_torsion_mul_eval_ne_zero2 ⟨_, c, hEval65⟩ ⟨_, d, hApplied8⟩
       exact e (v _ H z c)⟩ (fun _ => AddMonoidHom.id _)
     (fun g a => ⟨1, funext fun j => (g.2 _ ⟨_, rfl⟩).trans (one_mul _).symm⟩) fun a₀ => by
       obtain ⟨p, d, p1, p2, hStep16⟩ := h.additionLawsExistIff (J := Fin 2) (.proj 0 - .proj 1)
@@ -328,7 +328,7 @@ theorem exists_theta_correspondence (h : IsPeriodMatrix Ω) (σ : RingAut ℂ) :
   obtain ⟨A, c, u₀, u1, rfl, hLeU⟩ := exists_variety_of_theta_parametrization hPowLe10
   obtain ⟨P, hP⟩ := h.exists_period_map_equiv
   obtain ⟨n, ⟨C⟩⟩ := exists_standard_etale_chart A
-  obtain ⟨u, hu, k1_2, k2, hLower8⟩ := exists_jacobian_uniformization C (σ : ℂ →+* ℂ)
+  obtain ⟨u, hu, hEval65, hApplied8, hLower8⟩ := exists_jacobian_uniformization C (σ : ℂ →+* ℂ)
   let m := Points2.mapPoints A (i := RingHom.id ℂ) (σ : ℂ →+* ℂ) rfl
   have m1 : Function.Injective m := map_points_injective_of_fields A _ rfl
   have rho_inv_mul_rho : Function.Surjective m := fun Q =>
@@ -340,14 +340,14 @@ theorem exists_theta_correspondence (h : IsPeriodMatrix Ω) (σ : RingAut ℂ) :
         AlgebraicGeometry.Spec.map_id, CategoryTheory.Category.id_comp])⟩
   have km : (m.comp u₀).ker = u₀.ker := AddSubgroup.ext fun z => map_eq_zero_iff m m1
   obtain rfl : n = g := by
-    have a := (division_and_torsion_of_lattice hu k1_2 k2 two_ne_zero).2
+    have a := (division_and_torsion_of_lattice hu hEval65 hApplied8 two_ne_zero).2
     have b := (division_and_torsion_of_lattice (u := m.comp u₀) (rho_inv_mul_rho.comp u1)
       (km ▸ (full_lattice_of_period_preimage h k).1)
       (km ▸ (full_lattice_of_period_preimage h k).2) two_ne_zero).2
     have := Nat.pow_right_injective le_rfl (a.symm.trans b)
     simpa using this
   let ψ := (m.comp u₀).comp (P : RealCoordinatePair (Fin n) →+ Fin n → ℂ)
-  refine ⟨u.ker, (u.comp (.fst _ _)).eqLocus (ψ.comp (.snd _ _)), h, ⟨k1_2, k2⟩,
+  refine ⟨u.ker, (u.comp (.fst _ _)).eqLocus (ψ.comp (.snd _ _)), h, ⟨hEval65, hApplied8⟩,
     ⟨le_rfl, 1, one_ne_zero, fun l hl => by rwa [one_smul]⟩,
     fun z => (((rho_inv_mul_rho.comp u1).comp P.surjective) (u z)).imp fun _ => Eq.symm, fun a => hu (ψ a),
     fun z => ?_, fun a => ?_, fun x => ?_⟩
@@ -367,7 +367,7 @@ theorem exists_theta_correspondence (h : IsPeriodMatrix Ω) (σ : RingAut ℂ) :
   rw [Pi.smul_apply, smul_eq_mul, map_mul, Pi.smul_apply, smul_eq_mul, mul_assoc]
   exact congrArg _ (this.2 (this.1.1 hz) b)
 
-end ArithBounds.CoordinateBoundParameters.QuadraticPackingNormalForm
+end ArithBounds.CoordinateBoundParameters.Torsion7
 
 end
 

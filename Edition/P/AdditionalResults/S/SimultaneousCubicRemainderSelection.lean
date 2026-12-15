@@ -44,16 +44,16 @@ theorem cubic_coeff_valuation_gt_of_eval [CharZero K] (v : AddValuation K (WithT
     (hP : ∀ r, m < v (∑ k, a k * (c r : K) ^ (k : ℕ))) : ∀ k, m < v (a k) := by
   classical
   set V : Matrix (Fin 4) (Fin 4) ℚ := Matrix.vandermonde (fun r => (c r : ℚ)) with hV
-  have hDetAux4 : IsUnit V.det := by
+  have hDetUnit : IsUnit V.det := by
     rw [isUnit_iff_ne_zero, hV, Matrix.det_vandermonde_ne_zero_iff]
     intro r s h
     exact hc (Nat.cast_injective (R := ℚ) h)
-  have hWV : V⁻¹ * V = 1 := Matrix.nonsing_inv_mul V hDetAux4
+  have hWV : V⁻¹ * V = 1 := Matrix.nonsing_inv_mul V hDetUnit
   let f : ℚ →+* K := Rat.castHom K
-  have hMapEq12 : (V⁻¹).map f * V.map f = 1 := by
+  have hInvMulMap : (V⁻¹).map f * V.map f = 1 := by
     rw [← Matrix.map_mul, hWV, Matrix.map_one _ f.map_zero f.map_one]
   have ha : a = Matrix.mulVec ((V⁻¹).map f) (Matrix.mulVec (V.map f) a) := by
-    rw [Matrix.mulVec_mulVec, hMapEq12, Matrix.one_mulVec]
+    rw [Matrix.mulVec_mulVec, hInvMulMap, Matrix.one_mulVec]
   intro k
   have hk : a k = ∑ r, f (V⁻¹ k r) * ∑ j, a j * (c r : K) ^ (j : ℕ) := by
     conv_lhs => rw [ha]
@@ -80,21 +80,21 @@ open MvPolynomial CyclicIsogenyBounds.E
 
 theorem aeval_combined_remainder_as_cubic {K : Type} [Field K] (x : Fin 10 → K) (μ c : ℕ) :
     aeval x (combinedTaylorRemainder μ c) = ∑ k : Fin 4, ![(μ.factorial : K) * aeval x firstCoordinateDifference ^ (μ + 1),
-      aeval x (taylorPoly μ 2), aeval x (taylorPoly μ 3), aeval x (taylorPoly μ 4)] k * (c : K) ^ (k : ℕ) := by
+      aeval x (taylorRemainderPoly μ 2), aeval x (taylorRemainderPoly μ 3), aeval x (taylorRemainderPoly μ 4)] k * (c : K) ^ (k : ℕ) := by
   simp [combinedTaylorRemainder, Fin.sum_univ_succ, CyclicIsogenyBounds.M.parameterIndex3]
   ring
 
 theorem simultaneous_remainder_selection2 : CyclicIsogenyBounds.X.SimultaneousRemainderSelection := by
-  intro K _ _ ι _ nu hUnit x μ ht hg
+  intro K _ _ ι _ nu hNu x μ ht hg
   classical
   set t := aeval x firstCoordinateDifference with htDef
-  set a : Fin 4 → K := ![(μ.factorial : K) * t ^ (μ + 1), aeval x (taylorPoly μ 2),
-    aeval x (taylorPoly μ 3), aeval x (taylorPoly μ 4)] with haDef
+  set a : Fin 4 → K := ![(μ.factorial : K) * t ^ (μ + 1), aeval x (taylorRemainderPoly μ 2),
+    aeval x (taylorRemainderPoly μ 3), aeval x (taylorRemainderPoly μ 4)] with hMuDef3
   set m : ι → WithTop ℤ := fun j => min (nu j (t ^ (μ + 1)))
-    (({2, 3, 4} : Finset (Fin 5)).inf fun i => nu j (aeval x (taylorPoly μ i))) with hValMul
-  have hfac : ∀ j, nu j (μ.factorial : K) = 0 := fun j => hUnit j _ (Nat.factorial_ne_zero μ)
+    (({2, 3, 4} : Finset (Fin 5)).inf fun i => nu j (aeval x (taylorRemainderPoly μ i))) with hValMul
+  have hfac : ∀ j, nu j (μ.factorial : K) = 0 := fun j => hNu j _ (Nat.factorial_ne_zero μ)
   have ha0 : ∀ j, nu j (a 0) = nu j (t ^ (μ + 1)) := by
-    intro j; simp [haDef, AddValuation.map_mul, hfac]
+    intro j; simp [hMuDef3, AddValuation.map_mul, hfac]
   have hmNeTop : ∀ j, m j ≠ ⊤ := by
     intro j h
     have h1 : nu j (t ^ (μ + 1)) = ⊤ := by
@@ -103,35 +103,35 @@ theorem simultaneous_remainder_selection2 : CyclicIsogenyBounds.X.SimultaneousRe
     exact ht (pow_eq_zero_iff (Nat.succ_ne_zero μ) |>.mp h1)
   have hle : ∀ j k, m j ≤ nu j (a k) := by
     intro j k
-    have hI : ∀ i ∈ ({2, 3, 4} : Finset (Fin 5)), m j ≤ nu j (aeval x (taylorPoly μ i)) :=
-      fun i hi => (min_le_right _ _).trans (Finset.inf_le (f := fun i => nu j (aeval x (taylorPoly μ i))) hi)
+    have hI : ∀ i ∈ ({2, 3, 4} : Finset (Fin 5)), m j ≤ nu j (aeval x (taylorRemainderPoly μ i)) :=
+      fun i hi => (min_le_right _ _).trans (Finset.inf_le (f := fun i => nu j (aeval x (taylorRemainderPoly μ i))) hi)
     fin_cases k
     · show m j ≤ nu j (a 0)
       rw [ha0 j]; exact min_le_left _ _
     · exact hI 2 (by decide)
     · exact hI 3 (by decide)
     · exact hI 4 (by decide)
-  have hMin2 : ∀ j, (∀ k, m j < nu j (a k)) → False := by
+  have hNotAllGt : ∀ j, (∀ k, m j < nu j (a k)) → False := by
     intro j h
     have h0 := h 0
     have h1 := h 1
     have h2 := h 2
     have h3 := h 3
     rw [ha0 j] at h0
-    simp only [haDef, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three] at h1 h2 h3
+    simp only [hMuDef3, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three] at h1 h2 h3
     have : m j < m j := by
       conv_rhs => rw [hValMul]
       refine lt_min h0 ?_
       simp only [Finset.inf_insert, Finset.inf_singleton]
       exact lt_inf_iff.mpr ⟨h1, lt_inf_iff.mpr ⟨h2, h3⟩⟩
     exact lt_irrefl _ this
-  have hControl4 : ∀ j (c : ℕ), m j ≤ nu j (∑ k, a k * (c : K) ^ (k : ℕ)) := by
+  have hLeSum : ∀ j (c : ℕ), m j ≤ nu j (∑ k, a k * (c : K) ^ (k : ℕ)) := by
     intro j c
     apply AddValuation.map_le_sum
     intro k _
     rw [AddValuation.map_mul]
     have : 0 ≤ nu j ((c : K) ^ (k : ℕ)) := by
-      rw [← Nat.cast_pow]; exact valuation_nat_cast_nonneg _ (hUnit j) _
+      rw [← Nat.cast_pow]; exact valuation_nat_cast_nonneg _ (hNu j) _
     exact (hle j k).trans (le_add_of_nonneg_right this)
   set n := 3 * Fintype.card ι + 1 with hn
   set B : ι → Finset ℕ := fun j =>
@@ -141,8 +141,8 @@ theorem simultaneous_remainder_selection2 : CyclicIsogenyBounds.X.SimultaneousRe
     by_contra hcon
     push Not at hcon
     obtain ⟨s, hs, hcard⟩ := Finset.exists_subset_card_eq (show 4 ≤ (B j).card by omega)
-    apply hMin2 j
-    refine cubic_coeff_valuation_gt_of_eval (nu j) (hUnit j) a (m j) (hmNeTop j) (fun r => s.orderEmbOfFin hcard r)
+    apply hNotAllGt j
+    refine cubic_coeff_valuation_gt_of_eval (nu j) (hNu j) a (m j) (hmNeTop j) (fun r => s.orderEmbOfFin hcard r)
       (s.orderEmbOfFin hcard).injective ?_
     intro r
     have hr := hs (s.orderEmbOfFin_mem hcard r)
@@ -152,30 +152,30 @@ theorem simultaneous_remainder_selection2 : CyclicIsogenyBounds.X.SimultaneousRe
       _ ≤ ∑ _j : ι, 3 := Finset.sum_le_sum fun j _ => hB j
       _ = 3 * Fintype.card ι := by simp [mul_comm]
       _ < (Finset.range n).card := by simp [hn]
-  obtain ⟨c, hMem37, hcNotMem3⟩ := Finset.exists_mem_notMem_of_card_lt_card hUnionCardLt
-  have hcEq5 : ∀ j, nu j (∑ k, a k * (c : K) ^ (k : ℕ)) = m j := by
+  obtain ⟨c, hcMem, hcNotMem3⟩ := Finset.exists_mem_notMem_of_card_lt_card hUnionCardLt
+  have hSumEq : ∀ j, nu j (∑ k, a k * (c : K) ^ (k : ℕ)) = m j := by
     intro j
-    refine le_antisymm ?_ (hControl4 j c)
+    refine le_antisymm ?_ (hLeSum j c)
     by_contra hlt
     push Not at hlt
-    exact hcNotMem3 (Finset.mem_biUnion.mpr ⟨j, Finset.mem_univ _, Finset.mem_filter.mpr ⟨hMem37, hlt⟩⟩)
-  refine ⟨c, by simpa [hn] using Nat.lt_succ_iff.mp (Finset.mem_range.mp hMem37), ?_, fun j => ⟨?_, ?_⟩⟩
+    exact hcNotMem3 (Finset.mem_biUnion.mpr ⟨j, Finset.mem_univ _, Finset.mem_filter.mpr ⟨hcMem, hlt⟩⟩)
+  refine ⟨c, by simpa [hn] using Nat.lt_succ_iff.mp (Finset.mem_range.mp hcMem), ?_, fun j => ⟨?_, ?_⟩⟩
   · rw [aeval_combined_remainder_as_cubic]
     rcases isEmpty_or_nonempty ι with hι | ⟨⟨j⟩⟩
     · have hc0 : c = 0 := by
-        have := Finset.mem_range.mp hMem37
+        have := Finset.mem_range.mp hcMem
         simp [hn, Fintype.card_eq_zero] at this
         exact this
       subst hc0
       simp [Fin.sum_univ_succ, ← htDef]
       exact ⟨Nat.factorial_ne_zero μ, ht⟩
     · intro h0
-      have := hcEq5 j
-      rw [← htDef, ← haDef] at h0
+      have := hSumEq j
+      rw [← htDef, ← hMuDef3] at h0
       rw [h0, AddValuation.map_zero] at this
       exact hmNeTop j this.symm
-  · rw [aeval_combined_remainder_as_cubic, ← htDef, ← haDef, hcEq5 j]
-  · rw [aeval_combined_remainder_as_cubic, ← htDef, ← haDef, hcEq5 j]
+  · rw [aeval_combined_remainder_as_cubic, ← htDef, ← hMuDef3, hSumEq j]
+  · rw [aeval_combined_remainder_as_cubic, ← htDef, ← hMuDef3, hSumEq j]
     have hvt : nu j t ≠ ⊤ := (AddValuation.ne_top_iff _).mpr ht
     obtain ⟨e, he⟩ := WithTop.ne_top_iff_exists.mp hvt
     by_cases hpos : 0 < nu j t

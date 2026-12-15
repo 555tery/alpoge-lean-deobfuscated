@@ -106,7 +106,8 @@ theorem evalHeightRestricts_profile_sum {L n : ℕ} (hn : 0 < n) {S : ι → (�
     (ht : ∀ j, S j (y j) = t j) (hScalarCondition : ∀ j, t j ≠ 0) {N : (ι → Fin (L + 1)) → ℕ} (s : (ι → Fin (L + 1)) → Z → P)
     (b : ι → Fin (L + 1)) (hN : Fintype.card {u : Fin n × Fin L → ι // multiplicityProfile u = b} ≤ N b ^ n) {H : ℝ}
     (hH : ((∏ m : Σ j, Fin (b j + 1), t m.1).natAbs : ℝ) ≤ H) :
-    EvalHeightRestricts A A' (H ^ n) (∑ u : {u : Fin n × Fin L → ι // multiplicityProfile u = b}, term S u.1) (scale2 n (embedInterval S N s)) := by
+    EvalHeightRestricts A A' (H ^ n) (∑ u : {u : Fin n × Fin L → ι // multiplicityProfile u = b},
+        term S u.1) (scale2 n (embedInterval S N s)) := by
   intro C a₀ e
   have hq : 0 < (∏ m : Σ j, Fin (b j + 1), t m.1).natAbs := Int.natAbs_pos.2 (prod_ne_zero_iff.2 fun m _ => hScalarCondition _)
   rcases isEmpty_or_nonempty {u : Fin n × Fin L → ι // multiplicityProfile u = b} with hu | hu
@@ -123,7 +124,8 @@ theorem evalHeightRestricts_profile_sum {L n : ℕ} (hn : 0 < n) {S : ι → (�
     refine IntRestricts.tensor2 ((diagonal_le_of_card_le univ (by simpa using hN)).trans (tensorPow_diagonal univ n).2) ?_
     exact IntRestricts.sub' (fun _ a i v => a v i) fun _ => rfl
 
-theorem asympRestricts_pow_profile_block_sum {X : P → Type} [∀ p, Fintype (X p)] {B : (∀ p, X p) → ℚ} (hB : B ≠ 0) {S : ι → (∀ v, Y v) → ℚ}
+theorem asympRestricts_pow_profile_block_sum {X : P → Type} [∀ p, Fintype (X p)] {B : (∀ p, X p) →
+    ℚ} (hB : B ≠ 0) {S : ι → (∀ v, Y v) → ℚ}
     (hS : ∀ j, Integral (S j) ∧ S j ≠ 0) (h : AsympRestricts O (push Sum.inl B) (∑ j, S j)) (L : ℕ) {N : (ι → Fin (L + 1)) → ℕ}
     (hN : ∀ n, 0 < n → ∀ b, Fintype.card {u : Fin n × Fin L → ι // multiplicityProfile u = b} ≤ N b ^ n)
     (s : (ι → Fin (L + 1)) → Z → P) : AsympRestricts O (scale2 L B) (embedInterval S N s) := by
@@ -135,10 +137,12 @@ theorem asympRestricts_pow_profile_block_sum {X : P → Type} [∀ p, Fintype (X
   obtain ⟨r', hr'⟩ := Finite.exists_le fun b : ι → Fin (L + 1) => ((∏ m : Σ j, Fin (b j + 1), t m.1).natAbs : ℝ)
   obtain ⟨H, hOneLeH, hCardAbsPowLeH, hRLe4⟩ : ∃ H : ℝ, 1 ≤ H ∧ (Fintype.card ι * |r|) ^ L ≤ H ∧ r' ≤ H :=
     ⟨max 1 (max _ r'), by simp, le_max_of_le_right (le_max_left ..), by simp⟩
-  have homogeneousEvaluation : scale2 L B = fun x => scale2 L (push Sum.inl B) (ev (A' := fun _ : P ⊕ Z => Fin L → ∀ p, X p) (fun _ _ => x₀)
+  have homogeneousEvaluation : scale2 L B = fun x => scale2 L (push Sum.inl B) (ev (A' := fun _ : P ⊕ Z =>
+      Fin L → ∀ p, X p) (fun _ _ => x₀)
       (fun p a l => Function.update x₀ p (a l)) x) := funext fun x => by simp [scale2, push, ev]
   rw [homogeneousEvaluation]
-  refine asympRestricts_eval_of_bounded_split (integral_profile_block_sum (fun j => (hS j).1) N s) (h.scale2 L) _ _ (β := ι → Fin (L + 1)) hOneLeH
+  refine asympRestricts_eval_of_bounded_split (integral_profile_block_sum (fun j => (hS j).1) N s) (h.scale2 L) _ _ (β :=
+      ι → Fin (L + 1)) hOneLeH
     fun n hn => ⟨fun b => ∑ u : {u : Fin n × Fin L → ι // multiplicityProfile u = b}, term S u.1, ?_, fun b => ⟨fun z => ?_,
       evalHeightRestricts_profile_sum hn ht hScalarCondition s b (hN n hn b) ((hr' b).trans hRLe4)⟩⟩
   · rw [tensorPow_tensorPow_sum_eq_sum_terms, Fintype.sum_fiberwise]

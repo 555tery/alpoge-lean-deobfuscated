@@ -29,7 +29,7 @@ namespace ArithmeticCore.E.InfiniteDepthScaling
 
 theorem infinite_depth_scaling_laws : InfiniteDepthScalingLaws where
   var := witt_coordinate_laws
-  toHeightEstimateModel2 := limit_estimate_laws
+  isWellFormed := limit_estimate_laws
   rep := DegreeCompatible.degree_compatibility_transfer_laws
   degree_compatibility_conclusions := DegreeCompatible.degree_compatibility_conclusions
   fib := WindowWeightTheory.window_weight_estimates

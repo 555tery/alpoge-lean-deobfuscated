@@ -9,7 +9,7 @@ public import P.Arithmetic.H.HeightDescentFramework
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.UniformSelection.HeightDescent
+namespace ArithmeticCore.UniformSelection.PolyNorms
 open MvPolynomial IntermediateField
 
 abbrev IntegerPolynomialRing (s : ℕ) := MvPolynomial (Fin s) ℤ
@@ -116,4 +116,4 @@ def BoundedRelationWithNonzeroPartials (G : ℕ → ℕ) : Prop :=
 
 def MinpolyBoundsOfGrowthBounds : Prop := ComplexGrowthBoundProperties → PolynomialBoundsOfComplexGrowth → MinpolyAndComplementaryFactorBounds
 
-end ArithmeticCore.UniformSelection.HeightDescent
+end ArithmeticCore.UniformSelection.PolyNorms

@@ -123,15 +123,15 @@ private theorem card_le_of_log_bound (B : Finset A.pairConsistencyIndicator) (w 
 
 private theorem forMostGoodPrimes_mono {m m' : ℝ} {q q' : A.pairConsistencyIndicator → Prop} (h : S.ForMostGoodPrimes m q) (hm : m ≤ m')
     (hq : ∀ P ∈ S.W, q P → q' P) : S.ForMostGoodPrimes m' q' := by
-  obtain ⟨B, hB, hQLe⟩ := h
+  obtain ⟨B, hB, hBBound⟩ := h
   exact ⟨B, hB.trans (mul_le_mul_of_nonneg_right hm (dim_pos3 A).le),
-    fun P hP hBControl => hq P hP (hQLe P hP hBControl)⟩
+    fun P hP hPNotMem2 => hq P hP (hBBound P hP hPNotMem2)⟩
 
 private theorem forMostGoodPrimes_of_reduction {f : A.pairConsistencyIndicator → ℝ} {g : Nat.Primes → ℝ} {X ε : ℝ} (hf : A.ImportedBelow f g)
     (hg : logWeightedSumBound g X) (hε : 0 < ε) : S.ForMostGoodPrimes (2 * X / ε) fun P => f P ≤ ε := by
   classical
   refine ⟨S.W.filter fun P => ε < f P, ?_,
-    fun P hP hBControl => not_lt.1 fun h => hBControl (Finset.mem_filter.2 ⟨hP, h⟩)⟩
+    fun P hP hPNotMem2 => not_lt.1 fun h => hPNotMem2 (Finset.mem_filter.2 ⟨hP, h⟩)⟩
   have hX : logWeightedSumBound (fun P => g P / ε) (X / ε) := by
     refine ⟨fun P => div_nonneg (hg.1 P) hε.le, fun s => ?_⟩
     calc ∑ P ∈ s, g P / ε * Real.log (P : ℕ) = (∑ P ∈ s, g P * Real.log (P : ℕ)) / ε := by
@@ -167,25 +167,25 @@ theorem good_primes_filter_holds : ModelBoundsFromWittCounts := by
     { mono := fun h hm hq => forMostGoodPrimes_mono S h hm hq
       and := fun {m m' q q'} h h' => ?_
       all := fun {ι} s m r h => ?_
-      of_dense := fun {m q} h hm => ?_
+      exists_of_lt_card := fun {m q} h hm => ?_
       of_forall := fun {q} h => ⟨∅, by simp, fun P hP _ => h P hP⟩
-      of_bound2 := fun hf hg hε => forMostGoodPrimes_of_reduction S hf hg hε
+      bound_of_rel := fun hf hg hε => forMostGoodPrimes_of_reduction S hf hg hε
       of_prime := fun hg hε => forMostGoodPrimes_of_weight S pc hg hε
       unit := fun u X hu hX => ?_
       ne := fun q => ?_
       depth := fun M X hM hX => ?_ }
   · obtain ⟨B, hB, hq⟩ := h
     obtain ⟨B', hB', hq'⟩ := h'
-    refine ⟨B ∪ B', ?_, fun P hP hBControl => ?_⟩
+    refine ⟨B ∪ B', ?_, fun P hP hPNotMem2 => ?_⟩
     · have h1 : ((B ∪ B').card : ℝ) ≤ (B.card : ℝ) + B'.card := by
         exact_mod_cast Finset.card_union_le B B'
       linarith
-    · rw [Finset.mem_union, not_or] at hBControl
-      exact ⟨hq P hP hBControl.1, hq' P hP hBControl.2⟩
+    · rw [Finset.mem_union, not_or] at hPNotMem2
+      exact ⟨hq P hP hPNotMem2.1, hq' P hP hPNotMem2.2⟩
   · have h' : ∀ i ∈ s, ∃ B : Finset A.pairConsistencyIndicator, (B.card : ℝ) ≤ m * A.dim ∧ ∀ P ∈ S.W, P ∉ B → r i P := h
     choose! B hB hr using h'
-    refine ⟨s.biUnion B, ?_, fun P hP hBControl i hi =>
-      hr i hi P hP fun hPi => hBControl (Finset.mem_biUnion.2 ⟨i, hi, hPi⟩)⟩
+    refine ⟨s.biUnion B, ?_, fun P hP hPNotMem2 i hi =>
+      hr i hi P hP fun hPi => hPNotMem2 (Finset.mem_biUnion.2 ⟨i, hi, hPi⟩)⟩
     calc ((s.biUnion B).card : ℝ) ≤ ((∑ i ∈ s, (B i).card : ℕ) : ℝ) := by
           exact_mod_cast Finset.card_biUnion_le
       _ = ∑ i ∈ s, ((B i).card : ℝ) := by push_cast; rfl
@@ -197,10 +197,10 @@ theorem good_primes_filter_holds : ModelBoundsFromWittCounts := by
       unfold IntervalDimensionModel.card at h1
       rwa [lt_div_iff₀ (dim_pos3 A)] at h1
     have hlt : B.card < S.W.card := by exact_mod_cast hB.trans_lt hm'
-    obtain ⟨P, hPBound2, hBControl⟩ := Finset.exists_mem_notMem_of_card_lt_card hlt
-    exact ⟨P, hPBound2, hq P hPBound2 hBControl⟩
+    obtain ⟨P, hPNotMem, hPNotMem2⟩ := Finset.exists_mem_notMem_of_card_lt_card hlt
+    exact ⟨P, hPNotMem, hq P hPNotMem hPNotMem2⟩
   · refine ⟨S.W.filter fun P => ¬ IsUnit (P.2 u), ?_,
-      fun P hP hBControl => not_not.1 fun h => hBControl (Finset.mem_filter.2 ⟨hP, h⟩)⟩
+      fun P hP hPNotMem2 => not_not.1 fun h => hPNotMem2 (Finset.mem_filter.2 ⟨hP, h⟩)⟩
     have hw : ∀ P, ((homFiberAtPrime (S.W.filter fun P => ¬ IsUnit (P.2 u)) P).card : ℝ) ≤
         A.dim * ((padicValInt P (Algebra.norm ℤ u) : ℝ) / Module.finrank ℚ A.F) := by
       intro P
@@ -220,7 +220,7 @@ theorem good_primes_filter_holds : ModelBoundsFromWittCounts := by
       unfold LocalExpansionData.dim
       exact_mod_cast (pc A.F).1 q _
     exact ⟨S.W.filter fun P => P.1 = q, by rwa [one_mul],
-      fun P hP hBControl h => hBControl (Finset.mem_filter.2 ⟨hP, h⟩)⟩
+      fun P hP hPNotMem2 h => hPNotMem2 (Finset.mem_filter.2 ⟨hP, h⟩)⟩
   · have hL := logNorm_bounds_padic_weights M hM
     have hNM : Algebra.norm ℤ M ≠ 0 := Algebra.norm_ne_zero_iff.2 hM
     refine forMostGoodPrimes_mono S (forMostGoodPrimes_of_weight S pc hL one_pos) (by rw [div_one]; linarith)
@@ -229,23 +229,23 @@ theorem good_primes_filter_holds : ModelBoundsFromWittCounts := by
     have hu0 : u ≠ 0 := by
       rintro rfl
       exact hM (zero_dvd_iff.1 hu)
-    have hNSpec2 : Algebra.norm ℤ u ≠ 0 := Algebra.norm_ne_zero_iff.2 hu0
-    have hPowBound8 : logNorm2 (u ^ G) = G * logNorm2 u := by
-      simp only [logNorm2, map_pow, logHeight_pow2 hNSpec2]
+    have hNormNeZero : Algebra.norm ℤ u ≠ 0 := Algebra.norm_ne_zero_iff.2 hu0
+    have hLogNormPow : logNorm2 (u ^ G) = G * logNorm2 u := by
+      simp only [logNorm2, map_pow, logHeight_pow2 hNormNeZero]
       ring
-    refine ⟨hPowBound8, ?_⟩
+    refine ⟨hLogNormPow, ?_⟩
     have hWitness : padicValInt P.1 (Algebra.norm ℤ u) ≤ padicValInt P.1 (Algebra.norm ℤ M) :=
       ((padicValInt_dvd_iff _ _).1
         ((padicValInt_dvd _).trans (map_dvd (Algebra.norm ℤ) hu))).resolve_left hNM
     have hd : (0 : ℝ) < Module.finrank ℚ A.F := dim_pos3 A
     have hle : (padicValInt P.1 (Algebra.norm ℤ u) : ℝ) / Module.finrank ℚ A.F ≤ 1 :=
       (div_le_div_of_nonneg_right (by exact_mod_cast hWitness) hd.le).trans hg
-    have hLogBound28 : Real.log (P.1 : ℕ) ≤ S.linearTerm := (S.hP P hP).2
-    have hLogNonneg : 0 ≤ Real.log (P.1 : ℕ) := Real.log_natCast_nonneg _
+    have hLogBound28 : Real.log (P.1 : ℕ) ≤ S.logP2 := (S.hP P hP).2
+    have hLogPNonneg : 0 ≤ Real.log (P.1 : ℕ) := Real.log_natCast_nonneg _
     have key : (padicValInt P.1 (Algebra.norm ℤ u) : ℝ) / Module.finrank ℚ A.F *
-        Real.log (P.1 : ℕ) ≤ S.linearTerm :=
-      (mul_le_of_le_one_left hLogNonneg hle).trans hLogBound28
-    rw [logNormAwayFrom, hPowBound8, map_pow, padic_val_int_pow]
+        Real.log (P.1 : ℕ) ≤ S.logP2 :=
+      (mul_le_of_le_one_left hLogPNonneg hle).trans hLogBound28
+    rw [logNormAwayFrom, hLogNormPow, map_pow, padic_val_int_pow]
     push_cast
     have hG : (0 : ℝ) ≤ G := Nat.cast_nonneg G
     have e : (G : ℝ) * (padicValInt P.1 (Algebra.norm ℤ u) : ℝ) / Module.finrank ℚ A.F *
@@ -352,7 +352,7 @@ private theorem reduced_matrix_eq_mul {A : LocalExpansionData} (P : A.pairConsis
 
 theorem coordinate_change_holds : RepresentationTransportReduction := by
   obtain ⟨-, -, -, -, -, -, -, -, -, -, hIncident, -, -, -, -, -, -, incidentLineFiber, hMove, hHomog, -, -, hExtensionStep,
-    hLocal4, -, hMono, -, -, -, -⟩ := ArithmeticCore.E.witt_coordinate_laws
+    hOffDiag6, -, hDistBound24, -, -, -, -⟩ := ArithmeticCore.E.witt_coordinate_laws
   intro A n S P 𝒜 σ _ _ _ _ Z w a y e p hP hR
   obtain ⟨hF, hR⟩ := hR
   have hc := S.cont P hP
@@ -361,7 +361,7 @@ theorem coordinate_change_holds : RepresentationTransportReduction := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · intro y' e' p' he hp'
     refine ⟨hF, fun E hE => ?_⟩
-    have h1 := hR E (hMono _ Z E p' p hE hp')
+    have h1 := hR E (hDistBound24 _ Z E p' p hE hp')
     have h2 : dist (A.restrictValue P y') (A.restrictValue P y) ≤ dist y' y := by
       simpa using (LocalExpansionData.lipschitz_reduce P).dist_le_mul y' y
     linarith [dist_triangle (A.restrictValue P y') (A.restrictValue P y) (S.point2 w a P E)]
@@ -381,12 +381,12 @@ theorem coordinate_change_holds : RepresentationTransportReduction := by
     set v := S.ξ P.1 E (Matrix.of fun α l => P.2 (w α l)) b
     have h3 := dist_box_eq_of_compatible (A.restrictValue P y) (A.restrictValue P y') u v
     linarith [dist_triangle (A.restrictValue P (y ⊞₂ y')) (A.restrictValue P y ⊞₂ A.restrictValue P y') (u ⊞₂ v)]
-  · intro 𝒜' _ _ Z' φ w' g p' hDataZ hoff hWeightPreserved
-    obtain ⟨L, R, hProdAux, hL⟩ := exists_matrix_of_rightInvertible hWeightPreserved.1
-    have hW := reduced_matrix_eq_mul P hWeightPreserved hL
+  · intro 𝒜' _ _ Z' φ w' g p' hDataZ hoff hReduced14
+    obtain ⟨L, R, hLeft14, hL⟩ := exists_matrix_of_rightInvertible hReduced14.1
+    have hW := reduced_matrix_eq_mul P hReduced14 hL
     have hF' : IsFrameAtPrime P w' := by
       refine isFrame_of_mul _ (R.map (Int.cast : ℤ → ResidueClosureWittVectors P.1)) ?_
-      rw [hW, Matrix.mul_assoc, map_int_cast_mul_eq_one2 hProdAux, Matrix.mul_one]
+      rw [hW, Matrix.mul_assoc, map_int_cast_mul_eq_one2 hLeft14, Matrix.mul_one]
       exact hF
     refine ⟨hF', fun E' hRenamed => ?_⟩
     have hq : ∀ ω, zmodMulVecHom _ L (fun l => (Z' l ω : ZMod ((P.1 : ℕ) ^ n))) =
@@ -395,8 +395,8 @@ theorem coordinate_change_holds : RepresentationTransportReduction := by
       rw [intervalProjection_intCast]
       ext β
       simp [map_mem2, hL]
-    have h1 := hHomog _ Z' E' (p - p') (map_mem2 φ Z') (zmodMulVecHom _ L) hRenamed (intervalProjection_surjective _ hProdAux) hq
-    have h2 := incidentLineFiber _ _ _ _ _ _ h1 (hLocal4 _ _ _ hoff)
+    have h1 := hHomog _ Z' E' (p - p') (map_mem2 φ Z') (zmodMulVecHom _ L) hRenamed (intervalProjection_surjective _ hLeft14) hq
+    have h2 := incidentLineFiber _ _ _ _ _ _ h1 (hOffDiag6 _ _ _ hoff)
     rw [sub_add_cancel] at h2
     have h3 := hMove _ _ _ _ h2 (fun α => (hDataZ α).rename2 g) g⁻¹
     have hInvActionCancel : renameFamily2 g⁻¹ (renameFamily2 g Z) = Z := by
@@ -420,9 +420,9 @@ theorem coordinate_change_holds : RepresentationTransportReduction := by
     rw [hW, ← hc.spanningFamily.pull E' L _ a hRenamed.1 hU hF, ← hΦ, ← hRenameInvCancel, ← hc.spanningFamily.hEquivariant _ _ a g h3.1 hF,
       hReductionEquivariant, _root_.dist_smul]
     exact h4
-  · intro 𝒜' _ _ Z' φ w' g p' p'' hDataZ ⟨E₀, hESpec⟩ hoff hWeightPreserved hs
-    obtain ⟨L, R, hProdAux, hL⟩ := exists_matrix_of_rightInvertible hWeightPreserved.1
-    have hW := reduced_matrix_eq_mul P hWeightPreserved hL
+  · intro 𝒜' _ _ Z' φ w' g p' p'' hDataZ ⟨E₀, hESpec⟩ hoff hReduced14 hs
+    obtain ⟨L, R, hLeft14, hL⟩ := exists_matrix_of_rightInvertible hReduced14.1
+    have hW := reduced_matrix_eq_mul P hReduced14 hL
     have hF' : IsFrameAtPrime P w' := isFrame_of_mul _ (L.map (Int.cast : ℤ → ResidueClosureWittVectors P.1)) (hW ▸ hF)
     refine ⟨hF', fun E' hRenamed => ?_⟩
     have hq : ∀ ω, zmodMulVecHom _ L (fun l => (Z l ω : ZMod ((P.1 : ℕ) ^ n))) =
@@ -431,7 +431,7 @@ theorem coordinate_change_holds : RepresentationTransportReduction := by
       rw [intervalProjection_intCast]
       ext β
       simp [map_mem2, hL]
-    have h1 := hHomog _ Z E₀ p (map_mem2 φ Z) (zmodMulVecHom _ L) hESpec (intervalProjection_surjective _ hProdAux) hq
+    have h1 := hHomog _ Z E₀ p (map_mem2 φ Z) (zmodMulVecHom _ L) hESpec (intervalProjection_surjective _ hLeft14) hq
     have h2 := hMove _ _ _ _ h1 (fun β => (PrimeCoordinates.Loc.stack hDataZ).comp fun v => φ v β) g
     have h3 := incidentLineFiber _ _ _ _ _ _ h2 hoff
     have hΦ : (fun α ω => zmodMulVecHom _ L (fun l => E₀ l ω) α) =
@@ -449,12 +449,12 @@ theorem coordinate_change_holds : RepresentationTransportReduction := by
     have hModEstimate := hc.mod _ _ (Matrix.of fun α l => P.2 (w' α l)) a h3.1 hRenamed.1 hF'
     have hp : 0 ≤ p + p' := le_trans MeasureTheory.measureReal_nonneg h3.2
     have hp'' : 0 ≤ p'' := le_trans MeasureTheory.measureReal_nonneg hRenamed.2
-    have hLogBound28 : Real.log (((P.1 : ℕ) ^ n : ℕ) : ℝ) ≤ n * S.linearTerm := by
+    have hLogBound28 : Real.log (((P.1 : ℕ) ^ n : ℕ) : ℝ) ≤ n * S.logP2 := by
       rw [Nat.cast_pow, Real.log_pow]
       exact mul_le_mul_of_nonneg_left (S.hP P hP).2 (Nat.cast_nonneg n)
     have hH : ∀ α, √(PrimeCoordinates.H fun ω =>
         PrimeCoordinates.rename2 g (fun ω => zmodMulVecHom _ L (fun l => E₀ l ω) α) ω - E' α ω) ≤
-        √(Real.binEntropy (p + p' + p'') + (p + p' + p'') * (n * S.linearTerm)) := by
+        √(Real.binEntropy (p + p' + p'') + (p + p' + p'') * (n * S.logP2)) := by
       intro α
       refine Real.sqrt_le_sqrt ?_
       have h5 := hExtensionStep _ Z' _ E' (p + p') p'' h3 hRenamed hs α

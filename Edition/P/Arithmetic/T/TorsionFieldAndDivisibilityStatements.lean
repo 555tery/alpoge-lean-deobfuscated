@@ -36,11 +36,13 @@ def JPoleOrderDivisibleByP : Prop :=
       projectiveVanishingOrder w (jInv2 W) < 0 → (p : ℤ) ∣ projectiveVanishingOrder w (jInv2 W)
 
 def TorsionFieldValuationTransfer : Prop :=
-  TorsionProductValuationBounds → GeometricTorsionProductIdentity → TorsionFieldGalois → NormalizerUnipotentTrivial → JPoleOrderDivisibleByP
+  TorsionProductValuationBounds → GeometricTorsionProductIdentity → TorsionFieldGalois → NormalizerUnipotentTrivial →
+      JPoleOrderDivisibleByP
 
 def LogRadicalHeightBound : Prop :=
   ∀ (F : Type) [Field F] [NumberField F] (x : F) (p : ℕ), p.Prime →
-    (∀ w : HeightOneSpectrum (𝓞 F), w.valuation F (p : F) = 1 → projectiveVanishingOrder w x < 0 → (p : ℤ) ∣ projectiveVanishingOrder w x) →
+    (∀ w : HeightOneSpectrum (𝓞 F), w.valuation F (p : F) = 1 → projectiveVanishingOrder w x < 0 →
+        (p : ℤ) ∣ projectiveVanishingOrder w x) →
       logDenominatorRadical x ≤ 1 / p * ht x + log p
 
 def RationalTorsionDeltaTwelveDivisible : Prop :=
@@ -55,7 +57,8 @@ def CartanImageDeltaThreeDivisible : Prop :=
       w.valuation F (6 * p : F) = 1 → 0 ≤ projectiveVanishingOrder w (jInv2 W) → 3 ∣ projectiveVanishingOrder w W.Δ
 
 def CartanDeltaDivisibilityAssembly : Prop :=
-  RationalTorsionDeltaTwelveDivisible → TorsionFieldGalois → NormalizerOrderThreeTrivial → ThetaTorsionGaloisRealization → ThetaWeightExists →
+  RationalTorsionDeltaTwelveDivisible → TorsionFieldGalois → NormalizerOrderThreeTrivial → ThetaTorsionGaloisRealization →
+      ThetaWeightExists →
     FiniteWeilRepresentation → BoundedFundamentalDomainModulus → CartanImageDeltaThreeDivisible
 
 end ArithmeticCore.ExtendedVars.RationalPlaces

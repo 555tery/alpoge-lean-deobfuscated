@@ -262,7 +262,8 @@ theorem exists_bounded_linear_congruence {d : ℕ} {G c : B[X][Y]} (hG : G.Monic
       simp [map_monomial]
     rw [← hq']
     exact hdvd
-  obtain ⟨t, ht⟩ := hB.exists_simultaneous_linear_congruences (ι := BivariateCoeffIndex d) (κ := Unit) (G := fun _ => G) (c := fun _ => c) (fun _ => hG)
+  obtain ⟨t, ht⟩ := hB.exists_simultaneous_linear_congruences (ι := BivariateCoeffIndex d) (κ := Unit) (G :=
+      fun _ => G) (c := fun _ => c) (fun _ => hG)
     (fun _ l => T (monomial l.1.2.val (monomial l.1.1.val 1))) hField
   refine ⟨t, ?_⟩
   convert ht () using 2

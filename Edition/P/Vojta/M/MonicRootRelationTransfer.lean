@@ -10,7 +10,7 @@ public import P.Vojta.D.DifferentialModelAssembly
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.FrameSpecialization
+namespace ArithmeticCore.V.Derivations2
 open MvPolynomial
 
 variable {γ ι Φ : Type} (dl : MvPolynomial (γ ⊕ ι) ℤ) (el : Φ → Polynomial (MvPolynomial (γ ⊕ ι) ℤ))
@@ -82,4 +82,4 @@ theorem frame_relations_specialize : FrameRelationsSpecialize := by
   rw [eval_coeff_poly_mod_by_monic c' x' Θ a W hΘ, ← hS] at hr'
   exact ((hunit.pow N).mul_right_eq_zero).mp hr'
 
-end ArithmeticCore.V.FrameSpecialization
+end ArithmeticCore.V.Derivations2

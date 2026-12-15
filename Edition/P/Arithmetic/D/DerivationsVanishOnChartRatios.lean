@@ -43,7 +43,7 @@ theorem derivation_eq_zero_of_kills_ratios (P : Pair) (b : Fin (P.M + 1)) (D : D
     rw [h, Derivation.leibniz, hD i, hb, smul_zero, smul_zero, add_zero]
   have hle : IntermediateField.adjoin ℚ (Set.range P.x) ≤ derivationConstantField5 D :=
     IntermediateField.adjoin_le_iff.mpr (by rintro _ ⟨i, rfl⟩; exact hx i)
-  rw [P.adjoin_eq_top] at hle
+  rw [P.auxProof] at hle
   ext a
   exact hle IntermediateField.mem_top
 

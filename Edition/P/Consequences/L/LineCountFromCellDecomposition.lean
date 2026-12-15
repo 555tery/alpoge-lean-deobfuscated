@@ -76,7 +76,8 @@ theorem line_count_of_cells (cells : CellDecomposition) (G G' : ℕ → ℕ) (hG
     linarith)
   have hLogTheta3 : log θ = -(C + J / (4 * (n + 1))) := log_exp _
   obtain ⟨w⟩ := (inferInstance : Nonempty (InfinitePlace L))
-  choose controlled_approx_of_same_point hApproxDist using fun x : L => Finite.exists_min fun a => w (x - exists_fourth_root_of_vanishing ρ a)
+  choose controlled_approx_of_same_point hApproxDist using fun x : L => Finite.exists_min fun a =>
+      w (x - exists_fourth_root_of_vanishing ρ a)
   have hRoot5 : ∀ a, logHeight₁ (exists_fourth_root_of_vanishing ρ a) ≤ J := by
     intro a
     cases a using Fin.cases with
@@ -131,7 +132,8 @@ theorem line_count_of_cells (cells : CellDecomposition) (G G' : ℕ → ℕ) (hG
     have : 0 ≤ R := by rw [hR]; positivity
     positivity
   have hsum : (X.card : ℝ) ≤ (n + 2) * (10 ^ 4 * R / θ ^ 2 * ((G g + 1 : ℕ) : ℝ)) := by
-    rw [Finset.card_eq_sum_card_fiberwise (f := controlled_approx_of_same_point) (t := Finset.univ) (fun _ _ => Finset.mem_univ _), Nat.cast_sum]
+    rw [Finset.card_eq_sum_card_fiberwise (f := controlled_approx_of_same_point) (t := Finset.univ) (fun _ _ =>
+        Finset.mem_univ _), Nat.cast_sum]
     refine (Finset.sum_le_sum fun a _ => hFiberSum a).trans ?_
     rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
     push_cast

@@ -19,7 +19,8 @@ def WittFormSplitting : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (q : ℕ) (G : MvPolynomial (Fin 2)
       (WittVector p (PrimeCoordinates.PrimeFieldClosure p))), 1 ≤ q →
     G.IsHomogeneous q → IsUnit (evalBinaryForm G 0 1) →
-    ∀ (Target2 : WittVector p (PrimeCoordinates.PrimeFieldClosure p)) (u w : Polynomial (WittVector p (PrimeCoordinates.PrimeFieldClosure p))),
+    ∀ (Target2 : WittVector p (PrimeCoordinates.PrimeFieldClosure p)) (u w : Polynomial (WittVector p
+        (PrimeCoordinates.PrimeFieldClosure p))),
         IsUnit Target2 →
       u * dehomogenizeAtFirstOne G + w * Polynomial.derivative (dehomogenizeAtFirstOne G) = Polynomial.C Target2 →
       ∃ θ : Fin q → WittVector p (PrimeCoordinates.PrimeFieldClosure p), Function.Injective (fun v => (θ v).coeff 0) ∧

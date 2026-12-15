@@ -10,7 +10,8 @@ open AuxiliaryTheory.CoordinateModels.WittPolynomials
 
 namespace ArithmeticCore.AbcCriteria
 
-private theorem index_weight_eq_sum_indicator_weights2 (p : ℕ) [Fact p.Prime] (n : ℕ) (ω : Fin 2 → ℝ) (x : WittMultiIndex (constantDepth 2 n)) :
+private theorem index_weight_eq_sum_indicator_weights2 (p : ℕ) [Fact p.Prime] (n : ℕ) (ω : Fin 2 →
+    ℝ) (x : WittMultiIndex (constantDepth 2 n)) :
     indexWeight p ω x = ω 0 * indexWeight p (indicatorWeight2 {0}) x + ω 1 * indexWeight p (indicatorWeight2 {1}) x := by
   simp [indexWeight_eq_sum, Fin.sum_univ_two, indicatorWeight2]
 

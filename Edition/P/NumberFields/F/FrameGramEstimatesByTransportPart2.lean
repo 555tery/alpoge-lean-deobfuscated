@@ -17,7 +17,8 @@ namespace FrameGramOfTransport
 variable {p : ℕ} [Fact p.Prime]
 
 theorem isFrame_one (σ : Type) [Fintype σ] [DecidableEq σ] : IsFrame2 (1 : Matrix σ σ (ResidueClosureWittVectors p)) := by
-  have key : (fun α l => ((1 : Matrix σ σ (ResidueClosureWittVectors p)) α l).coeff 0) = fun α => Pi.single α (1 : PrimeCoordinates.PrimeFieldClosure p) := by
+  have key : (fun α l => ((1 : Matrix σ σ (ResidueClosureWittVectors p)) α l).coeff 0) = fun α =>
+      Pi.single α (1 : PrimeCoordinates.PrimeFieldClosure p) := by
     funext α l
     by_cases h : α = l
     · subst h; simp
@@ -42,7 +43,8 @@ theorem nonpos_of_small_error_bound {t c d : ℝ} (hc : 0 ≤ c) (hd : 0 ≤ d) 
   have := h ε hpos h1
   nlinarith
 
-theorem abs_gram_sub_le_of_dist_le {X : Type*} [MetricSpace X] [MetricCone X] [CompleteCATZeroSpace X] (x y x' y' : X) {ε : ℝ} (hx : dist x' x ≤ ε) (hy : dist y' y ≤ ε) :
+theorem abs_gram_sub_le_of_dist_le {X : Type*} [MetricSpace X] [MetricCone X] [CompleteCATZeroSpace X] (x y x' y' :
+    X) {ε : ℝ} (hx : dist x' x ≤ ε) (hy : dist y' y ≤ ε) :
     |pairing2 x y - pairing2 x' y'| ≤ norm2 x * ε + (norm2 y + ε) * ε := by
   have first : |pairing2 x y - pairing2 x y'| ≤ norm2 x * ε :=
     (abs_inner_sub_le_norm_mul_dist x y y').trans (mul_le_mul_of_nonneg_left (by rwa [dist_comm]) (normOf_nonneg x))

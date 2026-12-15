@@ -33,7 +33,7 @@ theorem coeff_single_one {s m : ℕ} (g α : ℕ) (i₀ : Fin s) (x : ℤ) (v : 
     coefficientFiltrationLevel p g α i₀ x (Finsupp.single v 1) =
       x - α * (((v.2 : ℕ) + 1 : ℤ) * (p : ℤ) ^ ((v.2 : ℕ) + 1)) +
         (chartRowPenalty g i₀ v.1 : ℤ) * (p : ℤ) ^ ((v.2 : ℕ) + 1) := by
-  simp [coefficientFiltrationLevel, Finsupp.weight_apply, Finsupp.sum_single_index, chartVariableWeight, hHeightLe8]
+  simp [coefficientFiltrationLevel, Finsupp.weight_apply, Finsupp.sum_single_index, chartVariableWeight, rowPrimePowerWeight]
 
 def chartCoefficientSubgroup {R : Type} [CommRing R] [Algebra K R] {s H : ℕ} (Φ : filtrationScore K R s H) (m g α : ℕ) (i₀ : Fin s)
     (x : ℤ) : AddSubgroup (ChartPolynomial R s m) where

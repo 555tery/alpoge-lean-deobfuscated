@@ -25,7 +25,8 @@ theorem denom_mul_eq_num (r : RatFunc K) : right_base_of_compatible_forms r.deno
   have h := algebraMap_ne_zero2 r.denom_ne_zero
   rw [mul_comm, ← eq_div_iff h, r.num_div_denom]
 
-theorem regularAt_div {c : K} (p : K[X]) {q : K[X]} (hq : q.eval c ≠ 0) : RegularAt3 (c : OnePoint K) (right_base_of_compatible_forms p / right_base_of_compatible_forms q) :=
+theorem regularAt_div {c : K} (p : K[X]) {q : K[X]} (hq : q.eval c ≠ 0) : RegularAt3 (c : OnePoint K)
+    (right_base_of_compatible_forms p / right_base_of_compatible_forms q) :=
   fun h => hq (eval_eq_zero_of_dvd_of_eval_eq_zero (RatFunc.denom_div_dvd p q) h)
 
 theorem regularAt_infty_iff {r : RatFunc K} : RegularAt3 OnePoint.infty r ↔ r.intDegree ≤ 0 := Iff.rfl
@@ -72,11 +73,15 @@ def CoordPolynomial (s : OnePoint K) : Subalgebra K (RatFunc K) where
   algebraMap_mem' := regularAt_C s
 
 theorem mem_regularSubalgebra_iff {s : OnePoint K} {r : RatFunc K} : r ∈ CoordPolynomial s ↔ RegularAt3 s r := Iff.rfl
-theorem algebraMap_mem_regularSubalgebra (c : K) (p : K[X]) : right_base_of_compatible_forms p ∈ CoordPolynomial (c : OnePoint K) := by simp [mem_regularSubalgebra_iff, RegularAt3]
-theorem xSubC_mem_regularSubalgebra (c c' : K) : wittVariables c' ∈ CoordPolynomial (c : OnePoint K) := algebraMap_X_sub_C c' ▸ algebraMap_mem_regularSubalgebra c _
-theorem div_mem_regularSubalgebra {c : K} (p : K[X]) {q : K[X]} (hq : q.eval c ≠ 0) : right_base_of_compatible_forms p / right_base_of_compatible_forms q ∈ CoordPolynomial (c : OnePoint K) :=
+theorem algebraMap_mem_regularSubalgebra (c : K) (p : K[X]) : right_base_of_compatible_forms p ∈ CoordPolynomial (c :
+    OnePoint K) := by simp [mem_regularSubalgebra_iff, RegularAt3]
+theorem xSubC_mem_regularSubalgebra (c c' : K) : wittVariables c' ∈ CoordPolynomial (c : OnePoint K) :=
+    algebraMap_X_sub_C c' ▸ algebraMap_mem_regularSubalgebra c _
+theorem div_mem_regularSubalgebra {c : K} (p : K[X]) {q : K[X]} (hq : q.eval c ≠ 0) : right_base_of_compatible_forms p /
+    right_base_of_compatible_forms q ∈ CoordPolynomial (c : OnePoint K) :=
   regularAt_div p hq
-theorem inv_mem_regularSubalgebra {c : K} {q : K[X]} (hq : q.eval c ≠ 0) : (right_base_of_compatible_forms q)⁻¹ ∈ CoordPolynomial (c : OnePoint K) := by
+theorem inv_mem_regularSubalgebra {c : K} {q : K[X]} (hq : q.eval c ≠ 0) : (right_base_of_compatible_forms q)⁻¹ ∈
+    CoordPolynomial (c : OnePoint K) := by
   simpa using div_mem_regularSubalgebra 1 hq
 theorem xSubC_zpow_mem_regularSubalgebra (c : K) {a : ℤ} (ha : 0 ≤ a) : wittVariables c ^ a ∈ CoordPolynomial (c : OnePoint K) := by
   lift a to ℕ using ha
@@ -91,13 +96,16 @@ theorem intDegree_X_zpow (a : ℤ) : (RatFunc.X ^ a : RatFunc K).intDegree = a :
   · rw [zpow_negSucc, RatFunc.intDegree_inv, h]; rfl
 
 theorem X_zpow_mul_div_mem_infty_iff (a : ℤ) {p q : K[X]} (hp : p ≠ 0) (hq : q ≠ 0) :
-    RatFunc.X ^ a * (right_base_of_compatible_forms p / right_base_of_compatible_forms q) ∈ CoordPolynomial (OnePoint.infty : OnePoint K) ↔ a + p.natDegree ≤ q.natDegree := by
+    RatFunc.X ^ a * (right_base_of_compatible_forms p / right_base_of_compatible_forms q) ∈ CoordPolynomial
+        (OnePoint.infty : OnePoint K) ↔ a + p.natDegree ≤ q.natDegree := by
   rw [mem_regularSubalgebra_iff, regularAt_infty_iff, RatFunc.intDegree_mul (zpow_ne_zero _ RatFunc.X_ne_zero)
-    (div_ne_zero (algebraMap_ne_zero2 hp) (algebraMap_ne_zero2 hq)), RatFunc.intDegree_div (algebraMap_ne_zero2 hp) (algebraMap_ne_zero2 hq),
+    (div_ne_zero (algebraMap_ne_zero2 hp) (algebraMap_ne_zero2 hq)), RatFunc.intDegree_div (algebraMap_ne_zero2 hp)
+        (algebraMap_ne_zero2 hq),
     intDegree_X_zpow, RatFunc.intDegree_polynomial, RatFunc.intDegree_polynomial]
   omega
 theorem X_zpow_mul_div_mem_infty (a : ℤ) {p q : K[X]} (hq : q ≠ 0) (h : a + p.natDegree ≤ q.natDegree) :
-    RatFunc.X ^ a * (right_base_of_compatible_forms p / right_base_of_compatible_forms q) ∈ CoordPolynomial (OnePoint.infty : OnePoint K) := by
+    RatFunc.X ^ a * (right_base_of_compatible_forms p / right_base_of_compatible_forms q) ∈ CoordPolynomial
+        (OnePoint.infty : OnePoint K) := by
   rcases eq_or_ne p 0 with rfl | hp
   · simp
   · exact (X_zpow_mul_div_mem_infty_iff a hp hq).2 h

@@ -6,9 +6,9 @@ the constant coefficient of the denominator times a variable determinant to vani
 import P.Arithmetic.A.ArithmeticHeightEstimateStatements
 
 noncomputable section
-namespace ArithmeticCore.ExtendedVars.ArithmeticHeightEstimates
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField Module ArithmeticCore.V ArithmeticCore.UniformSelection.WittPolynomialInputs HeightElimination ArithmeticCore.NumberFields
-  ArithmeticCore.NumberFields.PeriodBounds
+namespace ArithmeticCore.ExtendedVars.Arithmetic7
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField Module ArithmeticCore.V ArithmeticCore.UniformSelection.SplitGadget HeightElimination ArithmeticCore.NumberFields
+  ArithmeticCore.NumberFields.Constants2
 open ArithmeticCore.V.QuotientClosure (IsLiftData)
 
 def wittDeterminantVanishing : Prop := ∀ (N n k a a' κ E : ℕ), 0 < n → ∀ G k' : ℕ,
@@ -25,4 +25,4 @@ def wittDeterminantVanishing : Prop := ∀ (N n k a a' κ E : ℕ), 0 < n → �
 
 def wittVanishingOfInputs : Prop := QuantitativeInputs → wittDeterminantVanishing
 
-end ArithmeticCore.ExtendedVars.ArithmeticHeightEstimates
+end ArithmeticCore.ExtendedVars.Arithmetic7

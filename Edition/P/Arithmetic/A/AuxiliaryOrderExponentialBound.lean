@@ -7,7 +7,7 @@ import P.Arithmetic.B.BinaryPeriodBoundsToSlopeOne
 
 noncomputable section
 namespace ArithmeticCore.Flat.One
-open ArithmeticCore.SquarefreeHomogeneousForm ArithmeticCore.SquarefreeHomogeneousForm.LocalCertificateExistence
+open ArithmeticCore.Gadget ArithmeticCore.Gadget.LocalCertificateExistence
 
 namespace DiscriminantCoefficientBound
 

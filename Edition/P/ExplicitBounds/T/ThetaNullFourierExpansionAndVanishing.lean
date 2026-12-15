@@ -15,7 +15,7 @@ import P.ExplicitBounds.T.ThetaConeRelationsAndCompactness
 section
 open Module Matrix
 noncomputable section
-namespace ArithBounds.CoordinateBoundParameters.HasJacobianPowerIdentity.Cone
+namespace ArithBounds.CoordinateBoundParameters.oddChar.Cone
 
 theorem hasSum_congr_pointwise {α : Type} {f f' : α → ℂ} {a : ℂ} (h : HasSum f a) (e : ∀ b,
     f' b = f b) : HasSum f' a :=
@@ -216,7 +216,7 @@ theorem thetaPoly_vanishes_iff_coeffs_vanish {g r l : ℕ} (z : r ≠ 0) (x : (F
         exact Finset.sum_congr rfl fun j _ => mul_comm ..) y
     simp only [this, mul_zero, Finset.sum_const_zero, zero_mul]
 
-end ArithBounds.CoordinateBoundParameters.HasJacobianPowerIdentity.Cone
+end ArithBounds.CoordinateBoundParameters.oddChar.Cone
 
 end
 
@@ -225,7 +225,7 @@ end
 section
 open Module Matrix
 noncomputable section
-namespace ArithBounds.CoordinateBoundParameters.HasJacobianPowerIdentity.Cone
+namespace ArithBounds.CoordinateBoundParameters.oddChar.Cone
 
 variable {g r : ℕ} {Ω : Matrix (Fin g) (Fin g) ℂ}
 
@@ -347,7 +347,7 @@ theorem HasDiagonalVanishingOrder.norm_le_exp_decay (z : r ≠ 0) {K N : ℕ} (k
   · rw [closure_ball _ one_ne_zero, mem_closedBall_zero_iff]
     exact n.trans (Real.exp_le_one_iff.2 (neg_nonpos.2 (by positivity)))
 
-end ArithBounds.CoordinateBoundParameters.HasJacobianPowerIdentity.Cone
+end ArithBounds.CoordinateBoundParameters.oddChar.Cone
 
 end
 

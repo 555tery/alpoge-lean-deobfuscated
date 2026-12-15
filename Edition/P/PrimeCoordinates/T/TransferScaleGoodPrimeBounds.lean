@@ -22,16 +22,20 @@ variable {s : Sc} {m q q' : ℕ} [NeZero m] [NeZero q] [NeZero q'] (B : Box q q'
 variable (h : TranscendenceBasisAlgSize s m q q')
 include h
 end Box
-theorem _root_.ArithmeticCore.canTransfer.eventually_goodPrime_ge_seven2 {C₀ : ℕ} (h₀ : 10 ≤ C₀) : ∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ p : PowerOfTwoConstraints C₀ s.J, 7 ≤ (p.1 : ℕ) := by
-  filter_upwards [ArithmeticCore.canTransfer.eventually_le_J 7 (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num))] with s hIndexJ p
+theorem _root_.ArithmeticCore.canTransfer.eventually_goodPrime_ge_seven2 {C₀ : ℕ} (h₀ : 10 ≤ C₀) : ∀ᶠ s :
+    Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ p : PowerOfTwoConstraints C₀ s.J, 7 ≤ (p.1 : ℕ) := by
+  filter_upwards [ArithmeticCore.canTransfer.eventually_le_J 7 (ArithmeticCore.canTransfer.le_T_of_le_million
+      (by norm_num))] with s hIndexJ p
   exact_mod_cast (hIndexJ.trans (le_self_pow₀ (by linarith) (by omega))).trans p.2.1
 theorem _root_.ArithmeticCore.canTransfer.eventually_primePower_withinBounds (n C₀ : ℕ)
-    [ArithmeticCore.canTransfer.Control (n : ℝ)] [ArithmeticCore.canTransfer.Control (C₀ : ℝ)] : ∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ p : PowerOfTwoConstraints C₀ s.J,
+    [ArithmeticCore.canTransfer.Control (n : ℝ)] [ArithmeticCore.canTransfer.Control (C₀ : ℝ)] : ∀ᶠ s :
+        Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ p : PowerOfTwoConstraints C₀ s.J,
     withinBounds ((p.1 : ℕ) ^ n) s.lam s.etaOfScale (2 * s.J⁻¹ ^ 4) (20 * s.lam)⁻¹ s.t := by
   filter_upwards [ArithmeticCore.canTransfer.eventually_scale_pos,
     ArithmeticCore.canTransfer.eventually_entropy_error_le 1 (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.canTransfer.eventually_le_log (n * (C₀ + 1)) (ArithmeticCore.canTransfer.n_mul_c_add_one_le_t n C₀),
-    ArithmeticCore.canTransfer.eventually_mul_log_pow_le_lambda 1 2 (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)),
+    ArithmeticCore.canTransfer.eventually_mul_log_pow_le_lambda 1 2 (ArithmeticCore.canTransfer.le_T_of_le_million
+        (by norm_num)) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.canTransfer.eventually_le_lambda 80 (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)),
     ArithmeticCore.canTransfer.eventually_le_J 2 (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num))] with
     s ⟨ht, hLe3, hLamPowLeJ⟩ conditionalEntropy_le_error_bound hn hl h80 hIndexJ p
@@ -59,7 +63,8 @@ theorem _root_.ArithmeticCore.canTransfer.eventually_primePower_withinBounds (n 
     calc _ ≤ 4 * (s.lam⁻¹ / s.lam) := by gcongr
       _ ≤ (20 * s.lam)⁻¹ := by field_simp; linarith
 theorem _root_.ArithmeticCore.canTransfer.eventually_budget_antitone_power (n : ℕ) {C₀ : ℕ} (h₀ : 10 ≤ C₀)
-    [ArithmeticCore.canTransfer.Control (n : ℝ)] : ∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ (p : PowerOfTwoConstraints C₀ s.J) (k k' : ℕ), 1 ≤ k → k < k' →
+    [ArithmeticCore.canTransfer.Control (n : ℝ)] : ∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter,
+        ∀ (p : PowerOfTwoConstraints C₀ s.J) (k k' : ℕ), 1 ≤ k → k < k' →
     TranscendenceBasisAlgSize s ((p.1 : ℕ) ^ n) (s.budget n C₀ k') (s.budget n C₀ k) := by
   filter_upwards [ArithmeticCore.canTransfer.eventually_integerLift_sizeParams n (C₀ := C₀) (by omega),
     ArithmeticCore.canTransfer.eventually_size_and_log_bounds n (C₀ := C₀) (by omega),
@@ -76,7 +81,8 @@ theorem _root_.ArithmeticCore.canTransfer.eventually_budget_antitone_power (n : 
   have one : (1 : ℝ) ≤ s.base_proof n C₀ := le_trans (by linarith [one_le_pow₀ hJ1 (n := 5)]) low
   have hLeBudget : ∀ i, 1 ≤ i → s.base_proof n C₀ ≤ s.budget n C₀ i := fun i hi =>
     (Nat.le_self_pow (by omega) _).trans (Nat.le_add_right _ _)
-  refine ⟨s.two_le_budget _ _ _, s.two_le_budget _ _ _, fun X hX => (eventually_sizeParams_of_large_radius _ X (hLeBudget k' (by omega)) hX).2 p,
+  refine ⟨s.two_le_budget _ _ _, s.two_le_budget _ _ _, fun X hX => (eventually_sizeParams_of_large_radius _ X
+      (hLeBudget k' (by omega)) hX).2 p,
     fun Y hY => (eventually_sizeParams_of_large_radius _ Y (hLeBudget k hk) hY).2 p, ?_, ?_⟩
   · have pos : (0 : ℝ) < s.budget n C₀ k' := by exact_mod_cast NeZero.pos _
     rw [inv_pow, div_le_iff₀ pos, ← div_eq_inv_mul, le_div_iff₀ (by positivity), Sc.budget, Sc.budget]

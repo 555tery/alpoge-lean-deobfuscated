@@ -13,7 +13,7 @@ public import P.Arithmetic.B.BasicOrbitEigenidentityAndOrder
 
 noncomputable section
 namespace ArithmeticCore.ExtendedVars.PrimeDefects.InvariantTangentHeightBound
-open NumberField IsDedekindDomain ArithmeticCore.One ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.HeightDescent
+open NumberField IsDedekindDomain ArithmeticCore.One ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.PolyNorms
 
 namespace ResidueRatioValuationAssembly
 
@@ -25,7 +25,7 @@ def adicBase (w : pairConsistencyIndicator L) (q : ℕ) : NNReal := ⟨(q : ℝ)
 theorem one_lt_adic_base {w : pairConsistencyIndicator L} {q : ℕ} (hw : Over w q) : 1 < adicBase w q := by
   rw [← NNReal.coe_lt_coe]
   exact Real.one_lt_rpow (by exact_mod_cast hw.1.one_lt)
-    (div_pos one_pos (by exact_mod_cast LocalOrbitDeterminants.ord_pos_of_over3 hw))
+    (div_pos one_pos (by exact_mod_cast Unramified3.ord_pos_of_over3 hw))
 
 theorem adic_abv_eq_rpow_neg_normalized_ord {w : pairConsistencyIndicator L} {q : ℕ} (hw : Over w q) {y : L} (hy : y ≠ 0) :
     w.adicAbv (one_lt_adic_base hw) y = (q : ℝ) ^ (-normalizedValue2 w q y) := by
@@ -64,7 +64,7 @@ theorem induced_adic_abv_rat_cast_eq_padic_norm (ψ : F →ₐ[ℚ] L) {w : pair
     inducedAdicAbv ψ hw z = padicNorm q z := by
   rcases eq_or_ne z 0 with rfl | hz
   · simp
-  have e0 : (ord2 w (q : L) : ℝ) ≠ 0 := by exact_mod_cast (LocalOrbitDeterminants.ord_pos_of_over3 hw).ne'
+  have e0 : (ord2 w (q : L) : ℝ) ≠ 0 := by exact_mod_cast (Unramified3.ord_pos_of_over3 hw).ne'
   rw [induced_adic_abv_eq_rpow_neg_normalized_ord ψ hw (Rat.cast_ne_zero.2 hz), map_ratCast, normalizedValue2, ProductFormulaProof.valuation_rat_cast_eq_padic_val_mul hw hz,
     padicNorm.eq_zpow_of_nonzero hz]
   push_cast
@@ -113,9 +113,9 @@ theorem normalized_ord_map_eq_ord_div_ord {ψ : F →ₐ[ℚ] L} {w : pairConsis
       rw [map_div₀, map_zpow₀, WithZero.log_div hValZNeZero (zpow_ne_zero _ hValPiNeZero), WithZero.log_zpow, hπ,
         WithZero.log_exp]
       simp [ord2]
-    have hPEq2 : P.valuation F (z / π ^ ord2 P z) = 1 := by
+    have hValUnit : P.valuation F (z / π ^ ord2 P z) = 1 := by
       rw [← WithZero.exp_log ((Valuation.ne_zero_iff (P.valuation F)).2 hu), hLogBound28, WithZero.exp_zero]
-    have hwu := (LocalOrbitDeterminants.valuation_eq_one_iff_of_restriction hP hu).1 hPEq2
+    have hwu := (Unramified3.valuation_eq_one_iff_of_restriction hP hu).1 hValUnit
     have hwz : w.valuation L (ψ z) ≠ 0 :=
       (Valuation.ne_zero_iff _).2 ((map_ne_zero_iff ψ ψ.toRingHom.injective).2 hz)
     have hValPsiPiNeZero : w.valuation L (ψ π) ≠ 0 := (Valuation.ne_zero_iff _).2 hPsiPiNeZero
@@ -139,7 +139,7 @@ theorem ord_prime_pos_of_compatible_valuation {ψ : F →ₐ[ℚ] L} {w : pairCo
     (hP : ∀ y, P.valuation F y < 1 ↔ w.valuation L (ψ y) < 1) : 0 < ord2 P (q : F) := by
   have h : w.valuation L (ψ (q : F)) < 1 := by
     rw [map_natCast]
-    exact (LocalOrbitDeterminants.valuation_nat_cast_lt_one_iff_mem2 w q).2 hw.2
+    exact (Unramified3.valuation_nat_cast_lt_one_iff_mem2 w q).2 hw.2
   exact BasicOrbitEigenBounds.ord_pos_of_valuation_lt_one2 P (Nat.cast_ne_zero.2 hw.1.ne_zero) ((hP _).2 h)
 
 theorem local_contribution_le_max_normalized_ord (ψ : F →ₐ[ℚ] L) {w : pairConsistencyIndicator L} {q : ℕ} (hw : Over w q) {y : F} (hy0 : y ≠ 0) (hy1 : y ≠ 1) :
@@ -171,19 +171,19 @@ theorem residue_ratio_valuation_of_tangent_bound : ResidueRatioValuationAssembly
   have hDPos : 0 < d := hd ▸ Module.finrank_pos
   have hValuationSpec := induced_adic_abv_rat_cast_eq_padic_norm ψ hw
   set A := inducedAdicAbv ψ hw with hA
-  have hALeOne : ∀ f ∈ 𝒮, A (directionalLogDeriv (lmulCharpolyCoeffs d x₀) u f : F) ≤ 1 := fun f hf => by
+  have hAbsLeOne : ∀ f ∈ 𝒮, A (directionalLogDeriv (lmulCharpolyCoeffs d x₀) u f : F) ≤ 1 := fun f hf => by
     rw [hValuationSpec]
     exact_mod_cast hsym f hf
-  obtain ⟨h1, h2⟩ := hB F A d x₀ u γ hd hx0 hx1 hu2 (Or.inl (is_nonarchimedean_induced_adic_abv ψ hw)) hALeOne
-  have hxLower : 1 - x₀ ≠ 0 := sub_ne_zero.2 hx1.symm
+  obtain ⟨h1, h2⟩ := hB F A d x₀ u γ hd hx0 hx1 hu2 (Or.inl (is_nonarchimedean_induced_adic_abv ψ hw)) hAbsLeOne
+  have hOneSubNeZero : 1 - x₀ ≠ 0 := sub_ne_zero.2 hx1.symm
   have la : -Real.logb q (A x₀) = normalizedValue2 w q (ψ x₀) := neg_logb_induced_adic_abv_eq_normalized_ord ψ hw hx0
-  have lb : -Real.logb q (A (1 - x₀)) = normalizedValue2 w q (ψ (1 - x₀)) := neg_logb_induced_adic_abv_eq_normalized_ord ψ hw hxLower
+  have lb : -Real.logb q (A (1 - x₀)) = normalizedValue2 w q (ψ (1 - x₀)) := neg_logb_induced_adic_abv_eq_normalized_ord ψ hw hOneSubNeZero
   have lc : -Real.logb q (A (residueRatio x₀ u)) = normalizedValue2 w q (ψ (residueRatio x₀ u)) := neg_logb_induced_adic_abv_eq_normalized_ord ψ hw hs
   have pa : 0 < A x₀ := A.pos hx0
-  have pb : 0 < A (1 - x₀) := A.pos hxLower
+  have pb : 0 < A (1 - x₀) := A.pos hOneSubNeZero
   have pc : 0 < A (residueRatio x₀ u) := A.pos hs
   have hcusp := local_contribution_le_max_normalized_ord ψ hw hx0 hx1
-  have hMin2 : Real.logb q (min (A x₀) (A (1 - x₀))) ≤ -max (normalizedValue2 w q (ψ x₀)) (normalizedValue2 w q (ψ (1 - x₀))) := by
+  have hLogbMinLe : Real.logb q (min (A x₀) (A (1 - x₀))) ≤ -max (normalizedValue2 w q (ψ x₀)) (normalizedValue2 w q (ψ (1 - x₀))) := by
     have e1 := Real.logb_le_logb_of_le hq (lt_min pa pb) (min_le_left (A x₀) (A (1 - x₀)))
     have e2 := Real.logb_le_logb_of_le hq (lt_min pa pb) (min_le_right (A x₀) (A (1 - x₀)))
     rcases le_total (normalizedValue2 w q (ψ x₀)) (normalizedValue2 w q (ψ (1 - x₀))) with h | h
@@ -191,7 +191,7 @@ theorem residue_ratio_valuation_of_tangent_bound : ResidueRatioValuationAssembly
       linarith
     · rw [max_eq_left h]
       linarith
-  refine ⟨?_, fun hqAux => ?_, fun hqAux ρ hρ hcong hRhoAux P hP => ?_⟩
+  refine ⟨?_, fun hdLt => ?_, fun hdLt ρ hρ hcong hRhoAux P hP => ?_⟩
   · have hfac : A (d.factorial : F) = (q : ℝ) ^ (-(padicValNat q d.factorial : ℝ)) := by
       have e : ((d.factorial : ℚ) : F) = (d.factorial : F) := Rat.cast_natCast _
       rw [← e, hValuationSpec, padicNorm.eq_zpow_of_nonzero (by exact_mod_cast d.factorial_ne_zero), padicValRat.of_nat, Rat.cast_zpow, Rat.cast_natCast, ← Real.rpow_intCast]
@@ -205,22 +205,22 @@ theorem residue_ratio_valuation_of_tangent_bound : ResidueRatioValuationAssembly
     rw [Real.logb_mul (by positivity) (lt_min pa pb).ne', Real.logb_pow, Real.logb_mul hK.ne' (by positivity),
       Real.logb_rpow hQPos hq.ne'] at hLogBound28
     nlinarith
-  · obtain ⟨hle, -⟩ := h2 q hw.1 hqAux hValuationSpec
+  · obtain ⟨hle, -⟩ := h2 q hw.1 hdLt hValuationSpec
     have := Real.logb_le_logb_of_le hq pc hle
     linarith
   · have hA1 : A x₀ = 1 := by
       rw [hA, induced_adic_abv_eq_rpow_neg_normalized_ord ψ hw hx0]
       simp [normalizedValue2, ord2, hRhoAux]
-    have hlt := (h2 q hw.1 hqAux hValuationSpec).2 ρ hρ hcong hA1
+    have hlt := (h2 q hw.1 hdLt hValuationSpec).2 ρ hρ hcong hA1
     have hpos : 0 < normalizedValue2 w q (ψ (residueRatio x₀ u)) := by
       rw [hA, induced_adic_abv_eq_rpow_neg_normalized_ord ψ hw hs] at hlt
       by_contra hc
       push Not at hc
       exact absurd hlt (not_lt.2 (Real.one_le_rpow hq.le (by linarith)))
-    have hPrimeBound : (0 : ℝ) < ord2 P (q : F) := by exact_mod_cast ord_prime_pos_of_compatible_valuation hw hP
+    have hValPos : (0 : ℝ) < ord2 P (q : F) := by exact_mod_cast ord_prime_pos_of_compatible_valuation hw hP
     rw [normalized_ord_map_eq_ord_div_ord hw hP hs] at hpos ⊢
-    have hPs : 0 < ord2 P (residueRatio x₀ u) := by exact_mod_cast (div_pos_iff_of_pos_right hPrimeBound).1 hpos
-    have hOneLe9 : (1 : ℝ) ≤ ord2 P (residueRatio x₀ u) := by exact_mod_cast (show (1 : ℤ) ≤ _ by omega)
-    exact div_le_div_of_nonneg_right hOneLe9 hPrimeBound.le
+    have hPs : 0 < ord2 P (residueRatio x₀ u) := by exact_mod_cast (div_pos_iff_of_pos_right hValPos).1 hpos
+    have hOneLeVal : (1 : ℝ) ≤ ord2 P (residueRatio x₀ u) := by exact_mod_cast (show (1 : ℤ) ≤ _ by omega)
+    exact div_le_div_of_nonneg_right hOneLeVal hValPos.le
 
 end ArithmeticCore.ExtendedVars.PrimeDefects.InvariantTangentHeightBound

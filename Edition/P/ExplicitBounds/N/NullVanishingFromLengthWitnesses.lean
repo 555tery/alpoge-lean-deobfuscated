@@ -121,7 +121,8 @@ theorem null_vanishing_of_length_certificate (span : FiltrationTransfer) (hι : 
           (three.trans (theta_le_stageMargin hL.pos _)) hR).1
       (weightBelow_to_indicator_and_unit p _ (stageSlots (ι := ι) (φ := φ) κ i') hNPos.le
           (three.trans (theta_le_tailThreshold k s _)) hR).2
-  exact low.not_gt (grid_extension_length_estimate span hL hk hn hρ hu hp hNPos hy he importedHeightGapProof attachUnit additionLawsExistIff hDp hGap2 hR i')
+  exact low.not_gt (grid_extension_length_estimate span hL hk hn hρ hu hp hNPos hy he importedHeightGapProof
+      attachUnit additionLawsExistIff hDp hGap2 hR i')
 
 theorem null_vanishing_of_tuple_witnesses (span : FiltrationTransfer) {J₀ J₁ Q : ℕ} (h₀ : J₀ ≤ J₁)
     (h₁ : (Q + 1) * Size2.sz k ≤ J₁) (hι : Fintype.card ι ≤ k)

@@ -57,8 +57,10 @@ open V V.SchemeSetting2 ExtendedVars.CombinedExplicitBoundsForm.ExplicitGrowthBo
 
 open Complete2 Complete2.IdealSheafHeightBounds in
 theorem ideal_height_prerequisites : IdealHeightPrerequisites :=
-  ⟨affine_valuation_center, divisorial_comap_of_algebraic, divisorial_over_number_field, derive_log_derivative_escape, derive_ideal_jacobian_valuation_bound,
-    ideal_support_and_generators, local_weil_bound_reduction, derive_valuation_jacobian_witness, transfer_jacobian_witness_to_places, ideal_atlas_inequality_transfer,
+  ⟨affine_valuation_center, divisorial_comap_of_algebraic, divisorial_over_number_field, derive_log_derivative_escape,
+      derive_ideal_jacobian_valuation_bound,
+    ideal_support_and_generators, local_weil_bound_reduction, derive_valuation_jacobian_witness,
+        transfer_jacobian_witness_to_places, ideal_atlas_inequality_transfer,
     ideal_atlas_to_height_transfer, remove_auxiliary_ideal⟩
 
 open ProofSteps in
@@ -71,9 +73,14 @@ theorem auxiliary_parameter_estimates2 : ProofSteps.AuxiliaryParameterEstimates 
     lifted_lang_vojta_bounds, lang_vojta_to_bombieri_lang⟩
 
 theorem explicit_inequalities_proved : ProofSteps.ExplicitInequalities2 :=
-  ProofSteps.explicit_atlas_bounds_holds Complete2.readCoordinate ExplicitBoundAssembly.readCoordinate EffectiveDerivationBounds.slope_one_ingredients Complete2.basicSubs ideal_height_prerequisites
-    ⟨TensorValuationExtension.algebraic_control_from_root_bounds TensorValuationExtension.simple_root_log_derivative_bound TensorValuationExtension.separated_root_coeff_bound TensorValuationExtension.nearest_root_critical_point, TensorValuationExtension.derivation_lift_to_algebraic_closure,
-      LogJacobianBounds.finite_dual_derivations_exist, Vojta.Field.generator_bound_holds, importedCharts.trunc_count_properties, trdeg_over_rational,
-      rational_derivation_basis, pluriform_evaluation_of_basis⟩ auxiliary_parameter_estimates2 intermediate_growth_bound combined_computable_growth_bound
+  ProofSteps.explicit_atlas_bounds_holds Complete2.readCoordinate ExplicitBoundAssembly.readCoordinate
+      EffectiveDerivationBounds.slope_one_ingredients Complete2.basicSubs ideal_height_prerequisites
+    ⟨TensorValuationExtension.algebraic_control_from_root_bounds TensorValuationExtension.simple_root_log_derivative_bound
+        TensorValuationExtension.separated_root_coeff_bound TensorValuationExtension.nearest_root_critical_point,
+        TensorValuationExtension.derivation_lift_to_algebraic_closure,
+      LogJacobianBounds.finite_dual_derivations_exist, Vojta.Field.generator_bound_holds,
+          importedCharts.trunc_count_properties, trdeg_over_rational,
+      rational_derivation_basis, pluriform_evaluation_of_basis⟩ auxiliary_parameter_estimates2 intermediate_growth_bound
+          combined_computable_growth_bound
 
 end ArithmeticCore.EffectiveSectionBounds

@@ -1,7 +1,7 @@
 /- Reading edition
-Assuming computable recurrence data, period and cutoff B, tests indices through B for
-isolated zeros. Testing the next full period gives the starting indices and step size of
-the infinite progressions.
+Assuming computable recurrence data, period and cutoff B, lists all zeros through B.
+Testing the next full period gives the starting indices and step size of the infinite
+progressions.
 -/
 
 module
@@ -55,24 +55,24 @@ private theorem computable_range_filter_map {α β : Type*} [Primcodable α] [Pr
       (hg.comp Computable.fst (Computable.fst.comp Computable.snd)))
     (Computable.snd.comp Computable.snd)).to₂
 
-private def recurrenceZeroDescription (P : ℕ → ℕ) (B : ℕ → ℕ → ℕ) (p : List ℤ × List ℤ) :
+private def finiteAndPeriodicZeroLists (P : ℕ → ℕ) (B : ℕ → ℕ → ℕ) (p : List ℤ × List ℤ) :
     List ℕ × List (ℕ × ℕ) :=
   ((List.range (B p.1.length (maxIntegerEncoding (p.1 ++ p.2)) + 1)).filter
-      fun k => decide (recSeqList2 p.1 p.2 k = 0),
+      fun k => decide (paddedSkolemSequence p.1 p.2 k = 0),
     ((List.range (P p.1.length)).filter fun t =>
-        decide (recSeqList2 p.1 p.2 (B p.1.length (maxIntegerEncoding (p.1 ++ p.2)) + 1 + t) = 0)).map
+        decide (paddedSkolemSequence p.1 p.2 (B p.1.length (maxIntegerEncoding (p.1 ++ p.2)) + 1 + t) = 0)).map
       fun t => (B p.1.length (maxIntegerEncoding (p.1 ++ p.2)) + 1 + t, P p.1.length))
 
 private theorem recurrence_zero_description_computable {P : ℕ → ℕ} {B : ℕ → ℕ → ℕ}
     (hR : RecSeqListComputableSpec) (hP : Computable P) (hB : Computable₂ B) :
-    Computable (recurrenceZeroDescription P B) := by
-  have hR' : Computable fun q : (List ℤ × List ℤ) × ℕ => recSeqList2 q.1.1 q.1.2 q.2 := hR
+    Computable (finiteAndPeriodicZeroLists P B) := by
+  have hR' : Computable fun q : (List ℤ × List ℤ) × ℕ => paddedSkolemSequence q.1.1 q.1.2 q.2 := hR
   have hN : Computable fun p : List ℤ × List ℤ => p.1.length :=
     Computable.list_length.comp Computable.fst
   have hb : Computable fun p : List ℤ × List ℤ => B p.1.length (maxIntegerEncoding (p.1 ++ p.2)) :=
     hB.comp hN (max_integer_encoding_primrec.to_comp.comp
       (Computable.list_append.comp Computable.fst Computable.snd))
-  have hq : Computable₂ fun (p : List ℤ × List ℤ) (k : ℕ) => decide (recSeqList2 p.1 p.2 k = 0) :=
+  have hq : Computable₂ fun (p : List ℤ × List ℤ) (k : ℕ) => decide (paddedSkolemSequence p.1 p.2 k = 0) :=
     (Primrec.eq.decide.comp Primrec.id (Primrec.const (0 : ℤ))).to_comp.comp hR'
   have hs : Computable₂ fun (p : List ℤ × List ℤ) (t : ℕ) =>
       B p.1.length (maxIntegerEncoding (p.1 ++ p.2)) + 1 + t :=
@@ -80,19 +80,19 @@ private theorem recurrence_zero_description_computable {P : ℕ → ℕ} {B : �
       (Primrec.nat_add.to_comp.comp (hb.comp Computable.fst) (Computable.const 1)) Computable.snd
   have h1 := computable_range_filter_map
     (n := fun p : List ℤ × List ℤ => B p.1.length (maxIntegerEncoding (p.1 ++ p.2)) + 1)
-    (q := fun p k => decide (recSeqList2 p.1 p.2 k = 0)) (g := fun _ k => k)
+    (q := fun p k => decide (paddedSkolemSequence p.1 p.2 k = 0)) (g := fun _ k => k)
     (Primrec.nat_add.to_comp.comp hb (Computable.const 1)) hq Computable.snd
   have h2 := computable_range_filter_map (n := fun p : List ℤ × List ℤ => P p.1.length)
     (q := fun p t =>
-      decide (recSeqList2 p.1 p.2 (B p.1.length (maxIntegerEncoding (p.1 ++ p.2)) + 1 + t) = 0))
+      decide (paddedSkolemSequence p.1 p.2 (B p.1.length (maxIntegerEncoding (p.1 ++ p.2)) + 1 + t) = 0))
     (g := fun p t => (B p.1.length (maxIntegerEncoding (p.1 ++ p.2)) + 1 + t, P p.1.length))
     (hP.comp hN) (hq.comp Computable.fst hs) (Computable.pair hs ((hP.comp hN).comp Computable.fst))
-  exact (h1.pair h2).of_eq fun p => by simp [recurrenceZeroDescription]
+  exact (h1.pair h2).of_eq fun p => by simp [finiteAndPeriodicZeroLists]
 
 private theorem recurrence_zero_iff_mem_description {P : ℕ → ℕ} {B : ℕ → ℕ → ℕ}
-    (hper : SkolemZerosPeriodic2 P B) (p : List ℤ × List ℤ) (k : ℕ) :
-    recSeqList2 p.1 p.2 k = 0 ↔ k ∈ (recurrenceZeroDescription P B p).1 ∨
-      ∃ progression2 ∈ (recurrenceZeroDescription P B p).2, progression2.1 ≤ k ∧ k % progression2.2 = progression2.1 % progression2.2 := by
+    (hper : UniformZeroPeriodicity P B) (p : List ℤ × List ℤ) (k : ℕ) :
+    paddedSkolemSequence p.1 p.2 k = 0 ↔ k ∈ (finiteAndPeriodicZeroLists P B p).1 ∨
+      ∃ progression2 ∈ (finiteAndPeriodicZeroLists P B p).2, progression2.1 ≤ k ∧ k % progression2.2 = progression2.1 % progression2.2 := by
   obtain ⟨c, u0⟩ := p
   have hc : ∀ i : Fin c.length, |c.get i| ≤ ((maxIntegerEncoding (c ++ u0) : ℕ) : ℤ) := by
     intro i
@@ -112,8 +112,8 @@ private theorem recurrence_zero_iff_mem_description {P : ℕ → ℕ} {B : ℕ �
     (fun i => u0.getD i 0) hc hu
   have hZ' : ∀ k k', B c.length (maxIntegerEncoding (c ++ u0)) < k →
       B c.length (maxIntegerEncoding (c ++ u0)) < k' → k % P c.length = k' % P c.length →
-      (recSeqList2 c u0 k = 0 ↔ recSeqList2 c u0 k' = 0) := hDataZ
-  dsimp only [recurrenceZeroDescription]
+      (paddedSkolemSequence c u0 k = 0 ↔ paddedSkolemSequence c u0 k' = 0) := hDataZ
+  dsimp only [finiteAndPeriodicZeroLists]
   generalize B c.length (maxIntegerEncoding (c ++ u0)) = b at hZ' ⊢
   generalize P c.length = L at hP hZ' ⊢
   constructor
@@ -142,6 +142,6 @@ private theorem recurrence_zero_iff_mem_description {P : ℕ → ℕ} {B : ℕ �
 
 theorem computable_zeros_of_periodicity : SkolemZeroSetOfPeriodicSpec := by
   intro hR P B hP hB hper
-  exact ⟨recurrenceZeroDescription P B, recurrence_zero_description_computable hR hP hB, recurrence_zero_iff_mem_description hper⟩
+  exact ⟨finiteAndPeriodicZeroLists P B, recurrence_zero_description_computable hR hP hB, recurrence_zero_iff_mem_description hper⟩
 
 end ArithmeticCore.Roth2.Subspace2

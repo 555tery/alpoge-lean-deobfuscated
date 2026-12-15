@@ -8,9 +8,9 @@ import P.Arithmetic.C.ComputabilityOfCombinedParameterFunction
 
 namespace ArithmeticCore.D
 
-theorem computable_main_bound_of_inputs {B importedBlockSize : ℕ → ℕ} {hCompatR2 : ℕ → ℕ → ℕ → ℕ} (hE : combinedParameterComputability) (modelInst : Computable B)
-    (hRangeAux2 : Computable importedBlockSize) (cc : Computable fun q : ℕ × ℕ × ℕ => hCompatR2 q.1 q.2.1 q.2.2) (hB : uniformIntegerVanishing B)
-    (hO : numberFieldVanishingReduction importedBlockSize) (hF : HeightBoundStatement hCompatR2) (hA : AuxPolynomialModPStatement) (hP : EmbeddingProductNonvanishingStatement) : computableWeightedCurveHeightBound :=
-  ⟨gramBoundConstant B importedBlockSize hCompatR2, hE B importedBlockSize hCompatR2 modelInst hRangeAux2 cc, bounds_of_block_size hB hO hF hA hP⟩
+theorem computable_main_bound_of_inputs {B importedBlockSize : ℕ → ℕ} {coeffBound6 : ℕ → ℕ → ℕ → ℕ} (hE : combinedParameterComputability) (modelInst : Computable B)
+    (hBlockComputable : Computable importedBlockSize) (cc : Computable fun q : ℕ × ℕ × ℕ => coeffBound6 q.1 q.2.1 q.2.2) (hB : uniformIntegerVanishing B)
+    (hO : numberFieldVanishingReduction importedBlockSize) (hF : HeightBoundStatement coeffBound6) (hA : AuxPolynomialModPStatement) (hP : EmbeddingProductNonvanishingStatement) : computableWeightedCurveHeightBound :=
+  ⟨HasBoundedAlgebraicRelation4 B importedBlockSize coeffBound6, hE B importedBlockSize coeffBound6 modelInst hBlockComputable cc, bounds_of_block_size hB hO hF hA hP⟩
 
 end ArithmeticCore.D

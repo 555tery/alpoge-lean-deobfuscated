@@ -82,17 +82,17 @@ theorem exists_open_differentiable_root {W : Set E} (hW : IsOpen W) {r : E → �
     rw [eq_C_of_derivative_eq_zero a, b, C_0]
   induction d with
   | zero =>
-    rintro f h1 - ⟨z, hOneLeZ2, topGram⟩ h4
-    exact (topGram (c f z (by rw [derivative_of_natDegree_zero (Nat.le_zero.1 h1), Polynomial.map_zero])
-      (h4 z hOneLeZ2))).elim
+    rintro f h1 - ⟨z, hzMem14, hMulVec8⟩ h4
+    exact (hMulVec8 (c f z (by rw [derivative_of_natDegree_zero (Nat.le_zero.1 h1), Polynomial.map_zero])
+      (h4 z hzMem14))).elim
   | succ d ih =>
-    rintro f h1 h2 ⟨z, hOneLeZ2, topGram⟩ h4
+    rintro f h1 h2 ⟨z, hzMem14, hMulVec8⟩ h4
     have d2 : ∀ n, DifferentiableOn ℂ ((derivative f).coeff n) W := fun n => by
       rw [coeff_derivative]
       exact (h2 _).mul (differentiableOn_const (n + 1 : ℂ))
     by_cases e : ∀ z ∈ W, (derivative f).eval₂ (Pi.evalRingHom _ z) (r z) = 0
     · exact ih _ ((natDegree_derivative_le f).trans (by omega)) d2
-        ⟨z, hOneLeZ2, fun a => topGram (c f z a (h4 z hOneLeZ2))⟩ e
+        ⟨z, hzMem14, fun a => hMulVec8 (c f z a (h4 z hzMem14))⟩ e
     push Not at e
     refine ⟨{z | z ∈ W ∧ (derivative f).eval₂ (Pi.evalRingHom _ z) (r z) ≠ 0}, fun _ h => h.1,
       isOpen_iff_mem_nhds.2 fun y hy => (hW.eventually_mem hy.1).and
@@ -118,9 +118,9 @@ theorem exists_open_differentiable_root {W : Set E} (hW : IsOpen W) {r : E → �
       exact .fun_sum fun n _ => ((h2 n).differentiableAt (hW.mem_nhds hy.1)).mul_const _)
       (h4 y hy.1) (D1.inv₀ D2)).const_sub (r y)
     refine this.congr_of_eventuallyEq ?_
-    filter_upwards [hW.mem_nhds hy.1, D1.eventually_ne D2] with w hWidthBound two_mul_dist_le_of_geodesics
+    filter_upwards [hW.mem_nhds hy.1, D1.eventually_ne D2] with w hMem115 hNotMemRange
     have := ThetaBoundsFromHalfPeriods w
-    rw [h4 w hWidthBound] at this
+    rw [h4 w hMem115] at this
     rw [Pi.inv_apply]
     field_simp
     linear_combination this
@@ -173,13 +173,13 @@ theorem exists_local_holomorphic_lift (h : HasBihomogeneousAdditionLaw 2 p) (G :
     subset_closure ⟨_, ha, 1, (one_smul _ _).symm⟩
   have g2 : ∀ {z w a b}, (z, p a) ∈ closure Γ → (w, p b) ∈ closure Γ →
       (z + w, p (a + b)) ∈ closure Γ ∧ (z - w, p (a - b)) ∈ closure Γ := fun {z w a b} ha hb => by
-    obtain ⟨F, F', c1, c2, e1, e2, e3⟩ := exists_continuous_add_sub_lifts h a b
+    obtain ⟨F, F', c1, c2, e1, e2, hCoordEq19⟩ := exists_continuous_add_sub_lifts h a b
     rw [← e1, ← e2]
     refine ⟨map_mem_closure₂ (f := fun y y' : E × (I → ℂ) => (y.1 + y'.1, F (y.2, y'.2)))
       (by fun_prop) ha hb ?_, map_mem_closure₂
         (f := fun y y' : E × (I → ℂ) => (y.1 - y'.1, F' (y.2, y'.2))) (by fun_prop) ha hb ?_⟩
     all_goals rintro ⟨z, _⟩ ⟨a, ha, c, rfl⟩ ⟨w, _⟩ ⟨b, hb, c', rfl⟩
-    exacts [⟨_, add_mem ha hb, (e3 c c' a b).1⟩, ⟨_, sub_mem ha hb, (e3 c c' a b).2⟩]
+    exacts [⟨_, add_mem ha hb, (hCoordEq19 c c' a b).1⟩, ⟨_, sub_mem ha hb, (hCoordEq19 c c' a b).2⟩]
   let K : AddSubgroup T :=
     { carrier := {a | (0, p a) ∈ closure Γ}
       zero_mem' := g1 G.zero_mem
@@ -223,8 +223,8 @@ theorem exists_local_holomorphic_lift (h : HasBihomogeneousAdditionLaw 2 p) (G :
       | zero => exact ⟨fun _ => 1, by simp⟩
       | succ k ih =>
         obtain ⟨d, hd⟩ := ih
-        obtain ⟨F, _, c1, -, e1, -, e3⟩ := exists_continuous_add_sub_lifts h (k • a) a
-        choose d' hd' using fun w => (e3 (d w) _ (k • α ((n : ℂ)⁻¹ • w)) (α ((n : ℂ)⁻¹ • w))).1
+        obtain ⟨F, _, c1, -, e1, -, hCoordEq19⟩ := exists_continuous_add_sub_lifts h (k • a) a
+        choose d' hd' using fun w => (hCoordEq19 (d w) _ (k • α ((n : ℂ)⁻¹ • w)) (α ((n : ℂ)⁻¹ • w))).1
         refine ⟨d', ?_⟩
         simp only [succ_nsmul, ← hd', ← e1]
         exact (c1.tendsto _).comp (hd.prodMk_nhds v3)
@@ -248,7 +248,7 @@ theorem exists_local_holomorphic_lift (h : HasBihomogeneousAdditionLaw 2 p) (G :
   have o : IsOpen {z | p (α z) i ≠ 0} := isOpen_iff_mem_nhds.2 fun z e =>
     ((((continuous_apply i).continuousAt.comp (height_bound_of_offdiag i z e)).eventually_ne (y := 0)
       (by simpa using e)).mono fun w hw => by simpa using hw :)
-  obtain ⟨W', hWidthBound, two_mul_dist_le_of_geodesics, ⟨z₁, hMul7⟩, hScaleLe4⟩ : ∃ W' ⊆ W ∩ {z | p (α z) i ≠ 0}, IsOpen W' ∧ W'.Nonempty ∧
+  obtain ⟨W', hMem115, hNotMemRange, ⟨z₁, hMul7⟩, hScaleLe4⟩ : ∃ W' ⊆ W ∩ {z | p (α z) i ≠ 0}, IsOpen W' ∧ W'.Nonempty ∧
       ∀ k ∈ Finset.univ, DifferentiableOn ℂ (fun z => ((p (α z) i)⁻¹ • p (α z)) k) W' := by
     induction (Finset.univ : Finset I) using Finset.induction_on with
     | empty => exact ⟨_, subset_rfl, hW.inter o, ⟨z₀, hz, hi⟩, by simp⟩
@@ -270,15 +270,15 @@ theorem exists_local_holomorphic_lift (h : HasBihomogeneousAdditionLaw 2 p) (G :
     ring
   have hSecondProduct : ∀ᶠ z in 𝓝 x, DifferentiableAt ℂ q z := by
     have : ∀ᶠ z in 𝓝 x, z - (x - z₁) ∈ W' := (continuousAt_id.sub continuousAt_const).eventually
-      (two_mul_dist_le_of_geodesics.mem_nhds (by simpa using hMul7))
+      (hNotMemRange.mem_nhds (by simpa using hMul7))
     refine this.mono fun z e => differentiableAt_pi.2 fun k => (h1 k i' _).comp z (.prodMk
       (differentiableAt_pi.2 fun l => ?_) (differentiableAt_const _))
-    exact ((hScaleLe4 l (Finset.mem_univ l)).differentiableAt (two_mul_dist_le_of_geodesics.mem_nhds e)).comp z
+    exact ((hScaleLe4 l (Finset.mem_univ l)).differentiableAt (hNotMemRange.mem_nhds e)).comp z
       (differentiableAt_id.sub_const _)
   refine ⟨q, (hSecondProduct.and (hSecondProduct.self_of_nhds.continuousAt.eventually_ne (y := 0) ?_)).mono
     fun z e => ⟨e.1, fun a ha => ?_⟩⟩
   · rw [hFirstProduct, sub_sub_cancel]
-    exact smul_ne_zero (mul_ne_zero (pow_ne_zero _ (inv_ne_zero (hWidthBound hMul7).2)) hi') (h.ne _)
+    exact smul_ne_zero (mul_ne_zero (pow_ne_zero _ (inv_ne_zero (hMem115 hMul7).2)) hi') (h.ne _)
   · obtain ⟨c, hc⟩ := (par _ _).2 (huSpec3 ha (by simpa using add_mem (hα (z - (x - z₁))) (hα (x - z₁))))
     have := e.2
     rw [hFirstProduct] at this ⊢

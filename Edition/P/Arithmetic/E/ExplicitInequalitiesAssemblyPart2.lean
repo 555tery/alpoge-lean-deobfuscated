@@ -12,18 +12,18 @@ import P.Vojta.D.DerivationBasisFromDifferentialRank
 import P.Vojta.N.NonzeroIntegralPrimitiveElement
 
 namespace ArithmeticCore.Complete2
-open ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3 ArithmeticCore.V.SchemeSetting2
+open ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticCore.V.SchemeSetting2
 
 theorem readCoordinate : CountingPrerequisites where
   wedge := wedge_sum_collapse
   evaluation := det_pairing_exists
   basis := derivation_basis_exists
-  exists_relation_nonzero_residue := exists_integral_primitive_element
+  primal := exists_integral_primitive_element
   dual := LogJacobianBounds.dual_derivations_exist
   alg_of_size_finite_card_le2 := HeightTransfer2.alg_of_size_count_of_lift
   transfer := HeightTransfer2.valuation_to_absolute_value_reduction
   sections := V.Bounded2.ExplicitInequalities2.coordinate_bound_of_relation_polys
-  computablePred_of_effective := computable_amplify_growth
+  hRegular41 := computable_amplify_growth
 
 theorem explicit_inequalities_of_preliminaries (s : Preliminaries) : ExplicitInequalities2 :=
   explicit_atlas_bounds_holds readCoordinate s ExtendedVars.CombinedExplicitBoundsForm.ExplicitGrowthBounds.intermediate_growth_bound ExtendedVars.CombinedExplicitBoundsForm.ExplicitGrowthBounds.combined_computable_growth_bound
@@ -38,7 +38,7 @@ theorem effective_bound_le_ack (g : ℕ) : weakAckermannBound g ≤ ack 16 (g + 
     have h₃ := hs (f (f b))
     have h₄ := hs (f (f (f b)))
     exact hf (show b + 5 ≤ f (f (f (f b))) by omega)
-  have all : ∀ i b, jump2^[i] HeightBounds3.weakAckermannBound b ≤ (ack (13 + i))^[5] b := fun i => by
+  have all : ∀ i b, jump2^[i] Main7.weakAckermannBound b ≤ (ack (13 + i))^[5] b := fun i => by
     induction i with
     | zero => exact is_unit_of_componentwise_is_unit _ (ack_mono_right 13) step
     | succ i ih =>

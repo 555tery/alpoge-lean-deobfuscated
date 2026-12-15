@@ -12,7 +12,7 @@ public import P.Arithmetic.W.WittIntegerSpecializationAssembly
 open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore.UniformSelection.HasSmallRelation3
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.WittPolynomialInputs
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.SplitGadget
 
 namespace DegreeOneLift
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {n : ℕ}

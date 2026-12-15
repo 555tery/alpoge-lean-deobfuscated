@@ -22,13 +22,13 @@ theorem rename_restriction_determinedBy_self {g : RenamingGroup} {J : Finset Coo
     exact funext fun n => key n.1 n.2
 
 theorem modulus_strictAnti_on_chain2 {n : ℕ} {q : ℕ → ℕ} {J : ℝ} (hIndexJ : 1 < J) (hq : ∀ i < n, (q (i + 1) : ℝ) * J ^ 45 ≤ q i)
-    (hTwoLe7 : ∀ i, 2 ≤ q i) {a b : ℕ} (hab : a < b) (hb : b ≤ n) : q b < q a := by
+    (hTwoLeQ2 : ∀ i, 2 ≤ q i) {a b : ℕ} (hab : a < b) (hb : b ≤ n) : q b < q a := by
   induction b with
   | zero => omega
   | succ b ih =>
     have step : q (b + 1) < q b := by
       have h1 := hq b (by omega)
-      have pos : (0 : ℝ) < q (b + 1) := by exact_mod_cast (by linarith [hTwoLe7 (b + 1)] : 0 < q (b + 1))
+      have pos : (0 : ℝ) < q (b + 1) := by exact_mod_cast (by linarith [hTwoLeQ2 (b + 1)] : 0 < q (b + 1))
       have hOneLtJPow : (1 : ℝ) < J ^ 45 := one_lt_pow₀ hIndexJ (by norm_num)
       exact_mod_cast (show (q (b + 1) : ℝ) < q b by nlinarith)
     rcases Nat.lt_succ_iff_lt_or_eq.1 hab with h | h
@@ -38,7 +38,7 @@ theorem modulus_strictAnti_on_chain2 {n : ℕ} {q : ℕ → ℕ} {J : ℝ} (hInd
 
 theorem exists_generated_preimage {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} {n : ℕ} {q : ℕ → ℕ}
     [∀ i, NeZero (q i)] (c : ImportedChain n q) {I : Finset CoordSlot} {u : W.M.F} {e m J : ℝ} (hIndexJ : 1 < J)
-    (hq : ∀ i < n, (q (i + 1) : ℝ) * J ^ 45 ≤ q i) (hTwoLe7 : ∀ i, 2 ≤ q i) (hI : ∀ i < n, c.name i ∈ I)
+    (hq : ∀ i < n, (q (i + 1) : ℝ) * J ^ 45 ≤ q i) (hTwoLeQ2 : ∀ i, 2 ≤ q i) (hI : ∀ i < n, c.name i ∈ I)
     (he : ∀ k : Fin n, dist ((c.box k).g p • u) u ≤ e) (hm : m * J ^ 5 ≤ q n) :
     ∀ r ≤ n, ∃ γ : RenamingGroup, Renaming γ.1 (insert (c.name n) I) ∧ dist (γ • u) u ≤ r * e ∧
       (∀ k < n - r, rename2 γ (c.X k) = c.X k) ∧
@@ -91,10 +91,10 @@ theorem exists_generated_preimage {p : ℕ} [Fact p.Prime] [NeZero p] {W : Resid
     · rw [RenamingInvariance.rename_mul]
       have hNameNotMemDigitPair : c.name k' ∉ ({digitIndex (q k) B.firstIndex, digitIndex (q (k + 1)) B.secondIndex} : Finset CoordSlot) := by
         rw [firstIndex, secondIndex]
-        have a1 := ChainShiftAndLowerBounds.modulus_strictAnti_on_chain2 hIndexJ hq hTwoLe7 (show k' < k by omega) (by omega)
-        have a2 := ChainShiftAndLowerBounds.modulus_strictAnti_on_chain2 hIndexJ hq hTwoLe7 (show k' < k + 1 by omega) (by omega)
-        have hQAtK := hTwoLe7 k
-        have hQAtSucc := hTwoLe7 (k + 1)
+        have a1 := ChainShiftAndLowerBounds.modulus_strictAnti_on_chain2 hIndexJ hq hTwoLeQ2 (show k' < k by omega) (by omega)
+        have a2 := ChainShiftAndLowerBounds.modulus_strictAnti_on_chain2 hIndexJ hq hTwoLeQ2 (show k' < k + 1 by omega) (by omega)
+        have hQAtK := hTwoLeQ2 k
+        have hQAtSucc := hTwoLeQ2 (k + 1)
         intro hmem
         rcases Finset.mem_insert.1 hmem with h | h
         · have := congrArg Prod.fst h
@@ -127,7 +127,7 @@ theorem exists_generated_preimage {p : ℕ} [Fact p.Prime] [NeZero p] {W : Resid
         linarith
       have hIndicatorAtTau := hPreimage3 T S τ hT hS' hRenameRestrict hRenaming
       rw [hSubEqKSucc] at hIndicatorAtTau
-      have hYNondegenerate : Uniform2 Y := (FiniteProbability.nondegenerate_coord (hTwoLe7 (k + 1)) _).rename2 γ
+      have hYNondegenerate : Uniform2 Y := (FiniteProbability.nondegenerate_coord (hTwoLeQ2 (k + 1)) _).rename2 γ
       have hYRestrictionCondition : determinedBy Y (restrictTo (insert (c.name n) I)) := by
         have hBounds2 : c.name (k + 1) ∈ insert (c.name n) I := by
           rcases Nat.lt_or_ge (k + 1) n with h | h
@@ -142,10 +142,10 @@ theorem exists_generated_preimage {p : ℕ} [Fact p.Prime] [NeZero p] {W : Resid
       have hSAux := shift_wraparound_prob_le hYNondegenerate hIndepYScaledS hS'
       have hQNLeQSucc : (q n : ℝ) ≤ q (k + 1) := by
         rcases Nat.lt_or_ge (k + 1) n with h | h
-        · exact_mod_cast (ChainShiftAndLowerBounds.modulus_strictAnti_on_chain2 hIndexJ hq hTwoLe7 h le_rfl).le
+        · exact_mod_cast (ChainShiftAndLowerBounds.modulus_strictAnti_on_chain2 hIndexJ hq hTwoLeQ2 h le_rfl).le
         · have : k + 1 = n := by omega
           rw [this]
-      have hQSuccPos : (0 : ℝ) < q (k + 1) := by exact_mod_cast (by linarith [hTwoLe7 (k + 1)] : 0 < q (k + 1))
+      have hQSuccPos : (0 : ℝ) < q (k + 1) := by exact_mod_cast (by linarith [hTwoLeQ2 (k + 1)] : 0 < q (k + 1))
       have hJPos : (0 : ℝ) < J := by linarith
       have wrap : m / q (k + 1) ≤ J⁻¹ ^ 5 := by
         rw [div_le_iff₀ hQSuccPos, inv_pow, ← div_eq_inv_mul, le_div_iff₀ (by positivity)]
@@ -175,7 +175,7 @@ theorem exists_generated_preimage {p : ℕ} [Fact p.Prime] [NeZero p] {W : Resid
 
 theorem approx_prime_shift_of_chain {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} {n : ℕ} {q : ℕ → ℕ}
     [∀ i, NeZero (q i)] (c : ImportedChain n q) {I : Finset CoordSlot} {u : W.M.F} {e m J : ℝ} (hIndexJ : 1 < J)
-    (hq : ∀ i < n, (q (i + 1) : ℝ) * J ^ 45 ≤ q i) (hTwoLe7 : ∀ i, 2 ≤ q i) (hI : ∀ i < n, c.name i ∈ I)
+    (hq : ∀ i < n, (q (i + 1) : ℝ) * J ^ 45 ≤ q i) (hTwoLeQ2 : ∀ i, 2 ≤ q i) (hI : ∀ i < n, c.name i ∈ I)
     (hnI : c.name n ∉ I) (hu : Invariant2 (restrictTo I) u) (he : ∀ k : Fin n, dist ((c.box k).g p • u) u ≤ e)
     (hm : m * J ^ 5 ≤ q n) (hnLeJ : (n : ℝ) ≤ J) (i : Fin n) (x : _ → ZMod (q i))
     (hx : x ∘ restrictTo (insert (c.name n) I) = c.X i) {a : ℝ≥0} (ha : (a : ℝ) ≤ 2) :
@@ -183,7 +183,7 @@ theorem approx_prime_shift_of_chain {p : ℕ} [Fact p.Prime] [NeZero p] {W : Res
   intro Γ T S hT hS
   set Z := restrictTo (insert (c.name n) I) with hDataZ
   have hBounds2 : n - (n - (i : ℕ)) = (i : ℕ) := by omega
-  obtain ⟨γ, hGamma9, hGenerated8, -, hPreimage3⟩ := exists_generated_preimage c hIndexJ hq hTwoLe7 hI he hm (n - i) (by omega)
+  obtain ⟨γ, hGamma9, hGenerated8, -, hPreimage3⟩ := exists_generated_preimage c hIndexJ hq hTwoLeQ2 hI he hm (n - i) (by omega)
   rw [hBounds2] at hPreimage3
   set S' : Γ → ℤ := fun g => S g / (p : ℤ) ^ (n - (i : ℕ))
   have hPowMulQuotientEqS : ∀ ω, (p : ℤ) ^ (n - (i : ℕ)) * S' (T ω) = S (T ω) := fun ω => Int.mul_ediv_cancel' (hS ω).2
@@ -200,7 +200,7 @@ theorem approx_prime_shift_of_chain {p : ℕ} [Fact p.Prime] [NeZero p] {W : Res
     Indep.mono (indep_pair_of_pair_indep hIndepXNRestrict hIndepPairXNRestrictT) (Locality.factors_through_self _)
       fun ω ω' e => Prod.ext (congrArg Prod.snd e) (congrArg Prod.fst e)
   obtain ⟨τ, hRenaming, hTauPairEq⟩ := exists_rename_add_independent (f := fun ω => ((S' (T ω) : ℤ) : ZMod (q n)))
-    (FiniteProbability.nondegenerate_coord (hTwoLe7 n) _) hIndepXNPairTRestrict
+    (FiniteProbability.nondegenerate_coord (hTwoLeQ2 n) _) hIndepXNPairTRestrict
     (TowerApproximation.determined_by_trans (Locality.determined_comp T fun g => ((S' g : ℤ) : ZMod (q n)))
       (Locality.fst_factors_through_pair T (restrictTo I)))
   have hTauFixesT : rename2 τ T = T := funext fun ω => congrArg Prod.fst (congrFun hTauPairEq ω)
@@ -212,7 +212,7 @@ theorem approx_prime_shift_of_chain {p : ℕ} [Fact p.Prime] [NeZero p] {W : Res
     rw [← hx]
     show x ∘ rename2 γ₁ Z = x ∘ rename2 γ Z
     rw [hGammaOneZ]
-  have hXiNondegenerate : Uniform2 (c.X i) := FiniteProbability.nondegenerate_coord (hTwoLe7 i) _
+  have hXiNondegenerate : Uniform2 (c.X i) := FiniteProbability.nondegenerate_coord (hTwoLeQ2 i) _
   have hJPos3 : (0 : ℝ) < J := by linarith
   refine ⟨γ₁⁻¹ * τ * γ₁, ⟨?_, ?_⟩, ?_⟩
   · rw [RenamingInvariance.rename_mul, RenamingInvariance.rename_mul, hGammaOneT, hTauFixesT, hGammaOneInvFixesT]
@@ -363,9 +363,9 @@ theorem lower_of_chain_transfer {p : ℕ} [Fact p.Prime] [NeZero p] {W : Residue
 end ChainShiftAndLowerBounds
 
 theorem initial_box_comparison (hIndependentSumSplit : IndependentSumSplit) : ChainShiftAndLowerBounds := by
-  intro p _ _ W _ n l θ R t J m η δ e D L q _ c I u hnum growthLabelVertex hq hTwoLe7 hI hnI hu hA he hm hnLeJ i x hx
+  intro p _ _ W _ n l θ R t J m η δ e D L q _ c I u hnum growthLabelVertex hq hTwoLeQ2 hI hnI hu hA he hm hnLeJ i x hx
   have hIndexJ : 1 < J := by nlinarith [hnum.partitionEntropy.2.1, hnum.partitionEntropy.2.2]
-  exact ⟨ChainShiftAndLowerBounds.approx_prime_shift_of_chain c hIndexJ hq hTwoLe7 hI hnI hu he hm hnLeJ i x hx (ChainShiftAndLowerBounds.lower_scale_pos_and_ratio_le_two growthLabelVertex).2,
+  exact ⟨ChainShiftAndLowerBounds.approx_prime_shift_of_chain c hIndexJ hq hTwoLeQ2 hI hnI hu he hm hnLeJ i x hx (ChainShiftAndLowerBounds.lower_scale_pos_and_ratio_le_two growthLabelVertex).2,
     ChainShiftAndLowerBounds.lower_of_chain_transfer L c growthLabelVertex hI hu hA hIndependentSumSplit i x hx⟩
 
 end ArithmeticCore.E.PreliminaryApproximation

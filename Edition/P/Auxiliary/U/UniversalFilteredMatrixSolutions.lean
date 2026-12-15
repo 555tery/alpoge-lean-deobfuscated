@@ -27,21 +27,21 @@ structure UniversalSolution {W : Type} [AddCommGroup W] [Module R W] (U : T → 
       act2 W s z = act2 W c y → ∃ l : Matrix σ μ R, s * θ = c + l * k
 
 variable (R T) in
-abbrev GeneralPosition2 : Type := ∀ x : (ℕ → T) × Submodule R (ℕ → R), (ℕ → R) ⧸ x.2
+abbrev FilteredQuotientProduct : Type := ∀ x : (ℕ → T) × Submodule R (ℕ → R), (ℕ → R) ⧸ x.2
 
-def le_ack_five_factorial_add {ν : Type} (a : ν → T) (t : T) : Submodule R (ν → R) where
+def vectorsSupportedBelowLevel {ν : Type} (a : ν → T) (t : T) : Submodule R (ν → R) where
   carrier := {u | ∀ n, ¬a n ≤ t → u n = 0}
   add_mem' hu hWitness n h := by simp [hu n h, hWitness n h]
   zero_mem' _ _ := rfl
   smul_mem' c u hu n h := by simp [hu n h]
 
 variable (R) in
-def universalSubmodule (t : T) : Submodule R (GeneralPosition2 R T) := Submodule.pi Set.univ fun x => (le_ack_five_factorial_add x.1 t).map x.2.mkQ
+def universalSubmodule (t : T) : Submodule R (FilteredQuotientProduct R T) := Submodule.pi Set.univ fun x => (vectorsSupportedBelowLevel x.1 t).map x.2.mkQ
 
-theorem mem_universal_submodule_iff {t : T} {w : GeneralPosition2 R T} : w ∈ universalSubmodule R t ↔ ∀ x, ∃ u ∈ le_ack_five_factorial_add (R := R) x.1 t, x.2.mkQ u = w x := by
+theorem mem_universal_submodule_iff {t : T} {w : FilteredQuotientProduct R T} : w ∈ universalSubmodule R t ↔ ∀ x, ∃ u ∈ vectorsSupportedBelowLevel (R := R) x.1 t, x.2.mkQ u = w x := by
   simp only [universalSubmodule, Submodule.mem_pi, Set.mem_univ, forall_const, Submodule.mem_map]
 
-theorem universal_submodule_monotone : Monotone (universalSubmodule R : T → Submodule R (GeneralPosition2 R T)) := fun _ _ h _ hw =>
+theorem universal_submodule_monotone : Monotone (universalSubmodule R : T → Submodule R (FilteredQuotientProduct R T)) := fun _ _ h _ hw =>
   mem_universal_submodule_iff.2 fun x =>
     let ⟨u, hu, e⟩ := mem_universal_submodule_iff.1 hw x
     ⟨u, fun n hn => hu n fun h' => hn (h'.trans h), e⟩
@@ -55,7 +55,7 @@ theorem universal_solution_of_quotient_map {W : Type} [AddCommGroup W] [Module R
     [Fintype ν] [Fintype μ] [DecidableEq ν] {a : ν → T} {k : Matrix μ ν R} {y : ν → W} (hy : ∀ j, y j ∈ U (a j))
     (hk : act2 W k y = 0) (φ : W →ₗ[R] (ν → R) ⧸ LinearMap.range k.vecMulLinear)
     (hφ : ∀ j, φ (y j) = Submodule.mkQ _ (Pi.single j 1))
-    (hU : ∀ t, ∀ w ∈ U t, ∃ u ∈ le_ack_five_factorial_add (R := R) a t, Submodule.mkQ _ u = φ w) : UniversalSolution U a k y := by
+    (hU : ∀ t, ∀ w ∈ U t, ∃ u ∈ vectorsSupportedBelowLevel (R := R) a t, Submodule.mkQ _ u = φ w) : UniversalSolution U a k y := by
   refine ⟨hy, hk, fun a' z hz => ?_⟩
   choose θ hθ thetaEquiv using fun j => hU _ _ (hz j)
   refine ⟨of θ, fun j' j h => of_not_not fun h' => h (hθ j' j h'), fun {σ} s c h => ?_⟩
@@ -78,13 +78,13 @@ theorem universal_solution_of_quotient_map {W : Type} [AddCommGroup W] [Module R
   rw [← e, add_comm]
   rfl
 
-theorem exists_limit_of_approx [OrderTop T] {ν μ : Type} [Fintype ν] [Fintype μ] (a : ν → T) (k : Matrix μ ν R) :
+theorem exists_universal_filtered_matrix_solution [OrderTop T] {ν μ : Type} [Fintype ν] [Fintype μ] (a : ν → T) (k : Matrix μ ν R) :
     ∃ y, UniversalSolution (universalSubmodule R) a k y := by
   classical
   obtain ⟨e, he⟩ := exists_injective_nat ν
   let S : Submodule R (ℕ → R) := (LinearMap.range k.vecMulLinear).comap (LinearMap.funLeft R R e)
   let x : (ℕ → T) × Submodule R (ℕ → R) := (Function.extend e a fun _ => ⊤, S)
-  let inc : (ℕ → R) →ₗ[R] GeneralPosition2 R T := LinearMap.single R (fun x : (ℕ → T) × Submodule R (ℕ → R) => (ℕ → R) ⧸ x.2) x ∘ₗ
+  let inc : (ℕ → R) →ₗ[R] FilteredQuotientProduct R T := LinearMap.single R (fun x : (ℕ → T) × Submodule R (ℕ → R) => (ℕ → R) ⧸ x.2) x ∘ₗ
     S.mkQ
   have hIncSelf : ∀ u, inc u x = S.mkQ u := fun u => Pi.single_eq_same x _
   have hIncOther : ∀ u, ∀ x' ≠ x, inc u x' = 0 := fun u x' h =>

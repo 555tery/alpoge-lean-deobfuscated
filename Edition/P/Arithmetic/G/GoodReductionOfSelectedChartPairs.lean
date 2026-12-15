@@ -34,7 +34,7 @@ theorem selected_pair_has_good_reduction : C.HasGoodReductionAt3 (C.pair l).1 (C
   set B := (C.pair l).2
   set R := (X.place l hl).reduction
   set n := s.σ.chartDegree2
-  set hDist7 := derivWithRespectTo X.F X.x (X.place l hl).coord
+  set hDist7 := derivativeWrt X.F X.x (X.place l hl).coord
   have heProp : ∀ a, algebraMap X.K X.L (e a / hDist7 ^ 4) ∈ R.W := fun a => by
     have hmem : e a ∈ localIntegralSpan l e := ⟨Pi.single a 1, fun b => by
       by_cases hb : b = a
@@ -43,7 +43,7 @@ theorem selected_pair_has_good_reduction : C.HasGoodReductionAt3 (C.pair l).1 (C
     rw [he.unitSublatticeEq l hl] at hmem
     exact hmem.mem
   have hσ : ∀ c j, algebraMap X.K X.L (evalLinearTriple e (la c) j / hDist7 ^ 4) ∈ R.W ∧
-      R.localBallFamily (algebraMap X.K X.L (evalLinearTriple e (la c) j / hDist7 ^ 4)) = evalLinearTriple e' (la c) j := fun c j => by
+      R.residueMap8 (algebraMap X.K X.L (evalLinearTriple e (la c) j / hDist7 ^ 4)) = evalLinearTriple e' (la c) j := fun c j => by
     have e1 : algebraMap X.K X.L (evalLinearTriple e (la c) j / hDist7 ^ 4) =
         evalLinearForm (fun a => algebraMap X.K X.L (e a / hDist7 ^ 4)) (la c j) := by
       simp only [evalLinearTriple, evalLinearForm, Finset.sum_div, map_sum, mul_div_assoc, map_mul, map_natCast]
@@ -61,13 +61,13 @@ theorem selected_pair_has_good_reduction : C.HasGoodReductionAt3 (C.pair l).1 (C
       algebraMap X.K X.L (evalLinearTriple e (la B) j / hDist7 ^ 4) / algebraMap X.K X.L (evalLinearTriple e (la A) 0 / hDist7 ^ 4) :=
     fun j => by rw [← map_div₀, div_div_div_cancel_right₀ (pow_ne_zero 4 hDenomNeZero5)]; rfl
   have hwAux7 : ∀ j, algebraMap X.K X.L (C.coordinateRatio4 A B j) ∈ R.W ∧
-      R.localBallFamily (algebraMap X.K X.L (C.coordinateRatio4 A B j)) = evalLinearTriple e' (la B) j / evalLinearTriple e' (la A) 0 :=
+      R.residueMap8 (algebraMap X.K X.L (C.coordinateRatio4 A B j)) = evalLinearTriple e' (la B) j / evalLinearTriple e' (la A) 0 :=
     fun j => by
       rw [hDivBound, ← (hσ B j).2, ← (hσ A 0).2]
       exact FrobeniusPointReduction.div_mem_and_reduce_div (hσ B j).1 hNz2
   have hvAux2 : R.valuation4 (algebraMap X.K X.L (C.coordinateRatio4 A B 0)) = 1 :=
     FrobeniusPointReduction.reduce_ne_zero_iff_valuation_eq_one.1 (by rw [(hwAux7 0).2]; exact div_ne_zero hB.ne_zero_of_ne_zero.1 hNonneg)
-  have hMulAux : R.valuation4 (algebraMap X.K X.L (derivWithRespectTo X.F (C.chartX3 A) (C.chartX3 B))) = 1 := by
+  have hMulAux : R.valuation4 (algebraMap X.K X.L (derivativeWrt X.F (C.chartX3 A) (C.chartX3 B))) = 1 := by
     have ht : Transcendental X.F (C.chartX3 A) := C.line_coord_transcendental (.inl A)
     rw [differential_base_change X.closure2 X.L ht]
     refine levelA.isPrimitive.deriv_valuation_eq_one baseSet2.isPrimitive.mem ?_
@@ -79,10 +79,10 @@ theorem selected_pair_has_good_reduction : C.HasGoodReductionAt3 (C.pair l).1 (C
     map_injective _ Subtype.val_injective
   obtain ⟨LinearGroup, hG0⟩ := FrobeniusPointReduction.exists_bivariate_lift_of_coeff_mem2 (R := R) levelA.coeff_mem
   obtain ⟨isConjugateInto, hGEstimate3⟩ := FrobeniusPointReduction.exists_bivariate_lift_of_coeff_mem2 (R := R) baseSet2.coeff_mem
-  have hMapGenerator : LinearGroup.map (mapRingHom R.coefficientHom2) = frobeniusPower := by
+  have hMapGenerator : LinearGroup.map (mapRingHom R.baseMap9) = frobeniusPower := by
     ext j i
     rw [FrobeniusPointReduction.lift_coeff_reduction_eq hG0, levelA.hCoeffReduction]
-  have hMapSecondPoly : isConjugateInto.map (mapRingHom R.coefficientHom2) = secondPoly := by
+  have hMapSecondPoly : isConjugateInto.map (mapRingHom R.baseMap9) = secondPoly := by
     ext j i
     rw [FrobeniusPointReduction.lift_coeff_reduction_eq hGEstimate3, baseSet2.hCoeffReduction]
   have hGeneratorMonic : LinearGroup.Monic := monic_of_injective hMapInjective2 (hG0 ▸ hTransport.importedPlaneHeightTheorem.monic.map _)
@@ -97,8 +97,8 @@ theorem selected_pair_has_good_reduction : C.HasGoodReductionAt3 (C.pair l).1 (C
   have mem_closure_int : ∀ (c : s.σ.Γ) (Gc : R.baseValuationSubring[X][Y]) (hG7 : (X.place l hl).derivationConstants[X][Y]),
       Gc.map (mapRingHom (algebraMap R.baseValuationSubring X.closure2)) = (C.G c).map (mapRingHom (algebraMap X.F X.closure2)) →
       C.IsChartReduction hl c e' hG7 → algebraMap X.K X.L (C.chartDerivative2 c) ∈ R.W ∧
-        R.localBallFamily (algebraMap X.K X.L (C.chartDerivative2 c)) = aevalAeval (chartX (evalLinearTriple e' (la c)))
-          (chartY (evalLinearTriple e' (la c))) (derivative (Gc.map (mapRingHom R.coefficientHom2))) := by
+        R.residueMap8 (algebraMap X.K X.L (C.chartDerivative2 c)) = aevalAeval (chartX (evalLinearTriple e' (la c)))
+          (chartY (evalLinearTriple e' (la c))) (derivative (Gc.map (mapRingHom R.baseMap9))) := by
     intro c Gc hG7 hGAux rc
     have hd : (derivative Gc).map (mapRingHom (algebraMap R.baseValuationSubring X.closure2)) =
         (derivative (C.G c)).map (mapRingHom (algebraMap X.F X.closure2)) := by
@@ -113,7 +113,7 @@ theorem selected_pair_has_good_reduction : C.HasGoodReductionAt3 (C.pair l).1 (C
   have hMemW3 : algebraMap X.K X.L (C.scaledPolarValue A B) ∈ R.W := by
     rw [ChartFrameData.scaledPolarValue, map_mul, map_pow]
     exact mul_mem (pow_mem (hwAux7 0).1 _) hMonic
-  have hUnitPow : R.localBallFamily (algebraMap X.K X.L (C.scaledPolarValue A B)) =
+  have hUnitPow : R.residueMap8 (algebraMap X.K X.L (C.scaledPolarValue A B)) =
       scaledPlaneDerivative (evalLinearTriple e' (la B)) secondPoly / evalLinearTriple e' (la A) 0 ^ n := by
     rw [ChartFrameData.scaledPolarValue, map_mul, map_pow, FrobeniusPointReduction.reduce_mul3 (pow_mem (hwAux7 0).1 _) hMonic,
       FrobeniusPointReduction.reduce_pow2, (hwAux7 0).2, hSecondPolyAux, scaledPlaneDerivative, hSecondPolyDegree, div_pow]
@@ -128,13 +128,13 @@ theorem selected_pair_has_good_reduction : C.HasGoodReductionAt3 (C.pair l).1 (C
   obtain ⟨N', hN'⟩ := FrobeniusPointReduction.exists_bivariate_lift_of_coeff_mem2 (R := R) hSubschemeNoetherian
   have hEvalRatio : scaledPlaneDerivative (evalLinearTriple e' (la B)) secondPoly / evalLinearTriple e' (la A) 0 ^ n *
       aevalAeval (chartX (evalLinearTriple e' (la A))) (chartY (evalLinearTriple e' (la A))) (derivative frobeniusPower) =
-      aevalAeval (chartX (evalLinearTriple e' (la A))) (chartY (evalLinearTriple e' (la A))) (N'.map (mapRingHom R.coefficientHom2)) := by
-    have h3 : R.localBallFamily (algebraMap X.K X.L (aevalAeval (C.chartX3 A) (C.chartY3 A) N)) =
-        aevalAeval (chartX (evalLinearTriple e' (la A))) (chartY (evalLinearTriple e' (la A))) (N'.map (mapRingHom R.coefficientHom2)) := by
+      aevalAeval (chartX (evalLinearTriple e' (la A))) (chartY (evalLinearTriple e' (la A))) (N'.map (mapRingHom R.baseMap9)) := by
+    have h3 : R.residueMap8 (algebraMap X.K X.L (aevalAeval (C.chartX3 A) (C.chartY3 A) N)) =
+        aevalAeval (chartX (evalLinearTriple e' (la A))) (chartY (evalLinearTriple e' (la A))) (N'.map (mapRingHom R.baseMap9)) := by
       rw [FrobeniusPointReduction.algebraMap_aevalAeval_lift hN', (FrobeniusPointReduction.aevalAeval_mem_and_reduce levelA.isPrimitive.mem levelA.hYMem11 N').2,
         levelA.hXReduction, levelA.hYReduction]
     rw [← h3, hAevalProduct, map_mul, FrobeniusPointReduction.reduce_mul3 hMemW3 hpAux2, hUnitPow, hpLarge2]
-  have hMappedNDegreeLe : (N'.map (mapRingHom R.coefficientHom2)).natDegree ≤ n := by
+  have hMappedNDegreeLe : (N'.map (mapRingHom R.baseMap9)).natDegree ≤ n := by
     refine natDegree_map_le.trans ?_
     rw [← natDegree_map_eq_of_injective hMapInjective2, hN',
       natDegree_map_eq_of_injective (map_injective _ (algebraMap X.F X.closure2).injective)]
@@ -154,16 +154,16 @@ theorem selected_pair_has_good_reduction : C.HasGoodReductionAt3 (C.pair l).1 (C
     simp only [Polynomial.map_mul, Polynomial.map_pow, Polynomial.map_neg, Polynomial.map_one, hc', ← derivative_resultant_map,
       hG0]
     rfl
-  have hResultantEq : (-1) ^ n * c'.map R.coefficientHom2 * derivativeResultant2 n frobeniusPower = resultant frobeniusPower (N'.map (mapRingHom R.coefficientHom2)) n n := by
-    have h := congrArg (Polynomial.map R.coefficientHom2) key
+  have hResultantEq : (-1) ^ n * c'.map R.baseMap9 * derivativeResultant2 n frobeniusPower = resultant frobeniusPower (N'.map (mapRingHom R.baseMap9)) n n := by
+    have h := congrArg (Polynomial.map R.baseMap9) key
     simp only [Polynomial.map_mul, Polynomial.map_pow, Polynomial.map_neg, Polynomial.map_one, ← derivative_resultant_map,
       hMapGenerator, hres] at h
     rwa [hMapGenerator] at h
   obtain ⟨hc0, hcDegree2, hcop⟩ := IsSeparatingPlaneChart.resultant_cofactor_coprime hA hB hMappedGeneratorDegree hAgreeUpper hMappedNDegreeLe hEvalRatio hResultantEq
-  have hlc : ((-1) ^ n * c'.map R.coefficientHom2).coeff (n * n) ≠ 0 := by
+  have hlc : ((-1) ^ n * c'.map R.baseMap9).coeff (n * n) ≠ 0 := by
     rw [← hcDegree2, coeff_natDegree]
     exact leadingCoeff_ne_zero.2 hc0
-  have hLeadAux : R.coefficientHom2 (c'.coeff (n * n)) ≠ 0 := by
+  have hLeadAux : R.baseMap9 (c'.coeff (n * n)) ≠ 0 := by
     have e1 : ((-1 : (X.place l hl).derivationConstants[X]) ^ n) = Polynomial.C ((-1) ^ n) := by
       rw [map_pow, map_neg, map_one]
     rw [e1, coeff_C_mul, coeff_map] at hlc
@@ -189,9 +189,9 @@ theorem selected_pair_has_good_reduction : C.HasGoodReductionAt3 (C.pair l).1 (C
     fun j => (hwAux7 j).1, hvAux2, hMulAux⟩
   · show (Polynomial.C (((C.charPolyOfScaledPolar A B).coeff 0).coeff (n * n))⁻¹ * (C.charPolyOfScaledPolar A B).coeff 0).coeff (n * n) = 1
     rw [coeff_C_mul, inv_mul_cancel₀ hConstCoeffNeZero]
-  · refine is_coprime_of_map_of_monic R.coefficientHom2 (fun a ha => FrobeniusPointReduction.isUnit_of_reduction_ne_zero ha) hm ?_
+  · refine is_coprime_of_map_of_monic R.baseMap9 (fun a ha => FrobeniusPointReduction.isUnit_of_reduction_ne_zero ha) hm ?_
     rw [Polynomial.map_mul, map_C, ← derivative_resultant_map, hMapGenerator]
-    have hu' : IsUnit (R.coefficientHom2 v) := IsUnit.of_mul_eq_one _ (by rw [← map_mul, hWitness, map_one])
+    have hu' : IsUnit (R.baseMap9 v) := IsUnit.of_mul_eq_one _ (by rw [← map_mul, hWitness, map_one])
     rw [isCoprime_mul_unit_left_left (isUnit_C.2 hu')]
     exact hcop.of_mul_left_right
   · show (Polynomial.C v * c').map _ =

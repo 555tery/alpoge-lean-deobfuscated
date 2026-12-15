@@ -11,7 +11,7 @@ public import P.Arithmetic.R.RelationDegreeAndHouseBounds
 
 open scoped BigOperators
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Gadget
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField ArithmeticCore.HeightElimination
 
 private theorem normalized_constraint_weight_bounds {r q : ℕ} (hr : 1 ≤ r) {h o A J : ℝ} {ℓ : Constraint r → ℝ} (ho : 0 ≤ o)
@@ -143,7 +143,7 @@ theorem main_height_from_auxiliary_bounds : MainHeightFromAuxiliaryBounds := by
         ((((constraintPolynomial (𝓞 F) (exponentR2 q t) (numeratorPower q m) G' s₀ n₀ M i).coeff c : 𝓞 F) : F)))) ≤
           heightScale2 d q m h) ∧
       eval z (constraintPolynomial (𝓞 F) (exponentR2 q t) (numeratorPower q m) G' s₀ n₀ M i) = 0 := fun i =>
-    ⟨(hConstBound3 (𝓞 F) q (exponentR2 q t) (numeratorPower q m) G' s₀ n₀ M hR5 fd.of_le_const_level i).trans hdeg, fun c => by
+    ⟨(hConstBound3 (𝓞 F) q (exponentR2 q t) (numeratorPower q m) G' s₀ n₀ M hR5 fd.baseData20 i).trans hdeg, fun c => by
       have h1 := hEval2 F (exponentR2 q t) (numeratorPower q m) G' s₀ n₀ M o hR5 hONonneg fd.coeff fd.const.1 fd.const.2.1
         fd.const.2.2.1 i c
       have h2 := mul_le_mul_of_nonneg_left h1 (Nat.cast_nonneg Q : (0 : ℝ) ≤ Q)
@@ -197,7 +197,7 @@ theorem main_height_from_auxiliary_bounds : MainHeightFromAuxiliaryBounds := by
     (stageVanishingOrder d q s (auxiliaryLength s q t) m κ) τ (stageThreshold d q (exponentR2 q t) s (auxiliaryLength s q t) m κ τ) _
     (by linarith) (by change (Q : ℝ) * onePlusLogAbsDiscriminant F ≤ _; linarith) hTauUpper2 hrel hst hPowerBound hLogHeight
   obtain ⟨Target2, u, w, hDeltaFactor, hBezout⟩ := fd.additional_joint_input_proof
-  obtain ⟨paddedTensor, hEvalEq6, hconst⟩ := exists_eval_eq_constant hR F p d q σ hσ G' s₀ n₀ M Δ Target2 u w (by omega) fd.of_le_const_level hDeltaFactor hBezout
+  obtain ⟨paddedTensor, hEvalEq6, hconst⟩ := exists_eval_eq_constant hR F p d q σ hσ G' s₀ n₀ M Δ Target2 u w (by omega) fd.baseData20 hDeltaFactor hBezout
     (fun hdvd => hpM (hdvd.mul_right _))
   obtain ⟨e, he⟩ := hA q s (auxiliaryLength s q t) m κ d (exponentR2 q t) (requiredInstanceSize s m κ d q t) hc hd hq hR5 hl le_rfl p
     hkp paddedTensor τ (fun x => (hwt x).2.2)
@@ -205,4 +205,4 @@ theorem main_height_from_auxiliary_bounds : MainHeightFromAuxiliaryBounds := by
   rw [constraintNullSubmodule, ← hAction] at he
   exact hExtension3 F p d (exponentR2 q t) m σ z e hσ (fun hdvd => hpM (hdvd.mul_left _)) (hVanish2 _ he)
 
-end ArithmeticCore.SquarefreeHomogeneousForm
+end ArithmeticCore.Gadget

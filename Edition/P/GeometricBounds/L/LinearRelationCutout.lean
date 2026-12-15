@@ -354,7 +354,8 @@ theorem derive_linear_relation_cutout : DeriveLinearRelationCutout := by
       exact (map_eq_zero_iff O.subtype Subtype.val_injective).1 e
     have hPiMemMaximal2 : π' ∈ IsLocalRing.maximalIdeal O := (O.valuation_lt_one_iff π').2 hValLtOne11
     have hPiPrimeNe : π' ≠ 0 := fun h => hPiNeZero (congrArg Subtype.val h)
-    obtain ⟨hP0, hP⟩ := derive_linear_relation_cutout.trailing_coeff_ne_zero_and_residue_root O π' hPiPrimeNe hPiMemMaximal2 w' H hHNonneg hOAux
+    obtain ⟨hP0, hP⟩ := derive_linear_relation_cutout.trailing_coeff_ne_zero_and_residue_root O π' hPiPrimeNe
+        hPiMemMaximal2 w' H hHNonneg hOAux
     refine ⟨_, hP0, derive_linear_relation_cutout.bounded_option_equiv_left_coeff3 H hErrorBound _, ?_⟩
     have hEvalSingle : (fun j => IsLocalRing.residue O (w' j)) = fun o => o.elim (r i) E'.y := by
       funext o; rcases o with _ | j <;> rfl
@@ -364,7 +365,8 @@ theorem derive_linear_relation_cutout : DeriveLinearRelationCutout := by
     rw [show (⟨x l₀, hx l₀⟩ : O) = 1 from Subtype.ext (by simp [hxDef, hPermDef, hPhiNe])]
     exact map_one _
   have hg1 : s ≤ G (G (G s)) := (hG s).trans ((hG _).trans (hG _))
-  obtain ⟨a, ha0, habs, hrel⟩ := derive_linear_relation_cutout.exists_bounded_int_vector_orth_relations hG hSpan4 hQuot E' (G (G (G s))) N r l₀
+  obtain ⟨a, ha0, habs, hrel⟩ := derive_linear_relation_cutout.exists_bounded_int_vector_orth_relations hG hSpan4 hQuot E'
+      (G (G (G s))) N r l₀
     hr1 (by show Fintype.card (Fin (X.n - 1)) ≤ _; simp only [Fintype.card_fin]; omega)
     (hφ.1.trans hg1) hr
   refine ⟨a, ha0, fun i => (habs i).trans (Nat.pow_le_pow_right (by norm_num) ?_), ?_⟩

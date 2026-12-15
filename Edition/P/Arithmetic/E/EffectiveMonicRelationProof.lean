@@ -23,23 +23,23 @@ theorem bounded_mono {σ : Type} {e e' : ℕ} (h : e ≤ e') {P : MvPolynomial �
 
 theorem bounded_one {σ : Type} (e : ℕ) : Bounded2 e (1 : MvPolynomial σ ℤ) := by
   refine ⟨by simp, ?_⟩
-  have h := ArithmeticCore.UniformSelection.HeightDescent.coeff_l1_norm_one (σ := σ)
-  unfold ArithmeticCore.UniformSelection.HeightDescent.coeffNatAbsSum5 at h
+  have h := ArithmeticCore.UniformSelection.PolyNorms.coeff_l1_norm_one (σ := σ)
+  unfold ArithmeticCore.UniformSelection.PolyNorms.coeffNatAbsSum5 at h
   rw [h]
   exact Nat.one_le_two_pow
 
 theorem bounded_mul65 {σ : Type} {e e' : ℕ} {P Q : MvPolynomial σ ℤ} (hP : Bounded2 e P)
     (hQ : Bounded2 e' Q) : Bounded2 (e + e') (P * Q) := by
   refine ⟨(totalDegree_mul P Q).trans (Nat.add_le_add hP.1 hQ.1), ?_⟩
-  have h := ArithmeticCore.UniformSelection.HeightDescent.coeff_l1_norm_mul_le P Q
-  unfold ArithmeticCore.UniformSelection.HeightDescent.coeffNatAbsSum5 at h
+  have h := ArithmeticCore.UniformSelection.PolyNorms.coeff_l1_norm_mul_le P Q
+  unfold ArithmeticCore.UniformSelection.PolyNorms.coeffNatAbsSum5 at h
   exact h.trans ((Nat.mul_le_mul hP.2 hQ.2).trans_eq (pow_add 2 e e').symm)
 
 theorem bounded_pow {σ : Type} {e : ℕ} {P : MvPolynomial σ ℤ} (hP : Bounded2 e P) (k : ℕ) :
     Bounded2 (k * e) (P ^ k) := by
   refine ⟨(totalDegree_pow P k).trans (Nat.mul_le_mul_left k hP.1), ?_⟩
-  have h := ArithmeticCore.UniformSelection.HeightDescent.coeff_l1_norm_pow_le P k
-  unfold ArithmeticCore.UniformSelection.HeightDescent.coeffNatAbsSum5 at h
+  have h := ArithmeticCore.UniformSelection.PolyNorms.coeff_l1_norm_pow_le P k
+  unfold ArithmeticCore.UniformSelection.PolyNorms.coeffNatAbsSum5 at h
   refine h.trans ((Nat.pow_le_pow_left hP.2 k).trans_eq ?_)
   rw [← pow_mul, mul_comm]
 
@@ -274,7 +274,7 @@ theorem bounded_generator_step : EffectiveMonicRelation := by
   obtain ⟨hz, hn, s, hs, w, hw, hgen⟩ := hSpan
   have hind : AlgebraicIndependent ℚ z := hz.1
   have law := hT.field K n z hz hn
-  have am := hT.arithmetic ⟨K, Fin n, z, hind⟩
+  have am := hT.independence3 ⟨K, Fin n, z, hind⟩
   let F : IntermediateField ℚ K := gen z
   let finiteBlockFiltration : Fin n → F := fun i => ⟨z i, IntermediateField.subset_adjoin ℚ _ ⟨i, rfl⟩⟩
   let fF2 : MvPolynomial (Fin n) ℤ →+* F := (aeval finiteBlockFiltration).toRingHom
@@ -331,8 +331,8 @@ theorem bounded_generator_step : EffectiveMonicRelation := by
   have hg2 : (a + g + 2) ^ 16 ≤ G^[2] g := by
     show _ ≤ G (G g)
     calc (a + g + 2) ^ 16 = ((a + g + 2) ^ 4) ^ 4 := by rw [← pow_mul]
-      _ ≤ (a + G g + 2) ^ 4 := Nat.pow_le_pow_left ((hT.tagCoordMap g).trans (by omega)) 4
-      _ ≤ G (G g) := hT.tagCoordMap (G g)
+      _ ≤ (a + G g + 2) ^ 4 := Nat.pow_le_pow_left ((hT.pow_four_le g).trans (by omega)) 4
+      _ ≤ G (G g) := hT.pow_four_le (G g)
   have hsum : s * (c + 1) ^ s ≤ 2 ^ G^[2] g :=
     (EffectiveMonicRelation.mul_succ_pow_le_two_pow hs hc).trans (Nat.pow_le_pow_right (by norm_num) hg2)
   let form : MvPolynomial (Fin s) ℤ := ∑ l : Fin s, monomial (Finsupp.single l 1) ((c : ℤ) ^ (l : ℕ))

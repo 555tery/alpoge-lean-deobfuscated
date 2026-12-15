@@ -15,7 +15,8 @@ namespace AuxiliaryTheory.SignedSumProduct
 open Finset FiniteConstructions Classical
 open TensorRestrictions (BinaryVector)
 open W (F)
-open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow binaryEncode_injective binaryEncode_eq_sum)
+open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow
+    binaryEncode_injective binaryEncode_eq_sum)
 open Fintype (card)
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
@@ -26,11 +27,13 @@ variable {ι κ κ' : Type} {T : ℕ}
 def FrameReduction [Val] (Frame2 : Frame) (i c : ℕ) (p : BoxBudget) [Fintype ι] (f : (BinaryVector T → ι → F) → LaurentPoly)
     (g : (BinaryVector T → κ → F) → LaurentPoly) : Prop :=
   ∃ (A : Type) (_ : Fintype A) (L : (BinaryVector T → ι ⊕ A → F) → LaurentPoly) (r : (ι ⊕ A → F) → κ → F), card A ≤ p.S ∧
-    hasSizeWithAdvice p.s p.α L ∧ (∀ x, norm2 Frame2.D (L x) ≤ 2 ^ (p.cm * 2 ^ T) ∧ VarsInRange 0 (i + p.f670928) (L x)) ∧ (∀ k, DependsOnOneCoord (r · k)) ∧
+    hasSizeWithAdvice p.s p.α L ∧ (∀ x, norm2 Frame2.D (L x) ≤ 2 ^ (p.cm * 2 ^ T) ∧ VarsInRange 0 (i + p.f670928) (L x)) ∧
+        (∀ k, DependsOnOneCoord (r · k)) ∧
     ∀ h, kernelApprox Frame2 h i p.f670928 c (fun z (_ _ : Unit) => f z) fun z _ _ => ∑ u : BinaryVector T → A → F,
       L (fun g => Sum.elim (z g) (u g)) * g fun h => r (Sum.elim (z h) (u h))
 
-private lemma depends_on_one_coord_comp {φ : (κ → F) → F} {r : (ι → F) → κ → F} (hφ : DependsOnOneCoord φ) (hr : ∀ k, DependsOnOneCoord (r · k)) :
+private lemma depends_on_one_coord_comp {φ : (κ → F) → F} {r : (ι → F) → κ → F} (hφ : DependsOnOneCoord φ) (hr : ∀ k,
+    DependsOnOneCoord (r · k)) :
     DependsOnOneCoord fun x => φ (r x) := by
   obtain ⟨k, ψ, e⟩ := hφ
   simpa only [e] using (hr k).map ψ
@@ -51,13 +54,15 @@ private lemma two_pow_mul_two_pow_mono {m m' : ℕ} (h : m ≤ m') : (2 : ℝ) ^
   pow_le_pow_right₀ one_le_two (Nat.mul_le_mul_right _ h)
 
 private lemma kernelApprox.weighted_sum_reindex {Frame2 : Frame} {h i k c m : ℕ} {Z Z' A : Type} [Fintype Z] [Fintype Z'] [Fintype A]
-    {Φ Φ' : Z → LaurentPoly} (H : kernelApprox Frame2 h i k (c + m) (fun z (_ _ : Unit) => Φ z) fun z _ _ => Φ' z) (M : Z' → A → LaurentPoly)
+    {Φ Φ' : Z → LaurentPoly} (H : kernelApprox Frame2 h i k (c + m) (fun z (_ _ : Unit) => Φ z) fun z _ _ =>
+        Φ' z) (M : Z' → A → LaurentPoly)
     (r : Z' → A → Z) (he : ∀ z y, VarsInRange 0 i (M z y)) (hn : ∀ z, ∑ y, norm2 Frame2.D (M z y) ≤ 2 ^ m) :
     kernelApprox Frame2 h i k c (fun z (_ _ : Unit) => ∑ y, M z y * Φ (r z y)) fun z _ _ => ∑ y, M z y * Φ' (r z y) :=
   (H.weighted_sum2 (T' := Unit) (fun z _ _ => M z) (fun z _ _ => r z) (fun z _ _ => he z) fun z _ _ => hn z).reindex_endpoints
     (Equiv.punitProd Unit).symm
 
-private lemma Box.mono_of_same_span [Val] [Fintype ι] {Frame2 : Frame} {h i : ℕ} {p q : BoxBudget} {f : (BinaryVector T → ι → F) → LaurentPoly}
+private lemma Box.mono_of_same_span [Val] [Fintype ι] {Frame2 : Frame} {h i : ℕ} {p q : BoxBudget} {f : (BinaryVector T →
+    ι → F) → LaurentPoly}
     (H : Box Frame2 h i p f) (h0 : p.f670928 = q.f670928) (e : p.Le q) : Box Frame2 h i q f := by
   obtain ⟨S, _, B, hS, hB, hn, hR⟩ := H
   obtain ⟨-, e1, e2, hExpEqPow2, hPenaltyBound⟩ := e
@@ -69,7 +74,8 @@ private lemma Box.mono_of_same_span [Val] [Fintype ι] {Frame2 : Frame} {h i : �
 section
 variable [V : Val] [Fintype ι] [Fintype κ] [Fintype κ'] {Frame2 : Frame} {i c c' s α a : ℕ} {p q : BoxBudget}
   {f : (BinaryVector T → ι → F) → LaurentPoly} {g : (BinaryVector T → κ → F) → LaurentPoly} {k : (BinaryVector T → κ' → F) → LaurentPoly}
-lemma FrameReduction.mono (H : FrameReduction Frame2 i c p f g) (hc : c' ≤ c) (h0 : p.f670928 = q.f670928) (h : p.Le q) : FrameReduction Frame2 i c' q f g := by
+lemma FrameReduction.mono (H : FrameReduction Frame2 i c p f g) (hc : c' ≤ c) (h0 : p.f670928 = q.f670928) (h :
+    p.Le q) : FrameReduction Frame2 i c' q f g := by
   obtain ⟨A, _, L, r, hA, hL, hn, hr, hR⟩ := H
   obtain ⟨-, e1, e2, hExpEqPow2, hPenaltyBound⟩ := h
   exact ⟨A, _, L, r, hA.trans hPenaltyBound, hL.mono e2 hExpEqPow2 fun _ _ => rfl,
@@ -81,7 +87,8 @@ lemma FrameReduction.of_dist_le2 (H : ExactReduction s α a f g) : FrameReductio
     fun x => ⟨by simpa using (hs x).norm_from_zero_le, (hs x).f670928⟩, hr,
     fun h => (kernelApprox.refl2 _).congr (fun z _ _ => e z) fun _ _ _ => rfl⟩
 
-lemma FrameReduction.trans (H : FrameReduction Frame2 i c p f g) (H' : FrameReduction Frame2 (i + p.f670928) (c + (p.S + p.cm) * 2 ^ T) q g k) :
+lemma FrameReduction.trans (H : FrameReduction Frame2 i c p f g) (H' : FrameReduction Frame2 (i + p.f670928)
+    (c + (p.S + p.cm) * 2 ^ T) q g k) :
     FrameReduction Frame2 i c (p + q) f k := by
   obtain ⟨A, _, L, r, hA, hL, hn, hr, hR⟩ := H
   obtain ⟨A', _, L', r', hA', hL', hn', hr', hR'⟩ := H'
@@ -94,7 +101,8 @@ lemma FrameReduction.trans (H : FrameReduction Frame2 i c p f g) (H' : FrameRedu
     rintro (j | j)
     exacts [(hr j).reindex2 _, .coord3 _]
   refine ⟨A ⊕ A', inferInstance, fun x => L (fun g => fst (x g)) * L' fun g => snd (x g), fun x => r' (snd x), ?_,
-    (hL.reindex2 _).mul (hL'.comp snd hSndOneCoord), fun x => ⟨?_, ?_⟩, fun j => depends_on_one_coord_comp (hr' j) hSndOneCoord, fun h => ?_⟩
+    (hL.reindex2 _).mul (hL'.comp snd hSndOneCoord), fun x => ⟨?_, ?_⟩, fun j =>
+        depends_on_one_coord_comp (hr' j) hSndOneCoord, fun h => ?_⟩
   · rw [Fintype.card_sum]
     exact Nat.add_le_add hA hA'
   · exact (norm_mul_le_pow_add (hn _).1 (hn' _).1).trans (le_of_eq (by rw [← add_mul]; rfl))
@@ -107,7 +115,8 @@ lemma FrameReduction.trans (H : FrameReduction Frame2 i c p f g) (H' : FrameRedu
     refine ((hR h).trans second).congr (fun _ _ _ => rfl) fun z _ _ => ?_
     simp only [sum_assignments_sum_type, hFstElim, hSndElim, mul_sum, mul_assoc]
 
-lemma FrameReduction.both (H : FrameReduction Frame2 i c p f g) (hk : ∀ x, IsSign (k x)) : FrameReduction Frame2 i c p (both k f) (both k g) := by
+lemma FrameReduction.both (H : FrameReduction Frame2 i c p f g) (hk : ∀ x, IsSign (k x)) :
+    FrameReduction Frame2 i c p (both k f) (both k g) := by
   obtain ⟨A, _, L, r, hA, hL, hn, hr, hR⟩ := H
   let own (x : (κ' ⊕ ι) ⊕ A → F) (j : ι ⊕ A) : F := x (j.map .inr id)
   have hOwnElim z u : own (Sum.elim z u) = Sum.elim (fun j => z (.inr j)) u := by ext (j | j) <;> rfl
@@ -124,7 +133,8 @@ lemma FrameReduction.both (H : FrameReduction Frame2 i c p f g) (hk : ∀ x, IsS
 end
 
 lemma reduce_to_global_consistency (𝓛 : LayeredLayout) (Φ : (BinaryVector 𝓛.T → 𝓛.BlockIndex × 𝓛.GateInput → F) → LaurentPoly) :
-    ExactReduction (card 𝓛.BlockIndex * card 𝓛.BoxRow * 2 ^ (𝓛.l + 1)) 0 (card 𝓛.BlockIndex * card 𝓛.BoxRow * 2 ^ (𝓛.l + 1)) (𝓛.leadingCoefficientSpace Φ)
+    ExactReduction (card 𝓛.BlockIndex * card 𝓛.BoxRow * 2 ^ (𝓛.l + 1)) 0 (card 𝓛.BlockIndex * card 𝓛.BoxRow *
+        2 ^ (𝓛.l + 1)) (𝓛.leadingCoefficientSpace Φ)
       (both (globalFlaggedConsistency (J := 𝓛.PortIndex) (CodeBit := 𝓛.CodeBit) (Kv := BinaryVector (𝓛.l + 1))) Φ) := by
   let A := (𝓛.BlockIndex × 𝓛.BoxRow) × BinaryVector (𝓛.l + 1)
   have hA : card A = card 𝓛.BlockIndex * card 𝓛.BoxRow * 2 ^ (𝓛.l + 1) := by
@@ -138,19 +148,24 @@ lemma reduce_to_global_consistency (𝓛 : LayeredLayout) (Φ : (BinaryVector �
     hA.le, ?_, fun x => IsSign.abelianProd fun g => IsSign.indicator2 _, ?_, fun x => ?_⟩
   · let _ := Val.empty2
     have v (j : 𝓛.LayerInputIndex ⊕ A) : DependsOnOneCoord fun x : 𝓛.LayerInputIndex ⊕ A → F => x j := .coord3 j
-    exact hasFamilySizeWithAdvice.compare_of_coordinate_dependence (of_size_le (indicator_forall fun a : A => atom_relation (v (.inl (.inl (.inr (.inl a.1, .inl true))))) (v (.inr a))
+    exact hasFamilySizeWithAdvice.compare_of_coordinate_dependence (of_size_le (indicator_forall fun a : A =>
+        atom_relation (v (.inl (.inl (.inr (.inl a.1, .inl true))))) (v (.inr a))
       (v (.inr a)) fun b w _ => b = 0 → w = 0) (by rw [hA, mul_one]))
   · rintro (⟨s | q | u, k | j⟩ | ⟨w, k | s⟩) <;> exact .coord3 _
-  · simp only [LayeredLayout.leadingCoefficientSpace, both, globalFlaggedConsistency, prod_boolIndicator, A, Prod.forall, Sum.elim_inl, Sum.elim_inr]
+  · simp only [LayeredLayout.leadingCoefficientSpace, both, globalFlaggedConsistency, prod_boolIndicator, A,
+      Prod.forall, Sum.elim_inl, Sum.elim_inr]
 
-def IntermediateBoxBound [Val] (Frame2 : Frame) (𝓛 : LayeredLayout) (E : (𝓛.GateInput → F) → LaurentPoly) (h i₁ k₁ c m i₂ r : ℕ) (p : BoxBudget) : Prop :=
+def IntermediateBoxBound [Val] (Frame2 : Frame) (𝓛 : LayeredLayout) (E : (𝓛.GateInput → F) →
+    LaurentPoly) (h i₁ k₁ c m i₂ r : ℕ) (p : BoxBudget) : Prop :=
   ∃ mid : (BinaryVector 𝓛.T → 𝓛.LayerInputIndex → F) → LaurentPoly,
     kernelApprox Frame2 h i₁ k₁ c (fun z (_ _ : Unit) => 𝓛.leadingCoefficientSpace (prodGates E) z) (fun z _ _ => mid z) ∧
     (∀ x, norm2 Frame2.D (mid x) ≤ 2 ^ (m * 2 ^ 𝓛.T) ∧ VarsInRange 0 (i₁ + k₁) (mid x)) ∧
     ∀ i, i₂ ≤ i → i + p.f670928 ≤ r → Box Frame2 h i p mid
 
-theorem intermediate_box_of_reduction [Val] {Frame2 : Frame} {𝓛 : LayeredLayout} {E : (𝓛.GateInput → F) → LaurentPoly} [Fintype κ] {g : (BinaryVector 𝓛.T → κ → F) → LaurentPoly}
-    {h i₁ c i₂ r : ℕ} {p q : BoxBudget} (H : FrameReduction Frame2 i₁ c p (𝓛.leadingCoefficientSpace (prodGates E)) g) (hg : ∀ x, IsSign (g x))
+theorem intermediate_box_of_reduction [Val] {Frame2 : Frame} {𝓛 : LayeredLayout} {E : (𝓛.GateInput → F) →
+    LaurentPoly} [Fintype κ] {g : (BinaryVector 𝓛.T → κ → F) → LaurentPoly}
+    {h i₁ c i₂ r : ℕ} {p q : BoxBudget} (H : FrameReduction Frame2 i₁ c p (𝓛.leadingCoefficientSpace (prodGates E)) g)
+        (hg : ∀ x, IsSign (g x))
     (hi : i₁ + p.f670928 ≤ i₂) (B : ∀ i, i₂ ≤ i → i + q.f670928 ≤ r → Box Frame2 h i q g) :
     IntermediateBoxBound Frame2 𝓛 E h i₁ p.f670928 c (p.S + p.cm) i₂ r (q + ⟨0, p.S + p.cm, p.s + p.S, p.α, 0⟩) := by
   obtain ⟨A, _, L, ρ, hA, hL, hn, hr, hR⟩ := H

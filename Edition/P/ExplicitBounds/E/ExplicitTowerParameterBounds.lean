@@ -47,13 +47,16 @@ private theorem exists_admissible_data {F : Type} [Field F] [NumberField F] (r :
   exact ⟨⟨a, c, uA, ub, uC, nA, nb, nc, a₂, b₂, c₂, ζ, α, ξ, β, alphaProduct, betaProduct, s₀, t₀, M₀, hSplitA, hSplitB, hSplitC, eα,
       eβ, hLogMLe, hc, hna, hnb, hTransformC, hsa, hSb, hM⟩,
     { hX := hac, ha, hb, quarterMin, hLogHouseA, hHouseDiff, nc := hnc, gcd := hgcd, radius2 := hHeightBound26.trans (by gcongr)
-      alphaProduct := ⟨hUnitA, hDecompA, hRemA⟩, betaProduct := ⟨hUnitB, hDecompB, hRemB⟩, sc := ⟨sc₁, sc₂, sc₃⟩, hBalanceA, hBalanceB, hLogMUpper2, hHouseStart }⟩
+      alphaProduct := ⟨hUnitA, hDecompA, hRemA⟩, betaProduct := ⟨hUnitB, hDecompB, hRemB⟩, sc := ⟨sc₁, sc₂,
+          sc₃⟩, hBalanceA, hBalanceB, hLogMUpper2, hHouseStart }⟩
 
 private theorem bounds_of_admissible_data {F : Type} [Field F] [NumberField F] (r : ℕ) (hr : 2 ≤ r)
     (δ : ℝ) (X : F) (R : IntegralRelationData F r) (hR : R.AdmissibleBounds X)
     (hGapLe : δ * StatementData.ht X - (7 * finrank ℚ F + 5) ≤ StatementData.ht X - StatementData.logarithmicRadical2 X)
-    (hBound16 : (heightThreshold3 (finrank ℚ F) r : ℝ) * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F ≤ StatementData.ht X) :
-    ArithmeticCore.HeightElimination.FactorizationData (finrank ℚ F) r δ (StatementData.ht X) (heightThreshold3 (finrank ℚ F) r * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F)
+    (hBound16 : (heightThreshold3 (finrank ℚ F) r : ℝ) * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F ≤
+        StatementData.ht X) :
+    ArithmeticCore.HeightElimination.FactorizationData (finrank ℚ F) r δ (StatementData.ht X) (heightThreshold3
+        (finrank ℚ F) r * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F)
         (relationAssignment R) := by
   obtain ⟨hBoundSpec, hGeomLe, hunit, hUpper⟩ := assignment_logHouse_bounds r hr X R hR hBound16
   obtain ⟨hc, hm, hnc, hlo, hhi⟩ := assignment_norm_bounds_of_height_gap r hr δ X R hR hGapLe hBound16

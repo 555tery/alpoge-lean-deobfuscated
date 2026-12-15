@@ -27,9 +27,9 @@ theorem exists_integral_primitive_element : ExistsIntegralPrimitiveElement := by
     rw [h0, adjoin_zero] at hα
     change ℚ⟮(1 : k)⟯ = ⊤
     rw [adjoin_one, hα]
-  · obtain ⟨y, hy, hMulHeightEq⟩ := IsAlgebraic.exists_integral_multiple
+  · obtain ⟨y, hy, hyMul⟩ := IsAlgebraic.exists_integral_multiple
       ((IsFractionRing.isAlgebraic_iff ℤ ℚ k).mpr (.of_finite ℚ α))
-    refine ⟨⟨y • α, hMulHeightEq⟩, ?_, ?_⟩
+    refine ⟨⟨y • α, hyMul⟩, ?_, ?_⟩
     · intro h
       have h' : y • α = 0 := congrArg (fun x : 𝓞 k => (x : k)) h
       exact (smul_eq_zero.mp h').elim hy h0

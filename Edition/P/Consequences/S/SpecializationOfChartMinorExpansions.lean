@@ -31,7 +31,8 @@ theorem ratio_mem (b l : Fin (r + 1)) : X.ratio_const_of_sq_eq b l ∈ z.A := by
   rw [ratio_const_of_sq_eq, div_eq_mul_inv]; exact mul_mem (hA _) (hCoeffAux4 _)
 
 theorem val_ratio (b l : Fin (r + 1)) : z.val (X.ratio_const_of_sq_eq b l) = specializedRatio x b l := by
-  rw [ratio_const_of_sq_eq, div_eq_mul_inv, coord5, coord5, mem_and_val_mul z (hA (.inr l)) (hCoeffAux4 (.inr b)), hValEq14 (.inr l), specializedRatio, div_eq_mul_inv]
+  rw [ratio_const_of_sq_eq, div_eq_mul_inv, coord5, coord5, mem_and_val_mul z (hA (.inr l)) (hCoeffAux4 (.inr b)),
+      hValEq14 (.inr l), specializedRatio, div_eq_mul_inv]
   show _ = x l * (x b)⁻¹
   by_cases hb : X.coord5 b = 0
   · have hxb : x b = 0 := by rw [← X.val_coord z hA hCoeffAux4 hValEq14, hb, val_zero2]
@@ -87,7 +88,8 @@ theorem val_chart_tuple (b : Fin (r + 1)) (ε : Fin (r + 1) → Bool) (φ : X.T 
   · exact hValEq14 (.inl j)
   · exact X.val_shifted_ratio z hA hCoeffAux4 hValEq14 b ε (φ t)
 
-theorem val_minor_eq_sum_log_jacobians (hX : X.satisfiesStageHypotheses g) {shiftDerivation : Basis (X.U ⊕ X.T) K (Derivation ℚ K K)} (hDerivative : X.IsAdaptedDerivationBasis shiftDerivation)
+theorem val_minor_eq_sum_log_jacobians (hX : X.satisfiesStageHypotheses g) {shiftDerivation :
+    Basis (X.U ⊕ X.T) K (Derivation ℚ K K)} (hDerivative : X.IsAdaptedDerivationBasis shiftDerivation)
     (hIndexJ : ∀ β : Fin (r + 1) × (Fin (r + 1) → Bool) × (X.T → Fin (r + 1)),
       ArithmeticCore.V.logJacobianDet (fun a => shiftDerivation a) (X.eventual_base_mem β.1 β.2.1 β.2.2) ∈ z.A)
     (b : Fin (r + 1)) (hb : x b ≠ 0) (ε : Fin (r + 1) → Bool) (s : Option X.T) :

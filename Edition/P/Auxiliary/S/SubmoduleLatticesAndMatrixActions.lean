@@ -87,9 +87,11 @@ theorem mem_comap_reindex {f : κ → ι} {B : M.Sub κ} {x} : x ∈ (B.comap2 (
   rw [mem_comap2, arithmeticAction_selection_apply]
 theorem mem_map_reindex {f : κ → ι} {A : M.Sub ι} {y} : y ∈ (A.map (selectionMatrix R f)).1 ↔ ∃ x ∈ A.1, x ∘ f = y := by
   simp only [mem_map2, arithmeticAction_selection_apply]
-theorem prod_eq_inf_comap (A : M.Sub ι) (B : M.Sub κ) : A.blockSum B = A.comap2 (selectionMatrix R Sum.inl) ⊓ B.comap2 (selectionMatrix R Sum.inr) :=
+theorem prod_eq_inf_comap (A : M.Sub ι) (B : M.Sub κ) : A.blockSum B = A.comap2 (selectionMatrix R Sum.inl) ⊓
+    B.comap2 (selectionMatrix R Sum.inr) :=
   Sub.ext fun _ => mem_prod2.trans (and_congr mem_comap_reindex.symm mem_comap_reindex.symm)
-theorem pi_eq_finset_inf_comap (A : J → M.Sub ι) : Sub.stack A = Finset.univ.inf fun j => (A j).comap2 (selectionMatrix R fun i => (i, j)) :=
+theorem pi_eq_finset_inf_comap (A : J → M.Sub ι) : Sub.stack A = Finset.univ.inf fun j =>
+    (A j).comap2 (selectionMatrix R fun i => (i, j)) :=
   Sub.ext fun x => by
     simp only [mem_pi2, val_finset_inf, Submodule.mem_finsetInf, Finset.mem_univ, forall_const, mem_comap_reindex]
     rfl

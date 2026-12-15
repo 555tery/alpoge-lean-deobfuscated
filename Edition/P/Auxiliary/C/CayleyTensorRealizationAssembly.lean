@@ -15,7 +15,8 @@ namespace AuxiliaryTheory.SignedSumProduct.GroupTensor
 open Finset FiniteConstructions Classical
 open TensorRestrictions (BinaryVector)
 open W (F)
-open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow binaryEncode_injective binaryEncode_eq_sum)
+open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow
+    binaryEncode_injective binaryEncode_eq_sum)
 open Fintype (card)
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
@@ -26,19 +27,24 @@ variable [V : Val] {H G StepIndex IsPlaneNorm N X : Type} [Fintype H] [Fintype G
   {κ σ R l β ld J z lo hi acc D j : ℕ} {T : ControlTemplate H G IsPlaneNorm ((Bool × Fin β) × N) (Fin ld × N)}
 
 lemma use (hV : V.withinBounds D j (j + 1)) (hd : hasSizeBound 1 T.checkPoly) (hWitness : ∀ v, hasSizeBound 1 (T.stepPoly v))
-    (hF : SizeParams H G StepIndex IsPlaneNorm ((Bool × Fin β) × N) (Fin ld × N) κ σ R) (ε : StepIndex × N ≃ BinaryVector l) (v₀ : H) (i₀ : G)
-    (e : LayeredLayout κ H StepIndex IsPlaneNorm ((Bool × Fin β) × N) (BinaryVector l)) {fl : G → Equiv.Perm H} (hc : IsTransitive fl) (hβ : 0 < β)
+    (hF : SizeParams H G StepIndex IsPlaneNorm ((Bool × Fin β) × N) (Fin ld × N) κ σ R) (ε :
+        StepIndex × N ≃ BinaryVector l) (v₀ : H) (i₀ : G)
+    (e : LayeredLayout κ H StepIndex IsPlaneNorm ((Bool × Fin β) × N) (BinaryVector l)) {fl : G →
+        Equiv.Perm H} (hc : IsTransitive fl) (hβ : 0 < β)
     {B : SignedDigitExpansion X J z} {I : X → Prop} (hB : B.Spec lo hi acc I) {toX : (H × (Bool × Fin β) × N → F) → X}
     (hT : ∀ s (x : StepIndex → _), T.combinedTensor fl κ s x = B.evaluate lo hi j κ I (fun b => toX (x b)) s) {π : H → H}
     (hI : ∀ y, I (toX y) ↔ ∀ v t i, y (v, (true, t), i) = y (π v, (false, t), i)) {p : GadgetParams}
     (h1 : p.e + 2 * card StepIndex ≤ acc * κ) (h2 : lo * card StepIndex ≤ p.b) (h3 : p.ζ + lo * card StepIndex ≤ hi * κ)
-    (h4 : 804 * scaleParameter (card StepIndex) R σ ≤ p.m) : ∃ A : DecodeBudget.TranslationFactorFamily (LatticeExpression l) H G β ld, DecodeBudget.IsPermutationFactorization D j p fl π A ∧
-      ∀ s v, hasCubeInputSize ((2 * card G * (2 * β * card H + 1) + 2 * β + 1) * 2 ^ l + 400404 * scaleParameter (card StepIndex) R σ) (A s v) := by
+    (h4 : 804 * scaleParameter (card StepIndex) R σ ≤ p.m) : ∃ A : DecodeBudget.TranslationFactorFamily
+        (LatticeExpression l) H G β ld, DecodeBudget.IsPermutationFactorization D j p fl π A ∧
+      ∀ s v, hasCubeInputSize ((2 * card G * (2 * β * card H + 1) + 2 * β + 1) * 2 ^ l + 400404 *
+          scaleParameter (card StepIndex) R σ) (A s v) := by
   obtain ⟨A, hA, hS⟩ := exists_cube_assignment ε v₀ i₀ e hd hWitness hF hc hβ
   refine ⟨A, fun x => ?_, hS⟩
   have : Nonempty (H × (Bool × Fin β) × BinaryVector l) := ⟨(v₀, (false, ⟨0, hβ⟩), 0)⟩
   have hn : ∀ s, norm2 D (B.evaluate lo hi j κ I (fun b => toX (blockInput ε x b)) s) ≤ 2 ^ p.m := fun s => by
-    have := (combined_tensor_cost hd hWitness hF fl s (X := fun (a : H × (Bool × Fin β) × BinaryVector l → F) => blockInput ε fun u t k => a (u, t, k))
+    have := (combined_tensor_cost hd hWitness hF fl s (X := fun (a : H × (Bool × Fin β) × BinaryVector l →
+        F) => blockInput ε fun u t k => a (u, t, k))
       fun _ _ => DependsOnOneCoord.coord3 _).norm_from_zero_le hV fun q => x q.1 q.2.1 q.2.2
     rw [← hT]
     exact this.trans (pow_le_pow_right₀ one_le_two (by omega))
@@ -115,16 +121,19 @@ lemma exists_threshold_exp_bound (b : ℕ) : ∃ n₀, ∀ S n, 1 ≤ S → n₀
       _ = _ := by ring
   · omega
 
-lemma exists_tensor_realizing_digit_expansion {Q H G IsPlaneNorm L Y X : Type} [Fintype Q] [Fintype H] [Fintype G] [Fintype IsPlaneNorm] [Fintype L] [Fintype Y]
+lemma exists_tensor_realizing_digit_expansion {Q H G IsPlaneNorm L Y X : Type} [Fintype Q] [Fintype H] [Fintype G]
+    [Fintype IsPlaneNorm] [Fintype L] [Fintype Y]
     [Nonempty Q] {J z lo hi acc D a : ℕ} (v₀ : H) {fl : G → Equiv.Perm H} {B : Q → SignedDigitExpansion X J z} {I : Q → X → Prop}
     (hB : ∀ q, (B q).Spec lo hi acc (I q)) {toX : (H × L → F) → X} (hW : ∀ q j, HasSignTensorRepresentation Y fl toX ((B q).t j))
     (nm : ExpansionTermIndex J z ↪ (IsPlaneNorm → F)) (h1 : lo ≤ D) (h2 : hi + z ≤ D)
     (ha : card Q * (card H + 1) + (2 * (5 + card IsPlaneNorm) + (card H + 1) * card L + 2 * card G * card Y) ≤ a) :
     ∃ φ : (Fin a → F) → SignType × ℤ, (∀ v, |(φ v).2| ≤ D) ∧ ∀ (V : Val) (j : ℕ), V.Has2 j φ → ∀ q,
-      ∃ T : ControlTemplate H G IsPlaneNorm L Y, hasSizeBound 1 T.checkPoly ∧ (∀ v, hasSizeBound 1 (T.stepPoly v)) ∧ ∀ (StepIndex : Type) [Fintype StepIndex] (κ : ℕ) s (x : StepIndex → _),
+      ∃ T : ControlTemplate H G IsPlaneNorm L Y, hasSizeBound 1 T.checkPoly ∧ (∀ v, hasSizeBound 1 (T.stepPoly v)) ∧
+          ∀ (StepIndex : Type) [Fintype StepIndex] (κ : ℕ) s (x : StepIndex → _),
         T.combinedTensor fl κ s x = (B q).evaluate lo hi j κ (I q) (fun b => toX (x b)) s := by
   choose A hA using hW
-  obtain ⟨φ, hPhi11, hSelect2⟩ := exists_universal_selector (T := Q × Option H) (A := ((TriBits ⊕ IsPlaneNorm) ⊕ H × L) ⊕ (TriBits ⊕ IsPlaneNorm) ⊕ L ⊕ (Bool × G) × Y) (a := a)
+  obtain ⟨φ, hPhi11, hSelect2⟩ := exists_universal_selector (T := Q × Option H) (A :=
+      ((TriBits ⊕ IsPlaneNorm) ⊕ H × L) ⊕ (TriBits ⊕ IsPlaneNorm) ⊕ L ⊕ (Bool × G) × Y) (a := a)
     (fun t u => t.2.elim (decoderEntry lo hi (B t.1) (I t.1) toX nm fun i => u (.inl i))
       fun v => vertexEntry (B t.1) nm v₀ (A t.1) v fun i => u (.inr i)) (by simp; linarith)
   refine ⟨φ, fun v => ?_, fun V j hV q => ⟨block2 lo hi (B q) (I q) toX nm v₀ (A q) j,
@@ -143,14 +152,16 @@ lemma exists_tensor_realizing_digit_expansion {Q H G IsPlaneNorm L Y X : Type} [
 
 lemma exists_realizing_assignment [V : Val] {H G X : Type} [Fintype H] [Fintype G] {l β ld J b K C C' n D j : ℕ}
     (hV : V.withinBounds D j (j + 1)) {T : ControlTemplate H G (Fin (n / 4)) ((Bool × Fin β) × Fin n) (Fin ld × Fin n)}
-    (hd : hasSizeBound 1 T.checkPoly) (hWitness : ∀ v, hasSizeBound 1 (T.stepPoly v)) (v₀ : H) (i₀ : G) {fl : G → Equiv.Perm H} (hc : IsTransitive fl) (hβ : 0 < β)
+    (hd : hasSizeBound 1 T.checkPoly) (hWitness : ∀ v, hasSizeBound 1 (T.stepPoly v)) (v₀ : H) (i₀ : G) {fl : G →
+        Equiv.Perm H} (hc : IsTransitive fl) (hβ : 0 < β)
     {B : SignedDigitExpansion X J (b * n)} {I : X → Prop} (hB : B.Spec ((C + b) * n) (C' * n) (C * n) I)
     {toX : (H × (Bool × Fin β) × Fin n → F) → X} (hT : ∀ (StepIndex : Type) [Fintype StepIndex] (κ : ℕ) s (x : StepIndex → _),
       T.combinedTensor fl κ s x = B.evaluate ((C + b) * n) (C' * n) j κ I (fun b => toX (x b)) s) {π : H → H}
     (hI : ∀ y, I (toX y) ↔ ∀ v t i, y (v, (true, t), i) = y (π v, (false, t), i))
     (hK : totalWidth (card H) (card G) β ld ≤ K) (hC : 1 ≤ C) (hC' : K * (C + b) ≤ C') (hn : 2 * K ≤ n) (hm : n ∣ 2 ^ l)
     (hl : K * n ≤ 2 ^ l) : ∃ A : SignedSumProduct.DecodeBudget.TranslationFactorFamily (LatticeExpression l) H G β ld,
-      SignedSumProduct.DecodeBudget.IsPermutationFactorization D j ⟨C * 2 ^ l / K, (C + b) * 2 ^ l, C' * 2 ^ l / K, K * 2 ^ l * size2 (2 ^ l)⟩ fl π A ∧
+      SignedSumProduct.DecodeBudget.IsPermutationFactorization D j ⟨C * 2 ^ l / K, (C + b) * 2 ^ l, C' * 2 ^ l / K,
+          K * 2 ^ l * size2 (2 ^ l)⟩ fl π A ∧
         ∀ s v, hasCubeInputSize (K * 2 ^ l * size2 (2 ^ l)) (A s v) := by
   unfold totalWidth at hK
   obtain ⟨m, hm⟩ := hm
@@ -190,16 +201,19 @@ lemma exists_realizing_assignment [V : Val] {H G X : Type} [Fintype H] [Fintype 
 theorem cayley_graph_tensor_realization {k d β ld b K C C' n J : ℕ} {g : Fin d → BinaryVector k} (hd : 0 < d) (hβ : 0 < β)
     (hg : Submodule.span BinaryField (Set.range g) = ⊤) {dec : ∀ (π : Equiv.Perm (BinaryVector k)), DecidablePred
       fun x : BinaryVector k → Fin (2 ^ (β * n)) × Fin (2 ^ (β * n)) => ∀ v, (x v).2 = (x (π v)).1}
-    {alpha_add_three_le_two_pow_I_two : DecidableEq (BinaryVector k)} {one_le_second_constant : Fintype (BinaryVector k × Fin d)} {scaled_second_constant_le_aux : DecidableEq (BinaryVector k × Fin d)}
+    {alpha_add_three_le_two_pow_I_two : DecidableEq (BinaryVector k)} {one_le_second_constant :
+        Fintype (BinaryVector k × Fin d)} {scaled_second_constant_le_aux : DecidableEq (BinaryVector k × Fin d)}
     (h : ∀ π : Equiv.Perm (BinaryVector k), HasDyadicApproximation (fun x => @ite _ (∀ v, (x v).2 = (x (π v)).1) (dec π x) 1 0)
-      (@IsSignNetwork _ (BinaryVector k × Fin d) Pi.instFintype alpha_add_three_le_two_pow_I_two one_le_second_constant scaled_second_constant_le_aux _ (fun p c => cond c (p.1 + g p.2) p.1) fun _ => ld * n)
+      (@IsSignNetwork _ (BinaryVector k × Fin d) Pi.instFintype alpha_add_three_le_two_pow_I_two one_le_second_constant
+          scaled_second_constant_le_aux _ (fun p c => cond c (p.1 + g p.2) p.1) fun _ => ld * n)
       J ((C + b) * n) (C' * n) (C * n) (b * n))
     (hK : totalWidth (2 ^ k) d β ld ≤ K) (hC : 1 ≤ C) (hC' : K * (C + b) ≤ C') (hn : 2 * K ≤ n)
     (hIndexJ : J + (3 * (b * n + 1) + 1) ≤ 2 ^ (n / 4)) :
     ∃ φ : (Fin (K * n) → F) → SignType × ℤ, (∀ v, |(φ v).2| ≤ ((C + C' + b) * n : ℕ)) ∧
       ∀ (V : Val) (D j l : ℕ), V.Has2 j φ → (C + C' + b) * n ≤ D → n ∣ 2 ^ l → K * n ≤ 2 ^ l → ∀ q : BinaryVector k,
         ∃ A : SignedSumProduct.DecodeBudget.TranslationFactorFamily (LatticeExpression l) (BinaryVector k) (Fin d) β ld,
-          SignedSumProduct.DecodeBudget.IsPermutationFactorization D j ⟨C * 2 ^ l / K, (C + b) * 2 ^ l, C' * 2 ^ l / K, K * 2 ^ l * size2 (2 ^ l)⟩
+          SignedSumProduct.DecodeBudget.IsPermutationFactorization D j ⟨C * 2 ^ l / K, (C + b) * 2 ^ l,
+              C' * 2 ^ l / K, K * 2 ^ l * size2 (2 ^ l)⟩
             (fun i => Equiv.addRight (g i)) (· + q) A ∧ ∀ s v, hasCubeInputSize (K * 2 ^ l * size2 (2 ^ l)) (A s v) ∧
           ∀ a, VarsInRange j (j + 1) (A s v a) ∧ norm2 D (A s v a) ≤ 2 ^ (2 * (K * 2 ^ l * size2 (2 ^ l))) := by
   rw [show (Pi.instFintype : Fintype (BinaryVector k)) = piFintype from Subsingleton.elim _ _] at h
@@ -212,7 +226,8 @@ theorem cayley_graph_tensor_realization {k d β ld b K C C' n J : ℕ} {g : Fin 
   obtain ⟨nm⟩ : Nonempty (ExpansionTermIndex J (b * n) ↪ (Fin (n / 4) → F)) :=
     Function.Embedding.nonempty_of_card_le (by simpa [add_assoc] using hIndexJ)
   obtain ⟨φ, hPhi11, hSelect2⟩ := exists_tensor_realizing_digit_expansion (D := (C + C' + b) * n) (a := K * n) 0 hB
-    (fun q j => edge_dimension_bound_of_factorization (Y := Fin ld × Fin n) (fl := fun i => Equiv.addRight (g i)) (hG q j) (by simp) indexMap) nm
+    (fun q j => edge_dimension_bound_of_factorization (Y := Fin ld × Fin n) (fl := fun i =>
+        Equiv.addRight (g i)) (hG q j) (by simp) indexMap) nm
     (by gcongr; omega) (by rw [← add_mul]; gcongr; omega) (by
       unfold totalWidth at hK
       have hnNonneg : 0 < n := by omega

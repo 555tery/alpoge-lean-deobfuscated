@@ -15,12 +15,14 @@ private abbrev supportedCoeffSubalgebra (K : Type) [Field K] {r n : ℕ} (S : Se
     Subalgebra K (CoordPolynomial (CoordPolynomial K (constantDepth r n)) (constantDepth r n)) :=
   (MvPolynomial.mapAlgHom (σ := CoordIndex (constantDepth r n)) (supported K S).val).range
 
-private theorem witt_addition_X_mem_supported_coeffs (p : ℕ) [Fact p.Prime] (K : Type) [Field K] {r n : ℕ} {S : Set (CoordIndex (constantDepth r n))}
+private theorem witt_addition_X_mem_supported_coeffs (p : ℕ) [Fact p.Prime] (K : Type) [Field K] {r n : ℕ} {S :
+    Set (CoordIndex (constantDepth r n))}
     (hS : IsLevelDownwardClosed S) {u : CoordIndex (constantDepth r n)} (hu : u ∈ S) :
     wittAdditionPullback p (constantDepth r n) K (X u) ∈ supportedCoeffSubalgebra K S := by
   have hC : ∀ t ∈ S, C (X t) ∈ supportedCoeffSubalgebra K S := fun t ht =>
     ⟨C ⟨X t, X_mem_supported2 ht⟩, by simp⟩
-  have hX : ∀ t, (X t : CoordPolynomial (CoordPolynomial K (constantDepth r n)) (constantDepth r n)) ∈ supportedCoeffSubalgebra K S := fun t => ⟨X t, by simp⟩
+  have hX : ∀ t, (X t : CoordPolynomial (CoordPolynomial K (constantDepth r n)) (constantDepth r n)) ∈
+      supportedCoeffSubalgebra K S := fun t => ⟨X t, by simp⟩
   have hc : floorMismatchSet p K u ∈ supportedCoeffSubalgebra K S :=
     carryTerm_mem_subring u (supportedCoeffSubalgebra K S).toSubring
       (fun t ht => hC t (hS u hu t ht.1 ht.2.le)) fun t _ => hX t

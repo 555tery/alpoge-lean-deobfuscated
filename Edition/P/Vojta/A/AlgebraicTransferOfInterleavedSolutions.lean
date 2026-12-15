@@ -40,13 +40,15 @@ theorem val_congr3 {R : Type} [CommRing R] (c : SearchProcedure2) (u v : ℕ →
 
 def variableIndexBound2 (E : List SearchProcedure2) : ℕ := (E.flatMap fun c => c.flatMap fun m => m.2).sum + 1
 
-theorem index_lt_variable_index_bound (E : List SearchProcedure2) {c : SearchProcedure2} (hc : c ∈ E) {m : Bool × List ℕ} (hm : m ∈ c) {i : ℕ}
+theorem index_lt_variable_index_bound (E : List SearchProcedure2) {c : SearchProcedure2} (hc : c ∈ E) {m :
+    Bool × List ℕ} (hm : m ∈ c) {i : ℕ}
     (hi : i ∈ m.2) : i < variableIndexBound2 E := by
   have : i ∈ E.flatMap fun c => c.flatMap fun m => m.2 :=
     List.mem_flatMap.mpr ⟨c, hc, List.mem_flatMap.mpr ⟨m, hm, hi⟩⟩
   exact Nat.lt_succ_of_le (List.le_sum_of_mem this)
 
-theorem val_interleave_congr_right {R : Type} [CommRing R] (E : List SearchProcedure2) {c : SearchProcedure2} (hc : c ∈ E) (x y y' : ℕ → R)
+theorem val_interleave_congr_right {R : Type} [CommRing R] (E : List SearchProcedure2) {c : SearchProcedure2}
+    (hc : c ∈ E) (x y y' : ℕ → R)
     (h : ∀ j < variableIndexBound2 E, y j = y' j) : c.val (interleave5 x y) = c.val (interleave5 x y') := by
   refine val_congr3 c _ _ fun m hm i hi => ?_
   unfold interleave5
@@ -72,7 +74,8 @@ theorem transfer {F Ω₁ Ω₂ : Type} [Field F] [Field Ω₁] [Field Ω₂] [I
       rintro p ⟨c, hc, rfl⟩
       simp only [SetLike.mem_coe, RingHom.mem_ker, g]
       rw [← val_comp_ring_hom3 ev, map_interleave]
-      have e := val_interleave_congr_right (R := Ω₁) E hc (fun j => f₁ (a j)) (fun i => ev (Y i)) y fun j hj => by simp [ev, Y, show j < m from hj]
+      have e := val_interleave_congr_right (R := Ω₁) E hc (fun j => f₁ (a j)) (fun i =>
+          ev (Y i)) y fun j hj => by simp [ev, Y, show j < m from hj]
       rw [show (fun i => ev (C (a i))) = fun j => f₁ (a j) from funext fun i => by simp [ev], e]
       exact hy c hc
     have h1 := hle (htop ▸ Submodule.mem_top : (1 : MvPolynomial (Fin m) F) ∈ I)

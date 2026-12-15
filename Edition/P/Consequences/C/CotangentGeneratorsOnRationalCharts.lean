@@ -20,12 +20,12 @@ variable {k : Type} [Field k] [NumberField k] {r : ℕ} {ι : Type}
   {ρ : ι → MvPolynomial (Fin (r + 1)) k} (Z : NormalizedFunctionField k r)
 
 private theorem tangent_of_derivation (hρ : ∀ i, aeval Z.ξ (ρ i) = 0) (δ : Derivation ℚ Z.K Z.K) :
-    ArithmeticCore.AmpleCotangent2.IsTangentData ρ Z.ξ (fun l => δ (Z.ξ l)) := by
+    ArithmeticCore.Specialization16.IsTangentData ρ Z.ξ (fun l => δ (Z.ξ l)) := by
   refine ⟨Z.xi_ne_zero, fun i => ⟨hρ i, ?_⟩⟩
   rw [← derivation_aeval_number_field, hρ i, map_zero]
 
 private theorem radial_tangent_of_homogeneous {deg : ι → ℕ} (hIndexWeightEq : ∀ i, (ρ i).IsHomogeneous (deg i))
-    (hρ : ∀ i, aeval Z.ξ (ρ i) = 0) : ArithmeticCore.AmpleCotangent2.IsTangentData ρ Z.ξ Z.ξ := by
+    (hρ : ∀ i, aeval Z.ξ (ρ i) = 0) : ArithmeticCore.Specialization16.IsTangentData ρ Z.ξ Z.ξ := by
   refine ⟨Z.xi_ne_zero, fun i => ⟨hρ i, ?_⟩⟩
   have h := congrArg (aeval Z.ξ) (hIndexWeightEq i).sum_X_mul_pderiv
   simpa only [map_sum, map_mul, aeval_X, map_nsmul, hρ i, nsmul_zero] using h

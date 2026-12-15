@@ -12,7 +12,7 @@ public import P.Consequences.C.CurveModelHeightAndDiscriminantEstimates
 @[expose] public section
 
 namespace ArithmeticResults.CountingAndHeightBounds
-open ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3 ArithmeticResults.RelativeHeightBounds
+open ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticResults.RelativeHeightBounds
 
 theorem curve_quantitative_reduction : Curves2.QuantitativeIntegralAndThueBounds := Curves2.quantitative_bounds_of_pipeline
 

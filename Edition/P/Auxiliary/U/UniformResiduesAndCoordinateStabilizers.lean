@@ -19,7 +19,8 @@ open PrimeCoordinates (digitIndex coord2)
 theorem nondegenerate_coords_of_embedding {π : Type} [Fintype π] [DecidableEq π] (q : π → ℕ) [∀ p, NeZero (q p)] (hq : ∀ p, 2 ≤ q p)
     (idx : π ↪ ℕ) : Uniform2 fun ω p => coord2 (q p) (idx p) ω := by
   have h₁ : ∀ p, Uniform2 (coord2 (q p) (idx p)) := fun p =>
-    (PrimeCoordinates.nondegenerate_family_iff.1 (PrimeCoordinates.nondegenerate_coord_family (hq p) (σ := Unit) ⟨fun _ => idx p, fun _ _ _ => rfl⟩)).1 ()
+    (PrimeCoordinates.nondegenerate_family_iff.1 (PrimeCoordinates.nondegenerate_coord_family (hq p) (σ :=
+        Unit) ⟨fun _ => idx p, fun _ _ _ => rfl⟩)).1 ()
   refine PrimeCoordinates.nondegenerate_family_iff.2 ⟨h₁, fun p => (h₁ p).1, fun c => ?_⟩
   have hinj : Function.Injective fun p => digitIndex (q p) (idx p) := fun p p' h => idx.injective (congrArg Prod.snd h)
   have hind : iIndepFun (fun (n : CoordSlot) (ω : SampleDomain) => ω n) pairConsistencyIndicator :=
@@ -62,7 +63,8 @@ theorem map_val_eq_uniform {σ : Type} [Fintype σ] [DecidableEq σ] {q : σ →
 variable {κ σ ι : Type} [Fintype κ] [Fintype σ] [DecidableEq ι] (matrixBlock : σ → ι) (c : κ → ι) {Q : κ → ℕ}
 
 theorem exists_local_crt_lift (hQ : ∀ b, 2 ≤ Q b) (hc : Pairwise fun b b' => Nat.Coprime (Q b) (Q b')) (idx : κ × σ ↪ ℕ) :
-    ∃ F : SampleDomain → σ → ℤ, Loc F ∧ (pairConsistencyIndicator.map F = Measure.pi fun α => uniformMod (∏ b with c b = matrixBlock α, Q b : ℕ)) ∧
+    ∃ F : SampleDomain → σ → ℤ, Loc F ∧ (pairConsistencyIndicator.map F = Measure.pi fun α =>
+        uniformMod (∏ b with c b = matrixBlock α, Q b : ℕ)) ∧
       ∀ b α, matrixBlock α = c b → ∀ ω ω' : SampleDomain, ω (digitIndex (Q b) (idx (b, α))) = ω' (digitIndex (Q b) (idx (b, α))) →
         F ω α ≡ F ω' α [ZMOD Q b] := by
   classical
@@ -76,7 +78,8 @@ theorem exists_local_crt_lift (hQ : ∀ b, 2 ≤ Q b) (hc : Pairwise fun b b' =>
     rintro ⟨α, b, hb⟩ ⟨α', b', hb'⟩ h
     obtain ⟨rfl, rfl⟩ : b = b' ∧ α = α' := Prod.ext_iff.1 (idx.injective h)
     rfl⟩
-  have hE := (nondegenerate_coords_of_embedding (fun p : Σ α, {b // c b = matrixBlock α} => Q p.2) (fun p => hQ _) indexEmb).comp (PrimeCoordinates.uniform_fibers_equiv
+  have hE := (nondegenerate_coords_of_embedding (fun p : Σ α, {b // c b = matrixBlock α} => Q p.2) (fun p =>
+      hQ _) indexEmb).comp (PrimeCoordinates.uniform_fibers_equiv
     ((Equiv.piCurry fun α (b : {b // c b = matrixBlock α}) => ZMod (Q b)).trans
       (Equiv.piCongrRight fun α => (crtEquiv α).symm.toEquiv)))
   refine ⟨_, hE.1.comp fun x α => ((x α).val : ℤ), map_val_eq_uniform hE, fun b α hb ω ω' h => ?_⟩
@@ -116,7 +119,8 @@ theorem local_model_log_estimate {Z : σ → SampleDomain → ℤ} (l : ∀ α, 
     refine hω ((hModEq ω h₁).symm.trans ((hres b α hb _ _ ?_).trans (hModEq _ h₂)))
     rw [← hh (g.1.symm (h.1.symm ω))]
     simp [Equiv.Perm.inv_def]
-  have hRenameMeasure : pairConsistencyIndicator.real {ω | rename2 h badLocus ω} = pairConsistencyIndicator.real {ω | badLocus ω} := PrimeCoordinates.prob_rename h hLocBad
+  have hRenameMeasure : pairConsistencyIndicator.real {ω | rename2 h badLocus ω} =
+      pairConsistencyIndicator.real {ω | badLocus ω} := PrimeCoordinates.prob_rename h hLocBad
   refine (measureReal_mono hsub).trans ((measureReal_union_le _ _).trans ?_)
   rw [hRenameMeasure, two_mul]
   exact add_le_add hg hg

@@ -17,7 +17,7 @@ open NumberField Height Module MvPolynomial ArithmeticCore.V.Vojta
 
 namespace BoundedPolynomialLift
 
-section PolynomialSizeBounds2
+section Polynomials
 variable {σ : Type}
 
 private def coeffL1Norm3 (P : MvPolynomial σ ℤ) : ℕ := ∑ a ∈ P.support, (P.coeff a).natAbs
@@ -50,7 +50,7 @@ private theorem coeff_l1_norm_sum_le3 {β : Type} (s : Finset β) (f : β → Mv
     rw [Finset.sum_insert ha, Finset.sum_insert ha]
     exact (coeff_l1_norm_add_le3 _ _).trans (Nat.add_le_add_left ih _)
 
-end PolynomialSizeBounds2
+end Polynomials
 
 variable {k : Type} [Field k] [NumberField k]
 

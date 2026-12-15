@@ -25,7 +25,8 @@ theorem natural_inequality_holds (n : ℕ) : AbcInequalityAt (1 / (n + 1)) (impo
 
 theorem abc_variant_holds (d n : ℕ) : FieldInequalityAt d (1 / (n + 1)) (abcVariantConstant d n) := explicit_number_field_abc d n
 
-theorem sharp_inequality_holds (d n : ℕ) : SharpInequalityAt2 d (1 / (n + 1)) (importedSharpConstant d n) := UniformSelection.number_field_abc_degree_tower d n
+theorem sharp_inequality_holds (d n : ℕ) : SharpInequalityAt2 d (1 / (n + 1)) (importedSharpConstant d n) :=
+    UniformSelection.number_field_abc_degree_tower d n
 
 theorem tower_primrec : Primrec₂ expTower := by
   have e : ∀ h x, (fun y => 2 ^ y)^[h] x = expTower h x := fun h x => by

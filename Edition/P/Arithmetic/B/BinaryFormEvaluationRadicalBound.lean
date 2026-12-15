@@ -6,7 +6,7 @@ bounds the remaining contribution by the logarithmic norm of the coordinate idea
 import P.Arithmetic.B.BinaryFormHeightAndShearStatements
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Gadget
 open NumberField Module IsDedekindDomain ArithmeticCore.F
 
 namespace EvaluationRadicalBound
@@ -113,4 +113,4 @@ theorem eval_radical_le_loss_add_log_norm : EvaluationRadicalBound := by
   · rw [ite_eq_right hWitness]
     split_ifs <;> linarith
 
-end ArithmeticCore.SquarefreeHomogeneousForm
+end ArithmeticCore.Gadget

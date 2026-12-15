@@ -8,7 +8,7 @@ homogeneous equations.
 import P.AdditionalResults.P.ProjectiveCoversAndDensityDefs
 import P.AdditionalResults.G.GeometricIntegralityDescent
 
-namespace flagWeightsSatisfy
+namespace Torsion5
 
 open CategoryTheory AlgebraicGeometry Limits MvPolynomial AbelianVarietyArithmetic Hypotheses HomogeneousLocalization
 section
@@ -116,7 +116,7 @@ theorem exists_away_hom_of_mem_chart {R : Type} [CommRing R] {e : K →+* R} {P 
 end
 
 theorem proj_geometrically_integral [IsDomain A] [GeometricallyIntegral (specMap2 (algebraMap K A))] {f : A}
-    (hf : f ∈ 𝒜 1) (hAtZero3 : f ≠ 0) : GeometricallyIntegral (projOver 𝒜).hom := by
+    (hf : f ∈ 𝒜 1) (hfNe : f ≠ 0) : GeometricallyIntegral (projOver 𝒜).hom := by
   have inj : ∀ g : A, Function.Injective (algebraMap (Away 𝒜 g) (Localization.Away g)) :=
     fun g => val_injective _
   have : AlgebraicGeometry.IsReduced (projOver 𝒜).left := by
@@ -125,16 +125,16 @@ theorem proj_geometrically_integral [IsDomain A] [GeometricallyIntegral (specMap
       inferInstanceAs (AlgebraicGeometry.IsReduced (Spec (.of (Away 𝒜 i.2.1))))
     exact IsReduced.of_openCover _ (Proj.affineOpenCover 𝒜).openCover
   have : IsDomain (Localization.Away f) :=
-    IsLocalization.isDomain_localization (powers_le_nonZeroDivisors_of_noZeroDivisors hAtZero3)
+    IsLocalization.isDomain_localization (powers_le_nonZeroDivisors_of_noZeroDivisors hfNe)
   have : IsDominant (specMap2 (algebraMap (Away 𝒜 f) (Localization.Away f))) :=
     ⟨(PrimeSpectrum.denseRange_comap_iff_ker_le_nilRadical _).2
       (((RingHom.injective_iff_ker_eq_bot _).1 (inj f)).trans_le bot_le)⟩
   have : IsDominant (projAwayChart hf one_pos) := by
-    let η : ProjectiveSpectrum 𝒜 := ⟨⊥, Ideal.isPrime_bot, fun h => hAtZero3 (h (show f ∈
+    let η : ProjectiveSpectrum 𝒜 := ⟨⊥, Ideal.isPrime_bot, fun h => hfNe (h (show f ∈
       HomogeneousIdeal.irrelevant 𝒜 from DirectSum.decompose_of_mem_ne 𝒜 hf one_ne_zero))⟩
     refine ⟨fun x => closure_mono (s := {η}) (Set.singleton_subset_iff.2 ?_)
       ((ProjectiveSpectrum.le_iff_mem_closure 𝒜 η x).1 (bot_le (a := x.asHomogeneousIdeal)))⟩
-    exact (Proj.opensRange_awayι 𝒜 f hf one_pos).ge (show η ∈ Proj.basicOpen 𝒜 f from hAtZero3)
+    exact (Proj.opensRange_awayι 𝒜 f hf one_pos).ge (show η ∈ Proj.basicOpen 𝒜 f from hfNe)
   let u := specMap2 (algebraMap (Away 𝒜 f) (Localization.Away f)) ≫ projAwayChart hf one_pos
   have : QuasiSeparatedSpace (projOver 𝒜).left := inferInstanceAs (QuasiSeparatedSpace (Proj 𝒜))
   have := IsSchemeTheoreticallyDominant.of_isDominant u
@@ -180,7 +180,7 @@ theorem proj_is_proper [Finite ι] (hπ : Function.Surjective π) : IsProper (pr
 noncomputable def projCoordCover (hπ : Function.Surjective π) : ProjectiveCoordCover (projOver 𝒜) ι where
   U j := projAwayChart (map_var_mem_deg_one h j) one_pos ''ᵁ ⊤
   t j i := immersionSectionHom _ (Away.isLocalizationElem (map_var_mem_deg_one h j) (map_var_mem_deg_one h i))
-  hSegment j := (isAffineOpen_top _).image_of_isOpenImmersion _
+  isAffineOpen_chart j := (isAffineOpen_top _).image_of_isOpenImmersion _
   cover := by
     simp only [proj_away_chart_image_top]
     refine Proj.iSup_basicOpen_eq_top' 𝒜 _ (fun i => ⟨1, map_var_mem_deg_one h i⟩) (eq_top_iff.2 fun a _ => ?_)
@@ -256,4 +256,4 @@ theorem exists_proj_point_iff_vanish (hπ : Function.Surjective π)
       simp only [map_mul, pow_one, l, IsLocalization.Away.lift_eq, hψ, eval₂_X] at this
       simpa [φ, l, Away.isLocalizationElem] using this.symm
 
-end flagWeightsSatisfy
+end Torsion5

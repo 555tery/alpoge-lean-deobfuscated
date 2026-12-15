@@ -14,7 +14,7 @@ open AuxiliaryTheory NumberField Module HeightElimination
 
 namespace IntegralMatrixExpansion
 
-section Bounds11
+section ModuleBasics
 variable {R W : Type} [CommRing R] [AddCommGroup W] [Module R W] {ι κ n : Type} [DecidableEq n]
 
 theorem arithmeticAction_tensor_identity [Fintype ι] [Fintype n] (t : Matrix κ ι ℤ) (y : ι × n → W) :
@@ -34,7 +34,7 @@ theorem tensor_identity_equivMatrix (e : ι ≃ κ) : matrixTensorIdentity n (eq
   funext ⟨k, a⟩ ⟨i, c⟩
   simp only [matrixTensorIdentity, equivMatrix, Matrix.of_apply, Equiv.prodCongr_apply, Prod.map_apply, Equiv.refl_apply, Prod.mk.injEq]
   by_cases h₁ : a = c <;> by_cases h₂ : e i = k <;> simp_all [eq_comm]
-end Bounds11
+end ModuleBasics
 
 section Regular
 variable {𝔽 n : Type} [Field 𝔽] [Algebra ℚ 𝔽] [Fintype n] [DecidableEq n] (b : Basis n ℚ 𝔽) {ι κ : Type}
@@ -86,7 +86,7 @@ theorem tau_projLeft_sumProdDistrib {A : ArithmeticModel} {ι κ n : Type} [Fint
   rw [← h]
   exact GeneratedSubmoduleCone.tau_reindex _ _ _ _
 
-section CutParameters
+section FintypeIndices
 variable {ι κ n : Type} [Fintype ι] [Fintype κ] [Fintype n] [DecidableEq n]
 
 theorem matrixHeight_tensor_identity [Nonempty n] (g : Matrix κ ι ℤ) : matrixHeight (matrixTensorIdentity n g) = matrixHeight g := by
@@ -132,25 +132,25 @@ theorem logRowSupport_tensor_identity (g : Matrix κ ι ℤ) : logRowSupport (ma
   rw [Fintype.sum_prod_type, Finset.mul_sum]
   refine Finset.sum_congr rfl fun k _ => ?_
   simp only [hc, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-end CutParameters
+end FintypeIndices
 
-section ExpressionBound
+section NumberFieldBasis
 variable {A : ArithmeticModel} {𝔽 : Type} [Field 𝔽] [NumberField 𝔽] {ω : Basis (Fin (finrank ℚ 𝔽)) ℤ (𝓞 𝔽)}
-  {B : ArithmeticModel2 A 𝔽} (powerData : ArithmeticRestrictionOfScalars (ω := ω) B) {ι κ : Type} [Fintype ι] [Fintype κ]
-include powerData
+  {B : ArithmeticModel2 A 𝔽} (hBAdmissible2 : ArithmeticRestrictionOfScalars (ω := ω) B) {ι κ : Type} [Fintype ι] [Fintype κ]
+include hBAdmissible2
 
 theorem matrix_cost_ne_top_of_generated (d : DegreeTheory A) (t : Matrix κ ι ℤ) (S : B.M.Sub ι) (hS : B.Generated S) : B.globalMapDefect t S ≠ ∞ := by
-  have h := d.summable (matrixTensorIdentity (Fin (finrank ℚ 𝔽)) t) (powerData.st.e ι S) (powerData.word ι S hS)
+  have h := d.summable (matrixTensorIdentity (Fin (finrank ℚ 𝔽)) t) (hBAdmissible2.st.e ι S) (hBAdmissible2.word ι S hS)
   have hd : (finrank ℚ 𝔽 : ℝ≥0∞) ≠ 0 := by exact_mod_cast (Module.finrank_pos (R := ℚ) (M := 𝔽)).ne'
-  have e : A.globalMapDefect (matrixTensorIdentity (Fin (finrank ℚ 𝔽)) t) (powerData.st.e ι S) = finrank ℚ 𝔽 * B.globalMapDefect t S := by
-    simp only [ArithmeticModel.globalMapDefect, ← powerData.tau, ArithmeticModel2.globalMapDefect, ← ENNReal.tsum_mul_left]
+  have e : A.globalMapDefect (matrixTensorIdentity (Fin (finrank ℚ 𝔽)) t) (hBAdmissible2.st.e ι S) = finrank ℚ 𝔽 * B.globalMapDefect t S := by
+    simp only [ArithmeticModel.globalMapDefect, ← hBAdmissible2.tau, ArithmeticModel2.globalMapDefect, ← ENNReal.tsum_mul_left]
     congr 1
     funext ℓ
     ring
   intro htop
   rw [e, htop, ENNReal.mul_top hd] at h
   exact h rfl
-end ExpressionBound
+end NumberFieldBasis
 
 section Integral
 variable {𝔽 : Type} [Field 𝔽] [NumberField 𝔽] {n : Type} [Fintype n] [DecidableEq n] (ω : Basis n ℤ (𝓞 𝔽))
@@ -179,11 +179,11 @@ theorem restrict_scalars_integral_matrix {b : Basis n ℚ 𝔽} (hb : ∀ j, b j
 omit [NumberField 𝔽] in
 theorem expandIntegralMatrix_mulVec (g : Matrix κ ι (𝓞 𝔽)) (v : ι × n → ℤ) (k : κ) (a : n) :
     (expandIntegralMatrix ω g).mulVec v (k, a) = ω.repr (g.mulVec (fun i => ∑ c, v (i, c) • ω c) k) a := by
-  have hWitness : ∀ i, ⇑(ω.repr (∑ c, v (i, c) • ω c)) = fun c => v (i, c) := fun i => ω.repr_sum_self _
+  have hReprSum : ∀ i, ⇑(ω.repr (∑ c, v (i, c) • ω c)) = fun c => v (i, c) := fun i => ω.repr_sum_self _
   simp only [Matrix.mulVec, dotProduct, Fintype.sum_prod_type, map_sum, Finsupp.coe_finsetSum, Finset.sum_apply]
   refine Finset.sum_congr rfl fun i _ => ?_
   have h := congrFun (Algebra.leftMulMatrix_mulVec_repr ω (g k i) (∑ c, v (i, c) • ω c)) a
-  rw [hWitness] at h
+  rw [hReprSum] at h
   rw [← h]
   simp [Matrix.mulVec, dotProduct, expandIntegralMatrix]
 
@@ -227,7 +227,7 @@ end Bounds
 
 section Main
 variable {A : ArithmeticModel} (d : DegreeTheory A) {𝔽 : Type} [Field 𝔽] [NumberField 𝔽] {ω : Basis (Fin (finrank ℚ 𝔽)) ℤ (𝓞 𝔽)}
-  {B : ArithmeticModel2 A 𝔽} (good : IntegralBasisBounds 𝔽 ω) (powerData : ArithmeticRestrictionOfScalars (ω := ω) B)
+  {B : ArithmeticModel2 A 𝔽} (good : IntegralBasisBounds 𝔽 ω) (hBAdmissible2 : ArithmeticRestrictionOfScalars (ω := ω) B)
 
 theorem finrank_rat_cast_pos9 : (0 : ℝ) < finrank ℚ 𝔽 := by exact_mod_cast (Module.finrank_pos (R := ℚ) (M := 𝔽))
 

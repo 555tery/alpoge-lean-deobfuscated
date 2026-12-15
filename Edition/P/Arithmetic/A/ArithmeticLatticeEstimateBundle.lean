@@ -13,6 +13,9 @@ noncomputable section
 namespace ArithmeticCore.E.Preliminaries
 
 def basicArithmeticLatticeEstimates : Prop :=
-  WeightedShiftedRelationBounds ∧ WeightedShiftedRelationTriangle ∧ degreeAndJoinDefectBounds ∧ GeneratedEvalDegreeBound ∧ extendLie ∧ PrimeSubsetSelection ∧ ExpressionDefectExceptionalPrimesBound ∧ ReductionSupInfDistBound ∧ ReductionEvalDistBound ∧ UnipotentCriterion ∧ totalVGram ∧ HasBoundedEqualityExpansion ∧ reducedFiltrationStepEstimate
+  WeightedShiftedRelationBounds ∧ WeightedShiftedRelationTriangle ∧ degreeAndJoinDefectBounds ∧
+      GeneratedEvalDegreeBound ∧ extendLie ∧ PrimeSubsetSelection ∧ ExpressionDefectExceptionalPrimesBound ∧
+      ReductionSupInfDistBound ∧ ReductionEvalDistBound ∧ UnipotentCriterion ∧ totalVGram ∧ HasBoundedEqualityExpansion ∧
+      reducedFiltrationStepEstimate
 
 end ArithmeticCore.E.Preliminaries

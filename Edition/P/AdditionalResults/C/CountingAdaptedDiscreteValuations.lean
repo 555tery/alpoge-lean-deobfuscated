@@ -76,8 +76,8 @@ theorem uniformizer_ne_zero_and_int_value (v : AddValuation K (WithTop ℤ)) {π
   rw [h] at e
   exact_mod_cast e.symm
 
-theorem valuation_eq_of_ring_inclusion (v1 v2 : AddValuation K (WithTop ℤ)) (hPiAux3 hPiMap : K) (h1 : v1 hPiAux3 = 1)
-    (h2 : v2 hPiMap = 1) (H : ∀ a : K, 0 ≤ v2 a → 0 ≤ v1 a) : v1 = v2 := by
+theorem valuation_eq_of_ring_inclusion (v1 v2 : AddValuation K (WithTop ℤ)) (pivotElem hNeZero50 : K) (h1 : v1 pivotElem = 1)
+    (h2 : v2 hNeZero50 = 1) (H : ∀ a : K, 0 ≤ v2 a → 0 ≤ v1 a) : v1 = v2 := by
   obtain ⟨hPiOneNeZero, e1⟩ := uniformizer_ne_zero_and_int_value v1 h1
   obtain ⟨hPiTwoNeZero, e2⟩ := uniformizer_ne_zero_and_int_value v2 h2
   have H' : ∀ a : K, a ≠ 0 → 0 ≤ intValuation2 v2 a → 0 ≤ intValuation2 v1 a := by
@@ -98,36 +98,36 @@ theorem valuation_eq_of_ring_inclusion (v1 v2 : AddValuation K (WithTop ℤ)) (h
     have a2 := H' y⁻¹ (inv_ne_zero hy) (by rw [int_valuation_inv v2 hy]; omega)
     rw [int_valuation_inv v1 hy] at a2
     omega
-  have hπi : hPiMap⁻¹ ≠ 0 := inv_ne_zero hPiTwoNeZero
-  have hr : 0 < intValuation2 v2 hPiAux3 := P hPiAux3 hPiOneNeZero (by omega)
-  have hs : 1 ≤ intValuation2 v1 hPiMap := by
-    have h0 : 0 ≤ intValuation2 v1 hPiMap := H' hPiMap hPiTwoNeZero (by omega)
+  have hπi : hNeZero50⁻¹ ≠ 0 := inv_ne_zero hPiTwoNeZero
+  have hr : 0 < intValuation2 v2 pivotElem := P pivotElem hPiOneNeZero (by omega)
+  have hs : 1 ≤ intValuation2 v1 hNeZero50 := by
+    have h0 : 0 ≤ intValuation2 v1 hNeZero50 := H' hNeZero50 hPiTwoNeZero (by omega)
     by_contra hc
-    have hz : intValuation2 v1 hPiMap = 0 := by omega
-    have hx0 : hPiAux3 * hPiMap⁻¹ ^ ((intValuation2 v2 hPiAux3).toNat + 1) ≠ 0 := mul_ne_zero hPiOneNeZero (pow_ne_zero _ hπi)
-    have hpos : 0 < intValuation2 v1 (hPiAux3 * hPiMap⁻¹ ^ ((intValuation2 v2 hPiAux3).toNat + 1)) := by
+    have hz : intValuation2 v1 hNeZero50 = 0 := by omega
+    have hx0 : pivotElem * hNeZero50⁻¹ ^ ((intValuation2 v2 pivotElem).toNat + 1) ≠ 0 := mul_ne_zero hPiOneNeZero (pow_ne_zero _ hπi)
+    have hpos : 0 < intValuation2 v1 (pivotElem * hNeZero50⁻¹ ^ ((intValuation2 v2 pivotElem).toNat + 1)) := by
       rw [int_valuation_mul v1 hPiOneNeZero (pow_ne_zero _ hπi), int_valuation_pow v1 hπi, int_valuation_inv v1 hPiTwoNeZero, e1, hz]
       simp
     have h3 := P _ hx0 hpos
     rw [int_valuation_mul v2 hPiOneNeZero (pow_ne_zero _ hπi), int_valuation_pow v2 hπi, int_valuation_inv v2 hPiTwoNeZero, e2] at h3
-    have h4 : ((intValuation2 v2 hPiAux3).toNat : ℤ) = intValuation2 v2 hPiAux3 := Int.toNat_of_nonneg hr.le
+    have h4 : ((intValuation2 v2 pivotElem).toNat : ℤ) = intValuation2 v2 pivotElem := Int.toNat_of_nonneg hr.le
     push_cast at h3
     omega
-  have key : ∀ x : K, x ≠ 0 → intValuation2 v1 x = intValuation2 v2 x * intValuation2 v1 hPiMap := by
+  have key : ∀ x : K, x ≠ 0 → intValuation2 v1 x = intValuation2 v2 x * intValuation2 v1 hNeZero50 := by
     intro x hx
     rcases le_or_gt 0 (intValuation2 v2 x) with hk | hk
-    · have hy : x * hPiMap⁻¹ ^ (intValuation2 v2 x).toNat ≠ 0 := mul_ne_zero hx (pow_ne_zero _ hπi)
+    · have hy : x * hNeZero50⁻¹ ^ (intValuation2 v2 x).toNat ≠ 0 := mul_ne_zero hx (pow_ne_zero _ hπi)
       have h4 : ((intValuation2 v2 x).toNat : ℤ) = intValuation2 v2 x := Int.toNat_of_nonneg hk
       have := Z _ hy (by rw [int_valuation_mul v2 hx (pow_ne_zero _ hπi), int_valuation_pow v2 hπi, int_valuation_inv v2 hPiTwoNeZero, e2, h4]; ring)
       rw [int_valuation_mul v1 hx (pow_ne_zero _ hπi), int_valuation_pow v1 hπi, int_valuation_inv v1 hPiTwoNeZero, h4] at this
       linarith
-    · have hy : x * hPiMap ^ (-intValuation2 v2 x).toNat ≠ 0 := mul_ne_zero hx (pow_ne_zero _ hPiTwoNeZero)
+    · have hy : x * hNeZero50 ^ (-intValuation2 v2 x).toNat ≠ 0 := mul_ne_zero hx (pow_ne_zero _ hPiTwoNeZero)
       have h4 : ((-intValuation2 v2 x).toNat : ℤ) = -intValuation2 v2 x := Int.toNat_of_nonneg (by omega)
       have := Z _ hy (by rw [int_valuation_mul v2 hx (pow_ne_zero _ hPiTwoNeZero), int_valuation_pow v2 hPiTwoNeZero, e2, h4]; ring)
       rw [int_valuation_mul v1 hx (pow_ne_zero _ hPiTwoNeZero), int_valuation_pow v1 hPiTwoNeZero, h4] at this
       linarith
-  have hs1 : intValuation2 v1 hPiMap = 1 := by
-    have := key hPiAux3 hPiOneNeZero
+  have hs1 : intValuation2 v1 hNeZero50 = 1 := by
+    have := key pivotElem hPiOneNeZero
     rw [e1] at this
     nlinarith
   refine AddValuation.ext fun x => ?_
@@ -135,28 +135,28 @@ theorem valuation_eq_of_ring_inclusion (v1 v2 : AddValuation K (WithTop ℤ)) (h
   · simp
   · rw [valuation_eq_coe_int_valuation v1 hx, valuation_eq_coe_int_valuation v2 hx, key x hx, hs1, mul_one]
 
-theorem exists_homogeneous_jet_indicator (v1 v2 : AddValuation K (WithTop ℤ)) (hPiAux3 hPiMap : K) (h1 : v1 hPiAux3 = 1)
-    (h2 : v2 hPiMap = 1) (hNonzero : v1 ≠ v2) : ∃ x : K, x ≠ 0 ∧ intValuation2 v1 x < 0 ∧ 0 < intValuation2 v2 x := by
+theorem exists_homogeneous_jet_indicator (v1 v2 : AddValuation K (WithTop ℤ)) (pivotElem hNeZero50 : K) (h1 : v1 pivotElem = 1)
+    (h2 : v2 hNeZero50 = 1) (hNonzero : v1 ≠ v2) : ∃ x : K, x ≠ 0 ∧ intValuation2 v1 x < 0 ∧ 0 < intValuation2 v2 x := by
   have A : ∃ a : K, 0 ≤ v2 a ∧ v1 a < 0 := by
     by_contra hc
     push Not at hc
-    exact hNonzero (valuation_eq_of_ring_inclusion v1 v2 hPiAux3 hPiMap h1 h2 hc)
+    exact hNonzero (valuation_eq_of_ring_inclusion v1 v2 pivotElem hNeZero50 h1 h2 hc)
   have B : ∃ b : K, 0 ≤ v1 b ∧ v2 b < 0 := by
     by_contra hc
     push Not at hc
-    exact hNonzero (valuation_eq_of_ring_inclusion v2 v1 hPiMap hPiAux3 h2 h1 hc).symm
+    exact hNonzero (valuation_eq_of_ring_inclusion v2 v1 hNeZero50 pivotElem h2 h1 hc).symm
   obtain ⟨a, haFirst, haSecond⟩ := A
   obtain ⟨b, hb1, hb2⟩ := B
   have ha0 : a ≠ 0 := by rintro rfl; simp at haSecond
-  have hNonneg6 : b ≠ 0 := by rintro rfl; simp at hb2
+  have hbNe4 : b ≠ 0 := by rintro rfl; simp at hb2
   rw [valuation_eq_coe_int_valuation v2 ha0] at haFirst
   rw [valuation_eq_coe_int_valuation v1 ha0] at haSecond
-  rw [valuation_eq_coe_int_valuation v1 hNonneg6] at hb1
-  rw [valuation_eq_coe_int_valuation v2 hNonneg6] at hb2
+  rw [valuation_eq_coe_int_valuation v1 hbNe4] at hb1
+  rw [valuation_eq_coe_int_valuation v2 hbNe4] at hb2
   norm_cast at haFirst haSecond hb1 hb2
-  refine ⟨a / b, div_ne_zero ha0 hNonneg6, ?_, ?_⟩ <;> rw [int_valuation_div _ ha0 hNonneg6] <;> omega
+  refine ⟨a / b, div_ne_zero ha0 hbNe4, ?_, ?_⟩ <;> rw [int_valuation_div _ ha0 hbNe4] <;> omega
 
-theorem exists_eventually_reindex_sequence {ι : Type} [DecidableEq ι] (nu : ι → AddValuation K (WithTop ℤ))
+theorem exists_approximation_negative_valuation {ι : Type} [DecidableEq ι] (nu : ι → AddValuation K (WithTop ℤ))
     (pi : ι → K) (hpi : ∀ j, nu j (pi j) = 1) (hinj : Function.Injective nu) (j : ι) :
     ∀ S : Finset ι, j ∉ S → ∃ x : K, x ≠ 0 ∧ intValuation2 (nu j) x < 0 ∧ ∀ i ∈ S, 0 < intValuation2 (nu i) x := by
   intro S
@@ -171,7 +171,7 @@ theorem exists_eventually_reindex_sequence {ι : Type} [DecidableEq ι] (nu : ι
     intro hj
     have hjk : j ≠ k := fun h => hj (h ▸ Finset.mem_insert_self _ _)
     obtain ⟨a, ha0, haj, haS⟩ := ih (fun h => hj (Finset.mem_insert_of_mem h))
-    obtain ⟨b, hNonneg6, hbj, hbk⟩ :=
+    obtain ⟨b, hbNe4, hbj, hbk⟩ :=
       exists_homogeneous_jet_indicator (nu j) (nu k) (pi j) (pi k) (hpi j) (hpi k) (fun h => hjk (hinj h))
     set n : ℕ := (∑ i ∈ S, |intValuation2 (nu i) b|).toNat + 1 with hn
     have hnb : ∀ i ∈ S, -intValuation2 (nu i) b < n := by
@@ -187,11 +187,11 @@ theorem exists_eventually_reindex_sequence {ι : Type} [DecidableEq ι] (nu : ι
     have hn1 : (1 : ℤ) ≤ n := by rw [hn]; push_cast; omega
     have han : a ^ n ≠ 0 := pow_ne_zero _ ha0
     by_cases hka : 0 ≤ intValuation2 (nu k) a
-    · refine ⟨a ^ n * b, mul_ne_zero han hNonneg6, ?_, ?_⟩
-      · rw [int_valuation_mul _ han hNonneg6, int_valuation_pow _ ha0]
+    · refine ⟨a ^ n * b, mul_ne_zero han hbNe4, ?_, ?_⟩
+      · rw [int_valuation_mul _ han hbNe4, int_valuation_pow _ ha0]
         nlinarith
       · intro i hi
-        rw [int_valuation_mul _ han hNonneg6, int_valuation_pow _ ha0]
+        rw [int_valuation_mul _ han hbNe4, int_valuation_pow _ ha0]
         rcases Finset.mem_insert.mp hi with rfl | hi
         · nlinarith
         · have := haS i hi
@@ -215,11 +215,11 @@ theorem exists_eventually_reindex_sequence {ι : Type} [DecidableEq ι] (nu : ι
         rw [add_comm, h2, int_valuation_one]
       obtain ⟨hdjAux, hdj⟩ := hValPowSuccNeg j haj
       have hdk := (hValPowSuccNeg k hka).2
-      refine ⟨a ^ n * b / (a ^ n + 1), div_ne_zero (mul_ne_zero han hNonneg6) hdjAux, ?_, ?_⟩
-      · rw [int_valuation_div _ (mul_ne_zero han hNonneg6) hdjAux, int_valuation_mul _ han hNonneg6, int_valuation_pow _ ha0, hdj]
+      refine ⟨a ^ n * b / (a ^ n + 1), div_ne_zero (mul_ne_zero han hbNe4) hdjAux, ?_, ?_⟩
+      · rw [int_valuation_div _ (mul_ne_zero han hbNe4) hdjAux, int_valuation_mul _ han hbNe4, int_valuation_pow _ ha0, hdj]
         linarith
       · intro i hi
-        rw [int_valuation_div _ (mul_ne_zero han hNonneg6) hdjAux, int_valuation_mul _ han hNonneg6, int_valuation_pow _ ha0]
+        rw [int_valuation_div _ (mul_ne_zero han hbNe4) hdjAux, int_valuation_mul _ han hbNe4, int_valuation_pow _ ha0]
         rcases Finset.mem_insert.mp hi with rfl | hi
         · rw [hdk]; linarith
         · rw [small i hi]
@@ -239,7 +239,7 @@ open Polynomial
 
 variable {ackermannBound2 K : Type} [Field ackermannBound2] [Field K] [Algebra ackermannBound2 K]
 
-theorem valuation_aeval_nonneg (σ : K) (v : AddValuation K (WithTop ℤ))
+theorem aeval_nonneg_valuation (σ : K) (v : AddValuation K (WithTop ℤ))
     (h0 : ∀ c : ackermannBound2, c ≠ 0 → v (algebraMap ackermannBound2 K c) = 0) (hs : 0 ≤ v σ) (p : ackermannBound2[X]) :
     0 ≤ v (aeval σ p) := by
   induction p using Polynomial.induction_on' with
@@ -256,28 +256,28 @@ theorem valuation_aeval_eq_zero_of_not_dvd (σ : K) (v : AddValuation K (WithTop
   obtain ⟨u, w, huw⟩ := (hq.coprime_iff_not_dvd).mpr hf
   have e := congrArg (aeval σ) huw
   rw [map_add, map_mul, map_mul, map_one] at e
-  refine le_antisymm ?_ (valuation_aeval_nonneg σ v h0 hs f)
+  refine le_antisymm ?_ (aeval_nonneg_valuation σ v h0 hs f)
   by_contra hlt
   push Not at hlt
   have h1 : 0 < v (aeval σ u * aeval σ q) := by
     rw [v.map_mul]
-    exact lt_of_lt_of_le hqv (le_add_of_nonneg_left (valuation_aeval_nonneg σ v h0 hs u))
+    exact lt_of_lt_of_le hqv (le_add_of_nonneg_left (aeval_nonneg_valuation σ v h0 hs u))
   have h2 : 0 < v (aeval σ w * aeval σ f) := by
     rw [v.map_mul]
-    exact lt_of_lt_of_le hlt (le_add_of_nonneg_left (valuation_aeval_nonneg σ v h0 hs w))
+    exact lt_of_lt_of_le hlt (le_add_of_nonneg_left (aeval_nonneg_valuation σ v h0 hs w))
   have h3 := v.map_lt_add h1 h2
   rw [e, v.map_one] at h3
   exact lt_irrefl _ h3
 
-theorem aeval_ne_zero_of_transcendental3 {σ : K} (hStepError : Transcendental ackermannBound2 σ) {p : ackermannBound2[X]} (hp : p ≠ 0) :
-    aeval σ p ≠ 0 := fun h => hp (transcendental_iff.mp hStepError p h)
+theorem aeval_ne_zero_of_transcendental3 {σ : K} (hTrdeg2 : Transcendental ackermannBound2 σ) {p : ackermannBound2[X]} (hp : p ≠ 0) :
+    aeval σ p ≠ 0 := fun h => hp (transcendental_iff.mp hTrdeg2 p h)
 
-theorem int_valuation_aeval_pow_mul (σ : K) (hStepError : Transcendental ackermannBound2 σ) (v : AddValuation K (WithTop ℤ))
+theorem int_valuation_aeval_pow_mul (σ : K) (hTrdeg2 : Transcendental ackermannBound2 σ) (v : AddValuation K (WithTop ℤ))
     (h0 : ∀ c : ackermannBound2, c ≠ 0 → v (algebraMap ackermannBound2 K c) = 0) (hs : 0 ≤ v σ) {q : ackermannBound2[X]}
     (hq : Irreducible q) (hqv : 0 < v (aeval σ q)) (n : ℕ) {f1 : ackermannBound2[X]} (hf1 : f1 ≠ 0)
     (hnd : ¬ q ∣ f1) : intValuation2 v (aeval σ (q ^ n * f1)) = n * intValuation2 v (aeval σ q) := by
-  have hqPos2 := aeval_ne_zero_of_transcendental3 hStepError hq.ne_zero
-  have hFNeZero := aeval_ne_zero_of_transcendental3 hStepError hf1
+  have hqPos2 := aeval_ne_zero_of_transcendental3 hTrdeg2 hq.ne_zero
+  have hFNeZero := aeval_ne_zero_of_transcendental3 hTrdeg2 hf1
   rw [map_mul, map_pow, int_valuation_mul v (pow_ne_zero _ hqPos2) hFNeZero, int_valuation_pow v hqPos2]
   have h := valuation_aeval_eq_zero_of_not_dvd σ v h0 hs hq hqv hnd
   rw [valuation_eq_coe_int_valuation v hFNeZero] at h
@@ -289,10 +289,10 @@ theorem int_valuation_pos (v : AddValuation K (WithTop ℤ)) {x : K} (hx : x ≠
   rw [valuation_eq_coe_int_valuation v hx] at h
   exact_mod_cast h
 
-theorem nonneg_transfer_on_simple_extension (σ : K) (hStepError : Transcendental ackermannBound2 σ) (v1 v2 : AddValuation K (WithTop ℤ))
-    (hPair2 : ∀ c : ackermannBound2, c ≠ 0 → v1 (algebraMap ackermannBound2 K c) = 0) (hs1 : 0 ≤ v1 σ)
-    (hNondeg9 : ∀ c : ackermannBound2, c ≠ 0 → v2 (algebraMap ackermannBound2 K c) = 0) (hSqrtLe4 : 0 ≤ v2 σ) {q : ackermannBound2[X]}
-    (hq : Irreducible q) (hqLower : 0 < v1 (aeval σ q)) (hTwoLe7 : 0 < v2 (aeval σ q)) {c : K}
+theorem nonneg_transfer_on_simple_extension (σ : K) (hTrdeg2 : Transcendental ackermannBound2 σ) (v1 v2 : AddValuation K (WithTop ℤ))
+    (hV1Trivial : ∀ c : ackermannBound2, c ≠ 0 → v1 (algebraMap ackermannBound2 K c) = 0) (hs1 : 0 ≤ v1 σ)
+    (hV2Trivial : ∀ c : ackermannBound2, c ≠ 0 → v2 (algebraMap ackermannBound2 K c) = 0) (hSqrtLe4 : 0 ≤ v2 σ) {q : ackermannBound2[X]}
+    (hq : Irreducible q) (hqLower : 0 < v1 (aeval σ q)) (hV2Pos : 0 < v2 (aeval σ q)) {c : K}
     (hc : c ∈ IntermediateField.adjoin ackermannBound2 {σ}) (h : 0 ≤ v1 c) : 0 ≤ v2 c := by
   obtain ⟨r, s, rfl⟩ := (IntermediateField.mem_adjoin_simple_iff (F := ackermannBound2) c).mp hc
   rcases eq_or_ne r 0 with rfl | hr
@@ -303,17 +303,17 @@ theorem nonneg_transfer_on_simple_extension (σ : K) (hStepError : Transcendenta
   obtain ⟨b, s1, hqNotDvdS1, rfl⟩ := WfDvdMonoid.max_power_factor hs hq
   have hr1 : r1 ≠ 0 := by rintro rfl; exact hra (dvd_zero _)
   have hS1NeZero : s1 ≠ 0 := by rintro rfl; exact hqNotDvdS1 (dvd_zero _)
-  have hR := aeval_ne_zero_of_transcendental3 hStepError hr
-  have hS := aeval_ne_zero_of_transcendental3 hStepError hs
-  have hqPos2 := aeval_ne_zero_of_transcendental3 hStepError hq.ne_zero
+  have hR := aeval_ne_zero_of_transcendental3 hTrdeg2 hr
+  have hS := aeval_ne_zero_of_transcendental3 hTrdeg2 hs
+  have hqPos2 := aeval_ne_zero_of_transcendental3 hTrdeg2 hq.ne_zero
   have e1 := int_valuation_pos v1 hqPos2 hqLower
-  have e2 := int_valuation_pos v2 hqPos2 hTwoLe7
+  have e2 := int_valuation_pos v2 hqPos2 hV2Pos
   rw [valuation_eq_coe_int_valuation v1 (div_ne_zero hR hS), int_valuation_div v1 hR hS,
-    int_valuation_aeval_pow_mul σ hStepError v1 hPair2 hs1 hq hqLower a hr1 hra,
-    int_valuation_aeval_pow_mul σ hStepError v1 hPair2 hs1 hq hqLower b hS1NeZero hqNotDvdS1] at h
+    int_valuation_aeval_pow_mul σ hTrdeg2 v1 hV1Trivial hs1 hq hqLower a hr1 hra,
+    int_valuation_aeval_pow_mul σ hTrdeg2 v1 hV1Trivial hs1 hq hqLower b hS1NeZero hqNotDvdS1] at h
   rw [valuation_eq_coe_int_valuation v2 (div_ne_zero hR hS), int_valuation_div v2 hR hS,
-    int_valuation_aeval_pow_mul σ hStepError v2 hNondeg9 hSqrtLe4 hq hTwoLe7 a hr1 hra,
-    int_valuation_aeval_pow_mul σ hStepError v2 hNondeg9 hSqrtLe4 hq hTwoLe7 b hS1NeZero hqNotDvdS1]
+    int_valuation_aeval_pow_mul σ hTrdeg2 v2 hV2Trivial hSqrtLe4 hq hV2Pos a hr1 hra,
+    int_valuation_aeval_pow_mul σ hTrdeg2 v2 hV2Trivial hSqrtLe4 hq hV2Pos b hS1NeZero hqNotDvdS1]
   have h' : (0 : ℤ) ≤ a * intValuation2 v1 (aeval σ q) - b * intValuation2 v1 (aeval σ q) := by exact_mod_cast h
   have hab : (b : ℤ) ≤ a := by
     by_contra hc
@@ -342,7 +342,7 @@ theorem valuation_aeval_prod_eq_zero (σ : K) (v : AddValuation K (WithTop ℤ))
     rw [Multiset.prod_cons, map_mul, v.map_mul, h a (Multiset.mem_cons_self _ _),
       ih (fun q hq => h q (Multiset.mem_cons_of_mem hq)), add_zero]
 
-theorem adapted_valuation_family_bound (σ : K) (hStepError : Transcendental ackermannBound2 σ)
+theorem adapted_valuation_family_bound (σ : K) (hTrdeg2 : Transcendental ackermannBound2 σ)
     [FiniteDimensional (IntermediateField.adjoin ackermannBound2 {σ}) K]
     {ι : Type} [Fintype ι] [DecidableEq ι] (nu : ι → AddValuation K (WithTop ℤ)) (pi : ι → K)
     (hP : ∀ j, CyclicIsogenyBounds.G.IsAdaptedValuation (κ := ackermannBound2) σ (nu j) (pi j)) (hinj : Function.Injective nu)
@@ -352,7 +352,7 @@ theorem adapted_valuation_family_bound (σ : K) (hStepError : Transcendental ack
   set L := IntermediateField.adjoin ackermannBound2 {σ} with hL
   have hx : ∀ j, ∃ x : K, x ≠ 0 ∧ intValuation2 (nu j) x < 0 ∧
       ∀ i ∈ Finset.univ.erase j, 0 < intValuation2 (nu i) x :=
-    fun j => exists_eventually_reindex_sequence nu pi (fun j => (hP j).2.2) hinj j _ (Finset.notMem_erase j _)
+    fun j => exists_approximation_negative_valuation nu pi (fun j => (hP j).2.2) hinj j _ (Finset.notMem_erase j _)
   choose x hx0 hxj hxi using hx
   have li : LinearIndependent L (fun j : G => x j.1) := by
     rw [Fintype.linearIndependent_iff]
@@ -372,7 +372,7 @@ theorem adapted_valuation_family_bound (σ : K) (hStepError : Transcendental ack
       have h1 : 0 ≤ nu j.1 ((g i : K) / (g minIndex : K)) := by
         rw [valuation_eq_coe_int_valuation _ (div_ne_zero hGNe2 hGMinNe), int_valuation_div _ hGNe2 hGMinNe]
         exact_mod_cast sub_nonneg.mpr hmi
-      exact nonneg_transfer_on_simple_extension σ hStepError (nu j.1) (nu minIndex.1) (hP j.1).1 (hP j.1).2.1 (hP minIndex.1).1
+      exact nonneg_transfer_on_simple_extension σ hTrdeg2 (nu j.1) (nu minIndex.1) (hP j.1).1 (hP j.1).2.1 (hP minIndex.1).1
         (hP minIndex.1).2.1 hq (hG j.1 j.2) (hG minIndex.1 minIndex.2) (L.div_mem (g i).2 (g minIndex).2) h1
     have hSumZero : ∑ i : G, (g i : K) * x i.1 = 0 := by
       simpa [Algebra.smul_def, IntermediateField.algebraMap_apply] using hg
@@ -407,7 +407,7 @@ theorem adapted_valuation_family_bound (σ : K) (hStepError : Transcendental ack
   simpa using this
 
 theorem valuation_count_bound2 : CyclicIsogenyBounds.X.ValuationCountBound := by
-  intro ackermannBound2 K _ _ _ _ σ hStepError hfin N ρ cardBound hN hDegLeBound hρ ι _ nu pi hinj hP hpos
+  intro ackermannBound2 K _ _ _ _ σ hTrdeg2 hfin N ρ cardBound hN hDegLeBound hρ ι _ nu pi hinj hP hpos
   classical
   set T := (UniqueFactorizationMonoid.normalizedFactors N).toFinset with hT
   obtain ⟨u, hu⟩ := UniqueFactorizationMonoid.prod_normalizedFactors hN
@@ -417,7 +417,7 @@ theorem valuation_count_bound2 : CyclicIsogenyBounds.X.ValuationCountBound := by
     push Not at hc
     have hz : ∀ q ∈ UniqueFactorizationMonoid.normalizedFactors N, nu j (aeval σ q) = 0 :=
       fun q hq => le_antisymm (hc q (Multiset.mem_toFinset.mpr hq))
-        (valuation_aeval_nonneg σ (nu j) (hP j).1 (hP j).2.1 q)
+        (aeval_nonneg_valuation σ (nu j) (hP j).1 (hP j).2.1 q)
     have hConjVal := valuation_aeval_prod_eq_zero σ (nu j) _ hz
     obtain ⟨r, hr, hCEq⟩ := Polynomial.isUnit_iff.mp u.isUnit
     have hu0 : nu j (aeval σ (u : ackermannBound2[X])) = 0 := by
@@ -426,12 +426,12 @@ theorem valuation_count_bound2 : CyclicIsogenyBounds.X.ValuationCountBound := by
     have h := hpos j
     rw [← hu, map_mul, AddValuation.map_mul, hConjVal, hu0, add_zero] at h
     exact lt_irrefl _ h
-  choose f hTControl hStrictPos2 using hex
+  choose f hfMem11 hStrictPos2 using hex
   have hcard := Finset.card_eq_sum_card_fiberwise (s := Finset.univ) (t := T) (f := f)
-    (fun j _ => hTControl j)
+    (fun j _ => hfMem11 j)
   have hFibreCard : ∀ q ∈ T, (Finset.univ.filter (fun j => f j = q)).card ≤ ρ := by
     intro q hq
-    refine (adapted_valuation_family_bound σ hStepError nu pi hP hinj
+    refine (adapted_valuation_family_bound σ hTrdeg2 nu pi hP hinj
       (UniqueFactorizationMonoid.irreducible_of_normalized_factor q (Multiset.mem_toFinset.mp hq))
       _ ?_).trans hρ
     intro j hj

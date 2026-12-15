@@ -9,7 +9,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
 noncomputable section
-namespace TwoEmbeddingInterpolation.HasLocalProductExpansion
+namespace TwoEmbeddingInterpolation.Resultant3
 open Polynomial NumberField Height Module Finset
 open Polynomial.Bivariate (swap)
 open scoped Classical
@@ -39,7 +39,7 @@ def LargeComponentHasGenericHeightRatio : Prop := ∀ (K L : Type) [Field K] [Nu
 
 def GenericFiberStep : Prop := ∀ (K L : Type) [Field K] [NumberField K] [Field L] [NumberField L] (S : PairedEmbeddingData K L)
   (thetaChar O₁ O₂ : L[X][X]) (ρ₁ ρ₂ : ℝ) (τ₁ τ₂ : AffineShift K L), S.IsOrderedComponentPair thetaChar O₁ O₂ ρ₁ ρ₂ →
-  ∃ errorSubspace : Finset L, errorSubspace.card ≤ 3 * S.P.m * S.P.quarticErrorBound ∧ ∀ x, x ∉ errorSubspace → ∀ n, SplitsToDepth thetaChar (n + 2) x →
+  ∃ seeds : Finset L, seeds.card ≤ 3 * S.P.m * S.P.quarticErrorBound ∧ ∀ x, x ∉ seeds → ∀ n, SplitsToDepth thetaChar (n + 2) x →
     Full2 O₁ O₂ x ∧ (∃ x', SharesFiber O₁ O₂ x x' ∧ x' ≠ x) ∧ ∀ y ∈ periodPoints2 O₁ x, S.IsGoodPoint2 τ₁ τ₂ ρ₁ (x, y) ∧
       ∀ x' ∈ periodPoints2 (swap O₂) y, S.IsGoodPoint2 τ₁ τ₂ ρ₂ (x', y) ∧ SplitsToDepth thetaChar n x'
 
@@ -109,17 +109,17 @@ def SpreadGainImpliesEmbeddingRelation : Prop := ∀ (K : Type) [Field K] [Numbe
 structure ProofIngredients : Prop where
   p1 : hMulBound6
   p2 : hMulBound6 → BinaryPolynomial2
-  hStep16 : hErrorNonneg2
+  dyadic_theta_dependence_of_components : hErrorNonneg2
   localStep : hErrorNonneg2 → embeddingDist_pseudometric_facts
   grid : exists_swapped_interval_data
   pairStep : hMulBound6 → hErrorNonneg2 → unitB_degree_eq_zero
-  hAux12 : exists_distinct_congruent_embeddings
-  hLarge : hMulBound6 → log_discr_le_sq_mul_sum_log_primes
-  hPowFiveLeEight : exists_distinct_congruent_embeddings → log_discr_le_sq_mul_sum_log_primes → hRateLe
+  weight_quintic : exists_distinct_congruent_embeddings
+  decay_rate : hMulBound6 → log_discr_le_sq_mul_sum_log_primes
+  discr_bound_no_gain : exists_distinct_congruent_embeddings → log_discr_le_sq_mul_sum_log_primes → hRateLe
   x1 : exists_bounded_normalized_minor
   scaled_C_zero_add_beta_le_C_zero_aux : exists_bounded_normalized_minor → log_ratio_le_det_defects
-  cubic_constant_bound_le_n : log_det_defect_le_row_heights
-  Delta_le_v_zero_mul_two_pow_T : log_ratio_le_det_defects → exists_common_evaluation_bases
+  ratioReps : log_det_defect_le_row_heights
+  framesOfTwoLeX : log_ratio_le_det_defects → exists_common_evaluation_bases
   weighted_distance_sum_bound : BinaryPolynomial2 → hErrorNonneg2 → log_det_defect_le_row_heights → exists_common_evaluation_bases → BoxPolynomialBasics → ProductBasisSpansBox → WeightedDistanceSumBound
   bound6 : BoxPolynomialBasics
   comparison2 : BoxPolynomialBasics → CurveFiberRootFacts
@@ -130,10 +130,10 @@ structure ProofIngredients : Prop where
   finiteness_branch_of_auxiliary_results : BoxPolynomialBasics → card_common_zeros_le_of_not_dvd → curve_evaluation_finrank
   slotLabels : exists_small_height_kernel_vector
   widthFactor : BoxPolynomialBasics → exists_ne_zero_dvd_of_finrank_lt2 → card_common_zeros_le_of_not_dvd → exists_small_height_kernel_vector → generic_curve_height_upper_bound
-  hPowerLower2 : BoxPolynomialBasics → exists_cleared_rational_substitution
-  hLowerBound6 : BoxPolynomialBasics → SupportingConditions
-  hC8Le : BoxPolynomialBasics → CurveFiberRootFacts → card_common_zeros_le_of_not_dvd → generic_split_fiber_card
-  hQPowBound2 : BoxPolynomialBasics → CurveFiberRootFacts → exists_rational_fiber_discrepancy
+  box_fact : BoxPolynomialBasics → exists_cleared_rational_substitution
+  box_consequence : BoxPolynomialBasics → SupportingConditions
+  fiber_root_step : BoxPolynomialBasics → CurveFiberRootFacts → card_common_zeros_le_of_not_dvd → generic_split_fiber_card
+  stage_gain_bound : BoxPolynomialBasics → CurveFiberRootFacts → exists_rational_fiber_discrepancy
   s1 : hErrorNonneg2 → one_le_tau_add
   s2 : hErrorNonneg2 → embeddingDist_pseudometric_facts → unitB_degree_eq_zero → WeightedDistanceSumBound → BoxPolynomialBasics → ProductGridVanishing → BalancedSubsetGivesVanishingRelation
   conclusion_of_auxiliary_hypotheses : hErrorNonneg2 → embeddingDist_pseudometric_facts → WeightedDistanceSumBound → BoxPolynomialBasics → ProductGridVanishing → BalancedSubsetGivesNormalization
@@ -158,22 +158,22 @@ structure ProofIngredients : Prop where
 
 theorem ProofIngredients.main_results_of_ingredients (h : ProofIngredients) : hRateLe ∧ SmallEvaluationBasisCardBound ∧ SpreadGainImpliesEmbeddingRelation := by
   have p2 := h.p2 h.p1
-  have localStep := h.localStep h.hStep16
-  have pairStep := h.pairStep h.p1 h.hStep16
-  have Delta_le_v_zero_mul_two_pow_T := h.Delta_le_v_zero_mul_two_pow_T (h.scaled_C_zero_add_beta_le_C_zero_aux h.x1)
+  have localStep := h.localStep h.dyadic_theta_dependence_of_components
+  have pairStep := h.pairStep h.p1 h.dyadic_theta_dependence_of_components
+  have framesOfTwoLeX := h.framesOfTwoLeX (h.scaled_C_zero_add_beta_le_C_zero_aux h.x1)
   have b := h.comparison2 h.bound6
   have c := h.extension2 h.bound6
-  have weighted_distance_sum_bound := h.weighted_distance_sum_bound p2 h.hStep16 h.cubic_constant_bound_le_n Delta_le_v_zero_mul_two_pow_T h.bound6 (h.transfer7 h.bound6)
+  have weighted_distance_sum_bound := h.weighted_distance_sum_bound p2 h.dyadic_theta_dependence_of_components h.ratioReps framesOfTwoLeX h.bound6 (h.transfer7 h.bound6)
   have c1 := h.c1 h.bound6
   have c2 := h.c2 h.bound6 b c1
-  have hLowerBound6 := h.hLowerBound6 h.bound6
-  have s1 := h.s1 h.hStep16
+  have box_consequence := h.box_consequence h.bound6
+  have s1 := h.s1 h.dyadic_theta_dependence_of_components
   have hFrame6 := h.hFrame6 localStep pairStep weighted_distance_sum_bound h.bound6 c2 (h.finiteness_branch_of_auxiliary_results h.bound6 c2)
-  have generic_fiber_closure := h.generic_fiber_closure localStep (h.e2 h.bound6 b c2 hLowerBound6 (h.hC8Le h.bound6 b c2) hFrame6) (h.fiber_step_height_and_distance_bounds localStep)
-  have hProduct4 := h.hProduct4 h.p1 localStep (h.hQPowBound2 h.bound6 b) s1 (h.conclusion_of_auxiliary_hypotheses h.hStep16 localStep weighted_distance_sum_bound h.bound6 c) generic_fiber_closure (h.sum_fiber_discrepancy_eq_zero h.bound6 b) h.hSix2 h.finite_place_log_sum_le_height
-    (h.rational_map_close_values_holds h.hStep16 h.nonarch_poly_perturbation_holds h.related_pairs_lower_bound_holds (h.padic_ratio_count_bound_holds h.p1))
-  have e1 := h.e1 h.bound6 b c2 (h.widthFactor h.bound6 c1 c2 h.slotLabels) (h.hPowerLower2 h.bound6) hLowerBound6
-  exact ⟨h.hPowFiveLeEight h.hAux12 (h.hLarge h.p1), h.card_bound_of_small_evaluation_basis h.cubic_constant_bound_le_n Delta_le_v_zero_mul_two_pow_T h.exists_balanced_complex_pair,
-    h.key h.bound6 s1 (h.s2 h.hStep16 localStep pairStep weighted_distance_sum_bound h.bound6 c) (h.hScaleEstimate2 h.grid h.bound6 hLowerBound6 e1 hProduct4) h.polynomial_descent_holds⟩
+  have generic_fiber_closure := h.generic_fiber_closure localStep (h.e2 h.bound6 b c2 box_consequence (h.fiber_root_step h.bound6 b c2) hFrame6) (h.fiber_step_height_and_distance_bounds localStep)
+  have hProduct4 := h.hProduct4 h.p1 localStep (h.stage_gain_bound h.bound6 b) s1 (h.conclusion_of_auxiliary_hypotheses h.dyadic_theta_dependence_of_components localStep weighted_distance_sum_bound h.bound6 c) generic_fiber_closure (h.sum_fiber_discrepancy_eq_zero h.bound6 b) h.hSix2 h.finite_place_log_sum_le_height
+    (h.rational_map_close_values_holds h.dyadic_theta_dependence_of_components h.nonarch_poly_perturbation_holds h.related_pairs_lower_bound_holds (h.padic_ratio_count_bound_holds h.p1))
+  have e1 := h.e1 h.bound6 b c2 (h.widthFactor h.bound6 c1 c2 h.slotLabels) (h.box_fact h.bound6) box_consequence
+  exact ⟨h.discr_bound_no_gain h.weight_quintic (h.decay_rate h.p1), h.card_bound_of_small_evaluation_basis h.ratioReps framesOfTwoLeX h.exists_balanced_complex_pair,
+    h.key h.bound6 s1 (h.s2 h.dyadic_theta_dependence_of_components localStep pairStep weighted_distance_sum_bound h.bound6 c) (h.hScaleEstimate2 h.grid h.bound6 box_consequence e1 hProduct4) h.polynomial_descent_holds⟩
 
-end TwoEmbeddingInterpolation.HasLocalProductExpansion
+end TwoEmbeddingInterpolation.Resultant3

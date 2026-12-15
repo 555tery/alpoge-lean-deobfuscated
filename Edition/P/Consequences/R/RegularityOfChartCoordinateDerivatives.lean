@@ -51,7 +51,8 @@ private theorem RationalSpecialisation.mul {ξ : n → K} {y : n → E} {w₁ w�
   · simp only [map_mul]
     linear_combination v₂ * aeval y d₂ * f₁ + aeval y a₁ * f₂
 
-private theorem RationalSpecialisation.inv_of_ne_zero2 {ξ : n → K} {y : n → E} (hy : ∀ q : MvPolynomial n E, aeval ξ q = 0 → aeval y q = 0)
+private theorem RationalSpecialisation.inv_of_ne_zero2 {ξ : n → K} {y : n → E} (hy : ∀ q : MvPolynomial n E,
+    aeval ξ q = 0 → aeval y q = 0)
     {w : K} {v : E} (h : RationalSpecialisation ξ y w v) (hWitness : v ≠ 0) : RationalSpecialisation ξ y w⁻¹ v⁻¹ := by
   obtain ⟨a, d, hd, e, f⟩ := h
   have ha : aeval y a ≠ 0 := by rw [← f]; exact mul_ne_zero hWitness hd
@@ -74,7 +75,8 @@ private theorem regular_at_aeval_of_regular_at {ξ : n → K} {y : n → E} {g :
     exact hp.mul (hg m)
 
 private theorem exists_regular_at_deriv_aeval {ξ : n → K} {y : n → E} (D : Derivation E K K)
-    (hD : ∀ m, ∃ v, RationalSpecialisation ξ y (D (ξ m)) v) (q : MvPolynomial n E) : ∃ v, RationalSpecialisation ξ y (D (aeval ξ q)) v := by
+    (hD : ∀ m, ∃ v, RationalSpecialisation ξ y (D (ξ m)) v) (q : MvPolynomial n E) : ∃ v,
+        RationalSpecialisation ξ y (D (aeval ξ q)) v := by
   induction q using MvPolynomial.induction_on with
   | C t =>
     refine ⟨0, ?_⟩
@@ -150,7 +152,8 @@ private theorem exists_conjugate_derivation2 (τ : K ≃ₐ[S.E] K) (D : Derivat
   · show τ (D (τ.symm (τ t))) = τ (D t)
     rw [AlgEquiv.symm_apply_apply]
 
-private theorem log_form_apply_eq_map_of_translation {P : S.G.RationalPoint2 K} {o : Fin (S.r + 1)} {ξ : Fin (S.r + 1) → K} (h : S.ω.InChart2 o ξ)
+private theorem log_form_apply_eq_map_of_translation {P : S.G.RationalPoint2 K} {o : Fin (S.r + 1)} {ξ : Fin (S.r + 1) →
+    K} (h : S.ω.InChart2 o ξ)
     (hHas : P.Has2 ξ) {b : S.G.RationalPoint2 S.E} (τ : K ≃ₐ[S.E] K)
     (hτ : S.G.map S.homogeneous ((τ : K →ₐ[S.E] K).restrictScalars S.k) P = P + S.const K b)
     (D D' : Derivation S.E K K) (hD : ∀ t, D' (τ t) = τ (D t)) (a : Fin S.ω.g) :
@@ -194,7 +197,8 @@ private theorem derivation_commutes_with_translation {P : S.G.RationalPoint2 K} 
   rw [Derivation.sub_apply, sub_eq_zero, hD'] at this
   exact this.symm
 
-private theorem exists_point_of_chart_specialisation2 {P : S.G.RationalPoint2 K} {ξ : Fin (S.r + 1) → K} (hHas : P.Has2 ξ) {b : Fin (S.r + 1)}
+private theorem exists_point_of_chart_specialisation2 {P : S.G.RationalPoint2 K} {ξ : Fin (S.r + 1) →
+    K} (hHas : P.Has2 ξ) {b : Fin (S.r + 1)}
     (hb : S.ω.Λ b = ∅) (hXiAux2 : ξ b = 1) {y : Fin (S.r + 1) → S.E}
     (hy : ∀ q : MvPolynomial (Fin (S.r + 1)) S.E, aeval ξ q = 0 → aeval y q = 0) :
     ∃ p : S.G.RationalPoint2 S.E, p.Has2 y ∧ y b = 1 ∧ p ∈ S.specialisations P := by
@@ -205,10 +209,12 @@ private theorem exists_point_of_chart_specialisation2 {P : S.G.RationalPoint2 K}
     have h := hy (map (algebraMap S.k S.E) (S.ρ i))
       (by rw [aeval_map_algebraMap]; exact hHas.satisfies_equations S.homogeneous i)
     rwa [aeval_map_algebraMap] at h
-  obtain ⟨p, hp⟩ := importedLogForms.RationalPoint2.exists_point_of_equations (ω := S.ω) S.homogeneous hρ ⟨b, hb, by rw [hyb]; exact one_ne_zero⟩
+  obtain ⟨p, hp⟩ := importedLogForms.RationalPoint2.exists_point_of_equations (ω := S.ω) S.homogeneous hρ ⟨b,
+      hb, by rw [hyb]; exact one_ne_zero⟩
   exact ⟨p, hp, hyb, (importedLogForms.RationalPoint2.specialises_iff_normalized_aeval hHas hp hXiAux2 hyb).2 hy⟩
 
-private theorem exists_common_translation_polys {P : S.G.RationalPoint2 K} {ξ : Fin (S.r + 1) → K} (hHas : P.Has2 ξ) {a : S.G.RationalPoint2 S.E}
+private theorem exists_common_translation_polys {P : S.G.RationalPoint2 K} {ξ : Fin (S.r + 1) →
+    K} (hHas : P.Has2 ξ) {a : S.G.RationalPoint2 S.E}
     {α : Fin (S.r + 1) → S.E} (ha : a.Has2 α)
     (hα : ∀ q : MvPolynomial (Fin (S.r + 1)) S.E, aeval ξ q = 0 → aeval α q = 0) (c : S.G.RationalPoint2 S.E) :
     ∃ L : Fin (S.r + 1) → MvPolynomial (Fin (S.r + 1)) S.E,
@@ -296,7 +302,8 @@ private theorem exists_regular_at_coord_deriv {P : S.G.RationalPoint2 K} (hP : S
     simp only [Pi.smul_apply, smul_eq_mul] at h
     rw [h, eq_inv_of_mul_eq_one_left hwb, mul_comm]
   have hRegular20 : ∃ v', RationalSpecialisation ξ z (τ (D (ξ l))) v' := by
-    rw [← derivation_commutes_with_translation S hBounds2 hHas hgen D v hD τ hTAuxiliary, hTauCoord, Derivation.leibniz, Derivation.leibniz_inv]
+    rw [← derivation_commutes_with_translation S hBounds2 hHas hgen D v hD τ hTAuxiliary, hTauCoord,
+        Derivation.leibniz, Derivation.leibniz_inv]
     obtain ⟨v₁, h₁⟩ := exists_regular_at_deriv_aeval D hDz (L l)
     obtain ⟨v₂, h₂⟩ := exists_regular_at_deriv_aeval D hDz (L b)
     have hi := (regular_at_aeval ξ z (L b)).inv_of_ne_zero2 hz hLUpper

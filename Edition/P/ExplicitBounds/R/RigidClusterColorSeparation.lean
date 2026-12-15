@@ -28,8 +28,10 @@ theorem segmentPoint_zero_of_padic_bound {σ : Type} [Fintype σ] {M : ℕ} {e v
   rw [h0, padicNorm.zero, zero_mul] at h2
   exact padicNorm.zero_of_padicNorm_eq_zero (le_antisymm h2 (padicNorm.nonneg _))
 
-theorem transfer_relative_derivative_bound {c ρ : ℕ} {η L approxValue A comparisonValue : ℝ} (hc : 0 < c) (hρ : 0 < ρ) (hη : 4 * c * ρ * η ≤ 1)
-    (h1 : 4 * c * |approxValue| ≤ |comparisonValue|) (h2 : |L - approxValue| ≤ 2 * ρ * |A - comparisonValue|) (h3 : |A - comparisonValue| ≤ η * |A|) :
+theorem transfer_relative_derivative_bound {c ρ : ℕ} {η L approxValue A comparisonValue : ℝ} (hc : 0 < c) (hρ :
+    0 < ρ) (hη : 4 * c * ρ * η ≤ 1)
+    (h1 : 4 * c * |approxValue| ≤ |comparisonValue|) (h2 : |L - approxValue| ≤ 2 * ρ * |A - comparisonValue|)
+        (h3 : |A - comparisonValue| ≤ η * |A|) :
     c * |L| ≤ |A| := by
   have hc1 : (1 : ℝ) ≤ c := by exact_mod_cast hc
   have hOneLeRho : (1 : ℝ) ≤ ρ := by exact_mod_cast hρ
@@ -79,7 +81,8 @@ theorem rigid_cluster_coloring : RigidClusterColoring := by
     intro j f; rw [aeval_rename]; rfl
   have hPolyAux : ∀ (j : Option (Fin k)) (f : MvPolynomial σ ℤ),
       segmentPoint y d (rename (Prod.mk j) f) = segmentPoint (e j) (fun l => d (j, l)) f := by
-    intro j f; rw [CountingFieldsBounds2.DirectionalDerivativeFloorCells.segment_point_rename_of_injective (Prod.mk_right_injective j)]; rfl
+    intro j f; rw [CountingFieldsBounds2.DirectionalDerivativeFloorCells.segment_point_rename_of_injective
+        (Prod.mk_right_injective j)]; rfl
   have hSegmentZero : ∀ p, aeval y (clusterPolynomials k ξ p) = 0 → segmentPoint y d (clusterPolynomials k ξ p) = 0 :=
     fun p h0 => RigidClusterColoring.segmentPoint_zero_of_padic_bound (hsym p).1 h0
   have hdiff : ∀ p, |segmentPoint y d (clusterPolynomials k ξ p)| ≤

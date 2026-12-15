@@ -15,10 +15,13 @@ set_option maxSynthPendingDepth 3
 
 namespace CyclicIsogenyBounds.ExplicitBoundsAndTwoVarietyInputs
 
-theorem order_or_j_height_bound : CyclicIsogenyBounds.OrderOrJHeightBound := order_or_j_height_bound2 CyclicIsogenyBounds.F.discriminant_prime_and_log_bounds
+theorem order_or_j_height_bound : CyclicIsogenyBounds.OrderOrJHeightBound :=
+    order_or_j_height_bound2 CyclicIsogenyBounds.F.discriminant_prime_and_log_bounds
 
-theorem conditional_isogeny_order_bound : CyclicIsogenyBounds.ConditionalIsogenyOrderBound := conditional_isogeny_order_bound2 CyclicIsogenyBounds.F.discriminant_prime_and_log_bounds
+theorem conditional_isogeny_order_bound : CyclicIsogenyBounds.ConditionalIsogenyOrderBound :=
+    conditional_isogeny_order_bound2 CyclicIsogenyBounds.F.discriminant_prime_and_log_bounds
 
-theorem explicit_isogeny_order_bound : CyclicIsogenyBounds.ExplicitIsogenyOrderBound := CyclicIsogenyBounds.explicit_order_bound_of_height_bound conditional_isogeny_order_bound explicit_isogeny_height_bound
+theorem explicit_isogeny_order_bound : CyclicIsogenyBounds.ExplicitIsogenyOrderBound :=
+    CyclicIsogenyBounds.explicit_order_bound_of_height_bound conditional_isogeny_order_bound explicit_isogeny_height_bound
 
 end CyclicIsogenyBounds.ExplicitBoundsAndTwoVarietyInputs

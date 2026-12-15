@@ -147,7 +147,8 @@ theorem approximatesResidues.dist_le_of_common_approximation (h : K.NumericalBou
     (hT : a.approximatesResidues T U ϱ c) (hT' : a.approximatesResidues T' U secondWeight c') (hc : c + c' ≤ K.Q ^ 9) :
     ValuedLattice.dist2 T T' ≤ 2 * (ϱ + secondWeight + 1 / (K.Q : ℝ) ^ 60) := by
   obtain ⟨⟨-, -, B₁, hB₁, h₁⟩, ⟨-, -, B₂, hB₂, h₂⟩⟩ := hT.sup_and_inf h hT' hc
-  obtain ⟨B₃, hThirdSetBound, h₃⟩ := (ScaleParameters.frame_conditions_of_size_bounds (Z' := a.frame) h 1 a.hCoordFamily (fun α => (a.size α).2)
+  obtain ⟨B₃, hThirdSetBound, h₃⟩ := (ScaleParameters.frame_conditions_of_size_bounds (Z' :=
+      a.frame) h 1 a.hCoordFamily (fun α => (a.size α).2)
     (card_indexTypes_le_pow h hs).2.2).2.1
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hmono, -⟩ :=
     coupling_laws_hold
@@ -174,7 +175,8 @@ theorem approximatesResidues.dist_le_of_common_approximation (h : K.NumericalBou
   change ValuedLattice.val (T ⊔ T') - ValuedLattice.val (T ⊓ T') ≤ _
   linarith [v₁.1, v₁.2, v₂.1, v₂.2]
 
-private theorem StageRepresentatives.renamed_rep_of_frame_agreement (h : K.NumericalBounds3) (V : a.StageRepresentatives) {g : finiteRenamingGroup} {z : ι → ℤ}
+private theorem StageRepresentatives.renamed_rep_of_frame_agreement (h : K.NumericalBounds3) (V :
+    a.StageRepresentatives) {g : finiteRenamingGroup} {z : ι → ℤ}
     {s t : SignedDigitExpansion dep → ℝ≥0} (hst : ∀ β, s β ≤ 1 ∧ t β ≤ 1)
     (hoff : FamilyDisagreementBound (renameFamily g a.frame) (G.survives dep z a.frame) K.π) :
     K.representsWeights (G.survives dep z a.frame) (((1 : ℕ) : ℝ≥0) • G.wt dep s t) (g • V.rep s t)
@@ -184,7 +186,8 @@ private theorem StageRepresentatives.renamed_rep_of_frame_agreement (h : K.Numer
   simpa using this
 
 private theorem StageRepresentatives.step_approx_of_renamed_rep (h : K.NumericalBounds3) (hs : DepthWeightBounds K dep τ)
-    (V : a.StageRepresentatives) {g : finiteRenamingGroup} {z : ι → ℤ} {s t : SignedDigitExpansion dep → ℝ≥0} (l : ℤ) (hw : admissibleWeights s t)
+    (V : a.StageRepresentatives) {g : finiteRenamingGroup} {z : ι → ℤ} {s t : SignedDigitExpansion dep →
+        ℝ≥0} (l : ℤ) (hw : admissibleWeights s t)
     (hy : K.representsWeights (G.survives dep z a.frame) (((1 : ℕ) : ℝ≥0) • G.wt dep s t) (g • V.rep s t)
       ((1 : ℕ) * K.levelLambdaDivPow 52) 90 1) :
     a.approximatesResidues (LocalDegreeBounds.renameSubobject A g ((V.rep s t).step l)) (a.residueStep z s t l) (1 / (K.Q : ℝ)
@@ -192,7 +195,8 @@ private theorem StageRepresentatives.step_approx_of_renamed_rep (h : K.Numerical
   (a.step_approx_target_model h hs 1 1 z s t (g • V.rep s t) l l 0 one_pos hw hy (by simp)).mono h hs
     (by simp) le_rfl
 
-theorem StageRepresentatives.step_approx_and_zero_shift (h : K.NumericalBounds3) (hs : DepthWeightBounds K dep τ) (V : a.StageRepresentatives)
+theorem StageRepresentatives.step_approx_and_zero_shift (h : K.NumericalBounds3) (hs : DepthWeightBounds K dep τ)
+    (V : a.StageRepresentatives)
     (g : finiteRenamingGroup) (z : ι → ℤ) (s t : SignedDigitExpansion dep → ℝ≥0) (l : ℤ) (hw : admissibleWeights s t)
     (hoff : FamilyDisagreementBound (renameFamily g a.frame) (G.survives dep z a.frame) K.π) :
     a.approximatesResidues (LocalDegreeBounds.renameSubobject A g ((V.rep s t).step l)) (a.residueStep z s t l) (1 / (K.Q : ℝ)
@@ -204,7 +208,8 @@ theorem StageRepresentatives.step_approx_and_zero_shift (h : K.NumericalBounds3)
   exact (ScaleParameters.approxFiltration_survives_iff _ 0 s t _ _ _ _ _ fun β => Or.inr rfl).2
     ((ScaleParameters.approxFiltration_survives_iff _ z s t _ _ _ _ _ fun β => Or.inl (hle β)).1 hy)
 
-theorem StageRepresentatives.stage_approximation_bounds (h : K.NumericalBounds3) (hs : DepthWeightBounds K dep τ) (V : a.StageRepresentatives)
+theorem StageRepresentatives.stage_approximation_bounds (h : K.NumericalBounds3) (hs : DepthWeightBounds K dep τ)
+    (V : a.StageRepresentatives)
     (x : G.StageDatum dep (ι → ℤ)) (hx : a.admissibleStage x) :
     a.approximatesResidues (V.stageSubobject x) (V.stageResidueFamily x) (1 / (K.Q : ℝ) ^ 32) 3 ∧
       a.approximatesResidues (V.stageSubobject x) (a.residueStep x.y x.s x.t (x.β * K.levelScale)) (5 / (K.Q : ℝ) ^ 4)

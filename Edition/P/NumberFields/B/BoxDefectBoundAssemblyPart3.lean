@@ -8,7 +8,7 @@ import P.NumberFields.I.IntegerStepBoxDefectConditionsPart3
 namespace ArithmeticCore.NumberFields.BoxEstimates.Box
 
 theorem box_defect_bound_of_sum_and_reduction (sum : MapVectorSumBound) (red : ReductionDistanceGramBounds) : BoxDefectLowerBound :=
-  fun A y z R hR hFixE hFixedPair hy hz => ⟨sum A y z R hR hFixE hFixedPair hy hz, (red A y z R hR hFixE hFixedPair hy hz).1,
-    (red A y z R hR hFixE hFixedPair hy hz).2⟩
+  fun A y z R hR hFinFamily hPartition hy hz => ⟨sum A y z R hR hFinFamily hPartition hy hz, (red A y z R hR hFinFamily hPartition hy hz).1,
+    (red A y z R hR hFinFamily hPartition hy hz).2⟩
 
 end ArithmeticCore.NumberFields.BoxEstimates.Box

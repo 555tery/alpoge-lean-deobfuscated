@@ -568,7 +568,7 @@ theorem log_norm_le_pos_log_inv {F : Type} [Field F] [NumberField F] (v : Height
 theorem mul_count_le_log_height {F : Type} [Field F] [NumberField F] (x : F) (k : ℕ)
     (P : HeightOneSpectrum (𝓞 F) → Prop) (hx : x ≠ 0)
     (hP : ∀ v, P v → v.valuation F x ≤ WithZero.exp (-(k : ℤ))) :
-    (k : ℝ) * count2 P ≤ logHeight₁ x := by
+    (k : ℝ) * primeLogNormSum P ≤ logHeight₁ x := by
   rcases Nat.eq_zero_or_pos k with rfl | hk
   · simpa using zero_le_logHeight₁ x
   set g : FinitePlace F → ℝ := fun w => Real.posLog (w x⁻¹) with hgDef2
@@ -606,13 +606,13 @@ theorem mul_count_le_log_height {F : Type} [Field F] [NumberField F] (x : F) (k 
     have h3 : 0 < (k : ℝ) * f w := mul_pos hk' h1
     intro h0
     linarith
-  have hCount : count2 P = ∑ᶠ w, f w := by
-    unfold count2
+  have hCount : primeLogNormSum P = ∑ᶠ w, f w := by
+    unfold primeLogNormSum
     simp_rw [finsum_eq_if]
     exact (finsum_comp_equiv (FinitePlace.equivHeightOneSpectrum (K := F))).symm
   have hSup4 : 0 ≤ ∑ v : InfinitePlace F, (v.mult : ℝ) * Real.posLog (v x⁻¹) :=
     Finset.sum_nonneg fun v _ => mul_nonneg (Nat.cast_nonneg _) Real.posLog_nonneg
-  calc (k : ℝ) * count2 P = ∑ᶠ w, (k : ℝ) * f w := by rw [hCount, mul_finsum]
+  calc (k : ℝ) * primeLogNormSum P = ∑ᶠ w, (k : ℝ) * f w := by rw [hCount, mul_finsum]
     _ ≤ ∑ᶠ w, g w := finsum_le_finsum hFrameEstimate hgs hfg
     _ ≤ logHeight₁ x⁻¹ := by
         rw [NumberField.logHeight₁_eq]
@@ -633,7 +633,7 @@ theorem quadratic_log_height_bound (F : Type) [Field F] [NumberField F] :
 
 theorem count_mono_of_finite2 {F : Type} [Field F] [NumberField F]
     (P Q : HeightOneSpectrum (𝓞 F) → Prop) (hQ : {v | Q v}.Finite) (h : ∀ v, P v → Q v) :
-    count2 P ≤ count2 Q := by
+    primeLogNormSum P ≤ primeLogNormSum Q := by
   have hP : {v | P v}.Finite := hQ.subset fun v hWitness => h v hWitness
   have hd : Disjoint {v | P v} ({v | Q v} \ {v | P v}) := Set.disjoint_sdiff_right
   have hu : {v | P v} ∪ ({v | Q v} \ {v | P v}) = {v | Q v} :=
@@ -650,7 +650,7 @@ theorem count_mono_of_finite2 {F : Type} [Field F] [NumberField F]
 
 theorem count_union_le2 {F : Type} [Field F] [NumberField F] (P Q : HeightOneSpectrum (𝓞 F) → Prop)
     (hP : {v | P v}.Finite) (hQ : {v | Q v}.Finite) :
-    count2 (fun v => P v ∨ Q v) ≤ count2 P + count2 Q := by
+    primeLogNormSum (fun v => P v ∨ Q v) ≤ primeLogNormSum P + primeLogNormSum Q := by
   have e := finsum_mem_union_inter
     (f := fun v : HeightOneSpectrum (𝓞 F) => Real.log (Ideal.absNorm v.asIdeal)) hP hQ
   have h0 : 0 ≤ ∑ᶠ (v) (_ : v ∈ {v | P v} ∩ {v | Q v}), Real.log (Ideal.absNorm v.asIdeal) :=
@@ -677,14 +677,14 @@ theorem finite_nonunit_valuations2 {F : Type} [Field F] [NumberField F] (x : F) 
 theorem cubic_count_le_seven_fourths_height (F : Type) [Field F] [NumberField F] (S : Set (HeightOneSpectrum (𝓞 F)))
     (hS : S.Finite) :
     ∃ C : ℝ, ∀ x y : F, x ≠ 0 → y ≠ 0 → product_le_sections x y → 2 * x ^ 2 + 3 * x + 2 ≠ 0 → AvoidsOrderEight S (exceptionalTuple x y) →
-      count2 (fun v : HeightOneSpectrum (𝓞 F) => 1 < v.valuation F x ∨
+      primeLogNormSum (fun v : HeightOneSpectrum (𝓞 F) => 1 < v.valuation F x ∨
           v.valuation F (x * (2 * x ^ 2 + 3 * x + 2)) < 1) ≤ 7 / 4 * logHeight₁ x + C := by
   obtain ⟨C1, hOneLe2⟩ := quadratic_log_height_bound F
   obtain ⟨A, hA⟩ : ∃ A : HeightOneSpectrum (𝓞 F) → Prop,
       ∀ v, A v ↔ (v ∈ S ∨ v.valuation F 2 ≠ 1) := ⟨_, fun v => Iff.rfl⟩
   have hAAux5 : {v | A v}.Finite :=
     (hS.union (finite_nonunit_valuations2 (2 : F) two_ne_zero)).subset fun v hWitness => (hA v).1 hWitness
-  refine ⟨count2 A + C1 / 2, ?_⟩
+  refine ⟨primeLogNormSum A + C1 / 2, ?_⟩
   intro x y hx hy hG hg hMulLe33
   have hoff : ∀ v, ¬ A v → v ∉ S ∧ v.valuation F 2 = 1 := fun v hWitness => by
     rw [hA, not_or, not_not] at hWitness; exact hWitness
@@ -796,7 +796,7 @@ theorem parameter_height_bounded (A : ℕ → ℕ → ℕ → ℕ → ℕ) (hA :
     ∃ B : ℝ, ∀ x y : F, x ≠ 0 → y ≠ 0 → product_le_sections x y → 2 * x ^ 2 + 3 * x + 2 ≠ 0 →
       AvoidsOrderEight S (exceptionalTuple x y) → logHeight₁ x ≤ B := by
   obtain ⟨C, hC⟩ := cubic_count_le_seven_fourths_height F S hS
-  have hdPos : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
+  have hFinrankPos : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
   refine ⟨36 / 5 * (C + (finrank ℚ F : ℝ) *
     ((A curveCubic.natDegree 3 (finrank ℚ F) 8 : ℝ) * (1 + Real.log |(discr F : ℝ)|))),
     fun x y hx hy hG hg hO => ?_⟩
@@ -807,8 +807,8 @@ theorem parameter_height_bounded (A : ℕ → ℕ → ℕ → ℕ → ℕ) (hA :
   have h2 := hA curveCubic curve_cubic_separable 3 (finrank ℚ F) 8 curve_cubic_coeff_bound F rfl x hNonzero
   rw [curve_cubic_nat_degree, curve_cubic_aeval] at h2
   unfold ht at h2
-  have key := mul_le_mul_of_nonneg_right h2 hdPos.le
-  rw [mul_assoc, div_mul_cancel₀ _ hdPos.ne', add_mul, div_mul_cancel₀ _ hdPos.ne'] at key
+  have key := mul_le_mul_of_nonneg_right h2 hFinrankPos.le
+  rw [mul_assoc, div_mul_cancel₀ _ hFinrankPos.ne', add_mul, div_mul_cancel₀ _ hFinrankPos.ne'] at key
   have hc : ((3 : ℕ) : ℝ) - 1 - 1 / (((8 : ℕ) : ℝ) + 1) = 17 / 9 := by norm_num
   rw [hc] at key
   linarith

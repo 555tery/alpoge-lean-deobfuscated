@@ -16,15 +16,18 @@ noncomputable section
 namespace AuxiliaryTheory.PrimeCoordinates.ProjectiveSupportFibers
 variable {k k' : Type} [Field k] [Field k'] (φ : k →+* k') {ι : Type}
 
-theorem targetPolynomial_map (l : OnePoint k) (x y : k[X]) : targetPolynomial (l.map φ) (x.map φ) (y.map φ) = (targetPolynomial l x y).map φ := by
+theorem targetPolynomial_map (l : OnePoint k) (x y : k[X]) : targetPolynomial (l.map φ) (x.map φ) (y.map φ) =
+    (targetPolynomial l x y).map φ := by
   cases l <;> simp [targetPolynomial]
 
-theorem projectiveVanishingOrder_map (b : OnePoint k) (D : ℕ) (q : k[X]) : projectiveVanishingOrder (b.map φ) D (q.map φ) = projectiveVanishingOrder b D q := by
+theorem projectiveVanishingOrder_map (b : OnePoint k) (D : ℕ) (q : k[X]) : projectiveVanishingOrder (b.map φ) D
+    (q.map φ) = projectiveVanishingOrder b D q := by
   cases b
   · simp [projectiveVanishingOrder]
   · exact (eq_rootMultiplicity_map φ.injective _).symm
 
-theorem satisfiesJetConstraints_map {n : ι → ℕ} {N : Finset ι} {b l : ι → OnePoint k} {D : ℕ} {x y : k[X]} (h : SatisfiesJetConstraints n N b l D x y) :
+theorem satisfiesJetConstraints_map {n : ι → ℕ} {N : Finset ι} {b l : ι → OnePoint k} {D : ℕ} {x y : k[X]} (h :
+    SatisfiesJetConstraints n N b l D x y) :
     SatisfiesJetConstraints n N (fun v => (b v).map φ) (fun v => (l v).map φ) D (x.map φ) (y.map φ) := by
   refine ⟨natDegree_map_le.trans h.1, natDegree_map_le.trans h.2.1, fun v hV => ?_⟩
   simpa only [targetPolynomial_map, projectiveVanishingOrder_map, Polynomial.map_eq_zero] using h.2.2 v hV
@@ -40,7 +43,8 @@ theorem pairScore_le_max_after_baseChange {n : OnePoint k → ℕ} {N : Finset (
     pairScore (fun v => 2 * n v) N (fun v => v.map φ) (fun v => v.map φ) f' g' ≤ diagonalPairScore (fun v => 2 * n v) N f g := by
   obtain ⟨G, x, y, x', y', hG, s, s', hd⟩ := exists_jet_pair_det n N id id (Set.injOn_id _)
   have up : pairScore (fun v => 2 * n v) N (fun v => v.map φ) (fun v => v.map φ) f' g' ≤ 2 * G := by
-    have importedHeightGapProof := pairScore_dichotomy (Option.map_injective φ.injective).injOn hG (satisfiesJetConstraints_map φ s) (satisfiesJetConstraints_map φ s')
+    have importedHeightGapProof := pairScore_dichotomy (Option.map_injective φ.injective).injOn hG
+        (satisfiesJetConstraints_map φ s) (satisfiesJetConstraints_map φ s')
       ((by simp [← hd] : _ = (finiteVanishingProduct n N id).map φ).trans (finiteVanishingProduct_map φ n N id).symm) h'
     by_cases growthLabelVertex : f' * y.map φ = g' * x.map φ
     · exact (importedHeightGapProof.1 growthLabelVertex).le
@@ -82,7 +86,8 @@ theorem exists_maximizing_pair_in_chart {n : OnePoint k → ℕ} {N : Finset (On
       (∀ s, projectivePairEval F G (b s) = (projectivePairEval f g s).map φ) ∧
       ∀ F' G', IsCoprime F' G' →
         pairScore (fun v => 2 * n v) N b (fun v => v.map φ) F' G' ≤ diagonalPairScore (fun v => 2 * n v) N f g := by
-  obtain ⟨co, importedHeightGapProof, val⟩ := pairScore_mobius_points γ (fun v => 2 * n v) N b (fun v => v.map φ) ((isCoprime_map φ).2 h.1)
+  obtain ⟨co, importedHeightGapProof, val⟩ := pairScore_mobius_points γ (fun v => 2 * n v) N b (fun v =>
+      v.map φ) ((isCoprime_map φ).2 h.1)
   obtain ⟨hMapSpec, val'⟩ := pairScore_map_field φ (fun v => 2 * n v) N id id f g
   refine ⟨_, _, co, ?_, fun s => by rw [val, hb, val'], fun F' G' h' => ?_⟩
   · simp only [importedHeightGapProof, hb]

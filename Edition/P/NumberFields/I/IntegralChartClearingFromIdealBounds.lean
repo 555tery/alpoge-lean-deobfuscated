@@ -6,7 +6,7 @@ controlling logarithmic houses through coordinate heights and the number field c
 import P.NumberFields.I.IntegralPresentationReductionCriteria
 
 noncomputable section
-namespace ArithmeticCore.NumberFields.PeriodBounds
+namespace ArithmeticCore.NumberFields.Constants2
 open NumberField Module ArithmeticCore.NumberFields
 open StatementData (ht)
 open ArithmeticCore.HeightElimination (logHouse)
@@ -229,7 +229,7 @@ theorem chart_clearing_holds : chartClearingOfBounds := by
   intro hcover hFieldInput F _ _ φ _ x
   classical
   obtain ⟨K, hK0, h1K, hxK, hrep, hN1, hIdealSpec⟩ := exists_fractionalIdeal_of_coords x
-  set invNorm : ℝ := ((FractionalIdeal.absNorm K⁻¹ : ℚ) : ℝ) with norm_factor_eq_inv_norm
+  set invNorm : ℝ := ((FractionalIdeal.absNorm K⁻¹ : ℚ) : ℝ) with hAbsNormDef2
   set H := ∑ f, ht (x f) with hHDef
   set c := idealApproximationConstant F with hcEq
   set m : InfinitePlace F → ℝ := fun v => ⨆ i, v (withOneCoord x i) with hmDef
@@ -274,7 +274,7 @@ theorem chart_clearing_holds : chartClearingOfBounds := by
   have hNormKNeZero : FractionalIdeal.absNorm K ≠ 0 := by rwa [Ne, FractionalIdeal.absNorm_eq_zero_iff]
   have hSpanMulNormLe : ((FractionalIdeal.absNorm (FractionalIdeal.spanSingleton (𝓞 F)⁰ (U : F) * K) : ℚ) : ℝ) ≤
       ∏ v : InfinitePlace F, (3 * c) ^ v.mult := by
-    have hInvNormEq2 : invNorm = (((FractionalIdeal.absNorm K : ℚ) : ℝ))⁻¹ := by rw [norm_factor_eq_inv_norm, map_inv₀]; push_cast; rfl
+    have hInvNormEq2 : invNorm = (((FractionalIdeal.absNorm K : ℚ) : ℝ))⁻¹ := by rw [hAbsNormDef2, map_inv₀]; push_cast; rfl
     have hNormKPos : (0 : ℝ) < ((FractionalIdeal.absNorm K : ℚ) : ℝ) := by
       have := FractionalIdeal.absNorm_nonneg K
       exact_mod_cast lt_of_le_of_ne this (Ne.symm hNormKNeZero)
@@ -300,9 +300,9 @@ theorem chart_clearing_holds : chartClearingOfBounds := by
     rw [Finset.prod_div_distrib, Finset.prod_pow_eq_pow_sum, InfinitePlace.sum_mult_eq, ← Real.exp_nat_mul,
       le_div_iff₀ hP0]
     exact hNormProdLeExp
-  choose isUniformizer_of hCoverMem huf using fun f => hcover F K⁻¹ N hI0 hNPos hInvNormLeProd (mixedEmbedding F (a (some f) : F))
-  choose t₀ ht₀ using fun f => hI (isUniformizer_of f) (hCoverMem f) 1 h1K
-  choose t ht using fun f => hI (isUniformizer_of f) (hCoverMem f) (x f) (hxK f)
+  choose coverCenter coverRadius huf using fun f => hcover F K⁻¹ N hI0 hNPos hInvNormLeProd (mixedEmbedding F (a (some f) : F))
+  choose t₀ ht₀ using fun f => hI (coverCenter f) (coverRadius f) 1 h1K
+  choose t ht using fun f => hI (coverCenter f) (coverRadius f) (x f) (hxK f)
   set g : φ → 𝓞 F := fun f => a (some f) - t₀ f with hgDef
   set μ : 𝓞 F := a none + ∑ f, t f with hMuDef
   have hg : ∀ (v : InfinitePlace F) f, v (g f : F) ≤ c * N v := by
@@ -384,4 +384,4 @@ theorem chart_clearing_holds : chartClearingOfBounds := by
     rw [hU, ← hr]
     exact finite_place_apply_le_one w r
 
-end ArithmeticCore.NumberFields.PeriodBounds
+end ArithmeticCore.NumberFields.Constants2

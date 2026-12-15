@@ -10,7 +10,7 @@ public import P.Vojta.R.RationalPlacesVolumeExcessReduction
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.AbcCriteria.RationalPlaces.KernelLocalData
+namespace ArithmeticCore.V.AbcCriteria.stages2.KernelLocalData
 
 private lemma factorization_eq_zero_of_not_mem_prime_factors {m p : ℕ} (h : p ∉ m.primeFactors) : m.factorization p = 0 :=
   Finsupp.notMem_support_iff.1 (by rwa [Nat.support_factorization])
@@ -32,9 +32,9 @@ private lemma log_place_norm_eq_factorization_sub_mul_log (q : Nat.Primes) {x : 
   simp only [padicValRat.of_nat, Int.cast_natCast]
   ring
 
-end ArithmeticCore.V.AbcCriteria.RationalPlaces.KernelLocalData
+end ArithmeticCore.V.AbcCriteria.stages2.KernelLocalData
 
-namespace ArithmeticCore.V.AbcCriteria.RationalPlaces
+namespace ArithmeticCore.V.AbcCriteria.stages2
 open KernelLocalData
 
 theorem place_properties : ProductFormulaProperties := by
@@ -46,7 +46,7 @@ theorem place_properties : ProductFormulaProperties := by
     intro a b
     simp only [stageFactor, Option.elim, Rat.AbsoluteValue.padic_eq_padicNorm]
     exact_mod_cast padicNorm.nonarchimedean
-  · set n := x.num.natAbs with hnDef
+  · set n := x.num.natAbs with hNumAbs2
     set d := x.den with hdDef
     have hn : n ≠ 0 := Int.natAbs_ne_zero.2 (Rat.num_ne_zero.2 hx)
     have hd : d ≠ 0 := x.den_nz
@@ -61,7 +61,7 @@ theorem place_properties : ProductFormulaProperties := by
       have hcast : (x : ℝ) = (x.num : ℝ) / (x.den : ℝ) := Rat.cast_def x
       have hnum : (x.num : ℝ) ≠ 0 := Int.cast_ne_zero.2 (Rat.num_ne_zero.2 hx)
       have hden : (x.den : ℝ) ≠ 0 := Nat.cast_ne_zero.2 hd
-      have habs : (n : ℝ) = |(x.num : ℝ)| := by rw [hnDef, ← Int.cast_natCast, Int.natCast_natAbs, Int.cast_abs]
+      have habs : (n : ℝ) = |(x.num : ℝ)| := by rw [hNumAbs2, ← Int.cast_natCast, Int.natCast_natAbs, Int.cast_abs]
       simp only [placeNorm, Option.elim, Real.log_abs]
       rw [hcast, Real.log_div hnum hden, habs, Real.log_abs]
     have hSumReindex : ∀ h : ℕ → ℝ, ∑ q ∈ T, h q = ∑ p ∈ S, h p := fun h => by
@@ -97,7 +97,7 @@ theorem place_properties : ProductFormulaProperties := by
         rw [hgDef2, abs_mul, abs_of_nonneg hL, ← add_mul]
         exact mul_le_mul_of_nonneg_right (abs_sub_le_iff.2 ⟨by linarith, by linarith⟩) hL
       have hHtEq : StatementData.ht x = Real.log (max (n : ℝ) (d : ℝ)) := by
-        rw [hnDef, hdDef, StatementData.ht, Module.finrank_self, Nat.cast_one, div_one, Rat.logHeight₁_eq_log_max,
+        rw [hNumAbs2, hdDef, StatementData.ht, Module.finrank_self, Nat.cast_one, div_one, Rat.logHeight₁_eq_log_max,
           Nat.cast_max]
       have hn1 : Real.log n ≤ StatementData.ht x := by
         rw [hHtEq]
@@ -107,4 +107,4 @@ theorem place_properties : ProductFormulaProperties := by
         exact Real.log_le_log (Nat.cast_pos.2 (Nat.pos_of_ne_zero hd)) (le_max_right _ _)
       rcases abs_cases (Real.log n - Real.log d) with ⟨h, _⟩ | ⟨h, _⟩ <;> rw [h] <;> linarith
 
-end ArithmeticCore.V.AbcCriteria.RationalPlaces
+end ArithmeticCore.V.AbcCriteria.stages2

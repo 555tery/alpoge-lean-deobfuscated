@@ -7,7 +7,7 @@ import P.Arithmetic.P.PrimeSelectionHeightMultiplier
 import P.Arithmetic.C.CoordinateDualTowerPrerequisites
 
 namespace ArithmeticCore.ExtendedVars.ExplicitInequalities2.BinaryFormBounds.CoordDual
-open ArithmeticCore.SquarefreeHomogeneousForm ArithmeticCore.E.TowerArith ArithmeticCore.TowerConstants2
+open ArithmeticCore.Gadget ArithmeticCore.E.TowerArith ArithmeticCore.TowerConstants2
 
 def BinaryFormOfPrimeSelection : Prop := ∀ B : ℕ → ℕ → ℕ, IsUniformBound PrimeSelectionBound B → ∀ d q t : ℕ, 3 ≤ q →
   squarefreeFormHeightBound d q (1 / (t + 1)) (primeSelectionMultiplier B d q t)

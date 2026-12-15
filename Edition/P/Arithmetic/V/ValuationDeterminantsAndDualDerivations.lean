@@ -13,7 +13,7 @@ open Matrix
 theorem exists_dual_derivations_jacobian_factor {k K : Type} [Field k] [Field K] [Algebra k K] {p : ℕ} (τ : Fin p → K)
     (D₀ : Fin p → Derivation k K K) (u : Fin p → K) (hu : ∀ i, u i ≠ 0)
     (hE : ∀ (Δ : Derivation k K K) j, Δ (u j) = ∑ a, Δ (τ a) * D₀ a (u j))
-    (Datum2 : Fin p → Derivation k K K) (hDNe : ∀ i j, Datum2 i (u j) = if i = j then u j else 0) :
+    (Datum2 : Fin p → Derivation k K K) (hDerivDual : ∀ i j, Datum2 i (u j) = if i = j then u j else 0) :
     ∃ D : Fin p → Derivation k K K, (∀ a b, D a (τ b) = if a = b then 1 else 0) ∧ logJacobian4 D u ≠ 0 ∧
       ∀ z, logJacobian4 D z = logJacobian4 D u * logJacobian4 Datum2 z := by
   set M : Matrix (Fin p) (Fin p) K := Matrix.of fun i b => Datum2 i (τ b) with hM
@@ -22,7 +22,7 @@ theorem exists_dual_derivations_jacobian_factor {k K : Type} [Field k] [Field K]
     ext i j
     simp only [hM, hW, mul_apply, of_apply, one_apply]
     have := hE (Datum2 i) j
-    rw [hDNe] at this
+    rw [hDerivDual] at this
     simp_rw [mul_div_assoc', ← Finset.sum_div, ← this]
     split_ifs with h
     · subst h; exact div_self (hu i)
@@ -48,7 +48,7 @@ theorem exists_dual_derivations_jacobian_factor {k K : Type} [Field k] [Field K]
     rw [logJacobian4]
     convert det_one (n := Fin p) (R := K)
     ext i j
-    simp only [of_apply, hDNe, one_apply]
+    simp only [of_apply, hDerivDual, one_apply]
     split_ifs with h
     · subst h; exact div_self (hu i)
     · simp
@@ -62,23 +62,23 @@ theorem exists_dual_derivations_jacobian_factor {k K : Type} [Field k] [Field K]
   · intro z
     rw [hJac, hJac, hUnitAux, mul_one]
 
-theorem exists_pivot_with_integral_coords {L : Type} [Field L] (subring2 : ValuationSubring L) {p : ℕ} (Y : Finset L)
+theorem exists_pivot_with_integral_coords {L : Type} [Field L] (valRing3 : ValuationSubring L) {p : ℕ} (Y : Finset L)
     (g : L → Fin p → L) (h : ∃ u : Fin p → L, (∀ i, u i ∈ Y) ∧ (Matrix.of fun a i => g (u i) a).det ≠ 0) :
     ∃ u : Fin p → L, (∀ i, u i ∈ Y) ∧ (Matrix.of fun a i => g (u i) a).det ≠ 0 ∧
-      ∀ y ∈ Y, ∃ e : Fin p → L, (∀ i, e i ∈ subring2) ∧ g y = ∑ i, e i • g (u i) := by
+      ∀ y ∈ Y, ∃ e : Fin p → L, (∀ i, e i ∈ valRing3) ∧ g y = ∑ i, e i • g (u i) := by
   classical
   set G : (Fin p → L) → L := fun u => (Matrix.of fun a i => g (u i) a).det with hG
   set U := (Fintype.piFinset fun _ : Fin p => Y).filter fun u => G u ≠ 0 with hU
   have hNonzero : U.Nonempty := by
     obtain ⟨u, hu, hd⟩ := h
     exact ⟨u, by simp [hU, Fintype.mem_piFinset, hu, hG, hd]⟩
-  obtain ⟨u, hFormula2, hmax⟩ := U.exists_max_image (fun u => subring2.valuation (G u)) hNonzero
+  obtain ⟨u, hFormula2, hmax⟩ := U.exists_max_image (fun u => valRing3.valuation (G u)) hNonzero
   simp only [hU, Finset.mem_filter, Fintype.mem_piFinset] at hFormula2
   obtain ⟨hFirstMem5, hu0⟩ := hFormula2
   refine ⟨u, hFirstMem5, hu0, fun y hy => ?_⟩
   set A : Matrix (Fin p) (Fin p) L := Matrix.of fun a i => g (u i) a with hA
   refine ⟨fun i => A.cramer (g y) i / A.det, fun i => ?_, ?_⟩
-  · rw [← subring2.valuation_le_one_iff, map_div₀, div_le_one₀ (zero_lt_iff.mpr ((Valuation.ne_zero_iff _).mpr (by simpa [hG] using hu0)))]
+  · rw [← valRing3.valuation_le_one_iff, map_div₀, div_le_one₀ (zero_lt_iff.mpr ((Valuation.ne_zero_iff _).mpr (by simpa [hG] using hu0)))]
     have hc : A.cramer (g y) i = G (Function.update u i y) := by
       rw [cramer_apply, hG]
       congr 1

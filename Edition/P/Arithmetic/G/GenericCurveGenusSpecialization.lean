@@ -18,12 +18,14 @@ def NonModelLocusWitness : Prop := ∀ n : ℕ, ∀ ℘ : Ideal (CoefficientRing
       importedIsModel G t y → DegreeLe2 G n → ¬ InCoefficientChart ℘ f (coeffGrid n G)
 
 def AlgebraicWitnessChart : Prop := ∀ n : ℕ, ∀ ℘ : Ideal (CoefficientRing n), ∀ [℘.IsPrime] (K : Type) [Field K]
-  [Algebra (residueFractionField ℘) K] (t y : K), importedIsModel (genericModelPolynomial ℘) t y → ¬ IsCurveFunctionField (residueFractionField ℘) K →
+  [Algebra (residueFractionField ℘) K] (t y : K), importedIsModel (genericModelPolynomial ℘) t y →
+      ¬ IsCurveFunctionField (residueFractionField ℘) K →
     ∃ f ∉ ℘, ∀ (F : Type) [Field F] [NumberField F] (K' : Type) [Field K'] [Algebra F K'] (G : F[X][X]) (t' y' : K'),
       IsCurveFunctionField F K' → importedIsModel G t' y' → DegreeLe2 G n → ¬ InCoefficientChart ℘ f (coeffGrid n G)
 
 def GenusPreservationChart : Prop := ∀ n : ℕ, ∀ ℘ : Ideal (CoefficientRing n), ∀ [℘.IsPrime] (K : Type) [Field K]
-  [Algebra (residueFractionField ℘) K] (t y : K), importedIsModel (genericModelPolynomial ℘) t y → IsCurveFunctionField (residueFractionField ℘) K →
+  [Algebra (residueFractionField ℘) K] (t y : K), importedIsModel (genericModelPolynomial ℘) t y →
+      IsCurveFunctionField (residueFractionField ℘) K →
     ∃ f ∉ ℘, ∀ (F : Type) [Field F] [NumberField F] (K' : Type) [Field K'] [Algebra F K'] (G : F[X][X]) (t' y' : K'),
       IsCurveFunctionField F K' → importedIsModel G t' y' → DegreeLe2 G n → InCoefficientChart ℘ f (coeffGrid n G) →
         genus2 F K' = genus2 (residueFractionField ℘) K

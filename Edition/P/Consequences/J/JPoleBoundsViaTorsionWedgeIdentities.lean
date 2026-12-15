@@ -263,7 +263,8 @@ private theorem truncated_x_size_neg2 (Q : mappedPoly.toAffine.Point) :
   rw [hDistEq] at hm
   simpa using hm
 
-private theorem truncated_x_size_add_or_sub_eq_one (P Q : mappedPoly.toAffine.Point) (hPQ : truncatedXSize v mappedPoly P = truncatedXSize v mappedPoly Q) :
+private theorem truncated_x_size_add_or_sub_eq_one (P Q : mappedPoly.toAffine.Point) (hPQ :
+    truncatedXSize v mappedPoly P = truncatedXSize v mappedPoly Q) :
     truncatedXSize v mappedPoly (P + Q) = 1 ∨ truncatedXSize v mappedPoly (P - Q) = 1 := by
   obtain ⟨-, -, hs0⟩ := truncated_x_size_bounds v mappedPoly h P
   have hDistEq := hL K v mappedPoly hWitness h P Q _ _ rfl rfl
@@ -322,12 +323,14 @@ theorem j_pole_bound_of_torsion_data : JPoleBoundOfTorsionData := by
   have hValJGt : 1 < v (algebraMap F _ (jInv2 W)) := by rw [hvAux4]; exact one_lt_zpow₀ hN1 (by omega)
   by_contra hcon
   push Not at hcon
-  obtain ⟨hExponentPos, hLeMul3, r, hDiscNeZero, hu2, growthLabelNode, hEvalNeZero4, e, he⟩ := LargeJModel.exists_variable_change_of_one_lt_j_inv hCoverSupport v hWitness W hΔ hValJGt
+  obtain ⟨hExponentPos, hLeMul3, r, hDiscNeZero, hu2, growthLabelNode, hEvalNeZero4, e, he⟩ :=
+      LargeJModel.exists_variable_change_of_one_lt_j_inv hCoverSupport v hWitness W hΔ hValJGt
   have hoff : ∃ T : GeometricPoints hExponentPos, p • T = 0 ∧
       truncatedXSize v (hExponentPos.baseChange (AlgebraicClosure F)) T ≠ 1 := by
     by_contra imported_bound_spec
     push Not at imported_bound_spec
-    have h := TorsionDuplicationBound.prime_pow_le_discr_pow_of_torsion hTB v hWitness hExponentPos hDiscNeZero growthLabelNode p (by omega) imported_bound_spec
+    have h := TorsionDuplicationBound.prime_pow_le_discr_pow_of_torsion hTB v hWitness hExponentPos hDiscNeZero
+        growthLabelNode p (by omega) imported_bound_spec
     have hValDelta : v (algebraMap F (AlgebraicClosure F) hExponentPos.Δ) = N ^ (projectiveVanishingOrder w (jInv2 W)) := by
       rw [eq_inv_of_mul_eq_one_left hEvalNeZero4, hvAux4, _root_.zpow_neg, inv_inv]
     rw [hvp, hValDelta, ← zpow_natCast, ← zpow_natCast, ← _root_.zpow_mul, ← _root_.zpow_mul,

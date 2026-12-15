@@ -72,7 +72,7 @@ def RegulatorInvariantSizeLowerBound : Prop :=
     ∀ P : Fin k → (W.baseChange ℚ).toAffine.Point, LinearIndependent ℤ P →
       c * log (invariantSize (W.map (Int.castRingHom ℂ))) ^ k ≤ heightPairingDet2 (W.baseChange ℚ) P
 
-def AbcImpliesEllipticLSeriesBounds : Prop := AbcConjecture → LDerivativePeriodRegulatorBound ∧ CentralPeriodRatioDivisorBound ∧ SmallHeightSpanningFamilyBound ∧ RegulatorInvariantSizeLowerBound
+def AbcImpliesEllipticLSeriesBounds : Prop := ExplicitEstimateStatements → LDerivativePeriodRegulatorBound ∧ CentralPeriodRatioDivisorBound ∧ SmallHeightSpanningFamilyBound ∧ RegulatorInvariantSizeLowerBound
 
 def CuspFormMellinContinuation : Prop :=
   ∀ (M : ℕ) (f : CuspForm (Gamma0 M) 2) (a : ℕ → ℤ), 1 ≤ M → hasIntegralQCoefficients f a →

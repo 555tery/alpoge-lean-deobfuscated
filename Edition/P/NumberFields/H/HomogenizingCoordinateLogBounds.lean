@@ -53,9 +53,9 @@ theorem base_and_homogenizing_coord_bounds : baseAndHomogenizingCoordinateBounds
   have hk : 1 ≤ k := by omega
   have hL : 0 < Real.log q := Real.log_pos (by exact_mod_cast hqp.one_lt)
   have hr := scale_const_pos (n := n) hk
-  have hInd2 := log_level_count_mul_log_le (n := n) hk hL hIndexJ hq
-  have hLow4 := div_scale_le_level_count_mul_log (n := n) hk hL J
-  have hFourK : (0 : ℝ) ≤ weightDenominator k * J := by positivity
+  have hBoundA := log_level_count_mul_log_le (n := n) hk hL hIndexJ hq
+  have hBoundJ := div_scale_le_level_count_mul_log (n := n) hk hL J
+  have hWeightNonneg : (0 : ℝ) ≤ weightDenominator k * J := by positivity
   have hT := base_weight_mul_denominator_eq (n := n) hk J
   refine ⟨fun l => ⟨?_, ?_⟩, ?_, ?_⟩
   · show (hQIndep n k q J * ackermannBound2 n k τ l : ℕ) * Real.log q ≤ (ackermannBound2 n k τ l * baseWeight3 n k) * (weightDenominator k * J)
@@ -64,13 +64,13 @@ theorem base_and_homogenizing_coord_bounds : baseAndHomogenizingCoordinateBounds
     have : (0 : ℝ) ≤ ackermannBound2 n k τ l := Nat.cast_nonneg _
     nlinarith
   · show (Q' : ℝ) * (logHouse (z l) - ((hQIndep n k q J * ackermannBound2 n k τ l : ℕ) : ℝ) * Real.log q) ≤ weightDenominator k * J
-    have hErrorBound4 : (stageCount n k : ℝ) * τ l ≤ ackermannBound2 n k τ l := Nat.le_ceil _
+    have hCeil : (stageCount n k : ℝ) * τ l ≤ ackermannBound2 n k τ l := Nat.le_ceil _
     have h1 : τ l * J ≤ ackermannBound2 n k τ l * (J / (stageCount n k : ℝ)) := by
       rw [mul_div_assoc']
       rw [le_div_iff₀ hr]
       nlinarith
     have h2 : (ackermannBound2 n k τ l : ℝ) * (J / (stageCount n k : ℝ)) ≤ ackermannBound2 n k τ l * (hQIndep n k q J * Real.log q) :=
-      mul_le_mul_of_nonneg_left hLow4 (Nat.cast_nonneg _)
+      mul_le_mul_of_nonneg_left hBoundJ (Nat.cast_nonneg _)
     have hneg : logHouse (z l) - ((hQIndep n k q J * ackermannBound2 n k τ l : ℕ) : ℝ) * Real.log q ≤ 0 := by
       push_cast
       nlinarith [(hz l).1]
@@ -79,7 +79,7 @@ theorem base_and_homogenizing_coord_bounds : baseAndHomogenizingCoordinateBounds
     linarith
   · show (hQIndep n k q J : ℝ) * Real.log q ≤ baseWeight3 n k * (weightDenominator k * J)
     rw [hT]
-    exact hInd2
+    exact hBoundA
   · show (Q' : ℝ) * (logHouse (1 : 𝓞 F) - (hQIndep n k q J : ℝ) * Real.log q) ≤ weightDenominator k * J
     rw [log_house_one11]
     have : 0 ≤ (hQIndep n k q J : ℝ) * Real.log q := by positivity

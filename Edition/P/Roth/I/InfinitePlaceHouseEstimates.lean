@@ -406,7 +406,8 @@ theorem two_variable_approximation_bound : BoundedShiftedPairFactorization := by
         _ ≤ Real.exp 1 * E := by nlinarith [Real.add_one_le_exp (1 : ℝ), Real.exp_pos (h + (K + C) * s0 + (2 * d + 1))]
         _ = Real.exp (h + ((K + C) * s0 + (2 * d + 2))) := by rw [hE, ← Real.exp_add]; ring_nf
         _ ≤ Real.exp (h + discriminantHeightBound F d) := Real.exp_le_exp.2 (by linarith)
-  have hgBound : HeightElimination.logHouse g ≤ max (HeightElimination.logHouse ξ₁) (HeightElimination.logHouse ξ₂) + discriminantHeightBound F d := by
+  have hgBound : HeightElimination.logHouse g ≤ max (HeightElimination.logHouse ξ₁) (HeightElimination.logHouse ξ₂) +
+      discriminantHeightBound F d := by
     set L := max (HeightElimination.logHouse ξ₁) (HeightElimination.logHouse ξ₂) with hL
     have hLNonneg : 0 ≤ L := le_trans (log_house_nonneg6 ξ₁) (le_max_left _ _)
     refine log_house_le_of_forall_place_le_exp _ (by linarith) fun w => ?_

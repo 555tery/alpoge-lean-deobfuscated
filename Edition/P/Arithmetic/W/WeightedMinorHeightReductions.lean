@@ -24,15 +24,15 @@ end ArithmeticCore.WeightedCopyFamily
 
 noncomputable section
 namespace ArithmeticCore.WeightedCopyFamily
-open NumberField Height MvPolynomial Module WeightedHeightBounds
+open NumberField Height MvPolynomial Module HeightFunctions
 
 open Classical in
 def weightedMinor {F σ ι : Type} [Field F] [Fintype σ] [DecidableEq σ] (Λ : Set ι) (x : ι → F) (v : σ → ι → F)
     (I J : σ → ι) : F := (Matrix.of fun s t => v s (I t)).det * ∏ t, if I t ∈ Λ then x (J t) / x (I t) else 1
 
-def weightedMinorHeightBound (unitEdge : Prop) (𝒟 : Set ℕ) (e : ℕ → ℕ) (B C : ℕ → ℕ → ℕ) : Prop :=
+def weightedMinorHeightBound (baseProp : Prop) (𝒟 : Set ℕ) (e : ℕ → ℕ) (B C : ℕ → ℕ → ℕ) : Prop :=
   ∀ (n : ℕ) (σ ν L : Type) [Fintype σ] [DecidableEq σ] [Fintype ν] [DecidableEq ν] [Fintype L] [DecidableEq L]
-    (β : σ ⊕ ν → L) (ρ : ν → MvPolynomial (σ ⊕ ν) ℤ) (Λ : Set (σ ⊕ ν)), unitEdge ∨ Λ = ∅ → Fintype.card (σ ⊕ ν) ≤ n →
+    (β : σ ⊕ ν → L) (ρ : ν → MvPolynomial (σ ⊕ ν) ℤ) (Λ : Set (σ ⊕ ν)), baseProp ∨ Λ = ∅ → Fintype.card (σ ⊕ ν) ≤ n →
     (∀ i, Small2 β n (ρ i)) →
     ∀ (F : Type) [Field F] [NumberField F] (x : σ ⊕ ν → F) (v : σ → σ ⊕ ν → F), finrank ℚ F ∈ 𝒟 →
       (∀ l ∈ Λ, x l ≠ 0) → (∀ i, aeval x (ρ i) = 0) →
@@ -78,9 +78,9 @@ def existsSimpleVanishingRelation : Prop := ∀ (τ F : Type) [Fintype τ] [Deci
     ∃ (H' : MvPolynomial τ ℤ) (s : τ), s ∈ H.vars ∧ H'.vars ⊆ H.vars ∧ Small2 β ((e + 1) ^ (e + 1)) H' ∧ aeval x H' = 0 ∧
       aeval x (pderiv s H') ≠ 0 ∧ (β s = true → ∀ l ∈ H'.vars, β l = true)
 
-def stateBoundFromWeightedMinorBound : Prop := ∀ unitEdge 𝒟 e B C, weightedMinorHeightBound unitEdge 𝒟 e B C →
+def stateBoundFromWeightedMinorBound : Prop := ∀ baseProp 𝒟 e B C, weightedMinorHeightBound baseProp 𝒟 e B C →
   ∀ (τ F : Type) [Fintype τ] [DecidableEq τ] [Field F] [NumberField F] (β : τ → Bool) (x : τ → F) (n : ℕ)
-    (S : NonsingularRelationSystem β x n) (v : τ → τ → F) (Λ : Set τ), S.Dual v → unitEdge ∨ Λ = ∅ → Fintype.card τ ≤ n → finrank ℚ F ∈ 𝒟 →
+    (S : NonsingularRelationSystem β x n) (v : τ → τ → F) (Λ : Set τ), S.Dual v → baseProp ∨ Λ = ∅ → Fintype.card τ ≤ n → finrank ℚ F ∈ 𝒟 →
     (∀ l ∈ Λ, x l ≠ 0) →
     (∃ H : MvPolynomial τ ℤ, H ≠ 0 ∧ Small2 β (e n) H ∧ (∀ l ∈ H.vars, l ∉ S.D) ∧ aeval x H = 0) ∨
       logHeight (fun p : {p : ({s // s ∉ S.D} → τ) × ({s // s ∉ S.D} → τ) //
@@ -115,9 +115,9 @@ def IsolatedPointHeightBound : Prop := ∀ (κ τ F : Type) [Fintype κ] [Decida
     (∀ t, Sum.inr t ∈ S.D ↔ t ≠ s) → logHeight z ≤ isolatedPointHeightFactor n * (logHeight c + finrank ℚ F)
 def IsolatedPointHeightReduction : Prop := ExistsKernelVectorOfSignedMinors → vanishingCoefficientAtSimpleZero → IsolatedPointHeightBound
 
-def pointOrTangentHeightBound (unitEdge : Prop) (𝒟 : Set ℕ) (e : ℕ → ℕ) (B C : ℕ → ℕ → ℕ) : Prop :=
+def pointOrTangentHeightBound (baseProp : Prop) (𝒟 : Set ℕ) (e : ℕ → ℕ) (B C : ℕ → ℕ → ℕ) : Prop :=
   ∀ (n : ℕ) (ι τ F : Type) [Fintype ι] [Fintype τ] [Field F] [NumberField F] (Λ : Set τ) (ρ : ι → MvPolynomial τ F)
-    (z : τ → F), finrank ℚ F ∈ 𝒟 → unitEdge ∨ Λ = ∅ → Fintype.card ι ≤ n + 3 → Fintype.card τ ≤ n + 3 →
+    (z : τ → F), finrank ℚ F ∈ 𝒟 → baseProp ∨ Λ = ∅ → Fintype.card ι ≤ n + 3 → Fintype.card τ ≤ n + 3 →
     (∀ i, ∃ δ ≤ n + 3, (ρ i).IsHomogeneous δ) → (∀ l ∈ Λ, z l ≠ 0) → (∀ i, eval z (ρ i) = 0) →
       logHeight z ≤ isolatedPointHeightFactor (iteratedTagCoordMap e (expandedSystemSize n) (expandedSystemSize n)) * (coeffHeight2 ρ + finrank ℚ F) ∨
       ∃ (q : ℕ) (y : Fin q → τ → F), 0 < q ∧ (∀ j, IsTangentVector ρ z (y j)) ∧
@@ -125,7 +125,7 @@ def pointOrTangentHeightBound (unitEdge : Prop) (𝒟 : Set ℕ) (e : ℕ → �
         weightedTangentMinorHeight Λ z y ≤ (q + 1 + 1 / (n + 1) : ℝ) * logHeight z + (expandedSystemSize n + 1) * coeffHeight2 ρ +
           blockRadical (fun _ => ()) Λ z + lift e B n (finrank ℚ F) * Real.log |(discr F : ℝ)| + lift e C n (finrank ℚ F)
 def pointOrTangentBoundReduction : Prop := DualDerivationsExist → VerticalTangentProperties → RelationExtension → existsSimpleVanishingRelation → stateBoundFromWeightedMinorBound → WeightedCopyReduction → IsolatedPointHeightBound →
-  ∀ unitEdge 𝒟 e B C, weightedMinorHeightBound unitEdge 𝒟 e B C → pointOrTangentHeightBound unitEdge 𝒟 e B C
+  ∀ baseProp 𝒟 e B C, weightedMinorHeightBound baseProp 𝒟 e B C → pointOrTangentHeightBound baseProp 𝒟 e B C
 
 def tangentFormMinorLowerBound : Prop := ∀ (n : ℕ) (ι τ F : Type) [Fintype τ] [Field F] [NumberField F] (Λ : Set τ)
   (ρ : ι → MvPolynomial τ F) (s : LogTangentForms F Λ) (z : τ → F) (q : ℕ) (y : Fin q → τ → F),
@@ -149,8 +149,8 @@ def planeCurveMinorLowerBound : Prop := ∀ (N : ℕ) (F : Type) [Field F] [Numb
         (homogeneousHeightErrorFactor 3 (N + 2) * (N + 1) : ℕ) * (coeffHeight2 (fun _ : Unit => G) + finrank ℚ F)
 def planeCurveBoundFromImageBound : Prop := homogeneousImageHeightLowerBound → planeCurveMinorLowerBound
 
-def TangentAndPlaneCurveHeightReduction : Prop := tangentFormMinorLowerBound → planeCurveMinorLowerBound → ∀ unitEdge 𝒟 e B C, pointOrTangentHeightBound unitEdge 𝒟 e B C →
-  tangentFormHeightBound unitEdge 𝒟 (liftedBound e) (lift e B) (lift e C) ∧ planeCurveHeightBound2 unitEdge 𝒟 (liftedBound e) (lift e B) (lift e C)
+def TangentAndPlaneCurveHeightReduction : Prop := tangentFormMinorLowerBound → planeCurveMinorLowerBound → ∀ baseProp 𝒟 e B C, pointOrTangentHeightBound baseProp 𝒟 e B C →
+  tangentFormHeightBound baseProp 𝒟 (liftedBound e) (lift e B) (lift e C) ∧ planeCurveHeightBound2 baseProp 𝒟 (liftedBound e) (lift e B) (lift e C)
 def LiftComputability : Prop := ∀ e C, Computable e → Computable₂ C → Computable (liftedBound e) ∧ Computable₂ (lift e C)
 
 end ArithmeticCore.WeightedCopyFamily

@@ -22,7 +22,7 @@ def localLogSize (V : D.T → F) (b : AbsoluteValue F ℝ → ι) (k : AbsoluteV
     (w : AbsoluteValue F ℝ) : ℝ :=
   Real.log (localLogDerivativeSize w D.y (D.v V) (b w) (fun j => D.p j (k w j)) D.e)
 
-theorem local_log_size_sum_bound (hA3 : FinitePlaceRamificationDiscriminantBounds)
+theorem local_log_size_sum_bound (hSetup26 : FinitePlaceRamificationDiscriminantBounds)
     (hom : ∀ c, (D.numerator5 c).IsHomogeneous (D.indexWeight c) ∧ (D.den c).IsHomogeneous (D.indexWeight c))
     (hp : ∀ j k, (D.p j k).IsHomogeneous (D.e j)) {g : ℕ} (V : D.T → F) (hV : TangentToBoundedRelations g D.x V)
     (hrel : ∀ l, Bounded2 g (D.rel l)) (hD : ∀ j, ∃ k, aeval D.y (D.p j k) ≠ 0) (hNonzero : ∃ a, D.filtration V a ≠ 0)
@@ -36,9 +36,9 @@ theorem local_log_size_sum_bound (hA3 : FinitePlaceRamificationDiscriminantBound
             ∑ᶠ (w : FinitePlace F) (_ : ∃ j, ∀ k', ∃ a, w (aeval D.y (D.p j k')) < w (D.y a) ^ D.e j),
               importedCharts.logNorm2 w := by
   classical
-  obtain ⟨q, nn, hq, -⟩ := hA3 F
+  obtain ⟨q, nn, hq, -⟩ := hSetup26 F
   have hpk := fun w : AbsoluteValue F ℝ => D.representativeOrZero hom V hV hrel hNonzero hD w (b w) (k w) (hb w) (hk w)
-  choose lw hpos hCases using hpk
+  choose lw hpos hCover61 using hpk
   have hr0 : ∀ w : AbsoluteValue F ℝ, V (lw w) / D.x (lw w) ≠ 0 := fun w h => by
     have h1 := hpos w
     rw [h, map_zero] at h1
@@ -46,7 +46,7 @@ theorem local_log_size_sum_bound (hA3 : FinitePlaceRamificationDiscriminantBound
   have hBase4 : ∀ w : FinitePlace F, w (V (lw w.1) / D.x (lw w.1)) = 1 → w (D.x (lw w.1)) = 1 →
       D.localLogSize V b k w.1 = 0 := fun w h1 h2 => by
     unfold localLogSize
-    rcases hCases w.1 with ⟨h3, -⟩ | ⟨j, -, h3⟩
+    rcases hCover61 w.1 with ⟨h3, -⟩ | ⟨j, -, h3⟩
     · rw [h3]
       change Real.log (w (V (lw w.1) / D.x (lw w.1)) * w (D.x (lw w.1))) = 0
       rw [h1, h2, mul_one, Real.log_one]
@@ -65,7 +65,7 @@ theorem local_log_size_sum_bound (hA3 : FinitePlaceRamificationDiscriminantBound
     have hx0 : 0 < v.1 (D.x (lw v.1)) := v.1.pos (D.x_ne_zero _)
     change Real.log (localLogDerivativeSize v.1 D.y (D.v V) (b v.1) (fun j => D.p j (k v.1 j)) D.e) ≤
       Real.log (v.1 (V (lw v.1) / D.x (lw v.1)))
-    rcases hCases v.1 with ⟨h1, h2⟩ | ⟨j, -, h1⟩
+    rcases hCover61 v.1 with ⟨h1, h2⟩ | ⟨j, -, h1⟩
     · rw [h1, Real.log_mul (hpos v.1).ne' hx0.ne']
       have h3 : Real.log (v.1 (D.x (lw v.1))) ≤ 0 := Real.log_nonpos hx0.le h2
       linarith
@@ -75,7 +75,7 @@ theorem local_log_size_sum_bound (hA3 : FinitePlaceRamificationDiscriminantBound
     have hGramLower : 0 ≤ ∑ᶠ (_ : ∃ j, ∀ k', ∃ a, w (aeval D.y (D.p j k')) < w (D.y a) ^ D.e j), importedCharts.logNorm2 w :=
       finsum_nonneg fun _ => Real.log_natCast_nonneg _
     change Real.log (localLogDerivativeSize w.1 D.y (D.v V) (b w.1) (fun j => D.p j (k w.1 j)) D.e) ≤ _
-    rcases hCases w.1 with ⟨h1, h2⟩ | ⟨j, hj, h1⟩
+    rcases hCover61 w.1 with ⟨h1, h2⟩ | ⟨j, hj, h1⟩
     · rw [h1, Real.log_mul (hpos w.1).ne' hx0.ne']
       split_ifs with h
       · obtain ⟨_, hne1⟩ := h

@@ -279,7 +279,8 @@ private theorem intertwiner_respects_frame_j_up_to_sign {B : ℕ → ℕ} (hB : 
   push Not at hFourK
   obtain ⟨_, hs, hns⟩ := hFourK
   obtain ⟨t, ⟨ht₁, ht₂⟩, rfl⟩ := Subgroup.mem_map.mp hs
-  rcases eq_or_neg_of_common_centralizer hp2 (f.height_radical_prime_bounds_hold a) hConjAnisotropic hConjDet (hCommFirst t ht₁) (hCommSecond t ht₂)
+  rcases eq_or_neg_of_common_centralizer hp2 (f.height_radical_prime_bounds_hold a) hConjAnisotropic hConjDet
+      (hCommFirst t ht₁) (hCommSecond t ht₂)
     hns with h | h
   · left
     rw [← h, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hYPos, Matrix.one_mul]
@@ -292,7 +293,8 @@ theorem generator_intertwines_frame_j {B : ℕ → ℕ} (hB : stableCyclicTorsio
     (hp : 1000 ≤ p) (hMonic : 1000 * B (60 * d ^ 2) < p) (a b : F →+* L) {X₀ : Matrix (Fin 2) (Fin 2) ℤ}
     (hXZero2 : IsMobiusTransform X₀ (f.τ a) (f.τ b)) (hgen : ∀ X, IsMobiusTransform X (f.τ a) (f.τ b) → ∃ k : ℤ, X = k • X₀)
     (hY : (X₀.map ((↑) : ℤ → ZMod p)).det ≠ 0) :
-    X₀.map ((↑) : ℤ → ZMod p) * f.J a = f.J b * X₀.map ((↑) : ℤ → ZMod p) ∨ X₀.map ((↑) : ℤ → ZMod p) * f.J a = -(f.J b * X₀.map ((↑) : ℤ → ZMod p)) := by
+    X₀.map ((↑) : ℤ → ZMod p) * f.J a = f.J b * X₀.map ((↑) : ℤ → ZMod p) ∨ X₀.map ((↑) : ℤ → ZMod p) * f.J a =
+        -(f.J b * X₀.map ((↑) : ℤ → ZMod p)) := by
   refine intertwiner_respects_frame_j_up_to_sign hB f hΔ hj hj' hExpFactor hd hp hMonic a b hY fun s hs => ?_
   obtain ⟨hsa, hsb⟩ := mem_embedding_pair_stabilizer_iff.mp hs
   have hX' : IsMobiusTransform X₀ (f.τ ((s : L →+* L).comp a)) (f.τ ((s : L →+* L).comp b)) := by

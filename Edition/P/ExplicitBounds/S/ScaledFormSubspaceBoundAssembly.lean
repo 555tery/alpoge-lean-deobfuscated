@@ -19,7 +19,8 @@ variable {K : Type} [Field K] [NumberField K] {n : ℕ}
 
 set_option maxHeartbeats 600000 in
 theorem exceptional_subspace_of_minima_gap : ExceptionalSubspaceAssembly := by
-  intro G C₃ C₇ Cₛ pointScalingFactor hMin hMk hGapForcesRigidity hSc hSP hGapBoundsWedgeHeight n R d t hn K _ _ hd L T infiniteRowIndex finiteRowIndex hF x hx hlhs hA
+  intro G C₃ C₇ Cₛ pointScalingFactor hMin hMk hGapForcesRigidity hSc hSP hGapBoundsWedgeHeight n R d t hn K
+      _ _ hd L T infiniteRowIndex finiteRowIndex hF x hx hlhs hA
   obtain ⟨hHs, hLhsScaleInvariant, hHeightRelations, -, -, -, hHeightProps, hMinimaPositiveMonotone⟩ := height_and_frame_norm_properties
   by_cases hD0 : (∃ w i, L (infiniteRowIndex w i) ⬝ᵥ x = 0) ∨ ∃ v ∈ T, ∃ i, L (finiteRowIndex v i) ⬝ᵥ x = 0
   · left
@@ -67,7 +68,8 @@ theorem exceptional_subspace_of_minima_gap : ExceptionalSubspaceAssembly := by
     funext i
     rw [hL']
     simp [Pi.smul_apply', Units.smul_def]
-  have hF' : PlacewiseLinearIndependent L' T infiniteRowIndex finiteRowIndex := ⟨fun w => hScaledRowsIndependent _ (hF.1 w), fun v hWitness => hScaledRowsIndependent _ (hF.2 v hWitness)⟩
+  have hF' : PlacewiseLinearIndependent L' T infiniteRowIndex finiteRowIndex := ⟨fun w =>
+      hScaledRowsIndependent _ (hF.1 w), fun v hWitness => hScaledRowsIndependent _ (hF.2 v hWitness)⟩
   obtain ⟨μ, hμ, hScaledCoordinatesIntegral, hScaledInfiniteNormLe, hμf⟩ := hSP n d K hd x hx
   obtain ⟨c, hc⟩ : ∃ c : ℝ, c = (pointScalingFactor d : ℝ) * (1 + Real.log |(discr K : ℝ)|) := ⟨_, rfl⟩
   have hc0 : 0 ≤ c := by
@@ -112,9 +114,11 @@ theorem exceptional_subspace_of_minima_gap : ExceptionalSubspaceAssembly := by
       a = fun v i => finiteLogShift v (L' (finiteRowIndex v i) ⬝ᵥ x') := ⟨_, rfl⟩
   obtain ⟨b, hb⟩ : ∃ b : InfinitePlace K → Fin n → ℝ,
       b = fun (w : InfinitePlace K) i => Real.log (w (L' (infiniteRowIndex w i) ⬝ᵥ x')) := ⟨_, rfl⟩
-  have hScaledPointAdmissible : x' ∈ locallyAdmissibleVectors (LocalFormMatrices.ofLinearForms L' T infiniteRowIndex finiteRowIndex) a := by
+  have hScaledPointAdmissible : x' ∈ locallyAdmissibleVectors (LocalFormMatrices.ofLinearForms L' T infiniteRowIndex
+      finiteRowIndex) a := by
     rw [ha]
-    exact mem_local_shift_point_of_integral L' T infiniteRowIndex finiteRowIndex (fun r j => (hLPrimeHeight r j).1) hScaledPointIntegral hT'
+    exact mem_local_shift_point_of_integral L' T infiniteRowIndex finiteRowIndex (fun r j =>
+        (hLPrimeHeight r j).1) hScaledPointIntegral hT'
   have hWeightedSupEqOne : weightedInfiniteNorm (LocalFormMatrices.ofLinearForms L' T infiniteRowIndex finiteRowIndex) b x' = 1 := by
     rw [hb]
     exact weighted_sup_eq_one_of_log_values L' T infiniteRowIndex finiteRowIndex hDimPos hI'
@@ -153,8 +157,10 @@ theorem exceptional_subspace_of_minima_gap : ExceptionalSubspaceAssembly := by
   have hbLeHeightAddSZero : ∀ w i, b w i ≤ absoluteLogProjectiveHeight x + S₀ := fun w i => by
     rw [hb]
     exact (hwB _ w).trans hBS
-  have hNegSchemeBound : -logVolume (LocalFormMatrices.ofLinearForms L' T infiniteRowIndex finiteRowIndex) a b ≤ d * (R * absoluteLogProjectiveHeight x + S₀) := by
-    have h1 := neg_frame_log_sum_le L' T infiniteRowIndex finiteRowIndex hF' (fun r j => (hLPrimeHeight r j).1) hScaledPointIntegral hT' hB0 hwB
+  have hNegSchemeBound : -logVolume (LocalFormMatrices.ofLinearForms L' T infiniteRowIndex finiteRowIndex) a b ≤
+      d * (R * absoluteLogProjectiveHeight x + S₀) := by
+    have h1 := neg_frame_log_sum_le L' T infiniteRowIndex finiteRowIndex hF' (fun r j =>
+        (hLPrimeHeight r j).1) hScaledPointIntegral hT' hB0 hwB
     rw [← ha, ← hb, hd] at h1
     calc _ ≤ R * d * B := h1
       _ = d * (R * absoluteLogProjectiveHeight x + S₀) := by
@@ -164,7 +170,8 @@ theorem exceptional_subspace_of_minima_gap : ExceptionalSubspaceAssembly := by
   obtain ⟨hMinimaPos, hlm⟩ := hMinimaPositiveMonotone K n R L' T infiniteRowIndex finiteRowIndex hF' a b xs lam hSuccessiveMinima
   have hli : LinearIndependent K xs := hSuccessiveMinima.1
   have htop : spanFirstVectors xs n = ⊤ := initial_span_eq_top hli
-  obtain ⟨firstSpanningIndex, hScaledPointInFirstSpan, hNoEarlierSpan⟩ : ∃ firstSpanningIndex, x' ∈ spanFirstVectors xs firstSpanningIndex ∧ ∀ k < firstSpanningIndex, x' ∉ spanFirstVectors xs k := by
+  obtain ⟨firstSpanningIndex, hScaledPointInFirstSpan, hNoEarlierSpan⟩ : ∃ firstSpanningIndex,
+      x' ∈ spanFirstVectors xs firstSpanningIndex ∧ ∀ k < firstSpanningIndex, x' ∉ spanFirstVectors xs k := by
     classical
     have hex : ∃ k, x' ∈ spanFirstVectors xs k := ⟨n, by rw [htop]; exact Submodule.mem_top⟩
     exact ⟨Nat.find hex, Nat.find_spec hex, fun k hk => Nat.find_min hex hk⟩
@@ -178,7 +185,8 @@ theorem exceptional_subspace_of_minima_gap : ExceptionalSubspaceAssembly := by
     push_neg at hcon
     exact hNoEarlierSpan n hcon (by rw [htop]; exact Submodule.mem_top)
   have hLastNeededMinimumLeOne : lam ⟨firstSpanningIndex - 1, by omega⟩ ≤ 1 := by
-    have h1 := (hSuccessiveMinima.2 ⟨firstSpanningIndex - 1, by omega⟩).2.2 x' hScaledPointAdmissible (hNoEarlierSpan (firstSpanningIndex - 1) (by omega))
+    have h1 := (hSuccessiveMinima.2 ⟨firstSpanningIndex - 1, by omega⟩).2.2 x' hScaledPointAdmissible
+        (hNoEarlierSpan (firstSpanningIndex - 1) (by omega))
     rwa [hWeightedSupEqOne] at h1
   obtain ⟨M, hM⟩ : ∃ M : ℝ, M = ((C₃ n R d : ℝ) + C₇ n R d + pointScalingFactor d + 1) * ((Cₛ n R d : ℝ) + 1) *
       ((n : ℝ) + R + 1) * ((d : ℝ) + 1) * ((R : ℝ) ^ n + 1) := ⟨_, rfl⟩
@@ -190,7 +198,8 @@ theorem exceptional_subspace_of_minima_gap : ExceptionalSubspaceAssembly := by
     unfold exceptionalSubspaceThreshold
     push_cast
     ring
-  obtain ⟨hMPos, hMBound, hScaledGapCostLe, hRigidityCostLe, hSmallGapCostLe⟩ := explicit_size_factor_bounds (C₃ n R d) (C₇ n R d) (Cₛ n R d) (pointScalingFactor d)
+  obtain ⟨hMPos, hMBound, hScaledGapCostLe, hRigidityCostLe, hSmallGapCostLe⟩ := explicit_size_factor_bounds
+      (C₃ n R d) (C₇ n R d) (Cₛ n R d) (pointScalingFactor d)
     n R d t (G n R d (n ^ 2 * (t + 1) - 1) (2 * R ^ n * n ^ 2 * (n + R + 1) * (t + 1) - 1))
     (by omega) hR hM
   rw [← hg] at hScaledGapCostLe hRigidityCostLe hSmallGapCostLe
@@ -203,7 +212,8 @@ theorem exceptional_subspace_of_minima_gap : ExceptionalSubspaceAssembly := by
   have hFactorNonneg : (0 : ℝ) ≤ 4 ^ n * n * (2 * Cₛ n R d + n + 1) := by positivity
   have hLogHeightNonneg4 : (0 : ℝ) ≤ subspaceHeightParameter L T := by linarith
   have hXBoundImp : ∀ X : ℝ, X ≤ 8 * n ^ 2 * (t + 1) * M * (g + 1) →
-      X * subspaceHeightParameter L T ≤ (exceptionalSubspaceThreshold G C₃ C₇ Cₛ pointScalingFactor n R d t : ℝ) * subspaceHeightParameter L T := fun X hX =>
+      X * subspaceHeightParameter L T ≤ (exceptionalSubspaceThreshold G C₃ C₇ Cₛ pointScalingFactor n R d t :
+          ℝ) * subspaceHeightParameter L T := fun X hX =>
     mul_le_mul_of_nonneg_right (by rw [hKappaEstimate]; linarith) hLogHeightNonneg4
   have hsS : heightDiscriminantBound K h₁ ≤ ((Cₛ n R d : ℝ) + 1) * subspaceHeightParameter L T := by
     have e : heightDiscriminantBound K h₁ = 1 + h₁ + Real.log |(discr K : ℝ)| := rfl
@@ -212,24 +222,28 @@ theorem exceptional_subspace_of_minima_gap : ExceptionalSubspaceAssembly := by
   have hTotalLeDiscr : heightDiscriminantBound K h₁ + Real.log (placesNormProduct T) + S₀ ≤ M * subspaceHeightParameter L T := by
     have e : heightDiscriminantBound K h₁ = 1 + h₁ + Real.log |(discr K : ℝ)| := rfl
     have one_le_I_two : (R : ℝ) * (Real.log n + h₁ + c) ≤
-        R * (n * subspaceHeightParameter L T + Cₛ n R d * subspaceHeightParameter L T + pointScalingFactor d * subspaceHeightParameter L T) := by
+        R * (n * subspaceHeightParameter L T + Cₛ n R d * subspaceHeightParameter L T + pointScalingFactor d *
+            subspaceHeightParameter L T) := by
       apply mul_le_mul_of_nonneg_left _ (by linarith)
       have : (n : ℝ) ≤ n * subspaceHeightParameter L T := le_mul_of_one_le_right (by linarith) hOneLeHeightParameter
       linarith
-    have hScaledHeightLe : ((Cₛ n R d : ℝ) + 1 + R * (n + Cₛ n R d + pointScalingFactor d)) * subspaceHeightParameter L T ≤ M * subspaceHeightParameter L T :=
+    have hScaledHeightLe : ((Cₛ n R d : ℝ) + 1 + R * (n + Cₛ n R d + pointScalingFactor d)) *
+        subspaceHeightParameter L T ≤ M * subspaceHeightParameter L T :=
       mul_le_mul_of_nonneg_right hMBound hLogHeightNonneg4
     have hHeightAux13 : 1 + Real.log |(discr K : ℝ)| + Real.log (placesNormProduct T) ≤ subspaceHeightParameter L T := by
       rw [hhh']
       linarith
     have hHeightEstimate2 : ((Cₛ n R d : ℝ) + 1 + R * (n + Cₛ n R d + pointScalingFactor d)) * subspaceHeightParameter L T =
-        subspaceHeightParameter L T + Cₛ n R d * subspaceHeightParameter L T + R * (n * subspaceHeightParameter L T + Cₛ n R d * subspaceHeightParameter L T + pointScalingFactor d * subspaceHeightParameter L T) := by
+        subspaceHeightParameter L T + Cₛ n R d * subspaceHeightParameter L T + R * (n * subspaceHeightParameter L T +
+            Cₛ n R d * subspaceHeightParameter L T + pointScalingFactor d * subspaceHeightParameter L T) := by
       ring
     rw [e, hSZeroEq]
     linarith
   have hGMulBound : (G n R d (n ^ 2 * (t + 1) - 1) (2 * R ^ n * n ^ 2 * (n + R + 1) * (t + 1) - 1) : ℝ) *
       (heightDiscriminantBound K h₁ + Real.log (placesNormProduct T) + S₀) ≤ absoluteLogProjectiveHeight x := by
     rw [← hg]
-    have one_le_I_two : g * (heightDiscriminantBound K h₁ + Real.log (placesNormProduct T) + S₀) ≤ g * (M * subspaceHeightParameter L T) :=
+    have one_le_I_two : g * (heightDiscriminantBound K h₁ + Real.log (placesNormProduct T) + S₀) ≤ g * (M *
+        subspaceHeightParameter L T) :=
       mul_le_mul_of_nonneg_left hTotalLeDiscr hg0
     have hScaledHeightLe := hXBoundImp (g * M) hScaledGapCostLe
     have hHeightAux13 : g * (M * subspaceHeightParameter L T) = g * M * subspaceHeightParameter L T := by ring
@@ -259,7 +273,8 @@ theorem exceptional_subspace_of_minima_gap : ExceptionalSubspaceAssembly := by
     obtain ⟨k, hk, hFirstSpanningIndexLeGapIndex, hLogGapLower⟩ := hE
     have hOneLeK : 1 ≤ k := le_trans hOneLeMinIndex hFirstSpanningIndexLeGapIndex
     have hω := hGapBoundsWedgeHeight n R d (n ^ 2 * (t + 1) - 1) (2 * R ^ n * n ^ 2 * (n + R + 1) * (t + 1) - 1)
-      hn K hd L' h₁ hLPrimeHeight hHeightOneNonneg T infiniteRowIndex finiteRowIndex hF' a b xs lam hSuccessiveMinima (absoluteLogProjectiveHeight x) S₀ hShiftNonneg hbLeHeightAddSZero hNegSchemeBound k hk hOneLeK hLogGapLower
+      hn K hd L' h₁ hLPrimeHeight hHeightOneNonneg T infiniteRowIndex finiteRowIndex hF' a b xs lam hSuccessiveMinima
+          (absoluteLogProjectiveHeight x) S₀ hShiftNonneg hbLeHeightAddSZero hNegSchemeBound k hk hOneLeK hLogGapLower
       hGMulBound
     rw [hu₁] at hω
     rw [hs₁] at hLogGapLower
@@ -271,15 +286,18 @@ theorem exceptional_subspace_of_minima_gap : ExceptionalSubspaceAssembly := by
         absoluteLogProjectiveHeight x / ((n : ℝ) ^ 2 * ((t : ℝ) + 1)) / 2 := by
       rw [← e1]
       exact mul_le_mul_of_nonneg_left hω hRPowNonneg
-    have hHeightComparison3 : (C₇ n R d : ℝ) * heightDiscriminantBound K h₁ < absoluteLogProjectiveHeight x / ((n : ℝ) ^ 2 * ((t : ℝ) + 1)) / 2 := by
+    have hHeightComparison3 : (C₇ n R d : ℝ) * heightDiscriminantBound K h₁ < absoluteLogProjectiveHeight x / ((n :
+        ℝ) ^ 2 * ((t : ℝ) + 1)) / 2 := by
       rw [div_div, lt_div_iff₀ (by positivity)]
-      have one_le_I_two : (C₇ n R d : ℝ) * heightDiscriminantBound K h₁ ≤ (C₇ n R d : ℝ) * (((Cₛ n R d : ℝ) + 1) * subspaceHeightParameter L T) :=
+      have one_le_I_two : (C₇ n R d : ℝ) * heightDiscriminantBound K h₁ ≤ (C₇ n R d : ℝ) * (((Cₛ n R d :
+          ℝ) + 1) * subspaceHeightParameter L T) :=
         mul_le_mul_of_nonneg_left hsS h7
       have hScaledHeightLe := mul_le_mul_of_nonneg_right one_le_I_two
         (by positivity : (0 : ℝ) ≤ (n : ℝ) ^ 2 * ((t : ℝ) + 1) * 2)
       have hHeightEstimate2 := hXBoundImp _ hRigidityCostLe
       linarith
-    have hWedgeRelationsDetermineLine := hGapForcesRigidity n R d K hd L' h₁ hLPrimeHeight hHeightOneNonneg T infiniteRowIndex finiteRowIndex hF' a b xs lam hSuccessiveMinima k hk hOneLeK
+    have hWedgeRelationsDetermineLine := hGapForcesRigidity n R d K hd L' h₁ hLPrimeHeight hHeightOneNonneg T
+        infiniteRowIndex finiteRowIndex hF' a b xs lam hSuccessiveMinima k hk hOneLeK
       (by linarith)
     refine ⟨spanFirstVectors xs k, initial_span_rigid_of_wedge_span L hli hk hOneLeK ?_, ?_⟩
     · have e := wedge_kernel_space_smul_forms L hRowScalarsNe (wedge2 (initialFamily xs k hk.le))
@@ -301,7 +319,8 @@ theorem exceptional_subspace_of_minima_gap : ExceptionalSubspaceAssembly := by
       intro k hk hFirstSpanningIndexLeGapIndex
       have := hE k hk hFirstSpanningIndexLeGapIndex
       rwa [hs₁, ← hq'] at this
-    have hsum := sum_log_le_of_successive_ratio_bound lam hMinimaPos hlm hOneLeMinIndex hMinIndexLeN (fun _ => hLastNeededMinimumLeOne) hqNonneg hAllLaterGapsSmall
+    have hsum := sum_log_le_of_successive_ratio_bound lam hMinimaPos hlm hOneLeMinIndex hMinIndexLeN (fun _ =>
+        hLastNeededMinimumLeOne) hqNonneg hAllLaterGapsSmall
     obtain ⟨ε', hε'⟩ : ∃ ε' : ℝ, ε' = absoluteLogProjectiveHeight x / ((t : ℝ) + 1) := ⟨_, rfl⟩
     have hε'0 : 0 ≤ ε' := by
       rw [hε']
@@ -313,19 +332,22 @@ theorem exceptional_subspace_of_minima_gap : ExceptionalSubspaceAssembly := by
         ring
       have : 0 ≤ ε' / (2 * n) := by positivity
       linarith
-    have hMinkowskiEstimate := hMk n R d K hd L' h₁ hLPrimeHeight hHeightOneNonneg T infiniteRowIndex finiteRowIndex hF' a b xs lam hSuccessiveMinima
+    have hMinkowskiEstimate := hMk n R d K hd L' h₁ hLPrimeHeight hHeightOneNonneg T infiniteRowIndex
+        finiteRowIndex hF' a b xs lam hSuccessiveMinima
     rw [Real.log_prod (fun j _ => (hMinimaPos j).ne')] at hMinkowskiEstimate
     have hMinkowskiLower := (abs_le.mp hMinkowskiEstimate).1
     have hDegreeLogMinimaSumLe : (d : ℝ) * ∑ j : Fin n, Real.log (lam j) ≤ d * (ε' / 2) :=
       mul_le_mul_of_nonneg_left (hsum.trans hqMulPairsLeHalfEps) (by linarith)
-    have hV := rescaled_frame_log_sum_le L L' m hScaledFormEntry T infiniteRowIndex finiteRowIndex hScaledPointNe hScaledPointIntegral hm hLogMLeHeightOne hInfiniteDotNeZero hT''
+    have hV := rescaled_frame_log_sum_le L L' m hScaledFormEntry T infiniteRowIndex finiteRowIndex hScaledPointNe
+        hScaledPointIntegral hm hLogMLeHeightOne hInfiniteDotNeZero hT''
     rw [← ha, ← hb, hd] at hV
     have hFieldDegreeNe : (d : ℝ) ≠ 0 := (by linarith : (0 : ℝ) < d).ne'
     have hrel : Real.log (relativeMultiplicativeHeight x) = d * absoluteLogProjectiveHeight x := by
       have e : absoluteLogProjectiveHeight x = Real.log (relativeMultiplicativeHeight x) / (Module.finrank ℚ K : ℝ) := rfl
       rw [e, hd]
       field_simp
-    have hLhsPos : 0 < lhs L T infiniteRowIndex finiteRowIndex x' := lhs_pos_of_nonvanishing L T infiniteRowIndex finiteRowIndex hScaledPointNe hInfiniteDotNeZero hT''
+    have hLhsPos : 0 < lhs L T infiniteRowIndex finiteRowIndex x' :=
+        lhs_pos_of_nonvanishing L T infiniteRowIndex finiteRowIndex hScaledPointNe hInfiniteDotNeZero hT''
     have hLogLhsUpper : Real.log (lhs L T infiniteRowIndex finiteRowIndex x') ≤ -(n * (d * absoluteLogProjectiveHeight x)) - d * ε' := by
       have h1 := Real.log_le_log hLhsPos (hLhsScaleEq.symm ▸ hlhs)
       rw [Real.log_rpow hRelativeHeightPos, hrel] at h1
@@ -361,7 +383,8 @@ theorem exceptional_subspace_of_minima_gap : ExceptionalSubspaceAssembly := by
       linarith
     have hNCLe : (n : ℝ) * c ≤ d * ((n : ℝ) * pointScalingFactor d * subspaceHeightParameter L T) := by
       have one_le_I_two := mul_le_mul_of_nonneg_left hCLeDiscr (Nat.cast_nonneg n : (0 : ℝ) ≤ n)
-      have hScaledHeightLe : (n : ℝ) * pointScalingFactor d * subspaceHeightParameter L T ≤ d * ((n : ℝ) * pointScalingFactor d * subspaceHeightParameter L T) :=
+      have hScaledHeightLe : (n : ℝ) * pointScalingFactor d * subspaceHeightParameter L T ≤ d * ((n :
+          ℝ) * pointScalingFactor d * subspaceHeightParameter L T) :=
         le_mul_of_one_le_left (by positivity) hdR
       linarith
     have hPlaceLogCostLe : (n : ℝ) * Real.log (placesNormProduct T) ≤ d * ((n : ℝ) * subspaceHeightParameter L T) := by
@@ -379,7 +402,8 @@ theorem exceptional_subspace_of_minima_gap : ExceptionalSubspaceAssembly := by
         (C₃ n R d : ℝ) * ((Cₛ n R d : ℝ) + 1))) := by
       have e : (d : ℝ) * ((C₃ n R d : ℝ) * ((Cₛ n R d : ℝ) + 1) * subspaceHeightParameter L T) +
           d * ((n : ℝ) * pointScalingFactor d * subspaceHeightParameter L T) + d * ((n : ℝ) * subspaceHeightParameter L T) +
-          d * ((n : ℝ) * Cₛ n R d * subspaceHeightParameter L T) = d * (subspaceHeightParameter L T * ((n : ℝ) * (pointScalingFactor d + Cₛ n R d + 1) +
+          d * ((n : ℝ) * Cₛ n R d * subspaceHeightParameter L T) = d * (subspaceHeightParameter L T * ((n :
+              ℝ) * (pointScalingFactor d + Cₛ n R d + 1) +
             (C₃ n R d : ℝ) * ((Cₛ n R d : ℝ) + 1))) := by ring
       have e2 : (n : ℝ) * (d * absoluteLogProjectiveHeight x + c) = n * (d * absoluteLogProjectiveHeight x) + n * c := by ring
       linarith
@@ -396,7 +420,8 @@ theorem exceptional_subspace_of_minima_gap : ExceptionalSubspaceAssembly := by
     linarith
 
 theorem bounded_normal_of_scaled_forms : SubspaceTheoremFromIngredients := by
-  intro G C₃ C₇ Cₛ pointScalingFactor hMin hMk hGapForcesRigidity hRigidHeightForIntegralForms hSmallNormalExists hSc hSP hGapBoundsWedgeHeight n R d t hn K _ _ hd L T infiniteRowIndex finiteRowIndex hF x hx
+  intro G C₃ C₇ Cₛ pointScalingFactor hMin hMk hGapForcesRigidity hRigidHeightForIntegralForms hSmallNormalExists
+      hSc hSP hGapBoundsWedgeHeight n R d t hn K _ _ hd L T infiniteRowIndex finiteRowIndex hF x hx
     hlhs hA
   obtain ⟨-, -, -, -, -, hScaleAux, hHeightProps, -⟩ := height_and_frame_norm_properties
   obtain ⟨hD, hPlaceLogNonneg, hListHeightNonneg, hOneLeHeightParameter⟩ := hHeightProps K n R L T
@@ -404,7 +429,8 @@ theorem bounded_normal_of_scaled_forms : SubspaceTheoremFromIngredients := by
   have hs : (0 : ℝ) ≤ Cₛ n R d := Nat.cast_nonneg _
   have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast (by omega : 1 ≤ n)
   have h4 : (1 : ℝ) ≤ 4 ^ n := one_le_pow₀ (by norm_num)
-  have hKappaEstimate : (4 : ℝ) ^ n * n * (2 * Cₛ n R d + n + 1) ≤ (exceptionalSubspaceThreshold G C₃ C₇ Cₛ pointScalingFactor n R d t : ℝ) := by
+  have hKappaEstimate : (4 : ℝ) ^ n * n * (2 * Cₛ n R d + n + 1) ≤ (exceptionalSubspaceThreshold G C₃ C₇ Cₛ
+      pointScalingFactor n R d t : ℝ) := by
     unfold exceptionalSubspaceThreshold
     push_cast
     have : (0 : ℝ) ≤ 8 * n ^ 2 * (t + 1) * ((C₃ n R d + C₇ n R d + pointScalingFactor d + 1) * (Cₛ n R d + 1) *
@@ -415,11 +441,13 @@ theorem bounded_normal_of_scaled_forms : SubspaceTheoremFromIngredients := by
     have : (0 : ℝ) ≤ 4 ^ n * n := by positivity
     exact mul_le_mul_of_nonneg_left (by linarith) this
   have hLogHeightNonneg4 : (0 : ℝ) ≤ subspaceHeightParameter L T := by linarith
-  rcases exceptional_subspace_of_minima_gap G C₃ C₇ Cₛ pointScalingFactor hMin hMk hGapForcesRigidity hSc hSP hGapBoundsWedgeHeight n R d t hn K hd L T infiniteRowIndex finiteRowIndex hF x
+  rcases exceptional_subspace_of_minima_gap G C₃ C₇ Cₛ pointScalingFactor hMin hMk hGapForcesRigidity hSc hSP
+      hGapBoundsWedgeHeight n R d t hn K hd L T infiniteRowIndex finiteRowIndex hF x
     hx hlhs hA with ⟨r, hr0, hr⟩ | ⟨U, hU, hxU⟩
   · refine ⟨L r, hr0, hr, ?_⟩
     obtain ⟨h1, h2⟩ := hScaleAux K n R L r hr0
-    have e1 : subspaceHeightParameter L T ≤ (exceptionalSubspaceThreshold G C₃ C₇ Cₛ pointScalingFactor n R d t : ℝ) * subspaceHeightParameter L T := by
+    have e1 : subspaceHeightParameter L T ≤ (exceptionalSubspaceThreshold G C₃ C₇ Cₛ pointScalingFactor n R d t :
+        ℝ) * subspaceHeightParameter L T := by
       have : (1 : ℝ) ≤ exceptionalSubspaceThreshold G C₃ C₇ Cₛ pointScalingFactor n R d t := by
         have : (1 : ℝ) ≤ (4 : ℝ) ^ n * n * (2 * Cₛ n R d + n + 1) := by
           exact one_le_mul_of_one_le_of_one_le (one_le_mul_of_one_le_of_one_le h4 hn1)

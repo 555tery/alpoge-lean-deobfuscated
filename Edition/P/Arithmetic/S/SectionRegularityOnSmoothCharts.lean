@@ -34,19 +34,23 @@ theorem prod_mul_log_det_eq_deriv_det {K : Type} [Field K] [CharZero K] {n : ℕ
 
 variable {M r : ℕ} (X : ImportedHeightTransferSite M) {B : Fin r → MvPolynomial (Fin (M + 1)) ℤ} {e : Fin r → ℕ}
 
-def ImportedHeightTransferSite.hSndAddIntegrable (B : Fin r → MvPolynomial (Fin (M + 1)) ℤ) (e : Fin r → ℕ) (j : Fin r) (b : Fin (M + 1)) : X.K :=
+def ImportedHeightTransferSite.hSndAddIntegrable (B : Fin r → MvPolynomial (Fin (M + 1)) ℤ) (e : Fin r →
+    ℕ) (j : Fin r) (b : Fin (M + 1)) : X.K :=
   aeval X.x (B j) * X.x b ^ (∑ l, e l - e j)
 
-theorem ImportedHeightTransferSite.valuation_degree_adjusted_value (hB : ∀ j, (B j).IsHomogeneous (e j)) (O : ValuationSubring X.K) {b : Fin (M + 1)}
+theorem ImportedHeightTransferSite.valuation_degree_adjusted_value (hB : ∀ j, (B j).IsHomogeneous (e j)) (O :
+    ValuationSubring X.K) {b : Fin (M + 1)}
     (hb : X.x b ≠ 0) (j : Fin r) (c : Fin (M + 1)) : O.valuation (X.hSndAddIntegrable B e j c) =
       O.valuation (aeval (fun i => X.x i / X.x b) (B j)) * O.valuation (X.x c / X.x b) ^ (∑ l, e l - e j) *
         O.valuation (X.x b ^ ∑ l, e l) := by
   obtain ⟨d, hd⟩ := Nat.exists_eq_add_of_le (Finset.single_le_sum (fun l _ => Nat.zero_le (e l)) (Finset.mem_univ j))
-  rw [← map_pow, ← map_mul, ← map_mul, aeval_div_of_is_homogeneous (hB j), ImportedHeightTransferSite.hSndAddIntegrable, hd, Nat.add_sub_cancel_left, pow_add, div_pow]
+  rw [← map_pow, ← map_mul, ← map_mul, aeval_div_of_is_homogeneous (hB j), ImportedHeightTransferSite.hSndAddIntegrable,
+      hd, Nat.add_sub_cancel_left, pow_add, div_pow]
   congr 1
   field_simp
 
-theorem ImportedHeightTransferSite.valuation_degree_adjusted_value_le (hB : ∀ j, (B j).IsHomogeneous (e j)) (O : ValuationSubring X.K) {b : Fin (M + 1)}
+theorem ImportedHeightTransferSite.valuation_degree_adjusted_value_le (hB : ∀ j, (B j).IsHomogeneous (e j)) (O :
+    ValuationSubring X.K) {b : Fin (M + 1)}
     (hb : X.x b ≠ 0) (hx : ∀ i, X.x i / X.x b ∈ O) (j : Fin r) (c : Fin (M + 1)) : O.valuation (X.hSndAddIntegrable B e j c) ≤
       O.valuation (aeval (fun i => X.x i / X.x b) (B j)) * O.valuation (X.x b ^ ∑ l, e l) := by
   rw [X.valuation_degree_adjusted_value hB O hb]
@@ -57,7 +61,8 @@ theorem ImportedHeightTransferSite.local_model_log_estimate (O : ValuationSubrin
   have ne : X.x b ≠ 0 := fun h => by simpa [h, X.one] using hb 0
   exact ⟨b, ne, fun i => (div_mem_iff_valuation_le2 O ne).2 (hb i)⟩
 
-theorem ImportedHeightTransferSite.CoordinateDomination.mem_hom_iff_intertwines {X : ImportedHeightTransferSite M} (mem_range_of_mem_all_dvr : DivisorialLogDetSeparation) (hB : ∀ j, (B j).IsHomogeneous (e j)) {m k : ℕ} {f : X.K}
+theorem ImportedHeightTransferSite.CoordinateDomination.mem_hom_iff_intertwines {X : ImportedHeightTransferSite M}
+    (mem_range_of_mem_all_dvr : DivisorialLogDetSeparation) (hB : ∀ j, (B j).IsHomogeneous (e j)) {m k : ℕ} {f : X.K}
     (h : X.CoordinateDomination B m k f) (A : Subalgebra ℚ X.K) (fg : A.FG) (smooth : Algebra.FormallySmooth ℚ A)
     (rescaleUnit : IsFractionRing A X.K) {z : Fin X.n → X.K} (basis : IsTranscendenceBasis ℚ z) (hz : ∀ i, z i ∈ A)
     (span : ∀ w ∈ A, ∃ c : Fin X.n → X.K, (∀ i, c i ∈ A) ∧
@@ -89,7 +94,8 @@ theorem ImportedHeightTransferSite.CoordinateDomination.mem_hom_iff_intertwines 
       rcases (a i).eq_zero_or_pos with h | h
       · rw [h, pow_zero, map_one]
       · rw [map_pow, one i (by simpa using h), one_pow]
-    have := ((div_mem_iff_valuation_le2 O ne).1 (le _ monomial)).trans (X.valuation_degree_adjusted_value_le hB O hb controlledRatioField j c)
+    have := ((div_mem_iff_valuation_le2 O ne).1 (le _ monomial)).trans (X.valuation_degree_adjusted_value_le
+        hB O hb controlledRatioField j c)
     rw [map_mul, unit] at this
     exact le_antisymm ((O.valuation_le_one_iff _).2 (aeval_int_mem_valuation_subring2 O controlledRatioField _))
       (le_of_mul_le_mul_right this (zero_lt_iff.2 ((map_ne_zero _).2 (pow_ne_zero _ hb))))

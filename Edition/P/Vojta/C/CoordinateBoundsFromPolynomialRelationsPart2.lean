@@ -196,7 +196,7 @@ theorem coordinate_bound_of_relation_polys : CoordinateHeightReduction2 := by
     · have := hInd2 (show 1 ≤ 3 by norm_num)
       rw [Fintype.card_fin]
       omega
-  obtain ⟨h, hBoundAux5, hhNonneg2, hPoint4⟩ := point E (G^[3] g) (Fin (P.M + 1)) P.x 𝒢 hFrameCond P.adjoin_eq_top hFew
+  obtain ⟨h, hBoundAux5, hhNonneg2, hPoint4⟩ := point E (G^[3] g) (Fin (P.M + 1)) P.x 𝒢 hFrameCond P.auxProof hFew
   obtain ⟨N, hNBound, hNAux, hNz⟩ := additionLawsExistIff.2.2.2.2.2.2.2.2.1 E (G (G^[3] g)) (Fin (P.M + 1)) P.x T h rfl
     (hxm (hInd2 (by norm_num : 0 ≤ 4))) hBoundAux5 hhNonneg2
   intro F _ _ y hy

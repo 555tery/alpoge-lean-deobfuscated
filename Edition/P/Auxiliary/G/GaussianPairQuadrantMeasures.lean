@@ -113,7 +113,8 @@ theorem map_pi_weighted_sum_insert {J : Type} [Fintype J] [DecidableEq J] (μ : 
       (measurePreserving_eval (fun _ : J => μ) c)).map_eq
   have hSumIndep := (ind.indepFun_finsetSum_of_notMem hWeightedCoordMeasurable hc).symm
   rw [Finset.sum_fn] at hSumIndep
-  have conv := hSumIndep.map_add_eq_map_conv_map (hWeightedCoordMeasurable c) (Finset.measurable_sum _ fun k _ => hWeightedCoordMeasurable k)
+  have conv := hSumIndep.map_add_eq_map_conv_map (hWeightedCoordMeasurable c) (Finset.measurable_sum _ fun k _ =>
+      hWeightedCoordMeasurable k)
   rw [one] at conv
   simp only [Finset.sum_insert hc]
   exact conv

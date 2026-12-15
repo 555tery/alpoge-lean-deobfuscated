@@ -8,7 +8,8 @@ import P.NumberFields.W.WittShearsUnitsAndFrameContinuity
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.Frames2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.NumberFields ArithmeticCore.NumberFields.AuxiliaryEstimates
+open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.NumberFields
+    ArithmeticCore.NumberFields.AuxiliaryEstimates
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure)
 
 namespace SingleRowBoundOfAveraging
@@ -16,7 +17,8 @@ namespace SingleRowBoundOfAveraging
 section Witt
 variable {p : ℕ} [Fact p.Prime]
 
-theorem coeff_zero_eq_of_prime_pow_dvd_sub {x y : ResidueClosureWittVectors p} {n : ℕ} (hn : 0 < n) (h : (p : ResidueClosureWittVectors p) ^ n ∣ x - y) :
+theorem coeff_zero_eq_of_prime_pow_dvd_sub {x y : ResidueClosureWittVectors p} {n : ℕ} (hn : 0 < n) (h : (p :
+    ResidueClosureWittVectors p) ^ n ∣ x - y) :
     x.coeff 0 = y.coeff 0 := by
   obtain ⟨z, hz⟩ := h
   have e := congrArg WittVector.constantCoeff hz
@@ -171,7 +173,8 @@ theorem single_row_bound_of_averaging : SingleRowBoundOfAveraging := by
   intro hlim hEAux5 hIntegralZero hVanish p _ _ W n ζ ξ κ hn hp hex hT hfr κ₁ l hz A _ _ Z Z' v j fibreInterpInt hZ' hv2
   beta_reduce at hfr hz ⊢
   obtain ⟨L, k, c, t, htSpec, hsum⟩ := SingleRowBoundOfAveraging.exists_digit_row_with_sum_identity hEAux5 n (v ())
-  have hcong : ∀ α q, (p : ResidueClosureWittVectors p) ^ n ∣ v α q - singleRowMatrix (teichmullerDigitRow k c t) α q := fun _ q => htSpec q
+  have hcong : ∀ α q, (p : ResidueClosureWittVectors p) ^ n ∣ v α q - singleRowMatrix (teichmullerDigitRow k c t) α q :=
+      fun _ q => htSpec q
   have hv' : IsFrame2 (singleRowMatrix (teichmullerDigitRow k c t)) := SingleRowBoundOfAveraging.isFrame_of_prime_pow_congr hv2 hn hcong
   have hL : 0 < L := by
     rcases Nat.eq_zero_or_pos L with h | h

@@ -27,7 +27,8 @@ theorem eq_sum_basis_of_mem_low (h : a ∈ low p m d) : a = ∑ l : Fin d, a l �
 
 theorem eval_eq_sum_transformed_basis (h : g.1.symm a ∈ low p m d) :
     coordForm ι a = fun ω => ∑ l : Fin d, g.1.symm a l * coordForm ι (PrimeCoordinates.survives g l) ω := by
-  have sum : ∀ (s : Finset (Fin d)) (b : Fin d → LevelVector p m), coordForm ι (∑ l ∈ s, b l) = fun ω => ∑ l ∈ s, coordForm ι (b l) ω := by
+  have sum : ∀ (s : Finset (Fin d)) (b : Fin d → LevelVector p m), coordForm ι (∑ l ∈ s, b l) = fun ω =>
+      ∑ l ∈ s, coordForm ι (b l) ω := by
     intro s b
     induction s using Finset.induction_on with
     | empty => exact funext fun ω => by simp [tripleForm]
@@ -46,7 +47,8 @@ theorem map_mem_low_of_supported (hg : finitaryLinearGroup.Support2 g d) (h : a 
 
 variable [Fact p.Prime]
 
-theorem low_eq_diagonal (hg : finitaryLinearGroup.Support2 g d) (hg' : finitaryLinearGroup.Support2 g⁻¹ d) : low p m d = diagonal2 g fun _ : Fin d => m + 1 := by
+theorem low_eq_diagonal (hg : finitaryLinearGroup.Support2 g d) (hg' : finitaryLinearGroup.Support2 g⁻¹ d) :
+    low p m d = diagonal2 g fun _ : Fin d => m + 1 := by
   ext a
   rw [mem_diagonal_iff fun _ => le_rfl, ← mem_low_iff]
   simp only [Nat.sub_self, pow_zero, one_dvd, implies_true, true_and]
@@ -54,14 +56,16 @@ theorem low_eq_diagonal (hg : finitaryLinearGroup.Support2 g d) (hg' : finitaryL
 
 theorem initial_coords_mutually_determined (hg : finitaryLinearGroup.Support2 g d) (hg' : finitaryLinearGroup.Support2 g⁻¹ d) :
     determinedBy (restrictTo (initialCoordSet (p ^ (m + 1)) ι d)) (fun ω (l : Fin d) => coordForm ι (PrimeCoordinates.survives g l) ω) ∧
-    determinedBy (fun ω (l : Fin d) => coordForm ι (PrimeCoordinates.survives g l) ω) (restrictTo (initialCoordSet (p ^ (m + 1)) ι d)) := by
+    determinedBy (fun ω (l : Fin d) => coordForm ι (PrimeCoordinates.survives g l) ω) (restrictTo (initialCoordSet
+        (p ^ (m + 1)) ι d)) := by
   have two : 2 ≤ p ^ (m + 1) := (Fact.out : p.Prime).two_le.trans (Nat.le_self_pow m.succ_ne_zero p)
   have one : ∀ l : Fin d, (basisVector l : LevelVector p m) ∈ low p m d := fun l =>
     mem_low_iff.2 fun k hk => by simp [(l.2.trans_le hk).ne]
   refine ⟨fun ω ω' e => ?_, fun ω ω' e => funext fun l => ?_⟩
   · refine (Setoid.ext_iff.1 (initial_coords_is_copySupport ι two d) ω ω').1 (funext fun l => ?_)
     beta_reduce
-    rw [← linear_form_single_one, show tripleForm _ ι (Finsupp.single (l : ℕ) 1) = _ from eval_eq_sum_transformed_basis (map_mem_low_of_supported hg' (one l))]
+    rw [← linear_form_single_one, show tripleForm _ ι (Finsupp.single (l : ℕ) 1) =
+        _ from eval_eq_sum_transformed_basis (map_mem_low_of_supported hg' (one l))]
     exact Finset.sum_congr rfl fun k _ => congrArg _ (congrFun e k)
   · exact linear_form_dependsOn_initial ι (hg.2 l l.2) fun n hn => congrFun e ⟨n, hn⟩
 

@@ -21,27 +21,27 @@ theorem ht_one_sub_two_div_add_one_le (hL : DegreeEstimates) (F : Type) [Field F
 theorem quad_height_reduction : QuadHeightReduction := by
   intro hL F _ _ X hX
   have hX1 : X + 1 ≠ 0 := fun h => hX (eq_neg_of_add_eq_zero_left h)
-  have hXAux15 : 1 + X ≠ 0 := by rw [add_comm]; exact hX1
+  have hOneAddXNeZero : 1 + X ≠ 0 := by rw [add_comm]; exact hX1
   have hlt : 7 * Real.log 2 < 5 := by
     have := Real.log_two_lt_d9
     norm_num at this ⊢
     linarith
-  obtain ⟨Y, hYBound7⟩ : ∃ Y : F, Y = -(-(2 * (X + 1)⁻¹) + 1) := ⟨_, rfl⟩
-  have hY : StatementData.ht Y ≤ StatementData.ht X + 3 * Real.log 2 := hYBound7 ▸ ht_one_sub_two_div_add_one_le hL F X
-  have hSectionsMap : energy X = -(Y ^ 2) + 1 := by
-    rw [hYBound7]; simp only [energy]; field_simp; ring
-  have hYAux : Y ^ 2 = -(energy X) + 1 := by rw [hSectionsMap]; ring
-  have hYBound : Y + 1 = 2 * (X + 1)⁻¹ := by rw [hYBound7]; ring
+  obtain ⟨Y, hYDef⟩ : ∃ Y : F, Y = -(-(2 * (X + 1)⁻¹) + 1) := ⟨_, rfl⟩
+  have hY : StatementData.ht Y ≤ StatementData.ht X + 3 * Real.log 2 := hYDef ▸ ht_one_sub_two_div_add_one_le hL F X
+  have hEnergyEq : energy X = -(Y ^ 2) + 1 := by
+    rw [hYDef]; simp only [energy]; field_simp; ring
+  have hYSqEq : Y ^ 2 = -(energy X) + 1 := by rw [hEnergyEq]; ring
+  have hYAddOne : Y + 1 = 2 * (X + 1)⁻¹ := by rw [hYDef]; ring
   have hXY : -(-(2 * (Y + 1)⁻¹) + 1) = X := by
-    rw [hYBound]; field_simp; ring
-  have hSizeBound2 : StatementData.ht X ≤ StatementData.ht Y + 3 * Real.log 2 := hXY ▸ ht_one_sub_two_div_add_one_le hL F Y
+    rw [hYAddOne]; field_simp; ring
+  have hHeightXLe : StatementData.ht X ≤ StatementData.ht Y + 3 * Real.log 2 := hXY ▸ ht_one_sub_two_div_add_one_le hL F Y
   have S := (hL F Y).2.2.2.1
-  have hNeg := (hL F (-(Y ^ 2))).1
-  have hSq2 := (hL F (Y ^ 2)).2.2.2.2
-  have halfSupportIntegral := (hL F (-(energy X))).1
-  have hTransformEq := (hL F (energy X)).2.2.2.2
-  rw [← hSectionsMap] at hNeg
-  rw [← hYAux] at halfSupportIntegral
+  have hNegYSqHeight := (hL F (-(Y ^ 2))).1
+  have hYSqHeight := (hL F (Y ^ 2)).2.2.2.2
+  have hNegEnergyHeight := (hL F (-(energy X))).1
+  have hEnergyHeight := (hL F (energy X)).2.2.2.2
+  rw [← hEnergyEq] at hNegYSqHeight
+  rw [← hYSqEq] at hNegEnergyHeight
   constructor <;> linarith
 
 end ArithmeticCore.F

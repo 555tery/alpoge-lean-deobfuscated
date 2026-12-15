@@ -11,7 +11,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 set_option linter.style.haveILetI false
 
-namespace CyclicIsogenyBounds.E.Torsion4
+namespace CyclicIsogenyBounds.E.PeriodLemmas
 
 open MvPolynomial
 
@@ -52,7 +52,7 @@ theorem exists_root_lift_of_monic {R Ω M : Type*} [CommRing R] [Field Ω] [IsAl
   set qOmega := q.map (algebraMap (integralClosure R Ω) Ω) with hqAux13
   have hSplits : qOmega.Splits := IsAlgClosed.splits qOmega
   obtain ⟨u, hu⟩ := hq
-  have hMon : (Polynomial.C (↑u⁻¹ : integralClosure R Ω) * q).Monic := by
+  have hMonic23 : (Polynomial.C (↑u⁻¹ : integralClosure R Ω) * q).Monic := by
     rw [Polynomial.Monic, Polynomial.leadingCoeff_mul, Polynomial.leadingCoeff_C, ← hu]
     exact u.inv_mul
   have hmem : ∀ r ∈ qOmega.roots, r ∈ integralClosure R Ω := by
@@ -62,7 +62,7 @@ theorem exists_root_lift_of_monic {R Ω M : Type*} [CommRing R] [Field Ω] [IsAl
       have : Polynomial.eval₂ (algebraMap (integralClosure R Ω) Ω) r q = 0 := by
         rw [← Polynomial.eval_map]; exact (Polynomial.mem_roots'.1 hr).2
       rw [this, mul_zero]
-    have hint : IsIntegral (integralClosure R Ω) r := ⟨_, hMon, hr0⟩
+    have hint : IsIntegral (integralClosure R Ω) r := ⟨_, hMonic23, hr0⟩
     exact (mem_integralClosure_iff R Ω).2 (isIntegral_trans (R := R) r hint)
   let rootsLifted : Multiset (integralClosure R Ω) := qOmega.roots.attach.map fun r => ⟨r.1, hmem r.1 r.2⟩
   have hrs : rootsLifted.map (algebraMap (integralClosure R Ω) Ω) = qOmega.roots := by
@@ -81,13 +81,13 @@ theorem exists_root_lift_of_monic {R Ω M : Type*} [CommRing R] [Field Ω] [IsAl
     congr 1
     funext s
     simp
-  have hRealization : (q.map ev).eval t = ev q.leadingCoeff * (rootsLifted.map fun s => t - ev s).prod := by
+  have hEventually25 : (q.map ev).eval t = ev q.leadingCoeff * (rootsLifted.map fun s => t - ev s).prod := by
     conv_lhs => rw [hfac]
     rw [Polynomial.map_mul, Polynomial.map_C, Polynomial.map_multiset_prod, Polynomial.eval_mul,
       Polynomial.eval_C, Polynomial.eval_multiset_prod, Multiset.map_map, Multiset.map_map]
     congr 2
     exact Multiset.map_congr rfl (fun s _ => by simp)
-  rw [hRealization] at ht
+  rw [hEventually25] at ht
   have hNonzero : ev q.leadingCoeff ≠ 0 := by
     rw [← hu]; exact (u.isUnit.map ev).ne_zero
   have hProdZero : (rootsLifted.map fun s => t - ev s).prod = 0 := (mul_eq_zero.1 ht).resolve_left hNonzero
@@ -99,7 +99,7 @@ theorem exists_root_lift_of_monic {R Ω M : Type*} [CommRing R] [Field Ω] [IsAl
   rw [hqAux13, Polynomial.IsRoot, Polynomial.eval_map, Polynomial.eval₂_hom] at h2
   exact Subtype.val_injective (by simpa using h2)
 
-section IsLowerUnitriangular
+section DualityCondition
 variable {n : ℕ} {A : Type*} [CommRing A]
 
 noncomputable def wittVariables (j : Fin n) (g : Fin n → A) (m : MvPolynomial (Fin n) ℤ) : Polynomial A :=
@@ -165,7 +165,7 @@ theorem exponent_le_totalDegree2 (j : Fin n) (m : MvPolynomial (Fin n) ℤ) (d :
   rw [hsum]
   exact Finset.single_le_sum (fun i _ => Nat.zero_le _) (Finset.mem_univ j)
 
-theorem witt_variable_coeff_of_lt (j : Fin n) (g : Fin n → A) (m : MvPolynomial (Fin n) ℤ) :
+theorem coeff_wittVariables_top (j : Fin n) (g : Fin n → A) (m : MvPolynomial (Fin n) ℤ) :
     (wittVariables j g m).coeff m.totalDegree =
       ((m.coeff (Finsupp.single j m.totalDegree) : ℤ) : A) ∧
     ∀ k, m.totalDegree < k → (wittVariables j g m).coeff k = 0 := by
@@ -203,7 +203,7 @@ theorem witt_variable_coeff_of_lt (j : Fin n) (g : Fin n → A) (m : MvPolynomia
     have := exponent_le_totalDegree2 j m d hd
     omega
 
-end IsLowerUnitriangular
+end DualityCondition
 
 section Integral
 
@@ -212,16 +212,16 @@ theorem aeval_congr_vars {B : Type*} [CommRing B] (f g : Fin 10 → B) (p : MvPo
   rw [aeval_eq_eval₂Hom, aeval_eq_eval₂Hom]
   exact eval₂Hom_congr' rfl (fun i hi _ => h i hi) rfl
 
-theorem map_aeval_int {A B : Type*} [CommRing A] [CommRing B] (φ : A →+* B) (g : Fin 10 → A)
+theorem map_aeval12 {A B : Type*} [CommRing A] [CommRing B] (φ : A →+* B) (g : Fin 10 → A)
     (p : MvPolynomial (Fin 10) ℤ) : φ (aeval g p) = aeval (fun i => φ (g i)) p := by
   have key := DFunLike.congr_fun (MvPolynomial.comp_aeval (f := g) φ.toIntAlgHom) p
   rw [AlgHom.comp_apply] at key
   exact key
 
-theorem var_lt_of_ne_lead {j i : Fin 10} {p : MvPolynomial (Fin 10) ℤ} (hWitness : p.vars ⊆ CyclicIsogenyBounds.E.le_ack_five_factorial_add j)
+theorem var_lt_of_ne_lead {j i : Fin 10} {p : MvPolynomial (Fin 10) ℤ} (hWitness : p.vars ⊆ CyclicIsogenyBounds.E.indicesLe j)
     (hi : i ∈ p.vars) (hNonzero : i ≠ j) : i.val < j.val := by
   have h := hWitness hi
-  simp only [CyclicIsogenyBounds.E.le_ack_five_factorial_add, Finset.mem_filter, Finset.mem_univ, true_and] at h
+  simp only [CyclicIsogenyBounds.E.indicesLe, Finset.mem_filter, Finset.mem_univ, true_and] at h
   exact lt_of_le_of_ne (Fin.le_iff_val_le_val.1 h) (fun e => hNonzero (Fin.ext e))
 
 theorem intCast_isUnit_of_rat_algebra {Q A : Type*} [CommRing Q] [Algebra ℚ Q] [CommRing A] [Algebra Q A]
@@ -232,49 +232,49 @@ theorem intCast_isUnit_of_rat_algebra {Q A : Type*} [CommRing Q] [Algebra ℚ Q]
   rw [e]
   exact ((isUnit_iff_ne_zero.2 h).map _).map _
 
-theorem var_le_lead {j i : Fin 10} {p : MvPolynomial (Fin 10) ℤ} (hWitness : p.vars ⊆ CyclicIsogenyBounds.E.le_ack_five_factorial_add j)
+theorem var_le_lead {j i : Fin 10} {p : MvPolynomial (Fin 10) ℤ} (hWitness : p.vars ⊆ CyclicIsogenyBounds.E.indicesLe j)
     (hi : i ∈ p.vars) : i.val ≤ j.val := by
   have h := hWitness hi
-  simp only [CyclicIsogenyBounds.E.le_ack_five_factorial_add, Finset.mem_filter, Finset.mem_univ, true_and] at h
+  simp only [CyclicIsogenyBounds.E.indicesLe, Finset.mem_filter, Finset.mem_univ, true_and] at h
   exact Fin.le_iff_val_le_val.1 h
 
 theorem lineSubstitution_monic_of_units {A : Type*} [CommRing A] [Nontrivial A] (j : Fin 10) (g : Fin 10 → A)
-    (m : MvPolynomial (Fin 10) ℤ) (hunit : ∀ c : ℤ, c ≠ 0 → IsUnit (c : A)) (hL : CyclicIsogenyBounds.E.IsLeadOutput j m) :
+    (m : MvPolynomial (Fin 10) ℤ) (hunit : ∀ c : ℤ, c ≠ 0 → IsUnit (c : A)) (hL : CyclicIsogenyBounds.E.IsLeadingNonconstant j m) :
     (wittVariables j g m).natDegree = m.totalDegree ∧ IsUnit (wittVariables j g m).leadingCoeff := by
   obtain ⟨⟨-, hc⟩, -⟩ := hL
-  obtain ⟨hDAux3, hLeadingCoeff4⟩ := witt_variable_coeff_of_lt j g m
+  obtain ⟨hLead4, hLeadingCoeff4⟩ := coeff_wittVariables_top j g m
   have hu := hunit _ hc
-  have hEstimate20 : (wittVariables j g m).natDegree = m.totalDegree :=
+  have hDegree21 : (wittVariables j g m).natDegree = m.totalDegree :=
     Polynomial.natDegree_eq_of_le_of_coeff_ne_zero
-      (Polynomial.natDegree_le_iff_coeff_eq_zero.2 hLeadingCoeff4) (hDAux3 ▸ hu.ne_zero)
-  refine ⟨hEstimate20, ?_⟩
-  rw [Polynomial.leadingCoeff, hEstimate20, hDAux3]
+      (Polynomial.natDegree_le_iff_coeff_eq_zero.2 hLeadingCoeff4) (hLead4 ▸ hu.ne_zero)
+  refine ⟨hDegree21, ?_⟩
+  rw [Polynomial.leadingCoeff, hDegree21, hLead4]
   exact hu
 
 theorem lineSubstitution_monic_of_leading {A : Type*} [CommRing A] [Nontrivial A] [Algebra ℚ A] (j : Fin 10) (g : Fin 10 → A)
-    (m : MvPolynomial (Fin 10) ℤ) (hL : CyclicIsogenyBounds.E.IsLeadOutput j m) :
+    (m : MvPolynomial (Fin 10) ℤ) (hL : CyclicIsogenyBounds.E.IsLeadingNonconstant j m) :
     (wittVariables j g m).natDegree = m.totalDegree ∧ IsUnit (wittVariables j g m).leadingCoeff := by
   obtain ⟨⟨-, hc⟩, -⟩ := hL
-  obtain ⟨hDAux3, hLeadingCoeff4⟩ := witt_variable_coeff_of_lt j g m
+  obtain ⟨hLead4, hLeadingCoeff4⟩ := coeff_wittVariables_top j g m
   have hu : IsUnit ((m.coeff (Finsupp.single j m.totalDegree) : ℤ) : A) :=
     intCast_isUnit_of_rat_algebra (Q := ℚ) _ hc
-  have hEstimate20 : (wittVariables j g m).natDegree = m.totalDegree :=
+  have hDegree21 : (wittVariables j g m).natDegree = m.totalDegree :=
     Polynomial.natDegree_eq_of_le_of_coeff_ne_zero
-      (Polynomial.natDegree_le_iff_coeff_eq_zero.2 hLeadingCoeff4) (hDAux3 ▸ hu.ne_zero)
-  refine ⟨hEstimate20, ?_⟩
-  rw [Polynomial.leadingCoeff, hEstimate20, hDAux3]
+      (Polynomial.natDegree_le_iff_coeff_eq_zero.2 hLeadingCoeff4) (hLead4 ▸ hu.ne_zero)
+  refine ⟨hDegree21, ?_⟩
+  rw [Polynomial.leadingCoeff, hDegree21, hLead4]
   exact hu
 
 theorem isIntegral_of_unit_leading_root {B A : Type*} [CommRing B] [CommRing A] [Algebra B A] (q : Polynomial B)
     (hq : IsUnit q.leadingCoeff) (x : A) (hx : (q.map (algebraMap B A)).eval x = 0) :
     IsIntegral B x := by
   obtain ⟨u, hu⟩ := hq
-  have hMon : (Polynomial.C (↑u⁻¹ : B) * q).Monic :=
+  have hMonic23 : (Polynomial.C (↑u⁻¹ : B) * q).Monic :=
     Polynomial.monic_C_mul_of_mul_leadingCoeff_eq_one (by rw [← hu]; exact u.inv_mul)
-  exact ⟨_, hMon, by rw [Polynomial.eval₂_mul, Polynomial.eval₂_C, ← Polynomial.eval_map, hx, mul_zero]⟩
+  exact ⟨_, hMonic23, by rw [Polynomial.eval₂_mul, Polynomial.eval₂_C, ← Polynomial.eval_map, hx, mul_zero]⟩
 
 theorem isIntegral_over_baseSubalgebra {ValuedField : Type*} [Field ValuedField] [CharZero ValuedField] (z : ℕ) (η : Fin 10 → ValuedField)
-    (m : Fin 10 → MvPolynomial (Fin 10) ℤ) (hL : ∀ j : Fin 10, z ≤ j.val → CyclicIsogenyBounds.E.IsLeadOutput j (m j))
+    (m : Fin 10 → MvPolynomial (Fin 10) ℤ) (hL : ∀ j : Fin 10, z ≤ j.val → CyclicIsogenyBounds.E.IsLeadingNonconstant j (m j))
     (h0 : ∀ j : Fin 10, z ≤ j.val → aeval η (m j) = 0) :
     ∀ i, IsIntegral (CyclicIsogenyBounds.E.baseSubalgebra z η) (η i) := by
   classical
@@ -295,7 +295,7 @@ theorem isIntegral_over_baseSubalgebra {ValuedField : Type*} [Field ValuedField]
         ⟨η i', (mem_integralClosure_iff _ ValuedField).2 (ih i' h')⟩ else 0
       have hLi := hL i (by omega)
       obtain ⟨-, hlc⟩ := lineSubstitution_monic_of_leading i g (m i) hLi
-      have hRoot5 : ((wittVariables i g (m i)).map (algebraMap A ValuedField)).eval (η i) = 0 := by
+      have hEvalZero36 : ((wittVariables i g (m i)).map (algebraMap A ValuedField)).eval (η i) = 0 := by
         rw [eval_map_lineSubstitution, ← h0 i (by omega)]
         apply aeval_congr_vars
         intro i' hi'
@@ -303,7 +303,7 @@ theorem isIntegral_over_baseSubalgebra {ValuedField : Type*} [Field ValuedField]
         · simp [e]
         · have hlt : i'.val < k := h ▸ var_lt_of_ne_lead hLi.1.1 hi' e
           simp [e, g, hlt]
-      exact isIntegral_trans (R := CyclicIsogenyBounds.E.baseSubalgebra z η) _ (isIntegral_of_unit_leading_root _ hlc _ hRoot5)
+      exact isIntegral_trans (R := CyclicIsogenyBounds.E.baseSubalgebra z η) _ (isIntegral_of_unit_leading_root _ hlc _ hEvalZero36)
 
 end Integral
 
@@ -313,7 +313,7 @@ open IntermediateField in
 theorem finrank_baseField_le {ValuedField : Type*} [Field ValuedField] [CharZero ValuedField] (z δ : ℕ) (hδ : 1 ≤ δ)
     (η : Fin 10 → ValuedField) (m : Fin 10 → MvPolynomial (Fin 10) ℤ)
     (htop : IntermediateField.adjoin ℚ (Set.range η) = ⊤)
-    (hL : ∀ j : Fin 10, z ≤ j.val → CyclicIsogenyBounds.E.IsLeadOutput j (m j))
+    (hL : ∀ j : Fin 10, z ≤ j.val → CyclicIsogenyBounds.E.IsLeadingNonconstant j (m j))
     (hD : ∀ j : Fin 10, z ≤ j.val → (m j).totalDegree ≤ δ)
     (h0 : ∀ j : Fin 10, z ≤ j.val → aeval η (m j) = 0) :
     FiniteDimensional (CyclicIsogenyBounds.E.baseField5 z η) ValuedField ∧ Module.finrank (CyclicIsogenyBounds.E.baseField5 z η) ValuedField ≤ δ ^ 10 := by
@@ -341,17 +341,17 @@ theorem finrank_baseField_le {ValuedField : Type*} [Field ValuedField] [CharZero
         have hm : η i ∈ F k := subset_adjoin ℚ _ ⟨i, hik, rfl⟩
         exact (adjoin (F k) {η j}).algebraMap_mem (⟨η i, hm⟩ : F k)
     let g : Fin 10 → F k := fun i => if h : i.val < k then ⟨η i, subset_adjoin ℚ _ ⟨i, h, rfl⟩⟩ else 0
-    have hIterAux4 := hL j hSizeBound18
-    obtain ⟨hEstimate20, hlc⟩ := lineSubstitution_monic_of_leading j g (m j) hIterAux4
-    have hRoot5 : ((wittVariables j g (m j)).map (algebraMap (F k) ValuedField)).eval (η j) = 0 := by
+    have hMonic34 := hL j hSizeBound18
+    obtain ⟨hDegree21, hlc⟩ := lineSubstitution_monic_of_leading j g (m j) hMonic34
+    have hEvalZero36 : ((wittVariables j g (m j)).map (algebraMap (F k) ValuedField)).eval (η j) = 0 := by
       rw [eval_map_lineSubstitution, ← h0 j hSizeBound18]
       apply aeval_congr_vars
       intro i' hi'
       by_cases e : i' = j
       · simp [e]
-      · have hlt : i'.val < k := var_lt_of_ne_lead hIterAux4.1.1 hi' e
+      · have hlt : i'.val < k := var_lt_of_ne_lead hMonic34.1.1 hi' e
         simp [e, g, hlt]
-    have hint : IsIntegral (F k) (η j) := isIntegral_of_unit_leading_root _ hlc _ hRoot5
+    have hint : IsIntegral (F k) (η j) := isIntegral_of_unit_leading_root _ hlc _ hEvalZero36
     have hpne : wittVariables j g (m j) ≠ 0 := fun h => by
       rw [h, Polynomial.leadingCoeff_zero] at hlc; exact not_isUnit_zero hlc
     have hfr : relfinrank (F k) (F (k + 1)) = (minpoly (F k) (η j)).natDegree := by
@@ -359,9 +359,9 @@ theorem finrank_baseField_le {ValuedField : Type*} [Field ValuedField] [CharZero
     rw [hfr]
     refine ⟨minpoly.natDegree_pos hint, ?_⟩
     have hDegLe := minpoly.degree_le_of_ne_zero (F k) (η j) hpne (by
-      rw [Polynomial.aeval_def, ← Polynomial.eval_map]; exact hRoot5)
+      rw [Polynomial.aeval_def, ← Polynomial.eval_map]; exact hEvalZero36)
     have := Polynomial.natDegree_le_natDegree hDegLe
-    rw [hEstimate20] at this
+    rw [hDegree21] at this
     exact this.trans (hD j hSizeBound18)
   have hind : ∀ k, z ≤ k → k ≤ 10 →
       0 < relfinrank (F z) (F k) ∧ relfinrank (F z) (F k) ≤ δ ^ (k - z) := by
@@ -376,8 +376,8 @@ theorem finrank_baseField_le {ValuedField : Type*} [Field ValuedField] [CharZero
       refine ⟨Nat.mul_pos h1 h3, ?_⟩
       rw [show k + 1 - z = (k - z) + 1 by omega, pow_succ]
       exact Nat.mul_le_mul h2 h4
-  by_cases hZEq4 : z ≤ 10
-  · obtain ⟨h1, h2⟩ := hind 10 hZEq4 le_rfl
+  by_cases hZLe8 : z ≤ 10
+  · obtain ⟨h1, h2⟩ := hind 10 hZLe8 le_rfl
     have hFTop : F 10 = ⊤ := by
       rw [← htop]
       show adjoin ℚ _ = adjoin ℚ _
@@ -405,15 +405,15 @@ section Construction
 theorem exists_integral_lift_of_roots {R Ω M : Type*} [CommRing R] [Field Ω] [IsAlgClosed Ω] [Algebra R Ω] [Field M]
     (ev : integralClosure R Ω →+* M)
     (hunit : ∀ c : ℤ, c ≠ 0 → IsUnit ((c : integralClosure R Ω)))
-    (z : ℕ) (base : Fin 10 → integralClosure R Ω) (z0_2 : Fin 10 → M)
-    (hbase : ∀ i : Fin 10, i.val < z → ev (base i) = z0_2 i)
-    (m : Fin 10 → MvPolynomial (Fin 10) ℤ) (hL : ∀ j : Fin 10, z ≤ j.val → CyclicIsogenyBounds.E.IsLeadOutput j (m j))
-    (hZeroTerm : ∀ j : Fin 10, z ≤ j.val → aeval z0_2 (m j) = 0) :
+    (z : ℕ) (base : Fin 10 → integralClosure R Ω) (target6 : Fin 10 → M)
+    (hbase : ∀ i : Fin 10, i.val < z → ev (base i) = target6 i)
+    (m : Fin 10 → MvPolynomial (Fin 10) ℤ) (hL : ∀ j : Fin 10, z ≤ j.val → CyclicIsogenyBounds.E.IsLeadingNonconstant j (m j))
+    (hVanish36 : ∀ j : Fin 10, z ≤ j.val → aeval target6 (m j) = 0) :
     ∃ η : Fin 10 → integralClosure R Ω, (∀ i : Fin 10, i.val < z → η i = base i) ∧
-      (∀ i, ev (η i) = z0_2 i) ∧ (∀ j : Fin 10, z ≤ j.val → aeval η (m j) = 0) := by
+      (∀ i, ev (η i) = target6 i) ∧ (∀ j : Fin 10, z ≤ j.val → aeval η (m j) = 0) := by
   classical
   suffices H : ∀ k, k ≤ 10 → ∃ η : Fin 10 → integralClosure R Ω,
-      (∀ i : Fin 10, i.val < z → η i = base i) ∧ (∀ i : Fin 10, i.val < k → ev (η i) = z0_2 i) ∧
+      (∀ i : Fin 10, i.val < z → η i = base i) ∧ (∀ i : Fin 10, i.val < k → ev (η i) = target6 i) ∧
       (∀ j : Fin 10, z ≤ j.val → j.val < k → aeval η (m j) = 0) by
     obtain ⟨η, h1, h2, h3⟩ := H 10 le_rfl
     exact ⟨η, h1, fun i => h2 i i.isLt, fun j hj => h3 j hj j.isLt⟩
@@ -427,28 +427,28 @@ theorem exists_integral_lift_of_roots {R Ω M : Type*} [CommRing R] [Field Ω] [
     intro hk
     obtain ⟨η, h1, h2, h3⟩ := ih (by omega)
     let j : Fin 10 := ⟨k, by omega⟩
-    by_cases hkz : k < z
+    by_cases hKLt2 : k < z
     · refine ⟨η, h1, fun i hi => ?_, fun j' hz hj' => h3 j' hz (by omega)⟩
       rcases Nat.lt_succ_iff_lt_or_eq.1 hi with h | h
       · exact h2 i h
       · rw [h1 i (by omega)]; exact hbase i (by omega)
     · have hSizeBound18 : z ≤ k := by omega
-      have hIterAux4 := hL j hSizeBound18
-      obtain ⟨-, hlc⟩ := lineSubstitution_monic_of_units  j η (m j) hunit hIterAux4
-      have ht : ((wittVariables j η (m j)).map ev).eval (z0_2 j) = 0 := by
-        rw [eval_map_lineSubstitution, ← hZeroTerm    j hSizeBound18]
+      have hMonic34 := hL j hSizeBound18
+      obtain ⟨-, hlc⟩ := lineSubstitution_monic_of_units  j η (m j) hunit hMonic34
+      have ht : ((wittVariables j η (m j)).map ev).eval (target6 j) = 0 := by
+        rw [eval_map_lineSubstitution, ← hVanish36    j hSizeBound18]
         apply aeval_congr_vars
         intro i hi
         by_cases e : i = j
         · simp [e]
-        · have hlt : i.val < k    := var_lt_of_ne_lead hIterAux4.1.1 hi e
+        · have hlt : i.val < k    := var_lt_of_ne_lead hMonic34.1.1 hi e
           simp [e, h2 i hlt]
-      obtain ⟨r, hr, hRealization⟩ := exists_root_lift_of_monic ev _ hlc _ ht
+      obtain ⟨r, hr, hEventually25⟩ := exists_root_lift_of_monic ev _ hlc _ ht
       refine ⟨Function.update     η j r, fun i hi => ?_, fun i hi => ?_, fun j' hz hj' => ?_⟩
-      · have hNonzero : i ≠ j := fun e => hkz (by rw [e] at hi; exact hi)
+      · have hNonzero : i ≠ j := fun e => hKLt2 (by rw [e] at hi; exact hi)
         rw [Function.update_of_ne hNonzero]; exact h1 i hi
       · by_cases e : i = j
-        · rw [e, Function.update_self]; exact hRealization
+        · rw [e, Function.update_self]; exact hEventually25
         · rw [Function.update_of_ne e]
           have : i.val ≠ k :=     fun h => e (Fin.ext h)
           exact h2 i (by omega)
@@ -498,21 +498,21 @@ theorem generic_model_exists : CyclicIsogenyBounds.E.GenericModelExists := by
     exact (algebraMap (FractionRing polyRing) Ω).injective.comp (IsFractionRing.injective polyRing (FractionRing polyRing))
   have hinj : Function.Injective (algebraMap polyRing S) := fun a b h => hInjAlg (congrArg Subtype.val h)
   let evalHom : polyRing →+* closureF := (MvPolynomial.aeval (fun i : σ => algebraMap F closureF (ξ i.1))).toRingHom
-  obtain ⟨ev, hRealization⟩ := exists_hom_extension_of_integral hinj evalHom
+  obtain ⟨ev, hEventually25⟩ := exists_hom_extension_of_integral hinj evalHom
   let base : Fin 10 → S := fun i => if h : i.val < z then algebraMap polyRing S (X ⟨i, h⟩) else 0
   have hunit : ∀ c : ℤ, c ≠ 0 → IsUnit (c : S) := fun c hc => by
     have := (intCast_isUnit_of_rat_algebra (Q := ℚ) (A := polyRing) c hc).map (algebraMap polyRing S)
     rwa [map_intCast] at this
   have hbase : ∀ i : Fin 10, i.val < z → ev (base i) = algebraMap F closureF (ξ i) := by
     intro i hi
-    simp only [base, dif_pos hi, hRealization, evalHom, AlgHom.toRingHom_eq_coe, RingHom.coe_coe]
+    simp only [base, dif_pos hi, hEventually25, evalHom, AlgHom.toRingHom_eq_coe, RingHom.coe_coe]
     exact MvPolynomial.aeval_X (R := ℚ) _ _
-  have hZeroTerm : ∀ j : Fin 10, z ≤ j.val → aeval (fun i => algebraMap F closureF (ξ i)) (m j) = 0 := by
+  have hVanish36 : ∀ j : Fin 10, z ≤ j.val → aeval (fun i => algebraMap F closureF (ξ i)) (m j) = 0 := by
     intro j hj
-    have h := map_aeval_int (algebraMap F closureF) ξ (m j)
+    have h := map_aeval12 (algebraMap F closureF) ξ (m j)
     rw [(hm0 j hj).1, map_zero] at h
     exact h.symm
-  obtain ⟨η, hEtaIntegral, hEtaEval, hEtaRel⟩ := exists_integral_lift_of_roots ev hunit z base _ hbase m (fun j hj => (hDegCond j hj).1) hZeroTerm
+  obtain ⟨η, hEtaIntegral, hEtaEval, hEtaRel⟩ := exists_integral_lift_of_roots ev hunit z base _ hbase m (fun j hj => (hDegCond j hj).1) hVanish36
   let etaOmega : Fin 10 → Ω := fun i => (η i : Ω)
   let E := IntermediateField.adjoin ℚ (Set.range etaOmega)
   haveI : CharZero E := charZero_of_injective_algebraMap (algebraMap ℚ E).injective
@@ -521,8 +521,8 @@ theorem generic_model_exists : CyclicIsogenyBounds.E.GenericModelExists := by
   have hm' : ∀ j : Fin 10, z ≤ j.val → aeval η' (m j) = 0 := by
     intro j hj
     apply (algebraMap E Ω).injective
-    rw [map_aeval_int, map_zero]
-    have h2 := map_aeval_int (algebraMap S Ω) η (m j)
+    rw [map_aeval12, map_zero]
+    have h2 := map_aeval12 (algebraMap S Ω) η (m j)
     rw [hEtaRel j hj, map_zero] at h2
     exact h2.symm
   have htop : IntermediateField.adjoin ℚ (Set.range η') = ⊤ := adjoin_range_subtype_eq_top etaOmega
@@ -571,21 +571,21 @@ variable {ValuedField : Type*} [Field ValuedField] [CharZero ValuedField]
 
 omit [CharZero ValuedField] in
 theorem aeval_inverseShear (η : Fin 10 → ValuedField) (j : Fin 10) (c : Fin 10 → ℕ) (i : Fin 10) :
-    aeval η (CyclicIsogenyBounds.E.inverseShearMatrix2 j c i) = if i < j then η i - (c i : ValuedField) * η j else η i := by
-  unfold CyclicIsogenyBounds.E.inverseShearMatrix2
+    aeval η (CyclicIsogenyBounds.E.shearInverse2 j c i) = if i < j then η i - (c i : ValuedField) * η j else η i := by
+  unfold CyclicIsogenyBounds.E.shearInverse2
   split_ifs <;> simp
 
 omit [CharZero ValuedField] in
 theorem aeval_shear_inverseShear (η : Fin 10 → ValuedField) (j : Fin 10) (c : Fin 10 → ℕ) (i : Fin 10) :
-    aeval (fun k => aeval η (CyclicIsogenyBounds.E.inverseShearMatrix2 j c k)) (CyclicIsogenyBounds.E.shearMatrix j c i) = η i := by
-  unfold CyclicIsogenyBounds.E.shearMatrix
+    aeval (fun k => aeval η (CyclicIsogenyBounds.E.shearInverse2 j c k)) (CyclicIsogenyBounds.E.shearMap j c i) = η i := by
+  unfold CyclicIsogenyBounds.E.shearMap
   split_ifs with h
   · simp only [map_add, map_mul, aeval_X, aeval_C, aeval_inverseShear, if_pos h, lt_irrefl, if_false]
     simp
   · simp [aeval_inverseShear, h]
 
 theorem baseSubalgebra_inverseShear_eq (z : ℕ) (η : Fin 10 → ValuedField) (j : Fin 10) (c : Fin 10 → ℕ) (hj : j.val < z) :
-    CyclicIsogenyBounds.E.baseSubalgebra z (fun i => aeval η (CyclicIsogenyBounds.E.inverseShearMatrix2 j c i)) = CyclicIsogenyBounds.E.baseSubalgebra z η := by
+    CyclicIsogenyBounds.E.baseSubalgebra z (fun i => aeval η (CyclicIsogenyBounds.E.shearInverse2 j c i)) = CyclicIsogenyBounds.E.baseSubalgebra z η := by
   have hjm : η j ∈ CyclicIsogenyBounds.E.baseSubalgebra z η := Algebra.subset_adjoin ⟨j, hj, rfl⟩
   apply le_antisymm
   · rw [CyclicIsogenyBounds.E.baseSubalgebra, Algebra.adjoin_le_iff]
@@ -597,7 +597,7 @@ theorem baseSubalgebra_inverseShear_eq (z : ℕ) (η : Fin 10 → ValuedField) (
     · exact hMapAux4
   · rw [CyclicIsogenyBounds.E.baseSubalgebra, Algebra.adjoin_le_iff]
     rintro _ ⟨i, hi, rfl⟩
-    set η' := fun i => aeval η (CyclicIsogenyBounds.E.inverseShearMatrix2 j c i)
+    set η' := fun i => aeval η (CyclicIsogenyBounds.E.shearInverse2 j c i)
     have h' : ∀ k : Fin 10, k.val < z → η' k ∈ CyclicIsogenyBounds.E.baseSubalgebra z η' := fun k hk =>
       Algebra.subset_adjoin ⟨k, hk, rfl⟩
     have e : η i = if i < j then η' i + (c i : ValuedField) * η' j else η' i := by
@@ -610,7 +610,7 @@ theorem baseSubalgebra_inverseShear_eq (z : ℕ) (η : Fin 10 → ValuedField) (
     · exact h' i hi
 
 theorem baseField_inverseShear_eq (z : ℕ) (η : Fin 10 → ValuedField) (j : Fin 10) (c : Fin 10 → ℕ) (hj : j.val < z) :
-    CyclicIsogenyBounds.E.baseField5 z (fun i => aeval η (CyclicIsogenyBounds.E.inverseShearMatrix2 j c i)) = CyclicIsogenyBounds.E.baseField5 z η := by
+    CyclicIsogenyBounds.E.baseField5 z (fun i => aeval η (CyclicIsogenyBounds.E.shearInverse2 j c i)) = CyclicIsogenyBounds.E.baseField5 z η := by
   have hjm : η j ∈ CyclicIsogenyBounds.E.baseField5 z η := IntermediateField.subset_adjoin ℚ _ ⟨j, hj, rfl⟩
   apply le_antisymm
   · rw [CyclicIsogenyBounds.E.baseField5, IntermediateField.adjoin_le_iff]
@@ -622,7 +622,7 @@ theorem baseField_inverseShear_eq (z : ℕ) (η : Fin 10 → ValuedField) (j : F
     · exact hMapAux4
   · rw [CyclicIsogenyBounds.E.baseField5, IntermediateField.adjoin_le_iff]
     rintro _ ⟨i, hi, rfl⟩
-    set η' := fun i => aeval η (CyclicIsogenyBounds.E.inverseShearMatrix2 j c i)
+    set η' := fun i => aeval η (CyclicIsogenyBounds.E.shearInverse2 j c i)
     have h' : ∀ k : Fin 10, k.val < z → η' k ∈ CyclicIsogenyBounds.E.baseField5 z η' := fun k hk =>
       IntermediateField.subset_adjoin ℚ _ ⟨k, hk, rfl⟩
     have e : η i = if i < j then η' i + (c i : ValuedField) * η' j else η' i := by
@@ -639,7 +639,7 @@ noncomputable def rationalInverseShear (j : Fin 10) (c : Fin 10 → ℕ) : Fin 1
 
 theorem aeval_rationalInverseShear {F : Type*} [Field F] [CharZero F] (ξ : Fin 10 → F) (j : Fin 10)
     (c : Fin 10 → ℕ) (i : Fin 10) :
-    aeval ξ (rationalInverseShear j c i) = aeval ξ (CyclicIsogenyBounds.E.inverseShearMatrix2 j c i) := by
+    aeval ξ (rationalInverseShear j c i) = aeval ξ (CyclicIsogenyBounds.E.shearInverse2 j c i) := by
   rw [aeval_inverseShear]
   unfold rationalInverseShear
   split_ifs <;> simp
@@ -650,13 +650,13 @@ section GenericModelShearTransfer
 
 theorem generic_model_shear_transfer (F : Type) [Field F] [CharZero F] (ValuedField : Type) [Field ValuedField] [CharZero ValuedField] (z δ : ℕ)
     (ξ : Fin 10 → F) (m : Fin 10 → MvPolynomial (Fin 10) ℤ) (η : Fin 10 → ValuedField)
-    (j : Fin 10) (c : Fin 10 → ℕ) (hj : j.val < z) (hG : CyclicIsogenyBounds.E.universalWittCertificateTransfer z δ ξ m η) :
-    CyclicIsogenyBounds.E.universalWittCertificateTransfer z δ (fun i => aeval ξ (CyclicIsogenyBounds.E.inverseShearMatrix2 j c i)) (fun i => bind₁ (CyclicIsogenyBounds.E.shearMatrix j c) (m i))
-      (fun i => aeval η (CyclicIsogenyBounds.E.inverseShearMatrix2 j c i)) := by
+    (j : Fin 10) (c : Fin 10 → ℕ) (hj : j.val < z) (hG : CyclicIsogenyBounds.E.IsGenericModel z δ ξ m η) :
+    CyclicIsogenyBounds.E.IsGenericModel z δ (fun i => aeval ξ (CyclicIsogenyBounds.E.shearInverse2 j c i)) (fun i => bind₁ (CyclicIsogenyBounds.E.shearMap j c) (m i))
+      (fun i => aeval η (CyclicIsogenyBounds.E.shearInverse2 j c i)) := by
   classical
   obtain ⟨htop, hind, hint, hm, hfin, hrank, hspec⟩ := hG
-  set η' : Fin 10 → ValuedField := fun i => aeval η (CyclicIsogenyBounds.E.inverseShearMatrix2 j c i) with hHalf
-  have hEvalEta : ∀ i, aeval (fun k => η' k) (CyclicIsogenyBounds.E.shearMatrix j c i) = η i :=
+  set η' : Fin 10 → ValuedField := fun i => aeval η (CyclicIsogenyBounds.E.shearInverse2 j c i) with hHalf
+  have hEvalEta : ∀ i, aeval (fun k => η' k) (CyclicIsogenyBounds.E.shearMap j c i) = η i :=
     aeval_shear_inverseShear η j c
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   ·
@@ -665,7 +665,7 @@ theorem generic_model_shear_transfer (F : Type) [Field F] [CharZero F] (ValuedFi
     rw [← hEvalEta i]
     have hmem : ∀ k, η' k ∈ IntermediateField.adjoin ℚ (Set.range η') := fun k =>
       IntermediateField.subset_adjoin ℚ _ ⟨k, rfl⟩
-    unfold CyclicIsogenyBounds.E.shearMatrix
+    unfold CyclicIsogenyBounds.E.shearMap
     split_ifs
     · simp only [map_add, map_mul, aeval_X, aeval_C]
       exact add_mem (hmem i) (mul_mem (by simp) (hmem j))
@@ -707,7 +707,7 @@ theorem generic_model_shear_transfer (F : Type) [Field F] [CharZero F] (ValuedFi
   ·
     intro i hi
     rw [aeval_bind₁]
-    have : (fun k => aeval η' (CyclicIsogenyBounds.E.shearMatrix j c k)) = η := funext hEvalEta
+    have : (fun k => aeval η' (CyclicIsogenyBounds.E.shearMap j c k)) = η := funext hEvalEta
     rw [this]; exact hm i hi
   · rw [baseField_inverseShear_eq z η j c hj]; exact hfin
   · rw [baseField_inverseShear_eq z η j c hj]; exact hrank
@@ -715,21 +715,21 @@ theorem generic_model_shear_transfer (F : Type) [Field F] [CharZero F] (ValuedFi
     have e1 : aeval η' G = aeval η (bind₁ (rationalInverseShear j c) G) := by
       rw [aeval_bind₁]
       exact congrArg (fun f => aeval f G) (funext fun i => (aeval_rationalInverseShear η j c i).symm)
-    have e2 : aeval (fun i => aeval ξ (CyclicIsogenyBounds.E.inverseShearMatrix2 j c i)) G = aeval ξ (bind₁ (rationalInverseShear j c) G) := by
+    have e2 : aeval (fun i => aeval ξ (CyclicIsogenyBounds.E.shearInverse2 j c i)) G = aeval ξ (bind₁ (rationalInverseShear j c) G) := by
       rw [aeval_bind₁]
       exact congrArg (fun f => aeval f G) (funext fun i => (aeval_rationalInverseShear ξ j c i).symm)
     rw [e2]; rw [e1] at hGMem; exact hspec _ hGMem
 
 end GenericModelShearTransfer
 
-end CyclicIsogenyBounds.E.Torsion4
+end CyclicIsogenyBounds.E.PeriodLemmas
 
 namespace CyclicIsogenyBounds.E
 
-theorem generic_model_exists_holds : CyclicIsogenyBounds.E.GenericModelExists := CyclicIsogenyBounds.E.Torsion4.generic_model_exists
+theorem generic_model_exists_holds : CyclicIsogenyBounds.E.GenericModelExists := CyclicIsogenyBounds.E.PeriodLemmas.generic_model_exists
 
 theorem generic_shear_transfer_holds : CyclicIsogenyBounds.E.GenericModelShearTransfer := by
   intro F _ _ ValuedField _ _ z δ ξ m η j c hj hG
-  exact CyclicIsogenyBounds.E.Torsion4.generic_model_shear_transfer F ValuedField z δ ξ m η j c hj hG
+  exact CyclicIsogenyBounds.E.PeriodLemmas.generic_model_shear_transfer F ValuedField z δ ξ m η j c hj hG
 
 end CyclicIsogenyBounds.E

@@ -13,10 +13,12 @@ public import P.Arithmetic.L.LocalHeightAndProductFormulaStatements
 
 noncomputable section
 namespace ArithmeticResults.Curves2
-open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData ArithmeticResults.RelativeHeightBounds Finset
+open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData
+    ArithmeticResults.RelativeHeightBounds Finset
 
 open Classical in
-def OrderedDerivativeFamilies : Prop := EvaluationRatioDerivativeProperties → ∀ (k K : Type) [Field k] [CharZero k] [Field K] [Algebra k K],
+def OrderedDerivativeFamilies : Prop := EvaluationRatioDerivativeProperties → ∀ (k K : Type) [Field k]
+    [CharZero k] [Field K] [Algebra k K],
   IsCurveFunctionField k K → ∀ 𝓑 : IntegralBasisData k K, 𝓑.Smooth2 → ∀ (M : Type) [Fintype M] [DecidableEq M]
     (P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ M)) (j : 𝓑.Index2 ↪ M) (o : M) (a₀ a₁ : 𝓑.Index2), o ∉ Set.range j → a₀ ≠ a₁ →
     ∀ (exceptionalSets : M → Finset P.L) (candidates auxSet : Finset K),
@@ -48,11 +50,13 @@ def EvaluationRatioSeparationData : Prop := ∀ (F K : Type) [Field F] [NumberFi
         CompatibleSpecialization P z (Sum.elim q x) → (∀ u ∈ 𝒰, z.val u ≠ 0) →
           (Matrix.of fun b c => residueValue (x (j c)) (𝓑.s b)).det ≠ 0 ∧ (∀ a, z.val (normalizedEvaluation P j a o) ≠ 0) ∧
           ∀ i ∉ insert o (Set.range j), z.val (normalizedEvaluation P j a₀ i) ≠ 0 ∧ z.val (normalizedFactor2 P j o a₀ a₁ i) ≠ 0 ∧
-            ∀ i' ∉ insert o (Set.range j), i ≠ i' → z.val (ratio_const_of_sq_eq P j o a₀ a₁ i) ≠ z.val (ratio_const_of_sq_eq P j o a₀ a₁ i')
+            ∀ i' ∉ insert o (Set.range j), i ≠ i' → z.val (ratio_const_of_sq_eq P j o a₀ a₁ i) ≠
+                z.val (ratio_const_of_sq_eq P j o a₀ a₁ i')
 
 def LocalInverseEvaluationBounds : Prop := ∀ (F K : Type) [Field F] [NumberField F] [Field K] [Algebra F K] (𝓑 : IntegralBasisData F K)
   (P₀ : F[X][X]) (y : K) (g k : ℕ) (H₀ H : ℝ) (q : 𝓑.Index2 → points2 F K) (M : Type) [Fintype M] [DecidableEq M]
-  (P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ M)) (j : 𝓑.Index2 ↪ M), BoundedSmoothModel 𝓑 P₀ y g H₀ → H₀ ≤ H → (∀ b, IsGoodPoint 𝓑 y H (q b)) →
+  (P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ M)) (j : 𝓑.Index2 ↪ M), BoundedSmoothModel 𝓑 P₀ y g H₀ → H₀ ≤ H →
+      (∀ b, IsGoodPoint 𝓑 y H (q b)) →
     IsAdmissiblePointFamily 𝓑 q → Fintype.card M ≤ g →
     ∃ (n : ℕ) (Φ : Fin n → K) (𝒰 : Finset P.L) (S : Finset F) (Ξ : M → Finset P.L) (c : 𝓑.Index2 → F)
       (h : M → P.L) (m : 𝓑.Index2 → ℕ) (e : 𝓑.Index2 → 𝓑.Index2 → ℕ) (r N : ℕ) (B : Set (points2 F K)),
@@ -89,19 +93,31 @@ def PointHeightFromLocalSmallness : Prop := ∀ (F K : Type) [Field F] [NumberFi
         Small2 (fun _ : Unit => D) z S (fun _ => candidates.map ⟨ι, ι.injective⟩) E →
           ht (residueValue O 𝓑.t) + ht (residueValue O y) ≤ G g * (1 + H₀ + E)
 
-def EvaluationRatioSeparationReduction : Prop := GrowthClosureProperties → PolynomialBoundProperties → PlaceResidueProperties → IndependentEvaluationDetNonzero → EvaluationRatioDerivativeProperties →
+def EvaluationRatioSeparationReduction : Prop := GrowthClosureProperties → PolynomialBoundProperties →
+    PlaceResidueProperties → IndependentEvaluationDetNonzero → EvaluationRatioDerivativeProperties →
   ∀ G G', Lift G G' → FunctionArithmeticAndValueBounds G → EvaluationRatioSeparationData G'
 
-def LocalInverseEvaluationReduction : Prop := AbsoluteValueRestrictionExistence → ArithmeticCore.ReciprocalDifferenceHeights.Frame.Local2.InverseNatFiniteLogSum → GrowthClosureProperties → IndependentCurveCopiesExistence → CompatibleSpecializationExistence →
-  TaylorHomAndHankelProperties → DifferentialBasisProperties → IndependentEvaluationDetNonzero → SumIntDetClosure → PolynomialRestrictionExtension → ∀ G G', Lift G G' → FunctionArithmeticAndValueBounds G →
-    LocalAuxiliaryFunctionBounds G → SpecializedFormsCommonZero G → SpecializedFormCoefficientHeight G → SubstitutedFormRestrictions G → WeightedCoordinatePowerBound G → LocalInverseEvaluationBounds G'
+def LocalInverseEvaluationReduction : Prop := AbsoluteValueRestrictionExistence →
+    ArithmeticCore.ReciprocalDifferenceHeights.Frame.Local2.InverseNatFiniteLogSum → GrowthClosureProperties →
+    IndependentCurveCopiesExistence → CompatibleSpecializationExistence →
+  TaylorHomAndHankelProperties → DifferentialBasisProperties → IndependentEvaluationDetNonzero → SumIntDetClosure →
+      PolynomialRestrictionExtension → ∀ G G', Lift G G' → FunctionArithmeticAndValueBounds G →
+    LocalAuxiliaryFunctionBounds G → SpecializedFormsCommonZero G → SpecializedFormCoefficientHeight G →
+        SubstitutedFormRestrictions G → WeightedCoordinatePowerBound G → LocalInverseEvaluationBounds G'
 
-def PointHeightSmallnessReduction : Prop := GrowthClosureProperties → PlaceResidueProperties → DifferentialBasisProperties → ∀ G G', Lift G G' → FunctionArithmeticAndValueBounds G → LocalAuxiliaryFunctionBounds G →
+def PointHeightSmallnessReduction : Prop := GrowthClosureProperties → PlaceResidueProperties →
+    DifferentialBasisProperties → ∀ G G', Lift G G' → FunctionArithmeticAndValueBounds G →
+    LocalAuxiliaryFunctionBounds G →
   PointHeightFromLocalSmallness G'
 
 def LocalHeightBoundsAssembly : Prop := ArithmeticCore.ReciprocalDifferenceHeights.Frame.Local2.LogProductFormula2 →
-  ArithmeticCore.ReciprocalDifferenceHeights.Frame.Local2.InverseNatFiniteLogSum → ArithmeticCore.forAllCurveFunctionFields.heightsBoundedBy.WeightedMixedDifferenceBound → ArithmeticCore.forAllCurveFunctionFields.heightsBoundedBy.WeightedPositiveDifferenceBound →
-  ArithmeticCore.forAllCurveFunctionFields.heightsBoundedBy.WeightedZeroSumLowerBound → ArithmeticCore.forAllCurveFunctionFields.heightsBoundedBy.NonarchimedeanDeterminantBound → ArithmeticCore.forAllCurveFunctionFields.heightsBoundedBy.LocalLogDerivativeBounds → OrderedDerivativeFamilies → AbsoluteValueRestrictionExistence → EvaluationRatioSeparationReduction → LocalInverseEvaluationReduction →
+  ArithmeticCore.ReciprocalDifferenceHeights.Frame.Local2.InverseNatFiniteLogSum →
+      ArithmeticCore.forAllCurveFunctionFields.heightsBoundedBy.WeightedMixedDifferenceBound →
+      ArithmeticCore.forAllCurveFunctionFields.heightsBoundedBy.WeightedPositiveDifferenceBound →
+  ArithmeticCore.forAllCurveFunctionFields.heightsBoundedBy.WeightedZeroSumLowerBound →
+      ArithmeticCore.forAllCurveFunctionFields.heightsBoundedBy.NonarchimedeanDeterminantBound →
+      ArithmeticCore.forAllCurveFunctionFields.heightsBoundedBy.LocalLogDerivativeBounds → OrderedDerivativeFamilies →
+      AbsoluteValueRestrictionExistence → EvaluationRatioSeparationReduction → LocalInverseEvaluationReduction →
     PointHeightSmallnessReduction → IndependentEvaluationAssembly
 
 end ArithmeticResults.Curves2

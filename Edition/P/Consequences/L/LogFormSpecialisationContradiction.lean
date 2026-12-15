@@ -56,23 +56,23 @@ theorem gamma_mem_coordField (y : Fin (r + 1) → C) (γ : Fin N → C) (j : Fin
   IntermediateField.subset_adjoin _ _ ⟨Sum.inr j, rfl⟩
 
 open Classical in
-def coord2 (y : Fin (r + 1) → C) (γ : Fin N → C) (jacobian_eq_prod_mul_log_jacobian : Fin (N + 1) × Fin (r + 1)) : C :=
-  (Fin.cons 1 γ : Fin (N + 1) → C) jacobian_eq_prod_mul_log_jacobian.1 * if y jacobian_eq_prod_mul_log_jacobian.2 = 0 then 1 else y jacobian_eq_prod_mul_log_jacobian.2
+def coord2 (y : Fin (r + 1) → C) (γ : Fin N → C) (idx34 : Fin (N + 1) × Fin (r + 1)) : C :=
+  (Fin.cons 1 γ : Fin (N + 1) → C) idx34.1 * if y idx34.2 = 0 then 1 else y idx34.2
 
-theorem coord_mem_coordField (y : Fin (r + 1) → C) (γ : Fin N → C) (jacobian_eq_prod_mul_log_jacobian : Fin (N + 1) × Fin (r + 1)) :
-    coord2 y γ jacobian_eq_prod_mul_log_jacobian ∈ functionField2 y γ := by
+theorem coord_mem_coordField (y : Fin (r + 1) → C) (γ : Fin N → C) (idx34 : Fin (N + 1) × Fin (r + 1)) :
+    coord2 y γ idx34 ∈ functionField2 y γ := by
   refine mul_mem ?_ ?_
-  · refine Fin.cases ?_ (fun j => ?_) jacobian_eq_prod_mul_log_jacobian.1
+  · refine Fin.cases ?_ (fun j => ?_) idx34.1
     · simpa using one_mem _
     · simpa using gamma_mem_coordField y γ j
   · split_ifs
     · exact one_mem _
     · exact y_mem_coordField y γ _
 
-theorem coord_ne_zero2 {y : Fin (r + 1) → C} {γ : Fin N → C} (hγ : ∀ j, γ j ≠ 0) (jacobian_eq_prod_mul_log_jacobian : Fin (N + 1) × Fin (r + 1)) :
-    coord2 y γ jacobian_eq_prod_mul_log_jacobian ≠ 0 := by
+theorem coord_ne_zero2 {y : Fin (r + 1) → C} {γ : Fin N → C} (hγ : ∀ j, γ j ≠ 0) (idx34 : Fin (N + 1) × Fin (r + 1)) :
+    coord2 y γ idx34 ≠ 0 := by
   refine mul_ne_zero ?_ ?_
-  · refine Fin.cases ?_ (fun j => ?_) jacobian_eq_prod_mul_log_jacobian.1
+  · refine Fin.cases ?_ (fun j => ?_) idx34.1
     · simp
     · simpa using hγ j
   · split_ifs with h
@@ -122,7 +122,7 @@ def pair2 (y : Fin (r + 1) → C) (γ : Fin N → C) (o : Fin (r + 1)) (hyo : y 
   x i := ⟨coord2 y γ (finsetEnum o i), coord_mem_coordField y γ _⟩
   x_zero := Subtype.ext (by simp [finsetEnum_zero, coord_zero_base_eq_one γ hyo])
   x_ne i h := coord_ne_zero2 hγ _ (congrArg Subtype.val h)
-  adjoin_eq_top := adjoin_coords_eq_top γ hyo
+  auxProof := adjoin_coords_eq_top γ hyo
   n := n
   shiftDerivation := shiftDerivation
   r := 1
@@ -173,8 +173,8 @@ theorem chart_contains_generators {y : Fin (r + 1) → C} {γ : Fin N → C} {o 
     (∀ j, γ j ∈ chartSubalgebra y γ o b) ∧ ∃ c, y c ≠ 0 ∧ ∀ l, y l / y c ∈ chartSubalgebra y γ o b := by
   classical
   obtain ⟨⟨j', l'⟩, hb⟩ : ∃ p, finsetEnum (N := N) o b = p := ⟨_, rfl⟩
-  have gen : ∀ jacobian_eq_prod_mul_log_jacobian, coord2 y γ jacobian_eq_prod_mul_log_jacobian / coord2 y γ (j', l') ∈ chartSubalgebra y γ o b := fun jacobian_eq_prod_mul_log_jacobian =>
-    Algebra.subset_adjoin ⟨(finsetEnum o).symm jacobian_eq_prod_mul_log_jacobian, by simp [hb]⟩
+  have gen : ∀ idx34, coord2 y γ idx34 / coord2 y γ (j', l') ∈ chartSubalgebra y γ o b := fun idx34 =>
+    Algebra.subset_adjoin ⟨(finsetEnum o).symm idx34, by simp [hb]⟩
   set g : Fin (N + 1) → C := Fin.cons 1 γ with hg
   have hg0 : ∀ j, g j ≠ 0 := fun j => Fin.cases (by simp [hg]) (fun j => by simpa [hg] using hγ j) j
   have hga : ∀ j, IsAlgebraic ℚ (g j) := fun j => Fin.cases (by simpa [hg] using isAlgebraic_one)
@@ -266,7 +266,7 @@ theorem descend_derivation_conditions (K₀ : IntermediateField ℚ C)
     (hE : ∀ e : E, IsAlgebraic ℚ (algebraMap E C e)) {p m' : ℕ} (V : Fin p → Fin m' → K₀) (z : Fin m' → K₀)
     (hNonzero : ∃ D : Derivation E C C, D ≠ 0)
     (hinj : ∀ D : Derivation E C C, (fun i => ∑ l, (V i l : C) * D (z l : C)) = 0 → D = 0)
-    (hRestrict10 : ∀ D, PreservesFormImage (fun (D : Derivation E C C) i => ∑ l, (V i l : C) * D (z l : C)) D → D = 0) :
+    (hPreserves3 : ∀ D, PreservesFormImage (fun (D : Derivation E C C) i => ∑ l, (V i l : C) * D (z l : C)) D → D = 0) :
     (∃ D : Derivation ℚ K₀ K₀, D ≠ 0) ∧ (∀ D : Derivation ℚ K₀ K₀, (∀ i, ∑ l, V i l * D (z l) = 0) → D = 0) ∧
       ∀ D : Derivation ℚ K₀ K₀, (∀ u : Derivation ℚ K₀ K₀, ∃ s : Derivation ℚ K₀ K₀,
         ∀ i, D (∑ l, V i l * u (z l)) = ∑ l, V i l * s (z l)) → D = 0 := by
@@ -308,7 +308,7 @@ theorem descend_derivation_conditions (K₀ : IntermediateField ℚ C)
     choose B hB using fun j => exists_derivation_extension4 K₀ hE (b' j)
     choose B' hB' using fun j => exists_derivation_extension4 K₀ hE (S j)
     have h0 : Δ = 0 := by
-      refine hRestrict10 Δ fun u => ⟨∑ j, (Δ (u (t j : C)) • B j + u (t j : C) • B' j), funext fun i => ?_⟩
+      refine hPreserves3 Δ fun u => ⟨∑ j, (Δ (u (t j : C)) • B j + u (t j : C) • B' j), funext fun i => ?_⟩
       show Δ (∑ l, (V i l : C) * u (z l : C)) =
         ∑ l, (V i l : C) * (∑ j, (Δ (u (t j : C)) • B j + u (t j : C) • B' j)) (z l : C)
       have hR : ∑ l, (V i l : C) * (∑ j, (Δ (u (t j : C)) • B j + u (t j : C) • B' j)) (z l : C) =
@@ -335,7 +335,7 @@ theorem false_of_log_form_specialisation (hLocV : UnboundedSpecializationConduct
     [IsScalarTower k E C] {o : Fin (r + 1)} {y : Fin (r + 1) → C} (hy : ω.InChart2 o y) {p : ℕ}
     (lam : Fin p → Fin ω.g → E) (hNonzero : ∃ D : Derivation E C C, D ≠ 0)
     (hinj : ∀ D : Derivation E C C, (fun i => ∑ a, lam i a • ω.value2 a o y D) = 0 → D = 0)
-    (hRestrict10 : ∀ D, PreservesFormImage (fun (D : Derivation E C C) i => ∑ a, lam i a • ω.value2 a o y D) D → D = 0)
+    (hPreserves3 : ∀ D, PreservesFormImage (fun (D : Derivation E C C) i => ∑ a, lam i a • ω.value2 a o y D) D → D = 0)
     (F : IntermediateField k E) [FiniteDimensional k F] (hd : HasDenseSpecialisations F y) : False := by
   classical
   haveI : CharZero E := charZero_of_injective_algebraMap (algebraMap k E).injective
@@ -389,7 +389,7 @@ theorem false_of_log_form_specialisation (hLocV : UnboundedSpecializationConduct
   have hfg : ∃ (m : ℕ) (ξ : Fin m → K₀), IntermediateField.adjoin ℚ (Set.range ξ) = ⊤ :=
     ⟨_, _, adjoin_coords_eq_top γ hyo⟩
   obtain ⟨hSubNeZero, hDescend5, hDerivConditions⟩ := descend_derivation_conditions K₀ hfg hE V z hNonzero
-    (fun D hD => hinj D (by rw [hwW]; exact hD)) (fun D hD => hRestrict10 D (by rw [funext hwW]; exact hD))
+    (fun D hD => hinj D (by rw [hwW]; exact hD)) (fun D hD => hPreserves3 D (by rw [funext hwW]; exact hD))
   have hK : (⊤ : IntermediateField ℚ K₀).FG := by
     obtain ⟨m, ξ, hξ⟩ := hfg
     exact ⟨Finset.univ.image ξ, by simpa using hξ⟩
@@ -445,7 +445,7 @@ theorem false_of_log_form_specialisation (hLocV : UnboundedSpecializationConduct
 end NoNumberFieldSpecialisation
 
 theorem no_specialisation_holds : NoNumberFieldSpecialisation := by
-  intro hLocV k _ _ r ι ρ hρ ω hΛ E C _ _ _ _ _ _ _ o y hy p lam w hNonzero hinj hRestrict10 F hF hd
-  exact NoNumberFieldSpecialisation.false_of_log_form_specialisation hLocV hρ ω hΛ hy lam hNonzero hinj hRestrict10 F hd
+  intro hLocV k _ _ r ι ρ hρ ω hΛ E C _ _ _ _ _ _ _ o y hy p lam w hNonzero hinj hPreserves3 F hF hd
+  exact NoNumberFieldSpecialisation.false_of_log_form_specialisation hLocV hρ ω hΛ hy lam hNonzero hinj hPreserves3 F hd
 
 end ArithmeticResults.LogCotangent2

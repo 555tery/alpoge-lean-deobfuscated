@@ -20,8 +20,8 @@ theorem log_le_log_add_div_sub_one (y c : ℝ) (hy : 0 < y) (hc : 0 < c) :
 
 theorem mul_log_le_sub_of_four_mul_sq_le (a X : ℝ) (ha : 1 ≤ a) (hX : 4 * a ^ 2 ≤ X) : a * Real.log X ≤ X - 2 * a := by
   have ha0 : 0 < a := by linarith
-  have hXZero : 0 < X := by nlinarith
-  have h1 := log_le_log_add_div_sub_one X (2 * a) hXZero (by linarith)
+  have hXPos10 : 0 < X := by nlinarith
+  have h1 := log_le_log_add_div_sub_one X (2 * a) hXPos10 (by linarith)
   have h2 := Real.log_le_sub_one_of_pos (show 0 < 2 * a by linarith)
   have h3 : a * (X / (2 * a)) = X / 2 := by field_simp
   calc a * Real.log X ≤ a * (Real.log (2 * a) + X / (2 * a) - 1) :=
@@ -32,10 +32,10 @@ theorem mul_log_le_sub_of_four_mul_sq_le (a X : ℝ) (ha : 1 ≤ a) (hX : 4 * a 
 
 theorem div_ten_mul_log_prime_le (a X : ℝ) (q : ℕ) (ha : 1 ≤ a) (hX : 4 * a ^ 2 ≤ X) (hq : q.Prime)
     (hqX : (q : ℝ) ≤ 2 * X ^ 10) : a / 10 * Real.log q ≤ X := by
-  have hXZero : 0 < X := by nlinarith
-  have hqPos2 : (0 : ℝ) < q := by exact_mod_cast hq.pos
+  have hXPos10 : 0 < X := by nlinarith
+  have hqPos : (0 : ℝ) < q := by exact_mod_cast hq.pos
   have hl : Real.log q ≤ Real.log 2 + 10 * Real.log X := by
-    calc Real.log q ≤ Real.log (2 * X ^ 10) := Real.log_le_log hqPos2 hqX
+    calc Real.log q ≤ Real.log (2 * X ^ 10) := Real.log_le_log hqPos hqX
       _ = Real.log 2 + 10 * Real.log X := by
         rw [Real.log_mul (by norm_num) (by positivity), Real.log_pow]
         push_cast
@@ -78,25 +78,25 @@ end PrimeLogBounds
 
 open PrimeLogBounds in
 theorem prime_log_and_offset_bounds : primeLogBoundsOfHeightRecursion := by
-  intro hT F _ _ k Q' q J hk hIndexJ hq hQBound4
-  obtain ⟨hLBound, -, hB, hBc, -⟩ := hT F
-  have hkBound5 : (1 : ℝ) ≤ k := by exact_mod_cast hk
-  have hOneLeKPowEight : (1 : ℝ) ≤ (k : ℝ) ^ 8 := one_le_pow₀ hkBound5
+  intro hT F _ _ k Q' q J hk hQPrime hq hJ
+  obtain ⟨hTSpec, -, hB, hBc, -⟩ := hT F
+  have hOneLeK : (1 : ℝ) ≤ k := by exact_mod_cast hk
+  have hOneLeKPowEight : (1 : ℝ) ≤ (k : ℝ) ^ 8 := one_le_pow₀ hOneLeK
   have hQNonneg : (0 : ℝ) ≤ Q' := Nat.cast_nonneg _
   set a : ℝ := 10 ^ 4 * (k : ℝ) ^ 8 * (Q' + 1) with ha
   have hCastSqEq : (((10 ^ 4 * k ^ 8 * (Q' + 1)) ^ 2 : ℕ) : ℝ) = a ^ 2 := by rw [ha]; push_cast; ring
   have hScaledQLeA : 10 ^ 4 * (Q' + 1) ≤ a := by rw [ha]; nlinarith
-  have hASqLeJ : a ^ 2 ≤ J := hCastSqEq ▸ (hB _).trans hIndexJ
-  have hJNonneg : 0 < J := by nlinarith
+  have hASqLeJ : a ^ 2 ≤ J := hCastSqEq ▸ (hB _).trans hQPrime
+  have hJPos : 0 < J := by nlinarith
   have hCastEq : ((weightDenominator k : ℕ) : ℝ) = 4 * k := by simp [weightDenominator]
   have hCardBoundCast : ((hSecondCoord k : ℕ) : ℝ) = 1000 * (k : ℝ) ^ 8 := by simp [hSecondCoord]
   have hDenominatorMulJ : (weightDenominator k : ℝ) * J = 4 * k * J := by rw [hCastEq]
   have hJLeDenominatorMulJ : J ≤ (weightDenominator k : ℝ) * J := by rw [hDenominatorMulJ]; nlinarith
   have hFourASqLeScaledJ : 4 * a ^ 2 ≤ (weightDenominator k : ℝ) * J := by rw [hDenominatorMulJ]; nlinarith
   have hLogQPos : 0 < Real.log q := Real.log_pos (by exact_mod_cast hq.one_lt)
-  have hScaledEstimate := div_ten_mul_log_prime_le a ((weightDenominator k : ℝ) * J) q (by nlinarith) hFourASqLeScaledJ hq hQBound4
+  have hScaledEstimate := div_ten_mul_log_prime_le a ((weightDenominator k : ℝ) * J) q (by nlinarith) hFourASqLeScaledJ hq hJ
   have hCardMulEqDivTen : (hSecondCoord k : ℝ) * (Q' + 1) = a / 10 := by rw [hCardBoundCast, ha]; ring
-  refine ⟨hJNonneg, hLogQPos, by rw [hCardMulEqDivTen]; exact hScaledEstimate, ?_, ?_, ?_⟩
+  refine ⟨hJPos, hLogQPos, by rw [hCardMulEqDivTen]; exact hScaledEstimate, ?_, ?_, ?_⟩
   · have h1 : 1000 * (k : ℝ) ^ 8 * Real.log q ≤ 4 * k * J := by
       have hle : 1000 * (k : ℝ) ^ 8 ≤ a / 10 := by rw [ha]; nlinarith
       calc 1000 * (k : ℝ) ^ 8 * Real.log q ≤ a / 10 * Real.log q :=
@@ -115,7 +115,7 @@ theorem prime_log_and_offset_bounds : primeLogBoundsOfHeightRecursion := by
   · have hle : (Q' : ℝ) ≤ a / 10 := by rw [ha]; nlinarith
     calc (Q' : ℝ) * Real.log q ≤ a / 10 * Real.log q := mul_le_mul_of_nonneg_right hle hLogQPos.le
       _ ≤ (weightDenominator k : ℝ) * J := hScaledEstimate
-  · have hr := log_three_add_offset_le F hLBound
+  · have hr := log_three_add_offset_le F hTSpec
     have hc := hBc ((10 ^ 4 * k ^ 8 * (Q' + 1)) ^ 2) 1 (Nat.one_le_iff_ne_zero.mpr (by positivity))
     rw [hCastSqEq, pow_one] at hc
     have hd : (1 : ℝ) ≤ finrank ℚ F := by exact_mod_cast Module.finrank_pos
@@ -131,7 +131,7 @@ theorem prime_log_and_offset_bounds : primeLogBoundsOfHeightRecursion := by
       _ ≤ a ^ 2 * (1 + Real.log (finrank ℚ F) + logRootDiscriminant F) :=
           mul_le_mul hFourQLeASq hFieldSumLeSelf hS (by positivity)
       _ ≤ parameterBound4 ((10 ^ 4 * k ^ 8 * (Q' + 1)) ^ 2) F := hc
-      _ ≤ J := hIndexJ
+      _ ≤ J := hQPrime
       _ ≤ (weightDenominator k : ℝ) * J := hJLeDenominatorMulJ
 
 end ArithmeticCore.NumberFields.PositivelyHomogeneous

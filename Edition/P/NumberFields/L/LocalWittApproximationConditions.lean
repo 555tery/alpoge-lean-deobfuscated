@@ -8,8 +8,8 @@ import P.NumberFields.A.AuxiliaryWittGraphDefinitions
 noncomputable section
 namespace ArithmeticCore.NumberFields.CoordDual.MonicPolynomialData
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.NumberFields
-open ArithmeticCore.SquarefreeHomogeneousForm (movingDerivativeSupportSpace)
-open ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData (lowWeightTaylorSum frobeniusRootMatrix frobeniusWeight2)
+open ArithmeticCore.Gadget (movingDerivativeSupportSpace)
+open ArithmeticCore.Gadget.MonicPolynomialData (lowWeightTaylorSum frobeniusRootMatrix frobeniusWeight2)
 
 def MovingDerivativeDivisibility : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (r m : ℕ) (θ : WittVector p K) (e : ℕ) (g : ℝ)

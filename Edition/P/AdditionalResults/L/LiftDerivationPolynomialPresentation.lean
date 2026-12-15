@@ -17,43 +17,43 @@ section GeometricEstimates
 
 variable {k P σ : Type*} [CommRing k] [CommRing P] [Algebra k P]
 
-private noncomputable def applyCoeffFunctional (D : Derivation k P P) (f : MvPolynomial σ P) :
+private noncomputable def coeffDerivationMap (D : Derivation k P P) (f : MvPolynomial σ P) :
     MvPolynomial σ P :=
   AddMonoidAlgebra.ofCoeff (Finsupp.mapRange D D.map_zero f.coeff)
 
-private theorem coeff_apply_coeff_functional (D : Derivation k P P) (f : MvPolynomial σ P) (m : σ →₀ ℕ) :
-    (applyCoeffFunctional D f).coeff m = D (f.coeff m) := rfl
+private theorem coeff_coeffDerivationMap (D : Derivation k P P) (f : MvPolynomial σ P) (m : σ →₀ ℕ) :
+    (coeffDerivationMap D f).coeff m = D (f.coeff m) := rfl
 
 private noncomputable def coeffDerivation3 (D : Derivation k P P) :
     Derivation k (MvPolynomial σ P) (MvPolynomial σ P) :=
   Derivation.mk'
-    { toFun := applyCoeffFunctional D
-      map_add' := fun f g => by ext m; simp [coeff_apply_coeff_functional]
-      map_smul' := fun c f => by ext m; simp [coeff_apply_coeff_functional] }
+    { toFun := coeffDerivationMap D
+      map_add' := fun f g => by ext m; simp [coeff_coeffDerivationMap]
+      map_smul' := fun c f => by ext m; simp [coeff_coeffDerivationMap] }
     (fun f g => by
       classical
       ext m
-      change (applyCoeffFunctional D (f * g)).coeff m = (f * applyCoeffFunctional D g + g * applyCoeffFunctional D f).coeff m
-      rw [mul_comm g, AddMonoidAlgebra.coeff_add, Finsupp.add_apply, coeff_apply_coeff_functional, coeff_mul, coeff_mul, coeff_mul, map_sum,
+      change (coeffDerivationMap D (f * g)).coeff m = (f * coeffDerivationMap D g + g * coeffDerivationMap D f).coeff m
+      rw [mul_comm g, AddMonoidAlgebra.coeff_add, Finsupp.add_apply, coeff_coeffDerivationMap, coeff_mul, coeff_mul, coeff_mul, map_sum,
         ← Finset.sum_add_distrib]
       refine Finset.sum_congr rfl fun x _ => ?_
-      simp [coeff_apply_coeff_functional, smul_eq_mul, mul_comm])
+      simp [coeff_coeffDerivationMap, smul_eq_mul, mul_comm])
 
-private theorem coeff_coefficientwise_derivation (D : Derivation k P P) (f : MvPolynomial σ P)
+private theorem coeff_coeffDerivation3 (D : Derivation k P P) (f : MvPolynomial σ P)
     (m : σ →₀ ℕ) : (coeffDerivation3 D f).coeff m = D (f.coeff m) := rfl
 
-private theorem coeff_derivation_C (D : Derivation k P P) (p : P) :
+private theorem coeffDerivation_C2 (D : Derivation k P P) (p : P) :
     coeffDerivation3 (σ := σ) D (C p) = C (D p) := by
   classical
   ext m
-  rw [coeff_coefficientwise_derivation, coeff_C, coeff_C]
+  rw [coeff_coeffDerivation3, coeff_C, coeff_C]
   split_ifs <;> simp
 
-private theorem coeff_derivation_X (D : Derivation k P P) (i : σ) :
+private theorem coeffDerivation_X2 (D : Derivation k P P) (i : σ) :
     coeffDerivation3 D (X i : MvPolynomial σ P) = 0 := by
   classical
   ext m
-  rw [coeff_coefficientwise_derivation, coeff_X]
+  rw [coeff_coeffDerivation3, coeff_X]
   split_ifs <;> simp
 
 end GeometricEstimates
@@ -69,18 +69,18 @@ theorem exists_coeff_derivation_lift {k P C σ : Type*} [CommRing k] [CommRing P
   have hy : ∀ j, φ (y j) = E (φ (X j)) := fun j => Function.surjInv_eq hφ _
   let E' : Derivation k (MvPolynomial σ P) (MvPolynomial σ P) :=
     coeffDerivation3 D + (mkDerivation P y).restrictScalars k
-  have hEPrime3 : ∀ p, E' (MvPolynomial.C p) = MvPolynomial.C (D p) := fun p => by
-    simp [E', Derivation.restrictScalars_apply, coeff_derivation_C, derivation_C]
-  have hDerivX : ∀ j, E' (X j) = y j := fun j => by
-    simp [E', Derivation.restrictScalars_apply, coeff_derivation_X, mkDerivation_X]
-  have hPhiC : ∀ p, φ (MvPolynomial.C p) = algebraMap P C p := fun p => by
+  have hConstMap : ∀ p, E' (MvPolynomial.C p) = MvPolynomial.C (D p) := fun p => by
+    simp [E', Derivation.restrictScalars_apply, coeffDerivation_C2, derivation_C]
+  have hXMap : ∀ j, E' (X j) = y j := fun j => by
+    simp [E', Derivation.restrictScalars_apply, coeffDerivation_X2, mkDerivation_X]
+  have hConstAlg : ∀ p, φ (MvPolynomial.C p) = algebraMap P C p := fun p => by
     rw [← algebraMap_eq, AlgHom.commutes]
-  refine ⟨E', hEPrime3, fun s => ?_⟩
+  refine ⟨E', hConstMap, fun s => ?_⟩
   induction s using MvPolynomial.induction_on with
-  | C p => rw [hEPrime3, hPhiC, hPhiC, hE]
+  | C p => rw [hConstMap, hConstAlg, hConstAlg, hE]
   | add f g hf hg => rw [map_add, map_add, hf, hg, map_add, map_add]
   | mul_X f j hf =>
-    rw [Derivation.leibniz, map_add, smul_eq_mul, smul_eq_mul, map_mul, map_mul, hDerivX, hy, hf,
+    rw [Derivation.leibniz, map_add, smul_eq_mul, smul_eq_mul, map_mul, map_mul, hXMap, hy, hf,
       map_mul, Derivation.leibniz, smul_eq_mul, smul_eq_mul]
 
 end CotangentLifting

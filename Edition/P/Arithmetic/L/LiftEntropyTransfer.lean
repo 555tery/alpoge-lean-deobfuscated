@@ -13,7 +13,7 @@ public import P.Arithmetic.P.PairHeightTransferPreliminaries
 
 noncomputable section
 namespace ArithmeticCore.Complete2
-open StatementData NumberField Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3 ArithmeticCore.V.HeightBounds3.HeightTransfer2 ArithmeticCore.V.AbcCriteria
+open StatementData NumberField Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticCore.V.Main7.HeightTransfer2 ArithmeticCore.V.AbcCriteria
 open ArithmeticCore.Complete2.ValuationTransferReduction
 
 namespace ValuationTransferReduction

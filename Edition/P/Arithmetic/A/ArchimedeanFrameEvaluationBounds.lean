@@ -34,11 +34,13 @@ private theorem embedding_spec_of_mem_points {φ : K →+* ℂ} (hφ : φ ∈ η
   exact ⟨h.1, j, hj, h.2⟩
 
 omit [NumberField F] in
-private theorem norm_map_base_of_mem_points {φ : K →+* ℂ} (hφ : φ ∈ η.boundedBranchEmbeddings v B) (c : F) : ‖φ (algebraMap F K c)‖ = v c := by
+private theorem norm_map_base_of_mem_points {φ : K →+* ℂ} (hφ : φ ∈ η.boundedBranchEmbeddings v B) (c : F) :
+    ‖φ (algebraMap F K c)‖ = v c := by
   rw [← RingHom.comp_apply, (embedding_spec_of_mem_points hφ).1, InfinitePlace.norm_embedding_eq]
 
 omit [NumberField F] in
-private theorem fiber_subset_points {j : ℕ} (hj : j ≤ B) : η.embeddingFibre v.embedding (scaledLiouvilleFraction j) ⊆ η.boundedBranchEmbeddings v B :=
+private theorem fiber_subset_points {j : ℕ} (hj : j ≤ B) : η.embeddingFibre v.embedding
+    (scaledLiouvilleFraction j) ⊆ η.boundedBranchEmbeddings v B :=
   fun _ h ↦ Set.mem_iUnion₂.mpr ⟨j, Set.mem_Iic.mpr hj, h⟩
 
 omit [NumberField F] in

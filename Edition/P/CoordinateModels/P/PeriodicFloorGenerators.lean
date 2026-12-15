@@ -66,14 +66,16 @@ theorem periodic_div_prime_pow {β : Type} (hp : p ≠ 0) {k : ℕ} (l : ℕ) {g
   show g _ = g _
   rw [pow_add, Nat.cast_mul, Int.add_mul_ediv_right _ _ h, hg]
 
-theorem periodicFloorFunctions_mul (hp : p ≠ 0) (D : ℕ) : ∀ f ∈ periodicFloorFunctions K p D, ∀ f' ∈ periodicFloorFunctions K p D, f * f' ∈ periodicFloorFunctions K p D := by
+theorem periodicFloorFunctions_mul (hp : p ≠ 0) (D : ℕ) : ∀ f ∈ periodicFloorFunctions K p D,
+    ∀ f' ∈ periodicFloorFunctions K p D, f * f' ∈ periodicFloorFunctions K p D := by
   rintro _ ⟨k, g, hg, rfl⟩ _ ⟨l, g', hg', rfl⟩
   refine ⟨k + l, (fun n => g (n / (p ^ l : ℕ))) * fun n => g' (n / (p ^ k : ℕ)),
     (periodic_div_prime_pow hp l hg).mul (add_comm l k ▸ periodic_div_prime_pow hp k hg'), funext fun a => ?_⟩
   simp only [Pi.mul_apply, Function.comp_apply]
   rw [scaledFloor_eq_finer_div hp (D + k) l a, scaledFloor_eq_finer_div hp (D + l) k a, add_assoc, add_assoc, add_comm l k]
 
-theorem scaledFloor_reduction_eq_mod (hp : p ≠ 0) (D k : ℕ) (a : ℝ) : scaledFloor p (D + k) (reduce2 p D a) = scaledFloor p (D + k) a % (p ^ k : ℕ) := by
+theorem scaledFloor_reduction_eq_mod (hp : p ≠ 0) (D k : ℕ) (a : ℝ) : scaledFloor p (D + k) (reduce2 p D a) =
+    scaledFloor p (D + k) a % (p ^ k : ℕ) := by
   have : (p : ℝ) ≠ 0 := by exact_mod_cast hp
   rw [Int.emod_def, ← scaledFloor_eq_finer_div hp, scaledFloor, scaledFloor, ← Int.floor_sub_intCast, reduce2]
   congr 1

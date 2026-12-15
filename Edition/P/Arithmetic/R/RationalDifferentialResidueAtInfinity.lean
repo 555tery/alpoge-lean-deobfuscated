@@ -71,17 +71,17 @@ private lemma valuation_aeval_monic_eq_exp_nat_degree {b : Place2 k F} {t : F} (
   simp only [map_add, map_pow, aeval_X, map_sum, map_mul, aeval_C]
   rw [Valuation.map_add_eq_of_lt_left _ hlt, hPowBound8]
 
-private lemma residue_aeval_eq_zero_of_pole {t : F} (ht : isSeparatingParameter k t) {b : Place2 k F} (hb : b.ord2 t < 0)
-    (q : k[X]) : localBallFamily k t b (aeval t q) = 0 := by
+private lemma residue_aeval_eq_zero_of_pole {t : F} (ht : IsSeparatingElement k t) {b : Place2 k F} (hb : b.ord2 t < 0)
+    (q : k[X]) : residueMap8 k t b (aeval t q) = 0 := by
   induction q using Polynomial.induction_on' with
-  | add p q hp hq => rw [map_add, localBallFamily_add ht, hp, hq, add_zero]
+  | add p q hp hq => rw [map_add, residue_add6 ht, hp, hq, add_zero]
   | monomial n a =>
-    rw [aeval_monomial, residue_const_mul ht, ← zpow_natCast, residue_zpow_at_pole ht _ _ hb]
+    rw [aeval_monomial, residue_algebraMap_mul ht, ← zpow_natCast, residue_zpow_of_neg_valuation ht _ _ hb]
     simp [show (n : ℤ) ≠ -1 by omega]
 
-theorem residue_div_eq_neg_remainder_coeff {t : F} (ht : isSeparatingParameter k t) {b : Place2 k F} (hb : b.ord2 t = -1)
+theorem residue_div_eq_neg_remainder_coeff {t : F} (ht : IsSeparatingElement k t) {b : Place2 k F} (hb : b.ord2 t = -1)
     (N : k[X]) {B : k[X]} (hB : B.Monic) :
-    localBallFamily k t b (aeval t N / aeval t B) = -(N %ₘ B).coeff (B.natDegree - 1) := by
+    residueMap8 k t b (aeval t N / aeval t B) = -(N %ₘ B).coeff (B.natDegree - 1) := by
   have hB0 : aeval t B ≠ 0 := fun h => ht.1 ⟨B, hB.ne_zero, h⟩
   have hvt := valuation_eq_exp_one_of_order_neg_one hb
   have hTNeZero : t ≠ 0 := by
@@ -91,10 +91,10 @@ theorem residue_div_eq_neg_remainder_coeff {t : F} (ht : isSeparatingParameter k
   have hsplit : aeval t N / aeval t B = aeval t (N %ₘ B) / aeval t B + aeval t (N /ₘ B) := by
     conv_lhs => rw [← modByMonic_add_div N B]
     rw [map_add, map_mul, add_div, mul_div_cancel_left₀ _ hB0]
-  rw [hsplit, localBallFamily_add ht, residue_aeval_eq_zero_of_pole ht (by omega), add_zero]
+  rw [hsplit, residue_add6 ht, residue_aeval_eq_zero_of_pole ht (by omega), add_zero]
   rcases Nat.eq_zero_or_pos B.natDegree with hn | hn
   · obtain rfl : B = 1 := (Polynomial.Monic.natDegree_eq_zero hB).1 hn
-    have := residue_const_mul ht b 0 0
+    have := residue_algebraMap_mul ht b 0 0
     simpa [modByMonic_one] using this
   · have hDegR : ∀ j, B.natDegree ≤ j → (N %ₘ B).coeff j = 0 := fun j hj =>
       coeff_eq_zero_of_degree_lt ((degree_modByMonic_lt N hB).trans_le
@@ -113,9 +113,9 @@ theorem residue_div_eq_neg_remainder_coeff {t : F} (ht : isSeparatingParameter k
       simp only [map_sub, map_mul, aeval_X, aeval_C, zpow_neg, zpow_one]
       field_simp
       ring
-    have hUpper : b.1 (aeval t (X * (N %ₘ B) - C c * B) / (t * aeval t B) * derivWithRespectTo k b.u t) ≤ 1 := by
+    have hUpper : b.1 (aeval t (X * (N %ₘ B) - C c * B) / (t * aeval t B) * derivativeWrt k b.u t) ≤ 1 := by
       have h1 := valuation_aeval_le_exp_of_degree_le hvt _ hDegBound2
-      have h2 := valuation_uniformizer_deriv_le b hTNeZero
+      have h2 := valuation_derivative_le b hTNeZero
       rw [hb] at h2
       rw [map_mul, map_div₀, map_mul, hvt, valuation_aeval_monic_eq_exp_nat_degree hvt hB, div_eq_mul_inv]
       calc _ ≤ WithZero.exp ((B.natDegree - 1 : ℕ) : ℤ) *
@@ -127,8 +127,8 @@ theorem residue_div_eq_neg_remainder_coeff {t : F} (ht : isSeparatingParameter k
             congr 1
             push_cast [Nat.cast_sub hn]
             ring
-    rw [hAux, localBallFamily_add ht, residue_const_mul ht, residue_zpow_at_pole ht _ _ (by omega),
-      residue_zero_of_regular ht _ hUpper, hb]
+    rw [hAux, residue_add6 ht, residue_algebraMap_mul ht, residue_zpow_of_neg_valuation ht _ _ (by omega),
+      residue_eq_zero_of_valuation_le_one ht _ hUpper, hb]
     simp
 
 end ArithmeticCore.FrobeniusProjectiveFiltration

@@ -16,7 +16,8 @@ namespace ArithmeticResults
 open UpperHalfPlane Matrix Real Function.Periodic
 open scoped MatrixGroups Manifold
 
-theorem global_bound_of_hecke_orbit_data (hF : MatrixFourierIdentities) (hIndexJ : jSurjectiveOrbits) (hO : jRamificationOrder) (hSt : stabilizerCard)
+theorem global_bound_of_hecke_orbit_data (hF : MatrixFourierIdentities) (hIndexJ : jSurjectiveOrbits) (hO :
+    jRamificationOrder) (hSt : stabilizerCard)
     (hI : WeightedNormProductBound) (hL : BoundedLiftCountLowerBound)
     (hH : HeckeOrbitHeightSumBound) (hD : WeightedDivisorSumBound) (hS : jLogGrowth) : PeriodCopiesToGoodApprox := by
   intro p _ t N₀ m₀ c F hp ht H

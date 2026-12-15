@@ -12,7 +12,8 @@ public import P.Arithmetic.R.RationalValuationThresholdEquivalence
 noncomputable section
 open NumberField IsDedekindDomain ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.Loc
 
-theorem ArithmeticCore.UniformSelection.Loc.valuation_bound_of_integral_smul : ArithmeticCore.UniformSelection.Loc.integralScaledValuationBound := by
+theorem ArithmeticCore.UniformSelection.Loc.valuation_bound_of_integral_smul :
+    ArithmeticCore.UniformSelection.Loc.integralScaledValuationBound := by
   unfold ArithmeticCore.UniformSelection.Loc.integralScaledValuationBound ArithmeticCore.UniformSelection.Loc.ValuationAtMostPow
   intro L _ _ w q V x hw hV hint
   have h1 : w.valuation L ((V : L) * x) ≤ 1 := by

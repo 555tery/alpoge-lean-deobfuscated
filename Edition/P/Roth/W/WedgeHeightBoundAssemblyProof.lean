@@ -142,7 +142,8 @@ theorem wedge_height_bound_assembly2 : InitialWedgeHeightFromHypotheses := by
   set sumLogLam := ∑ i, Real.log (lam i) with hSumIdentity2
   have hMk := hM n R d K hd L h₁ hL hh₁ T fI fF hFApplied a b x lam hBelowFind
   rw [Real.log_prod (s := Finset.univ) (f := lam) (fun i _ => (hLamPos i).ne')] at hMk
-  have hSumLogBound : (d : ℝ) * sumLogLam + placeWeightSum (LocalFormMatrices.ofPlacewiseRows L T fI fF) a b ≤ C₃ n R d * discriminantHeight K h₁ :=
+  have hSumLogBound : (d : ℝ) * sumLogLam + placeWeightSum (LocalFormMatrices.ofPlacewiseRows L T fI fF) a b ≤
+      C₃ n R d * discriminantHeight K h₁ :=
     (abs_le.mp hMk).2
   have hSumLogLamLe : sumLogLam ≤ R * h + S₀ + C₃ n R d * discriminantHeight K h₁ := by
     have h2 : (C₃ n R d : ℝ) * discriminantHeight K h₁ ≤ d * (C₃ n R d * discriminantHeight K h₁) :=
@@ -541,7 +542,8 @@ theorem wedge_height_bound_assembly2 : InitialWedgeHeightFromHypotheses := by
     have hpn : ((n - k : ℕ) : ℝ) * h₁ ≤ n * X :=
       mul_le_mul (by exact_mod_cast Nat.sub_le n k) hh1LeX hh₁ (Nat.cast_nonneg _)
     have hnLeFact : (n : ℝ) ≤ n.factorial := by exact_mod_cast Nat.self_le_factorial n
-    have hExtScaleLe : matrixDiscriminantHeight (integralCompoundMatrixFamily L hLIntegral (n - k)) ≤ 2 * ((n.factorial : ℝ) + 1) * X := by
+    have hExtScaleLe : matrixDiscriminantHeight (integralCompoundMatrixFamily L hLIntegral (n - k)) ≤ 2 *
+        ((n.factorial : ℝ) + 1) * X := by
       unfold matrixDiscriminantHeight
       have hFactLe2 : (n.factorial : ℝ) ≤ n.factorial * X := le_mul_of_one_le_right (by positivity) hX1
       have hnXLeFactX : (n : ℝ) * X ≤ n.factorial * X := mul_le_mul_of_nonneg_right hnLeFact (by linarith)
@@ -549,7 +551,8 @@ theorem wedge_height_bound_assembly2 : InitialWedgeHeightFromHypotheses := by
         simp only [hX, discriminantHeight]
         linarith
       linarith
-    calc (auxConst : ℝ) * matrixDiscriminantHeight (integralCompoundMatrixFamily L hLIntegral (n - k)) ≤ auxConst * (2 * ((n.factorial : ℝ) + 1) * X) :=
+    calc (auxConst : ℝ) * matrixDiscriminantHeight (integralCompoundMatrixFamily L hLIntegral (n - k)) ≤
+        auxConst * (2 * ((n.factorial : ℝ) + 1) * X) :=
           mul_le_mul_of_nonneg_left hExtScaleLe hAuxConstNonneg
       _ = 2 * (((n.factorial : ℝ) + 1) * auxConst) * X := by ring
       _ ≤ 2 * gBound * X := by

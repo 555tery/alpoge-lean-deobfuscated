@@ -6,7 +6,7 @@ a complex matrix along the diagonal.
 import P.ExplicitBounds.A.AffineChartsAndArithmeticPoints
 import P.ExplicitBounds.C.ComputabilityRulesAndIntegerEnumeration
 
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix
 
@@ -16,4 +16,4 @@ def fourBlockIndexEquiv (h : ℕ) : Fin (h * 4) ≃ Σ _ : Fin 4, Fin h :=
 def fourfoldBlockDiagonal {h : ℕ} (Ω : Matrix (Fin h) (Fin h) ℂ) : Matrix (Fin (h * 4)) (Fin (h * 4)) ℂ :=
   (blockDiagonal' fun _ : Fin 4 => Ω).submatrix (fourBlockIndexEquiv h) (fourBlockIndexEquiv h)
 
-end PeriodLatticeRealization
+end Reduction24

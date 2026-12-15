@@ -32,11 +32,11 @@ theorem exists_digitSum_opposite {n : ℕ} {E : σ → SampleDomain → ZMod (p 
 theorem chart2 {n : ℕ} {E : σ → SampleDomain → ZMod (p ^ (n + 1))} (hE : Uniform2 fun ω α => E α ω)
     (g : Matrix σ σ (ZMod (p ^ (n + 1)))) (hg : IsUnit g) (γ : σ → ℕ → ℝ → ℝ≥0) (hγ : ∀ α i, isAdmissibleWeight p (γ α i))
     (x : σ → W.M.F) (hx : ∀ α, Invariant2 (ratio_scalar_descends (g α) E) (x α))
-    (h : ∀ α, ControlledApprox (prefixPartitionSum W (n + 1) (ratio_scalar_descends (g α) E)) (x α) (weighted_digit_sum_mem D (n + 1) (γ α) (ratio_scalar_descends (g α) E))) (hp : 3 ≤ p) :
+    (h : ∀ α, ControlledApprox (prefixPartitionSum W (n + 1) (ratio_scalar_descends (g α) E)) (x α) (weightedDigitConeSum D (n + 1) (γ α) (ratio_scalar_descends (g α) E))) (hp : 3 ≤ p) :
     ControlledApprox (familyPrefixPartitionSum W (n + 1) E) (coneSum Finset.univ x) (coneSum Finset.univ fun α =>
       coneSum (Finset.range (n + 1)) fun i => D.fibre_interp_indicator_eq_box_add (γ α i) (digitLinearCombination i (g α) E)) := by
   have e : ∀ α, (coneSum (Finset.range (n + 1)) fun i => D.fibre_interp_indicator_eq_box_add (γ α i) (digitLinearCombination i (g α) E)) =
-      weighted_digit_sum_mem D (n + 1) (γ α) (digitwiseLinearCombination (g α) E) :=
+      weightedDigitConeSum D (n + 1) (γ α) (digitwiseLinearCombination (g α) E) :=
     fun α => finsetBoxSum_congr fun i hi => by rw [digit_digitwiseLinearCombination _ _ (Finset.mem_range.1 hi)]
   simpa only [e] using controlled_approx_combined_digit_sums hE hg hγ hx h hp
 theorem controlledApprox_subfamily_iff {n : ℕ} {E : σ → SampleDomain → ZMod (p ^ n)} (hE : Uniform2 fun ω α => E α ω) {τ : Type} [Fintype τ] (i : τ ↪ σ)

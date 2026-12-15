@@ -38,6 +38,7 @@ def CoefficientsDescendToSubfield : Prop :=
     ¬ f.preperiodicCountAtMost (2 * δ + 2) → ∃ c : F, c ≠ 0 ∧ ∀ e m, c * (f.form e).coeff m ∈ E
 
 def CoefficientDescentReduction : Prop :=
-  LiftNonvanishing → PreperiodicForwardInvariant → BinaryFormVanishing → ProportionalSyzygyUnique → KernelVectorRescalesIntoSubfield → CoefficientsDescendToSubfield
+  LiftNonvanishing → PreperiodicForwardInvariant → BinaryFormVanishing → ProportionalSyzygyUnique →
+      KernelVectorRescalesIntoSubfield → CoefficientsDescendToSubfield
 
 end ArithmeticCore.UniformDegreeBound2

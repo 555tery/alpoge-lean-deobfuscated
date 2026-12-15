@@ -46,7 +46,8 @@ def IterateMonomialsLinearIndependent : Prop :=
   ∀ (F : Type) [Field F] (δ : ℕ) (f : HomogeneousMap2 F δ) (j : ℕ), 1 ≤ δ → LinearIndependent F (f.iterateMonomial j)
 
 def MonomialIndependenceFromInputs : Prop :=
-  IterateFormsHomogeneous → IterateFormsNoCommonNonzeroRoot → RelPrimeOfNoCommonNonzeroRoot → NoLowDegreePowerRelations → IterateMonomialsHomogeneous →
+  IterateFormsHomogeneous → IterateFormsNoCommonNonzeroRoot → RelPrimeOfNoCommonNonzeroRoot → NoLowDegreePowerRelations →
+      IterateMonomialsHomogeneous →
     IterateMonomialsLinearIndependent
 
 def BinaryFormVanishingCriterion : Prop :=

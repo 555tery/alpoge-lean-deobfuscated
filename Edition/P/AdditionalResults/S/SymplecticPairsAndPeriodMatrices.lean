@@ -16,14 +16,14 @@ variable {g : ℕ} {I : Type} [Fintype I] {Λ : AddSubgroup (Fin g → ℂ)}
   {R : Set (Fin g → ℂ) → ((Fin g → ℂ) → I → ℂ) → Prop} {Ω H N : Matrix (Fin g) (Fin g) ℂ}
   {s : Matrix (Fin g) (Fin g) ℤ} {M : ComplexSubfield} {e : AlgNumbers →+* ℂ} {B : AbelianVariety3 M} {w : B.X ⟶ B.X}
   {j : V (Fin g) →+ Hypotheses.CoordinateFamily B (e.comp (algebraMap M AlgNumbers))} {σ : RingAut ℂ}
-section HasBoundedAnnihilatingPolynomial
+section ThetaRelation
 variable {W : Type} [AddCommGroup W] [Module ℚ W] {β : W →ₗ[ℚ] W →ₗ[ℚ] ℚ} {T : W →ₗ[ℚ] W}
 
 def symplecticRemainder (β : W →ₗ[ℚ] W →ₗ[ℚ] ℚ) {κ : Type} [Fintype κ] (e f : κ → W) (w : W) : W :=
   w - (∑ i, β w (f i) • e i - ∑ i, β w (e i) • f i)
 
 variable {κ : Type} [Fintype κ] [DecidableEq κ] {e f : κ → W} {s : Matrix κ κ ℤ}
-end HasBoundedAnnihilatingPolynomial
+end ThetaRelation
 
 theorem det_ne_zero_and_period_matrix {E : Matrix (Fin g) (Fin g) ℂ} (h : H.PosDef) {c : ℝ} (hc : 0 < c)
     (decodeCentered : ∀ i j, ((Nᴴ * H * N) i j).im = 0) (hIdem4 : ∀ i j, ((Eᴴ * H * E) i j).im = 0)

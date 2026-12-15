@@ -24,21 +24,21 @@ theorem sum_smul_derivation_apply {K : Type} [Field K] [CharZero K] {ι : Type} 
   | insert a u ha ih => rw [Finset.sum_insert ha, Finset.sum_insert ha, Derivation.add_apply, ih,
       Derivation.smul_apply, smul_eq_mul]
 
-theorem exists_derivation_extension_killing (hDualDerivations : LogJacobianBounds.DualDerivationsExist2) (hLimit4 : LogJacobianBounds.DerivationBasisExtensionality)
+theorem exists_derivation_extension_killing (hDualDerivations : LogJacobianBounds.DualDerivationsExist2) (hLogJacobian : LogJacobianBounds.DerivationBasisExtensionality)
     {Ω L : Type} [Field Ω] [CharZero Ω] [Field L] [CharZero L] [Algebra Ω L] {ι : Type} (T : ι → L)
     (hT : AlgebraicIndependent Ω T) (κ : IntermediateField ℚ Ω) (hfg : κ.FG) (D : Derivation ℚ κ κ) :
     ∃ D' : Derivation ℚ L L, (∀ x : κ, D' (algebraMap κ L x) = algebraMap κ L (D x)) ∧ ∀ j, D' (T j) = 0 := by
   classical
   have : Algebra.EssFiniteType ℚ κ := IntermediateField.essFiniteType_iff.2 hfg
   obtain ⟨B, hB⟩ := exists_finset_isTranscendenceBasis ℚ κ
-  have hTKappa : AlgebraicIndependent κ T := hT.restrictScalars (algebraMap κ Ω).injective
+  have hIndep : AlgebraicIndependent κ T := hT.restrictScalars (algebraMap κ Ω).injective
   have hind : AlgebraicIndependent ℚ (Sum.elim T (algebraMap κ L ∘ (Subtype.val : B → κ))) :=
-    hB.1.sumElim_comp hTKappa
+    hB.1.sumElim_comp hIndep
   set f := Sum.elim T (algebraMap κ L ∘ (Subtype.val : B → κ)) with hf
   have hfinj : Function.Injective f := hind.injective
-  obtain ⟨U, hU, hUNondeg⟩ := exists_isTranscendenceBasis_superset hind.to_subtype_range
+  obtain ⟨U, hU, hSubset⟩ := exists_isTranscendenceBasis_superset hind.to_subtype_range
   have hbot : IsTranscendenceBasis (⊥ : IntermediateField ℚ L) (Subtype.val : U → L) :=
-    (Algebra.IsIntegral.isTranscendenceBasis_iff ℚ _).1 hUNondeg
+    (Algebra.IsIntegral.isTranscendenceBasis_iff ℚ _).1 hSubset
   obtain ⟨δ, -, hδ⟩ := hDualDerivations L ⊥ U Subtype.val hbot
   have hfU : ∀ a, f a ∈ U := fun a => hU ⟨a, rfl⟩
   let D' : Derivation ℚ L L := ∑ b : B, algebraMap κ L (D b) • δ ⟨f (Sum.inr b), hfU _⟩
@@ -56,14 +56,14 @@ theorem exists_derivation_extension_killing (hDualDerivations : LogJacobianBound
   let d₁ : Derivation ℚ κ L := Derivation.mk' (D'.toLinearMap ∘ₗ (IsScalarTower.toAlgHom ℚ κ L).toLinearMap)
     (fun a b => by simp [Algebra.smul_def, Derivation.leibniz])
   let d₂ : Derivation ℚ κ L := (Algebra.linearMap κ L).compDer D
-  have hZeroTerm : d₁ - d₂ = 0 := by
-    refine hLimit4 κ ⊥ L B Subtype.val ((Algebra.IsIntegral.isTranscendenceBasis_iff ℚ _).1 hB) _ (fun x hx => ?_)
+  have hSubEq : d₁ - d₂ = 0 := by
+    refine hLogJacobian κ ⊥ L B Subtype.val ((Algebra.IsIntegral.isTranscendenceBasis_iff ℚ _).1 hB) _ (fun x hx => ?_)
       (fun b => ?_)
     · obtain ⟨q, rfl⟩ := IntermediateField.mem_bot.1 hx
       exact Derivation.map_algebraMap _ q
     · simpa [d₁, d₂, sub_eq_zero] using hκ b
   intro x
-  simpa [d₁, d₂, sub_eq_zero] using congrArg (fun d : Derivation ℚ κ L => d x) hZeroTerm
+  simpa [d₁, d₂, sub_eq_zero] using congrArg (fun d : Derivation ℚ κ L => d x) hSubEq
 
 end DerivationTangency
 
@@ -79,20 +79,20 @@ theorem derivation_aeval_eq_sum_pderiv_mul {L ι : Type} [Field L] [CharZero L] 
       add_mul, Finset.sum_add_distrib, smul_eq_mul, Finset.mul_sum]
     simp [Pi.single_apply, mul_comm, mul_left_comm]
 
-theorem is_scaled_tangent_of_derivation (hFactor : DerivationEvalFormula) {γ σ L : Type} [Fintype γ] [Fintype σ] [DecidableEq σ]
+theorem is_scaled_tangent_of_derivation (hRootBound7 : DerivationEvalFormula) {γ σ L : Type} [Fintype γ] [Fintype σ] [DecidableEq σ]
     [Field L] [CharZero L] {s r : ℕ} (𝒮 : ScaledEmbedding γ s (σ ⊕ Fin r)) (ρ : Fin r → MvPolynomial (σ ⊕ Fin r) ℤ)
     (c : γ → L) (t : Fin s → L) (ϑ : L) (z : γ → L) (d : Derivation ℚ L L) (hc : ∀ k, d (c k) = z k)
     (ht : ∀ j, d (t j) = 0) (hreg : 𝒮.Regular2 c t ϑ) (hρ : ∀ i, aeval (𝒮.coord2 c t ϑ) (ρ i) = 0) :
     𝒮.isScaledTangentDirection ρ c t ϑ z := by
   obtain ⟨hW, hW', hx⟩ := hreg
-  have hDist8 : Sum.elim (d.restrictScalars ℤ ∘ c) (d.restrictScalars ℤ ∘ t) = Sum.elim z 0 := by
+  have hElimEq : Sum.elim (d.restrictScalars ℤ ∘ c) (d.restrictScalars ℤ ∘ t) = Sum.elim z 0 := by
     funext k
     cases k with
     | inl k => simp [hc]
     | inr j => simp [ht]
   have hs : ∀ f, d (evalCoeffPoly c t ϑ f) = 𝒮.residueRatio c t ϑ (Sum.elim z 0) f := fun f => by
-    simpa [hDist8] using hFactor γ σ L s r 𝒮 (d.restrictScalars ℤ) c t ϑ f hW hW'
-  have hCoord : ∀ l, d (𝒮.coord2 c t ϑ l) = 𝒮.coord2 c t ϑ l * 𝒮.logDeriv4 c t ϑ (Sum.elim z 0) l := by
+    simpa [hElimEq] using hRootBound7 γ σ L s r 𝒮 (d.restrictScalars ℤ) c t ϑ f hW hW'
+  have hDerivEq : ∀ l, d (𝒮.coord2 c t ϑ l) = 𝒮.coord2 c t ϑ l * 𝒮.logDeriv4 c t ϑ (Sum.elim z 0) l := by
     intro l
     obtain ⟨hA, hB⟩ := div_ne_zero_iff.1 (hx l)
     simp only [ScaledEmbedding.coord2, ScaledEmbedding.logDeriv4, Derivation.leibniz_div, hs, smul_eq_mul]
@@ -100,7 +100,7 @@ theorem is_scaled_tangent_of_derivation (hFactor : DerivationEvalFormula) {γ σ
   intro i
   have h := congrArg d (hρ i)
   rw [derivation_aeval_eq_sum_pderiv_mul, map_zero] at h
-  simpa [hCoord] using h
+  simpa [hDerivEq] using h
 
 end DerivationTangency
 
@@ -159,7 +159,7 @@ theorem isBetweenAt_of_affine (h : HasPowerDenominator u e) (v : Polynomial (MvP
   obtain ⟨n, p, hp⟩ := h
   obtain ⟨w, hu⟩ := hvu
   refine ⟨n + 1, p * w, fun S _ _ t ϑ hu' => ?_⟩
-  have hWitness : DerivationTangency.specialize4 t ϑ v ≠ 0 := by
+  have hNe : DerivationTangency.specialize4 t ϑ v ≠ 0 := by
     rw [hu, map_mul] at hu'
     exact left_ne_zero_of_mul hu'
   rw [map_mul, ← hp S t ϑ hu', hu, map_mul]
@@ -288,23 +288,23 @@ end DerivationTangency
 
 open DerivationTangency in
 theorem derivation_tangency_of_components : DerivationTangencyAssembly := by
-  intro hDualDerivations hLimit4 hFactor hroots γ σ Ω _ _ _ _ _ _ s r 𝒮 ρ e c κ hc D hfg hvalid S' _ _ t ϑ hreg i
+  intro hDualDerivations hLogJacobian hRootBound7 hroots γ σ Ω _ _ _ _ _ _ s r 𝒮 ρ e c κ hc D hfg hvalid S' _ _ t ϑ hreg i
   let z : γ → Ω := fun k => (D ⟨c k, hc k⟩ : Ω)
   obtain ⟨n, p, hp⟩ := uniform_pole_bound_tangent_sum 𝒮 ρ c z i
   let L := AlgebraicClosure (FractionRing (MvPolynomial (Fin s) Ω))
   let T : Fin s → L := fun j => algebraMap (MvPolynomial (Fin s) Ω) L (X j)
-  obtain ⟨d, hDerivZero, hCardLe⟩ := exists_derivation_extension_killing hDualDerivations hLimit4 T (algebraic_independent_generic_vars Ω s) κ hfg D
+  obtain ⟨d, hdSpec, hdProp⟩ := exists_derivation_extension_killing hDualDerivations hLogJacobian T (algebraic_independent_generic_vars Ω s) κ hfg D
   have hgen : ∀ outerShift : L, Polynomial.aeval outerShift (𝒮.W.map (specializeParams7 c)) = 0 →
       Polynomial.aeval outerShift (p * exists_shift_large_norm_denominator 𝒮 c) = 0 := by
     intro outerShift hW
     rw [← specialise_generic_eq_aeval] at hW ⊢
     by_cases hu : specialize4 T outerShift (exists_shift_large_norm_denominator 𝒮 c) = 0
     · rw [map_mul, hu, mul_zero]
-    have hRegular9 := (regular_iff_eval_zero_and_nonzero 𝒮 c T outerShift).2 ⟨hW, hu⟩
-    have htan := is_scaled_tangent_of_derivation hFactor 𝒮 ρ (algebraMap Ω L ∘ c) T outerShift (algebraMap Ω L ∘ z) d
+    have hEquiv := (regular_iff_eval_zero_and_nonzero 𝒮 c T outerShift).2 ⟨hW, hu⟩
+    have htan := is_scaled_tangent_of_derivation hRootBound7 𝒮 ρ (algebraMap Ω L ∘ c) T outerShift (algebraMap Ω L ∘ z) d
       (fun k => by
-        simpa [IsScalarTower.algebraMap_apply κ Ω L] using hDerivZero ⟨c k, hc k⟩)
-      hCardLe hRegular9 (hvalid L T outerShift hRegular9).1 i
+        simpa [IsScalarTower.algebraMap_apply κ Ω L] using hdSpec ⟨c k, hc k⟩)
+      hdProp hEquiv (hvalid L T outerShift hEquiv).1 i
     have h := hp L T outerShift hu
     rw [show tangentRelationExpr 𝒮 ρ c z i L T outerShift = 0 from htan, mul_zero] at h
     rw [map_mul, ← h, zero_mul]

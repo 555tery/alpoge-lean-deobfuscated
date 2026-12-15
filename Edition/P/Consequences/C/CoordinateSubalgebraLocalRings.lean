@@ -189,13 +189,13 @@ theorem localUnit_mul_sub_eval_dvd (p : 𝓑.Index2 ⊕ ι) (b : coordinateSubal
   set a := polynomialCoordinates Y b
   set E : Fin (𝓑.m + 1) → P.L[X] := fun l => C (P.x p (𝓑.dual l))
   set v := coordinateEvaluation Y p b
-  have hWitness : v = trivial_of_quartic_vanish 𝓑 (P.x p) a := rfl
+  have hvDef : v = trivial_of_quartic_vanish 𝓑 (P.x p) a := rfl
   set δ : Fin (𝓑.m + 1) → P.L[X] := productCoordinates 𝓑 a E - fun l => C v * E l
-  have hRoot5 : ∀ c, (δ c).IsRoot (P.x p 𝓑.t) := by
+  have hRoot : ∀ c, (δ c).IsRoot (P.x p 𝓑.t) := by
     intro c
     have ht : ∀ q : k[X], eval (P.x p 𝓑.t) (q.map (algebraMap k P.L)) = P.x p (aeval 𝓑.t q) := fun q => by
       rw [map_aeval_eq_aeval_map3 𝓑 (L := P.L) (P.x p) q, coe_aeval_eq_eval]
-    simp only [IsRoot, δ, Pi.sub_apply, eval_sub, eval_mul, eval_C, productCoordinates, eval_finset_sum, E, hWitness, trivial_of_quartic_vanish,
+    simp only [IsRoot, δ, Pi.sub_apply, eval_sub, eval_mul, eval_C, productCoordinates, eval_finset_sum, E, hvDef, trivial_of_quartic_vanish,
       coe_aeval_eq_eval, ht]
     rw [sub_eq_zero, Finset.sum_mul]
     refine Finset.sum_congr rfl fun l _ => ?_
@@ -205,7 +205,7 @@ theorem localUnit_mul_sub_eval_dvd (p : 𝓑.Index2 ⊕ ι) (b : coordinateSubal
     ring
   refine ⟨trivial_of_quartic_vanish 𝓑 Y.y (fun c => δ c /ₘ (X - C (P.x p 𝓑.t))), ⟨_, rfl⟩, ?_⟩
   rw [param_value_eq_aeval, ← eval_basis_poly_mul_left]
-  simp_rw [mul_divByMonic_eq_iff_isRoot.2 (hRoot5 _)]
+  simp_rw [mul_divByMonic_eq_iff_isRoot.2 (hRoot _)]
   rw [show δ = productCoordinates 𝓑 a E - fun l => C v * E l from rfl, basis_eval_sub, ← basis_eval_mul_basis_eval, weightedGeneratorSum_C_mul,
     show trivial_of_quartic_vanish 𝓑 Y.y a = b from weightedGeneratorSum_restrictCoordinates Y b]
   rfl

@@ -9,7 +9,8 @@ import P.Arithmetic.P.PairHeightTransferPreliminaries
 
 noncomputable section
 namespace ArithmeticCore.EffectiveTranscendence
-open StatementData NumberField Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.AtlasAssembly ArithmeticCore.EffectiveHeights ArithmeticCore.ProofSteps
+open StatementData NumberField Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.AtlasAssembly
+    ArithmeticCore.EffectiveHeights ArithmeticCore.ProofSteps
 
 namespace ExplicitPeriodBounds
 
@@ -146,26 +147,31 @@ theorem periodBounds_simplify (hB : ∀ g, 1 ≤ B g) (hS : ∀ g, 4 * g + 2 ≤
   intro g P T m k r f p q hF hD hP hq F _ _ y hy
   refine (h g P T m k r f p q hF hD hP hq F y hy).imp (ArithmeticCore.EffectiveHeights.LiftedPairHeightBounds.exceptional_mono
     (add_le_of_product_le (hB g) (by have := hS g; omega) (hE g))) fun hH => hH.trans (add_le_add le_rfl ?_)
-  exact error_term_le_scaled_bound (by have := hF.2.1; omega) (hB g) (hS g) (hE g) Module.finrank_pos (LangVojtaReduction.log_abs_discr_nonneg35 F)
+  exact error_term_le_scaled_bound (by have := hF.2.1; omega) (hB g) (hS g) (hE g) Module.finrank_pos
+      (LangVojtaReduction.log_abs_discr_nonneg35 F)
     (Real.log_natCast_nonneg _) (log_le_natLog_add_one _)
 
-theorem lang_bound_of_dominating_bound {Q : ℕ → ∀ (P : Pair) (_ : ℕ), (Fin (P.n + 1) → P.K) → Prop} (hB : ∀ g, 1 ≤ B g) (hC : ∀ g, 1 ≤ C g)
+theorem lang_bound_of_dominating_bound {Q : ℕ → ∀ (P : Pair) (_ : ℕ), (Fin (P.n + 1) → P.K) → Prop} (hB : ∀ g,
+    1 ≤ B g) (hC : ∀ g, 1 ≤ C g)
     (hS : ∀ g, 4 * g + 2 ≤ S g) (hE : ∀ g, S g * (C g + Nat.log 2 (N g) + 3) * B g ≤ E g)
     (h : LangBound2 Q S (fun g _ => B g + C g) fun g d L =>
       S g * ((B g * (d * (1 + Real.log d) ^ B g + L) + d) / d + Real.log (N g) + 1)) :
     LangBound2 Q E (fun g _ => E g) fun g d L => logPowerErrorBound (E g) d L := by
   intro g P T m f hF hQ hI F _ _ y hy
   have hS₁ : 1 ≤ S g := by have := hS g; omega
-  refine (h g P T m f hF hQ hI F y hy).imp (ArithmeticCore.EffectiveHeights.LiftedPairHeightBounds.exceptional_mono (add_le_of_product_le (hB g) hS₁ (hE g)))
+  refine (h g P T m f hF hQ hI F y hy).imp (ArithmeticCore.EffectiveHeights.LiftedPairHeightBounds.exceptional_mono
+      (add_le_of_product_le (hB g) hS₁ (hE g)))
     fun hH => hH.trans (add_le_add ?_ ?_)
   · exact mul_le_mul_of_nonneg_right (Nat.cast_le.2 (le_of_product_le (hB g) (hE g))) (LangVojtaReduction.truncCount_nonneg P y)
   · exact scaled_error_le_bound (hB g) hS₁ (hC g) (hE g) Module.finrank_pos (LangVojtaReduction.log_abs_discr_nonneg35 F)
       (log_le_natLog_add_one _)
 
-theorem projectiveBound_mono_constant (hE : ∀ g, E g ≤ E' g) (h : ProjectiveHeightBound3 (fun g _ => E g) fun g d L => logPowerErrorBound (E g) d L) :
+theorem projectiveBound_mono_constant (hE : ∀ g, E g ≤ E' g) (h : ProjectiveHeightBound3 (fun g _ =>
+    E g) fun g d L => logPowerErrorBound (E g) d L) :
     ProjectiveHeightBound3 (fun g _ => E' g) fun g d L => logPowerErrorBound (E' g) d L := by
   intro g k _ _ θ V b hb n m T f w t h1 h2 h3 h4 h5 h6 F _ _ _ x hx hxb
-  exact (h g k θ V b hb n m T f h1 h2 h3 h4 h5 h6 F x hx hxb).imp (ArithmeticCore.EffectiveHeights.LiftedPairHeightBounds.exceptional_mono (hE g))
+  exact (h g k θ V b hb n m T f h1 h2 h3 h4 h5 h6 F x hx hxb).imp
+      (ArithmeticCore.EffectiveHeights.LiftedPairHeightBounds.exceptional_mono (hE g))
     fun hH => hH.trans (errorBound_mono (hE g) Module.finrank_pos (LangVojtaReduction.log_abs_discr_nonneg35 F))
 
 theorem sharp_inequalities_and_all_degrees {T : ℕ → ℕ → ℕ} (hT : ∀ g d, 1 ≤ T g d) (hS : ∀ g, 4 * g + 2 ≤ S g)
@@ -186,9 +192,11 @@ theorem explicit_period_bounds : EffectiveTranscendence.ExplicitPeriodBounds := 
   have hC : ∀ L, 1 ≤ size L := fun L => by unfold size; exact Nat.one_le_two_pow
   unfold MainPeriodBound MainLangBound MainProjectiveBound
   dsimp only
-  exact ⟨periodBounds_simplify (S := fun g => size (depth g)) (C := fun g => size (count2 g + 1)) (N := fun g => specializationTransferCost g) hB
+  exact ⟨periodBounds_simplify (S := fun g => size (depth g)) (C := fun g => size (count2 g + 1)) (N := fun g =>
+      specializationTransferCost g) hB
       (fun g => (hT g 0).2.2.1) fun g => (hT g 0).1,
-    lang_bound_of_dominating_bound (S := fun g => size (depth g)) (C := fun g => size (count2 g + 1)) (N := fun g => specializationTransferCost g) hB
+    lang_bound_of_dominating_bound (S := fun g => size (depth g)) (C := fun g => size (count2 g + 1)) (N :=
+        fun g => specializationTransferCost g) hB
       (fun _ => hC _) (fun g => (hT g 0).2.2.1) fun g => (hT g 0).1,
     projectiveBound_mono_constant (E := fun g => mainExponent ((g + 2) ^ 2)) fun g => (hT g 0).2.2.2⟩
 

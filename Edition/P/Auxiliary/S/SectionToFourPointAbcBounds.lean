@@ -27,7 +27,8 @@ namespace AuxiliaryTheory
 open MetricCone CompleteCATZeroSpace
 namespace DegreeTheory
 variable {A : ArithmeticModel} (d : DegreeTheory A)
-theorem _root_.ArithmeticCore.E.DegreeConstants.node_bound_of_section_and_defect {C₀ C : ℝ} (h₀ : 0 ≤ C₀) (indicatorWeight : d.SectionDegreeAndDefectBound C₀)
+theorem _root_.ArithmeticCore.E.DegreeConstants.node_bound_of_section_and_defect {C₀ C : ℝ} (h₀ : 0 ≤ C₀)
+    (indicatorWeight : d.SectionDegreeAndDefectBound C₀)
     (hC : 16 * C₀ + 416 ≤ C) : d.NodeEvaluationBound C := by
   intro k E p hp
   exact ⟨ArithmeticModel.finite_basic_h_fiber_of_ne_zero E.toData2 E.fin (PrimeDefects2.cast_coprime_pair_ne_zero ℚ hp),
@@ -37,23 +38,29 @@ theorem _root_.ArithmeticCore.E.DegreeConstants.node_evaluation_bound {C : ℝ} 
   ArithmeticCore.E.DegreeConstants.node_bound_of_section_and_defect d (h₀ := by norm_num)
       (indicatorWeight := ArithmeticCore.E.DegreeConstants.section_degree_and_defect_bound d (le_refl (90 : ℝ))) hC
 
-theorem _root_.ArithmeticCore.E.DegreeConstants.pairing_lower_bound_of_section_and_defect {C₀ C : ℝ} (hC₀ : d.SectionDegreeAndDefectBound C₀) (hC : C₀ + 96 ≤ C) :
+theorem _root_.ArithmeticCore.E.DegreeConstants.pairing_lower_bound_of_section_and_defect {C₀ C : ℝ} (hC₀ :
+    d.SectionDegreeAndDefectBound C₀) (hC : C₀ + 96 ≤ C) :
     d.ValuationPairingLowerBound C := by
   intro k E h₀
-  exact ⟨EvaluationDefects.totalLocalDefect E, EvaluationDefects.total_local_defect_nonneg E, EvaluationDefects.sum_defect_log_le_global_bound d E hC₀ hC h₀,
+  exact ⟨EvaluationDefects.totalLocalDefect E, EvaluationDefects.total_local_defect_nonneg E,
+      EvaluationDefects.sum_defect_log_le_global_bound d E hC₀ hC h₀,
     fun u ℓ z' R' hu hoff fin hz => EvaluationDefects.generic_fiber_pairing_lower_bound d E ℓ h₀ hu hoff fin hz⟩
 
-theorem _root_.ArithmeticCore.E.DegreeConstants.valuation_pairing_lower_bound {C : ℝ} (hC : 90 + 96 ≤ C) : d.ValuationPairingLowerBound C :=
-  ArithmeticCore.E.DegreeConstants.pairing_lower_bound_of_section_and_defect d (hC₀ := ArithmeticCore.E.DegreeConstants.section_degree_and_defect_bound d (le_refl (90 : ℝ))) hC
+theorem _root_.ArithmeticCore.E.DegreeConstants.valuation_pairing_lower_bound {C : ℝ} (hC : 90 + 96 ≤ C) :
+    d.ValuationPairingLowerBound C :=
+  ArithmeticCore.E.DegreeConstants.pairing_lower_bound_of_section_and_defect d (hC₀ :=
+      ArithmeticCore.E.DegreeConstants.section_degree_and_defect_bound d (le_refl (90 : ℝ))) hC
 
-theorem _root_.ArithmeticCore.E.DegreeConstants.four_point_abc_bound_of_auxiliary_bounds {C₁ C₂ C₃ C : ℝ} (star : d.DisjointPrimeEvaluationBound C₁)
+theorem _root_.ArithmeticCore.E.DegreeConstants.four_point_abc_bound_of_auxiliary_bounds {C₁ C₂ C₃ C : ℝ} (star :
+    d.DisjointPrimeEvaluationBound C₁)
     (hC₁ : 0 ≤ C₁) (indicatorWeight : d.AdjustedSectionDegreeBound C₂) (hC₂ : 0 ≤ C₂) (hCThreeNonneg : 0 ≤ C₃)
     (hTower : ∀ (z : A.M.F) (R : ℕ) (x : ℚ), A.isFiniteBasic z → LocalModels.IsIntegerStep z R → 1 ≤ |x| →
       d.rationalVolume (ArithmeticModel.stepTensor z R) (laurentEvaluation x R) ≤ z.mean2 * Real.log |(x : ℝ)| + C₃ * R ^ 2 *
           Real.log (2 * R)) (hC : C₁ + 8 * C₂ + 2 * C₃ + 329 ≤ C) : d.FourPointAbcBound C := by
   intro a b c E R₀ R₁ ν ha hab add hNu hR₀ hR₁
     fin range importedIteratedJumpAckermannBound off
-  have h : FourPointHeights.FourPointHypotheses a b c E R₀ R₁ ν := ⟨ha, hab, add, hNu, hR₀, hR₁, fin, range, importedIteratedJumpAckermannBound, off⟩
+  have h : FourPointHeights.FourPointHypotheses a b c E R₀ R₁ ν := ⟨ha, hab, add, hNu, hR₀, hR₁, fin, range,
+      importedIteratedJumpAckermannBound, off⟩
   have degree2 := h.degree2
   have hx : (1 : ℚ) ≤ c / a := (one_le_div (by positivity)).2
       (by exact_mod_cast add ▸ Nat.le_add_right a b)
@@ -102,7 +109,8 @@ theorem _root_.ArithmeticCore.E.DegreeConstants.four_point_abc_bound_of_auxiliar
 
 theorem _root_.ArithmeticCore.E.DegreeConstants.four_point_abc_bound {C : ℝ} (hC : 200 + 8 * 90 + 2 * 160 + 329 ≤ C) :
     d.FourPointAbcBound C :=
-  ArithmeticCore.E.DegreeConstants.four_point_abc_bound_of_auxiliary_bounds d (star := ArithmeticCore.E.DegreeConstants.disjoint_prime_evaluation_bound d (le_refl (200 : ℝ)))
+  ArithmeticCore.E.DegreeConstants.four_point_abc_bound_of_auxiliary_bounds d (star :=
+      ArithmeticCore.E.DegreeConstants.disjoint_prime_evaluation_bound d (le_refl (200 : ℝ)))
       (hC₁ := by norm_num) (indicatorWeight := ArithmeticCore.E.DegreeConstants.adjusted_section_degree_bound d (le_refl (90 : ℝ)))
           (hC₂ := by norm_num) (hCThreeNonneg := by norm_num)
     (hTower := fun _ _ _ hfin hz hx => DegreeEstimates2.degree_tower_le d hfin hz hx) hC

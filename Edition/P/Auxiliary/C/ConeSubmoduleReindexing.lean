@@ -25,12 +25,14 @@ theorem arithmeticAction_equivMatrix2 (e : ι ≃ κ) (x : ι → A.M.W) : Auxil
   classical
   simp [AuxiliaryTheory.act2, equivMatrix, ← Equiv.eq_symm_apply]
 
-theorem arithmeticAction_fstProjection (x : ι ⊕ κ → A.M.W) : AuxiliaryTheory.act2 A.M.W (intMatrixCast ℚ (projLeft ι κ)) x = x ∘ Sum.inl := by
+theorem arithmeticAction_fstProjection (x : ι ⊕ κ → A.M.W) : AuxiliaryTheory.act2 A.M.W (intMatrixCast ℚ
+    (projLeft ι κ)) x = x ∘ Sum.inl := by
   funext i
   simp [AuxiliaryTheory.act2, projLeft]
 
 omit [Fintype ι] in
-theorem arithmeticAction_sndInclusion (x : κ → A.M.W) : AuxiliaryTheory.act2 A.M.W (intMatrixCast ℚ (inclRight ι κ)) x = Sum.elim (0 : ι → A.M.W) x := by
+theorem arithmeticAction_sndInclusion (x : κ → A.M.W) : AuxiliaryTheory.act2 A.M.W (intMatrixCast ℚ (inclRight ι κ)) x =
+    Sum.elim (0 : ι → A.M.W) x := by
   classical
   funext j
   cases j <;> simp [AuxiliaryTheory.act2, inclRight, Sum.inr.injEq]
@@ -52,7 +54,8 @@ theorem mem_flat {S : A.M.Sub (ι ⊕ κ)} {x : κ → A.M.W} : x ∈ (flat S).1
   rw [← arithmeticAction_sndInclusion]
   rfl
 
-theorem mem_fstProjection {S : A.M.Sub (ι ⊕ κ)} {x : ι → A.M.W} : x ∈ (sharp_inequalities_and_all_degrees S).1 ↔ ∃ z, Sum.elim x z ∈ S.1 := by
+theorem mem_fstProjection {S : A.M.Sub (ι ⊕ κ)} {x : ι → A.M.W} : x ∈ (sharp_inequalities_and_all_degrees S).1 ↔
+    ∃ z, Sum.elim x z ∈ S.1 := by
   constructor
   · rintro ⟨z, hz, rfl⟩
     refine ⟨z ∘ Sum.inr, ?_⟩
@@ -131,7 +134,8 @@ theorem sigmaTensor_sum_elim (U : ι → A.M.Sub Unit) (U' : κ → A.M.Sub Unit
     LocalModels.productSub (Sum.elim U U') = blockSum2 (LocalModels.productSub U) (LocalModels.productSub U') :=
   sub_ext fun _ => by simp only [mem_blockSum, mem_sigmaTensor_iff, Sum.forall]; rfl
 
-theorem perm_matrix_sigmaTensor (e : ι ≃ κ) (U : ι → A.M.Sub Unit) : perm_matrix e (LocalModels.productSub U) = LocalModels.productSub (U ∘ e.symm) := by
+theorem perm_matrix_sigmaTensor (e : ι ≃ κ) (U : ι → A.M.Sub Unit) : perm_matrix e (LocalModels.productSub U) =
+    LocalModels.productSub (U ∘ e.symm) := by
   refine sub_ext fun x => ?_
   simp only [mem_reindex, mem_sigmaTensor_iff]
   exact ⟨fun h k => by simpa using h (e.symm k), fun h i => by simpa using h (e i)⟩
@@ -157,7 +161,8 @@ theorem repeatedCopies_succ (n : ℕ) : perm_matrix (sumProdFinSuccEquiv2 ι n) 
 
 variable {Q : A.M.Sub (ι ⊕ κ)} {T' : A.M.Sub ν}
 
-theorem flat_permuted_directSum : flat (perm_matrix (Equiv.sumSumSumComm ι κ μ ν) (blockSum2 Q (blockSum2 V T'))) = blockSum2 (flat Q) T' := by
+theorem flat_permuted_directSum : flat (perm_matrix (Equiv.sumSumSumComm ι κ μ ν) (blockSum2 Q (blockSum2 V T'))) =
+    blockSum2 (flat Q) T' := by
   refine sub_ext fun x => ?_
   simp only [mem_flat, mem_reindex, mem_blockSum]
   refine and_congr (iff_of_eq ?_) (and_iff_right V.1.zero_mem)
@@ -165,7 +170,8 @@ theorem flat_permuted_directSum : flat (perm_matrix (Equiv.sumSumSumComm ι κ �
   funext j
   cases j <;> rfl
 
-theorem leftProjection_permuted_directSum : sharp_inequalities_and_all_degrees (perm_matrix (Equiv.sumSumSumComm ι κ μ ν) (blockSum2 Q (blockSum2 V T'))) = blockSum2 (sharp_inequalities_and_all_degrees Q) V := by
+theorem leftProjection_permuted_directSum : sharp_inequalities_and_all_degrees (perm_matrix (Equiv.sumSumSumComm ι κ μ ν)
+    (blockSum2 Q (blockSum2 V T'))) = blockSum2 (sharp_inequalities_and_all_degrees Q) V := by
   refine sub_ext fun x => ?_
   simp only [mem_fstProjection, mem_reindex, mem_blockSum]
   constructor

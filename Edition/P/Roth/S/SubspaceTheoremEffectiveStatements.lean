@@ -45,9 +45,11 @@ def PlacewiseLinearIndependent {R : ℕ} (L : Fin R → Fin n → K) (T : Finset
 def SubspaceGapBound (n R d t A : ℕ) : Prop :=
   ∀ (K : Type) [Field K] [NumberField K], Module.finrank ℚ K = d →
     ∀ (L : Fin R → Fin n → K) (T : Finset (FinitePlace K))
-      (infiniteRowIndex : InfinitePlace K → Fin n → Fin R) (finiteRowIndex : FinitePlace K → Fin n → Fin R), PlacewiseLinearIndependent L T infiniteRowIndex finiteRowIndex →
+      (infiniteRowIndex : InfinitePlace K → Fin n → Fin R) (finiteRowIndex : FinitePlace K → Fin n → Fin R),
+          PlacewiseLinearIndependent L T infiniteRowIndex finiteRowIndex →
     ∀ x : Fin n → K, x ≠ 0 →
-      lhs L T infiniteRowIndex finiteRowIndex x ≤ relativeMultiplicativeHeight x ^ (-((n : ℝ) + 1 / ((t : ℝ) + 1))) → (A : ℝ) * subspaceHeightParameter L T < absoluteLogProjectiveHeight x →
+      lhs L T infiniteRowIndex finiteRowIndex x ≤ relativeMultiplicativeHeight x ^ (-((n : ℝ) + 1 / ((t : ℝ) + 1))) →
+          (A : ℝ) * subspaceHeightParameter L T < absoluteLogProjectiveHeight x →
       ∃ y : Fin n → K, y ≠ 0 ∧ y ⬝ᵥ x = 0 ∧ absoluteLogProjectiveHeight y ≤ A * subspaceHeightParameter L T
 
 def SubspaceGapExists : Prop := ∀ n R d t : ℕ, 2 ≤ n → ∃ A : ℕ, SubspaceGapBound n R d t A
@@ -60,9 +62,11 @@ def SubspaceGapEffective : Prop :=
 def SubspaceBoundWithTwoConstants (n R d t A B : ℕ) : Prop :=
   ∀ (K : Type) [Field K] [NumberField K], Module.finrank ℚ K = d →
     ∀ (L : Fin R → Fin n → K) (T : Finset (FinitePlace K))
-      (infiniteRowIndex : InfinitePlace K → Fin n → Fin R) (finiteRowIndex : FinitePlace K → Fin n → Fin R), PlacewiseLinearIndependent L T infiniteRowIndex finiteRowIndex →
+      (infiniteRowIndex : InfinitePlace K → Fin n → Fin R) (finiteRowIndex : FinitePlace K → Fin n → Fin R),
+          PlacewiseLinearIndependent L T infiniteRowIndex finiteRowIndex →
     ∀ x : Fin n → K, x ≠ 0 →
-      lhs L T infiniteRowIndex finiteRowIndex x ≤ relativeMultiplicativeHeight x ^ (-((n : ℝ) + 1 / ((t : ℝ) + 1))) → (A : ℝ) * subspaceHeightParameter L T < absoluteLogProjectiveHeight x →
+      lhs L T infiniteRowIndex finiteRowIndex x ≤ relativeMultiplicativeHeight x ^ (-((n : ℝ) + 1 / ((t : ℝ) + 1))) →
+          (A : ℝ) * subspaceHeightParameter L T < absoluteLogProjectiveHeight x →
       ∃ y : Fin n → K, y ≠ 0 ∧ y ⬝ᵥ x = 0 ∧ absoluteLogProjectiveHeight y ≤ B * (1 + listHeight2 L)
 
 def SubspaceGapSplitExists : Prop := ∃ B : ℕ → ℕ, ∀ n R d t : ℕ, 2 ≤ n → ∃ A : ℕ, SubspaceBoundWithTwoConstants n R d t A (B n)

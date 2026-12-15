@@ -45,13 +45,13 @@ theorem near_fixed_transform_reduction : NearFixedTransformReduction := by
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hH, -⟩ := hV
   obtain ⟨B, hB, hT⟩ := hT
   obtain ⟨B', hB', hM⟩ := hM
-  refine ⟨B ∪ B', ?_, fun P hP hBControl E hE => ?_⟩
+  refine ⟨B ∪ B', ?_, fun P hP hNotMem31 E hE => ?_⟩
   · calc ((B ∪ B').card : ℝ) ≤ (B.card : ℝ) + B'.card := by exact_mod_cast Finset.card_union_le _ _
       _ ≤ m + m' := add_le_add hB hB'
-  · rw [Finset.mem_union, not_or] at hBControl
-    obtain ⟨hs, hc⟩ := hM P hP hBControl.2
+  · rw [Finset.mem_union, not_or] at hNotMem31
+    obtain ⟨hs, hc⟩ := hM P hP hNotMem31.2
     have hPhiSpec := hH _ F E p Z (Φ P) hE hs hc
-    refine ⟨w P fun β ω => Φ P (fun α => E α ω) β, fun g hg => ?_, hT P hP hBControl.1 _ hPhiSpec⟩
+    refine ⟨w P fun β ω => Φ P (fun α => E α ω) β, fun g hg => ?_, hT P hP hNotMem31.1 _ hPhiSpec⟩
     rw [hw P hP _ g hPhiSpec.1]
     congr 1
     funext β ω
@@ -64,14 +64,14 @@ theorem near_fixed_pair_reduction : NearFixedPairReduction := by
   obtain ⟨B, hB, hw⟩ := h
   obtain ⟨B', hB', hw'⟩ := h'
   obtain ⟨C, hC, hc⟩ := hT S y y' hy hy'
-  refine ⟨B ∪ B' ∪ C, ?_, fun P hP hBControl E hE => ?_⟩
+  refine ⟨B ∪ B' ∪ C, ?_, fun P hP hNotMem31 E hE => ?_⟩
   · have h1 := Finset.card_union_le (B ∪ B') C
     have h2 := Finset.card_union_le B B'
     have h3 : ((B ∪ B' ∪ C).card : ℝ) ≤ (B.card : ℝ) + B'.card + C.card := by
       exact_mod_cast (h1.trans (by omega))
     linarith
-  · simp only [Finset.mem_union, not_or] at hBControl
-    obtain ⟨⟨hP1, hP2⟩, hRemainingSpec⟩ := hBControl
+  · simp only [Finset.mem_union, not_or] at hNotMem31
+    obtain ⟨⟨hP1, hP2⟩, hRemainingSpec⟩ := hNotMem31
     obtain ⟨u, hu, d1⟩ := hw P hP hP1 E hE
     obtain ⟨u', hu', d2⟩ := hw' P hP hP2 E hE
     refine ⟨u ⊞₂ u', fun g hg => ?_, ?_⟩
@@ -86,8 +86,8 @@ theorem near_fixed_pair_reduction : NearFixedPairReduction := by
 theorem near_fixed_smul_reduction : NearFixedSmulReduction := by
   intro _ _ A d n S σ _ _ F y e p m ξ h
   obtain ⟨B, hB, hw⟩ := h
-  refine ⟨B, hB, fun P hP hBControl E hE => ?_⟩
-  obtain ⟨u, hu, d1⟩ := hw P hP hBControl E hE
+  refine ⟨B, hB, fun P hP hNotMem31 E hE => ?_⟩
+  obtain ⟨u, hu, d1⟩ := hw P hP hNotMem31 E hE
   refine ⟨ξ • u, fun g hg => ?_, ?_⟩
   · show (A.res P).modularAction g (ξ • u) = ξ • u
     rw [EquivariantModel.actOn_smul]
@@ -98,8 +98,8 @@ theorem near_fixed_smul_reduction : NearFixedSmulReduction := by
 theorem near_fixed_of_dist_reduction : NearFixedOfDistReduction := by
   intro _ _ A d n S σ _ _ F y y' e e' p m h hd
   obtain ⟨B, hB, hw⟩ := h
-  refine ⟨B, hB, fun P hP hBControl E hE => ?_⟩
-  obtain ⟨u, hu, d1⟩ := hw P hP hBControl E hE
+  refine ⟨B, hB, fun P hP hNotMem31 E hE => ?_⟩
+  obtain ⟨u, hu, d1⟩ := hw P hP hNotMem31 E hE
   refine ⟨u, hu, ?_⟩
   have hReduceDistLe : dist (A.restrictValue P y') (A.restrictValue P y) ≤ dist y' y := by
     simpa using (AuxiliaryTheory.ArithmeticModel.lipschitz_reduce (A := A) P).dist_le_mul y' y
@@ -109,8 +109,8 @@ theorem near_fixed_of_dist_reduction : NearFixedOfDistReduction := by
 theorem near_fixed_comp_reduction : NearFixedCompReduction := by
   intro _ _ A d n S σ _ _ F y e p m φ hφ hL h
   obtain ⟨B, hB, hw⟩ := h
-  refine ⟨B, hB, fun P hP hBControl E hE => ?_⟩
-  obtain ⟨u, hu, d1⟩ := hw P hP hBControl E hE
+  refine ⟨B, hB, fun P hP hNotMem31 E hE => ?_⟩
+  obtain ⟨u, hu, d1⟩ := hw P hP hNotMem31 E hE
   refine ⟨Filtration2.comp φ hφ u, fun g hg => ?_, ?_⟩
   · have e0 := filtration_map_comp (⟨((A.res P).act.hom g).app Unit, OrderHomClass.mono _⟩ :
         (A.res P).M.Sub Unit →o (A.res P).M.Sub Unit) ((A.res P).hActDim g Unit)

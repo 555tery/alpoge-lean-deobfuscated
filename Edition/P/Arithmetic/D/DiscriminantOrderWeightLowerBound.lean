@@ -26,7 +26,8 @@ private lemma order_div {x y : L} (hx : x ≠ 0) (hy : y ≠ 0) :
   rw [map_div₀, WithZero.log_div ((Valuation.ne_zero_iff _).2 hx) ((Valuation.ne_zero_iff _).2 hy)]
   ring
 
-private lemma projective_vanishing_order_pow5 (x : L) (n : ℕ) : projectiveVanishingOrder w (x ^ n) = n * projectiveVanishingOrder w x := by
+private lemma projective_vanishing_order_pow5 (x : L) (n : ℕ) : projectiveVanishingOrder w (x ^ n) =
+    n * projectiveVanishingOrder w x := by
   unfold projectiveVanishingOrder
   rw [map_pow, WithZero.log_pow, nsmul_eq_mul]
   ring
@@ -63,7 +64,8 @@ private lemma valuation_1728_of_six_unit3 (h6 : w.valuation L 6 = 1) : w.valuati
 
 private lemma invariant_orders_of_j_order_pos {c₄ c₆ Δ : L} (hdisc : 1728 * Δ = c₄ ^ 3 - c₆ ^ 2) (hΔ : Δ ≠ 0)
     (hunit : w.valuation L 1728 = 1) (hpos : 0 < projectiveVanishingOrder w (c₄ ^ 3 / Δ)) :
-    3 * projectiveVanishingOrder w c₄ - projectiveVanishingOrder w Δ = projectiveVanishingOrder w (c₄ ^ 3 / Δ) ∧ 2 * projectiveVanishingOrder w c₆ - projectiveVanishingOrder w Δ = 0 := by
+    3 * projectiveVanishingOrder w c₄ - projectiveVanishingOrder w Δ = projectiveVanishingOrder w (c₄ ^ 3 / Δ) ∧
+        2 * projectiveVanishingOrder w c₆ - projectiveVanishingOrder w Δ = 0 := by
   have hsub : c₄ ^ 3 / Δ - 1728 = c₆ ^ 2 / Δ := by
     field_simp
     linear_combination -hdisc
@@ -88,7 +90,8 @@ private lemma invariant_orders_of_j_order_pos {c₄ c₆ Δ : L} (hdisc : 1728 *
 theorem vanishing_order_volume_bound : OrderWeightBoundAwayFromSix := by
   intro L _ _ w c₄ c₆ Δ y k hdisc hΔ hy h6 hj hk hN
   have hunit := valuation_1728_of_six_unit3 w h6
-  have hN' : projectiveVanishingOrder w (y ^ 24 / Δ ^ (2 * k)) = 24 * projectiveVanishingOrder w y - (2 * k : ℕ) * projectiveVanishingOrder w Δ := by
+  have hN' : projectiveVanishingOrder w (y ^ 24 / Δ ^ (2 * k)) = 24 * projectiveVanishingOrder w y - (2 * k :
+      ℕ) * projectiveVanishingOrder w Δ := by
     rw [order_div w (pow_ne_zero _ hy) (pow_ne_zero _ hΔ), projective_vanishing_order_pow5, projective_vanishing_order_pow5]
     push_cast
     ring

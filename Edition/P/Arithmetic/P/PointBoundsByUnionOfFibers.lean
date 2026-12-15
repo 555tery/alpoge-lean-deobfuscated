@@ -17,8 +17,8 @@ namespace NearPlaceCountOfSingle
 
 theorem encard_biunion_le_mul {ι α : Type*} (Z : Set ι) (s : ι → Set α) (n : ℕ)
     (hs : ∀ a ∈ Z, (s a).encard ≤ n) : (⋃ a ∈ Z, s a).encard ≤ n * Z.encard := by
-  rcases Z.finite_or_infinite with hDataZ | hDataZ
-  · obtain ⟨t, rfl⟩ := hDataZ.exists_finset_coe
+  rcases Z.finite_or_infinite with hZ | hZ
+  · obtain ⟨t, rfl⟩ := hZ.exists_finset_coe
     calc (⋃ a ∈ (t : Set ι), s a).encard = (⋃ a ∈ t, s a).encard := by simp
       _ ≤ ∑ a ∈ t, (s a).encard := t.set_encard_biUnion_le s
       _ ≤ ∑ _a ∈ t, (n : ℕ∞) := Finset.sum_le_sum fun a ha => hs a (by simpa using ha)
@@ -32,7 +32,7 @@ theorem encard_biunion_le_mul {ι α : Type*} (Z : Set ι) (s : ι → Set α) (
         simp only [Nat.cast_zero, nonpos_iff_eq_zero, Set.encard_eq_zero] at h0
         simp [h0] at hx
       simp [hempty]
-    · rw [Set.encard_eq_top_iff.mpr hDataZ, ENat.mul_top (by exact_mod_cast hn.ne')]
+    · rw [Set.encard_eq_top_iff.mpr hZ, ENat.mul_top (by exact_mod_cast hn.ne')]
       exact le_top
 
 end NearPlaceCountOfSingle
@@ -42,7 +42,7 @@ theorem point_bound_of_fiber_bound : NearPlaceCountOfSingle := by
   refine le_trans (Set.encard_le_encard ?_) (NearPlaceCountOfSingle.encard_biunion_le_mul Z
     (fun a => {O ∈ positive_genus_bound_after_three_jumps F K | t ∈ O ∧ O.valuation (t - algebraMap F K a) < 1}) n
     fun a _ => (hP F K hK t ht a).trans (by exact_mod_cast hn))
-  rintro O ⟨hO, a, ha, htMemO, hVal2⟩
-  exact Set.mem_biUnion ha ⟨hO, htMemO, hVal2⟩
+  rintro O ⟨hO, a, ha, htMemO, hSignBit⟩
+  exact Set.mem_biUnion ha ⟨hO, htMemO, hSignBit⟩
 
 end ArithmeticCore.forAllCurveFunctionFields

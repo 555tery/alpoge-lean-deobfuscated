@@ -84,7 +84,8 @@ def moebiusNormalizedRoots {N : ℕ} (e : Fin N → L) (p q r : Fin 2 → L) : F
 
 def IsMinimalHeightConfig {N : ℕ} (e : Fin N → L) (S : Set L) : Prop :=
   DistinctNonzeroRoots e ∧ S ⊆ squareValueSet e ∧ 0 ∈ S ∧ 1 ∈ S ∧
-    ∀ p ∈ projectiveClosurePoints S, ∀ q ∈ projectiveClosurePoints S, ∀ r ∈ projectiveClosurePoints S, ArithmeticCore.PreperiodicPoints.PairwiseProjectivelyDistinct ![p, q, r] →
+    ∀ p ∈ projectiveClosurePoints S, ∀ q ∈ projectiveClosurePoints S, ∀ r ∈ projectiveClosurePoints S,
+        ArithmeticCore.PreperiodicPoints.PairwiseProjectivelyDistinct ![p, q, r] →
       rootHeightSum e ≤ rootHeightSum (moebiusNormalizedRoots e p q r)
 
 def exceptionalPlaceSum {N k : ℕ} (e : Fin N → L) (x : Fin k → L) : ℝ :=
@@ -137,7 +138,8 @@ def SeparationLowerBound : Prop :=
 
 def CollisionSupportBound : Prop :=
   ∀ N : ℕ, 6 ≤ N → Even N → ∀ (L : Type) [Field L] [NumberField L] (e : Fin N → L) (x : L),
-    DistinctNonzeroRoots e → (∀ a, x ≠ e a) → IsSquare (rootProduct e x) → goodPlaceCollisionCount e x ≤ 3 / 4 * pairwiseDifferenceHeight e x
+    DistinctNonzeroRoots e → (∀ a, x ≠ e a) → IsSquare (rootProduct e x) → goodPlaceCollisionCount e x ≤ 3 /
+        4 * pairwiseDifferenceHeight e x
 
 def SquareValueDifferenceHeightBound : Prop :=
   ∀ N : ℕ, 6 ≤ N → Even N → ∀ (L : Type) [Field L] [NumberField L] (e : Fin N → L) (x : L),
@@ -166,7 +168,8 @@ def UniformSeparationLowerBound : Prop :=
     ∀ (L : Type) [Field L] [NumberField L], finrank ℚ L = D → ∀ (e : Fin N → L) (S : Set L), IsMinimalHeightConfig e S →
       {x ∈ S | ¬ (c * (ht x + rootHeightSum e + 1) ≤ pairwiseDifferenceHeight e x ∧ T ≤ ht x + rootHeightSum e + 1)}.encard ≤ B
 
-def BoundedFibersOfNorthcott : Prop := HeightBySeparation → MoebiusHeightControl → ArithmeticCore.PreperiodicPoints.BoundedHeightFiniteness2 → UniformSeparationLowerBound
+def BoundedFibersOfNorthcott : Prop := HeightBySeparation → MoebiusHeightControl →
+    ArithmeticCore.PreperiodicPoints.BoundedHeightFiniteness2 → UniformSeparationLowerBound
 
 def LowDiscriminantSubfield : Prop :=
   ∀ N D : ℕ, ∃ C : ℝ, ∀ R : ℕ, ∀ (L : Type) [Field L] [NumberField L], finrank ℚ L = D →
@@ -228,7 +231,8 @@ def TruncCountBound : Prop :=
       ∀ (M' : ℕ) (f : Fin M' → Q.K) (U : Q.SpecializationModel f) (L : Type) [Field L] [NumberField L]
         (φ : U.A →ₐ[ℚ] L) (e : Fin N → L) (x : Fin k → L),
         (∀ i, φ ⟨Q.x (Fin.cast (congrArg (· + 1) hM).symm i), U.mapped_mem_singleton_field _⟩ = configurationCoordinates e x i) →
-        DistinctNonzeroRoots e → (∀ i a, x i ≠ e a) → Q.truncCount2 (fun i => φ ⟨Q.x i, U.mapped_mem_singleton_field i⟩) ≤ exceptionalPlaceSum e x
+        DistinctNonzeroRoots e → (∀ i a, x i ≠ e a) → Q.truncCount2 (fun i => φ ⟨Q.x i,
+            U.mapped_mem_singleton_field i⟩) ≤ exceptionalPlaceSum e x
 
 def SpecializationExists2 : Prop :=
   ∀ (N k m : ℕ) (P : Ideal (MvPolynomial (Fin N) ℚ)) (Q : Pair) (E : Fin N → Q.K) (Y : Fin k → Q.K)
@@ -240,7 +244,8 @@ def SpecializationExists2 : Prop :=
               ∀ i, φ ⟨Q.x (Fin.cast (congrArg (· + 1) hM).symm i), U.mapped_mem_singleton_field _⟩ = configurationCoordinates e x i
 
 def SpecializationReduction : Prop :=
-  GenericChartExists → ChartUnitConditions → LogJacobianFormula → ScaledTensorProductHeightFormula → TruncCountBound → SpecializationExists2 →
+  GenericChartExists → ChartUnitConditions → LogJacobianFormula → ScaledTensorProductHeightFormula →
+      TruncCountBound → SpecializationExists2 →
     (SharpDiscriminantPairHeightBound → VojtaTypeInequality sharpError) ∧ (PairHeightConjecture → VojtaTypeInequality linearError)
 
 def SubfieldHeightInvariance : Prop :=
@@ -248,7 +253,8 @@ def SubfieldHeightInvariance : Prop :=
     (∀ (ι : Type) [Fintype ι] (v : ι → K), normalizedLogHeight (fun i => (v i : L)) = normalizedLogHeight v) ∧
       ∀ t : K, ht (t : L) = ht t
 
-def SubfieldDiscriminantReduction : Prop := ArithmeticCore.PreperiodicPoints.DiscriminantBoundOfGeneratorHeights → SubfieldHeightInvariance → LowDiscriminantSubfield
+def SubfieldDiscriminantReduction : Prop := ArithmeticCore.PreperiodicPoints.DiscriminantBoundOfGeneratorHeights →
+    SubfieldHeightInvariance → LowDiscriminantSubfield
 
 def UniformBoundOnIdealLocus : Prop :=
   ∀ (N D : ℕ) (P : Ideal (MvPolynomial (Fin N) ℚ)), 6 ≤ N → Even N → IsGenericPrime P → ∃ B : ℕ,
@@ -260,22 +266,30 @@ def FieldBoundOnIdealLocus : Prop :=
     IsGenericPrime P → ∃ B : ℕ, ∀ (e : Fin N → L) (S : Set L),
       IsMinimalHeightConfig e S → S.Finite → VanishesOnIdeal2 P e → S.encard ≤ B
 
-def HeightAndFiberReduction : Prop := VojtaTypeInequality sharpError → SquareValueDifferenceHeightBound → BadPlaceHeightBound → UniformSeparationLowerBound → LowDiscriminantSubfield → SubfieldHeightInvariance → UniformBoundOnIdealLocus
+def HeightAndFiberReduction : Prop := VojtaTypeInequality sharpError → SquareValueDifferenceHeightBound →
+    BadPlaceHeightBound → UniformSeparationLowerBound → LowDiscriminantSubfield → SubfieldHeightInvariance →
+    UniformBoundOnIdealLocus
 
-def FieldIdealReduction : Prop := VojtaTypeInequality linearError → SquareValueDifferenceHeightBound → BadPlaceHeightBound → UniformSeparationLowerBound → FieldBoundOnIdealLocus
+def FieldIdealReduction : Prop := VojtaTypeInequality linearError → SquareValueDifferenceHeightBound →
+    BadPlaceHeightBound → UniformSeparationLowerBound → FieldBoundOnIdealLocus
 
 def IdealLocusToGeneral : Prop := (UniformBoundOnIdealLocus → UniformConfigBound) ∧ (FieldBoundOnIdealLocus → FieldConfigBound)
 
 def ConditionalUniformBoundReduction : Prop :=
-  Frame → SeparationLowerBound → CollisionSupportBound → SquareValueHeightReduction → BadPlaceHeightBound → HeightBySeparation → MoebiusHeightControl →
-    ArithmeticCore.PreperiodicPoints.BoundedHeightFiniteness2 → BoundedFibersOfNorthcott → ArithmeticCore.PreperiodicPoints.DiscriminantBoundOfGeneratorHeights → SubfieldDiscriminantReduction →
-    GenericChartExists → ChartUnitConditions → LogJacobianFormula → ScaledTensorProductHeightFormula → TruncCountBound → SpecializationExists2 →
+  Frame → SeparationLowerBound → CollisionSupportBound → SquareValueHeightReduction → BadPlaceHeightBound →
+      HeightBySeparation → MoebiusHeightControl →
+    ArithmeticCore.PreperiodicPoints.BoundedHeightFiniteness2 → BoundedFibersOfNorthcott →
+        ArithmeticCore.PreperiodicPoints.DiscriminantBoundOfGeneratorHeights → SubfieldDiscriminantReduction →
+    GenericChartExists → ChartUnitConditions → LogJacobianFormula → ScaledTensorProductHeightFormula →
+        TruncCountBound → SpecializationExists2 →
     SpecializationReduction → SubfieldHeightInvariance → HeightAndFiberReduction → IdealLocusToGeneral → SharpBoundImpliesUniform
 
 def FixedFieldMainAssembly : Prop :=
-  FieldConfigImpliesSplit → SeparationLowerBound → CollisionSupportBound → SquareValueHeightReduction → BadPlaceHeightBound → HeightBySeparation → MoebiusHeightControl →
+  FieldConfigImpliesSplit → SeparationLowerBound → CollisionSupportBound → SquareValueHeightReduction →
+      BadPlaceHeightBound → HeightBySeparation → MoebiusHeightControl →
     ArithmeticCore.PreperiodicPoints.BoundedHeightFiniteness2 → BoundedFibersOfNorthcott →
-    GenericChartExists → ChartUnitConditions → LogJacobianFormula → ScaledTensorProductHeightFormula → TruncCountBound → SpecializationExists2 →
+    GenericChartExists → ChartUnitConditions → LogJacobianFormula → ScaledTensorProductHeightFormula →
+        TruncCountBound → SpecializationExists2 →
     SpecializationReduction → FieldIdealReduction → IdealLocusToGeneral → PairBoundImpliesSplit
 
 end QuadraticModelGenusFormula

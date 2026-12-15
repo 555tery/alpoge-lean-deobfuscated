@@ -10,11 +10,11 @@ import P.Periods.A.AbelianVarietyRealizationOfCertificates
 section
 
 open ArithBounds.CoordinateBoundParameters
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix MvPolynomial
 
-variable {g q m : ℕ} {C : Type} [AddCommGroup C] {X : PeriodRepresentation g q C ⊥} {ψ : Fin m →
+variable {g q m : ℕ} {C : Type} [AddCommGroup C] {X : GaloisThetaSystem2 g q C ⊥} {ψ : Fin m →
     RealCoordinatePair (Fin g) → ℂ}
 
 section
@@ -42,7 +42,7 @@ private theorem halfCubeProduct_smul (a b : ℂ) (F G : RealCoordinatePair (Fin 
   simp only [halfCubeProduct, Pi.smul_apply, smul_eq_mul]
   ring
 
-private theorem holomorphic_half_scaling {F : RealCoordinatePair (Fin g) → ℂ} (hF : IsThetaForm Ω 1 F) :
+private theorem isThetaForm_comp_half_smul {F : RealCoordinatePair (Fin g) → ℂ} (hF : IsThetaForm Ω 1 F) :
     IsThetaForm Ω (1 / 4) fun x => F ((2 : ℝ)⁻¹ • x) := by
   obtain ⟨f, hf, val⟩ := hF
   refine ⟨fun z => f ((((2 : ℝ)⁻¹ : ℝ) : ℂ) • z), by fun_prop, fun x => ?_⟩
@@ -52,7 +52,7 @@ private theorem holomorphic_half_scaling {F : RealCoordinatePair (Fin g) → ℂ
   push_cast
   ring
 
-private theorem holomorphic_mul {k k' : ℝ} {F G : RealCoordinatePair (Fin g) → ℂ} (hF : IsThetaForm Ω k F)
+private theorem isThetaForm_mul {k k' : ℝ} {F G : RealCoordinatePair (Fin g) → ℂ} (hF : IsThetaForm Ω k F)
     (hG : IsThetaForm Ω k' G) :
     IsThetaForm Ω (k + k') (F * G) := by
   obtain ⟨f, hf, e⟩ := hF
@@ -61,18 +61,18 @@ private theorem holomorphic_mul {k k' : ℝ} {F G : RealCoordinatePair (Fin g) �
   rw [Pi.mul_apply, Pi.mul_apply, e, e', Complex.ofReal_add, add_mul, exp_pi_i_add]
   ring
 
-private theorem halfCubeProduct_holomorphic_ne_zero (h : IsPeriodMatrix Ω) (p u : RealCoordinatePair (Fin g)) :
+private theorem halfCubeProduct_isThetaForm_and_ne_zero (h : IsPeriodMatrix Ω) (p u : RealCoordinatePair (Fin g)) :
     IsThetaForm Ω 1 (halfCubeProduct (twisted_translate 1 p (theta7 Ω))
     (twisted_translate 1 u (theta7 Ω))) ∧
     halfCubeProduct (twisted_translate 1 p (theta7 Ω)) (twisted_translate 1 u (theta7 Ω)) ≠ 0 := by
-  have holomorphic (t) := holomorphic_half_scaling (h.theta_is_theta_form.twisted_translate h t)
+  have hTranslate6 (t) := isThetaForm_comp_half_smul (h.theta_is_theta_form.twisted_translate h t)
   have ne (t) : (fun x => twisted_translate 1 t (theta7 Ω) ((2 : ℝ)⁻¹ • x)) ≠ 0 :=
     fun z => h.theta_ne_zero (funext fun y => by
     have := congrFun z ((2 : ℝ) • (y - t))
     rw [inv_smul_smul₀ two_ne_zero, twisted_translate, sub_add_cancel] at this
     exact (mul_eq_zero.1 this).resolve_left (exp_pi_i_ne_zero _))
-  have h₂ := holomorphic_mul (holomorphic u) (holomorphic u)
-  have h₃ := holomorphic_mul h₂ (holomorphic u)
+  have h₂ := isThetaForm_mul (hTranslate6 u) (hTranslate6 u)
+  have h₃ := isThetaForm_mul h₂ (hTranslate6 u)
   have e : halfCubeProduct (twisted_translate 1 p (theta7 Ω)) (twisted_translate 1 u (theta7 Ω)) = _ *
     (_ * _ * _) := funext fun x =>
     congrArg (twisted_translate 1 p (theta7 Ω) ((2 : ℝ)⁻¹ • x) * ·)
@@ -80,8 +80,8 @@ private theorem halfCubeProduct_holomorphic_ne_zero (h : IsPeriodMatrix Ω) (p u
   rw [e]
   exact ⟨by
     simpa only [show (1 / 4 : ℝ) + (1 / 4 + 1 / 4 + 1 / 4) = 1 by norm_num]
-      using holomorphic_mul (holomorphic p) h₃,
-    (holomorphic p).mul_ne_zero3 h h₃ (ne p) (h₂.mul_ne_zero3 h (holomorphic u) ((holomorphic u).mul_ne_zero3 h (holomorphic u) (ne u)
+      using isThetaForm_mul (hTranslate6 p) h₃,
+    (hTranslate6 p).mul_ne_zero3 h h₃ (ne p) (h₂.mul_ne_zero3 h (hTranslate6 u) ((hTranslate6 u).mul_ne_zero3 h (hTranslate6 u) (ne u)
       (ne u)) (ne u))⟩
 
 private theorem translate_lattice_theta_eq_smul2 (h : IsPeriodMatrix Ω) (l)
@@ -102,8 +102,8 @@ private theorem theta_mem_span_halfCubeProducts2 (h : IsPeriodMatrix Ω) (t : Re
     twisted_translate 1 t (theta7 Ω) ∈ Submodule.span ℂ (Set.range fun l =>
     halfCubeProduct (twisted_translate 1 ((2 : ℝ) • t + (4 : ℝ)⁻¹ • integerToRealPair l) (theta7 Ω))
       (twisted_translate 1 ((4 : ℝ)⁻¹ • integerToRealPair l) (theta7 Ω))) := by
-  obtain ⟨holomorphic, ne⟩ := halfCubeProduct_holomorphic_ne_zero h ((3 / 2 : ℝ) • t) ((-1 / 2 : ℝ) • t)
-  choose c hc using torsion_fourier_sum_eq_smul_theta (m := 2) h even_two holomorphic fun l => by
+  obtain ⟨hTranslate6, ne⟩ := halfCubeProduct_isThetaForm_and_ne_zero h ((3 / 2 : ℝ) • t) ((-1 / 2 : ℝ) • t)
+  choose c hc using torsion_fourier_sum_eq_smul_theta (m := 2) h even_two hTranslate6 fun l => by
     rw [Nat.cast_ofNat, translate_halfCubeProduct2, translate_lattice_theta_eq_smul2 h,
       translate_lattice_theta_eq_smul2 h, halfCubeProduct_smul, pow_three',
       symplectic_smul_left,
@@ -134,13 +134,13 @@ private theorem theta_mem_span_halfCubeProducts2 (h : IsPeriodMatrix Ω) (t : Re
 
 end
 
-private theorem aeval_ringHom_apply (Q : MvPolynomial (Fin m) ℂ) (x : RealCoordinatePair (Fin g)) :
+private theorem aeval_apply_eq_eval5 (Q : MvPolynomial (Fin m) ℂ) (x : RealCoordinatePair (Fin g)) :
     aeval ψ Q x = eval (fun i => ψ i x) Q := by
   induction Q using MvPolynomial.induction_on <;> simp [*]
 
-private theorem PeriodRepresentation.InvariantHomogeneousSystem.scaledTranslate_mem_polyImage (s : X.InvariantHomogeneousSystem ψ) (j : ℕ)
+private theorem GaloisThetaSystem2.IsAdapted6.scaledTranslate_mem_polyImage (s : X.IsAdapted6 ψ) (j : ℕ)
     {t : RealCoordinatePair (Fin g)}
-    (ht : IsDualDerivationFamily X.map.ker ((16 : ℝ) • (2 : ℝ) ^ j • t)) :
+    (ht : IsInDualLattice X.map.ker ((16 : ℝ) • (2 : ℝ) ^ j • t)) :
       (fun x => twisted_translate 1 t (theta7 X.Ω) ((2 : ℝ) ^ j • x)) ∈
       (homogeneousSubmodule (Fin m) ℂ (4 ^ j)).map (aeval ψ).toLinearMap := by
   induction j generalizing t with
@@ -157,9 +157,9 @@ private theorem PeriodRepresentation.InvariantHomogeneousSystem.scaledTranslate_
     refine (Submodule.span_le (p := Submodule.comap (LinearMap.funLeft ℂ ℂ fun x =>
       (2 : ℝ) ^ (j + 1) • x)
       ((homogeneousSubmodule (Fin m) ℂ (4 ^ (j + 1))).map (aeval ψ).toLinearMap))).2 ?_
-        (theta_mem_span_halfCubeProducts2 X.siegelProof t)
+        (theta_mem_span_halfCubeProducts2 X.isPeriodMatrix t)
     rintro _ ⟨l, rfl⟩
-    have dual : IsDualDerivationFamily X.map.ker ((16 : ℝ) • (2 : ℝ) ^ j • (4 : ℝ)⁻¹ • integerToRealPair l) :=
+    have dual : IsInDualLattice X.map.ker ((16 : ℝ) • (2 : ℝ) ^ j • (4 : ℝ)⁻¹ • integerToRealPair l) :=
       fun y hy => by
       obtain ⟨l', rfl⟩ := X.integral y hy
       rw [symplectic_smul_left, symplectic_smul_left, symplectic_smul_left,
@@ -178,55 +178,55 @@ private theorem PeriodRepresentation.InvariantHomogeneousSystem.scaledTranslate_
       simp only [halfCubeProduct, smul_smul, pow_succ' (2 : ℝ), inv_mul_cancel_left₀ (two_ne_zero' ℝ)]
       rfl
 
-theorem PeriodRepresentation.InvariantHomogeneousSystem.exists_homogeneous_poly_of_periodic (s : X.InvariantHomogeneousSystem ψ) (j : ℕ) {F : RealCoordinatePair (Fin g) →
-    ℂ} (holomorphic : IsThetaForm X.Ω 1 F)
+theorem GaloisThetaSystem2.IsAdapted6.exists_homogeneous_polynomial_of_periodic (s : X.IsAdapted6 ψ) (j : ℕ) {F : RealCoordinatePair (Fin g) →
+    ℂ} (hTranslate6 : IsThetaForm X.Ω 1 F)
     (period : ∀ l, X.map l = 0 → twisted_translate 1 ((16 * 2 ^ j) • l) F = F) :
       ∃ Q : MvPolynomial (Fin m) ℂ,
       Q.IsHomogeneous (4 ^ j) ∧ ∀ x, F (2 ^ j • x) = eval (fun i => ψ i x) Q := by
   have cast (x : RealCoordinatePair (Fin g)) : 2 ^ j • x = (2 : ℝ) ^ j • x := by
     rw [← Nat.cast_smul_eq_nsmul ℝ, Nat.cast_pow, Nat.cast_ofNat]
   have r₀ : (2 : ℝ) ^ j ≠ 0 := by positivity
-  obtain ⟨Y, hOmegaPos, -, hY⟩ := X.scale17 (n := 2 ^ j) (by positivity)
+  obtain ⟨Y, hPeriod12, -, hY⟩ := X.exists_scaled_cover (n := 2 ^ j) (by positivity)
   rw [Nat.cast_pow, Nat.cast_ofNat] at hY
-  have mem := lattice_theta_spanning _ _ _ _ Y F ⟨hOmegaPos ▸ holomorphic, fun l hl => by
+  have mem := lattice_theta_spanning _ _ _ _ Y F ⟨hPeriod12 ▸ hTranslate6, fun l hl => by
     have := period _ ((hY l).symm.trans hl)
     rwa [mul_smul, cast, smul_inv_smul₀ r₀] at this⟩
   obtain ⟨Q, hQ, e⟩ :=
     (Submodule.span_le (p := Submodule.comap (LinearMap.funLeft ℂ ℂ fun x => (2 : ℝ) ^ j • x)
     ((homogeneousSubmodule (Fin m) ℂ (4 ^ j)).map (aeval ψ).toLinearMap))).2 (by
       rintro _ ⟨b, rfl⟩
-      unfold PeriodRepresentation.val_translate
+      unfold GaloisThetaSystem2.translatedTheta
       split_ifs with d
-      · rw [hOmegaPos]
+      · rw [hPeriod12]
         refine s.scaledTranslate_mem_polyImage j fun y hy => ?_
         obtain ⟨n, hn⟩ := d ((2 : ℝ) ^ j • y) ((hY _).trans (by rwa [inv_smul_smul₀ r₀]))
         exact ⟨n, by rw [← hn, smul_comm, symplectic_smul_left, symplectic_smul_right]⟩
       · exact Submodule.zero_mem _) mem
-  exact ⟨Q, hQ, fun x => by rw [cast, ← aeval_ringHom_apply]; exact (congrFun e x).symm⟩
+  exact ⟨Q, hQ, fun x => by rw [cast, ← aeval_apply_eq_eval5]; exact (congrFun e x).symm⟩
 
-theorem PeriodRepresentation.InvariantHomogeneousSystem.exists_double_certificate_index (s : X.InvariantHomogeneousSystem ψ) : ∃ D : Fin m → MvPolynomial (Fin m) ℂ,
+theorem GaloisThetaSystem2.IsAdapted6.exists_doubling_polynomials (s : X.IsAdapted6 ψ) : ∃ D : Fin m → MvPolynomial (Fin m) ℂ,
     ∀ i, (D i).IsHomogeneous 4 ∧ ∀ x, ψ i (2 • x) = eval (fun i => ψ i x) (D i) := by
-  choose D hD using fun i => s.exists_homogeneous_poly_of_periodic 1 (s.isTheta i).1 fun l hl => by
+  choose D hD using fun i => s.exists_homogeneous_polynomial_of_periodic 1 (s.isTheta i).1 fun l hl => by
     rw [mul_smul]
     exact (s.isTheta i).2 _ (by rw [map_nsmul, hl, smul_zero])
   exact ⟨D, hD⟩
 
-end PeriodLatticeRealization
+end Reduction24
 
 end
 
 section
 
 open ArithBounds ArithBounds.CoordinateBoundParameters
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix MvPolynomial
 
 variable {g q k m m' d : ℕ} {C C' : Type} [AddCommGroup C] [AddCommGroup C']
     {Γ : Subgroup (RingAut ℂ)}
-  {Y : ThetaEmbeddedCover g q m C Γ} {Y' : ThetaEmbeddedCover g q m' C' Γ}
+  {Y : GaloisThetaCover g q m C Γ} {Y' : GaloisThetaCover g q m' C' Γ}
 
-private theorem torsionTheta_sixteen_periodic {Ω : Matrix (Fin g) (Fin g) ℂ} (hOmegaPos : IsPeriodMatrix Ω)
+private theorem torsionTheta_sixteen_periodic {Ω : Matrix (Fin g) (Fin g) ℂ} (hPeriod12 : IsPeriodMatrix Ω)
     (β : BoundedCoordinatePair (Fin g) 2) (l) :
     twisted_translate 1 (16 • integerToRealPair l) (twisted_translate 1 (boundedToRealPair β)
       (theta7 Ω)) = twisted_translate 1 (boundedToRealPair β) (theta7 Ω) := by
@@ -235,7 +235,7 @@ private theorem torsionTheta_sixteen_periodic {Ω : Matrix (Fin g) (Fin g) ℂ} 
   have e : 16 • integerToRealPair l = integerToRealPair ((16 : ℤ) • l) := by
     rw [lattice_cast_zsmul, ← Nat.cast_smul_eq_nsmul ℝ]
     norm_num
-  rw [twisted_translate, e, translated_theta_add_lattice hOmegaPos, ← exp_pi_i_int,
+  rw [twisted_translate, e, translated_theta_add_lattice hPeriod12, ← exp_pi_i_int,
     ← exp_pi_i_add, ← exp_pi_i_add, ← mul_assoc, ← exp_pi_i_add, ← symplectic_smul_left,
     show (2 : ℝ) • boundedToRealPair β = integerToRealPair w from hw,
       symplectic_lattice_pair]
@@ -247,16 +247,16 @@ private theorem torsionTheta_sixteen_periodic {Ω : Matrix (Fin g) (Fin g) ℂ} 
   push_cast
   ring
 
-theorem ThetaEmbeddedCover.IsCompatibleLift2.exists_packed_graph_closure {U W : RealCoordinatePair (Fin g) →ₗ[ℝ] RealCoordinatePair (Fin g)}
-    (h : Y.IsCompatibleLift2 Y' U)
-    {Ω T : Matrix (Fin g) (Fin g) ℂ} (hOmegaPos : IsPeriodMatrix Ω) (linear : ∀ a,
+theorem GaloisThetaCover.IsCompatibleMap.exists_packed_graph_closure {U W : RealCoordinatePair (Fin g) →ₗ[ℝ] RealCoordinatePair (Fin g)}
+    (h : Y.IsCompatibleMap Y' U)
+    {Ω T : Matrix (Fin g) (Fin g) ℂ} (hPeriod12 : IsPeriodMatrix Ω) (linear : ∀ a,
       periodMap Ω (W a) = T *ᵥ periodMap Y.cover.Ω a)
     (integral : ∀ a, Y.cover.map a = 0 → ∃ l, W a = integerToRealPair l) {j : ℕ}
     (form : ∀ a b, symplecticPairing3 (U a) (U b) + symplecticPairing3 (W a) (W b) = 4 ^ j * symplecticPairing3
       a b) :
-    ∃ G, Y.matchesPackedMasks Y' (4 ^ j) (Y.evalGraphClosure Y' U) G := by
-  obtain ⟨β, hβ⟩ := Function.ne_iff.1 (extended_coord_ne_zero hOmegaPos even_two two_ne_zero 0)
-  rw [theta_coord_eq_translate hOmegaPos] at hβ
+    ∃ G, Y.IsHomogeneousRelationMap Y' (4 ^ j) (Y.correspondenceGraph2 Y' U) G := by
+  obtain ⟨β, hβ⟩ := Function.ne_iff.1 (thetaCoordinates_ne_zero hPeriod12 even_two two_ne_zero 0)
+  rw [theta_coord_eq_translate hPeriod12] at hβ
   replace hβ : twisted_translate 1 (boundedToRealPair β) (theta7 Ω) 0 ≠ 0 := by simpa using hβ
   obtain ⟨T', linear'⟩ := h.linear
   have two : (2 : ℝ) ^ j ≠ 0 := by positivity
@@ -276,23 +276,23 @@ theorem ThetaEmbeddedCover.IsCompatibleLift2.exists_packed_graph_closure {U W : 
   have key (i) : ∃ Q : MvPolynomial (Fin m) ℂ, Q.IsHomogeneous (4 ^ j) ∧ ∀ x,
       Y'.ψ i (r • U (2 ^ j • x)) * twisted_translate 1 (boundedToRealPair β) (theta7 Ω)
         (r • W (2 ^ j • x)) = eval (fun i => Y.ψ i x) Q := by
-    refine Y.invariant_system_of_spanning_sections.exists_homogeneous_poly_of_periodic j (F := fun x =>
+    refine Y.isCover.exists_homogeneous_polynomial_of_periodic j (F := fun x =>
       Y'.ψ i (r • U x) * twisted_translate 1 (boundedToRealPair β) (theta7 Ω)
         (r • W x)) ?_ fun l hl => ?_
-    · have holomorphic := IsThetaForm.abelianProd (k := 1) Y.cover.siegelProof (W := ![Y'.cover.Ω,
+    · have hTranslate6 := IsThetaForm.abelianProd (k := 1) Y.cover.isPeriodMatrix (W := ![Y'.cover.Ω,
         Ω]) (l := fun _ => 1)
         (G := ![Y'.ψ i, twisted_translate 1 (boundedToRealPair β) (theta7 Ω)])
-          (Fin.forall_fin_two.2 ⟨Y'.cover.siegelProof, hOmegaPos⟩)
-        (Fin.forall_fin_two.2 ⟨(Y'.invariant_system_of_spanning_sections.isTheta i).1,
-          hOmegaPos.theta_is_theta_form.twisted_translate hOmegaPos _⟩) ![r • U, r • W] ![r • T', r • T]
+          (Fin.forall_fin_two.2 ⟨Y'.cover.isPeriodMatrix, hPeriod12⟩)
+        (Fin.forall_fin_two.2 ⟨(Y'.isCover.isTheta i).1,
+          hPeriod12.theta_is_theta_form.twisted_translate hPeriod12 _⟩) ![r • U, r • W] ![r • T', r • T]
         (Fin.forall_fin_two.2 ⟨fun a => by simp [period_map_smul, linear', smul_mulVec],
           fun a => by simp [period_map_smul, linear, smul_mulVec]⟩)
         fun a b => by simpa using weight_sum2 a b
-      simpa using holomorphic
+      simpa using hTranslate6
     · funext x
       obtain ⟨l', e⟩ := integral l hl
-      have p := congrFun ((Y'.invariant_system_of_spanning_sections.isTheta i).2 _ (h.kernel l hl)) (r • U x)
-      have p' := congrFun (torsionTheta_sixteen_periodic hOmegaPos β l') (r • W x)
+      have p := congrFun ((Y'.isCover.isTheta i).2 _ (h.kernel l hl)) (r • U x)
+      have p' := congrFun (torsionTheta_sixteen_periodic hPeriod12 β l') (r • W x)
       rw [← p, ← p', twisted_translate, CoordinateBoundParameters.twisted_translate.eq_1 1 (16 • U l),
         CoordinateBoundParameters.twisted_translate.eq_1 1 (16 • integerToRealPair l'), ← weight_sum2, map_add, map_add,
         smul_add, smul_add, map_nsmul, map_nsmul,
@@ -300,25 +300,25 @@ theorem ThetaEmbeddedCover.IsCompatibleLift2.exists_packed_graph_closure {U W : 
       ring
   choose Q hQ value using key
   have value' (a i) :
-    eval (Y.includePointVariables a) (Q i) = twisted_translate 1 (boundedToRealPair β) (theta7 Ω)
-    (W (16 • a)) * Y'.includePointVariables (U a) i := by
+    eval (Y.coord11 a) (Q i) = twisted_translate 1 (boundedToRealPair β) (theta7 Ω)
+    (W (16 • a)) * Y'.coord11 (U a) i := by
     have := value i (16 • a)
     rw [map_nsmul U, map_nsmul W, ← one_mul (2 ^ j), scale, scale, one_smul, one_smul, map_nsmul U,
       mul_comm] at this
     exact this.symm
   refine ⟨Q, hQ, ?_, ?_⟩
-  · obtain ⟨i, hi⟩ := Function.ne_iff.1 (Y'.point_coordinates_ne_zero (U 0))
+  · obtain ⟨i, hi⟩ := Function.ne_iff.1 (Y'.coord_ne_zero6 (U 0))
     exact ⟨i, by rw [value', smul_zero, map_zero W]; exact mul_ne_zero hβ hi⟩
   · rintro a a' ⟨b, hb⟩
-    obtain ⟨c, hc⟩ := cover_eq_iff_proportional.1 (congrArg Prod.fst hb).symm
-    obtain ⟨c', hc'⟩ := cover_eq_iff_proportional.1 (congrArg Prod.snd hb)
+    obtain ⟨c, hc⟩ := map_eq_iff_proportional.1 (congrArg Prod.fst hb).symm
+    obtain ⟨c', hc'⟩ := map_eq_iff_proportional.1 (congrArg Prod.snd hb)
     refine ⟨c ^ 4 ^ j * (twisted_translate 1 (boundedToRealPair β) (theta7 Ω) (W (16 • b)) * c'),
       fun i => ?_⟩
-    rw [show Y.includePointVariables a = fun i => c * Y.includePointVariables b i from funext hc,
-      eval_scale_of_homogeneous (hQ i),
+    rw [show Y.coord11 a = fun i => c * Y.coord11 b i from funext hc,
+      eval_smul_of_isHomogeneous13 (hQ i),
       value', hc']
     ring
 
-end PeriodLatticeRealization
+end Reduction24
 
 end

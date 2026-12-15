@@ -20,7 +20,8 @@ theorem zero_shear_eq_self (Z : IsPlaneNorm dep → IntegerProcess) : survives d
   funext ⟨β, b⟩
   cases b <;> simp [survives]
 
-def partialShear2 (s : Finset (SignedDigitExpansion dep)) (y : ι → IntegerSequence) (Z : IsPlaneNorm dep → IntegerProcess) : IsPlaneNorm dep → IntegerProcess
+def partialShear2 (s : Finset (SignedDigitExpansion dep)) (y : ι → IntegerSequence) (Z : IsPlaneNorm dep →
+    IntegerProcess) : IsPlaneNorm dep → IntegerProcess
   | (β, false) => if β ∈ s then Z (β, false) + y (SignedDigitExpansion.slot β) • Z (β, true) else Z (β, false)
   | (β, true) => Z (β, true)
 
@@ -28,12 +29,15 @@ theorem partial_shear_empty (y : ι → IntegerSequence) (Z : IsPlaneNorm dep �
   funext ⟨β, b⟩
   cases b <;> simp [partialShear2]
 
-theorem partial_shear_univ (y : ι → IntegerSequence) (Z : IsPlaneNorm dep → IntegerProcess) : partialShear2 Finset.univ y Z = survives dep y Z := by
+theorem partial_shear_univ (y : ι → IntegerSequence) (Z : IsPlaneNorm dep → IntegerProcess) :
+    partialShear2 Finset.univ y Z = survives dep y Z := by
   funext ⟨β, b⟩
   cases b <;> simp [partialShear2, survives]
 
-theorem partial_shear_insert {s : Finset (SignedDigitExpansion dep)} {β : SignedDigitExpansion dep} (hβ : β ∉ s) (y : ι → IntegerSequence) (Z : IsPlaneNorm dep → IntegerProcess) :
-    partialShear2 (insert β s) y Z = TransvectionCancel.shearMatrix (β, false) (β, true) (y (SignedDigitExpansion.slot β)) (partialShear2 s y Z) := by
+theorem partial_shear_insert {s : Finset (SignedDigitExpansion dep)} {β : SignedDigitExpansion dep} (hβ : β ∉ s) (y : ι →
+    IntegerSequence) (Z : IsPlaneNorm dep → IntegerProcess) :
+    partialShear2 (insert β s) y Z = TransvectionCancel.shearMatrix (β, false) (β, true) (y (SignedDigitExpansion.slot β))
+        (partialShear2 s y Z) := by
   funext ⟨γ, b⟩
   cases b
   · by_cases hγ : γ = β
@@ -41,8 +45,10 @@ theorem partial_shear_insert {s : Finset (SignedDigitExpansion dep)} {β : Signe
     · simp [partialShear2, TransvectionCancel.shearMatrix, hγ]
   · simp [partialShear2, TransvectionCancel.shearMatrix]
 
-theorem shear_induction {P : (IsPlaneNorm dep → IntegerProcess) → Prop} {y : ι → IntegerSequence} {Z : IsPlaneNorm dep → IntegerProcess} (base : P Z)
-    (step : ∀ V β, P V → P (TransvectionCancel.shearMatrix (β, false) (β, true) (y (SignedDigitExpansion.slot β)) V)) : P (survives dep y Z) := by
+theorem shear_induction {P : (IsPlaneNorm dep → IntegerProcess) → Prop} {y : ι → IntegerSequence} {Z : IsPlaneNorm dep →
+    IntegerProcess} (base : P Z)
+    (step : ∀ V β, P V → P (TransvectionCancel.shearMatrix (β, false) (β, true) (y (SignedDigitExpansion.slot β)) V)) :
+        P (survives dep y Z) := by
   rw [← partial_shear_univ]
   induction (Finset.univ : Finset (SignedDigitExpansion dep)) using Finset.induction_on with
   | empty => rwa [partial_shear_empty]
@@ -70,7 +76,8 @@ end Frames
 section Weights
 variable {ι : Type} [DecidableEq ι] {dep : ι → ℕ} {n : ℕ}
 
-theorem level_lt_of_pos (hd : ∀ l, dep l ≤ n) (β : SignedDigitExpansion dep) : SignedDigitExpansion.depth3 β < n := lt_of_lt_of_le β.2 (hd _)
+theorem level_lt_of_pos (hd : ∀ l, dep l ≤ n) (β : SignedDigitExpansion dep) : SignedDigitExpansion.depth3 β < n :=
+    lt_of_lt_of_le β.2 (hd _)
 
 def depthIndex (hd : ∀ l, dep l ≤ n) (β : SignedDigitExpansion dep) : Fin n := ⟨SignedDigitExpansion.depth3 β, level_lt_of_pos hd β⟩
 
@@ -109,7 +116,8 @@ theorem wt_eq_zero_iff (hd : ∀ l, dep l ≤ n) {s t : SignedDigitExpansion dep
 
 def depthOneCoord (ϖ : ι) (h1 : dep ϖ = 1) : SignedDigitExpansion dep := ⟨(ϖ, 0), show 0 < dep ϖ by omega⟩
 
-theorem slot_eq_iff_eq_depth_one_coord {ϖ : ι} (h1 : dep ϖ = 1) {β : SignedDigitExpansion dep} : SignedDigitExpansion.slot β = ϖ ↔ β = depthOneCoord ϖ h1 := by
+theorem slot_eq_iff_eq_depth_one_coord {ϖ : ι} (h1 : dep ϖ = 1) {β : SignedDigitExpansion dep} :
+    SignedDigitExpansion.slot β = ϖ ↔ β = depthOneCoord ϖ h1 := by
   obtain ⟨⟨l, j⟩, hj⟩ := β
   change l = ϖ ↔ _
   constructor
@@ -123,7 +131,8 @@ theorem slot_eq_iff_eq_depth_one_coord {ϖ : ι} (h1 : dep ϖ = 1) {β : SignedD
 
 theorem wt_of_depth_one_slot_indicator (hd : ∀ l, dep l ≤ n) {ϖ : ι} (h1 : dep ϖ = 1) {s : SignedDigitExpansion dep → ℝ≥0}
     (hs : ∀ β, s β = if SignedDigitExpansion.slot β = ϖ then 1 else 0) :
-    wt dep (n := n) s 0 = fun p => if p.1 = (depthOneCoord ϖ h1, false) then levelWeight (depthIndex hd (depthOneCoord ϖ h1)) 1 p.2 else 0 := by
+    wt dep (n := n) s 0 = fun p => if p.1 = (depthOneCoord ϖ h1, false) then levelWeight (depthIndex hd
+        (depthOneCoord ϖ h1)) 1 p.2 else 0 := by
   funext ⟨⟨β, b⟩, j⟩
   cases b
   · by_cases hβ : β = depthOneCoord ϖ h1 <;> simp [wt_apply_false hd, hs, slot_eq_iff_eq_depth_one_coord h1, hβ, levelWeight]
@@ -131,10 +140,12 @@ theorem wt_of_depth_one_slot_indicator (hd : ∀ l, dep l ≤ n) {ϖ : ι} (h1 :
 
 end Weights
 
-theorem small_smul_of_log_budget_eq_zero {R : GrowthScale} {X : IntegerProcess} (h : R.BoxLaw X R.logSquaredScale) {u : IntegerSequence} (hu : R.ExpBounded u)
+theorem small_smul_of_log_budget_eq_zero {R : GrowthScale} {X : IntegerProcess} (h : R.BoxLaw X R.logSquaredScale)
+    {u : IntegerSequence} (hu : R.ExpBounded u)
     (h0 : R.budget (fun i => Real.log (max 1 |(u i : ℝ)|)) = 0) : R.Small2 (u • X) := fun ε hε => by
   refine TransvectionCancel.imported_below_smul h.le_ack_five_factorial_add _ ?_
-  filter_upwards [CoordinateModels.PairedCoordinateShears2.eventually_scaled_size_le_exp (CoordinateModels.PairedCoordinateShears2.tendsto_log_size_div_scale hu) (h0.trans_lt hε),
+  filter_upwards [CoordinateModels.PairedCoordinateShears2.eventually_scaled_size_le_exp
+      (CoordinateModels.PairedCoordinateShears2.tendsto_log_size_div_scale hu) (h0.trans_lt hε),
     GrowthScale.tendsto_scale_atTop.eventually_ge_atTop 1] with i hi hIndexJ
   refine le_trans ?_ hi
   rw [mul_assoc]

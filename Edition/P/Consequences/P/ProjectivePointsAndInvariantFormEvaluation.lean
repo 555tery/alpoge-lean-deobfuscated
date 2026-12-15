@@ -52,7 +52,7 @@ private theorem derivation_aeval_eq_sum_pderiv4 (D : Derivation k L L) (x : Fin 
     simp [apply_ite, mul_comm, mul_left_comm]
 
 private theorem tangent_of_derivation {x : Fin (r + 1) → L} (hx : x ≠ 0) (h : ∀ i, aeval x (ρ i) = 0)
-    (D : Derivation k L L) : ArithmeticCore.AmpleCotangent2.IsTangentData ρ x (fun l => D (x l)) :=
+    (D : Derivation k L L) : ArithmeticCore.Specialization16.IsTangentData ρ x (fun l => D (x l)) :=
   ⟨hx, fun i => ⟨h i, by rw [← derivation_aeval_eq_sum_pderiv4, h i, map_zero]⟩⟩
 
 theorem exists_homogeneous_chart_extension {E : Type} [CommRing E] (q : MvPolynomial (Fin (r + 1)) E) (b : Fin (r + 1)) (N : ℕ)
@@ -122,7 +122,7 @@ theorem RationalPoint2.exists_normalized_rep (hρ : Homogeneous2 ρ) (P : ω.Rat
   have h := RationalPoint2.Has2.smul (RationalPoint2.has_rep P) (inv_ne_zero h0)
   exact ⟨o, _, ⟨ho, by simp [h0], RationalPoint2.Has2.satisfies_equations hρ h⟩, h⟩
 omit [Algebra k E] in
-theorem RationalPoint2.Has2.on_iff_fixed_by_preserving_maps [Algebra E L] {σ : ι' → MvPolynomial (Fin (r + 1)) E} (hσ : Homogeneous2 σ)
+theorem RationalPoint2.Has2.isOn_iff_of_chart_coordinates [Algebra E L] {σ : ι' → MvPolynomial (Fin (r + 1)) E} (hσ : Homogeneous2 σ)
     {P : ω.RationalPoint2 L} {x} (h : P.Has2 x) : P.On2 σ ↔ ∀ i, aeval x (σ i) = 0 :=
   forall_congr' fun i => aeval_rep_eq_zero_iff h (hσ i).choose_spec
 
@@ -140,7 +140,7 @@ private theorem value_eq_chart_form_of_smul (hρ : Homogeneous2 ρ) {o} {x y : F
   have hyI : Interior2 ω.Λ (u • x) := ⟨o, ho.1, by simp [ho.2.1, hu]⟩
   have hyo : (u • x) o ≠ 0 := by simp [ho.2.1, hu]
   rw [ω.glue L (u • x) _ (tangent_of_derivation (smul_ne_zero hu hx0) hy D) hyI a b o hb hyo]
-  have hMemRadical := ω.radial2 L x ho.2.2 ⟨o, ho.1, by simp [ho.2.1]⟩ a o (by simp [ho.2.1])
+  have hMemRadical := ω.linearRelation2 L x ho.2.2 ⟨o, ho.1, by simp [ho.2.1]⟩ a o (by simp [ho.2.1])
   have hc : ∀ l, aeval (u • x) (ω.c a o l) = u ^ ω.M * aeval x (ω.c a o l) := fun l =>
     aeval_smul_of_homogeneous (ω.homogeneous a o l) u x
   simp only [logValue2, ho.1, Finset.notMem_empty, ite_false, mul_one, ho.2.1, one_pow, div_one] at hMemRadical
@@ -223,10 +223,10 @@ theorem map_point_has_coords (hρ : Homogeneous2 ρ) (f : L →ₐ[k] L') {P : G
   obtain ⟨u, hu, rfl⟩ := RationalPoint2.Has2.exists_finite_approx_smul (RationalPoint2.has_rep P) h
   have := RationalPoint2.Has2.smul (Classical.choose_spec (RationalPoint2.exists_point_of_map_coords hρ f (RationalPoint2.has_rep P)))
     ((map_ne_zero f).2 hu)
-  have hFun : (fun l => f ((u • P.1.rep) l)) = f u • fun l => f (P.1.rep l) := by
+  have hFunEq11 : (fun l => f ((u • P.1.rep) l)) = f u • fun l => f (P.1.rep l) := by
     funext l
     simp
-  rw [hFun]
+  rw [hFunEq11]
   exact this
 
 theorem map_point_sub (hρ : Homogeneous2 ρ) (f : L →ₐ[k] L') (P Q : G.RationalPoint2 L) :
@@ -333,11 +333,11 @@ private theorem aeval_substitute_right_constants {T : Type} [CommRing T] [Algebr
       aeval (Sum.elim t fun m => IsScalarTower.toAlgHom k E T (c m)) p := by
   have := aeval_comp_algHom ((aeval t).restrictScalars k : MvPolynomial (Fin (r + 1)) E →ₐ[k] T)
     (Sum.elim X fun m => C (c m)) p
-  have hFun : (fun l => ((aeval t).restrictScalars k : MvPolynomial (Fin (r + 1)) E →ₐ[k] T)
+  have hFunEq11 : (fun l => ((aeval t).restrictScalars k : MvPolynomial (Fin (r + 1)) E →ₐ[k] T)
       (Sum.elim X (fun m => C (c m)) l)) = Sum.elim t fun m => IsScalarTower.toAlgHom k E T (c m) := by
     funext s
     cases s <;> simp
-  rw [hFun, AlgHom.restrictScalars_apply] at this
+  rw [hFunEq11, AlgHom.restrictScalars_apply] at this
   exact this.symm
 
 theorem specialises_sub_constant [Algebra E K] [Algebra E L] [IsScalarTower k E K] [IsScalarTower k E L] {P : G.RationalPoint2 K}

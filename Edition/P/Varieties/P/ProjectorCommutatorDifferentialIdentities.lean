@@ -13,10 +13,10 @@ open Filter Topology Asymptotics Polynomial
 namespace ProjectiveVarieties2.OperatorModel.hHost
 variable {B A : Type} [NormedAddCommGroup B] [NormedRing A] [NormedAlgebra ℂ A]
 
-theorem ratio_scalar_descends [NormedSpace ℂ B] [FiniteDimensional ℂ B] (θ : B →ₗ[ℂ] A) (s : B) : (fun t => θ (t - s)) =O[𝓝 s] fun t => t - s :=
+theorem isBigO_linear_sub [NormedSpace ℂ B] [FiniteDimensional ℂ B] (θ : B →ₗ[ℂ] A) (s : B) : (fun t => θ (t - s)) =O[𝓝 s] fun t => t - s :=
   θ.toContinuousLinearMap.isBigO_sub _ _
 
-theorem lower_left_trace_eq_zero [NormedSpace ℂ B] [FiniteDimensional ℂ B] (θ : B →ₗ⋆[ℂ] A) (s : B) : (fun t => θ (t - s)) =O[𝓝 s] fun t => t - s := by
+theorem isBigO_antilinear_sub [NormedSpace ℂ B] [FiniteDimensional ℂ B] (θ : B →ₗ⋆[ℂ] A) (s : B) : (fun t => θ (t - s)) =O[𝓝 s] fun t => t - s := by
   let L : B →ₗ[ℝ] A :=
     { toFun := θ
       map_add' := θ.map_add
@@ -25,7 +25,7 @@ theorem lower_left_trace_eq_zero [NormedSpace ℂ B] [FiniteDimensional ℂ B] (
         rfl }
   exact L.toContinuousLinearMap.isBigO_sub _ _
 
-theorem doubleCoverPoly {N Z : B → A} {s : B} (hDataZ : Z =O[𝓝 s] fun t => t - s)
+theorem aeval_first_order_expansion {N Z : B → A} {s : B} (hDataZ : Z =O[𝓝 s] fun t => t - s)
     (h : (fun t => N t - N s - (Z t * N s - N s * Z t)) =o[𝓝 s] fun t => t - s) (p : ℂ[X]) :
     (fun t => aeval (N t) p - aeval (N s) p - (Z t * aeval (N s) p - aeval (N s) p * Z t)) =o[𝓝 s] fun t => t - s := by
   have c : ∀ a : A, (fun t => Z t * a - a * Z t) =O[𝓝 s] fun t => ‖t - s‖ := fun a => by
@@ -50,8 +50,8 @@ theorem doubleCoverPoly {N Z : B → A} {s : B} (hDataZ : Z =O[𝓝 s] fun t => 
     rw [pow_succ, ← mul_assoc (C a), map_mul (aeval (N t)) _ X, map_mul (aeval (N s)) _ X, aeval_X, aeval_X]
     noncomm_ring
 
-theorem curve_valuation_ratio_cases {A : Type} [Ring A] (p : ℕ → A) (X Y : A) (o : ∀ j k, p j * p k = if j = k then p k else 0) (x0 : p 0 * X = 0) (x1 : ∀ k, p (k + 1) * X = X * p k)
-    (hyPos : Y * p 0 = 0) (one_le_y : ∀ k, Y * p (k + 1) = p k * Y) (k : ℕ) {P : A} (hP : P = ∑ j ∈ Finset.range k, p j) :
+theorem commutator_partial_projection_sum {A : Type} [Ring A] (p : ℕ → A) (X Y : A) (o : ∀ j k, p j * p k = if j = k then p k else 0) (x0 : p 0 * X = 0) (x1 : ∀ k, p (k + 1) * X = X * p k)
+    (hYpZero : Y * p 0 = 0) (hShift25 : ∀ k, Y * p (k + 1) = p k * Y) (k : ℕ) {P : A} (hP : P = ∑ j ∈ Finset.range k, p j) :
     (X - Y) * P - P * (X - Y) = (1 - P) * X * P + P * Y * (1 - P) := by
   have h : P * X * P = P * X ∧ P * Y * P = Y * P := by
     cases k with
@@ -61,8 +61,8 @@ theorem curve_valuation_ratio_cases {A : Type} [Ring A] (p : ℕ → A) (X Y : A
         rw [hP, Finset.sum_range_succ', add_mul, x0, add_zero, Finset.sum_mul, Finset.mul_sum]
         simp only [x1]
       have e2 : Y * P = (∑ j ∈ Finset.range k, p j) * Y := by
-        rw [hP, Finset.sum_range_succ', mul_add, hyPos, add_zero, Finset.sum_mul, Finset.mul_sum]
-        simp only [one_le_y]
+        rw [hP, Finset.sum_range_succ', mul_add, hYpZero, add_zero, Finset.sum_mul, Finset.mul_sum]
+        simp only [hShift25]
       have e3 : ∀ j ∈ Finset.range k, p j * P = p j ∧ P * p j = p j := fun j hj => by
         have : j < k + 1 := (Finset.mem_range.1 hj).trans k.lt_succ_self
         simp [hP, Finset.mul_sum, Finset.sum_mul, o, this]

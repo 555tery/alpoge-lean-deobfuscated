@@ -7,10 +7,10 @@ import Mathlib.NumberTheory.SumFourSquares
 import P.ExplicitBounds.G.GaloisLiftsOfThetaAndPairingData
 
 section
-open ArithBounds.importedTwoVarietyStatement ArithBounds.CoordinateBoundParameters
+open ArithBounds.Embedding6 ArithBounds.CoordinateBoundParameters
 open Matrix Module
 noncomputable section
-namespace ArithBounds.AbelianVariety2.LevelBounds
+namespace ArithBounds.AbelianVariety2.Abelian2
 
 variable {K M : AlgebraicIntermediateField} {A B C : AbelianVariety4 K} {e : RationalAlgebraicClosure →+* ℂ} {ε : ℚ →
     RationalAlgebraicClosure} {g : ℕ} {π : RationalCoordinatePair (Fin g) →+ AlgebraicPoints2 A}
@@ -210,17 +210,17 @@ theorem exists_fourfold_scaled_orthogonal {m : ℕ} (m0 : m ≠ 0) :
 
 end
 
-end ArithBounds.AbelianVariety2.LevelBounds
+end ArithBounds.AbelianVariety2.Abelian2
 
 end
 
 end
 
 section
-open ArithBounds.importedTwoVarietyStatement ArithBounds.CoordinateBoundParameters
+open ArithBounds.Embedding6 ArithBounds.CoordinateBoundParameters
 open Matrix Module
 noncomputable section
-namespace ArithBounds.AbelianVariety2.LevelBounds
+namespace ArithBounds.AbelianVariety2.Abelian2
 
 variable {K M : AlgebraicIntermediateField} {A B C : AbelianVariety4 K} {e : RationalAlgebraicClosure →+* ℂ} {ε : ℚ →
     RationalAlgebraicClosure} {g : ℕ} {X : AlgebraicThetaModel M e ε (Fin g)}
@@ -235,7 +235,7 @@ theorem IsEightfoldSymplecticChange.conjugate_action_level_eight (h : IsCompatib
       ∀ a, 8 • a ∈ integerLattice2 _ →
         T.symm (blockDiagonalMap (fun _ : Fin 8 => U) (T a)) - a ∈ integerLattice2 _ := by
   obtain ⟨k₁, m, m0, k₂⟩ := h.ker
-  have t := X.mollify.twistMatrix 2 le_rfl
+  have t := X.thetaData2.hThetaRel2 2 le_rfl
   obtain ⟨c, hc⟩ : ∃ c, c = m * (m * 8) := ⟨_, rfl⟩
   have c0 : c ≠ 0 := by rw [hc]; positivity
   refine ⟨c, c0, fun N U ⟨d, hd⟩ u a ha => ?_⟩
@@ -264,7 +264,7 @@ theorem IsEightfoldSymplecticChange.conjugate_action_level_eight (h : IsCompatib
         smul_comm m 8] using q _ (k₂ w p))
   obtain ⟨b, rfl⟩ := exists_nsmul_eq_rational_pair c0 b
   have b1 : c • γ⁻¹ • π b = 0 := by rw [← smul_comm, ← map_nsmul, hb, smul_zero]
-  obtain ⟨s, hs⟩ := h.jet_block_map_eq_top _ (isOfFinAddOrder_iff_nsmul_eq_zero.2 ⟨c, Nat.pos_of_ne_zero c0, b1⟩)
+  obtain ⟨s, hs⟩ := h.hSurj28 _ (isOfFinAddOrder_iff_nsmul_eq_zero.2 ⟨c, Nat.pos_of_ne_zero c0, b1⟩)
   rw [← hs, ← map_nsmul] at b1
   have hWidthBound : π (b - U s) = 0 := by
     rw [map_sub, ← (u _ (lv dvd_rfl b1)).1, hs, smul_inv_smul, sub_self]
@@ -283,7 +283,7 @@ theorem IsEightfoldSymplecticChange.conjugate_action_level_eight (h : IsCompatib
   have e₇ : ε (rationalSymplecticPairing (U x) (U (c • s)) - rationalSymplecticPairing x (c • s)) = 1 :=
     mul_right_cancel₀ (character_int_mul_and_ne_zero2 t 0 _).2
     (by rw [← t.add, sub_add_cancel, one_mul, e₅])
-  obtain ⟨hSqLeZ, e₈⟩ := (exp_two_pi_i_rat_eq_one_iff _).1 ((X.hFinMod.ex _).symm.trans (by
+  obtain ⟨hSqLeZ, e₈⟩ := (exp_two_pi_i_rat_eq_one_iff _).1 ((X.thetaRelation.ex _).symm.trans (by
     rw [two_mul, t.add, e₇, one_mul, map_one]))
   have hCongr5 := congrArg (fun w => rationalSymplecticPairing x (U w - w)) hWitness
   refine ⟨z₁ - z₂ - z₃ + hSqLeZ, ?_⟩
@@ -294,7 +294,7 @@ theorem IsEightfoldSymplecticChange.conjugate_action_level_eight (h : IsCompatib
   push_cast at *
   linear_combination e₁ - e₂ - e₃ + e₈ - hCongr5
 
-end ArithBounds.AbelianVariety2.LevelBounds
+end ArithBounds.AbelianVariety2.Abelian2
 
 end
 

@@ -49,7 +49,8 @@ structure ImportedModel (M R : ℕ) (ζ : ℂ) : Prop where
       P.IsHomogeneous (e + j) ∧ Q.IsHomogeneous e ∧ eval x Q ≠ 0 ∧
         ∀ J B, IsAdaptedFrame2 L J₀ J B → f B * eval (θ · B) Q = eval (θ · B) P
   ne : 0 ∉ cone2 L J₀ θ (hermitianDomain2 L J₀)
-  sep : ∀ J ∈ hermitianDomain2 L J₀, ∀ J' ∈ hermitianDomain2 L J₀, cone2 L J₀ θ {J} = cone2 L J₀ θ {J'} → ∃ γ ∈ level2 L J₀ M, J' = act2 γ J
+  sep : ∀ J ∈ hermitianDomain2 L J₀, ∀ J' ∈ hermitianDomain2 L J₀, cone2 L J₀ θ {J} = cone2 L J₀ θ {J'} →
+      ∃ γ ∈ level2 L J₀ M, J' = act2 γ J
   alg : ∃ P : MvPolynomial Unit ℤ, P ≠ 0 ∧ SizeAtMost2 R P ∧ aeval (fun _ => ζ) P = 0
   eqn : ∃ 𝓔 𝓧 : Set (MvPolynomial (Option (Fin r)) ℤ), (∀ P ∈ 𝓔 ∪ 𝓧, SizeAtMost2 R P) ∧ cone2 L J₀ θ (hermitianDomain2 L J₀) =
     {x | (∀ P ∈ 𝓔, aeval (fun o => o.elim ζ x) P = 0) ∧ ∃ P ∈ 𝓧, aeval (fun o => o.elim ζ x) P ≠ 0}
@@ -91,9 +92,11 @@ def UniformPointCoordinateBounds : Prop := everyAtom fun {n} L J₀ M _ => ∃ (
   ImportedModel L J₀ θ M κ ζ ∧ UniformCoordinateBounds L J₀ θ M ζ (SampleDomain n κ) κ
 def UniformExplicitBoundsForm : Prop := everyAtom fun {n} L J₀ M s => ∀ (r : ℕ) (θ : Fin r → Frame2 L J₀ → ℂ) ζ,
   ImportedModel L J₀ θ M s ζ → UniformCoordinateBounds L J₀ θ M ζ (SampleDomain n (ackermannBound2 s)) (ackermannBound2 s)
-def BoundedCoordinatesExist : Prop := everyAtom fun L J₀ M s => ∃ (r : ℕ) (θ : Fin r → Frame2 L J₀ → ℂ), ∃ ζ, ImportedModel L J₀ θ M (ackermannBound2 s) ζ
+def BoundedCoordinatesExist : Prop := everyAtom fun L J₀ M s => ∃ (r : ℕ) (θ : Fin r → Frame2 L J₀ → ℂ), ∃ ζ,
+    ImportedModel L J₀ θ M (ackermannBound2 s) ζ
 def CombinedExplicitBoundsForm : Prop := everyAtom fun {n} L J₀ M s => ∃ (r : ℕ) (θ : Fin r → Frame2 L J₀ → ℂ), ∃ ζ,
-  ImportedModel L J₀ θ M (ackermannBound2 s) ζ ∧ UniformCoordinateBounds L J₀ θ M ζ (SampleDomain n (ackermannBound2 (ackermannBound2 s))) (ackermannBound2 (ackermannBound2 s))
+  ImportedModel L J₀ θ M (ackermannBound2 s) ζ ∧ UniformCoordinateBounds L J₀ θ M ζ (SampleDomain n (ackermannBound2
+      (ackermannBound2 s))) (ackermannBound2 (ackermannBound2 s))
 def AckermannComponentBoundsForm : Prop := ∀ (n : ℕ) (L : LieLattice2 n) (J₀ : Fin n → ℝ) (Γ : Subgroup (GL (Fin n) ℤ)) (s : ℕ),
   J₀ ∈ periodPoints2 L → Small2 L s → Index2 L J₀ Γ s → HasComponentBounds L J₀ Γ fun δ => ack 22 (δ + s + 1)
 def QualitativeComponentBoundsForm : Prop := ∀ (n : ℕ) (L : LieLattice2 n) (J₀ : Fin n → ℝ) (Γ : Subgroup (GL (Fin n) ℤ)),
@@ -101,9 +104,11 @@ def QualitativeComponentBoundsForm : Prop := ∀ (n : ℕ) (L : LieLattice2 n) (
 
 theorem le_ackermann_bound (s : ℕ) : s ≤ ackermannBound2 s := (Nat.le_add_right s 9).trans (lt_ack_right 20 _).le
 
-theorem combine_explicit_coordinate_bounds (a : UniformExplicitBoundsForm) (b : BoundedCoordinatesExist) : CombinedExplicitBoundsForm := fun n L J₀ M s h₀ h₁ h₂ h₃ h₄ => by
+theorem combine_explicit_coordinate_bounds (a : UniformExplicitBoundsForm) (b : BoundedCoordinatesExist) :
+    CombinedExplicitBoundsForm := fun n L J₀ M s h₀ h₁ h₂ h₃ h₄ => by
   obtain ⟨r, θ, ζ, h⟩ := b n L J₀ M s h₀ h₁ h₂ h₃ h₄
-  exact ⟨r, θ, ζ, h, a n L J₀ M (ackermannBound2 s) h₀ ⟨h₁.1.trans (le_ackermann_bound s), fun i j k => (h₁.2 i j k).trans (by exact_mod_cast le_ackermann_bound s)⟩
+  exact ⟨r, θ, ζ, h, a n L J₀ M (ackermannBound2 s) h₀ ⟨h₁.1.trans (le_ackermann_bound s), fun i j k =>
+      (h₁.2 i j k).trans (by exact_mod_cast le_ackermann_bound s)⟩
     h₂ h₃ (h₄.trans (le_ackermann_bound s)) r θ ζ h⟩
 
 end PureShimuraBounds2

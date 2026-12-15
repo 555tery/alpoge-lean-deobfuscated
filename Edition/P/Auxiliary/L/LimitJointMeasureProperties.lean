@@ -59,16 +59,20 @@ theorem jointMeasure_copy_scale (hx : x.Adapted2 I) (hx' : x'.Adapted2 I) (c : �
   lift w to ℝ≥0 using hw.le
   have ne : w ≠ 0 := (NNReal.coe_pos.1 hw).ne'
   obtain ⟨g, -, -, hg⟩ := exists_renaming_realizing_copy c I
-  rw [P.rep.scale_eq_smul finite_support_chain_closure P.model ⟨_, hx.copyFiltration c⟩ ne, P.rep.scale_eq_smul finite_support_chain_closure P.model ⟨_, hx'.copyFiltration c⟩ ne,
+  rw [P.rep.scale_eq_smul finite_support_chain_closure P.model ⟨_, hx.copyFiltration c⟩ ne,
+      P.rep.scale_eq_smul finite_support_chain_closure P.model ⟨_, hx'.copyFiltration c⟩ ne,
     Filtration2.jointMeasure_smul ne, hg x hx, hg x' hx', P.jointMeasure_move ⟨I, hx⟩ ⟨I, hx'⟩]
 
-theorem jointMeasure_add_disjoint {I' : Finset CoordSlot} {y y' : PartitionPath CoordSlot} (hx : x.Adapted2 I) (hx' : x'.Adapted2 I) (hy : y.Adapted2 I')
+theorem jointMeasure_add_disjoint {I' : Finset CoordSlot} {y y' : PartitionPath CoordSlot} (hx : x.Adapted2 I)
+    (hx' : x'.Adapted2 I) (hy : y.Adapted2 I')
     (hy' : y'.Adapted2 I') (hd : Disjoint I I') : Filtration2.jointMeasure (P.F (x.add y)) (P.F (x'.add y')) =
       ((Filtration2.jointMeasure (P.F x) (P.F x')).prod (Filtration2.jointMeasure (P.F y) (P.F y'))).map fun p => p.1 + p.2 := by
   have step : ∀ {A : Finset CoordSlot} {z : PartitionPath CoordSlot}, z.Adapted2 A → ∀ a,
-      SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 P.F A) Unit ((P.F z).step a) := fun hz a => .gen ⟨_, a, ⟨_, hz⟩, hz, rfl⟩
+      SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 P.F A) Unit ((P.F z).step a) :=
+          fun hz a => .gen ⟨_, a, ⟨_, hz⟩, hz, rfl⟩
   rw [P.add _ _ _ _ hx hy hd, P.add _ _ _ _ hx' hy' hd]
-  exact FiniteRankModel.Indep.distribution_sum_eq_convolution (P.prod.linear_independent_of_cover hd) (SubmoduleModel.closed_generated _) (SubmoduleModel.closed_generated _) P.rep.mass (step hx) (step hy)
+  exact FiniteRankModel.Indep.distribution_sum_eq_convolution (P.prod.linear_independent_of_cover hd)
+      (SubmoduleModel.closed_generated _) (SubmoduleModel.closed_generated _) P.rep.mass (step hx) (step hy)
     (step hx') (step hy')
 
 theorem jointMeasure_sum_right (hx : x.Adapted2 I) (hx' : x'.Adapted2 I) {J : Type} [Fintype J] [DecidableEq J] {c : J → ℕ}
@@ -76,21 +80,26 @@ theorem jointMeasure_sum_right (hx : x.Adapted2 I) (hx' : x'.Adapted2 I) {J : Ty
     Filtration2.jointMeasure (P.F (PartitionPath.sum2 s fun k => (x.copyFiltration (c k)).scale_transfer_props (w k)))
         (P.F (PartitionPath.sum2 s fun k => (x'.copyFiltration (c k)).scale_transfer_props (w k))) =
       (Measure.pi fun _ : J => Filtration2.jointMeasure (P.F x) (P.F x')).map fun ω => ∑ k ∈ s, w k • ω k := by
-  have hImagesDisjoint : ∀ {k k'}, k ≠ k' → Disjoint (I.image (CoordSlot.copyIndex (c k))) (I.image (CoordSlot.copyIndex (c k'))) := fun ne => by
+  have hImagesDisjoint : ∀ {k k'}, k ≠ k' → Disjoint (I.image (CoordSlot.copyIndex (c k)))
+      (I.image (CoordSlot.copyIndex (c k'))) := fun ne => by
     simp only [Finset.disjoint_left, Finset.mem_image]
     rintro _ ⟨n, -, rfl⟩ ⟨n', -, e⟩
     exact ne (hc (CoordSlot.copyIndex_inj e).1).symm
-  have on : ∀ {z : PartitionPath CoordSlot}, z.Adapted2 I → ∀ s : Finset J, (PartitionPath.sum2 s fun k => (z.copyFiltration (c k)).scale_transfer_props (w k)).Adapted2
+  have on : ∀ {z : PartitionPath CoordSlot}, z.Adapted2 I → ∀ s : Finset J, (PartitionPath.sum2 s fun k =>
+      (z.copyFiltration (c k)).scale_transfer_props (w k)).Adapted2
       (s.biUnion fun k => I.image (CoordSlot.copyIndex (c k))) := fun hz s =>
-    PartitionPath.supported_sum_of_pairwise_disjoint s _ _ (fun k _ => (hz.copyFiltration _).scale_transfer_props (hw k)) fun _ _ _ _ ne => hImagesDisjoint ne
+    PartitionPath.supported_sum_of_pairwise_disjoint s _ _ (fun k _ => (hz.copyFiltration _).scale_transfer_props
+        (hw k)) fun _ _ _ _ ne => hImagesDisjoint ne
   induction s using Finset.induction_on with
   | empty =>
     rw [PartitionPath.sum_empty2, PartitionPath.sum_empty2, P.rep.zero,
       Filtration2.jointMeasure_zero (L := P.M.Sub Unit) P.rep.mass]
     simp
   | insert k s hk ih =>
-    rw [PartitionPath.sum_insert2, PartitionPath.sum_insert2, map_pi_weighted_sum_insert _ w hk, ← ih, ← P.jointMeasure_copy_scale hx hx' (c k) (hw k)]
-    exact P.jointMeasure_add_disjoint ((hx.copyFiltration _).scale_transfer_props (hw k)) ((hx'.copyFiltration _).scale_transfer_props (hw k)) (on hx s) (on hx' s)
+    rw [PartitionPath.sum_insert2, PartitionPath.sum_insert2, map_pi_weighted_sum_insert _ w hk, ← ih,
+        ← P.jointMeasure_copy_scale hx hx' (c k) (hw k)]
+    exact P.jointMeasure_add_disjoint ((hx.copyFiltration _).scale_transfer_props (hw k))
+        ((hx'.copyFiltration _).scale_transfer_props (hw k)) (on hx s) (on hx' s)
       ((Finset.disjoint_biUnion_right _ _ _).2 fun k' hk' => hImagesDisjoint fun e => hk (e ▸ hk'))
 end LimitConstruction
 

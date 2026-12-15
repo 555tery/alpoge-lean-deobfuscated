@@ -19,7 +19,8 @@ namespace AuxiliaryTheory.SignedSumProduct.DecodeBudget
 open Finset FiniteConstructions Classical
 open TensorRestrictions (BinaryVector)
 open W (F)
-open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow binaryEncode_injective binaryEncode_eq_sum)
+open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow
+    binaryEncode_injective binaryEncode_eq_sum)
 open Fintype (card)
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
@@ -27,9 +28,11 @@ noncomputable section
 
 variable {D D' D'' : Type} [Fintype D] [Fintype D'] [Fintype D''] {hyp : GradedFunctionFamily → GadgetParams → ℕ → Prop}
 
-lemma SingleStepContraction.refl2 : SingleStepContraction hyp D D 0 1 1 := transfer_iff_forall_step.2 fun c => ⟨c + 1, 0, transferStep.refl2 c⟩
+lemma SingleStepContraction.refl2 : SingleStepContraction hyp D D 0 1 1 := transfer_iff_forall_step.2 fun c =>
+    ⟨c + 1, 0, transferStep.refl2 c⟩
 
-lemma SingleStepContraction.trans {e e' l l' w w'} (h : SingleStepContraction hyp D D' e l w) (h' : SingleStepContraction hyp D' D'' e' l' w') (hPos19 : 0 ≤ l) (hl : 0 ≤ l')
+lemma SingleStepContraction.trans {e e' l l' w w'} (h : SingleStepContraction hyp D D' e l w) (h' :
+    SingleStepContraction hyp D' D'' e' l' w') (hPos19 : 0 ≤ l) (hl : 0 ≤ l')
     (hw0 : 0 < w) (hw : w ≤ 1) : SingleStepContraction hyp D D'' (e + e') (l' * l) (w' * w) := by
   refine transfer_iff_forall_step.2 fun c => ?_
   obtain ⟨a, f, first⟩ := transfer_iff_forall_step.1 h c
@@ -49,15 +52,18 @@ theorem exists_contracting_transfer (hh : ∀ 𝓕 p j, hyp 𝓕 p j → HasEqua
 theorem transfer_product_group (D : Type) {G₁ G : Type} [Fintype D] [Fintype G₁] [Fintype G] [Nonempty G₁] [Nonempty G]
     {k lam β ld : ℕ} (hk : 2 ^ k ≤ 4 * card D) (port : D × Bool ↪ BinaryVector k) {f₁ : G₁ → Equiv.Perm (BinaryVector k)}
     {fl : G → Equiv.Perm (BinaryVector k)} (hh : ∀ 𝓕 p j, hyp 𝓕 p j → HasTranslationFactorizations 𝓕 p j fl β ld)
-    (hR : HasBoundedTranslationRouting f₁ (card G) β (ld + 1) lam) : SingleStepContraction hyp D (productIndex G₁ G) 1 (192 * lam + 24) 1 :=
+    (hR : HasBoundedTranslationRouting f₁ (card G) β (ld + 1) lam) : SingleStepContraction hyp D (productIndex G₁ G) 1
+        (192 * lam + 24) 1 :=
   transfer_iff_forall_step.2 (exists_product_transfer D hk port hh hR)
 
-lemma exists_iterated_contraction {e l w} (h : SingleStepContraction hyp D D e l w) (hl : l ≤ 1 / 8) (hw : w ≤ 1 / 2) : ∃ c f, IteratedContraction hyp D c f e := by
+lemma exists_iterated_contraction {e l w} (h : SingleStepContraction hyp D D e l w) (hl : l ≤ 1 / 8) (hw :
+    w ≤ 1 / 2) : ∃ c f, IteratedContraction hyp D c f e := by
   obtain ⟨c, f, move⟩ := transfer_iff_forall_step.1 h 0
   obtain ⟨C, hC⟩ := move.exists_iterated_contraction hl hw
   exact ⟨C, f, hC⟩
 
-private lemma exists_contracting_transfer_iter (hh : ∀ 𝓕 p j, hyp 𝓕 p j → HasEqualityFactorization 𝓕 p j) (D : Type) [Fintype D] (hD : 0 < card D) (j : ℕ) :
+private lemma exists_contracting_transfer_iter (hh : ∀ 𝓕 p j, hyp 𝓕 p j → HasEqualityFactorization 𝓕 p j) (D :
+    Type) [Fintype D] (hD : 0 < card D) (j : ℕ) :
     ∃ (D' : Type) (_ : Fintype D'), 0 < card D' ∧ 40960 * card D' ≤ (40960 * card D) ^ 5 ^ j ∧
       SingleStepContraction hyp D D' j ((1 - (40960 : ℝ)⁻¹) ^ j) ((1 / 2) ^ j) := by
   induction j with
@@ -121,11 +127,14 @@ theorem iterate2 (hC : ApproxClosureExistence) : PermutationContractionExistence
     rw [card_productIndex, Fintype.card_fin]
     ring
   have hPowCardPos : 0 < 4 ^ (k.sqrt + 1) * card G := by positivity
-  obtain ⟨D, _, pos, size, stars⟩ := exists_contracting_transfer_iter (hyp := fun 𝓕 p j => HasEqualityFactorization 𝓕 p j ∧ HasTranslationFactorizations 𝓕 p j fl β ld)
+  obtain ⟨D, _, pos, size, stars⟩ := exists_contracting_transfer_iter (hyp := fun 𝓕 p j =>
+      HasEqualityFactorization 𝓕 p j ∧ HasTranslationFactorizations 𝓕 p j fl β ld)
     (fun _ _ _ => And.left) (productIndex (Fin (2 * 4 ^ (k.sqrt + 1))) G) (by omega) j
-  obtain ⟨r, hr, fill, ⟨port⟩⟩ := exists_replication_embedding pos (two_mul_le_two_pow_of_pow_bound (by norm_num) hk hFlag (hCardEq ▸ size))
+  obtain ⟨r, hr, fill, ⟨port⟩⟩ := exists_replication_embedding pos (two_mul_le_two_pow_of_pow_bound
+      (by norm_num) hk hFlag (hCardEq ▸ size))
   have round := (stars.trans (transfer_sigma_replicate D hr) (by positivity) two_pos.le (by positivity) (by linarith)).trans
-    (transfer_product_group _ fill port (fun _ _ _ => And.right) routing_exists) (by positivity) (by positivity) (by positivity) (by linarith)
+    (transfer_product_group _ fill port (fun _ _ _ => And.right) routing_exists) (by positivity) (by positivity)
+        (by positivity) (by linarith)
   obtain ⟨c, f, h⟩ := exists_iterated_contraction round (by linarith) (by linarith)
   exact ⟨_, inferInstance, c, f, _, by omega, h⟩
 

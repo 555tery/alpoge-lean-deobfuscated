@@ -131,7 +131,7 @@ private theorem gram_first_weighted_pair : MetricCone.pairing2 (zeta ζ (E 0)) (
   simpa using! this
 
 include h hE in
-private theorem gram_independent_shift_le {Δ : Type} {A : SampleDomain → ZMod (p ^ n)} {Z : SampleDomain → Δ} (hA : Uniform2 A) (hLinearEq : Indep A Z)
+private theorem gram_independent_shift_le {Δ : Type} {A : SampleDomain → ZMod (p ^ n)} {Z : SampleDomain → Δ} (hA : Uniform2 A) (hIndep79 : Indep A Z)
     (hi : Indep (fun ω α => E α ω) (PrimeCoordinates.pair2 A Z)) (c : ℝ≥0) :
     MetricCone.pairing2 (zeta ζ fun ω => A ω + E 0 ω) (weightedPairCombination ζ E ⊞₂ component2 W c (PrimeCoordinates.pair2 A Z)) ≤ c * (n * κ₁) := by
   have u₀ : Uniform2 (E 0) := (PrimeCoordinates.nondegenerate_pair_iff.1 (nondegenerate_fin_two_iff_pair.1 hE)).1
@@ -143,7 +143,7 @@ private theorem gram_independent_shift_le {Δ : Type} {A : SampleDomain → ZMod
   rw [dist_self, add_zero, zeta_sum_shear h u, box_comm (zeta ζ A), ← zeta_single_top_weight h hE, weighted_pair_eq_top_weights, add_zeta_generated_fixed h hE hi fL] at distBound2
   have sq := pow_le_pow_left₀ dist_nonneg distBound2 2
   rw [h.prod E _ _ _ _ _ hE hi hFixPair fL, h.add E _ _ hE, box_comm (ζ E _), dist_self_box, dist_sq_eq_norm_sq_sub_inner, dist_sq_eq_norm_sq_sub_inner,
-    gram_zeta_pair_step h hA hLinearEq, norm_from_zero_zeta_sq h hA, norm_from_zero_zeta_sq h (PrimeCoordinates.nondegenerate_pair_iff.1 (nondegenerate_pair_add_left u)).1,
+    gram_zeta_pair_step h hA hIndep79, norm_from_zero_zeta_sq h hA, norm_from_zero_zeta_sq h (PrimeCoordinates.nondegenerate_pair_iff.1 (nondegenerate_pair_add_left u)).1,
     ← inner_self (_ ⊞₂ _), gram_add_generated_fixed h hE hi fL fL, inner_self, inner_self] at sq
   rw [weighted_pair_eq_top_weights]
   linarith
@@ -155,7 +155,7 @@ private theorem gram_shifted_first_le (hl : l₁ ≠ l₂) {ε : ℝ} (hε : (p 
   have q0 : (0 : ℝ) < q := by positivity
   have hN : ((p ^ n : ℕ) : ℝ) ≤ q := by push_cast; linarith [mul_le_mul_of_nonneg_right hε' q0.le]
   have hLogNonneg48 : 0 ≤ Real.log q := Real.log_natCast_nonneg q
-  obtain ⟨Y, hYPowMulLe, hA, hLinearEq, hY, controlled_approx_of_same_point⟩ := exists_nearby_uniform_residue (N := p ^ n) hq hl (by exact_mod_cast hN) hi
+  obtain ⟨Y, hYPowMulLe, hA, hIndep79, hY, controlled_approx_of_same_point⟩ := exists_nearby_uniform_residue (N := p ^ n) hq hl (by exact_mod_cast hN) hi
   replace controlled_approx_of_same_point := controlled_approx_of_same_point.trans ((div_le_iff₀ q0).2 ((Nat.cast_pow p n).trans_le hε))
   set η := √(Real.binEntropy ε + 3 * ε * Real.log q)
   have conditionalEntropy_le_error_bound : ∀ {H π a : ℝ}, H ≤ Real.binEntropy π + π * a → 0 ≤ π → π ≤ ε → 0 ≤ a → a ≤ 3 * Real.log q →
@@ -169,7 +169,7 @@ private theorem gram_shifted_first_le (hl : l₁ ≠ l₂) {ε : ℝ} (hε : (p 
       (PrimeCoordinates.pair2 Y (natCoordinate q l₂)) := fun ω ω' e => by
     simp only [PrimeCoordinates.pair2, Prod.mk.injEq] at e ⊢
     simp only [e.1, e.2, and_self]
-  have exact := gram_independent_shift_le h hE hA hLinearEq (hY.mono (fun _ _ e => e) hDet5) (3 / 2 * l)
+  have exact := gram_independent_shift_le h hE hA hIndep79 (hY.mono (fun _ _ e => e) hDet5) (3 / 2 * l)
   rw [show component2 W _ _ = component2 W _ (PrimeCoordinates.pair2 Y (natCoordinate q l₂)) from congrArg (_ • ·) (PrimeCoordinates.partitionElement_eq_of_refines hDet5 back)] at exact
   have hSndNondegenerate : Uniform2 (shift E q l₁ l₂ 0) := (PrimeCoordinates.nondegenerate_pair_iff.1 (nondegenerate_fin_two_iff_pair.1 (shift_nondegenerate_and_indep hE hi).1)).1
   have hNondegenerateSum : Uniform2 fun ω => (Y ω : ZMod (p ^ n)) + E 0 ω := (PrimeCoordinates.nondegenerate_pair_iff.1 (nondegenerate_pair_add_left (PrimeCoordinates.nondegenerate_pair_iff.2
@@ -202,7 +202,7 @@ private theorem gram_shifted_first_le (hl : l₁ ≠ l₂) {ε : ℝ} (hε : (p 
       ((mul_le_mul_of_nonneg_left (add_le_add h₁ h₂) (NNReal.coe_nonneg _)).trans_eq ?_)
     push_cast
     ring
-  have hNormLeR : MetricCone.norm2 (weightedPairCombination ζ E ⊞₂ scaledPairFiltration W l q l₁ l₂) ≤ 3 * (√(n * κ) + l * √(Real.log q)) := by
+  have hNormBound : MetricCone.norm2 (weightedPairCombination ζ E ⊞₂ scaledPairFiltration W l q l₁ l₂) ≤ 3 * (√(n * κ) + l * √(Real.log q)) := by
     have hNKappaNonneg : 0 ≤ n * κ := norm_from_zero_zeta_sq h hSndNondegenerate ▸ sq_nonneg _
     have h₁ : MetricCone.norm2 (weightedPairCombination ζ E) ≤ 3 * √(n * κ) := abs_le_of_sq_le_sq' (by
       rw [weighted_pair_norm_sq h hE, mul_pow, Real.sq_sqrt hNKappaNonneg]; linarith) (by positivity) |>.2
@@ -220,7 +220,7 @@ private theorem gram_shifted_first_le (hl : l₁ ≠ l₂) {ε : ℝ} (hε : (p 
   rw [dist_self, zero_add] at dp
   rw [inner_comm (_ ⊞₂ _), inner_comm (_ ⊞₂ _)] at c₁
   rw [norm_zeta_eq_sqrt h hNondegenerateSum] at c₂
-  replace c₁ := c₁.trans (mul_le_mul hNormLeR hxBound3 dist_nonneg (by positivity))
+  replace c₁ := c₁.trans (mul_le_mul hNormBound hxBound3 dist_nonneg (by positivity))
   replace c₂ := c₂.trans (mul_le_mul_of_nonneg_left (dp.trans logDetDefect) (Real.sqrt_nonneg _))
   have pos₁ : 0 ≤ l * η * √(n * κ) := by positivity
   have pos₂ : 0 ≤ l * η * (l * √(Real.log q)) := by positivity

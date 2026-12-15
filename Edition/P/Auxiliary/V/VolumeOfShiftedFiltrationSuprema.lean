@@ -27,9 +27,11 @@ theorem mem_upperBounds_truncated_shifts {a c : ℝ} {U : T.Sub ι} :
 theorem shift_unit_upperBound_truncated (hA : ∀ b, T.isIntegralSaturated (A b)) {a c d : ℝ} (ha : a ≤ d) (hc : c ≤ d) :
     T.scale2 (-d) (T.o.pow ι) ∈ upperBounds (pairing_radical_bound A a c) :=
   mem_upperBounds_truncated_shifts.2 ⟨shift_antitone (neg_le_neg ha) base_pow_mem_closed, fun b hb =>
-    ((shift_le_shift_iff _ (hA b).1 base_pow_mem_closed).2 (hA b).2.1).trans (shift_antitone (neg_le_neg (hb.trans hc)) base_pow_mem_closed)⟩
+    ((shift_le_shift_iff _ (hA b).1 base_pow_mem_closed).2 (hA b).2.1).trans (shift_antitone (neg_le_neg
+        (hb.trans hc)) base_pow_mem_closed)⟩
 
-theorem exists_lattice_lub_truncated (hA : ∀ b, T.isIntegralSaturated (A b)) (a c : ℝ) : ∃ N ∈ T.L ι, IsLUB (pairing_radical_bound A a c) N := by
+theorem exists_lattice_lub_truncated (hA : ∀ b, T.isIntegralSaturated (A b)) (a c : ℝ) : ∃ N ∈ T.L ι,
+    IsLUB (pairing_radical_bound A a c) N := by
   refine exists_lub_directed ?_ (Set.mem_insert _ _) (shift_mem_lattice _ (T.base_mem_closed ι))
     (shift_unit_upperBound_truncated hA (le_max_left a c) (le_max_right a c))
   rintro _ (rfl | ⟨b, -, rfl⟩)
@@ -41,14 +43,16 @@ variable {a : ℝ} {N : ℝ → T.Sub ι}
 theorem monotone_truncated_lub (hN : ∀ c, IsLUB (pairing_radical_bound A a c) (N c)) : Monotone N := fun _ y h =>
   (hN _).mono (hN y) (Set.insert_subset_insert (Set.image_mono (Set.Iic_subset_Iic.2 h)))
 
-theorem mul_growthRate_right_le_rel (hA : ∀ b, T.isIntegralSaturated (A b)) (hN : ∀ c, IsLUB (pairing_radical_bound A a c) (N c)) {x y : ℝ} (hx : a ≤ x)
+theorem mul_growthRate_right_le_rel (hA : ∀ b, T.isIntegralSaturated (A b)) (hN : ∀ c,
+    IsLUB (pairing_radical_bound A a c) (N c)) {x y : ℝ} (hx : a ≤ x)
     (h : x ≤ y) : ENNReal.ofReal ((y - x) * T.growthRate (A y)) ≤ T.rel (N y) (N x) := by
   rw [← rel_self_shift_eq_mul_growthRate (hA y) (sub_nonneg.2 h), ← rel_shift_unit_eq_self_of_saturated (hA y) (sub_nonneg.2 h),
     ← rel_tensor_self (-y) (hA y).1 (shift_unit_mem _), shift_shift_unit, show -y + (y - x) = -x by ring]
   exact (T.rel_mono_left ((mem_upperBounds_truncated_shifts.1 (hN y).1).2 y le_rfl) _).trans
     (T.rel_anti_right _ ((hN x).2 (shift_unit_upperBound_truncated hA hx le_rfl)))
 
-theorem rel_le_mul_growthRate_left (hA : ∀ b, T.isIntegralSaturated (A b)) (anti : Antitone A) (hN : ∀ c, IsLUB (pairing_radical_bound A a c) (N c)) {x y : ℝ}
+theorem rel_le_mul_growthRate_left (hA : ∀ b, T.isIntegralSaturated (A b)) (anti : Antitone A) (hN : ∀ c,
+    IsLUB (pairing_radical_bound A a c) (N c)) {x y : ℝ}
     (h : x ≤ y) : T.rel (N y) (N x) ≤ ENNReal.ofReal ((y - x) * T.growthRate (A x)) := by
   obtain ⟨h₁, h₂⟩ := mem_upperBounds_truncated_shifts.1 (hN x).1
   have le : N y ≤ N x ⊔ T.scale2 (-y) (A x) := by

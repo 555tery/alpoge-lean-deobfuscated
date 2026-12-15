@@ -75,10 +75,12 @@ private theorem algebraic_independent_of_restricted_eval {w : n → K} {B : Fins
   rw [AlgebraicIndependent, injective_iff_map_eq_zero]
   intro P hP
   have h1 : rename (Subtype.val : B → n) P = 0 :=
-    h _ (fun j hj => pderiv_rename_eq_zero_of_not_mem_range2 _ (fun (i : B) (hi : (i : n) = j) => hj (hi ▸ i.2)) P) (by rw [aeval_rename]; exact hP)
+    h _ (fun j hj => pderiv_rename_eq_zero_of_not_mem_range2 _ (fun (i : B) (hi : (i : n) = j) =>
+        hj (hi ▸ i.2)) P) (by rw [aeval_rename]; exact hP)
   exact rename_injective _ Subtype.val_injective (h1.trans (map_zero _).symm)
 
-private theorem exists_differential_relation_of_maximal [DecidableEq n] {w : n → K} {B : Finset n} (hB : IndependentOnByPartialDerivatives E w B)
+private theorem exists_differential_relation_of_maximal [DecidableEq n] {w : n → K} {B : Finset n} (hB :
+    IndependentOnByPartialDerivatives E w B)
     (hmax : ∀ m ∉ B, ¬ IndependentOnByPartialDerivatives E w (insert m B)) (m : n) :
     ∃ (h Q : MvPolynomial n E) (g : n → MvPolynomial n E), aeval w h ≠ 0 ∧ aeval w Q = 0 ∧
       ∀ (F : Type) [Field F] [Algebra E F] (D : Derivation E F F) (x : n → F), aeval x Q = 0 →

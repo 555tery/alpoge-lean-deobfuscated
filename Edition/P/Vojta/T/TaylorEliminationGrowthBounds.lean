@@ -60,13 +60,13 @@ theorem family_bound_of_taylor_elimination : derivativeShiftCoordStep := by
     exact hE0Mem.trans (by simpa [Function.iterate_succ_apply'] using this)
   refine ⟨max e₀ (a * k + D'), hL.le (max_le (hG.up hE0Le (by norm_num)) (degree_factor_le_exp_log_sq hG hPowLe16)) (by norm_num),
     fun p _ hp c hc Q₀ hQ3 hk => ?_⟩
-  obtain ⟨m, J, A, h, hh, hdeg, hFrob, hExists5⟩ := he₀ p (lt_of_le_of_lt (le_max_left _ _) hp) (PrimeCoordinates.PrimeFieldClosure p)
+  obtain ⟨m, J, A, h, hh, hMonicRel, hFrob, hExists⟩ := he₀ p (lt_of_le_of_lt (le_max_left _ _) hp) (PrimeCoordinates.PrimeFieldClosure p)
     (Q₀ ^ a) (pow_ne_zero a hQ3) (pow_mem_weightAtMost3 hk a)
-  refine ⟨m, fun i => D p _ (J i) (Q₀ ^ a), A, h, hh, hdeg.trans (le_max_left _ _), hFrob, fun i =>
-    ⟨mem_weightAtMost_of_le (hExists5 i).2 (by exact_mod_cast le_max_left _ _), ?_⟩⟩
+  refine ⟨m, fun i => D p _ (J i) (Q₀ ^ a), A, h, hh, hMonicRel.trans (le_max_left _ _), hFrob, fun i =>
+    ⟨mem_weightAtMost_of_le (hExists i).2 (by exact_mod_cast le_max_left _ _), ?_⟩⟩
   intro κ l E R₀ hR₀ hF
   obtain ⟨R', hR', hF'⟩ := hD' p c hc { κ with N := a * κ.N } (a * l) (a * E) (a * k) (Q₀ ^ a) (R₀ ^ a)
-    (pow_mem_weightAtMost3 hR₀ a) (triple_form_linear_pow 𝓜 κ hF a) (J i) (hExists5 i).1
+    (pow_mem_weightAtMost3 hR₀ a) (triple_form_linear_pow 𝓜 κ hF a) (J i) (hExists i).1
   exact ⟨R', mem_weightAtMost_of_le hR' (by exact_mod_cast le_max_right _ _), hF'⟩
 
 end ArithmeticCore.V.Vojta.TransferCertificate

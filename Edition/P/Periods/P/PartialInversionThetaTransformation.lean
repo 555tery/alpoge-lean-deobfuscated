@@ -11,7 +11,7 @@ import P.Periods.T.ThetaReductionAndPeriodCoordinates
 section
 
 open ArithBounds.CoordinateBoundParameters
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix Complex
 
@@ -36,7 +36,7 @@ private theorem symplectic_pairing_rotate_coord (i : ν) (a b : RealCoordinatePa
     Pi.add_apply, Pi.single_eq_same]
   ring
 
-def partialInversionCorrespondence (i : ν) : ShiftCompatibleCorrespondence ν where
+def partialInversionCorrespondence (i : ν) : SymplecticAutomorphism ν where
   map :=
     { toFun a := (Function.update a.1 i (-a.2 i), Function.update a.2 i (a.1 i))
       invFun a := (Function.update a.1 i (a.2 i), Function.update a.2 i (-a.1 i))
@@ -48,10 +48,10 @@ def partialInversionCorrespondence (i : ν) : ShiftCompatibleCorrespondence ν w
         refine Prod.ext ?_ ?_ <;> funext j <;> by_cases h : j = i <;> simp [h]
       right_inv := fun a => by
         refine Prod.ext ?_ ?_ <;> funext j <;> by_cases h : j = i <;> simp [h] }
-  cellsFromWires := 0
-  mapLattice2 l := ⟨(Function.update l.1 i (-l.2 i), Function.update l.2 i (l.1 i)), by
+  unitCharacteristic := 0
+  inverseMap l := ⟨(Function.update l.1 i (-l.2 i), Function.update l.2 i (l.1 i)), by
     refine Prod.ext ?_ ?_ <;> funext j <;> by_cases h : j = i <;> simp [h, integerToRealPair]⟩
-  symmMapLattice l := ⟨(Function.update l.1 i (l.2 i), Function.update l.2 i (-l.1 i)), by
+  forwardMap l := ⟨(Function.update l.1 i (l.2 i), Function.update l.2 i (-l.1 i)), by
     refine Prod.ext ?_ ?_ <;> funext j <;> by_cases h : j = i <;> simp [h, integerToRealPair]⟩
   sym_map := symplectic_pairing_rotate_coord i
 
@@ -60,7 +60,7 @@ theorem diagonal_im_pos (h : IsPeriodMatrix W) (i : ν) : 0 < (W i i).im := by
   simpa using h.2.diag_pos (i := i)
 
 omit [Fintype ν] [DecidableEq ν] in
-theorem diag_ne_zero (h : IsPeriodMatrix W) (i : ν) : W i i ≠ 0 := fun h0 => by
+theorem diagonal_ne_zero2 (h : IsPeriodMatrix W) (i : ν) : W i i ≠ 0 := fun h0 => by
   simpa [h0] using diagonal_im_pos h i
 
 theorem det_partialInversionLinearMap (i : ν) (W : Matrix ν ν ℂ) : (partialInversionLinearMap i W).det = 1 / W i i := by
@@ -79,34 +79,34 @@ theorem partialInversionLinearMap_mulVec (i : ν) (W : Matrix ν ν ℂ) (z : ν
   · simp [h]; ring
 
 theorem partialInversionMatrix_mulVec_update (W : Matrix ν ν ℂ) {i : ν} {x : ν → ℂ} (hx : x i = 0) (s : ℂ) :
-    partialInversionMatrix i W *ᵥ Function.update x i s =
+    partialInversion i W *ᵥ Function.update x i s =
       Function.update (fun j => (W *ᵥ x) j - W j i * ((W *ᵥ x) i - s) / W i i) i
         (((W *ᵥ x) i - s) / W i i) := by
   rw [update_eq_add_single_sub x, mulVec_add, hx, sub_zero]
   funext j
   by_cases hj : j = i
   · subst hj
-    have : (partialInversionMatrix j W *ᵥ x) j = (W *ᵥ x) j / W j j := by
+    have : (partialInversion j W *ᵥ x) j = (W *ᵥ x) j / W j j := by
       simp only [mulVec, dotProduct, Finset.sum_div]
       refine Finset.sum_congr rfl fun k _ => ?_
       by_cases hk : k = j
       · simp [hk, hx]
-      · simp [partialInversionMatrix, hk]; ring
+      · simp [partialInversion, hk]; ring
     rw [Pi.add_apply, this]
-    simp [partialInversionMatrix]; ring
-  · have : (partialInversionMatrix i W *ᵥ x) j = (W *ᵥ x) j - W j i * (W *ᵥ x) i / W i i := by
+    simp [partialInversion]; ring
+  · have : (partialInversion i W *ᵥ x) j = (W *ᵥ x) j - W j i * (W *ᵥ x) i / W i i := by
       simp only [mulVec, dotProduct, Finset.sum_div, Finset.mul_sum, ← Finset.sum_sub_distrib]
       refine Finset.sum_congr rfl fun k _ => ?_
       by_cases hk : k = i
       · simp [hk, hx]
-      · simp [partialInversionMatrix, hk, hj]; ring
+      · simp [partialInversion, hk, hj]; ring
     rw [Pi.add_apply, this]
-    simp [partialInversionMatrix, hj]; ring
+    simp [partialInversion, hj]; ring
 
 theorem period_map_partial_inversion2 (h : IsPeriodMatrix W) (i : ν) (a : RealCoordinatePair ν) :
-    periodMap (partialInversionMatrix i W) ((partialInversionCorrespondence i).map a) = partialInversionLinearMap i W *ᵥ periodMap W
+    periodMap (partialInversion i W) ((partialInversionCorrespondence i).map a) = partialInversionLinearMap i W *ᵥ periodMap W
       a := by
-  have hτ := diag_ne_zero h i
+  have hτ := diagonal_ne_zero2 h i
   have hx : Function.update (complexifyVector a.1) i 0 i = 0 := Function.update_self ..
   have e1 : complexifyVector ((partialInversionCorrespondence i).map a).1 = Function.update
     (Function.update (complexifyVector a.1) i 0) i (-(a.2 i : ℂ)) := by
@@ -130,14 +130,14 @@ theorem period_map_partial_inversion2 (h : IsPeriodMatrix W) (i : ν) (a : RealC
     field_simp; ring
 
 omit [Fintype ν] in
-private theorem partialInversion_isSymm (h : W.IsSymm) (i : ν) : (partialInversionMatrix i W).IsSymm := by
+private theorem isSymm_partialInversionMatrix (h : W.IsSymm) (i : ν) : (partialInversion i W).IsSymm := by
   refine IsSymm.ext fun j k => ?_
   by_cases hj : j = i <;> by_cases hk :
-    k = i <;> simp [partialInversionMatrix, hj, hk, h.apply i, h.apply j k, mul_comm]
+    k = i <;> simp [partialInversion, hj, hk, h.apply i, h.apply j k, mul_comm]
 
 theorem partial_inversion_quadratic_form (h : IsPeriodMatrix W) {i : ν} {x : ν →
     ℂ} (hx : x i = 0) (s : ℂ) :
-    Function.update x i s ⬝ᵥ partialInversionMatrix i W *ᵥ Function.update x i s =
+    Function.update x i s ⬝ᵥ partialInversion i W *ᵥ Function.update x i s =
       x ⬝ᵥ W *ᵥ x - ((W *ᵥ x) i - s) ^ 2 / W i i := by
   have e : x ⬝ᵥ (fun j => (W *ᵥ x) j - W j i * ((W *ᵥ x) i - s) / W i i) =
       x ⬝ᵥ W *ᵥ x - (W *ᵥ x) i * ((W *ᵥ x) i - s) / W i i := by
@@ -150,10 +150,10 @@ theorem partial_inversion_quadratic_form (h : IsPeriodMatrix W) {i : ν} {x : ν
     update_eq_add_single_sub, dotProduct_add, dotProduct_single, e, hx]
   ring
 
-theorem partialInversion_mem (h : IsPeriodMatrix W) (i : ν) :
-    IsPeriodMatrix (partialInversionMatrix i W) := by
-  have hs := partialInversion_isSymm h.1 i
-  have hτ := diag_ne_zero h i
+theorem isPeriodMatrix_partialInversionMatrix (h : IsPeriodMatrix W) (i : ν) :
+    IsPeriodMatrix (partialInversion i W) := by
+  have hs := isSymm_partialInversionMatrix h.1 i
+  have hτ := diagonal_ne_zero2 h i
   have hp := diagonal_im_pos h i
   refine ⟨hs, PosDef.of_dotProduct_mulVec_pos ?_ fun x hx0 => ?_⟩
   · exact IsHermitian.ext fun j k => by simp [hs.apply j k]
@@ -171,7 +171,7 @@ theorem partialInversion_mem (h : IsPeriodMatrix W) (i : ν) :
   have e3 : complexifyVector x' ⬝ᵥ W *ᵥ Pi.single i (s.re : ℂ) = s.re * (W *ᵥ complexifyVector x') i := by
     rw [dot_product_mul_vec_comm_of_symm h.1, single_dotProduct]
   have hEstimate12 : (W *ᵥ Pi.single i (s.re : ℂ)) i = W i i * s.re := by simp
-  have key : star x ⬝ᵥ (partialInversionMatrix i W).map im *ᵥ x =
+  have key : star x ⬝ᵥ (partialInversion i W).map im *ᵥ x =
       star (x' + Pi.single i s.re) ⬝ᵥ W.map im *ᵥ (x' + Pi.single i s.re) + s.im ^ 2 *
         (W i i).im := by
     rw [form, form, e1, partial_inversion_quadratic_form h hx, e2, mulVec_add, add_dotProduct,
@@ -182,10 +182,10 @@ theorem partialInversion_mem (h : IsPeriodMatrix W) (i : ν) :
     ring
   rw [key]
   by_cases hy : x' + Pi.single i s.re = 0
-  · have hTailBound : s.re = 0 := by simpa [hx'] using congrFun hy i
-    have h0 : x' = 0 := by simpa   [hTailBound] using hy
-    have hMapAux4 : s.im ≠ 0 := fun hMapAux4 => hx0 <| funext fun j => by
-      have hs0 : s = 0 := Complex.ext hTailBound hMapAux4
+  · have hReZero : s.re = 0 := by simpa [hx'] using congrFun hy i
+    have h0 : x' = 0 := by simpa   [hReZero] using hy
+    have hIm3 : s.im ≠ 0 := fun hIm3 => hx0 <| funext fun j => by
+      have hs0 : s = 0 := Complex.ext hReZero hIm3
       by_cases hj : j = i
       · have : complexifyVector (0          : ν → ℝ) = 0 := by funext k; simp [complexifyVector]
         rw [h0, this, hs0] at hs'
@@ -199,28 +199,28 @@ theorem partialInversion_mem (h : IsPeriodMatrix W) (i : ν) :
 
 omit [Fintype ν] in
 theorem partial_inversion_twice {i : ν} (hτ : W i i ≠ 0) :
-    partialInversionMatrix i (partialInversionMatrix i W) =
+    partialInversion i (partialInversion i W) =
     of fun j k => (if j = i then -1 else 1) * (if k = i then -1 else 1) * W j k := by
   ext j k
-  by_cases hj : j = i <;> by_cases hk : k = i <;> simp [partialInversionMatrix, hj, hk] <;> field_simp
+  by_cases hj : j = i <;> by_cases hk : k = i <;> simp [partialInversion, hj, hk] <;> field_simp
   ring
 
 theorem exists_partial_inversion_preimage (h : IsPeriodMatrix W) (i : ν) :
-    ∃ Z, IsPeriodMatrix Z ∧ partialInversionMatrix i Z = W := by
-  have h2 := partialInversion_mem (partialInversion_mem h i) i
-  refine ⟨_, partialInversion_mem h2 i, ?_⟩
-  rw [partial_inversion_twice (diag_ne_zero h2 i), partial_inversion_twice (diag_ne_zero h i)]
+    ∃ Z, IsPeriodMatrix Z ∧ partialInversion i Z = W := by
+  have h2 := isPeriodMatrix_partialInversionMatrix (isPeriodMatrix_partialInversionMatrix h i) i
+  refine ⟨_, isPeriodMatrix_partialInversionMatrix h2 i, ?_⟩
+  rw [partial_inversion_twice (diagonal_ne_zero2 h2 i), partial_inversion_twice (diagonal_ne_zero2 h i)]
   ext j k
   by_cases hj : j = i <;> by_cases hk : k = i <;> simp [hj, hk]
 
-end PeriodLatticeRealization
+end Reduction24
 
 end
 
 section
 
 open ArithBounds.CoordinateBoundParameters
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix Complex
 
@@ -245,7 +245,7 @@ private theorem theta_exponent_add_single (h : W.IsSymm) (i : ν) (x z : ν → 
 
 private theorem dotProduct_partialInversionLinearMap (h : IsPeriodMatrix W) (i : ν) (y z : ν → ℂ) :
     y ⬝ᵥ partialInversionLinearMap i W *ᵥ z = y ⬝ᵥ z + (y i - (W *ᵥ y) i) * z i / W i i := by
-  have h0 := diag_ne_zero h i
+  have h0 := diagonal_ne_zero2 h i
   have e : partialInversionLinearMap i W *ᵥ z = z + (z i / W i i) • (Pi.single i 1 - W *ᵥ Pi.single i 1) := by
     ext j
     rw [partialInversionLinearMap_mulVec]
@@ -293,14 +293,14 @@ theorem theta_eq_tsum_jacobiTheta (h : IsPeriodMatrix W) (i : ν) (z : ν → �
 private theorem theta_partial_inversion_formula (h : IsPeriodMatrix W) (i : ν) (z : ν → ℂ) :
     thetaSeries3 W z =
     1 / (-I * W i i) ^ (1 / 2 : ℂ) * expPiI (-(z i ^ 2 / W i i)) * thetaSeries3
-      (partialInversionMatrix i W) (partialInversionLinearMap i W *ᵥ z) := by
-  have h0 := diag_ne_zero h i
-  rw [theta_eq_tsum_jacobiTheta h i, theta_eq_tsum_jacobiTheta (partialInversion_mem h i) i,
+      (partialInversion i W) (partialInversionLinearMap i W *ᵥ z) := by
+  have h0 := diagonal_ne_zero2 h i
+  rw [theta_eq_tsum_jacobiTheta h i, theta_eq_tsum_jacobiTheta (isPeriodMatrix_partialInversionMatrix h i) i,
     ← tsum_mul_left]
   refine tsum_congr fun m => ?_
   have hx : (fun j => (m.1 j : ℂ)) i = 0 := by simp [m.2]
   generalize (fun j => (m.1 j : ℂ)) = x at hx
-  have e1 : partialInversionMatrix i W *ᵥ x = partialInversionLinearMap i W *ᵥ W *ᵥ x := by
+  have e1 : partialInversion i W *ᵥ x = partialInversionLinearMap i W *ᵥ W *ᵥ x := by
     have e := partialInversionMatrix_mulVec_update W hx 0
     rw [← hx, Function.update_eq_self, hx] at e
     ext j
@@ -309,7 +309,7 @@ private theorem theta_partial_inversion_formula (h : IsPeriodMatrix W) (i : ν) 
     · subst hj
       simp
     · simp [hj]
-  have e2 : partialInversionMatrix i W i i = -1 / W i i := by simp [partialInversionMatrix]
+  have e2 : partialInversion i W i i = -1 / W i i := by simp [partialInversion]
   have e3 : cexp (-Real.pi * I * (z i + (W *ᵥ x) i) ^ 2 / W i i) = expPiI
     (-((z i + (W *ᵥ x) i) ^ 2 / W i i)) := by
     rw [expPiI]
@@ -329,17 +329,17 @@ private theorem theta_partial_inversion_formula (h : IsPeriodMatrix W) (i : ν) 
     (-1 / W i i)) * hRelBound
 
 theorem partial_inversion_theta_compatible (h : IsPeriodMatrix W) (i : ν) :
-    (partialInversionCorrespondence i).IsThetaTransformation W (partialInversionMatrix i W) (1 / (-I * W i i) ^ (1 / 2 : ℂ)) := by
-  have h0 := diag_ne_zero h i
+    (partialInversionCorrespondence i).ThetaTransforms W (partialInversion i W) (1 / (-I * W i i) ^ (1 / 2 : ℂ)) := by
+  have h0 := diagonal_ne_zero2 h i
   refine ⟨one_div_ne_zero ?_, ⟨partialInversionLinearMap i W, ?_, period_map_partial_inversion2 h i⟩, fun a => ?_⟩
   · simp [h0]
   · rw [det_partialInversionLinearMap, show 8 = 2 * 4 from rfl, pow_mul, div_pow _ _ 2, one_div (2 : ℂ),
       cpow_ofNat_inv_pow, div_pow,
       div_pow, mul_pow, neg_pow, I_pow_four]
     norm_num
-  · have e0 : torsion_of_smooth_case 2 (partialInversionCorrespondence i).cellsFromWires = 0 := by
-      rw [show (partialInversionCorrespondence i).cellsFromWires = 0 from rfl]
-      ext j <;> simp [torsion_of_smooth_case, integerToRealPair]
+  · have e0 : scaledLatticePoint 2 (partialInversionCorrespondence i).unitCharacteristic = 0 := by
+      rw [show (partialInversionCorrespondence i).unitCharacteristic = 0 from rfl]
+      ext j <;> simp [scaledLatticePoint, integerToRealPair]
     have e1 : complexifyVector ((partialInversionCorrespondence i).map a).1 = complexifyVector a.1 + Pi.single i
       (-(a.2 i : ℂ) - a.1 i) := by
       rw [show ((partialInversionCorrespondence i).map a).1 = Function.update a.1 i (-a.2 i) from rfl]
@@ -363,68 +363,68 @@ theorem partial_inversion_theta_compatible (h : IsPeriodMatrix W) (i : ν) :
       mul_zero, exp_pi_i_zero]
     ring
 
-end PeriodLatticeRealization
+end Reduction24
 
 end
 
 section
 
 open ArithBounds.CoordinateBoundParameters
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix Complex
 
 variable {ν : Type} [Fintype ν] [DecidableEq ν]
 
 omit [Fintype ν] [DecidableEq ν] in
-theorem reducesTo2.refl2 (n : ℕ) (a : RealCoordinatePair ν) : reducesTo2 n a a :=
-  ⟨0, by rw [torsion_of_smooth_case, lattice_cast_zero, smul_zero, sub_self]⟩
+theorem TorsionCongruent.refl2 (n : ℕ) (a : RealCoordinatePair ν) : TorsionCongruent n a a :=
+  ⟨0, by rw [scaledLatticePoint, lattice_cast_zero, smul_zero, sub_self]⟩
 
 omit [Fintype ν] [DecidableEq ν] in
-theorem reducesTo2.trans {n : ℕ} {a b c : RealCoordinatePair ν} (h : reducesTo2 n a b)
-    (h' : reducesTo2 n b c) :
-    reducesTo2 n a c := by
+theorem TorsionCongruent.trans {n : ℕ} {a b c : RealCoordinatePair ν} (h : TorsionCongruent n a b)
+    (h' : TorsionCongruent n b c) :
+    TorsionCongruent n a c := by
   obtain ⟨l, hl⟩ := h
   obtain ⟨l', hl'⟩ := h'
   exact ⟨l + l', by
-    rw [← sub_add_sub_cancel a b c, hl, hl', torsion_of_smooth_case, torsion_of_smooth_case, torsion_of_smooth_case, lattice_cast_add,
+    rw [← sub_add_sub_cancel a b c, hl, hl', scaledLatticePoint, scaledLatticePoint, scaledLatticePoint, lattice_cast_add,
       smul_add]⟩
 
 omit [Fintype ν] [DecidableEq ν] in
-theorem reducesTo2.of_level_two_of_even {n : ℕ} {a b : RealCoordinatePair ν} (hn : Even n) (h0 : n ≠ 0)
-    (h : reducesTo2 2 a b) :
-    reducesTo2 n a b := by
+theorem TorsionCongruent.of_two_of_even {n : ℕ} {a b : RealCoordinatePair ν} (hn : Even n) (h0 : n ≠ 0)
+    (h : TorsionCongruent 2 a b) :
+    TorsionCongruent n a b := by
   obtain ⟨l, hl⟩ := h
   obtain ⟨k, rfl⟩ := hn
   have hCastNeZero : (k : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (by omega)
   refine ⟨(k : ℤ) • l, ?_⟩
-  rw [hl, torsion_of_smooth_case, torsion_of_smooth_case, lattice_cast_zsmul, smul_smul]
+  rw [hl, scaledLatticePoint, scaledLatticePoint, lattice_cast_zsmul, smul_smul]
   congr 1
   push_cast
   rw [← two_mul]
   field_simp
 
 omit [Fintype ν] [DecidableEq ν] in
-theorem Reduction5.map_even_level_lattice_point (γ : Reduction5 ν) {M : ℕ} (hM : Even M) (h0 : M ≠ 0)
-    (l : (ν → ℤ) × (ν → ℤ)) : ∃ l', γ.map (torsion_of_smooth_case M l) = torsion_of_smooth_case M l' := by
+theorem ThetaTransformation3.map_even_level_lattice_point (γ : ThetaTransformation3 ν) {M : ℕ} (hM : Even M) (h0 : M ≠ 0)
+    (l : (ν → ℤ) × (ν → ℤ)) : ∃ l', γ.map (scaledLatticePoint M l) = scaledLatticePoint M l' := by
   obtain ⟨l', hl⟩ :=
-    ((γ.reducesTo_map_iff M (torsion_of_smooth_case M l) 0).2 ⟨l, sub_zero _⟩).trans (γ.map_zero.of_level_two_of_even hM h0)
+    ((γ.reducesIff M (scaledLatticePoint M l) 0).2 ⟨l, sub_zero _⟩).trans (γ.map_zero.of_two_of_even hM h0)
   exact ⟨l', by rwa [sub_zero] at hl⟩
 
-theorem Reduction5.exists_identity_change : ∃ γ : Reduction5 ν, ∀ Ω, γ.AffineCompatible Ω Ω :=
-  ⟨⟨Equiv.refl _, fun _ => 1, fun _ _ _ => Iff.rfl, reducesTo2.refl2 _ _, fun _ => norm_one,
+theorem ThetaTransformation3.exists_identity_change : ∃ γ : ThetaTransformation3 ν, ∀ Ω, γ.AffineCompatible Ω Ω :=
+  ⟨⟨Equiv.refl _, fun _ => 1, fun _ _ _ => Iff.rfl, TorsionCongruent.refl2 _ _, fun _ => norm_one,
     fun _ _ _ => one_pow _⟩, fun Ω => ⟨1, one_ne_zero, fun a => by simp, fun A => by simp⟩⟩
 
-theorem Reduction5.exists_composite_change (γ δ : Reduction5 ν) :
-    ∃ ε : Reduction5 ν, ∀ Ω W Z, γ.AffineCompatible Ω W → δ.AffineCompatible W Z → ε.AffineCompatible Ω Z := by
+theorem ThetaTransformation3.exists_composite_change (γ δ : ThetaTransformation3 ν) :
+    ∃ ε : ThetaTransformation3 ν, ∀ Ω W Z, γ.AffineCompatible Ω W → δ.AffineCompatible W Z → ε.AffineCompatible Ω Z := by
   refine ⟨⟨γ.map.trans δ.map, fun a => γ.phase a * δ.phase (γ.map a),
-    fun n a a' => (δ.reducesTo_map_iff n _ _).trans (γ.reducesTo_map_iff n a a'),
-    ((δ.reducesTo_map_iff 2 _ _).2 γ.map_zero).trans δ.map_zero,
-    fun a => by rw [norm_mul, γ.norm_phase, δ.norm_phase, one_mul], fun M l hM => ?_⟩, ?_⟩
+    fun n a a' => (δ.reducesIff n _ _).trans (γ.reducesIff n a a'),
+    ((δ.reducesIff 2 _ _).2 γ.map_zero).trans δ.map_zero,
+    fun a => by rw [norm_mul, γ.phaseNorm, δ.phaseNorm, one_mul], fun M l hM => ?_⟩, ?_⟩
   · obtain rfl | h0 := eq_or_ne M 0
     · exact pow_zero _
     · obtain ⟨l', hl⟩ := γ.map_even_level_lattice_point hM h0 l
-      rw [mul_pow, hl, γ.theta_phase_pow_eq_one M l hM, δ.theta_phase_pow_eq_one M l' hM, one_mul]
+      rw [mul_pow, hl, γ.phasePow M l hM, δ.phasePow M l' hM, one_mul]
   · rintro Ω W Z ⟨c, c0, h₁, h₂⟩ ⟨d, d0, k₁, k₂⟩
     refine ⟨c * d, mul_ne_zero c0 d0, fun a => ?_, fun A => ?_⟩
     · rw [h₁, k₁]
@@ -434,6 +434,6 @@ theorem Reduction5.exists_composite_change (γ δ : Reduction5 ν) :
       simp only [Equiv.trans_apply, Finset.prod_mul_distrib]
       ring
 
-end PeriodLatticeRealization
+end Reduction24
 
 end

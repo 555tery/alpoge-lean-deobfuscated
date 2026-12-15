@@ -13,7 +13,7 @@ import P.NumberFields.C.CommonDenominatorHeightEstimates
 import P.Vojta.W.WittChartAndQuotientFoundations
 
 noncomputable section
-namespace ArithmeticCore.NumberFields.PeriodBounds
+namespace ArithmeticCore.NumberFields.Constants2
 open MvPolynomial NumberField Module Height ArithmeticCore.V HeightElimination
 open StatementData (ht)
 open ArithmeticCore.UniformSelection.Core (ImportedModel)
@@ -61,12 +61,12 @@ def heightScaleProperties : Prop := ∀ (F : Type) [Field F] [NumberField F], lo
 def ramifiedUniformizerReduction : Prop := fractionalIdealApproximation → FinitePlaceIntegerSelection
 def archimedeanBoundOfPlacement : Prop := fractionalIdealPlaceBounds → archimedeanPlacementBound
 
-end ArithmeticCore.NumberFields.PeriodBounds
+end ArithmeticCore.NumberFields.Constants2
 
 end
 
 noncomputable section
-namespace ArithmeticCore.NumberFields.PeriodBounds
+namespace ArithmeticCore.NumberFields.Constants2
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField Module ArithmeticCore.V ArithmeticCore.UniformSelection.WittPolynomialInputs HeightElimination
 open StatementData (ht)
 open ArithmeticCore.V.QuotientAndDeterminantSizeBounds (specialize IsLiftData WeightedCopyFamily hasSmallHomogeneousRelation)
@@ -162,6 +162,6 @@ def scaledPairOfPlacement : Prop := fractionalIdealPlaceBounds → AuxiliaryBoun
 def dominatingCombinationOfApprox : Prop := fractionalIdealApproximation → dominatingIntegralCombination
 def chartClearingOfBounds : Prop := fractionalIdealApproximation → fractionalIdealPlaceBounds → integralChartClearing
 
-end ArithmeticCore.NumberFields.PeriodBounds
+end ArithmeticCore.NumberFields.Constants2
 
 end

@@ -36,11 +36,13 @@ theorem random_walk_barycenter_fixed_point {G : Type} [Group G] [Fintype G] [Mul
     (∑ g : Fin (n + 1) → G, dist (runningMean (fun k => if h : k < n + 1 then g ⟨k, h⟩ • y else y) n)
       (proj (MulAction.fixedPoints G X) y) ^ 2) / (Fintype.card G : ℝ) ^ (n + 1)
       ≤ dist y (proj (MulAction.fixedPoints G X) y) ^ 2 / (n + 1) := avg_dist_randomWalkMean_le y n
-theorem dist_proj_inter_sq_le {r : Type} [DecidableEq r] {K : Finset r → Set X} (h : ProjectionCompatibleFamily K) (y : X) (S T : Finset r) :
+theorem dist_proj_inter_sq_le {r : Type} [DecidableEq r] {K : Finset r → Set X} (h : ProjectionCompatibleFamily K)
+    (y : X) (S T : Finset r) :
     dist y (proj (K (S ∩ T)) y) ^ 2 ≤ dist y (proj (K S) y) ^ 2 + dist y (proj (K T) y) ^ 2 := by
   have mem := h.proj_mem S T _ (proj_mem (h.cc T) y)
   exact (pow_le_pow_left₀ dist_nonneg (dist_proj_le (h.cc _) y mem) 2).trans (dist_proj_sq_le_aux (h.cc S) y _)
-theorem ray_limit_of_bound {γ : ℝ≥0 → X} {c : ℝ} (h : isConstSpeedGeodesic γ c) : isGeodesicConcave (busemannSlope γ) := h.geodesicConcave_limit
+theorem ray_limit_of_bound {γ : ℝ≥0 → X} {c : ℝ} (h : isConstSpeedGeodesic γ c) : isGeodesicConcave (busemannSlope γ) :=
+    h.geodesicConcave_limit
 theorem dist_proj_sq_le {K : Set X} (h : ClosedConvexSet K) (u y : X) :
     dist u (proj K y) ^ 2 ≤ dist u (proj K u) ^ 2 + dist u y ^ 2 := dist_proj_sq_le_aux h u y
 theorem dist_iterMean_le {x y : ℕ → X} {r : ℝ} (n : ℕ) (h : ∀ i ≤ n, dist (x i) (y i) ≤ r) :

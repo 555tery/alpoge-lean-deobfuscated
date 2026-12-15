@@ -22,15 +22,15 @@ structure LayeredChainIndexLaws : Prop where
       scaledCeiling K τ l ≤ τ l * (K.Q : ℝ) ^ 13 + 2
   chainIndex_injective_on_le : ∀ β β' i i', i ≤ K.Q ^ 13 + 1 → i' ≤ K.Q ^ 13 + 1 → chainIndex K dep β i = chainIndex K dep β' i' →
       β = β' ∧ i = i'
-  chainIndexNeTrue : ∀ β β' i, chainIndex K dep β i ≠ .inr (β', true)
-  chainIndexInl : ∀ x : ChainLayerIndex K dep, chainIndex K dep x.1 ((x.2 : ℕ) + 1) = .inl x
+  hChainNeInr : ∀ β β' i, chainIndex K dep β i ≠ .inr (β', true)
+  hChainSucc : ∀ x : ChainLayerIndex K dep, chainIndex K dep x.1 ((x.2 : ℕ) + 1) = .inl x
   budgetChainIndex : ∀ β i, i ≤ K.Q ^ 13 + 1 → budget K dep (chainIndex K dep β i) = K.zInW + i * K.L
   actionChainIndex : ∀ β i j, i ≤ scaledCeiling K τ (G.SignedDigitExpansion.slot β) → action2 K dep τ (chainIndex K dep β i, j) = scaledCoordWeight (G.SignedDigitExpansion.depth3 β) i j
-  prodABaseFalse : ∀ β j, initialWeight2 K dep τ (base_proof K dep τ (β, false), j) = scaledCoordWeight (G.SignedDigitExpansion.depth3 β) (scaledCeiling K τ (G.SignedDigitExpansion.slot β)) j
+  hTauSlot : ∀ β j, initialWeight2 K dep τ (base_proof K dep τ (β, false), j) = scaledCoordWeight (G.SignedDigitExpansion.depth3 β) (scaledCeiling K τ (G.SignedDigitExpansion.slot β)) j
   compat7 : ∀ (β : SignedDigitExpansion dep) i, InterlacingTails (scaledCoordWeight (n := n) (G.SignedDigitExpansion.depth3 β) (i + 1)) (scaledCoordWeight (G.SignedDigitExpansion.depth3 β) i)
   kind : (∀ β i, IndexIntegrality.int (chainIndex K dep β i) = false) ∧ ∀ α, IndexIntegrality.int (base_proof K dep τ α) = IndexIntegrality.int α
-  three_injective : Function.Injective (base_proof K dep τ)
-  extendSpec : ∀ ω, (∀ α j, extendedEndpointWeight K dep τ ω (base_proof K dep τ α, j) = exceptionRateNNReal K dep τ ω (α, j)) ∧
+  injective8 : Function.Injective (base_proof K dep τ)
+  weightSpec3 : ∀ ω, (∀ α j, extendedEndpointWeight K dep τ ω (base_proof K dep τ α, j) = exceptionRateNNReal K dep τ ω (α, j)) ∧
     ∀ x, x.1 ∉ Set.range (base_proof K dep τ) → extendedEndpointWeight K dep τ ω x = 0
   card : Fintype.card (LayeredIndex K dep) ≤ K.Q ^ 15 ∧ Fintype.card (ChainLayerIndex K dep) ≤ K.Q ^ 15 ∧
       Fintype.card (IsPlaneNorm dep) ≤ K.Q ^ 15
@@ -38,18 +38,18 @@ structure LayeredChainIndexLaws : Prop where
   sum : ∑ x, (activeLayerWeight K dep τ x : ℝ) ≤ (K.Q : ℝ) ^ 28 ∧ ∑ x, (action2 K dep τ x : ℝ) ≤ (K.Q : ℝ) ^ 28 ∧
     ∀ ω, ∑ x, (exceptionRateNNReal K dep τ ω x : ℝ) ≤ (K.Q : ℝ) ^ 28
 structure ShearOperatorLaws : Prop where
-  frontSlotComp : ∀ z v, zShear K dep τ z v ∘ Prod.map (base_proof K dep τ) id =
+  mapComm2 : ∀ z v, zShear K dep τ z v ∘ Prod.map (base_proof K dep τ) id =
       pairedCoordinateShear K dep z (v ∘ Prod.map (base_proof K dep τ) id)
   map_inl2 : ∀ y v x c, baseLayerShear K dep y v (.inl x, c) = v (.inl x, c)
   compBaseMap : ∀ u y v, hSumEstimate4 (chainPowerSum K dep τ u) (baseLayerShear K dep y v) ∘ Prod.map (base_proof K dep τ) id =
     pairedCoordinateShear K dep (fun l I => y l I * u ^ scaledCeiling K τ l)
             (hSumEstimate4 (chainPowerSum K dep τ u) v ∘ Prod.map (base_proof K dep τ) id)
-  existsCoordinateFunction : ∀ u β, ∃ f : (ChainLayerIndex K dep → ℤ) → ℤ, ∀ v, chainPowerSum K dep τ u v (base_proof K dep τ (β, false)) =
+  integralCoeffs : ∀ u β, ∃ f : (ChainLayerIndex K dep → ℤ) → ℤ, ∀ v, chainPowerSum K dep τ u v (base_proof K dep τ (β, false)) =
     f (v ∘ Sum.inl) + u ^ scaledCeiling K τ (G.SignedDigitExpansion.slot β) * v (.inr (β, false))
 structure WeightedBoundEstimates2 : Prop where
   top_and_neg_decomposition : weightDist K.S (initialWeight2 K dep τ) (action2 K dep τ) ≤ 7 / 10 * (K.Q : ℝ) ^ 2 * K.lam
   all : K.L * weightDist K.S (initialWeight2 K dep τ) 0 ≤ (K.Q : ℝ) ^ 8 * K.lam * K.J / 2
-  exceptionRateBound : ∀ ω, weightDist K.S (exceptionRateNNReal K dep τ ω) 0 ≤ 7 / 10 * (K.Q : ℝ) ^ 14 * K.lam
+  hExceptionBound2 : ∀ ω, weightDist K.S (exceptionRateNNReal K dep τ ω) 0 ≤ 7 / 10 * (K.Q : ℝ) ^ 14 * K.lam
   restrictedWeightEstimate : ∀ ω : ι → ℝ≥0, (∀ l, ω l = τ l ∨ ω l = 0) →
     weightDist K.S (exceptionRateNNReal K dep τ ω) (((K.Q ^ 13 : ℕ) : ℝ≥0) • G.wt dep 0 fun β => ω (G.SignedDigitExpansion.slot β)) ≤
         7 / 10 * (K.Q : ℝ) ^ 2 * K.lam
@@ -80,7 +80,7 @@ def boundedProductExpansionExistence : Prop := ∀ {A : LocalExpansionData} {n :
     (dep : ι → ℕ) (τ : ι → ℝ≥0),
   K.Std → RectangleRepresentation K dep τ → Nonempty (ReductionData4 K dep τ)
 def divisorPowersControlledAt {A : LocalExpansionData} {n : ℕ} (K : ValueContext A n) (q : Nat.Primes) (M : A.CoordPolynomial) : Prop :=
-  ∀ (u : A.CoordPolynomial) (G : ℕ), u ∣ M → logNorm2 (u ^ G) = G * logNorm2 u ∧ G * (logNorm2 u - K.S.linearTerm) ≤
+  ∀ (u : A.CoordPolynomial) (G : ℕ), u ∣ M → logNorm2 (u ^ G) = G * logNorm2 u ∧ G * (logNorm2 u - K.S.logP2) ≤
       logNormAwayFrom q (u ^ G)
 def PrimeSelectionExists : Prop := ∀ {A : LocalExpansionData} {n : ℕ} {ι : Type} [Fintype ι] [DecidableEq ι] (K : ValueContext A n)
     (dep : ι → ℕ) (τ : ι → ℝ≥0),

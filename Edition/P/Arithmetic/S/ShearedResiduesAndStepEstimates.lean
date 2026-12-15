@@ -22,12 +22,12 @@ theorem shear_preserves_residue_condition (hH : modApproxSurjectiveAdditiveMap) 
     funext ⟨β, b⟩
     cases b <;> simp [G.shearAddHom2, G.survives]
 
-theorem scaled_shear_eq_unit_mul_shear {dep : ι → ℕ} {N q : ℕ} (hq : IsUnit (q : ZMod N)) (weights5 : ι → ℕ) (z : ι → ℤ)
+theorem scaled_shear_eq_unit_mul_shear {dep : ι → ℕ} {N q : ℕ} (hq : IsUnit (q : ZMod N)) (SubmodulesInCoordinateSpan : ι → ℕ) (z : ι → ℤ)
     (E : IsPlaneNorm dep → SampleDomain → ZMod N) :
-    eventually_ne_zero_of_coord_one q weights5 z E = fun α ω => ((if α.2 then hq.unit ^ weights5 (G.SignedDigitExpansion.slot α.1) else 1 : (ZMod N)ˣ) : ZMod N) *
+    linear_theta_comparison q SubmodulesInCoordinateSpan z E = fun α ω => ((if α.2 then hq.unit ^ SubmodulesInCoordinateSpan (G.SignedDigitExpansion.slot α.1) else 1 : (ZMod N)ˣ) : ZMod N) *
       G.shearAddHom2 (dep := dep) (fun l => (z l : ZMod N)) (fun α => E α ω) α := by
   funext ⟨β, b⟩ ω
-  cases b <;> simp [eventually_ne_zero_of_coord_one, G.shearAddHom2, G.survives]
+  cases b <;> simp [linear_theta_comparison, G.shearAddHom2, G.survives]
 
 theorem quarter_kappa_le_weighted_sum {n : ℕ} {dep : ι → ℕ} (hCoordinateDependence : ∀ l, dep l ≤ n) (κ : ℝ) (hκ : 0 ≤ κ)
     (s t : SignedDigitExpansion dep → ℝ≥0) (β : SignedDigitExpansion dep) (hβ : 1 / 2 ≤ s β ∨ 1 / 2 ≤ t β) :
@@ -98,11 +98,11 @@ theorem weightLowerBound_holds : WeightLowerBoundReduction := by
   have hQNeP : (a.q : ℕ) ≠ (P : ℕ) := fun e => hPExtra.1 (Subtype.ext e.symm)
   have hq : IsUnit ((a.q : ℕ) : ZMod ((P : ℕ) ^ n)) :=
     (ZMod.isUnit_iff_coprime _ _).2 (Nat.Coprime.pow_right _ ((Nat.coprime_primes a.q.2 P.2).2 hQNeP))
-  have hKernelProp : Uniform2 fun ω α => eventually_ne_zero_of_coord_one (a.q : ℕ) a.weights5 z E α ω := (gluedFamily _ _ a.weights5 z E hq).1 hE.1
-  have hunit : K.S.ζ P (eventually_ne_zero_of_coord_one (a.q : ℕ) a.weights5 z E) (G.wt dep s t) = K.S.ζ P E' (G.wt dep s t) := by
+  have hKernelProp : Uniform2 fun ω α => linear_theta_comparison (a.q : ℕ) a.SubmodulesInCoordinateSpan z E α ω := (gluedFamily _ _ a.SubmodulesInCoordinateSpan z E hq).1 hE.1
+  have hunit : K.S.ζ P (linear_theta_comparison (a.q : ℕ) a.SubmodulesInCoordinateSpan z E) (G.wt dep s t) = K.S.ζ P E' (G.wt dep s t) := by
     rw [scaled_shear_eq_unit_mul_shear hq]
     exact K.S.unit P hP E' _ _ hPrimePowBound.1
-  set w := K.S.ζ' P (eventually_ne_zero_of_coord_one (a.q : ℕ) a.weights5 z E) (G.wt dep s t) with hwDef
+  set w := K.S.ζ' P (linear_theta_comparison (a.q : ℕ) a.SubmodulesInCoordinateSpan z E) (G.wt dep s t) with hwDef
   have hDistWZetaLe : dist w (K.S.ζ P E' (G.wt dep s t)) ≤ K.S.firstStandardForm * ∑ x, (G.wt (n := n) dep s t x : ℝ) := by
     rw [← hunit]
     exact K.S.controlled_approx_of_same_point P hP _ _ hKernelProp
@@ -132,7 +132,7 @@ theorem weightLowerBound_holds : WeightLowerBoundReduction := by
       rw [← MetricCone.inner_self]
       exact hz.gram _ _ _ hKernelProp
     obtain ⟨β, hβ⟩ := hw.2
-    have hq4 := quarter_kappa_le_weighted_sum (fun l => (hS.depBounds2 l).2) K.S.κ' (K.S.hKappaNonneg.trans hK.ackermannBound2.2.1) s t β hβ
+    have hq4 := quarter_kappa_le_weighted_sum (fun l => (hS.dep_bounds l).2) K.S.κ' (K.S.kappa_nonneg3.trans hK.ackermannBound2.2.1) s t β hβ
     rw [hvDef, Real.coe_toNNReal _ (sq_nonneg _), hNormSqGram]
     obtain ⟨hLowerBound, hUpperBound, -⟩ := hK.ackermannBound2
     linarith
@@ -162,7 +162,7 @@ theorem weightLowerBound_holds : WeightLowerBoundReduction := by
     rw [div_le_div_iff₀ (lt_of_lt_of_le (by positivity) hsq) hLamEventuallyPos]
     nlinarith [mul_le_mul_of_nonneg_left hsq hh, mul_le_mul_of_nonneg_right hl hLamEventuallyPos.le]
   have he : e ≤ 2 * K.invLogPow 52 := by
-    have hs := (hG.digitWeightEstimate 1 s t hw.1).2
+    have hs := (hG.weight_bounds 1 s t hw.1).2
     have hInvLogPowLe : 100 * K.invLogPow 60 ≤ K.invLogPow 52 := hK.hundred_mul_inv_log_pow_le_of_lt (by norm_num)
     have hScaleBound := hK.one_le_q_real
     have hX : K.S.firstStandardForm * (K.Q : ℝ) ≤ K.invLogPow 60 := by

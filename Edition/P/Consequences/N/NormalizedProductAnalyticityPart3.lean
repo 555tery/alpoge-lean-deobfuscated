@@ -398,7 +398,8 @@ theorem IsAdmissibleData.differentiableOn_normalized_left (H : IsAdmissibleData 
       (differentiableOn_const _)).mul (differentiable_finite_product_left _).differentiableOn).mul
       hLow4.cexp
   refine hMainBound.congr fun z hz => ?_
-  simp only [normalizedProduct, finite_product_eq_complex_product H hψ, logTail_eq_tsum, coe_ofComplex_of_im_gt hYSpec2.le (hBounds2 z hz)]
+  simp only [normalizedProduct, finite_product_eq_complex_product H hψ, logTail_eq_tsum,
+      coe_ofComplex_of_im_gt hYSpec2.le (hBounds2 z hz)]
 
 theorem IsAdmissibleData.differentiableOn_normalized_right (H : IsAdmissibleData t N₀ m₀ c F)
     (hψ : ψ.det = t) : ∃ C : ℝ, ∀ τ₁ : ℍ,

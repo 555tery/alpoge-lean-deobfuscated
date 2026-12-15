@@ -50,10 +50,10 @@ theorem finsum_log_bound (N : ℕ+) :
     (finite_places_norm_ne_one hx).preimage Sum.inr_injective.injOn
   have hsupp : (fun v : FinitePlace F => Real.log (IndexSet.norm (Sum.inr v : IndexSet F) ((N : ℕ) : F))).support.Finite :=
     hfin.subset fun v hWitness h => hWitness (by beta_reduce; rw [h, Real.log_one])
-  have hLogSupportFinite : (fun v : FinitePlace F => Real.log (IndexSet.bound (Sum.inr v : IndexSet F) N)).support.Finite :=
+  have hSuppFinite : (fun v : FinitePlace F => Real.log (IndexSet.bound (Sum.inr v : IndexSet F) N)).support.Finite :=
     hfin.subset fun v hWitness h => hWitness (by beta_reduce; rw [log_bound_eq_abs_log_norm, h, Real.log_one, abs_zero])
-  have hProdBound := finsum_log_norm_eq_zero hx
-  rw [finsum_places_eq_sum_add_finsum _ hsupp, sum_infinite_log_norm_pnat] at hProdBound
+  have hxApplied := finsum_log_norm_eq_zero hx
+  rw [finsum_places_eq_sum_add_finsum _ hsupp, sum_infinite_log_norm_pnat] at hxApplied
   have hinl : ∀ v : InfinitePlace F, Real.log (IndexSet.bound (Sum.inl v : IndexSet F) N) =
       Real.log (IndexSet.norm (Sum.inl v : IndexSet F) ((N : ℕ) : F)) := fun v => by
     rw [log_bound_eq_abs_log_norm, abs_of_nonneg]
@@ -62,7 +62,7 @@ theorem finsum_log_bound (N : ℕ+) :
   have hinr : ∀ v : FinitePlace F, Real.log (IndexSet.bound (Sum.inr v : IndexSet F) N) =
       -Real.log (IndexSet.norm (Sum.inr v : IndexSet F) ((N : ℕ) : F)) := fun v => by
     rw [log_bound_eq_abs_log_norm, abs_of_nonpos (Real.log_nonpos (norm_pnat_cast_pos _ N).le (norm_pnat_finite_place_le_one v N))]
-  rw [finsum_places_eq_sum_add_finsum _ hLogSupportFinite]
+  rw [finsum_places_eq_sum_add_finsum _ hSuppFinite]
   simp only [hinl, hinr, sum_infinite_log_norm_pnat, finsum_neg_distrib]
   linarith
 end ArithmeticCore.Complete2.ProductFormulaProperties

@@ -54,7 +54,8 @@ theorem card_weightLevel_le_tower (g : â„•) : card_weightLevel_sqrt_growth g g â
 end BoundedSpecialization
 
 open BoundedSpecialization in
-theorem specialization_of_alg_size_and_growth (hS : ArithmeticCore.ProofSteps.TranscendenceBasisAlgSize) (hG : EffectiveTranscendence.ExplicitFieldSizeBounds) : BoundedSpecialization := by
+theorem specialization_of_alg_size_and_growth (hS : ArithmeticCore.ProofSteps.TranscendenceBasisAlgSize) (hG :
+    EffectiveTranscendence.ExplicitFieldSizeBounds) : BoundedSpecialization := by
   intro g K F _ _ _ n s x T p y hs hgen hind hx hp hpx hspec hpy
   classical
   have hT : Function.Injective T := hind.injective.of_comp

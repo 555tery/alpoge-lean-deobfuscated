@@ -8,7 +8,7 @@ import P.Arithmetic.S.SlopeOnePeriodConstructionStatements
 open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore.Flat.One.ConstraintFormBounds
-open MvPolynomial HeightElimination ArithmeticCore.SquarefreeHomogeneousForm ArithmeticCore.SquarefreeHomogeneousForm.LocalCertificateExistence
+open MvPolynomial HeightElimination ArithmeticCore.Gadget ArithmeticCore.Gadget.LocalCertificateExistence
 
 theorem exponent_le_sq {r : ℕ} (f : RelationIndex3 r) : f.e ≤ r ^ 2 := by
   obtain ⟨j, _ | i⟩ := f

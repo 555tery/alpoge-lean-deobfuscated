@@ -52,7 +52,8 @@ private theorem sum_shifted_rel_le_eval_defect {A : ArithmeticModel} (d : Degree
     simp only [hf, LocalRelations.localShiftedRel, ArithmeticModel.localDefect_eq_toReal]
     push_cast
     exact ENNReal.toReal_mono
-      (ArithmeticModel.extendedLocalDefect_ne_top ℓ (d.summable _ _ (ArithmeticModel.generated_sections_of_finite_basic E.toData2 E.fin (j + 1)))) h
+      (ArithmeticModel.extendedLocalDefect_ne_top ℓ (d.summable _ _ (ArithmeticModel.generated_sections_of_finite_basic
+          E.toData2 E.fin (j + 1)))) h
   calc ∑ a ∈ W, f a = ∑ a ∈ W ∩ I, f a :=
         (Finset.sum_subset Finset.inter_subset_left fun a ha hna =>
           hout a fun hI' => hna (Finset.mem_inter.2 ⟨ha, hI'⟩)).symm

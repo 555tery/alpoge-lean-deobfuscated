@@ -9,7 +9,7 @@ import P.Arithmetic.F.FixedDegreeStageInterpolationFramework
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex evalWittPolynomial)
+open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex evalWittPolynomial)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound)
 
 namespace LocalStageCoefficientBound
@@ -47,8 +47,8 @@ theorem local_stage_coefficient_bound : LocalStageCoefficientBound := by
   obtain ⟨hy0, -, -, -⟩ := hVarMem j
   have hsize := hC.size
   have hDT := hC.degree_lt
-  have hShapeDegree := hC.DegreeEstimates3.2.2.2.1 f
-  obtain ⟨N, δ, hDegLeDelta, hIntValues, hδ, hN⟩ := exists_local_exponent_split p (P.shape f) D W _ hShapeDegree (by have := hC.degree_lt2; omega) hy0
+  have hShapeDegree := hC.shapeSpec.2.2.2.1 f
+  obtain ⟨N, δ, hDegLeDelta, hIntValues, hδ, hN⟩ := exists_local_exponent_split p (P.shape f) D W _ hShapeDegree (by have := hC.hgLtP; omega) hy0
   have hsum : ∑ l, ((P.shape f).e l).natAbs ≤ (s + r) * W := by
     calc ∑ l, ((P.shape f).e l).natAbs ≤ ∑ _l : Fin s ⊕ Fin r, W := Finset.sum_le_sum fun l _ => hShapeDegree.1 l
       _ = (s + r) * W := by simp
@@ -63,10 +63,10 @@ theorem local_stage_coefficient_bound : LocalStageCoefficientBound := by
   have hQ : Q ∈ weightAtMost p _ K 1 k := by
     refine hD p m K _ Q k fun b hb => ?_
     calc ∑ l, slotDegree p b l ≤ ∑ _l : Fin s ⊕ Fin r, (D + 1) * p ^ m :=
-          Finset.sum_le_sum fun l _ => hC.auxiliary_polynomial_existence.2.1 b hb l
+          Finset.sum_le_sum fun l _ => hC.modelData4.2.1 b hb l
       _ = (s + r) * (D + 1) * p ^ m := by simp [mul_assoc]
       _ ≤ k * p ^ m := Nat.mul_le_mul_right _ (by omega)
-  have hTransform := hM p m K _ Q D _ k (P.shape f).e _ N (by omega) (hC.auxiliary_polynomial_existence.2.2.2 _ _ N hIntValues)
+  have hTransform := hM p m K _ Q D _ k (P.shape f).e _ N (by omega) (hC.modelData4.2.2.2 _ _ N hIntValues)
   have hu := (hC.units.2.1 (P.shape f).real).1
   have hinv : z.u (P.shape f).real * Ring.inverse (z.u (P.shape f).real) = 1 := by
     obtain ⟨a', ha', -⟩ := hu.2

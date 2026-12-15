@@ -5,7 +5,7 @@ witness bounds over complex sequences from polynomial normal forms.
 
 import P.AdditionalResults.F.FieldFormulaBoundPrinciples
 set_option autoImplicit false
-namespace FieldClosureComparison.ComplexSequenceCompactness
+namespace Complexes.ComplexSequenceCompactness
 open MvPolynomial hiding funext
 open Filter Cardinal
 
@@ -37,7 +37,7 @@ theorem exists_seq_same_relations {Ω : Type} [Field Ω] (j : ℂ →+* Ω) (c :
   rw [← v, ← w]
   exact (map_eq_zero φ.toRingHom).trans (map_eq_zero (algebraMap _ Ω)).symm
 
-theorem hCompact2 (hDegreeFactorBound : PolynomialNormalForm) : UniformWitnessBound := by
+theorem uniform_witness_bound_of_normal_form (hFormulaNormalForm : PolynomialNormalForm) : UniformWitnessBound := by
   intro φ n c h
   by_contra! z
   choose x hx using z
@@ -50,10 +50,10 @@ theorem hCompact2 (hDegreeFactorBound : PolynomialNormalForm) : UniformWitnessBo
     simp only [← v]
     exact ((he P).trans (Eq.congr_left u.symm)).trans (Germ.coe_eq (f := aeval (interleave2 (Pi.constRingHom ℕ ℂ ∘ c) fun i W => x W i) P) (g := 0))
   obtain ⟨w, s⟩ := h e
-  obtain ⟨T, hT⟩ := hDegreeFactorBound φ (n w)
+  obtain ⟨T, hT⟩ := hFormulaNormalForm φ (n w)
   obtain ⟨t, m, a, b⟩ := (hT ℂ _).1 s
   obtain ⟨W, ⟨p, q⟩, l⟩ := ((((eventually_all_finset _).2 fun p m => (he p).1 (a p m)).and (Ultrafilter.eventually_not.2 (mt (he _).2 b))).and
     (Nat.hyperfilter_le_atTop (eventually_ge_atTop w))).exists
   exact hx W w l ((hT ℂ _).2 ⟨t, m, p, q⟩)
 
-end FieldClosureComparison.ComplexSequenceCompactness
+end Complexes.ComplexSequenceCompactness

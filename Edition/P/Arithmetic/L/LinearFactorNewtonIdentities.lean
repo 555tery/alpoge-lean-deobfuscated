@@ -48,7 +48,7 @@ theorem newton_identity_prod_linear_factors {R ι : Type*} [CommRing R] [Fintype
         rw [← mul_assoc, ← pow_add, ← two_mul, pow_mul]; simp
     _ = _ := by rw [← key]; ring
 
-theorem norm_coeff_prod_X_sub_C_le {ι : Type*} [Fintype ι] (z : ι → ℂ) {M : ℝ} (hMBound : 0 ≤ M)
+theorem norm_coeff_prod_X_sub_C_le {ι : Type*} [Fintype ι] (z : ι → ℂ) {M : ℝ} (hMNonneg33 : 0 ≤ M)
     (hM : ∀ a, ‖z a‖ ≤ M) (j : ℕ) :
     ‖(∏ a, (X - C (z a))).coeff j‖ ≤ 2 ^ Fintype.card ι * M ^ (Fintype.card ι - j) := by
   rcases lt_or_ge (Fintype.card ι) j with hj | hj

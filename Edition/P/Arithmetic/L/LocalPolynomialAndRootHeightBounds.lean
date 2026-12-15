@@ -31,18 +31,18 @@ theorem is_root_minpoly_of_lmul_charpoly {k F L : Type} [Field k] [Field F] [Alg
   set A := Algebra.leftMulMatrix b x with hADef
   have hA : aeval A (minpoly k x) = 0 := by
     rw [hADef, Polynomial.aeval_algHom_apply, minpoly.aeval, map_zero]
-  set DominatesAckIterates := A.map (algebraMap k L) with hAMap
-  have hAL : aeval DominatesAckIterates ((minpoly k x).map (algebraMap k L)) = 0 := by
+  set mappedMatrix := A.map (algebraMap k L) with hAMap
+  have hAevalMinpoly : aeval mappedMatrix ((minpoly k x).map (algebraMap k L)) = 0 := by
     rw [Polynomial.aeval_map_algebraMap]
-    have hMapEq12 : DominatesAckIterates = (Algebra.ofId k L).mapMatrix A := rfl
-    rw [hMapEq12, Polynomial.aeval_algHom_apply, hA, map_zero]
+    have hMapEq : mappedMatrix = (Algebra.ofId k L).mapMatrix A := rfl
+    rw [hMapEq, Polynomial.aeval_algHom_apply, hA, map_zero]
   have hch : (Algebra.lmul k F x).charpoly = A.charpoly := by
     rw [hADef, Algebra.leftMulMatrix_apply, LinearMap.charpoly_toMatrix]
   rw [hch, ← Matrix.charpoly_map] at hr
-  have hspec : r ∈ spectrum L DominatesAckIterates := Matrix.mem_spectrum_iff_isRoot_charpoly.mpr hr
-  have hmem := spectrum.subset_polynomial_aeval DominatesAckIterates ((minpoly k x).map (algebraMap k L))
+  have hspec : r ∈ spectrum L mappedMatrix := Matrix.mem_spectrum_iff_isRoot_charpoly.mpr hr
+  have hmem := spectrum.subset_polynomial_aeval mappedMatrix ((minpoly k x).map (algebraMap k L))
       ⟨r, hspec, rfl⟩
-  rw [hAL, spectrum.zero_eq] at hmem
+  rw [hAevalMinpoly, spectrum.zero_eq] at hmem
   exact Set.mem_singleton_iff.mp hmem
 
 end ArithmeticCore.UniformExplicitBoundsForm.HeightEstimates
@@ -59,24 +59,24 @@ private theorem hasFiniteMulSupport_nonarch {K : Type} [Field K] [AdmissibleAbsV
 theorem log_height_sum_le {K : Type} [Field K] [AdmissibleAbsValues K] {ι : Type}
     (s : Finset ι) (y : ι → K)
     (x : K) (C : ℝ) (e : ℕ) (hC : 0 ≤ C)
-    (hSup4 : ∀ v ∈ archAbsVal (K := K), max (v x) 1 ≤ C * ∏ i ∈ s, max (v (y i)) 1 ^ e)
+    (hArchBound4 : ∀ v ∈ archAbsVal (K := K), max (v x) 1 ≤ C * ∏ i ∈ s, max (v (y i)) 1 ^ e)
     (hnon : ∀ v ∈ nonarchAbsVal (K := K), max (v x) 1 ≤ ∏ i ∈ s, max (v (y i)) 1 ^ e) :
     mulHeight₁ x ≤ C ^ totalWeight K * ∏ i ∈ s, mulHeight₁ (y i) ^ e := by
   classical
   have hfin := hasFiniteMulSupport_nonarch (K := K)
-  have hPowBound8 : ∀ z : K, Function.HasFiniteMulSupport fun v :
+  have hFiniteSupport7 : ∀ z : K, Function.HasFiniteMulSupport fun v :
       nonarchAbsVal (K := K) ↦ max (v.val z) 1 ^ e :=
     fun z ↦ by have := hfin z; fun_prop
   have hProdBound : Function.HasFiniteMulSupport fun v : nonarchAbsVal (K := K) ↦ ∏ i ∈ s,
       max (v.val (y i)) 1 ^ e := by
-    have := hPowBound8; fun_prop
+    have := hFiniteSupport7; fun_prop
   have hArchProd : (archAbsVal.map fun v ↦ C * ∏ i ∈ s, max (v (y i)) 1 ^ e).prod =
       C ^ totalWeight K * ∏ i ∈ s, (archAbsVal.map fun v ↦ max (v (y i)) 1).prod ^ e := by
     rw [Multiset.prod_map_mul, Multiset.prod_map_prod]
     simp [totalWeight, Multiset.prod_map_pow]
   have hNonarchProd : ∏ᶠ v : nonarchAbsVal (K := K), ∏ i ∈ s, max (v.val (y i)) 1 ^ e =
       ∏ i ∈ s, (∏ᶠ v : nonarchAbsVal (K := K), max (v.val (y i)) 1) ^ e := by
-    rw [finprod_prod_comm _ _ fun i _ ↦ hPowBound8 (y i)]
+    rw [finprod_prod_comm _ _ fun i _ ↦ hFiniteSupport7 (y i)]
     exact Finset.prod_congr rfl fun i _ ↦ (finprod_pow (hfin (y i)) e).symm
   calc mulHeight₁ x
       = (archAbsVal.map fun v ↦ max (v x) 1).prod * ∏ᶠ v : nonarchAbsVal (K := K),
@@ -85,7 +85,7 @@ theorem log_height_sum_le {K : Type} [Field K] [AdmissibleAbsValues K] {ι : Typ
     _ ≤ (archAbsVal.map fun v ↦ C * ∏ i ∈ s, max (v (y i)) 1 ^ e).prod *
           ∏ᶠ v : nonarchAbsVal (K := K), ∏ i ∈ s, max (v.val (y i)) 1 ^ e := by
         refine mul_le_mul ?_ ?_ (finprod_nonneg fun _ ↦ by positivity) ?_
-        · exact Multiset.prod_map_le_prod_map₀ _ _ (fun _ _ ↦ by positivity) hSup4
+        · exact Multiset.prod_map_le_prod_map₀ _ _ (fun _ _ ↦ by positivity) hArchBound4
         · exact finprod_le_finprod₀ (hfin x) (fun _ ↦ by positivity) hProdBound fun v ↦ hnon v.val v.prop
         · exact Multiset.prod_map_nonneg fun _ _ ↦ by positivity
     _ = C ^ totalWeight K * ∏ i ∈ s, mulHeight₁ (y i) ^ e := by

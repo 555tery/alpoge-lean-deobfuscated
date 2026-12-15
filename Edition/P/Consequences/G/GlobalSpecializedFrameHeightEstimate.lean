@@ -380,7 +380,7 @@ theorem specialized_frame_height_bound {G G' : ℕ → ℕ} (hIndexJ : IteratedL
     · rw [if_pos hc, if_pos hc]
     · rw [if_neg hc, if_neg hc]
   have hXiBase : z.val (ξ o) = 1 := by
-    rw [Φ.renameToChartVariables.2.1]
+    rw [Φ.inChart.2.1]
     exact LocalDerivativeReduction.val_one2 z
   have hXiBound2 : ∀ l, logHeight₁ (z.val (ξ l)) ≤ logHeight (fun l => z.val (ξ l)) := by
     intro l

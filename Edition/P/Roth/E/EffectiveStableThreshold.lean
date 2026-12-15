@@ -18,22 +18,22 @@ namespace ArithmeticCore.Roth2.Positivity2
 
 open ArithmeticCore.Roth2.Subspace2 Polynomial
 
-theorem stable_threshold_with_bounds (hIndependence : ExpPolyVanishingUnique) (hClassFormBounds : ClassFormCanonical)
-    {B N : ℕ → ℕ → ℕ} (hF : AlgebraicDataBoundWith B) (hS : SignThresholdWith2 N) :
+theorem stable_threshold_with_bounds (hRecurrence5 : ExpPolyVanishingUnique) (hClassFormBounds : ClassFormCanonical)
+    {B N : ℕ → ℕ → ℕ} (hF : AlgebraicDataBoundWith B) (hS : StrictDominantSignAgreement N) :
     NonnegCaseThreshold (effectiveCutoffBound B N) := by
   intro k H a u hu r hr s β Q hEvalEq6 hstab m hm
   classical
   rcases Nat.eq_zero_or_pos s with hs0 | hs0
   · subst hs0
     have h1 := hEvalEq6.2.2.2 m
-    rw [expPolySum2, Finset.univ_eq_empty, Finset.sum_empty] at h1
-    have h2 : u (skolemPeriod2 k * m + r) = 0 := by exact_mod_cast h1
+    rw [exponentialPolynomialValue, Finset.univ_eq_empty, Finset.sum_empty] at h1
+    have h2 : u (skolemResiduePeriod k * m + r) = 0 := by exact_mod_cast h1
     omega
   obtain ⟨K, _, _, σ, τ, hdeg, hτ, hClosed4⟩ := hF k H a u hu
   obtain ⟨t, betaImage, structureProperties, subgroupXPolynomial, hD0, hDBound6, hBetaBound, hQb, hFormEq2⟩ := hClosed4 r hr
   obtain ⟨hCount, -, -⟩ := hClassFormBounds k H a u hu r hr s β Q hEvalEq6
   have hMatch : ∀ i, ∃ j, σ (betaImage j) = β i ∧ C (σ subgroupXPolynomial)⁻¹ * (structureProperties j).map σ = Q i := fun i =>
-    expPoly_terms_match_of_eq hIndependence hEvalEq6.1 hEvalEq6.2.1 hEvalEq6.2.2.1 hFormEq2.1 hFormEq2.2.1
+    expPoly_terms_match_of_eq hRecurrence5 hEvalEq6.1 hEvalEq6.2.1 hEvalEq6.2.2.1 hFormEq2.1 hFormEq2.2.1
       (fun m => (hEvalEq6.2.2.2 m).symm.trans (hFormEq2.2.2.2 m)) i
   choose f hBetaEq2 hQAux5 using hMatch
   have hHeight : ∀ x : K, IsIntegralWithHouseBound (B k H) x → scalarHeight x ≤ B k H := by
@@ -97,7 +97,7 @@ theorem stable_threshold_with_bounds (hIndependence : ExpPolyVanishingUnique) (h
   set d := Module.finrank ℚ K with hd
   set D₀ := factorialPowBound s (boxSizeBound s d (2 * (2 * B k H) * torsionBound2 d)) with hDAux
   set hc := 2 * (2 * B k H) + 2 * (2 * B k H) * torsionBound2 d + 2 with hFunAux
-  set X₀ := eliminationRootBound d s (2 * s) D₀ k hc with hXZero2
+  set X₀ := eliminationRootBound d s (2 * s) D₀ k hc with hXNonneg13
   have hg : ∀ r' ε, r' < L → ε < 2 → ∀ x : ℝ, (X₀ : ℝ) < x → ∀ z, IsOnUnitTorus z →
       0 ≤ (laurentPolyEval (fun i => (c r' ε i).eval₂ σ (x : ℂ)) E z).re := by
     intro r' ε hr' hε x hx z hz
@@ -117,7 +117,7 @@ theorem stable_threshold_with_bounds (hIndependence : ExpPolyVanishingUnique) (h
           (Finset.mem_range.2 (Nat.lt_succ_of_le hs)))
     have h2 : uniformCutoffBound k (B k H) + 1 ≤ m := (le_max_right _ _).trans hm
     exact_mod_cast (show X₀ < m by omega)
-  have hV : 0 ≤ dominantPart2 β Q m m := by
+  have hV : 0 ≤ realDominantPart β Q m m := by
     have hDecomp : 2 * (L * (m / 2 / L) + m / 2 % L) + m % 2 = m := by
       rw [Nat.div_add_mod (m / 2) L, Nat.div_add_mod m 2]
     have h1 := hpos (m / 2 % L) (m % 2) (m / 2 / L) (m : ℝ)
@@ -127,7 +127,7 @@ theorem stable_threshold_with_bounds (hIndependence : ExpPolyVanishingUnique) (h
   have hPos4 := hS k H a u hu r hr s β Q hEvalEq6 hs0 m hWeightBound
   by_contra hneg
   push_neg at hneg
-  have hu0 : (u (skolemPeriod2 k * m + r) : ℝ) < 0 := by exact_mod_cast hneg
+  have hu0 : (u (skolemResiduePeriod k * m + r) : ℝ) < 0 := by exact_mod_cast hneg
   have := mul_nonpos_of_nonpos_of_nonneg hu0.le hV
   linarith
 

@@ -73,17 +73,17 @@ theorem nondegenerate_digit_family {σ : Type} [Fintype σ] [DecidableEq σ] {E 
     (Equiv.curry σ (Fin n) (ZMod p)).symm))
 
 variable (D) in
-def digitSumSet (E : SampleDomain → ZMod (p ^ n)) : Set W.M.F := {y | ∃ γ, (∀ i, isAdmissibleWeight p (γ i)) ∧ y = weighted_digit_sum_mem D n γ E}
+def digitSumSet (E : SampleDomain → ZMod (p ^ n)) : Set W.M.F := {y | ∃ γ, (∀ i, isAdmissibleWeight p (γ i)) ∧ y = weightedDigitConeSum D n γ E}
 
-theorem complementWindowLevel_eq : complementWindowLevel D n η Λ = weighted_digit_sum_mem D n fun _ => complementWindow η Λ := rfl
+theorem complementWindowLevel_eq : complementWindowLevel D n η Λ = weightedDigitConeSum D n fun _ => complementWindow η Λ := rfl
 theorem weighted_digit_sum_congr {γ γ' : ℕ → ℝ → ℝ≥0} (h : ∀ i < n, γ i = γ' i) (E : SampleDomain → ZMod (p ^ n)) :
-    weighted_digit_sum_mem D n γ E = weighted_digit_sum_mem D n γ' E := finsetBoxSum_congr fun i hi => by rw [h i (Finset.mem_range.1 hi)]
+    weightedDigitConeSum D n γ E = weightedDigitConeSum D n γ' E := finsetBoxSum_congr fun i hi => by rw [h i (Finset.mem_range.1 hi)]
 
 variable [W.IsDense] {E : SampleDomain → ZMod (p ^ n)} (hE : Uniform2 E)
 include hE
 theorem weighted_digit_sum_smul {γ : ℕ → ℝ → ℝ≥0} (h : ∀ i, isAdmissibleWeight p (γ i)) (c : ℝ≥0) :
-    weighted_digit_sum_mem D n (c • γ) E = c • weighted_digit_sum_mem D n γ E := (weighted_digit_sum_linear_and_gram h h c hE).2.1
-theorem weighted_digit_sum_zero : weighted_digit_sum_mem D n 0 E = 0 := by
+    weightedDigitConeSum D n (c • γ) E = c • weightedDigitConeSum D n γ E := (weighted_digit_sum_linear_and_gram h h c hE).2.1
+theorem weighted_digit_sum_zero : weightedDigitConeSum D n 0 E = 0 := by
   simpa using weighted_digit_sum_smul (D := D) hE (γ := 0) (fun _ => zero_weight_admissible) 0
 
 theorem digitSumSet_flat : FlatSubcone (digitSumSet D E) := by
@@ -98,7 +98,7 @@ theorem digitSumSet_flat : FlatSubcone (digitSumSet D E) := by
     exact flat.finsetBoxSum_mem fun i hi => mem _ ⟨i, Finset.mem_range.1 hi⟩ (hγ i)
 
 theorem box_sum_weighted_digit_sums {ι : Type} (s : Finset ι) {γ : ι → ℕ → ℝ → ℝ≥0} (h : ∀ q i, isAdmissibleWeight p (γ q i)) :
-    coneSum s (fun q => weighted_digit_sum_mem D n (γ q) E) = weighted_digit_sum_mem D n (∑ q ∈ s, γ q) E := by
+    coneSum s (fun q => weightedDigitConeSum D n (γ q) E) = weightedDigitConeSum D n (∑ q ∈ s, γ q) E := by
   classical
   induction s using Finset.induction_on with
   | empty => rw [finsetBoxSum_empty, Finset.sum_empty, weighted_digit_sum_zero hE]
@@ -107,7 +107,7 @@ theorem box_sum_weighted_digit_sums {ι : Type} (s : Finset ι) {γ : ι → ℕ
       (weighted_digit_sum_linear_and_gram (h a) (fun i => Finset.sum_apply i s γ ▸ admissible_sum fun q _ => h q i) 1 hE).1]
 
 theorem gram_image_translated_image {l : ℝ} {j : ℕ} (hj : j ≤ n) {γ : ℕ → ℝ → ℝ≥0} (hγ : ∀ i, isAdmissibleWeight p (γ i)) :
-    pairing2 (weighted_digit_sum_mem D n (prefixWindowWeight η l j) E) (weighted_digit_sum_mem D n γ E) =
+    pairing2 (weightedDigitConeSum D n (prefixWindowWeight η l j) E) (weightedDigitConeSum D n γ E) =
       ∑ i ∈ Finset.range j, ∫ μ, ((windowIndicator η l μ * γ i μ : ℝ≥0) : ℝ) ∂D.m := by
   rw [(weighted_digit_sum_linear_and_gram (is_admissible_weight_prefix_window l j) hγ 1 hE).2.2, ← Finset.sum_subset (Finset.range_mono hj) fun i _ hi => by
     simp [prefixWindowWeight, Finset.mem_range.not.1 hi]]
@@ -118,28 +118,28 @@ theorem window_indicator_moments {l : ℝ} (h : Orthogonal2 p η l) : ∫ μ, (w
   rw [D.measure_eq_canonical (le_trans (by norm_num) h.hScaledBound8), h.window_indicator_moments.1]
 
 theorem gram_lowWindow_top {l : ℝ} (h : Orthogonal2 p η l) {j : ℕ} (hj : j ≤ n) :
-    pairing2 (weighted_digit_sum_mem D n (prefixWindowWeight η l j) E) (partitionValue W E) = j * dyadicScale η := by
+    pairing2 (weightedDigitConeSum D n (prefixWindowWeight η l j) E) (partitionValue W E) = j * dyadicScale η := by
   rw [← weighted_digit_sum_one (D := D) hE, gram_image_translated_image hE hj fun _ => is_admissible_weight_one]
   simp [window_indicator_moments h]
 theorem gram_lowWindow_nested {l : ℝ} (h : Orthogonal2 p η l) {j j' : ℕ} (hj : j ≤ j') (hj' : j' ≤ n) :
-    pairing2 (weighted_digit_sum_mem D n (prefixWindowWeight η l j) E) (weighted_digit_sum_mem D n (prefixWindowWeight η l j') E) = j * dyadicScale η := by
+    pairing2 (weightedDigitConeSum D n (prefixWindowWeight η l j) E) (weightedDigitConeSum D n (prefixWindowWeight η l j') E) = j * dyadicScale η := by
   rw [gram_image_translated_image hE (hj.trans hj') (is_admissible_weight_prefix_window l j'), Finset.sum_congr rfl fun i hi => by
     rw [prefixWindowWeight, ite_eq_left ((Finset.mem_range.1 hi).trans_le hj)]]
   simp only [window_indicator_mul_self, window_indicator_moments h, Finset.sum_const, Finset.card_range, nsmul_eq_mul]
 theorem gram_lowWindow_complement {l : ℝ} (hl : l ∈ Λ) {j : ℕ} (hj : j ≤ n) :
-    pairing2 (weighted_digit_sum_mem D n (prefixWindowWeight η l j) E) (complementWindowLevel D n η Λ E) = 0 := by
+    pairing2 (weightedDigitConeSum D n (prefixWindowWeight η l j) E) (complementWindowLevel D n η Λ E) = 0 := by
   rw [complementWindowLevel_eq, gram_image_translated_image hE hj fun _ => complementWindow_admissible]
   simp [window_mul_complement_eq_zero hl]
 theorem gram_translated_images (hd : ∀ l ∈ Λ, ∀ l' ∈ Λ, l < l' → upperWindow η l ≤ lo η l') {l l' : ℝ} (hl : l ∈ Λ) (hl' : l' ∈ Λ)
     (e : l ≠ l') {j : ℕ} (hj : j ≤ n) (j' : ℕ) :
-    pairing2 (weighted_digit_sum_mem D n (prefixWindowWeight η l j) E) (weighted_digit_sum_mem D n (prefixWindowWeight η l' j') E) = 0 := by
+    pairing2 (weightedDigitConeSum D n (prefixWindowWeight η l j) E) (weightedDigitConeSum D n (prefixWindowWeight η l' j') E) = 0 := by
   rw [gram_image_translated_image hE hj (is_admissible_weight_prefix_window l' j')]
   refine Finset.sum_eq_zero fun i _ => ?_
   unfold prefixWindowWeight
   split_ifs <;> simp [window_mul_window_eq_zero hd hl hl' e]
 
 theorem box_lowWindows_complement_eq_top (hd : ∀ l ∈ Λ, ∀ l' ∈ Λ, l < l' → upperWindow η l ≤ lo η l') :
-    coneSum Finset.univ (fun l : Λ => weighted_digit_sum_mem D n (prefixWindowWeight η l n) E) ⊞₂ complementWindowLevel D n η Λ E = partitionValue W E := by
+    coneSum Finset.univ (fun l : Λ => weightedDigitConeSum D n (prefixWindowWeight η l n) E) ⊞₂ complementWindowLevel D n η Λ E = partitionValue W E := by
   rw [box_sum_weighted_digit_sums hE _ fun (l : Λ) => is_admissible_weight_prefix_window l n, complementWindowLevel_eq, ← (weighted_digit_sum_linear_and_gram (fun i => Finset.sum_apply i _
     (fun l : Λ => prefixWindowWeight η l n) ▸ admissible_sum fun l _ => is_admissible_weight_prefix_window l n i) (fun _ => complementWindow_admissible) 1 hE).1,
     ← weighted_digit_sum_one (D := D) hE]

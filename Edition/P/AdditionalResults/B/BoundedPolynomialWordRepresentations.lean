@@ -8,7 +8,7 @@ import Mathlib
 
 set_option autoImplicit false
 noncomputable section
-namespace FieldClosureComparison.PolynomialDefinability
+namespace Complexes.PolynomialDefinability
 open MvPolynomial Classical
 variable {ι : Type} {N M : ℕ}
 abbrev wordMonomial2 (w : Fin N → Option ι) : MvPolynomial ι ℂ := ∏ j, (w j).elim 1 X
@@ -135,4 +135,4 @@ theorem property_iff_all_word_representations {R : MvPolynomial ι ℂ} (h : R.t
   obtain ⟨c, rfl⟩ := (totalDegree_le_iff_word_expansion R).1 h
   exact by_contra fun n => q c ⟨fun _ => rfl, n⟩
 
-end FieldClosureComparison.PolynomialDefinability
+end Complexes.PolynomialDefinability

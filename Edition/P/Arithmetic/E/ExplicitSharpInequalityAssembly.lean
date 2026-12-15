@@ -33,8 +33,8 @@ public import P.Arithmetic.H.HeightDescentViaPolynomialRelations
 
 @[expose] public section
 
-namespace ArithmeticCore.UniformSelection.UniformCountConsequences
-open ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.HeightDescent
+namespace ArithmeticCore.UniformSelection.Height4
+open ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.PolyNorms
 
 def RationalPairAbove (G₀ : ℕ → ℕ) (P : (ℕ → ℕ) → Prop) : Prop := ∀ G : ℕ → ℕ, (∀ b, G₀ b ≤ G b) → P G
 
@@ -115,4 +115,4 @@ theorem sharp_inequality_of_uniform_bounds {ackermannBound2 construction height 
     (zero_coordinate_height_bound_above _ fun b => le_trans (by omega) (hsum b)) (hH _ fun b => le_trans (by omega) (hsum b))
     (hA _ fun b => le_trans (by omega) (hsum b)) hP orbit_value_invariance sumProductMonotone d n
 
-end ArithmeticCore.UniformSelection.UniformCountConsequences
+end ArithmeticCore.UniformSelection.Height4

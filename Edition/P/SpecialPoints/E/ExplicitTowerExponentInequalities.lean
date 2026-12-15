@@ -22,7 +22,8 @@ theorem discriminant_estimates_le_bound (h : m ≤ 2 ^ R ^ 3) (e : j ≤ R ^ 3) 
   rw [show R ^ 7 = R * R ^ 3 * R ^ 3 by ring]
   exact Nat.mul_le_mul (le_trans (by omega) (Nat.mul_le_mul_right _ b)) e
 theorem tower_bound_chain : R + 1 ≤ 2 ^ R ^ 3 ∧ 2 ^ R ^ 3 ≤ 2 ^ R ^ 7 ∧ 4 * 2 ^ R ^ 7 ≤ 2 ^ 2 ^ (R + 5) := by
-  refine ⟨by simpa using pow_le_two_pow_cube b le_rfl (show 1 ≤ R + 1 by omega), Nat.pow_le_pow_right two_pos (Nat.pow_le_pow_right (by omega) (by omega)),
+  refine ⟨by simpa using pow_le_two_pow_cube b le_rfl (show 1 ≤ R + 1 by omega), Nat.pow_le_pow_right two_pos
+      (Nat.pow_le_pow_right (by omega) (by omega)),
     (pow_add 2 2 _).ge.trans (Nat.pow_le_pow_right two_pos ?_)⟩
   obtain ⟨q, h1, h2⟩ : ∃ q, 16 * q ≤ R ∧ R < 16 * (q + 1) := ⟨R / 16, by omega, by omega⟩
   have h3 : R ≤ 2 ^ (q + 4) := by have := q.lt_two_pow_self; rw [pow_add]; omega

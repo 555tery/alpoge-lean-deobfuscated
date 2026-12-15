@@ -8,7 +8,7 @@ public import P.Arithmetic.A.AlgebraicModelAndDescentReductions
 
 @[expose] public section
 
-namespace ArithmeticCore.UniformSelection.HeightDescent
+namespace ArithmeticCore.UniformSelection.PolyNorms
 
 theorem orbit_derivatives_and_log_jacobian : BlockDerivativeAndJacobian := by
   intro K _ _ d s D ζ x hζ
@@ -42,4 +42,4 @@ theorem orbit_derivatives_and_log_jacobian : BlockDerivativeAndJacobian := by
     ← pow_sub_one_mul hN]
   field_simp
 
-end ArithmeticCore.UniformSelection.HeightDescent
+end ArithmeticCore.UniformSelection.PolyNorms

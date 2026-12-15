@@ -9,24 +9,24 @@ noncomputable section
 namespace UniformPoints2.TranscendenceHeights
 open MvPolynomial Set
 
-theorem exists_primitive_polynomial_scalar_multiple {R L τ : Type} [CommRing R] [IsDomain R] [WfDvdMonoid R] [Field L] (φ : R →+* L) (N : MvPolynomial τ L) (hPos13 : N ≠ 0)
+theorem exists_primitive_polynomial_scalar_multiple {R L τ : Type} [CommRing R] [IsDomain R] [WfDvdMonoid R] [Field L] (φ : R →+* L) (N : MvPolynomial τ L) (hNNe5 : N ≠ 0)
     (h : ∀ α, ∃ a b, N.coeff α = φ a / φ b) : ∃ c ≠ (0 : L), ∃ P : MvPolynomial τ R, (∀ q, (∀ α, q ∣ P.coeff α) → IsUnit q) ∧ N = C c * map φ P := by
-  obtain ⟨b, prodB, P, e⟩ : ∃ b, φ b ≠ 0 ∧ ∃ P, C (φ b) * N = map φ P := by
+  obtain ⟨b, hPhiNe8, P, e⟩ : ∃ b, φ b ≠ 0 ∧ ∃ P, C (φ b) * N = map φ P := by
     rw [N.as_sum]
     refine Finset.sum_induction _ (fun N => ∃ b, φ b ≠ 0 ∧ ∃ P, C (φ b) * N = map φ P) ?_ ⟨1, by simp, 0, by simp⟩ fun α m => ?_
-    · rintro A B ⟨a, a0, P, e⟩ ⟨b, prodB, Q, e'⟩
-      refine ⟨a * b, by rw [map_mul]; exact mul_ne_zero a0 prodB, C b * P + C a * Q, ?_⟩
+    · rintro A B ⟨a, a0, P, e⟩ ⟨b, hPhiNe8, Q, e'⟩
+      refine ⟨a * b, by rw [map_mul]; exact mul_ne_zero a0 hPhiNe8, C b * P + C a * Q, ?_⟩
       simp only [map_add, map_mul, map_C, ← e, ← e']
       ring
     · obtain ⟨a, b, e⟩ := h α
-      have prodB : φ b ≠ 0 := fun z => mem_support_iff.1 m (by rw [e, z, div_zero])
-      exact ⟨b, prodB, monomial α a, by rw [C_mul_monomial, map_monomial, e, mul_div_cancel₀ _ prodB]⟩
-  obtain ⟨α, hα⟩ := ne_zero_iff.1 hPos13
-  obtain ⟨_, ⟨c, P, e, rfl⟩, combinedGeneratorSystem⟩ := (wellFounded_dvdNotUnit (α := R)).has_min {x | ∃ c P, N = C c * map φ P ∧ x = P.coeff α}
-    ⟨_, (φ b)⁻¹, P, by rw [← e, ← mul_assoc, ← C_mul, inv_mul_cancel₀ prodB, C_1, one_mul], rfl⟩
-  refine ⟨c, fun z => hPos13 (by rw [e, z, C_0, zero_mul]), P, fun q hq => by_contra fun u => ?_, e⟩
+      have hPhiNe8 : φ b ≠ 0 := fun z => mem_support_iff.1 m (by rw [e, z, div_zero])
+      exact ⟨b, hPhiNe8, monomial α a, by rw [C_mul_monomial, map_monomial, e, mul_div_cancel₀ _ hPhiNe8]⟩
+  obtain ⟨α, hα⟩ := ne_zero_iff.1 hNNe5
+  obtain ⟨_, ⟨c, P, e, rfl⟩, hMinimal⟩ := (wellFounded_dvdNotUnit (α := R)).has_min {x | ∃ c P, N = C c * map φ P ∧ x = P.coeff α}
+    ⟨_, (φ b)⁻¹, P, by rw [← e, ← mul_assoc, ← C_mul, inv_mul_cancel₀ hPhiNe8, C_1, one_mul], rfl⟩
+  refine ⟨c, fun z => hNNe5 (by rw [e, z, C_0, zero_mul]), P, fun q hq => by_contra fun u => ?_, e⟩
   obtain ⟨Q, rfl⟩ := (C_dvd_iff_dvd_coeff q P).2 hq
-  refine combinedGeneratorSystem _ ⟨c * φ q, Q, by rw [e, map_mul, map_C, C_mul, mul_assoc], rfl⟩ ⟨fun z => hα ?_, q, u, by rw [coeff_C_mul, mul_comm]⟩
+  refine hMinimal _ ⟨c * φ q, Q, by rw [e, map_mul, map_C, C_mul, mul_assoc], rfl⟩ ⟨fun z => hα ?_, q, u, by rw [coeff_C_mul, mul_comm]⟩
   rw [e, coeff_C_mul, coeff_map, coeff_C_mul, z, mul_zero, map_zero, mul_zero]
 
 theorem norm2 {F K L τ : Type} [Field F] [CharZero F] [Field K] [Algebra F K] [FiniteDimensional F K] [Field L] [Algebra F L] [Algebra K L] [IsScalarTower F K L]

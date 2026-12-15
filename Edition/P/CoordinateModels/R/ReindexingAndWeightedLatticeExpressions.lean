@@ -29,9 +29,11 @@ theorem map_reindex_le_supported {B : Condition p m} {S T : Set ℕ} {r : ℕ �
     B.map (reindex2 p m r) ≤ supportedOn p m T :=
   (Submodule.map_mono hB).trans (map_supportedOn_le fun l hl => reindex_basisVector r l ▸ basisVector_mem_supportedOn (h l hl))
 
-theorem le_supported_univ (B : Condition p m) : B ≤ supportedOn p m Set.univ := fun _ _ => mem_supportedOn_iff.2 fun _ h => absurd trivial h
+theorem le_supported_univ (B : Condition p m) : B ≤ supportedOn p m Set.univ := fun _ _ =>
+    mem_supportedOn_iff.2 fun _ h => absurd trivial h
 
-theorem mem_supported_inter {S T : Set ℕ} {v : LevelVector p m} : v ∈ supportedOn p m (S ∩ T) ↔ v ∈ supportedOn p m S ∧ v ∈ supportedOn p m T := by
+theorem mem_supported_inter {S T : Set ℕ} {v : LevelVector p m} : v ∈ supportedOn p m (S ∩ T) ↔ v ∈ supportedOn p m S ∧
+    v ∈ supportedOn p m T := by
   rw [supportedOn, Finsupp.supported_inter, Submodule.mem_inf]
 
 def respectsWeights (f : LevelVector p m →ₗ[ZMod (p ^ (m + 1))] LevelVector p m) (w w' : ℕ → ℤ) : Prop :=
@@ -40,7 +42,8 @@ def respectsWeights (f : LevelVector p m →ₗ[ZMod (p ^ (m + 1))] LevelVector 
 theorem respectsWeights_reindex {r : ℕ → ℕ} {w w' : ℕ → ℤ} (h : ∀ l, w' (r l) = w l) : respectsWeights (reindex2 p m r) w w' :=
   fun l => reindex_basisVector (p := p) (m := m) r l ▸ basisVector_mem_supportedOn (h l)
 
-theorem respectsWeights.sub2 {f g : LevelVector p m →ₗ[ZMod (p ^ (m + 1))] LevelVector p m} {w w' : ℕ → ℤ} (hf : respectsWeights f w w') (hg : respectsWeights g w w') :
+theorem respectsWeights.sub2 {f g : LevelVector p m →ₗ[ZMod (p ^ (m + 1))] LevelVector p m} {w w' : ℕ →
+    ℤ} (hf : respectsWeights f w w') (hg : respectsWeights g w w') :
     respectsWeights (f - g) w w' := fun l => sub_mem (hf l) (hg l)
 
 theorem respectsWeights.smul {f : LevelVector p m →ₗ[ZMod (p ^ (m + 1))] LevelVector p m} {w w' : ℕ → ℤ} (hf : respectsWeights f w w')
@@ -63,7 +66,8 @@ theorem of_dist_le2 {k : ℕ →₀ ℤ} (hB : B.FG) (e : B ≤ supportedOn p m 
 theorem of_base {k : ℕ →₀ ℤ} (hB : B.FG) (h : X.levelCompatible k B) : X.LatticeExpr k B :=
   of_dist_le2 hB (fun _ _ => mem_supportedOn_iff.2 fun _ hl => absurd rfl hl) h
 
-theorem base_of_self {k : ℕ →₀ ℤ} (h : X.LatticeExpr k B) : X.levelCompatible k B := h.2 k fun _ _ => mem_supportedOn_iff.2 fun _ hl => absurd rfl hl
+theorem base_of_self {k : ℕ →₀ ℤ} (h : X.LatticeExpr k B) : X.levelCompatible k B := h.2 k fun _ _ =>
+    mem_supportedOn_iff.2 fun _ hl => absurd rfl hl
 
 theorem congr (h : X.LatticeExpr w B) (e : B ≤ supportedOn p m {l | w l = w' l}) : X.LatticeExpr w' B :=
   ⟨h.1, fun k e' => h.2 k fun _ hWitness =>
@@ -127,7 +131,8 @@ theorem map (h : X.LatticeExpr w B) (hf : respectsWeights f w w') : X.LatticeExp
     h.map_of_disjoint_support_reweight hs (d s Finset.subset_union_left) fun l hl => reindex_basisVector (p := p) (m := m) (· + N) l ▸
       basisVector_mem_supportedOn ⟨Finset.mem_image_of_mem _ hl, by simp⟩
   have h₂ : X.LatticeExpr w' ((B.map (reindex2 p m (· + N))).map (f ∘ₗ reindex2 p m (· - N))) := by
-    refine h₁.map_of_disjoint_support_reweight (s := s.image (· + N)) (map_reindex_le_supported hs fun l hl => Finset.mem_image_of_mem (· + N) hl)
+    refine h₁.map_of_disjoint_support_reweight (s := s.image (· + N)) (map_reindex_le_supported hs fun l hl =>
+        Finset.mem_image_of_mem (· + N) hl)
       (d t Finset.subset_union_right).symm fun l hl => ?_
     obtain ⟨a, ha, rfl⟩ := Finset.mem_image.1 hl
     rw [LinearMap.comp_apply, reindex_basisVector, Nat.add_sub_cancel]

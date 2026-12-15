@@ -64,7 +64,8 @@ theorem degree_symPow_expansion_lt (g : Matrix (Fin 2) (Fin 2) K) {e : ℕ} (y :
   exact degree_mul_lt_add (m := 0) (natDegree_C (y j)).le (degree_linearForm_pow_mul_pow_lt g j)
 
 theorem factor_of_truncInvSymPow_eq_zero (hg : g.det ≠ 0) {q m : ℕ} {f : K[X]} (hf : f.degree < (m + q : ℕ))
-    (h : truncInvSymPow g q (m + q) *ᵥ conjugationEndomorphism (m + q) f = 0) : ∃ u : K[X], u.degree < m ∧ f = linearForm g 0 ^ q * u := by
+    (h : truncInvSymPow g q (m + q) *ᵥ conjugationEndomorphism (m + q) f = 0) : ∃ u : K[X], u.degree < m ∧
+        f = linearForm g 0 ^ q * u := by
   obtain ⟨y, hy⟩ := exists_symPowMatrix_preimage hg (conjugationEndomorphism (m + q) f)
   rw [hy, truncInvSymPow_mulVec_symPowMatrix hg, trunc_mulVec_eq_zero_iff] at h
   rw [symPowMatrix_mulVec_eq_coeffVector] at hy
@@ -84,7 +85,8 @@ theorem truncInvSymPow_linearForm_mul_eq_zero (hg : g.det ≠ 0) (q : ℕ) {m : 
   obtain ⟨y, hy⟩ := exists_symPowMatrix_preimage hg (conjugationEndomorphism m u)
   rw [symPowMatrix_mulVec_eq_coeffVector] at hy
   rw [eq_of_coeffVector_eq hu (degree_symPow_expansion_lt g y) hy, Finset.mul_sum]
-  have : conjugationEndomorphism (m + q) (∑ j : Fin m, linearForm g 0 ^ q * (C (y j) * (linearForm g 0 ^ (j : ℕ) * linearForm g 1 ^ (m - 1 - j)))) =
+  have : conjugationEndomorphism (m + q) (∑ j : Fin m, linearForm g 0 ^ q * (C (y j) * (linearForm g 0 ^ (j :
+      ℕ) * linearForm g 1 ^ (m - 1 - j)))) =
       ∑ j : Fin m, symPowMatrix g (m + q) *ᵥ Pi.single (Fin.addNat j q) (y j) := by
     funext i
     rw [conjugationEndomorphism, finsetSum_coeff, Finset.sum_apply]
@@ -126,7 +128,8 @@ theorem truncInvSymPow_prod_mul_eq_zero {e : ℕ} {u : K[X]} (hu : u.degree < e)
   exact truncInvSymPow_linearForm_mul_eq_zero (hg v) _ (degree_mul_lt_add (natDegree_prod_erase_linearForm_le q v) hu)
 
 include hg in
-theorem factor_prod_of_all_truncations_zero (pairwise_first_rows_independent : Pairwise fun v w => g v 0 0 * g w 0 1 ≠ g v 0 1 * g w 0 0) {e : ℕ} {f : K[X]}
+theorem factor_prod_of_all_truncations_zero (pairwise_first_rows_independent : Pairwise fun v w =>
+    g v 0 0 * g w 0 1 ≠ g v 0 1 * g w 0 0) {e : ℕ} {f : K[X]}
     (hf : f.degree < (e + ∑ w, q w : ℕ)) (h : ∀ v, truncInvSymPow (g v) (q v) (e + ∑ w, q w) *ᵥ conjugationEndomorphism _ f = 0) :
     ∃ u : K[X], u.degree < e ∧ f = (∏ w, linearForm (g w) 0 ^ q w) * u := by
   have hFactorization : ∀ v, ∃ u : K[X], u.degree < (e + ∑ w ∈ Finset.univ.erase v, q w : ℕ) ∧ f = linearForm (g v) 0 ^ q v * u := by

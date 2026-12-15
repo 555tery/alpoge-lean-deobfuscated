@@ -92,7 +92,7 @@ theorem aeval_div_eq_of_invariant_fibers (S : ProductCompatibility) {g : ℕ} {�
   obtain ⟨u, -, hAdmissibleWidth⟩ := hPBound10.exists_finite_approx_smul Γ.has_transfer
   have hu1 : 1 = u * K₀.val (combined o) := by
     have h := congrFun hAdmissibleWidth o
-    rwa [Γ.renameToChartVariables.2.1] at h
+    rwa [Γ.inChart.2.1] at h
   have hOrigin : combined o ≠ 0 := fun h0 => by simp [h0] at hu1
   set pZero : Fin (S.r + 1) → K₀ := fun l => combined l / combined o with hNormalizeEq
   have hGen2 : (fun l => K₀.val (pZero l)) = ξ := by

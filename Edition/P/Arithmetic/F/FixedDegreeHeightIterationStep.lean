@@ -8,7 +8,7 @@ import P.Arithmetic.S.StageChainSmallTangentRelations
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial NumberField Module ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Vojta HeightElimination
-open ArithmeticCore.NumberFields ArithmeticCore.NumberFields.PeriodBounds ArithmeticCore.UniformExplicitBoundsForm ArithmeticCore.One
+open ArithmeticCore.NumberFields ArithmeticCore.NumberFields.Constants2 ArithmeticCore.UniformExplicitBoundsForm ArithmeticCore.One
 open StatementData (ht)
 
 namespace HeightIterationStep
@@ -144,9 +144,9 @@ theorem twice_le_cube {S : ℕ} (hS : 4 ≤ S) : 2 * S ≤ S ^ 3 := by
   calc 2 * S ≤ S * S * S := Nat.mul_le_mul_right S this
     _ = S ^ 3 := by ring
 
-theorem sum_le_cube_mul_height2 {ι : Type} [Fintype ι] (h : ι → ℝ) {S d : ℕ} {H : ℝ} (hH : 1 ≤ H) (hSFour : 4 * (d ^ 2 + 1) ≤ S)
+theorem sum_le_cube_mul_height2 {ι : Type} [Fintype ι] (h : ι → ℝ) {S d : ℕ} {H : ℝ} (hH : 1 ≤ H) (hSLarge5 : 4 * (d ^ 2 + 1) ≤ S)
     (hcard : Fintype.card ι ≤ 2 * S) (hl : ∀ l, h l ≤ S * d ^ 2 * (H + 1) + S) : ∑ l, h l ≤ ((S ^ 3 : ℕ) : ℝ) * H := by
-  have hS : (4 : ℝ) * ((d : ℝ) ^ 2 + 1) ≤ S := by exact_mod_cast hSFour
+  have hS : (4 : ℝ) * ((d : ℝ) ^ 2 + 1) ≤ S := by exact_mod_cast hSLarge5
   have hc : (Fintype.card ι : ℝ) ≤ 2 * S := by exact_mod_cast hcard
   have hS0 : (0 : ℝ) ≤ S := Nat.cast_nonneg _
   have hdNonneg : (0 : ℝ) ≤ (d : ℝ) ^ 2 := by positivity
@@ -182,7 +182,7 @@ theorem height_estimate_of_lifting_data : HeightIterationStep := by
   have hM : M = mainScaleExponent (factorialBound d ^ 3) (2 * (n + 2)) (L + 8 * (d + 3)) d := rfl
   have hg : g = importedProjectiveLevelBound d 3 (2 ^ 2 ^ (L + 8 * (d + 3))) := rfl
   clear_value M g
-  obtain ⟨hSFour, hSd⟩ := factorial_bound_lower_estimates d
+  obtain ⟨hSLarge5, hSd⟩ := factorial_bound_lower_estimates d
   have hg1 : 1 ≤ g := hg ▸
     Nat.one_le_two_pow.trans (((hFoundation d).2.2 (baseGrowth d) (hFoundation d).1).1 0 (9 ^ 3) _ _ (Nat.zero_le _) le_rfl)
   have hLower : 1 ≤ height2 c := one_le_height2 c
@@ -200,7 +200,7 @@ theorem height_estimate_of_lifting_data : HeightIterationStep := by
   generalize factorialBound d = S at *
   rcases hA4 d k d (2 ^ 2 ^ (L + 8 * (d + 3))) N 𝓛 c (lmulCharpolyCoeffs k d x₀) v ξ le_rfl
     (size_mono28 (hFourthLe.trans hLarge2) hsize) hCoeffCondition2 hWitness
-    (fun i => bounded_mono163 (hSumBound2.trans hLarge2) (hξ i)) with hrel | hLocal9
+    (fun i => bounded_mono163 (hSumBound2.trans hLarge2) (hξ i)) with hrel | hExists28
   · rw [hg]; exact hrel
   exfalso
   obtain ⟨r, extendedSystem, c', x, V, A, f, hr, hsr, -, hsize', hc', hApprox, -, hf, hP⟩ :=
@@ -230,7 +230,7 @@ theorem height_estimate_of_lifting_data : HeightIterationStep := by
   have hSizeAux10 : 𝓛.s + r ≤ 2 * S := by omega
   have hSizeLeCube : 𝓛.s + r ≤ S ^ 3 := hSizeAux10.trans (twice_le_cube (by omega))
   have hsum : ∑ l, ht (x l) ≤ ((S ^ 3 : ℕ) : ℝ) * ht x₀ := by
-    refine sum_le_cube_mul_height2 _ (by have := (M.cast_nonneg : (0 : ℝ) ≤ M); linarith) hSFour (by simpa using hSizeAux10) fun l => ?_
+    refine sum_le_cube_mul_height2 _ (by have := (M.cast_nonneg : (0 : ℝ) ≤ M); linarith) hSLarge5 (by simpa using hSizeAux10) fun l => ?_
     obtain ⟨P, hPb, hPx⟩ := hP l
     rw [hPx]
     exact (hCAux4 k F d x₀ hd).2 _ P hPb
@@ -254,7 +254,7 @@ theorem height_estimate_of_lifting_data : HeightIterationStep := by
     exact hjZero h1
   have hvOne : IsHeightRelation ξ (lmulCharpolyCoeffs k d x₀) v₁ := by
     intro c₀
-    obtain ⟨γ, hγ, hGammaProp⟩ := hLocal9 (fun j => c₀ 0 * u j)
+    obtain ⟨γ, hγ, hGammaProp⟩ := hExists28 (fun j => c₀ 0 * u j)
     refine ⟨γ, fun l => ⟨(hγ l).1, ?_⟩, hGammaProp⟩
     rw [(hγ l).2, Fin.sum_univ_one]
     simp only [v₁, Matrix.of_apply, Finset.mul_sum, mul_assoc]

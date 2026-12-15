@@ -10,7 +10,7 @@ public import P.Arithmetic.S.ShiftedMatrixHeightReduction
 
 noncomputable section
 namespace ArithmeticCore.ExtendedVars.ExplicitInequalities2.MatrixHeightBoundExists
-open WeightedHeightBounds NumberField Height MvPolynomial Module ArithmeticCore.V.CenteredGaussianCombinations ArithmeticCore.V.Vojta
+open HeightFunctions NumberField Height MvPolynomial Module ArithmeticCore.V.CenteredGaussianCombinations ArithmeticCore.V.Vojta
 
 namespace DegreeShiftedMatrixBounds
 

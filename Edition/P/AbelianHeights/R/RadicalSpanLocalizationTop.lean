@@ -8,7 +8,7 @@ public import P.AbelianHeights.I.IntegralOverIdealLocalizationStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.AbelianHeights2.coefficientRing
+namespace ArithmeticCore.AbelianHeights2.Growth4
 
 theorem localization_span_top_of_radical : localizationSpanTopOfRadicalStatement := by
   intro A _ ι φ σ θ W χ e ch hch hχ hW
@@ -39,4 +39,4 @@ theorem localization_span_top_of_radical : localizationSpanTopOfRadicalStatement
     Ideal.span_le.2 (Set.range_subset_iff.2 hχ)
   exact Ideal.eq_top_of_isUnit_mem _ (hle (hSpanChiLe hch)) hu
 
-end ArithmeticCore.AbelianHeights2.coefficientRing
+end ArithmeticCore.AbelianHeights2.Growth4

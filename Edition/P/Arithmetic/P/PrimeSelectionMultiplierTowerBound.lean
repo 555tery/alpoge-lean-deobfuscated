@@ -7,12 +7,12 @@ import P.Arithmetic.P.PrimeSelectionTowerPrerequisites
 import P.Arithmetic.R.RuleSystemThresholdTowerEstimates
 
 namespace ArithmeticCore.ExtendedVars.ExplicitInequalities2.BinaryFormBounds.CoordDual
-open ArithmeticCore.SquarefreeHomogeneousForm ArithmeticCore.E.TowerArith ArithmeticCore.TowerConstants2
+open ArithmeticCore.Gadget ArithmeticCore.E.TowerArith ArithmeticCore.TowerConstants2
 
 namespace PrimeSelectionMultiplierBelow
 
 theorem imported_below_mono_input {h y y' c a : ℕ} (ha : ImportedBelow h y c a) (hy : y ≤ y') : ImportedBelow h y' c a :=
-  ha.trans (tower_mono_input (h + 2) (Nat.add_le_add_right hy c))
+  ha.trans (tower_mono10 (h + 2) (Nat.add_le_add_right hy c))
 
 theorem twenty_four_le_length (s q t : ℕ) (hq : 3 ≤ q) : 24 ≤ auxiliaryLength s q t :=
   calc 24 = 6 * 1 * 4 * 1 := rfl

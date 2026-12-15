@@ -47,7 +47,8 @@ theorem exists_coupling {k E K : Type} [Field k] [Field E] [Field K] [Algebra k 
         ∃ q₀ : MvPolynomial (Fin (r + 1)) E, aeval ξ q₀ ≠ 0 ∧
           ∀ x : Fin (r + 1) → E, (∀ l, x l ∈ F) → eval x q₀ ≠ 0 → (∀ q', aeval ξ q' = 0 → eval x q' = 0) →
             ∃ x' : Option (Fin N) × Fin (r + 1) → E, (∀ l, x' (none, l) = x l) ∧ (∀ i, x' i ∈ F') ∧
-              SpecializesPolynomialRelations E (combinedPointCoords ξ Y) x' ∧ (∀ i, combinedPointCoords ξ Y i ≠ 0 → x' i ≠ 0) ∧ aeval x' q ≠ 0 := by
+              SpecializesPolynomialRelations E (combinedPointCoords ξ Y) x' ∧ (∀ i, combinedPointCoords ξ Y i ≠ 0 →
+                  x' i ≠ 0) ∧ aeval x' q ≠ 0 := by
   classical
   set ζ := combinedPointCoords ξ Y
   have hRatioBound : ∀ i, ∃ P Q : MvPolynomial (Fin (r + 1)) E, aeval ξ Q ≠ 0 ∧ ζ i * aeval ξ Q = aeval ξ P := by

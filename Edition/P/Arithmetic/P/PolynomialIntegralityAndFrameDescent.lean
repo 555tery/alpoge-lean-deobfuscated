@@ -18,8 +18,8 @@ open scoped Polynomial.Bivariate
 
 namespace FrobeniusPointReduction
 
-variable {k L hFirstCoord2 ExtendedLabel : Type} [Field k] [Field L] [Algebra k L] [Field hFirstCoord2] [Field ExtendedLabel] [Algebra hFirstCoord2 ExtendedLabel]
-  {R : FrobeniusPointReduction k L hFirstCoord2 ExtendedLabel}
+variable {k L residueField6 boundedField : Type} [Field k] [Field L] [Algebra k L] [Field residueField6] [Field boundedField] [Algebra residueField6 boundedField]
+  {R : FrobeniusPointReduction k L residueField6 boundedField}
 
 private theorem aeval_aeval_eq_eval_map5 {S B : Type} [CommRing S] [CommRing B] [Algebra S B] (x y : B)
     (A : S[X][Y]) : aevalAeval x y A = (A.map (aeval x : S[X] →ₐ[S] B).toRingHom).eval y := by
@@ -62,7 +62,7 @@ theorem exists_bivariate_over_base_valuation {A : k[X][Y]} (hA : ∀ j i, (A.coe
     exact ⟨q, by rw [coe_mapRingHom, hq]⟩
   exact (mem_lifts A).1 hl
 
-theorem aeval_mem_iff_coeff_mem3 {x : L} (hx : Transcendental hFirstCoord2 (R.localBallFamily x)) {p : k[X]} :
+theorem aeval_mem_iff_coeff_mem3 {x : L} (hx : Transcendental residueField6 (R.residueMap8 x)) {p : k[X]} :
     aeval x p ∈ R.W ↔ ∀ i, p.coeff i ∈ R.baseValuationSubring := by
   have hxW : x ∈ R.W := mem_iff_valuation_le_one.mpr (valuation_eq_one_of_transcendental hx).le
   constructor
@@ -97,7 +97,7 @@ theorem IsFrame2.mapped_aeval_aeval_mem_iff_coeff_mem {x y : K} {n : ℕ}
   rw [algebra_map_aeval_aeval2 (k := k), h.aeval_aeval_mem_iff_coeff_mem hA']
   simp only [coeff_map, coe_mapRingHom, ValuationSubring.mem_comap, ← IsScalarTower.algebraMap_apply F k L]
 
-theorem mapped_aeval_mem_iff_coeff_mem {x : K} (hx : Transcendental hFirstCoord2 (R.localBallFamily (algebraMap K L x))) {p : F[X]} :
+theorem mapped_aeval_mem_iff_coeff_mem {x : K} (hx : Transcendental residueField6 (R.residueMap8 (algebraMap K L x))) {p : F[X]} :
     algebraMap K L (aeval x p) ∈ R.W ↔ ∀ i, algebraMap F L (p.coeff i) ∈ R.W := by
   rw [← aeval_algebraMap_apply, ← aeval_map_algebraMap k, aeval_mem_iff_coeff_mem3 hx]
   simp only [coeff_map, ValuationSubring.mem_comap, ← IsScalarTower.algebraMap_apply F k L]

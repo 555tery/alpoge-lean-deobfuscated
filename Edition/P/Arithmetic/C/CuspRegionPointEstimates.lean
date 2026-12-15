@@ -87,7 +87,8 @@ theorem val_lower_bound_in_cusp_region {f H : BinaryPolynomial2} {C0 a κ c1 e1 
       _ = _ := by ring
   exact le_of_mul_le_mul_right key (by positivity)
 
-theorem fiber_card_le_of_second_derivative {f : BinaryPolynomial2} {hTwoLeC a κ c1 e1 N B : ℝ} (hκ : 0 < κ) (hKappaAtA : κ < a / 2) (he1 : 0 < e1)
+theorem fiber_card_le_of_second_derivative {f : BinaryPolynomial2} {hTwoLeC a κ c1 e1 N B : ℝ} (hκ : 0 < κ)
+    (hKappaAtA : κ < a / 2) (he1 : 0 < e1)
     (hB : 1 ≤ B) (hN : 0 ≤ N)
     (hCTwoLe : ∀ (g : ℝ[X]) (a b L N : ℝ) (T : Finset ℤ), 0 < L → 0 ≤ N →
       (∀ t ∈ Set.Icc a b, L ≤ |(Polynomial.derivative^[2] g).eval t|) →

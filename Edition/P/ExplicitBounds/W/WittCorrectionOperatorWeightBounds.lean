@@ -164,7 +164,8 @@ theorem correction_weight_le {c t : ℕ} (hn : 0 < n) (hden : den.totalDegree �
     (n * (p ^ (n - 1) * t - natIndexWeight p I))
   have hFractionEstimate := ev_monomial_mem_weightAtMost2 (denominatorCorrection p K n den num) (t₀ * (n * c + 1))
     (correction_direction_coeff_weight_le den num hden hnum ht₀ hτ) I
-  refine weight_at_most_mono6 ?_ (mul_mem_weightAtMost (deriv_mem_weightedDegLe I hA) (mul_mem_weightAtMost hDenPowWeight hFractionEstimate))
+  refine weight_at_most_mono6 ?_ (mul_mem_weightAtMost (deriv_mem_weightedDegLe I hA)
+      (mul_mem_weightAtMost hDenPowWeight hFractionEstimate))
   have hp : (0 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
   have hpn : ((p ^ (n - 1) : ℕ) : ℝ) * ((p : ℝ) / (p : ℝ) ^ n) = 1 := by
     rw [Nat.cast_pow, ← mul_div_assoc, ← pow_succ, Nat.sub_add_cancel hn,

@@ -31,9 +31,9 @@ theorem exists_transcendence_basis_of_prime_relation {n : ℕ} {P : MvPolynomial
     rw [vars_eq_empty_iff_eq_C] at e
     exact p.not_isUnit (e ▸ (IsUnit.mk0 _ fun c => p.ne_zero (by rw [e, c, C_0])).map C)
   have ind : AlgebraicIndependent ℂ (z ∘ i.succAbove) := algebraicIndependent_iff.2 fun f hf => by
-    by_contra hAtZero3
+    by_contra hContra11
     obtain ⟨g, hg⟩ := (h (rename i.succAbove f)).1 (by rw [aeval_rename, hf])
-    have hrZeroCond : rename i.succAbove f ≠ 0 := fun e => hAtZero3 (rename_injective _ Fin.succAbove_right_injective (e.trans (map_zero _).symm))
+    have hrZeroCond : rename i.succAbove f ≠ 0 := fun e => hContra11 (rename_injective _ Fin.succAbove_right_injective (e.trans (map_zero _).symm))
     have : i ∈ (rename i.succAbove f).vars := by
       rw [mem_vars_iff_degreeOf_ne_zero] at hi ⊢
       rw [hg, degreeOf_mul_eq p.ne_zero (right_ne_zero_of_mul (hg ▸ hrZeroCond))]
@@ -93,7 +93,7 @@ theorem exists_eval_eq_zero_and_ne_zero_of_not_dvd [Finite ι] {P H : MvPolynomi
   exact h (Ideal.mem_span_singleton.1 this)
 
 theorem normalize_with_positions [Fintype ι] [Fintype κ] {P : MvPolynomial ι ℂ} (p : Prime P) {z : ι → K} (h : ∀ f, aeval z f = 0 ↔ P ∣ f)
-    (t : IntermediateField.adjoin ℂ (range z) = ⊤) {x : κ → K} {o : κ} (localJetTuple : x o = 1) (t' : IntermediateField.adjoin ℂ (range x) = ⊤) (x0 : ∀ c, x c ≠ 0) :
+    (t : IntermediateField.adjoin ℂ (range z) = ⊤) {x : κ → K} {o : κ} (hxOne4 : x o = 1) (t' : IntermediateField.adjoin ℂ (range x) = ⊤) (x0 : ∀ c, x c ≠ 0) :
     ∃ (A : κ → MvPolynomial ι ℂ) (g : MvPolynomial κ ℂ) (f : ι → MvPolynomial κ ℂ),
       (∃ w q, (eval w P = 0 ∧ eval w (A o) ≠ 0 ∧ ∀ i, eval w (A o) * q i = eval w (A i)) ∧ (∀ i, q i ≠ 0) ∧ eval q g ≠ 0) ∧
       ∀ w c q, eval w P = 0 → eval w (A c) ≠ 0 → (∀ i, eval w (A c) * q i = eval w (A i)) →
@@ -103,7 +103,7 @@ theorem normalize_with_positions [Fintype ι] [Fintype κ] {P : MvPolynomial ι 
   have hEstimate14 : ∀ i, aeval z (A i) ≠ 0 := fun i => hA i ▸ mul_ne_zero (x0 i) a0
   have r : ∀ c i, aeval z (A c) * (x i / x c) = aeval z (A i) := fun c i => by
     rw [hA, hA, mul_right_comm, mul_div_cancel₀ _ (x0 c)]
-  have isAscending : ∀ i, aeval z (A o) * x i = aeval z (A i) := fun i => by simpa only [localJetTuple, div_one] using r o i
+  have isAscending : ∀ i, aeval z (A o) * x i = aeval z (A i) := fun i => by simpa only [hxOne4, div_one] using r o i
   have down2 : ∀ w H, eval w P = 0 → aeval z H = 0 → aeval w H = 0 := fun w H e k => by
     obtain ⟨u, rfl⟩ := (h H).1 k
     rw [aeval_eq_eval, map_mul, e, zero_mul]
@@ -118,25 +118,25 @@ theorem normalize_with_positions [Fintype ι] [Fintype κ] {P : MvPolynomial ι 
     have hLower8 : ∀ i, eval w (A o) * (eval w (A i) / eval w (A o)) = eval w (A i) := fun i => mul_div_cancel₀ _ (k2 o)
     exact ⟨w, _, ⟨e, k2 o, hLower8⟩, fun i => div_ne_zero (k2 i) (k2 o), right_ne_zero_of_mul ((hH ℂ w _ hLower8).symm.trans_ne (left_ne_zero_of_mul k))⟩
   · rintro rfl i
-    obtain ⟨N', H', hHReal⟩ := exists_aeval_clear_denominators (A c) A (f i)
+    obtain ⟨N', H', hScaleEq28⟩ := exists_aeval_clear_denominators (A c) A (f i)
     have := down2 w (A c ^ N * H' - X i * A c ^ N' * H) e (by
-      simp only [map_sub, map_mul, map_pow, aeval_X, hH K z x isAscending, hHReal K z x isAscending, hf]
+      simp only [map_sub, map_mul, map_pow, aeval_X, hH K z x isAscending, hScaleEq28 K z x isAscending, hf]
       ring)
-    simp only [map_sub, map_mul, map_pow, aeval_X, hH ℂ w q k, hHReal ℂ w q k] at this
+    simp only [map_sub, map_mul, map_pow, aeval_X, hH ℂ w q k, hScaleEq28 ℂ w q k] at this
     simp only [aeval_eq_eval] at this
     refine mul_left_cancel₀ (pow_ne_zero (N + N') c0) ?_
     linear_combination this
-  · obtain ⟨N', H', hHReal⟩ := exists_aeval_clear_denominators (A c) A G
-    have := down2 w H' e (by rw [hHReal K z _ (r c), hG, mul_zero])
-    rw [hHReal ℂ w q k] at this
+  · obtain ⟨N', H', hScaleEq28⟩ := exists_aeval_clear_denominators (A c) A G
+    have := down2 w H' e (by rw [hScaleEq28 K z _ (r c), hG, mul_zero])
+    rw [hScaleEq28 ℂ w q k] at this
     exact (mul_eq_zero.1 this).resolve_left (pow_ne_zero _ c0)
 
-theorem embed2 {x : κ → K} {o : κ} (localJetTuple : x o = 1) (t : IntermediateField.adjoin ℂ (range x) = ⊤) {c : κ} (x0 : x c ≠ 0) :
+theorem embed2 {x : κ → K} {o : κ} (hxOne4 : x o = 1) (t : IntermediateField.adjoin ℂ (range x) = ⊤) {c : κ} (x0 : x c ≠ 0) :
     IntermediateField.adjoin ℂ (range fun i => x i / x c) = ⊤ := by
   refine eq_top_iff.2 (t ▸ IntermediateField.adjoin_le_iff.2 ?_)
   rintro _ ⟨i, rfl⟩
   have := div_mem (IntermediateField.subset_adjoin ℂ (range fun i => x i / x c) ⟨i, rfl⟩) (IntermediateField.subset_adjoin ℂ _ ⟨o, rfl⟩)
-  simpa [localJetTuple, x0] using this
+  simpa [hxOne4, x0] using this
 
 theorem eventually_exists_bounded_ideal_generators [Finite ι] [Finite κ] (I : κ → Ideal (MvPolynomial ι ℂ)) : ∃ b₀, ∀ b ≥ b₀, ∃ F : κ → Fin b → MvPolynomial ι ℂ,
     (∀ c l, (F c l).totalDegree ≤ b) ∧ ∀ c, Ideal.span (range (F c)) = I c := by

@@ -6,7 +6,7 @@ implications assembling these estimates into bounded relation data.
 import P.Arithmetic.B.BinaryFormHeightAndShearStatements
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Gadget
 open MvPolynomial NumberField Module ArithmeticCore.HeightElimination ArithmeticCore.F
 open AuxiliaryTheory.CoordinateModels.PrimeFactorGroups (ex)
 
@@ -24,9 +24,9 @@ def BoundedShearedCoordinatesExist : Prop := ∀ (F : Type) [Field F] [NumberFie
 def BinaryFormBezoutHeightBound : Prop := ∀ (F : Type) [Field F] [NumberField F] (q : ℕ) (G : MvPolynomial (Fin 2) (𝓞 F)) (B' : ℝ),
   1 ≤ q → G.IsHomogeneous q → Squarefree (map (algebraMap (𝓞 F) F) G) → evalBinaryForm G 0 1 ≠ 0 → 0 ≤ B' →
     (∀ i, logHouse (G.coeff i) ≤ B') →
-    ∃ (Target2 : 𝓞 F) (u w : Polynomial (𝓞 F)), Target2 ≠ 0 ∧
-      u * dehomogenizeAtFirstOne G + w * Polynomial.derivative (dehomogenizeAtFirstOne G) = Polynomial.C Target2 ∧
-      logHouse Target2 ≤ 8 * q ^ 2 * (B' + 1)
+    ∃ (resultant4 : 𝓞 F) (u w : Polynomial (𝓞 F)), resultant4 ≠ 0 ∧
+      u * dehomogenizeAtFirstOne G + w * Polynomial.derivative (dehomogenizeAtFirstOne G) = Polynomial.C resultant4 ∧
+      logHouse resultant4 ≤ 8 * q ^ 2 * (B' + 1)
 
 def ShearedFormDataExists : Prop := ∀ (F : Type) [Field F] [NumberField F] (q r : ℕ) (G : MvPolynomial (Fin 2) (𝓞 F)) (B : ℝ)
   (a b : 𝓞 F), 3 ≤ q → 2 ≤ r → G.IsHomogeneous q → Squarefree (map (algebraMap (𝓞 F) F) G) → 0 ≤ B →
@@ -34,14 +34,14 @@ def ShearedFormDataExists : Prop := ∀ (F : Type) [Field F] [NumberField F] (q 
 
 def ShearedConstraintVanishing : Prop := ∀ (F : Type) [Field F] [NumberField F] (q r K' : ℕ) (G : MvPolynomial (Fin 2) (𝓞 F))
   (B : ℝ) (a b : 𝓞 F) (R : ShearedFormData F r), R.Good q G a b B →
-    ∀ i, eval (R.constraintValues G K') (constraintPolynomial (𝓞 F) r K' (R.tripleForm G) R.scaleInt R.splitGapErrorBound R.denInt i) = 0
+    ∀ i, eval (R.constraintValues G K') (constraintPolynomial (𝓞 F) r K' (R.tripleForm G) R.scaleInt R.intCoeff2 R.denInt i) = 0
 
 def ShearedFormHeightAndNormBounds : Prop := ∀ (F : Type) [Field F] [NumberField F] (q r : ℕ) (G : MvPolynomial (Fin 2) (𝓞 F))
   (B : ℝ) (a b : 𝓞 F) (R : ShearedFormData F r), 3 ≤ q → 2 ≤ r → 0 ≤ B → R.Good q G a b B →
   (factorizationConstant (finrank ℚ F) q r : ℝ) * (onePlusLogAbsDiscriminant F + B) ≤ StatementData.ht ((a : F) / b) →
     (∀ i, logHouse ((R.tripleForm G).coeff i) ≤ factorizationConstant (finrank ℚ F) q r * (onePlusLogAbsDiscriminant F + B)) ∧
     r * integerLogHeight R.scaleInt ≤ factorizationConstant (finrank ℚ F) q r * (onePlusLogAbsDiscriminant F + B) ∧
-    integerLogHeight R.splitGapErrorBound ≤ factorizationConstant (finrank ℚ F) q r * (onePlusLogAbsDiscriminant F + B) ∧
+    integerLogHeight R.intCoeff2 ≤ factorizationConstant (finrank ℚ F) q r * (onePlusLogAbsDiscriminant F + B) ∧
     integerLogHeight R.denInt ≤ factorizationConstant (finrank ℚ F) q r * (onePlusLogAbsDiscriminant F + B) ∧
     logHouse (R.scaledLeadingCoefficient G) ≤ factorizationConstant (finrank ℚ F) q r * (onePlusLogAbsDiscriminant F + B) ∧
     R.num ≠ 0 ∧ R.scaledLeadingCoefficient G ≠ 0 ∧
@@ -82,4 +82,4 @@ def ValueBoundsFromEvalAndSize : Prop := HomogeneousEvalLogHouseBound → LogHou
 def LeadNormBoundFromIntegralSize : Prop := LogHouseNormProperties → LeadNormLowerBound
 def IndeterminateBoundsFromEvalAndSize : Prop := HomogeneousEvalLogHouseBound → LogHouseNormProperties → IndeterminateLogHouseBound
 
-end ArithmeticCore.SquarefreeHomogeneousForm
+end ArithmeticCore.Gadget

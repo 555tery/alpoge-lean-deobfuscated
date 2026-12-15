@@ -11,9 +11,9 @@ public import P.Vojta.P.PolynomialModelsForIteratedDerivatives
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3.PreliminaryHeightHypotheses
-open MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.HeightBounds3.RationalPlaces
-open ArithmeticCore.V.AbcCriteria.PreliminaryHeightHypotheses (generated_app power2)
+namespace ArithmeticCore.V.Main7.Main9
+open MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.Main7.stages2
+open ArithmeticCore.V.AbcCriteria.Main9 (generated_app power2)
 open Fintype (card)
 
 private def coeffMass {σ : Type} (P : MvPolynomial σ ℤ) : ℕ := ∑ a ∈ P.support, (P.coeff a).natAbs
@@ -175,7 +175,7 @@ private theorem exists_bounded_iterated_deriv_poly {K σ : Type} [Field K] [Char
         _ = coeffMass P * (card σ * (P.totalDegree + (m + 1) * q) * R) ^ (m + 1) := by ring
     · rw [map_sum]
       simp only [map_mul, hQ]
-      rw [← derivation_aeval_eq_sum_pderiv15, heq, ArithmeticCore.V.AbcCriteria.PreliminaryHeightHypotheses.DegreeTheory.generated_app_succ_apply]
+      rw [← derivation_aeval_eq_sum_pderiv15, heq, ArithmeticCore.V.AbcCriteria.Main9.DegreeTheory.generated_app_succ_apply]
       rfl
 
 private theorem coeff_abs_sum_one_le {σ : Type} : coeffMass (1 : MvPolynomial σ ℤ) ≤ 1 := by
@@ -387,4 +387,4 @@ theorem iterated_degree_bound_of_box_estimates : MonomialModelStep := by
       _ ≤ 2 ^ G' scaleK := (Nat.lt_two_pow_self).le
   · rw [aeval_rename, show (u ∘ e.symm) ∘ e = u from funext fun l => by simp [e], heq, hP₀]
 
-end ArithmeticCore.V.HeightBounds3.PreliminaryHeightHypotheses
+end ArithmeticCore.V.Main7.Main9

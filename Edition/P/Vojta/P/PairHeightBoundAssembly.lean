@@ -10,7 +10,7 @@ public import P.Vojta.S.SpecializationAndProjectiveHeightBounds
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3.Compatibility
+namespace ArithmeticCore.V.Main7.Compatibility
 open StatementData NumberField Height MvPolynomial Module ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.Vojta.ExplicitBoundsAndTwoVarietyInputs ArithmeticCore.V.importedCharts
 open ArithmeticCore.V.Vojta.ExplicitBoundsAndTwoVarietyInputs.SpecialisedPolynomialHeightBound
 open Fintype (card)
@@ -19,7 +19,7 @@ namespace AdmissiblePeriodHeightBound
 
 theorem normalized_height_le_of_sum_bound {m k g g₁ R : ℕ} {hp hf H S FS d L E C : ℝ} (hd : 1 ≤ d) (hH : 0 ≤ H) (hR : 0 < R)
     (hE : 0 ≤ E) (hpf : hp ≤ hf) (hsum : hf ≤ k * H + FS + m * S + (m + 2) * d * Real.log R)
-    (hFAux : FS ≤ m * ((1 / (g₁ + 1) : ℝ) * H + L + E)) (hm : m * (g + 1) ≤ g₁ + 1)
+    (hSumBound40 : FS ≤ m * ((1 / (g₁ + 1) : ℝ) * H + L + E)) (hm : m * (g + 1) ≤ g₁ + 1)
     (hC : m * E + (m + 2) * R ≤ C) :
     hp / d ≤ m * (S / d + L / d) + (k + 1 / (g + 1) : ℝ) * (H / d) + C := by
   have hdPos : 0 < d := by linarith
@@ -69,7 +69,7 @@ theorem lift_growth_and_weighted_sum_bounds {G G' : ℕ → ℕ} (hL : Lift G G'
     (add_mul_le_growth_iterate_succ2 hG hm1 (hR.trans hgGrowth)).2.trans (growth_iterate_mono_index7 hG (by norm_num) g)
   exact (add_mul_le_growth_iterate_succ2 hG h3 h4).1.trans ((growth_iterate_mono_index7 hG (by norm_num : 4 ≤ 99) g).trans (hL.2 g))
 
-theorem specialised_height_bound_of_eq_zero {G' : ℕ → ℕ} (hCount4 : TruncatedCountProperties) {g : ℕ} {P : Pair} {m k N : ℕ}
+theorem specialised_height_bound_of_eq_zero {G' : ℕ → ℕ} (heightFacts2 : TruncatedCountProperties) {g : ℕ} {P : Pair} {m k N : ℕ}
     {f : Fin N → P.K} {p : Fin N → MvPolynomial (Fin (P.M + 1)) ℤ} {q : P.K} (hf : f = 0)
     (hpq : ∀ i, q * f i = aeval P.x (p i)) (F : Type) [Field F] [NumberField F] (y : Fin (P.M + 1) → F)
     (hy : Specialises2 P.x y) :
@@ -80,7 +80,7 @@ theorem specialised_height_bound_of_eq_zero {G' : ℕ → ℕ} (hCount4 : Trunca
     funext i
     exact hy _ (by rw [← hpq i, hf, Pi.zero_apply, mul_zero])
   rw [hEvalZero, logHeight_zero, zero_div]
-  have := (hCount4 P F y).2.1
+  have := (heightFacts2 P F y).2.1
   have := logHeight_nonneg y
   have := log_abs_discr_nonneg36 F
   positivity
@@ -90,11 +90,11 @@ end AdmissiblePeriodHeightBound
 open AdmissiblePeriodHeightBound in
 theorem pair_height_bound_holds : PeriodHeightOfPairPlaceSum := by
   classical
-  intro hSumAux hCount4 G G' hL hEstimates hAssume hPeriod4 hFrames g P T m k N f 𝒞 p q hDual3 hBControl hCB _ hpq F _ _ hdeg y hy
+  intro hSumAux heightFacts2 G G' hL hEstimates hAssume hPeriod4 hFrames g P T m k N f 𝒞 p q hDual3 hBControl hCB _ hpq F _ _ hdeg y hy
   have hG := hL.1
   obtain ⟨hb1, hb2, hBBound, hProductEstimate⟩ := AdmissiblePeriodHeightBound.lift_growth_and_weighted_sum_bounds hL g
   by_cases hf : f = 0
-  · exact Or.inr (AdmissiblePeriodHeightBound.specialised_height_bound_of_eq_zero hCount4 hf hpq F y hy)
+  · exact Or.inr (AdmissiblePeriodHeightBound.specialised_height_bound_of_eq_zero heightFacts2 hf hpq F y hy)
   obtain ⟨n, R, u, mappedFamily, hnR, hMappedProp, hMappedBound, hR, hu, hBound, hSpec⟩ := hPeriod4 g P T m k N f 𝒞 hf hBControl hDual3 hCB
   have hg₁ : g ≤ G g := (Nat.le_add_right g 2).trans (add_two_le_growth hG g)
   obtain ⟨secondFamily, hSecondProp, hSecondSpec⟩ := hFrames (G g) P T (Fin n) u (pair_bounded_mono hg₁ hBControl) hDual3
@@ -112,7 +112,7 @@ theorem pair_height_bound_holds : PeriodHeightOfPairPlaceSum := by
     rcases Finset.mem_union.mp ha with ha | ha
     · exact alg_of_size_mono2 (by omega) (hMappedProp.2 a ha)
     · exact alg_of_size_mono2 (by omega) (hSecondProp.2 a ha)
-  obtain ⟨h, hSizeBound, formHeight, hHSpec⟩ := hAssume E _ (Fin (P.M + 1)) P.x (mappedFamily ∪ secondFamily) hEmbed P.adjoin_eq_top hUnionCtrl
+  obtain ⟨h, hSizeBound, formHeight, hHSpec⟩ := hAssume E _ (Fin (P.M + 1)) P.x (mappedFamily ∪ secondFamily) hEmbed P.auxProof hUnionCtrl
   by_cases hyh : aeval y h = 0
   · obtain ⟨H, hHNonneg, hEntropyB, hEstimate⟩ := hEstimates.2.2.2.2.2.2.2.2.1 E (G (G g + G (G g))) (Fin (P.M + 1)) P.x T h rfl
       (fun l => alg_of_size_mono2 ((hg₁.trans hGLeGG).trans ((Nat.le_add_left _ _).trans
@@ -120,7 +120,7 @@ theorem pair_height_bound_holds : PeriodHeightOfPairPlaceSum := by
     exact Or.inl ⟨H, hHNonneg, bounded_mono117 hb2 hEntropyB, hEstimate F y hy hyh⟩
   obtain ⟨z, hzMem, hzx⟩ := hHSpec F y hy hyh
   have hzEval : (fun b => z.val (P.x b)) = y := funext fun b => (hzx b).2
-  rcases hSecondSpec F z (hdeg.trans hg₁) (fun a ha => hzMem a (Finset.mem_union_right _ ha)) with hE | hFAux
+  rcases hSecondSpec F z (hdeg.trans hg₁) (fun a ha => hzMem a (Finset.mem_union_right _ ha)) with hE | hSumBound40
   · refine Or.inl (exceptional_mono hb1 ?_)
     convert hE using 1
     funext i
@@ -133,7 +133,7 @@ theorem pair_height_bound_holds : PeriodHeightOfPairPlaceSum := by
     have := hy (X 0 - 1) (by simp [P.x_zero])
     simp [h0] at this
   have hS := hSumAux F (Fin n) (Fin P.n) (Fin N) (Fin (P.M + 1)) m k R _ y _ _ _ archChart hLoc hR hfz hy0 hJ hzProp
-    ((hCount4 P F y).2.2 hzSpec) hBAux
+    ((heightFacts2 P F y).2.2 hzSpec) hBAux
   have hmem : ∀ i, f i ∈ z.A := fun i => hzMem _ (Finset.mem_union_left _ (hMappedBound i))
   have hxA : ∀ b, P.x b ∈ z.A := fun b => (hzx b).1
   have hpf : logHeight (fun i => aeval y (p i)) ≤ logHeight (fun i => z.val (f i)) := by
@@ -147,13 +147,13 @@ theorem pair_height_bound_holds : PeriodHeightOfPairPlaceSum := by
     rw [← hi.2, ← hj.2, ← mem_and_val_mul z hi.1 (hmem j), ← mem_and_val_mul z hj.1 (hmem i), hK]
   have hSumChart : ∑ l : Fin m, placeLogSum (fun a => z.val (P.logJacobian2 (u a))) (fun a i => z.val (u a i)) (archChart l)
       (hLoc l) ≤ m * ((1 / (G g + 1) : ℝ) * logHeight y + Real.log |(discr F : ℝ)| + (G (G g) : ℝ)) := by
-    have := Finset.sum_le_card_nsmul (Finset.univ : Finset (Fin m)) _ _ fun l _ => hFAux (archChart l) (hLoc l)
+    have := Finset.sum_le_card_nsmul (Finset.univ : Finset (Fin m)) _ _ fun l _ => hSumBound40 (archChart l) (hLoc l)
     rw [Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, hzEval] at this
     exact_mod_cast this
-  rw [(hCount4 P F y).1]
+  rw [(heightFacts2 P F y).1]
   exact AdmissiblePeriodHeightBound.normalized_height_le_of_sum_bound (by exact_mod_cast Module.finrank_pos) (logHeight_nonneg y) hR (by positivity)
         hpf hS hSumChart
     (by exact_mod_cast hProductEstimate m (by have := hCB.1; omega))
     (by exact_mod_cast hBBound m R (by have := hCB.1; omega) (by omega))
 
-end ArithmeticCore.V.HeightBounds3.Compatibility
+end ArithmeticCore.V.Main7.Compatibility

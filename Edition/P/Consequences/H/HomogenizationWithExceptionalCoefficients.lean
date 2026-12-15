@@ -117,19 +117,19 @@ theorem exists_homogeneous_exceptional_forms {G : ℕ → ℕ} (hG : Good G) (hT
     (hW : ∀ i, Exceptional2 M fun _ : Unit => W i)
     (U : Fin (r + 1) → MvPolynomial (Fin (r + 1) ⊕ P) ℤ) (hU : ∀ l, Bounded2 M (U l))
     (hr : r + 1 ≤ M)
-    {rowProfile : MvPolynomial P ℤ} (hMAux3 : Bounded2 M rowProfile) (hμ : aeval W rowProfile ≠ 0) (o : Fin (r + 1)) :
+    {denomPoly4 : MvPolynomial P ℤ} (hDenom13 : Bounded2 M denomPoly4) (hμ : aeval W denomPoly4 ≠ 0) (o : Fin (r + 1)) :
     ∃ (N : ℕ) (f : Fin (r + 1) → MvPolynomial (Fin (r + 1)) E) (V : Finset E),
       BoundedExceptionalSet (G^[3] M) V ∧
       (∀ l α, (f l).coeff α ∈ V) ∧ (∀ l, (f l).IsHomogeneous N) ∧
       ∀ (R : Type) [CommRing R] [Algebra E R] (x : Fin (r + 1) → R), x o = 1 → ∀ l,
-        aeval x (f l) = algebraMap E R (aeval W rowProfile)⁻¹ *
+        aeval x (f l) = algebraMap E R (aeval W denomPoly4)⁻¹ *
           aeval (Sum.elim x fun i => algebraMap E R (W i)) (U l) := by
   classical
   obtain ⟨hMLe7, hMOrder, hExpBound20⟩ := growth_lower_bounds hG M
   have hGThirteenBound : G M ≤ G^[3] M := (growth_closure_properties_hold G hG).2.2.2.1 1 3 M M (by norm_num) le_rfl
   have hDegBound2 : ∀ l, (sumAlgEquiv ℤ (Fin (r + 1)) P (U l)).totalDegree ≤ M := fun l =>
     totalDegree_sumAlgEquiv_le (hU l)
-  obtain ⟨f, hfd⟩ : ∃ f : Fin (r + 1) → MvPolynomial (Fin (r + 1)) E, ∀ l, f l = C (aeval W rowProfile)⁻¹ *
+  obtain ⟨f, hfd⟩ : ∃ f : Fin (r + 1) → MvPolynomial (Fin (r + 1)) E, ∀ l, f l = C (aeval W denomPoly4)⁻¹ *
       map (aeval (R := ℤ) W : MvPolynomial P ℤ →+* E)
         (homogenizeAt3 o M (sumAlgEquiv ℤ (Fin (r + 1)) P (U l))) :=
     ⟨_, fun _ => rfl⟩
@@ -143,11 +143,11 @@ theorem exists_homogeneous_exceptional_forms {G : ℕ → ℕ} (hG : Good G) (hT
         (by have := hDegBound2 l; omega)
     have hWitness : (f l).coeff α =
         aeval W ((homogenizeAt3 o M (sumAlgEquiv ℤ (Fin (r + 1)) P (U l))).coeff α) /
-          aeval W rowProfile := by
+          aeval W denomPoly4 := by
       rw [hfd, coeff_C_mul, coeff_map, inv_mul_eq_div]
       rfl
     rw [hWitness]
-    exact exceptional_quotient_of_bounded_eval hG hT W (fun i => (hW i).mono hMLe7) hb (hMAux3.mono hMLe7) hμ
+    exact exceptional_quotient_of_bounded_eval hG hT W (fun i => (hW i).mono hMLe7) hb (hDenom13.mono hMLe7) hμ
   refine ⟨M, f, insert 0 (Finset.univ.biUnion fun l => (f l).support.image fun α => (f l).coeff α),
     ⟨?_, ?_⟩, ?_, hf, ?_⟩
   · have hPowBound8 : (r + 1) * (M + 1) ^ (r + 1) + 1 ≤ (M + 1) ^ (M + 1) := by

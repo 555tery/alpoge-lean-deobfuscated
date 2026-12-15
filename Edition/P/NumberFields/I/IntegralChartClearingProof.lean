@@ -7,7 +7,7 @@ the ideal approximation constant.
 import P.NumberFields.P.PeriodBoundStatementInterfaces
 
 noncomputable section
-namespace ArithmeticCore.NumberFields.PeriodBounds
+namespace ArithmeticCore.NumberFields.Constants2
 open NumberField Module ArithmeticCore.NumberFields
 open StatementData (ht)
 open ArithmeticCore.HeightElimination (logHouse)
@@ -323,10 +323,10 @@ theorem chart_clearing_holds : chartClearingOfBounds := by
         ← Real.exp_nat_mul,
       le_div_iff₀ hP0]
     exact hNormProdLeExp
-  choose isUniformizer_of hCoverMem huf using fun f => hcover F K⁻¹ N hI0 hNPos hInvNormLeProd
+  choose coverCenter coverRadius huf using fun f => hcover F K⁻¹ N hI0 hNPos hInvNormLeProd
       (mixedEmbedding F (a (some f) : F))
-  choose t₀ ht₀ using fun f => hI (isUniformizer_of f) (hCoverMem f) 1 h1K
-  choose t ht using fun f => hI (isUniformizer_of f) (hCoverMem f) (x f) (hxK f)
+  choose t₀ ht₀ using fun f => hI (coverCenter f) (coverRadius f) 1 h1K
+  choose t ht using fun f => hI (coverCenter f) (coverRadius f) (x f) (hxK f)
   set g : φ → 𝓞 F := fun f => a (some f) - t₀ f with hgDef
   set μ : 𝓞 F := a none + ∑ f, t f with hMuDef
   have hg : ∀ (v : InfinitePlace F) f, v (g f : F) ≤ c * N v := by
@@ -411,4 +411,4 @@ theorem chart_clearing_holds : chartClearingOfBounds := by
     rw [hU, ← hr]
     exact finite_place_apply_le_one w r
 
-end ArithmeticCore.NumberFields.PeriodBounds
+end ArithmeticCore.NumberFields.Constants2

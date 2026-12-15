@@ -157,7 +157,8 @@ theorem BoundedMonicModel.generator_is_integral (hg : M.PresentsFunctionField i 
   rw [eval₂_map, hψ]
   exact hg.1
 
-theorem BoundedMonicModel.model_extension_degree_bounds (hg : M.PresentsFunctionField i C y) : 1 ≤ C.coveringDegree ∧ C.coveringDegree ≤ δ := by
+theorem BoundedMonicModel.model_extension_degree_bounds (hg : M.PresentsFunctionField i C y) : 1 ≤ C.coveringDegree ∧
+    C.coveringDegree ≤ δ := by
   obtain ⟨h0, -, hd⟩ := hg
   refine ⟨?_, hd ▸ M.degree⟩
   rw [hd, Nat.one_le_iff_ne_zero]
@@ -165,7 +166,8 @@ theorem BoundedMonicModel.model_extension_degree_bounds (hg : M.PresentsFunction
   rw [eq_one_of_monic_natDegree_zero M.monic h] at h0
   simp [evalBivariate] at h0
 
-theorem BoundedMonicModel.ramified_places_finite_and_card_le (hModel4 : finitePlaceAndIntegralityBounds) (hU : ramifiedPlaceUniformizerBound) (hg : M.PresentsFunctionField i C y) :
+theorem BoundedMonicModel.ramified_places_finite_and_card_le (hModel4 : finitePlaceAndIntegralityBounds) (hU :
+    ramifiedPlaceUniformizerBound) (hg : M.PresentsFunctionField i C y) :
     C.finiteRamifiedPlaces.Finite ∧ C.finiteRamifiedPlaces.ncard ≤ 2 * δ ^ 4 := by
   classical
   have hφ : Function.Injective (i.comp (algebraMap (𝓞 K) K)) :=

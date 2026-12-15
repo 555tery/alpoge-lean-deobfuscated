@@ -209,7 +209,8 @@ private theorem exists_joint_evaluation (e : ∀ j, valuationSubalgebra (O j) �
     have hS : (S : Set ι) ⊆ {i}ᶜ := fun j hj h =>
       hi (by rw [Set.mem_singleton_iff.mp h] at hj; exact hj)
     let μ := Algebra.TensorProduct.productMap (jointSubalgebra P O (S : Set ι)).val (valuationSubalgebraEmbedding P O i)
-    have hμ : Function.Injective μ := product_map_injective_of_linear_independent _ Subtype.val_injective (valuationSubalgebraEmbedding P O i)
+    have hμ : Function.Injective μ := product_map_injective_of_linear_independent _ Subtype.val_injective
+        (valuationSubalgebraEmbedding P O i)
       (P.sub2 {i}ᶜ) (fun r => joint_subalgebra_le_subfield P O hS r.2) (image_independent_over_complement P O i)
     have hrange : μ.range = jointSubalgebra P O (insert i S : Finset ι) := by
       rw [Algebra.TensorProduct.productMap_range, Subalgebra.range_val]

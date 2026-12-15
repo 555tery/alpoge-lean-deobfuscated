@@ -24,7 +24,8 @@ open MetricCone
 
 theorem loc_sample (z : ℝ) : Loc (PrimeCoordinates.centeredCoord z 0) := ⟨_, PrimeCoordinates.centeredCoord_dependsOn_singleton z 0⟩
 
-theorem dependence_sample_nonpos {z : ℝ} (hz : 0 ≤ z) : totalVariationDistance (pairConsistencyIndicator.map (PrimeCoordinates.centeredCoord z 0)) (box_estimate_of_components z) ≤ 0 := by
+theorem dependence_sample_nonpos {z : ℝ} (hz : 0 ≤ z) : totalVariationDistance (pairConsistencyIndicator.map
+    (PrimeCoordinates.centeredCoord z 0)) (box_estimate_of_components z) ≤ 0 := by
   classical
   obtain ⟨I, hI, h⟩ := PrimeCoordinates.centeredCoord_nearly_uniform (J := 0) le_rfl hz 0
   refine ciSup_le fun S => ?_
@@ -49,11 +50,14 @@ theorem exists_nondegenerate_approx (z : ℝ) (q : ℕ) [NeZero q] : ∃ E : Uni
     (0 ≤ z → (prob fun ω => ∃ α, E α ω ≠ (PrimeCoordinates.centeredCoord z 0 ω : ZMod q)) ≤ 2 * q / Real.exp z) := by
   have hq : 1 ≤ q := Nat.one_le_iff_ne_zero.2 (NeZero.ne q)
   have := isProbabilityMeasure_uniformMod (u := q) (by exact_mod_cast hq)
-  obtain ⟨E, hE, h⟩ := ModularEquidistribution.exists_uniform_coupling (q := q) (Z := fun _ : Unit => PrimeCoordinates.centeredCoord z 0) fun _ => loc_sample z
+  obtain ⟨E, hE, h⟩ := ModularEquidistribution.exists_uniform_coupling (q := q) (Z := fun _ : Unit =>
+      PrimeCoordinates.centeredCoord z 0) fun _ => loc_sample z
   refine ⟨E, hE, fun hz => h.trans ?_⟩
-  rw [ModularEquidistribution.tv_unit_pi (Z := fun ω => PrimeCoordinates.centeredCoord z 0 ω % (q : ℤ)) ((loc_sample z).comp (· % (q : ℤ)))]
+  rw [ModularEquidistribution.tv_unit_pi (Z := fun ω => PrimeCoordinates.centeredCoord z 0 ω % (q : ℤ))
+      ((loc_sample z).comp (· % (q : ℤ)))]
   refine (total_variation_triangle _ ((box_estimate_of_components z).map (· % (q : ℤ))) _).trans ?_
-  linarith [ModularEquidistribution.tv_map_le (loc_sample z) (· % (q : ℤ)) (box_estimate_of_components z), dependence_sample_nonpos hz, tvDist_box_mod_le z hq]
+  linarith [ModularEquidistribution.tv_map_le (loc_sample z) (· % (q : ℤ)) (box_estimate_of_components z),
+      dependence_sample_nonpos hz, tvDist_box_mod_le z hq]
 
 abbrev etaOfScale (J : ℝ) : ℝ := (Real.log J)⁻¹ ^ 2
 theorem eta_of_scale_bounds {J : ℝ} (h : 3 ≤ Real.log J) : 0 < etaOfScale J ∧ etaOfScale J < 1 / 4 := by
@@ -69,25 +73,30 @@ variable {A : ArithmeticModel} (d : DegreeTheory A) {n : ℕ} {J : ℝ} {Λ : Fi
 open Classical in
 def GoodApprox (C : ℕ) (l : Λ) (j : Fin n) (z : ℝ) (L : SampleDomain → ℤ) (y : A.M.F) (badLocus : Finset ℕ) : Prop :=
   A.isFiniteBasic y ∧ y.mean2 = 0 ∧ y.step (Real.log J + 2) = ⊥ ∧ y.step (-(Real.log J + 2)) = ⊤ ∧
-    d.D y ≤ (1 + 3 / √(Real.log J)) * (j + 1) * PrimeCoordinates.lo (etaOfScale J) l * PrimeCoordinates.dyadicScale (etaOfScale J) * z + Real.log J ^ C ∧
+    d.D y ≤ (1 + 3 / √(Real.log J)) * (j + 1) * PrimeCoordinates.lo (etaOfScale J) l * PrimeCoordinates.dyadicScale
+        (etaOfScale J) * z + Real.log J ^ C ∧
     (badLocus.card : ℝ) ≤ (Real.log J)⁻¹ ^ 5 * primeDivisors J ∧
     ∀ (p : Nat.Primes) h h', p.1 ∉ badLocus → ∀ (E : SampleDomain → ZMod ((p : ℕ) ^ n)) (I : Finset CoordSlot), Uniform2 E →
       CoordIndex.On2 (Setoid.ker E) I → CoordIndex.On2 (Setoid.ker L) I → PrimeCoordinates.finiteProb I (fun ω => E ω ≠ L ω) ≤ J⁻¹ ^ 4 →
       dist (A.restrictValue p y) ((𝒥 p h h').comb (fun _ : Unit => E) fun q => if q.2 = (l, j) then 1 else 0) ≤
         2 * (Real.log J)⁻¹ ^ 5
 
-abbrev ackermannBound2 (J : ℝ) (Λ : Finset ℝ) : ℝ := ∑ l ∈ Λ, PrimeCoordinates.lo (etaOfScale J) l ^ 2 * PrimeCoordinates.dyadicScale (etaOfScale J)
-abbrev linearBudget (J : ℝ) (Λ : Finset ℝ) : ℝ := ∑ l ∈ Λ, PrimeCoordinates.lo (etaOfScale J) l * PrimeCoordinates.dyadicScale (etaOfScale J)
+abbrev ackermannBound2 (J : ℝ) (Λ : Finset ℝ) : ℝ := ∑ l ∈ Λ, PrimeCoordinates.lo (etaOfScale J) l ^ 2 *
+    PrimeCoordinates.dyadicScale (etaOfScale J)
+abbrev linearBudget (J : ℝ) (Λ : Finset ℝ) : ℝ := ∑ l ∈ Λ, PrimeCoordinates.lo (etaOfScale J) l *
+    PrimeCoordinates.dyadicScale (etaOfScale J)
 
 structure ScaleHypotheses (b C : ℕ) (J : ℝ) (Λ : Finset ℝ) (ζ : ∀ P : Nat.Primes, PrimePowerCombination (p := P) (A.res P) n) : Prop where
   hLogLarge : 3 ≤ Real.log J
   mem : ∀ l ∈ Λ, 0 < l ∧ PrimeCoordinates.upperWindow (etaOfScale J) l ≤ Real.log J ^ b
   card : (Λ.card : ℝ) ≤ 2 * Real.log J ^ 2
-  spanningFamily : ∃ 𝒥 : PrimeSchemeFamily A n J Λ, (∀ P h h', (𝒥 P h h').SatisfiesFiberIdentity ∧ @ζ P = @schemeTensor _ _ _ _ _ _ _ (𝒥 P h h')) ∧
+  spanningFamily : ∃ 𝒥 : PrimeSchemeFamily A n J Λ, (∀ P h h', (𝒥 P h h').SatisfiesFiberIdentity ∧ @ζ P =
+      @schemeTensor _ _ _ _ _ _ _ (𝒥 P h h')) ∧
     ∀ (l : Λ) (j : Fin n) (z : ℝ) (L : SampleDomain → ℤ), C * Real.log J ≤ z → z ≤ 2 * J → PrimeCoordinates.BoxLaw J z L →
       ∃ y badLocus, GoodApprox d 𝒥 C l j z L y badLocus
 
-structure ApproxCertificate (c : ℝ) (b C : ℕ) (J κ : ℝ) (ζ : ∀ P : Nat.Primes, PrimePowerCombination (p := P) (A.res P) n) (j : Fin n) (z : ℝ)
+structure ApproxCertificate (c : ℝ) (b C : ℕ) (J κ : ℝ) (ζ : ∀ P : Nat.Primes, PrimePowerCombination (p :=
+    P) (A.res P) n) (j : Fin n) (z : ℝ)
     (L : SampleDomain → ℤ) (y : A.M.F) (badLocus : Finset ℕ) (err : Nat.Primes → ℝ) : Prop where
   mean : |y.mean2| ≤ 4 * Real.log J ^ 2
   low_digit_sum_nonneg : ∀ P, 0 ≤ err P
@@ -116,7 +125,8 @@ theorem GoodApprox.reduce2 (h : GoodApprox d 𝒥 C l j z L y badLocus) (hL : Lo
   have hEDepends : DependsOn (E ()) (I : Set CoordSlot) := fun _ _ e => congrArg Prod.fst (hI e)
   have hLDepends : DependsOn L (I : Set CoordSlot) := fun _ _ e => congrArg Prod.snd (hI e)
   have dep : DependsOn (fun ω => E () ω ≠ L ω) (I : Set CoordSlot) := fun _ _ e => by simp only [hEDepends e, hLDepends e]
-  refine h.2.2.2.2.2.2 P h₁ h₂ hP (E ()) I hEUnit (PrimeCoordinates.dependsOn_iff_kerOn.1 hEDepends) (PrimeCoordinates.dependsOn_iff_kerOn.1 hLDepends) ?_
+  refine h.2.2.2.2.2.2 P h₁ h₂ hP (E ()) I hEUnit (PrimeCoordinates.dependsOn_iff_kerOn.1 hEDepends)
+      (PrimeCoordinates.dependsOn_iff_kerOn.1 hLDepends) ?_
   rw [← PrimeCoordinates.prob_eq_local dep]
   exact (ModularEquidistribution.prob_mono fun ω hω => ⟨(), hω⟩).trans hat
 
@@ -144,7 +154,8 @@ theorem mul_ceil_le_floor_pow {t : ℝ} (ht : 3 ≤ t) (b : ℕ) {N : ℕ} (hN :
 
 theorem ScaleHypotheses.exists_certificate {c : ℝ} (hA : d.DegreeEstimates c) {b : ℕ} {ζ} (h : ScaleHypotheses d b C J Λ ζ) (j : Fin n)
     (hz : C * Real.log J ≤ z) (hz' : z ≤ 2 * J) (size : PrimeCoordinates.BoxLaw J z L) : ∃ y badLocus err,
-      (A.isFiniteBasic y ∧ LocalModels.IsIntegerStep y ⌊Real.log J ^ (b + 5)⌋₊) ∧ ApproxCertificate d c b C J (ackermannBound2 J Λ) ζ j z L y badLocus err := by
+      (A.isFiniteBasic y ∧ LocalModels.IsIntegerStep y ⌊Real.log J ^ (b + 5)⌋₊) ∧
+          ApproxCertificate d c b C J (ackermannBound2 J Λ) ζ j z L y badLocus err := by
   classical
   obtain ⟨ht, mem, card, 𝒥, hζ, h⟩ := h
   obtain ⟨hη, hBound⟩ := eta_of_scale_bounds ht
@@ -155,7 +166,8 @@ theorem ScaleHypotheses.exists_certificate {c : ℝ} (hA : d.DegreeEstimates c) 
   choose y₀ badFamily lift using fun l => h l j z L hz hz' size
   choose y₁ fin component2 ht₁ controlled_approx_of_same_point using fun l : Λ =>
     exists_scaled_step_approx d (lift l).1 (lift l).bounded2 (PrimeCoordinates.lo (etaOfScale J) l).toNNReal
-  have coe : ∀ l : Λ, ((PrimeCoordinates.lo (etaOfScale J) l).toNNReal : ℝ) = PrimeCoordinates.lo (etaOfScale J) l := fun l => Real.coe_toNNReal _ (hΛ l l.2).1
+  have coe : ∀ l : Λ, ((PrimeCoordinates.lo (etaOfScale J) l).toNNReal : ℝ) = PrimeCoordinates.lo (etaOfScale J) l :=
+      fun l => Real.coe_toNNReal _ (hΛ l l.2).1
   simp only [coe] at component2 ht₁
   set t := Real.log J
   have t₀ : 0 < t := by linarith
@@ -177,7 +189,8 @@ theorem ScaleHypotheses.exists_certificate {c : ℝ} (hA : d.DegreeEstimates c) 
     rw [sum.mean]
     linarith [Finset.abs_sum_le_sum_abs (fun l => (y₁ l).mean2) Finset.univ, hSumLeCardBound zero_le_two one]
   ·
-    have one : ∀ l : Λ, d.D (y₁ l) - (1 + 3 / √t) * (j + 1) * (PrimeCoordinates.lo (etaOfScale J) l ^ 2 * PrimeCoordinates.dyadicScale (etaOfScale J)) * z ≤
+    have one : ∀ l : Λ, d.D (y₁ l) - (1 + 3 / √t) * (j + 1) * (PrimeCoordinates.lo (etaOfScale J) l ^ 2 *
+        PrimeCoordinates.dyadicScale (etaOfScale J)) * z ≤
         t ^ b * t ^ C := fun l => by
       linarith [ht₁ l, mul_le_mul_of_nonneg_left (lift l).2.2.2.2.1 (hΛ l l.2).1,
         mul_le_mul_of_nonneg_right (hΛ l l.2).2 (pow_pos t₀ C).le]
@@ -203,7 +216,8 @@ theorem ScaleHypotheses.exists_certificate {c : ℝ} (hA : d.DegreeEstimates c) 
     have one : ∀ l : Λ, dist (A.restrictValue P (y₁ l)) ((𝒥 P h₁ h₂).comb E
         ((PrimeCoordinates.lo (etaOfScale J) l).toNNReal • fun q => if q.2 = (l, j) then (1 : ℝ≥0) else 0)) ≤
         2 + t ^ b * (2 * t⁻¹ ^ 5) := fun l => by
-      have round := ((ArithmeticModel.lipschitz_reduce P).dist_le_mul _ _).trans ((one_mul _).trans_le (controlled_approx_of_same_point l))
+      have round := ((ArithmeticModel.lipschitz_reduce P).dist_le_mul _ _).trans ((one_mul _).trans_le
+          (controlled_approx_of_same_point l))
       have red := (lift l).reduce2 hL h₁ h₂ (fun hb => hP (Finset.mem_biUnion.2 ⟨l, Finset.mem_univ l, hb⟩)) hE hat
       rw [(𝒥 P h₁ h₂).weighted_sum_smul E _ _ hE]
       rw [ArithmeticModel.reduce_smul] at round

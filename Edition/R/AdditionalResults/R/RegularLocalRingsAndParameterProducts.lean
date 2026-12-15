@@ -62,13 +62,13 @@ private theorem span_replace_basis_eq_top {K V : Type*} [Field K] [AddCommGroup 
 
 private theorem is_local_ring_quotient_of_mem_maximal {R : Type*} [CommRing R] [IsLocalRing R]
     {x : R} (hx : x ∈ maximalIdeal R) : IsLocalRing (R ⧸ Ideal.span ({x} : Set R)) := by
-  have hIdealLe2 : Ideal.span ({x} : Set R) ≤ maximalIdeal R := by
+  have hSpanLe18 : Ideal.span ({x} : Set R) ≤ maximalIdeal R := by
     rw [Ideal.span_le, Set.singleton_subset_iff]
     exact hx
   have hNeTop3 : Ideal.span ({x} : Set R) ≠ ⊤ := by
     intro h
-    rw [h, top_le_iff] at hIdealLe2
-    exact (IsLocalRing.maximalIdeal.isMaximal R).ne_top hIdealLe2
+    rw [h, top_le_iff] at hSpanLe18
+    exact (IsLocalRing.maximalIdeal.isMaximal R).ne_top hSpanLe18
   have hBase4 : (1 : R ⧸ Ideal.span ({x} : Set R)) ≠ 0 := by
     intro h
     have h1 : (1 : R) ∈ Ideal.span ({x} : Set R) := by
@@ -98,19 +98,19 @@ private theorem quotient_span_finrank_add_one_le (R : Type*) [CommRing R] [IsLoc
     insert (⟨x, hx⟩ : maximalIdeal R) (z '' ↑(Finset.univ.erase j)) with hsDef
   have htop : Submodule.span R s = ⊤ := by
     rw [← IsLocalRing.CotangentSpace.span_image_eq_top_iff]
-    have hCompat : (maximalIdeal R).toCotangent '' s =
+    have hImageEq25 : (maximalIdeal R).toCotangent '' s =
         insert ((maximalIdeal R).toCotangent ⟨x, hx⟩)
           (⇑(Module.finBasis (ResidueField R) (CotangentSpace R)) ''
             ↑(Finset.univ.erase j)) := by
       rw [hsDef, Set.image_insert_eq, Set.image_image]
       simp [hz]
-    rw [hCompat]
+    rw [hImageEq25]
     exact span_replace_basis_eq_top _ _ hj
   have hSpanMaximal : Ideal.span ((Subtype.val : maximalIdeal R → R) '' s) = maximalIdeal R := by
     have h := congrArg (Submodule.map (maximalIdeal R).subtype) htop
     rw [Submodule.map_span, Submodule.map_subtype_top] at h
     simpa using h
-  have hIdealLe2 : Ideal.span ({x} : Set R) ≤ maximalIdeal R := by
+  have hSpanLe18 : Ideal.span ({x} : Set R) ≤ maximalIdeal R := by
     rw [Ideal.span_le, Set.singleton_subset_iff]
     exact hx
   have hImageAux3 : maximalIdeal (R ⧸ Ideal.span ({x} : Set R)) =
@@ -131,12 +131,12 @@ private theorem quotient_span_finrank_add_one_le (R : Type*) [CommRing R] [IsLoc
         rw [← Ideal.Quotient.eq]
         simpa using hr1
       have h3 : (1 : R) ∈ maximalIdeal R := by
-        have h4 := sub_mem hrm (hIdealLe2 h2)
+        have h4 := sub_mem hrm (hSpanLe18 h2)
         simp at h4
       exact (IsLocalRing.maximalIdeal.isMaximal R).ne_top ((Ideal.eq_top_iff_one _).mpr h3)
   have hx0 : Ideal.Quotient.mk (Ideal.span ({x} : Set R)) x = 0 :=
     Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.mem_span_singleton_self x)
-  have hCompat : (Ideal.Quotient.mk (Ideal.span ({x} : Set R))) ''
+  have hImageEq25 : (Ideal.Quotient.mk (Ideal.span ({x} : Set R))) ''
       ((Subtype.val : maximalIdeal R → R) '' s) =
       insert 0 ((fun i => Ideal.Quotient.mk (Ideal.span ({x} : Set R)) ((z i : R))) ''
         ↑(Finset.univ.erase j)) := by
@@ -147,7 +147,7 @@ private theorem quotient_span_finrank_add_one_le (R : Type*) [CommRing R] [IsLoc
         ↑(Finset.univ.erase j)) := by
     rw [hImageAux3]
     conv_lhs => rw [← hSpanMaximal]
-    rw [Ideal.map_span, hCompat]
+    rw [Ideal.map_span, hImageEq25]
     exact Submodule.span_insert_zero
   have hcard : Submodule.spanFinrank (maximalIdeal (R ⧸ Ideal.span ({x} : Set R))) ≤
       (Finset.univ.erase j).card := by
@@ -243,7 +243,7 @@ private theorem maximal_eq_bot_of_le_square (R : Type*) [CommRing R] [IsLocalRin
 
 private theorem exists_parameter_avoiding_min_primes (R : Type*) [CommRing R]
     [IsLocalRing R] [IsNoetherianRing R] (hsq : ¬ maximalIdeal R ≤ maximalIdeal R ^ 2)
-    (hMin2 : ¬ ∃ p ∈ minimalPrimes R, maximalIdeal R ≤ p) :
+    (hBoundaryCard : ¬ ∃ p ∈ minimalPrimes R, maximalIdeal R ≤ p) :
     ∃ x, x ∈ maximalIdeal R ∧ x ∉ maximalIdeal R ^ 2 ∧ ∀ p ∈ minimalPrimes R, x ∉ p := by
   classical
   obtain ⟨t, ht⟩ := (minimalPrimes.finite_of_isNoetherianRing R).exists_finset_coe
@@ -252,9 +252,9 @@ private theorem exists_parameter_avoiding_min_primes (R : Type*) [CommRing R]
   have hsub : (maximalIdeal R : Set R) ⊆
       ⋃ i ∈ ((insert (maximalIdeal R ^ 2) t : Finset (Ideal R)) : Set (Ideal R)), (i : Set R) := by
     intro y hy
-    rcases em (y ∈ maximalIdeal R ^ 2) with hHalfBound | hHalfBound
-    · exact Set.mem_biUnion (Finset.mem_coe.mpr (Finset.mem_insert_self _ _)) hHalfBound
-    · obtain ⟨p, hp, hyp⟩ := hcon y hy hHalfBound
+    rcases em (y ∈ maximalIdeal R ^ 2) with hMemMaxSq | hMemMaxSq
+    · exact Set.mem_biUnion (Finset.mem_coe.mpr (Finset.mem_insert_self _ _)) hMemMaxSq
+    · obtain ⟨p, hp, hyp⟩ := hcon y hy hMemMaxSq
       have hPoint4 : p ∈ insert (maximalIdeal R ^ 2) t := by
         apply Finset.mem_insert_of_mem
         rw [← Finset.mem_coe, ht]
@@ -274,7 +274,7 @@ private theorem exists_parameter_avoiding_min_primes (R : Type*) [CommRing R]
   rcases Finset.mem_insert.mp hi with hh | hh
   · subst hh
     exact hsq hle
-  · refine hMin2 ⟨i, ?_, hle⟩
+  · refine hBoundaryCard ⟨i, ?_, hle⟩
     rw [← ht]
     exact Finset.mem_coe.mpr hh
 
@@ -302,11 +302,11 @@ private theorem is_domain_induction_step (R : Type u) [CommRing R]
   classical
   by_cases hsq : maximalIdeal R ≤ maximalIdeal R ^ 2
   · exact is_domain_of_maximal_ideal_eq_bot R (maximal_eq_bot_of_le_square R hsq)
-  by_cases hMin2 : ∃ p ∈ minimalPrimes R, maximalIdeal R ≤ p
+  by_cases hBoundaryCard : ∃ p ∈ minimalPrimes R, maximalIdeal R ≤ p
   · exfalso
-    obtain ⟨p, hp, hpLe⟩ := hMin2
+    obtain ⟨p, hp, hMinLe7⟩ := hBoundaryCard
     have hpp : p.IsPrime := is_prime_of_mem_minimal_primes hp
-    have hpPow : p = maximalIdeal R := le_antisymm (IsLocalRing.le_maximalIdeal hpp.ne_top) hpLe
+    have hpPow : p = maximalIdeal R := le_antisymm (IsLocalRing.le_maximalIdeal hpp.ne_top) hMinLe7
     have hPrimeEqMaximal : ∀ q : Ideal R, q.IsPrime → q = maximalIdeal R := by
       intro q hq
       refine le_antisymm (IsLocalRing.le_maximalIdeal hq.ne_top) ?_
@@ -333,7 +333,7 @@ private theorem is_domain_induction_step (R : Type u) [CommRing R]
     have hRankBound : Module.finrank (ResidueField R) (CotangentSpace R) ≤ 0 := by exact_mod_cast h2
     omega
   · obtain ⟨x, hx, hx2, hxp⟩ :=
-      exists_parameter_avoiding_min_primes R hsq hMin2
+      exists_parameter_avoiding_min_primes R hsq hBoundaryCard
     have := is_local_ring_quotient_of_mem_maximal hx
     have hrq : IsRegularLocalRing (R ⧸ Ideal.span ({x} : Set R)) :=
       quotient_parameter_regular hx hx2
@@ -347,14 +347,14 @@ private theorem is_domain_induction_step (R : Type u) [CommRing R]
     have hdom := IH (R ⧸ Ideal.span ({x} : Set R)) hlt
     have hprime : (Ideal.span ({x} : Set R)).IsPrime :=
       (Ideal.Quotient.isDomain_iff_prime _).mp hdom
-    obtain ⟨p, hp, hpLe⟩ :=
+    obtain ⟨p, hp, hMinLe7⟩ :=
       Ideal.exists_minimalPrimes_le (bot_le : (⊥ : Ideal R) ≤ Ideal.span ({x} : Set R))
     have hpp : p.IsPrime := is_prime_of_mem_minimal_primes hp
     have hPrimeBot : p = ⊥ := by
       refine Submodule.eq_bot_of_le_smul_of_le_jacobson_bot (maximalIdeal R) p
         (IsNoetherian.noetherian p) ?_ (IsLocalRing.maximalIdeal_le_jacobson ⊥)
       intro y hy
-      obtain ⟨a, rfl⟩ := Ideal.mem_span_singleton.mp (hpLe hy)
+      obtain ⟨a, rfl⟩ := Ideal.mem_span_singleton.mp (hMinLe7 hy)
       have ha : a ∈ p := by
         rcases hpp.mem_or_mem hy with hh | hh
         · exact absurd hh (hxp p hp)

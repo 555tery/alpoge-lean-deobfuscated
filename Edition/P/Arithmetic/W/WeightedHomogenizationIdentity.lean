@@ -20,7 +20,8 @@ theorem weight_eq_sum_mul3 {ι : Type} (d : ι → ℕ) (b : ι →₀ ℕ) :
 end ArithmeticCore.UniformSelection.Approximation3
 
 open MvPolynomial in
-theorem ArithmeticCore.UniformSelection.Approximation3.weighted_homogenization : ArithmeticCore.UniformSelection.Approximation3.WeightedHomogenization2 := by
+theorem ArithmeticCore.UniformSelection.Approximation3.weighted_homogenization :
+    ArithmeticCore.UniformSelection.Approximation3.WeightedHomogenization2 := by
   intro R A ι κ _ _ f d N q y G z i₀ hq hG
   rw [eval₂_eq, Finset.mul_sum]
   simp only [eval₂_sum, eval₂_mul, eval₂_C, eval₂_pow, eval₂_X, eval₂_prod]

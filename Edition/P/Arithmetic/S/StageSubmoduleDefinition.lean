@@ -16,7 +16,8 @@ open AuxiliaryTheory.CoordinateModels (LatticeExpression dimensionGain)
 section
 variable {ι κ φ : Type} [Fintype ι] [Fintype κ] [Fintype φ] {n s k : ℕ}
 
-def stageSubmodule (p : ℕ) [Fact p.Prime] (n k : ℕ) (r : CoordinateFamily p κ (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => n))
+def stageSubmodule (p : ℕ) [Fact p.Prime] (n k : ℕ) (r : CoordinateFamily p κ (CoordPolynomial
+    (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => n))
     (τ : ι → ℝ) (γ : ℕ → ℝ)
     (U : ℕ → φ → CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => n) (j : ℕ) :
         Submodule (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => n) :=

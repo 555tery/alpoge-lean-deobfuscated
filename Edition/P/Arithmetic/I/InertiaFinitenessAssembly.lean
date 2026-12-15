@@ -68,12 +68,12 @@ theorem CoverStage.map_mem_of_monomials_mem3 {K σ A : Type} [Field K] [CommRing
   exact Z.smul_mem _ (h a ha)
 
 theorem final_assembly_holds : StageMembershipFromComponentBounds := by
-  intro h1f hGeneralEstimate hRhoSpec hYEstimate hPiEstimate hCopyEstimate ι κ φ _ _ _ n s k c1 c2 finiteness_branch_of_auxiliary_results slotLabels widthFactor hLocalBound z ρ u g τ γ x p _ N y' hA hρ hu _ hN _ hy
+  intro h1f hGeneralEstimate hRhoSpec hYEstimate hPiEstimate hCopyEstimate ι κ φ _ _ _ n s k c1 c2 finitenessBranch slotLabels widthFactor hLocalBound z ρ u g τ γ x p _ N y' hA hρ hu _ hN _ hy
   have hLocalLe := hLocalBound.le
   have hk : 1 ≤ k := by omega
   have hk' : (1 : ℝ) ≤ k := Nat.one_le_cast.2 hk
   have hθ := epsilon_pos2 (s := s) hk
-  have hThetaMulLower : 3 ≤ errorThreshold2 k s * N := hLocalBound.theta.trans (mul_le_mul_of_nonneg_left hN hθ.le)
+  have hThreeLeThetaMulN : 3 ≤ errorThreshold2 k s * N := hLocalBound.theta.trans (mul_le_mul_of_nonneg_left hN hθ.le)
   have hNPos : 0 < N := (mul_pos_iff_of_pos_left hθ).1 (by linarith)
   have hq : quadraticFactor k = k * k + k := by rw [quadraticFactor]; ring
   have hkLeSq : (k : ℝ) ≤ k * k := le_mul_of_one_le_left (by linarith) hk'
@@ -82,10 +82,10 @@ theorem final_assembly_holds : StageMembershipFromComponentBounds := by
     r = fun c => aeval (wittVariables p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p)) (ρ c) := ⟨_, rfl⟩
   obtain ⟨U, hU⟩ : ∃ U : ℕ → φ → CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => n,
     U = fun j f => wittFrobeniusSubstitution p _ _ (MvPolynomial.map (Int.castRingHom _) (u j f)) ^ g j f := ⟨_, rfl⟩
-  have hY := hYEstimate h1f ι κ φ n s k c1 c2 finiteness_branch_of_auxiliary_results slotLabels widthFactor hLocalLe z ρ u p N y' hρ hy
-  have hπ := hPiEstimate h1f ι κ φ n s k c1 c2 finiteness_branch_of_auxiliary_results slotLabels widthFactor hLocalLe z ρ u p N y' hu hy
-  have hcp := hCopyEstimate h1f ι κ φ n s k c1 c2 finiteness_branch_of_auxiliary_results slotLabels widthFactor hLocalLe z ρ u p N y' hy
-  have hEstimate := hGeneralEstimate ι κ φ n s k c1 c2 finiteness_branch_of_auxiliary_results slotLabels widthFactor hLocalLe g τ γ x p N hA hN
+  have hY := hYEstimate h1f ι κ φ n s k c1 c2 finitenessBranch slotLabels widthFactor hLocalLe z ρ u p N y' hρ hy
+  have hπ := hPiEstimate h1f ι κ φ n s k c1 c2 finitenessBranch slotLabels widthFactor hLocalLe z ρ u p N y' hu hy
+  have hcp := hCopyEstimate h1f ι κ φ n s k c1 c2 finitenessBranch slotLabels widthFactor hLocalLe z ρ u p N y' hy
+  have hEstimate := hGeneralEstimate ι κ φ n s k c1 c2 finitenessBranch slotLabels widthFactor hLocalLe g τ γ x p N hA hN
   rw [← hr] at hRhoSecond hY ⊢
   rw [← hU]
   have hm : ∀ j, (hInCone k s (j + 1) N : ℝ) ≤ growthScale k s (j + 1) * N := fun j =>

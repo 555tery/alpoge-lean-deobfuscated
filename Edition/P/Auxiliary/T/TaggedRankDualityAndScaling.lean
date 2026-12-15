@@ -21,7 +21,8 @@ theorem dual_dual_rank_apply (r : TaggedMatrixRank C R) {ι κ : Type} [Fintype 
   rw [OrderedMatrixRank.dual_rank_apply, OrderedMatrixRank.dual_rank_apply, Matrix.transpose_transpose]
   congr 1 <;> funext _ <;> exact tag_neg_neg _
 
-theorem dual_column_dominated_of_row {r : TaggedMatrixRank C R} {τ t₀ : R} (h : r.RowDominatedBy τ t₀) : r.reflect2.ColumnDominatedBy τ t₀ := by
+theorem dual_column_dominated_of_row {r : TaggedMatrixRank C R} {τ t₀ : R} (h : r.RowDominatedBy τ t₀) :
+    r.reflect2.ColumnDominatedBy τ t₀ := by
   intro ι κ _ _ b a m c
   rw [OrderedMatrixRank.dual_rank_apply, OrderedMatrixRank.dual_rank_apply]
   convert h (Tag.neg2 ∘ a) (Tag.neg2 ∘ b) m.transpose (-c) using 2 <;> funext o <;> cases o <;> rfl
@@ -32,10 +33,12 @@ theorem scale_up (e : Compatibility A) (c t : ℝ) : (e.up c).scale_transfer_pro
   simp only [Compatibility.up, Compatibility.scale_transfer_props, mul_add]
   rfl
 
-theorem scale_scale (e : Compatibility A) (s t : ℝ) : (e.scale_transfer_props s).scale_transfer_props t = e.scale_transfer_props (t * s) := by
+theorem scale_scale (e : Compatibility A) (s t : ℝ) : (e.scale_transfer_props s).scale_transfer_props t =
+    e.scale_transfer_props (t * s) := by
   simp only [Compatibility.scale_transfer_props, smul_smul, mul_assoc]
 
-theorem scale_mul (e : Compatibility A) (f : Compatibility B) (t : ℝ) : (e.mul f).scale_transfer_props t = (e.scale_transfer_props t).mul (f.scale_transfer_props t) := by
+theorem scale_mul (e : Compatibility A) (f : Compatibility B) (t : ℝ) : (e.mul f).scale_transfer_props t =
+    (e.scale_transfer_props t).mul (f.scale_transfer_props t) := by
   simp only [Compatibility.scale_transfer_props, Compatibility.mul, mul_add]
   congr 1 <;> funext l <;> cases l <;> rfl
 

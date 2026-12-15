@@ -120,7 +120,7 @@ theorem alg_of_size_mul_prod_inv_pow {a : ℕ} {G : ℕ → ℕ} (hG : ShiftChai
   classical
   let E₀ : IndependentParameterField := ⟨P.K, Fin P.n, P.x ∘ T, hT.1.1⟩
   have hτ : ∀ c, AlgOfSize2 (G g) (P.x ∘ T) (P.x (T c)) := fun c =>
-    ((hG.arithmetic E₀) g x x hx hx).2.2.2.2.1 c
+    ((hG.independence3 E₀) g x x hx hx).2.2.2.2.1 c
   let w : Option (Fin P.n) → P.K := fun o => o.elim x (P.x ∘ T)
   have hw : ∀ l, AlgOfSize2 (G g) (P.x ∘ T) (w l) := by
     rintro (_ | c)
@@ -134,7 +134,7 @@ theorem alg_of_size_mul_prod_inv_pow {a : ℕ} {G : ℕ → ℕ} (hG : ShiftChai
     rw [Finset.card_univ, Fintype.card_fin]
     calc P.n * e ≤ (a + g + 2) * (a + g + 2) := Nat.mul_le_mul (by omega) (by omega)
       _ ≤ (a + g + 2) ^ 4 := by rw [← sq]; exact Nat.pow_le_pow_right (by omega) (by norm_num)
-      _ ≤ G g := hG.tagCoordMap g
+      _ ≤ G g := hG.pow_four_le g
   have h1 : 1 ≤ G g := le_trans (by omega) (hG.val_add_le g)
   have hq : (∏ c, P.x (T c)) ^ e ≠ 0 :=
     pow_ne_zero _ (Finset.prod_ne_zero_iff.2 fun c _ => P.x_ne _)
@@ -155,7 +155,7 @@ theorem pole_clearing_step : EffectiveTranscendence.PoleClearingStep := by
   obtain ⟨hBControl, hDT, he, ht, hb, ⟨i₀, hi₀⟩, hDivEq2⟩ := hL
   have hG := hS.1
   let E₀ : IndependentParameterField := ⟨P.K, Fin P.n, P.x ∘ T, hT.1.1⟩
-  have am := hG.arithmetic E₀
+  have am := hG.independence3 E₀
   have hg1 : g ≤ G g := hG.le_growth_iterate 1 g
   have hg2 : G g ≤ G (G g) := hG.le_growth_iterate 1 (G g)
   have hτ : ∀ c, AlgOfSize2 (G g) (P.x ∘ T) (P.x (T c)) := fun c =>

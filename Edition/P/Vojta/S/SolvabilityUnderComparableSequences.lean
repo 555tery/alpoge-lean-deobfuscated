@@ -10,7 +10,8 @@ namespace ArithmeticCore.Vojta
 namespace ComplexShadow
 open MvPolynomial V.SchemeSetting2 SearchHeights2
 
-theorem solvable_of_mutuallyComparable (E : List SearchProcedure2) (x x' : ℕ → ℂ) (h : MutuallyComparable x x') (hs : HasAuxiliarySolution E x) : HasAuxiliarySolution E x' := by
+theorem solvable_of_mutuallyComparable (E : List SearchProcedure2) (x x' : ℕ → ℂ) (h : MutuallyComparable x x')
+    (hs : HasAuxiliarySolution E x) : HasAuxiliarySolution E x' := by
   obtain ⟨y, hy⟩ := hs
   let f : MvPolynomial ℕ ℤ →+* ℂ := (aeval (R := ℤ) x).toRingHom
   let f' : MvPolynomial ℕ ℤ →+* ℂ := (aeval (R := ℤ) x').toRingHom
@@ -36,7 +37,8 @@ theorem solvable_of_mutuallyComparable (E : List SearchProcedure2) (x x' : ℕ �
   obtain ⟨y', hy', -⟩ := transfer ι₁ ι₂ a E y (by simpa only [e₁, mix_rows_eq_interleave2] using hy)
   exact ⟨y', by simpa only [e₂, mix_rows_eq_interleave2] using hy'⟩
 
-theorem exists_algebraic_solution (E : List SearchProcedure2) (x : ℕ → ℂ) (hs : HasAuxiliarySolution E x) : ∃ y, (∀ c ∈ E, c.val (interleave6 x y) = 0) ∧
+theorem exists_algebraic_solution (E : List SearchProcedure2) (x : ℕ → ℂ) (hs : HasAuxiliarySolution E x) : ∃ y,
+    (∀ c ∈ E, c.val (interleave6 x y) = 0) ∧
     ∀ i, IsAlgebraic (IntermediateField.adjoin ℚ (Set.range x)) (y i) := by
   obtain ⟨y, hy⟩ := hs
   let a : ℕ → IntermediateField.adjoin ℚ (Set.range x) := fun j =>
@@ -69,7 +71,8 @@ theorem eval_as_polynomial_in_first_variable {S : Type} [CommRing S] (t : S) (x 
 def adjoinGenerator2 (x : ℕ → ℂ) (j : ℕ) : IntermediateField.adjoin ℚ (Set.range x) :=
   ⟨x j, IntermediateField.subset_adjoin ℚ _ ⟨j, rfl⟩⟩
 
-theorem coe_aeval_adjoinPoint (x : ℕ → ℂ) (r : MvPolynomial ℕ ℤ) : ((aeval (adjoinGenerator2 x) r : IntermediateField.adjoin ℚ (Set.range x)) : ℂ) = aeval x r := by
+theorem coe_aeval_adjoinPoint (x : ℕ → ℂ) (r : MvPolynomial ℕ ℤ) : ((aeval (adjoinGenerator2 x) r :
+    IntermediateField.adjoin ℚ (Set.range x)) : ℂ) = aeval x r := by
   induction r using MvPolynomial.induction_on with
   | C a => simp
   | add p q hp hq => simp only [map_add, IntermediateField.coe_add, hp, hq]

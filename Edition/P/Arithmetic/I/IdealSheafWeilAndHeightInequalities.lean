@@ -10,8 +10,8 @@ public import P.Vojta.P.ProjectiveModelsAndGeneralType
 @[expose] public section
 
 namespace ArithmeticCore.Complete2.IdealSheafHeightBounds
-def heightThreshold5 : ℕ → ℕ := V.Vojta.jump2^[3] V.HeightBounds3.strongAckermannBound
-def weakAckermannBound : ℕ → ℕ := V.Vojta.jump2^[3] V.HeightBounds3.weakAckermannBound
+def heightThreshold5 : ℕ → ℕ := V.Vojta.jump2^[3] V.Main7.strongAckermannBound
+def weakAckermannBound : ℕ → ℕ := V.Vojta.jump2^[3] V.Main7.weakAckermannBound
 end ArithmeticCore.Complete2.IdealSheafHeightBounds
 
 noncomputable section
@@ -45,32 +45,32 @@ end Defs
 def SharpIdealPairInequality : Prop :=
   ∀ (k : Type) [Field k] [NumberField k] (V : Variety2 k) (K A : V.Divisor2) (p : ℕ) (Y W : Fin p → V.X.IdealSheafData)
     (c : Fin p → ℚ≥0), K.IsCanonical2 → A.IsBig2 → (∀ i, IsLogCanonicalWithIdeal (Y i) (c i) (W i)) → ∀ (r : ℕ) (ε : ℝ), 0 < ε →
-  ∃ Z : Closeds V.X, Z ≠ ⊤ ∧ ∀ (lK2 lA2 : V.LocalHeight2) (hYAux2 hLocW : Fin p → V.LocalHeight2), K.IsWeilFunction2 lK2 →
-    A.IsWeilFunction2 lA2 → (∀ i, IsWeilFunction2 (Y i) (hYAux2 i)) → (∀ i, IsWeilFunction2 (W i) (hLocW i)) →
+  ∃ Z : Closeds V.X, Z ≠ ⊤ ∧ ∀ (lK2 hLocPair8 : V.LocalHeight2) (hYAux2 hLocW : Fin p → V.LocalHeight2), K.IsWeilFunction2 lK2 →
+    A.IsWeilFunction2 hLocPair8 → (∀ i, IsWeilFunction2 (Y i) (hYAux2 i)) → (∀ i, IsWeilFunction2 (W i) (hLocW i)) →
   ∃ C : ℝ, ∀ (F : Type) [Field F] [NumberField F] [Algebra k F], finrank k F ≤ r → ∀ P : V.RationalPoint2 F, P.pt ∉ Z →
     ∀ (T : Finset (IndexSet F)) (j : T → Fin p),
       lK2.height2 P + (∑ w : T, ((c (j w) : ℝ) * hYAux2 (j w) F P w - hLocW (j w) F P w - w.1.logNorm2)) / finrank k F ≤
-        relLogDiscriminant k F + ε * lA2.height2 P + C
+        relLogDiscriminant k F + ε * hLocPair8.height2 P + C
 
 def UniformIdealPairInequality : Prop :=
   ∀ (k : Type) [Field k] [NumberField k] (V : Variety2 k) (K A : V.Divisor2) (p : ℕ) (Y W : Fin p → V.X.IdealSheafData)
     (c : Fin p → ℚ≥0), K.IsCanonical2 → A.IsBig2 → (∀ i, IsLogCanonicalWithIdeal (Y i) (c i) (W i)) → ∀ ε : ℝ, 0 < ε →
-  ∃ Z : Closeds V.X, Z ≠ ⊤ ∧ ∀ (lK2 lA2 : V.LocalHeight2) (hYAux2 hLocW : Fin p → V.LocalHeight2), K.IsWeilFunction2 lK2 →
-    A.IsWeilFunction2 lA2 → (∀ i, IsWeilFunction2 (Y i) (hYAux2 i)) → (∀ i, IsWeilFunction2 (W i) (hLocW i)) → ∀ r : ℕ,
+  ∃ Z : Closeds V.X, Z ≠ ⊤ ∧ ∀ (lK2 hLocPair8 : V.LocalHeight2) (hYAux2 hLocW : Fin p → V.LocalHeight2), K.IsWeilFunction2 lK2 →
+    A.IsWeilFunction2 hLocPair8 → (∀ i, IsWeilFunction2 (Y i) (hYAux2 i)) → (∀ i, IsWeilFunction2 (W i) (hLocW i)) → ∀ r : ℕ,
   ∃ C : ℝ, ∀ (F : Type) [Field F] [NumberField F] [Algebra k F], finrank k F ≤ r → ∀ P : V.RationalPoint2 F, P.pt ∉ Z →
     ∀ (T : Finset (IndexSet F)) (j : T → Fin p),
       lK2.height2 P + (∑ w : T, ((c (j w) : ℝ) * hYAux2 (j w) F P w - hLocW (j w) F P w - w.1.logNorm2)) / finrank k F ≤
-        ε * lA2.height2 P + C * (1 + Real.log |(discr F : ℝ)|)
+        ε * hLocPair8.height2 P + C * (1 + Real.log |(discr F : ℝ)|)
 
 def SharpIdealInequality : Prop :=
   ∀ (k : Type) [Field k] [NumberField k] (V : Variety2 k) (K A : V.Divisor2) (p : ℕ) (Y : Fin p → V.X.IdealSheafData)
     (c : Fin p → ℚ≥0), K.IsCanonical2 → A.IsBig2 → (∀ i, IsLogCanonical (Y i) (c i)) → ∀ (r : ℕ) (ε : ℝ), 0 < ε →
-  ∃ Z : Closeds V.X, Z ≠ ⊤ ∧ ∀ (lK2 lA2 : V.LocalHeight2) (hYAux2 : Fin p → V.LocalHeight2),
-    K.IsWeilFunction2 lK2 → A.IsWeilFunction2 lA2 → (∀ i, IsWeilFunction2 (Y i) (hYAux2 i)) →
+  ∃ Z : Closeds V.X, Z ≠ ⊤ ∧ ∀ (lK2 hLocPair8 : V.LocalHeight2) (hYAux2 : Fin p → V.LocalHeight2),
+    K.IsWeilFunction2 lK2 → A.IsWeilFunction2 hLocPair8 → (∀ i, IsWeilFunction2 (Y i) (hYAux2 i)) →
   ∃ C : ℝ, ∀ (F : Type) [Field F] [NumberField F] [Algebra k F], finrank k F ≤ r → ∀ P : V.RationalPoint2 F, P.pt ∉ Z →
     ∀ (T : Finset (IndexSet F)) (j : T → Fin p),
       lK2.height2 P + (∑ w : T, ((c (j w) : ℝ) * hYAux2 (j w) F P w - w.1.logNorm2)) / finrank k F ≤
-        relLogDiscriminant k F + ε * lA2.height2 P + C
+        relLogDiscriminant k F + ε * hLocPair8.height2 P + C
 
 def AtlasHeightInequality (e : ℕ → ℕ → ℕ) (err : ℕ → ℕ → ℝ → ℝ) : Prop :=
   ∀ (g : ℕ) (k : Type) [Field k] [NumberField k] (V : Variety2 k) (q s : ℕ) (𝒜 : V.Atlas2 q s) (K A : V.Divisor2)

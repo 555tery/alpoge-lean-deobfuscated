@@ -35,12 +35,14 @@ theorem integrable_pos_part_sub (s : ℝ) : Integrable (cut2 s) := by
   rw [signedStep_eq_indicator_sub3]; exact (integrable_indicator_Ioc2 _ _).sub (integrable_indicator_Ioc2 _ _)
 
 theorem integral_signedStep3 (s : ℝ) : ∫ a, cut2 s a = s := by
-  rw [signedStep_eq_indicator_sub3, integral_sub (integrable_indicator_Ioc2 _ _) (integrable_indicator_Ioc2 _ _), integral_indicator_Ioc2, integral_indicator_Ioc2, sub_zero, zero_sub,
+  rw [signedStep_eq_indicator_sub3, integral_sub (integrable_indicator_Ioc2 _ _) (integrable_indicator_Ioc2 _ _),
+      integral_indicator_Ioc2, integral_indicator_Ioc2, sub_zero, zero_sub,
     max_zero_sub_max_neg_zero_eq_self]
 
 private theorem integral_abs_signedStep3 (s : ℝ) : ∫ a, |cut2 s a| = |s| := by
   simp only [abs_signedStep3]
-  rw [integral_add (integrable_indicator_Ioc2 _ _) (integrable_indicator_Ioc2 _ _), integral_indicator_Ioc2, integral_indicator_Ioc2, sub_zero, zero_sub,
+  rw [integral_add (integrable_indicator_Ioc2 _ _) (integrable_indicator_Ioc2 _ _), integral_indicator_Ioc2,
+      integral_indicator_Ioc2, sub_zero, zero_sub,
     max_zero_add_max_neg_zero_eq_abs_self]
 
 section Weighted

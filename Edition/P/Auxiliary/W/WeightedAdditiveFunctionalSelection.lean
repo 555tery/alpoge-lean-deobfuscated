@@ -30,7 +30,8 @@ theorem exists_weighted_additive_of_shifts (hw : ∀ ℓ, 0 < w ℓ) (q : L → 
     (hB : ∀ x ∈ B, x.2 ≤ ∑ ℓ, w ℓ * q ℓ x.1) :
     ∃ Δ : L → M →+ ℝ, (∀ ℓ a b c, IsTranslationBound (q ℓ) a b c → Δ ℓ a ≤ Δ ℓ b + c) ∧ ∀ x ∈ B, x.2 ≤ ∑ ℓ, w ℓ * Δ ℓ x.1 := by
   classical
-  choose p hp hrel hNegOne2 using fun ℓ => exists_subadditive_group_majorant (hsub ℓ) (hDouble2 ℓ) (affine_height_le_projection_add_const ℓ)
+  choose p hp hrel hNegOne2 using fun ℓ => exists_subadditive_group_majorant (hsub ℓ) (hDouble2 ℓ)
+      (affine_height_le_projection_add_const ℓ)
   have hp0 : ∀ ℓ, p ℓ 0 = 0 := fun ℓ =>
     le_antisymm (by simpa using hrel ℓ 0 0 0 (IsTranslationBound.refl2 _ _)) (hp ℓ).zero_nonneg
   obtain ⟨f, hf, hc⟩ := exists_additive_minorant_with_bounds (A := L → GrothendieckAddGroup M) (p := fun ξ => ∑ ℓ, w ℓ * p ℓ (ξ ℓ))

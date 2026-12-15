@@ -49,9 +49,9 @@ def ConditionalClassCountFamily : Prop :=
   ∀ K C : ℕ → ℕ, ReciprocalNaturalInequalities K → CoprimeRadicalCountFamily C →
     ClassCountErrorFamily (explicitCountingErrorBound (largeHeightCountConstant K C) (augmentedCountingBound (largeHeightCountConstant K C)))
 
-def ConditionalClassCountPowerSaving : Prop := AbcConjecture → CoprimeRadicalCountBound → ClassCountPowerSaving
+def ConditionalClassCountPowerSaving : Prop := ExplicitEstimateStatements → CoprimeRadicalCountBound → ClassCountPowerSaving
 
-def ConditionalClassCountAsymptotic : Prop := AbcConjecture → CoprimeRadicalCountBound → ClassCountAsymptotic
+def ConditionalClassCountAsymptotic : Prop := ExplicitEstimateStatements → CoprimeRadicalCountBound → ClassCountAsymptotic
 
 def CountingErrorBoundComputability : Prop :=
   ∀ K C : ℕ → ℕ, Computable K → Computable C →

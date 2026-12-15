@@ -19,12 +19,14 @@ namespace BlockSubquotient
 open SubmoduleModel SubmoduleModel.Sub FiniteRankModel MetricCone
 variable {R : Type} [CommRing R] {M : FiniteRankModel.{u} R} {ι κ : Type} [Fintype ι] [Fintype κ] (C : M.DescendingFlag)
 
-def blockOfSubmodules (Y : Fin C.n → M.Sub ι) : C.inducedMap.Sub ι := StrictMeasuredSystem.upper_companion C.product_succ_le_product_castSucc (rel_ne_top _ _) (matrixBlock Y)
+def blockOfSubmodules (Y : Fin C.n → M.Sub ι) : C.inducedMap.Sub ι :=
+    StrictMeasuredSystem.upper_companion C.product_succ_le_product_castSucc (rel_ne_top _ _) (matrixBlock Y)
 
 theorem lift_blockOfSubmodules {Y : Fin C.n → M.Sub ι} (hb : ∀ j, (C.c j.succ).pow ι ≤ Y j)
     (ha : ∀ j, Y j ≤ (C.c j.castSucc).pow ι) : lift C (blockOfSubmodules C Y) = matrixBlock Y :=
   (StrictMeasuredSystem.lift_project _).trans (by
-    rw [stack_power_eq_matrix_block, stack_power_eq_matrix_block, inf_eq_left.2 (matrix_block_mono ha), sup_eq_left.2 (matrix_block_mono hb)])
+    rw [stack_power_eq_matrix_block, stack_power_eq_matrix_block, inf_eq_left.2 (matrix_block_mono ha),
+        sup_eq_left.2 (matrix_block_mono hb)])
 
 theorem lift_map3 (t : Matrix κ ι R) (X : C.inducedMap.Sub ι) : lift C (X.map t) =
     (lift C X).map (kroneckerIdentity _ t) ⊔ matrixBlock fun j : Fin C.n => (C.c j.succ).pow κ :=
@@ -38,7 +40,8 @@ abbrev componentInterval (j : Fin C.n) : FiniteRankModel.{u} R := M.interval _ _
 
 def assemble3 (S : ∀ j, (componentInterval C j).Sub ι) : C.inducedMap.Sub ι := blockOfSubmodules C fun j => four_point_height_bound (S j)
 
-theorem lift_assemble (S : ∀ j, (componentInterval C j).Sub ι) : lift C (assemble3 C S) = matrixBlock fun j => four_point_height_bound (S j) :=
+theorem lift_assemble (S : ∀ j, (componentInterval C j).Sub ι) : lift C (assemble3 C S) = matrixBlock fun j =>
+    four_point_height_bound (S j) :=
   lift_blockOfSubmodules C (fun j => lower_pow_le_interval_lift (S j)) fun j => interval_lift_le_upper_pow (S j)
 
 theorem assemble_inf (S T : ∀ j, (componentInterval C j).Sub ι) : assemble3 C (S ⊓ T) = assemble3 C S ⊓ assemble3 C T :=
@@ -96,9 +99,11 @@ theorem dim_stack_eq_sum {J : Type} [Fintype J] {P : J → FiniteRankModel.{u} R
   refine (ENNReal.toReal_sum fun j _ => rel_ne_top _ _).trans (Finset.sum_congr rfl fun j _ => ?_)
   exact congrArg (fun B => ((P j).rel (piComponent A j) B).toReal) (congrFun bot j)
 
-theorem exists_chain_product_iso : ∃ φ : (FiniteRankModel.stack fun j => M.interval _ _ (combined_span_mono C j)).toSubmoduleModel.Hom C.inducedMap.toSubmoduleModel, PreservesDim φ ∧
+theorem exists_chain_product_iso : ∃ φ : (FiniteRankModel.stack fun j =>
+    M.interval _ _ (combined_span_mono C j)).toSubmoduleModel.Hom C.inducedMap.toSubmoduleModel, PreservesDim φ ∧
     ∀ ι [Fintype ι] (S : M.Sub ι), φ.app ι (piSub fun j => intervalMap (combined_span_mono C j) ι S) = C.gradedMap ι S := by
-  obtain ⟨φ, hφ⟩ := exists_hom_of_stack_operations (P := fun j => (componentInterval C j).toSubmoduleModel) (N := C.inducedMap.toSubmoduleModel) (fun ι _ => assemble3 C)
+  obtain ⟨φ, hφ⟩ := exists_hom_of_stack_operations (P := fun j => (componentInterval C j).toSubmoduleModel) (N :=
+      C.inducedMap.toSubmoduleModel) (fun ι _ => assemble3 C)
     (fun _ _ => assemble_inf C) (fun _ _ => assemble_sup C) (fun _ _ => assemble_top C) (fun _ _ => assemble_bot C)
     (fun _ _ _ _ => assemble_map C) fun _ _ _ _ => assemble_comap C
   refine ⟨φ, fun ι _ A => ?_, fun ι _ S => (hφ ι _).trans (assemble_intervalMap C S)⟩

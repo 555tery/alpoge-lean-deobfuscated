@@ -50,23 +50,23 @@ theorem scaled_sum_lift_reduction : heightReductionStatement := by
   obtain ⟨-, -, -, -, -, -, -, hComponent, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -,
     mod_approx_mono2, -, -, -, exists_renaming_of_common_target⟩ := ArithmeticCore.E.witt_coordinate_laws
   set z₂ : 𝒜 ⊕ 𝒜 → ℝ := Sum.elim z₁ fun α => z α - Real.log u with hz₂
-  have hU : (100 : ℝ) ≤ L.U := by exact_mod_cast hL.hundred_le_scale.1
+  have hU : (100 : ℝ) ≤ L.U := by exact_mod_cast hL.sizes2.1
   have hHundredLeUPow : (100 : ℝ) ≤ (L.U : ℝ) ^ 20 :=
     hU.trans (le_self_pow₀ (by linarith) (by norm_num))
   have hcard : (Fintype.card (𝒜 ⊕ 𝒜) : ℝ) ≤ L.N := by exact_mod_cast hValid.card
-  have hExpNegLe : Real.exp (-L.x) ≤ Real.exp (n * L.S.linearTerm - L.x) :=
-    Real.exp_le_exp.2 (by nlinarith [hL.hProb2.2.2.2.1, (Nat.cast_nonneg n : (0 : ℝ) ≤ n)])
-  have hLBound := hL.hProb2.2.2.1
+  have hExpNegLe : Real.exp (-L.x) ≤ Real.exp (n * L.S.logP2 - L.x) :=
+    Real.exp_le_exp.2 (by nlinarith [hL.piBound2.2.2.2.1, (Nat.cast_nonneg n : (0 : ℝ) ≤ n)])
+  have hLBound := hL.piBound2.2.2.1
   have hCardSumEq : (Fintype.card (𝒜 ⊕ 𝒜) : ℝ) = 2 * Fintype.card 𝒜 := by
     rw [Fintype.card_sum]; push_cast; ring
   have hNNonneg : (0 : ℝ) ≤ L.N := le_trans (Nat.cast_nonneg _) hcard
-  have he0 := (Real.exp_pos (n * L.S.linearTerm - L.x)).le
+  have he0 := (Real.exp_pos (n * L.S.logP2 - L.x)).le
   have hCardExpNegLePi : 20 * (Fintype.card 𝒜 : ℝ) * Real.exp (-L.x) ≤ L.π := by
     have h1 : 20 * (Fintype.card 𝒜 : ℝ) ≤ (L.U : ℝ) ^ 20 * L.N := by nlinarith
-    calc _ ≤ (L.U : ℝ) ^ 20 * L.N * Real.exp (n * L.S.linearTerm - L.x) :=
+    calc _ ≤ (L.U : ℝ) ^ 20 * L.N * Real.exp (n * L.S.logP2 - L.x) :=
           mul_le_mul h1 hExpNegLe (Real.exp_pos _).le (by positivity)
       _ ≤ L.π := hLBound
-  have hSumCardExpLePi : 2 * (Fintype.card (𝒜 ⊕ 𝒜) : ℝ) * Real.exp (n * L.S.linearTerm - L.x) ≤ L.π := by
+  have hSumCardExpLePi : 2 * (Fintype.card (𝒜 ⊕ 𝒜) : ℝ) * Real.exp (n * L.S.logP2 - L.x) ≤ L.π := by
     refine le_trans ?_ hLBound
     exact mul_le_mul_of_nonneg_right (by nlinarith) he0
   have hJNonneg : 0 ≤ L.J := by
@@ -97,7 +97,7 @@ theorem scaled_sum_lift_reduction : heightReductionStatement := by
     rw [one_smul, one_mul]
     refine (hSlopeInput L.S).mono hLiftSpec le_rfl fun P hP hq => ?_
     exact (hSlopeStep L.S P V _ a y _ _ hP hq).controlled_approx_of_same_point y _ _ (by rw [dist_self, zero_add])
-      (by linarith [hL.hProb2.1])
+      (by linarith [hL.piBound2.1])
   have hD : A.D y ≤ (1 : ℝ≥0) * (D + ((c + 1 : ℕ) : ℝ) * L.h) := by
     rw [NNReal.coe_one, one_mul]
     push_cast

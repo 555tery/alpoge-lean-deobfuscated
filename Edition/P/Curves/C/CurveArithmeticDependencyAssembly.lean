@@ -76,13 +76,13 @@ def GenericFiberOfAuxiliaryBounds : Prop := IntegralClosureOverlap → GluedMode
 def ModelTensorDataOfTensorDomain : Prop := MainInputs → ModelGeometricallyIntegral
 def ModelAssemblyOfSmoothCharts : Prop := FieldArithmeticInputs → SeparatingDifferentialBasis → IntegralClosureChartProperties → AffineDedekindModelSmoothness → ModelPropernessAndSmoothness → ModelGeometricallyIntegral → SmoothCurveOfIntegralClosureModel
 def LaurentFramesOfBirational : Prop := Birational2 → FiniteModelRepresentatives
-def CurveFieldPropertiesOfSections : Prop := GenusAndRegularFormsDimension → CurveValuationProperties → AlgebraicFunctionsAreConstant → PointsEquivPlaces → CMFieldProperties2
+def CurveFieldPropertiesOfSections : Prop := GenusAndRegularFormsDimension → CurveValuationProperties → AlgebraicFunctionsAreConstant → PointsEquivPlaces → CurveFunctionFieldComparison
 def CurveModelsOfIndependentSections : Prop := FieldProperties → RationalPlacesAndLaurentEmbeddings → RegularFunctionsAndAffineCenters → CurveValuationProperties → PointsEquivPlaces → LocalExpansionsExist
 def ReductionOfHeightAndModelInputs : Prop := ExistsPresentation → SmoothCurveOfIntegralClosureModel → CurveFromFunctionField
-def GenusComparisonOfModelInputs : Prop := GenusAndRegularFormsDimension → SubalgebrasOfAffinePairCover → Birational2 → ExistsPresentation → SmoothCurveOfIntegralClosureModel → CMFieldProperties2 → GenusComparison
+def GenusComparisonOfModelInputs : Prop := GenusAndRegularFormsDimension → SubalgebrasOfAffinePairCover → Birational2 → ExistsPresentation → SmoothCurveOfIntegralClosureModel → CurveFunctionFieldComparison → GenusComparison
 def GenusInputsOfGeometricData : Prop := GoodReductionCriterion2 → SmoothClosuresOfGoodReduction → ExistsEtaleAtlas → GenericFiberOpenAndFunctionField → SmoothModelRelativeDimensionOne → Birational2 → ExistsPresentation →
-  ModelPropernessAndSmoothness → GluedModelGenericFiber → SmoothCurveOfIntegralClosureModel → CMFieldProperties2 → GoodReductionCharacterization
-def FinalCurveInputsOfGenusAndReduction : Prop := GenusAndRegularFormsDimension → AlgEquivInvariance → CMFieldProperties2 → LocalExpansionsExist → CurveFromFunctionField → GoodReductionCharacterization → FinitePlaceValuationMembership →
+  ModelPropernessAndSmoothness → GluedModelGenericFiber → SmoothCurveOfIntegralClosureModel → CurveFunctionFieldComparison → GoodReductionCharacterization
+def FinalCurveInputsOfGenusAndReduction : Prop := GenusAndRegularFormsDimension → AlgEquivInvariance → CurveFunctionFieldComparison → LocalExpansionsExist → CurveFromFunctionField → GoodReductionCharacterization → FinitePlaceValuationMembership →
   HeightStatementEquivalence
 
 structure AuxiliaryParameterEstimates : Prop where
@@ -175,7 +175,7 @@ structure AuxiliaryParameterEstimates : Prop where
   conclusion6 : FinalCurveInputsOfGenusAndReduction
 
 structure ExplicitBoundsAndTwoVarietyInputs : Prop where
-  cmFieldPropertiesProof : CMFieldProperties2
+  curveFieldComparison : CurveFunctionFieldComparison
   curve_model_input : LocalExpansionsExist
   genus_input : GoodReductionCharacterization
   reduction_input : CurveFromFunctionField
@@ -186,11 +186,11 @@ structure ExplicitBoundsAndTwoVarietyInputs : Prop where
   classes_input : GenusAndRegularFormsDimension
   familyData : FunctionFieldBaseChangeProperties
   lift10 : GenusPreservedByBaseChange
-  compositum : CommonExtension
+  commonExt : CommonExtension
   descend3 : ValuationExtensionExists
   transport : AlgEquivInvariance
   standard : IntegralClosureChartProperties
-  exists_valuationSubring_comap : Estimates8
+  jetLift : Estimates8
   orderValuationSubring : FinitePlaceValuationMembership
 
 theorem AuxiliaryParameterEstimates.top (s : AuxiliaryParameterEstimates) (e : FieldArithmeticInputs) : ExplicitBoundsAndTwoVarietyInputs :=

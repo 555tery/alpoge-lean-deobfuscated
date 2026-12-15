@@ -15,7 +15,7 @@ noncomputable section
 namespace ArithmeticCore.PrimeBounds
 open AuxiliaryTheory AuxiliaryTheory.FiniteRankModel AuxiliaryTheory.SubmoduleModel
 open AuxiliaryTheory.CoordinateModels (LatticeExpression)
-open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (PrimeFieldClosure2 logT ratIndicator respectsWeights IntervalDimensionModel GradedWittRepresentation GeometricPoint2 Orthogonal2 evaluate2 coordLevel four_point_height_bound)
+open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (PrimeFieldClosure2 logT ratIndicator respectsWeights IntervalDimensionModel GradedWittRepresentation GeometricPoint2 Orthogonal2 evaluate2 coordLevel coordinatesOverSlots)
 open AuxiliaryTheory.CoordinateModels.WittPolynomials (WittMultiIndex CoordIndex CoordPolynomial integerWittPoint dualIndexWeight WittDualityData weightBelow translatedWeightAbove indicatorWeight2)
 
 section Blocks
@@ -86,7 +86,7 @@ def kernel (h : ℕ) : Z.N.Sub Unit :=
   Sub.comapEnd ((Finset.univ : Finset (CoordIndex dep)).toList.map fun β => Z.ν β ^ (p ^ β.1.2 * h)).prod ⊥
 structure Reduction2 (h : ℕ) where
   π : WittMultiIndex dep →₀ Z.N.toSubmoduleModel.endomorphismAlgebra
-  degree : ∀ a t, π a * Z.G.π t ≠ 0 → ∀ l, dualIndexWeight p (indicatorWeight2 {l}) a = ∑ β ∈ four_point_height_bound dep {l}, scaledCoord2 p t β
+  degree : ∀ a t, π a * Z.G.π t ≠ 0 → ∀ l, dualIndexWeight p (indicatorWeight2 {l}) a = ∑ β ∈ coordinatesOverSlots dep {l}, scaledCoord2 p t β
   linear : ∀ β a, dualIndexWeight p 1 a ≤ h →
     π a * Z.ϱ (MvPolynomial.X β) = if a β = 0 then 0 else π (a - Finsupp.single β 1)
   short : ∀ (H : Set (CoordIndex dep → ℕ)) (S : Z.N.Sub Unit), (∀ t ∈ H, ∀ β, scaledCoord2 p t β ≤ h) → S ≤ Z.G.sub2 H →
@@ -103,11 +103,11 @@ structure PointedWittLift (X : GeometricPoint2 p Ω (coordLevel dep) κ) (P : Or
     (G.sub2 {t}).mapEnd (Polynomial.aeval (ν β ^ p ^ β.1.2) f) ≤ L.lift (X.Y (Pi.single β (p ^ β.1.2)) (Pi.single β 1) 0 c)
 
 def initialNodeLabel (X : GeometricPoint2 p Ω (coordLevel dep) κ) (P : Orthogonal2) : Constraint ι (ι → ℤ) → Ω.Sub Unit
-  | .t z T θ => X.M P ⊓ X.Y (fun β => z β.1.1) (ratIndicator (four_point_height_bound dep T)) 0 ((four_point_height_bound dep T).card * P.A - θ * P.N) ⊔ X.CoordPolynomial P
+  | .t z T θ => X.M P ⊓ X.Y (fun β => z β.1.1) (ratIndicator (coordinatesOverSlots dep T)) 0 ((coordinatesOverSlots dep T).card * P.A - θ * P.N) ⊔ X.CoordPolynomial P
   | .c ω γ => X.M P ⊓ X.Y 0 0 (fun β => ω β.1.1) (γ * P.N) ⊔ X.CoordPolynomial P
 def PointedWittLift.transportModel {X : GeometricPoint2 p Ω (coordLevel dep) κ} {P : Orthogonal2} {η : ℝ} {e : (ι → ℤ) → CoordPolynomial (PrimeFieldClosure2 p) dep}
     (Z : PointedWittLift X P η e) : Constraint ι (ι → ℤ) → Z.N.Sub Unit
-  | .t z T θ => (Z.G.sub2 {t | ∑ β ∈ four_point_height_bound dep T, (scaledCoord2 p t β - P.Δ + 6) ≤ θ * P.N}).mapEnd (Z.ϱ (e z)) ⊔
+  | .t z T θ => (Z.G.sub2 {t | ∑ β ∈ coordinatesOverSlots dep T, (scaledCoord2 p t β - P.Δ + 6) ≤ θ * P.N}).mapEnd (Z.ϱ (e z)) ⊔
       Z.L.lift (X.CoordPolynomial P)
   | .c ω γ => Z.L.lift (initialNodeLabel X P (.c ω γ))
 def Admissible3 : Constraint ι (ι → ℤ) → Prop

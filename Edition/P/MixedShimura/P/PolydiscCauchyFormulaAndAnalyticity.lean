@@ -80,15 +80,15 @@ theorem analyticAt_zero_of_diff_polydisc {n : ℕ} {R : ℝ} (hR : 0 < R) (f : (
     exact mul_le_mul_of_nonneg_left (g.norm_coe_le_norm θ) (norm_nonneg _)
   have s1 : ∀ j, AnalyticAt ℂ (fun z : Fin n → ℂ => z j • v j) 0 := fun j =>
     ((ContinuousLinearMap.proj (R := ℂ) (φ := fun _ => ℂ) j).analyticAt 0).smul analyticAt_const
-  have hAnalytic2 : AnalyticAt ℂ (fun z : Fin n → ℂ => ((2 * Real.pi * I) ^ n)⁻¹ *
+  have hAnalytic : AnalyticAt ℂ (fun z : Fin n → ℂ => ((2 * Real.pi * I) ^ n)⁻¹ *
       L (∏ j, I • Ring.inverse (1 - z j • v j))) 0 :=
     analyticAt_const.fun_mul ((L.analyticAt _).comp (Finset.analyticAt_fun_prod _ fun j _ =>
       ((analyticAt_inverse_one_sub ℂ _).comp_of_eq (s1 j) (by simp)).fun_const_smul))
-  refine hAnalytic2.congr ?_
+  refine hAnalytic.congr ?_
   filter_upwards [ball_mem_nhds (0 : Fin n → ℂ) hR, eventually_all.2 fun j => (s1 j).continuousAt.norm.eventually
     (gt_mem_nhds (show _ < (1 : ℝ) by simp))] with z k1_2 k2
-  have hLower8 : ∀ j, ‖z j‖ < R := fun j => (norm_le_pi_norm z j).trans_lt (mem_ball_zero_iff.1 k1_2)
-  rw [inv_mul_eq_iff_eq_mul₀ (pow_ne_zero _ two_pi_I_ne_zero), ← polydisc_cauchy_integral_formula hR n f z hf hLower8, torusIntegral]
+  have hNormLt : ∀ j, ‖z j‖ < R := fun j => (norm_le_pi_norm z j).trans_lt (mem_ball_zero_iff.1 k1_2)
+  rw [inv_mul_eq_iff_eq_mul₀ (pow_ne_zero _ two_pi_I_ne_zero), ← polydisc_cauchy_integral_formula hR n f z hf hNormLt, torusIntegral]
   refine integral_congr_ae (Eventually.of_forall fun θ => ?_)
   simp only [hw, smul_eq_mul, ← mul_assoc, ← Finset.prod_mul_distrib, BoundedContinuousFunction.prod_apply]
   refine congrArg (· * _) (Finset.prod_congr rfl fun j _ => ?_)
@@ -96,8 +96,8 @@ theorem analyticAt_zero_of_diff_polydisc {n : ℕ} {R : ℝ} (hR : 0 < R) (f : (
     congrArg (fun g : (Fin n → ℝ) →ᵇ ℂ => g θ) (Ring.mul_inverse_cancel _ (isUnit_one_sub_of_norm_lt_one (k2 j)))
   have e1 : (R : ℂ) * exp (θ j * I) = torusMap 0 (fun _ => R) θ j := by simp [torusMap]
   have e2 : torusMap 0 (fun _ => R) θ j - z j ≠ 0 := sub_ne_zero.2 fun k =>
-    (hLower8 j).ne ((congrArg norm k).symm.trans (norm_torusMap_coord_eq_radius hR θ j))
-  have e3 := t0 θ j
+    (hNormLt j).ne ((congrArg norm k).symm.trans (norm_torusMap_coord_eq_radius hR θ j))
+  have hT := t0 θ j
   show I * Ring.inverse (1 - z j • v j) θ = _
   rw [e1, eq_inv_of_mul_eq_one_right e]
   field_simp

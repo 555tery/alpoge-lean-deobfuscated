@@ -82,16 +82,22 @@ def PowerRigidityFromCoefficients : Prop :=
       (∀ i : ℕ, i < M → ∃ y : ℤ, f.eval (i : ℤ) = y ^ r) → ∃ c : ℤ, f = (X + Polynomial.C c) ^ r
 
 def PowerfulRootBoundFromHeightEstimates : Prop :=
-  UniformSeparablePolynomialHeightBound → MaxRootNormRealizedByIntegralGenerator → DiscriminantBoundByGeneratorHouse → LogHouseDivDegreeLeHeight → IntegralHeightLeLogMaxHouse → PolynomialEvaluationHouseBound → CoefficientBoundFromRootRadius →
+  UniformSeparablePolynomialHeightBound → MaxRootNormRealizedByIntegralGenerator → DiscriminantBoundByGeneratorHouse →
+      LogHouseDivDegreeLeHeight → IntegralHeightLeLogMaxHouse → PolynomialEvaluationHouseBound →
+      CoefficientBoundFromRootRadius →
     PowerfulValuePrimeSquareDivisibility → TruncCountBoundFromSquareDivisibility → PowerfulValuesRootBound
 
 def PowerRootBoundFromHeightEstimates : Prop :=
-  UniformSeparablePolynomialHeightBound → MaxRootNormRealizedByIntegralGenerator → DiscriminantBoundByGeneratorHouse → LogHouseDivDegreeLeHeight → IntegralHeightLeLogMaxHouse → PolynomialEvaluationHouseBound → CoefficientBoundFromRootRadius →
+  UniformSeparablePolynomialHeightBound → MaxRootNormRealizedByIntegralGenerator → DiscriminantBoundByGeneratorHouse →
+      LogHouseDivDegreeLeHeight → IntegralHeightLeLogMaxHouse → PolynomialEvaluationHouseBound →
+      CoefficientBoundFromRootRadius →
     PowerValuePrimeSquareDivisibility → TruncCountBoundFromSquareDivisibility → PerfectPowerValuesRootBound
 
-def PowerfulRunBoundFromRootBound : Prop := PowerfulValuesRootBound → CoefficientBoundFromRootRadius → PowerfulRunBoundFromCoefficients → NoLongPowerfulValueRuns
+def PowerfulRunBoundFromRootBound : Prop := PowerfulValuesRootBound → CoefficientBoundFromRootRadius →
+    PowerfulRunBoundFromCoefficients → NoLongPowerfulValueRuns
 
-def PowerRigidityFromRootBound : Prop := PerfectPowerValuesRootBound → CoefficientBoundFromRootRadius → PowerRigidityFromCoefficients → PerfectPowerValuesRigidity
+def PowerRigidityFromRootBound : Prop := PerfectPowerValuesRootBound → CoefficientBoundFromRootRadius →
+    PowerRigidityFromCoefficients → PerfectPowerValuesRigidity
 
 def PowerfulRunBoundImplication : Prop := NoLongPowerfulValueRuns → SquaresSecondDifferenceRigidity
 
@@ -107,7 +113,8 @@ def NormalizedRationalDistanceCoordinates : Prop :=
 
 def RationalDistanceCurveNormalization : Prop :=
   NormalizedRationalDistanceCoordinates →
-    (∀ k : ℚ, 0 < k → ∀ S : Set ℂ, HasRationalComplexDistances S → 0 ∈ S → 1 ∈ S → HasQuadraticPlaneCoordinates k S → LiesOnRealAlgebraicCurve S) →
+    (∀ k : ℚ, 0 < k → ∀ S : Set ℂ, HasRationalComplexDistances S → 0 ∈ S → 1 ∈ S → HasQuadraticPlaneCoordinates k S →
+        LiesOnRealAlgebraicCurve S) →
     ∀ S : Set ℂ, HasRationalComplexDistances S → LiesOnRealAlgebraicCurve S
 
 def ImaginaryQuadraticFieldRealization : Prop :=
@@ -140,7 +147,8 @@ def ConjugatePairsAlmostOnCurve : Prop :=
     (∀ x, σ x = x → ∃ q : ℚ, x = q) → HasRationalSquareNormDifferences2 σ T →
     ∃ P : MvPolynomial (Fin 2) K, P ≠ 0 ∧ {z ∈ T | MvPolynomial.eval ![z, σ z] P ≠ 0}.Finite
 
-def AlmostCurveFromTruncCountBound : Prop := SeparableGapPrincipleUniform → HundredPointsOnCurveOfDegreeAtMostThirteen → BoundedHeightFiniteness → TruncCountBoundOffAuxiliaryCurve → ConjugatePairsAlmostOnCurve
+def AlmostCurveFromTruncCountBound : Prop := SeparableGapPrincipleUniform → HundredPointsOnCurveOfDegreeAtMostThirteen →
+    BoundedHeightFiniteness → TruncCountBoundOffAuxiliaryCurve → ConjugatePairsAlmostOnCurve
 
 def RealCurveFromConjugatePairs : Prop :=
   ∀ (K : Type) [Field K] [NumberField K] (σ : K ≃ₐ[ℚ] K) (τ : K →+* ℂ) (S : Set ℂ),
@@ -149,6 +157,8 @@ def RealCurveFromConjugatePairs : Prop :=
     LiesOnRealAlgebraicCurve S
 
 def RationalDistanceCurveReduction : Prop :=
-  PlaneCurveFromComplexCurve → NormalizedRationalDistanceCoordinates → RationalDistanceCurveNormalization → ImaginaryQuadraticFieldRealization → ConjugatePairsAlmostOnCurve → RealCurveFromConjugatePairs → RationalDistanceSetsAlgebraic
+  PlaneCurveFromComplexCurve → NormalizedRationalDistanceCoordinates → RationalDistanceCurveNormalization →
+      ImaginaryQuadraticFieldRealization → ConjugatePairsAlmostOnCurve → RealCurveFromConjugatePairs →
+      RationalDistanceSetsAlgebraic
 
 end ArithmeticResults

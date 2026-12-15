@@ -16,7 +16,7 @@ noncomputable section
 namespace ArithmeticCore.G
 open AuxiliaryTheory
 open AuxiliaryTheory.CoordinateModels (LatticeExpression InfiniteDepthScaling)
-open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (GaussianFiltrationData shearFrame pairedLevelWeights coordLevel ratio_scalar_descends lowerUnit logT ratIndicator four_point_height_bound Orthogonal2 GeometricPoint2 measurable_coordSum)
+open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (GaussianFiltrationData shearFrame pairedLevelWeights coordLevel ratio_scalar_descends lowerUnit logT ratIndicator coordinatesOverSlots Orthogonal2 GeometricPoint2 measurable_coordSum)
 
 namespace ScaleEvaluation
 
@@ -75,8 +75,8 @@ end Approximation3
 section Blocks
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {dep : ι → ℕ}
 
-theorem count_eq_card_filtered_digits (T : Finset ι) : o097893 dep T = (four_point_height_bound dep T).card := by
-  unfold o097893 four_point_height_bound SignedDigitExpansion.slot
+theorem count_eq_card_filtered_digits (T : Finset ι) : o097893 dep T = (coordinatesOverSlots dep T).card := by
+  unfold o097893 coordinatesOverSlots SignedDigitExpansion.slot
   congr 1
   exact Finset.filter_congr_decidable _ _ _
 
@@ -181,13 +181,13 @@ theorem eval_lower_eq_geometric_lower : (InfiniteDepthScaling.CoordPolynomial de
 
 theorem eval_shift_constraint (z : ι → ZMod (p ^ n)) (T : Finset ι) (θ : ℝ) :
     (InfiniteDepthScaling.S dep s (.t z T θ)).eval (stageSubspace ζ E σ) =
-      d.interp.M P ⊓ d.interp.Y (fun β => ((z β.1.1).val : ℤ)) (ratIndicator (four_point_height_bound dep T)) 0
-        ((four_point_height_bound dep T).card * P.A - θ * P.N) ⊔ d.interp.CoordPolynomial P := by
+      d.interp.M P ⊓ d.interp.Y (fun β => ((z β.1.1).val : ℤ)) (ratIndicator (coordinatesOverSlots dep T)) 0
+        ((coordinatesOverSlots dep T).card * P.A - θ * P.N) ⊔ d.interp.CoordPolynomial P := by
   have weight :
-      (fun β : SignedDigitExpansion dep => if SignedDigitExpansion.slot β ∈ T then (1 : ℝ≥0) else 0) = ratIndicator (four_point_height_bound dep T) := by
+      (fun β : SignedDigitExpansion dep => if SignedDigitExpansion.slot β ∈ T then (1 : ℝ≥0) else 0) = ratIndicator (coordinatesOverSlots dep T) := by
     funext β
-    by_cases h : β.1.1 ∈ T <;> simp [ratIndicator, four_point_height_bound, SignedDigitExpansion.slot, h]
-  have scale : (o097893 dep T * s.A - θ * s.N) * σ = (four_point_height_bound dep T).card * P.A - θ * P.N := by
+    by_cases h : β.1.1 ∈ T <;> simp [ratIndicator, coordinatesOverSlots, SignedDigitExpansion.slot, h]
+  have scale : (o097893 dep T * s.A - θ * s.N) * σ = (coordinatesOverSlots dep T).card * P.A - θ * P.N := by
     rw [count_eq_card_filtered_digits, hA, hN]; ring
   simp only [InfiniteDepthScaling.S, LatticeExpression.eval_sup, LatticeExpression.eval_inf, LatticeExpression.eval_atom, eval_M_eq_geometric_M d hB hA,
     eval_lower_eq_geometric_lower d hB hA hN hΔ, frame_step_eq_geometric_step d, InfiniteDepthScaling.controlled_approx_of_same_point, weight, scale]

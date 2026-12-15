@@ -19,13 +19,17 @@ theorem StatementData.FieldInequalityAt.mono {d : ℕ} {ε ε' A : ℝ} (hε : �
   linarith [h F hF x h0 h1]
 
 theorem encode_lower_bounds {d r : ℕ} (s l m κ : ℕ) (hd : 1 ≤ d) (hr : 2 ≤ r) :
-    6 * r ^ 4 ≤ ArithmeticCore.HeightElimination.requiredDegree d r s l m κ ∧ 50 * d ≤ ArithmeticCore.HeightElimination.requiredDegree d r s l m κ ∧
-      ∀ j < d + 1, ArithmeticCore.HeightElimination.vanishingOrders d s l m κ j ≤ ArithmeticCore.HeightElimination.requiredDegree d r s l m κ := by
+    6 * r ^ 4 ≤ ArithmeticCore.HeightElimination.requiredDegree d r s l m κ ∧
+        50 * d ≤ ArithmeticCore.HeightElimination.requiredDegree d r s l m κ ∧
+      ∀ j < d + 1, ArithmeticCore.HeightElimination.vanishingOrders d s l m κ j ≤
+          ArithmeticCore.HeightElimination.requiredDegree d r s l m κ := by
   have h0 : 0 < r ^ 4 := by positivity
-  have h1 : 0 < ArithmeticCore.HeightElimination.baseMultiplicity m * (l + s + 1) + ArithmeticCore.HeightElimination.degreeStepFactor d κ (d + 1) := by
+  have h1 : 0 < ArithmeticCore.HeightElimination.baseMultiplicity m * (l + s + 1) +
+      ArithmeticCore.HeightElimination.degreeStepFactor d κ (d + 1) := by
     unfold ArithmeticCore.HeightElimination.baseMultiplicity; positivity
   have h2 : 100 * d * r ^ 4 ≤ ArithmeticCore.HeightElimination.requiredDegree d r s l m κ := Nat.le_mul_of_pos_right _ h1
-  have h3 : ArithmeticCore.HeightElimination.baseMultiplicity m * (l + s + 1) + ArithmeticCore.HeightElimination.degreeStepFactor d κ (d + 1) ≤
+  have h3 : ArithmeticCore.HeightElimination.baseMultiplicity m * (l + s + 1) +
+      ArithmeticCore.HeightElimination.degreeStepFactor d κ (d + 1) ≤
       ArithmeticCore.HeightElimination.requiredDegree d r s l m κ := Nat.le_mul_of_pos_left _ (by positivity)
   refine ⟨by nlinarith, by nlinarith, fun j hj => le_trans ?_ h3⟩
   cases j with
@@ -33,11 +37,13 @@ theorem encode_lower_bounds {d r : ℕ} (s l m κ : ℕ) (hd : 1 ≤ d) (hr : 2 
   | succ j => exact le_add_left (Nat.mul_le_mul_right _ (Nat.pow_le_pow_right (by omega) hj.le))
 
 theorem scaled_sum_le_next_weight {d : ℕ} (hd : 1 ≤ d) (κ j : ℕ) :
-    7 * d * ∑ i ∈ Finset.range j, ArithmeticCore.HeightElimination.degreeStepFactor d κ (i + 1) ≤ ArithmeticCore.HeightElimination.degreeStepFactor d κ (j + 1) := by
+    7 * d * ∑ i ∈ Finset.range j, ArithmeticCore.HeightElimination.degreeStepFactor d κ (i + 1) ≤
+        ArithmeticCore.HeightElimination.degreeStepFactor d κ (j + 1) := by
   induction j with
   | zero => simp
   | succ j ih =>
-    have e : ArithmeticCore.HeightElimination.degreeStepFactor d κ (j + 1 + 1) = 8 * d * ArithmeticCore.HeightElimination.degreeStepFactor d κ (j + 1) := by
+    have e : ArithmeticCore.HeightElimination.degreeStepFactor d κ (j + 1 + 1) =
+        8 * d * ArithmeticCore.HeightElimination.degreeStepFactor d κ (j + 1) := by
       unfold ArithmeticCore.HeightElimination.degreeStepFactor; ring
     have := Nat.le_mul_of_pos_left (ArithmeticCore.HeightElimination.degreeStepFactor d κ (j + 1)) hd
     rw [Finset.sum_range_succ, e]
@@ -64,7 +70,8 @@ theorem one_le_onePlusLogAbsDiscriminant (F : Type) [Field F] [NumberField F] :
   unfold ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant
   linarith
 
-theorem integerLogHeight_mul_le (x y : ℤ) : ArithmeticCore.integerLogHeight (x * y) ≤ ArithmeticCore.integerLogHeight x + ArithmeticCore.integerLogHeight y := by
+theorem integerLogHeight_mul_le (x y : ℤ) : ArithmeticCore.integerLogHeight (x * y) ≤ ArithmeticCore.integerLogHeight x +
+    ArithmeticCore.integerLogHeight y := by
   unfold ArithmeticCore.integerLogHeight
   rw [← Real.log_mul (by positivity) (by positivity)]
   refine Real.log_le_log (by positivity) (max_le ?_ ?_)

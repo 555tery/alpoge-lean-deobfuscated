@@ -16,7 +16,7 @@ public import P.Vojta.G.GrowthIterationAndJumpClosure
 
 noncomputable section
 namespace ArithmeticResults.LogCotangent2
-open MvPolynomial Module ArithmeticCore.AmpleCotangent2 ArithmeticCore.V.Vojta
+open MvPolynomial Module ArithmeticCore.Specialization16 ArithmeticCore.V.Vojta
 
 namespace NormalizedFormTransfer
 
@@ -203,7 +203,7 @@ theorem derive_normalized_form_transfer : NormalizedFormTransfer := by
     intro L _ _ x y b h hb i
     have hS := tangent_of_expansion S hExpansion h
     have hMemRadical : ∀ a, logValue2 S.ω.M (S.ω.c a b) ∅ b x x = 0 := fun a => by
-      have := S.ω.radial2 L x (fun i => (hS.2 i).1) (hint x hS.1) a b hb
+      have := S.ω.linearRelation2 L x (fun i => (hS.2 i).1) (hint x hS.1) a b hb
       rwa [hΛ b] at this
     obtain ⟨h1, -⟩ := hKappa13 L _ _ b (tangent_normalize hRho6 h hb) (div_self hb) (by ring)
     rw [hVal2 L x y i b hb, h1 i, Finset.mul_sum]
@@ -216,7 +216,7 @@ theorem derive_normalized_form_transfer : NormalizedFormTransfer := by
     intro L _ _ x y b h hb a
     have hS := tangent_of_expansion S hExpansion h
     have hMemRadical : logValue2 S.ω.M (S.ω.c a b) ∅ b x x = 0 := by
-      have := S.ω.radial2 L x (fun i => (hS.2 i).1) (hint x hS.1) a b hb
+      have := S.ω.linearRelation2 L x (fun i => (hS.2 i).1) (hint x hS.1) a b hb
       rwa [hΛ b] at this
     obtain ⟨-, h2⟩ := hKappa13 L _ _ b (tangent_normalize hRho6 h hb) (div_self hb) (by ring)
     rw [log_value_eq_normalized_sum (S.ω.homogeneous a b) b hb hMemRadical y, h2 a]
@@ -229,7 +229,7 @@ theorem derive_normalized_form_transfer : NormalizedFormTransfer := by
       Λ := fun _ => ∅
       homogeneous := fun a b l => (hRows a b l).C_mul _
       unit := fun _ _ _ _ _ _ _ _ l hl => absurd hl (Finset.notMem_empty l)
-      radial2 := fun L _ _ x _ _ a b hb => by
+      linearRelation2 := fun L _ _ x _ _ a b hb => by
         show logValue2 (G g + 1) (c'' a b) ∅ b x x = 0
         rw [hVal2 L x x a b hb]
         simp

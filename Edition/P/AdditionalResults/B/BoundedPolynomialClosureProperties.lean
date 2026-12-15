@@ -313,7 +313,7 @@ private theorem bounded_finset_prod {ι : Type} (s : Finset ι) (f : ι → MvPo
 
 private theorem bounded_det [Fintype τ] [DecidableEq τ] (M : Matrix τ τ (MvPolynomial σ ℤ))
     (hM : ∀ i j, Bounded2 g (M i j)) : Bounded2 (Fintype.card τ * (g + Fintype.card τ)) M.det := by
-  have hPointwise : ∀ p : Equiv.Perm τ,
+  have hSignedProdBound : ∀ p : Equiv.Perm τ,
       Bounded2 (Fintype.card τ * g) (Equiv.Perm.sign p • ∏ i, M (p i) i) := by
     intro p
     have hProdBound := bounded_finset_prod Finset.univ (fun i => M (p i) i) fun i _ => hM _ _
@@ -323,7 +323,7 @@ private theorem bounded_det [Fintype τ] [DecidableEq τ] (M : Matrix τ τ (MvP
     · rw [Units.neg_smul, one_smul]
       exact bounded_neg2 hProdBound
   rw [Matrix.det_apply]
-  obtain ⟨h1, h2⟩ := sum_degree_and_abs_le Finset.univ _ fun p _ => hPointwise p
+  obtain ⟨h1, h2⟩ := sum_degree_and_abs_le Finset.univ _ fun p _ => hSignedProdBound p
   refine bounded_iff.mpr ⟨h1.trans (Nat.mul_le_mul_left _ (Nat.le_add_right _ _)), h2.trans ?_⟩
   rw [Finset.card_univ, Fintype.card_perm]
   set n := Fintype.card τ

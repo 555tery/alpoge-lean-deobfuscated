@@ -15,7 +15,8 @@ private abbrev leftFalseIndex {r : ℕ} (j : Fin 3) (e' k : ℕ) (he : e' < r ^ 
 private lemma exists_scale_of_unshifted_bounds {r m δ y : ℕ} (j : Fin 3) (e' k : ℕ) (he : e' < r ^ 2) (hk : k < r ^ 3 + 1)
     (h1 : δ + 1 ≤ (e' + 1) * y) (h2 : y ≤ max m (δ + 1)) (h3 : k * y ≤ m)
     (h4 : r * max ((e' + 1) * y) (δ + 1 + m - k * y) ≤ r * min m 1 + (r + 2) * δ + m) :
-    ∃ (f : RelationIndex3 r) (y : ℕ), f.eventual_base_mem = j ∧ AdmissibleScale f m δ y ∧ r * transferCost f m δ y ≤ r * min m 1 + (r + 2) * δ + m :=
+    ∃ (f : RelationIndex3 r) (y : ℕ), f.eventual_base_mem = j ∧ AdmissibleScale f m δ y ∧
+        r * transferCost f m δ y ≤ r * min m 1 + (r + 2) * δ + m :=
   ⟨leftFalseIndex j e' k he hk, y, rfl, ⟨rfl, h1, h2, h3⟩, h4⟩
 
 private lemma mul_max_le_of_mul_le3 {r a b c : ℕ} (ha : r * a ≤ c) (hb : r * b ≤ c) : r * max a b ≤ c := by

@@ -53,7 +53,8 @@ private lemma rpow_one_sixth_eq_rpow_one_twelfth_sq {S : ℝ} (hS : 0 ≤ S) :
   rw [← rpow_natCast, ← rpow_mul hS]
   norm_num
 
-theorem abc_modular_parametrization_bound2 (hD : ModularFibreDegreeBound) (hS : AbcToInvariantBound) : AbcModularParametrizationBound := by
+theorem abc_modular_parametrization_bound2 (hD : ModularFibreDegreeBound) (hS : AbcToInvariantBound) :
+    AbcModularParametrizationBound := by
   intro hConstSpec ε K hε hEpsSmall hK hEstimate20 W hΔ hMin2
   obtain ⟨M, f, _, hM, hdvd, hq, _, _⟩ := hConstSpec W hΔ
   have hComplexDiscNe : (W.map (Int.castRingHom ℂ)).Δ ≠ 0 := by

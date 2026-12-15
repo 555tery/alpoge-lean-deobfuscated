@@ -30,9 +30,12 @@ private def rowDeletedMinor (C' : Fin L → Fin D → ℤ) {k : ℕ} (importedIt
 private def HasNonzeroMinor (C' : Fin L → Fin D → ℤ) (k : ℕ) : Prop :=
   ∃ (R : Fin k → Fin L) (S : Fin k → Fin D), (Matrix.of fun a b => C' (R a) (S b)).det ≠ 0
 
-private theorem augmented_det_eq_alternating_sum (C' : Fin L → Fin D → ℤ) {k : ℕ} (importedIteratedJumpAckermannBound : Fin (k + 1) → Fin L)
+private theorem augmented_det_eq_alternating_sum (C' : Fin L → Fin D → ℤ) {k : ℕ} (importedIteratedJumpAckermannBound :
+    Fin (k + 1) → Fin L)
     (S : Fin k → Fin D) (w : Fin L → ℤ) :
-    (augmentedMinorMatrix C' importedIteratedJumpAckermannBound S w).det = alternatingMinorSum importedIteratedJumpAckermannBound (rowDeletedMinor C' importedIteratedJumpAckermannBound S) w := by
+    (augmentedMinorMatrix C' importedIteratedJumpAckermannBound S w).det =
+        alternatingMinorSum importedIteratedJumpAckermannBound
+        (rowDeletedMinor C' importedIteratedJumpAckermannBound S) w := by
   rw [det_succ_column_zero]
   refine Finset.sum_congr rfl fun i _ => ?_
   have h : (augmentedMinorMatrix C' importedIteratedJumpAckermannBound S w).submatrix i.succAbove Fin.succ =
@@ -42,7 +45,8 @@ private theorem augmented_det_eq_alternating_sum (C' : Fin L → Fin D → ℤ) 
   rw [h]
   simp [augmentedMinorMatrix, rowDeletedMinor]
 
-private theorem sum_basis_det_mul_eq_alternating_sum (C' : Fin L → Fin D → ℤ) {k : ℕ} (importedIteratedJumpAckermannBound : Fin (k + 1) → Fin L)
+private theorem sum_basis_det_mul_eq_alternating_sum (C' : Fin L → Fin D →
+    ℤ) {k : ℕ} (importedIteratedJumpAckermannBound : Fin (k + 1) → Fin L)
     (S : Fin k → Fin D) (w : Fin L → ℤ) :
     ∑ r, (augmentedMinorMatrix C' importedIteratedJumpAckermannBound S (Pi.single r 1)).det * w r =
       alternatingMinorSum importedIteratedJumpAckermannBound (rowDeletedMinor C' importedIteratedJumpAckermannBound S) w := by
@@ -109,12 +113,15 @@ private theorem exists_maximal_nonzero_minor (C' : Fin L → Fin D → ℤ) :
 
 private theorem rat_cast_alternating_minor_sum {k : ℕ} (importedIteratedJumpAckermannBound : Fin (k + 1) → Fin L) (N : Fin (k + 1) → ℤ)
     (x : Fin L → ℤ) :
-    ((alternatingMinorSum importedIteratedJumpAckermannBound N x : ℤ) : ℚ) = alternatingMinorSum importedIteratedJumpAckermannBound N fun r => (x r : ℚ) := by
+    ((alternatingMinorSum importedIteratedJumpAckermannBound N x : ℤ) : ℚ) =
+        alternatingMinorSum importedIteratedJumpAckermannBound N fun r => (x r : ℚ) := by
   simp [alternatingMinorSum]
 
 private theorem alternating_minor_sum_sub {α : Type*} [CommRing α] {k : ℕ} (importedIteratedJumpAckermannBound : Fin (k + 1) → Fin L)
     (N : Fin (k + 1) → ℤ) (x y : Fin L → α) :
-    alternatingMinorSum importedIteratedJumpAckermannBound N (fun r => x r - y r) = alternatingMinorSum importedIteratedJumpAckermannBound N x - alternatingMinorSum importedIteratedJumpAckermannBound N y := by
+    alternatingMinorSum importedIteratedJumpAckermannBound N (fun r => x r - y r) =
+        alternatingMinorSum importedIteratedJumpAckermannBound N x -
+        alternatingMinorSum importedIteratedJumpAckermannBound N y := by
   simp only [alternatingMinorSum, ← Finset.sum_sub_distrib]
   refine Finset.sum_congr rfl fun i _ => ?_
   ring

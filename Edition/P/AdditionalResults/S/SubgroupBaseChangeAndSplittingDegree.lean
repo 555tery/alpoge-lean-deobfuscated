@@ -16,12 +16,12 @@ import P.AdditionalResults.L.LegendreArithmeticReductionStatements
 set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
-namespace CyclicIsogenyBounds.F.ArithmeticReductions
+namespace CyclicIsogenyBounds.F.coreStatements
 
 open CyclicIsogenyBounds CyclicIsogenyBounds.F CyclicIsogenyBounds.G Polynomial WeierstrassCurve.Affine
 
 theorem extended_subgroup_data_map : ExtendedSubgroupMapCompatibility := by
-  intro SampleDomain TargetField _ _ _ _ _ _ φ l m hm C _
+  intro SampleDomain Target9 _ _ _ _ _ _ φ l m hm C _
   have hm0 : ∀ P, m P = 0 → P = 0 := by
     intro P hP
     cases P with
@@ -31,7 +31,7 @@ theorem extended_subgroup_data_map : ExtendedSubgroupMapCompatibility := by
       rw [e] at hP
       exact absurd hP (Point.some_ne_zero _)
   have hinj : Function.Injective m := (injective_iff_map_eq_zero m).2 hm0
-  have hxc : ∀ P, xc (m P) = φ (xc P) := by
+  have hxc : ∀ P, pointX2 (m P) = φ (pointX2 P) := by
     intro P
     cases P with
     | zero =>
@@ -42,53 +42,53 @@ theorem extended_subgroup_data_map : ExtendedSubgroupMapCompatibility := by
       obtain ⟨h', e⟩ := hm x y h
       rw [e]
       rfl
-  have hLevelSet : nonzeroSubgroupPoints (φ l) (C.map m) = m '' nonzeroSubgroupPoints l C := by
+  have hSetMapEqImage : nonzeroSubgroupPoints (φ l) (C.map m) = m '' nonzeroSubgroupPoints l C := by
     have h0 : nonzeroSubgroupPoints (φ l) (C.map m) = ((C.map m : AddSubgroup _) : Set _) \ {0} := rfl
     rw [h0, AddSubgroup.coe_map, Set.image_sdiff hinj, Set.image_singleton, map_zero]
   have hfin : (nonzeroSubgroupPoints l C).Finite := (Set.toFinite (C : Set _)).subset Set.sdiff_subset
-  have hsum : ∀ (g : SampleDomain → SampleDomain) (g' : TargetField → TargetField), (∀ x, g' (φ x) = φ (g x)) →
-      ∑ᶠ T ∈ nonzeroSubgroupPoints (φ l) (C.map m), g' (xc T) = φ (∑ᶠ T ∈ nonzeroSubgroupPoints l C, g (xc T)) := by
+  have hsum : ∀ (g : SampleDomain → SampleDomain) (g' : Target9 → Target9), (∀ x, g' (φ x) = φ (g x)) →
+      ∑ᶠ T ∈ nonzeroSubgroupPoints (φ l) (C.map m), g' (pointX2 T) = φ (∑ᶠ T ∈ nonzeroSubgroupPoints l C, g (pointX2 T)) := by
     intro g g' hg
-    rw [hLevelSet, finsum_mem_image hinj.injOn]
-    have := φ.toAddMonoidHom.map_finsum_mem (fun T => g (xc T)) hfin
+    rw [hSetMapEqImage, finsum_mem_image hinj.injOn]
+    have := φ.toAddMonoidHom.map_finsum_mem (fun T => g (pointX2 T)) hfin
     refine Eq.trans ?_ this.symm
     exact finsum_mem_congr rfl (fun T _ => by rw [hxc, hg]; rfl)
-  have hValEq : ord2 (φ l) (C.map m) = ord2 l C :=
+  have hCardMap : legendreSubgroupCard (φ l) (C.map m) = legendreSubgroupCard l C :=
     Nat.card_congr (C.equivMapOfInjective m hinj).toEquiv.symm
-  have hJointMul : ((ord2 (φ l) (C.map m) : ℕ) : TargetField) = φ (ord2 l C : SampleDomain) := by rw [hValEq, map_natCast]
+  have hCardCastMap : ((legendreSubgroupCard (φ l) (C.map m) : ℕ) : Target9) = φ (legendreSubgroupCard l C : SampleDomain) := by rw [hCardMap, map_natCast]
   have hf : f (φ l) = (f l).map φ := by simp [f]
   have hfe : ∀ x, (f (φ l)).eval (φ x) = φ ((f l).eval x) := by
     intro x; rw [hf, eval_map, eval₂_at_apply]
   have hfd : ∀ x, (derivative (f (φ l))).eval (φ x) = φ ((derivative (f l)).eval x) := by
     intro x; rw [hf, derivative_map, eval_map, eval₂_at_apply]
-  have haAux6 : alpha_vanishes_on_grade_two (φ l) = φ (alpha_vanishes_on_grade_two l) := by simp [alpha_vanishes_on_grade_two]
-  have hsx : hStab2 (φ l) (C.map m) = φ (hStab2 l C) := by
-    unfold hStab2; exact hsum (fun x => x) (fun x => x) (fun _ => rfl)
-  have htLower : zilber_pink_main (φ l) (C.map m) = φ (zilber_pink_main l C) := by
-    unfold zilber_pink_main
+  have hScalarMap : legendreA2Coeff (φ l) = φ (legendreA2Coeff l) := by simp [legendreA2Coeff]
+  have hsx : subgroupXSum (φ l) (C.map m) = φ (subgroupXSum l C) := by
+    unfold subgroupXSum; exact hsum (fun x => x) (fun x => x) (fun _ => rfl)
+  have hMappedValue : subgroupDerivativeSum (φ l) (C.map m) = φ (subgroupDerivativeSum l C) := by
+    unfold subgroupDerivativeSum
     exact hsum (fun x => (derivative (f l)).eval x) (fun x => (derivative (f (φ l))).eval x) hfd
-  have hSq : special_closure_of_analytic_curve (φ l) (C.map m) = φ (special_closure_of_analytic_curve l C) := by
-    unfold special_closure_of_analytic_curve
+  have hMappedResult : subgroupCubicMoment (φ l) (C.map m) = φ (subgroupCubicMoment l C) := by
+    unfold subgroupCubicMoment
     exact hsum (fun x => 2 * (f l).eval x + x * (derivative (f l)).eval x)
       (fun x => 2 * (f (φ l)).eval x + x * (derivative (f (φ l))).eval x)
       (fun x => by rw [map_add, map_mul, map_mul, hfe, hfd, map_ofNat])
-  refine ⟨⟨hValEq, ?_, ?_, ?_⟩, hsx, htLower, hSq, by simp [g, htLower, hSq, haAux6, map_ofNat, Polynomial.map_ofNat]⟩
+  refine ⟨⟨hCardMap, ?_, ?_, ?_⟩, hsx, hMappedValue, hMappedResult, by simp [g, hMappedValue, hMappedResult, hScalarMap, map_ofNat, Polynomial.map_ofNat]⟩
   · intro i
     fin_cases i
-    · simp [isVector_sum_elim]
-    · simp [isVector_sum_elim, a, map_ofNat]
-    · simp [isVector_sum_elim, P, p, hsx, hJointMul, haAux6, map_ofNat]
-    · simp [isVector_sum_elim, Q, htLower, hJointMul, haAux6, map_ofNat]
-    · simp [isVector_sum_elim, R, htLower, hSq, hJointMul, haAux6, map_ofNat]
-  · unfold Lower2
-    rw [hLevelSet, finprod_mem_image hinj.injOn]
-    have := (Polynomial.mapRingHom φ).toMonoidHom.map_finprod_mem (fun T => X - Polynomial.C (xc T)) hfin
+    · simp [legendreFiveTuple]
+    · simp [legendreFiveTuple, a, map_ofNat]
+    · simp [legendreFiveTuple, P, p, hsx, hCardCastMap, hScalarMap, map_ofNat]
+    · simp [legendreFiveTuple, Q, hMappedValue, hCardCastMap, hScalarMap, map_ofNat]
+    · simp [legendreFiveTuple, R, hMappedValue, hMappedResult, hCardCastMap, hScalarMap, map_ofNat]
+  · unfold subgroupXProduct
+    rw [hSetMapEqImage, finprod_mem_image hinj.injOn]
+    have := (Polynomial.mapRingHom φ).toMonoidHom.map_finprod_mem (fun T => X - Polynomial.C (pointX2 T)) hfin
     refine Eq.trans ?_ this.symm
     exact finprod_mem_congr rfl (fun T _ => by rw [hxc]; simp)
   · unfold V.indicatorWeight
-    rw [hLevelSet, finprod_mem_image hinj.injOn, map_mul]
+    rw [hSetMapEqImage, finprod_mem_image hinj.injOn, map_mul]
     congr 1
-    have := φ.toMonoidHom.map_finprod_mem (fun T => l / xc T ^ 2) hfin
+    have := φ.toMonoidHom.map_finprod_mem (fun T => l / pointX2 T ^ 2) hfin
     refine Eq.trans ?_ this.symm
     exact finprod_mem_congr rfl (fun T _ => by rw [hxc]; simp)
 
@@ -119,7 +119,7 @@ theorem two_torsion_field_degree_le : TwoTorsionFieldDegreeBound := by
   have h5 : Nat.card (Equiv.Perm ((W.twoTorsionPolynomial.toPoly).rootSet (AlgebraicClosure K))) ≤ 6 := by
     rw [Nat.card_perm]
     exact (Nat.factorial_le h4).trans (by decide)
-  have h6 : Module.finrank K (PrimeFieldClosure2 W) ≤ 6 := by omega
+  have hFinrankLeSix : Module.finrank K (PrimeFieldClosure2 W) ≤ 6 := by omega
   have h7 : Module.finrank ℚ K * Module.finrank K (PrimeFieldClosure2 W) = Module.finrank ℚ (PrimeFieldClosure2 W) :=
     Module.finrank_mul_finrank ℚ K (PrimeFieldClosure2 W)
   rw [← h7]
@@ -127,15 +127,15 @@ theorem two_torsion_field_degree_le : TwoTorsionFieldDegreeBound := by
 
 
 
-end CyclicIsogenyBounds.F.ArithmeticReductions
+end CyclicIsogenyBounds.F.coreStatements
 
 namespace CyclicIsogenyBounds.F
 
-theorem extended_subgroup_map_compatibility : ExtendedSubgroupMapCompatibility := ArithmeticReductions.extended_subgroup_data_map
+theorem extended_subgroup_map_compatibility : ExtendedSubgroupMapCompatibility := coreStatements.extended_subgroup_data_map
 
-theorem subgroup_data_map_compatibility : SubgroupDataMapCompatibility := fun SampleDomain TargetField _ _ _ _ _ _ φ l m hm C _ =>
-  (extended_subgroup_map_compatibility SampleDomain TargetField φ l m hm C).1
+theorem subgroup_data_map_compatibility : SubgroupDataMapCompatibility := fun SampleDomain Target9 _ _ _ _ _ _ φ l m hm C _ =>
+  (extended_subgroup_map_compatibility SampleDomain Target9 φ l m hm C).1
 
-theorem two_torsion_field_degree_bound : TwoTorsionFieldDegreeBound := ArithmeticReductions.two_torsion_field_degree_le
+theorem two_torsion_field_degree_bound : TwoTorsionFieldDegreeBound := coreStatements.two_torsion_field_degree_le
 
 end CyclicIsogenyBounds.F

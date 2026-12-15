@@ -74,7 +74,8 @@ theorem sphere_card_mul_l2_norm_sq_rpow_le {K : ℝ → ℝ} (hK : ∀ ε > (0 :
 end HigherMomentBound
 
 open HigherMomentBound in
-theorem higher_moment_bound_holds (h4 : FourthMomentEnergyBound) (hS : SphereEnergyLowerBound) (hP : MomentInterpolation) : HigherMomentBound := by
+theorem higher_moment_bound_holds (h4 : FourthMomentEnergyBound) (hS : SphereEnergyLowerBound) (hP :
+    MomentInterpolation) : HigherMomentBound := by
   intro K hK hE p hp ε hε n a hn
   have hnpos : (0 : ℝ) < n := by exact_mod_cast hn
   have hN : (0 : ℝ) ≤ (spherePoints 4 n).card := Nat.cast_nonneg _

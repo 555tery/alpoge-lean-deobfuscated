@@ -11,10 +11,10 @@ noncomputable section
 namespace ProjectiveVarieties2.DominatesNineAckIterates
 open MvPolynomial
 
-section newton_power_sum_recurrence
+section exists_lift_mod_pow
 variable {k S σ τ : Type} [Field k] [CommRing S] [Algebra k S] {𝔪 : Ideal S} {x : σ → k}
 
-theorem controlled_approx_of_same_point {y : σ → S} (h : ∀ i, y i - algebraMap k S (x i) ∈ 𝔪) (f : MvPolynomial σ k) :
+theorem aeval_sub_eval_mem {y : σ → S} (h : ∀ i, y i - algebraMap k S (x i) ∈ 𝔪) (f : MvPolynomial σ k) :
     aeval y f - algebraMap k S (eval x f) ∈ 𝔪 := by
   induction f using MvPolynomial.induction_on with
   | C a => simp
@@ -33,7 +33,7 @@ theorem aeval_shift_eq_aeval_diff {y t : σ → S} (q : MvPolynomial σ k) (h : 
 
 variable [Fintype σ] [DecidableEq σ]
 
-theorem ev_add_taylor {J : Ideal S} (l : J ≤ 𝔪) {y δ : σ → S} (h : ∀ i, y i - algebraMap k S (x i) ∈ 𝔪) (hδ : ∀ i, δ i ∈ J)
+theorem aeval_add_sub_linear_mem_mul {J : Ideal S} (l : J ≤ 𝔪) {y δ : σ → S} (h : ∀ i, y i - algebraMap k S (x i) ∈ 𝔪) (hδ : ∀ i, δ i ∈ J)
     (f : MvPolynomial σ k) : aeval (y + δ) f - aeval y f - ∑ i, algebraMap k S (eval x (pderiv i f)) * δ i ∈ J * 𝔪 := by
   induction f using MvPolynomial.induction_on with
   | C a => simp
@@ -42,7 +42,7 @@ theorem ev_add_taylor {J : Ideal S} (l : J ≤ 𝔪) {y δ : σ → S} (h : ∀ 
     simp only [map_add, add_mul, Finset.sum_add_distrib]
     ring
   | mul_X p j a =>
-    have n := controlled_approx_of_same_point (y := y + δ) (fun i => by
+    have n := aeval_sub_eval_mem (y := y + δ) (fun i => by
       rw [Pi.add_apply, add_sub_right_comm]
       exact add_mem (h i) (l (hδ i))) p
     have s : ∑ i, algebraMap k S (eval x (pderiv i p)) * δ i ∈ J := sum_mem fun i _ => J.mul_mem_left _ (hδ i)
@@ -54,7 +54,7 @@ theorem ev_add_taylor {J : Ideal S} (l : J ≤ 𝔪) {y δ : σ → S} (h : ∀ 
     simp only [e, Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_ite_eq, Finset.mem_univ, ite_true, map_mul, aeval_X, Pi.add_apply]
     ring
 
-theorem newton_power_sum_recurrence [Fintype τ] [DecidableEq τ] (G : τ → MvPolynomial σ k) (κ : τ → σ) (h0 : ∀ i, eval x (G i) = 0)
+theorem exists_lift_mod_pow [Fintype τ] [DecidableEq τ] (G : τ → MvPolynomial σ k) (κ : τ → σ) (h0 : ∀ i, eval x (G i) = 0)
     (d : (Matrix.of fun a b => eval x (pderiv (κ b) (G a))).det ≠ 0) (t : σ → S) (ht : ∀ i, t i ∈ 𝔪) (r : ℕ) :
     ∃ y : σ → S, (∀ i, y i - algebraMap k S (x i) ∈ 𝔪) ∧ (∀ i, (∀ a, κ a ≠ i) → y i - algebraMap k S (x i) = t i) ∧
       ∀ a, aeval y (G a) ∈ 𝔪 ^ (r + 1) := by
@@ -62,7 +62,7 @@ theorem newton_power_sum_recurrence [Fintype τ] [DecidableEq τ] (G : τ → Mv
   | zero =>
     have h : ∀ i, t i + algebraMap k S (x i) - algebraMap k S (x i) ∈ 𝔪 := fun i => by rw [add_sub_cancel_right]; exact ht i
     refine ⟨fun i => t i + algebraMap k S (x i), h, fun i _ => add_sub_cancel_right _ _, fun a => ?_⟩
-    simpa [h0] using controlled_approx_of_same_point h (G a)
+    simpa [h0] using aeval_sub_eval_mem h (G a)
   | succ r ih =>
     obtain ⟨y, h1, h2, h3⟩ := ih
     obtain ⟨u, hu, e⟩ : ∃ u : τ → S, (∀ b, u b ∈ 𝔪 ^ (r + 1)) ∧
@@ -81,12 +81,12 @@ theorem newton_power_sum_recurrence [Fintype τ] [DecidableEq τ] (G : τ → Mv
     · rw [Pi.add_apply, add_sub_right_comm]
       exact add_mem (h1 i) (l (hδ i))
     · simp only [Pi.add_apply, n, ite_false, Finset.sum_const_zero, add_zero, h2 i n]
-    · have q := ev_add_taylor l h1 hδ (G a)
+    · have q := aeval_add_sub_linear_mem_mul l h1 hδ (G a)
       simp only [Finset.mul_sum] at q
       rw [Finset.sum_comm] at q
       simp only [mul_ite, mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ite_true, e, sub_neg_eq_add, sub_add_cancel] at q
       rwa [pow_succ]
-end newton_power_sum_recurrence
+end exists_lift_mod_pow
 
 variable {k σ τ : Type} [Field k]
 
@@ -99,13 +99,13 @@ def CoordPolynomial (r : ℕ) : Ideal (MvPowerSeries σ k) where
     rw [MvPowerSeries.order_mul]
     exact le_add_left h
 
-theorem coe_eq_algebra_map (q : MvPolynomial σ k) : aeval MvPowerSeries.X q = (q : MvPowerSeries σ k) := by
+theorem aeval_X_eq_coe (q : MvPolynomial σ k) : aeval MvPowerSeries.X q = (q : MvPowerSeries σ k) := by
   induction q using MvPolynomial.induction_on with
   | C a => simp [MvPowerSeries.algebraMap_apply]
   | add p q a b => rw [map_add, a, b, coe_add]
   | mul_X p j a => rw [map_mul, a, aeval_X, coe_mul, coe_X]
 
-theorem twice_pow_le (r : ℕ) : (CoordPolynomial 1 : Ideal (MvPowerSeries σ k)) ^ r ≤ CoordPolynomial r := by
+theorem pow_orderIdeal_le (r : ℕ) : (CoordPolynomial 1 : Ideal (MvPowerSeries σ k)) ^ r ≤ CoordPolynomial r := by
   induction r with
   | zero => exact fun f _ => (zero_le : (0 : ℕ∞) ≤ f.order)
   | succ r ih =>
@@ -115,17 +115,17 @@ theorem twice_pow_le (r : ℕ) : (CoordPolynomial 1 : Ideal (MvPowerSeries σ k)
     rw [MvPowerSeries.order_mul, Nat.cast_add]
     exact add_le_add (ih ha) hb
 
-theorem embeddingPrime [Fintype σ] [DecidableEq σ] [Fintype τ] [DecidableEq τ] (G : τ → MvPolynomial σ k) (κ : τ → σ) (x : σ → k)
+theorem exists_prime_localization_at_smooth_point [Fintype σ] [DecidableEq σ] [Fintype τ] [DecidableEq τ] (G : τ → MvPolynomial σ k) (κ : τ → σ) (x : σ → k)
     (h0 : ∀ i, eval x (G i) = 0) (d : (Matrix.of fun a b => eval x (pderiv (κ b) (G a))).det ≠ 0)
-    (jets : ∀ (f : MvPolynomial σ k) (r : ℕ), ∃ q : MvPolynomial σ k, (∀ α ∈ q.support, α.degree < r ∧ ∀ i, α (κ i) = 0) ∧
+    (exists_taylor_remainder_mem : ∀ (f : MvPolynomial σ k) (r : ℕ), ∃ q : MvPolynomial σ k, (∀ α ∈ q.support, α.degree < r ∧ ∀ i, α (κ i) = 0) ∧
       f - aeval (fun i => X i - C (x i)) q ∈ Ideal.span (Set.range G) ⊔ RingHom.ker (eval x) ^ r)
-    (pow_mem_sup_span_of_approx : ∀ f, (∀ r : ℕ, f ∈ Ideal.span (Set.range G) ⊔ RingHom.ker (eval x) ^ r) →
+    (exists_mul_mem_of_mem_sup_pow : ∀ f, (∀ r : ℕ, f ∈ Ideal.span (Set.range G) ⊔ RingHom.ker (eval x) ^ r) →
       ∃ h, eval x h ≠ 0 ∧ h * f ∈ Ideal.span (Set.range G)) :
     ∃ P : Ideal (MvPolynomial σ k), P.IsPrime ∧ ∀ f, f ∈ P ↔ ∃ h, eval x h ≠ 0 ∧ h * f ∈ Ideal.span (Set.range G) := by
   have lm : Ideal.span (Set.range G) ≤ RingHom.ker (eval x) := Ideal.span_le.2 (Set.range_subset_iff.2 h0)
   let P : Ideal (MvPolynomial σ k) :=
     { carrier := {f | ∃ h, eval x h ≠ 0 ∧ h * f ∈ Ideal.span (Set.range G)}
-      add_mem' := fun {f g} ⟨a, a0, ha⟩ ⟨b, prodB, hb⟩ => ⟨a * b, by rw [map_mul]; exact mul_ne_zero a0 prodB, by
+      add_mem' := fun {f g} ⟨a, a0, ha⟩ ⟨b, hbNeZero5, hb⟩ => ⟨a * b, by rw [map_mul]; exact mul_ne_zero a0 hbNeZero5, by
         rw [show a * b * (f + g) = b * (a * f) + a * (b * g) by ring]
         exact add_mem (Ideal.mul_mem_left _ _ ha) (Ideal.mul_mem_left _ _ hb)⟩
       zero_mem' := ⟨1, by simp, by simp⟩
@@ -134,44 +134,44 @@ theorem embeddingPrime [Fintype σ] [DecidableEq σ] [Fintype τ] [DecidableEq �
         exact Ideal.mul_mem_left _ _ ha⟩ }
   refine ⟨P, ⟨(Ideal.ne_top_iff_one P).2 fun ⟨a, a0, ha⟩ => a0 (lm (mul_one a ▸ ha)), fun {f g} ⟨h, hx, hm⟩ => ?_⟩, fun _ => Iff.rfl⟩
   by_contra n
-  obtain ⟨r, hr⟩ := not_forall.1 fun a => n (.inl (pow_mem_sup_span_of_approx f a))
-  obtain ⟨s, hs⟩ := not_forall.1 fun a => n (.inr (pow_mem_sup_span_of_approx g a))
-  obtain ⟨y, h1, h2, h3⟩ := newton_power_sum_recurrence (𝔪 := (CoordPolynomial 1 : Ideal (MvPowerSeries σ k))) G κ h0 d MvPowerSeries.X
+  obtain ⟨r, hr⟩ := not_forall.1 fun a => n (.inl (exists_mul_mem_of_mem_sup_pow f a))
+  obtain ⟨s, hs⟩ := not_forall.1 fun a => n (.inr (exists_mul_mem_of_mem_sup_pow g a))
+  obtain ⟨y, h1, h2, h3⟩ := exists_lift_mod_pow (𝔪 := (CoordPolynomial 1 : Ideal (MvPowerSeries σ k))) G κ h0 d MvPowerSeries.X
     (fun i => MvPowerSeries.one_le_order_iff_constCoeff_eq_zero.2 (MvPowerSeries.constantCoeff_X i)) (r + s)
   have l1 : Ideal.span (Set.range G) ≤ (CoordPolynomial 1 ^ (r + s + 1)).comap (aeval y) := Ideal.span_le.2 (Set.range_subset_iff.2 h3)
-  have routing_lower_bound : RingHom.ker (eval x) ≤ (CoordPolynomial 1).comap (aeval y) := fun p m => by
-    have q := controlled_approx_of_same_point h1 p
+  have hKerLe : RingHom.ker (eval x) ≤ (CoordPolynomial 1).comap (aeval y) := fun p m => by
+    have q := aeval_sub_eval_mem h1 p
     rwa [show eval x p = 0 from m, map_zero, sub_zero] at q
   have key : ∀ (p : MvPolynomial σ k) (j : ℕ), j ≤ r + s + 1 → p ∉ Ideal.span (Set.range G) ⊔ RingHom.ker (eval x) ^ j →
       (aeval y p).order < j := by
-    intro p j l hNormLeR
-    obtain ⟨q, hFirstProduct, hSecondProduct⟩ := jets p j
-    have routing_index_count_le_two_pow_T : Ideal.span (Set.range G) ⊔ RingHom.ker (eval x) ^ j ≤ (CoordPolynomial 1 ^ j).comap (aeval y) :=
-      sup_le (l1.trans (Ideal.comap_mono (Ideal.pow_le_pow_right l))) ((Ideal.pow_right_mono routing_lower_bound j).trans (Ideal.le_comap_pow _ j))
+    intro p j l hPMem
+    obtain ⟨q, hqBound13, hqMem16⟩ := exists_taylor_remainder_mem p j
+    have hSpanLe : Ideal.span (Set.range G) ⊔ RingHom.ker (eval x) ^ j ≤ (CoordPolynomial 1 ^ j).comap (aeval y) :=
+      sup_le (l1.trans (Ideal.comap_mono (Ideal.pow_le_pow_right l))) ((Ideal.pow_right_mono hKerLe j).trans (Ideal.le_comap_pow _ j))
     have e : aeval y (aeval (fun i => X i - C (x i)) q : MvPolynomial σ k) = (q : MvPowerSeries σ k) := by
-      rw [← coe_eq_algebra_map]
+      rw [← aeval_X_eq_coe]
       refine aeval_shift_eq_aeval_diff q fun i m => ?_
-      obtain ⟨α, m1, rho_inv_mul_rho⟩ := (mem_vars_iff_mem_support i).1 m
-      exact h2 i fun a c => Finsupp.mem_support_iff.1 rho_inv_mul_rho (c ▸ (hFirstProduct α m1).2 a)
-    have hDeltaLe4 := twice_pow_le j (routing_index_count_le_two_pow_T hSecondProduct)
-    rw [map_sub, e] at hDeltaLe4
-    refine not_le.1 fun c => hNormLeR ?_
-    have fourCoordinateTensor := sub_mem (show aeval y p ∈ CoordPolynomial j from c) hDeltaLe4
-    rw [sub_sub_cancel] at fourCoordinateTensor
+      obtain ⟨α, m1, hAlphaSupp⟩ := (mem_vars_iff_mem_support i).1 m
+      exact h2 i fun a c => Finsupp.mem_support_iff.1 hAlphaSupp (c ▸ (hqBound13 α m1).2 a)
+    have hOrderLe := pow_orderIdeal_le j (hSpanLe hqMem16)
+    rw [map_sub, e] at hOrderLe
+    refine not_le.1 fun c => hPMem ?_
+    have hSubMem := sub_mem (show aeval y p ∈ CoordPolynomial j from c) hOrderLe
+    rw [sub_sub_cancel] at hSubMem
     have q0 : q = 0 := by_contra fun z => by
       obtain ⟨α, m⟩ := support_nonempty.2 z
-      exact (Nat.cast_lt.2 (hFirstProduct α m).1).not_ge (le_trans fourCoordinateTensor (MvPowerSeries.order_le (mem_support_iff.1 m)))
-    rwa [q0, map_zero, sub_zero] at hSecondProduct
-  have k1_2 := key h 1 (by omega) fun m => hx (by rwa [pow_one, sup_eq_right.2 lm] at m)
-  have k2 := key f r (by omega) hr
-  have hLower8 := key g s (by omega) hs
-  have hFirstTerm : ((r + s + 1 : ℕ) : ℕ∞) ≤ (aeval y (h * (f * g))).order := twice_pow_le _ (l1 hm)
-  rw [map_mul, map_mul, MvPowerSeries.order_mul, MvPowerSeries.order_mul] at hFirstTerm
-  generalize (aeval y h).order = a, (aeval y f).order = b, (aeval y g).order = c at k1_2 k2 hLower8 hFirstTerm
-  lift a to ℕ using k1_2.ne_top
-  lift b to ℕ using k2.ne_top
-  lift c to ℕ using hLower8.ne_top
-  norm_cast at k1_2 k2 hLower8 hFirstTerm
+      exact (Nat.cast_lt.2 (hqBound13 α m).1).not_ge (le_trans hSubMem (MvPowerSeries.order_le (mem_support_iff.1 m)))
+    rwa [q0, map_zero, sub_zero] at hqMem16
+  have hKeyH := key h 1 (by omega) fun m => hx (by rwa [pow_one, sup_eq_right.2 lm] at m)
+  have hKeyF := key f r (by omega) hr
+  have hKeyG := key g s (by omega) hs
+  have hOrderProd : ((r + s + 1 : ℕ) : ℕ∞) ≤ (aeval y (h * (f * g))).order := pow_orderIdeal_le _ (l1 hm)
+  rw [map_mul, map_mul, MvPowerSeries.order_mul, MvPowerSeries.order_mul] at hOrderProd
+  generalize (aeval y h).order = a, (aeval y f).order = b, (aeval y g).order = c at hKeyH hKeyF hKeyG hOrderProd
+  lift a to ℕ using hKeyH.ne_top
+  lift b to ℕ using hKeyF.ne_top
+  lift c to ℕ using hKeyG.ne_top
+  norm_cast at hKeyH hKeyF hKeyG hOrderProd
   omega
 
 def W [DecidableEq σ] (P : (σ →₀ ℕ) → Prop) : AddSubmonoid (MvPolynomial σ k) where
@@ -179,7 +179,7 @@ def W [DecidableEq σ] (P : (σ →₀ ℕ) → Prop) : AddSubmonoid (MvPolynomi
   add_mem' a b α m := (Finset.mem_union.1 (support_add m)).elim (a α) (b α)
   zero_mem' := by simp
 
-theorem pow_mem_sup_span_of_approx [Finite σ] (x : σ → k) (I : Ideal (MvPolynomial σ k)) (f : MvPolynomial σ k)
+theorem exists_mul_mem_of_mem_sup_pow [Finite σ] (x : σ → k) (I : Ideal (MvPolynomial σ k)) (f : MvPolynomial σ k)
     (h : ∀ r : ℕ, f ∈ I ⊔ RingHom.ker (eval x) ^ r) : ∃ h, eval x h ≠ 0 ∧ h * f ∈ I := by
   obtain ⟨a, e⟩ := (Ideal.mem_iInf_smul_pow_eq_bot_iff (RingHom.ker (eval x)) (Ideal.Quotient.mk I f)).1
     ((Submodule.mem_iInf _).2 fun r => by
@@ -197,20 +197,20 @@ variable [Fintype σ] [DecidableEq σ] [Fintype τ] [DecidableEq τ] (G : τ →
   (h0 : ∀ i, eval x (G i) = 0) (d : (Matrix.of fun a b => eval x (pderiv (κ b) (G a))).det ≠ 0)
 include h0 d
 
-theorem bounded_pairing_numerators_of_inputs {g : MvPolynomial σ k} (hg : eval x g = 0) : ∃ q ∈ W (k := k) fun α => α.degree = 1 ∧ ∀ i, α (κ i) = 0,
+theorem exists_linear_taylor_mem {g : MvPolynomial σ k} (hg : eval x g = 0) : ∃ q ∈ W (k := k) fun α => α.degree = 1 ∧ ∀ i, α (κ i) = 0,
     g - aeval (fun i => X i - C (x i)) q ∈ Ideal.span (Set.range G) ⊔ RingHom.ker (eval x) ^ 2 := by
   obtain ⟨c, hc⟩ : ∃ c : τ → k, ∀ b, ∑ a, c a * eval x (pderiv (κ b) (G a)) = eval x (pderiv (κ b) g) := by
     have e := Matrix.vecMul_vecMul (fun b => eval x (pderiv (κ b) g)) (Matrix.of fun a b => eval x (pderiv (κ b) (G a)))⁻¹
       (Matrix.of fun a b => eval x (pderiv (κ b) (G a)))
     rw [Matrix.nonsing_inv_mul _ d.isUnit, Matrix.vecMul_one] at e
     exact ⟨_, congrFun e⟩
-  obtain ⟨p, p1, p2, hStep16⟩ : ∃ p : MvPolynomial σ k, g - p ∈ Ideal.span (Set.range G) ∧ eval x p = 0 ∧
+  obtain ⟨p, p1, p2, hPProp⟩ : ∃ p : MvPolynomial σ k, g - p ∈ Ideal.span (Set.range G) ∧ eval x p = 0 ∧
       ∀ b, eval x (pderiv (κ b) p) = 0 := by
     refine ⟨g - ∑ a, C (c a) * G a, ?_, by simp [hg, h0], fun b => ?_⟩
     · rw [sub_sub_cancel]
       exact sum_mem fun a _ => Ideal.mul_mem_left _ _ (Ideal.subset_span ⟨a, rfl⟩)
     · simp only [map_sub, map_sum, pderiv_C_mul, map_mul, eval_C, hc, sub_self]
-  have t := ev_add_taylor (𝔪 := RingHom.ker (eval x)) (x := x) le_rfl (y := fun i => C (x i)) (δ := fun i => X i - C (x i))
+  have t := aeval_add_sub_linear_mem_mul (𝔪 := RingHom.ker (eval x)) (x := x) le_rfl (y := fun i => C (x i)) (δ := fun i => X i - C (x i))
     (fun i => by simp) (fun i => by simp [RingHom.mem_ker]) p
   have e1 : ((fun i => C (x i)) + fun i => X i - C (x i) : σ → MvPolynomial σ k) = X := funext fun i => add_sub_cancel _ _
   have e2 : aeval (fun i => (C (x i) : MvPolynomial σ k)) p = 0 :=
@@ -220,7 +220,7 @@ theorem bounded_pairing_numerators_of_inputs {g : MvPolynomial σ k} (hg : eval 
   · have n : eval x (pderiv i p) ≠ 0 := fun z => by simp [z] at m
     rw [C_mul_X_eq_monomial] at m
     rw [Finset.mem_singleton.1 (support_monomial_subset m)]
-    exact ⟨Finsupp.degree_single _ _, fun b => Finsupp.single_eq_of_ne fun z => n (z ▸ hStep16 b)⟩
+    exact ⟨Finsupp.degree_single _ _, fun b => Finsupp.single_eq_of_ne fun z => n (z ▸ hPProp b)⟩
   · simp only [map_sum, map_mul, aeval_C, aeval_X]
     rw [← sub_add_sub_cancel _ p]
     exact Submodule.add_mem_sup p1 t
@@ -242,31 +242,31 @@ theorem exists_normal_form_of_mem_pow (r : ℕ) {f : MvPolynomial σ k} (hf : f 
     simp
   | succ r ih =>
     rw [pow_succ] at hf
-    refine Submodule.mul_induction_on hf (fun u hu v hWitness => ?_) fun u v ⟨p, p1, p2⟩ ⟨q, hFirstProduct, hSecondProduct⟩ => ⟨p + q, add_mem p1 hFirstProduct, ?_⟩
+    refine Submodule.mul_induction_on hf (fun u hu v hWitness => ?_) fun u v ⟨p, p1, p2⟩ ⟨q, hqBound13, hqMem16⟩ => ⟨p + q, add_mem p1 hqBound13, ?_⟩
     · obtain ⟨p, p1, p2⟩ := ih hu
-      obtain ⟨q, hFirstProduct, hSecondProduct⟩ := bounded_pairing_numerators_of_inputs G κ x h0 d hWitness
+      obtain ⟨q, hqBound13, hqMem16⟩ := exists_linear_taylor_mem G κ x h0 d hWitness
       refine ⟨p * q, fun α m => ?_, ?_⟩
-      · obtain ⟨β, slotCell, γ, mγ, rfl⟩ := Finset.mem_add.1 (support_mul p q m)
-        exact ⟨by rw [map_add, (p1 β slotCell).1, (hFirstProduct γ mγ).1], fun i => by rw [Finsupp.add_apply, (p1 β slotCell).2, (hFirstProduct γ mγ).2]⟩
+      · obtain ⟨β, hBetaSupp, γ, mγ, rfl⟩ := Finset.mem_add.1 (support_mul p q m)
+        exact ⟨by rw [map_add, (p1 β hBetaSupp).1, (hqBound13 γ mγ).1], fun i => by rw [Finsupp.add_apply, (p1 β hBetaSupp).2, (hqBound13 γ mγ).2]⟩
       · have a1 := mul p2 (Submodule.mem_sup_right ((pow_one (RingHom.ker (eval x))).ge hWitness))
         have l : Ideal.span (Set.range G) ⊔ RingHom.ker (eval x) ^ (r + 1) ≤ Ideal.span (Set.range G) ⊔ RingHom.ker (eval x) ^ r :=
           sup_le_sup_left (Ideal.pow_le_pow_right r.le_succ) _
-        have a2 := mul (sub_mem (Submodule.mem_sup_right hu) (l p2)) hSecondProduct
+        have a2 := mul (sub_mem (Submodule.mem_sup_right hu) (l p2)) hqMem16
         convert add_mem a1 a2 using 1
         rw [map_mul]
         ring
     · rw [map_add, add_sub_add_comm]
-      exact add_mem p2 hSecondProduct
+      exact add_mem p2 hqMem16
 
-theorem jets (f : MvPolynomial σ k) (r : ℕ) : ∃ q : MvPolynomial σ k, (∀ α ∈ q.support, α.degree < r ∧ ∀ i, α (κ i) = 0) ∧
+theorem exists_taylor_remainder_mem (f : MvPolynomial σ k) (r : ℕ) : ∃ q : MvPolynomial σ k, (∀ α ∈ q.support, α.degree < r ∧ ∀ i, α (κ i) = 0) ∧
     f - aeval (fun i => X i - C (x i)) q ∈ Ideal.span (Set.range G) ⊔ RingHom.ker (eval x) ^ r := by
   induction r with
   | zero => exact ⟨0, by simp, by simp⟩
   | succ r ih =>
-    obtain ⟨q, hFirstProduct, hSecondProduct⟩ := ih
-    obtain ⟨i, hi, u, hu, e⟩ := Submodule.mem_sup.1 hSecondProduct
+    obtain ⟨q, hqBound13, hqMem16⟩ := ih
+    obtain ⟨i, hi, u, hu, e⟩ := Submodule.mem_sup.1 hqMem16
     obtain ⟨p, p1, p2⟩ := exists_normal_form_of_mem_pow G κ x h0 d r hu
-    refine ⟨q + p, fun α m => (Finset.mem_union.1 (support_add m)).elim (fun m => ⟨(hFirstProduct α m).1.trans r.lt_succ_self, (hFirstProduct α m).2⟩)
+    refine ⟨q + p, fun α m => (Finset.mem_union.1 (support_add m)).elim (fun m => ⟨(hqBound13 α m).1.trans r.lt_succ_self, (hqBound13 α m).2⟩)
       fun m => ⟨(p1 α m).1.trans_lt r.lt_succ_self, (p1 α m).2⟩, ?_⟩
     rw [map_add, ← sub_sub, ← e, add_sub_assoc]
     exact add_mem (Submodule.mem_sup_left hi) p2

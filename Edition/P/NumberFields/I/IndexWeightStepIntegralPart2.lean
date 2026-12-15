@@ -10,7 +10,7 @@ open MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates
+namespace ArithmeticCore.NumberFields.BoxEstimates.Lengths
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates AuxiliaryTheory.LocalModels
 
 namespace GenericFiberDegreeSum
@@ -48,4 +48,4 @@ theorem generic_fiber_degree_sum : GenericFiberDegreeSum := by
   rw [integral_indicator_const _ measurableSet_Ioc, Real.volume_real_Ioc, smul_eq_mul]
   norm_num
 
-end ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates
+end ArithmeticCore.NumberFields.BoxEstimates.Lengths

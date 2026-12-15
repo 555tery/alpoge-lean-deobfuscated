@@ -196,9 +196,9 @@ theorem tilted_factor_parameter_selection : tiltedFactorParameterSelection := by
   have ht0Sum : t₀ + 4 * n = ν + 4 := by omega
   have htZeroAux : (t₀ : ℝ) + 4 * n = ν + 4 := by exact_mod_cast ht0Sum
   have hκν : κ * ν ≤ κ * x := mul_le_mul_of_nonneg_left hNuLeX hKappaPos.le
-  have hTwoNu : (2 : ℝ) * ν ≤ e := by
+  have hTwoNuLeE2 : (2 : ℝ) * ν ≤ e := by
     linarith [mul_le_mul_of_nonneg_right hTwoLeKappa (Nat.cast_nonneg ν : (0 : ℝ) ≤ ν), mul_nonneg hEta.le heCastPos.le]
-  have hTwoNuLeE : 2 * ν ≤ e := by exact_mod_cast hTwoNu
+  have hTwoNuLeE : 2 * ν ≤ e := by exact_mod_cast hTwoNuLeE2
   have htZeroLeE : t₀ ≤ e := by omega
   have hdt : d * t₀ ≤ K := by
     calc d * t₀ ≤ d * e := Nat.mul_le_mul_left d htZeroLeE
@@ -224,7 +224,7 @@ theorem tilted_factor_parameter_selection : tiltedFactorParameterSelection := by
       le_trans (Nat.mul_le_mul_left d (Nat.sub_le t₀ 1)) (by omega), hR5, hBeta, ?_, by linarith, ?_⟩
     · push_cast
       linarith
-    · have hGapLe : (κ + β) * (x - 4 * n + 1) ≤ (κ + β) * ((t₀ : ℝ) - 2) :=
+    · have hScaledLe : (κ + β) * (x - 4 * n + 1) ≤ (κ + β) * ((t₀ : ℝ) - 2) :=
         mul_le_mul_of_nonneg_left (by linarith) (by linarith)
       have hnd : (κ + β) * (4 * n - 1) ≤ d * (4 * n - 1) :=
         mul_le_mul_of_nonneg_right hKappaAddBetaLeD (by linarith)

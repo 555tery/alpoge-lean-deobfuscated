@@ -12,7 +12,7 @@ public import P.Vojta.B.BoundedIntegerPolynomialClosure
 
 noncomputable section
 namespace ArithmeticCore.FrobeniusProjectiveFiltration.Vojta
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField ArithmeticCore.UniformSelection.WittPolynomialInputs ArithmeticCore.V.Vojta
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField ArithmeticCore.UniformSelection.SplitGadget ArithmeticCore.V.Vojta
 
 abbrev AuxVars (ζ φ : Type) : Type :=
   (φ × Bool) × Bool ⊕ (φ × Bool) × Bool × ζ ⊕ (φ × Bool) ⊕ (φ × Bool) ⊕ Fin 3

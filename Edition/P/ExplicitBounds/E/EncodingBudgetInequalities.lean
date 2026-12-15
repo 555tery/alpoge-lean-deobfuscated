@@ -18,7 +18,8 @@ private theorem lt_renamingGroup_top {d : ℕ} (κ : ℕ) (hd : 1 ≤ d) : κ < 
 
 private theorem encode_eq_expanded (d r s l m κ : ℕ) :
     ArithmeticCore.HeightElimination.requiredDegree d r s l m κ =
-      d * (100 * (r ^ 4 * (ArithmeticCore.HeightElimination.baseMultiplicity m * (l + s + 1))) + 100 * (r ^ 4 * ArithmeticCore.HeightElimination.degreeStepFactor d κ (d +
+      d * (100 * (r ^ 4 * (ArithmeticCore.HeightElimination.baseMultiplicity m * (l + s + 1))) + 100 * (r ^ 4 *
+          ArithmeticCore.HeightElimination.degreeStepFactor d κ (d +
           1))) := by
   rw [ArithmeticCore.HeightElimination.requiredDegree]; ring
 
@@ -29,7 +30,8 @@ private theorem auxDegreeBound_le (r s l m : ℕ) :
     _ ≤ 36 * (r ^ 4 * (ArithmeticCore.HeightElimination.baseMultiplicity m * (l + s + 1))) := by gcongr 36 * (_ * (_ * ?_)); omega
 
 theorem encode_dominates_parameters (s l m κ d r : ℕ) (hd : 1 ≤ d) (hr : 2 ≤ r) :
-    r ^ 2 < ArithmeticCore.HeightElimination.requiredDegree d r s l m κ ∧ κ < ArithmeticCore.HeightElimination.requiredDegree d r s l m κ ∧ auxDegreeBound r s l m ≤
+    r ^ 2 < ArithmeticCore.HeightElimination.requiredDegree d r s l m κ ∧
+        κ < ArithmeticCore.HeightElimination.requiredDegree d r s l m κ ∧ auxDegreeBound r s l m ≤
         ArithmeticCore.HeightElimination.requiredDegree d r s l m κ := by
   have hG := lt_renamingGroup_top κ hd
   have hRSqLe : r ^ 2 ≤ r ^ 4 * ArithmeticCore.HeightElimination.degreeStepFactor d κ (d + 1) :=
@@ -37,7 +39,8 @@ theorem encode_dominates_parameters (s l m κ d r : ℕ) (hd : 1 ≤ d) (hr : 2 
   have hκ : κ < r ^ 4 * ArithmeticCore.HeightElimination.degreeStepFactor d κ (d + 1) :=
     hG.trans_le (Nat.le_mul_of_pos_left _ (Nat.pow_pos (by omega)))
   have hA := encode_eq_expanded d r s l m κ ▸ Nat.le_mul_of_pos_left
-    (100 * (r ^ 4 * (ArithmeticCore.HeightElimination.baseMultiplicity m * (l + s + 1))) + 100 * (r ^ 4 * ArithmeticCore.HeightElimination.degreeStepFactor d κ (d + 1)))
+    (100 * (r ^ 4 * (ArithmeticCore.HeightElimination.baseMultiplicity m * (l + s + 1))) + 100 * (r ^ 4 *
+        ArithmeticCore.HeightElimination.degreeStepFactor d κ (d + 1)))
         hd
   have hK := auxDegreeBound_le r s l m
   refine ⟨?_, ?_, ?_⟩ <;> omega
@@ -63,9 +66,11 @@ theorem step_budget_le_half_encode (d r s l m κ δ : ℕ) (hd : 1 ≤ d) (hr : 
   exact Nat.mul_le_mul_left _ (by omega)
 
 theorem null_budget_le_encode (d r s l m κ : ℕ) (hr : 2 ≤ r) :
-    d * (auxDegreeBound r s l m + ArithmeticCore.HeightElimination.baseMultiplicity m * (l - (2 * s + 1))) ≤ ArithmeticCore.HeightElimination.requiredDegree d r s l m
+    d * (auxDegreeBound r s l m + ArithmeticCore.HeightElimination.baseMultiplicity m * (l - (2 * s + 1))) ≤
+        ArithmeticCore.HeightElimination.requiredDegree d r s l m
         κ := by
-  have hT : ArithmeticCore.HeightElimination.baseMultiplicity m * (l - (2 * s + 1)) ≤ r ^ 4 * (ArithmeticCore.HeightElimination.baseMultiplicity m * (l + s + 1)) :=
+  have hT : ArithmeticCore.HeightElimination.baseMultiplicity m * (l - (2 * s + 1)) ≤ r ^ 4 *
+      (ArithmeticCore.HeightElimination.baseMultiplicity m * (l + s + 1)) :=
     (Nat.mul_le_mul_left _ (by omega)).trans (Nat.le_mul_of_pos_left _ (Nat.pow_pos (by omega)))
   have hK := auxDegreeBound_le r s l m
   rw [encode_eq_expanded]

@@ -35,7 +35,8 @@ theorem card_exactDegree_le (σ : Type) [Fintype σ] (κ : ℕ) [Fintype (Degree
   have h := Fintype.card_le_of_injective _ (exponentVector_injective2 σ κ)
   simpa [Fintype.card_fun, Fintype.card_fin] using h
 
-noncomputable def monomialCombination3 {σ : Type} {κ : ℕ} [Fintype (DegreeExponent2 σ κ)] (μ : DegreeExponent2 σ κ → ℤ) : MvPolynomial σ ℤ :=
+noncomputable def monomialCombination3 {σ : Type} {κ : ℕ} [Fintype (DegreeExponent2 σ κ)] (μ : DegreeExponent2 σ κ →
+    ℤ) : MvPolynomial σ ℤ :=
   ∑ i, monomial i.1 (μ i)
 
 theorem coeff_polyOfCoeffs3 {σ : Type} {κ : ℕ} [Fintype (DegreeExponent2 σ κ)] (μ : DegreeExponent2 σ κ → ℤ)

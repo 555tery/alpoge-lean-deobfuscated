@@ -13,7 +13,7 @@ noncomputable section
 namespace ArithmeticCore.E.PositivelyHomogeneous
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ConstantTuple2 ConstantTuple2.CoverStage
 
-namespace FiltrationFacts
+namespace Factorization2
 variable {ι κ φ : Type} {m s k : ℕ} {τ : ι → ℝ} {p : ℕ} [Fact p.Prime] {K : Type} [Field K]
 
 theorem coord_weight_mul {L : Type} (v : CoordIndex fun _ : L => m + 1) : coordWeight p v * (p : ℝ) ^ m = (p : ℝ) ^ v.1.2 := by
@@ -110,7 +110,7 @@ theorem exists_triangular_factorization {b : CoordinateFamily p κ (CoordPolynom
   induction hm using AddSubmonoid.closure_induction with
   | zero => exact ⟨0, 1, 0, by simp, one', by simp [indexWeight], by simp [indexWeight], one _ (by simp [indexWeight]), one _ (by simp [indexWeight])⟩
   | add x y _ _ hx hy =>
-    obtain ⟨N, β, a', e1, e2, e3, hEstimate12, hRelBound, hSix2⟩ := hx
+    obtain ⟨N, β, a', e1, e2, hFactorEq15, hDegBound25, hHeightBound44, hWeightBound24⟩ := hx
     obtain ⟨N', β', a'', f1, f2, hNAux, hBetaAux, haAux, hWitnessEq⟩ := hy
     have sp : ∀ {σ : Type} (u v : σ →₀ ℕ), (monomial (u + v) 1 : MvPolynomial σ K) = monomial u 1 * monomial v 1 :=
       fun u v => by rw [MvPolynomial.monomial_mul_monomial, one_mul]
@@ -121,13 +121,13 @@ theorem exists_triangular_factorization {b : CoordinateFamily p κ (CoordPolynom
       intro z hz
       obtain ⟨u, hu, v, hv, rfl⟩ := exists_add_of_mem_mul_support hz
       exact (map_add _ u v).trans (congrArg₂ (· + ·) (e2 hu) (f2 hv))
-    · rw [multiIndexWeight_add, multiIndexWeight_add, e3, hNAux]
+    · rw [multiIndexWeight_add, multiIndexWeight_add, hFactorEq15, hNAux]
     · rw [multiIndexWeight_add, Nat.cast_add]
       linarith
     · rw [multiIndexWeight_add, mul_add]
-      exact mul_mem_weightAtMost hRelBound haAux
+      exact mul_mem_weightAtMost hHeightBound44 haAux
     · rw [multiIndexWeight_add, mul_add]
-      exact mul_mem_weightAtMost hSix2 hWitnessEq
+      exact mul_mem_weightAtMost hWeightBound24 hWitnessEq
   | mem x hx =>
     obtain ⟨v, rfl⟩ := hx
     have hd := coord_weight_mul (p := p) v
@@ -146,37 +146,37 @@ theorem exists_triangular_factorization {b : CoordinateFamily p κ (CoordPolynom
       rw [((hb i j hj).2 hz w (Finsupp.mem_support_iff.1 hw)).1]
       rfl
     · obtain ⟨w, hw⟩ : ∃ w : CoordIndex fun _ : RelationIndex κ φ s => m + 1, w.1 = (.inl i, j) := ⟨⟨(.inl i, j), hj⟩, rfl⟩
-      have hEvalSingle : ev K (fun _ : RelationIndex κ φ s => m + 1) r (monomial (Finsupp.single w 1) 1) = (r (.inl i)).coeff j := by
+      have hEvalMonomial : ev K (fun _ : RelationIndex κ φ s => m + 1) r (monomial (Finsupp.single w 1) 1) = (r (.inl i)).coeff j := by
         rw [show (monomial (Finsupp.single w 1) 1 : CoordPolynomial K fun _ : RelationIndex κ φ s => m + 1) = X w from rfl, ev_X, hw]
-      refine ⟨e i * p ^ j, 1, Finsupp.single w 1, by rw [hEvalSingle, mul_one]; rfl, hEvalSingle ▸ hr i j hj, ?_, ?_,
+      refine ⟨e i * p ^ j, 1, Finsupp.single w 1, by rw [hEvalMonomial, mul_one]; rfl, hEvalMonomial ▸ hr i j hj, ?_, ?_,
         one _ (by positivity), one _ (by positivity)⟩
       · rw [SevenSlotEmbedding.multiIndexWeight_single, ← hv]
         simp [indicatorWeight2, rightSummand, coordWeight, hw]
       · rw [mul_assoc, hd, Nat.cast_mul, Nat.cast_pow]
         exact mul_le_mul_of_nonneg_right (Nat.cast_le.2 (he i)) (by positivity)
-end FiltrationFacts
-open FiltrationFacts
+end Factorization2
+open Factorization2
 
 theorem relation_product_transfer_of_laws (hH : HomogenizationLaws) (hΦ : SubstitutionLaws2) (hB : InversePowCoeffBounds) (hP : wittRelationCoefficientIdentities) (hR : homogeneousWittRelationCoefficients) : relationProductTransfer := by
   classical
-  intro ι κ φ _ _ _ n s k hn slotLabels τ ρ u p _ hτ hρ
-  rintro _ ⟨B, hBLe, rfl⟩ A hA
+  intro ι κ φ _ _ _ n s k hn hParam τ ρ u p _ hτ hρ
+  rintro _ ⟨B, hBMem, rfl⟩ A hA
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   have hk : 1 ≤ k := by omega
   have hp : (0 : ℝ) < (p : ℝ) ^ m := pow_pos (Nat.cast_pos.2 (Fact.out : p.Prime).pos) m
   have law := hH ι φ (m + 1) s k hn τ p (PrimeCoordinates.PrimeFieldClosure p)
-  have hLambdaSqBounds := fun l => HeightTransferBounds.hLamSqBound (m + 1) k τ l (hτ l).2
-  obtain ⟨dA, derivA⟩ := (hΦ ι φ (m + 1) s k hn τ p (PrimeCoordinates.PrimeFieldClosure p) A).2.2.1 k (((m + 1 + 1) * k ^ 2 : ℕ) * k) hA
+  have hTauBound := fun l => HeightTransferBounds.hLamSqBound (m + 1) k τ l (hτ l).2
+  obtain ⟨dA, hPhiADeg⟩ := (hΦ ι φ (m + 1) s k hn τ p (PrimeCoordinates.PrimeFieldClosure p) A).2.2.1 k (((m + 1 + 1) * k ^ 2 : ℕ) * k) hA
     (mem_weightAtMost_iff.2 fun a ha => (indexWeight_mono (ω' := fun _ => (((m + 1 + 1) * k ^ 2 : ℕ) : ℝ))
-      (fun l => Nat.cast_le.2 (hLambdaSqBounds l)) a).trans (by
+      (fun l => Nat.cast_le.2 (hTauBound l)) a).trans (by
         refine le_trans (le_of_eq ?_) (mul_le_mul_of_nonneg_left (mem_weightAtMost_iff.1 hA a ha) (Nat.cast_nonneg _))
         simp only [indexWeight, Finsupp.weight_apply, Finsupp.sum, Finset.mul_sum, Pi.one_apply, nsmul_eq_mul]
         exact Finset.sum_congr rfl fun v _ => by ring))
   have fac := exists_triangular_factorization (r := relationWittFamily (s := s) p (m + 1) k τ ρ u) (c := k * ((m + 1 + 1) * k ^ 2))
-    (fun i => (HeightTransferBounds.weighted_degree_le_total_degree_mul _ (ρ i) _ hLambdaSqBounds).trans (Nat.mul_le_mul_right _ (hρ i)))
+    (fun i => (HeightTransferBounds.weighted_degree_le_total_degree_mul _ (ρ i) _ hTauBound).trans (Nat.mul_le_mul_right _ (hρ i)))
     (fun i => hB ι φ (m + 1) s k τ p (PrimeCoordinates.PrimeFieldClosure p) (weightedDegree2 (ackermannBound2 (m + 1) k τ) (ρ i))) (hR ι κ φ (m + 1) s k τ ρ u p)
   have phi := hP ι κ φ (m + 1) s k hn τ ρ u p
-  have width_params_exist : k * ((m + 1 + 1) * k ^ 2) * (2 * k) + (m + 1 + 1) * k ^ 2 * k + 3 * ((m + 1) * k) ≤ degreeBudget2 (m + 1) k := by
+  have hBudgetLe : k * ((m + 1 + 1) * k ^ 2) * (2 * k) + (m + 1 + 1) * k ^ 2 * k + 3 * ((m + 1) * k) ≤ degreeBudget2 (m + 1) k := by
     have hPowLeFive : ∀ a ≤ 5, (m + 2) * k ^ a ≤ (m + 2) * k ^ 5 := fun a ha =>
       Nat.mul_le_mul_left _ (Nat.pow_le_pow_right hk ha)
     have h2 := hPowLeFive 4 (by norm_num)
@@ -184,11 +184,11 @@ theorem relation_product_transfer_of_laws (hH : HomogenizationLaws) (hΦ : Subst
     have h4 := hPowLeFive 1 (by norm_num)
     rw [degreeBudget2, stageCount]
     nlinarith
-  have hundred_le_lam : 2 * k ≤ hSecondCoord k := by
+  have hTwoKLe : 2 * k ≤ hSecondCoord k := by
     have := Nat.le_self_pow (show 8 ≠ 0 by norm_num) k
     rw [hSecondCoord]
     omega
-  generalize scaledSubstitution (s := s) (φ := φ) p (PrimeCoordinates.PrimeFieldClosure p) (m + 1) k τ = Φ at dA derivA phi ⊢
+  generalize scaledSubstitution (s := s) (φ := φ) p (PrimeCoordinates.PrimeFieldClosure p) (m + 1) k τ = Φ at dA hPhiADeg phi ⊢
   generalize hz : (Sum.elim (fun i => truncatedInversePow (ι := ι) (φ := φ) (s := s) p (PrimeCoordinates.PrimeFieldClosure p) (m + 1)
     (weightedDegree2 (ackermannBound2 (m + 1) k τ) (ρ i))) fun i => WittVector.map (dehomogenize6 (PrimeCoordinates.PrimeFieldClosure p) (m + 1) m.succ_pos).toRingHom
       (relationWittFamily (s := s) p (m + 1) k τ ρ u (.inl i))) = z at fac
@@ -206,7 +206,7 @@ theorem relation_product_transfer_of_laws (hH : HomogenizationLaws) (hΦ : Subst
     simp only [CoordinateFamily.map] at t ⊢
     rw [map_mul, map_mul, map_mul, t, t, t2, ← hz]
     rfl
-  obtain ⟨Z, hDataZ⟩ : ∃ Z : Submodule (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ExtendedIndex2 ι φ s => m + 1), ∀ X, X ∈ Z ↔
+  obtain ⟨Z, hZMem⟩ : ∃ Z : Submodule (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ExtendedIndex2 ι φ s => m + 1), ∀ X, X ∈ Z ↔
       X * Φ A ∈ weightAtMost p _ _ (extendedWeight (m + 1) k τ) (degreeBudget2 (m + 1) k) ∧ HeightNormalization p _ (m + 1) k hn τ (degreeBudget2 (m + 1) k) (X * Φ A) ∈
         relationSpace p _ (m + 1) (hSecondCoord k) (relationWittFamily (s := s) p (m + 1) k τ ρ u) * weightAtMost p _ _ 1 (2 * (degreeBudget2 (m + 1) k : ℝ)) :=
     ⟨(weightAtMost p _ _ (extendedWeight (m + 1) k τ) (degreeBudget2 (m + 1) k) ⊓ (relationSpace p _ (m + 1) (hSecondCoord k) (relationWittFamily (s := s) p (m + 1) k τ ρ u) *
@@ -215,38 +215,38 @@ theorem relation_product_transfer_of_laws (hH : HomogenizationLaws) (hΦ : Subst
         map_add' := fun F G => (law _ 0 F G).2.2.1
         map_smul' := fun c F => (law _ 0 F F).2.2.2.1 c } : _ →ₗ[PrimeCoordinates.PrimeFieldClosure p] _)).comap
       (LinearMap.mulRight _ (Φ A)), fun _ => Iff.rfl⟩
-  rw [AlgHom.toLinearMap_apply, map_mul, ← hDataZ, e]
+  rw [AlgHom.toLinearMap_apply, map_mul, ← hZMem, e]
   refine CoverStage.map_mem_of_support_monomials_mem2 _ fun a ha => ?_
-  have lo := mem_weightedDegGeOne.1 (eval_pairProduct_mem_weights hBLe).1 a ha
-  have hi := mem_weightAtMost_iff.1 (eval_pairProduct_mem_weights hBLe).2 a ha
-  obtain ⟨N, β, a', e1, e2, e3, hEstimate12, hRelBound, hSix2⟩ := fac a
+  have lo := mem_weightedDegGeOne.1 (eval_pairProduct_mem_weights hBMem).1 a ha
+  have hi := mem_weightAtMost_iff.1 (eval_pairProduct_mem_weights hBMem).2 a ha
+  obtain ⟨N, β, a', e1, e2, hFactorEq15, hDegBound25, hHeightBound44, hWeightBound24⟩ := fac a
   have m0 : (0 : ℝ) ≤ m := Nat.cast_nonneg _
-  have hK6 : (0 : ℝ) ≤ k := Nat.cast_nonneg _
+  have hKNonneg : (0 : ℝ) ≤ k := Nat.cast_nonneg _
   have n1 : (N : ℝ) / (p : ℝ) ^ m ≤ (k * ((m + 1 + 1) * k ^ 2) : ℕ) * ((2 : ℕ) * (k : ℝ)) :=
-    ((div_le_iff₀ hp).2 hEstimate12).trans (mul_le_mul_of_nonneg_left hi (Nat.cast_nonneg _))
+    ((div_le_iff₀ hp).2 hDegBound25).trans (mul_le_mul_of_nonneg_left hi (Nat.cast_nonneg _))
   have n0 : 0 ≤ (N : ℝ) / (p : ℝ) ^ m := by positivity
-  have hFirstBound4 := mul_le_mul_of_nonneg_left hi m0
-  have hCastLe := (Nat.cast_le (α := ℝ)).2 width_params_exist
+  have hMulLe := mul_le_mul_of_nonneg_left hi m0
+  have hCastLe := (Nat.cast_le (α := ℝ)).2 hBudgetLe
   have hCubicTermNonneg : (0 : ℝ) ≤ (m + 1 + 1) * k ^ 2 * k := by positivity
-  have hSecondProduct : (0 : ℝ) ≤ m * k := by positivity
-  push_cast at n1 hFirstBound4 hCastLe dA derivA hi
+  have hMKNonneg : (0 : ℝ) ≤ m * k := by positivity
+  push_cast at n1 hMulLe hCastLe dA hPhiADeg hi
   obtain ⟨N', hN'⟩ : ∃ N', p ^ m * degreeBudget2 (m + 1) k = N + N' := Nat.exists_eq_add_of_le (by
     have : (N : ℝ) ≤ degreeBudget2 (m + 1) k * (p : ℝ) ^ m := (div_le_iff₀ hp).1 (by linarith)
     rw [mul_comm]
     exact_mod_cast this)
-  have sampleDegrees : (N' : ℝ) / (p : ℝ) ^ m = degreeBudget2 (m + 1) k - N / (p : ℝ) ^ m := by
+  have hNPrimeEq : (N' : ℝ) / (p : ℝ) ^ m = degreeBudget2 (m + 1) k - N / (p : ℝ) ^ m := by
     rw [eq_sub_iff_add_eq, ← add_div, div_eq_iff hp.ne', add_comm, mul_comm]
     exact_mod_cast hN'.symm
-  have hWidthBound := dehomogenize_mem_scaledWeightAtMost e2
-  have two_mul_dist_le_of_geodesics : β * Φ A ∈ weightAtMost p _ _ (extendedWeight (m + 1) k τ) (N' / (p : ℝ) ^ m) := weightAtMost_mono5 (by linarith) (mul_mem_weightAtMost hRelBound dA)
-  rw [hDataZ, e1, mul_assoc]
-  refine ⟨weightAtMost_mono5 (by linarith) (mul_mem_weightAtMost (mem_scaledWeightAtMost_iff.1 hWidthBound) two_mul_dist_le_of_geodesics), ?_⟩
-  rw [HeightNormalization, Nat.add_sub_cancel, hN', (law N N' _ _).1 hWidthBound (mem_scaledWeightAtMost_iff.2 two_mul_dist_le_of_geodesics), (law N 0 0 _).2.2.2.2.2.2.2.2 e2]
+  have hE2App := dehomogenize_mem_scaledWeightAtMost e2
+  have hBetaPhiMem : β * Φ A ∈ weightAtMost p _ _ (extendedWeight (m + 1) k τ) (N' / (p : ℝ) ^ m) := weightAtMost_mono5 (by linarith) (mul_mem_weightAtMost hHeightBound44 dA)
+  rw [hZMem, e1, mul_assoc]
+  refine ⟨weightAtMost_mono5 (by linarith) (mul_mem_weightAtMost (mem_scaledWeightAtMost_iff.1 hE2App) hBetaPhiMem), ?_⟩
+  rw [HeightNormalization, Nat.add_sub_cancel, hN', (law N N' _ _).1 hE2App (mem_scaledWeightAtMost_iff.2 hBetaPhiMem), (law N 0 0 _).2.2.2.2.2.2.2.2 e2]
   refine Submodule.mul_mem_mul ⟨monomial a' 1, ⟨mem_weightedDegGeOne.2 fun x hx => ?_, mem_weightAtMost_iff.2 fun x hx => ?_⟩, rfl⟩
-    (weightAtMost_mono5 ?_ ((law N' 0 _ 0).2.2.2.2.2.1 _ (mul_mem_weightAtMost hSix2 derivA)))
-  · rwa [Finset.mem_singleton.1 (support_monomial_subset hx), e3]
-  · rw [Finset.mem_singleton.1 (support_monomial_subset hx), e3]
-    refine ((indexWeight_mono (fun l => ?_) a).trans hi).trans (by exact_mod_cast hundred_le_lam)
+    (weightAtMost_mono5 ?_ ((law N' 0 _ 0).2.2.2.2.2.1 _ (mul_mem_weightAtMost hWeightBound24 hPhiADeg)))
+  · rwa [Finset.mem_singleton.1 (support_monomial_subset hx), hFactorEq15]
+  · rw [Finset.mem_singleton.1 (support_monomial_subset hx), hFactorEq15]
+    refine ((indexWeight_mono (fun l => ?_) a).trans hi).trans (by exact_mod_cast hTwoKLe)
     unfold indicatorWeight2
     split_ifs <;> simp
   · rw [Nat.add_sub_cancel]

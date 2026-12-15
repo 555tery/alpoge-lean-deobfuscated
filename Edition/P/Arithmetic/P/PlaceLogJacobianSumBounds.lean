@@ -133,16 +133,16 @@ theorem place_log_jacobian_sum_le_add_heights {F B ι ι' κ : Type} [Field F] [
     exact ⟨hw.1.1.1.1, hw.1.1.1.2, hw.1.1.2, hw.1.2, hw.2⟩
   have hf : support (fun w : FinitePlace F => Real.log (w (j (b w))) -
       if ∃ i, w (u (b w) i) ≠ 1 then Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) else 0) ⊆
-      S := fun w hw => by_contra fun hwAux4 => mem_support.mp hw (by
-    obtain ⟨h1, -, h3, -, -⟩ := hout w hwAux4
+      S := fun w hw => by_contra fun hNotIn => mem_support.mp hw (by
+    obtain ⟨h1, -, h3, -, -⟩ := hout w hNotIn
     simp [h1, h3])
   have hg : support (fun w : FinitePlace F => Real.log (w (j' (b w))) -
       if ∃ i', w (u' (b w) i') ≠ 1 then Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) else 0) ⊆
-      S := fun w hw => by_contra fun hwAux4 => mem_support.mp hw (by
-    obtain ⟨-, h2, -, h4, -⟩ := hout w hwAux4
+      S := fun w hw => by_contra fun hNotIn => mem_support.mp hw (by
+    obtain ⟨-, h2, -, h4, -⟩ := hout w hNotIn
     simp [h2, h4])
   have hh : ∀ l, support (fun w : FinitePlace F => log⁺ (w (s l))) ⊆ S :=
-    fun l w hw => by_contra fun hwAux4 => mem_support.mp hw (by simp [(hout w hwAux4).2.2.2.2 l])
+    fun l w hw => by_contra fun hNotIn => mem_support.mp hw (by simp [(hout w hNotIn).2.2.2.2 l])
   have hH : ∀ l, logHeight₁ (s l) = ∑ v : InfinitePlace F, (v.mult : ℝ) * log⁺ (v (s l)) +
       ∑ w ∈ S, log⁺ (w (s l)) := fun l => by
     rw [NumberField.logHeight₁_eq, finsum_eq_sum_of_support_subset _ (hh l)]

@@ -114,7 +114,7 @@ theorem value_representation_reduction : transferInputReduction := by
   intro hPrimeDensity transfer point move hSwitch hStep A n K hN 𝒜 σ _ _ _ _ Z w
   have hL := hStep K hN
   have hM := hPrimeDensity K.S
-  have hπ : 0 < K.π := hN.hProb2.1
+  have hπ : 0 < K.π := hN.piBound2.1
   have hMuBound : K.S.levelBounds3 ≤ K.μ := by
     have hQ : (1 : ℝ) ≤ (K.Q : ℝ) ^ 20 :=
       one_le_pow₀ (by exact_mod_cast (by linarith [hN.Q_lower_bound] : 1 ≤ K.Q))
@@ -131,14 +131,14 @@ theorem value_representation_reduction : transferInputReduction := by
     refine ⟨hL.mono c c' y h.1 hc, hM.mono h.2
       (mul_le_mul_of_nonneg_right (by exact_mod_cast hc) hμ) fun P _ hq => mono_error_antitone_parameter K.S hq he
       (mul_le_mul_of_nonneg_right (by exact_mod_cast hi) hπ.le)⟩
-  · intro 𝒜' _ _ Z' φ w' g a y e i i' c hloc hoff hWeightPreserved h
+  · intro 𝒜' _ _ Z' φ w' g a y e i i' c hloc hoff hCompat34 h
     refine ⟨(hL.mv g y h.1.1).2.2.1 c h.1, hM.mono h.2 le_rfl fun P hP hq => ?_⟩
-    have h' := (move K.S P Z w a y e _ hP hq).carry Z' φ w' g _ hloc hoff hWeightPreserved
+    have h' := (move K.S P Z w a y e _ hP hq).carry Z' φ w' g _ hloc hoff hCompat34
     have hc : ((i + i' : ℕ) : ℝ) * K.π - i' * K.π = i * K.π := by push_cast; ring
     rwa [hc] at h'
-  · intro φ ψ w' g a y e i c hloc hoff hψ hWeightPreserved h
+  · intro φ ψ w' g a y e i c hloc hoff hψ hCompat34 h
     refine ⟨(hL.mv g⁻¹ y h.1.1).2.2.1 c h.1, hM.mono h.2 le_rfl fun P hP hq => ?_⟩
-    have h' := (move K.S P Z w a y e _ hP hq).carry Z ψ w' g⁻¹ _ hloc (adapted_inverse_rename_of_left_inverse hoff hψ) hWeightPreserved
+    have h' := (move K.S P Z w a y e _ hP hq).carry Z ψ w' g⁻¹ _ hloc (adapted_inverse_rename_of_left_inverse hoff hψ) hCompat34
     have hc : ((i + 1 : ℕ) : ℝ) * K.π - K.π = i * K.π := by push_cast; ring
     rwa [hc] at h'
   · intro a b y y' e e' i c c' h h' hcc

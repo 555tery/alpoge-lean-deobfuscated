@@ -26,10 +26,10 @@ private theorem aeval_int_map_ringHom {σ A B : Type} [CommRing A] [CommRing B] 
 theorem exists_integral_translate_of_cover (S : ProductCompatibility) {Ω : Type} [Field Ω] [Algebra S.k Ω]
     [Algebra S.E Ω] [IsScalarTower S.k S.E Ω] (P : S.G.RationalPoint2 Ω) (ξ : Fin (S.r + 1) → Ω) (hP : P.Has2 ξ)
     (O : ValuationSubring Ω) (hE : ∀ c, algebraMap S.E Ω c ∈ O) (hξ : HasIntegralChartWithEmptyBoundary S.ω.Λ O ξ) {N : ℕ}
-    (s : Fin N → S.G.RationalPoint2 S.E) (pt0 : Fin (S.r + 1)) (q : MvPolynomial (Fin (S.r + 1)) ℤ)
+    (s : Fin N → S.G.RationalPoint2 S.E) (chartIndex4 : Fin (S.r + 1)) (q : MvPolynomial (Fin (S.r + 1)) ℤ)
     (hcov : ∀ (M : Type) [Field M] [Algebra S.k M] [Algebra S.E M] [IsScalarTower S.k S.E M] (X : S.G.RationalPoint2 M),
-      ∃ j, ∀ τ, ∃ x, (X - S.const M (S.act2 τ (s j))).Has2 x ∧ x pt0 = 1 ∧ aeval x q ≠ 0) :
-    ∃ j, ∀ τ, ∃ x, (P - S.const Ω (S.act2 τ (s j))).Has2 x ∧ x pt0 = 1 ∧ aeval x q ≠ 0 ∧ (∀ l, x l ∈ O) ∧
+      ∃ j, ∀ τ, ∃ x, (X - S.const M (S.act2 τ (s j))).Has2 x ∧ x chartIndex4 = 1 ∧ aeval x q ≠ 0) :
+    ∃ j, ∀ τ, ∃ x, (P - S.const Ω (S.act2 τ (s j))).Has2 x ∧ x chartIndex4 = 1 ∧ aeval x q ≠ 0 ∧ (∀ l, x l ∈ O) ∧
       (aeval x q)⁻¹ ∈ O := by
   classical
   let f : S.E →+* O := (algebraMap S.E Ω).codRestrict O hE
@@ -67,8 +67,8 @@ theorem exists_integral_translate_of_cover (S : ProductCompatibility) {Ω : Type
   obtain ⟨z, hInDomain, hzM⟩ := S.G.exists_common_sub_coords i Subtype.val_injective φ a (fun l => f (y l)) hPa hyImage hX hyAux4
   obtain ⟨u, hu, hzu⟩ := hx'.exists_finite_approx_smul hzM
   have hz4 : ∀ l, π (z l) = u * x' l := fun l => congrFun hzu l
-  have hzEq : π (z pt0) = u := by rw [hz4, hXOne2, mul_one]
-  obtain ⟨b, hb⟩ : ∃ b : O, z pt0 * b = 1 :=
+  have hzEq : π (z chartIndex4) = u := by rw [hz4, hXOne2, mul_one]
+  obtain ⟨b, hb⟩ : ∃ b : O, z chartIndex4 * b = 1 :=
     ((IsLocalRing.residue_ne_zero_iff_isUnit _).1 (by rw [hzEq]; exact hu)).exists_right_inv
   have hbAux8 : (b : Ω) ≠ 0 := right_ne_zero_of_mul_eq_one (congrArg Subtype.val hb)
   have hπ : ∀ l, π (z l * b) = x' l := fun l => by
@@ -90,7 +90,7 @@ theorem exists_integral_translate_of_cover (S : ProductCompatibility) {Ω : Type
       ring
     rw [he]
     exact h
-  · show ((z pt0 * b : O) : Ω) = 1
+  · show ((z chartIndex4 * b : O) : Ω) = 1
     rw [hb]
     rfl
   · rw [hx]

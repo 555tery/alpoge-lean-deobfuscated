@@ -7,10 +7,10 @@ import P.NumberFields.E.EvaluationAndDegreeBoundImports
 
 open scoped NNReal ENNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.NumberFields.BoxEstimates.TowerAuxiliary
+namespace ArithmeticCore.NumberFields.BoxEstimates.Inputs3
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates AuxiliaryTheory.LocalModels
 
-namespace FiberStep
+namespace Auxiliary43
 
 theorem generated_sections (A : LocalExpansionData) {k : ℕ} (E : A.B.IntegralSupportData k) (e : ℕ) : A.B.toEquivariantModel.Generated (E.product_le_sections e) :=
   (E.word_saturatedFamily_and_sections (fun v => (E.fin v).2) e e).2
@@ -41,13 +41,13 @@ theorem map_eval_row_eq_fiber_step (A : LocalExpansionData) {k : ℕ} (E : A.B.I
   rw [E.eval_step_eq_map hp, hidx]
   exact congrArg (fun t => (E.product_le_sections (j + 1)).map t) (map_evalRow (Int.castRingHom A.F) p (j + 1))
 
-end FiberStep
+end Auxiliary43
 
-open FiberStep in
-theorem fiber_step_degree_bound_holds : ∀ (_ : ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates.MatrixMapDegreeBound), EvalVolumeUpperBound := by
-  intro hEnergyAux A k E p j hcop hp hj
+open Auxiliary43 in
+theorem fiber_step_degree_bound_holds : ∀ (_ : ArithmeticCore.NumberFields.BoxEstimates.Lengths.MatrixMapDegreeBound), EvalVolumeUpperBound := by
+  intro baseRing A k E p j hcop hp hj
   have pos := one_le_max_abs_of_coprime hcop
-  have K := hEnergyAux A (evalRow p (j + 1)) (E.product_le_sections (j + 1)) (max p.1.natAbs p.2.natAbs ^ j)
+  have K := baseRing A (evalRow p (j + 1)) (E.product_le_sections (j + 1)) (max p.1.natAbs p.2.natAbs ^ j)
     (generated_sections A E (j + 1)) (pow_ne_zero j (by omega)) (eval_row_natAbs_le_pow p j)
   rw [map_eval_row_eq_fiber_step A E hp j, Fintype.card_fin, Fintype.card_unit, Nat.cast_pow, Real.log_pow] at K
   have hm : sizeLogCost (j + 1 + 1) ≤ sizeLogCost (4 * E.degree2 + 1) := sizeLogCost_mono (by omega)
@@ -59,4 +59,4 @@ theorem fiber_step_degree_bound_holds : ∀ (_ : ArithmeticCore.NumberFields.Box
     exact K
   linarith
 
-end ArithmeticCore.NumberFields.BoxEstimates.TowerAuxiliary
+end ArithmeticCore.NumberFields.BoxEstimates.Inputs3

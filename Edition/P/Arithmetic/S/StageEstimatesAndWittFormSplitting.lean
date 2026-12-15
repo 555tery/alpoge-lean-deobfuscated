@@ -20,8 +20,8 @@ private theorem weighted_geometric_sum_le (d : ℝ) (hd : 1 ≤ d) (n : ℕ) :
   | succ n ih =>
     rw [sum_range_succ, mul_add]
     have hx : 0 ≤ (8 * d) ^ (n + 1) := by positivity
-    have hPowBound8 : (8 * d) ^ (n + 1 + 1) = (8 * d) ^ (n + 1) * (8 * d) := pow_succ _ _
-    rw [hPowBound8]
+    have hEightDPowSucc : (8 * d) ^ (n + 1 + 1) = (8 * d) ^ (n + 1) * (8 * d) := pow_succ _ _
+    rw [hEightDPowSucc]
     nlinarith
 
 private theorem weighted_geometric_sum_le2 (d K κ : ℝ) (hd : 1 ≤ d) (hK : 0 ≤ K) (hκ : 0 ≤ κ) (n : ℕ) :
@@ -68,11 +68,11 @@ private theorem normalized_max_weight_bounds (q t : ℕ) (hq : 3 ≤ q) (h o A J
   nlinarith [mul_nonneg (mul_nonneg ho hIndexJ.le) (by linarith : (0 : ℝ) ≤ q - 2)]
 
 theorem positive_stage_weight_bound : PositiveStageWeightBound := by
-  intro d q t s m κ h o A w hd hq hh ho hDistO _ _ j hj1 hjBound2
+  intro d q t s m κ h o A w hd hq hh ho hw _ _ j hj1 hJCond
   obtain ⟨i, rfl⟩ : ∃ i, j = i + 1 := ⟨j - 1, by omega⟩
   have hd' : (1 : ℝ) ≤ d := by exact_mod_cast hd
   have hIndexJ : 0 < heightScale2 d q m h := by unfold heightScale2; positivity
-  obtain ⟨hFixedW, hAux3⟩ := normalized_max_weight_bounds q t hq h o A (heightScale2 d q m h) w hIndexJ hh ho
+  obtain ⟨auxVal, hAuxSpec⟩ := normalized_max_weight_bounds q t hq h o A (heightScale2 d q m h) w hIndexJ hh ho
   have hk : 10 * (d : ℝ) * (2 * (numeratorPower q m : ℝ) + 9 * d * q) ≤ (requiredInstanceSize s m κ d q t : ℝ) := by
     exact_mod_cast height_scale_factor_le_instance_size s m κ d q t hd hq
   simp only [stageWeightBound, stageVanishingOrder, successorOrderBase]
@@ -91,31 +91,31 @@ theorem positive_stage_weight_bound : PositiveStageWeightBound := by
       sum_nonneg fun x _ => by positivity
     have : (0 : ℝ) ≤ d - 1 := by linarith
     positivity
-  refine ⟨mul_nonneg hCNonneg hFixedW, ?_⟩
+  refine ⟨mul_nonneg hCNonneg auxVal, ?_⟩
   have hG : 8 ≤ G := by
-    have hAuxBound : 8 * (d : ℝ) ≤ (8 * d) ^ (i + 1) := le_self_pow₀ (by linarith) (by omega)
+    have hEightDLePow : 8 * (d : ℝ) ≤ (8 * d) ^ (i + 1) := le_self_pow₀ (by linarith) (by omega)
     have : 1 ≤ K + κ + 1 := by linarith
     nlinarith
-  have hJBound3 : J ≤ h * k := by
+  have hJLeHMulK : J ≤ h * k := by
     rw [hJDef2, heightScale2]
     nlinarith [mul_le_mul_of_nonneg_right hk hh.le]
-  have hkReal : 0 < k := by
+  have hkPos : 0 < k := by
     have : 0 < 10 * (d : ℝ) * (2 * (numeratorPower q m : ℝ) + 9 * d * q) := by
       have : (3 : ℝ) ≤ q := by exact_mod_cast hq
       positivity
     linarith
-  have hkNotMem : 1 / k ≤ h / J := by
-    rw [div_le_div_iff₀ hkReal hIndexJ]
+  have hInvKLeHDivJ : 1 / k ≤ h / J := by
+    rw [div_le_div_iff₀ hkPos hIndexJ]
     linarith
   have hsize : (d * (K + κ) + (d - 1) * ∑ x ∈ range (i + 1),
       (8 * (d : ℝ)) ^ (x + 1) * (K + κ + 1)) * χ ≤
       G * (d - 3 / 4) * ((h + o) / J) :=
-    mul_le_mul hC hAux3 hFixedW (by nlinarith)
+    mul_le_mul hC hAuxSpec auxVal (by nlinarith)
   have key : G * (d - 3 / 4) * (h + o) + h ≤ G * (d * (h - o)) := by
-    nlinarith [mul_le_mul_of_nonneg_left hDistO (by linarith : (0 : ℝ) ≤ G),
+    nlinarith [mul_le_mul_of_nonneg_left hw (by linarith : (0 : ℝ) ≤ G),
         mul_nonneg (by linarith : (0 : ℝ) ≤ G) ho,
       mul_nonneg (by linarith : (0 : ℝ) ≤ G - 2) hh.le]
-  calc _ ≤ G * (d - 3 / 4) * ((h + o) / J) + h / J := add_le_add hsize hkNotMem
+  calc _ ≤ G * (d - 3 / 4) * ((h + o) / J) + h / J := add_le_add hsize hInvKLeHDivJ
     _ = (G * (d - 3 / 4) * (h + o) + h) / J := by ring
     _ ≤ G * (d * (h - o)) / J := div_le_div_of_nonneg_right key hIndexJ.le
     _ = G * (d * (h - o) / J) := by ring
@@ -257,10 +257,10 @@ theorem dehomogenize_first_coeff_eq {G : MvPolynomial (Fin 2) R} (hG : G.IsHomog
   simp only [coeff_C_mul, coeff_X_pow]
   rw [Finset.sum_eq_single d]
   · simp
-  · intro b hb hBounded3
+  · intro b hb hContra6
     by_cases h1 : d 1 = b 1
     · exact absurd (binary_exponents_eq_of_sum_and_snd (by rw [exponents_add_eq_of_coeff_ne_zero hG
-        (MvPolynomial.mem_support_iff.1 hb), hd]) h1.symm) hBounded3
+        (MvPolynomial.mem_support_iff.1 hb), hd]) h1.symm) hContra6
     · simp [h1]
   · intro hd'
     simp [MvPolynomial.notMem_support_iff.1 hd']
@@ -279,9 +279,9 @@ theorem dehomogenize_top_coeff_eq_eval {G : MvPolynomial (Fin 2) R} (hG : G.IsHo
   simp only [Finsupp.single_eq_same] at h
   rw [h, evalBinaryForm, MvPolynomial.eval_eq', Finset.sum_eq_single (Finsupp.single 1 q)]
   · simp [Fin.prod_univ_two]
-  · intro b hb hBounded3
+  · intro b hb hContra6
     have hsum := exponents_add_eq_of_coeff_ne_zero hG (MvPolynomial.mem_support_iff.1 hb)
-    have h0 : b 0 ≠ 0 := fun h0 => hBounded3 (binary_exponents_eq_of_sum_and_snd (by simp; omega) (by simp; omega))
+    have h0 : b 0 ≠ 0 := fun h0 => hContra6 (binary_exponents_eq_of_sum_and_snd (by simp; omega) (by simp; omega))
     simp [Fin.prod_univ_two, zero_pow h0]
   · intro hd'
     simp [MvPolynomial.notMem_support_iff.1 hd']
@@ -424,9 +424,9 @@ theorem witt_form_splitting : WittFormSplitting := by
     exact hc this.symm
   have hL : ∀ v, ∃ ρ : WittVector p (PrimeCoordinates.PrimeFieldClosure p), f.eval ρ = 0 ∧ ρ.coeff 0 = a v := fun v =>
     exists_witt_root_of_simple_residue_root p f (by rw [hlead]; exact hg) (a v) (hRoots v) (hDerivNeZero v)
-  choose θ hThetaCoe haSpec2 using hL
-  have hCoeffEq : (fun v => (θ v).coeff 0) = a := funext haSpec2
-  have hThetaInj : Function.Injective θ := fun v v' h => ha (by rw [← haSpec2, ← haSpec2, h])
+  choose θ hThetaCoe hCoeffZero30 using hL
+  have hCoeffEq : (fun v => (θ v).coeff 0) = a := funext hCoeffZero30
+  have hThetaInj : Function.Injective θ := fun v v' h => ha (by rw [← hCoeffZero30, ← hCoeffZero30, h])
   refine ⟨θ, by rw [hCoeffEq]; exact ha, ?_⟩
   have hnd : (Finset.univ.val.map θ).Nodup := Multiset.Nodup.map hThetaInj Finset.univ.nodup
   have hle : Finset.univ.val.map θ ≤ f.roots := (Multiset.le_iff_subset hnd).2 fun x hx => by

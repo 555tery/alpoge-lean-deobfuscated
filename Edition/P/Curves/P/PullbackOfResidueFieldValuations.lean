@@ -82,7 +82,8 @@ theorem valuation_pullback_through_residue : Estimates8 := by
   refine ⟨W, fun x hx => ((hMemW7 x).1 hx).1, fun f => ⟨?_, ?_⟩⟩
   · rw [hMemW7]
     exact ⟨fun ⟨_, h⟩ => h, fun h => ⟨f.2, h⟩⟩
-  · rw [valuation_pullback_through_residue.valuation_eq_one_iff4, valuation_pullback_through_residue.valuation_eq_one_iff4, hMemW7, hMemW7]
+  · rw [valuation_pullback_through_residue.valuation_eq_one_iff4, valuation_pullback_through_residue.valuation_eq_one_iff4,
+      hMemW7, hMemW7]
     constructor
     · rintro ⟨h0, ⟨_, hq⟩, ⟨hinv, hq'⟩⟩
       have hProdBound := valuation_pullback_through_residue.map_mul_eq_one_of_coe_mul_eq_one ρ f ⟨f.1⁻¹, hinv⟩ (mul_inv_cancel₀ h0)

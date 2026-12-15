@@ -170,16 +170,16 @@ theorem scaled_embedding_trace_descent : integralGeneratorDenominatorBound := by
     linarith
   have hconj : ∀ x ∈ y, ∀ τ : E →+* ℂ, ‖τ x‖ ≤ R := fun x hx τ =>
     (TraceSpanReconstruction.norm_embedding_le_mul_height3 x τ).trans (hmul x hx)
-  choose hxPolar hNormXNonneg hFactorBound4 hFactor15 using fun x : E => NumberField.exists_nat_le_mulHeight₁ x
-  set D₀ : ℕ := ∏ x ∈ y, hxPolar x with hDZeroDef
+  choose hxPolar hDenNe6 hHeightLe41 hFactor15 using fun x : E => NumberField.exists_nat_le_mulHeight₁ x
+  set D₀ : ℕ := ∏ x ∈ y, hxPolar x with hDDef4
   have hDenomIntegral : ∀ x ∈ y, IsIntegral ℤ ((D₀ : E) * x) := by
     intro x hx
-    rw [hDZeroDef, ← Finset.mul_prod_erase y hxPolar hx, Nat.cast_mul, mul_comm (hxPolar x : E), mul_assoc]
+    rw [hDDef4, ← Finset.mul_prod_erase y hxPolar hx, Nat.cast_mul, mul_comm (hxPolar x : E), mul_assoc]
     exact (nat_cast_is_integral _).mul (hFactor15 x)
   have hDZeroBound2 : (D₀ : ℝ) ≤ R ^ N := by
-    rw [hDZeroDef, Nat.cast_prod]
+    rw [hDDef4, Nat.cast_prod]
     calc ∏ x ∈ y, (hxPolar x : ℝ) ≤ ∏ _x ∈ y, R :=
-          Finset.prod_le_prod₀ (fun _ _ => Nat.cast_nonneg _) fun x hx => (hFactorBound4 x).trans (hmul x hx)
+          Finset.prod_le_prod₀ (fun _ _ => Nat.cast_nonneg _) fun x hx => (hHeightLe41 x).trans (hmul x hx)
       _ = R ^ y.card := Finset.prod_const R
       _ ≤ R ^ N := pow_le_pow_right₀ hR1 hy
   set Y : Set E := (y : Set E)
@@ -206,8 +206,8 @@ theorem scaled_embedding_trace_descent : integralGeneratorDenominatorBound := by
   obtain ⟨ι, _, ω, β, hIntegralAux4, hrec⟩ := TraceSpanReconstruction.exists_trace_dual_expansion F _ (Submodule.span_pow _ j).symm hinv
   have hIntegralBound13 : ∀ i, (∀ τ : E →+* ℂ, ‖τ (ω i)‖ ≤ R ^ N) ∧ IsIntegral ℤ ((D₀ : E) ^ N * ω i) := by
     intro i
-    obtain ⟨hFirst, h2'⟩ := TraceSpanReconstruction.embedding_and_integrality_of_set_pow Y D₀ hR1 (fun x hx => ⟨hconj x hx, hDenomIntegral x hx⟩) j (ω i) (hIntegralAux4 i)
-    refine ⟨fun τ => (hFirst τ).trans (pow_le_pow_right₀ hR1 hJMem), ?_⟩
+    obtain ⟨hPowBound37, h2'⟩ := TraceSpanReconstruction.embedding_and_integrality_of_set_pow Y D₀ hR1 (fun x hx => ⟨hconj x hx, hDenomIntegral x hx⟩) j (ω i) (hIntegralAux4 i)
+    refine ⟨fun τ => (hPowBound37 τ).trans (pow_le_pow_right₀ hR1 hJMem), ?_⟩
     rw [show (D₀ : E) ^ N * ω i = (D₀ : E) ^ (N - j) * ((D₀ : E) ^ j * ω i) by
       rw [← mul_assoc, ← pow_add, Nat.sub_add_cancel hJMem]]
     exact ((nat_cast_is_integral D₀).pow _).mul h2'
@@ -258,7 +258,7 @@ theorem scaled_embedding_trace_descent : integralGeneratorDenominatorBound := by
       (∀ τ : E →+* ℂ, ‖τ x‖ ≤ B') → |((Algebra.trace ℚ E (a * x) : ℚ) : ℝ)| ≤ N * (A' * B') := by
     intro a x A' B' hA hB ha hx
     refine (TraceSpanReconstruction.abs_trace_le_sum_norm_embeddings _).trans ?_
-    calc ∑ τ : E →ₐ[ℚ] ℂ, ‖τ (a * x)‖ ≤ ∑ tau3 : E →ₐ[ℚ] ℂ, A' * B' := Finset.sum_le_sum fun τ _ => by
+    calc ∑ τ : E →ₐ[ℚ] ℂ, ‖τ (a * x)‖ ≤ ∑ embed14 : E →ₐ[ℚ] ℂ, A' * B' := Finset.sum_le_sum fun τ _ => by
           rw [map_mul, norm_mul]
           exact mul_le_mul (ha (τ : E →+* ℂ)) (hx (τ : E →+* ℂ)) (norm_nonneg _) hA
       _ = finrank ℚ E * (A' * B') := by rw [Finset.sum_const, Finset.card_univ, AlgHom.card ℚ E ℂ, nsmul_eq_mul]
@@ -279,7 +279,7 @@ theorem scaled_embedding_trace_descent : integralGeneratorDenominatorBound := by
   set m₁ : ℕ := ⌈R ^ (N * (N + 1) + N + 4)⌉₊ with hm₁
   have hMOnePos : 0 < m₁ := Nat.ceil_pos.2 (pow_pos (by linarith) _)
   have hMOneBound : (m₁ : ℝ) ≤ R ^ (N * (N + 1) + N + 5) := by
-    have hFirst : 1 ≤ R ^ (N * (N + 1) + N + 4) := one_le_pow₀ hR1
+    have hPowBound37 : 1 ≤ R ^ (N * (N + 1) + N + 4) := one_le_pow₀ hR1
     calc (m₁ : ℝ) ≤ R ^ (N * (N + 1) + N + 4) + 1 := (Nat.ceil_lt_add_one (by linarith)).le
       _ ≤ R ^ (N * (N + 1) + N + 4) * R := by nlinarith
       _ = R ^ (N * (N + 1) + N + 5) := by rw [← pow_succ]
@@ -308,7 +308,7 @@ theorem scaled_embedding_trace_descent : integralGeneratorDenominatorBound := by
       _ ≤ _ := hExp
   · intro v
     obtain ⟨normalizedY, y', hWitness⟩ := he v
-    have hDZeroPos : 0 < D₀ := Finset.prod_pos fun x _ => Nat.pos_of_ne_zero (hNormXNonneg x)
+    have hDZeroPos : 0 < D₀ := Finset.prod_pos fun x _ => Nat.pos_of_ne_zero (hDenNe6 x)
     have hK0 : (K : E) ≠ 0 := by rw [hK]; exact_mod_cast (pow_pos hDZeroPos _).ne'
     refine ⟨normalizedY, fun b => y' b / K, fun i => ?_⟩
     rw [homogeneous_eq_span_variable_pow, congrFun hWitness i, Pi.add_apply]
@@ -448,8 +448,8 @@ theorem scaled_embedding_trace_descent : integralGeneratorDenominatorBound := by
       have hβ : padicNorm p ((β ^ n : ℕ) : ℚ) = 1 := by
         have := (padicNorm.int_eq_one_iff (p := p) ((β ^ n : ℕ) : ℤ)).2 (by
           intro hdvd
-          have hFirst : (p : ℕ) ∣ β ^ n := Int.natCast_dvd_natCast.1 hdvd
-          have hpDvd3 := (Nat.Prime.prime p.2).dvd_of_dvd_pow hFirst
+          have hPowBound37 : (p : ℕ) ∣ β ^ n := Int.natCast_dvd_natCast.1 hdvd
+          have hpDvd3 := (Nat.Prime.prime p.2).dvd_of_dvd_pow hPowBound37
           obtain ⟨I', -, hI'⟩ := ((Nat.Prime.prime p.2).dvd_finsetProd_iff _).1 hpDvd3
           have h2' := TraceSpanReconstruction.padic_norm_den_eq_one_of_le_one (hRatioBound8 I')
           rw [padicNorm.int_eq_one_iff] at h2'

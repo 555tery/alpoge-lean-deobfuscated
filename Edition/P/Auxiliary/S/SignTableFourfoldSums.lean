@@ -33,7 +33,8 @@ theorem sum_pi_fin_four_eq {M : Type} [AddCommMonoid M] {A : Fin 4 → Type} [�
 variable {u : ℕ}
 
 def signTableSum (t : SignTable u) (z : CellSide → Fin (2 ^ u)) : ℤ :=
-  ∑ hV01, ∑ i₂₃, ∑ cellThree, ∑ cellTwo, (t.table 0 (z (orderedCellSides 0)) hV01 cellThree : ℤ) * (t.table 1 (z (orderedCellSides 1)) hV01 cellTwo : ℤ) *
+  ∑ hV01, ∑ i₂₃, ∑ cellThree, ∑ cellTwo, (t.table 0 (z (orderedCellSides 0)) hV01 cellThree :
+      ℤ) * (t.table 1 (z (orderedCellSides 1)) hV01 cellTwo : ℤ) *
     (t.table 2 (z (orderedCellSides 2)) i₂₃ cellTwo : ℤ) * (t.table 3 (z (orderedCellSides 3)) i₂₃ cellThree : ℤ)
 
 theorem value_eq_signTableSum_div (t : SignTable u) (z : CellSide → Fin (2 ^ u)) :
@@ -67,7 +68,8 @@ theorem intRestricts_signTableSum (t : SignTable u) : IntRestricts (fun z => (si
   · simp only [signTableSum, Int.cast_sum, Int.cast_mul, Fin.prod_univ_four]
     exact (sum_pi_fin_four_eq (A := fun i => Fin (2 ^ ![t.p, t.p, u - t.p, u - t.p] i)) _).symm
 
-theorem oppositeSideDelta_eq_diagonalIndicator (z : CellSide → Fin (2 ^ u)) : oppositeSideDelta _ z = diagonalIndicator2 u fun v => z (orderedCellSides v) := by
+theorem oppositeSideDelta_eq_diagonalIndicator (z : CellSide → Fin (2 ^ u)) : oppositeSideDelta _ z =
+    diagonalIndicator2 u fun v => z (orderedCellSides v) := by
   rw [oppositeSideDelta, diagonalIndicator2, Int.cast_ite, Int.cast_one, Int.cast_zero]
   exact if_congr (by simp [orderedCellSides, Fin.forall_fin_two, eq_comm]) rfl rfl
 

@@ -26,7 +26,8 @@ theorem block_propagation_reduction : GraphDichotomyReduction := by
   have sub : ∀ δ q, pairing_radical_bound D δ u ⊆ extendedComparisonSet D δ q u := fun δ q => (hE K F D u s 1 1 δ q).2.1
   obtain ⟨d0⟩ := C.nonempty_dir s hB C.root
   have three_le_two_pow_I_one : ∀ x d, secondaryOrder ((C.S x).w d 2) = 0 := fun x d => by simpa [map_ofNat] using (C.S x).const d 2
-  obtain ⟨Z, QuadrilateralValuationData, hBlockInvB, hDataZ⟩ := C.max (fun e => (C.S e.1).w e.2 2) (fun _ => True) (fun _ _ _ _ => trivial)
+  obtain ⟨Z, QuadrilateralValuationData, hBlockInvB, hDataZ⟩ := C.max (fun e => (C.S e.1).w e.2 2) (fun _ =>
+      True) (fun _ _ _ _ => trivial)
     (fun x d _ _ => ⟨fun d' => ⟨by simpa using hFirstBound4, by simp only [(C.S x).size]⟩, fun _ => three_le_two_pow_I_one x⟩)
     (fun e e' he n => C.dim_sub_order_of_edge he (sub _ _ (mem_bounded_products_of_mem4 (by norm_num) (by simp [comparisonList]))) n)
     (fun e => .inr (three_le_two_pow_I_one _ _).ge) (e0 := ⟨_, d0⟩) (by simpa using hFirstBound4) trivial
@@ -51,17 +52,21 @@ theorem block_propagation_reduction : GraphDichotomyReduction := by
   have hXZero : ∀ x, pairingGrowth D (C.S x).projectedUnitValuation (C.S x).δ0 u = X := fun x => by
     obtain ⟨d⟩ := C.nonempty_dir s hB x
     obtain ⟨g, -, g1, -⟩ := (hE K F D u s (C.S x).projectedUnitValuation _ (C.S x).δ0 (q0 x)).1 fun _ _ => Iff.rfl
-    exact eq_of_dim_eq_of_valuation_order_eq4 (hyPolar x).1 hNonneg7 ((rc x d).symm.trans (congrArg size2 (hX ⟨x, d⟩))) (by rw [g1, (C.S x).real2, hSubsetX])
+    exact eq_of_dim_eq_of_valuation_order_eq4 (hyPolar x).1 hNonneg7 ((rc x d).symm.trans (congrArg size2 (hX ⟨x,
+        d⟩))) (by rw [g1, (C.S x).real2, hSubsetX])
   have hZPos : ∀ x, (C.S x).projectedUnitValuation 2 = Z := fun x => by
     obtain ⟨d⟩ := C.nonempty_dir s hB x
-    exact eq_of_dim_eq_of_valuation_order_eq4 (by simpa using hFirstBound4) QuadrilateralValuationData (((C.S x).size d 2).symm.trans (congrArg size2 (hDataZ ⟨x, d⟩)))
+    exact eq_of_dim_eq_of_valuation_order_eq4 (by simpa using hFirstBound4) QuadrilateralValuationData
+        (((C.S x).size d 2).symm.trans (congrArg size2 (hDataZ ⟨x, d⟩)))
       (by rw [(C.S x).real2, hBlockInvB])
   set τ := Z ^ 49 * X with hτ
   have hTauNeZero : τ ≠ 0 := mul_ne_zero (pow_ne_zero _ QuadrilateralValuationData) hNonneg7
-  have hTauOrder : secondaryOrder τ = 0 := by rw [valuation_order_mul29 (pow_ne_zero _ QuadrilateralValuationData) hNonneg7, valuation_order_pow16 QuadrilateralValuationData, hBlockInvB, hSubsetX]; simp
+  have hTauOrder : secondaryOrder τ = 0 := by rw [valuation_order_mul29 (pow_ne_zero _ QuadrilateralValuationData) hNonneg7,
+      valuation_order_pow16 QuadrilateralValuationData, hBlockInvB, hSubsetX]; simp
   have hDimLt3 : size2 τ < size2 X := by
     have := s0 C.root
-    rw [hZPos, lt_iff_dim_lt_or_eq_and_order_gt QuadrilateralValuationData one_ne_zero, hBlockInvB, valuation_order_one5, dim_one17] at this
+    rw [hZPos, lt_iff_dim_lt_or_eq_and_order_gt QuadrilateralValuationData one_ne_zero, hBlockInvB,
+        valuation_order_one5, dim_one17] at this
     rw [dim_mul23 (pow_ne_zero _ QuadrilateralValuationData) hNonneg7, dim_pow QuadrilateralValuationData]
     rcases this with h | h
     · push_cast; linarith
@@ -99,7 +104,8 @@ theorem block_propagation_reduction : GraphDichotomyReduction := by
     have algebraic_coord : ∀ d, ∃ E, val k ⟨x, d⟩ = (C.S x).w d ((a * E ^ 7) ^ 7) ∧
         ((C.S x).projectedUnitValuation a * (C.S x).projectedUnitValuation (hCastNonneg2 - E) ^ 7) ^ 7 ≤ τ := fun d => by
       obtain ⟨σ, E, k1_2, h, e⟩ := form k x d
-      have := hA K F D _ (s.comp_perm hSigmaNonneg) _ _ _ (bs x) (hq x) (C.frob x) d (hSigmaNonneg⁻¹ * σ) hCastNonneg2 E (by simp [k1_2, ← hK6]) h0
+      have := hA K F D _ (s.comp_perm hSigmaNonneg) _ _ _ (bs x) (hq x) (C.frob x) d (hSigmaNonneg⁻¹ *
+          σ) hCastNonneg2 E (by simp [k1_2, ← hK6]) h0
         (by convert h using 1; ext; simp)
       rw [nu_comp_perm_eq, hK6, (hyPolar x).2.1, hZPos, hXZero] at this
       exact ⟨E, by rw [e, nu_comp_perm_eq, k1_2]; simp [a], this⟩

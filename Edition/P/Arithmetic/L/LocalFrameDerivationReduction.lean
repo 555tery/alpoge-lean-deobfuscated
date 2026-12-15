@@ -73,9 +73,9 @@ theorem local_frame_reduction : LocalFrameReduction := by
   let φ : A →+* B := algebraMap A B
   have hφ : ∀ a, φ a = algebraMap R B (algebraMap A R a) := fun a => IsScalarTower.algebraMap_apply A R B a
   obtain ⟨δ, hδ⟩ : ∃ δ : Fin n → Derivation ℤ B B, ∀ l a, δ l (φ a) = φ (d l a) := by
-    choose remainderTerm hDelta16 using fun l => hS A R (d l)
-    choose hEvalMemAdjoin hDeltaAux14 using fun l => hC R (maximalIdeal R) (remainderTerm l)
-    exact ⟨hEvalMemAdjoin, fun l a => by rw [hφ, hφ, ← hDelta16]; exact hDeltaAux14 l _⟩
+    choose preimage6 hPreimageEq3 using fun l => hS A R (d l)
+    choose auxMap4 hDeltaAux14 using fun l => hC R (maximalIdeal R) (preimage6 l)
+    exact ⟨auxMap4, fun l a => by rw [hφ, hφ, ← hPreimageEq3]; exact hDeltaAux14 l _⟩
   have : Module.Flat A B := Module.Flat.trans A R B
   have : IsLocalHom φ := by
     refine ⟨fun a ha => ?_⟩

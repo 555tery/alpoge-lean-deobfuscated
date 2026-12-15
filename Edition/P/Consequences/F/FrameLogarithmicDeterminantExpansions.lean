@@ -76,7 +76,7 @@ theorem weighted_forms_eq_sum_log_derivs {n : ℕ} (hρ : Homogeneous2 ρ) (Φ :
       · rw [← hD, h0]
         simp
       · rw [mul_comm, div_mul_cancel₀ _ h0, hD]
-  simp_rw [importedLogForms.value_eq_sum_chart_derivatives hρ Φ.renameToChartVariables hb, key, Finset.mul_sum, chartLogFormCoeff, Finset.sum_mul]
+  simp_rw [importedLogForms.value_eq_sum_chart_derivatives hρ Φ.inChart hb, key, Finset.mul_sum, chartLogFormCoeff, Finset.sum_mul]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun l _ => Finset.sum_congr rfl fun a _ => ?_
   ring
@@ -100,7 +100,7 @@ theorem succ_row_frame_deriv_eq_delta (hρ : Homogeneous2 ρ) (Φ : ω.GenericFr
     ∑ l, augmentedChartCoeff ω lam ξ b β j.succ l * (Φ.D t (augmentedChartCoords ξ b β u₀ l) / augmentedChartCoords ξ b β u₀ l) =
       if j = t then 1 else 0 := by
   rw [succ_row_eq_weighted_forms hρ Φ lam hb β hβ u₀ (Φ.D t) j]
-  simp_rw [Φ.wordTerm_eq_sum_extensions t, ← map_mul, ← map_sum, hLamLowerBound j t]
+  simp_rw [Φ.coeffEq t, ← map_mul, ← map_sum, hLamLowerBound j t]
   split_ifs <;> simp
 
 theorem one_eq_sum_log_jacobians [CharZero k] (hρ : Homogeneous2 ρ) (Φ : ω.GenericFrame o ξ) (lam : Fin Φ.n → Fin ω.g → k)

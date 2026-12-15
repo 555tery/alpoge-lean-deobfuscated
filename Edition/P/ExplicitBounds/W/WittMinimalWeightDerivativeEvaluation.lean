@@ -292,7 +292,8 @@ private theorem coeff_translate_family_eq_eval_D {S : Type} [CommRing S] [Algebr
         coeff_map]
     simp only [RingHom.coe_coe, IsScalarTower.toAlgHom_apply, algebraMap_eq]
     rw [mul_comm, coeff_C_mul]
-  rw [translateWittFamilyAtPair, ev_add_taylor _ _ P (s := insert (Finsupp.mapDomain (binaryWittIndexMap m j₁ j₂) I) (wittAdditionPullback p _ K
+  rw [translateWittFamilyAtPair, ev_add_taylor _ _ P (s := insert (Finsupp.mapDomain (binaryWittIndexMap m j₁ j₂) I)
+      (wittAdditionPullback p _ K
       P).support)
     (Finset.subset_insert _ _), coeff_sum, coeff_sum,
     Finset.sum_eq_single_of_mem _ (Finset.mem_insert_self _ _)]

@@ -10,10 +10,10 @@ set_option autoImplicit false
 noncomputable section
 open Filter Topology MeasureTheory Metric
 open scoped ContDiff
-namespace ProjectiveVarieties2.OperatorModel.hEAux7
+namespace ProjectiveVarieties2.OperatorModel.operatorBound
 variable {Z : Type} [MeasurableSpace Z] {ν : Measure Z}
 
-theorem degreeBlock {m g : Z → ℝ} (hm : Integrable m ν) (m0 : ∀ z, 0 ≤ m z) (h1 : Integrable (fun z => m z * g z) ν) (h2 : Integrable (fun z => m z * g z ^ 2) ν) :
+theorem weighted_integral_sq_le {m g : Z → ℝ} (hm : Integrable m ν) (m0 : ∀ z, 0 ≤ m z) (h1 : Integrable (fun z => m z * g z) ν) (h2 : Integrable (fun z => m z * g z ^ 2) ν) :
     (∫ z, m z * g z ∂ν) ^ 2 ≤ (∫ z, m z ∂ν) * ∫ z, m z * g z ^ 2 ∂ν := by
   have := discrim_le_zero (a := ∫ z, m z ∂ν) (b := 2 * ∫ z, m z * g z ∂ν) (c := ∫ z, m z * g z ^ 2 ∂ν) fun t => by
     rw [← integral_mul_const, ← integral_const_mul, ← integral_mul_const, ← integral_add (hm.mul_const _) ((h1.const_mul _).mul_const _),
@@ -25,14 +25,14 @@ theorem degreeBlock {m g : Z → ℝ} (hm : Integrable m ν) (m0 : ∀ z, 0 ≤ 
 variable {n : ℕ} {φ : Z → Fin n → ℂ} (hφ : Measurable φ)
 include hφ
 
-theorem monomial_vector_smul {F : Type} [TopologicalSpace F] {f : (Fin n → ℂ) → F} (hf : Continuous f) (y : Fin n → ℂ) : AEStronglyMeasurable (fun z => f (y - φ z)) ν :=
+theorem aestronglyMeasurable_comp_sub {F : Type} [TopologicalSpace F] {f : (Fin n → ℂ) → F} (hf : Continuous f) (y : Fin n → ℂ) : AEStronglyMeasurable (fun z => f (y - φ z)) ν :=
   hf.comp_aestronglyMeasurable (measurable_const.sub hφ).aestronglyMeasurable
 
-theorem eq_zero_of_zsmul_eq_zero [SFinite ν] {g u : (Fin n → ℂ) → ℝ} (hg : Continuous g) (cg : HasCompactSupport g) {m : Z → ℝ} (hm : Integrable m ν) (m0 : ∀ z, 0 ≤ m z) (u0 : ∀ y, 0 ≤ u y)
+theorem l2_norm_le_of_convolution_bound [SFinite ν] {g u : (Fin n → ℂ) → ℝ} (hg : Continuous g) (cg : HasCompactSupport g) {m : Z → ℝ} (hm : Integrable m ν) (m0 : ∀ z, 0 ≤ m z) (u0 : ∀ y, 0 ≤ u y)
     (h : ∀ y, u y ≤ ∫ z, m z * g (y - φ z) ∂ν) : √(∫ y, u y ^ 2) ≤ (∫ z, m z ∂ν) * √(∫ y, g y ^ 2) := by
   have one_le_I_two : ∀ {g : (Fin n → ℂ) → ℝ}, Continuous g → HasCompactSupport g → ∀ y, Integrable (fun z => m z * g (y - φ z)) ν := fun hg cg y => by
     obtain ⟨C, hC⟩ := hg.bounded_above_of_compact_support cg
-    exact (hm.mul_const C).mono' (hm.1.mul (monomial_vector_smul hφ hg y)) (.of_forall fun z => by
+    exact (hm.mul_const C).mono' (hm.1.mul (aestronglyMeasurable_comp_sub hφ hg y)) (.of_forall fun z => by
       rw [norm_mul, Real.norm_of_nonneg (m0 z)]; exact mul_le_mul_of_nonneg_left (hC _) (m0 z))
   have c2 : HasCompactSupport fun y => g y ^ 2 := cg.comp_left (g := (· ^ 2)) (by simp)
   have alpha_add_three_le_two_pow_I_two : Integrable fun y => g y ^ 2 := (hg.pow 2).integrable_of_hasCompactSupport c2
@@ -45,7 +45,7 @@ theorem eq_zero_of_zsmul_eq_zero [SFinite ν] {g u : (Fin n → ℂ) → ℝ} (h
   have M0 : 0 ≤ ∫ z, m z ∂ν := integral_nonneg m0
   rw [← Real.sqrt_mul_self M0, ← Real.sqrt_mul (mul_self_nonneg _)]
   refine Real.sqrt_le_sqrt ((integral_mono_of_nonneg (.of_forall fun y => sq_nonneg _) (one_le_second_constant.integral_prod_left.const_mul (∫ z, m z ∂ν)) (.of_forall fun y =>
-    (pow_le_pow_left₀ (u0 y) (h y) 2).trans (degreeBlock hm m0 (one_le_I_two hg cg y) (one_le_I_two (hg.pow 2) c2 y)))).trans_eq ?_)
+    (pow_le_pow_left₀ (u0 y) (h y) 2).trans (weighted_integral_sq_le hm m0 (one_le_I_two hg cg y) (one_le_I_two (hg.pow 2) c2 y)))).trans_eq ?_)
   rw [integral_const_mul, mul_assoc]
   exact congrArg _ ((integral_integral_swap one_le_second_constant).trans ((integral_congr_ae (.of_forall e)).trans (integral_mul_const _ _)))
 
@@ -58,9 +58,9 @@ theorem shiftDerivation {f : (Fin n → ℂ) → F} (hf : ContDiff ℝ ∞ f) (c
   obtain ⟨C, hC⟩ := hf.continuous.bounded_above_of_compact_support cf
   obtain ⟨C', hC'⟩ := c1.bounded_above_of_compact_support (cf.fderiv ℝ)
   have m1 : ∀ y, AEStronglyMeasurable (fun z => c z (f (y - φ z))) ν := fun y =>
-    isBoundedBilinearMap_apply.continuous.comp_aestronglyMeasurable (hc.1.prodMk (monomial_vector_smul hφ hf.continuous y))
+    isBoundedBilinearMap_apply.continuous.comp_aestronglyMeasurable (hc.1.prodMk (aestronglyMeasurable_comp_sub hφ hf.continuous y))
   have rho_inv_mul_rho : AEStronglyMeasurable (fun z => c z ∘L fderiv ℝ f (y - φ z)) ν :=
-    isBoundedBilinearMap_comp.continuous.comp_aestronglyMeasurable (hc.1.prodMk (monomial_vector_smul hφ c1 y))
+    isBoundedBilinearMap_comp.continuous.comp_aestronglyMeasurable (hc.1.prodMk (aestronglyMeasurable_comp_sub hφ c1 y))
   have b2 : ∀ z y, ‖c z ∘L fderiv ℝ f (y - φ z)‖ ≤ ‖c z‖ * C' := fun z y => ((c z).opNorm_comp_le _).trans (mul_le_mul_of_nonneg_left (hC' _) (norm_nonneg _))
   have h : HasFDerivAt (fun y => ∫ z, c z (f (y - φ z)) ∂ν) (∫ z, c z ∘L fderiv ℝ f (y - φ z) ∂ν) y :=
     hasFDerivAt_integral_of_dominated_of_fderiv_le (F' := fun y z => c z ∘L fderiv ℝ f (y - φ z)) (bound := fun z => ‖c z‖ * C') univ_mem (.of_forall m1)
@@ -70,7 +70,7 @@ theorem shiftDerivation {f : (Fin n → ℂ) → F} (hf : ContDiff ℝ ∞ f) (c
     rw [h.fderiv, ContinuousLinearMap.integral_apply ((hc.norm.mul_const C').mono' rho_inv_mul_rho (.of_forall fun z => b2 z y))]
     rfl⟩
 
-theorem contDiff_mollify {f : (Fin n → ℂ) → F} (hf : ContDiff ℝ ∞ f) (cf : HasCompactSupport f) : ContDiff ℝ ∞ fun y => ∫ z, c z (f (y - φ z)) ∂ν := by
+theorem contDiff_convolution3 {f : (Fin n → ℂ) → F} (hf : ContDiff ℝ ∞ f) (cf : HasCompactSupport f) : ContDiff ℝ ∞ fun y => ∫ z, c z (f (y - φ z)) ∂ν := by
   refine contDiff_infty.2 fun k => ?_
   induction k generalizing f with
   | zero => exact contDiff_zero.2 (Differentiable.continuous fun y => (shiftDerivation hφ hc hf cf y).1)
@@ -81,10 +81,10 @@ theorem contDiff_mollify {f : (Fin n → ℂ) → F} (hf : ContDiff ℝ ∞ f) (
     exact ih (f := fun y => fderiv ℝ f y X) ((hf.fderiv_right (le_of_eq rfl)).clm_apply contDiff_const) (cf.fderiv_apply ℝ X)
 
 omit hφ hc [CompleteSpace F'] in
-theorem supportFunction {f : (Fin n → ℂ) → F} {K : Set (Fin n → ℂ)} (h : ∀ y ∉ K, f y = 0) {ε : ℝ} (hε : ∀ᵐ z ∂ν, c z ≠ 0 → ‖φ z‖ ≤ ε) :
+theorem integral_eq_zero_outside_thickening {f : (Fin n → ℂ) → F} {K : Set (Fin n → ℂ)} (h : ∀ y ∉ K, f y = 0) {ε : ℝ} (hε : ∀ᵐ z ∂ν, c z ≠ 0 → ‖φ z‖ ≤ ε) :
     ∀ y ∉ cthickening ε K, ∫ z, c z (f (y - φ z)) ∂ν = 0 := fun y hy => integral_eq_zero_of_ae (hε.mono fun z hz => by
   by_cases e : c z = 0
   · simp [e]
   · exact (congrArg (c z) (h _ fun k => hy (mem_cthickening_of_dist_le y _ ε K k (by simpa [dist_eq_norm] using hz e)))).trans (map_zero _))
 
-end ProjectiveVarieties2.OperatorModel.hEAux7
+end ProjectiveVarieties2.OperatorModel.operatorBound

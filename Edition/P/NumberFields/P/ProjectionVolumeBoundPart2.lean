@@ -8,7 +8,7 @@ import P.NumberFields.M.MatrixVolumeAndLocalDefectAxiomsPart2
 
 open scoped BigOperators
 noncomputable section
-namespace ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates.VolumeAxioms
+namespace ArithmeticCore.NumberFields.BoxEstimates.Lengths.ClosureAxioms
 open AuxiliaryTheory ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 namespace VolumeProjBound
@@ -46,9 +46,9 @@ open VolumeProjBound in
 theorem volume_proj_bound : ∀ (_ : DegBotTopZero), VolumeProjBound := by
   intro zero A ι κ _ _ X hX
   have cut := A.dg.cut X hX
-  have hKer := A.dg.blockSum (⊥ : A.M.Sub ι) (X.comap2 (intMatrixCast A.F (inclRight ι κ))) (SubmoduleModel.Generated.bot ι) (SubmoduleModel.Generated.comap _ hX)
-  rw [(zero A).1] at hKer
-  rw [mapDegreeDefect2, inf_ker_projLeft_eq, hKer]
+  have hDegBot := A.dg.blockSum (⊥ : A.M.Sub ι) (X.comap2 (intMatrixCast A.F (inclRight ι κ))) (SubmoduleModel.Generated.bot ι) (SubmoduleModel.Generated.comap _ hX)
+  rw [(zero A).1] at hDegBot
+  rw [mapDegreeDefect2, inf_ker_projLeft_eq, hDegBot]
   linarith
 
-end ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates.VolumeAxioms
+end ArithmeticCore.NumberFields.BoxEstimates.Lengths.ClosureAxioms

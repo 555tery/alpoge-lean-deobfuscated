@@ -30,8 +30,8 @@ theorem transcendental_of_derivation_eq_one (hK : ArithmeticResults.Curves2.IsCu
 theorem derivation_eq_directional_mul2 [CharZero k] (hK : IsOneVarFunctionField k K) {w : K} (hw : Transcendental k w)
     (D : Derivation k K K) (u : K) : D u = differentialRatio k K w u * D w := by
   have := ValuationFiberBoundReduction.finite_dimensional_over_parameter3 hK w hw
-  obtain ⟨hNonzero, -⟩ := UniformizerDerivativeBound.parameter_differential_ne_zero_spans hw
-  have h := congrArg D.liftKaehlerDifferential (UniformizerDerivativeBound.d_eq_directional_derivative_smul hw hNonzero u)
+  obtain ⟨hUniformizer, -⟩ := UniformizerDerivativeBound.parameter_differential_ne_zero_spans hw
+  have h := congrArg D.liftKaehlerDifferential (UniformizerDerivativeBound.d_eq_directional_derivative_smul hw hUniformizer u)
   simpa [Derivation.liftKaehlerDifferential_comp_D] using h
 
 theorem inv_one_add_mem {V : ValuationSubring K} {x : K} (hx : V.valuation x < 1) : (1 + x)⁻¹ ∈ V := by
@@ -47,10 +47,10 @@ theorem derivation_integrality_assembly : DerivationIntegrality2 := by
   have hfin := ValuationFiberBoundReduction.finite_dimensional_over_parameter3 hCK t ht
   by_cases hx : ∃ x : K, x ∉ V
   · obtain ⟨π, hπ⟩ := hU k K t ht hfin V hV hx
-    have hPiTrans := RegularDifferentialCriterion.uniformizer_transcendental3 hV hπ
+    have hValPi := RegularDifferentialCriterion.uniformizer_transcendental3 hV hπ
     have hDPiNe : D π ≠ 0 := by
       intro h0
-      have h := derivation_eq_directional_mul2 hCK hPiTrans D t
+      have h := derivation_eq_directional_mul2 hCK hValPi D t
       rw [h0, mul_zero, hDNe] at h
       exact one_ne_zero h
     have hu : D (1 + π) = D π := by simp
@@ -61,17 +61,17 @@ theorem derivation_integrality_assembly : DerivationIntegrality2 := by
         (Submodule.mem_iInf _).1 ((Submodule.mem_iInf _).1 (hs a) V) hV
       have h := (hProdAux hDFamily k K t ht hfin V π hV hπ (s a)).1 hreg
       rwa [derivation_eq_directional_mul2 hCK ht D π, hDNe, mul_one]
-    obtain ⟨c, hVAux4, hFourK⟩ : ∃ c : A → K, (∀ a, c a ∈ V) ∧ ∀ a, s a = c a * D π :=
+    obtain ⟨c, hVAux4, hSEq⟩ : ∃ c : A → K, (∀ a, c a ∈ V) ∧ ∀ a, s a = c a * D π :=
       ⟨fun a => s a / D π, hVAux4, fun a => (div_mul_cancel₀ _ hDPiNe).symm⟩
     refine ⟨1 + π, V.add_mem _ _ V.one_mem hπ.1, inv_one_add_mem hlt, hu ▸ hDPiNe, fun a => ?_, ?_⟩
-    · rw [hu, hFourK a, mul_div_cancel_right₀ _ hDPiNe]
+    · rw [hu, hSEq a, mul_div_cancel_right₀ _ hDPiNe]
       exact hVAux4 a
     · intro a b
       have he : ∀ a, differentialRatio k K π (c a) ∈ V := fun a => hDFamily k K t ht hfin V π hV hπ (c a) (hVAux4 a)
       have hW : s a * D (s b) - s b * D (s a) =
           D π ^ 3 * (c a * differentialRatio k K π (c b) - c b * differentialRatio k K π (c a)) := by
-        simp only [hFourK, Derivation.leibniz, smul_eq_mul, derivation_eq_directional_mul2 hCK hPiTrans D (c a),
-          derivation_eq_directional_mul2 hCK hPiTrans D (c b)]
+        simp only [hSEq, Derivation.leibniz, smul_eq_mul, derivation_eq_directional_mul2 hCK hValPi D (c a),
+          derivation_eq_directional_mul2 hCK hValPi D (c b)]
         ring
       rw [hu, hW, mul_div_cancel_left₀ _ (pow_ne_zero 3 hDPiNe)]
       exact V.sub_mem (V.mul_mem _ _ (hVAux4 a) (he b)) (V.mul_mem _ _ (hVAux4 b) (he a))

@@ -10,7 +10,8 @@ section
 noncomputable section
 
 namespace ArithBounds.CountingFieldsBounds2.TowerConstants2.ClusterRelationReduction
-open ArithmeticCore ArithmeticCore.V ArithmeticCore.V.ArithmeticRigidity MvPolynomial NumberField _root_.StatementData ArithmeticCore.V.Vojta
+open ArithmeticCore ArithmeticCore.V ArithmeticCore.V.ArithmeticRigidity MvPolynomial NumberField _root_.StatementData
+    ArithmeticCore.V.Vojta
 open Fintype (card)
 
 theorem nat_lt_two_pow_self2 (x : ℕ) : x < 2 ^ x := by
@@ -175,7 +176,8 @@ theorem cluster_dimension_le_cubic {a s f : ℕ} (h : s + f ≤ a) :
 end ArithBounds.CountingFieldsBounds2.TowerConstants2.ClusterRelationReduction
 
 namespace ArithBounds.CountingFieldsBounds2.TowerConstants2
-open ArithmeticCore ArithmeticCore.V ArithmeticCore.V.ArithmeticRigidity MvPolynomial NumberField _root_.StatementData ArithmeticCore.V.Vojta
+open ArithmeticCore ArithmeticCore.V ArithmeticCore.V.ArithmeticRigidity MvPolynomial NumberField _root_.StatementData
+    ArithmeticCore.V.Vojta
   CountingFieldsBounds2.TowerConstants2.ClusterRelationReduction
 open Fintype (card)
 

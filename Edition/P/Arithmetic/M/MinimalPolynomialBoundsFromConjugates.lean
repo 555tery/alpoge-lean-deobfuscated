@@ -9,7 +9,7 @@ public import P.Arithmetic.I.IntegralSizeAndDerivationStatements
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.UniformSelection.HeightDescent
+namespace ArithmeticCore.UniformSelection.PolyNorms
 open Polynomial
 
 theorem norm_coeff_prod_linear_factors_le (M : ℝ) (hM : 1 ≤ M) (Z : Multiset ℂ) (hDataZ : ∀ z ∈ Z, ‖z‖ ≤ M) :
@@ -74,30 +74,30 @@ variable {s : ℕ}
 
 theorem exists_aut_of_minpoly_root {y a : FunctionFieldAlgebraicClosure s} (hy : IsIntegral (IntegerPolynomialRing s) y)
     (ha : aeval a (minpoly (IntegerPolynomialRing s) y) = 0) : ∃ φ : FunctionFieldAlgebraicClosure s ≃ₐ[RationalFunctionField4 s] FunctionFieldAlgebraicClosure s, φ y = a := by
-  have point_count_hypotheses_is_formula : IsIntegral (RationalFunctionField4 s) y := hy.tower_top
+  have hIntegralFrac : IsIntegral (RationalFunctionField4 s) y := hy.tower_top
   have hF := minpoly.isIntegrallyClosed_eq_field_fractions' (RationalFunctionField4 s) hy
-  have hRoot5 : aeval a (minpoly (RationalFunctionField4 s) y) = 0 := by
+  have hMinpolyRoot3 : aeval a (minpoly (RationalFunctionField4 s) y) = 0 := by
     rw [hF, aeval_map_algebraMap]
     exact ha
-  exact minpoly.exists_algEquiv_of_root' point_count_hypotheses_is_formula.isAlgebraic hRoot5
+  exact minpoly.exists_algEquiv_of_root' hIntegralFrac.isAlgebraic hMinpolyRoot3
 
 theorem exists_minpoly_factorization_by_conjugates (y : IntegralFunctionRing s) :
     ∃ Z : Multiset (IntegralFunctionRing s), (minpoly (IntegerPolynomialRing s) y).map integralClosureInclusion = (Z.map fun z => X - C z).prod ∧
       Multiset.card Z = (minpoly (IntegerPolynomialRing s) y).natDegree ∧
       ∀ z ∈ Z, ∃ φ : FunctionFieldAlgebraicClosure s ≃ₐ[RationalFunctionField4 s] FunctionFieldAlgebraicClosure s, φ (y : FunctionFieldAlgebraicClosure s) = (z : FunctionFieldAlgebraicClosure s) := by
-  have hYMem : IsIntegral (IntegerPolynomialRing s) (y : FunctionFieldAlgebraicClosure s) := y.2
+  have hIntegralY : IsIntegral (IntegerPolynomialRing s) (y : FunctionFieldAlgebraicClosure s) := y.2
   have hqCoeff : minpoly (IntegerPolynomialRing s) (y : FunctionFieldAlgebraicClosure s) = minpoly (IntegerPolynomialRing s) y :=
     minpoly.algebraMap_eq Subtype.val_injective y
-  have hqm : (minpoly (IntegerPolynomialRing s) (y : FunctionFieldAlgebraicClosure s)).Monic := minpoly.monic hYMem
+  have hqm : (minpoly (IntegerPolynomialRing s) (y : FunctionFieldAlgebraicClosure s)).Monic := minpoly.monic hIntegralY
   set p := (minpoly (IntegerPolynomialRing s) (y : FunctionFieldAlgebraicClosure s)).map (algebraMap (IntegerPolynomialRing s) (FunctionFieldAlgebraicClosure s)) with hpDef
   have hpPow : p.Monic := hqm.map _
   have hcard : Multiset.card p.roots = p.natDegree := splits_iff_card_roots.1 (IsAlgClosed.splits p)
   have hp : (p.roots.map fun a => X - C a).prod = p := prod_multiset_X_sub_C_of_monic_of_roots_card_eq hpPow hcard
-  have hRoot5 : ∀ a ∈ p.roots, aeval a (minpoly (IntegerPolynomialRing s) (y : FunctionFieldAlgebraicClosure s)) = 0 := fun a ha => by
+  have hMinpolyRoot3 : ∀ a ∈ p.roots, aeval a (minpoly (IntegerPolynomialRing s) (y : FunctionFieldAlgebraicClosure s)) = 0 := fun a ha => by
     have h := (mem_roots'.1 ha).2
     rwa [IsRoot, hpDef, eval_map, ← aeval_def] at h
   have hint : ∀ a ∈ p.roots, IsIntegral (IntegerPolynomialRing s) a := fun a ha =>
-    ⟨_, hqm, by rw [← aeval_def]; exact hRoot5 a ha⟩
+    ⟨_, hqm, by rw [← aeval_def]; exact hMinpolyRoot3 a ha⟩
   set Z : Multiset (IntegralFunctionRing s) := p.roots.attach.map fun a => (⟨a.1, hint a.1 a.2⟩ : IntegralFunctionRing s) with hDataZ
   refine ⟨Z, ?_, ?_, ?_⟩
   · apply Polynomial.map_injective (algebraMap (IntegralFunctionRing s) (FunctionFieldAlgebraicClosure s)) Subtype.val_injective
@@ -115,23 +115,23 @@ theorem exists_minpoly_factorization_by_conjugates (y : IntegralFunctionRing s) 
   · rw [hDataZ, Multiset.card_map, Multiset.card_attach, hcard, hpDef, hqm.natDegree_map, hqCoeff]
   · intro z hz
     obtain ⟨⟨a, ha⟩, _, rfl⟩ := Multiset.mem_map.1 (hDataZ ▸ hz)
-    exact exists_aut_of_minpoly_root hYMem (hRoot5 a ha)
+    exact exists_aut_of_minpoly_root hIntegralY (hMinpolyRoot3 a ha)
 
-end ArithmeticCore.UniformSelection.HeightDescent
+end ArithmeticCore.UniformSelection.PolyNorms
 
-open Polynomial IntermediateField ArithmeticCore.UniformSelection.HeightDescent in
-theorem ArithmeticCore.UniformSelection.HeightDescent.height_bound_of_comparison_and_height_laws : ArithmeticCore.UniformSelection.HeightDescent.MinpolyBoundsOfGrowthBounds := by
+open Polynomial IntermediateField ArithmeticCore.UniformSelection.PolyNorms in
+theorem ArithmeticCore.UniformSelection.PolyNorms.height_bound_of_comparison_and_height_laws : ArithmeticCore.UniformSelection.PolyNorms.MinpolyBoundsOfGrowthBounds := by
   intro hBaseSpec hExtensionSpec rootParam b N s K _ y hy hX hN hH
   obtain ⟨Z, hZPow, hZc, hZSpec⟩ := exists_minpoly_factorization_by_conjugates y
   have hyI : IsIntegral (IntegerPolynomialRing s) y := integralClosure.isIntegral y
-  have hYMem : IsIntegral (IntegerPolynomialRing s) (y : FunctionFieldAlgebraicClosure s) := y.2
+  have hIntegralY : IsIntegral (IntegerPolynomialRing s) (y : FunctionFieldAlgebraicClosure s) := y.2
   have hqm : (minpoly (IntegerPolynomialRing s) y).Monic := minpoly.monic hyI
   have hqCoeff : minpoly (IntegerPolynomialRing s) (y : FunctionFieldAlgebraicClosure s) = minpoly (IntegerPolynomialRing s) y :=
     minpoly.algebraMap_eq Subtype.val_injective y
   have hF : minpoly (RationalFunctionField4 s) (y : FunctionFieldAlgebraicClosure s) =
       (minpoly (IntegerPolynomialRing s) y).map (algebraMap (IntegerPolynomialRing s) (RationalFunctionField4 s)) := by
     rw [← hqCoeff]
-    exact minpoly.isIntegrallyClosed_eq_field_fractions' (RationalFunctionField4 s) hYMem
+    exact minpoly.isIntegrallyClosed_eq_field_fractions' (RationalFunctionField4 s) hIntegralY
   have hK : minpoly (RationalFunctionField4 s) (⟨y, hy⟩ : K) = (minpoly (IntegerPolynomialRing s) y).map (algebraMap (IntegerPolynomialRing s) (RationalFunctionField4 s)) := by
     rw [← hF]
     exact (minpoly.algebraMap_eq (algebraMap K (FunctionFieldAlgebraicClosure s)).injective ⟨y, hy⟩).symm
@@ -239,9 +239,9 @@ theorem ArithmeticCore.UniformSelection.HeightDescent.height_bound_of_comparison
         have h := congrArg (aeval y) (divX_mul_X_add (minpoly (IntegerPolynomialRing s) y))
         rw [h0, map_add, map_mul, aeval_X, aeval_C] at h
         linear_combination h
-      · have point_count_hypotheses_is_formula : IsIntegral (RationalFunctionField4 s) (y : FunctionFieldAlgebraicClosure s) := hYMem.tower_top
+      · have hIntegralFrac : IsIntegral (RationalFunctionField4 s) (y : FunctionFieldAlgebraicClosure s) := hIntegralY.tower_top
         have hValNeZero : (y : FunctionFieldAlgebraicClosure s) ≠ 0 := fun h' => hy0 (Subtype.ext h')
-        have h1 := minpoly.coeff_zero_ne_zero point_count_hypotheses_is_formula hValNeZero
+        have h1 := minpoly.coeff_zero_ne_zero hIntegralFrac hValNeZero
         rw [hF, coeff_map, h, map_zero] at h1
         exact h1 rfl
       · intro χ r hr hχ

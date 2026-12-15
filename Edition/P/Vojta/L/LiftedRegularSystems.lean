@@ -14,10 +14,10 @@ public import P.Vojta.C.CoordinateRelationsFromPolynomialKernels
 noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses
 open MvPolynomial NumberField StatementData ArithmeticCore.V.Vojta
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst RegularSystemExtension)
+open ArithmeticCore.V.Main7.SubstMap (subst RegularSystemExtension)
 open Fintype (card)
 open GenericSpecialization RationalTangentConditions
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (RegularPointHeightFromSmallSolutions.ht_nonneg)
+open ArithmeticCore.V.Main7.SubstMap (RegularPointHeightFromSmallSolutions.ht_nonneg)
 
 namespace LiftedRegularity
 
@@ -64,7 +64,7 @@ theorem substituted_equations_of_approx : RationalTangentRegularity := by
   have hr : v ∘ Sum.inr = 0 := by
     let M : Matrix (Fin r) (Fin r) ℚ := Matrix.of fun j k => aeval x (pderiv (.inr k) (subst 𝓛.c (𝓛.ρ j)))
     have hM : M.det ≠ 0 := by
-      have h := hA.hRoots
+      have h := hA.isGood2
       rw [jacobian5, ← AlgHom.coe_toRingHom, RingHom.map_det] at h
       exact h
     refine Matrix.eq_zero_of_mulVec_eq_zero hM (funext fun j => ?_)

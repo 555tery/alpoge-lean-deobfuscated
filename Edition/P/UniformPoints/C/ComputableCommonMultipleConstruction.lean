@@ -11,7 +11,7 @@ theorem branchSelector : Primrec Nat.factorial := (Primrec.nat_rec₁ (f := fun 
   induction n with
   | zero => rfl
   | succ n ih => rw [Nat.factorial_succ, ← ih]
-theorem exists_computable_common_multiple {C : ℕ → ℕ → ℕ} (auxiliaryOffset : Computable₂ C) {B : ℕ → ℕ} (modelInst : Computable B) : ∃ f : ℕ → ℕ → ℕ, Computable₂ f ∧ ∀ n m, 0 < f n m ∧ ∃ s, n ≤ s ∧ 2 * (C n m + 1) * (n + 3) ≤ s ∧
+theorem exists_computable_common_multiple {C : ℕ → ℕ → ℕ} (hCComputable : Computable₂ C) {B : ℕ → ℕ} (hBComputable : Computable B) : ∃ f : ℕ → ℕ → ℕ, Computable₂ f ∧ ∀ n m, 0 < f n m ∧ ∃ s, n ≤ s ∧ 2 * (C n m + 1) * (n + 3) ≤ s ∧
     (n + 1) * (2 * (C n m + 1) * (n + 3) * (n + 1)) ^ n ≤ s ∧ ∀ l > 0, l ≤ 2 * C n m ∨ l ≤ B s → l ∣ f n m := by
   have hPowPrimrec : Primrec₂ ((· ^ ·) : ℕ → ℕ → ℕ) := Primrec₂.unpaired'.1 Nat.Primrec.pow
   have n1 : Primrec fun p : ℕ × ℕ => p.1 + 1 := Primrec.succ.comp Primrec.fst
@@ -20,7 +20,7 @@ theorem exists_computable_common_multiple {C : ℕ → ℕ → ℕ} (auxiliaryOf
   obtain ⟨S, cS, hS⟩ : ∃ S : ℕ × ℕ → ℕ, Primrec S ∧ ∀ n c, S (n, c) = (n + 1) * (2 * (c + 1) * (n + 3) * (n + 1)) ^ n + 2 * (c + 1) * (n + 3) + n :=
     ⟨_, Primrec.nat_add.comp (Primrec.nat_add.comp (Primrec.nat_mul.comp n1 (hPowPrimrec.comp (Primrec.nat_mul.comp t n1) Primrec.fst)) t) Primrec.fst, fun _ _ => rfl⟩
   have c : Computable fun p : ℕ × ℕ => (2 * C p.1 p.2 + B (S (p.1, C p.1 p.2))).factorial := branchSelector.to_comp.comp (Computable₂.comp Primrec.nat_add.to_comp
-    (Computable₂.comp Primrec.nat_mul.to_comp (Computable.const 2) auxiliaryOffset) (modelInst.comp (cS.to_comp.comp (Computable.fst.pair auxiliaryOffset))))
+    (Computable₂.comp Primrec.nat_mul.to_comp (Computable.const 2) hCComputable) (hBComputable.comp (cS.to_comp.comp (Computable.fst.pair hCComputable))))
   refine ⟨fun n m => (2 * C n m + B (S (n, C n m))).factorial, c, fun n m => ⟨Nat.factorial_pos _, S (n, C n m), ?_, ?_, ?_, fun l relativeMass h => Nat.dvd_factorial relativeMass (by omega)⟩⟩ <;> rw [hS] <;> omega
 theorem low {C n l L : ℕ} (h : L ≤ (n + 3) * l) : ∃ μ > 0, (∀ b, L * b ≤ μ * (2 * (C + 1) * (n + 3) * b)) ∧ (l ≤ C * μ → l ≤ 2 * C) := by
   have v := Nat.lt_mul_div_succ l (show 0 < 2 * (C + 1) by positivity)

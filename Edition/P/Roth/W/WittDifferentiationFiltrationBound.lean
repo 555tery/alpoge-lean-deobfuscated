@@ -80,16 +80,20 @@ def weightedCoeffSubgroup2 (t : ℝ) : AddSubgroup (CoordPolynomial (CoordPolyno
     exact neg_mem (hG J)
 
 theorem mem_weighted_coeff_subgroup_iff {t : ℝ} {G : CoordPolynomial (CoordPolynomial K dep) dep} :
-    G ∈ weightedCoeffSubgroup2 p K dep n f t ↔ ∀ J : WittMultiIndex dep, G.coeff J ∈ weightIdeal2 p K dep n f (t - indexWeight p 1 J) := Iff.rfl
+    G ∈ weightedCoeffSubgroup2 p K dep n f t ↔ ∀ J : WittMultiIndex dep, G.coeff J ∈ weightIdeal2 p K dep n f (t -
+        indexWeight p 1 J) := Iff.rfl
 
-theorem mem_weighted_coeff_subgroup_of_nonpos {t : ℝ} (ht : t ≤ 0) (G : CoordPolynomial (CoordPolynomial K dep) dep) : G ∈ weightedCoeffSubgroup2 p K dep n f t :=
+theorem mem_weighted_coeff_subgroup_of_nonpos {t : ℝ} (ht : t ≤ 0) (G : CoordPolynomial (CoordPolynomial K dep) dep) :
+    G ∈ weightedCoeffSubgroup2 p K dep n f t :=
   mem_weighted_coeff_subgroup_iff.2 fun J => mem_weight_ideal_of_nonpos
     (by linarith [indexWeight_nonneg (p := p) (ω := (1 : ι → ℝ)) (fun _ => zero_le_one) J]) _
 
-theorem weighted_coeff_subgroup_antitone {s t : ℝ} (h : s ≤ t) : weightedCoeffSubgroup2 p K dep n f t ≤ weightedCoeffSubgroup2 p K dep n f s :=
+theorem weighted_coeff_subgroup_antitone {s t : ℝ} (h : s ≤ t) : weightedCoeffSubgroup2 p K dep n f t ≤
+    weightedCoeffSubgroup2 p K dep n f s :=
   fun _ hG => mem_weighted_coeff_subgroup_iff.2 fun J => weight_ideal_antitone (by linarith) (mem_weighted_coeff_subgroup_iff.1 hG J)
 
-theorem mul_mem_weighted_coeff_subgroup {s t : ℝ} {G H : CoordPolynomial (CoordPolynomial K dep) dep} (hG : G ∈ weightedCoeffSubgroup2 p K dep n f s)
+theorem mul_mem_weighted_coeff_subgroup {s t : ℝ} {G H : CoordPolynomial (CoordPolynomial K dep) dep} (hG :
+    G ∈ weightedCoeffSubgroup2 p K dep n f s)
     (hH : H ∈ weightedCoeffSubgroup2 p K dep n f t) : G * H ∈ weightedCoeffSubgroup2 p K dep n f (s + t) := by
   classical
   rw [mem_weighted_coeff_subgroup_iff]
@@ -103,7 +107,8 @@ theorem mul_mem_weighted_coeff_subgroup {s t : ℝ} {G H : CoordPolynomial (Coor
   rw [hd]
   exact weight_ideal_mul_le _ _ (Ideal.mul_mem_mul (mem_weighted_coeff_subgroup_iff.1 hG x.1) (mem_weighted_coeff_subgroup_iff.1 hH x.2))
 
-theorem pow_mem_weighted_coeff_subgroup {t : ℝ} {G : CoordPolynomial (CoordPolynomial K dep) dep} (hG : G ∈ weightedCoeffSubgroup2 p K dep n f t) (k : ℕ) :
+theorem pow_mem_weighted_coeff_subgroup {t : ℝ} {G : CoordPolynomial (CoordPolynomial K dep) dep} (hG :
+    G ∈ weightedCoeffSubgroup2 p K dep n f t) (k : ℕ) :
     G ^ k ∈ weightedCoeffSubgroup2 p K dep n f (k * t) := by
   induction k with
   | zero => exact mem_weighted_coeff_subgroup_of_nonpos (by simp) _
@@ -128,8 +133,10 @@ section linear
 variable {p : ℕ} [Fact p.Prime] {n : ℕ} {α β : WittVector p (PrimeCoordinates.PrimeFieldClosure p)}
 
 variable (p n α β) in
-def linearFormFiltration2 : WittAuxiliary.Filtration2 (CoordPolynomial (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)) (binaryDepth n)) where
-  F x := weightedCoeffSubgroup2 p (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n) n (wittLinearForm p n α β) (-(x : ℝ) * p / (p : ℝ) ^ n)
+def linearFormFiltration2 : WittAuxiliary.Filtration2 (CoordPolynomial (CoordPolynomial
+    (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)) (binaryDepth n)) where
+  F x := weightedCoeffSubgroup2 p (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n) n (wittLinearForm p n α β)
+      (-(x : ℝ) * p / (p : ℝ) ^ n)
   one := mem_weighted_coeff_subgroup_of_nonpos (by simp) _
   mul := by
     intro x y a b ha hb
@@ -137,28 +144,34 @@ def linearFormFiltration2 : WittAuxiliary.Filtration2 (CoordPolynomial (CoordPol
     have e : -((x + y : ℤ) : ℝ) * p / (p : ℝ) ^ n = -(x : ℝ) * p / (p : ℝ) ^ n + -(y : ℝ) * p / (p : ℝ) ^ n := by
       push_cast
       ring
-    change a * b ∈ weightedCoeffSubgroup2 p (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n) n (wittLinearForm p n α β) (-((x + y : ℤ) : ℝ) * p / (p : ℝ) ^ n)
+    change a * b ∈ weightedCoeffSubgroup2 p (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n) n
+        (wittLinearForm p n α β) (-((x + y : ℤ) : ℝ) * p / (p : ℝ) ^ n)
     rw [e]
     exact h
 
 theorem linear_form_filtration_neg_pow (j : ℕ) : (linearFormFiltration2 p n α β).F (-1 * (p : ℤ) ^ j) =
-    weightedCoeffSubgroup2 p (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n) n (wittLinearForm p n α β) ((p : ℝ) ^ (j + 1) / (p : ℝ) ^ n) := by
-  change weightedCoeffSubgroup2 p (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n) n (wittLinearForm p n α β) (-((-1 * (p : ℤ) ^ j : ℤ) : ℝ) * p / (p : ℝ) ^ n) = _
+    weightedCoeffSubgroup2 p (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n) n (wittLinearForm p n α β)
+        ((p : ℝ) ^ (j + 1) / (p : ℝ) ^ n) := by
+  change weightedCoeffSubgroup2 p (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n) n (wittLinearForm p n α β)
+      (-((-1 * (p : ℤ) ^ j : ℤ) : ℝ) * p / (p : ℝ) ^ n) = _
   congr 1
   push_cast
   ring
 
-theorem has_witt_degree_bound_zero (m : ℕ) (a : WittVector p (CoordPolynomial (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)) (binaryDepth n))) :
+theorem has_witt_degree_bound_zero (m : ℕ) (a : WittVector p (CoordPolynomial (CoordPolynomial
+    (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)) (binaryDepth n))) :
     WittAuxiliary.HasWittDegreeBound (linearFormFiltration2 p n α β) 0 m a :=
   fun _ _ => mem_weighted_coeff_subgroup_of_nonpos (by simp) _
 
 theorem witt_variables_has_degree_bound_neg_one (m : ℕ) (l : Fin 2) :
-    WittAuxiliary.HasWittDegreeBound (linearFormFiltration2 p n α β) (-1) m (wittVariables p (binaryDepth n) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)) l) := by
+    WittAuxiliary.HasWittDegreeBound (linearFormFiltration2 p n α β) (-1) m (wittVariables p (binaryDepth n)
+        (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)) l) := by
   intro j _
   rw [linear_form_filtration_neg_pow]
   by_cases hj : j < n
   · have hc : (wittVariables p (binaryDepth n) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)) l).coeff j =
-        (X (⟨(l, j), hj⟩ : CoordIndex (binaryDepth n)) : CoordPolynomial (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)) (binaryDepth n)) := by
+        (X (⟨(l, j), hj⟩ : CoordIndex (binaryDepth n)) : CoordPolynomial (CoordPolynomial
+            (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)) (binaryDepth n)) := by
       simp [wittVariables, binaryDepth, hj]
     rw [hc, mem_weighted_coeff_subgroup_iff]
     intro J
@@ -168,14 +181,16 @@ theorem witt_variables_has_degree_bound_neg_one (m : ℕ) (l : Fin 2) :
       exact one_mem_weight_ideal_of_nonpos (sub_nonpos.2
         (index_weight_one_single_one (p := p) (dep := binaryDepth n) (⟨(l, j), hj⟩ : CoordIndex (binaryDepth n))).ge)
     · exact zero_mem _
-  · have hc : (wittVariables p (binaryDepth n) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)) l).coeff j = 0 := by
+  · have hc : (wittVariables p (binaryDepth n) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p)
+      (binaryDepth n)) l).coeff j = 0 := by
       simp [wittVariables, binaryDepth, hj]
     rw [hc]
     exact zero_mem _
 
 theorem map_C_linear_form_has_witt_degree_bound {m : ℕ} (hm : m < n) :
     WittAuxiliary.HasWittDegreeBound (linearFormFiltration2 p n α β) (-1) m
-      (WittVector.map (C : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n) →+* CoordPolynomial (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)) (binaryDepth n))
+      (WittVector.map (C : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n) →+* CoordPolynomial
+          (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)) (binaryDepth n))
         (wittLinearForm p n α β)) := by
   intro j hj
   rw [linear_form_filtration_neg_pow, WittVector.map_coeff, mem_weighted_coeff_subgroup_iff]
@@ -189,62 +204,86 @@ theorem map_C_linear_form_has_witt_degree_bound {m : ℕ} (hm : m < n) :
 
 theorem pullback_linear_coeff_mem_weighted_subgroup {j : ℕ} (hj : j < n) :
     wittAdditionPullback p (binaryDepth n) (PrimeCoordinates.PrimeFieldClosure p) ((wittLinearForm p n α β).coeff j) ∈
-      weightedCoeffSubgroup2 p (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n) n (wittLinearForm p n α β) ((p : ℝ) ^ (j + 1) / (p : ℝ) ^ n) := by
+      weightedCoeffSubgroup2 p (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n) n (wittLinearForm p n α β)
+          ((p : ℝ) ^ (j + 1) / (p : ℝ) ^ n) := by
   have hα : ∀ γ : WittVector p (PrimeCoordinates.PrimeFieldClosure p),
       WittVector.map (wittAdditionPullback p (binaryDepth n) (PrimeCoordinates.PrimeFieldClosure p) :
-        CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n) →+* CoordPolynomial (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)) (binaryDepth n))
-        (WittVector.map (algebraMap (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n))) γ) =
-      WittVector.map (algebraMap (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)) (binaryDepth n))) γ := by
+        CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n) →+* CoordPolynomial (CoordPolynomial
+            (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)) (binaryDepth n))
+        (WittVector.map (algebraMap (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial
+            (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n))) γ) =
+      WittVector.map (algebraMap (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (CoordPolynomial
+          (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)) (binaryDepth n))) γ := by
     intro γ
     ext i
     simp [WittVector.map_coeff]
   have hα' : ∀ γ : WittVector p (PrimeCoordinates.PrimeFieldClosure p),
-      WittVector.map (C : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n) →+* CoordPolynomial (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)) (binaryDepth n))
-        (WittVector.map (algebraMap (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n))) γ) =
-      WittVector.map (algebraMap (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)) (binaryDepth n))) γ := by
+      WittVector.map (C : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n) →+* CoordPolynomial
+          (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)) (binaryDepth n))
+        (WittVector.map (algebraMap (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial
+            (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n))) γ) =
+      WittVector.map (algebraMap (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (CoordPolynomial
+          (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)) (binaryDepth n))) γ := by
     intro γ
     ext i
     simp [WittVector.map_coeff, MvPolynomial.algebraMap_apply]
   have ht : ∀ l : Fin 2, WittVector.truncate n
       (WittVector.map (wittAdditionPullback p (binaryDepth n) (PrimeCoordinates.PrimeFieldClosure p) :
-        CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n) →+* CoordPolynomial (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)) (binaryDepth n))
+        CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n) →+* CoordPolynomial (CoordPolynomial
+            (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)) (binaryDepth n))
         (wittVariables p (binaryDepth n) (PrimeCoordinates.PrimeFieldClosure p) l)) =
       WittVector.truncate n
-        (WittVector.map (C : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n) →+* CoordPolynomial (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)) (binaryDepth n))
-          (wittVariables p (binaryDepth n) (PrimeCoordinates.PrimeFieldClosure p) l) + wittVariables p (binaryDepth n) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)) l) :=
+        (WittVector.map (C : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n) →+* CoordPolynomial
+            (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)) (binaryDepth n))
+          (wittVariables p (binaryDepth n) (PrimeCoordinates.PrimeFieldClosure p) l) + wittVariables p (binaryDepth n)
+              (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)) l) :=
     fun l => truncate_map_ev_genericWitt (K := PrimeCoordinates.PrimeFieldClosure p) (dep := binaryDepth n)
-      (CoordinateFamily.map (C : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n) →+* CoordPolynomial (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)) (binaryDepth n))
-        (wittVariables p (binaryDepth n) (PrimeCoordinates.PrimeFieldClosure p)) + wittVariables p (binaryDepth n) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n))) l
+      (CoordinateFamily.map (C : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p)
+          (binaryDepth n) →+* CoordPolynomial (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p)
+          (binaryDepth n)) (binaryDepth n))
+        (wittVariables p (binaryDepth n) (PrimeCoordinates.PrimeFieldClosure p)) + wittVariables p (binaryDepth n)
+            (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n))) l
   have key : WittVector.truncate n
       (WittVector.map (wittAdditionPullback p (binaryDepth n) (PrimeCoordinates.PrimeFieldClosure p) :
-        CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n) →+* CoordPolynomial (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)) (binaryDepth n)) (wittLinearForm p n α β)) =
+        CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n) →+* CoordPolynomial (CoordPolynomial
+            (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)) (binaryDepth n)) (wittLinearForm p n α β)) =
       WittVector.truncate n
-        (WittVector.map (C : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n) →+* CoordPolynomial (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)) (binaryDepth n))
+        (WittVector.map (C : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n) →+* CoordPolynomial
+            (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)) (binaryDepth n))
           (wittLinearForm p n α β) +
-        (WittVector.map (algebraMap (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)) (binaryDepth n))) α *
+        (WittVector.map (algebraMap (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (CoordPolynomial
+            (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)) (binaryDepth n))) α *
             wittVariables p (binaryDepth n) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)) 0 +
-          WittVector.map (algebraMap (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)) (binaryDepth n))) β *
+          WittVector.map (algebraMap (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (CoordPolynomial
+              (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)) (binaryDepth n))) β *
             wittVariables p (binaryDepth n) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)) 1)) := by
     simp only [wittLinearForm, map_add, map_mul, hα, hα', ht]
     ring
   have hc : wittAdditionPullback p (binaryDepth n) (PrimeCoordinates.PrimeFieldClosure p) ((wittLinearForm p n α β).coeff j) =
-      (WittVector.map (C : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n) →+* CoordPolynomial (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)) (binaryDepth n))
+      (WittVector.map (C : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n) →+* CoordPolynomial
+          (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)) (binaryDepth n))
           (wittLinearForm p n α β) +
-        (WittVector.map (algebraMap (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)) (binaryDepth n))) α *
+        (WittVector.map (algebraMap (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (CoordPolynomial
+            (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)) (binaryDepth n))) α *
             wittVariables p (binaryDepth n) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)) 0 +
-          WittVector.map (algebraMap (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)) (binaryDepth n))) β *
+          WittVector.map (algebraMap (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (CoordPolynomial
+              (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)) (binaryDepth n))) β *
             wittVariables p (binaryDepth n) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)) 1)).coeff j := by
     have h := congrArg (TruncatedWittVector.coeff ⟨j, hj⟩) key
     rw [WittVector.coeff_truncate, WittVector.coeff_truncate, WittVector.map_coeff] at h
     exact h
   have hI : WittAuxiliary.HasWittDegreeBound (linearFormFiltration2 p n α β) (-1) j
-      (WittVector.map (C : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n) →+* CoordPolynomial (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)) (binaryDepth n))
+      (WittVector.map (C : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n) →+* CoordPolynomial
+          (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)) (binaryDepth n))
           (wittLinearForm p n α β) +
-        (WittVector.map (algebraMap (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)) (binaryDepth n))) α *
+        (WittVector.map (algebraMap (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (CoordPolynomial
+            (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)) (binaryDepth n))) α *
             wittVariables p (binaryDepth n) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)) 0 +
-          WittVector.map (algebraMap (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)) (binaryDepth n))) β *
+          WittVector.map (algebraMap (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (CoordPolynomial
+              (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)) (binaryDepth n))) β *
             wittVariables p (binaryDepth n) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)) 1)) :=
-    (map_C_linear_form_has_witt_degree_bound hj).add ((((has_witt_degree_bound_zero j _).mul (witt_variables_has_degree_bound_neg_one j 0)).add
+    (map_C_linear_form_has_witt_degree_bound hj).add ((((has_witt_degree_bound_zero j _).mul
+        (witt_variables_has_degree_bound_neg_one j 0)).add
       ((has_witt_degree_bound_zero j _).mul (witt_variables_has_degree_bound_neg_one j 1))).of_eq2 (by norm_num))
   have h := hI j le_rfl
   rw [linear_form_filtration_neg_pow] at h
@@ -263,18 +302,22 @@ theorem pullback_ev_mem_weighted_coeff_subgroup {ν : ℝ} {A : CoordPolynomial 
     intro a ha
     have hResidue := prod_mem_weighted_coeff_subgroup (p := p) (K := PrimeCoordinates.PrimeFieldClosure p) (dep := binaryDepth n) (n := n)
       (f := wittLinearForm p n α β) a.support
-      (fun v => wittAdditionPullback p (binaryDepth n) (PrimeCoordinates.PrimeFieldClosure p) ((wittLinearForm p n α β).coeff v.1.2) ^ a v)
+      (fun v => wittAdditionPullback p (binaryDepth n) (PrimeCoordinates.PrimeFieldClosure p)
+          ((wittLinearForm p n α β).coeff v.1.2) ^ a v)
       (fun v => (a v : ℝ) * ((p : ℝ) ^ (v.1.2 + 1) / (p : ℝ) ^ n))
       (fun v _ => pow_mem_weighted_coeff_subgroup (pullback_linear_coeff_mem_weighted_subgroup v.2) _)
     have hSumFormula : indexWeight p 1 a = ∑ v ∈ a.support, (a v : ℝ) * ((p : ℝ) ^ (v.1.2 + 1) / (p : ℝ) ^ n) := by
       simp only [indexWeight, Finsupp.weight_apply, Finsupp.sum, nsmul_eq_mul, Pi.one_apply, one_mul, coordWeight]
     have heq : wittAdditionPullback p (binaryDepth n) (PrimeCoordinates.PrimeFieldClosure p)
         (ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Unit => n) (fun _ => wittLinearForm p n α β) (monomial a (A.coeff a))) =
-        algebraMap (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)) (binaryDepth n)) (A.coeff a) *
-          ∏ v ∈ a.support, wittAdditionPullback p (binaryDepth n) (PrimeCoordinates.PrimeFieldClosure p) ((wittLinearForm p n α β).coeff v.1.2) ^ a v := by
+        algebraMap (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (CoordPolynomial
+            (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)) (binaryDepth n)) (A.coeff a) *
+          ∏ v ∈ a.support, wittAdditionPullback p (binaryDepth n) (PrimeCoordinates.PrimeFieldClosure p)
+              ((wittLinearForm p n α β).coeff v.1.2) ^ a v := by
       simp only [ev, aeval_monomial, map_mul, Finsupp.prod, map_prod, map_pow, AlgHom.commutes]
     rw [heq]
-    refine weighted_coeff_subgroup_antitone ?_ (mul_mem_weighted_coeff_subgroup (mem_weighted_coeff_subgroup_of_nonpos (t := 0) le_rfl _) hResidue)
+    refine weighted_coeff_subgroup_antitone ?_ (mul_mem_weighted_coeff_subgroup (mem_weighted_coeff_subgroup_of_nonpos (t :=
+        0) le_rfl _) hResidue)
     rw [zero_add, ← hSumFormula]
     exact hA a ha
   rw [A.as_sum, map_sum, map_sum]
@@ -299,7 +342,8 @@ theorem derivative_mem_wittIdeal_sub_weight : LinearIdealDerivativeBound := by
       exact add_mem hx hy
     · intro r x _ hx
       simp only [smul_eq_mul, map_mul]
-      have h := mul_mem_weighted_coeff_subgroup (mem_weighted_coeff_subgroup_of_nonpos (t := 0) le_rfl (wittAdditionPullback p (binaryDepth n) (PrimeCoordinates.PrimeFieldClosure p) r)) hx
+      have h := mul_mem_weighted_coeff_subgroup (mem_weighted_coeff_subgroup_of_nonpos (t :=
+          0) le_rfl (wittAdditionPullback p (binaryDepth n) (PrimeCoordinates.PrimeFieldClosure p) r)) hx
       rwa [zero_add] at h
   rw [diff_eq_coeff_addition_pullback]
   exact weight_ideal_antitone (by linarith) (mem_weighted_coeff_subgroup_iff.1 hcop I)

@@ -7,7 +7,7 @@ import P.GeometricBounds.H.HeightInequalityForms
 import P.Arithmetic.P.ProofPipelineAssembly
 
 namespace ArithmeticCore.MilnorWood2.CombinedExplicitBoundsForm
-open ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3
+open ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7
 
 def LogarithmicPeriodBounds (G : ℕ → ℕ) : Prop :=
   ProofSteps.DivisorialFormHeightBound (fun g _ => G g) fun g _ d L => G g * (L / d + (1 + Real.log d) ^ G g)

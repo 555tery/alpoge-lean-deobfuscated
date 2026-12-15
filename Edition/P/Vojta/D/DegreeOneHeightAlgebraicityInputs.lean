@@ -11,14 +11,16 @@ section
 
 noncomputable section
 namespace ArithmeticCore.V.Vojta.TransferCertificate
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField Module StatementData ArithmeticCore.UniformSelection.WittPolynomialInputs
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField Module StatementData
+    ArithmeticCore.UniformSelection.WittPolynomialInputs
   ArithmeticCore.V.QuotientAndDeterminantSizeBounds
 open ArithmeticCore.HeightElimination (logHouse onePlusLogAbsDiscriminant)
 open Fintype (card)
 variable (G : ℕ → ℕ)
 
 def periodRepresentationBound (g : ℕ) {γ ι ζ φ : Type} (𝒜 : PeriodRepresentation γ ι ζ φ) : Prop :=
-  Bounded2 g 𝒜.D ∧ UnivariateCoefficientBound g 𝒜.W ∧ (∀ f i, UnivariateCoefficientBound g (𝒜.z f i)) ∧ ∀ f, UnivariateCoefficientBound g (𝒜.β f)
+  Bounded2 g 𝒜.D ∧ UnivariateCoefficientBound g 𝒜.W ∧ (∀ f i, UnivariateCoefficientBound g (𝒜.z f i)) ∧
+      ∀ f, UnivariateCoefficientBound g (𝒜.β f)
 
 def PeriodSmallAuxPolynomialBound {γ σ ν ζ φ : Type} (𝒜 : PeriodRepresentation γ (σ ⊕ ν) ζ φ) (I : Ideal (MvPolynomial γ ℤ))
     (d e : ℕ) (δ C r ρ : ℝ) :
@@ -141,7 +143,8 @@ def LinearPeriodWeightedCopyBound : Prop := ∀ (γ σ ν ζ φ : Type) [Fintype
   (∀ l, Bounded2 g (num l)) → ∀ (p : ℕ) [Fact p.Prime]
       (c' : Option γ → WittVector p (PrimeCoordinates.PrimeFieldClosure p))
     (c : γ → WittVector p (PrimeCoordinates.PrimeFieldClosure p)), (∀ g, c' (some g) = c' none * c g) →
-    ∀ (m : ℕ) (Q A : Fin m → JetCoeffIndex (PrimeCoordinates.PrimeFieldClosure p) n σ) (R : Fin m → φ → JetCoeffIndex (PrimeCoordinates.PrimeFieldClosure p) n ζ)
+    ∀ (m : ℕ) (Q A : Fin m → JetCoeffIndex (PrimeCoordinates.PrimeFieldClosure p) n σ) (R : Fin m → φ →
+        JetCoeffIndex (PrimeCoordinates.PrimeFieldClosure p) n ζ)
       (h : MvPolynomial σ (PrimeCoordinates.PrimeFieldClosure p)), h ≠ 0 → h.totalDegree ≤ e → wittFrobeniusSubstitution p _ _ h = ∑ i,
           A i * Q i →
     (∀ i, A i ∈ weightAtMost p _ _ 1 k ∧ ∀ f, R i f ∈ weightAtMost p _ _ 1 k ∧ 𝒜.CoordDual p n c f (Q i) (R i f)) →
@@ -152,8 +155,10 @@ def LinearPeriodWeightedCopyBound : Prop := ∀ (γ σ ν ζ φ : Type) [Fintype
         (.inr (.inr 0)) τ
       (τ (.inl (.inr (.inr 1))) + s' + (n * k : ℕ) * s) e k''
 
-def QuotientHeightStep : Prop := SmallHeightExistence → ∀ G G', Lift G G' → weightedCopiesToRelation G → AuxiliaryLinearCombinationNormBound G →
-  LinearPeriodPolynomialEncodingBound G → LinearPeriodWeightedCopyBound G → SpecializationDegreeAndLogHouseBounds G → QuotientHeightBound G →
+def QuotientHeightStep : Prop := SmallHeightExistence → ∀ G G', Lift G G' → weightedCopiesToRelation G →
+    AuxiliaryLinearCombinationNormBound G →
+  LinearPeriodPolynomialEncodingBound G → LinearPeriodWeightedCopyBound G → SpecializationDegreeAndLogHouseBounds G →
+      QuotientHeightBound G →
       PeriodHeightAlgebraicity G' (· = 1)
 
 end ArithmeticCore.V.Vojta.TransferCertificate

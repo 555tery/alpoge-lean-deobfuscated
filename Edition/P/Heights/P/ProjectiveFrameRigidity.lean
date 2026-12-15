@@ -85,13 +85,13 @@ theorem gen [Nonempty α] (x : α → ι → K) (V : MvPolynomial ι K → Prop)
 
 omit [DecidableEq ι] in
 theorem is_galois_of_algebraic_alg_closed (s : K ≃+* K) {w z : γ → ι → K} {g M : Matrix ι ι K} (hw : ∀ q i, w q i = 0 ∨ w q i = 1 ∨ w q i = -1)
-    (s0 : ∀ q, w q ⬝ᵥ g *ᵥ z q = 0) (huSpec3 : ∀ g' : Matrix ι ι K, (∀ q, w q ⬝ᵥ g' *ᵥ z q = 0) → ∃ c : K, g' = c • g)
+    (s0 : ∀ q, w q ⬝ᵥ g *ᵥ z q = 0) (hUnique8 : ∀ g' : Matrix ι ι K, (∀ q, w q ⬝ᵥ g' *ᵥ z q = 0) → ∃ c : K, g' = c • g)
     (hz : ∀ q, ∃ μ : K, μ ≠ 0 ∧ s ∘ z q = μ • M *ᵥ z q) {u : ι → K} (hu : ∃ μ : K, μ ≠ 0 ∧ s ∘ u = μ • M *ᵥ u) (i j : ι) :
     s ((g *ᵥ u) i / (g *ᵥ u) j) = (g *ᵥ u) i / (g *ᵥ u) j := by
   have mv : ∀ (u : ι → K) (μ : K), s ∘ u = μ • M *ᵥ u → ∀ i, s ((g *ᵥ u) i) = μ * ((g.map s * M) *ᵥ u) i := fun u μ e i => by
     rw [← mulVec_mulVec, ← smul_eq_mul, ← Pi.smul_apply, ← mulVec_smul, ← e]
     simp [mulVec, dotProduct]
-  obtain ⟨c, hc⟩ := huSpec3 (g.map s * M) fun q => by
+  obtain ⟨c, hc⟩ := hUnique8 (g.map s * M) fun q => by
     obtain ⟨μ, m0, e⟩ := hz q
     have := congrArg s (s0 q)
     rw [map_zero, dotProduct, map_sum] at this

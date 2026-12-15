@@ -38,7 +38,8 @@ theorem dist_shiftedStep_le (f : ℕ) (z : M.F) : dist (component2 p f z) z ≤ 
   have round : dist (component2 p f z) (z.truncate2 f) ≤ √M.mass2 / p ^ f := by
     have hFiltrationEstimate := Filtration2.dist_discretize_le (θ := 0) one_pos ((p : ℝ≥0) ^ f • z.truncate2 f)
     conv_lhs => rw [← inv_smul_smul₀ (prime_pow_nnreal_ne_zero p f) (z.truncate2 f)]
-    rw [component2, MetricCone.dist_smul_smul, normalizeTrunc, Nat.cast_mul, Nat.cast_pow, Filtration2.truncate_smul (prime_pow_nnreal_ne_zero p f), dist_comm,
+    rw [component2, MetricCone.dist_smul_smul, normalizeTrunc, Nat.cast_mul, Nat.cast_pow,
+        Filtration2.truncate_smul (prime_pow_nnreal_ne_zero p f), dist_comm,
       div_eq_inv_mul]
     push_cast
     gcongr
@@ -51,7 +52,8 @@ theorem tendsto_rescaled_truncation (z : M.F) : Tendsto (fun f => component2 p f
 
 theorem shiftedStep_step_mem {𝒟 : Set (UnitSubobject M)} (top : ⊤ ∈ 𝒟) (bot : ⊥ ∈ 𝒟) {z : M.F} (hz : ∀ a, z.step a ∈ 𝒟) (f : ℕ)
     (a : ℝ) : (component2 p f z).step a ∈ 𝒟 := by
-  rw [component2, Filtration2.smul_step_of_ne_zero (inv_ne_zero (prime_pow_nnreal_ne_zero p f)), normalizeTrunc, Filtration2.step_discretize, Filtration2.step_truncate,
+  rw [component2, Filtration2.smul_step_of_ne_zero (inv_ne_zero (prime_pow_nnreal_ne_zero p f)), normalizeTrunc,
+      Filtration2.step_discretize, Filtration2.step_truncate,
     Filtration2.smul_step_of_ne_zero (prime_pow_nnreal_ne_zero p f)]
   split_ifs
   exacts [top, hz _, bot]
@@ -82,7 +84,8 @@ structure RepresentsWithOpposite (f : ℕ) (y : OnePoint K → TriBits M) (D : D
   z : ∀ v, D.z v = (p : ℝ≥0) ^ f • y (branchSpace N v)
   fib : ∀ s, D.supportFiltration.eval2 (point2 (exists_root_of_pow_eq p f s)) = (p : ℝ≥0) ^ f • supportFiberLimit p N y s
 
-theorem exists_rep_of_scaled_integer_steps (f : ℕ) {y : OnePoint K → TriBits M} (hy : ∀ v ∈ N, ∃ R, IsIntegerStep ((p : ℝ≥0) ^ f • y v) R) :
+theorem exists_rep_of_scaled_integer_steps (f : ℕ) {y : OnePoint K → TriBits M} (hy : ∀ v ∈ N, ∃ R,
+    IsIntegerStep ((p : ℝ≥0) ^ f • y v) R) :
     ∃ D, RepresentsWithOpposite p N f y D := by
   classical
   choose R hR using fun v => hy _ (nodeIndex_mem N v)
@@ -105,7 +108,8 @@ theorem exists_rep_of_scaled_integer_steps (f : ℕ) {y : OnePoint K → TriBits
   · rintro ⟨v, rfl⟩
     exact Finset.mem_image_of_mem _ (nodeIndex_mem N v)
 
-theorem exists_shiftedStep_representation (f : ℕ) (z : OnePoint K → TriBits M) : ∃ D, RepresentsWithOpposite p N f (fun v => component2 p f (z v)) D :=
+theorem exists_shiftedStep_representation (f : ℕ) (z : OnePoint K → TriBits M) : ∃ D,
+    RepresentsWithOpposite p N f (fun v => component2 p f (z v)) D :=
   exists_rep_of_scaled_integer_steps p N f fun v _ => ⟨_, isIntegerStep_smul_shiftedStep p f (z v)⟩
 
 theorem tendsto_supportFiberLimit2 {y : ℕ → OnePoint K → TriBits M} {z : OnePoint K → TriBits M}
@@ -127,6 +131,7 @@ theorem supportFiberLimit_step_mem {𝒟 : Set (UnitSubobject M)} (top : ⊤ ∈
   have steps : ∀ v c, (D.z v).step c ∈ 𝒟 := fun v c => by
     rw [hD.z, Filtration2.smul_step_of_ne_zero (prime_pow_nnreal_ne_zero p f)]
     exact shiftedStep_step_mem p top bot (hz _ (nodeIndex_mem N v)) f _
-  rw [← inv_smul_smul₀ (prime_pow_nnreal_ne_zero p f) (supportFiberLimit p N _ s), ← hD.fib, Filtration2.smul_step_of_ne_zero (inv_ne_zero (prime_pow_nnreal_ne_zero p f))]
+  rw [← inv_smul_smul₀ (prime_pow_nnreal_ne_zero p f) (supportFiberLimit p N _ s), ← hD.fib,
+      Filtration2.smul_step_of_ne_zero (inv_ne_zero (prime_pow_nnreal_ne_zero p f))]
   exact fib D steps _ (pointToModel_ne_zero _) _
 end AuxiliaryTheory.PrimeCoordinates.SupportFiberApproximation

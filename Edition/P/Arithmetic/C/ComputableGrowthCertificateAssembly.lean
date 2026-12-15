@@ -11,7 +11,7 @@ namespace ArithmeticCore.E.LocalCertificateExistence
 theorem growth_certificate_family (h1 : UniformPowerFourMassGap) (h2 : MatrixAuxiliaryOfMassGap) (h3 : SizeBoundedOfMatrixAuxiliary) (h4 : IteratedQuadraticFrobeniusLiftBound) (h5 : AuxiliaryOfSizeBoundAndLift) :
     CertificateFamily mul_integer_log_height_zero_le2 basePowerFourBound auxiliaryDegreeBound := by
   intro l
-  have hc : WeightedMassGap 2 4 growthBound5 (basePowerFourBound l) l := h1 2 4 baseOffset growthScale (by norm_num [baseOffset]) (by norm_num [baseOffset, growthScale]) l
+  have hc : WeightedMassGap 2 4 growthBound5 (basePowerFourBound l) l := h1 2 4 bounded_C_of_natAbs_le2 growthScale (by norm_num [bounded_C_of_natAbs_le2]) (by norm_num [bounded_C_of_natAbs_le2, growthScale]) l
   exact h5 (growthBound5 + 2) (basePowerFourBound l) l _ (h3 growthBound5 (basePowerFourBound l) l (h2 2 3 growthBound5 (basePowerFourBound l) l hc)) (h4 _ _)
 
 theorem exists_computable_growth_certificate (h1 : UniformPowerFourMassGap) (h2 : MatrixAuxiliaryOfMassGap) (h3 : SizeBoundedOfMatrixAuxiliary) (h4 : IteratedQuadraticFrobeniusLiftBound) (h5 : AuxiliaryOfSizeBoundAndLift) : ComputableAuxiliaryCertificates :=

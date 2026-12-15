@@ -193,7 +193,8 @@ theorem exists_sized_derivative_bezout_relation (g : (𝓞 K)[X][X]) (δ : ℕ) 
     exact ⟨h1.trans hnd, h2.trans (factorial_mul_pow_le_exp2 δ _ Λ hδ hΛ hn)⟩
   set Δ := resultant g (derivative g) N (N - 1) with hΔ
   have hDeltaDet : Δ = S.det := rfl
-  obtain ⟨hDeltaDeg, hFormAux⟩ := det_nat_degree_and_house_sum_le S (δ ^ 2) A (fun i j => (hSEntryBounds i j).1) (fun i j => (hSEntryBounds i j).2)
+  obtain ⟨hDeltaDeg, hFormAux⟩ := det_nat_degree_and_house_sum_le S (δ ^ 2) A (fun i j =>
+      (hSEntryBounds i j).1) (fun i j => (hSEntryBounds i j).2)
   rw [← hDeltaDet] at hDeltaDeg hFormAux
   have hpos : 0 < N + (N - 1) := by omega
   have hmem : (1 : (𝓞 K)[X][X]) ∈ degreeLT (𝓞 K)[X] (N + (N - 1)) := by

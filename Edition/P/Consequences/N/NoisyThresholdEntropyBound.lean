@@ -38,19 +38,19 @@ theorem exists_noisy_threshold_entropy_bound (additionLawsExistIff : EntropyBasi
         μ.hProb2 (fun ω => (R : ℤ) < V ω)) + η) := by
   obtain ⟨θ, hθ, hFourAux4, hW⟩ := UpperLevelWeights.exists_upper_level_weights ε hε hLeOne
   refine ⟨θ, hθ, hFourAux4, ?_⟩
-  intro Ω δ γ μ Z V c W hμ hind hDetAux4 r R hR hrR hneg hProbBound4 η hη
+  intro Ω δ γ μ Z V c W hμ hind hTheta r R hR hrR hneg hProbBound η hη
   have hw' := hμ.1
-  have hRStep : r ≤ R := by
+  have hrLeR : r ≤ R := by
     have h1 : θ * (R : ℝ) ≤ R := by nlinarith [show (0 : ℝ) ≤ R from by positivity]
     exact_mod_cast hrR.trans h1
-  have hcSpec : ∀ (n : ℕ) (z : ℤ), ((n : ℝ) + 1 / 2 < (z : ℝ)) ↔ (n : ℤ) < z := by
+  have hHalfLt : ∀ (n : ℕ) (z : ℤ), ((n : ℝ) + 1 / 2 < (z : ℝ)) ↔ (n : ℤ) < z := by
     intro n z
     have := ThresholdSeparation.add_half_lt_int_iff (n : ℤ) z
     push_cast at this
     exact this
   set w := μ.hProb2 (fun ω => (R : ℤ) < V ω) with hwInv
   have hw0 : 0 ≤ w := prob_nonneg2 μ hμ _
-  have hwAux11 : w ≤ θ := (ThresholdSeparation.prob_mono_on_supp μ hw' fun ω _ h => by omega).trans hProbBound4
+  have hwLeTheta : w ≤ θ := (ThresholdSeparation.prob_mono_on_supp μ hw' fun ω _ h => by omega).trans hProbBound
   have hM : ∀ l, 0 ≤ μ.hProb2 (fun ω => c ω = l ∧ (R : ℝ) < Z ω) / μ.hProb2 (fun ω => c ω = l) ∧
       μ.hProb2 (fun ω => c ω = l ∧ (R : ℝ) < Z ω) / μ.hProb2 (fun ω => c ω = l) ≤ 1 := by
     intro l
@@ -64,10 +64,10 @@ theorem exists_noisy_threshold_entropy_bound (additionLawsExistIff : EntropyBasi
           -Real.log (1 - q) ≤
       3 * ε / 256 * (tailWeight (μ.hProb2 (fun ω => c ω = l ∧ (R : ℝ) < Z ω) / μ.hProb2 (fun ω => c ω = l)) + w)
         + η :=
-    fun l => hW _ w η (hM l).1 (hM l).2 hw0 hwAux11 hη
+    fun l => hW _ w η (hM l).1 (hM l).2 hw0 hwLeTheta hη
   choose t q hPos12 htLower hqPos2 hqLower hbound using hex
   have step : ∀ j ∈ range R, μ.condEntropy (fun ω => ((2 * R + j : ℕ) : ℝ) + 1 / 2 < (Z ω : ℝ)) W ≤ _ :=
-    fun j _ => ThresholdCrossingLoss.threshold_condEntropy_le_crossing_loss additionLawsExistIff μ Z V c W hμ hDetAux4 _ t q hPos12 htLower hqPos2 hqLower
+    fun j _ => ThresholdCrossingLoss.threshold_condEntropy_le_crossing_loss additionLawsExistIff μ Z V c W hμ hTheta _ t q hPos12 htLower hqPos2 hqLower
   refine (Finset.sum_le_sum step).trans ?_
   rw [Finset.sum_comm]
   have hMuEq2 : ∑ l ∈ μ.supp.image c, μ.hProb2 (fun ω => c ω = l) = 1 := by
@@ -76,7 +76,7 @@ theorem exists_noisy_threshold_entropy_bound (additionLawsExistIff : EntropyBasi
     rw [this]
     unfold FiniteDistribution.hProb2
     simpa using hμ.2
-  have remaining_condition : ∀ l ∈ μ.supp.image c, ∑ j ∈ range R,
+  have hSumBound : ∀ l ∈ μ.supp.image c, ∑ j ∈ range R,
       ((μ.hProb2 fun ω => c ω = l ∧ ((2 * R + j : ℕ) : ℝ) + 1 / 2 < (Z ω : ℝ) ∧
           ¬ ((2 * R + j : ℕ) : ℝ) + 1 / 2 < ((Z ω + V ω : ℤ) : ℝ)) * -Real.log (t l) +
         (μ.hProb2 fun ω => c ω = l) * -Real.log (1 - t l) +
@@ -90,36 +90,36 @@ theorem exists_noisy_threshold_entropy_bound (additionLawsExistIff : EntropyBasi
     set A := μ.hProb2 (fun ω => c ω = l ∧ (R : ℝ) < Z ω) with hADef2
     set P := A / m with hPDef4
     have hm0 : 0 ≤ m := prob_nonneg2 μ hμ _
-    have hNonneg : 0 ≤ A := prob_nonneg2 μ hμ _
+    have hANonneg : 0 ≤ A := prob_nonneg2 μ hμ _
     have hBetaPos2 : A ≤ m := prob_mono2 μ hμ fun ω h => h.1
     have hA : A = m * P := by
       rcases hm0.eq_or_lt with h0 | h0
-      · rw [← h0]; simp only [zero_mul]; exact le_antisymm (h0 ▸ hBetaPos2) hNonneg
+      · rw [← h0]; simp only [zero_mul]; exact le_antisymm (h0 ▸ hBetaPos2) hANonneg
       · rw [hPDef4]; field_simp
-    have k1_2 : 0 ≤ -Real.log (t l) := by linarith [Real.log_nonpos (hPos12 l).le (htLower l).le]
-    have k2 : 0 ≤ -Real.log (1 - t l) := by
+    have hNegLogT : 0 ≤ -Real.log (t l) := by linarith [Real.log_nonpos (hPos12 l).le (htLower l).le]
+    have hNegLogOneSubT : 0 ≤ -Real.log (1 - t l) := by
       linarith [Real.log_nonpos (by linarith [htLower l] : 0 ≤ 1 - t l) (by linarith [hPos12 l])]
-    have hLower8 : 0 ≤ -Real.log (q l) := by linarith [Real.log_nonpos (hqPos2 l).le (hqLower l).le]
-    have hFirstTerm : 0 ≤ -Real.log (1 - q l) := by
+    have hNegLogQ : 0 ≤ -Real.log (q l) := by linarith [Real.log_nonpos (hqPos2 l).le (hqLower l).le]
+    have hNegLogOneSubQ : 0 ≤ -Real.log (1 - q l) := by
       linarith [Real.log_nonpos (by linarith [hqLower l] : 0 ≤ 1 - q l) (by linarith [hqPos2 l])]
     have Sc : ∑ j ∈ range R, (μ.hProb2 fun ω => c ω = l ∧ ((2 * R + j : ℕ) : ℝ) + 1 / 2 < (Z ω : ℝ)) ≤ R * A := by
       have : ∀ j ∈ range R, (μ.hProb2 fun ω => c ω = l ∧ ((2 * R + j : ℕ) : ℝ) + 1 / 2 < (Z ω : ℝ)) ≤ A :=
         fun j _ => prob_mono2 μ hμ fun ω h => by
           refine ⟨h.1, ?_⟩
-          have := (hcSpec _ _).mp h.2
+          have := (hHalfLt _ _).mp h.2
           have h2 : (R : ℤ) < Z ω := by omega
           exact_mod_cast h2
       refine (Finset.sum_le_sum this).trans_eq ?_
       rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
-    have hTwoLeE : (μ.hProb2 fun ω => (c ω = l ∧ (R : ℝ) < (Z ω : ℝ)) ∧ V ω < -(r : ℤ)) ≤ A * θ := by
+    have hLowerTail : (μ.hProb2 fun ω => (c ω = l ∧ (R : ℝ) < (Z ω : ℝ)) ∧ V ω < -(r : ℤ)) ≤ A * θ := by
       rw [hind (fun l' z => l' = l ∧ (R : ℝ) < (z : ℝ)) (fun v => v < -(r : ℤ))]
-      exact mul_le_mul_of_nonneg_left hneg hNonneg
-    have hEAux2 : (μ.hProb2 fun ω => (c ω = l ∧ (R : ℝ) < (Z ω : ℝ)) ∧ (r : ℤ) < V ω) ≤ A * θ := by
+      exact mul_le_mul_of_nonneg_left hneg hANonneg
+    have hUpperTail : (μ.hProb2 fun ω => (c ω = l ∧ (R : ℝ) < (Z ω : ℝ)) ∧ (r : ℤ) < V ω) ≤ A * θ := by
       rw [hind (fun l' z => l' = l ∧ (R : ℝ) < (z : ℝ)) (fun v => (r : ℤ) < v)]
-      exact mul_le_mul_of_nonneg_left hProbBound4 hNonneg
-    have hEpsBound2 : (μ.hProb2 fun ω => c ω = l ∧ (R : ℤ) < V ω) = m * w :=
+      exact mul_le_mul_of_nonneg_left hProbBound hANonneg
+    have hProbEq : (μ.hProb2 fun ω => c ω = l ∧ (R : ℤ) < V ω) = m * w :=
       hind (fun l' _ => l' = l) (fun v => (R : ℤ) < v)
-    have hOverlap3 := EventMultiplicity.sum_prob_le_of_bounded_overlap μ hμ R r
+    have hOverlap := EventMultiplicity.sum_prob_le_of_bounded_overlap μ hμ R r
       (fun j ω => c ω = l ∧ ((2 * R : ℤ) + (j : ℤ) < Z ω ∧ Z ω ≤ (2 * R : ℤ) + (j : ℤ) + r))
       (fun ω => c ω = l ∧ (R : ℝ) < Z ω)
       (fun j ω h => ⟨h.1, by have := h.2.1; have h2 : (R : ℤ) < Z ω := by omega
@@ -127,7 +127,7 @@ theorem exists_noisy_threshold_entropy_bound (additionLawsExistIff : EntropyBasi
       (fun ω => (Finset.card_le_card fun j hj => by
         simp only [Finset.mem_filter] at hj ⊢; exact ⟨hj.1, hj.2.2⟩).trans
           (IntegerWindowCounting.card_filter_crossing_le R r (2 * R) (Z ω)))
-    have hShiftCount := EventMultiplicity.sum_prob_le_of_bounded_overlap μ hμ R r
+    have hOverlapShift := EventMultiplicity.sum_prob_le_of_bounded_overlap μ hμ R r
       (fun j ω => c ω = l ∧ ((2 * R : ℤ) + (j : ℤ) < Z ω + r ∧ Z ω + r ≤ (2 * R : ℤ) + (j : ℤ) + r))
       (fun ω => c ω = l ∧ (R : ℝ) < Z ω)
       (fun j ω h => ⟨h.1, by have := h.2.1; have h2 : (R : ℤ) < Z ω := by omega
@@ -135,15 +135,15 @@ theorem exists_noisy_threshold_entropy_bound (additionLawsExistIff : EntropyBasi
       (fun ω => (Finset.card_le_card fun j hj => by
         simp only [Finset.mem_filter] at hj ⊢; exact ⟨hj.1, hj.2.2⟩).trans
           (IntegerWindowCounting.card_filter_crossing_le R r (2 * R) (Z ω + r)))
-    have haMem : ∑ j ∈ range R, (μ.hProb2 fun ω => c ω = l ∧ ((2 * R + j : ℕ) : ℝ) + 1 / 2 < (Z ω : ℝ) ∧
+    have hSumLt : ∑ j ∈ range R, (μ.hProb2 fun ω => c ω = l ∧ ((2 * R + j : ℕ) : ℝ) + 1 / 2 < (Z ω : ℝ) ∧
           ¬ ((2 * R + j : ℕ) : ℝ) + 1 / 2 < ((Z ω + V ω : ℤ) : ℝ)) ≤ 2 * θ * R * A := by
       have : ∀ j ∈ range R, (μ.hProb2 fun ω => c ω = l ∧ ((2 * R + j : ℕ) : ℝ) + 1 / 2 < (Z ω : ℝ) ∧
           ¬ ((2 * R + j : ℕ) : ℝ) + 1 / 2 < ((Z ω + V ω : ℤ) : ℝ)) ≤
           (μ.hProb2 fun ω => c ω = l ∧ ((2 * R : ℤ) + (j : ℤ) < Z ω ∧ Z ω ≤ (2 * R : ℤ) + (j : ℤ) + r)) +
           μ.hProb2 (fun ω => (c ω = l ∧ (R : ℝ) < (Z ω : ℝ)) ∧ V ω < -(r : ℤ)) :=
         fun j _ => ThresholdSeparation.prob_le_add_of_imp_or_on_supp μ hw' fun ω _ h => by
-          have h1 := (hcSpec _ _).mp h.2.1
-          have h2 : ¬ ((2 * R + j : ℕ) : ℤ) < Z ω + V ω := fun h' => h.2.2 ((hcSpec _ _).mpr h')
+          have h1 := (hHalfLt _ _).mp h.2.1
+          have h2 : ¬ ((2 * R + j : ℕ) : ℤ) < Z ω + V ω := fun h' => h.2.2 ((hHalfLt _ _).mpr h')
           by_cases h3 : Z ω ≤ (2 * R : ℤ) + (j : ℤ) + r
           · exact Or.inl ⟨h.1, by omega, h3⟩
           · refine Or.inr ⟨⟨h.1, ?_⟩, by omega⟩
@@ -151,10 +151,10 @@ theorem exists_noisy_threshold_entropy_bound (additionLawsExistIff : EntropyBasi
             exact_mod_cast h4
       refine (Finset.sum_le_sum this).trans ?_
       rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_range, nsmul_eq_mul]
-      have h5 : (r : ℝ) * A ≤ θ * R * A := mul_le_mul_of_nonneg_right hrR hNonneg
-      have h6 := mul_le_mul_of_nonneg_left hTwoLeE (show (0 : ℝ) ≤ R by positivity)
+      have h5 : (r : ℝ) * A ≤ θ * R * A := mul_le_mul_of_nonneg_right hrR hANonneg
+      have h6 := mul_le_mul_of_nonneg_left hLowerTail (show (0 : ℝ) ≤ R by positivity)
       nlinarith
-    have ShiftedBaseIndex : ∑ j ∈ range R, (μ.hProb2 fun ω => c ω = l ∧ ¬ ((2 * R + j : ℕ) : ℝ) + 1 / 2 < (Z ω : ℝ) ∧
+    have hSumNotLt : ∑ j ∈ range R, (μ.hProb2 fun ω => c ω = l ∧ ¬ ((2 * R + j : ℕ) : ℝ) + 1 / 2 < (Z ω : ℝ) ∧
           ((2 * R + j : ℕ) : ℝ) + 1 / 2 < ((Z ω + V ω : ℤ) : ℝ)) ≤ R * (2 * θ * A + m * w) := by
       have : ∀ j ∈ range R, (μ.hProb2 fun ω => c ω = l ∧ ¬ ((2 * R + j : ℕ) : ℝ) + 1 / 2 < (Z ω : ℝ) ∧
           ((2 * R + j : ℕ) : ℝ) + 1 / 2 < ((Z ω + V ω : ℤ) : ℝ)) ≤
@@ -164,26 +164,26 @@ theorem exists_noisy_threshold_entropy_bound (additionLawsExistIff : EntropyBasi
         intro j _
         refine (ThresholdSeparation.prob_le_add_of_imp_or_on_supp μ hw' fun ω _ h => ?_).trans
           (add_le_add le_rfl (ThresholdSeparation.prob_le_add_of_imp_or_on_supp μ hw' fun ω _ h => h))
-        have h1 : ¬ ((2 * R + j : ℕ) : ℤ) < Z ω := fun h' => h.2.1 ((hcSpec _ _).mpr h')
-        have h2 := (hcSpec _ _).mp h.2.2
+        have h1 : ¬ ((2 * R + j : ℕ) : ℤ) < Z ω := fun h' => h.2.1 ((hHalfLt _ _).mpr h')
+        have h2 := (hHalfLt _ _).mp h.2.2
         by_cases h3 : (2 * R : ℤ) + (j : ℤ) < Z ω + r
         · exact Or.inl ⟨h.1, h3, by omega⟩
         · by_cases h4 : (R : ℤ) < Z ω
           · exact Or.inr (Or.inl ⟨⟨h.1, by exact_mod_cast h4⟩, by omega⟩)
           · exact Or.inr (Or.inr ⟨h.1, by omega⟩)
       refine (Finset.sum_le_sum this).trans ?_
-      rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_range, nsmul_eq_mul, hEpsBound2]
-      have h5 : (r : ℝ) * A ≤ θ * R * A := mul_le_mul_of_nonneg_right hrR hNonneg
-      have h6 := mul_le_mul_of_nonneg_left hEAux2 (show (0 : ℝ) ≤ R by positivity)
+      rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_range, nsmul_eq_mul, hProbEq]
+      have h5 : (r : ℝ) * A ≤ θ * R * A := mul_le_mul_of_nonneg_right hrR hANonneg
+      have h6 := mul_le_mul_of_nonneg_left hUpperTail (show (0 : ℝ) ≤ R by positivity)
       have h7 : ∀ x y : ℝ, (R : ℝ) * (x + y) = R * x + R * y := fun x y => by ring
       nlinarith
     simp only [Finset.sum_add_distrib, ← Finset.sum_mul, Finset.sum_const, Finset.card_range, nsmul_eq_mul]
     have hb := mul_le_mul_of_nonneg_left (hbound l) (mul_nonneg (show (0 : ℝ) ≤ R by positivity) hm0)
     rw [← hADef2, ← hm, ← hPDef4] at hb
-    have f1 := mul_le_mul_of_nonneg_right haMem k1_2
-    have hCombined3 := mul_le_mul_of_nonneg_right Sc hLower8
-    have hConstraint := mul_le_mul_of_nonneg_right ShiftedBaseIndex hFirstTerm
-    rw [hA] at f1 hCombined3 hConstraint
+    have f1 := mul_le_mul_of_nonneg_right hSumLt hNegLogT
+    have hMulLeSc := mul_le_mul_of_nonneg_right Sc hNegLogQ
+    have hMulLeShift := mul_le_mul_of_nonneg_right hSumNotLt hNegLogOneSubQ
+    rw [hA] at f1 hMulLeSc hMulLeShift
     have e : (R : ℝ) * m * (2 * θ * P * -Real.log (t l) + -Real.log (1 - t l) + P * -Real.log (q l) +
         (2 * θ * P + w) * -Real.log (1 - q l)) = 2 * θ * R * (m * P) * -Real.log (t l) + R * m * -Real.log (1 - t l) +
         R * (m * P) * -Real.log (q l) + R * (2 * θ * (m * P) + m * w) * -Real.log (1 - q l) := by ring
@@ -192,7 +192,7 @@ theorem exists_noisy_threshold_entropy_bound (additionLawsExistIff : EntropyBasi
     rw [e2]
     linarith
   calc _ ≤ ∑ l ∈ μ.supp.image c, (R : ℝ) * (μ.hProb2 (fun ω => c ω = l) * (3 * ε / 256 * (tailWeight
-        (μ.hProb2 (fun ω => c ω = l ∧ (R : ℝ) < Z ω) / μ.hProb2 (fun ω => c ω = l)) + w) + η)) := Finset.sum_le_sum remaining_condition
+        (μ.hProb2 (fun ω => c ω = l ∧ (R : ℝ) < Z ω) / μ.hProb2 (fun ω => c ω = l)) + w) + η)) := Finset.sum_le_sum hSumBound
     _ = _ := by
       rw [← Finset.mul_sum]
       congr 1

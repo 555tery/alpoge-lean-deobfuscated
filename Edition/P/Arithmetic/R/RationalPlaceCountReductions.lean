@@ -44,9 +44,11 @@ def NearPlaceCountBound : Prop := ∀ (F K : Type) [Field F] [Field K] [Algebra 
 
 def NearPlaceCountOfSingle : Prop := NearPlaceCountSingle → NearPlaceCountBound
 
-def RationalPlaceBoundAssembly : Prop := HasGaussianFiltrationModel → DegreeBoundOfPlaneModel → SmallModelMono → NearPlaceCountBound → ArithmeticCore.UniformDegreeBound2.BoundedHeightFiniteness2 →
+def RationalPlaceBoundAssembly : Prop := HasGaussianFiltrationModel → DegreeBoundOfPlaneModel → SmallModelMono →
+    NearPlaceCountBound → ArithmeticCore.UniformDegreeBound2.BoundedHeightFiniteness2 →
   (∀ d : ℕ, FarPlacesFew {d}) → (∀ d : ℕ, ManyNearPlacesSmallModel {d}) → UniformPointBoundPerField
 
-def SmallModelAssembly : Prop := HasGaussianFiltrationModel → SmallModelMono → FarPlacesFew Set.univ → ManyNearPlacesSmallModel Set.univ → ManyPointsSmallModel
+def SmallModelAssembly : Prop := HasGaussianFiltrationModel → SmallModelMono → FarPlacesFew Set.univ →
+    ManyNearPlacesSmallModel Set.univ → ManyPointsSmallModel
 
 end ArithmeticCore.forAllCurveFunctionFields

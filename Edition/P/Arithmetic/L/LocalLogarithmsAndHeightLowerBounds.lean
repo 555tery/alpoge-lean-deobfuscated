@@ -37,21 +37,21 @@ theorem log_le_sum_infinite_place_minima {L : Type} [Field L] (W : InfinitePlace
     Real.log y ≤ Real.log c + ∑ a, Real.log (min (W (z a)) (W (1 - z a))) := by
   have hBelowFind : ∀ a, 0 < min (W (z a)) (W (1 - z a)) := fun a =>
     lt_min (InfinitePlace.pos_iff.2 (hZNonneg3 a)) (InfinitePlace.pos_iff.2 (sub_ne_zero.2 (hLtOne a).symm))
-  have hProdBound : 0 < ∏ a, min (W (z a)) (W (1 - z a)) := Finset.prod_pos fun a _ => hBelowFind a
+  have hProdPos : 0 < ∏ a, min (W (z a)) (W (1 - z a)) := Finset.prod_pos fun a _ => hBelowFind a
   have hc : c ≠ 0 := by
     rintro rfl
     rw [zero_mul] at h
     linarith
-  rw [← Real.log_prod fun a _ => (hBelowFind a).ne', ← Real.log_mul hc hProdBound.ne']
+  rw [← Real.log_prod fun a _ => (hBelowFind a).ne', ← Real.log_mul hc hProdPos.ne']
   exact Real.log_le_log hy h
 
 theorem log_factorial_mul_degree_power (d s : ℕ) : Real.log (s.factorial * (4 * d * 4 ^ d : ℝ) ^ (d * s)) =
     Real.log s.factorial + (d * s : ℝ) * Real.log (4 * d * 4 ^ d) := by
-  have hPowBound8 : (4 * d * 4 ^ d : ℝ) ^ (d * s) ≠ 0 := by
+  have hPowNe : (4 * d * 4 ^ d : ℝ) ^ (d * s) ≠ 0 := by
     rcases Nat.eq_zero_or_pos d with rfl | hd
     · simp
     · positivity
-  rw [Real.log_mul (Nat.cast_ne_zero.2 (Nat.factorial_ne_zero s)) hPowBound8, Real.log_pow]
+  rw [Real.log_mul (Nat.cast_ne_zero.2 (Nat.factorial_ne_zero s)) hPowNe, Real.log_pow]
   push_cast
   ring
 
@@ -61,20 +61,20 @@ theorem tangent_height_reduction_from_place_bounds : TangentHeightReductionFromP
   intro hLocalCriterion2 hOver5 hVectorCard truncatedSupportFiber hNormAux4 hWeightStep hBelowInput hDeltaBound8 k F ι _ _ _ _ _ d s e x₀ v x V hd hx0 hx1
       hLinearCoeff2 hLocal9 hsym
   have hyp : AdaptedTangentData k d s e x₀ v x V := ⟨hd, hx0, hx1, hLinearCoeff2, hLocal9, hsym⟩
-  have hAlong : ∀ b, ∃ γ, IsRootInvariantTangentLift2 (lmulCharpolyCoeffs k d x₀) (v b) γ := fun b => by
+  have hExistsGamma : ∀ b, ∃ γ, IsRootInvariantTangentLift2 (lmulCharpolyCoeffs k d x₀) (v b) γ := fun b => by
     obtain ⟨γ, hγ⟩ := hLocal9 (Pi.single b 1)
     refine ⟨γ, ?_⟩
     convert hγ using 1
     ext l
     simp [Pi.single_apply]
-  have hs2 : s ≤ d := by simpa using hLinearCoeff2.fintype_card_le_finrank
-  obtain ⟨L, _, _, _, ψ, hM, hC⟩ := hLocalCriterion2 k F d s x₀ v hd hLinearCoeff2 hAlong
-  have hcSpec2 : ∀ C : Matrix (Fin s) (Fin s) k,
+  have hSLeD : s ≤ d := by simpa using hLinearCoeff2.fintype_card_le_finrank
+  obtain ⟨L, _, _, _, ψ, hM, hC⟩ := hLocalCriterion2 k F d s x₀ v hd hLinearCoeff2 hExistsGamma
+  have hDetScale : ∀ C : Matrix (Fin s) (Fin s) k,
       conjugateResidueMinor x₀ ψ (C * v) = algebraMap k L C.det * conjugateResidueMinor x₀ ψ v := hC
-  obtain ⟨S, transferCost, hS, hsum, hSumAux9⟩ := hVectorCard k F d x₀ hd hx0 hx1
-  have hAction4 : ResidueRatioCostBound k d x₀ transferCost := hSumAux9
+  obtain ⟨S, transferCost, hS, hsum, hSumBound⟩ := hVectorCard k F d x₀ hd hx0 hx1
+  have hTransfer : ResidueRatioCostBound k d x₀ transferCost := hSumBound
   choose below m hSizeEq2 hNormConst3 using fun a : Fin s => (hOver5 F L (ψ a).toRingHom).1
-  have hOrderCases : ∀ a W, 0 < m a W ∧ ∀ z, W (ψ a z) = below a W z ^ m a W := hSizeEq2
+  have hBelowPow : ∀ a W, 0 < m a W ∧ ∀ z, W (ψ a z) = below a W z ^ m a W := hSizeEq2
   obtain ⟨β, hβ⟩ : ∃ β : FinitePlace L → ℝ, ∀ W, β W =
       -∑ a, (m a W : ℝ) * (transferCost (below a W) + Real.log (min (below a W x₀) (below a W (1 - x₀)))) :=
     ⟨_, fun _ => rfl⟩
@@ -98,51 +98,51 @@ theorem tangent_height_reduction_from_place_bounds : TangentHeightReductionFromP
     refine Finset.sum_eq_zero fun a _ => ?_
     have h := hno a
     simp only [Set.mem_union, Finset.mem_coe, Function.mem_mulSupport, not_or, not_not] at h
-    obtain ⟨⟨hSBound3, h0⟩, h1⟩ := h
-    rw [hS _ hSBound3, h0, h1, min_self, Real.log_one]
+    obtain ⟨⟨hMem, h0⟩, h1⟩ := h
+    rw [hS _ hMem, h0, h1, min_self, Real.log_one]
     simp
-  refine hWeightStep k L (Fin s) ι x V (conjugateResidueMinor x₀ ψ v) β β' _ hM hfin (fun C hDetC => ?_) ?_
+  refine hWeightStep k L (Fin s) ι x V (conjugateResidueMinor x₀ ψ v) β β' _ hM hfin (fun C hCDetNe => ?_) ?_
   · have hNonzero : algebraMap k L C.det * conjugateResidueMinor x₀ ψ v ≠ 0 :=
-        mul_ne_zero ((map_ne_zero _).2 hDetC) hM
+        mul_ne_zero ((map_ne_zero _).2 hCDetNe) hM
     refine ⟨fun w W hW hM4 => ?_, fun W hM4 => ?_⟩
     · have h := truncatedSupportFiber k F L ι d s e x₀ v x V ψ transferCost W w (fun a => below a W)
-          (fun a => m a W) C hyp hAction4 hW
-        (fun a z => (hOrderCases a W).2 z) hM4
-      rw [hcSpec2] at h
+          (fun a => m a W) C hyp hTransfer hW
+        (fun a z => (hBelowPow a W).2 z) hM4
+      rw [hDetScale] at h
       rw [hβ]
       exact neg_le_neg (TangentHeightReductionFromPlaceBounds2.log_le_sum_finite_place_minima x₀ hx0 hx1 transferCost _ _ (FinitePlace.pos_iff.2 hNonzero) h)
     · have h := hNormAux4 k F L ι d s e x₀ v x V ψ W C hyp hM4
-      rw [hcSpec2] at h
+      rw [hDetScale] at h
       have h' := TangentHeightReductionFromPlaceBounds2.log_le_sum_infinite_place_minima W _ (fun a => ψ a x₀) (fun a => (map_ne_zero _).2 hx0)
         (fun a h1 => hx1 ((ψ a).toRingHom.injective (by simpa using h1)))
             (InfinitePlace.pos_iff.2 hNonzero) h
       rw [hβ']
       linarith
-  · have hDegree := hBelowInput k F L s x₀ ψ transferCost S _ below m hx0 hx1 hS hsum hOrderCases hNormConst3
-    have hFrameEstimate : ∑ᶠ W, β W = -∑ᶠ W, ∑ a, (m a W : ℝ) *
+  · have hBelow := hBelowInput k F L s x₀ ψ transferCost S _ below m hx0 hx1 hS hsum hBelowPow hNormConst3
+    have hBetaSum : ∑ᶠ W, β W = -∑ᶠ W, ∑ a, (m a W : ℝ) *
         (transferCost (below a W) + Real.log (min (below a W x₀) (below a W (1 - x₀)))) := by
       simp_rw [hβ]
       exact finsum_neg_distrib _
-    have hMult : (∑ W : InfinitePlace L, (W.mult : ℝ)) = finrank ℚ L := by
+    have hMultSum : (∑ W : InfinitePlace L, (W.mult : ℝ)) = finrank ℚ L := by
       exact_mod_cast InfinitePlace.sum_mult_eq
     have hinf : ∑ W : InfinitePlace L, (W.mult : ℝ) * β' W =
         -(finrank ℚ L * Real.log (s.factorial * (4 * d * 4 ^ d : ℝ) ^ (d * s))) -
           ∑ W : InfinitePlace L, (W.mult : ℝ) * ∑ a,
               Real.log (min (W (ψ a x₀)) (W (1 - ψ a x₀))) := by
       simp only [hβ', mul_sub, Finset.sum_sub_distrib, mul_neg, Finset.sum_neg_distrib,
-          ← Finset.sum_mul, hMult]
+          ← Finset.sum_mul, hMultSum]
     have hF : (0 : ℝ) < finrank ℚ F := Nat.cast_pos.2 Module.finrank_pos
     have hL : (0 : ℝ) < finrank ℚ L := Nat.cast_pos.2 Module.finrank_pos
     have hB : finrank ℚ F * (logarithmicRadical2 x₀ + logRootDiscriminant F + 10 * (d + 1) ^ 3) / (finrank ℚ F : ℝ) =
         logarithmicRadical2 x₀ + logRootDiscriminant F + 10 * (d + 1) ^ 3 := mul_div_cancel_left₀ _ hF.ne'
-    have hc := hDeltaBound8 d s hs2
+    have hc := hDeltaBound8 d s hSLeD
     have key : (s * symmetricTowerExcess x₀ - factorialBound d : ℝ) ≤
         -(s * (logarithmicRadical2 x₀ + logRootDiscriminant F + 10 * (d + 1) ^ 3 + 2 - ht x₀)) -
           Real.log (s.factorial * (4 * d * 4 ^ d : ℝ) ^ (d * s)) := by
       rw [TangentHeightReductionFromPlaceBounds2.log_factorial_mul_degree_power, symmetricTowerExcess]
       nlinarith
-    rw [hB] at hDegree
-    rw [hFrameEstimate, hinf]
+    rw [hB] at hBelow
+    rw [hBetaSum, hinf]
     nlinarith [mul_le_mul_of_nonneg_left key hL.le]
 
 end ArithmeticCore.UniformExplicitBoundsForm
@@ -161,12 +161,12 @@ theorem log_degree_factor_le_five_mul {d : ℕ} (hd : 1 ≤ d) : Real.log (4 * d
       rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.log_pow]; norm_num
     rw [this]
     linarith [Real.log_two_lt_d9]
-  have hdNonneg : (0 : ℝ) < d := by exact_mod_cast hd
+  have hdPos : (0 : ℝ) < d := by exact_mod_cast hd
   have hd' : (1 : ℝ) ≤ d := by exact_mod_cast hd
   rw [Real.log_mul (by positivity) (by positivity), Real.log_mul (by norm_num) (by positivity),
       Real.log_pow]
   have := Real.log_le_self (Nat.cast_nonneg d : (0 : ℝ) ≤ d)
-  have hFour2 : (d : ℝ) * Real.log 4 ≤ d * 2 := mul_le_mul_of_nonneg_left h4 hdNonneg.le
+  have hLog4Bound : (d : ℝ) * Real.log 4 ≤ d * 2 := mul_le_mul_of_nonneg_left h4 hdPos.le
   linarith
 
 theorem log_degree_factor_nonneg {d : ℕ} (hd : 1 ≤ d) : 0 ≤ Real.log (4 * d * 4 ^ d) := by
@@ -179,19 +179,19 @@ theorem degree_error_le_factorial_sixth_pow {d : ℕ} : d * (2 + 10 * (d + 1) ^ 
   have hSixLeFact : 6 ≤ (d + 3).factorial := by
     have := Nat.factorial_le (show 3 ≤ d + 3 by omega)
     rwa [show Nat.factorial 3 = 6 by rfl] at this
-  have hDLe3 : d + 1 ≤ (d + 3).factorial := (by omega : d + 1 ≤ d + 3).trans (Nat.self_le_factorial _)
+  have hDLeFact : d + 1 ≤ (d + 3).factorial := (by omega : d + 1 ≤ d + 3).trans (Nat.self_le_factorial _)
   have hfN : d.factorial ≤ (d + 3).factorial := Nat.factorial_le (by omega)
-  generalize (d + 3).factorial = N at hSixLeFact hDLe3 hfN ⊢
-  have hFirstProduct : (d + 1) ^ 3 ≤ N ^ 3 := Nat.pow_le_pow_left hDLe3 3
-  have hSecondProduct : d ^ 2 ≤ N ^ 2 := Nat.pow_le_pow_left (by omega) 2
-  have hDeltaLe4 : 2 + 10 * (d + 1) ^ 3 + 5 * d ^ 2 ≤ 17 * N ^ 3 := by
+  generalize (d + 3).factorial = N at hSixLeFact hDLeFact hfN ⊢
+  have hCubeLe : (d + 1) ^ 3 ≤ N ^ 3 := Nat.pow_le_pow_left hDLeFact 3
+  have hSqLe : d ^ 2 ≤ N ^ 2 := Nat.pow_le_pow_left (by omega) 2
+  have hPolyLe : 2 + 10 * (d + 1) ^ 3 + 5 * d ^ 2 ≤ 17 * N ^ 3 := by
     have : 1 ≤ N ^ 2 := Nat.one_le_pow _ _ (by omega)
     have : N ^ 2 ≤ N ^ 3 := Nat.pow_le_pow_right (by omega) (by norm_num)
     omega
-  have fourCoordinateTensor : d * (2 + 10 * (d + 1) ^ 3 + 5 * d ^ 2) ≤ N * (17 * N ^ 3) :=
-    Nat.mul_le_mul (by omega) hDeltaLe4
-  have hWidthLe : N ≤ N ^ 4 := Nat.le_self_pow (by norm_num) N
-  have hDepthLe : 18 * N ^ 4 ≤ N ^ 6 := by
+  have hMulLe : d * (2 + 10 * (d + 1) ^ 3 + 5 * d ^ 2) ≤ N * (17 * N ^ 3) :=
+    Nat.mul_le_mul (by omega) hPolyLe
+  have hNLePow4 : N ≤ N ^ 4 := Nat.le_self_pow (by norm_num) N
+  have h18Pow4Le : 18 * N ^ 4 ≤ N ^ 6 := by
     calc 18 * N ^ 4 ≤ (N * N) * N ^ 4 := Nat.mul_le_mul_right _ (by nlinarith)
       _ = N ^ 6 := by ring
   have e : N * (17 * N ^ 3) = 17 * N ^ 4 := by ring
@@ -213,9 +213,9 @@ theorem log_error_le_invariant_size : InvariantSizeConstantBound := by
       2 + 10 * ((d : ℝ) + 1) ^ 3 + 5 * d ^ 2 := by
     have := mul_le_mul_of_nonneg_left hK (by linarith : (0 : ℝ) ≤ d)
     nlinarith
-  have hNonneg : 0 ≤ 2 + 10 * ((d : ℝ) + 1) ^ 3 + d * Real.log (4 * d * 4 ^ d) :=
+  have hExprNonneg : 0 ≤ 2 + 10 * ((d : ℝ) + 1) ^ 3 + d * Real.log (4 * d * 4 ^ d) :=
     add_nonneg (by positivity) (mul_nonneg (Nat.cast_nonneg d) hK0)
-  have a1 := mul_le_mul hs' hA hNonneg (by linarith)
+  have a1 := mul_le_mul hs' hA hExprNonneg (by linarith)
   have hfac : Real.log s.factorial ≤ d.factorial := by
     refine (Real.log_le_self (Nat.cast_nonneg _)).trans ?_
     exact_mod_cast Nat.factorial_le hs

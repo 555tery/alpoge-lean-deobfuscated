@@ -64,10 +64,10 @@ theorem exists_enlarged_region_mass_le (dep : ι → ℕ) : ∃ C : ℝ, 0 ≤ C
   linarith
 
 variable {S} {t : WittPolynomials.CoordIndex dep → ℕ} {C₀ : ℝ}
-theorem abs_dim_scale_sub_rate_le (h : S.GeneralPosition2 t C₀) : |S.degreeScale * size2 (S.leadingCoefficientSpace t) - S.P.r| ≤ |C₀| * S.P.ε * S.P.r :=
+theorem abs_dim_scale_sub_rate_le (h : S.GoodDegreeBlock t C₀) : |S.degreeScale * size2 (S.leadingCoefficientSpace t) - S.P.r| ≤ |C₀| * S.P.ε * S.P.r :=
   h.mass.trans (by have := S.ok.ε_pos; have := S.ok.r_pos; gcongr; exact le_abs_self C₀)
 
-theorem region_mass_le_count_mul_dim (h : S.GeneralPosition2 t C₀) {τ : WittPolynomials.CoordIndex dep → ℝ} (hτ : LaurentPoly τ) (c : ℝ) :
+theorem region_mass_le_count_mul_dim (h : S.GoodDegreeBlock t C₀) {τ : WittPolynomials.CoordIndex dep → ℝ} (hτ : LaurentPoly τ) (c : ℝ) :
     weightedVolume S τ c S.P.N ≤ left_independent_input_proof S τ c * size2 (S.leadingCoefficientSpace t) + 2 * |C₀| * S.P.ε * S.X.relativeMass S.P := by
   have count := mul_le_mul_of_nonneg_right (scaled_volume_le_ncard_points (w := fun β : WittPolynomials.CoordIndex dep => (S.p : ℝ) ^ β.1.2)
     (fun β => one_le_prime_pow S _) (fun β => (hτ.1 β).1) c S.P.N) (CompleteValuedLattice.val_nonneg (S.leadingCoefficientSpace t))
@@ -78,7 +78,7 @@ theorem region_mass_le_count_mul_dim (h : S.GeneralPosition2 t C₀) {τ : WittP
   rw [val_eq_dim] at count
   linarith
 
-theorem exists_count_mul_dim_le_mass (dep : ι → ℕ) (C₀ : ℝ) : ∃ C : ℝ, 0 ≤ C ∧ ∀ (S : AffineWeightedSystem dep) t, S.GeneralPosition2 t C₀ →
+theorem exists_count_mul_dim_le_mass (dep : ι → ℕ) (C₀ : ℝ) : ∃ C : ℝ, 0 ≤ C ∧ ∀ (S : AffineWeightedSystem dep) t, S.GoodDegreeBlock t C₀ →
     ∀ (τ : WittPolynomials.CoordIndex dep → ℝ) (c c' : ℝ), LaurentPoly τ → c + Fintype.card (WittPolynomials.CoordIndex dep) ≤ c' + 4 * Fintype.card (WittPolynomials.CoordIndex dep) * S.P.Δ →
       left_independent_input_proof S τ c * size2 (S.leadingCoefficientSpace t) ≤ weightedVolume S τ c' S.P.N + C * S.P.ε * S.X.relativeMass S.P := by
   obtain ⟨C, hC, tensorPowBinomTerm⟩ := exists_enlarged_region_mass_le dep
@@ -121,7 +121,7 @@ theorem weighted_dual_mono (z : ι → ℤ) (T : Finset ι) {θ θ' : ℝ} (h : 
     (MvPolynomial.restrictSupport_mono _ fun a (ha : _ ≤ θ) => ha.trans h))
 
 theorem finrank_weighted_dual_eq_count (z : ι → ℤ) (T : Finset ι) (θ : ℝ) :
-    (Module.finrank (PrimeFieldClosure2 S.p) (S.translatedWeightAnnihilator z T θ) : ℝ) = left_independent_input_proof S (fun β => ratIndicator (four_point_height_bound dep T) β) θ := by
+    (Module.finrank (PrimeFieldClosure2 S.p) (S.translatedWeightAnnihilator z T θ) : ℝ) = left_independent_input_proof S (fun β => ratIndicator (coordinatesOverSlots dep T) β) θ := by
   rw [AffineWeightedSystem.translatedWeightAnnihilator, WittPolynomials.finrank_annihilator_vanishing, left_independent_input_proof]
   simp only [rat_indicator_eq_indicator_weight]
   exact congrArg (fun s : Set (WittPolynomials.WittMultiIndex dep) => (s.ncard : ℝ)) (Set.ext fun a => (mem_period_points_zero_iff S _ θ a).symm)
@@ -137,9 +137,9 @@ theorem card_le_finrank_add_count (ω : ι → ℝ≥0) (γ : ℝ) : (Fintype.ca
     exact (le_total γ _).imp (fun le => ⟨lt, le⟩) fun le => (mem_period_points_zero_iff S (fun l => ω l) γ a).2 ⟨lt, le⟩
   · exact (total a).2 ⟨ha.1, by simp [weighted_degree_eq_sum]⟩
 
-theorem admissible_indicator_of_nonempty {T : Finset ι} (h : (four_point_height_bound dep T).Nonempty) : LaurentPoly fun β => (ratIndicator (four_point_height_bound dep T) β : ℝ) := by
+theorem admissible_indicator_of_nonempty {T : Finset ι} (h : (coordinatesOverSlots dep T).Nonempty) : LaurentPoly fun β => (ratIndicator (coordinatesOverSlots dep T) β : ℝ) := by
   obtain ⟨β, hβ⟩ := h
   refine ⟨fun β => ?_, β, by norm_num [ratIndicator, hβ]⟩
-  by_cases h : β ∈ four_point_height_bound dep T <;> simp [ratIndicator, h]
+  by_cases h : β ∈ coordinatesOverSlots dep T <;> simp [ratIndicator, h]
 
 end AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate.WeightedRegionComparison

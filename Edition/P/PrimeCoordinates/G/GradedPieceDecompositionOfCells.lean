@@ -119,17 +119,21 @@ def combined_hypotheses (e : LocalModels.CellDecomposition M) (m : ℤ) : M.Sub 
 theorem piece_inf_complement_eq_bot (e : LocalModels.CellDecomposition M) (m : ℤ) : gradedPiece e m ⊓ combined_hypotheses e m = ⊥ := by
   rw [inf_comm, combined_hypotheses, finset_sup_inf_piece _ (fun _ => le_rfl), ite_eq_right (Finset.notMem_erase m _)]
 
-theorem eq_piece_sup_complement (hS : Filtration2.IsCellSplit e.z e.z' S) (m : ℤ) : S = (S ⊓ gradedPiece e m) ⊔ (S ⊓ combined_hypotheses e m) := by
+theorem eq_piece_sup_complement (hS : Filtration2.IsCellSplit e.z e.z' S) (m : ℤ) : S = (S ⊓ gradedPiece e m) ⊔
+    (S ⊓ combined_hypotheses e m) := by
   refine le_antisymm ((eq_sup_inf_pieces hS).trans_le (Finset.sup_le fun m' hm' => ?_)) (sup_le inf_le_left inf_le_left)
   rcases eq_or_ne m' m with rfl | ne
   · exact le_sup_left
   · exact le_sup_of_le_right (inf_le_inf_left _ (Finset.le_sup (Finset.mem_erase.2 ⟨ne, hm'⟩)))
 
-theorem piece_isCellSplit_of_cancels {n n' : M.F} (h : Filtration2.IsOpposite n n') (hz : Filtration2.CancelsOnSteps n n' e.z) (hz' : Filtration2.CancelsOnSteps n n' e.z') (m : ℤ) :
+theorem piece_isCellSplit_of_cancels {n n' : M.F} (h : Filtration2.IsOpposite n n') (hz :
+    Filtration2.CancelsOnSteps n n' e.z) (hz' : Filtration2.CancelsOnSteps n n' e.z') (m : ℤ) :
     Filtration2.IsCellSplit n n' (gradedPiece e m) := (h.isCellSplit_sup_inf (hz _) (hz' _)).2
 
-theorem complement_isCellSplit_of_cancels {n n' : M.F} (h : Filtration2.IsOpposite n n') (hz : Filtration2.CancelsOnSteps n n' e.z) (hz' : Filtration2.CancelsOnSteps n n' e.z') (m : ℤ) :
-    Filtration2.IsCellSplit n n' (combined_hypotheses e m) := h.isCellSplit_finset_sup _ fun m' _ => piece_isCellSplit_of_cancels h hz hz' m'
+theorem complement_isCellSplit_of_cancels {n n' : M.F} (h : Filtration2.IsOpposite n n') (hz :
+    Filtration2.CancelsOnSteps n n' e.z) (hz' : Filtration2.CancelsOnSteps n n' e.z') (m : ℤ) :
+    Filtration2.IsCellSplit n n' (combined_hypotheses e m) := h.isCellSplit_finset_sup _ fun m' _ =>
+        piece_isCellSplit_of_cancels h hz hz' m'
 
 theorem gram_indicator_eq_sum_pieces (hS : Filtration2.IsCellSplit e.z e.z' S) {x : M.F} (hx : Filtration2.CancelsOnSteps e.z e.z' x) :
     pairing2 (Filtration2.indicator2 S) x = ∑ m ∈ pieceRange e, pairing2 (Filtration2.indicator2 (S ⊓ gradedPiece e m)) x := by
@@ -141,7 +145,8 @@ theorem gram_indicator_eq_sum_pieces (hS : Filtration2.IsCellSplit e.z e.z' S) {
   simp only [inf_right_comm S]
   split_ifs <;> simp
 
-theorem gram_indicator_congr {x y : M.F} (h : ∀ a, x.step a ⊓ S = y.step a ⊓ S) : pairing2 (Filtration2.indicator2 S) x = pairing2 (Filtration2.indicator2 S) y := by
+theorem gram_indicator_congr {x y : M.F} (h : ∀ a, x.step a ⊓ S = y.step a ⊓ S) : pairing2 (Filtration2.indicator2 S) x =
+    pairing2 (Filtration2.indicator2 S) y := by
   simp only [Filtration2.inner_indicator_eq_integral, inf_comm S, h]
 
 end AuxiliaryTheory.PrimeCoordinates

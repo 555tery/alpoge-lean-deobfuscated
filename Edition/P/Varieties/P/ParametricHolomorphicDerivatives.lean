@@ -12,12 +12,12 @@ noncomputable section
 open Filter Topology
 open scoped ContDiff
 
-namespace ProjectiveVarieties2.OperatorModel.SubgroupDeterminedByData
+namespace ProjectiveVarieties2.OperatorModel.OperatorExpansion
 
 variable {X B V : Type} [NormedAddCommGroup X] [NormedSpace ℝ X] [NormedAddCommGroup B] [NormedSpace ℂ B]
   [NormedAddCommGroup V] [NormedSpace ℂ V] {R : X × B → V} {y : X} {s : B}
 
-theorem coordinateSubmodule (h : ContDiffAt ℝ ∞ R (y, s)) (d : DifferentiableAt ℂ (fun t => R (y, t)) s) (v : B) :
+theorem fderiv_partial_eq (h : ContDiffAt ℝ ∞ R (y, s)) (d : DifferentiableAt ℂ (fun t => R (y, t)) s) (v : B) :
     fderiv ℂ (fun t => R (y, t)) s v = fderiv ℝ R (y, s) (0, v) := by
   have h1 : HasFDerivAt (fun t => R (y, t)) ((fderiv ℝ R (y, s)).comp (ContinuousLinearMap.inr ℝ X B)) s :=
     HasFDerivAt.comp (f := fun t : B => (y, t)) s (h.differentiableAt (by simp)).hasFDerivAt (hasFDerivAt_prodMk_right y s)
@@ -26,7 +26,7 @@ theorem coordinateSubmodule (h : ContDiffAt ℝ ∞ R (y, s)) (d : Differentiabl
 theorem shiftDerivation (h : ContDiffAt ℝ ∞ R (y, s)) : ContDiffAt ℝ ∞ (fun z => fderiv ℝ R (z, s)) y :=
   ContDiffAt.comp (f := fun z : X => (z, s)) y (h.fderiv_right (m := ∞) (by simp)) (contDiffAt_id.prodMk contDiffAt_const)
 
-theorem exists_scheme_bound_of_orthogonality (h : ContDiffAt ℝ ∞ R (y, s)) {ε : ℝ} (e : 0 < ε) :
+theorem eventually_partial_remainder_le (h : ContDiffAt ℝ ∞ R (y, s)) {ε : ℝ} (e : 0 < ε) :
     ∀ᶠ q in 𝓝 (y, s), ‖R q - R (q.1, s) - fderiv ℝ R (q.1, s) (0, q.2 - s)‖ ≤ ε * ‖q.2 - s‖ := by
   have t1 : Tendsto (fun q : X × B => (q, (q.1, s))) (𝓝 (y, s)) (𝓝 ((y, s), (y, s))) :=
     (by fun_prop : Continuous fun q : X × B => (q, (q.1, s))).tendsto (y, s)
@@ -45,4 +45,4 @@ theorem exists_scheme_bound_of_orthogonality (h : ContDiffAt ℝ ∞ R (y, s)) {
   rw [sub_sub_sub_cancel_right] at f
   linarith
 
-end ProjectiveVarieties2.OperatorModel.SubgroupDeterminedByData
+end ProjectiveVarieties2.OperatorModel.OperatorExpansion

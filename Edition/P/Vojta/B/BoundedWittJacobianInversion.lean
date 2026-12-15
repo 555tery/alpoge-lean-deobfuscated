@@ -184,15 +184,15 @@ private theorem cleared_newton_solution_properties {t : ℕ}
   obtain ⟨hι, hgen⟩ := inverse_witt_coeff_of_det_ne_zero p f hΔ m v.2 v.2.2 v.1
   set U := MvPolynomial (Fin (t + 1) × ℕ) K with hU
   let ρ : R →+* U := (rename fun l : Fin (t + 1) => (l, 0)).toRingHom
-  let embed4 : Fin (t + 1) × Fin m → U := fun v' =>
+  let wittCoeffs : Fin (t + 1) × Fin m → U := fun v' =>
     (evalWittPolynomial p K (universalWittFamily p (t + 1)) (f v'.1)).coeff (v'.2 + 1)
   have hcomp : (algebraMap U (FractionRing U)).comp ρ =
       (IsFractionRing.lift hι).comp (algebraMap R F) :=
     RingHom.ext fun r => by
       rw [RingHom.comp_apply, RingHom.comp_apply, IsFractionRing.lift_algebraMap]
       rfl
-  have hMulEq2 : rename (fun l : Fin (t + 1) => (l, 0)) Δ ^ (2 * chartVariableWeight p v) * X (v.1, (v.2 : ℕ) + 1) =
-      eval₂ ρ embed4 (η v) := by
+  have hRenameEq : rename (fun l : Fin (t + 1) => (l, 0)) Δ ^ (2 * chartVariableWeight p v) * X (v.1, (v.2 : ℕ) + 1) =
+      eval₂ ρ wittCoeffs (η v) := by
     apply IsFractionRing.injective U (FractionRing U)
     rw [eval₂_comp_left, hcomp, ← eval₂_map, hη, eval₂_mul, eval₂_C]
     erw [hgen]
@@ -210,7 +210,7 @@ private theorem cleared_newton_solution_properties {t : ℕ}
     · intro l
       change ψ (rename _ (X l)) = aeval _ (X l)
       rw [rename_X, hPsiX, aeval_X]
-  have hPsiEval : ∀ v', ψ (embed4 v') = (evalWittPolynomial p K x (f v'.1)).coeff (v'.2 + 1) := by
+  have hPsiEval : ∀ v', ψ (wittCoeffs v') = (evalWittPolynomial p K x (f v'.1)).coeff (v'.2 + 1) := by
     intro v'
     have hMapWittEval := map_eval_witt_polynomial2 p ψ (universalWittFamily p (t + 1)) (f v'.1)
     have hx : (fun l => WittVector.map (ψ : U →+* A) (universalWittFamily p (t + 1) l)) = x := by
@@ -224,7 +224,7 @@ private theorem cleared_newton_solution_properties {t : ℕ}
   have e1 : ψ (rename (fun l : Fin (t + 1) => (l, 0)) Δ) = aeval (fun l => (x l).coeff 0) Δ := by
     rw [show ψ = aeval (fun coordIndex2 : Fin (t + 1) × ℕ => (x coordIndex2.1).coeff coordIndex2.2) from rfl, aeval_rename]
     rfl
-  rw [← e1, ← hPsiX, ← map_pow, ← map_mul, hMulEq2, ← AlgHom.coe_toRingHom, eval₂_comp_left, hPsiCompRho]
+  rw [← e1, ← hPsiX, ← map_pow, ← map_mul, hRenameEq, ← AlgHom.coe_toRingHom, eval₂_comp_left, hPsiCompRho]
   congr 1
   funext v'
   exact hPsiEval v'
@@ -258,11 +258,11 @@ theorem bounded_witt_jacobian_inversion : NewtonLiftPolynomialsExist := by
     have := total_degree_det_le_sum_row_bounds2 (residueJacobian p f) (fun _ => g) (total_degree_reduced_jacobian_le f hf)
     simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul] at this
     exact_mod_cast this
-  have hCast2 : ∀ v : Fin (t + 1) × Fin m,
+  have hHomogDegree : ∀ v : Fin (t + 1) × Fin m,
       ((chartVariableWeight p v : ℕ) : ℤ) = (((v.2 : ℕ) : ℤ) + 1) * (p : ℤ) ^ ((v.2 : ℕ) + 1) := fun v => by
     simp [chartVariableWeight]
   let ξ : Fin (t + 1) × Fin m → ChartPolynomial F (t + 1) m := fun v => inverseWittCoeff (F := F) p f m v.2 v.1
-  let combined : Fin (t + 1) × Fin m → ChartPolynomial F (t + 1) m := fun v => C (d ^ (2 * chartVariableWeight p v)) * ξ v
+  let scaledXi : Fin (t + 1) × Fin m → ChartPolynomial F (t + 1) m := fun v => C (d ^ (2 * chartVariableWeight p v)) * ξ v
   have key : ∀ (c : F) (z : ℤ) (N : ℕ), z ≤ N → (∃ a : R, c * d ^ z.toNat = algebraMap R F a) →
       ∃ a : R, algebraMap R F a = d ^ N * c := by
     rintro c z N hz ⟨a, ha⟩
@@ -270,7 +270,7 @@ theorem bounded_witt_jacobian_inversion : NewtonLiftPolynomialsExist := by
     refine ⟨a * Δ ^ (N - z.toNat), ?_⟩
     rw [map_mul, map_pow, ← ha, ← hd, ← Nat.add_sub_cancel' hToNatLeN, pow_add, Nat.add_sub_cancel' hToNatLeN]
     ring
-  have hexists : ∀ v b, ∃ a : R, algebraMap R F a = (combined v).coeff b := by
+  have hexists : ∀ v b, ∃ a : R, algebraMap R F a = (scaledXi v).coeff b := by
     intro v b
     obtain ⟨-, h⟩ := (newton_solution_coeff_bound f hf m hΔ v.2 v.2.2 v.1).2.1 b
     have := key _ _ (2 * chartVariableWeight p v) ?_ h
@@ -278,19 +278,19 @@ theorem bounded_witt_jacobian_inversion : NewtonLiftPolynomialsExist := by
       rw [coeff_C_mul]
       exact this
     · have := hIntPowPos v.2
-      have hw := hCast2 v
+      have hw := hHomogDegree v
       push_cast
       nlinarith
   let η : Fin (t + 1) × Fin m → ChartPolynomial R (t + 1) m := fun v =>
-    ∑ b ∈ (combined v).support, monomial b (pre ((combined v).coeff b))
-  have hEtaCoeff : ∀ v b, (η v).coeff b = pre ((combined v).coeff b) := by
+    ∑ b ∈ (scaledXi v).support, monomial b (pre ((scaledXi v).coeff b))
+  have hEtaCoeff : ∀ v b, (η v).coeff b = pre ((scaledXi v).coeff b) := by
     intro v b
     simp only [η, coeff_sum, coeff_monomial]
     rw [Finset.sum_ite_eq']
     split_ifs with hb
     · rfl
     · rw [notMem_support_iff.1 hb, pre_zero_of_injective hinj]
-  have hMapEta : ∀ v, map (algebraMap R F) (η v) = combined v := fun v => by
+  have hMapEta : ∀ v, map (algebraMap R F) (η v) = scaledXi v := fun v => by
     ext b
     rw [coeff_map, hEtaCoeff, algebra_map_pre_of_exists (hexists v b)]
   refine ⟨η, fun v => ⟨?_, fun b => ?_⟩, fun A _ _ x v => ?_⟩
@@ -303,19 +303,19 @@ theorem bounded_witt_jacobian_inversion : NewtonLiftPolynomialsExist := by
     rw [not_le] at hlt
     refine hc ((newton_solution_coeff_bound f hf m hΔ v.2 v.2.2 v.1).1 a ?_)
     have h1 := (Nat.cast_lt (α := ℤ)).2 hlt
-    rw [hCast2] at h1
+    rw [hHomogDegree] at h1
     push_cast at h1 ⊢
     linarith
   · rw [hEtaCoeff]
     have hr := (newton_solution_coeff_bound f hf m hΔ v.2 v.2.2 v.1).2.2 b
-    have ha : (ξ v).coeff b * d ^ (2 * chartVariableWeight p v) = algebraMap R F (pre ((combined v).coeff b)) := by
+    have ha : (ξ v).coeff b * d ^ (2 * chartVariableWeight p v) = algebraMap R F (pre ((scaledXi v).coeff b)) := by
       rw [algebra_map_pre_of_exists (hexists v b)]
       change _ = (C (d ^ (2 * chartVariableWeight p v)) * ξ v).coeff b
       rw [coeff_C_mul, mul_comm]
     rcases numerator_degree_le_or_eq_zero Δ hΔ hr ha with h | h
-    · have h4 : ((pre (R := R) ((combined v).coeff b)).totalDegree : ℤ) ≤
+    · have h4 : ((pre (R := R) ((scaledXi v).coeff b)).totalDegree : ℤ) ≤
           ((4 * (t + 1) * g * chartVariableWeight p v : ℕ) : ℤ) := by
-        have hw := hCast2 v
+        have hw := hHomogDegree v
         have hq := hIntPowPos v.2
         have hScaledDeltaBound := mul_le_mul_of_nonneg_left hδ
           (by positivity : (0 : ℤ) ≤ 2 * (((v.2 : ℕ) : ℤ) + 1) * (p : ℤ) ^ ((v.2 : ℕ) + 1))

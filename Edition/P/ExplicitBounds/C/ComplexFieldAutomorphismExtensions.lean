@@ -9,7 +9,7 @@ import Mathlib.RingTheory.Localization.Cardinality
 import Mathlib.RingTheory.MvPolynomial.IrreducibleQuadratic
 import P.ExplicitBounds.A.AlgebraicHomomorphismsOfGeometricPoints
 
-namespace ArithBounds.importedTwoVarietyStatement
+namespace ArithBounds.Embedding6
 
 open MvPolynomial Cardinal
 
@@ -97,9 +97,9 @@ theorem exists_complex_aut_extending_embeddings {L : Type} [Field L] [Countable 
   @exists_iso_of_card_eq_uncountable L ℂ ℂ _ _ _ _ f.toAlgebra g.toAlgebra _ _
     (mk_complex ▸ aleph0_lt_continuum) rfl
 
-end ArithBounds.importedTwoVarietyStatement
+end ArithBounds.Embedding6
 
-namespace ArithBounds.importedTwoVarietyStatement
+namespace ArithBounds.Embedding6
 
 open MvPolynomial
 variable {A ι κ : Type} [CommRing A]
@@ -116,9 +116,9 @@ theorem pow_mem_subfield_of_fixed_by_auts {Ω : Type} [Field Ω] [IsAlgClosed Ω
     hσ ⟨a, ha⟩
   exact ⟨n, ha ▸ a.2⟩
 
-end ArithBounds.importedTwoVarietyStatement
+end ArithBounds.Embedding6
 
-namespace ArithBounds.importedTwoVarietyStatement
+namespace ArithBounds.Embedding6
 
 open Complex Matrix Filter Topology FreeAbelianGroup
 section
@@ -165,9 +165,9 @@ theorem mem_range_of_fixed_by_complex_auts {x : ℂ} (h : ∀ ψ : RingAut ℂ, 
 
 end
 
-end ArithBounds.importedTwoVarietyStatement
+end ArithBounds.Embedding6
 
-namespace ArithBounds.importedTwoVarietyStatement
+namespace ArithBounds.Embedding6
 
 open MvPolynomial Cardinal
 
@@ -211,9 +211,9 @@ theorem exists_algClosed_bridge_field {F Ω : Type} [Field F] [Countable F] [Fie
   exact ⟨algebraicClosure K Ω, inferInstance, h1, e', algebraMap _ Ω, σ.toRingHom.comp g, rfl,
     RingHom.ext hσ, fun z hz => ⟨algebraMap K _ ⟨z, IntermediateField.subset_adjoin _ _ hz⟩, rfl⟩⟩
 
-end ArithBounds.importedTwoVarietyStatement
+end ArithBounds.Embedding6
 
-namespace ArithBounds.importedTwoVarietyStatement
+namespace ArithBounds.Embedding6
 
 open MvPolynomial
 variable {A ι κ : Type} [CommRing A]
@@ -225,4 +225,4 @@ theorem exists_algClosed_bridge_containing_set {F Ω : Type} [Field F] [Countabl
       f.comp e' = e ∧ g.comp e' = i ∧ X ⊆ f.range := by
   exact exists_algClosed_bridge_field i e hX
 
-end ArithBounds.importedTwoVarietyStatement
+end ArithBounds.Embedding6

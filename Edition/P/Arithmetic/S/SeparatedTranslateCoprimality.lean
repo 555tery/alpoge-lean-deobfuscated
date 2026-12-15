@@ -50,7 +50,8 @@ theorem translate_separable_of_root_bound (hR : ComplexRootHeightBound) : Height
     rintro rfl
     exact hf.ne_zero (Polynomial.map_zero _)
   rw [SeparatedTranslateProductSeparable.map_translate_product_rat]
-  exact separable_prod' (fun s hs t ht hNonzero => HeightSeparatedTranslateSeparable.isCoprime_of_separated_translates hR hfNe hH (hS s hs t ht hNonzero))
+  exact separable_prod' (fun s hs t ht hNonzero => HeightSeparatedTranslateSeparable.isCoprime_of_separated_translates
+      hR hfNe hH (hS s hs t ht hNonzero))
     (fun s _ => SeparatedTranslateProductSeparable.separable_comp_X_add_C hf _)
 
 end ArithmeticCore.PolynomialValues2.ExplicitInequalities2

@@ -9,7 +9,7 @@ namespace ArithmeticCore.UniformExplicitBoundsForm
 open MvPolynomial ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses NonzeroCoordinateExtension
 
 theorem tangent_dimension_estimate : BoundedTangentCoordinateExtension2 := by
-  intro k _ _ d g e N 𝓛 c a v ξ he hHeight2 hg hS hWitness hξ ha
+  intro k _ _ d g e N 𝓛 c a v ξ he hEPrime hg hS hV hξ ha
   have hr : 𝓛.s + exists_basis_rank_le_card_sq 𝓛 a ξ ≤ d + N + 1 := by
     have h1 : Fintype.card (ComplementCoord 𝓛) = d - 𝓛.s := by
       rw [Fintype.card_subtype_compl, Fintype.card_coe, Finset.card_map, Finset.card_univ,
@@ -26,7 +26,7 @@ theorem tangent_dimension_estimate : BoundedTangentCoordinateExtension2 := by
   refine ⟨exists_basis_rank_le_card_sq 𝓛 a ξ, wittSubstFamily 𝓛 a ξ, c, trivialAbelianVariety 𝓛 a ξ, extendedTangentMatrix 𝓛 a ξ v, extendedTangentMatrix 𝓛 a ξ v,
     fun z => .inr ((finsetEnum 𝓛 a ξ).symm (.inr (.inr z))), Fintype.card_pos_iff.2 ⟨.inr (.inl ())⟩,
         hr, rfl,
-    extended_system_size 𝓛 a ξ hg hHeight2 hξ, rfl, ?_, rfl, fun z => ⟨by simp [trivialAbelianVariety, auxiliaryValue], fun j => by
+    extended_system_size 𝓛 a ξ hg hEPrime hξ, rfl, ?_, rfl, fun z => ⟨by simp [trivialAbelianVariety, auxiliaryValue], fun j => by
       simp [extendedTangentMatrix, auxiliaryTangent]⟩, extended_coord_eq_bounded_aeval 𝓛 a ξ he hξ⟩
   exact
     { ne_zero := extendedPoint_ne_zero ξ ha
@@ -34,9 +34,9 @@ theorem tangent_dimension_estimate : BoundedTangentCoordinateExtension2 := by
       hRoots := extended_jacobian_eval_ne_zero ξ c hS
       etale := ⟨fun i hi => absurd (hT i) hi, fun w hw _ => funext fun l => hw l (hT l)⟩
       dual := fun i j => rfl
-      tangent := fun i m => extended_tangent_annihilates_equation ξ c hWitness i (finsetEnum 𝓛 a ξ m)
-      hIdentityBlock := fun i j => rfl
-      hTangent := fun i => ⟨fun m => extended_tangent_annihilates_equation ξ c hWitness i (finsetEnum 𝓛 a ξ m),
+      tangent := fun i m => extended_tangent_annihilates_equation ξ c hV i (finsetEnum 𝓛 a ξ m)
+      A_inl := fun i j => rfl
+      hSolutions2 := fun i => ⟨fun m => extended_tangent_annihilates_equation ξ c hV i (finsetEnum 𝓛 a ξ m),
         fun j hj => absurd (hT j) hj⟩ }
 
 end ArithmeticCore.UniformExplicitBoundsForm

@@ -74,7 +74,8 @@ theorem exists_plane_model_of_irreducible {G : k[X][Y]} (hm : G.Monic) (h : Irre
   have hP : IsPlaneModel ξ υ G := plane_model_of_irreducible hT hm h0 htop hf
   exact ⟨AdjoinRoot f, inferInstance, inferInstance, ⟨⟨ξ, hT, hP.finite_dimensional⟩⟩, ξ, υ, hP⟩
 
-theorem RectangleRepresentation.Core.irreducible {σ : RectangleRepresentation} {x : σ.ChartParameterIndex → k} (h : RectangleRepresentation.Core x) (hk : NonzeroNatCastsThrough k σ.chartDegree2)
+theorem RectangleRepresentation.Core.irreducible {σ : RectangleRepresentation} {x : σ.ChartParameterIndex →
+    k} (h : RectangleRepresentation.Core x) (hk : NonzeroNatCastsThrough k σ.chartDegree2)
     (c : σ.Γ) : Irreducible (RectangleRepresentation.equation2 x c) := by
   have hn := eight_le_chartDegree σ
   refine irreducible_of_weighted_kernel (equation_monic x c) (natDegree_equation x c) (by omega)
@@ -85,7 +86,8 @@ theorem RectangleRepresentation.Core.irreducible {σ : RectangleRepresentation} 
   rw [(h.irred c).coeff_eq_zero_of_dvd_sum_smul (equation_monic x c) hdvd]
   simp
 
-theorem RectangleRepresentation.Core.exists_specialized_equation_model {σ : RectangleRepresentation} {x : σ.ChartParameterIndex → k} (h : RectangleRepresentation.Core x) (hk : NonzeroNatCastsThrough k σ.chartDegree2) :
+theorem RectangleRepresentation.Core.exists_specialized_equation_model {σ : RectangleRepresentation} {x :
+    σ.ChartParameterIndex → k} (h : RectangleRepresentation.Core x) (hk : NonzeroNatCastsThrough k σ.chartDegree2) :
     ∃ (K : Type) (_ : Field K) (_ : Algebra k K) (_ : hasGraphSizeBound k K) (ξ υ : K),
       IsPlaneModel ξ υ (RectangleRepresentation.baseEquation x) :=
   exists_plane_model_of_irreducible (RectangleRepresentation.equation_monic x _) (h.irreducible hk _)

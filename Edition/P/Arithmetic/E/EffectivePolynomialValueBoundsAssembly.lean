@@ -15,7 +15,8 @@ public import P.Arithmetic.P.PolynomialRadicalInstances
 namespace ArithmeticCore.PolynomialValues2.ExplicitInequalities2
 open Polynomial ArithmeticCore.ExplicitTowerInstances.ExplicitInequalities2
 
-theorem effective_bound_of_count_and_sieve (hF : PowerFreeErrorFromCountAndSieve) (hB : ExplicitPolynomialCountBound) (hS : ExplicitPowerFreeSieveError) {T : ℕ → ℕ → ℕ}
+theorem effective_bound_of_count_and_sieve (hF : PowerFreeErrorFromCountAndSieve) (hB : ExplicitPolynomialCountBound)
+    (hS : ExplicitPowerFreeSieveError) {T : ℕ → ℕ → ℕ}
     (hT : squarefreeFormHeightFamily T) : UniformPowerFreeCountError (powerFreeErrorConstant T) (powerFreeHeightParameter T) := by
   intro f H k hsep hr hH hk X
   have hA := hT (3 * f.natDegree + 1) 3 (by omega)

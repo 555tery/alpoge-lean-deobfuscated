@@ -111,7 +111,8 @@ def linearizedSystem : RationalTangentSystem (Fin s) r where
   ρ := linearizedEquation ρ
 
 lemma subst_generic_eq_map (i : Fin r) :
-    DifferentialSpecialization.RationalExtensions.subst (constraintCoeffs ρ) (linearizedEquation ρ i) = map (Int.castRingHom ℚ) (ρ i) := by
+    DifferentialSpecialization.RationalExtensions.subst (constraintCoeffs ρ) (linearizedEquation ρ i) =
+        map (Int.castRingHom ℚ) (ρ i) := by
   conv_rhs => rw [as_sum (ρ i), map_sum, ← Finset.sum_attach (ρ i).support]
   rw [linearizedEquation, DifferentialSpecialization.RationalExtensions.subst, map_sum]
   refine Finset.sum_congr rfl fun m _ => ?_
@@ -134,7 +135,8 @@ lemma aeval_jacobian_subst_generic (x : Fin s ⊕ Fin r → ℚ) :
     aeval x (dependentJacobianDet
         fun i => DifferentialSpecialization.RationalExtensions.subst (linearizedSystem ρ).c ((linearizedSystem ρ).ρ i)) =
             aeval x (dependentJacobianDet ρ) := by
-  show aeval x (dependentJacobianDet fun i => DifferentialSpecialization.RationalExtensions.subst (constraintCoeffs ρ) (linearizedEquation ρ i)) = _
+  show aeval x (dependentJacobianDet fun i => DifferentialSpecialization.RationalExtensions.subst (constraintCoeffs ρ)
+      (linearizedEquation ρ i)) = _
   simp_rw [subst_generic_eq_map]
   have h : dependentJacobianDet (fun i => map (Int.castRingHom ℚ) (ρ i)) =
       map (Int.castRingHom ℚ) (dependentJacobianDet ρ) := by
@@ -467,7 +469,8 @@ theorem tangentHeightBound_holds : finalHeightReduction := by
         (m * (E + 1) ^ s) x V V
       J 0 hr hs hk (by rw [Fintype.card_fin]; exact hK)
       (fun i => by
-        show (DifferentialSpecialization.RationalExtensions.subst (finalHeightReduction.constraintCoeffs ρ) (linearizedEquation ρ i)).totalDegree ≤ _
+        show (DifferentialSpecialization.RationalExtensions.subst (finalHeightReduction.constraintCoeffs ρ)
+            (linearizedEquation ρ i)).totalDegree ≤ _
         rw [subst_generic_eq_map]
         exact (totalDegree_map_le _ _).trans (hD i))
       (by rw [hl]; exact level_arith_bound K k L hKLe4) hl.symm.le le_rfl (hg ▸ generic_size_bound ρ hr hD hK)

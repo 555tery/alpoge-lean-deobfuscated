@@ -11,7 +11,7 @@ public import P.Vojta.W.WeightedMatrixDescentGrowth
 
 noncomputable section
 namespace ArithmeticCore.V.Vojta.TransferCertificate
-open AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial Finset ArithmeticCore.UniformSelection.WittPolynomialInputs ArithmeticCore.V.QuotientClosure.QuantitativeMatrixDescent
+open AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial Finset ArithmeticCore.UniformSelection.SplitGadget ArithmeticCore.V.QuotientClosure.QuantitativeMatrixDescent
 
 private theorem tower_le_lift {G G' : ℕ → ℕ} (hL : Lift G G') (b : ℕ) :
     (b + 2) ^ (b + 2) ≤ G' b := by

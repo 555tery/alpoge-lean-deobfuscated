@@ -131,8 +131,10 @@ theorem elim (hw : ∀ v, 0 < w v) (hrk : Function.Injective rk) {P Q : MvPolyno
       fun h => hP ((Elimination.splitVariableEquiv y).injective (h.trans (map_zero _).symm))
     have hElimRelation := Elimination.resultant_ne_zero_of_isRelPrime hP' hrel
     have hResultantEq : Polynomial.resultant F G F.natDegree G.natDegree =
-        rename (Subtype.val : {u // u ≠ y} → σ) (Polynomial.resultant (Elimination.splitVariableEquiv y P) (Elimination.splitVariableEquiv y Q)) := by
-      rw [hF, hG, Elimination.natDegree_polyInVar, Elimination.natDegree_polyInVar, Elimination.polyInVar_eq_map, Elimination.polyInVar_eq_map,
+        rename (Subtype.val : {u // u ≠ y} → σ) (Polynomial.resultant (Elimination.splitVariableEquiv y P)
+            (Elimination.splitVariableEquiv y Q)) := by
+      rw [hF, hG, Elimination.natDegree_polyInVar, Elimination.natDegree_polyInVar, Elimination.polyInVar_eq_map,
+          Elimination.polyInVar_eq_map,
         Polynomial.resultant_map_map]
       rfl
     rw [hResultantEq]
@@ -141,18 +143,22 @@ theorem elim (hw : ∀ v, 0 < w v) (hrk : Function.Injective rk) {P Q : MvPolyno
     exact rename_injective _ Subtype.val_injective (h0.trans (map_zero _).symm)
   ·
     exact Elimination.resultant_mem_subring (supported k {v | rk v < l}).toSubring
-      (fun i => Elimination.polyInVar_coeff_supported_lower_rank hrk hy hPl i) (fun i => Elimination.polyInVar_coeff_supported_lower_rank hrk hy hQl i) _ _
+      (fun i => Elimination.polyInVar_coeff_supported_lower_rank hrk hy hPl i) (fun i =>
+          Elimination.polyInVar_coeff_supported_lower_rank hrk hy hQl i) _ _
   ·
     exact Elimination.resultant_weighted_degree_le (fun i => (Elimination.polyInVar_coeff_degree_bound hPN i).mono (Nat.sub_le _ _))
       (fun i => (Elimination.polyInVar_coeff_degree_bound hQDegeneration i).mono (Nat.sub_le _ _)) _ _
   ·
     intro τ hτ hTauF hTauG
     have e1 : τ (Polynomial.resultant F G F.natDegree G.natDegree) =
-        Polynomial.resultant (Elimination.exceptionRateNNReal y (τ P)) (Elimination.exceptionRateNNReal y (τ Q)) F.natDegree G.natDegree := by
-      rw [Elimination.univariate_triangular_eq_taylor hrk hy hτ hPl, Elimination.univariate_triangular_eq_taylor hrk hy hτ hQl, Elimination.resultant_taylor_eq _ _ _
+        Polynomial.resultant (Elimination.exceptionRateNNReal y (τ P)) (Elimination.exceptionRateNNReal y
+            (τ Q)) F.natDegree G.natDegree := by
+      rw [Elimination.univariate_triangular_eq_taylor hrk hy hτ hPl, Elimination.univariate_triangular_eq_taylor hrk hy hτ hQl,
+          Elimination.resultant_taylor_eq _ _ _
         (Polynomial.natDegree_map_le) (Polynomial.natDegree_map_le), Polynomial.resultant_map_map]
       rfl
     rw [e1]
-    exact Elimination.resultant_weight_ge_sum (fun i => Elimination.polyInVar_coeff_order_bound hTauF i) (fun i => Elimination.polyInVar_coeff_order_bound hTauG i) _ _
+    exact Elimination.resultant_weight_ge_sum (fun i => Elimination.polyInVar_coeff_order_bound hTauF i) (fun i =>
+        Elimination.polyInVar_coeff_order_bound hTauG i) _ _
 
 end WittAuxiliary

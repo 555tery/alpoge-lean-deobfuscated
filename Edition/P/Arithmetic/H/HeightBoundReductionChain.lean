@@ -33,8 +33,8 @@ def NonDensityToObstructionStep : Prop := ExceptionalPlaceNonDensity → NumberF
 structure AuxiliaryParameterEstimates : Prop where
   initialData2 : DecompositionFixedLogDescent
   auxiliaryData : InvariantValuationLogDescent
-  combineData : AlgebraicLogDifferentialSpanReduction
-  uniformizer_division_simple_root : AugmentedLogDescentStep
+  uniformizer_step : AlgebraicLogDifferentialSpanReduction
+  reductionData3 : AugmentedLogDescentStep
   retractionData : SimpleTranscendentalRetraction
   retraction : LogPairRetractionOfAlgebraicAndStep
   localFrame : MaximalLogJacobianOfRetraction
@@ -54,10 +54,10 @@ structure AuxiliaryParameterEstimates : Prop where
 theorem conclusions_of_inputs_and_proofs (s : AuxiliaryParameterEstimates) (frames : Frames2) : ProjectiveHeightBound ∧ ExceptionalPlaceNonDensity ∧ NumberFieldDensityObstruction := by
   have initialData2 : DecompositionFixedLogDescent := s.initialData2
   have auxiliaryData : InvariantValuationLogDescent := s.auxiliaryData
-  have combineData : AlgebraicLogDifferentialMemSpan := s.combineData initialData2 auxiliaryData
-  have uniformizer_division_simple_root : AlgebraicLogPairMemSpan := s.uniformizer_division_simple_root combineData
+  have uniformizer_step : AlgebraicLogDifferentialMemSpan := s.uniformizer_step initialData2 auxiliaryData
+  have reductionData3 : AlgebraicLogPairMemSpan := s.reductionData3 uniformizer_step
   have retractionData : SimpleTranscendentalRetraction := s.retractionData
-  have retraction : ExistsLogPairRetraction := s.retraction uniformizer_division_simple_root retractionData
+  have retraction : ExistsLogPairRetraction := s.retraction reductionData3 retractionData
   have localFrame : ExistsMaximalLogJacobian := s.localFrame retraction
   have evaluation : WedgeIndependenceAndEvaluation := s.evaluation
   have compactness : ValuationCoverCompactness := s.compactness

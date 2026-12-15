@@ -21,48 +21,48 @@ open CyclicIsogenyBounds.PeriodMethod
 
 def TorsionXCoordinateBound : Prop :=
   ∀ l : ℂ, l ≠ 0 → l ≠ 1 →
-    ∀ (T : (CellSide l).toAffine.Point) (n : ℕ), 0 < n → n • T = 0 → T ≠ 0 →
-      ‖xc T‖ ≤ 15 * (n : ℝ) ^ 2 * max 1 ‖l‖
+    ∀ (T : (legendreCurveAt l).toAffine.Point) (n : ℕ), 0 < n → n • T = 0 → T ≠ 0 →
+      ‖pointX2 T‖ ≤ 15 * (n : ℝ) ^ 2 * max 1 ‖l‖
 
-lemma chart_matrix_det_ne_zero {l : ℂ} (Λ : UnitSubobject l) : Λ.M.det ≠ 0 := by
+lemma det_ne_zero8 {l : ℂ} (Λ : PeriodData l) : Λ.M.det ≠ 0 := by
   intro hd
   rw [Matrix.det_fin_two] at hd
   have e1 : ((Λ.M 1 1 : ℝ) : ℂ) * Λ.L1.ω₁ + ((-(Λ.M 0 1 : ℝ)) : ℂ) * Λ.L1.ω₂ = 0 := by
-    rw [Λ.hMBound, Λ.hM1]
+    rw [Λ.hOmegaOne2, Λ.hM1]
     have : ((Λ.M 0 0 * Λ.M 1 1 - Λ.M 0 1 * Λ.M 1 0 : ℤ) : ℂ) = 0 := by rw [hd]; simp
     push_cast at this ⊢
     linear_combination Λ.L2.ω₁ * this
   have e2 : ((-(Λ.M 1 0 : ℝ)) : ℂ) * Λ.L1.ω₁ + ((Λ.M 0 0 : ℝ) : ℂ) * Λ.L1.ω₂ = 0 := by
-    rw [Λ.hMBound, Λ.hM1]
+    rw [Λ.hOmegaOne2, Λ.hM1]
     have : ((Λ.M 0 0 * Λ.M 1 1 - Λ.M 0 1 * Λ.M 1 0 : ℤ) : ℂ) = 0 := by rw [hd]; simp
     push_cast at this ⊢
     linear_combination Λ.L2.ω₂ * this
-  have one_le_I_two := LinearIndependent.pair_iff.mp Λ.L1.indep (Λ.M 1 1 : ℝ) (-(Λ.M 0 1 : ℝ))
+  have hIndepFirst := LinearIndependent.pair_iff.mp Λ.L1.indep (Λ.M 1 1 : ℝ) (-(Λ.M 0 1 : ℝ))
     (by simpa [Complex.real_smul] using e1)
-  have alpha_add_three_le_two_pow_I_two := LinearIndependent.pair_iff.mp Λ.L1.indep (-(Λ.M 1 0 : ℝ)) (Λ.M 0 0 : ℝ)
+  have hIndepSecond := LinearIndependent.pair_iff.mp Λ.L1.indep (-(Λ.M 1 0 : ℝ)) (Λ.M 0 0 : ℝ)
     (by simpa [Complex.real_smul] using e2)
-  have hZeroAux : Λ.M 0 0 = 0 := by exact_mod_cast alpha_add_three_le_two_pow_I_two.2
-  have hPair2 : Λ.M 0 1 = 0 := by have := one_le_I_two.2; simp at this; exact_mod_cast this
-  have hω := omega1_ne_zero3 Λ.L1
+  have hEntry00Zero : Λ.M 0 0 = 0 := by exact_mod_cast hIndepSecond.2
+  have hEntry01Zero : Λ.M 0 1 = 0 := by have := hIndepFirst.2; simp at this; exact_mod_cast this
+  have hω := first_period_ne_zero6 Λ.L1
   apply hω
-  rw [Λ.hMBound, hZeroAux, hPair2]
+  rw [Λ.hOmegaOne2, hEntry00Zero, hEntry01Zero]
   simp
 
-lemma N_pos {l : ℂ} (Λ : UnitSubobject l) : 0 < Λ.N := Int.natAbs_pos.mpr (chart_matrix_det_ne_zero Λ)
+lemma index_pos2 {l : ℂ} (Λ : PeriodData l) : 0 < Λ.N := Int.natAbs_pos.mpr (det_ne_zero8 Λ)
 
-lemma cast_index_eq_abs_det {l : ℂ} (Λ : UnitSubobject l) : (Λ.N : ℝ) = |(Λ.M.det : ℝ)| := by
-  rw [UnitSubobject.N, Nat.cast_natAbs, Int.cast_abs]
+lemma cast_index_eq_abs_det {l : ℂ} (Λ : PeriodData l) : (Λ.N : ℝ) = |(Λ.M.det : ℝ)| := by
+  rw [PeriodData.N, Nat.cast_natAbs, Int.cast_abs]
 
-lemma first_period_le_index_mul {l : ℂ} (Λ : UnitSubobject l) : ‖Λ.L1.ω₁‖ ≤ Λ.N * ‖Λ.L2.ω₁‖ := by
+lemma first_period_le_index_mul {l : ℂ} (Λ : PeriodData l) : ‖Λ.L1.ω₁‖ ≤ Λ.N * ‖Λ.L2.ω₁‖ := by
   have hmem : ((Λ.M.det : ℤ) : ℂ) * Λ.L2.ω₁ ∈ Λ.L1.lattice := by
     apply PeriodPair.mem_lattice.mpr
     refine ⟨Λ.M 1 1, -Λ.M 0 1, ?_⟩
-    rw [Λ.hMBound, Λ.hM1, Matrix.det_fin_two]
+    rw [Λ.hOmegaOne2, Λ.hM1, Matrix.det_fin_two]
     push_cast
     ring
   have hNonzero : ((Λ.M.det : ℤ) : ℂ) * Λ.L2.ω₁ ≠ 0 :=
-    mul_ne_zero (by exact_mod_cast chart_matrix_det_ne_zero Λ) (omega1_ne_zero3 Λ.L2)
-  have := (exceptionalSetCover Λ.L1 Λ.assemble_reconstruction_input).2 _ hmem hNonzero
+    mul_ne_zero (by exact_mod_cast det_ne_zero8 Λ) (first_period_ne_zero6 Λ.L2)
+  have := (lattice_norm_lower_bound2 Λ.L1 Λ.assemble_reconstruction_input).2 _ hmem hNonzero
   rw [norm_mul, Complex.norm_intCast, ← cast_index_eq_abs_det] at this
   exact this
 
@@ -81,38 +81,38 @@ namespace CyclicIsogenyBounds.PeriodMethod.ReducedPeriodEstimates
 
 open CyclicIsogenyBounds.PeriodMethod
 
-lemma uniformized_legendre_nonsingular (hScaledSum4 : U.hSq2) {l : ℂ} (Λ : UnitSubobject l) (z : ℂ) (hz : z ∉ Λ.L1.lattice) :
-    (CellSide l).toAffine.Nonsingular (U.hxPowPos Λ.L1 (alpha_vanishes_on_grade_two l) z) (U.weierstrassY2 Λ.L1 z) := by
-  have hNonzero : U.uniformizationPoint2 Λ.L1 (alpha_vanishes_on_grade_two l) (U.shiftedWeierstrassCurve Λ.L1 (alpha_vanishes_on_grade_two l)) z ≠ 0 :=
-    fun h => hz (((hScaledSum4 Λ.L1 (alpha_vanishes_on_grade_two l)).2.1 z).mp h)
-  rw [← U.shifted_curve_eq_legendre_curve Λ.L1 l Λ.penalizedMollification]
+lemma uniformized_legendre_nonsingular (hUniform15 : U.MatrixInvDetDerivative) {l : ℂ} (Λ : PeriodData l) (z : ℂ) (hz : z ∉ Λ.L1.lattice) :
+    (legendreCurveAt l).toAffine.Nonsingular (U.hxPowPos Λ.L1 (legendreA2Coeff l) z) (U.weierstrassY2 Λ.L1 z) := by
+  have hNonzero : U.uniformizationPoint2 Λ.L1 (legendreA2Coeff l) (U.shiftedWeierstrassCurve Λ.L1 (legendreA2Coeff l)) z ≠ 0 :=
+    fun h => hz (((hUniform15 Λ.L1 (legendreA2Coeff l)).2.1 z).mp h)
+  rw [← U.shifted_curve_eq_legendre_curve Λ.L1 l Λ.eval_L1]
   unfold U.uniformizationPoint2 at hNonzero
   split_ifs at hNonzero with h
   · exact h.2
   · exact absurd rfl hNonzero
 
-lemma x_inr_ne_zero (hScaledSum4 : U.hSq2) (hStep26 : U.WeierstrassPSurjectivity) {l : ℂ} (Λ : UnitSubobject l) : l ≠ 0 ∧ l ≠ 1 := by
+lemma ne_zero_and_ne_one (hUniform15 : U.MatrixInvDetDerivative) (hStep26 : U.WeierstrassPSurjectivity) {l : ℂ} (Λ : PeriodData l) : l ≠ 0 ∧ l ≠ 1 := by
   constructor
   · intro hl
-    obtain ⟨z, hz, hValNe⟩ := hStep26 Λ.L1 (alpha_vanishes_on_grade_two l / 3)
-    have h := uniformized_legendre_nonsingular hScaledSum4 Λ z hz
-    have hx : U.hxPowPos Λ.L1 (alpha_vanishes_on_grade_two l) z = 0 := by simp [U.hxPowPos, hValNe]
+    obtain ⟨z, hz, hZSpec23⟩ := hStep26 Λ.L1 (legendreA2Coeff l / 3)
+    have h := uniformized_legendre_nonsingular hUniform15 Λ z hz
+    have hx : U.hxPowPos Λ.L1 (legendreA2Coeff l) z = 0 := by simp [U.hxPowPos, hZSpec23]
     rw [hx] at h
     subst hl
     rw [WeierstrassCurve.Affine.nonsingular_iff'] at h
-    simp [CellSide, alpha_vanishes_on_grade_two] at h
+    simp [legendreCurveAt, legendreA2Coeff] at h
     obtain ⟨he, hy⟩ := h
     rw [WeierstrassCurve.Affine.equation_iff'] at he
     have : U.weierstrassY2 Λ.L1 z ^ 2 = 0 := by linear_combination he
     exact hy (pow_eq_zero_iff two_ne_zero |>.mp this)
   · intro hl
-    obtain ⟨z, hz, hValNe⟩ := hStep26 Λ.L1 (alpha_vanishes_on_grade_two l / 3 + 1)
-    have h := uniformized_legendre_nonsingular hScaledSum4 Λ z hz
-    have hx : U.hxPowPos Λ.L1 (alpha_vanishes_on_grade_two l) z = 1 := by simp [U.hxPowPos, hValNe]
+    obtain ⟨z, hz, hZSpec23⟩ := hStep26 Λ.L1 (legendreA2Coeff l / 3 + 1)
+    have h := uniformized_legendre_nonsingular hUniform15 Λ z hz
+    have hx : U.hxPowPos Λ.L1 (legendreA2Coeff l) z = 1 := by simp [U.hxPowPos, hZSpec23]
     rw [hx] at h
     subst hl
     rw [WeierstrassCurve.Affine.nonsingular_iff'] at h
-    simp [CellSide, alpha_vanishes_on_grade_two] at h
+    simp [legendreCurveAt, legendreA2Coeff] at h
     obtain ⟨he, hy⟩ := h
     rw [WeierstrassCurve.Affine.equation_iff'] at he
     have : U.weierstrassY2 Λ.L1 z ^ 2 = 0 := by linear_combination he
@@ -127,79 +127,79 @@ namespace CyclicIsogenyBounds.PeriodMethod.ReducedPeriodEstimates
 
 open CyclicIsogenyBounds.PeriodMethod
 
-lemma zero_nearest_to_tenth_period (L : PeriodPair) (hL : LatticeBasisCoordinateBound L) :
+lemma zero_nearest_to_tenth_period (L : PeriodPair) (hL : IsReduced3 L) :
     ∀ w ∈ L.lattice, ‖L.ω₁ / 10‖ ≤ ‖L.ω₁ / 10 - w‖ := by
   intro w hw
   by_cases h0 : w = 0
   · simp [h0]
-  · have hs := (exceptionalSetCover L hL).2 w hw h0
+  · have hs := (lattice_norm_lower_bound2 L hL).2 w hw h0
     have h1 : ‖w‖ - ‖L.ω₁ / 10‖ ≤ ‖L.ω₁ / 10 - w‖ := by
       rw [norm_sub_rev]; exact norm_sub_norm_le w _
     have h2 : ‖L.ω₁ / 10‖ = ‖L.ω₁‖ / 10 := by simp
     rw [h2] at h1 ⊢
     linarith [norm_nonneg L.ω₁]
 
-lemma inverse_first_period_sq_le (hCLe : TorsionXCoordinateBound) (hScaledSum4 : U.hSq2) (hStep26 : U.WeierstrassPSurjectivity) {l : ℂ} (Λ : UnitSubobject l) :
+lemma inverse_first_period_sq_le (hPointInput2 : TorsionXCoordinateBound) (hUniform15 : U.MatrixInvDetDerivative) (hStep26 : U.WeierstrassPSurjectivity) {l : ℂ} (Λ : PeriodData l) :
     ‖Λ.L1.ω₁‖⁻¹ ^ 2 ≤ 21 * max 1 ‖l‖ := by
-  obtain ⟨hLowerBound, hLamBound2⟩ := x_inr_ne_zero hScaledSum4 hStep26 Λ
-  set L := Λ.L1 with hLDef
+  obtain ⟨hLowerBound, hLamBound⟩ := ne_zero_and_ne_one hUniform15 hStep26 Λ
+  set L := Λ.L1 with hSlopeDef2
   set z : ℂ := L.ω₁ / ((10 : ℕ) : ℂ) with hz
-  have hLevel : z ∉ L.lattice := first_period_div_not_mem_lattice L 10 (by norm_num)
-  set P := U.uniformizationPoint2 L (alpha_vanishes_on_grade_two l) (U.shiftedWeierstrassCurve L (alpha_vanishes_on_grade_two l)) z with hP
-  have hKer := (hScaledSum4 L (alpha_vanishes_on_grade_two l)).2.1
-  have hP0 : P ≠ 0 := fun h => hLevel ((hKer z).mp h)
-  have hAux2 : (10 : ℕ) • P = 0 := by
-    let φ : ℂ →+ (U.shiftedWeierstrassCurve L (alpha_vanishes_on_grade_two l)).toAffine.Point :=
-      AddMonoidHom.mk' (U.uniformizationPoint2 L (alpha_vanishes_on_grade_two l) (U.shiftedWeierstrassCurve L (alpha_vanishes_on_grade_two l))) (hScaledSum4 L (alpha_vanishes_on_grade_two l)).1
+  have hzNotMem : z ∉ L.lattice := first_period_div_not_mem_lattice L 10 (by norm_num)
+  set P := U.uniformizationPoint2 L (legendreA2Coeff l) (U.shiftedWeierstrassCurve L (legendreA2Coeff l)) z with hP
+  have hZeroIff := (hUniform15 L (legendreA2Coeff l)).2.1
+  have hP0 : P ≠ 0 := fun h => hzNotMem ((hZeroIff z).mp h)
+  have hTenSmulP : (10 : ℕ) • P = 0 := by
+    let φ : ℂ →+ (U.shiftedWeierstrassCurve L (legendreA2Coeff l)).toAffine.Point :=
+      AddMonoidHom.mk' (U.uniformizationPoint2 L (legendreA2Coeff l) (U.shiftedWeierstrassCurve L (legendreA2Coeff l))) (hUniform15 L (legendreA2Coeff l)).1
     have e : (10 : ℕ) • P = φ ((10 : ℕ) • z) := by rw [map_nsmul]; rfl
     rw [e]
-    have hSplit5 : (10 : ℕ) • z = L.ω₁ := by
+    have hTenSmulZ : (10 : ℕ) • z = L.ω₁ := by
       rw [nsmul_eq_mul, hz]; field_simp
-    rw [hSplit5]
-    exact (hKer L.ω₁).mpr L.ω₁_mem_lattice
-  have hxP : xc P = U.hxPowPos L (alpha_vanishes_on_grade_two l) z := by
-    have hPowAux9 := hP0
-    simp only [hP, U.uniformizationPoint2] at hPowAux9 ⊢
-    split_ifs at hPowAux9 ⊢ with h
+    rw [hTenSmulZ]
+    exact (hZeroIff L.ω₁).mpr L.ω₁_mem_lattice
+  have hxP : pointX2 P = U.hxPowPos L (legendreA2Coeff l) z := by
+    have hPNeZero := hP0
+    simp only [hP, U.uniformizationPoint2] at hPNeZero ⊢
+    split_ifs at hPNeZero ⊢ with h
     · rfl
-    · exact absurd rfl hPowAux9
-  have hThreeDvd : ∀ (T : (U.shiftedWeierstrassCurve L (alpha_vanishes_on_grade_two l)).toAffine.Point) (n : ℕ), 0 < n → n • T = 0 → T ≠ 0 →
-      ‖xc T‖ ≤ 15 * (n : ℝ) ^ 2 * max 1 ‖l‖ := by
-    rw [U.shifted_curve_eq_legendre_curve L l Λ.penalizedMollification]; exact hCLe l hLowerBound hLamBound2
-  have hx := hThreeDvd P 10 (by norm_num) hAux2 hP0
+    · exact absurd rfl hPNeZero
+  have hTorsionPoint : ∀ (T : (U.shiftedWeierstrassCurve L (legendreA2Coeff l)).toAffine.Point) (n : ℕ), 0 < n → n • T = 0 → T ≠ 0 →
+      ‖pointX2 T‖ ≤ 15 * (n : ℝ) ^ 2 * max 1 ‖l‖ := by
+    rw [U.shifted_curve_eq_legendre_curve L l Λ.eval_L1]; exact hPointInput2 l hLowerBound hLamBound
+  have hx := hTorsionPoint P 10 (by norm_num) hTenSmulP hP0
   rw [hxP] at hx
-  have hZEq4 : z = L.ω₁ / 10 := by rw [hz]; norm_num
-  have hA := (weierstrass_p_principal_part_bound L Λ.assemble_reconstruction_input z (by rw [hZEq4]; exact div_ne_zero (omega1_ne_zero3 L) (by norm_num))
-    (by rw [hZEq4]; exact zero_nearest_to_tenth_period L Λ.assemble_reconstruction_input)).2.2
+  have hzEq : z = L.ω₁ / 10 := by rw [hz]; norm_num
+  have hA := (weierstrass_p_principal_part_bound L Λ.assemble_reconstruction_input z (by rw [hzEq]; exact div_ne_zero (first_period_ne_zero6 L) (by norm_num))
+    (by rw [hzEq]; exact zero_nearest_to_tenth_period L Λ.assemble_reconstruction_input)).2.2
   have ha : ‖z / L.ω₁‖ = 1 / 10 := by
-    have e : L.ω₁ / 10 / L.ω₁ = 1 / 10 := by field_simp [omega1_ne_zero3 L]
-    rw [hZEq4, e]; norm_num
+    have e : L.ω₁ / 10 / L.ω₁ = 1 / 10 := by field_simp [first_period_ne_zero6 L]
+    rw [hzEq, e]; norm_num
   rw [ha] at hA
   have hmax : max (1 / 10 : ℝ) ((1 / 10) ^ 2) = 1 / 10 := by norm_num
   rw [hmax] at hA
-  have hOmega2 : 0 < ‖L.ω₁‖ := norm_pos_iff.mpr (omega1_ne_zero3 L)
+  have hOmegaPos6 : 0 < ‖L.ω₁‖ := norm_pos_iff.mpr (first_period_ne_zero6 L)
   set q := ‖L.ω₁‖⁻¹ ^ 2 with hq
   have hinv : ‖1 / z ^ 2‖ = 100 * q := by
-    rw [hZEq4, hq, norm_div, norm_one, norm_pow, norm_div]
+    rw [hzEq, hq, norm_div, norm_one, norm_pow, norm_div]
     simp only [Complex.norm_ofNat]
     field_simp
     norm_num
-  have hwp : PeriodPair.weierstrassP L z = U.hxPowPos L (alpha_vanishes_on_grade_two l) z + alpha_vanishes_on_grade_two l / 3 := by
+  have hwp : PeriodPair.weierstrassP L z = U.hxPowPos L (legendreA2Coeff l) z + legendreA2Coeff l / 3 := by
     simp [U.hxPowPos]
-  have haAux6 : ‖alpha_vanishes_on_grade_two l / 3‖ ≤ (1 + ‖l‖) / 3 := by
-    rw [norm_div, Complex.norm_ofNat, alpha_vanishes_on_grade_two, norm_neg]
+  have hAlphaDivBound : ‖legendreA2Coeff l / 3‖ ≤ (1 + ‖l‖) / 3 := by
+    rw [norm_div, Complex.norm_ofNat, legendreA2Coeff, norm_neg]
     gcongr
     exact (norm_add_le _ _).trans (by simp)
   have degree_blockSum_ge : ‖1 / z ^ 2‖ ≤ ‖PeriodPair.weierstrassP L z - 1 / z ^ 2‖ + ‖PeriodPair.weierstrassP L z‖ := by
     have := norm_sub_le (PeriodPair.weierstrassP L z) (PeriodPair.weierstrassP L z - 1 / z ^ 2)
     rw [sub_sub_cancel] at this
     linarith
-  have hWeierstrassNorm : ‖PeriodPair.weierstrassP L z‖ ≤ ‖U.hxPowPos L (alpha_vanishes_on_grade_two l) z‖ + ‖alpha_vanishes_on_grade_two l / 3‖ := by
+  have hWeierstrassNorm : ‖PeriodPair.weierstrassP L z‖ ≤ ‖U.hxPowPos L (legendreA2Coeff l) z‖ + ‖legendreA2Coeff l / 3‖ := by
     rw [hwp]; exact norm_add_le _ _
   have hm1 : 1 ≤ max 1 ‖l‖ := le_max_left _ _
   have hml : ‖l‖ ≤ max 1 ‖l‖ := le_max_right _ _
   rw [hinv] at degree_blockSum_ge
-  have hqPos2 : 0 ≤ q := by positivity
+  have hqNonneg : 0 ≤ q := by positivity
   norm_num at hx
   nlinarith
 
@@ -209,8 +209,8 @@ namespace CyclicIsogenyBounds.PeriodMethod
 
 open CyclicIsogenyBounds.PeriodMethod.ReducedPeriodEstimates
 
-theorem ReducedPeriodEstimates.basic_period_bounds_of_uniformization (hCLe : TorsionXCoordinateBound) (hScaledSum4 : U.hSq2) (hStep26 : U.WeierstrassPSurjectivity) : CyclicIsogenyBounds.PeriodMethod.A.FirstPeriodComparisonBounds := fun _ Λ =>
-  ⟨inverse_first_period_sq_le hCLe hScaledSum4 hStep26 Λ, first_period_le_index_mul Λ⟩
+theorem ReducedPeriodEstimates.basic_period_bounds_of_uniformization (hPointInput2 : TorsionXCoordinateBound) (hUniform15 : U.MatrixInvDetDerivative) (hStep26 : U.WeierstrassPSurjectivity) : CyclicIsogenyBounds.PeriodMethod.A.FirstPeriodComparisonBounds := fun _ Λ =>
+  ⟨inverse_first_period_sq_le hPointInput2 hUniform15 hStep26 Λ, first_period_le_index_mul Λ⟩
 
 end CyclicIsogenyBounds.PeriodMethod
 
@@ -252,16 +252,16 @@ namespace CyclicIsogenyBounds.PeriodMethod
 
 open CyclicIsogenyBounds.PeriodMethod.ReducedPeriodEstimates
 
-theorem ReducedPeriodEstimates.inverse_period_exp_of_uniformization (hCLe : TorsionXCoordinateBound) (hScaledSum4 : U.hSq2) (hStep26 : U.WeierstrassPSurjectivity) : CyclicIsogenyBounds.PeriodMethod.A.InverseFirstPeriodBounds := by
+theorem ReducedPeriodEstimates.inverse_period_exp_of_uniformization (hPointInput2 : TorsionXCoordinateBound) (hUniform15 : U.MatrixInvDetDerivative) (hStep26 : U.WeierstrassPSurjectivity) : CyclicIsogenyBounds.PeriodMethod.A.InverseFirstPeriodBounds := by
   intro l Λ ℓ K1 _ _ ι l1 r H
   obtain ⟨hl, _, _, hd, hEllLarge⟩ := H
-  have hdPos : (0 : ℝ) < Module.finrank ℚ K1 := by exact_mod_cast Module.finrank_pos
+  have hFinrankPos7 : (0 : ℝ) < Module.finrank ℚ K1 := by exact_mod_cast Module.finrank_pos
   have hasDerivAt_weighted_term : (1 : ℝ) ≤ Module.finrank ℚ K1 := by exact_mod_cast Module.finrank_pos
   have hb := CyclicIsogenyBounds.G.log_height_one_eq_degree_mul_affine K1 l1
   have hlh := Height.zero_le_logHeight₁ l1
-  have hN1 : (1 : ℝ) ≤ Λ.N := by exact_mod_cast N_pos Λ
-  have hLogSixLe : 0 ≤ Real.log (6 * (Λ.N : ℝ)) := Real.log_nonneg (by linarith)
-  have hhNonneg2 : projective_height_properties l1 Λ.N = 3 * affineHeight2 l1 + 26 * Real.log (6 * (Λ.N : ℝ)) := rfl
+  have hN1 : (1 : ℝ) ≤ Λ.N := by exact_mod_cast index_pos2 Λ
+  have hLogNonneg59 : 0 ≤ Real.log (6 * (Λ.N : ℝ)) := Real.log_nonneg (by linarith)
+  have hLogEq11 : projective_height_properties l1 Λ.N = 3 * affineHeight2 l1 + 26 * Real.log (6 * (Λ.N : ℝ)) := rfl
   have hℓ : (46000 : ℝ) ≤ ℓ := by exact_mod_cast hEllLarge
   have hm : max 1 ‖l‖ ≤ Real.exp (ℓ / 3000) := by
     rw [← hl]
@@ -270,34 +270,34 @@ theorem ReducedPeriodEstimates.inverse_period_exp_of_uniformization (hCLe : Tors
     have hg0 : 0 ≤ affineHeight2 l1 := by
       by_contra hc; push Not at hc; nlinarith
     nlinarith
-  have hNLeMul : (Λ.N : ℝ) ≤ Real.exp (ℓ / 26000) := by
-    have h6 : Real.log (6 * (Λ.N : ℝ)) ≤ ℓ / 26000 := by
+  have hNLeExp : (Λ.N : ℝ) ≤ Real.exp (ℓ / 26000) := by
+    have hLogBound : Real.log (6 * (Λ.N : ℝ)) ≤ ℓ / 26000 := by
       have hg0 : 0 ≤ affineHeight2 l1 := by
         by_contra hc; push Not at hc; nlinarith
       nlinarith
     calc (Λ.N : ℝ) ≤ 6 * Λ.N := by linarith
       _ = Real.exp (Real.log (6 * (Λ.N : ℝ))) := (Real.exp_log (by linarith)).symm
-      _ ≤ Real.exp (ℓ / 26000) := Real.exp_le_exp.mpr h6
-  have hA := inverse_first_period_sq_le hCLe hScaledSum4 hStep26 Λ
-  have hOmega2 : 0 < ‖Λ.L1.ω₁‖ := norm_pos_iff.mpr (omega1_ne_zero3 Λ.L1)
-  have hOmegaTwoPos : 0 < ‖Λ.L2.ω₁‖ := norm_pos_iff.mpr (omega1_ne_zero3 Λ.L2)
+      _ ≤ Real.exp (ℓ / 26000) := Real.exp_le_exp.mpr hLogBound
+  have hA := inverse_first_period_sq_le hPointInput2 hUniform15 hStep26 Λ
+  have hOmegaPos6 : 0 < ‖Λ.L1.ω₁‖ := norm_pos_iff.mpr (first_period_ne_zero6 Λ.L1)
+  have hOmegaTwoPos : 0 < ‖Λ.L2.ω₁‖ := norm_pos_iff.mpr (first_period_ne_zero6 Λ.L2)
   have h21 : (21 : ℝ) ≤ Real.exp (ℓ / 100) := by
     have := Real.add_one_le_exp (ℓ / 100); linarith
-  have hqLower : ‖Λ.L1.ω₁‖⁻¹ ^ 2 ≤ Real.exp (ℓ / 100) * Real.exp (ℓ / 3000) :=
+  have hInvNormSqBound : ‖Λ.L1.ω₁‖⁻¹ ^ 2 ≤ Real.exp (ℓ / 100) * Real.exp (ℓ / 3000) :=
     hA.trans (mul_le_mul h21 hm (by positivity) (by positivity))
   have hN := first_period_le_index_mul Λ
   have hinv : ‖Λ.L2.ω₁‖⁻¹ ≤ Λ.N * ‖Λ.L1.ω₁‖⁻¹ := by
-    rw [inv_le_iff_one_le_mul₀ hOmegaTwoPos, mul_right_comm, ← div_eq_mul_inv, le_div_iff₀ hOmega2]
+    rw [inv_le_iff_one_le_mul₀ hOmegaTwoPos, mul_right_comm, ← div_eq_mul_inv, le_div_iff₀ hOmegaPos6]
     linarith
   refine ⟨le_exp_of_sq_le_exp_twice _ _ (by positivity) ?_, le_exp_of_sq_le_exp_twice _ _ (by positivity) ?_⟩
-  · refine hqLower.trans ?_
+  · refine hInvNormSqBound.trans ?_
     rw [← Real.exp_add]
     exact Real.exp_le_exp.mpr (by nlinarith)
   · have hs : ‖Λ.L2.ω₁‖⁻¹ ^ 2 ≤ (Λ.N : ℝ) ^ 2 * ‖Λ.L1.ω₁‖⁻¹ ^ 2 := by
       rw [← mul_pow]; exact pow_le_pow_left₀ (by positivity) hinv 2
     have hN2 : (Λ.N : ℝ) ^ 2 ≤ Real.exp (ℓ / 26000) ^ 2 :=
-      pow_le_pow_left₀ (by positivity) hNLeMul 2
-    refine hs.trans ((mul_le_mul hN2 hqLower (by positivity) (by positivity)).trans ?_)
+      pow_le_pow_left₀ (by positivity) hNLeExp 2
+    refine hs.trans ((mul_le_mul hN2 hInvNormSqBound (by positivity) (by positivity)).trans ?_)
     rw [← Real.exp_nat_mul, ← Real.exp_add, ← Real.exp_add]
     exact Real.exp_le_exp.mpr (by push_cast; nlinarith)
 
@@ -315,22 +315,22 @@ lemma exists_nearest_lattice_point (L : PeriodPair) (z : ℂ) :
   rw [← dist_eq_norm, ← dist_eq_norm, ← hd]
   exact Metric.infDist_le_dist_of_mem hw
 
-lemma weierstrass_p_bound_away_from_lattice (L : PeriodPair) (hL : LatticeBasisCoordinateBound L) (z : ℂ)
+lemma weierstrass_p_bound_away_from_lattice (L : PeriodPair) (hL : IsReduced3 L) (z : ℂ)
     (hR : ∀ w ∈ L.lattice, ‖L.ω₁‖ ≤ ‖z - w‖) :
     ‖PeriodPair.weierstrassP L z‖ ≤ (1 + 252 * ‖L.ω₂ / L.ω₁‖ ^ 2) * ‖L.ω₁‖⁻¹ ^ 2 := by
-  obtain ⟨w0, hw0, hMin2⟩ := exists_nearest_lattice_point L z
-  have hOmega2 : 0 < ‖L.ω₁‖ := norm_pos_iff.mpr (omega1_ne_zero3 L)
+  obtain ⟨w0, hw0, hMinimal⟩ := exists_nearest_lattice_point L z
+  have hOmegaPos6 : 0 < ‖L.ω₁‖ := norm_pos_iff.mpr (first_period_ne_zero6 L)
   set z' := z - w0
   have hper : PeriodPair.weierstrassP L z = PeriodPair.weierstrassP L z' :=
     (L.weierstrassP_sub_coe z ⟨w0, hw0⟩).symm
-  have hZPrimeBound : ‖L.ω₁‖ ≤ ‖z'‖ := hR w0 hw0
-  have hz' : z' ≠ 0 := norm_pos_iff.mp (lt_of_lt_of_le hOmega2 hZPrimeBound)
-  have hClosed4 : ∀ w ∈ L.lattice, ‖z'‖ ≤ ‖z' - w‖ := by
+  have hOmegaLeZ : ‖L.ω₁‖ ≤ ‖z'‖ := hR w0 hw0
+  have hz' : z' ≠ 0 := norm_pos_iff.mp (lt_of_lt_of_le hOmegaPos6 hOmegaLeZ)
+  have hzMinimal : ∀ w ∈ L.lattice, ‖z'‖ ≤ ‖z' - w‖ := by
     intro w hw
-    have := hMin2 (w0 + w) (L.lattice.add_mem hw0 hw)
+    have := hMinimal (w0 + w) (L.lattice.add_mem hw0 hw)
     rw [show z - (w0 + w) = z' - w by simp [z']; ring] at this
     exact this
-  obtain ⟨_, ha, hwp⟩ := weierstrass_p_principal_part_bound L hL z' hz' hClosed4
+  obtain ⟨_, ha, hwp⟩ := weierstrass_p_principal_part_bound L hL z' hz' hzMinimal
   have hT : 1 ≤ ‖L.ω₂ / L.ω₁‖ := hL.2.2
   set a := ‖z' / L.ω₁‖
   have ha0 : 0 ≤ a := norm_nonneg _
@@ -340,7 +340,7 @@ lemma weierstrass_p_bound_away_from_lattice (L : PeriodPair) (hL : LatticeBasisC
     · exact pow_le_pow_left₀ ha0 ha 2
   have hinv : ‖1 / z' ^ 2‖ ≤ ‖L.ω₁‖⁻¹ ^ 2 := by
     rw [norm_div, norm_one, norm_pow, one_div, ← inv_pow]
-    exact pow_le_pow_left₀ (by positivity) (inv_anti₀ hOmega2 hZPrimeBound) 2
+    exact pow_le_pow_left₀ (by positivity) (inv_anti₀ hOmegaPos6 hOmegaLeZ) 2
   have hq : 0 ≤ ‖L.ω₁‖⁻¹ ^ 2 := by positivity
   have degree_blockSum_ge : ‖PeriodPair.weierstrassP L z'‖ ≤
       ‖PeriodPair.weierstrassP L z' - 1 / z' ^ 2‖ + ‖1 / z' ^ 2‖ := by
@@ -363,7 +363,7 @@ lemma half_period_strip_lattice_distance (L : PeriodPair) (t : ℂ)
     ∀ w ∈ L.lattice, ‖L.ω₁‖ * ((L.ω₂ / L.ω₁).im / 4) ≤ ‖L.ω₂ / 2 + t * L.ω₁ - w‖ := by
   intro w hw
   obtain ⟨m, n, rfl⟩ := PeriodPair.mem_lattice.mp hw
-  have hω := omega1_ne_zero3 L
+  have hω := first_period_ne_zero6 L
   set τ := L.ω₂ / L.ω₁
   have e : L.ω₂ / 2 + t * L.ω₁ - (m * L.ω₁ + n * L.ω₂) =
       L.ω₁ * (t - m + (1 / 2 - n) * τ) := by
@@ -371,9 +371,9 @@ lemma half_period_strip_lattice_distance (L : PeriodPair) (t : ℂ)
   rw [e, norm_mul]
   gcongr
   refine le_trans ?_ (Complex.abs_im_le_norm _)
-  have hMapAux4 : (t - m + (1 / 2 - n) * τ).im = t.im + ((1 / 2 : ℝ) - n) * τ.im := by
+  have hImEq : (t - m + (1 / 2 - n) * τ).im = t.im + ((1 / 2 : ℝ) - n) * τ.im := by
     simp [Complex.sub_im, Complex.add_im, Complex.mul_im]
-  rw [hMapAux4]
+  rw [hImEq]
   have h1 := half_le_abs_half_sub_int n
   have h2 : (1 / 2 : ℝ) * τ.im ≤ |((1 / 2 : ℝ) - n) * τ.im| := by
     rw [abs_mul, abs_of_nonneg hy]; exact mul_le_mul_of_nonneg_right h1 hy
@@ -387,7 +387,7 @@ namespace CyclicIsogenyBounds.PeriodMethod.ReducedPeriodEstimates
 
 open CyclicIsogenyBounds.PeriodMethod NumberField
 
-lemma half_period_difference_sinh_bound (L : PeriodPair) (hL : LatticeBasisCoordinateBound L) (hy : 4 ≤ (L.ω₂ / L.ω₁).im) :
+lemma half_period_difference_sinh_bound (L : PeriodPair) (hL : IsReduced3 L) (hy : 4 ≤ (L.ω₂ / L.ω₁).im) :
     ‖PeriodPair.weierstrassP L (L.ω₂ / 2 + 1 / 2 * L.ω₁) - PeriodPair.weierstrassP L (L.ω₂ / 2)‖ *
       Real.sinh (Real.pi * ((L.ω₂ / L.ω₁).im / 4)) ≤
       12 * (2 * ((1 + 252 * ‖L.ω₂ / L.ω₁‖ ^ 2) * ‖L.ω₁‖⁻¹ ^ 2)) := by
@@ -395,19 +395,19 @@ lemma half_period_difference_sinh_bound (L : PeriodPair) (hL : LatticeBasisCoord
   set M := 2 * ((1 + 252 * ‖L.ω₂ / L.ω₁‖ ^ 2) * ‖L.ω₁‖⁻¹ ^ 2)
   set φ : ℂ → ℂ := fun t =>
     PeriodPair.weierstrassP L (L.ω₂ / 2 + t * L.ω₁) - PeriodPair.weierstrassP L (L.ω₂ / 2)
-  have hOmega2 : 0 < ‖L.ω₁‖ := norm_pos_iff.mpr (omega1_ne_zero3 L)
+  have hOmegaPos6 : 0 < ‖L.ω₁‖ := norm_pos_iff.mpr (first_period_ne_zero6 L)
   have hy0 : 0 ≤ y := by linarith
-  have hIdentity : ∀ t : ℂ, |t.im| ≤ y / 4 → ∀ w ∈ L.lattice, ‖L.ω₁‖ ≤ ‖L.ω₂ / 2 + t * L.ω₁ - w‖ :=
+  have hDistBound : ∀ t : ℂ, |t.im| ≤ y / 4 → ∀ w ∈ L.lattice, ‖L.ω₁‖ ≤ ‖L.ω₂ / 2 + t * L.ω₁ - w‖ :=
     fun t ht w hw => le_trans (by nlinarith) (half_period_strip_lattice_distance L t ht hy0 w hw)
   have hnot : ∀ t : ℂ, |t.im| ≤ y / 4 → L.ω₂ / 2 + t * L.ω₁ ∉ L.lattice := by
     intro t ht hmem
-    have := hIdentity t ht _ hmem
+    have := hDistBound t ht _ hmem
     rw [sub_self, norm_zero] at this
     linarith
-  have hBounded3 : ∀ t : ℂ, |t.im| ≤ y / 4 →
+  have hWeierstrassBound : ∀ t : ℂ, |t.im| ≤ y / 4 →
       ‖PeriodPair.weierstrassP L (L.ω₂ / 2 + t * L.ω₁)‖ ≤
         (1 + 252 * ‖L.ω₂ / L.ω₁‖ ^ 2) * ‖L.ω₁‖⁻¹ ^ 2 :=
-    fun t ht => weierstrass_p_bound_away_from_lattice L hL _ (hIdentity t ht)
+    fun t ht => weierstrass_p_bound_away_from_lattice L hL _ (hDistBound t ht)
   have h0 : |(0 : ℂ).im| ≤ y / 4 := by simp; linarith
   have hdiff : DifferentiableOn ℂ φ {t : ℂ | |t.im| ≤ y / 4} := by
     intro t ht
@@ -426,27 +426,27 @@ lemma half_period_difference_sinh_bound (L : PeriodPair) (hL : LatticeBasisCoord
   have hM : ∀ t : ℂ, |t.im| ≤ y / 4 → ‖φ t‖ ≤ M := by
     intro t ht
     simp only [φ, M]
-    have h1 := hBounded3 t ht
-    have h2 := hBounded3 0 h0
+    have h1 := hWeierstrassBound t ht
+    have h2 := hWeierstrassBound 0 h0
     rw [zero_mul, add_zero] at h2
     calc _ ≤ _ := norm_sub_le _ _
       _ ≤ _ := add_le_add h1 h2
       _ = _ := by ring
-  have hInitialBound : ∀ j : ℕ, j < 1 → ‖φ ((j : ℂ) / ((1 : ℕ) : ℂ))‖ ≤ 0 := by
+  have hValuesZero : ∀ j : ℕ, j < 1 → ‖φ ((j : ℂ) / ((1 : ℕ) : ℂ))‖ ≤ 0 := by
     intro j hj
     have : j = 0 := by omega
     subst this
     simp [φ]
-  have hMainBound := CyclicIsogenyBounds.PeriodMethod.periodic_strip_sampling_bound φ (y / 4) M 0 1 odd_one (by norm_num; linarith) le_rfl
-    (by simpa using hdiff) (by simpa using hper) (by simpa using hM) hInitialBound (1 / 2)
+  have hMaxBound := CyclicIsogenyBounds.PeriodMethod.periodic_strip_sampling_bound φ (y / 4) M 0 1 odd_one (by norm_num; linarith) le_rfl
+    (by simpa using hdiff) (by simpa using hper) (by simpa using hM) hValuesZero (1 / 2)
     (by simp)
   have hs : 0 < Real.sinh (Real.pi * (y / 4)) :=
     Real.sinh_pos_iff.mpr (by positivity)
-  simp only [Nat.cast_one, mul_one, mul_zero, zero_mul, add_zero, zero_add] at hMainBound
-  rw [le_div_iff₀ hs] at hMainBound
-  exact hMainBound
+  simp only [Nat.cast_one, mul_one, mul_zero, zero_mul, add_zero, zero_add] at hMaxBound
+  rw [le_div_iff₀ hs] at hMaxBound
+  exact hMaxBound
 
-lemma weierstrassP_half_period_root (L : PeriodPair) (c h : ℂ) (h2 : 2 * h ∈ L.lattice) (hh : h ∉ L.lattice) :
+lemma half_period_cubic_root (L : PeriodPair) (c h : ℂ) (h2 : 2 * h ∈ L.lattice) (hh : h ∉ L.lattice) :
     PeriodPair.derivWeierstrassP L h = 0 ∧
       Polynomial.eval (PeriodPair.weierstrassP L h - c / 3) (ad_cube_zero_real_cast L c) = 0 := by
   have hd : PeriodPair.derivWeierstrassP L h = 0 := by
@@ -471,7 +471,7 @@ lemma eq_root_of_eval_prod_eq_zero (ρ : Fin 3 → ℂ) (x : ℂ)
   exact ⟨i, hi⟩
 
 lemma half_period_diff_eq_distinct_root_diff (L : PeriodPair) (c : ℂ) (hDrop2 : U.WeierstrassPairInjectiveModLattice2) (ρ : Fin 3 → ℂ)
-    (hApply3 : ad_cube_zero_real_cast L c = ∏ i : Fin 3, (Polynomial.X - Polynomial.C (ρ i))) :
+    (hRoots12 : ad_cube_zero_real_cast L c = ∏ i : Fin 3, (Polynomial.X - Polynomial.C (ρ i))) :
     ∃ i j, PeriodPair.weierstrassP L (L.ω₂ / 2 + 1 / 2 * L.ω₁) -
       PeriodPair.weierstrassP L (L.ω₂ / 2) = ρ j - ρ i ∧ ρ j ≠ ρ i := by
   have hn2 : L.ω₂ / 2 ∉ L.lattice := L.ω₂_div_two_notMem_lattice
@@ -481,16 +481,16 @@ lemma half_period_diff_eq_distinct_root_diff (L : PeriodPair) (c : ℂ) (hDrop2 
       convert h using 1; push_cast; ring
     have := (PeriodPair.mul_ω₁_add_mul_ω₂_mem_lattice.mp h').1
     norm_num at this
-  have hHalfBound : 2 * (L.ω₂ / 2) ∈ L.lattice := by
+  have hHalfOmegaTwoMem : 2 * (L.ω₂ / 2) ∈ L.lattice := by
     rw [mul_div_cancel₀ _ two_ne_zero]; exact L.ω₂_mem_lattice
-  have hCubeLe : 2 * (L.ω₂ / 2 + 1 / 2 * L.ω₁) ∈ L.lattice := by
+  have hHalfSumMem : 2 * (L.ω₂ / 2 + 1 / 2 * L.ω₁) ∈ L.lattice := by
     rw [show 2 * (L.ω₂ / 2 + 1 / 2 * L.ω₁) = L.ω₁ + L.ω₂ by ring]
     exact L.lattice.add_mem L.ω₁_mem_lattice L.ω₂_mem_lattice
-  obtain ⟨d2, r2⟩ := weierstrassP_half_period_root L c _ hHalfBound hn2
-  obtain ⟨d3, hImageEq2⟩ := weierstrassP_half_period_root L c _ hCubeLe hn3
-  rw [hApply3] at r2 hImageEq2
+  obtain ⟨d2, r2⟩ := half_period_cubic_root L c _ hHalfOmegaTwoMem hn2
+  obtain ⟨d3, hD3Spec⟩ := half_period_cubic_root L c _ hHalfSumMem hn3
+  rw [hRoots12] at r2 hD3Spec
   obtain ⟨i, hi⟩ := eq_root_of_eval_prod_eq_zero ρ _ r2
-  obtain ⟨j, hj⟩ := eq_root_of_eval_prod_eq_zero ρ _ hImageEq2
+  obtain ⟨j, hj⟩ := eq_root_of_eval_prod_eq_zero ρ _ hD3Spec
   refine ⟨i, j, ?_, ?_⟩
   · rw [← hi, ← hj]; ring
   · intro hij
@@ -524,7 +524,7 @@ lemma hundred_le_lam (y ℓ : ℝ) (hℓ : 46000 ≤ ℓ) (hy : ℓ - 1 ≤ y) :
   have hF := Real.pow_div_factorial_le_exp (7 / 10 * y) (by linarith) 4
   norm_num [Nat.factorial] at hF
   have hx : ℓ / 40 + 7 / 10 * y ≤ Real.pi * (y / 4) := by nlinarith
-  have hExp : E * Real.exp (7 / 10 * y) ≤ Real.exp (Real.pi * (y / 4)) := by
+  have hExpCompare : E * Real.exp (7 / 10 * y) ≤ Real.exp (Real.pi * (y / 4)) := by
     rw [← Real.exp_add]; exact Real.exp_le_exp.mpr hx
   have hneg : Real.exp (-(Real.pi * (y / 4))) ≤ 1 := Real.exp_le_one_iff.mpr (by
     have : 0 ≤ Real.pi * (y / 4) := by positivity
@@ -535,9 +535,9 @@ lemma hundred_le_lam (y ℓ : ℝ) (hℓ : 46000 ≤ ℓ) (hy : ℓ - 1 ≤ y) :
     simp only [P]
     have hy2 : 45999 ^ 2 ≤ y ^ 2 := pow_le_pow_left₀ (by norm_num) hy0 2
     nlinarith
-  have hESpec : E * P ≤ E * Real.exp (7 / 10 * y) :=
+  have hMulBound : E * P ≤ E * Real.exp (7 / 10 * y) :=
     mul_le_mul_of_nonneg_left (by simpa [P] using hF) (by linarith)
-  have hTwoLeE := mul_le_mul_of_nonneg_left hP (by linarith : (0 : ℝ) ≤ E)
+  have hMulLe := mul_le_mul_of_nonneg_left hP (by linarith : (0 : ℝ) ≤ E)
   nlinarith
 
 end CyclicIsogenyBounds.PeriodMethod.ReducedPeriodEstimates
@@ -546,51 +546,51 @@ namespace CyclicIsogenyBounds.PeriodMethod.ReducedPeriodEstimates
 
 open CyclicIsogenyBounds.PeriodMethod NumberField
 
-lemma tau_S_le_inv_T_pow_four (L : PeriodPair) (hL : LatticeBasisCoordinateBound L) (hDrop2 : U.WeierstrassPairInjectiveModLattice2) (c : ℂ) {K1 : Type} [Field K1]
+lemma norm_period_ratio_le (L : PeriodPair) (hL : IsReduced3 L) (hDrop2 : U.WeierstrassPairInjectiveModLattice2) (c : ℂ) {K1 : Type} [Field K1]
     [NumberField K1] (ι : K1 →+* ℂ) (R : Fin 3 → K1) (B ℓ : ℝ)
     (hB : ∀ i, Height.logHeight₁ (R i) ≤ B)
-    (hApply3 : ad_cube_zero_real_cast L c = ∏ i : Fin 3, (Polynomial.X - Polynomial.C (ι (R i))))
+    (hRoots12 : ad_cube_zero_real_cast L c = ∏ i : Fin 3, (Polynomial.X - Polynomial.C (ι (R i))))
     (hℓ : 46000 ≤ ℓ) (hq : ‖L.ω₁‖⁻¹ ≤ Real.exp (ℓ / 100))
     (hB' : 2 * B + (Module.finrank ℚ K1 : ℝ) * Real.log 2 ≤ ℓ / 400) :
     ‖L.ω₂ / L.ω₁‖ ≤ ℓ := by
   by_contra hc
   push Not at hc
-  obtain ⟨hy0, hTailBound, hT⟩ := hL
+  obtain ⟨hy0, hReBound, hT⟩ := hL
   set τ := L.ω₂ / L.ω₁ with hτ
   set y := τ.im
   have hn2 : ‖τ‖ ^ 2 = τ.re ^ 2 + y ^ 2 := by
     rw [Complex.sq_norm, Complex.normSq_apply]; ring
-  have hRealPart : τ.re ^ 2 ≤ 1 / 4 := by
-    have := sq_le_sq' (abs_le.mp hTailBound).1 (abs_le.mp hTailBound).2
+  have hReSq : τ.re ^ 2 ≤ 1 / 4 := by
+    have := sq_le_sq' (abs_le.mp hReBound).1 (abs_le.mp hReBound).2
     linarith
-  have hLogTwo3 : ℓ ^ 2 < ‖τ‖ ^ 2 := pow_lt_pow_left₀ hc (by linarith) two_ne_zero
-  have general_type_specialization_of_inputs : ℓ - 1 ≤ y := by
+  have hSqLt : ℓ ^ 2 < ‖τ‖ ^ 2 := pow_lt_pow_left₀ hc (by linarith) two_ne_zero
+  have hyLower : ℓ - 1 ≤ y := by
     have h : (ℓ - 1) ^ 2 ≤ y ^ 2 := by nlinarith
     exact (pow_le_pow_iff_left₀ (by linarith) hy0.le two_ne_zero).mp h
-  have hFourth : 4 ≤ y := by linarith
-  have hS := half_period_difference_sinh_bound L ⟨hy0, hTailBound, hT⟩ hFourth
-  obtain ⟨i, j, hd, hNonzero⟩ := half_period_diff_eq_distinct_root_diff L c hDrop2 (fun k => ι (R k)) hApply3
+  have hyGeFour : 4 ≤ y := by linarith
+  have hS := half_period_difference_sinh_bound L ⟨hy0, hReBound, hT⟩ hyGeFour
+  obtain ⟨i, j, hd, hNonzero⟩ := half_period_diff_eq_distinct_root_diff L c hDrop2 (fun k => ι (R k)) hRoots12
   rw [hd] at hS
   have hδ : R j - R i ≠ 0 := by
     intro h; apply hNonzero; rw [sub_eq_zero.mp h]
-  have hDelta6 : ι (R j) - ι (R i) = ι (R j - R i) := by rw [map_sub]
-  have hLow4 := exp_neg_log_height_le_norm ι _ hδ
-  have hHeight : Height.logHeight₁ (R j - R i) ≤ ℓ / 400 := by
+  have hMapSub : ι (R j) - ι (R i) = ι (R j - R i) := by rw [map_sub]
+  have hEmbedBound := exp_neg_log_height_le_norm ι _ hδ
+  have hHeightBound : Height.logHeight₁ (R j - R i) ≤ ℓ / 400 := by
     have := Height.logHeight₁_sub_le (R j) (R i)
     rw [NumberField.totalWeight_eq_finrank] at this
     linarith [hB i, hB j]
-  have hLow : Real.exp (-(ℓ / 400)) ≤ ‖ι (R j) - ι (R i)‖ := by
-    rw [hDelta6]; exact (Real.exp_le_exp.mpr (by linarith)).trans hLow4
+  have hSepLower : Real.exp (-(ℓ / 400)) ≤ ‖ι (R j) - ι (R i)‖ := by
+    rw [hMapSub]; exact (Real.exp_le_exp.mpr (by linarith)).trans hEmbedBound
   set s := Real.sinh (Real.pi * (y / 4))
   have hs : 0 < s := Real.sinh_pos_iff.mpr (by positivity)
-  have hTwoLe7 : ‖L.ω₁‖⁻¹ ^ 2 ≤ Real.exp (ℓ / 50) := by
+  have hOmegaInvSq : ‖L.ω₁‖⁻¹ ^ 2 ≤ Real.exp (ℓ / 50) := by
     have e : Real.exp (ℓ / 50) = Real.exp (ℓ / 100) ^ 2 := by
       rw [← Real.exp_nat_mul]; congr 1; push_cast; ring
     rw [e]; exact pow_le_pow_left₀ (by positivity) hq 2
   have hτ2 : ‖τ‖ ^ 2 ≤ 1 / 4 + y ^ 2 := by linarith
   have h1 : Real.exp (-(ℓ / 400)) * s ≤ 24 * (64 + 252 * y ^ 2) * Real.exp (ℓ / 50) := by
     calc Real.exp (-(ℓ / 400)) * s ≤ ‖ι (R j) - ι (R i)‖ * s :=
-          mul_le_mul_of_nonneg_right hLow hs.le
+          mul_le_mul_of_nonneg_right hSepLower hs.le
       _ ≤ 12 * (2 * ((1 + 252 * ‖τ‖ ^ 2) * ‖L.ω₁‖⁻¹ ^ 2)) := hS
       _ ≤ 12 * (2 * ((1 + 252 * (1 / 4 + y ^ 2)) * Real.exp (ℓ / 50))) := by gcongr
       _ = 24 * (64 + 252 * y ^ 2) * Real.exp (ℓ / 50) := by ring
@@ -607,19 +607,19 @@ lemma tau_S_le_inv_T_pow_four (L : PeriodPair) (hL : LatticeBasisCoordinateBound
       _ ≤ 6100 * (1 + y ^ 2) * Real.exp (ℓ / 40) := by
         have : 24 * (64 + 252 * y ^ 2) ≤ 6100 * (1 + y ^ 2) := by nlinarith
         exact mul_le_mul_of_nonneg_right this hE.le
-  have := hundred_le_lam y ℓ hℓ general_type_specialization_of_inputs
+  have := hundred_le_lam y ℓ hℓ hyLower
   linarith
 
 lemma root_data_coord_height_le {K1 : Type} [Field K1] [NumberField K1] (l1 : K1) (r : Fin 3 → K1) (k : Fin 9) :
-    Height.logHeight₁ (thetaLevel l1 r k) ≤ Height.logHeight (thetaLevel l1 r) := by
+    Height.logHeight₁ (coefficientVector4 l1 r k) ≤ Height.logHeight (coefficientVector4 l1 r) := by
   rw [Height.logHeight₁_eq_logHeight]
-  have h := Height.logHeight_comp_le (![k, 0] : Fin 2 → Fin 9) (thetaLevel l1 r)
+  have h := Height.logHeight_comp_le (![k, 0] : Fin 2 → Fin 9) (coefficientVector4 l1 r)
   convert h using 2
   funext j
   fin_cases j <;> rfl
 
-lemma rank_le_of_comparison {K1 : Type} [Field K1] [NumberField K1] (l1 : K1) (r : Fin 3 → K1) (i : Fin 3) :
-    Height.logHeight₁ (r i) ≤ Height.logHeight (thetaLevel l1 r) := by
+lemma logHeight_coord_le {K1 : Type} [Field K1] [NumberField K1] (l1 : K1) (r : Fin 3 → K1) (i : Fin 3) :
+    Height.logHeight₁ (r i) ≤ Height.logHeight (coefficientVector4 l1 r) := by
   fin_cases i
   · exact root_data_coord_height_le l1 r 6
   · exact root_data_coord_height_le l1 r 7
@@ -631,47 +631,47 @@ namespace CyclicIsogenyBounds.PeriodMethod
 
 open CyclicIsogenyBounds.PeriodMethod.ReducedPeriodEstimates NumberField
 
-theorem ReducedPeriodEstimates.period_ratios_of_uniformization (hCLe : TorsionXCoordinateBound) (hScaledSum4 : U.hSq2) (hStep26 : U.WeierstrassPSurjectivity) (hDrop2 : U.WeierstrassPairInjectiveModLattice2) : CyclicIsogenyBounds.PeriodMethod.A.PeriodRatioBounds := by
+theorem ReducedPeriodEstimates.period_ratios_of_uniformization (hPointInput2 : TorsionXCoordinateBound) (hUniform15 : U.MatrixInvDetDerivative) (hStep26 : U.WeierstrassPSurjectivity) (hDrop2 : U.WeierstrassPairInjectiveModLattice2) : CyclicIsogenyBounds.PeriodMethod.A.PeriodRatioBounds := by
   intro l Λ ℓ K1 _ _ ι l1 r H
-  have he := ReducedPeriodEstimates.inverse_period_exp_of_uniformization hCLe hScaledSum4 hStep26 l Λ ℓ K1 ι l1 r H
+  have he := ReducedPeriodEstimates.inverse_period_exp_of_uniformization hPointInput2 hUniform15 hStep26 l Λ ℓ K1 ι l1 r H
   obtain ⟨hl, hg, hh, hd, hEllLarge⟩ := H
-  have hdPos : (0 : ℝ) < Module.finrank ℚ K1 := by exact_mod_cast Module.finrank_pos
+  have hFinrankPos7 : (0 : ℝ) < Module.finrank ℚ K1 := by exact_mod_cast Module.finrank_pos
   have hb := CyclicIsogenyBounds.G.log_height_one_eq_degree_mul_affine K1 l1
   have hlh := Height.zero_le_logHeight₁ l1
   have hg0 : 0 ≤ affineHeight2 l1 := by
     by_contra hc; push Not at hc; nlinarith
-  have hN1 : (1 : ℝ) ≤ Λ.N := by exact_mod_cast N_pos Λ
-  have hLogSixLe : 1 ≤ Real.log (6 * (Λ.N : ℝ)) := by
+  have hN1 : (1 : ℝ) ≤ Λ.N := by exact_mod_cast index_pos2 Λ
+  have hLogNonneg59 : 1 ≤ Real.log (6 * (Λ.N : ℝ)) := by
     rw [Real.le_log_iff_exp_le (by linarith)]
     have := Real.exp_one_lt_d9
     linarith
-  have hhNonneg2 : projective_height_properties l1 Λ.N = 3 * affineHeight2 l1 + 26 * Real.log (6 * (Λ.N : ℝ)) := rfl
+  have hLogEq11 : projective_height_properties l1 Λ.N = 3 * affineHeight2 l1 + 26 * Real.log (6 * (Λ.N : ℝ)) := rfl
   have hℓ : (46000 : ℝ) ≤ ℓ := by exact_mod_cast hEllLarge
   have hLogTwoLeOne : Real.log 2 ≤ 1 := by have := Real.log_two_lt_d9; linarith
   have hasDerivAt_weighted_term : (Module.finrank ℚ K1 : ℝ) * Real.log 2 ≤ ℓ / 26000 := by
     have : 26 * (Module.finrank ℚ K1 : ℝ) ≤ (Module.finrank ℚ K1 : ℝ) * projective_height_properties l1 Λ.N := by
-      rw [hhNonneg2]; nlinarith
+      rw [hLogEq11]; nlinarith
     have h' : (Module.finrank ℚ K1 : ℝ) * Real.log 2 ≤ Module.finrank ℚ K1 :=
-      mul_le_of_le_one_right hdPos.le hLogTwoLeOne
+      mul_le_of_le_one_right hFinrankPos7.le hLogTwoLeOne
     nlinarith
   constructor
   ·
-    refine tau_S_le_inv_T_pow_four Λ.L1 Λ.assemble_reconstruction_input hDrop2 (alpha_vanishes_on_grade_two l) ι ![0, 1, l1] (Height.logHeight₁ l1) ℓ ?_ ?_ hℓ he.1 ?_
+    refine norm_period_ratio_le Λ.L1 Λ.assemble_reconstruction_input hDrop2 (legendreA2Coeff l) ι ![0, 1, l1] (Height.logHeight₁ l1) ℓ ?_ ?_ hℓ he.1 ?_
     · intro i
       fin_cases i <;> simp [Height.logHeight₁_zero, Height.logHeight₁_one, hlh]
-    · rw [Λ.penalizedMollification]
+    · rw [Λ.eval_L1]
       simp [Fin.prod_univ_three, f, hl, mul_assoc]
     · rw [hb]
       have : (Module.finrank ℚ K1 : ℝ) * affineHeight2 l1 ≤ (Module.finrank ℚ K1 : ℝ) * projective_height_properties l1 Λ.N / 3 := by
-        rw [hhNonneg2]; nlinarith
+        rw [hLogEq11]; nlinarith
       nlinarith
   ·
-    have hcBound3 : ad_cube_zero_real_cast Λ.L2 (alpha_vanishes_on_grade_two l) = ∏ i : Fin 3, (Polynomial.X - Polynomial.C (ι (r i))) := by
-      rw [← hg]; simp [UnitSubobject.toPoint2, UnitSubobject.matrixBlock]
-    refine tau_S_le_inv_T_pow_four Λ.L2 Λ.eq_zero_of_monomials_generated hDrop2 (alpha_vanishes_on_grade_two l) ι r (Height.logHeight (thetaLevel l1 r)) ℓ (rank_le_of_comparison l1 r) hcBound3
+    have hPolyFactor : ad_cube_zero_real_cast Λ.L2 (legendreA2Coeff l) = ∏ i : Fin 3, (Polynomial.X - Polynomial.C (ι (r i))) := by
+      rw [← hg]; simp [PeriodData.toPoint2, PeriodData.matrixBlock]
+    refine norm_period_ratio_le Λ.L2 Λ.latticeRelation hDrop2 (legendreA2Coeff l) ι r (Height.logHeight (coefficientVector4 l1 r)) ℓ (logHeight_coord_le l1 r) hPolyFactor
       hℓ he.2 ?_
-    have hWitness : Height.logHeight (thetaLevel l1 r) ≤ (Module.finrank ℚ K1 : ℝ) * projective_height_properties l1 Λ.N := by
-      rw [div_le_iff₀ hdPos] at hh; linarith
+    have hWitness : Height.logHeight (coefficientVector4 l1 r) ≤ (Module.finrank ℚ K1 : ℝ) * projective_height_properties l1 Λ.N := by
+      rw [div_le_iff₀ hFinrankPos7] at hh; linarith
     nlinarith
 
 theorem ReducedPeriodEstimates.matrix_entries_of_period_ratios (hf : CyclicIsogenyBounds.PeriodMethod.A.PeriodRatioBounds) : CyclicIsogenyBounds.PeriodMethod.A.PeriodMatrixEntryBound := by
@@ -679,16 +679,16 @@ theorem ReducedPeriodEstimates.matrix_entries_of_period_ratios (hf : CyclicIsoge
   have hτ := (hf l Λ ℓ K1 ι l1 r H).1
   have hℓ : (46000 : ℝ) ≤ ℓ := by exact_mod_cast H.hEllLarge
   have hN := first_period_le_index_mul Λ
-  have hNBound : (0 : ℝ) ≤ Λ.N := Nat.cast_nonneg _
-  have hOmegaTwoPos : 0 < ‖Λ.L2.ω₁‖ := norm_pos_iff.mpr (omega1_ne_zero3 Λ.L2)
-  have hOmega2 : 0 < ‖Λ.L1.ω₁‖ := norm_pos_iff.mpr (omega1_ne_zero3 Λ.L1)
-  have hA := (exceptionalSetCover Λ.L2 Λ.eq_zero_of_monomials_generated).1
+  have hNNonneg : (0 : ℝ) ≤ Λ.N := Nat.cast_nonneg _
+  have hOmegaTwoPos : 0 < ‖Λ.L2.ω₁‖ := norm_pos_iff.mpr (first_period_ne_zero6 Λ.L2)
+  have hOmegaPos6 : 0 < ‖Λ.L1.ω₁‖ := norm_pos_iff.mpr (first_period_ne_zero6 Λ.L1)
+  have hA := (lattice_norm_lower_bound2 Λ.L2 Λ.latticeRelation).1
   have hs : (1 / 2 : ℝ) ≤ Real.sqrt 3 / 2 := by
     have : (1 : ℝ) ≤ Real.sqrt 3 := by
       rw [Real.one_le_sqrt]; norm_num
     linarith
-  have hOmega8 : ‖Λ.L1.ω₂‖ ≤ ℓ * (Λ.N * ‖Λ.L2.ω₁‖) := by
-    have e : Λ.L1.ω₂ = Λ.L1.ω₁ * (Λ.L1.ω₂ / Λ.L1.ω₁) := by field_simp [omega1_ne_zero3 Λ.L1]
+  have hOmegaTwoBound : ‖Λ.L1.ω₂‖ ≤ ℓ * (Λ.N * ‖Λ.L2.ω₁‖) := by
+    have e : Λ.L1.ω₂ = Λ.L1.ω₁ * (Λ.L1.ω₂ / Λ.L1.ω₁) := by field_simp [first_period_ne_zero6 Λ.L1]
     rw [e, norm_mul]
     nlinarith [norm_nonneg (Λ.L1.ω₂ / Λ.L1.ω₁)]
   have row : ∀ (a b : ℤ) (Control : ℝ), ‖(a : ℂ) * Λ.L2.ω₁ + (b : ℂ) * Λ.L2.ω₂‖ ≤ Control * ‖Λ.L2.ω₁‖ →
@@ -701,13 +701,13 @@ theorem ReducedPeriodEstimates.matrix_entries_of_period_ratios (hf : CyclicIsoge
       have hm : 0 ≤ max |(a : ℝ)| |(b : ℝ)| := le_max_of_le_left (abs_nonneg _)
       nlinarith
     exact ⟨(le_max_left _ _).trans h3, (le_max_right _ _).trans h3⟩
-  have hrZeroCond := row (Λ.M 0 0) (Λ.M 0 1) Λ.N (by rw [← Λ.hMBound]; exact hN) (by nlinarith)
+  have hRowBound := row (Λ.M 0 0) (Λ.M 0 1) Λ.N (by rw [← Λ.hOmegaOne2]; exact hN) (by nlinarith)
   have r1 := row (Λ.M 1 0) (Λ.M 1 1) (ℓ * Λ.N) (by rw [← Λ.hM1]; linarith)
     (by rw [mul_comm])
   intro i j
   fin_cases i <;> fin_cases j
-  · exact hrZeroCond.1
-  · exact hrZeroCond.2
+  · exact hRowBound.1
+  · exact hRowBound.2
   · exact r1.1
   · exact r1.2
 
@@ -717,12 +717,12 @@ namespace CyclicIsogenyBounds.PeriodMethod
 
 open CyclicIsogenyBounds.PeriodMethod.ReducedPeriodEstimates
 
-theorem basic_period_bounds_of_torsion (hCLe : TorsionXCoordinateBound) : CyclicIsogenyBounds.PeriodMethod.A.FirstPeriodComparisonBounds := basic_period_bounds_of_uniformization hCLe uniformization_group_properties weierstrass_p_surjective_off_lattice
+theorem basic_period_bounds_of_torsion (hPointInput2 : TorsionXCoordinateBound) : CyclicIsogenyBounds.PeriodMethod.A.FirstPeriodComparisonBounds := basic_period_bounds_of_uniformization hPointInput2 uniformization_group_properties weierstrass_p_surjective_off_lattice
 
-theorem inverse_period_exp_of_torsion (hCLe : TorsionXCoordinateBound) : CyclicIsogenyBounds.PeriodMethod.A.InverseFirstPeriodBounds := inverse_period_exp_of_uniformization hCLe uniformization_group_properties weierstrass_p_surjective_off_lattice
+theorem inverse_period_exp_of_torsion (hPointInput2 : TorsionXCoordinateBound) : CyclicIsogenyBounds.PeriodMethod.A.InverseFirstPeriodBounds := inverse_period_exp_of_uniformization hPointInput2 uniformization_group_properties weierstrass_p_surjective_off_lattice
 
-theorem period_ratio_bounds_of_torsion (hCLe : TorsionXCoordinateBound) : CyclicIsogenyBounds.PeriodMethod.A.PeriodRatioBounds := period_ratios_of_uniformization hCLe uniformization_group_properties weierstrass_p_surjective_off_lattice weierstrass_pair_injective_mod_lattice
+theorem period_ratio_bounds_of_torsion (hPointInput2 : TorsionXCoordinateBound) : CyclicIsogenyBounds.PeriodMethod.A.PeriodRatioBounds := period_ratios_of_uniformization hPointInput2 uniformization_group_properties weierstrass_p_surjective_off_lattice weierstrass_pair_injective_mod_lattice
 
-theorem matrix_entry_bounds_of_torsion (hCLe : TorsionXCoordinateBound) : CyclicIsogenyBounds.PeriodMethod.A.PeriodMatrixEntryBound := matrix_entries_of_period_ratios (period_ratio_bounds_of_torsion hCLe)
+theorem matrix_entry_bounds_of_torsion (hPointInput2 : TorsionXCoordinateBound) : CyclicIsogenyBounds.PeriodMethod.A.PeriodMatrixEntryBound := matrix_entries_of_period_ratios (period_ratio_bounds_of_torsion hPointInput2)
 
 end CyclicIsogenyBounds.PeriodMethod

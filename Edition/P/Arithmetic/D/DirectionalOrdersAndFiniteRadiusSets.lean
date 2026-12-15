@@ -72,7 +72,8 @@ local notation "ι" => algebraMap (PadicAlgCl p) F
 
 def AdmissibleRadiusDirection (c a ρ : K) (o : Bool) : Prop := (InOpenDiscOrAnnulus c a ∨ a = 0) ∧ ρ ≠ 0 ∧
   if o then ‖ρ‖ < 1 ∧ ‖c‖ ≤ max ‖a‖ ‖ρ‖ else ‖ρ‖ ≤ 1 ∧ ‖c‖ < max ‖a‖ ‖ρ‖
-def IsDirectionalGermValuation (a ρ : K) (o : Bool) (w : Valuation F Γ) : Prop := ∀ g, g ≠ 0 → ∃ ε > (0 : ℝ), ∀ σ, AdmissibleRadius (A.c j) a σ →
+def IsDirectionalGermValuation (a ρ : K) (o : Bool) (w : Valuation F Γ) : Prop := ∀ g, g ≠ 0 → ∃ ε > (0 : ℝ),
+    ∀ σ, AdmissibleRadius (A.c j) a σ →
   (if o then ‖ρ‖ < ‖σ‖ else ‖σ‖ < ‖ρ‖) → |Real.log ‖σ‖ - Real.log ‖ρ‖| < ε →
   size2 ((A.H j).v a σ g) = size2 (w g) - secondaryOrder (w g) * |Real.log ‖σ‖ - Real.log ‖ρ‖|
 
@@ -514,7 +515,8 @@ theorem derivative_order_cases {a ρ : K} {o : Bool} {w : Valuation F Γ} (h : A
 
 end direction_compatible_and_drop_bounds
 
-theorem direction_compatible_and_drop_bounds {a ρ : K} {o : Bool} {w : Valuation F Γ} (h : AdmissibleRadiusDirection (A.c j) a ρ o) (hw : IsDirectionalGermValuation A j a ρ o w) :
+theorem direction_compatible_and_drop_bounds {a ρ : K} {o : Bool} {w : Valuation F Γ} (h :
+    AdmissibleRadiusDirection (A.c j) a ρ o) (hw : IsDirectionalGermValuation A j a ρ o w) :
     A.IsOddRayValuation (j, a) w ∧ A.drop (j, a) w ≤ 1 ∧ (A.c j ≠ 0 → a = 0 → A.drop (j, a) w ≤ 0) ∧
       (o = true → A.drop (j, a) w ≤ 0) := by
   have hZero : A.z j - ι a ≠ 0 := by
@@ -524,7 +526,8 @@ theorem direction_compatible_and_drop_bounds {a ρ : K} {o : Bool} {w : Valuatio
     rw [he, map_zero] at this
     exact ((Valuation.ne_zero_iff _).2 ((map_ne_zero ι).2 ha.2.1)) this.symm
   have h1 := direction_compatible_and_drop_bounds.order_eq_signed_slope A j h hw hZero (α := 0) (β := 1) one_pos
-    (fun σ ha _ _ => by rw [direction_compatible_and_drop_bounds.chart_sub_center_eq_radius A j ha, direction_compatible_and_drop_bounds.chart_dim_const]; ring)
+    (fun σ ha _ _ => by rw [direction_compatible_and_drop_bounds.chart_sub_center_eq_radius A j ha,
+        direction_compatible_and_drop_bounds.chart_dim_const]; ring)
   have hn1 : secondaryOrder (w (A.z j - ι a)) = if o then -1 else 1 := by
     cases o
     · simp only [Bool.false_eq_true, ite_false] at h1 ⊢
@@ -626,7 +629,8 @@ theorem place_const_eq_one4 {u : Valuation F Γ} (hu : IsGeometricValuation K u)
   have h0 : u (ι t) ≠ 0 := (Valuation.ne_zero_iff u).2 ((_root_.map_ne_zero (algebraMap K F)).2 ht)
   rw [eq_mk_dim_neg_order3 h0, hu.1, hu.2, neg_zero]; rfl
 
-theorem place_ne_zero_and_lt_one_of_order_one {u : Valuation F Γ} (hu : IsGeometricValuation K u) {x : F} (hx : secondaryOrder (u x) = 1) :
+theorem place_ne_zero_and_lt_one_of_order_one {u : Valuation F Γ} (hu : IsGeometricValuation K u) {x : F} (hx :
+    secondaryOrder (u x) = 1) :
     u x ≠ 0 ∧ u x < 1 := by
   have h0 : u x ≠ 0 := by
     intro h; rw [h] at hx; simp [secondaryOrder] at hx
@@ -840,8 +844,10 @@ theorem exists_norm_between5 {ρ : K} {R : ℝ} (h0 : 0 ≤ R) (h : R < ‖ρ‖
 end inward_bound_of_base_orders_zero
 
 
-theorem inward_bound_of_base_orders_zero {b ρ : K} {w : Valuation F Γ} (base : Set F) (h : AdmissibleRadiusDirection (A.c j) b ρ false) (hw : IsDirectionalGermValuation A j b ρ false w)
-    (hz : ∀ a, ‖a - b‖ < ‖ρ‖ → InOpenDiscOrAnnulus (A.c j) a ∧ ∀ g ∈ base, secondaryOrder ((A.H j).u a g) = 0) : A.HasOrderControlAwayFromBase base (j, b) w := by
+theorem inward_bound_of_base_orders_zero {b ρ : K} {w : Valuation F Γ} (base : Set F) (h :
+    AdmissibleRadiusDirection (A.c j) b ρ false) (hw : IsDirectionalGermValuation A j b ρ false w)
+    (hz : ∀ a, ‖a - b‖ < ‖ρ‖ → InOpenDiscOrAnnulus (A.c j) a ∧ ∀ g ∈ base, secondaryOrder ((A.H j).u a g) =
+        0) : A.HasOrderControlAwayFromBase base (j, b) w := by
   have hRhoPos : ρ ≠ 0 := h.2.1
   have hRhoPos2 : 0 < ‖ρ‖ := norm_pos_iff.2 hRhoPos
   have h3 : ‖ρ‖ ≤ 1 ∧ ‖A.c j‖ < max ‖b‖ ‖ρ‖ := by simpa using h.2.2
@@ -898,7 +904,8 @@ theorem inward_bound_of_base_orders_zero {b ρ : K} {w : Valuation F Γ} (base :
     have hs := hValid2 σ hadm (by simpa using hSigmaRho)
       (by rw [abs_sub_lt_iff]; constructor <;> linarith)
     rw [abs_of_neg (by linarith)] at hs
-    have hAtomCount2 := inward_bound_of_base_orders_zero.dim_of_rational_approx_by_root_counts (A.H j).toHypotheses2 hadm hSigmaRho hStepAux5 hP hQ (hWitness b σ hadm)
+    have hAtomCount2 := inward_bound_of_base_orders_zero.dim_of_rational_approx_by_root_counts
+        (A.H j).toHypotheses2 hadm hSigmaRho hStepAux5 hP hQ (hWitness b σ hadm)
       (fun r hr hBounds2 => lt_of_le_of_lt (le_trans (hR r hr hBounds2) (le_max_left _ _)) hσ)
     linear_combination hAtomCount2 - hs
   obtain ⟨σ2, hArith2, h2b⟩ := inward_bound_of_base_orders_zero.exists_norm_between5 hSqBound hRadiusLt2
@@ -1048,7 +1055,8 @@ theorem exists_norm_between_and_one2 (c : K) (hc : ‖c‖ < 1) : ∃ g : K, g �
     have := one_le_pow₀ (n := n) (not_lt.1 h)
     linarith
 
-theorem exists_finite_radius_representatives (c : K) (hc : ‖c‖ < 1) (R : Set K) (hR : R.Finite) : ∃ G : Finset K, (∀ g ∈ G, g ≠ 0 ∧ ‖g‖ < 1) ∧
+theorem exists_finite_radius_representatives (c : K) (hc : ‖c‖ < 1) (R : Set K) (hR : R.Finite) : ∃ G : Finset K,
+    (∀ g ∈ G, g ≠ 0 ∧ ‖g‖ < 1) ∧
     (∀ g ∈ G, ∀ g' ∈ G, ‖g‖ = ‖g'‖ → g = g') ∧ (∃ g ∈ G, ‖c‖ < ‖g‖) ∧
     ∀ r ∈ R, r ≠ 0 → ‖r‖ < 1 → ∃ g ∈ G, ‖g‖ = ‖r‖ := by
   obtain ⟨hStepAux5, hg0, hcg, hg1⟩ := exists_norm_between_and_one2 c hc

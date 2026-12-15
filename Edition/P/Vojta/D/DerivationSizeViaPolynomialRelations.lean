@@ -75,12 +75,12 @@ private theorem derivation_aeval_eq_sum_pderiv18 {σ K : Type} [Fintype σ] [Fie
   | mul_X p n hp =>
     simp only [map_mul, aeval_X, Derivation.leibniz, hp, pderiv_X, smul_eq_mul, map_add,
       add_mul, Finset.sum_add_distrib]
-    have hSingle : ∑ j, aeval v p * aeval v ((Pi.single j 1 : σ → MvPolynomial σ ℤ) n) * D (v j) =
+    have hSumExpand : ∑ j, aeval v p * aeval v ((Pi.single j 1 : σ → MvPolynomial σ ℤ) n) * D (v j) =
         aeval v p * D (v n) := by
       rw [Finset.sum_eq_single n (fun j _ hj ↦ by simp [Ne.symm hj])
         (fun h ↦ absurd (Finset.mem_univ n) h)]
       simp
-    rw [hSingle, Finset.mul_sum]
+    rw [hSumExpand, Finset.mul_sum]
     exact congrArg _ (Finset.sum_congr rfl fun j _ ↦ by ring)
 
 private theorem bounded_mono78 {σ : Type} {g g' : ℕ} {P : MvPolynomial σ ℤ} (h : g ≤ g')
@@ -97,19 +97,19 @@ private theorem self_lt_growth3 {G : ℕ → ℕ} (hG : Good G) (b : ℕ) : b < 
 
 theorem derivation_bound_of_relation_estimates : DerivationBoundOfSimpleRelation := by
   intro G G' hL hA hR hS E g D x hy hx
-  obtain ⟨hτ, -, hD2⟩ := hy
+  obtain ⟨hτ, -, hyProp⟩ := hy
   obtain ⟨P, hPb, hP0, hPx⟩ := hS E g x hx
   have hPowBound19 : coeffNorm P ≤ 2 ^ G g := hPb.2
   set N := G g
   set v : Option E.τ → E.K := fun o ↦ o.elim x E.y
   have hchain := derivation_aeval_eq_sum_pderiv18 D v P
   rw [hP0, D.map_zero, Fintype.sum_option] at hchain
-  have hvSpec : v none = x := rfl
+  have hvNone : v none = x := rfl
   have hvs : ∀ i, v (some i) = E.y i := fun _ ↦ rfl
-  simp only [hvSpec, hvs] at hchain
-  have hgEq2 : g ≤ N := (self_lt_growth3 hL.1 g).le
+  simp only [hvNone, hvs] at hchain
+  have hgLeN : g ≤ N := (self_lt_growth3 hL.1 g).le
   have hN2 : N ≤ 2 ^ N := (Nat.lt_two_pow_self).le
-  have hNCubeLe : 1 ≤ N := by
+  have hNPos : 1 ≤ N := by
     have := self_lt_growth3 hL.1 g
     omega
   set b : MvPolynomial (Option E.τ ⊕ E.τ) ℤ := rename Sum.inl (pderiv none P) with hb
@@ -118,7 +118,7 @@ theorem derivation_bound_of_relation_estimates : DerivationBoundOfSimpleRelation
   set w : Option E.τ ⊕ E.τ → E.K := Sum.elim v fun i ↦ D (E.y i) with hw
   have hcoeff : ∀ o, coeffNorm (pderiv o P) ≤ 2 ^ N * 2 ^ N := fun o ↦
     (pderiv_degree_and_coeff_norm_le P o).2.trans (Nat.mul_le_mul (hPb.1.trans hN2) hPowBound19)
-  have hbBound : Bounded2 (3 * N) b := by
+  have hbBounded : Bounded2 (3 * N) b := by
     refine ⟨(totalDegree_rename_le _ _).trans ((pderiv_degree_and_coeff_norm_le P none).1.trans
       (hPb.1.trans (by omega))), ?_⟩
     change coeffNorm b ≤ _
@@ -126,7 +126,7 @@ theorem derivation_bound_of_relation_estimates : DerivationBoundOfSimpleRelation
     refine (hcoeff none).trans ?_
     rw [← pow_add]
     exact Nat.pow_le_pow_right two_pos (by omega)
-  have haLe2 : Bounded2 (3 * N) a := by
+  have haBounded : Bounded2 (3 * N) a := by
     refine ⟨?_, ?_⟩
     · rw [ha, totalDegree_neg]
       refine (totalDegree_finsetSum _ _).trans (Finset.sup_le fun i _ ↦ ?_)
@@ -144,25 +144,25 @@ theorem derivation_bound_of_relation_estimates : DerivationBoundOfSimpleRelation
       rw [Finset.sum_const, Finset.card_univ, smul_eq_mul, show 3 * N = N + N + N by ring,
         pow_add, pow_add]
       rw [mul_assoc]
-      exact Nat.mul_le_mul_right _ ((hτ.trans hgEq2).trans hN2)
+      exact Nat.mul_le_mul_right _ ((hτ.trans hgLeN).trans hN2)
   have hwB : ∀ l, AlgOfSize2 (3 * N) E.y (w l)
     | .inl none => alg_of_size_mono2 (by omega) hx
     | .inl (some i) => alg_of_size_mono2 (by omega) ((hA E g x x hx hx).2.2.2.2.1 i)
-    | .inr i => alg_of_size_mono2 (by omega) (hD2 i)
+    | .inr i => alg_of_size_mono2 (by omega) (hyProp i)
   have hq : QuotOfSize2 (3 * N) w (D x) := by
-    refine ⟨a, b, haLe2, hbBound, ?_, ?_⟩
+    refine ⟨a, b, haBounded, hbBounded, ?_, ?_⟩
     · simpa [hb, hw, aeval_rename, Sum.elim_comp_inl] using hPx
     · simp only [ha, hb, hw, map_neg, map_sum, map_mul, aeval_rename, aeval_X, Sum.elim_comp_inl,
         Sum.elim_inr]
       linear_combination -hchain
   refine alg_of_size_mono2 ?_ ((hR E (3 * N) _).1 w (D x) hwB hq)
-  have auxiliaryBlockCompatibility : id ≤ G := fun b' ↦ (self_lt_growth3 hL.1 b').le
-  have hNG : 3 * N ≤ G N := by
+  have hIdLeG : id ≤ G := fun b' ↦ (self_lt_growth3 hL.1 b').le
+  have hThreeNLe : 3 * N ≤ G N := by
     have h1 := Nat.pow_le_pow_right (n := N + 2) (by omega) (show 2 ≤ N + 2 by omega)
     have h2 := hL.1.2 N
     nlinarith
-  calc G (3 * N) ≤ G^[3] g := hL.1.1 hNG
-    _ ≤ G^[99] g := Function.monotone_iterate_of_id_le auxiliaryBlockCompatibility (by norm_num) g
+  calc G (3 * N) ≤ G^[3] g := hL.1.1 hThreeNLe
+    _ ≤ G^[99] g := Function.monotone_iterate_of_id_le hIdLeG (by norm_num) g
     _ ≤ G' g := hL.2 g
 
 end ArithmeticCore.V.Vojta.Size2

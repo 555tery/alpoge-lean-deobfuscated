@@ -10,9 +10,9 @@ set_option autoImplicit false
 noncomputable section
 open IsLocalRing Matrix
 
-namespace ProjectiveVarieties2.hTLarge2
+namespace ProjectiveVarieties2.StageReduction
 
-theorem stageFactor {R : Type} [CommRing R] {Q P : Ideal R} [Q.IsPrime] [P.IsPrime] (h : Q ≤ P) :
+theorem exists_valuationSubring_of_prime_le {R : Type} [CommRing R] {Q P : Ideal R} [Q.IsPrime] [P.IsPrime] (h : Q ≤ P) :
     ∃ (O : ValuationSubring Q.ResidueField) (π : R →+* O), (∀ r, π r = 0 ↔ r ∈ Q) ∧ ∀ r, IsUnit (π r) ↔ r ∉ P := by
   have u : ∀ y : P.primeCompl, IsUnit (algebraMap R Q.ResidueField y) := fun y =>
     Ne.isUnit fun z => y.2 (h (Ideal.algebraMap_residueField_eq_zero.1 z))
@@ -40,7 +40,7 @@ theorem top {k κ ι : Type} [Field k] [Field κ] [Algebra k κ] (x : ι → κ)
   rw [IntermediateField.lift_adjoin, IntermediateField.lift_top, ← Set.range_comp]
   rfl
 
-theorem modularAction {A B C : Type} [CommRing A] [CommRing B] [CommRing C] {N : ℕ} (f : A →+* B) (j : B →+* C) (g : Matrix (Fin N) (Fin N) A) (z : Fin N → B) :
+theorem map_mulVec_map_comp {A B C : Type} [CommRing A] [CommRing B] [CommRing C] {N : ℕ} (f : A →+* B) (j : B →+* C) (g : Matrix (Fin N) (Fin N) A) (z : Fin N → B) :
     (fun i => j ((g.map f *ᵥ z) i)) = g.map (j.comp f) *ᵥ fun i => j (z i) := funext fun i => j.map_mulVec _ _ i
 
-end ProjectiveVarieties2.hTLarge2
+end ProjectiveVarieties2.StageReduction

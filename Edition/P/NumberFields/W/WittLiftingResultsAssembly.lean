@@ -14,9 +14,11 @@ import P.NumberFields.W.WittComparisonFinalAssembly
 namespace ArithmeticCore.NumberFields.CMFieldProperties2
 
 theorem witt_lifting_results :
-    wittDualityLiftingStatement ∧ asymptoticWittTransportStatement ∧ stageFrameInvariance ∧ gaussianWittActionApproximation ∧ translatedPairDistanceReduction ∧ latticeExpressionComparisonReduction ∧
+    wittDualityLiftingStatement ∧ asymptoticWittTransportStatement ∧ stageFrameInvariance ∧
+        gaussianWittActionApproximation ∧ translatedPairDistanceReduction ∧ latticeExpressionComparisonReduction ∧
       ScaledWittComparisonReduction :=
-  ⟨WittCharacterDuality.witt_duality_lifting, HasLabelSymmetry.asymptotic_witt_transport, stage_frame_invariance, GaussianWittApproximation.gaussian_witt_action_approximation, translated_pair_distance_reduction2,
+  ⟨WittCharacterDuality.witt_duality_lifting, HasLabelSymmetry.asymptotic_witt_transport, stage_frame_invariance,
+      GaussianWittApproximation.gaussian_witt_action_approximation, translated_pair_distance_reduction2,
     lattice_expression_comparison_reduction, ScaledWittComparison.final_glue_reduction⟩
 
 end ArithmeticCore.NumberFields.CMFieldProperties2

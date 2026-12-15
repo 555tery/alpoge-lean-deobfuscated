@@ -15,7 +15,8 @@ noncomputable section
 namespace ArithBounds.AlgebraicStep
 
 open AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithBounds.WittPolynomials
-open AuxiliaryTheory.CoordinateModels.WittPolynomials.SevenSlotEmbedding (mapCoordIndex ev_genericWitt_eq_rename wittMap_rename_genericWitt rename_mem_weightedSubmodule
+open AuxiliaryTheory.CoordinateModels.WittPolynomials.SevenSlotEmbedding (mapCoordIndex ev_genericWitt_eq_rename
+    wittMap_rename_genericWitt rename_mem_weightedSubmodule
   indexWeight_mapDomain_reindex multiIndexWeight_single)
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure)
 
@@ -60,7 +61,8 @@ private theorem frobenius_map_int_eq_coeff_pow (p : ℕ) [Fact p.Prime] (K : Typ
   exact this
 
 theorem frobenius_rel_mem_relationSubspace (p : ℕ) [Fact p.Prime] (r m k : ℕ) (j : Fin 7) (hk : 1 ≤ k) :
-    wittFrobeniusSubstitution p (uniformDepth r m) (PrimeFieldClosure p) (map (Int.castRingHom _) (ArithmeticCore.HeightElimination.rel r j)) ∈
+    wittFrobeniusSubstitution p (uniformDepth r m) (PrimeFieldClosure p) (map (Int.castRingHom _)
+        (ArithmeticCore.HeightElimination.rel r j)) ∈
       relationSubspace p (PrimeFieldClosure p) r m k := by
   have : CharP (PrimeFieldClosure p) p :=
     charP_of_injective_algebraMap (algebraMap (ZMod p) (PrimeFieldClosure p)).injective p
@@ -90,7 +92,8 @@ variable (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (d r m : ℕ) (i : Fin d)
 
 omit [Fact p.Prime] in
 private theorem embedCopy_eq_rename :
-    embedCopy p K d r m i = rename (mapCoordIndex (fun y : ArithmeticCore.HeightElimination.AuxVar2 r => (y, i)) (depPrime := uniformDepth r m)
+    embedCopy p K d r m i = rename (mapCoordIndex (fun y : ArithmeticCore.HeightElimination.AuxVar2 r =>
+        (y, i)) (depPrime := uniformDepth r m)
       (dep := uniformDepthProd d r m) fun _ => rfl) :=
   ev_genericWitt_eq_rename (p := p) _
 
@@ -137,7 +140,8 @@ theorem embedCopy_frobenius (p : ℕ) [Fact p.Prime] (d r m : ℕ) (i : Fin d)
     rfl
   exact DFunLike.congr_fun key f
 
-theorem embedCopy_mem_weightAtMost (p : ℕ) [Fact p.Prime] (d r m : ℕ) (i : Fin d) (τ : ArithmeticCore.HeightElimination.AuxVar2 r → ℝ) (x :
+theorem embedCopy_mem_weightAtMost (p : ℕ) [Fact p.Prime] (d r m : ℕ) (i : Fin d) (τ :
+    ArithmeticCore.HeightElimination.AuxVar2 r → ℝ) (x :
     ℝ)
     (Q : CoordPolynomial (PrimeFieldClosure p) (uniformDepth r m)) (hQ : Q ∈ weightAtMost p (uniformDepth r m) _ τ x) :
     embedCopy p _ d r m i Q ∈ weightAtMost p (uniformDepthProd d r m) _ (fun y => τ y.1) x := by

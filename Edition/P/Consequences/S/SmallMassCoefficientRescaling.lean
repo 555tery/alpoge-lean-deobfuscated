@@ -42,7 +42,8 @@ lemma zero_coordinate_points_encard_le {F : Type} [Field F] (a b : F) :
         · exact (Set.encard_image_le _ _).trans ((encard_roots_le_nat_degree h3).trans (by rw [d3]; rfl))
     _ = 5 := by norm_num
 
-theorem exists_small_scaling_of_small_mass (importedMixedShimuraHeightsProof : WeightedMassHeightProperties) {𝒟 : Set ℕ} {err : ℝ → ℝ → ℝ} (sum : SmallWeightedMassPointBound 𝒟 err) :
+theorem exists_small_scaling_of_small_mass (importedMixedShimuraHeightsProof : WeightedMassHeightProperties)
+    {𝒟 : Set ℕ} {err : ℝ → ℝ → ℝ} (sum : SmallWeightedMassPointBound 𝒟 err) :
     ∀ η > (0 : ℝ), ∃ N : ℕ, ∀ d ∈ 𝒟, ∃ C C' : ℝ, ∀ (F : Type) [Field F] [NumberField F] (a b c : F),
       finrank ℚ F = d → c ≠ 0 → 4 * a ^ 3 + 27 * b ^ 2 ≠ 0 → N < (integralPointsAwayFrom a b c).encard →
         ∃ u : F, u ≠ 0 ∧ ht (u ^ 4 * a) + ht (u ^ 6 * b) ≤

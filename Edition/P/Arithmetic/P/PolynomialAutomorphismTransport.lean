@@ -18,7 +18,8 @@ open MvPolynomial
 
 namespace AutomorphismTransport
 
-theorem ev_automorphism_eq_ev_point_map (σ : BinaryPolynomial2 ≃ₐ[ℚ] BinaryPolynomial2) (f : BinaryPolynomial2) (z : ℚ × ℚ) : ev (σ f) z = ev f (automorphismPointMap σ z) := by
+theorem ev_automorphism_eq_ev_point_map (σ : BinaryPolynomial2 ≃ₐ[ℚ] BinaryPolynomial2) (f : BinaryPolynomial2)
+    (z : ℚ × ℚ) : ev (σ f) z = ev f (automorphismPointMap σ z) := by
   have h : (aeval ![z.1, z.2]).comp (σ : BinaryPolynomial2 →ₐ[ℚ] BinaryPolynomial2) =
       aeval ![ev (σ (X 0)) z, ev (σ (X 1)) z] := by
     apply MvPolynomial.algHom_ext
@@ -33,19 +34,22 @@ theorem point_map_trans (σ τ : BinaryPolynomial2 ≃ₐ[ℚ] BinaryPolynomial2
     (ev (σ (X 0)) (automorphismPointMap τ z), ev (σ (X 1)) (automorphismPointMap τ z))
   rw [ev_automorphism_eq_ev_point_map τ (σ (X 0)) z, ev_automorphism_eq_ev_point_map τ (σ (X 1)) z]
 
-theorem point_map_symm_apply (σ : BinaryPolynomial2 ≃ₐ[ℚ] BinaryPolynomial2) (z : ℚ × ℚ) : automorphismPointMap σ.symm (automorphismPointMap σ z) = z := by
+theorem point_map_symm_apply (σ : BinaryPolynomial2 ≃ₐ[ℚ] BinaryPolynomial2) (z : ℚ × ℚ) :
+    automorphismPointMap σ.symm (automorphismPointMap σ z) = z := by
   change (ev (σ.symm (X 0)) (automorphismPointMap σ z), ev (σ.symm (X 1)) (automorphismPointMap σ z)) = z
   rw [← ev_automorphism_eq_ev_point_map, ← ev_automorphism_eq_ev_point_map]
   simp [ev]
 
-theorem point_map_apply_symm (σ : BinaryPolynomial2 ≃ₐ[ℚ] BinaryPolynomial2) (z : ℚ × ℚ) : automorphismPointMap σ (automorphismPointMap σ.symm z) = z := by
+theorem point_map_apply_symm (σ : BinaryPolynomial2 ≃ₐ[ℚ] BinaryPolynomial2) (z : ℚ × ℚ) :
+    automorphismPointMap σ (automorphismPointMap σ.symm z) = z := by
   simpa using point_map_symm_apply σ.symm z
 
 theorem automorphism_map_const (σ : BinaryPolynomial2 ≃ₐ[ℚ] BinaryPolynomial2) (c : ℚ) : σ (C c) = C c := by
   rw [← MvPolynomial.algebraMap_eq]
   exact σ.commutes c
 
-theorem constant_coeff_image_variable_eq_zero (σ : BinaryPolynomial2 ≃ₐ[ℚ] BinaryPolynomial2) (h0 : automorphismPointMap σ 0 = 0) (i : Fin 2) :
+theorem constant_coeff_image_variable_eq_zero (σ : BinaryPolynomial2 ≃ₐ[ℚ] BinaryPolynomial2) (h0 :
+    automorphismPointMap σ 0 = 0) (i : Fin 2) :
     constantCoeff (σ (X i)) = 0 := by
   have hz : (![(0 : ℚ), 0] : Fin 2 → ℚ) = 0 := by
     funext j
@@ -97,7 +101,8 @@ theorem eval_divisible_on_sublattice (p : BinaryPolynomial2) (hp : constantCoeff
     push_cast
     ring
 
-theorem exists_sublattice_mapping_into_sublattice (σ : BinaryPolynomial2 ≃ₐ[ℚ] BinaryPolynomial2) (h0 : automorphismPointMap σ 0 = 0) (M : ℤ) (hM : 0 < M) :
+theorem exists_sublattice_mapping_into_sublattice (σ : BinaryPolynomial2 ≃ₐ[ℚ] BinaryPolynomial2) (h0 :
+    automorphismPointMap σ 0 = 0) (M : ℤ) (hM : 0 < M) :
     ∃ M' : ℤ, 0 < M' ∧ ∀ z : ℤ × ℤ, M' ∣ z.1 → M' ∣ z.2 → ∃ w : ℤ × ℤ, M ∣ w.1 ∧ M ∣ w.2 ∧
       automorphismPointMap σ ((z.1 : ℚ), (z.2 : ℚ)) = ((w.1 : ℚ), (w.2 : ℚ)) := by
   obtain ⟨A, hA, hA'⟩ := eval_divisible_on_sublattice (σ (X 0)) (constant_coeff_image_variable_eq_zero σ h0 0) M hM
@@ -107,7 +112,8 @@ theorem exists_sublattice_mapping_into_sublattice (σ : BinaryPolynomial2 ≃ₐ
   obtain ⟨b, hb, hIdentity5⟩ := hB' z ((dvd_mul_left B A).trans h1) ((dvd_mul_left B A).trans h2)
   exact ⟨(a, b), ha, hb, Prod.ext hFactorEq2 hIdentity5⟩
 
-theorem imported_below_preimage (σ : BinaryPolynomial2 ≃ₐ[ℚ] BinaryPolynomial2) (h0 : automorphismPointMap σ 0 = 0) (f : BinaryPolynomial2) (S : Set (ℚ × ℚ))
+theorem imported_below_preimage (σ : BinaryPolynomial2 ≃ₐ[ℚ] BinaryPolynomial2) (h0 : automorphismPointMap σ 0 =
+    0) (f : BinaryPolynomial2) (S : Set (ℚ × ℚ))
     (h : BoundedBelowOnSublattice f S) : BoundedBelowOnSublattice (σ f) (automorphismPointMap σ ⁻¹' S) := by
   obtain ⟨M, b, hM, hb⟩ := h
   obtain ⟨M', hM', hL⟩ := exists_sublattice_mapping_into_sublattice σ h0 M hM
@@ -119,7 +125,8 @@ theorem imported_below_preimage (σ : BinaryPolynomial2 ≃ₐ[ℚ] BinaryPolyno
   calc b ≤ val f w := hb w hwAux4 hw1 hWeightAux4
     _ = val (σ f) z := by rw [val, val, ev_automorphism_eq_ev_point_map, hw]
 
-theorem special_form_of_automorphism (σ : BinaryPolynomial2 ≃ₐ[ℚ] BinaryPolynomial2) (f : BinaryPolynomial2) (h : IsCompositeOrQuadraticNorm (σ f)) : IsCompositeOrQuadraticNorm f := by
+theorem special_form_of_automorphism (σ : BinaryPolynomial2 ≃ₐ[ℚ] BinaryPolynomial2) (f : BinaryPolynomial2)
+    (h : IsCompositeOrQuadraticNorm (σ f)) : IsCompositeOrQuadraticNorm f := by
   have hf : f = σ.symm (σ f) := (σ.symm_apply_apply f).symm
   rcases h with ⟨P, Q, hP, h⟩ | ⟨u, v, Δ, c, e, hΔ, h⟩
   · refine Or.inl ⟨P, σ.symm Q, hP, ?_⟩
@@ -130,7 +137,8 @@ theorem special_form_of_automorphism (σ : BinaryPolynomial2 ≃ₐ[ℚ] BinaryP
     rw [h]
     simp [automorphism_map_const]
 
-theorem separated_quadratic_of_automorphism (σ : BinaryPolynomial2 ≃ₐ[ℚ] BinaryPolynomial2) (h0 : automorphismPointMap σ 0 = 0) (f : BinaryPolynomial2) (h : HasQuadraticNormalForm (σ f)) :
+theorem separated_quadratic_of_automorphism (σ : BinaryPolynomial2 ≃ₐ[ℚ] BinaryPolynomial2) (h0 :
+    automorphismPointMap σ 0 = 0) (f : BinaryPolynomial2) (h : HasQuadraticNormalForm (σ f)) :
     HasQuadraticNormalForm f := by
   obtain ⟨τ, c, b, g, hτ, h⟩ := h
   refine ⟨σ.trans τ, c, b, g, ?_, ?_⟩
@@ -138,7 +146,8 @@ theorem separated_quadratic_of_automorphism (σ : BinaryPolynomial2 ≃ₐ[ℚ] 
   · rw [AlgEquiv.trans_apply]
     exact h
 
-theorem linear_ray_family_of_automorphism_preimage (σ : BinaryPolynomial2 ≃ₐ[ℚ] BinaryPolynomial2) (h0 : automorphismPointMap σ 0 = 0) (f : BinaryPolynomial2) (S : Set (ℚ × ℚ))
+theorem linear_ray_family_of_automorphism_preimage (σ : BinaryPolynomial2 ≃ₐ[ℚ] BinaryPolynomial2) (h0 :
+    automorphismPointMap σ 0 = 0) (f : BinaryPolynomial2) (S : Set (ℚ × ℚ))
     (h : HasLinearRayFamily (σ f) (automorphismPointMap σ ⁻¹' S)) : HasLinearRayFamily f S := by
   obtain ⟨τ, c₀, hτ, hdeg, hS⟩ := h
   refine ⟨σ.trans τ, c₀, ?_, ?_, fun c hc => ?_⟩
@@ -150,7 +159,8 @@ theorem linear_ray_family_of_automorphism_preimage (σ : BinaryPolynomial2 ≃�
       rw [point_map_trans]
       exact ht t hTMul⟩
 
-theorem left_tail_of_automorphism (σ : BinaryPolynomial2 ≃ₐ[ℚ] BinaryPolynomial2) (h0 : automorphismPointMap σ 0 = 0) (f : BinaryPolynomial2) (S : Set (ℚ × ℚ))
+theorem left_tail_of_automorphism (σ : BinaryPolynomial2 ≃ₐ[ℚ] BinaryPolynomial2) (h0 : automorphismPointMap σ 0 =
+    0) (f : BinaryPolynomial2) (S : Set (ℚ × ℚ))
     (h : SectorExceptionalCase (σ f) (automorphismPointMap σ ⁻¹' S)) : SectorExceptionalCase f S := by
   rcases h with h | h | ⟨hq, hb⟩
   · exact Or.inl (linear_ray_family_of_automorphism_preimage σ h0 f S h)
@@ -193,7 +203,9 @@ theorem coordinate_change_transport2 : CoordinateChangeTransport := by
   exact ⟨AutomorphismTransport.ev_automorphism_eq_ev_point_map σ f,
     Function.bijective_iff_has_inverse.mpr
       ⟨automorphismPointMap σ.symm, AutomorphismTransport.point_map_symm_apply σ, AutomorphismTransport.point_map_apply_symm σ⟩,
-    AutomorphismTransport.exists_sublattice_mapping_into_sublattice σ h0, AutomorphismTransport.special_form_of_automorphism σ f, AutomorphismTransport.separated_quadratic_of_automorphism σ h0 f,
+    AutomorphismTransport.exists_sublattice_mapping_into_sublattice σ h0,
+        AutomorphismTransport.special_form_of_automorphism σ f,
+        AutomorphismTransport.separated_quadratic_of_automorphism σ h0 f,
     AutomorphismTransport.left_tail_of_automorphism σ h0 f S, AutomorphismTransport.power_saving_image σ f S⟩
 
 end ArithmeticCore.Deduction2.BinaryValues2

@@ -212,6 +212,7 @@ theorem finite_torsion2 : FiniteTorsion := by
     obtain ⟨o, x, hx, hpx⟩ := RationalPoint2.exists_normalized_rep S.homogeneous p
     exact Set.mem_biUnion hx.1 ⟨hp, x, hpx, hx.2.1, fun q hq => by rw [Ideal.mem_bot.1 hq, map_zero]⟩
   refine Set.Finite.subset (Set.Finite.biUnion (Set.toFinite _) fun o ho => ?_) hcov
-  exact FiniteTorsion.finite_chart_set_of_prime_cases S T o (fun I _ hEvalZero => FiniteTorsion.finite_torsion_chart_of_prime S hm ho I hEvalZero) ⊥
+  exact FiniteTorsion.finite_chart_set_of_prime_cases S T o (fun I _ hEvalZero =>
+      FiniteTorsion.finite_torsion_chart_of_prime S hm ho I hEvalZero) ⊥
 
 end ArithmeticResults.LogCotangent2

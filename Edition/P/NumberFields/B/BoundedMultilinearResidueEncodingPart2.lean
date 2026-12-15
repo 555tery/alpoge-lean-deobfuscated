@@ -192,9 +192,9 @@ theorem bounded_residue_encoding_by_digits : boundedResidueLiftStatement := by
   have hReduce : ∀ b j, ∃ z : 𝓞 F, a ∣ s' b j - z ∧
       house (z : F) ≤ idealApproximationConstant F * house (a : F) :=
     fun b j => exists_curve_representation a (s' b j) ha
-  choose s hFactor14 hComponentBound2 using hReduce
+  choose s hSSpec12 hSBound9 using hReduce
   have hμ : 0 ≤ idealApproximationConstant F := by unfold idealApproximationConstant; positivity
-  refine ⟨flattenTriple s, fun i => (hComponentBound2 _ _).trans (mul_le_mul_of_nonneg_left hA hμ), ?_⟩
+  refine ⟨flattenTriple s, fun i => (hSBound9 _ _).trans (mul_le_mul_of_nonneg_left hA hμ), ?_⟩
   intro x
   obtain ⟨P, hP⟩ := hgen x
   let paddedCoeffs : Finset (Fin (dual_core_variant F)) → ℕ → ℤ := fun g k => if k < (finrank ℚ F) then P g k else 0
@@ -228,7 +228,7 @@ theorem bounded_residue_encoding_by_digits : boundedResidueLiftStatement := by
       rw [h4]; exact Dvd.dvd.mul_right haM _
     have hs' : ∀ b j, Ideal.Quotient.mk (Ideal.span {a}) (s b j) =
         Ideal.Quotient.mk (Ideal.span {a}) (s' b j) :=
-      fun b j => ((hq _ _).mp (hFactor14 b j)).symm
+      fun b j => ((hq _ _).mp (hSSpec12 b j)).symm
     have h2 : ∀ f : Fin 3 → Finset (Fin (dual_core_variant F)), ∏ b, ∏ j ∈ f b, s' b j =
         (∏ j ∈ f 0, u j) * (∏ j ∈ f 1, θ ^ 2 ^ (j : ℕ)) *
           ∏ j ∈ f 2, (H : 𝓞 F) ^ 2 ^ (j : ℕ) := by

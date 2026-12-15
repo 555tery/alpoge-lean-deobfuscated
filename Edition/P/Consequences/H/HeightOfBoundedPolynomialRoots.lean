@@ -65,10 +65,10 @@ theorem log_height_le_of_bounded_root {F : Type} [Field F] [NumberField F] {g : 
     rw [← h1, Fin.sum_univ_eq_sum_range (fun i => ((p.coeff i : ℤ) : F) * θ ^ i) (L + 1)]
     simp [zsmul_eq_mul]
     rfl
-  have hRoot5 := ArithmeticCore.V.PairHeightApplications.log_height_root_le_of_sum_eq_zero a ha θ hy
+  have hRoot5 := ArithmeticCore.V.Northcott3.log_height_root_le_of_sum_eq_zero a ha θ hy
   have hc : (1 : ℝ) ≤ 2 ^ g := one_le_pow₀ one_le_two
   have hu : (fun _ : Unit => (1 : F)) ≠ 0 := fun h => one_ne_zero (congrFun h ())
-  have hloc := ArithmeticCore.V.PairHeightApplications.logHeight_le_of_local_bounds3 (J := Empty) (κ := Empty) a
+  have hloc := ArithmeticCore.V.Northcott3.logHeight_le_of_local_bounds3 (J := Empty) (κ := Empty) a
     (fun _ : Unit => (1 : F)) hu (fun j => j.elim) (fun j => j.elim) (fun j => j.elim) hc
     (fun v _ => by
       simp only [Finset.univ_eq_empty, Finset.prod_empty, mul_one, map_one, ciSup_const]

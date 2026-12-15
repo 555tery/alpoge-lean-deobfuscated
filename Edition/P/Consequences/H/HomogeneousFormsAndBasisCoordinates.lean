@@ -134,7 +134,8 @@ theorem exists_eval_basis_ne_zero [Fintype A] [DecidableEq A] {N : ℕ} {ℋ : F
   simp only [← map_mul, ← map_sum, hℓ, Module.Basis.repr_self, Finsupp.single_eq_same, map_one] at h1
   exact one_ne_zero h1
 
-theorem exists_filtered_elimination_on_basis_span [Fintype A] [DecidableEq A] [CharZero L] (hE : FilteredSubspaceElimination) (n : ℕ) (hn : 0 < n)
+theorem exists_filtered_elimination_on_basis_span [Fintype A] [DecidableEq A] [CharZero L] (hE :
+    FilteredSubspaceElimination) (n : ℕ) (hn : 0 < n)
     (ℋ : Finset (MvPolynomial A L)) (v : Module.Basis A L (A → L)) (h₀ : InvariantHomogeneousSystem ⊥ n ℋ) (s : Finset A) :
     ∃ (N : ℕ) (hLevel13 : Finset (MvPolynomial A L)) (e : A → ℕ), 0 < N ∧
       InvariantHomogeneousSystem (Submodule.span L (v '' ↑s)) N hLevel13 ∧ (∀ b, e b + N ≤ 2 ^ s.card * N) ∧

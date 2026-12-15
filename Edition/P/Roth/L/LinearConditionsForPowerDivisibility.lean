@@ -131,12 +131,14 @@ theorem exists_linear_divisibility_test : LinearDivisibilityCriterion := by
   let I : Submodule (ResidueFieldClosure p) (BivariatePolynomial p) := (Ideal.span {h ^ m}).restrictScalars (ResidueFieldClosure p)
   let Cell2 : Submodule (ResidueFieldClosure p) V := I.comap V.subtype
   haveI : FiniteDimensional (ResidueFieldClosure p) V := finite_dimensional_weighted_submodule (ResidueFieldClosure p) ha hb w
-  have hV : Module.finrank (ResidueFieldClosure p) V = (weightedExponents a b w).card := finrank_weighted_submodule (ResidueFieldClosure p) ha hb w
+  have hV : Module.finrank (ResidueFieldClosure p) V = (weightedExponents a b w).card :=
+      finrank_weighted_submodule (ResidueFieldClosure p) ha hb w
   have hsum := Submodule.finrank_quotient_add_finrank Cell2
   have hq : Module.finrank (ResidueFieldClosure p) (V ⧸ Cell2) ≤ n := by
     by_cases hw : n * b * a ≤ w
     · let V' := weightedHomogeneousSubmodule (ResidueFieldClosure p) (ArithmeticCore.Roth2.wt a b) (w - n * b * a)
-      haveI : FiniteDimensional (ResidueFieldClosure p) V' := finite_dimensional_weighted_submodule (ResidueFieldClosure p) ha hb (w - n * b * a)
+      haveI : FiniteDimensional (ResidueFieldClosure p) V' := finite_dimensional_weighted_submodule
+          (ResidueFieldClosure p) ha hb (w - n * b * a)
       have hChartMem : ∀ g : V', h ^ m * (g : BivariatePolynomial p) ∈ V := fun g => by
         rw [mem_weightedHomogeneousSubmodule]
         have := (hh.pow m).mul ((mem_weightedHomogeneousSubmodule _ _ _ _).1 g.2)
@@ -152,22 +154,26 @@ theorem exists_linear_divisibility_test : LinearDivisibilityCriterion := by
             exact dvd_mul_right _ _)
       have hφ : Function.Injective φ := by
         intro g g' hgg
-        have e : h ^ m * (g : BivariatePolynomial p) = h ^ m * (g' : BivariatePolynomial p) := congrArg (fun x : Cell2 => ((x : V) : BivariatePolynomial p)) hgg
+        have e : h ^ m * (g : BivariatePolynomial p) = h ^ m * (g' : BivariatePolynomial p) := congrArg (fun x : Cell2 =>
+            ((x : V) : BivariatePolynomial p)) hgg
         exact Subtype.ext (mul_left_cancel₀ (pow_ne_zero m hhNonneg2) e)
       have h1 := LinearMap.finrank_le_finrank_of_injective hφ
-      have h2 : Module.finrank (ResidueFieldClosure p) V' = (weightedExponents a b (w - n * b * a)).card := finrank_weighted_submodule (ResidueFieldClosure p) ha hb (w - n * b * a)
+      have h2 : Module.finrank (ResidueFieldClosure p) V' = (weightedExponents a b (w - n * b * a)).card :=
+          finrank_weighted_submodule (ResidueFieldClosure p) ha hb (w - n * b * a)
       have h3 := weighted_card_le_shifted_card_add ha hb hab hw
       omega
     · have h3 := weighted_card_le_of_weight_lt (w := w) (n := n) ha hb hab (by omega)
       omega
   obtain ⟨j, hj⟩ : ∃ j : (V ⧸ Cell2) →ₗ[ResidueFieldClosure p] (Fin n → ResidueFieldClosure p), Function.Injective j := by
     let e := (Module.finBasis (ResidueFieldClosure p) (V ⧸ Cell2)).equivFun
-    let ext : (Fin (Module.finrank (ResidueFieldClosure p) (V ⧸ Cell2)) → ResidueFieldClosure p) →ₗ[ResidueFieldClosure p] (Fin n → ResidueFieldClosure p) :=
+    let ext : (Fin (Module.finrank (ResidueFieldClosure p) (V ⧸ Cell2)) → ResidueFieldClosure p) →ₗ[ResidueFieldClosure p]
+        (Fin n → ResidueFieldClosure p) :=
       LinearMap.pi fun i => if hi : (i : ℕ) < Module.finrank (ResidueFieldClosure p) (V ⧸ Cell2) then LinearMap.proj ⟨i, hi⟩ else 0
     refine ⟨ext ∘ₗ e.toLinearMap, fun x y hxy => e.injective (funext fun i => ?_)⟩
     have := congrFun hxy ⟨i, lt_of_lt_of_le i.2 hq⟩
     simpa [ext] using this
-  let P : BivariatePolynomial p →ₗ[ResidueFieldClosure p] V := LinearMap.codRestrict V (weightedHomogeneousComponent (ArithmeticCore.Roth2.wt a b) w)
+  let P : BivariatePolynomial p →ₗ[ResidueFieldClosure p] V := LinearMap.codRestrict V (weightedHomogeneousComponent
+      (ArithmeticCore.Roth2.wt a b) w)
     (fun f => (mem_weightedHomogeneousSubmodule _ _ _ _).2 (weightedHomogeneousComponent_isWeightedHomogeneous _ _))
   refine ⟨j ∘ₗ Cell2.mkQ ∘ₗ P, fun f hf hL => ?_⟩
   have h0 : j (Cell2.mkQ (P f)) = j 0 := by

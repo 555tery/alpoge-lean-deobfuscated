@@ -9,7 +9,7 @@ import Mathlib.AlgebraicGeometry.Geometrically.Connected
 import Mathlib.FieldTheory.IsAlgClosed.Classification
 import P.Periods.I.InfinitesimalProductsAndInertia
 
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open TensorProduct IsLocalRing Algebra.TensorProduct
 
@@ -140,25 +140,25 @@ theorem exists_common_local_extension {K F L Ω : Type} [Field K] [Field F] [Fie
       exact (inv_mul_eq_one₀ z₀).1 (congrArg Subtype.val hWitness) ▸ v.2
   · simpa [val] using mem' (1 ⊗ₜ ⟨s, h⟩)
 
-end PeriodLatticeRealization
+end Reduction24
 
 section
 
 open ArithBounds.IsArithmeticSubgroup
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open NumberField CategoryTheory AlgebraicGeometry
 
 def HasGoodReduction2 {K : AlgebraicIntermediateField2} [NumberField K] (A : AbelianVariety5 K) (w : Place4 K) :
     Prop :=
-  ∃ G : Grp (Over (Spec (.of (localRing2 w)))), IsProper G.X.hom ∧ Smooth G.X.hom ∧
+  ∃ G : Grp (Over (Spec (.of (valuationSubringAt w)))), IsProper G.X.hom ∧ Smooth G.X.hom ∧
     GeometricallyConnected G.X.hom ∧
-    Nonempty (Grp.mk A.X ≅ (Over.pullback (specMap4 (localRing2 w).subtype)).mapGrp.obj G)
+    Nonempty (Grp.mk A.X ≅ (Over.pullback (specMap4 (valuationSubringAt w).subtype)).mapGrp.obj G)
 
-def GoodReductionIffSmoothModel : Prop :=
+def GoodReductionCriterion3 : Prop :=
   ∀ (K : AlgebraicIntermediateField2) [NumberField K] (A : AbelianVariety5 K) (w : Place4 K),
   InertiaFixesTorsion2 A w ↔ HasGoodReduction2 A w
 
-end PeriodLatticeRealization
+end Reduction24
 
 end

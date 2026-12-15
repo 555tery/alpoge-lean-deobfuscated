@@ -38,7 +38,8 @@ theorem choose_model : ShiftLevelExistence := by
     (Locality.same_law_pair_of_indep i₀ hEAux (Locality.same_law_of_nondegenerate h₀ hE) fun _ => rfl)
   have hRenameEZero : rename2 g E₀ = E := congrArg (Prod.fst ∘ ·) hg
   have hRenameZ : rename2 g Z = Z := congrArg (Prod.snd ∘ ·) hg
-  rw [← hRenameEZero, orbit_extension_apply_smul hLiftSpec, smul_projected_shift2 l hs.loc hs.fix (i₀.1.of_determined fun ω ω' h => by simp only [lift2, h]) hRenameZ]
+  rw [← hRenameEZero, orbit_extension_apply_smul hLiftSpec, smul_projected_shift2 l hs.loc hs.fix
+      (i₀.1.of_determined fun ω ω' h => by simp only [lift2, h]) hRenameZ]
   rfl
 
 end ArithmeticCore.E.PreliminaryApproximation

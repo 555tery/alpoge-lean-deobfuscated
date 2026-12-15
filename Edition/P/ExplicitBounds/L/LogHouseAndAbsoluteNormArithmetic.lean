@@ -17,15 +17,18 @@ open _root_.NumberField Module
 
 variable {F : Type} [Field F] [NumberField F]
 
-theorem logHouse_mul_le (x y : 𝓞 F) : ArithmeticCore.HeightElimination.logHouse (x * y) ≤ ArithmeticCore.HeightElimination.logHouse x + ArithmeticCore.HeightElimination.logHouse y := by
-  rw [ArithmeticCore.HeightElimination.logHouse, ArithmeticCore.HeightElimination.logHouse, ArithmeticCore.HeightElimination.logHouse, ← Real.log_mul (by positivity) (by positivity)]
+theorem logHouse_mul_le (x y : 𝓞 F) : ArithmeticCore.HeightElimination.logHouse (x * y) ≤
+    ArithmeticCore.HeightElimination.logHouse x + ArithmeticCore.HeightElimination.logHouse y := by
+  rw [ArithmeticCore.HeightElimination.logHouse, ArithmeticCore.HeightElimination.logHouse,
+      ArithmeticCore.HeightElimination.logHouse, ← Real.log_mul (by positivity) (by positivity)]
   refine Real.log_le_log (by positivity) (max_le ?_ ?_)
   · exact one_le_mul_of_one_le_of_one_le (le_max_left _ _) (le_max_left _ _)
   · push_cast
     exact (house_mul_le _ _).trans
       (mul_le_mul (le_max_right _ _) (le_max_right _ _) (house_nonneg _) (by positivity))
 
-theorem logHouse_add_le (x y : 𝓞 F) : ArithmeticCore.HeightElimination.logHouse (x + y) ≤ max (ArithmeticCore.HeightElimination.logHouse x) (ArithmeticCore.HeightElimination.logHouse y) + 1 := by
+theorem logHouse_add_le (x y : 𝓞 F) : ArithmeticCore.HeightElimination.logHouse (x + y) ≤
+    max (ArithmeticCore.HeightElimination.logHouse x) (ArithmeticCore.HeightElimination.logHouse y) + 1 := by
   wlog hxy : house (x : F) ≤ house (y : F) generalizing x y
   · rw [add_comm, max_comm]
     exact this y x (not_le.1 hxy).le
@@ -38,13 +41,15 @@ theorem logHouse_add_le (x y : 𝓞 F) : ArithmeticCore.HeightElimination.logHou
         Real.log_le_log (by positivity) h
     _ = Real.log 2 + ArithmeticCore.HeightElimination.logHouse y := Real.log_mul two_ne_zero (by positivity)
     _ ≤ max (ArithmeticCore.HeightElimination.logHouse x) (ArithmeticCore.HeightElimination.logHouse y) + 1 :=
-        by linarith [le_max_right (ArithmeticCore.HeightElimination.logHouse x) (ArithmeticCore.HeightElimination.logHouse y), Real.log_two_lt_d9]
+        by linarith [le_max_right (ArithmeticCore.HeightElimination.logHouse x) (ArithmeticCore.HeightElimination.logHouse y),
+            Real.log_two_lt_d9]
 
 theorem logHouse_neg (x : 𝓞 F) : ArithmeticCore.HeightElimination.logHouse (-x) = ArithmeticCore.HeightElimination.logHouse x := by
   simp [ArithmeticCore.HeightElimination.logHouse, house]
 
 theorem logHouse_le_of_mul (x y : 𝓞 F) (hy : y ≠ 0) :
-    ArithmeticCore.HeightElimination.logHouse x ≤ ArithmeticCore.HeightElimination.logHouse (x * y) + ((finrank ℚ F : ℝ) - 1) * ArithmeticCore.HeightElimination.logHouse y := by
+    ArithmeticCore.HeightElimination.logHouse x ≤ ArithmeticCore.HeightElimination.logHouse (x * y) + ((finrank ℚ F :
+        ℝ) - 1) * ArithmeticCore.HeightElimination.logHouse y := by
   set M := max 1 (house ((x * y : 𝓞 F) : F)) * max 1 (house (y : F)) ^ (finrank ℚ F - 1)
   have hN : 1 ≤ ‖Algebra.norm ℚ (y : F)‖ := by
     rw [← Algebra.coe_norm_int]
@@ -59,7 +64,8 @@ theorem logHouse_le_of_mul (x y : 𝓞 F) (hy : y ≠ 0) :
       _ ≤ M := mul_le_mul ((norm_embedding_le_house _ σ).trans (le_max_right _ _))
           (pow_le_pow_left₀ (house_nonneg _) (le_max_right _ _) _) (pow_nonneg (house_nonneg _) _)
           (by positivity)
-  rw [ArithmeticCore.HeightElimination.logHouse, ArithmeticCore.HeightElimination.logHouse, ArithmeticCore.HeightElimination.logHouse, ← Nat.cast_pred finrank_pos, ← Real.log_pow,
+  rw [ArithmeticCore.HeightElimination.logHouse, ArithmeticCore.HeightElimination.logHouse,
+      ArithmeticCore.HeightElimination.logHouse, ← Nat.cast_pred finrank_pos, ← Real.log_pow,
     ← Real.log_mul (by positivity) (by positivity)]
   exact Real.log_le_log (by positivity)
     (max_le (one_le_mul_of_one_le_of_one_le (le_max_left _ _) (one_le_pow₀ (le_max_left _ _))) hM)
@@ -68,7 +74,8 @@ theorem logHouse_one : ArithmeticCore.HeightElimination.logHouse (1 : 𝓞 F) = 
   have h : house (1 : F) = 1 := by simpa using house_intCast (K := F) 1
   simp [ArithmeticCore.HeightElimination.logHouse, h]
 
-theorem logHouse_pow_le (x : 𝓞 F) (k : ℕ) : ArithmeticCore.HeightElimination.logHouse (x ^ k) ≤ k * ArithmeticCore.HeightElimination.logHouse x := by
+theorem logHouse_pow_le (x : 𝓞 F) (k : ℕ) : ArithmeticCore.HeightElimination.logHouse (x ^ k) ≤ k *
+    ArithmeticCore.HeightElimination.logHouse x := by
   rw [ArithmeticCore.HeightElimination.logHouse, ArithmeticCore.HeightElimination.logHouse, ← Real.log_pow]
   refine Real.log_le_log (by positivity) (max_le (one_le_pow₀ (le_max_left _ _)) ?_)
   push_cast
@@ -76,7 +83,8 @@ theorem logHouse_pow_le (x : 𝓞 F) (k : ℕ) : ArithmeticCore.HeightEliminatio
   exact pow_le_pow_left₀ (house_nonneg _) (le_max_right _ _) _
 
 theorem logHouse_prod_pow_le {ι : Type} (s : Finset ι) (u : ι → 𝓞 F) (k : ι → ℕ) :
-    ArithmeticCore.HeightElimination.logHouse (∏ j ∈ s, u j ^ k j) ≤ ∑ j ∈ s, (k j : ℝ) * ArithmeticCore.HeightElimination.logHouse (u j) := by
+    ArithmeticCore.HeightElimination.logHouse (∏ j ∈ s, u j ^ k j) ≤ ∑ j ∈ s,
+        (k j : ℝ) * ArithmeticCore.HeightElimination.logHouse (u j) := by
   classical
   induction s using Finset.induction_on with
   | empty => rw [Finset.prod_empty, Finset.sum_empty, logHouse_one]

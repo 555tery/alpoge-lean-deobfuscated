@@ -11,7 +11,8 @@ open E
 
 def projectiveExponent (n : ℕ) : ℕ := 12000 * n * (E.PrimeLifting.levelParameter2 n * 530) ^ 2
 def latticeRealizationSize (n m : ℕ) : ℕ := (200 * m ^ 3) ^ projectiveExponent n
-def comparisonCoefficient (n a k : ℕ) : ℕ := latticeRealizationSize n (2 * k * UniformDimensionBounds.importedComparisonConstant (a ^ 2) a (20 * k ^ 4))
+def comparisonCoefficient (n a k : ℕ) : ℕ := latticeRealizationSize n (2 * k *
+    UniformDimensionBounds.importedComparisonConstant (a ^ 2) a (20 * k ^ 4))
 def amplifiedCoefficient (n : ℕ) (F : ℕ → ℕ → ℕ) (a k : ℕ) : ℕ :=
   (F (5 * a ^ 2) (AbcCriteria.amplificationFactor a a n k) + 1) * AbcCriteria.amplificationFactor a a n k
 theorem projective_level_exponent_injective : Function.Injective projectiveExponent :=
@@ -31,7 +32,8 @@ open NumberField Module
 def importedProjectiveLevelBound (E C : ℕ) (F : Type) [Field F] [NumberField F] : ℝ :=
   max (C * (1 + Real.log (finrank ℚ F)) ^ E) (taylorJetHeightBound (Function.invFun projectiveExponent E) F)
 
-theorem imported_projective_level_bound_le_iff {n C : ℕ} {F : Type} [Field F] [NumberField F] {J : ℝ} : importedProjectiveLevelBound (projectiveExponent n) C F ≤ J ↔
+theorem imported_projective_level_bound_le_iff {n C : ℕ} {F : Type} [Field F] [NumberField F] {J : ℝ} :
+    importedProjectiveLevelBound (projectiveExponent n) C F ≤ J ↔
     C * (1 + Real.log (finrank ℚ F)) ^ projectiveExponent n ≤ J ∧ taylorJetHeightBound n F ≤ J := by
   rw [importedProjectiveLevelBound, Function.leftInverse_invFun projective_level_exponent_injective n, max_le_iff]
 

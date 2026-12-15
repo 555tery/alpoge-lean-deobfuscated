@@ -71,21 +71,26 @@ theorem of_abs_le3 {f g : α → ℝ} (h : ShiftChainCondition g) (le : ∀ a, |
 @[fun_prop] theorem const (b : β) : ShiftChainCondition fun _ : α => b :=
   ⟨fun _ => sz b, Computable.const _, monotone_const, fun _ => le_rfl⟩
 
-@[fun_prop] theorem comp {f : β → γ} {g : α → β} (hf : ShiftChainCondition f) (hg : ShiftChainCondition g) : ShiftChainCondition fun a => f (g a) :=
+@[fun_prop] theorem comp {f : β → γ} {g : α → β} (hf : ShiftChainCondition f) (hg : ShiftChainCondition g) :
+    ShiftChainCondition fun a => f (g a) :=
   let ⟨B, c, m, b⟩ := hf; let ⟨B', c', m', b'⟩ := hg
   ⟨fun n => B (B' n), c.comp c', m.comp m', fun a => (b _).trans (m (b' a))⟩
 
 @[fun_prop] theorem size {f : α → β} (h : ShiftChainCondition f) : ShiftChainCondition fun a => sz (f a) := h
 
-@[fun_prop] theorem fst2 {f : α → β × γ} (h : ShiftChainCondition f) : ShiftChainCondition fun a => (f a).1 := h.of_sz_le fun _ => Nat.le_add_right _ _
+@[fun_prop] theorem fst2 {f : α → β × γ} (h : ShiftChainCondition f) : ShiftChainCondition fun a => (f a).1 :=
+    h.of_sz_le fun _ => Nat.le_add_right _ _
 
-@[fun_prop] theorem snd {f : α → β × γ} (h : ShiftChainCondition f) : ShiftChainCondition fun a => (f a).2 := h.of_sz_le fun _ => Nat.le_add_left _ _
+@[fun_prop] theorem snd {f : α → β × γ} (h : ShiftChainCondition f) : ShiftChainCondition fun a => (f a).2 :=
+    h.of_sz_le fun _ => Nat.le_add_left _ _
 
-@[fun_prop] theorem add {f g : α → ℕ} (hf : ShiftChainCondition f) (hg : ShiftChainCondition g) : ShiftChainCondition fun a => f a + g a :=
+@[fun_prop] theorem add {f g : α → ℕ} (hf : ShiftChainCondition f) (hg : ShiftChainCondition g) :
+    ShiftChainCondition fun a => f a + g a :=
   let ⟨B, c, m, b⟩ := hf; let ⟨B', c', m', b'⟩ := hg
   ⟨fun n => B n + B' n, Primrec.nat_add.to_comp.comp c c', m.add m', fun a => Nat.add_le_add (b a) (b' a)⟩
 
-@[fun_prop] theorem pair2 {f : α → β} {g : α → γ} (hf : ShiftChainCondition f) (hg : ShiftChainCondition g) : ShiftChainCondition fun a => (f a, g a) :=
+@[fun_prop] theorem pair2 {f : α → β} {g : α → γ} (hf : ShiftChainCondition f) (hg : ShiftChainCondition g) :
+    ShiftChainCondition fun a => (f a, g a) :=
   hf.size.add hg.size
 
 @[fun_prop] theorem sigma2 {J : β → Type} {f : α → Σ b, J b} (h : ShiftChainCondition f) : ShiftChainCondition fun a => (f a).1 := h
@@ -95,22 +100,27 @@ theorem sigma_mk {J : β → Type} {f : α → β} (h : ShiftChainCondition f) (
 
 @[fun_prop] theorem val {p : β → Prop} {f : α → Subtype p} (h : ShiftChainCondition f) : ShiftChainCondition fun a => (f a).1 := h
 
-@[fun_prop] theorem mul {f g : α → ℕ} (hf : ShiftChainCondition f) (hg : ShiftChainCondition g) : ShiftChainCondition fun a => f a * g a :=
+@[fun_prop] theorem mul {f g : α → ℕ} (hf : ShiftChainCondition f) (hg : ShiftChainCondition g) :
+    ShiftChainCondition fun a => f a * g a :=
   let ⟨B, c, m, b⟩ := hf; let ⟨B', c', m', b'⟩ := hg
   ⟨fun n => B n * B' n, Primrec.nat_mul.to_comp.comp c c', m.mul' m', fun a => Nat.mul_le_mul (b a) (b' a)⟩
 
-@[fun_prop] theorem pow {f g : α → ℕ} (hf : ShiftChainCondition f) (hg : ShiftChainCondition g) : ShiftChainCondition fun a => f a ^ g a :=
+@[fun_prop] theorem pow {f g : α → ℕ} (hf : ShiftChainCondition f) (hg : ShiftChainCondition g) :
+    ShiftChainCondition fun a => f a ^ g a :=
   let ⟨B, c, m, b⟩ := hf; let ⟨B', c', m', b'⟩ := hg
   have le {x y x' y' : ℕ} (h : x ≤ x' + 1) (h' : y ≤ y') : x ^ y ≤ (x' + 1) ^ y' :=
     (Nat.pow_le_pow_left h _).trans (Nat.pow_le_pow_right (Nat.succ_pos _) h')
   ⟨fun n => (B n + 1) ^ B' n, (Primrec₂.unpaired'.1 Nat.Primrec.pow).to_comp.comp (Computable.succ.comp c) c',
     fun _ _ h => le (Nat.succ_le_succ (m h)) (m' h), fun a => le ((b a).trans (Nat.le_succ _)) (b' a)⟩
 
-@[fun_prop] theorem sub2 {f g : α → ℕ} (hf : ShiftChainCondition f) : ShiftChainCondition fun a => f a - g a := hf.of_le2 fun _ => Nat.sub_le _ _
+@[fun_prop] theorem sub2 {f g : α → ℕ} (hf : ShiftChainCondition f) : ShiftChainCondition fun a => f a - g a :=
+    hf.of_le2 fun _ => Nat.sub_le _ _
 
-@[fun_prop] theorem isBetweenAt_of_affine {f g : α → ℕ} (hf : ShiftChainCondition f) : ShiftChainCondition fun a => f a / g a := hf.of_le2 fun _ => Nat.div_le_self _ _
+@[fun_prop] theorem isBetweenAt_of_affine {f g : α → ℕ} (hf : ShiftChainCondition f) : ShiftChainCondition fun a =>
+    f a / g a := hf.of_le2 fun _ => Nat.div_le_self _ _
 
-@[fun_prop] theorem max {f g : α → ℕ} (hf : ShiftChainCondition f) (hg : ShiftChainCondition g) : ShiftChainCondition fun a => max (f a) (g a) :=
+@[fun_prop] theorem max {f g : α → ℕ} (hf : ShiftChainCondition f) (hg : ShiftChainCondition g) :
+    ShiftChainCondition fun a => max (f a) (g a) :=
   (hf.add hg).of_le2 fun _ => by omega
 
 @[fun_prop] theorem factorial2 {f : α → ℕ} (hf : ShiftChainCondition f) : ShiftChainCondition fun a => (f a).factorial :=
@@ -129,26 +139,33 @@ theorem sigma_mk {J : β → Type} {f : α → β} (h : ShiftChainCondition f) (
 @[fun_prop] theorem nat_ceil {f : α → ℝ} (hf : ShiftChainCondition f) : ShiftChainCondition fun a => ⌈f a⌉₊ :=
   hf.of_sz_le fun a => Nat.ceil_mono (le_abs_self (f a))
 
-@[fun_prop] theorem abs2 {f : α → ℝ} (hf : ShiftChainCondition f) : ShiftChainCondition fun a => |f a| := hf.of_sz_le fun _ => by simp [sz_real]
+@[fun_prop] theorem abs2 {f : α → ℝ} (hf : ShiftChainCondition f) : ShiftChainCondition fun a => |f a| :=
+    hf.of_sz_le fun _ => by simp [sz_real]
 
-@[fun_prop] theorem neg2 {f : α → ℝ} (hf : ShiftChainCondition f) : ShiftChainCondition fun a => -f a := hf.of_sz_le fun _ => by simp [sz_real]
+@[fun_prop] theorem neg2 {f : α → ℝ} (hf : ShiftChainCondition f) : ShiftChainCondition fun a => -f a :=
+    hf.of_sz_le fun _ => by simp [sz_real]
 
-@[fun_prop] theorem real_add {f g : α → ℝ} (hf : ShiftChainCondition f) (hg : ShiftChainCondition g) : ShiftChainCondition fun a => f a + g a :=
+@[fun_prop] theorem real_add {f g : α → ℝ} (hf : ShiftChainCondition f) (hg : ShiftChainCondition g) :
+    ShiftChainCondition fun a => f a + g a :=
   (hf.size.add hg.size).of_sz_le fun _ => sz_le_iff_abs_le.2 ((abs_add_le _ _).trans (by
     simpa using add_le_add (abs_le_sz _) (abs_le_sz _)))
 
-@[fun_prop] theorem real_sub {f g : α → ℝ} (hf : ShiftChainCondition f) (hg : ShiftChainCondition g) : ShiftChainCondition fun a => f a - g a := by
+@[fun_prop] theorem real_sub {f g : α → ℝ} (hf : ShiftChainCondition f) (hg : ShiftChainCondition g) :
+    ShiftChainCondition fun a => f a - g a := by
   simpa [sub_eq_add_neg] using hf.real_add hg.neg2
 
-@[fun_prop] theorem real_mul {f g : α → ℝ} (hf : ShiftChainCondition f) (hg : ShiftChainCondition g) : ShiftChainCondition fun a => f a * g a :=
+@[fun_prop] theorem real_mul {f g : α → ℝ} (hf : ShiftChainCondition f) (hg : ShiftChainCondition g) :
+    ShiftChainCondition fun a => f a * g a :=
   (hf.size.mul hg.size).of_sz_le fun _ => sz_le_iff_abs_le.2 (by
     simpa [abs_mul] using mul_le_mul (abs_le_sz _) (abs_le_sz _) (abs_nonneg _) (Nat.cast_nonneg _))
 
-@[fun_prop] theorem real_pow {f : α → ℝ} {g : α → ℕ} (hf : ShiftChainCondition f) (hg : ShiftChainCondition g) : ShiftChainCondition fun a => f a ^ g a :=
+@[fun_prop] theorem real_pow {f : α → ℝ} {g : α → ℕ} (hf : ShiftChainCondition f) (hg : ShiftChainCondition g) :
+    ShiftChainCondition fun a => f a ^ g a :=
   (hf.size.pow hg).of_sz_le fun _ => sz_le_iff_abs_le.2 (by
     simpa [abs_pow] using pow_le_pow_left₀ (abs_nonneg _) (abs_le_sz _) _)
 
-@[fun_prop] theorem real_max {f g : α → ℝ} (hf : ShiftChainCondition f) (hg : ShiftChainCondition g) : ShiftChainCondition fun a => Max.max (f a) (g a) :=
+@[fun_prop] theorem real_max {f g : α → ℝ} (hf : ShiftChainCondition f) (hg : ShiftChainCondition g) :
+    ShiftChainCondition fun a => Max.max (f a) (g a) :=
   (hf.abs2.real_add hg.abs2).of_abs_le3 fun _ => (abs_max_le_max_abs_abs).trans
     (max_le (le_add_of_nonneg_right (abs_nonneg _)) (le_add_of_nonneg_left (abs_nonneg _)))
 
@@ -157,14 +174,16 @@ theorem sigma_mk {J : β → Type} {f : α → β} (h : ShiftChainCondition f) (
     rw [Real.abs_exp, ← Real.exp_nat_mul, mul_one]
     exact Real.exp_le_exp.2 ((le_abs_self _).trans (abs_le_sz _))
 
-@[fun_prop] theorem real_div_const {f : α → ℝ} (hf : ShiftChainCondition f) (c : ℝ) : ShiftChainCondition fun a => f a / c := hf.real_mul (const c⁻¹)
+@[fun_prop] theorem real_div_const {f : α → ℝ} (hf : ShiftChainCondition f) (c : ℝ) : ShiftChainCondition fun a =>
+    f a / c := hf.real_mul (const c⁻¹)
 
 theorem log_natCast {f : α → ℕ} (hf : ShiftChainCondition f) : ShiftChainCondition fun a => Real.log (f a) :=
   hf.nat_cast_real.of_abs_le3 fun a => by
     rw [abs_of_nonneg (Real.log_natCast_nonneg _)]
     exact Real.log_le_self (Nat.cast_nonneg _)
 
-theorem log_of_inv {f : α → ℝ} (hf : ShiftChainCondition f) (hi : ShiftChainCondition fun a => (f a)⁻¹) : ShiftChainCondition fun a => Real.log (f a) :=
+theorem log_of_inv {f : α → ℝ} (hf : ShiftChainCondition f) (hi : ShiftChainCondition fun a =>
+    (f a)⁻¹) : ShiftChainCondition fun a => Real.log (f a) :=
   (hf.abs2.real_add hi.abs2).of_abs_le3 fun a => by
     have h1 := Real.log_le_self (abs_nonneg (f a))
     have h2 := Real.log_le_self (abs_nonneg (f a)⁻¹)
@@ -181,7 +200,8 @@ theorem exists_uniform_sigma_size_bound {J : α → Type} {f : (Σ a, J a) → �
 theorem bound {f : α → ℝ} (h : ShiftChainCondition f) : ∃ B : ℕ → ℕ, ShiftChainCondition B ∧ Monotone B ∧ ∀ a, |f a| ≤ B (sz a) :=
   let ⟨B, c, m, b⟩ := h; ⟨B, of_computable c, m, fun a => sz_le_iff_abs_le.1 (b a)⟩
 
-theorem iterate {G : ℕ → ℕ} (h : ShiftChainCondition G) : ∃ H : ℕ → ℕ, ShiftChainCondition H ∧ Monotone H ∧ ∀ (x : ℕ → ℕ) (n b : ℕ), n ≤ b → x 0 ≤ b →
+theorem iterate {G : ℕ → ℕ} (h : ShiftChainCondition G) : ∃ H : ℕ → ℕ, ShiftChainCondition H ∧ Monotone H ∧
+    ∀ (x : ℕ → ℕ) (n b : ℕ), n ≤ b → x 0 ≤ b →
     (∀ i < n, ∃ c ≤ x i + b, x (i + 1) ≤ G c) → x n ≤ H b := by
   obtain ⟨B, c, m, le⟩ := h
   let F : ℕ → ℕ → ℕ := fun b n => Nat.rec b (fun _ s => s + B (s + b)) n
@@ -209,7 +229,8 @@ theorem fin {n : α → ℕ} (h : ShiftChainCondition n) : IsAdmissible8 fun a =
 
 theorem const (ι : Type) [Finite ι] : IsAdmissible8 fun _ : α => ι := ⟨fun _ => inferInstance, .const _⟩
 
-theorem comp (h : IsAdmissible8 J) {f : β → α} (hf : ShiftChainCondition f) : IsAdmissible8 fun b => J (f b) := ⟨fun _ => h.1 _, h.2.comp hf⟩
+theorem comp (h : IsAdmissible8 J) {f : β → α} (hf : ShiftChainCondition f) : IsAdmissible8 fun b => J (f b) :=
+    ⟨fun _ => h.1 _, h.2.comp hf⟩
 
 theorem of_injective2 (h : IsAdmissible8 J) (e : ∀ a, J' a → J a) (he : ∀ a, Function.Injective (e a)) : IsAdmissible8 J' :=
   have := h.1; ⟨fun a => .of_injective _ (he a), h.2.of_le2 fun a => Nat.card_le_card_of_injective _ (he a)⟩
@@ -232,7 +253,8 @@ theorem arrow2 (h : IsAdmissible8 J) (h' : IsAdmissible8 J') : IsAdmissible8 fun
 theorem finset (h : IsAdmissible8 J) : IsAdmissible8 fun a => Finset (J a) :=
   (h.arrow2 (const Prop)).of_injective2 (fun _ s j => j ∈ s) fun _ _ _ e => Finset.ext fun j => iff_of_eq (congrFun e j)
 
-theorem sigma2 (h : IsAdmissible8 J) {I : ∀ a, J a → Type} (h' : IsAdmissible8 fun p : Σ a, J a => I p.1 p.2) : IsAdmissible8 fun a => Σ j, I a j := by
+theorem sigma2 (h : IsAdmissible8 J) {I : ∀ a, J a → Type} (h' : IsAdmissible8 fun p : Σ a, J a =>
+    I p.1 p.2) : IsAdmissible8 fun a => Σ j, I a j := by
   have := h.1
   have f : ∀ a j, Finite (I a j) := fun a j => h'.1 ⟨a, j⟩
   obtain ⟨c, hScaledBound, hc⟩ := h'.2.exists_uniform_sigma_size_bound
@@ -243,7 +265,8 @@ theorem sigma2 (h : IsAdmissible8 J) {I : ∀ a, J a → Type} (h' : IsAdmissibl
 
 end IsAdmissible8
 
-example (f : ℕ × ℝ → ℝ) (hf : ShiftChainCondition f) : ShiftChainCondition fun p : ℕ × ℕ × ℝ => f (p.1 ^ 2 + p.2.1, p.2.2 * (p.1 + 1)) + 3 * p.1 := by
+example (f : ℕ × ℝ → ℝ) (hf : ShiftChainCondition f) : ShiftChainCondition fun p : ℕ × ℕ × ℝ => f (p.1 ^ 2 + p.2.1,
+    p.2.2 * (p.1 + 1)) + 3 * p.1 := by
   fun_prop
 
 end ArithmeticCore.Vojta

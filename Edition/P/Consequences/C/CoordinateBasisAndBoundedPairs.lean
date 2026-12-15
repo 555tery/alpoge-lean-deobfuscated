@@ -23,7 +23,8 @@ private def selectedCoordinates2 (W : ι → C) (T₀ : Finset ι) (s : Fin T₀
 
 private theorem restrict_eq_selected_coordinates (W : ι → C) (T₀ : Finset ι) (h0 : ∀ t : T₀, W t ≠ 0) (s : Fin T₀.card) :
     pairCoords W (pairCoordIndex T₀ s) = selectedCoordinates2 W T₀ s :=
-  Subtype.ext (by simp [pairCoords, paddedCoordinates, pairCoordIndex, selectedCoordinates2, generatorInField, nonzeroEntry, h0 (T₀.equivFin.symm s)])
+  Subtype.ext (by simp [pairCoords, paddedCoordinates, pairCoordIndex, selectedCoordinates2, generatorInField,
+      nonzeroEntry, h0 (T₀.equivFin.symm s)])
 
 private theorem selected_coordinates_independent (W : ι → C) (T₀ : Finset ι) (hind : AlgebraicIndependent ℚ fun t : T₀ => W t) :
     AlgebraicIndependent ℚ (selectedCoordinates2 W T₀) :=

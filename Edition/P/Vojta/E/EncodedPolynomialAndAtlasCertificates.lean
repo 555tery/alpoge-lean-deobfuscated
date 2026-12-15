@@ -19,7 +19,8 @@ def val {R : Type} [CommRing R] (x : ℕ → R) (p : SearchProcedure2) : R :=
   (p.map fun m => (if m.1 then -1 else 1) * (m.2.map x).prod).sum
 def sub2 (p q : SearchProcedure2) : SearchProcedure2 := p ++ q.map fun m => (!m.1, m.2)
 def mul (p q : SearchProcedure2) : SearchProcedure2 := p.flatMap fun m => q.map fun m' => (xor m.1 m'.1, m.2 ++ m'.2)
-def partialDerivative (l : ℕ) (p : SearchProcedure2) : SearchProcedure2 := p.flatMap fun m => List.replicate (m.2.count l) (m.1, m.2.erase l)
+def partialDerivative (l : ℕ) (p : SearchProcedure2) : SearchProcedure2 := p.flatMap fun m =>
+    List.replicate (m.2.count l) (m.1, m.2.erase l)
 def dotProduct2 (p q : List SearchProcedure2) : SearchProcedure2 := (List.zipWith mul p q).flatten
 def isZero2 (p : SearchProcedure2) : Bool := p.all fun m =>
   p.countP (fun m' => m'.1 && m'.2.isPerm m.2) == p.countP fun m' => !m'.1 && m'.2.isPerm m.2
@@ -35,8 +36,10 @@ namespace ChartCertificate
 variable (C : ChartCertificate)
 def coneGenerators : List ℕ := C.1 ++ C.2.1
 def bounded_coordinate_chart (a N : ℕ) : Bool := C.1.length + a == N && C.2.2.1.length == C.2.1.length &&
-  C.2.2.2.1.length == C.2.1.length && C.2.2.2.2.length == N + 1 && C.coneGenerators.all (fun i => N < i && C.coneGenerators.count i == 1) &&
-  C.2.2.1.all (SearchProcedure2.usesAllowedVariables a C.coneGenerators) && C.2.2.2.1.all (fun c => c.all (SearchProcedure2.usesAllowedVariables a C.coneGenerators)) &&
+  C.2.2.2.1.length == C.2.1.length && C.2.2.2.2.length == N + 1 && C.coneGenerators.all (fun i =>
+      N < i && C.coneGenerators.count i == 1) &&
+  C.2.2.1.all (SearchProcedure2.usesAllowedVariables a C.coneGenerators) && C.2.2.2.1.all (fun c =>
+      c.all (SearchProcedure2.usesAllowedVariables a C.coneGenerators)) &&
   C.2.2.2.2.all fun t => C.coneGenerators.contains t.1 && C.coneGenerators.contains t.2.1 && C.coneGenerators.contains t.2.2
 def constraints : List SearchProcedure2 := C.coneGenerators.map (fun i => [(false, [i, i + 1]), (true, [])]) ++ C.2.2.1 ++
   (C.2.2.1.zipIdx.flatMap fun r => C.2.2.2.1.zipIdx.map fun c =>
@@ -44,16 +47,19 @@ def constraints : List SearchProcedure2 := C.coneGenerators.map (fun i => [(fals
   C.2.2.2.2.zipIdx.map fun t => [(false, [t.1.2.1, t.2]), (true, [t.1.1]), (false, [t.1.2.2])]
 end ChartCertificate
 
-abbrev FactorCertificate : Type := SearchProcedure2 × List (SearchProcedure2 × SearchProcedure2) × List ChartCertificate × List (SearchProcedure2 × SearchProcedure2) × List (SearchProcedure2 × List SearchProcedure2)
+abbrev FactorCertificate : Type := SearchProcedure2 × List (SearchProcedure2 × SearchProcedure2) × List
+    ChartCertificate × List (SearchProcedure2 × SearchProcedure2) × List (SearchProcedure2 × List SearchProcedure2)
 
 namespace FactorCertificate
 variable (P : FactorCertificate)
 def equations (N : ℕ) : List SearchProcedure2 := P.1 :: P.2.1.zipIdx.map fun d => (d.1.1.mul [(false, [N + 1 + d.2])]).sub2 d.1.2
 def inverseVariableSelections : List (List ℕ) := (P.2.2.1.map fun C => C.coneGenerators.map (· + 1)).sections
 def constraints : List SearchProcedure2 := P.2.2.1.flatMap ChartCertificate.constraints ++ P.2.2.2.1.map fun c => c.1.sub2 c.2
-def check (a N : ℕ) : Bool := P.1.usesAllowedVariables (N + 1) [] && P.2.1.all (fun d => d.1.isNonzeroBelow N && d.2.usesAllowedVariables (N + 1) []) &&
+def check (a N : ℕ) : Bool := P.1.usesAllowedVariables (N + 1) [] && P.2.1.all (fun d =>
+    d.1.isNonzeroBelow N && d.2.usesAllowedVariables (N + 1) []) &&
   P.2.2.1.all (·.bounded_coordinate_chart a N) && P.2.2.2.1.length == P.inverseVariableSelections.length &&
-  (P.2.2.2.1.zip P.inverseVariableSelections).all (fun c => c.1.1.isNonzeroBelow a && c.1.2.usesAllowedVariables a c.2 && c.1.2.all fun m => m.2.any (a ≤ ·)) &&
+  (P.2.2.2.1.zip P.inverseVariableSelections).all (fun c =>
+      c.1.1.isNonzeroBelow a && c.1.2.usesAllowedVariables a c.2 && c.1.2.all fun m => m.2.any (a ≤ ·)) &&
   P.2.2.2.2.length == P.constraints.length && (P.2.2.2.2.zip P.constraints).all fun q =>
     q.1.1.isNonzeroBelow N && ((q.1.1.mul q.2).sub2 (SearchProcedure2.dotProduct2 q.1.2 (P.equations N))).isZero2
 end FactorCertificate

@@ -105,7 +105,7 @@ private lemma bounded_mul59 {g g' : ℕ} {P P' : MvPolynomial σ ℤ} (hP : Boun
 
 end Bounds
 
-section TranscendenceBasisAlgSize
+section GrowthLemmas
 variable {G : ℕ → ℕ} {n : ℕ} (X : DifferentialField n)
 
 private lemma alg_of_size_of_aeval_quotient (hR : Size2.QuotientClosure G) {ι : Type} {g : ℕ} (w : ι → X.K)
@@ -130,7 +130,7 @@ private lemma alg_of_size_zpow_mul (hR : Size2.QuotientClosure G) {g : ℕ} {a u
       (bounded_mono206 (by simp at hk; omega) (bounded_X_pow 0 k)) (by simpa using pow_ne_zero k ha0) ?_
     simp [zpow_neg, zpow_natCast, pow_ne_zero k ha0]
 
-end TranscendenceBasisAlgSize
+end GrowthLemmas
 
 private lemma scale_inv_mem_and_val {K E : Type} [Field K] [Field E] (Q : System) (z : ScaledPoint K E) {a : K} (ha : a ∈ z.A)
     (ha' : a⁻¹ ∈ z.A) (ha0 : a ≠ 0) {u : Fin Q.N → K} (hu : ∀ i, u i ∈ z.A) (i : Fin Q.N) :
@@ -178,14 +178,14 @@ theorem specialization_bound_of_scaling : LocalScalesFromRootSelection := by
     exact algOfSize_mono47 (le_lift_of_le_iterate2 hLift2 (show G ((s₂ + 1) ^ 2) ≤ G^[2] s₂ from hG.1 hsq) (by norm_num)) hb
   have hNonneg6 : ∀ a : X.K, a ≠ 0 → Q.pow x p ^ L * a ^ j * f ≠ 0 := fun a ha0 =>
     mul_ne_zero (mul_ne_zero (pow_ne_zero _ hp) (pow_ne_zero _ ha0)) hfNeZero2
-  have hlog : ∀ (mollify : AbsoluteValue E ℝ) (w : IndexSet E), (∀ y, mollify y ≤ 1 → w.norm y ≤ 1) →
-      ∃ a, AlgOfSize2 s X.τ a ∧ Q.RationalPairAbove (z.val ∘ x) mollify (z.val a) ∧
+  have hlog : ∀ (absVal : AbsoluteValue E ℝ) (w : IndexSet E), (∀ y, absVal y ≤ 1 → w.norm y ≤ 1) →
+      ∃ a, AlgOfSize2 s X.τ a ∧ Q.RationalPairAbove (z.val ∘ x) absVal (z.val a) ∧
         X.HasBoundedLocalWitness X.HasDivisorialBound z.val w (G' s₂) m (Q.pow x p ^ L * a ^ j * f) := by
-    intro mollify w hw
-    obtain ⟨a, r, c, ha0, has_transfer, hcs, hcDiv, hc, hbelow, traceOrthogonalCenter, hzAux, hroots⟩ :=
-      hBReal s n Q X x ℝ (fun y => mollify (z.val y)) hQ hRInput
-    have ham : a ∈ z.A := hmem (k := 0) hsLeS2 (by norm_num) has_transfer
-    have hInvMem6 : a⁻¹ ∈ z.A := hmem hGProperty (by norm_num) (algOfSize_inv2 X hA has_transfer)
+    intro absVal w hw
+    obtain ⟨a, r, c, ha0, haMem26, hcs, hcDiv, hc, hbelow, rootData7, hRootProp, hroots⟩ :=
+      hBReal s n Q X x ℝ (fun y => absVal (z.val y)) hQ hRInput
+    have ham : a ∈ z.A := hmem (k := 0) hsLeS2 (by norm_num) haMem26
+    have hInvMem6 : a⁻¹ ∈ z.A := hmem hGProperty (by norm_num) (algOfSize_inv2 X hA haMem26)
     have hValANonzero : z.val a ≠ 0 := (val_inv_and_ne_zero5 z ham hInvMem6 ha0).2
     have hExpFactor : ∀ i, c i ∈ z.A := fun i => hmem (k := 0) hsLeS2 (by norm_num) (hcs.2 i)
     have hcAux13 : ∀ i, (c i)⁻¹ ∈ z.A := fun i => hmem hGProperty (by norm_num) (algOfSize_inv2 X hA (hcs.2 i))
@@ -194,10 +194,10 @@ theorem specialization_bound_of_scaling : LocalScalesFromRootSelection := by
       intro i
       have hvc := (val_inv_and_ne_zero5 z (hExpFactor i) (hcAux13 i) (hc i).1).2
       rw [eq_div_iff hvc, ← val_mul36 z (hQuotMem i) (hExpFactor i), div_mul_cancel₀ _ (hc i).1]
-    refine ⟨a, has_transfer, ⟨hValANonzero, (traceOrthogonalCenter.1, z.val ∘ traceOrthogonalCenter.2), by rw [hForms]; exact ⟨traceOrthogonalCenter, hzAux, rfl⟩, ?_⟩, hNonneg6 a ha0,
-      hAlgSize5 a has_transfer, r, fun i => a / c i, ⟨hcDiv.1.trans (le_lift_of_le_iterate2 hLift2 hGProperty (by norm_num)),
+    refine ⟨a, haMem26, ⟨hValANonzero, (rootData7.1, z.val ∘ rootData7.2), by rw [hForms]; exact ⟨rootData7, hRootProp, rfl⟩, ?_⟩, hNonneg6 a ha0,
+      hAlgSize5 a haMem26, r, fun i => a / c i, ⟨hcDiv.1.trans (le_lift_of_le_iterate2 hLift2 hGProperty (by norm_num)),
         fun i => algOfSize_mono47 (le_lift_of_le_iterate2 hLift2 hGProperty (by norm_num)) (hcDiv.2 i)⟩, ?_,
-      (hSections p a ha0 hp (algOfSize_mono47 (lt_growth4 hG s).le has_transfer)).1 r (fun i => a / c i) hcDiv hbelow⟩
+      (hSections p a ha0 hp (algOfSize_mono47 (lt_growth4 hG s).le haMem26)).1 r (fun i => a / c i) hcDiv hbelow⟩
     · intro q hq
       rcases hroots q hq with h0 | ⟨a', hRoot9, haSpec10, hLiftEq6⟩
       · simp only [Function.comp_apply, h0, val_zero2, map_zero]
@@ -205,7 +205,7 @@ theorem specialization_bound_of_scaling : LocalScalesFromRootSelection := by
       · have hPrimeMem3 : a' ∈ z.A := hmem (k := 0) hsLeS2 (by norm_num) hRoot9
         obtain ⟨k, hk⟩ := Int.eq_ofNat_of_zero_le (hQ.weights.2.2 q hq).le
         rw [hk] at haSpec10 ⊢
-        show mollify (z.val (traceOrthogonalCenter.2 q)) ≤ _
+        show absVal (z.val (rootData7.2 q)) ≤ _
         rw [← haSpec10, zpow_natCast, zpow_natCast, val_pow2 z hPrimeMem3, map_pow, map_pow]
         exact pow_le_pow_left₀ (AbsoluteValue.nonneg _ _) hLiftEq6 _
     · intro i
@@ -217,33 +217,33 @@ theorem specialization_bound_of_scaling : LocalScalesFromRootSelection := by
     intro v hWitness
     obtain ⟨augmentedCoords, hValNe, q, hq, hzEq2, hGood⟩ := hWitness
     rw [hForms] at hValNe
-    obtain ⟨traceOrthogonalCenter, hzAux, rfl⟩ := hValNe
-    obtain ⟨⟨hNBound3, hCoordBound5⟩, hroots⟩ := hTenBound traceOrthogonalCenter hzAux
-    obtain ⟨a, has_transfer, hae⟩ := hroots q hq
+    obtain ⟨rootData7, hRootProp, rfl⟩ := hValNe
+    obtain ⟨⟨hNBound3, hCoordBound5⟩, hroots⟩ := hTenBound rootData7 hRootProp
+    obtain ⟨a, haMem26, hae⟩ := hroots q hq
     have hwq : 0 < Q.wt q := hQ.weights.2.2 q hq
-    have hValZero : z.val (traceOrthogonalCenter.2 q) ≠ 0 := hzEq2
+    have hValZero : z.val (rootData7.2 q) ≠ 0 := hzEq2
     have ha0 : a ≠ 0 := by
       rintro rfl
       rw [zero_zpow _ hwq.ne', eq_comm] at hae
       exact hValZero (by rw [hae, val_zero2])
-    have ham : a ∈ z.A := hmem (k := 0) hsLeS2 (by norm_num) has_transfer
-    have hInvMem6 : a⁻¹ ∈ z.A := hmem hGProperty (by norm_num) (algOfSize_inv2 X hA has_transfer)
+    have ham : a ∈ z.A := hmem (k := 0) hsLeS2 (by norm_num) haMem26
+    have hInvMem6 : a⁻¹ ∈ z.A := hmem hGProperty (by norm_num) (algOfSize_inv2 X hA haMem26)
     have hValANonzero : z.val a ≠ 0 := (val_inv_and_ne_zero5 z ham hInvMem6 ha0).2
-    have hCenterMem : ∀ i, traceOrthogonalCenter.2 i ∈ z.A := fun i => hmem (k := 0) hsLeS2 (by norm_num) (hCoordBound5 i)
+    have hCenterMem : ∀ i, rootData7.2 i ∈ z.A := fun i => hmem (k := 0) hsLeS2 (by norm_num) (hCoordBound5 i)
     have hxm : ∀ i, x i ∈ z.A := fun i => hmem (k := 0) hsLeS2 (by norm_num) (hxs i)
-    have hEqAux5 : z.val a ^ Q.wt q = z.val (traceOrthogonalCenter.2 q) := by
+    have hEqAux5 : z.val a ^ Q.wt q = z.val (rootData7.2 q) := by
       rw [← (zpow_mem_and_val_zpow z ham hInvMem6 ha0 _).2, hae]
     obtain ⟨hint, ⟨l, hl⟩, hAgreement⟩ := hGood (z.val a) hEqAux5
-    have hAtomCount2 : ∀ i, (Q.scale_transfer_props a⁻¹ traceOrthogonalCenter.2 i) ∈ z.A ∧ z.val (Q.scale_transfer_props a⁻¹ traceOrthogonalCenter.2 i) = Q.scale_transfer_props (z.val a)⁻¹ (z.val ∘ traceOrthogonalCenter.2) i :=
+    have hAtomCount2 : ∀ i, (Q.scale_transfer_props a⁻¹ rootData7.2 i) ∈ z.A ∧ z.val (Q.scale_transfer_props a⁻¹ rootData7.2 i) = Q.scale_transfer_props (z.val a)⁻¹ (z.val ∘ rootData7.2) i :=
       scale_inv_mem_and_val Q z ham hInvMem6 ha0 hCenterMem
     have hsx : ∀ i, (Q.scale_transfer_props a⁻¹ x i) ∈ z.A ∧ z.val (Q.scale_transfer_props a⁻¹ x i) = Q.scale_transfer_props (z.val a)⁻¹ (z.val ∘ x) i :=
       scale_inv_mem_and_val Q z ham hInvMem6 ha0 hxm
-    have hvs : z.val ∘ Q.scale_transfer_props a⁻¹ traceOrthogonalCenter.2 = Q.scale_transfer_props (z.val a)⁻¹ (z.val ∘ traceOrthogonalCenter.2) := funext fun i => (hAtomCount2 i).2
-    obtain ⟨hdm, hWeightEq⟩ := aeval_mem_and_val_aeval30 z (Q.scale_transfer_props a⁻¹ traceOrthogonalCenter.2) (fun i => (hAtomCount2 i).1) (Q.δ traceOrthogonalCenter.1 l)
+    have hvs : z.val ∘ Q.scale_transfer_props a⁻¹ rootData7.2 = Q.scale_transfer_props (z.val a)⁻¹ (z.val ∘ rootData7.2) := funext fun i => (hAtomCount2 i).2
+    obtain ⟨hdm, hWeightEq⟩ := aeval_mem_and_val_aeval30 z (Q.scale_transfer_props a⁻¹ rootData7.2) (fun i => (hAtomCount2 i).1) (Q.δ rootData7.1 l)
     rw [hvs] at hWeightEq
-    have hdNonneg : aeval (Q.scale_transfer_props a⁻¹ traceOrthogonalCenter.2) (Q.δ traceOrthogonalCenter.1 l) ≠ 0 := by
+    have hdNonneg : aeval (Q.scale_transfer_props a⁻¹ rootData7.2) (Q.δ rootData7.1 l) ≠ 0 := by
       intro h
-      have : v (z.val (aeval (Q.scale_transfer_props a⁻¹ traceOrthogonalCenter.2) (Q.δ traceOrthogonalCenter.1 l))) = 1 := by rw [hWeightEq]; exact hl
+      have : v (z.val (aeval (Q.scale_transfer_props a⁻¹ rootData7.2) (Q.δ rootData7.1 l))) = 1 := by rw [hWeightEq]; exact hl
       rw [h, val_zero2, map_zero] at this
       exact zero_ne_one this
     have hWs : ∀ i, (Q.wt i).natAbs ≤ s := by
@@ -256,40 +256,40 @@ theorem specialization_bound_of_scaling : LocalScalesFromRootSelection := by
     have hScale9 : ∀ (u : Fin Q.N → X.K), (∀ i, AlgOfSize2 s X.τ (u i)) → ∀ i,
         AlgOfSize2 (G (s + 1)) X.τ (Q.scale_transfer_props a⁻¹ u i) := by
       intro u hu i
-      have h := alg_of_size_zpow_mul X hR (algOfSize_mono47 (Nat.le_succ s) has_transfer) (algOfSize_mono47 (Nat.le_succ s) (hu i))
+      have h := alg_of_size_zpow_mul X hR (algOfSize_mono47 (Nat.le_succ s) haMem26) (algOfSize_mono47 (Nat.le_succ s) (hu i))
         ha0 (-Q.wt i) (by simpa using hWs i)
       simpa [System.scale_transfer_props, inv_zpow'] using h
-    have hd := alg_of_size_of_aeval_quotient X hR (Q.scale_transfer_props a⁻¹ traceOrthogonalCenter.2) (hScale9 _ hCoordBound5) (Q.δ traceOrthogonalCenter.1 l) (C 1)
-      (bounded_mono206 ((Nat.le_succ s).trans (lt_growth4 hG _).le) ((hQs.2 l).2 traceOrthogonalCenter.1).2) (bounded_C_one _) (by simp)
-      (y := aeval (Q.scale_transfer_props a⁻¹ traceOrthogonalCenter.2) (Q.δ traceOrthogonalCenter.1 l)) (by simp)
+    have hd := alg_of_size_of_aeval_quotient X hR (Q.scale_transfer_props a⁻¹ rootData7.2) (hScale9 _ hCoordBound5) (Q.δ rootData7.1 l) (C 1)
+      (bounded_mono206 ((Nat.le_succ s).trans (lt_growth4 hG _).le) ((hQs.2 l).2 rootData7.1).2) (bounded_C_one _) (by simp)
+      (y := aeval (Q.scale_transfer_props a⁻¹ rootData7.2) (Q.δ rootData7.1 l)) (by simp)
     have hdi := algOfSize_inv2 X hA hd
     have h1 : s + 1 ≤ G^[1] s₂ := by have := lt_growth4 hG s₂; simp; omega
     have hComp2 : ∀ k ≤ 3, G^[k] (s + 1) ≤ G^[4] s₂ := fun k hk =>
       (iterate_le_iterate_of_le36 hG hk le_rfl).trans (show G^[3] (s + 1) ≤ G^[4] s₂ from hG.1.iterate 3 h1)
-    have hdim : (aeval (Q.scale_transfer_props a⁻¹ traceOrthogonalCenter.2) (Q.δ traceOrthogonalCenter.1 l))⁻¹ ∈ z.A := hmem (hComp2 3 le_rfl) (by norm_num) hdi
+    have hdim : (aeval (Q.scale_transfer_props a⁻¹ rootData7.2) (Q.δ rootData7.1 l))⁻¹ ∈ z.A := hmem (hComp2 3 le_rfl) (by norm_num) hdi
     have hGFourth : ∀ k ≤ 3, G^[k] (s + 1) ≤ G' s₂ := fun k hk => le_lift_of_le_iterate2 hLift2 (hComp2 k hk) (by norm_num)
     obtain ⟨Y, ι, x', z', b', hch, hMain, hIotaCoeffNe, hYSpec16⟩ :=
-      (hSections p a ha0 hp (algOfSize_mono47 (lt_growth4 hG s).le has_transfer)).2 traceOrthogonalCenter hzAux l hdNonneg
+      (hSections p a ha0 hp (algOfSize_mono47 (lt_growth4 hG s).le haMem26)).2 rootData7 hRootProp l hdNonneg
     obtain ⟨hData14, -, -, hIotaX2, hCoordMapEq2, -⟩ := hch
     have hMapEq12 := ((hML n X).1 Y ι hData14).2.2.1
     have hAlgOfSizePull : ∀ {g : ℕ} {y : Y.K} {y' : X.K}, ι y = y' → AlgOfSize2 g X.τ y' → AlgOfSize2 g Y.τ y :=
       fun h hy => (hMapEq12 _ _).1 (h ▸ hy)
     have hIotaX : ∀ i, ι (x' i) = Q.scale_transfer_props a⁻¹ x i := fun i => congrFun hIotaX2 i
-    have hIotaZ : ∀ i, ι (z' i) = Q.scale_transfer_props a⁻¹ traceOrthogonalCenter.2 i := fun i => congrFun hCoordMapEq2 i
-    have hImageEq14 : ι (aeval z' (Q.δ traceOrthogonalCenter.1 l))⁻¹ = (aeval (Q.scale_transfer_props a⁻¹ traceOrthogonalCenter.2) (Q.δ traceOrthogonalCenter.1 l))⁻¹ := by
+    have hIotaZ : ∀ i, ι (z' i) = Q.scale_transfer_props a⁻¹ rootData7.2 i := fun i => congrFun hCoordMapEq2 i
+    have hImageEq14 : ι (aeval z' (Q.δ rootData7.1 l))⁻¹ = (aeval (Q.scale_transfer_props a⁻¹ rootData7.2) (Q.δ rootData7.1 l))⁻¹ := by
       rw [map_inv₀, map_aeval_eq_aeval_comp3, hCoordMapEq2]
     have hNG : Q.N + Q.N ≤ G' s₂ := by
       have := hQs.1
       have := hGFourth 0 (by norm_num)
       simp at this
       omega
-    refine ⟨a, has_transfer, ⟨hValANonzero, (traceOrthogonalCenter.1, z.val ∘ traceOrthogonalCenter.2), by rw [hForms]; exact ⟨traceOrthogonalCenter, hzAux, rfl⟩, ?_⟩, Y, ι, Q.N + Q.N,
-      Fin.append x' z', b', hData14, ⟨hNG, ?_⟩, hMain, ?_, hIotaCoeffNe, ?_, hAlgOfSizePull hIotaCoeffNe (hAlgSize5 a has_transfer), Q.N + 1,
-      Fin.cons (aeval z' (Q.δ traceOrthogonalCenter.1 l))⁻¹ z', ⟨by have := hGFourth 0 (by norm_num); simp at this; omega, ?_⟩, ?_, hYSpec16⟩
+    refine ⟨a, haMem26, ⟨hValANonzero, (rootData7.1, z.val ∘ rootData7.2), by rw [hForms]; exact ⟨rootData7, hRootProp, rfl⟩, ?_⟩, Y, ι, Q.N + Q.N,
+      Fin.append x' z', b', hData14, ⟨hNG, ?_⟩, hMain, ?_, hIotaCoeffNe, ?_, hAlgOfSizePull hIotaCoeffNe (hAlgSize5 a haMem26), Q.N + 1,
+      Fin.cons (aeval z' (Q.δ rootData7.1 l))⁻¹ z', ⟨by have := hGFourth 0 (by norm_num); simp at this; omega, ?_⟩, ?_, hYSpec16⟩
     · intro p' _
       have h := hint p'
-      change v (Q.scale_transfer_props (z.val a)⁻¹ (z.val ∘ traceOrthogonalCenter.2) p') ≤ 1 at h
-      change v (z.val (traceOrthogonalCenter.2 p')) ≤ v (z.val a ^ Q.wt p')
+      change v (Q.scale_transfer_props (z.val a)⁻¹ (z.val ∘ rootData7.2) p') ≤ 1 at h
+      change v (z.val (rootData7.2 p')) ≤ v (z.val a ^ Q.wt p')
       have hpos : 0 < v (z.val a ^ Q.wt p') := (AbsoluteValue.pos_iff _).2 (zpow_ne_zero _ hValANonzero)
       simp only [System.scale_transfer_props, Function.comp_apply, inv_zpow', map_mul, zpow_neg, map_inv₀] at h
       rwa [inv_mul_le_iff₀ hpos, mul_one] at h
@@ -298,7 +298,7 @@ theorem specialization_bound_of_scaling : LocalScalesFromRootSelection := by
       · rw [Fin.append_left]
         exact hAlgOfSizePull (hIotaX i) (algOfSize_mono47 (hGFourth 1 (by norm_num)) (hScale9 x hxs i))
       · rw [Fin.append_right]
-        exact hAlgOfSizePull (hIotaZ i) (algOfSize_mono47 (hGFourth 1 (by norm_num)) (hScale9 traceOrthogonalCenter.2 hCoordBound5 i))
+        exact hAlgOfSizePull (hIotaZ i) (algOfSize_mono47 (hGFourth 1 (by norm_num)) (hScale9 rootData7.2 hCoordBound5 i))
     · convert hAgreement using 3
       funext i
       refine Fin.addCases (fun i => ?_) (fun i => ?_) i
@@ -311,12 +311,12 @@ theorem specialization_bound_of_scaling : LocalScalesFromRootSelection := by
       · rw [Fin.cons_zero]
         exact hAlgOfSizePull hImageEq14 (algOfSize_mono47 (hGFourth 3 le_rfl) hdi)
       · rw [Fin.cons_succ]
-        exact hAlgOfSizePull (hIotaZ i) (algOfSize_mono47 (hGFourth 1 (by norm_num)) (hScale9 traceOrthogonalCenter.2 hCoordBound5 i))
+        exact hAlgOfSizePull (hIotaZ i) (algOfSize_mono47 (hGFourth 1 (by norm_num)) (hScale9 rootData7.2 hCoordBound5 i))
     · intro i
       refine Fin.cases ?_ (fun i => ?_) i
-      · change v (z.val (ι ((Fin.cons (aeval z' (Q.δ traceOrthogonalCenter.1 l))⁻¹ z' : Fin (Q.N + 1) → Y.K) 0))) ≤ 1
+      · change v (z.val (ι ((Fin.cons (aeval z' (Q.δ rootData7.1 l))⁻¹ z' : Fin (Q.N + 1) → Y.K) 0))) ≤ 1
         rw [Fin.cons_zero, hImageEq14, (val_inv_and_ne_zero5 z hdm hdim hdNonneg).1, map_inv₀, hWeightEq, hl, inv_one]
-      · change v (z.val (ι ((Fin.cons (aeval z' (Q.δ traceOrthogonalCenter.1 l))⁻¹ z' : Fin (Q.N + 1) → Y.K) i.succ))) ≤ 1
+      · change v (z.val (ι ((Fin.cons (aeval z' (Q.δ rootData7.1 l))⁻¹ z' : Fin (Q.N + 1) → Y.K) i.succ))) ≤ 1
         rw [Fin.cons_succ, hIotaZ, (hAtomCount2 i).2]
         exact hint i
   refine ⟨fun v => hlog v.1 (.inl v) ?_, fun v => ⟨hlog v.1 (.inr v) (fun y hy => hy), hreg v⟩⟩

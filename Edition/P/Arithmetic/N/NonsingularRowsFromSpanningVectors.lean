@@ -9,7 +9,7 @@ public import P.Arithmetic.A.AlgebraicModelAndDescentReductions
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.UniformSelection.HeightDescent
+namespace ArithmeticCore.UniformSelection.PolyNorms
 
 theorem exists_nonsingular_rows_of_spanning : NonzeroMinorOfSpanningRows := by
   classical
@@ -29,4 +29,4 @@ theorem exists_nonsingular_rows_of_spanning : NonzeroMinorOfSpanningRows := by
   simp only [AlternatingMap.coe_multilinearMap, AlternatingMap.map_smul_univ, h0, h1, smul_zero, Finset.sum_const_zero] at h2
   exact one_ne_zero h2
 
-end ArithmeticCore.UniformSelection.HeightDescent
+end ArithmeticCore.UniformSelection.PolyNorms

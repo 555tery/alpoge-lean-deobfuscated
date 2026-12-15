@@ -16,10 +16,12 @@ open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomi
 section degrees
 variable {p : ℕ} [Fact p.Prime] {ι : Type} {dep : ι → ℕ} {K : Type} [Field K] {ω : ι → ℝ}
 
-theorem mem_weightAtMost_of_le5 {x y : ℝ} {Q : CoordPolynomial K dep} (hQ : Q ∈ weightAtMost p dep K ω x) (h : x ≤ y) : Q ∈ weightAtMost p dep K ω y :=
+theorem mem_weightAtMost_of_le5 {x y : ℝ} {Q : CoordPolynomial K dep} (hQ : Q ∈ weightAtMost p dep K ω x) (h :
+    x ≤ y) : Q ∈ weightAtMost p dep K ω y :=
   mem_weightAtMost_iff.2 fun a ha => (mem_weightAtMost_iff.1 hQ a ha).trans h
 
-theorem weightAtMost_mono13 {x y : ℝ} (h : x ≤ y) : weightAtMost p dep K ω x ≤ weightAtMost p dep K ω y := fun _ hQ => mem_weightAtMost_of_le5 hQ h
+theorem weightAtMost_mono13 {x y : ℝ} (h : x ≤ y) : weightAtMost p dep K ω x ≤ weightAtMost p dep K ω y :=
+    fun _ hQ => mem_weightAtMost_of_le5 hQ h
 
 theorem one_mem_weightAtMost_zero4 : (1 : CoordPolynomial K dep) ∈ weightAtMost p dep K ω 0 := by
   simpa using pow_mem_weight_le (Submodule.zero_mem (weightAtMost p dep K ω 0)) 0
@@ -46,16 +48,19 @@ theorem mul_mem_mul_weightAtMost_left2 (M : Submodule K (CoordPolynomial K dep))
   rw [mul_comm P Q]; exact mul_mem_mul_weightAtMost_right2 M hQ hP
 
 theorem mul_mem_mul_submodules_mul_weightAtMost (A B : Submodule K (CoordPolynomial K dep)) {x y : ℝ} {P Q : CoordPolynomial K dep}
-    (hP : P ∈ A * weightAtMost p dep K ω x) (hQ : Q ∈ B * weightAtMost p dep K ω y) : P * Q ∈ (A * B) * weightAtMost p dep K ω (x + y) := by
+    (hP : P ∈ A * weightAtMost p dep K ω x) (hQ : Q ∈ B * weightAtMost p dep K ω y) : P * Q ∈ (A * B) *
+        weightAtMost p dep K ω (x + y) := by
   have h1 : P * Q ∈ A * weightAtMost p dep K ω x * (B * weightAtMost p dep K ω y) := Submodule.mul_mem_mul hP hQ
   rw [mul_mul_mul_comm] at h1
   exact mem_submodule_mul_of_le4 le_rfl (weightAtMost_mul_le2 x y) h1
 
-theorem mem_mul_weightAtMost_of_le2 (M : Submodule K (CoordPolynomial K dep)) {x y : ℝ} {P : CoordPolynomial K dep} (hP : P ∈ M * weightAtMost p dep K ω x)
+theorem mem_mul_weightAtMost_of_le2 (M : Submodule K (CoordPolynomial K dep)) {x y : ℝ} {P : CoordPolynomial K dep}
+    (hP : P ∈ M * weightAtMost p dep K ω x)
     (h : x ≤ y) : P ∈ M * weightAtMost p dep K ω y :=
   mem_submodule_mul_of_le4 le_rfl (weightAtMost_mono13 h) hP
 
-theorem mem_mul_weightAtMost_of_mem2 (M : Submodule K (CoordPolynomial K dep)) {x : ℝ} (hx : 0 ≤ x) {P : CoordPolynomial K dep} (hP : P ∈ M) :
+theorem mem_mul_weightAtMost_of_mem2 (M : Submodule K (CoordPolynomial K dep)) {x : ℝ} (hx : 0 ≤ x) {P :
+    CoordPolynomial K dep} (hP : P ∈ M) :
     P ∈ M * weightAtMost p dep K ω x := by
   simpa using Submodule.mul_mem_mul hP (mem_weightAtMost_of_le5 (one_mem_weightAtMost_zero4 (p := p) (ω := ω)) hx)
 
@@ -68,7 +73,8 @@ theorem prod_mem_weightAtMost_sum4 {α : Type} (S : Finset α) (f : α → Coord
     rw [Finset.prod_insert hj, Finset.sum_insert hj]
     exact mul_mem_weightAtMost (h j (Finset.mem_insert_self _ _)) (ih fun i hi => h i (Finset.mem_insert_of_mem hi))
 
-theorem prod_le_weight_and_prod_mem_sup {α : Type} [DecidableEq α] (M : Submodule K (CoordPolynomial K dep)) (A : α → Submodule K (CoordPolynomial K dep))
+theorem prod_le_weight_and_prod_mem_sup {α : Type} [DecidableEq α] (M : Submodule K (CoordPolynomial K dep)) (A : α →
+    Submodule K (CoordPolynomial K dep))
     (y : α → CoordPolynomial K dep) {a b c e β : ℝ} (hSumLe18 : e + a ≤ β) (hbLe : b ≤ β) (hcLe4 : c ≤ β)
     (hA : ∀ i, A i ≤ weightAtMost p dep K ω e)
     (hy : ∀ i, y i ∈ A i * weightAtMost p dep K ω a ⊔ M * weightAtMost p dep K ω b) (hc : ∀ i, y i ∈ weightAtMost p dep K ω c)
@@ -87,7 +93,8 @@ theorem prod_le_weight_and_prod_mem_sup {α : Type} [DecidableEq α] (M : Submod
     obtain ⟨ihx, ihy⟩ := ih
     rw [Finset.prod_insert hj, Finset.prod_insert hj, Finset.card_insert_of_notMem hj]
     have hn : (0 : ℝ) ≤ S.card := Nat.cast_nonneg _
-    refine ⟨Submodule.mul_le.2 fun x hx z hz => mem_weightAtMost_of_le5 (mul_mem_weightAtMost (hA j hx) (ihx hz)) (by push_cast; linarith), ?_⟩
+    refine ⟨Submodule.mul_le.2 fun x hx z hz => mem_weightAtMost_of_le5 (mul_mem_weightAtMost (hA j hx) (ihx hz))
+        (by push_cast; linarith), ?_⟩
     obtain ⟨x1, hx1, x2, hx2, hxx⟩ := Submodule.mem_sup.1 ihy
     rw [← hxx]
     obtain ⟨y1, hy1, y2, hy2, hySum⟩ := Submodule.mem_sup.1 (hy j)
@@ -101,7 +108,8 @@ theorem prod_le_weight_and_prod_mem_sup {α : Type} [DecidableEq α] (M : Submod
         (by push_cast; nlinarith [mul_le_mul_of_nonneg_left hSumLe18 hn])
     · exact mem_mul_weightAtMost_of_le2 _ (mul_mem_mul_weightAtMost_left2 M (hc j) hx2) (by push_cast; nlinarith)
 
-theorem prod_sub_prod_mem_mul_weightAtMost {α : Type} [DecidableEq α] (M : Submodule K (CoordPolynomial K dep)) (x y : α → CoordPolynomial K dep)
+theorem prod_sub_prod_mem_mul_weightAtMost {α : Type} [DecidableEq α] (M : Submodule K (CoordPolynomial K dep)) (x y : α →
+    CoordPolynomial K dep)
     (b : ℝ) (c : α → ℝ) (S : Finset α) (hc : ∀ i ∈ S, 0 ≤ c i)
     (hxy : ∀ i ∈ S, x i - y i ∈ M * weightAtMost p dep K ω (b + c i))
     (hx : ∀ i ∈ S, x i ∈ weightAtMost p dep K ω (c i)) (hy : ∀ i ∈ S, y i ∈ weightAtMost p dep K ω (c i)) :
@@ -134,7 +142,8 @@ end degrees
 section forms2
 variable {p : ℕ} [Fact p.Prime] {ι : Type} {dep : ι → ℕ} {K : Type} [Field K] {ω : ι → ℝ}
 
-theorem aeval_sub_aeval_mem_mul_weightAtMost (M : Submodule K (CoordPolynomial K dep)) (x y : Fin 2 → CoordPolynomial K dep) {b c : ℝ} (hc : 0 ≤ c)
+theorem aeval_sub_aeval_mem_mul_weightAtMost (M : Submodule K (CoordPolynomial K dep)) (x y : Fin 2 →
+    CoordPolynomial K dep) {b c : ℝ} (hc : 0 ≤ c)
     (hxy : ∀ j, x j - y j ∈ M * weightAtMost p dep K ω b) (hx : ∀ j, x j ∈ weightAtMost p dep K ω c)
     (hy : ∀ j, y j ∈ weightAtMost p dep K ω c) (h : MvPolynomial (Fin 2) K) {δ : ℕ} (hδ : h.totalDegree ≤ δ) :
     aeval x h - aeval y h ∈ M * weightAtMost p dep K ω (b + δ * c) := by
@@ -220,7 +229,8 @@ variable {p : ℕ} [Fact p.Prime] {N q d t u : ℕ} {R : Type} [CommRing R]
 
 theorem frobeniusLift_X_mem_weightAtMost_one {K : Type} [Field K] {κ : Type} [Fintype κ] [DecidableEq κ] (n : ℕ) (l : κ) :
     wittFrobeniusSubstitution p (fun _ : κ => n + 1) K (X l) ∈ weightAtMost p (fun _ : κ => n + 1) K 1 1 := by
-  simpa using SevenSlotEmbedding.exactWeight_implies_upper_bound (homogeneous_lift_exactWeight (p := p) (K := K) (dep := fun _ : κ => n + 1)
+  simpa using SevenSlotEmbedding.exactWeight_implies_upper_bound (homogeneous_lift_exactWeight (p := p) (K :=
+      K) (dep := fun _ : κ => n + 1)
     (fun _ => by omega) (isHomogeneous_X K l))
 
 theorem frobeniusLift_X_pow_mem_weightAtMost {K : Type} [Field K] {κ : Type} [Fintype κ] [DecidableEq κ] (n : ℕ) (l : κ)
@@ -228,14 +238,19 @@ theorem frobeniusLift_X_pow_mem_weightAtMost {K : Type} [Field K] {κ : Type} [F
   simpa using pow_mem_weight_le (frobeniusLift_X_mem_weightAtMost_one (p := p) (K := K) n l) e
 
 theorem witt_substitution_weight_bound (i : Fin d) (a : Fin (N - 1) → WittVector p (PrimeCoordinates.PrimeFieldClosure p))
-    {P : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : Fin N => wittLength N q t + 1} {γ : ℝ} (hP : P ∈ exactWeight p _ _ 1 γ) :
-    ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Fin N => wittLength N q t + 1) (wittRowCombination p N q d t (wittLength N q t + 1) i a) P ∈
-      weightAtMost p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) 1 γ := by
-  have hz : ∀ j, WittAuxiliary.HasWittDegreeBound (weightFiltration p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
+    {P : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : Fin N => wittLength N q t + 1} {γ :
+        ℝ} (hP : P ∈ exactWeight p _ _ 1 γ) :
+    ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Fin N => wittLength N q t + 1) (wittRowCombination p N q d t
+        (wittLength N q t + 1) i a) P ∈
+      weightAtMost p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1)
+          (PrimeCoordinates.PrimeFieldClosure p) 1 γ := by
+  have hz : ∀ j, WittAuxiliary.HasWittDegreeBound (weightFiltration p (fun _ : VariableIndex2 N q d
+      (rankBound2 N t) × Fin d => wittLength N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
       (wittLength N q t + 1) Finset.univ) 1 (wittLength N q t) (wittRowCombination p N q d t (wittLength N q t + 1) i a j) := by
     intro j
     refine WittAuxiliary.HasWittDegreeBound.sum2 fun b _ => ?_
-    have h1 : WittAuxiliary.HasWittDegreeBound (weightFiltration p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
+    have h1 : WittAuxiliary.HasWittDegreeBound (weightFiltration p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d =>
+        wittLength N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
         (wittLength N q t + 1) Finset.univ) 0 (wittLength N q t)
         (WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p)
           fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (a b)) := fun j' _ => by
@@ -248,9 +263,11 @@ theorem witt_substitution_weight_bound (i : Fin d) (a : Fin (N - 1) → WittVect
   simpa using SevenSlotEmbedding.ev_mem_degreeSubmodule (fun _ => le_rfl) hz (SevenSlotEmbedding.exactWeight_implies_upper_bound hP)
 
 theorem root_expansion_weight_bound (i : Fin d) (a : Fin (N - 1) → WittVector p (PrimeCoordinates.PrimeFieldClosure p))
-    {P : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : Fin N => wittLength N q t + 1} {γ : ℝ} (hP : P ∈ exactWeight p _ _ 1 γ) :
+    {P : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : Fin N => wittLength N q t + 1} {γ :
+        ℝ} (hP : P ∈ exactWeight p _ _ 1 γ) :
     energyWeightedEvaluation2 p N q d t (wittLength N q t + 1) i a P ∈
-      weightAtMost p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) 1 (relationDegree N q d t + γ) :=
+      weightAtMost p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1)
+          (PrimeCoordinates.PrimeFieldClosure p) 1 (relationDegree N q d t + γ) :=
   mul_mem_weightAtMost (frobeniusLift_X_pow_mem_weightAtMost (wittLength N q t) _ _) (witt_substitution_weight_bound i a hP)
 
 end replicate2
@@ -263,16 +280,21 @@ theorem wittRelationFamily_weight_bound (hd : 1 ≤ d) (σ : Fin d → (R →+* 
     (c : Fin d → Fin N → ℝ) (h' : ℝ) {ThetaConjugation : ℝ} (hDs : 0 ≤ ThetaConjugation)
     (hKappaLower : (d : ℝ) * relationMultiplierWeightBound N q d t ≤ totalSize N q d t u)
     (hWeightSumLe5 : (d : ℝ) * (relationDegree N q d t + relationMultiplierWeightBound N q d t) ≤ totalSize N q d t u)
-    (x r : Fin d → CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1)
+    (x r : Fin d → CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : VariableIndex2 N q d
+        (rankBound2 N t) × Fin d => wittLength N q t + 1)
     (hr1 : ∀ i, r i ∈ weightAtMost p _ _ 1 (relationMultiplierWeightBound N q d t))
     (hR5 : ∀ i, r i ∈ weightAtMost p _ _ (fun x => variableWeightBound N q d t c h' x.1) (slotHeightSeq N q d t u h' 0 / d))
     (hxr : ∀ i, x i - r i ∈ relationSpace p (PrimeCoordinates.PrimeFieldClosure p) (wittLength N q t + 1) (totalSize N q d t u)
-          (specializedWittRelations p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (wittLength N q t + 1)) * weightAtMost p _ _ 1 (relationMultiplierWeightBound N q d t))
-    (hxd : ∀ i, x i ∈ (Submodule.span (PrimeCoordinates.PrimeFieldClosure p) {wittFrobeniusSubstitution p _ (PrimeCoordinates.PrimeFieldClosure p) (X (VariableIndex2.squareInterp, i)) ^ relationDegree N q d t} ⊔
+          (specializedWittRelations p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (wittLength N q t + 1)) *
+              weightAtMost p _ _ 1 (relationMultiplierWeightBound N q d t))
+    (hxd : ∀ i, x i ∈ (Submodule.span (PrimeCoordinates.PrimeFieldClosure p) {wittFrobeniusSubstitution p _
+        (PrimeCoordinates.PrimeFieldClosure p) (X (VariableIndex2.squareInterp, i)) ^ relationDegree N q d t} ⊔
         relationSpace p (PrimeCoordinates.PrimeFieldClosure p) (wittLength N q t + 1) (totalSize N q d t u)
-          (specializedWittRelations p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (wittLength N q t + 1))) * weightAtMost p _ _ 1 (relationMultiplierWeightBound N q d t))
+          (specializedWittRelations p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (wittLength N q t + 1))) *
+              weightAtMost p _ _ 1 (relationMultiplierWeightBound N q d t))
     (hxg : ∀ i, x i ∈ weightAtMost p _ _ 1 (relationDegree N q d t + ThetaConjugation)) :
-    ∏ i, x i ∈ (multiIndexNullFiltration p N q d (rankBound2 N t) σ (wittLength N q t + 1) (totalSize N q d t u) (presentationRelations N q d t R B matrixIndex M M₀ shiftCoeff2 j₁ j₂)
+    ∏ i, x i ∈ (multiIndexNullFiltration p N q d (rankBound2 N t) σ (wittLength N q t + 1) (totalSize N q d t u)
+        (presentationRelations N q d t R B matrixIndex M M₀ shiftCoeff2 j₁ j₂)
           (variableWeightBound N q d t c h') (slotHeightSeq N q d t u h') (shiftedSlotDegree N q d t u) 1 ⊔
         relationSpace p (PrimeCoordinates.PrimeFieldClosure p) (wittLength N q t + 1) (totalSize N q d t u)
           (specializedWittRelations p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (wittLength N q t + 1))) *
@@ -282,28 +304,42 @@ theorem wittRelationFamily_weight_bound (hd : 1 ≤ d) (σ : Fin d → (R →+* 
   have hc0 : (0 : ℝ) ≤ relationMultiplierWeightBound N q d t := Nat.cast_nonneg _
   have hDNe : (d : ℝ) ≠ 0 := by have : 0 < d := hd; positivity
   have hA : ∀ i : Fin d, Submodule.span (PrimeCoordinates.PrimeFieldClosure p)
-      {wittFrobeniusSubstitution p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (VariableIndex2.squareInterp, i)) ^ relationDegree N q d t} ≤
+      {wittFrobeniusSubstitution p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d =>
+          wittLength N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (VariableIndex2.squareInterp,
+          i)) ^ relationDegree N q d t} ≤
         weightAtMost p _ _ 1 (relationDegree N q d t : ℝ) := by
     intro i
     rw [Submodule.span_le, Set.singleton_subset_iff]
     exact frobeniusLift_X_pow_mem_weightAtMost (wittLength N q t) _ (relationDegree N q d t)
   have hy : ∀ i, r i ∈ Submodule.span (PrimeCoordinates.PrimeFieldClosure p)
-      {wittFrobeniusSubstitution p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (VariableIndex2.squareInterp, i)) ^ relationDegree N q d t} *
-        weightAtMost p _ _ 1 (relationMultiplierWeightBound N q d t : ℝ) ⊔ (relationSpace p (PrimeCoordinates.PrimeFieldClosure p) (wittLength N q t + 1) (totalSize N q d t u) (specializedWittRelations p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (wittLength N q t + 1))) * weightAtMost p _ _ 1 (relationMultiplierWeightBound N q d t : ℝ) := by
+      {wittFrobeniusSubstitution p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d =>
+          wittLength N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (VariableIndex2.squareInterp,
+          i)) ^ relationDegree N q d t} *
+        weightAtMost p _ _ 1 (relationMultiplierWeightBound N q d t : ℝ) ⊔ (relationSpace p
+            (PrimeCoordinates.PrimeFieldClosure p) (wittLength N q t + 1) (totalSize N q d t u)
+            (specializedWittRelations p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (wittLength N q t +
+            1))) * weightAtMost p _ _ 1 (relationMultiplierWeightBound N q d t : ℝ) := by
     intro i
     have h1 := hxd i
     rw [Submodule.sup_mul] at h1
     have e : r i = x i - (x i - r i) := by ring
     rw [e]
     exact sub_mem h1 (Submodule.mem_sup_right (hxr i))
-  have key := (prod_le_weight_and_prod_mem_sup (relationSpace p (PrimeCoordinates.PrimeFieldClosure p) (wittLength N q t + 1) (totalSize N q d t u) (specializedWittRelations p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (wittLength N q t + 1))) _ r (a := (relationMultiplierWeightBound N q d t : ℝ)) (b := (relationMultiplierWeightBound N q d t : ℝ)) (c := (relationMultiplierWeightBound N q d t : ℝ)) (e := (relationDegree N q d t : ℝ)) (β := (relationDegree N q d t : ℝ) + (relationMultiplierWeightBound N q d t : ℝ)) le_rfl
+  have key := (prod_le_weight_and_prod_mem_sup (relationSpace p (PrimeCoordinates.PrimeFieldClosure p)
+      (wittLength N q t + 1) (totalSize N q d t u) (specializedWittRelations p N q d t σ B matrixIndex M M₀
+      shiftCoeff2 j₁ j₂ (wittLength N q t + 1))) _ r (a := (relationMultiplierWeightBound N q d t : ℝ)) (b :=
+      (relationMultiplierWeightBound N q d t : ℝ)) (c := (relationMultiplierWeightBound N q d t : ℝ)) (e :=
+      (relationDegree N q d t : ℝ)) (β := (relationDegree N q d t : ℝ) + (relationMultiplierWeightBound N q d
+      t : ℝ)) le_rfl
     (by linarith) (by linarith) hA hy hr1 Finset.univ).2
   rw [Finset.card_univ, Fintype.card_fin, Submodule.prod_span_singleton, Finset.prod_pow] at key
-  have hDataZ : ∏ i, r i ∈ multiIndexNullFiltration p N q d (rankBound2 N t) σ (wittLength N q t + 1) (totalSize N q d t u) (presentationRelations N q d t R B matrixIndex M M₀ shiftCoeff2 j₁ j₂)
+  have hDataZ : ∏ i, r i ∈ multiIndexNullFiltration p N q d (rankBound2 N t) σ (wittLength N q t + 1)
+      (totalSize N q d t u) (presentationRelations N q d t R B matrixIndex M M₀ shiftCoeff2 j₁ j₂)
                (variableWeightBound N q d t c h') (slotHeightSeq N q d t u h') (shiftedSlotDegree N q d t u) 1 := by
     simp only [multiIndexNullFiltration, null, bot_sup_eq, sup_bot_eq]
     refine Submodule.mem_inf.2 ⟨Submodule.mem_inf.2 ⟨?_, ?_⟩, Submodule.mem_iInf _ |>.2 fun _ => ?_⟩
-    · exact mem_weightAtMost_of_le5 (prod_mem_weightAtMost_sum4 _ _ (fun _ => (relationMultiplierWeightBound N q d t : ℝ)) fun i _ => hr1 i) (by simpa using hKappaLower)
+    · exact mem_weightAtMost_of_le5 (prod_mem_weightAtMost_sum4 _ _ (fun _ => (relationMultiplierWeightBound N q d t :
+        ℝ)) fun i _ => hr1 i) (by simpa using hKappaLower)
     · refine mem_weightAtMost_of_le5 (prod_mem_weightAtMost_sum4 _ _ (fun _ => slotHeightSeq N q d t u h' 0 / d) fun i _ => hR5 i) ?_
       simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
       exact le_of_eq (by field_simp)
@@ -312,7 +348,10 @@ theorem wittRelationFamily_weight_bound (hd : 1 ≤ d) (σ : Fin d → (R →+* 
           Submodule.mul_mem_mul (Submodule.mem_sup_left hu) (weightAtMost_mono13 hKappaLower hWitness))
         (Submodule.mul_le.2 fun u hu v hWitness =>
           Submodule.mul_mem_mul (Submodule.mem_sup_right hu) (weightAtMost_mono13 hWeightSumLe5 hWitness))) key
-  have hdiff := prod_sub_prod_mem_mul_weightAtMost (relationSpace p (PrimeCoordinates.PrimeFieldClosure p) (wittLength N q t + 1) (totalSize N q d t u) (specializedWittRelations p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (wittLength N q t + 1))) x r 0 (fun _ => (relationDegree N q d t : ℝ) + ThetaConjugation + (relationMultiplierWeightBound N q d t : ℝ)) Finset.univ (fun _ _ => by linarith)
+  have hdiff := prod_sub_prod_mem_mul_weightAtMost (relationSpace p (PrimeCoordinates.PrimeFieldClosure p)
+      (wittLength N q t + 1) (totalSize N q d t u) (specializedWittRelations p N q d t σ B matrixIndex M M₀
+      shiftCoeff2 j₁ j₂ (wittLength N q t + 1))) x r 0 (fun _ => (relationDegree N q d t : ℝ) + ThetaConjugation +
+      (relationMultiplierWeightBound N q d t : ℝ)) Finset.univ (fun _ _ => by linarith)
     (fun i _ => mem_mul_weightAtMost_of_le2 _ (hxr i) (by linarith)) (fun i _ => mem_weightAtMost_of_le5 (hxg i) (by linarith))
     (fun i _ => mem_weightAtMost_of_le5 (hr1 i) (by linarith))
   have e : ∏ i, x i = (∏ i, x i - ∏ i, r i) + ∏ i, r i := by ring
@@ -327,7 +366,8 @@ end product
 section binary
 variable {p : ℕ} [Fact p.Prime] {ι : Type} {dep : ι → ℕ} {K : Type} [Field K] {d : ℕ}
 
-theorem exists_forms_prod_mem_mul_weightAtMost {LocalAlgebraicChart : Type} (V : Submodule K (CoordPolynomial K dep)) (adm : LocalAlgebraicChart → Prop) (ψ : Fin d → CoordPolynomial K dep)
+theorem exists_forms_prod_mem_mul_weightAtMost {LocalAlgebraicChart : Type} (V : Submodule K (CoordPolynomial K dep))
+    (adm : LocalAlgebraicChart → Prop) (ψ : Fin d → CoordPolynomial K dep)
     (x : Fin d → LocalAlgebraicChart → CoordPolynomial K dep) (Good : Fin d → Set (MvPolynomial (Fin 2) K))
     (form : Fin d → MvPolynomial (Fin 2) K → CoordPolynomial K dep) {δ₀ b : ℝ}
     (h0 : ∀ ch : Fin d → LocalAlgebraicChart, (∀ i, adm (ch i)) → ∏ i, ψ i * x i (ch i) ∈ V * weightAtMost p dep K 1 δ₀)
@@ -397,7 +437,8 @@ end binary
 section pair
 variable {p : ℕ} [Fact p.Prime] {ι : Type} {dep : ι → ℕ} {K : Type} [Field K] {ω : ι → ℝ}
 
-theorem aeval_mem_weightAtMost_of_totalDegree_le (x : Fin 2 → CoordPolynomial K dep) {c : ℝ} (hc : 0 ≤ c) (hx : ∀ j, x j ∈ weightAtMost p dep K ω c)
+theorem aeval_mem_weightAtMost_of_totalDegree_le (x : Fin 2 → CoordPolynomial K dep) {c : ℝ} (hc : 0 ≤ c) (hx : ∀ j,
+    x j ∈ weightAtMost p dep K ω c)
     (h : MvPolynomial (Fin 2) K) {δ : ℕ} (hδ : h.totalDegree ≤ δ) : aeval x h ∈ weightAtMost p dep K ω (δ * c) := by
   classical
   rw [h.as_sum, map_sum]
@@ -414,7 +455,8 @@ theorem aeval_mem_weightAtMost_of_totalDegree_le (x : Fin 2 → CoordPolynomial 
   nlinarith
 
 theorem frobeniusLift_signedMinorPoly_mem_weight [Fintype ι] [DecidableEq ι] (m N : ℕ) (y : Fin (N - 1) → Fin N → ι) (j : Fin N) :
-    wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (signedMaximalMinor4 K y j) ∈ weightAtMost p (fun _ : ι => m + 1) K 1 ((N - 1 : ℕ) : ℝ) := by
+    wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (signedMaximalMinor4 K y j) ∈ weightAtMost p (fun _ : ι =>
+        m + 1) K 1 ((N - 1 : ℕ) : ℝ) := by
   have e : wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (signedMaximalMinor4 K y j) = (-1) ^ (j : ℕ) *
       (Matrix.of fun b i : Fin (N - 1) => wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (X (y b (skipIndex j i)))).det := by
     simp only [signedMaximalMinor4, map_mul, map_pow, map_neg, map_one, AlgHom.map_det]

@@ -24,11 +24,13 @@ def importedProjectiveLevelBound (a i : ℕ) : ℕ → ℕ := (baseGrowth a)^[9 
 
 variable {a i j : ℕ}
 
-theorem step_eq_top_of_le_neg (additionLawsExistIff : GrowthProperties) {G : ℕ → ℕ} (h : ∀ b, importedProjectiveLevelBound a (i + 1) b ≤ G b) :
+theorem step_eq_top_of_le_neg (additionLawsExistIff : GrowthProperties) {G : ℕ → ℕ} (h : ∀ b,
+    importedProjectiveLevelBound a (i + 1) b ≤ G b) :
     ForwardStep a (importedProjectiveLevelBound a i) G :=
   ((additionLawsExistIff a).2.2 _ (additionLawsExistIff a).1).2.2.2 i G h
 
-theorem forward_step_of_level_lt (additionLawsExistIff : GrowthProperties) (h : i < j := by norm_num) : ForwardStep a (importedProjectiveLevelBound a i) (importedProjectiveLevelBound a j) :=
+theorem forward_step_of_level_lt (additionLawsExistIff : GrowthProperties) (h : i < j := by norm_num) :
+    ForwardStep a (importedProjectiveLevelBound a i) (importedProjectiveLevelBound a j) :=
   step_eq_top_of_le_neg additionLawsExistIff fun b => ((additionLawsExistIff a).2.2 _ (additionLawsExistIff a).1).1 _ _ b b
       (Nat.pow_le_pow_right (by norm_num) h) le_rfl
 
@@ -63,7 +65,8 @@ theorem holds_above_level_seven (s : ProjectiveEstimateInputs)
     (lifts : EffectiveChain.auxiliaryHeightTransfer)
     (a : ℕ) :
     HoldsAbove (importedProjectiveLevelBound a 7) (laurentFrameHeightRelation a) := by
-  have up : ∀ i j, i < j → ForwardStep a (importedProjectiveLevelBound a i) (importedProjectiveLevelBound a j) := fun _ _ h => forward_step_of_level_lt s.additionLawsExistIff h
+  have up : ∀ i j, i < j → ForwardStep a (importedProjectiveLevelBound a i) (importedProjectiveLevelBound a j) :=
+      fun _ _ h => forward_step_of_level_lt s.additionLawsExistIff h
   have leaf : ∀ {P}, holdsAfterForwardStep P → ∀ j, P (importedProjectiveLevelBound a (j + 1)) := fun h j => h a _ _ (up 0 _ j.succ_pos)
   have hLevelAddBound : ∀ b Q, importedProjectiveLevelBound a 2 (b + Q) ≤ (Q + 2) ^ importedProjectiveLevelBound a 2 b := fun b Q => by
     have := s.card_weightLevel_sqrt_growth a (9 ^ 2 - 1) b Q

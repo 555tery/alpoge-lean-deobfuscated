@@ -12,7 +12,7 @@ noncomputable section
 namespace ArithmeticCore.FrobeniusProjectiveFiltration.Vojta
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField Module ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.TransferCertificate
   HeightArithmetic
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex QuantitativeInputs pull)
+open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex QuantitativeInputs pull)
 open ArithmeticCore.HeightElimination (logHouse onePlusLogAbsDiscriminant)
 open Fintype (card)
 

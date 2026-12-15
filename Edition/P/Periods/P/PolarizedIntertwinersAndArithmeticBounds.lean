@@ -10,7 +10,7 @@ import P.Periods.S.SymplecticEquivalenceOfThetaPeriods
 import P.AdditionalResults.S.ScaledIdempotentsAndShortGenerators
 import P.Periods.P.PeriodMatricesAndGaloisDescent
 
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix ExplicitArithmeticBounds Module RealInnerProductSpace MatrixOrder
 
@@ -26,10 +26,10 @@ def integralIntertwiners (j : Matrix κ κ ℝ) (j' : Matrix κ' κ' ℝ) : AddS
     rw [Set.mem_ofPred_eq, Matrix.map_neg _ Int.cast_neg, Matrix.neg_mul, Matrix.mul_neg, ha]
 
 omit [DecidableEq κ] [DecidableEq κ'] in
-theorem mul_mem_integralIntertwiners {kappaNext : Type} [Fintype kappaNext] {j'' : Matrix kappaNext kappaNext ℝ} {b : Matrix kappaNext κ' ℤ}
+theorem mul_mem_integralIntertwiners {RowIndex3 : Type} [Fintype RowIndex3] {j'' : Matrix RowIndex3 RowIndex3 ℝ} {b : Matrix RowIndex3 κ' ℤ}
     (hb : b ∈ integralIntertwiners j' j'') (ha : a ∈ integralIntertwiners j j') : b * a ∈ integralIntertwiners j j'' :=
   show Matrix.map _ _ * j = j'' * Matrix.map _ _ by
-    rw [map_mul_zmod_SL2, Matrix.mul_assoc, ha, ← Matrix.mul_assoc, hb, Matrix.mul_assoc]
+    rw [map_intCast_mul7, Matrix.mul_assoc, ha, ← Matrix.mul_assoc, hb, Matrix.mul_assoc]
 
 theorem mem_self_intertwiners_iff_centralizer {a : Matrix κ κ ℤ} : a ∈ integralIntertwiners j j ↔ a ∈ endomorphismRing j :=
   ⟨fun h _ e => e ▸ h.symm, fun h => (h j rfl).symm⟩
@@ -39,9 +39,9 @@ theorem IsPrincipalPolarization.polarized_adjoint_pairing_identity (h : IsPrinci
     (E' : Matrix κ' κ' ℤ) :
     jᵀ * E.map ((↑) : ℤ → ℝ) * (E⁻¹ * aᵀ * E').map ((↑) : ℤ → ℝ) =
       (a.map ((↑) : ℤ → ℝ))ᵀ * (j'ᵀ * E'.map ((↑) : ℤ → ℝ)) := by
-  rw [Matrix.mul_assoc, ← map_mul_zmod_SL2, Matrix.mul_assoc,
-    mul_nonsing_inv_cancel_left _ _ h.hDetUnit,
-    map_mul_zmod_SL2, transpose_map, ← Matrix.mul_assoc, ← transpose_mul, ha, transpose_mul,
+  rw [Matrix.mul_assoc, ← map_intCast_mul7, Matrix.mul_assoc,
+    mul_nonsing_inv_cancel_left _ _ h.detIsUnit,
+    map_intCast_mul7, transpose_map, ← Matrix.mul_assoc, ← transpose_mul, ha, transpose_mul,
       Matrix.mul_assoc]
 
 theorem IsPrincipalPolarization.complex_structure_preserves_form (h : IsPrincipalPolarization j E) :
@@ -60,8 +60,8 @@ theorem IsPrincipalPolarization.mem_of_adjoint_relation (h : IsPrincipalPolariza
     ← Matrix.mul_assoc _ _ j',
     h.polarized_adjoint_pairing_identity ha, ← Matrix.mul_assoc _ j, h.complex_structure_preserves_form, Matrix.mul_assoc _ _ j',
       h'.complex_structure_preserves_form,
-    ← map_mul_zmod_SL2, Matrix.mul_assoc E⁻¹, mul_nonsing_inv_cancel_left _ _ h.hDetUnit,
-      map_mul_zmod_SL2,
+    ← map_intCast_mul7, Matrix.mul_assoc E⁻¹, mul_nonsing_inv_cancel_left _ _ h.detIsUnit,
+      map_intCast_mul7,
     transpose_map]
 
 theorem IsPrincipalPolarization.polarized_adjoint_involutive (h : IsPrincipalPolarization j E) (h' : IsPrincipalPolarization j' E')
@@ -69,13 +69,13 @@ theorem IsPrincipalPolarization.polarized_adjoint_involutive (h : IsPrincipalPol
     E'⁻¹ * (E⁻¹ * aᵀ * E')ᵀ * E = a := by
   have inv : (E⁻¹)ᵀ = -E⁻¹ := by
     rw [transpose_nonsing_inv, h.alternating]
-    exact inv_eq_left_inv (by rw [neg_mul_neg, nonsing_inv_mul _ h.hDetUnit])
+    exact inv_eq_left_inv (by rw [neg_mul_neg, nonsing_inv_mul _ h.detIsUnit])
   rw [transpose_mul, transpose_mul, transpose_transpose, inv, h'.alternating, Matrix.mul_neg,
     Matrix.mul_neg,
-    Matrix.neg_mul, neg_neg, nonsing_inv_mul_cancel_left _ _ h'.hDetUnit,
-    nonsing_inv_mul_cancel_right _ _ h.hDetUnit]
+    Matrix.neg_mul, neg_neg, nonsing_inv_mul_cancel_left _ _ h'.detIsUnit,
+    nonsing_inv_mul_cancel_right _ _ h.detIsUnit]
 
-theorem IsPrincipalPolarization.exists_injection_of_fiber_card_le (h : IsPrincipalPolarization j E) (h' : IsPrincipalPolarization j' E') :
+theorem IsPrincipalPolarization.exists_intertwiner_embedding (h : IsPrincipalPolarization j E) (h' : IsPrincipalPolarization j' E') :
     ∃ ι : integralIntertwiners j j' →+ EuclideanSpace ℝ (κ × κ'), Function.Injective ι ∧
       ∀ a b, ⟪ι a, ι b⟫ = (E⁻¹ * b.1ᵀ * E' * a.1).trace := by
   obtain ⟨_, ⟨U, rfl⟩, hU⟩ :=
@@ -97,7 +97,7 @@ theorem IsPrincipalPolarization.exists_injection_of_fiber_card_le (h : IsPrincip
     rw [hU, hW] at e
     have t (X : Matrix κ κ ℤ) : ((X.trace : ℤ) : ℝ) = (X.map (↑)).trace := by simp [trace]
     have : (f b)ᵀ * f a = U.val * (E⁻¹ * b.1ᵀ * E' * a.1).map ((↑) : ℤ → ℝ) * (U⁻¹).val := by
-      rw [map_mul_zmod_SL2, ← Matrix.one_mul U.val, ← transpose_one, ← U.mul_inv,
+      rw [map_intCast_mul7, ← Matrix.one_mul U.val, ← transpose_one, ← U.mul_inv,
         transpose_mul U.val,
         mul_assoc _ _ U.val, Matrix.mul_assoc _ (_ * U.val), ← Matrix.mul_assoc (_ * U.val), e]
       simp only [f, transpose_mul, Matrix.mul_assoc]
@@ -106,14 +106,14 @@ theorem IsPrincipalPolarization.exists_injection_of_fiber_card_le (h : IsPrincip
     rw [t, ← this]
     simp [PiLp.inner_apply, Fintype.sum_prod_type, trace, mul_apply]
 
-theorem IsPrincipalPolarization.exists_padded_encoding (h : IsPrincipalPolarization j E) (h' : IsPrincipalPolarization j' E')
+theorem IsPrincipalPolarization.exists_bounded_independent_intertwiners (h : IsPrincipalPolarization j E) (h' : IsPrincipalPolarization j' E')
     (dual : HasTraceDuality j' d) (d₀ : d ≠ 0)
     (k₀ : k ≠ 0) (ht : Fintype.card κ * Fintype.card κ' ≤ t) {A : Matrix κ κ' ℤ} {B : Matrix κ' κ ℤ}
     (hA : A ∈ integralIntertwiners j' j) (hB : B ∈ integralIntertwiners j j') (AB : A * B = k • 1) :
     ∃ r ≤ t, ∃ a : Fin r → Matrix κ' κ ℤ, (∀ i, a i ∈ integralIntertwiners j j') ∧
-      (∀ i, (E⁻¹ * (a i)ᵀ * E' * a i).trace ≤ (d * k * primitiveRepBound t) ^ 2) ∧
+      (∀ i, (E⁻¹ * (a i)ᵀ * E' * a i).trace ≤ (d * k * approximationBound t) ^ 2) ∧
         ∀ x, (∀ i, (a i).map ((↑) : ℤ → ℝ) *ᵥ x = 0) → x = 0 := by
-  obtain ⟨ι, inj, inner⟩ := h.exists_injection_of_fiber_card_le h'
+  obtain ⟨ι, inj, inner⟩ := h.exists_intertwiner_embedding h'
   obtain ⟨n, n₀, hn⟩ := exists_nsmul_mem_short_span_of_dual (t := t) (ι := ι) (d := d * k) (by simpa using ht)
     (fun m m₀ => by
       have pos := real_inner_self_pos.2 ((map_ne_zero_iff ι inj).2 m₀)
@@ -135,7 +135,7 @@ theorem IsPrincipalPolarization.exists_padded_encoding (h : IsPrincipalPolarizat
   let c : integralIntertwiners j j' →+ Matrix κ' κ ℝ :=
     (Int.castAddHom ℝ).mapMatrix.comp (integralIntertwiners j j').subtype
   obtain ⟨f, mem, span, -⟩ := Submodule.exists_fun_fin_finrank_span_eq ℝ
-    (c '' {b | ‖ι b‖ ≤ (d * k * primitiveRepBound t : ℕ)})
+    (c '' {b | ‖ι b‖ ≤ (d * k * approximationBound t : ℕ)})
   choose a short ha using mem
   refine ⟨_, (Submodule.finrank_le _).trans (by simpa [finrank_matrix, mul_comm] using ht), fun i =>
     a i,
@@ -153,12 +153,12 @@ theorem IsPrincipalPolarization.exists_padded_encoding (h : IsPrincipalPolarizat
     have e := congrArg (A.map ((↑) : ℤ → ℝ) *ᵥ ·) (show B.map ((↑) : ℤ → ℝ) *ᵥ x = 0 from zero)
     have one : (k • (1 : Matrix κ κ ℤ)).map ((↑) : ℤ → ℝ) = k • 1 :=
       (map_nsmul (Int.castRingHom ℝ).mapMatrix k 1).trans (by rw [map_one])
-    simpa only [mulVec_mulVec, ← map_mul_zmod_SL2, AB, one, smul_mulVec, one_mulVec, mulVec_zero,
+    simpa only [mulVec_mulVec, ← map_intCast_mul7, AB, one, smul_mulVec, one_mulVec, mulVec_zero,
       smul_eq_zero_iff_right k₀] using e
 
-end PeriodLatticeRealization
+end Reduction24
 
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix ExplicitArithmeticBounds Polynomial
 
@@ -182,21 +182,21 @@ theorem IsComplexStructure.exists_period_map_of_intertwiner {P : Matrix (Fin g) 
   have key {n : ℕ} (Y : Matrix (Fin n) κ ℂ) (hY : Y * j.map ((↑) : ℝ → ℂ) = Complex.I • Y) :
       Y * (X * P.map Complex.re + j * (X * P.map Complex.im)).map ((↑) : ℝ →
         ℂ) = Y * X.map ((↑) : ℝ → ℂ) * P := by
-    rw [Matrix.map_add _ Complex.ofReal_add, Matrix.mul_add, ofReal_map_matrix_mul, ofReal_map_matrix_mul,
-      ofReal_map_matrix_mul,
+    rw [Matrix.map_add _ Complex.ofReal_add, Matrix.mul_add, map_ofReal_mul5, map_ofReal_mul5,
+      map_ofReal_mul5,
       ← Matrix.mul_assoc Y (j.map _), hY, Matrix.smul_mul, ← Matrix.mul_smul, ← Matrix.mul_smul,
         ← Matrix.mul_add,
       ← Matrix.mul_add, split, Matrix.mul_assoc]
-  have one : X * P.map Complex.re + j * (X * P.map Complex.im) = 1 := p.field_point_ext_of_base_change (by
+  have one : X * P.map Complex.re + j * (X * P.map Complex.im) = 1 := p.real_matrix_eq_of_mul_eq (by
     rw [key P p.1, hX, Matrix.one_mul, Matrix.map_one _ Complex.ofReal_zero Complex.ofReal_one,
       Matrix.mul_one])
   refine ⟨P' * a.map ((↑) : ℤ → ℂ) * X.map ((↑) : ℝ → ℂ), ?_⟩
   rw [← key, one, Matrix.map_one _ Complex.ofReal_zero Complex.ofReal_one, Matrix.mul_one]
-  rw [← ofReal_map_intCast_matrix, Matrix.mul_assoc, ← ofReal_map_matrix_mul, ha, ofReal_map_matrix_mul,
+  rw [← ofReal_map_intCast_matrix, Matrix.mul_assoc, ← map_ofReal_mul5, ha, map_ofReal_mul5,
     ← Matrix.mul_assoc, p'.1,
     Matrix.smul_mul]
 
-theorem IsPrincipalPolarization.posDef_of_trivial_common_kernel (hE : IsPrincipalPolarization j E) (hEPrime : IsPrincipalPolarization j' E') {r : ℕ} {a : Fin r →
+theorem IsPrincipalPolarization.posDef_of_trivial_common_kernel (hE : IsPrincipalPolarization j E) (hPolar8 : IsPrincipalPolarization j' E') {r : ℕ} {a : Fin r →
     Matrix κ' κ ℤ}
     (ha : ∀ i, a i ∈ integralIntertwiners j j') (free : ∀ x, (∀ i, (a i).map ((↑) : ℤ → ℝ) *ᵥ x = 0) → x = 0) :
     (jᵀ * E.map ((↑) : ℤ → ℝ) * (∑ i, E⁻¹ * (a i)ᵀ * E' * a i).map ((↑) : ℤ → ℝ)).PosDef := by
@@ -207,17 +207,17 @@ theorem IsPrincipalPolarization.posDef_of_trivial_common_kernel (hE : IsPrincipa
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [conjTranspose_eq_transpose_of_trivial, ← hE.polarized_adjoint_pairing_identity (ha i),
       Matrix.mul_assoc _ _ ((a i).map _),
-      ← map_mul_zmod_SL2]
+      ← map_intCast_mul7]
     rfl
   rw [e]
-  have hNormZero (i) := hEPrime.positive.posSemidef.conjTranspose_mul_mul_same ((a i).map ((↑) : ℤ → ℝ))
+  have hNormZero (i) := hPolar8.positive.posSemidef.conjTranspose_mul_mul_same ((a i).map ((↑) : ℤ → ℝ))
   refine .of_dotProduct_mulVec_pos (Matrix.posSemidef_sum _ fun i _ =>
     hNormZero i).isHermitian fun x x₀ => ?_
   obtain ⟨i, hi⟩ := not_forall.1 (mt (free x) x₀)
   rw [sum_mulVec, dotProduct_sum]
   refine Finset.sum_pos' (fun i _ => (hNormZero i).dotProduct_mulVec_nonneg x) ⟨i, Finset.mem_univ i, ?_⟩
   simpa only [star_mulVec, dotProduct_mulVec,
-    vecMul_vecMul] using hEPrime.positive.dotProduct_mulVec_pos hi
+    vecMul_vecMul] using hPolar8.positive.dotProduct_mulVec_pos hi
 
 omit [DecidableEq κ'] in
 theorem IsPrincipalPolarization.sum_polynomial_pullback_forms (hE : IsPrincipalPolarization j E) (alt : E'ᵀ = -E') {r : ℕ} (a : Fin r →
@@ -226,7 +226,7 @@ theorem IsPrincipalPolarization.sum_polynomial_pullback_forms (hE : IsPrincipalP
     ∑ i, (a i * aeval s q)ᵀ * E' * (a i * aeval s q) = E * (aeval s q * s * aeval s q) := by
   have e : E * s = ∑ i, (a i)ᵀ * (E' * a i) := by
     simp only [← hs, Finset.mul_sum, Matrix.mul_assoc,
-      mul_nonsing_inv_cancel_left _ _ hE.hDetUnit]
+      mul_nonsing_inv_cancel_left _ _ hE.detIsUnit]
   have symm : sᵀ * E = E * s := neg_injective (by
     rw [← mul_neg, ← hE.alternating, ← transpose_mul, e, transpose_sum, ← Finset.sum_neg_distrib]
     simp only [transpose_mul, transpose_transpose, alt, Matrix.mul_neg, Matrix.neg_mul,
@@ -249,12 +249,12 @@ theorem computable_auxiliary_coordinate_bound : Computable squaredProductBound :
   unfold squaredProductBound
   fun_prop
 
-end PeriodLatticeRealization
+end Reduction24
 
 section
 
-open ArithBounds ArithBounds.IsArithmeticSubgroup ArithBounds.EffectiveBounds ArithBounds.importedTwoVarietyStatement ArithBounds.NumberFieldHeights3 ArithBounds.FieldOfDefinitionBounds
-namespace PeriodLatticeRealization
+open ArithBounds ArithBounds.IsArithmeticSubgroup ArithBounds.EffectiveBounds ArithBounds.Embedding6 ArithBounds.NumberFieldHeights3 ArithBounds.TorsionTower
+namespace Reduction24
 
 open NumberField Module Height
 open scoped IntermediateField
@@ -264,7 +264,7 @@ variable {n : ℕ} {K : AlgebraicIntermediateField2} [NumberField K] {G : Type} 
 
 theorem exists_bounded_kernel_fixed_field (hK : finrank ℚ K ≤ n) (hG : Fintype.card G ≤ n)
     (h : ∃ Z : Finset AlgebraicClosureRat, ∀ s : absoluteFixingGroup2 K, (∀ z ∈ Z, s.1 z = z) → ρ s = 1) :
-    ∃ (L : AlgebraicIntermediateField2) (_ : NumberField L), finrank ℚ L ≤ uniformChartDegreeBound n ∧ ∀ s : absoluteFixingGroup2 K,
+    ∃ (L : AlgebraicIntermediateField2) (_ : NumberField L), finrank ℚ L ≤ galoisDegreeBound n ∧ ∀ s : absoluteFixingGroup2 K,
       (∀ z ∈ L, s.1 z = z) ↔ ρ s = 1 := by
   classical
   let w : absoluteFixingGroup2 K →* AddMonoid.End (G → ZMod 2) :=
@@ -276,7 +276,7 @@ theorem exists_bounded_kernel_fixed_field (hK : finrank ℚ K ≤ n) (hG : Finty
     funext fun x => congrArg y (by simp [e])
   obtain ⟨Z, hDataZ⟩ := h
   obtain ⟨L, _, -, d, k⟩ :=
-    FieldOfDefinitionBounds.exists_torsion_field_of_bounded_degree (K := K) w (N := 0) (c := 2 ^ n) (Set.toFinite _)
+    TorsionTower.exists_torsion_field_of_bounded_degree (K := K) w (N := 0) (c := 2 ^ n) (Set.toFinite _)
     ((Set.ncard_le_card _).trans (by
       rw [Nat.card_eq_fintype_card, Fintype.card_fun, ZMod.card]
       exact Nat.pow_le_pow_right two_pos hG)) ⟨Z, fun s e y _ => one s (hDataZ s e) y⟩
@@ -296,7 +296,7 @@ theorem exists_bounded_galois_separator (hK : finrank ℚ K ≤ n ∧
       mulHeight₁ a ≤ factorialExponentialBound n ∧
       ∀ s t : absoluteFixingGroup2 K, s.1 a = t.1 a → ρ s = ρ t := by
   obtain ⟨L, _, d, k⟩ := exists_bounded_kernel_fixed_field hK.1 hG h
-  have D := FieldOfDefinitionBounds.discr_le_pow_of_prime_support d n.factorial_ne_zero fun p hp m =>
+  have D := TorsionTower.discr_le_pow_of_prime_support d n.factorial_ne_zero fun p hp m =>
     hp.dvd_factorial.2 (not_lt.1 fun l => by
     have := Fact.mk hp
     refine discr_not_dvd_of_inertia_fixes (K := K) (fun o => ?_) (fun w hw g ⟨E, e⟩ =>
@@ -304,7 +304,7 @@ theorem exists_bounded_galois_separator (hK : finrank ℚ K ≤ n ∧
     · exact (l.trans_le ((Nat.le_of_dvd (Int.natAbs_pos.2 (discr_ne_zero K)) o).trans hK.2)).false
     · have := (E.above _).1 hw
       rw [Int.cast_natCast, show (((p : 𝓞 K) : K) : AlgebraicClosureRat) = p by
-        simp, map_natCast, ImportedEmbedding.norm_natCast_lt_one_iff_dvd] at this
+        simp, map_natCast, torsionInput.norm_natCast_lt_one_iff_dvd] at this
       rwa [(Nat.prime_dvd_prime_iff_eq E.prime.out hp).1 this])
   obtain ⟨a, i, g, c⟩ := exists_small_primitive_element2 d D
   refine ⟨L, inferInstance, a, d.trans (Nat.le_add_right _ _),
@@ -322,14 +322,14 @@ theorem exists_bounded_galois_separator (hK : finrank ℚ K ≤ n ∧
   rw [← mul_inv_cancel_left t s, map_mul, (k (t⁻¹ * s)).1 fun z m => DFunLike.congr_fun this ⟨z, m⟩,
     mul_one]
 
-end PeriodLatticeRealization
+end Reduction24
 
 end
 
 section
 
-open ArithBounds.AbelianVariety2 ArithBounds.IsArithmeticSubgroup ArithBounds.EffectiveBounds ArithBounds.CoordinateBoundParameters ArithBounds.FieldOfDefinitionBounds
-namespace PeriodLatticeRealization
+open ArithBounds.AbelianVariety2 ArithBounds.IsArithmeticSubgroup ArithBounds.EffectiveBounds ArithBounds.CoordinateBoundParameters ArithBounds.TorsionTower
+namespace Reduction24
 
 open Matrix
 
@@ -345,7 +345,7 @@ theorem exists_cover_list_of_pair_bound {X T : Type} [Nonempty X] (S : Finset T)
       hx⟩)⟩⟩
 
 open Module Height in
-theorem exists_bounded_period_representatives (M₀ : M ≠ 0) (hAuxBound : 8 ∣ M) (level : twiceFactorialPeriodBound g ∣ M) (H : ℕ) :
+theorem exists_bounded_period_representatives (M₀ : M ≠ 0) (hBound104 : 8 ∣ M) (level : twiceFactorialPeriodBound g ∣ M) (H : ℕ) :
     ∃ S : Finset (Matrix (Fin g) (Fin g) ℂ), S.card ≤ thetaHeightPigeonholeBound g M H ∧
       ∀ (L : Type) [Field L] [NumberField L]
       (z : AlgebraicThetaPoint g M L), finrank ℚ L ≤ H → mulHeight z.y ≤ H → ∃ Ω ∈ S,
@@ -353,7 +353,7 @@ theorem exists_bounded_period_representatives (M₀ : M ≠ 0) (hAuxBound : 8 �
         (U : Matrix _ _ ℤ), T * periodMatrix z.Ω = periodMatrix Ω * U.map ((↑) : ℤ → ℂ) ∧
           Uᵀ * J (Fin g) ℤ * U = J (Fin g) ℤ := by
   classical
-  obtain ⟨Z, c, m⟩ := exists_zero_places_sum_eq_degree (boundedIntegerLists ((H * H) ^ H * 2 ^ H * H ^ H) (H + 1))
+  obtain ⟨Z, c, m⟩ := exists_finset_roots (boundedIntegerLists ((H * H) ^ H * 2 ^ H * H ^ H) (H + 1))
   obtain ⟨S, hS, rep⟩ :=
     exists_cover_list_of_pair_bound (Fintype.piFinset fun _ : BoundedCoordinatePair (Fin g) M × BoundedCoordinatePair (Fin g) M =>
     Z)
@@ -362,7 +362,7 @@ theorem exists_bounded_period_representatives (M₀ : M ≠ 0) (hAuxBound : 8 �
     (code := fun Ω t => IsPeriodMatrix Ω ∧ t = fun b => thetaNullValue M Ω b.1 / thetaNullValue M Ω b.2) fun Ω Ω' t
       ⟨s, e⟩ ⟨s', e'⟩ => by
       obtain ⟨b, hb⟩ :=
-        Function.ne_iff.1 (extended_coord_ne_zero s (even_iff_two_dvd.2 (.trans (by decide) hAuxBound)) M₀ 0)
+        Function.ne_iff.1 (thetaCoordinates_ne_zero s (even_iff_two_dvd.2 (.trans (by decide) hBound104)) M₀ 0)
       replace hb : thetaNullValue M Ω b ≠ 0 := fun q => hb (by
         rw [theta_coord_eq_translate s, twisted_translate, zero_add, show theta7 _ _ = 0 from q,
           mul_zero, Pi.zero_apply])
@@ -372,13 +372,13 @@ theorem exists_bounded_period_representatives (M₀ : M ≠ 0) (hAuxBound : 8 �
         div_mul_cancel₀ _ hb]
   refine ⟨S, hS.trans (by simpa [thetaHeightPigeonholeBound] using Nat.pow_le_pow_left c _), fun L _ _ z hd hy => ?_⟩
   obtain ⟨Ω, mem, s, c, q⟩ := rep z.Ω _ (Fintype.mem_piFinset.2 fun b => by
-    obtain ⟨κ, kappa, e⟩ := z.hChartBounds
+    obtain ⟨κ, kappa, e⟩ := z.hMatches
     obtain ⟨l, a, o, r⟩ := exists_bounded_annihilating_list z.i hd ((mul_height_ratio_le z.y b.1 b.2).trans hy)
     refine m _ l a o ?_
     simpa only [e, map_div₀, Pi.smul_apply, smul_eq_mul, mul_div_mul_left _ _ kappa,
       Function.comp_apply] using r)
-    ⟨z.siegelProof, rfl⟩
-  exact ⟨Ω, mem, exists_symplectic_period_change z M₀ level s q⟩
+    ⟨z.isPeriodMatrix, rfl⟩
+  exact ⟨Ω, mem, exists_symplectic_of_theta_proportional z M₀ level s q⟩
 
 omit [DecidableEq κ] in
 theorem IsComplexStructure.intertwines_of_period_matrix_map {P P' : Matrix (Fin g) κ ℂ} {j j' : Matrix κ κ ℝ} (h : IsComplexStructure P j)
@@ -482,26 +482,26 @@ theorem encode_of_symplectic_period_change {Ω Ω' N T : Matrix (Fin g) (Fin g) 
   · rw [Matrix.mul_assoc, ← Matrix.mul_assoc V, hV, Matrix.one_mul, i]
 
 open NumberField Module in
-theorem isEverywhereRegular.exists_finite_field_lift_matrix {K : AlgebraicIntermediateField2} [NumberField K] {A : AbelianVariety5 K}
+theorem IsCommensuratePeriodLattice.exists_bounded_field_of_definition {K : AlgebraicIntermediateField2} [NumberField K] {A : AbelianVariety5 K}
     {σ : K →+* ℂ} {U}
     {t : Fin (dimension6 A) → _} {u : _ →+ Points4 A σ} {b n : ℕ} {Ω}
-      (h : isEverywhereRegular u.ker Ω k) (k₀ : k ≠ 0)
-    (M₀ : M ≠ 0) (hAuxBound : 8 ∣ M) (hb : finrank ℚ K ≤ b) (hA : dimension6 A ≤ b)
+      (h : IsCommensuratePeriodLattice u.ker Ω k) (k₀ : k ≠ 0)
+    (M₀ : M ≠ 0) (hBound104 : 8 ∣ M) (hb : finrank ℚ K ≤ b) (hA : dimension6 A ≤ b)
     (good : ∀ (w : Place4 K) (E : PadicEmbeddingAtPlace w), n < E.p → InertiaFixesTorsion2 A w)
     (x : IsNormalizedUniformization2 (U := U) t u) :
       ∃ (L : AlgebraicIntermediateField2) (_ : NumberField L) (z : AlgebraicThetaPoint _ M L),
-      z.Ω = Ω ∧ finrank ℚ L ≤ degreeDiscriminantBound (b + M + k) := by
+      z.Ω = Ω ∧ finrank ℚ L ≤ fieldDegreeTowerBound (b + M + k) := by
   obtain ⟨hOmegaPos, N, hN, ker, exp⟩ := h
-  obtain ⟨P, out, -⟩ := exists_coprime_block_fixed_points K n
+  obtain ⟨P, out, -⟩ := exists_small_prime_places K n
   obtain ⟨_, ε, _, _, X, ρ, B, rfl, -, r⟩ :=
-    LevelBounds.period_uniformization_of_kernel_data (A := LevelBounds.toVariety4 A) (g := dimension6 A)
+    Abelian2.period_uniformization_of_kernel_data (A := Abelian2.toVariety4 A) (g := dimension6 A)
     (u := u) rfl
     ⟨x.1, x.2, x.3, x.4⟩ hOmegaPos hN k₀ (fun z o => (ker z o).imp fun _ => Eq.symm)
     fun m => (u.map_nsmul _ _).symm.trans (exp _ ⟨m, rfl⟩)
   obtain ⟨L, _, z, eq, deg, -⟩ :=
     level_bounds_of_period_model_transport (n := b + M + k) (hb.trans (by omega))
     (by omega) M₀ (by
-      omega) hAuxBound (fun w hw γ i => i.elim fun E _ => good w E (out w hw E) γ i)
+      omega) hBound104 (fun w hw γ i => i.elim fun E _ => good w E (out w hw E) γ i)
         (B.identity_period_family k₀ r)
     (by omega) k₀ le_add_self fun _ => B.identity_level_eight_action_lift k₀ r
   exact ⟨L, ‹_›, z, eq, le_add_right deg⟩
@@ -512,6 +512,6 @@ theorem computable_required_period_level : Computable twiceFactorialPeriodBound 
   exact BasicComputability.computable_nat_mul4 (.const 2) (BasicComputability.computable_factorial2
     (BasicComputability.computable_nat_mul4 (by fun_prop) h))
 
-end PeriodLatticeRealization
+end Reduction24
 
 end

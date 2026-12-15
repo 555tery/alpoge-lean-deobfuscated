@@ -10,7 +10,7 @@ public import P.Vojta.H.HeightTransferAndDerivationBounds
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3.HeightTransfer2
+namespace ArithmeticCore.V.Main7.HeightTransfer2
 
 open Finset
 
@@ -56,4 +56,4 @@ theorem exists_maximizing_tuple : UnitPreferredMaximizer := by
     rw [unitCount_update w x τ a f h1 h2] at hc
     omega
 
-end ArithmeticCore.V.HeightBounds3.HeightTransfer2
+end ArithmeticCore.V.Main7.HeightTransfer2

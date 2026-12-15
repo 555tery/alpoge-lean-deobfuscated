@@ -25,7 +25,7 @@ def admissibleRegion : Prop := ∀ (A : ArithmeticModel) (d : DegreeTheory A) (�
 theorem reduction_estimate_of_defect_bound (r2 : ReductionEvalDistBound) (rho_inv_mul_rho : ExpressionDefectExceptionalPrimesBound) : admissibleRegion := by
   intro A d α f D η x hx hη
   obtain ⟨B, hB, hP⟩ := rho_inv_mul_rho A d α f D η x hx hη
-  exact ⟨B, hB, fun P hBControl V => (r2 A d P α f V x (LatticeExpression.everyAtom.mono (fun _ h => h.1) hx)).trans
-    (add_le_add le_rfl (hP P hBControl))⟩
+  exact ⟨B, hB, fun P hPMem V => (r2 A d P α f V x (LatticeExpression.everyAtom.mono (fun _ h => h.1) hx)).trans
+    (add_le_add le_rfl (hP P hPMem))⟩
 
 end ArithmeticCore.E.Preliminaries

@@ -177,10 +177,10 @@ lemma off_slot_weight_eq_sum_degrees {ι : Type} [Fintype ι] [DecidableEq ι] (
 lemma D_monomial_of_off_slot_weight_le {K ι : Type} [Field K] [Fintype ι] [DecidableEq ι] (l : ι)
     (α b : WittMultiIndex fun _ : ι => m + 1)
     (hα : Finsupp.weight (offWeight (p := p) l) b ≤ Finsupp.weight (offWeight (p := p) l) α)
-    (hLeftConstraint2 : ∀ v : CoordIndex (fun _ : ι => m + 1), v.1.1 = l → α v = 0) :
+    (hVanish46 : ∀ v : CoordIndex (fun _ : ι => m + 1), v.1.1 = l → α v = 0) :
     D p K α (monomial (eraseSlot l b) (1 : K)) = C (if eraseSlot l b = α then 1 else 0) := by
-  have hSlotZero : slotDegree p α l = 0 := slot_degree_eq_zero_of_support _ _ fun v hWitness h => (Finsupp.mem_support_iff.mp hWitness) (hLeftConstraint2 v h)
-  have hZeroTerm : ∀ a ∈ (D p K α (monomial (eraseSlot l b) (1 : K))).support, a = 0 := by
+  have hSlotZero : slotDegree p α l = 0 := slot_degree_eq_zero_of_support _ _ fun v hWitness h => (Finsupp.mem_support_iff.mp hWitness) (hVanish46 v h)
+  have hSupportZero : ∀ a ∈ (D p K α (monomial (eraseSlot l b) (1 : K))).support, a = 0 := by
     intro a ha
     have h := slot_degree_of_mem_D_monomial_support ha
     have hl : slotDegree p a l = 0 := by
@@ -206,7 +206,7 @@ lemma D_monomial_of_off_slot_weight_le {K ι : Type} [Field K] [Fintype ι] [Dec
     rw [if_pos rfl, ← constantCoeff_eq, constant_coeff_diff, coeff_monomial]
   · rw [if_neg (Ne.symm hn)]
     by_contra hNonzero
-    exact hn (hZeroTerm n (mem_support_iff.mpr hNonzero))
+    exact hn (hSupportZero n (mem_support_iff.mpr hNonzero))
 
 lemma shift_rename_retarget {K S ι : Type} [Field K] [CommRing S] [Algebra K S] (l : ι)
     (x : CoordinateFamily p ι S) (g : JetCoeffIndex K (m + 1) (Fin 1)) :
@@ -256,7 +256,7 @@ lemma ev_D_rename_retarget {K S ι : Type} [Field K] [CommRing S] [Algebra K S] 
 lemma ev_D_monomial_of_off_slot_weight_le {K S ι : Type} [Field K] [CommRing S] [Algebra K S] [Fintype ι]
     [DecidableEq ι] (l : ι) (x : CoordinateFamily p ι S) (α b : WittMultiIndex fun _ : ι => m + 1)
     (hα : Finsupp.weight (offWeight (p := p) l) b ≤ Finsupp.weight (offWeight (p := p) l) α)
-    (hLeftConstraint2 : ∀ v : CoordIndex (fun _ : ι => m + 1), v.1.1 = l → α v = 0)
+    (hVanish46 : ∀ v : CoordIndex (fun _ : ι => m + 1), v.1.1 = l → α v = 0)
     (I : WittMultiIndex fun _ : Fin 1 => m + 1) (c : K) :
     ev K _ x (D p K (Finsupp.mapDomain (includeWittSlot l) I + α) (monomial b c)) =
       if eraseSlot l b = α then ev K _ (fun _ => x l) (D p K I (monomial (slotMultiIndex l b) c)) else 0 := by
@@ -278,7 +278,7 @@ lemma ev_D_monomial_of_off_slot_weight_le {K S ι : Type} [Field K] [CommRing S]
       simp only [Finsupp.coe_add, Pi.add_apply] at e
       by_cases hWitness : v.1.1 = l
       · have h3 := D_index_zero_of_slot_degree_zero h2 (erase_slot_degree_self_eq_zero l b) v hWitness
-        have h4 := hLeftConstraint2 v hWitness
+        have h4 := hVanish46 v hWitness
         simp only
         omega
       · have h3 := D_index_zero_of_slot_degree_zero h1 (slot_degree_retarget_of_ne l (slotMultiIndex l b) (Ne.symm
@@ -295,20 +295,20 @@ lemma ev_D_monomial_of_off_slot_weight_le {K S ι : Type} [Field K] [CommRing S]
       rename (includeWittSlot l) (monomial (slotMultiIndex l b) c) := (rename_monomial _ _ _).symm
   rw [hb, diff_mul, Finset.sum_eq_single (Finsupp.mapDomain (includeWittSlot l) I, α) hq
       (fun h => absurd hmem h)]
-  rw [D_monomial_of_off_slot_weight_le l α b hα hLeftConstraint2, map_mul, hr, ev_D_rename_retarget]
+  rw [D_monomial_of_off_slot_weight_le l α b hα hVanish46, map_mul, hr, ev_D_rename_retarget]
   split_ifs <;> simp only [C_1, C_0, map_one, map_zero, mul_one, mul_zero]
 
 lemma ev_D_of_maximal_off_slot_weight {K S ι : Type} [Field K] [CommRing S] [Algebra K S] [Fintype ι]
     [DecidableEq ι] (l : ι) (x : CoordinateFamily p ι S) (Q : JetCoeffIndex K (m + 1) ι) (α : WittMultiIndex fun _ : ι => m + 1)
     (hα : ∀ b ∈ Q.support, Finsupp.weight (offWeight (p := p) l) b ≤
       Finsupp.weight (offWeight (p := p) l) α)
-          (hLeftConstraint2 : ∀ v : CoordIndex (fun _ : ι => m + 1), v.1.1 = l → α v = 0)
+          (hVanish46 : ∀ v : CoordIndex (fun _ : ι => m + 1), v.1.1 = l → α v = 0)
     (I : WittMultiIndex fun _ : Fin 1 => m + 1) :
     ev K _ (fun _ => x l) (D p K I (slotCoefficient l α Q)) =
       ev K _ x (D p K (Finsupp.mapDomain (includeWittSlot l) I + α) Q) := by
   conv_rhs => rw [Q.as_sum]
   rw [slotCoefficient, map_sum, map_sum, map_sum, map_sum, Finset.sum_filter]
-  exact Finset.sum_congr rfl fun b hb => (ev_D_monomial_of_off_slot_weight_le l x α b (hα b hb) hLeftConstraint2 I _).symm
+  exact Finset.sum_congr rfl fun b hb => (ev_D_monomial_of_off_slot_weight_le l x α b (hα b hb) hVanish46 I _).symm
 
 lemma slot_coefficient_ne_zero_of_mem {K ι : Type} [Field K] [DecidableEq ι] (l : ι)
     (Q : JetCoeffIndex K (m + 1) ι) {b : WittMultiIndex fun _ : ι => m + 1} (hb : b ∈ Q.support) :
@@ -325,9 +325,9 @@ lemma slot_coefficient_ne_zero_of_mem {K ι : Type} [Field K] [DecidableEq ι] (
     refine absurd ?_ hNonzero
     rw [Finset.mem_filter] at hb'
     rw [← retarget_slot_add_erase_eq l b', ← retarget_slot_add_erase_eq l b, hr, hb'.2]
-  · intro hOneLe12
+  · intro hContra
     exact absurd (Finset.mem_filter.mpr ⟨hb, rfl⟩ :
-      b ∈ Q.support.filter (fun b' => eraseSlot l b' = eraseSlot l b)) hOneLe12
+      b ∈ Q.support.filter (fun b' => eraseSlot l b' = eraseSlot l b)) hContra
 
 omit [Fact p.Prime] in
 lemma slot_coefficient_degree_le {K ι : Type} [Field K] [DecidableEq ι] (l : ι) (α : WittMultiIndex fun _ : ι => m + 1)
@@ -340,10 +340,10 @@ lemma slot_coefficient_degree_le {K ι : Type} [Field K] [DecidableEq ι] (l : �
   have hab' := support_monomial_subset hab
   rw [Finset.mem_singleton] at hab'
   subst hab'
-  have hqAux5 := (Finset.mem_filter.mp hb).1
+  have hbMem := (Finset.mem_filter.mp hb).1
   have h := congrArg (fun a => slotDegree p a l) (retarget_slot_add_erase_eq l b)
   simp only [slot_degree_add, slot_degree_retarget2, ↓reduceIte] at h
-  have := hd b hqAux5 l
+  have := hd b hbMem l
   omega
 
 lemma index_weight_retarget_add_erase_le {ι : Type} [Fintype ι] [DecidableEq ι] (l : ι)
@@ -462,8 +462,8 @@ open AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V Arithmeti
 
 theorem rescaling_formula_bound_mono : RescalingFormulaBoundMono := by
   intro p _ m K ι _ _ Q D k k' e ε N hk hQ
-  obtain ⟨R, hR, hEvalEq6⟩ := hQ
-  refine ⟨R, mem_weightAtMost_iff.2 fun a ha => (mem_weightAtMost_iff.1 hR a ha).trans (by exact_mod_cast hk), hEvalEq6⟩
+  obtain ⟨R, hR, hR2⟩ := hQ
+  refine ⟨R, mem_weightAtMost_iff.2 fun a ha => (mem_weightAtMost_iff.1 hR a ha).trans (by exact_mod_cast hk), hR2⟩
 
 end ArithmeticCore.FixedDegree2
 

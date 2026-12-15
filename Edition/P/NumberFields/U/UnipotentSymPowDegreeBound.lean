@@ -10,7 +10,7 @@ import P.Auxiliary.S.SymmetricPowerJetAndSectionSpaces
 
 open scoped BigOperators
 noncomputable section
-namespace ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates
+namespace ArithmeticCore.NumberFields.BoxEstimates.Lengths
 open AuxiliaryTheory NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates AuxiliaryTheory.LocalModels
 
 namespace SymPowTranslationDegreeBound
@@ -67,8 +67,8 @@ end SymPowTranslationDegreeBound
 
 theorem sym_pow_translation_degree_bound : SymPowTranslationDegreeBound := by
   intro A s e S hS
-  have h := A.dg.injectiveMulVecBound (symPowMatrix (shearMatrix4 s) e) S (e * (Real.log 2 + logHouse s)) hS
+  have h := A.dg.injBound (symPowMatrix (shearMatrix4 s) e) S (e * (Real.log 2 + logHouse s)) hS
     (SymPowTranslationDegreeBound.sym_pow_translation_mul_vec_injective s e) (SymPowTranslationDegreeBound.log_house_sym_pow_translation_le s e)
   rwa [Fintype.card_fin] at h
 
-end ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates
+end ArithmeticCore.NumberFields.BoxEstimates.Lengths

@@ -13,7 +13,7 @@ import P.NumberFields.B.BusemannBoxSumLowerEstimatePart2
 import P.NumberFields.S.ScaledBusemannGramGapEstimatePart2
 import P.NumberFields.L.LocalHeightJoinMeetInequalityPart2
 
-namespace ArithmeticCore.NumberFields.BoxEstimates.LiftedConvolution
+namespace ArithmeticCore.NumberFields.BoxEstimates.BoxBounds
 open ArithmeticCore.NumberFields.BoxEstimates
 
 theorem local_b_box_sum_lower_bound : ZeroVolumeConvolutionBound :=
@@ -23,4 +23,4 @@ theorem box_sum_upper_bound_of_box_defect (box : BoxDefectLowerBound) : LocalVal
 
 theorem scaled_local_bound_of_box_sum : ScaledBusemannGramGapBound := scaled_gram_gap_le_of_busemann_bound local_b_box_sum_lower_bound
 
-end ArithmeticCore.NumberFields.BoxEstimates.LiftedConvolution
+end ArithmeticCore.NumberFields.BoxEstimates.BoxBounds

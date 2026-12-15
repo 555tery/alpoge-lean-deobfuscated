@@ -84,12 +84,12 @@ theorem exists_partition_chain_coordinates {g : ℕ} {θ : S.k} {P : S.G.Rationa
     rw [Finset.sum_comm]
     have h1 : ∀ s, ∑ l, aeval ξ (S.ω.c a o l) * (v (σ s) * D s (ξ l)) = v (σ s) * algebraMap S.E Ω (e s a) :=
       fun s => by
-        rw [← congrFun (hD s) a, log_derivative_eq_chart_sum S Γ.renameToChartVariables Γ.has_transfer, Finset.mul_sum]
+        rw [← congrFun (hD s) a, log_derivative_eq_chart_sum S Γ.inChart Γ.has_transfer, Finset.mul_sum]
         exact Finset.sum_congr rfl fun l _ => by ring
     simp only [h1]
-    rw [← log_derivative_eq_chart_sum S Γ.renameToChartVariables Γ.has_transfer, sub_eq_zero]
+    rw [← log_derivative_eq_chart_sum S Γ.inChart Γ.has_transfer, sub_eq_zero]
     exact hWitness a
-  have hXiNeZero := S.spanning Ω o ξ Γ.renameToChartVariables (D''.restrictScalars S.k) h0
+  have hXiNeZero := S.spanning Ω o ξ Γ.inChart (D''.restrictScalars S.k) h0
   have hu0 : ∀ j, D'' (algebraMap C Ω (Γ.u j)) = 0 := fun j => by
     rw [hSpecAux, hD' j, Finset.sum_eq_zero fun s _ => by rw [hEst s j, mul_zero], sub_zero]
   have hZeroTerm : D'' = 0 := by

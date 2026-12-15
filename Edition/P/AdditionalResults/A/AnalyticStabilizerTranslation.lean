@@ -103,11 +103,11 @@ theorem has_deriv_at_deriv_weierstrass_p4 (L : PeriodPair) {w : ℂ} (hw : w ∉
   have hZeroOnU : ∀ u ∈ U, h u = 0 := by
     intro u hu
     by_contra hNonzero
-    have hRealization : PeriodPair.derivWeierstrassP L =ᶠ[𝓝 u] 0 := by
+    have hEventually25 : PeriodPair.derivWeierstrassP L =ᶠ[𝓝 u] 0 := by
       filter_upwards [(hContAt u hu).eventually_ne hNonzero, hUo.mem_nhds hu] with x hx hxU
       have := hProdZero x hxU
       simpa [hx] using this
-    have hz := han.eqOn_zero_of_preconnected_of_eventuallyEq_zero (lattice_compl_preconnected L) hu hRealization
+    have hz := han.eqOn_zero_of_preconnected_of_eventuallyEq_zero (lattice_compl_preconnected L) hu hEventually25
     apply weierstrass_p_not_constant L (PeriodPair.weierstrassP L u)
     intro x hx
     refine hUo.is_const_of_deriv_eq_zero (lattice_compl_preconnected L) L.differentiableOn_weierstrassP
@@ -126,7 +126,7 @@ theorem shifted_cubic_derivative_eval (L : PeriodPair) (c x : ℂ) :
     Polynomial.derivative_X, Polynomial.derivative_C, Polynomial.derivative_mul]
   simp
 
-theorem has_deriv_at_line_coordinate {l : ℂ} (Λ : UnitSubobject l) (z v : Fin 4 → ℂ) (t : ℂ) (ht : avoidsCoordinateLattices Λ (z + t • v))
+theorem has_deriv_at_line_coordinate {l : ℂ} (Λ : PeriodData l) (z v : Fin 4 → ℂ) (t : ℂ) (ht : avoidsCoordinateLattices Λ (z + t • v))
     (k : Fin 8) :
     HasDerivAt (fun s : ℂ => Λ.energy (z + s • v) k)
       (MvPolynomial.aeval (Λ.energy (z + t • v)) (Λ.coordWeight v (MvPolynomial.X k))) t := by
@@ -139,12 +139,12 @@ theorem has_deriv_at_line_coordinate {l : ℂ} (Λ : UnitSubobject l) (z v : Fin
   · have hi : z i + t * v i ∉ (Λ.matrixBlock i).lattice := by simpa using ht i
     have hBounds2 : HasDerivAt (fun s : ℂ => z i + s * v i) (v i) t := by
       simpa using ((hasDerivAt_id t).mul_const (v i)).const_add (z i)
-    have hc := ((has_deriv_at_weierstrass_p2 _ hi).comp t hBounds2).sub_const   (alpha_vanishes_on_grade_two l / 3)
-    have e : MvPolynomial.X (Fin.castAdd 4 i) = outsidePoint i := rfl
+    have hc := ((has_deriv_at_weierstrass_p2 _ hi).comp t hBounds2).sub_const   (legendreA2Coeff l / 3)
+    have e : MvPolynomial.X (Fin.castAdd 4 i) = periodVariable i := rfl
     rw [e, directional_deriv_x, show (fun s : ℂ => Λ.energy (z + s • v) (Fin.castAdd 4 i)) =
       fun s => Λ.shiftedWeierstrassX3 i (z i + s * v i) from funext fun s => by rw [uniformization_x_coordinate]; simp]
     refine hc.congr_deriv ?_
-    simp only [map_smul, map_mul, conicParam, MvPolynomial.aeval_X, uniformization_y_coordinate, UnitSubobject.weierstrassY3, smul_eq_mul,
+    simp only [map_smul, map_mul, conicParam, MvPolynomial.aeval_X, uniformization_y_coordinate, PeriodData.weierstrassY3, smul_eq_mul,
       Pi.add_apply, Pi.smul_apply, map_ofNat]
     ring
   · have hi : z i + t * v i ∉ (Λ.matrixBlock i).lattice := by simpa using ht i
@@ -155,12 +155,12 @@ theorem has_deriv_at_line_coordinate {l : ℂ} (Λ : UnitSubobject l) (z v : Fin
     rw [e, directional_deriv_y, show (fun s : ℂ => Λ.energy (z + s • v) (Fin.natAdd 4 i)) =
       fun s => Λ.weierstrassY3 i (z i + s * v i) from funext fun s => by rw [uniformization_y_coordinate]; simp]
     refine hc.congr_deriv ?_
-    simp only [map_smul, ← Polynomial.aeval_algHom_apply,  outsidePoint, MvPolynomial.aeval_X, uniformization_x_coordinate,
-      UnitSubobject.shiftedWeierstrassX3, UnitSubobject.toPoint2, Polynomial.coe_aeval_eq_eval, shifted_cubic_derivative_eval, Pi.add_apply, Pi.smul_apply,
+    simp only [map_smul, ← Polynomial.aeval_algHom_apply,  periodVariable, MvPolynomial.aeval_X, uniformization_x_coordinate,
+      PeriodData.shiftedWeierstrassX3, PeriodData.toPoint2, Polynomial.coe_aeval_eq_eval, shifted_cubic_derivative_eval, Pi.add_apply, Pi.smul_apply,
       smul_eq_mul]
     ring
 
-theorem hasDerivAt_eval_comp {l : ℂ} (Λ : UnitSubobject l) (z v : Fin 4 → ℂ) (t : ℂ) (ht : avoidsCoordinateLattices Λ (z + t • v))
+theorem hasDerivAt_aeval_line {l : ℂ} (Λ : PeriodData l) (z v : Fin 4 → ℂ) (t : ℂ) (ht : avoidsCoordinateLattices Λ (z + t • v))
     (b : ArithmeticCompatibleForms) :
     HasDerivAt (fun s : ℂ => MvPolynomial.aeval (Λ.energy (z + s • v)) b)
       (MvPolynomial.aeval (Λ.energy (z + t • v)) (Λ.coordWeight v b)) t := by
@@ -180,10 +180,10 @@ theorem hasDerivAt_eval_comp {l : ℂ} (Λ : UnitSubobject l) (z v : Fin 4 → �
     simp only [map_mul, MvPolynomial.aeval_X, Derivation.leibniz, map_add, smul_eq_mul]
     exact (hp.mul hk).congr_deriv (by ring)
 
-def lineEvaluation {l : ℂ} (Λ : UnitSubobject l) (z v : Fin 4 → ℂ) (b : ArithmeticCompatibleForms) (s : ℂ) : ℂ :=
+def lineEvaluation {l : ℂ} (Λ : PeriodData l) (z v : Fin 4 → ℂ) (b : ArithmeticCompatibleForms) (s : ℂ) : ℂ :=
   MvPolynomial.aeval (Λ.energy (z + s • v)) b
 
-theorem line_domain_open {l : ℂ} (Λ : UnitSubobject l) (z v : Fin 4 → ℂ) :
+theorem line_domain_open {l : ℂ} (Λ : PeriodData l) (z v : Fin 4 → ℂ) :
     IsOpen {s : ℂ | avoidsCoordinateLattices Λ (z + s • v)} := by
   have e : {s : ℂ | avoidsCoordinateLattices Λ (z + s • v)} =
       ⋂ i, (fun s : ℂ => z i + s * v i) ⁻¹' ((Λ.matrixBlock i).lattice : Set ℂ)ᶜ := by
@@ -192,7 +192,7 @@ theorem line_domain_open {l : ℂ} (Λ : UnitSubobject l) (z v : Fin 4 → ℂ) 
   rw [e]
   exact isOpen_iInter_of_finite fun i => (lattice_compl_open (Λ.matrixBlock i)).preimage (by fun_prop)
 
-theorem line_domain_preconnected {l : ℂ} (Λ : UnitSubobject l) (z v : Fin 4 → ℂ) (hz : avoidsCoordinateLattices Λ z) :
+theorem line_domain_preconnected {l : ℂ} (Λ : PeriodData l) (z v : Fin 4 → ℂ) (hz : avoidsCoordinateLattices Λ z) :
     IsPreconnected {s : ℂ | avoidsCoordinateLattices Λ (z + s • v)} := by
   have hs : {s : ℂ | avoidsCoordinateLattices Λ (z + s • v)}ᶜ ⊆
       ⋃ i, (fun w : ℂ => (w - z i) / v i) '' ((Λ.matrixBlock i).lattice : Set ℂ) := by
@@ -201,20 +201,20 @@ theorem line_domain_preconnected {l : ℂ} (Λ : UnitSubobject l) (z v : Fin 4 �
     simp only [avoidsCoordinateLattices, not_forall, not_not, Pi.add_apply, Pi.smul_apply, smul_eq_mul] at hs'
     obtain ⟨i, hi⟩ := hs'
     refine Set.mem_iUnion.2 ⟨i, z i + s * v i, hi, ?_⟩
-    by_cases hNormLe : v i = 0
-    · exact absurd (by simpa [hNormLe] using hi) (hz i)
+    by_cases hViZero : v i = 0
+    · exact absurd (by simpa [hViZero] using hi) (hz i)
     · simp only
-      rw [add_sub_cancel_left, mul_div_assoc, div_self hNormLe, mul_one]
+      rw [add_sub_cancel_left, mul_div_assoc, div_self hViZero, mul_one]
   have hc := (Set.countable_iUnion fun i => (period_lattice_countable3 (Λ.matrixBlock i)).image
     (fun w : ℂ => (w - z i) / v i)).mono hs
   simpa using (hc.isConnected_compl_of_one_lt_rank one_lt_complex_real_rank).isPreconnected
 
-theorem has_deriv_at_line_evaluation {l : ℂ} (Λ : UnitSubobject l) (z v : Fin 4 → ℂ) (b : ArithmeticCompatibleForms) (s : ℂ)
+theorem has_deriv_at_line_evaluation {l : ℂ} (Λ : PeriodData l) (z v : Fin 4 → ℂ) (b : ArithmeticCompatibleForms) (s : ℂ)
     (hs : s ∈ {s : ℂ | avoidsCoordinateLattices Λ (z + s • v)}) :
     HasDerivAt (lineEvaluation Λ z v b) (lineEvaluation Λ z v (Λ.coordWeight v b) s) s :=
-  hasDerivAt_eval_comp Λ z v s hs b
+  hasDerivAt_aeval_line Λ z v s hs b
 
-theorem iterated_deriv_line_evaluation {l : ℂ} (Λ : UnitSubobject l) (z v : Fin 4 → ℂ) (b : ArithmeticCompatibleForms) (n : ℕ) :
+theorem iterated_deriv_line_evaluation {l : ℂ} (Λ : PeriodData l) (z v : Fin 4 → ℂ) (b : ArithmeticCompatibleForms) (n : ℕ) :
     Set.EqOn (iteratedDeriv n (lineEvaluation Λ z v b)) (lineEvaluation Λ z v ((Λ.coordWeight v)^[n] b))
       {s : ℂ | avoidsCoordinateLattices Λ (z + s • v)} := by
   induction n with
@@ -222,12 +222,12 @@ theorem iterated_deriv_line_evaluation {l : ℂ} (Λ : UnitSubobject l) (z v : F
   | succ n ih =>
     intro s hs
     rw [iteratedDeriv_succ, Function.iterate_succ_apply']
-    have hRealization : iteratedDeriv n (lineEvaluation Λ z v b) =ᶠ[𝓝 s] lineEvaluation Λ z v ((Λ.coordWeight v)^[n] b) :=
+    have hEventually25 : iteratedDeriv n (lineEvaluation Λ z v b) =ᶠ[𝓝 s] lineEvaluation Λ z v ((Λ.coordWeight v)^[n] b) :=
       Filter.eventuallyEq_of_mem ((line_domain_open Λ z v).mem_nhds hs) ih
-    rw [hRealization.deriv_eq]
+    rw [hEventually25.deriv_eq]
     exact (has_deriv_at_line_evaluation Λ z v _ s hs).deriv
 
-theorem iterate_stabilizer_deriv_mem_ideal {l : ℂ} (Λ : UnitSubobject l) (p : Ideal ArithmeticCompatibleForms) (v : Fin 4 → ℂ) (hWitness : v ∈ Stab Λ p)
+theorem iterate_stabilizer_deriv_mem_ideal {l : ℂ} (Λ : PeriodData l) (p : Ideal ArithmeticCompatibleForms) (v : Fin 4 → ℂ) (hWitness : v ∈ Stab Λ p)
     (n : ℕ) : ∀ b ∈ p, (Λ.coordWeight v)^[n] b ∈ p := by
   induction n with
   | zero => intro b hb; simpa using hb
@@ -236,7 +236,7 @@ theorem iterate_stabilizer_deriv_mem_ideal {l : ℂ} (Λ : UnitSubobject l) (p :
     rw [Function.iterate_succ_apply']
     exact hWitness _ (ih b hb)
 
-theorem shifted_weierstrass_x_image_infinite {l : ℂ} (Λ : UnitSubobject l) (i : Fin 4) :
+theorem shifted_weierstrass_x_image_infinite {l : ℂ} (Λ : PeriodData l) (i : Fin 4) :
     (Λ.shiftedWeierstrassX3 i '' ((Λ.matrixBlock i).lattice : Set ℂ)ᶜ).Infinite := by
   intro hfin
   have hcont : ContinuousOn (Λ.shiftedWeierstrassX3 i) ((Λ.matrixBlock i).lattice : Set ℂ)ᶜ := fun w hw =>
@@ -246,7 +246,7 @@ theorem shifted_weierstrass_x_image_infinite {l : ℂ} (Λ : UnitSubobject l) (i
   apply weierstrass_p_not_constant (Λ.matrixBlock i) (PeriodPair.weierstrassP (Λ.matrixBlock i) ((Λ.matrixBlock i).ω₁ / 2))
   intro w hw
   have h := hsub ⟨w, hw, rfl⟩ ⟨(Λ.matrixBlock i).ω₁ / 2, (Λ.matrixBlock i).ω₁_div_two_notMem_lattice, rfl⟩
-  simpa [UnitSubobject.shiftedWeierstrassX3] using h
+  simpa [PeriodData.shiftedWeierstrassX3] using h
 
 end
 
@@ -258,7 +258,7 @@ open CyclicIsogenyBounds.PeriodMethod.MultiplicityGeometry CyclicIsogenyBounds.P
 
 theorem uniformization_line_derivative : CyclicIsogenyBounds.PeriodMethod.Z.DirectionalEvaluationDerivative := by
   intro l Λ z v t b ht
-  exact hasDerivAt_eval_comp Λ z v t ht b
+  exact hasDerivAt_aeval_line Λ z v t ht b
 
 theorem zero_set_stable_under_translation : CyclicIsogenyBounds.PeriodMethod.Z.ZeroSetStableUnderTranslation := by
   intro l Λ p z v hz hWitness hw2
@@ -276,7 +276,7 @@ theorem zero_set_stable_under_translation : CyclicIsogenyBounds.PeriodMethod.Z.Z
   have han : AnalyticOnNhd ℂ (lineEvaluation Λ z v b) {s : ℂ | avoidsCoordinateLattices Λ (z + s • v)} :=
     DifferentiableOn.analyticOnNhd
       (fun s hs => (has_deriv_at_line_evaluation Λ z v b s hs).differentiableAt.differentiableWithinAt) hUo
-  have hRealization : lineEvaluation Λ z v b =ᶠ[𝓝 0] 0 := by
+  have hEventually25 : lineEvaluation Λ z v b =ᶠ[𝓝 0] 0 := by
     have htop : analyticOrderAt (lineEvaluation Λ z v b) 0 = ⊤ := by
       rw [ENat.eq_top_iff_forall_ge]
       intro n
@@ -286,7 +286,7 @@ theorem zero_set_stable_under_translation : CyclicIsogenyBounds.PeriodMethod.Z.Z
       have := hz.2 _ (iterate_stabilizer_deriv_mem_ideal Λ p v hWitness i b hb)
       simpa [lineEvaluation] using this
     exact analyticOrderAt_eq_top.1 htop
-  have h := han.eqOn_zero_of_preconnected_of_eventuallyEq_zero hUc h0 hRealization h1
+  have h := han.eqOn_zero_of_preconnected_of_eventuallyEq_zero hUc h0 hEventually25 h1
   simpa [lineEvaluation] using h
 
 theorem stabilizer_ne_top_of_nonzero_poly : CyclicIsogenyBounds.PeriodMethod.Z.ProperStabilizerOfNonzeroPolynomial := by

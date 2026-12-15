@@ -62,14 +62,14 @@ def LogGapReduction : Prop := ∀ A C : ℕ, 0 < A → (∀ j, 2 ≤ j → ∃ B
 section
 variable (span : PolynomialElimination.GridExtension PolynomialElimination.gridBound) (elim : PolynomialElimination.Elimination)
   (aux : AuxiliaryPolynomials.AuxiliaryPolynomialExistence) (level : HasUniformCoordinateApproximation.FrobeniusDataAtScale) (hRule : scaleToLengthReduction) (loc : lengthToSelectionReduction)
-  (of_le_const_level : PrimeSelectionOfCoordinateVanishing) (width_params_exist : DyadicBalance) (par : AdmissibleParameters) (cert : CertificateOfAuxiliaryAndElimination) (exists_unramified_level : WeightTransferSpec)
+  (of_le_const_level : PrimeSelectionOfCoordinateVanishing) (width_params_exist : DyadicBalance) (par : AdmissibleParameters) (cert : CertificateOfAuxiliaryAndElimination) (hFirst14 : WeightTransferSpec)
   (growthVertexInclusion : CoordinateSubstitutionSpec) (pairDegree : SubstitutionWeightBounds) (sum_product_of_injective_placement : FactorMembershipStep) (first : FirstStageImplication)
-  (second : SecondStageReduction) (sort : PowerFactorizationLogBound) (hLift4 : RelationAndFactorBounds) (triple : PointAndWeightsOfCoprimePowers) (contradiction2 : ContradictionReduction)
+  (second : SecondStageReduction) (sort : PowerFactorizationLogBound) (hHeightBounds : RelationAndFactorBounds) (triple : PointAndWeightsOfCoprimePowers) (contradiction2 : ContradictionReduction)
   (radius2 : RadicalBoundOfUniformSelection)
-include span elim aux level hRule loc of_le_const_level width_params_exist par cert exists_unramified_level growthVertexInclusion pairDegree sum_product_of_injective_placement first second sort hLift4 triple contradiction2 radius2
+include span elim aux level hRule loc of_le_const_level width_params_exist par cert hFirst14 growthVertexInclusion pairDegree sum_product_of_injective_placement first second sort hHeightBounds triple contradiction2 radius2
 
 theorem log_radical_above_enlarged_cutoff2 (j : ℕ) (hj : 2 ≤ j) : LogRadicalLowerBoundAboveCutoff j (cutoffAt enlargeGrowth j) :=
-  radius2 width_params_exist par (cert aux elim) (contradiction2 hLift4 (triple sort) (second exists_unramified_level (first exists_unramified_level (sum_product_of_injective_placement growthVertexInclusion pairDegree)))) _
+  radius2 width_params_exist par (cert aux elim) (contradiction2 hHeightBounds (triple sort) (second hFirst14 (first hFirst14 (sum_product_of_injective_placement growthVertexInclusion pairDegree)))) _
     (of_le_const_level _ (loc span _ (hRule level))) j hj
 end
 

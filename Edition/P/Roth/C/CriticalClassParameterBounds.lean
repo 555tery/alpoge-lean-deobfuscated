@@ -102,8 +102,8 @@ theorem one_div_succ_pow_le_inv_pow {X : ℝ} (hX : 0 < X) (n : ℕ) : 1 / (X + 
   exact inv_anti₀ (pow_pos hX n) (pow_le_pow_left₀ hX.le (by linarith) n)
 
 theorem class_form_algebraic_data {k H : ℕ} {a : Fin k → ℤ} {u : ℕ → ℤ}
-    (hrec : IsRecurrence2 k H a u) {r : ℕ} (hr : r < skolemPeriod2 k) {s : ℕ} {β : Fin s → ℂ}
-    {Q : Fin s → ℂ[X]} (hScaledEq2 : IsClassForm2 u (skolemPeriod2 k) r β Q) :
+    (hrec : BoundedRecurrenceData k H a u) {r : ℕ} (hr : r < skolemResiduePeriod k) {s : ℕ} {β : Fin s → ℂ}
+    {Q : Fin s → ℂ[X]} (hScaledEq2 : ResidueClassExponentialForm u (skolemResiduePeriod k) r β Q) :
     ∃ (K : Type) (_ : Field K) (_ : NumberField K) (σ : K →+* ℂ) (D : K),
       Module.finrank ℚ K ≤ k.factorial ∧ D ≠ 0 ∧
       IsIntegralWithHouseBound ((algebraicDataBound k H : ℝ) + 1) D ∧

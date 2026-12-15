@@ -9,7 +9,7 @@ public import P.Arithmetic.I.IntegralSizeAndDerivationStatements
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.UniformSelection.HeightDescent
+namespace ArithmeticCore.UniformSelection.PolyNorms
 open Polynomial
 
 theorem exists_root_lift_of_monic2 (s : ℕ) (χ : IntegralFunctionRing s →+* ℂ) (c : ℂ) :
@@ -56,4 +56,4 @@ theorem exists_root_lift_of_monic2 (s : ℕ) (χ : IntegralFunctionRing s →+* 
 theorem polynomial_root_lifting : PolynomialRootLifting := fun s q χ c hq hc =>
   exists_root_lift_of_monic2 s χ c q.natDegree q rfl hq hc
 
-end ArithmeticCore.UniformSelection.HeightDescent
+end ArithmeticCore.UniformSelection.PolyNorms

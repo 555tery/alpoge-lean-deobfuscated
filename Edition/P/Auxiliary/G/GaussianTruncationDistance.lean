@@ -51,7 +51,8 @@ private theorem sq_excess_le_pow_four_div {ρ : ℝ} (hρ : 0 < ρ) (a : ℝ) : 
   field_simp
   norm_num
 
-theorem dist_truncate_le_two_mul2 {L : Type*} [CompleteValuedLattice L] {x : Filtration2 L} {σ : ℝ} (law : x.extendedGroupLaw = (gaussianReal 0 1).map fun z => σ * z)
+theorem dist_truncate_le_two_mul2 {L : Type*} [CompleteValuedLattice L] {x : Filtration2 L} {σ : ℝ} (law :
+    x.extendedGroupLaw = (gaussianReal 0 1).map fun z => σ * z)
     {ρ : ℝ≥0} (hρ : 0 < ρ) : dist x (x.truncate2 ρ) ≤ 2 * σ ^ 2 / ρ := by
   have pos : (0 : ℝ) < ρ := hρ
   refine (sq_le_sq₀ dist_nonneg (by positivity)).1 ?_

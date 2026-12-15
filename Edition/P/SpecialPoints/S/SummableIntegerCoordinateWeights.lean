@@ -35,7 +35,7 @@ theorem sum_prod_inv_sq_le_four_pow {ι κ : Type} [Fintype κ] {f : ι → κ �
     Fintype.mem_piFinset.2 fun k => mem_image_of_mem _ m) fun _ _ _ => by positivity).trans ?_
   rw [← prod_univ_sum (f := fun _ (k : ℤ) => ((1 + |(k : ℝ)|) ^ 2)⁻¹), ← card_univ, ← prod_const]
   exact prod_le_prod₀ (fun _ _ => by positivity) fun _ _ => sum_inv_sq_int_le_four _
-theorem pow_le_mul_prod_inv_sq {κ : Type} [Fintype κ] {x : κ → ℝ} {g c : ℝ} (hStepAux5 : 0 ≤ g) (h : ∀ k, (1 + |x k|) * g ≤ c) :
+theorem pow_le_mul_prod_inv_sq {κ : Type} [Fintype κ] {x : κ → ℝ} {g c : ℝ} (hgNonneg3 : 0 ≤ g) (h : ∀ k, (1 + |x k|) * g ≤ c) :
     g ^ (2 * Fintype.card κ) ≤ c ^ (2 * Fintype.card κ) * ∏ k, ((1 + |x k|) ^ 2)⁻¹ := by
   rw [pow_mul, pow_mul, ← card_univ, ← prod_const, ← prod_const, ← prod_mul_distrib]
   refine prod_le_prod₀ (fun _ _ => by positivity) fun k _ => ?_

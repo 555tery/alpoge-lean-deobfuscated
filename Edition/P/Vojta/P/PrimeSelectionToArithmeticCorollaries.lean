@@ -26,7 +26,7 @@ theorem exists_prime_selection_bounds : PrimeSelectionBoundExists := PrimeSelect
 variable (independence : TrivialCaseReduction) (model : ModelReductionStep)
 include independence model
 
-theorem transfer_certificate_univ : TransferCertificate Set.univ := transfer_gate_of_reduction_steps independence PeriodRepresentation.period_representation_bounds model FrameSpecialization.field_transfer_of_differential_inputs exists_prime_selection_bounds
+theorem transfer_certificate_univ : TransferCertificate Set.univ := transfer_gate_of_reduction_steps independence PeriodRepresentation.period_representation_bounds model Derivations2.field_transfer_of_differential_inputs exists_prime_selection_bounds
 
 theorem uniform_model_pair_height : UniformModelPairHeightConjecture :=
   uniform_result_of_ingredients exists_prime_selection_bounds LogJacobianBounds.finite_dual_derivations_exist LogJacobianBounds.log_jacobian_point_bound (fun _ => transfer_certificate_univ independence model) SmallHeight.towerHeightBound_holds

@@ -109,7 +109,8 @@ theorem unitSublattice_scale_compat (h : K.NumericalBounds3) (hs : DepthWeightBo
     exists_extended_wt_gram_lower_bound h hs N s t (m * Real.log (q : ℕ)) hst hg.lo
   have hya : K.representsWeights R.Z a y (N * K.levelLambdaDivPow 50) 10 (K.Q ^ 10) :=
     hy.extend_by_zero h (embed_injective hs) haLower hAUpper
-  have hCoordEstimate := (K.frame_conditions_of_size_bounds h (Z' := R.Z) 1 R.hCoordFamily (fun x => (scaleAt_mem_sizes_and_ge_base h x).2)
+  have hCoordEstimate := (K.frame_conditions_of_size_bounds h (Z' := R.Z) 1 R.hCoordFamily (fun x =>
+      (scaleAt_mem_sizes_and_ge_base h x).2)
     (card_indexTypes_le_pow h hs).1).2.1
   have hc : K.Q ^ 10 + 1 ≤ K.Q ^ 59 := by
     have := h.hundred_mul_q_pow_le_nat (i := 10) (j := 59) (by norm_num)
@@ -148,7 +149,8 @@ theorem unitSublattice_small_shifts (h : K.NumericalBounds3) (hs : DepthWeightBo
           mul_le_mul_of_nonneg_right (hy _) (Real.exp_pos _).le
       _ = Real.exp (K.J / (K.Q : ℝ) ^ 12 + 2 * K.scaleSq) := by rw [← Real.exp_add]; ring_nf
       _ ≤ Real.exp K.errorTerm := Real.exp_le_exp.2 h.scaleWidthBound.2.2.2.1
-  obtain ⟨digitMultiplier, hDigitMultiplier⟩ := h.exists_renaming_approx_multiShear (fun β => y (G.SignedDigitExpansion.slot β)) hFalseSlotMap
+  obtain ⟨digitMultiplier, hDigitMultiplier⟩ := h.exists_renaming_approx_multiShear (fun β =>
+      y (G.SignedDigitExpansion.slot β)) hFalseSlotMap
     hs.cardLe R.hCoordFamily hPairs2
   change FamilyDisagreementBound _ (transformFrame (initialShear K dep y) R.Z) _ at hDigitMultiplier
   have hBaseApprox : FamilyDisagreementBound (renameFamily digitMultiplier (R.Z ∘ Sum.inl)) (R.Z ∘ Sum.inl) (K.π / 4) := by
@@ -160,7 +162,8 @@ theorem unitSublattice_small_shifts (h : K.NumericalBounds3) (hs : DepthWeightBo
   refine ⟨multiplier⁻¹ * digitMultiplier * multiplier, ?_, ?_⟩
   ·
     set Λ := R.scaledBasePoint q m
-    have hdist : dist ((multiplier⁻¹ * digitMultiplier * multiplier) • Λ) Λ ≤ 2 * dist (multiplier • Λ) Λ + dist (digitMultiplier • Λ) Λ := by
+    have hdist : dist ((multiplier⁻¹ * digitMultiplier * multiplier) • Λ) Λ ≤ 2 * dist (multiplier • Λ) Λ +
+        dist (digitMultiplier • Λ) Λ := by
       calc dist ((multiplier⁻¹ * digitMultiplier * multiplier) • Λ) Λ = dist (digitMultiplier • multiplier • Λ) (multiplier • Λ) := by
             rw [mul_smul, mul_smul, ← _root_.dist_smul multiplier, smul_inv_smul]
         _ ≤ dist (digitMultiplier • multiplier • Λ) (digitMultiplier • Λ) + dist (digitMultiplier • Λ) Λ + dist Λ (multiplier • Λ) :=
@@ -232,7 +235,8 @@ theorem unitSublattice_small_shifts (h : K.NumericalBounds3) (hs : DepthWeightBo
     have hInv : renameFamily multiplier⁻¹ (renameFamily multiplier R.eventual_base_mem) = R.eventual_base_mem := by
       rw [← hComp, inv_mul_cancel]
       rfl
-    have hH : renameFamily (multiplier⁻¹ * digitMultiplier * multiplier) R.eventual_base_mem = renameFamily multiplier⁻¹ (renameFamily digitMultiplier (renameFamily multiplier
+    have hH : renameFamily (multiplier⁻¹ * digitMultiplier * multiplier) R.eventual_base_mem =
+        renameFamily multiplier⁻¹ (renameFamily digitMultiplier (renameFamily multiplier
         R.eventual_base_mem)) := by
       rw [hComp, hComp]
     rw [renameFamily_survives, hInv, ← hH] at E7

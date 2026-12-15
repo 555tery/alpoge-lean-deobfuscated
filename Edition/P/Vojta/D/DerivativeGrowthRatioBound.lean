@@ -10,7 +10,7 @@ public import P.Vojta.R.RationalExtensionEliminationStatements
 
 public section
 
-namespace ArithmeticCore.V.AtlasAssembly.RationalExtensions
+namespace ArithmeticCore.V.AtlasAssembly.SubstMap
 
 namespace RatioConstraintReduction
 
@@ -26,10 +26,10 @@ theorem four_mul_pow_le_pow_two_pow {M z D e t : ℕ} (hM : 2 ≤ M) (hz : z ≤
   have htwo : 2 ≤ 2 ^ (e + 2 ^ t) :=
     calc 2 = 2 ^ 1 := rfl
       _ ≤ 2 ^ (e + 2 ^ t) := Nat.pow_le_pow_right two_pos (by have := Nat.two_pow_pos t; omega)
-  have hExp : 2 + 2 ^ (e + 2 ^ t) ≤ 2 ^ (e + 2 ^ t + 1) := by rw [pow_succ]; omega
+  have hPowBound39 : 2 + 2 ^ (e + 2 ^ t) ≤ 2 ^ (e + 2 ^ t + 1) := by rw [pow_succ]; omega
   calc 4 * z ^ D ≤ M ^ 2 * M ^ 2 ^ (e + 2 ^ t) := Nat.mul_le_mul h4 hDV
     _ = M ^ (2 + 2 ^ (e + 2 ^ t)) := (pow_add M _ _).symm
-    _ ≤ M ^ 2 ^ (e + 2 ^ t + 1) := Nat.pow_le_pow_right hM1 hExp
+    _ ≤ M ^ 2 ^ (e + 2 ^ t + 1) := Nat.pow_le_pow_right hM1 hPowBound39
 
 theorem importedProjectiveLevelBound_mono (rescaledSupportFiber : ExtensionLevelGrowth) {a A L : ℕ} (hA : endpointCutWeight a 3 ≤ A) (hL : 0 < L) {i j : ℕ} (hij : i ≤ j) :
     importedProjectiveLevelBound a A L i ≤ importedProjectiveLevelBound a A L j :=
@@ -82,7 +82,7 @@ theorem ratioConstraints : RatioConstraintReduction := by
   have hℓ : n + 2 ≤ 2 ^ (A * (importedProjectiveLevelBound a A L n + endpointCutWeight a 1)) := by
     have := Nat.lt_two_pow_self (n := A * (importedProjectiveLevelBound a A L n + endpointCutWeight a 1))
     omega
-  have hExp : 1 + (n - i + 1) * (2 ^ (A * (importedProjectiveLevelBound a A L n + endpointCutWeight a 1)) + 1) ≤ 2 ^ (A ^ (2 * n + 2) * L) := by
+  have hPowBound39 : 1 + (n - i + 1) * (2 ^ (A * (importedProjectiveLevelBound a A L n + endpointCutWeight a 1)) + 1) ≤ 2 ^ (A ^ (2 * n + 2) * L) := by
     have h1 : n + 2 ≤ 2 ^ (n + 1) := Nat.lt_two_pow_self (n := n + 1)
     have h2 : n - i + 1 ≤ n + 1 := by omega
     calc 1 + (n - i + 1) * (2 ^ (A * (importedProjectiveLevelBound a A L n + endpointCutWeight a 1)) + 1)
@@ -99,7 +99,7 @@ theorem ratioConstraints : RatioConstraintReduction := by
         (m + 2) ^ size (A ^ (2 * n + 2) * L) := by
       refine key.trans (Nat.pow_le_pow_right (by omega) ?_)
       unfold size
-      refine Nat.pow_le_pow_right two_pos (le_trans (le_of_eq ?_) hExp)
+      refine Nat.pow_le_pow_right two_pos (le_trans (le_of_eq ?_) hPowBound39)
       ring
     have hLogXNonneg : 0 ≤ Real.log X := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ X))
     calc _ ≤ ((m + 2) ^ size (A ^ (2 * n + 2) * L) : ℕ) * Real.log X :=
@@ -111,4 +111,4 @@ theorem ratioConstraints : RatioConstraintReduction := by
     unfold ratio_const_of_sq_eq
     rw [hk, backwardMultiplicityBound, hkBound6]
 
-end ArithmeticCore.V.AtlasAssembly.RationalExtensions
+end ArithmeticCore.V.AtlasAssembly.SubstMap

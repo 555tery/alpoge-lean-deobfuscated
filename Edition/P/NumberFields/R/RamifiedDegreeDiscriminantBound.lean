@@ -16,7 +16,7 @@ private lemma ramification_power_dvd_discr (P : Nat.Primes) :
       q.inertiaDeg ℤ * (q.ramificationIdx ℤ - 1)) ∣ discr 𝔽 := by
   set p : Ideal ℤ := Ideal.span {((P : ℕ) : ℤ)} with hpDef
   have hp0 : p ≠ ⊥ := by simpa [hpDef] using P.2.ne_zero
-  have hp4 : p.IsMaximal :=
+  have hPMax5 : p.IsMaximal :=
     (Ideal.span_singleton_prime (by simpa using P.2.ne_zero)).mpr
       (Nat.prime_iff_prime_int.mp P.2) |>.isMaximal hp0
   have hmem : ∀ q ∈ IsDedekindDomain.primesOverFinset p (𝓞 𝔽), q.IsPrime ∧ q.LiesOver p :=
@@ -53,7 +53,7 @@ theorem ramified_degree_le_discr_valuation (P : Nat.Primes) :
       (if q.ramificationIdx ℤ = 1 then 0 else q.ramificationIdx ℤ * q.inertiaDeg ℤ) ≤ 2 * padicValInt P (discr 𝔽) := by
   set p : Ideal ℤ := Ideal.span {((P : ℕ) : ℤ)} with hpDef
   have hp0 : p ≠ ⊥ := by simpa [hpDef] using P.2.ne_zero
-  have hp4 : p.IsMaximal :=
+  have hPMax5 : p.IsMaximal :=
     (Ideal.span_singleton_prime (by simpa using P.2.ne_zero)).mpr
       (Nat.prime_iff_prime_int.mp P.2) |>.isMaximal hp0
   have hpS : p.map (algebraMap ℤ (𝓞 𝔽)) ≠ ⊥ := Ideal.map_ne_bot_of_ne_bot hp0

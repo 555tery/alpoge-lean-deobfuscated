@@ -46,7 +46,8 @@ private lemma residue_subset_of_order_bounds {P : Finset (HeightOneSpectrum (�
   · exact subset_rfl
 
 private lemma residue_eq_of_order_bounds {P : Finset (HeightOneSpectrum (𝓞 K))} {n : HeightOneSpectrum (𝓞 K) → ℤ}
-    {x x' : K} (h : ∀ q, n q ≤ valuationOrder2 q (x - x') ∧ n q ≤ valuationOrder2 q (x' - x)) : localBallFamily P n x = localBallFamily P n x' :=
+    {x x' : K} (h : ∀ q, n q ≤ valuationOrder2 q (x - x') ∧ n q ≤ valuationOrder2 q (x' - x)) : localBallFamily P n x =
+        localBallFamily P n x' :=
   funext fun q => (residue_subset_of_order_bounds h q).antisymm (residue_subset_of_order_bounds (fun q => (h q).symm) q)
 
 private lemma initial_residue_constant (P : Finset (HeightOneSpectrum (𝓞 K))) (A : Finset K) {a a' : K} (ha : a ∈ A)
@@ -65,14 +66,17 @@ private lemma initial_state_standard (P : Finset (HeightOneSpectrum (𝓞 K))) (
     fun _ _ _ _ c _ _ => baseSetoid.iseqv.refl c⟩
 
 theorem exists_stable_state_of_small_growth : ExistsStuckState := by
-  intro hLocalCover3 exists_disjoint_cover hCount4 η κ R₀ K _ _ P A B C N baseSetoid hη hEtaLe hκ hCeilBound hR₀ hA hB hC hNonneg hCNonneg hAN hBN hScaled hP _
+  intro hLocalCover3 exists_disjoint_cover hCount4 η κ R₀ K _ _ P A B C N baseSetoid hη hEtaLe hκ hCeilBound
+      hR₀ hA hB hC hNonneg hCNonneg hAN hBN hScaled hP _
     hLogBound3 hLogNormBound hstart hAB hAC
   obtain ⟨L, hL, hdisj, hcover, hTotalBound2⟩ := exists_disjoint_cover hLocalCover3 (η / 70) κ R₀ K P A B C
-    (SumProductState.initialState3 A (fun q => -∑ p ∈ A ×ˢ A, |valuationOrder2 q (p.1 - p.2)|) baseSetoid) (by positivity) hκ hCeilBound hB hC hP
+    (SumProductState.initialState3 A (fun q => -∑ p ∈ A ×ˢ A, |valuationOrder2 q (p.1 - p.2)|) baseSetoid)
+        (by positivity) hκ hCeilBound hB hC hP
     (initial_state_standard P A C hA _ baseSetoid)
   by_contra hno
   push Not at hno
-  exact hCount4 hLocalCover3 η κ R₀ K P A B C N _ baseSetoid L hη hEtaLe hκ hCeilBound hR₀ hA hB hC hNonneg hCNonneg hAN hBN hScaled hLogBound3 hLogNormBound
+  exact hCount4 hLocalCover3 η κ R₀ K P A B C N _ baseSetoid L hη hEtaLe hκ hCeilBound hR₀ hA hB hC hNonneg
+      hCNonneg hAN hBN hScaled hLogBound3 hLogNormBound
     hstart hAB hAC (fun a ha a' ha' => initial_residue_constant P A ha ha')
     (fun τ hτ => ⟨(hL τ hτ).1, (hL τ hτ).2.2.2.1, ((hL τ hτ).2.2.2.2.2).resolve_left (hno τ (hL τ hτ).2.2.2.1)⟩)
     hdisj hcover hTotalBound2

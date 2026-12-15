@@ -103,13 +103,17 @@ private theorem local_line_coefficient_bounds (v : Valuation K ℝ≥0) (h2 : v 
           exact pow_le_pow_of_le_one (by positivity)     hm1 (by norm_num)
 
 private theorem local_add_estimate_of_line (v : Valuation K ℝ≥0) (h2 : v 2 = 1)
-    (hg₂ : v g₂ ≤ 1) (hg₃ : v g₃ ≤ 1) {xa orderedDeltaFourthPowerValue stageCost yb cubic_constant_bound_le_n hCubeAux lam nu α β : K} {m : ℝ≥0} (hm0 : 0 < m)
+    (hg₂ : v g₂ ≤ 1) (hg₃ : v g₃ ≤ 1) {xa orderedDeltaFourthPowerValue stageCost yb cubic_constant_bound_le_n
+        hCubeAux lam nu α β : K} {m : ℝ≥0} (hm0 : 0 < m)
     (hm : m < 1) (hα : v α ≤ m ^ 2) (hβ : v β ≤ m ^ 3) (hya : orderedDeltaFourthPowerValue ≠ 0) (hyb : yb ≠ 0)
-    (hca : orderedDeltaFourthPowerValue ^ 2 = 4 * xa ^ 3 - g₂ * xa - g₃) (hc3 : hCubeAux ^ 2 = 4 * cubic_constant_bound_le_n ^ 3 - g₂ * cubic_constant_bound_le_n - g₃)
-    (hYAux3 : orderedDeltaFourthPowerValue = lam * xa + nu) (hTotalBound : yb = lam * stageCost + nu) (hYPowBound : hCubeAux = -(lam * cubic_constant_bound_le_n + nu))
+    (hca : orderedDeltaFourthPowerValue ^ 2 = 4 * xa ^ 3 - g₂ * xa - g₃) (hc3 : hCubeAux ^ 2 =
+        4 * cubic_constant_bound_le_n ^ 3 - g₂ * cubic_constant_bound_le_n - g₃)
+    (hYAux3 : orderedDeltaFourthPowerValue = lam * xa + nu) (hTotalBound : yb = lam * stageCost + nu) (hYPowBound :
+        hCubeAux = -(lam * cubic_constant_bound_le_n + nu))
     (hq : 4 * (xa ^ 2 + xa * stageCost + stageCost ^ 2) - lam ^ 2 * (xa + stageCost) - (g₂ + 2 * lam * nu) = 0)
     (hx3 : cubic_constant_bound_le_n = lam ^ 2 / 4 - xa - stageCost) (hαβ : α + β * lam = 0) (hDLe11 : β * nu = 1) :
-    1 < v cubic_constant_bound_le_n ∧ v (cubic_constant_bound_le_n / hCubeAux - xa / orderedDeltaFourthPowerValue - stageCost / yb) < m := by
+    1 < v cubic_constant_bound_le_n ∧ v (cubic_constant_bound_le_n / hCubeAux - xa / orderedDeltaFourthPowerValue -
+        stageCost / yb) < m := by
   have h4 : v 4 = 1 := by
     rw [show (4 : K) = 2 * 2 by norm_num, map_mul, h2, one_mul]
   have hForty : (4 : K) ≠ 0 := fun h => by rw [h, map_zero] at h4; exact zero_ne_one h4
@@ -133,7 +137,8 @@ private theorem local_add_estimate_of_line (v : Valuation K ℝ≥0) (h2 : v 2 =
     rw [h, map_zero] at hvAux7; exact zero_ne_one hvAux7
   have hCubeBound3 : lam * cubic_constant_bound_le_n + nu ≠ 0 := fun h => by rw [h, mul_zero, mul_zero] at hA; exact hNonneg hA
   have hBeta : β ≠ 0 := fun h => by rw [h, zero_mul] at hDLe11; exact zero_ne_one hDLe11
-  have hSAux : β * (lam * cubic_constant_bound_le_n + nu) = 1 - α * cubic_constant_bound_le_n := by linear_combination cubic_constant_bound_le_n * hαβ + hDLe11
+  have hSAux : β * (lam * cubic_constant_bound_le_n + nu) =
+      1 - α * cubic_constant_bound_le_n := by linear_combination cubic_constant_bound_le_n * hαβ + hDLe11
   constructor
   · by_contra hle
     push Not at hle
@@ -151,7 +156,8 @@ private theorem local_add_estimate_of_line (v : Valuation K ℝ≥0) (h2 : v 2 =
     have : v β * v (lam * cubic_constant_bound_le_n + nu) < 1 :=
       lt_of_le_of_lt (mul_le_of_le_one_right (by positivity) hvy) hBetaLe
     exact this.ne hv1
-  · have key : cubic_constant_bound_le_n / hCubeAux - xa / orderedDeltaFourthPowerValue - stageCost / yb = (-2 * g₂ * α * β - 3 * g₃ * α ^ 2 * β) /
+  · have key : cubic_constant_bound_le_n / hCubeAux - xa / orderedDeltaFourthPowerValue - stageCost / yb =
+      (-2 * g₂ * α * β - 3 * g₃ * α ^ 2 * β) /
         (4 - g₂ * α ^ 2 - g₃ * α ^ 3) := by
       rw [eq_div_iff hNonneg, hA, hB, hYPowBound]
       generalize lam * cubic_constant_bound_le_n + nu = y at hCubeBound3 ⊢
@@ -174,7 +180,8 @@ private theorem local_add_estimate_of_line (v : Valuation K ℝ≥0) (h2 : v 2 =
       _ < m := pow_lt_self_of_lt_one₀ hm0 hm (by norm_num)
 
 private theorem exists_bounded_line_coefficients (v : Valuation K ℝ≥0) (h2 : v 2 = 1)
-    (hg₂ : v g₂ ≤ 1) (hg₃ : v g₃ ≤ 1) {xa orderedDeltaFourthPowerValue stageCost yb : K} {m : ℝ≥0} (hm : m < 1) (hya : orderedDeltaFourthPowerValue ≠ 0)
+    (hg₂ : v g₂ ≤ 1) (hg₃ : v g₃ ≤ 1) {xa orderedDeltaFourthPowerValue stageCost yb : K} {m : ℝ≥0} (hm :
+        m < 1) (hya : orderedDeltaFourthPowerValue ≠ 0)
     (hyb : yb ≠ 0) (hca : orderedDeltaFourthPowerValue ^ 2 = 4 * xa ^ 3 - g₂ * xa - g₃)
     (hcb : yb ^ 2 = 4 * stageCost ^ 3 - g₂ * stageCost - g₃)
     (hsa : v (xa / orderedDeltaFourthPowerValue) ≤ m) (hsb : v (stageCost / yb) ≤ m) (hua : v (1 / orderedDeltaFourthPowerValue) ≤ m ^ 3)
@@ -238,7 +245,8 @@ private theorem exists_bounded_line_coefficients (v : Valuation K ℝ≥0) (h2 :
     rw [e2] at e1
     exact (mul_eq_zero.1 e1).resolve_right hD0
 
-theorem WeierstrassCoordinateLaws.valuation_x_add_and_ratio_error_lt (h : WeierstrassCoordinateLaws N g₂ g₃ X Y) (v : Valuation K ℝ≥0) (h2 : v 2 = 1)
+theorem WeierstrassCoordinateLaws.valuation_x_add_and_ratio_error_lt (h : WeierstrassCoordinateLaws N g₂ g₃ X Y)
+    (v : Valuation K ℝ≥0) (h2 : v 2 = 1)
     (hg₂ : v g₂ ≤ 1) (hg₃ : v g₃ ≤ 1) {a b : A} (ha : a ∉ N) (hb : b ∉ N) (hab : a + b ∉ N)
     (hXStep : 1 < v (X a)) (hBAux2 : 1 < v (X b)) :
     1 < v (X (a + b)) ∧ v (X (a + b) / Y (a + b) - X a / Y a - X b / Y b) <
@@ -295,7 +303,8 @@ theorem WeierstrassCoordinateLaws.valuation_x_add_and_ratio_error_lt (h : Weiers
           (g₂ + 2 * lam * (Y a - lam * X a))) * (X a - X b) = 0 := by
         linear_combination (-1) * hca + hcb + ((lam * (X a - X b) - (Y a - Y b)) - 2 * Y b) * hLamBound
       exact (mul_eq_zero.1 this).resolve_right hxx
-  exact local_add_estimate_of_line v h2 hg₂ hg₃ hm0 hm1 hα hβ hya hyb hca (h.saturated_of_lift_base _ hab) hYAux3 hTotalBound hYPowBound hq hx3
+  exact local_add_estimate_of_line v h2 hg₂ hg₃ hm0 hm1 hα hβ hya hyb hca (h.saturated_of_lift_base _ hab)
+      hYAux3 hTotalBound hYPowBound hq hx3
     hαβ hDLe11
 
 end ArithmeticResults.DegreeTheory

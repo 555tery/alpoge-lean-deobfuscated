@@ -58,11 +58,11 @@ variable {A D : Set E} {Λ : Set E} {τ : E → Fin r → ℂ} {y : E → Fin 2 
 
 structure PeriodicMeromorphicData (A D Λ : Set E) (τ : E → Fin r → ℂ) (y : E → Fin 2 → ℂ) : Prop where
   exists_finite_valuation_conditions : IsOpen A
-  hCompact2 : IsCompact D
-  hDeltaTau : DifferentiableOn ℂ τ A
+  exists_compact : IsCompact D
+  hRegular45 : DifferentiableOn ℂ τ A
   hyBound2 : Differentiable ℂ y
   cast_val_of_dvd : ∀ z, ∃ l ∈ Λ, z - l ∈ D
-  remaining_condition : ∀ l ∈ Λ, ∃ c : E → ℂ, Continuous c ∧ ∀ z, (z + l ∈ A ↔ z ∈ A) ∧ τ (z + l) = τ z ∧
+  hPeriodic18 : ∀ l ∈ Λ, ∃ c : E → ℂ, Continuous c ∧ ∀ z, (z + l ∈ A ↔ z ∈ A) ∧ τ (z + l) = τ z ∧
     y (z + l) = c z • y z
   loc : ∀ x, ∃ (V : Set E) (b : E → ℂ) (p : E → Fin r → ℂ), IsOpen V ∧ x ∈ V ∧
     DifferentiableOn ℂ b V ∧ DifferentiableOn ℂ p V ∧ (∀ z ∈ V, ∃ᶠ w in 𝓝 z, b w ≠ 0) ∧
@@ -76,35 +76,35 @@ theorem PeriodicMeromorphicData.exists_compact_control (h : PeriodicMeromorphicD
     ∃ K, IsCompact K ∧ K ⊆ A ∧ ∀ z ∈ A, ∃ N ∈ 𝓝 z, ∃ C : ℝ,
     ∀ d c, ∀ z ∈ N, ∃ w ∈ K,
       ‖monomialSum τ y d c z‖ ≤ C ^ d * ‖monomialSum τ y d c w‖ := by
-  choose V b p halfSupportIntegral hTransformEq b1 p1 b2 first_index_card_le_two_pow_T using h.loc
-  choose K N K1 hNPos4 K2 ProductExpansionNormBounds using fun x => exists_compact_norm_control_ne_zero (halfSupportIntegral x) (hTransformEq x) (b1 x)
-    (b2 x x (hTransformEq x))
-  obtain ⟨T, -, hT⟩ := h.hCompact2.elim_nhds_subcover (fun x => interior (N x) ∩ V x) fun x _ =>
+  choose V b p halfSupportIntegral hTransformEq hBase75 p1 hNormSub3 first_index_card_le_two_pow_T using h.loc
+  choose K N K1 hNPos4 K2 ProductExpansionNormBounds using fun x => exists_compact_norm_control_ne_zero (halfSupportIntegral x) (hTransformEq x) (hBase75 x)
+    (hNormSub3 x x (hTransformEq x))
+  obtain ⟨T, -, hT⟩ := h.exists_compact.elim_nhds_subcover (fun x => interior (N x) ∩ V x) fun x _ =>
     inter_mem (interior_mem_nhds.2 (hNPos4 x)) ((halfSupportIntegral x).mem_nhds (hTransformEq x))
   refine ⟨⋃ x ∈ T, K x, T.isCompact_biUnion fun x _ => K1 x, Set.iUnion₂_subset fun x _ w hw =>
     (first_index_card_le_two_pow_T x w (K2 x w hw).1 (K2 x w hw).2).1, fun z hz => ?_⟩
   obtain ⟨l, l1, routing_lower_bound⟩ := h.cast_val_of_dvd z
-  obtain ⟨γ, hGammaAux5, invGamma⟩ := h.remaining_condition l l1
-  obtain ⟨x, x1, scaled_C_zero_add_beta_le_C_zero_aux⟩ := Set.mem_iUnion₂.1 (hT routing_lower_bound)
-  obtain ⟨K', N', k1_2, n1, k2, hLower8⟩ :=
+  obtain ⟨γ, hGammaAux5, invGamma⟩ := h.hPeriodic18 l l1
+  obtain ⟨x, x1, hMemT14⟩ := Set.mem_iUnion₂.1 (hT routing_lower_bound)
+  obtain ⟨K', N', hEval65, n1, hApplied8, hLower8⟩ :=
     exists_compact_norm_control_ne_zero ((isOpen_interior.inter (halfSupportIntegral x)).inter h.exists_finite_valuation_conditions)
-    ⟨scaled_C_zero_add_beta_le_C_zero_aux, (invGamma _).1.1 (by simpa using hz)⟩ ((b1 x).mono fun _ h => h.1.2) (b2 x _ scaled_C_zero_add_beta_le_C_zero_aux.2)
+    ⟨hMemT14, (invGamma _).1.1 (by simpa using hz)⟩ ((hBase75 x).mono fun _ h => h.1.2) (hNormSub3 x _ hMemT14.2)
   obtain ⟨M, hM⟩ := (K1 x).exists_bound_of_continuousOn
-    ((b1 x).continuousOn.mono fun w hw => (K2 x w hw).1)
-  obtain ⟨M', hM'⟩ := k1_2.exists_bound_of_continuousOn (((b1 x).continuousOn.mono
-    fun w hw => (k2 w hw).1.1.2).inv₀ fun w hw => (k2 w hw).2)
+    ((hBase75 x).continuousOn.mono fun w hw => (K2 x w hw).1)
+  obtain ⟨M', hM'⟩ := hEval65.exists_bound_of_continuousOn (((hBase75 x).continuousOn.mono
+    fun w hw => (hApplied8 w hw).1.1.2).inv₀ fun w hw => (hApplied8 w hw).2)
   have t : Tendsto (· - l) (𝓝 z) (𝓝 (z - l)) := (continuous_sub_right l).tendsto z
   refine ⟨_, t (inter_mem n1 (hGammaAux5.norm.continuousAt.eventually (gt_mem_nhds (lt_add_one _)))),
     (‖γ (z - l)‖ + 1) * (M' * M) ^ r, fun d c z' hz' => ?_⟩
-  have hDeltaTau := h.hDeltaTau
+  have hRegular45 := h.hRegular45
   have dp := p1 x
   have hyBound2 := h.hyBound2
-  have hDistBound5 := b1 x
+  have hDistBound5 := hBase75 x
   obtain ⟨w, hWidthBound, two_mul_dist_le_of_geodesics⟩ := hLower8 (monomialSum τ y d c) (DifferentiableOn.mono (by
     unfold monomialSum
     fun_prop) Set.inter_subset_right) _ hz'.1
   obtain ⟨w', hMul7, hScaleLe4⟩ := ProductExpansionNormBounds x (fun z => ∑ β, c β * homogenizedMonomial d β (p x z) (y z) (b x z)) (by
-    fun_prop) w (interior_subset (k2 w hWidthBound).1.1.1)
+    fun_prop) w (interior_subset (hApplied8 w hWidthBound).1.1.1)
   have e : ∀ w ∈ V x, b x w ≠ 0 → ∑ β, c β * homogenizedMonomial d β (p x w) (y w) (b x w) =
       b x w ^ (r * d) * monomialSum τ y d c w := fun w a a' => by
     rw [(first_index_card_le_two_pow_T x w a a').2, monomialSum, Finset.mul_sum]
@@ -122,8 +122,8 @@ theorem PeriodicMeromorphicData.exists_compact_control (h : PeriodicMeromorphicD
     rw [this]
     ring
   refine ⟨w', Set.mem_biUnion x1 hMul7, ?_⟩
-  rw [e w (k2 w hWidthBound).1.1.2 (k2 w hWidthBound).2, e w' (K2 x w' hMul7).1 (K2 x w' hMul7).2, norm_mul, norm_mul,
-    norm_pow, norm_pow, ← le_inv_mul_iff₀ (pow_pos (norm_pos_iff.2 (k2 w hWidthBound).2) _), ← inv_pow,
+  rw [e w (hApplied8 w hWidthBound).1.1.2 (hApplied8 w hWidthBound).2, e w' (K2 x w' hMul7).1 (K2 x w' hMul7).2, norm_mul, norm_mul,
+    norm_pow, norm_pow, ← le_inv_mul_iff₀ (pow_pos (norm_pos_iff.2 (hApplied8 w hWidthBound).2) _), ← inv_pow,
     ← norm_inv] at hScaleLe4
   have a1 := hM w' hMul7
   have a2 : ‖(b x w)⁻¹‖ ≤ M' := hM' w hWidthBound
@@ -137,26 +137,26 @@ theorem PeriodicMeromorphicData.exists_finite_vanishing_test (h : PeriodicMeromo
     (∀ a ∈ S, (fun w => monomialSum τ y d c (a + w)) =O[𝓝 0] fun w => ‖w‖ ^ (L * d + 1)) →
       ∀ z ∈ A, monomialSum τ y d c z = 0 := by
   have := FiniteDimensional.proper ℂ E
-  obtain ⟨K, k1_2, k2, hLower8⟩ := h.exists_compact_control
-  obtain ⟨δ, δ0, hδ⟩ := k1_2.exists_cthickening_subset_open h.exists_finite_valuation_conditions k2
-  obtain ⟨S, a1, a2, a3⟩ := k1_2.finite_cover_balls (half_pos δ0)
+  obtain ⟨K, hEval65, hApplied8, hLower8⟩ := h.exists_compact_control
+  obtain ⟨δ, δ0, hδ⟩ := hEval65.exists_cthickening_subset_open h.exists_finite_valuation_conditions hApplied8
+  obtain ⟨S, a1, a2, a3⟩ := hEval65.finite_cover_balls (half_pos δ0)
   obtain ⟨L, hL⟩ : ∃ L : ℕ, ∀ d c, ∀ z ∈ cthickening δ K, ∃ w ∈ K,
       ‖monomialSum τ y d c z‖ ≤ 2 ^ (L * d) * ‖monomialSum τ y d c w‖ := by
     choose! N hNPos4 C hC using hLower8
-    obtain ⟨T, t1, t2⟩ := (k1_2.cthickening (r := δ)).elim_nhds_subcover N fun x hx => hNPos4 x (hδ hx)
+    obtain ⟨T, t1, t2⟩ := (hEval65.cthickening (r := δ)).elim_nhds_subcover N fun x hx => hNPos4 x (hδ hx)
     obtain ⟨L, hL⟩ := pow_unbounded_of_one_lt (∑ x ∈ T, |C x|) (one_lt_two (α := ℝ))
     refine ⟨L, fun d c z hz => ?_⟩
-    obtain ⟨x, x1, scaled_C_zero_add_beta_le_C_zero_aux⟩ := Set.mem_iUnion₂.1 (t2 hz)
-    refine (hC x (hδ (t1 x x1)) d c z scaled_C_zero_add_beta_le_C_zero_aux).imp fun w hw => ⟨hw.1, hw.2.trans
+    obtain ⟨x, x1, hMemT14⟩ := Set.mem_iUnion₂.1 (t2 hz)
+    refine (hC x (hδ (t1 x x1)) d c z hMemT14).imp fun w hw => ⟨hw.1, hw.2.trans
       (mul_le_mul_of_nonneg_right ((le_abs_self _).trans ?_) (norm_nonneg _))⟩
     rw [abs_pow, pow_mul]
     exact pow_le_pow_left₀ (abs_nonneg _) ((Finset.single_le_sum (f := fun x => |C x|)
       (fun _ _ => abs_nonneg _) x1).trans hL.le) d
-  refine ⟨a2.toFinset, L, by simpa using a1.trans k2, fun d c hH u hu => ?_⟩
+  refine ⟨a2.toFinset, L, by simpa using a1.trans hApplied8, fun d c hH u hu => ?_⟩
   obtain ⟨N, n1, C, hC⟩ := hLower8 u hu
   obtain ⟨k, hk, e⟩ := hC d c u (mem_of_mem_nhds n1)
   have logDetDefect : DifferentiableOn ℂ (monomialSum τ y d c) A := by
-    have hDeltaTau := h.hDeltaTau
+    have hRegular45 := h.hRegular45
     have hyBound2 := h.hyBound2
     unfold monomialSum
     fun_prop
@@ -164,7 +164,7 @@ theorem PeriodicMeromorphicData.exists_finite_vanishing_test (h : PeriodicMeromo
   clear hC
   generalize monomialSum τ y d c = g at *
   generalize L * d = n at *
-  obtain ⟨z, hOneLeZ2, topGram⟩ := k1_2.exists_isMaxOn ⟨k, hk⟩ (logDetDefect.continuousOn.mono k2).norm
+  obtain ⟨z, hOneLeZ2, topGram⟩ := hEval65.exists_isMaxOn ⟨k, hk⟩ (logDetDefect.continuousOn.mono hApplied8).norm
   obtain ⟨a, ha, hz⟩ := Set.mem_iUnion₂.1 (a3 hOneLeZ2)
   have sub : ball a δ ⊆ cthickening δ K :=
     ball_subset_closedBall.trans (closedBall_subset_cthickening (a1 ha) δ)
@@ -208,7 +208,7 @@ theorem PeriodicMeromorphicData.exists_polynomial_relation (h : PeriodicMeromorp
   choose B hB using fun a : S => exists_taylor_vanishing_conditions (fun β x =>
     homogenizedMonomial k β (τ x) (y x) 1) (a := a)
     (fun β => analyticOnNhd_of_scalar_diff h.exists_finite_valuation_conditions (by
-      have hDeltaTau := h.hDeltaTau
+      have hRegular45 := h.hRegular45
       have hyBound2 := h.hyBound2
       fun_prop) _ (hS a.2)) (L * k + 1)
   let T : Matrix (S × (Fin (Module.finrank ℂ E) → Fin (L * k + 1))) (Option (Fin r) →
@@ -250,7 +250,7 @@ end
 
 section
 
-open ArithBounds.AbelianVariety2 ArithBounds.importedTwoVarietyStatement ArithBounds.CoordinateBoundParameters
+open ArithBounds.AbelianVariety2 ArithBounds.Embedding6 ArithBounds.CoordinateBoundParameters
 namespace ArithBounds.ThetaUniformization
 
 open CategoryTheory AlgebraicGeometry Matrix Filter Topology
@@ -314,7 +314,7 @@ theorem theta_eq_of_torsion_congruence2 (h : IsPeriodMatrix Ω) {n : ℕ} (hn : 
     rw [← Nat.cast_smul_eq_nsmul ℚ, smul_inv_smul₀ n0]⟩
   have hμ := hU b (by rwa [smul_smul, show n * (2 * n) = 2 * n ^ 2 by ring] at ha)
   obtain ⟨s, t, e1, e2⟩ := lattice_pairing_and_dot_integral2 ha hμ
-  have := (theta_satisfies_addition_law h one_ne_zero).remaining_condition ((2 * n) • b) _ (nsmul_mem hμ (2 * n))
+  have := (theta_satisfies_addition_law h one_ne_zero).hPeriodic18 ((2 * n) • b) _ (nsmul_mem hμ (2 * n))
   rw [smul_sub, add_sub_cancel, ← smul_sub, ← map_nsmul] at this
   rw [this]
   generalize (2 * n) • b = a at e1
@@ -335,7 +335,7 @@ end
 section
 
 section
-open ArithBounds.AbelianVariety2 ArithBounds.importedTwoVarietyStatement ArithBounds.CoordinateBoundParameters
+open ArithBounds.AbelianVariety2 ArithBounds.Embedding6 ArithBounds.CoordinateBoundParameters
 namespace ArithBounds.ThetaUniformization
 
 open CategoryTheory AlgebraicGeometry Matrix Filter Topology
@@ -397,7 +397,7 @@ end ArithBounds.ThetaUniformization
 end
 
 section
-open ArithBounds.AbelianVariety2 ArithBounds.importedTwoVarietyStatement ArithBounds.CoordinateBoundParameters
+open ArithBounds.AbelianVariety2 ArithBounds.Embedding6 ArithBounds.CoordinateBoundParameters
 namespace ArithBounds.ThetaUniformization
 
 open CategoryTheory AlgebraicGeometry Matrix Filter Topology
@@ -439,10 +439,10 @@ theorem isFullLattice_map_equiv (A : RealCoordinatePair (Fin g) ≃L[ℝ] (Fin g
         k _ (((norm_le_pi_norm (integerToRealPair l).1 i).trans (norm_fst_le _)).trans_lt e))
       (funext fun i =>
         k _ (((norm_le_pi_norm (integerToRealPair l).2 i).trans (norm_snd_le _)).trans_lt e))⟩
-  · obtain ⟨f, hAtZero3, hf⟩ := Submodule.exists_le_ker_of_lt_top _ (lt_top_iff_ne_top.2 c)
+  · obtain ⟨f, hfNeZero, hf⟩ := Submodule.exists_le_ker_of_lt_top _ (lt_top_iff_ne_top.2 c)
     have := linear_eq_zero_of_lattice_zero (N := f ∘ₗ A.toLinearEquiv.toLinearMap) fun l =>
       hf (Submodule.subset_span ⟨_, AddSubgroup.subset_closure ⟨l, rfl⟩, rfl⟩)
-    exact hAtZero3 (LinearMap.ext fun z => by simpa using LinearMap.congr_fun this (A.symm z))
+    exact hfNeZero (LinearMap.ext fun z => by simpa using LinearMap.congr_fun this (A.symm z))
 
 theorem theta_four_lattice_translation (h : IsPeriodMatrix Ω) {l : RealCoordinatePair (Fin g)}
     (hl : l ∈ standardLattice g) : ∃ c : (Fin g → ℂ) → ℂ, Continuous c ∧

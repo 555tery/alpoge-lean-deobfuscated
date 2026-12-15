@@ -5,7 +5,7 @@ bidegree (k, m), exponential estimates, and an explicit bound for combined coord
 
 import P.AdditionalResults.E.ExplicitFourierSystemHeightConstants
 
-namespace BoundedFourierSystems
+namespace HeightConstants
 
 structure BihomogeneousSystem (σ α β δ S : Type) [Fintype σ] (k m : ℕ) where
   domain : Set (σ → ℂ)
@@ -17,11 +17,11 @@ structure BihomogeneousSystem (σ α β δ S : Type) [Fintype σ] (k m : ℕ) wh
   size : (σ → ℂ) → ℝ
   isOpen : IsOpen domain
   isPreconnected : IsPreconnected domain
-  siegel : reduced ⊆ domain
-  floor_scaled_dim_mem_Icc : ∀ ξ ∈ domain, ∀ t : ℂ, 0 ≤ t.im → (fun j => ξ j + t) ∈ domain
-  baseBound4 : ∀ s a, ∃ B, HasBoundedFourierExpansion domain B fun ξ => base s ξ a
-  unitBound2 : ∀ s b, ∃ B, HasBoundedFourierExpansion domain B fun ξ => fourierMonomial denominator ξ * fibre s ξ b
-  bounded_fourier_scaled_frame_form : ∀ s j, ∃ B, HasBoundedFourierExpansion domain B fun ξ => fourierMonomial denominator ξ ^ m * form s ξ j
+  hSiegel4 : reduced ⊆ domain
+  hPeriodShift : ∀ ξ ∈ domain, ∀ t : ℂ, 0 ≤ t.im → (fun j => ξ j + t) ∈ domain
+  leftFourier : ∀ s a, ∃ B, HasBoundedFourierExpansion domain B fun ξ => base s ξ a
+  rightFourier : ∀ s b, ∃ B, HasBoundedFourierExpansion domain B fun ξ => fourierMonomial denominator ξ * fibre s ξ b
+  hasBoundedFourierExpansion_frame : ∀ s j, ∃ B, HasBoundedFourierExpansion domain B fun ξ => fourierMonomial denominator ξ ^ m * form s ξ j
   conjugate : ∀ s s', ∀ ξ ∈ domain, ∃ compositeMap ∈ domain, ∃ c d : ℂ, c ≠ 0 ∧ d ≠ 0 ∧ base s ξ = c • base s' compositeMap ∧
     fibre s ξ = d • fibre s' compositeMap ∧ form s ξ = (c ^ k * d ^ m) • form s' compositeMap
   reduce : ∀ s, ∀ ξ ∈ domain, ∃ s', ∃ compositeMap ∈ reduced, ∃ c d : ℂ, c ≠ 0 ∧ d ≠ 0 ∧ base s ξ = c • base s' compositeMap ∧
@@ -31,7 +31,7 @@ structure BihomogeneousSystem (σ α β δ S : Type) [Fintype σ] (k m : ℕ) wh
     ∀ s, ∀ ξ ∈ U, (∀ a, ‖base s ξ a‖ ≤ C) ∧ (∀ b, ‖fibre s ξ b‖ ≤ C) ∧ ∀ j, ‖form s ξ j‖ ≤ C
   lower : ∀ s, ∀ ξ ∈ reduced, (∃ a, 1 / 2 ≤ ‖base s ξ a‖) ∧ ∃ b, 1 / 2 ≤ ‖fibre s ξ b‖
   compact : ∀ r : ℝ, ∃ K, IsCompact K ∧ K ⊆ domain ∧ ∀ ξ ∈ reduced, size ξ ≤ r → ξ ∈ K
-  coordBound : ∀ s, ∀ ξ ∈ reduced, ∀ (c d : ℂ) (v : σ → ℂ),
+  phaseBound : ∀ s, ∀ ξ ∈ reduced, ∀ (c d : ℂ) (v : σ → ℂ),
     (∀ a, HasDerivAt (fun t : ℂ => base s (ξ + t • v) a) (c * base s ξ a) 0) →
     (∀ b, HasDerivAt (fun t : ℂ => fibre s (ξ + t • v) b) (d * fibre s ξ b) 0) → v = 0
 
@@ -64,4 +64,4 @@ end BihomogeneousSystem
 
 def combinedSystemBound (A k m e : ℕ) : ℕ := (48 ^ (A + 1) * (A + 1)) ^ ((k + m + 1) * e + 5)
 
-end BoundedFourierSystems
+end HeightConstants

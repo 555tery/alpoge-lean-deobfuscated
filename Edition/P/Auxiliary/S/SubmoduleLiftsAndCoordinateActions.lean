@@ -25,7 +25,8 @@ variable {j : X →ₗ[R] Y} {q : X →ₗ[R] Q} {j' : X' →ₗ[R] Y'} {q' : X'
 
 theorem graded_lift_le_iff (hj : Function.Injective j) (hq : Function.Surjective q) {S T : Submodule R Q} :
     four_point_height_bound j q S ≤ four_point_height_bound j q T ↔ S ≤ T := by
-  rw [four_point_height_bound, four_point_height_bound, Submodule.map_le_map_iff_of_injective hj, Submodule.comap_le_comap_iff_of_surjective hq]
+  rw [four_point_height_bound, four_point_height_bound, Submodule.map_le_map_iff_of_injective hj,
+      Submodule.comap_le_comap_iff_of_surjective hq]
 
 theorem above_inf (hj : Function.Injective j) (S T : Submodule R Q) :
     four_point_height_bound j q (S ⊓ T) = four_point_height_bound j q S ⊓ four_point_height_bound j q T := by
@@ -41,23 +42,28 @@ theorem above_sup (hq : Function.Surjective q) (S T : Submodule R Q) :
   rw [image, above_map_eq_sup, Submodule.map_sup]
   exact sup_eq_left.2 (le_sup_of_le_left (Submodule.map_mono (Submodule.comap_mono bot_le)))
 
-theorem above_map_comap_eq_inf_sup (Z : Submodule R Y) : four_point_height_bound j q ((Z.comap j).map q) = Z ⊓ four_point_height_bound j q ⊤ ⊔ four_point_height_bound j q ⊥ := by
-  rw [above_map_eq_sup, Submodule.map_comap_eq, inf_comm, four_point_height_bound, four_point_height_bound, Submodule.comap_top, Submodule.map_top]
+theorem above_map_comap_eq_inf_sup (Z : Submodule R Y) : four_point_height_bound j q ((Z.comap j).map q) =
+    Z ⊓ four_point_height_bound j q ⊤ ⊔ four_point_height_bound j q ⊥ := by
+  rw [above_map_eq_sup, Submodule.map_comap_eq, inf_comm, four_point_height_bound, four_point_height_bound,
+      Submodule.comap_top, Submodule.map_top]
 
 variable {a : Q →ₗ[R] Q'} {b : X →ₗ[R] X'} {c : Y →ₗ[R] Y'}
 
 theorem interval_lift_map (hq : Function.Surjective q) (hab : a ∘ₗ q = q' ∘ₗ b) (hcb : c ∘ₗ j = j' ∘ₗ b)
-    (S : Submodule R Q) : four_point_height_bound j' q' (S.map a) = (four_point_height_bound j q S).map c ⊔ four_point_height_bound j' q' ⊥ := by
+    (S : Submodule R Q) : four_point_height_bound j' q' (S.map a) = (four_point_height_bound j q S).map c ⊔
+        four_point_height_bound j' q' ⊥ := by
   have image : S.map a = ((S.comap q).map b).map q' := by
     rw [← Submodule.map_comp, ← hab, Submodule.map_comp, Submodule.map_comap_eq_of_surjective hq]
   rw [image, above_map_eq_sup, ← Submodule.map_comp, ← hcb, Submodule.map_comp, four_point_height_bound, four_point_height_bound]
 
 theorem interval_lift_comap (hj' : Function.Injective j') (hab : a ∘ₗ q = q' ∘ₗ b) (hcb : c ∘ₗ j = j' ∘ₗ b)
-    (S : Submodule R Q') : four_point_height_bound j q (S.comap a) = (four_point_height_bound j' q' S).comap c ⊓ four_point_height_bound j q ⊤ := by
+    (S : Submodule R Q') : four_point_height_bound j q (S.comap a) = (four_point_height_bound j' q' S).comap c ⊓
+        four_point_height_bound j q ⊤ := by
   have preimage : (S.comap a).comap q = ((four_point_height_bound j' q' S).comap c).comap j := by
     rw [← Submodule.comap_comp, hab, ← Submodule.comap_comp, hcb, Submodule.comap_comp, Submodule.comap_comp, four_point_height_bound,
       Submodule.comap_map_eq_of_injective hj']
-  rw [four_point_height_bound, preimage, Submodule.map_comap_eq, inf_comm, four_point_height_bound, four_point_height_bound, Submodule.comap_top, Submodule.map_top]
+  rw [four_point_height_bound, preimage, Submodule.map_comap_eq, inf_comm, four_point_height_bound,
+      four_point_height_bound, Submodule.comap_top, Submodule.map_top]
 end Over
 
 section JetIndex

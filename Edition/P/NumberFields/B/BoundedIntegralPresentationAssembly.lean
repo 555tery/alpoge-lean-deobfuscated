@@ -180,7 +180,7 @@ private lemma approximation_product_le_exp (F : Type) [Field F] [NumberField F] 
   have hd : (2 : ℝ) ≤ dual_core_variant F := by
     have : 2 ≤ dual_core_variant F := Nat.le_add_left 2 _
     exact_mod_cast this
-  have hAuxBound : (8 : ℝ) ≤ Real.exp 7 := by linarith [Real.add_one_le_exp (7 : ℝ)]
+  have hLowerBound33 : (8 : ℝ) ≤ Real.exp 7 := by linarith [Real.add_one_le_exp (7 : ℝ)]
   have hDegLeExp : (dual_core_variant F : ℝ) ≤ Real.exp (dual_core_variant F * logApproximationScale F) := by
     have := Real.add_one_le_exp ((dual_core_variant F : ℝ) * logApproximationScale F)
     nlinarith
@@ -209,7 +209,7 @@ private lemma degree_scale_estimates {d D L : ℝ} (hd : 2 ≤ d) (hD : 1 ≤ D)
   have h5 : d ≤ d ^ 2 := by nlinarith
   have h6 : d ^ 2 ≤ d ^ 2 * L := le_mul_of_one_le_right (by positivity) (by linarith)
   have h7 : d ^ 2 * D ≤ d ^ 2 * L := mul_le_mul_of_nonneg_left hDL (by positivity)
-  have hAuxBound : d ≤ d * L := le_mul_of_one_le_right (by linarith) (by linarith)
+  have hLowerBound33 : d ≤ d * L := le_mul_of_one_le_right (by linarith) (by linarith)
   have hSqMul : d ^ 2 * L = d * (d * L) := by ring
   have hDLeMul : d * L ≤ d * (d * L) := le_mul_of_one_le_left (by linarith) (by linarith)
   have hLLeMul : L ≤ d * L := le_mul_of_one_le_left (by linarith) (by linarith)
@@ -304,7 +304,7 @@ theorem assemble_bounded_presentation : shiftedPresentationReduction := by
         exact (ht j).1
     · rw [Subsingleton.elim j 0, hSPrimeLast]
       exact (house_add_avoidance_shift_le K θ).trans (hHouseImpl _ hHouseTheta)
-  set Λ₁ : ℝ := 10 ^ 5 * (dual_core_variant F : ℝ) ^ 2 * L with hDeriv5
+  set Λ₁ : ℝ := 10 ^ 5 * (dual_core_variant F : ℝ) ^ 2 * L with hLambdaDef4
   have hr' : ((r₀ + (dual_core_variant F + 1) + 1 : ℕ) : ℝ) ≤ 9 * dual_core_variant F := by
     have : r₀ + (dual_core_variant F + 1) + 1 ≤ 9 * dual_core_variant F := by omega
     exact_mod_cast this
@@ -312,8 +312,8 @@ theorem assemble_bounded_presentation : shiftedPresentationReduction := by
     have h0 : (0 : ℝ) ≤ ((r₀ + (dual_core_variant F + 1) + 1 : ℕ) : ℝ) := Nat.cast_nonneg _
     calc ℓ * ((r₀ + (dual_core_variant F + 1) + 1 : ℕ) : ℝ) ≤ (A + 2) * (9 * dual_core_variant F) := by
           gcongr
-      _ ≤ Λ₁ := by rw [hA, hDeriv5]; exact hMuSpec
-  have hS0Bound : BoundedIntegralPresentation s₀ Λ₁ := bounded_integral_presentation_mono hRSSpec (by rw [hDeriv5]; exact hDerivValue)
+      _ ≤ Λ₁ := by rw [hA, hLambdaDef4]; exact hMuSpec
+  have hS0Bound : BoundedIntegralPresentation s₀ Λ₁ := bounded_integral_presentation_mono hRSSpec (by rw [hLambdaDef4]; exact hDerivValue)
   have hSPrimeBound : BoundedIntegralPresentation s' (10 * Λ₁ + 5) :=
     hSE F r₀ _ s₀ s' e₀ v₀ Λ₁ ℓ hS0Bound (fun i => hs'₀ i) hOneLeEll hEllMulLe
       (fun i => by
@@ -324,7 +324,7 @@ theorem assemble_bounded_presentation : shiftedPresentationReduction := by
         simp only [v₀]
         linarith)
       hHouseSPrime
-  have hΛ : 10 * Λ₁ + 5 ≤ 2 * 10 ^ 6 * (dual_core_variant F : ℝ) ^ 2 * L := by rw [hDeriv5]; exact hAuxRelation
+  have hΛ : 10 * Λ₁ + 5 ≤ 2 * 10 ^ 6 * (dual_core_variant F : ℝ) ^ 2 * L := by rw [hLambdaDef4]; exact hAuxRelation
   have hG : (0 : ℝ) < (2 * g) ^ dual_core_variant F * g := by positivity
   refine ⟨r₀ + (dual_core_variant F + 1) + 1, s', Fin.natAdd (r₀ + (dual_core_variant F + 1)) 0,
     Fin.castAdd 1 (Fin.natAdd r₀ 0), avoidanceShift K θ, ℓ, ?_, ?_, hSPrimeLast, ?_, ?_⟩

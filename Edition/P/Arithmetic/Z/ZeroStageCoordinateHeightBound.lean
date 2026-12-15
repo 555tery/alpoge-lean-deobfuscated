@@ -9,9 +9,9 @@ import P.Vojta.I.IntegerPolynomialBoundProperties
 
 noncomputable section
 namespace ArithmeticCore.PointBounds2
-open ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.NumberFields ArithmeticCore.NumberFields.PeriodBounds
+open ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.NumberFields ArithmeticCore.NumberFields.Constants2
 open MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.PolynomialBoundProperties StatementData Height
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
+open ArithmeticCore.V.Main7.SubstMap (subst)
 open Fintype (card)
 open ArithmeticCore.UniformExplicitBoundsForm (FieldInequalityAt IsTangentVectorAt height2)
 variable {F : Type} [Field F]
@@ -77,7 +77,7 @@ theorem is_regular_system_at_empty_of_s_eq_zero {𝓛 : RationalPolynomialData �
         pderiv_inr_rename_inl4, aeval_rename, eval_rename] using this
     have hInrZero : (fun j => v (.inr j)) = 0 := by
       by_contra hNonzero
-      apply h.hRoots
+      apply h.isGood2
       rw [jacobian5, AlgHom.map_det]
       refine Matrix.exists_mulVec_eq_zero_iff.1 ⟨_, hNonzero, funext fun j => ?_⟩
       have := hv (.inr j) (Finset.notMem_empty _)
@@ -111,7 +111,7 @@ theorem le_growth_iterate {a : ℕ} {G : ℕ → ℕ} (hG : IsGrowthFunction a G
   | zero => rfl
   | succ n ih => rw [Function.iterate_succ_apply']; exact ih.trans (mul_le_and_le_of_admissible hG _).2
 
-theorem ht_coord_le_of_s_eq_zero [NumberField F] {a : ℕ} {G : ℕ → ℕ} (hG : IsGrowthFunction a G) (hRoot5 : Lang2.ImplicitDerivativeHeightBound G)
+theorem ht_coord_le_of_s_eq_zero [NumberField F] {a : ℕ} {G : ℕ → ℕ} (hG : IsGrowthFunction a G) (hEvalZero41 : Lang2.ImplicitDerivativeHeightBound G)
     (growthLabelVertex : boundedAlgebraicRelation a G) {g : ℕ} {𝓛 : RationalPolynomialData σ r} {c₀ : 𝓛.γ → F}
     {x : σ ⊕ Fin r → F} {V A} (hcard : card σ + r ≤ a)
     (hsize : 𝓛.Size2 g) (h : FieldInequalityAt 𝓛 c₀ x V A) (hs : 𝓛.s = 0) (l : σ ⊕ Fin r) :
@@ -137,7 +137,7 @@ theorem ht_coord_le_of_s_eq_zero [NumberField F] {a : ℕ} {G : ℕ → ℕ} (hG
   have hsub : ∀ f : Option ↥(∅ : Finset (σ ⊕ Fin r)) → F, aeval f (subst c₀ P) =
       aeval (Sum.elim c₀ fun _ => f none) P := by
     intro f; rw [aeval_subst_eq_aeval_sum_elim3]; conv_lhs => rw [hunique f]
-  have hbound := hRoot5 (G (G g)) F 𝓛.γ c₀ (x l) _ (univariate_bound_option_equiv_left (bounded_rename25 hPb e))
+  have hbound := hEvalZero41 (G (G g)) F 𝓛.γ c₀ (x l) _ (univariate_bound_option_equiv_left (bounded_rename25 hPb e))
     (by
       by_contra imported_bound_spec
       push Not at imported_bound_spec
@@ -161,8 +161,8 @@ end ZeroParameterBoundFromRelations
 
 open ZeroParameterBoundFromRelations in
 theorem zero_stage_height_bound_holds : ZeroParameterBoundFromRelations := by
-  intro a G G' hG2 hRoot5 growthLabelVertex F _ _ σ _ _ r g 𝓛 c₀ x V A hcard hsize h hs
-  have hMain := ht_coord_le_of_s_eq_zero hG2.1 hRoot5 growthLabelVertex hcard hsize h hs
+  intro a G G' hG2 hEvalZero41 growthLabelVertex F _ _ σ _ _ r g 𝓛 c₀ x V A hcard hsize h hs
+  have hMain := ht_coord_le_of_s_eq_zero hG2.1 hEvalZero41 growthLabelVertex hcard hsize h hs
   have hconst : ((a * G (G (G g)) : ℕ) : ℝ) ≤ G' g := by
     have h1 : a * G (G (G g)) ≤ G^[4] g := (mul_le_and_le_of_admissible hG2.1 _).1
     have h2 : G^[4] g ≤ G^[9] g := by

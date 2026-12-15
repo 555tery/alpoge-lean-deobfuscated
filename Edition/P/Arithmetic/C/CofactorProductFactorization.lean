@@ -9,7 +9,7 @@ public import P.Arithmetic.W.WittPerturbationAndDivisibilityStatements
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
+namespace ArithmeticCore.Gadget.MonicPolynomialData
 open AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
 
 namespace TruncatedRootCofactorIdentity
@@ -32,4 +32,4 @@ theorem cofactor_truncation_identity : TruncatedRootCofactorIdentity := by
   congr 1
   ring
 
-end ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
+end ArithmeticCore.Gadget.MonicPolynomialData

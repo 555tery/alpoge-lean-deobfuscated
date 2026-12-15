@@ -39,7 +39,8 @@ theorem ghostLogSeries_coeff_eq {m J : ℕ} (h : m < p ^ J) : (ghostLogSeries p 
     (Nat.lt_pow_self hp.out.one_lt)) m (Nat.lt_succ_self m)
   rwa [coeff_sub, sub_eq_zero] at this
 
-theorem artinHasseCoeff_recurrence (m : ℕ) : m * artinHasseCoeff p m = ∑ i ∈ Finset.range (m + 1), artinHasseCoeff p i * shiftOverlap p (m - i) := by
+theorem artinHasseCoeff_recurrence (m : ℕ) : m * artinHasseCoeff p m = ∑ i ∈ Finset.range (m + 1),
+    artinHasseCoeff p i * shiftOverlap p (m - i) := by
   rw [Finset.sum_range_succ, Nat.sub_self, shiftOverlap_zero, mul_zero, add_zero]
   cases m with
   | zero => simp
@@ -48,7 +49,8 @@ theorem artinHasseCoeff_recurrence (m : ℕ) : m * artinHasseCoeff p m = ∑ i �
     push_cast
     exact mul_div_cancel₀ _ (by exact_mod_cast Nat.succ_ne_zero n)
 
-theorem artinHasse_isLogDerivMod {N J : ℕ} (h : N ≤ p ^ J) : IsLogDerivMod N (cut2 (artinHasseCoeff p) N) (ghostLogSeries p (fun _ => 1) J) := by
+theorem artinHasse_isLogDerivMod {N J : ℕ} (h : N ≤ p ^ J) : IsLogDerivMod N (cut2 (artinHasseCoeff p) N)
+    (ghostLogSeries p (fun _ => 1) J) := by
   refine isLogDerivMod_of_recurrence fun m hm => ?_
   rw [artinHasseCoeff_recurrence, Finset.Nat.sum_antidiagonal_eq_sum_range_succ
     (fun i j => artinHasseCoeff p i * (ghostLogSeries p (fun _ => (1 : ℚ_[p])) J).coeff j)]
@@ -177,6 +179,7 @@ theorem exists_integral_artinHasse_coeffs : ∃ b : ℕ → ℤ_[p], b 0 = 1 ∧
   choose b hb using artinHasseCoeff_integral (p := p)
   refine ⟨b, Subtype.ext ((hb 0).trans artinHasseCoeff_zero), Subtype.ext ((hb 1).trans artinHasseCoeff_one), fun J => ?_⟩
   refine IsLogDerivMod.of_map_injective (algebraMap ℤ_[p] ℚ_[p]) Subtype.val_injective ?_
-  simpa only [map_truncSeries, map_ghostLogSeries, map_one, PadicInt.algebraMap_apply, hb] using artinHasse_isLogDerivMod (le_refl (p ^ J))
+  simpa only [map_truncSeries, map_ghostLogSeries, map_one, PadicInt.algebraMap_apply,
+      hb] using artinHasse_isLogDerivMod (le_refl (p ^ J))
 
 end AuxiliaryTheory.CoordinateModels.WittPolynomials.LogDerivSeries

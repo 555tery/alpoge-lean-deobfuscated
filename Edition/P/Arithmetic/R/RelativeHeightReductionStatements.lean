@@ -10,9 +10,9 @@ public import P.Vojta.Q.QuantitativeEliminationInterfaces
 
 noncomputable section
 namespace ArithmeticCore.ExtendedVars.PrimeDefects.RelativeHeightBounds
-open MvPolynomial NumberField StatementData ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.WittConstruction ArithmeticCore.V.FrameSpecialization
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst RegularSystemExtension)
-open ArithmeticCore.V.HeightBounds3 (InvMemOfValNeZero)
+open MvPolynomial NumberField StatementData ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.WittConstruction ArithmeticCore.V.Derivations2
+open ArithmeticCore.V.Main7.SubstMap (subst RegularSystemExtension)
+open ArithmeticCore.V.Main7 (InvMemOfValNeZero)
 open ArithmeticCore.UniformSelection.Core (ImportedModel)
 open Fintype (card)
 

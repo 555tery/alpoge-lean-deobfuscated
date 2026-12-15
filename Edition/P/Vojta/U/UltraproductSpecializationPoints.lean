@@ -10,7 +10,7 @@ public import P.Vojta.P.PrimeSelectionArithmeticFoundations
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.AbcCriteria.ArithmeticFoundations
+namespace ArithmeticCore.V.AbcCriteria.Assumptions2
 open Filter MvPolynomial
 
 theorem exists_ultraproduct_points : PointRealizationOfValues := by
@@ -44,4 +44,4 @@ theorem exists_ultraproduct_points : PointRealizationOfValues := by
   rw [hsub, RingHom.liftOfSurjective_comp_apply]
   simp [e]
 
-end ArithmeticCore.V.AbcCriteria.ArithmeticFoundations
+end ArithmeticCore.V.AbcCriteria.Assumptions2

@@ -14,7 +14,7 @@ import P.AdditionalResults.J.JointHeightAndAdicAbsoluteValues
 set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
-namespace CyclicIsogenyBounds.G.ArithmeticReductions
+namespace CyclicIsogenyBounds.G.MainResults4
 
 open CyclicIsogenyBounds CyclicIsogenyBounds.G NumberField IsDedekindDomain IntermediateField
 
@@ -143,16 +143,16 @@ theorem coordinate_conditions_embedding_iff2 : G.CoordinateConditionsEmbeddingIf
 
 
 
-end CyclicIsogenyBounds.G.ArithmeticReductions
+end CyclicIsogenyBounds.G.MainResults4
 
 namespace CyclicIsogenyBounds.G
 
-theorem normalized_log_radical_formula : NormalizedLogRadicalFormula := ArithmeticReductions.normalized_log_radical_formula2
+theorem normalized_log_radical_formula : NormalizedLogRadicalFormula := MainResults4.normalized_log_radical_formula2
 
-theorem prime_ideal_log_norm_sum_bound2 : PrimeIdealLogNormSumBound := ArithmeticReductions.prime_ideal_log_norm_sum_bound
+theorem prime_ideal_log_norm_sum_bound2 : PrimeIdealLogNormSumBound := MainResults4.prime_ideal_log_norm_sum_bound
 
-theorem witt_hensel_descent : WittHenselDescent := ArithmeticReductions.witt_hensel_descent2
+theorem witt_hensel_descent : WittHenselDescent := MainResults4.witt_hensel_descent2
 
-theorem coordinate_conditions_embedding_iff : CoordinateConditionsEmbeddingIff := ArithmeticReductions.coordinate_conditions_embedding_iff2
+theorem coordinate_conditions_embedding_iff : CoordinateConditionsEmbeddingIff := MainResults4.coordinate_conditions_embedding_iff2
 
 end CyclicIsogenyBounds.G

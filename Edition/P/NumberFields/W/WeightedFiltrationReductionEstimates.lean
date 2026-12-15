@@ -108,7 +108,7 @@ theorem step_reduction_of_filtration_bounds : ScaledStepEstimateReduction := by
       rw [← MetricCone.inner_self]
       exact hIndexJ.gram E _ _ _ hU hF
     obtain ⟨β, hβ⟩ := hw.2
-    have hq4 := kappa_div_four_le_weighted_sum (fun l => (hS.depBounds2 l).2) K.S.κ K.S.hKappaNonneg s t β hβ
+    have hq4 := kappa_div_four_le_weighted_sum (fun l => (hS.depBounds2 l).2) K.S.κ K.S.kappa_nonneg3 s t β hβ
     rw [hvDef, Real.coe_toNNReal _ (sq_nonneg _), hNormSq]
     obtain ⟨hQLow, -⟩ := hK.ackermannBound2
     linarith
@@ -203,36 +203,36 @@ private theorem dist_inf_le_add {L : Type*} [Lattice L] [ValuedLattice L] (a a' 
 private theorem two_mul_div_le_mu {A : LocalExpansionData} {n : ℕ} {K : ValueContext A n} (hK : K.Admissible6) {c c' : ℕ} {X : ℝ}
     (hX : X ≤ ((c : ℝ) + c') * K.D₀) (hcc : c + c' ≤ K.Q ^ 9) :
     2 * X / (1 / (K.Q : ℝ) ^ 60) ≤ K.μ := by
-  have hcSum : (c : ℝ) + c' ≤ (K.Q : ℝ) ^ 9 := by exact_mod_cast hcc
+  have hSumLeQPow : (c : ℝ) + c' ≤ (K.Q : ℝ) ^ 9 := by exact_mod_cast hcc
   have hD := hK.D_pos2
   have hq := hK.prime_pow_real_pos 60
-  have hGrowth := hK.hundred_mul_pow_le_pow (i := 9) (j := 20) (by norm_num)
-  have hGrowthEstimate2 := (hK.prime_pow_real_pos 9).le
+  have hPowLe := hK.hundred_mul_pow_le_pow (i := 9) (j := 20) (by norm_num)
+  have hNineLe := (hK.prime_pow_real_pos 9).le
   have e1 : (K.Q : ℝ) ^ 20 * K.D₀ ≤ K.μ / (K.Q : ℝ) ^ 60 :=
     calc (K.Q : ℝ) ^ 20 * K.D₀ ≤ K.S.η * K.μ := hK.Q_pow_mul_D_le_eta_mul_mu
       _ ≤ 1 / (K.Q : ℝ) ^ 60 * K.μ := mul_le_mul_of_nonneg_right hK.tr.2 hK.mu_nonneg
       _ = K.μ / (K.Q : ℝ) ^ 60 := by ring
   have e2 : (K.Q : ℝ) ^ 20 * K.D₀ * (K.Q : ℝ) ^ 60 ≤ K.μ := (le_div_iff₀ hq).1 e1
-  have e3 : 2 * X ≤ (K.Q : ℝ) ^ 20 * K.D₀ := by
-    have hEstimate12 : 2 * (((c : ℝ) + c') * K.D₀) ≤ (K.Q : ℝ) ^ 20 * K.D₀ := by
+  have hTwoXLe : 2 * X ≤ (K.Q : ℝ) ^ 20 * K.D₀ := by
+    have hTwoMulLe : 2 * (((c : ℝ) + c') * K.D₀) ≤ (K.Q : ℝ) ^ 20 * K.D₀ := by
       rw [← mul_assoc]
       exact mul_le_mul_of_nonneg_right (by linarith) hD.le
     linarith
   rw [div_div_eq_mul_div, div_one]
-  exact (mul_le_mul_of_nonneg_right e3 hq.le).trans e2
+  exact (mul_le_mul_of_nonneg_right hTwoXLe hq.le).trans e2
 
 theorem reduction_lattice_laws_of_slope : approximationLatticeLawsReduction := by
-  intro hSlopeInput A n ι _ _ K dep τ a hK _ T T' U U' ϱ rhoPrime c c' hT
-  have primeDensityFilter := hSlopeInput K.S
-  obtain ⟨wLift, hTDep, hMeas4⟩ := hT
+  intro hFamily A n ι _ _ K dep τ a hK _ T T' U U' ϱ hRho c c' hT
+  have hS2 := hFamily K.S
+  obtain ⟨wLift, hTAux, hMeas⟩ := hT
   have hD := hK.D_pos2
   have hμ := hK.mu_nonneg
-  refine ⟨fun hRhoBound hc => ?_, fun hT' hcc => ?_⟩
+  refine ⟨fun hT2 hc => ?_, fun hT' hcc => ?_⟩
   · have hc' : (c : ℝ) ≤ c' := by exact_mod_cast hc
-    exact ⟨wLift, hTDep.trans (mul_le_mul_of_nonneg_right hc' hD.le),
-      primeDensityFilter.mono hMeas4 (mul_le_mul_of_nonneg_right hc' hμ) fun P _ hP E hE => (hP E hE).trans hRhoBound⟩
-  obtain ⟨hSub2, hSup3, hBoxLe⟩ := hT'
-  obtain ⟨hsum, hsup, hinf, bsup, hInfBound⟩ := K.S.additionLawsExistIff.box.sup T T' wLift hSub2
+    exact ⟨wLift, hTAux.trans (mul_le_mul_of_nonneg_right hc' hD.le),
+      hS2.mono hMeas (mul_le_mul_of_nonneg_right hc' hμ) fun P _ hP E hE => (hP E hE).trans hT2⟩
+  obtain ⟨hSub, hSup, hBoxLe⟩ := hT'
+  obtain ⟨hsum, hsup, hinf, bsup, hInfBound⟩ := K.S.additionLawsExistIff.box.sup T T' wLift hSub
   have hε : (0 : ℝ) < 1 / (K.Q : ℝ) ^ 60 := by
     have := hK.prime_pow_real_pos 60
     positivity
@@ -242,10 +242,10 @@ theorem reduction_lattice_laws_of_slope : approximationLatticeLawsReduction := b
       ((c + c' + 1 : ℕ) : ℝ) * K.μ := by
     push_cast
     linarith
-  have hSupEvent := primeDensityFilter.and (primeDensityFilter.and hMeas4 hBoxLe) (primeDensityFilter.of_bound2 bsup hsum hε)
-  have hInfEvent := primeDensityFilter.and (primeDensityFilter.and hMeas4 hBoxLe) (primeDensityFilter.of_bound2 hInfBound hsum hε)
-  refine ⟨⟨LocalExpansionData.generated_sup wLift hSub2, ?_, primeDensityFilter.mono hSupEvent count fun P _ hP E hE => ?_⟩,
-    ⟨LocalExpansionData.generated_inf wLift hSub2, ?_, primeDensityFilter.mono hInfEvent count fun P _ hP E hE => ?_⟩⟩
+  have hEventuallySup := hS2.and (hS2.and hMeas hBoxLe) (hS2.bound_of_rel bsup hsum hε)
+  have hEventuallyInf := hS2.and (hS2.and hMeas hBoxLe) (hS2.bound_of_rel hInfBound hsum hε)
+  refine ⟨⟨LocalExpansionData.generated_sup wLift hSub, ?_, hS2.mono hEventuallySup count fun P _ hP E hE => ?_⟩,
+    ⟨LocalExpansionData.generated_inf wLift hSub, ?_, hS2.mono hEventuallyInf count fun P _ hP E hE => ?_⟩⟩
   · push_cast
     linarith
   · linarith [dist_sup_le_add (A.reduce2 P T) (A.reduce2 P T') (U P E) (U' P E),
@@ -292,27 +292,27 @@ private theorem local_network_of_adapted_renaming (hR : ValueRepresentation) (hF
   simpa using h₂
 
 private theorem step_reduction_of_local_network (hS : scaledStepReductionEstimate) {a : LocalGeodesicModel K dep τ} (hK : K.Admissible6)
-    (hSSpec : RectangleRepresentation K dep τ) (V : a.WeightedFiltrationData) {g : finiteRenamingGroup} {z : ι → K.C → ℤ} {s t : SignedDigitExpansion dep → ℝ≥0} (l : ℤ)
+    (hDep5 : RectangleRepresentation K dep τ) (V : a.WeightedFiltrationData) {g : finiteRenamingGroup} {z : ι → K.C → ℤ} {s t : SignedDigitExpansion dep → ℝ≥0} (l : ℤ)
     (hw : hasNormalizedWeights s t)
     (h : K.WittRepresentable a.F (shearedCoordinateRows K dep z) (((1 : ℕ) : ℝ≥0) • G.wt dep s t) (g • V.x s t)
       ((1 : ℕ) * K.invLogPow 52) 90 1) :
     a.HasLocalSubmoduleApproximation (A.actOnSub g ((V.x s t).step l)) (exponent_arith_bound K z s t l) (1 / (K.Q : ℝ) ^ 32) 3 := by
-  have h₁ := hS a hK hSSpec 1 1 z s t (g • V.x s t) l (l : ℝ) 0 one_pos hw h (by simp)
+  have h₁ := hS a hK hDep5 1 1 z s t (g • V.x s t) l (l : ℝ) 0 one_pos hw h (by simp)
   have e : (1 / (K.Q : ℝ) ^ 32 + 2 * 0 / K.lam) = 1 / (K.Q : ℝ) ^ 32 := by simp
   rw [e] at h₁
   exact h₁
 
 theorem renamed_filtration_reduction : frameEvaluationEstimatesReduction := by
-  intro hR hF hP hS hO A n ι _ _ K dep τ a hK hSSpec V
+  intro hR hF hP hS hO A n ι _ _ K dep τ a hK hDep5 V
   have hIntegerEstimate : ∀ (g : finiteRenamingGroup) z s t (l : ℤ), hasNormalizedWeights s t →
       IsAdapted (renameFamily2 g a.F) (map_mem2 (pairedCoordinateShear K dep z) a.F) K.π →
       a.HasLocalSubmoduleApproximation (A.actOnSub g ((V.x s t).step l)) (exponent_arith_bound K z s t l) (1 / (K.Q : ℝ) ^ 32) 3 ∧
       (s ≤ t → a.HasLocalSubmoduleApproximation (A.actOnSub g ((V.x s t).step l)) (exponent_arith_bound K 0 s t l) (1 / (K.Q : ℝ) ^ 32) 3) := by
     intro g z s t l hw hoff
     have hrp := local_network_of_adapted_renaming hR hF hK V hw.1 hoff
-    refine ⟨step_reduction_of_local_network hS hK hSSpec V l hw hrp, fun hle => step_reduction_of_local_network hS hK hSSpec V l hw ?_⟩
+    refine ⟨step_reduction_of_local_network hS hK hDep5 V l hw hrp, fun hle => step_reduction_of_local_network hS hK hDep5 V l hw ?_⟩
     exact hP K hK a.F z 0 s t _ _ _ _ _ (fun β => Or.inl (hle β)) hrp
-  have hadm : ∀ x, a.withinBounds x → HasScaledCoefficientBound K a.q a.weights5 2 x.y := fun x hx l I =>
+  have hadm : ∀ x, a.withinBounds x → HasScaledCoefficientBound K a.q a.SubmodulesInCoordinateSpan 2 x.y := fun x hx l I =>
     (hx.1 l I).trans (by gcongr; norm_num)
   refine ⟨hIntegerEstimate, fun x hx => ⟨(hIntegerEstimate (a.mv x.y) x.y x.s x.t _ hx.2 (a.hAdapted9 x.y (hadm x hx))).1,
     ?_⟩⟩
@@ -321,7 +321,7 @@ theorem renamed_filtration_reduction : frameEvaluationEstimatesReduction := by
   have hb : |((V.level2 x.s x.t x.β : ℤ) : ℝ) / ((1 : ℕ) : ℝ) - x.β * K.sig| ≤ 2 * K.invLogPow 4 := by
     rw [Nat.cast_one, div_one, abs_le]
     constructor <;> linarith [hBetaApprox.1, hBetaApprox.2]
-  have h₁ := hS a hK hSSpec 1 1 x.y x.s x.t _ _ _ _ one_pos hx.2 hrp hb
+  have h₁ := hS a hK hDep5 1 1 x.y x.s x.t _ _ _ _ one_pos hx.2 hrp hb
   have e : 2 * (2 * K.invLogPow 4) / K.lam = 4 / (K.Q : ℝ) ^ 4 := by
     rw [ValueContext.Admissible6.invLogPow_eq]
     field_simp [hK.eventually_lam_pos.ne', (hK.prime_pow_real_pos 4).ne']
@@ -332,7 +332,7 @@ theorem renamed_filtration_reduction : frameEvaluationEstimatesReduction := by
     rw [e]
     have : 1 / (K.Q : ℝ) ^ 4 + 4 / (K.Q : ℝ) ^ 4 = 5 / (K.Q : ℝ) ^ 4 := by ring
     linarith
-  exact (hO a hK hSSpec _ (V.val x) _ (V.agreeOn x) _ _ _ _ h₁).1 hle le_rfl
+  exact (hO a hK hDep5 _ (V.val x) _ (V.agreeOn x) _ _ _ _ h₁).1 hle le_rfl
 
 end ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
 
@@ -357,7 +357,7 @@ theorem norm_centered_bool_indicator_le_one2 (A : LocalExpansionData) (T : A.M.S
 
 theorem coordinate_bound_two_of_admissible {A : LocalExpansionData} {n : ℕ} {ι : Type} [Fintype ι] [DecidableEq ι] {K : ValueContext A n}
     {dep : ι → ℕ} {τ : ι → ℝ≥0} (a : LocalGeodesicModel K dep τ) {z : ι → K.C → ℤ} (hz : a.IsAdmissibleExtension z) :
-    HasScaledCoefficientBound K a.q a.weights5 2 z := fun l I =>
+    HasScaledCoefficientBound K a.q a.SubmodulesInCoordinateSpan 2 z := fun l I =>
   (hz l I).trans (mul_le_mul_of_nonneg_right (by norm_num) (by positivity))
 
 end BoundedExpressionReduction
@@ -365,23 +365,23 @@ end BoundedExpressionReduction
 open BoundedExpressionReduction
 
 theorem bounded_expression_reduction : uniformityInputReduction := by
-  intro hBaseTransfer bounded_filtration_laws hStageInput jointConclusion A n ι _ _ K dep τ a hK hS V z x hz hx hAtomCount2
-  have additionLawsExistIff := bounded_filtration_laws K hK
-  have exists_decomp3 := hBaseTransfer K.S a.F
-  obtain ⟨hGenerated2, hIndexWeightEq, hRep3⟩ := jointConclusion a hK hS V x hx hAtomCount2
-  have hIndicatorBounds : K.TowerSandwichBounds (((1 : ℕ) : ℝ≥0) • Filtration2.indicator2 (x.eval V.val)) :=
-    (additionLawsExistIff.ind 1 _ 0 hGenerated2 hIndexWeightEq hK.rho_one_le_and_coe (additionLawsExistIff.mono 0 1 0 additionLawsExistIff.zero zero_le_one)).1
-  have hMapEq := additionLawsExistIff.mv (a.mv z)⁻¹ _ hIndicatorBounds.1
-  have hmid := hMapEq.2.2.2.2 hIndicatorBounds
+  intro hBaseTransfer hFiltrationLaws hStageInput hJointConclusion A n ι _ _ K dep τ a hK hS V z x hz hx hAtomCount
+  have additionLawsExistIff := hFiltrationLaws K hK
+  have hBase2 := hBaseTransfer K.S a.F
+  obtain ⟨hGenerated, hIndexWeightEq, hRep⟩ := hJointConclusion a hK hS V x hx hAtomCount
+  have hIndicatorCondition : K.TowerSandwichBounds (((1 : ℕ) : ℝ≥0) • Filtration2.indicator2 (x.eval V.val)) :=
+    (additionLawsExistIff.ind 1 _ 0 hGenerated hIndexWeightEq hK.rho_one_le_and_coe (additionLawsExistIff.mono 0 1 0 additionLawsExistIff.zero zero_le_one)).1
+  have hMoved := additionLawsExistIff.mv (a.mv z)⁻¹ _ hIndicatorCondition.1
+  have hmid := hMoved.2.2.2.2 hIndicatorCondition
   have hinv := ((hStageInput K).2 dep z 0).2.2.1
-  have hSmallDist := ((hStageInput K).2 dep (-z) 0).2.2.2.1.1
-  have hShear2 : K.S.HasModApproxInvariantApprox a.F (((1 : ℕ) : ℝ≥0) • Filtration2.indicator2 (x.eval V.val))
+  have hNegStage := ((hStageInput K).2 dep (-z) 0).2.2.2.1.1
+  have hIndicatorFiltration : K.S.HasModApproxInvariantApprox a.F (((1 : ℕ) : ℝ≥0) • Filtration2.indicator2 (x.eval V.val))
       (((1 : ℕ) : ℝ) / (K.Q : ℝ) ^ 15) (10 * K.π + K.π) ((K.Q : ℝ) ^ 10 * K.μ) :=
-    exists_decomp3.mono _ _ _ _ _ _ _ (hRep3 1) le_rfl (by linarith [hK.hProb2.1])
+    hBase2.mono _ _ _ _ _ _ _ (hRep 1) le_rfl (by linarith [hK.piBound2.1])
       (mul_le_mul_of_nonneg_right (hK.pow_mono2 (by norm_num)) hK.mu_nonneg)
-  have hFormula := exists_decomp3.move (pairedCoordinateShear K dep z) (pairedCoordinateShear K dep (-z)) (a.mv z) _ _ _ _ _ a.hCoordFamily.1
-    (a.hAdapted9 z (coordinate_bound_two_of_admissible a hz)) hSmallDist hinv hShear2
-  have htop := a.top _ _ hmid (by positivity) hFormula
+  have hMoveTransfer := hBase2.move (pairedCoordinateShear K dep z) (pairedCoordinateShear K dep (-z)) (a.mv z) _ _ _ _ _ a.hCoordFamily.1
+    (a.hAdapted9 z (coordinate_bound_two_of_admissible a hz)) hNegStage hinv hIndicatorFiltration
+  have htop := a.top _ _ hmid (by positivity) hMoveTransfer
   have hvol : (A.bracket2 a.q).volume3 (a.mv z • a.Λ) = 0 := (A.height_smul_origin_fixed a.q (a.mv z) a.Λ).1.trans a.volume3
   have h₃ := K.S.additionLawsExistIff.twist.ind a.q (a.mv z • a.Λ) (x.eval V.val) ((1 : ℕ) : ℝ≥0) hvol
   have h₁ := (K.S.additionLawsExistIff.twist.inv a.q (a.mv z) a.Λ).2 _ hmid.1
@@ -391,7 +391,7 @@ theorem bounded_expression_reduction : uniformityInputReduction := by
     rw [← h₁]
     simp [LocalGeodesicModel.latticeValue]
   have hn : norm2 ((a.mv z)⁻¹ • ((1 : ℕ) : ℝ≥0) • Filtration2.indicator2 (x.eval V.val)).center2 ≤ 1 := by
-    rw [hMapEq.2.1, Filtration2.truncation_smul, normOf_smul]
+    rw [hMoved.2.1, Filtration2.truncation_smul, normOf_smul]
     simpa using norm_centered_bool_indicator_le_one2 A (x.eval V.val)
   have hIndexJ := hK.j_pos
   have e₁ : K.invLogPow 10 * K.J * norm2 ((a.mv z)⁻¹ • ((1 : ℕ) : ℝ≥0) • Filtration2.indicator2 (x.eval V.val)).center2 ≤

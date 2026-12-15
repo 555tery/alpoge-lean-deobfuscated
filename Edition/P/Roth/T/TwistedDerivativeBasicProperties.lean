@@ -101,25 +101,25 @@ theorem twisted_derivative_lowers_weight {a b E : ℕ} {f : AuxiliaryPolynomial2
           (E - p * (a + b) * (j + 1)) := by
         rw [hn]
         simpa using h3.mul (isWeightedHomogeneous_C (ArithmeticCore.Roth2.wt a b) ((j : ResidueFieldClosure p) + 1))
-      have hProdBound := hB.mul hc
+      have hMulProp := hB.mul hc
       have hwt : p * b + (p - 1) * a + (E - p * (a + b) * (j + 1)) = E - a - p * (a + b) * j := by
         obtain ⟨q, rfl⟩ : ∃ q, p = q + 1 := ⟨p - 1, by omega⟩
         have e1 : (q + 1) * (a + b) * (j + 1) = (q + 1) * (a + b) * j + (q + 1) * b + (q + 1 - 1) * a + a := by
           simp only [Nat.add_sub_cancel]; ring
         omega
-      rw [hwt] at hProdBound
+      rw [hwt] at hMulProp
       exact (mem_weightedHomogeneousSubmodule _ _ _ _).1
         (Submodule.sub_mem _ ((mem_weightedHomogeneousSubmodule _ _ _ _).2 hd)
-          ((mem_weightedHomogeneousSubmodule _ _ _ _).2 hProdBound))
+          ((mem_weightedHomogeneousSubmodule _ _ _ _).2 hMulProp))
     · rw [h4 (by omega), zero_mul, mul_zero, sub_zero]
       exact hd
   · intro hlt
-    have hLt : f.coeff (j + 1) = 0 := h4 (by omega)
-    have hZero : pderiv 0 (f.coeff j) = 0 := by
+    have hCoeffSucc : f.coeff (j + 1) = 0 := h4 (by omega)
+    have hPderivZero : pderiv 0 (f.coeff j) = 0 := by
       by_cases hE : E < p * (a + b) * j
       · rw [h2 hE, map_zero]
       · exact pderiv_eq_zero_of_degree_lt h1 0 (by rw [hw0]; omega)
-    rw [hZero, hLt]
+    rw [hPderivZero, hCoeffSucc]
     simp
 
 end

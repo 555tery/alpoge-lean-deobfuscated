@@ -12,11 +12,13 @@ open NumberField Polynomial ArithmeticCore.D
 
 variable {F : Type} [Field F] [NumberField F]
 
-theorem exists_bounded_common_multiplier2 (hb : IntegralScalingEstimates) (G : (BinaryPolynomial F)[X]) (α β : F) (lam : BinaryPolynomial F) :
+theorem exists_bounded_common_multiplier2 (hb : IntegralScalingEstimates) (G : (BinaryPolynomial F)[X]) (α β :
+    F) (lam : BinaryPolynomial F) :
     ∃ m : 𝓞 F, m ≠ 0 ∧ ArithmeticCore.HeightElimination.logHouse m ≤ inputHeight G α β lam + 2 * fieldConstant2 F ∧
       (∀ i e, ∃ y : 𝓞 F, (y : F) = m * (G.coeff i).coeff e ∧
         ArithmeticCore.HeightElimination.logHouse y ≤ inputHeight G α β lam + 2 * fieldConstant2 F) ∧
-      (∀ e, ∃ y : 𝓞 F, (y : F) = m * lam.coeff e ∧ ArithmeticCore.HeightElimination.logHouse y ≤ inputHeight G α β lam + 2 * fieldConstant2 F) ∧
+      (∀ e, ∃ y : 𝓞 F, (y : F) = m * lam.coeff e ∧ ArithmeticCore.HeightElimination.logHouse y ≤ inputHeight G α β lam +
+          2 * fieldConstant2 F) ∧
       (∃ y : 𝓞 F, (y : F) = m * α ∧ ArithmeticCore.HeightElimination.logHouse y ≤ inputHeight G α β lam + 2 * fieldConstant2 F) ∧
       (∃ y : 𝓞 F, (y : F) = m * β ∧ ArithmeticCore.HeightElimination.logHouse y ≤ inputHeight G α β lam + 2 * fieldConstant2 F) := by
   classical

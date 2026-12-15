@@ -11,7 +11,8 @@ section
 
 noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses
-open MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.TransferCertificate ArithmeticCore.V.PeriodRepresentation ArithmeticCore.V.PeriodRepresentation.DenominatorClearing2
+open MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.TransferCertificate ArithmeticCore.V.PeriodRepresentation
+    ArithmeticCore.V.PeriodRepresentation.DenominatorClearing2
 open Fintype (card)
 
 section Size

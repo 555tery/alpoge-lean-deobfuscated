@@ -209,12 +209,12 @@ structure Wiring.StageHypotheses {s r : ℕ} {φ : Type} (P : Wiring s r φ) (p 
   size : m + s + r + W + T + B + t ≤ g
   degree_lt2 : g < p
   equations : ∀ i, (ρ i).totalDegree ≤ g
-  auxiliary_polynomial_existence : IsWeightedWittAuxiliary p m K ρ D W θ Q
-  mem_maxIdeal_iff2 : JacobianMultipleInThickening p m ρ θ g Q
+  modelData4 : IsWeightedWittAuxiliary p m K ρ D W θ Q
+  thetaCompat : JacobianMultipleInThickening p m ρ θ g Q
   directionalDerivative2 : Preliminaries6 p m B (T - 1) Q
   admissibleScale_weightTarget : P.AdmissibleScale z D W T e t
   units : P.HoldsOnWiringData z (isBoundedUnit p m K w g)
-  pointCondition : isBoundedUnit p m K w g (evalWittPolynomial p K z.x (jacobianDet9 ρ))
+  terminalReduction : isBoundedUnit p m K w g (evalWittPolynomial p K z.x (jacobianDet9 ρ))
   elements : P.allEntriesSatisfy z (WittWeightBound p K (m + 1) w g)
 
 namespace Wiring

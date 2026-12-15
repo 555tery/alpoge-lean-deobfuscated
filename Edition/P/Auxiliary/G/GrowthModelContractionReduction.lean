@@ -17,7 +17,8 @@ variable {B Z W Z' W' V P : Type} {X X' : V → Type} [Fintype B] [DecidableEq B
   [Fintype Z'] [Fintype W'] [Fintype V] [DecidableEq V] [∀ v, Fintype (X v)] [∀ v, Fintype (X' v)]
   {D : PlanarGrowthData B}
 
-theorem exists_restriction_of_pullback (t : Decoration D Z' W') {S : StructuralData B Z' W' V X'} {T : StructuralData B Z W V X} (e : Z' ≃ Z)
+theorem exists_restriction_of_pullback (t : Decoration D Z' W') {S : StructuralData B Z' W' V X'} {T :
+    StructuralData B Z W V X} (e : Z' ≃ Z)
     (k : W' → W) (g : ∀ v, X' v → X v)
     (h : ∀ z w x, S z w x = T (fun b => e (z b)) (fun b => k (w b)) fun v => g v (x v)) :
     ∃ t' : Decoration D Z W, (∀ b, t'.nodeEntropy b = t.nodeEntropy b) ∧ (∀ i, t'.componentEntropy i = t.componentEntropy i) ∧
@@ -38,7 +39,8 @@ theorem exists_restriction_of_pullback (t : Decoration D Z' W') {S : StructuralD
 variable {ExtendedLabel Db : Type} {Dc : D.J → Type} [Fintype ExtendedLabel] [Nonempty ExtendedLabel] [Fintype Db] [Nonempty Db]
   [∀ j, Fintype (Dc j)] [∀ j, Nonempty (Dc j)] {n : ℕ}
 
-def fillSegmentVertices (l : B → Fin n → ExtendedLabel) (x : ∀ p, Fin n → growthModelFiber D ExtendedLabel Db Dc X p) : ∀ p, Fin n → growthModelFiber D ExtendedLabel Db Dc X p
+def fillSegmentVertices (l : B → Fin n → ExtendedLabel) (x : ∀ p, Fin n → growthModelFiber D ExtendedLabel Db Dc X p) :
+    ∀ p, Fin n → growthModelFiber D ExtendedLabel Db Dc X p
   | .inl p => x (.inl p)
   | .inr j => fun i => (l (D.segmentNode j) i, x (.inl (.inr (.inr (.inl j)))) i, x (.inl (.inr (.inr (.inr j)))) i)
 
@@ -58,7 +60,8 @@ theorem growth_model_tensor_pow_apply (T : StructuralData B Z W V X) (z : B → 
 
 open Classical in
 def contractionDataOfTensorPower (u : B → (Fin n → Z × ExtendedLabel) → Fin n → W) (θ : B → (Fin n → Z × ExtendedLabel) → ℚ)
-    (φ : D.J → (∀ p, Fin n → growthModelFiber D ExtendedLabel Db Dc X p) → ℚ) (x₀ : ∀ p, Fin n → growthModelFiber D ExtendedLabel Db Dc X p) :
+    (φ : D.J → (∀ p, Fin n → growthModelFiber D ExtendedLabel Db Dc X p) → ℚ) (x₀ : ∀ p, Fin n →
+        growthModelFiber D ExtendedLabel Db Dc X p) :
     Decoration D (Fin n → Z) (Fin n → W) where
   ExtendedLabel := Fin n → ExtendedLabel
   Db := Fin n → Db
@@ -68,8 +71,10 @@ def contractionDataOfTensorPower (u : B → (Fin n → Z × ExtendedLabel) → F
   η j l c m := φ j (Function.update x₀ (.inr j) fun i => (l i, c i, m i))
 
 def contractionFiberMap (u : B → (Fin n → Z × ExtendedLabel) → Fin n → W) (θ : B → (Fin n → Z × ExtendedLabel) → ℚ)
-    (φ : D.J → (∀ p, Fin n → growthModelFiber D ExtendedLabel Db Dc X p) → ℚ) (x₀ : ∀ p, Fin n → growthModelFiber D ExtendedLabel Db Dc X p) :
-    ∀ p, (Fin n → growthModelFiber D ExtendedLabel Db Dc X (.inl p)) → sumFamily (fun v => Fin n → X v) (contractionDataOfTensorPower u θ φ x₀).auxFibers p
+    (φ : D.J → (∀ p, Fin n → growthModelFiber D ExtendedLabel Db Dc X p) → ℚ) (x₀ : ∀ p, Fin n →
+        growthModelFiber D ExtendedLabel Db Dc X p) :
+    ∀ p, (Fin n → growthModelFiber D ExtendedLabel Db Dc X (.inl p)) → sumFamily (fun v => Fin n →
+        X v) (contractionDataOfTensorPower u θ φ x₀).auxFibers p
   | .inl _ => id
   | .inr (.inl _) => id
   | .inr (.inr (.inl _)) => id
@@ -104,7 +109,8 @@ theorem contract_growth_model_tensor_pow {P₀ : Type} (T : StructuralData B Z W
     rcases p with p | j
     · rfl
     · simp at hp
-  have hφ' : ∀ (l : B → Fin n → ExtendedLabel) j, φ j (fillSegmentVertices l x) = (contractionDataOfTensorPower u θ φ x₀).η j (l (D.segmentNode j))
+  have hφ' : ∀ (l : B → Fin n → ExtendedLabel) j, φ j (fillSegmentVertices l x) =
+      (contractionDataOfTensorPower u θ φ x₀).η j (l (D.segmentNode j))
       (x (.inl (.inr (.inr (.inl j))))) (x (.inl (.inr (.inr (.inr j))))) := fun l j => hφ j _ _ fun p hp => by
     rcases p with p | j'
     · simp at hp
@@ -113,9 +119,11 @@ theorem contract_growth_model_tensor_pow {P₀ : Type} (T : StructuralData B Z W
       rfl
   simp only [contractFibers, StructuralData.weightedContraction, mul_sum, Decoration.weightedLabelSum]
   simp only [ite_sum_zero_eq_sum_ite]
-  rw [sum_comm, ← (importedSplittingProperties (B := B) (Z := Z) (ExtendedLabel := ExtendedLabel) (n := n)).sum_comp, Fintype.sum_prod_type]
+  rw [sum_comm, ← (importedSplittingProperties (B := B) (Z := Z) (ExtendedLabel := ExtendedLabel) (n :=
+      n)).sum_comp, Fintype.sum_prod_type]
   refine sum_congr rfl fun l _ => sum_congr rfl fun z _ => ?_
-  rw [sum_eq_single (fillSegmentVertices l x) _ (by simp), ite_eq_left (hnew l), growth_model_tensor_pow_apply, mul_ite, mul_ite, mul_zero, mul_zero]
+  rw [sum_eq_single (fillSegmentVertices l x) _ (by simp), ite_eq_left (hnew l), growth_model_tensor_pow_apply,
+      mul_ite, mul_ite, mul_zero, mul_zero]
   · refine @if_ctx_congr _ _ _ _ (_) _ _ _ _ ⟨fun h => h.2, fun h => ⟨?_, h⟩⟩ (fun _ => ?_) fun _ => rfl
     · funext p
       rcases p with p | j <;> rfl

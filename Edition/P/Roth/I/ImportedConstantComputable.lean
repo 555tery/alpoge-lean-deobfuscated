@@ -10,6 +10,8 @@ import P.Arithmetic.E.ExplicitComparisonBoundArithmetic
 namespace ArithmeticCore.Roth2
 
 theorem computable_imported_constant_zero : Computable E.importedConstantZero :=
-  E.AdmissibleBounds.vanishing_threshold_computability.2 E.UniformDimensionBounds.importedComparisonConstantDiagonal E.importedAuxiliaryConstant E.UniformDimensionBounds.computable_of_id_and_square E.AdmissibleBounds.vanishing_threshold_computability.1
+  E.AdmissibleBounds.vanishing_threshold_computability.2 E.UniformDimensionBounds.importedComparisonConstantDiagonal
+      E.importedAuxiliaryConstant E.UniformDimensionBounds.computable_of_id_and_square
+      E.AdmissibleBounds.vanishing_threshold_computability.1
 
 end ArithmeticCore.Roth2

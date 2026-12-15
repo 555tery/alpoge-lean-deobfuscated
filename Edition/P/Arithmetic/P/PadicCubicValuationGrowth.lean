@@ -105,7 +105,8 @@ structure CompatibleRayValuationFamily {p : ℕ} [Fact p.Prime] {F : Type} [Fiel
   hAFPrev : gradedLift.toHypotheses2.IsAdapted3 (Y / algebraMap (PadicAlgCl p) F α)
   hAPrev : HasCoprimeRationalUnitFactorization zp (α⁻¹ ^ 3) (Y / algebraMap (PadicAlgCl p) F α)
   hDF2 : ∀ q, (OperatorModel q).toHypotheses2.IsAdapted3 (Z / algebraMap (PadicAlgCl p) F α)
-  hRatioSubRepBound : ∀ q, HasCoprimeRationalUnitFactorization (X / Y - algebraMap (PadicAlgCl p) F (rep (p := p) q)) (0 : PadicAlgCl p) (Z / algebraMap (PadicAlgCl p) F α)
+  hRatioSubRepBound : ∀ q, HasCoprimeRationalUnitFactorization (X / Y - algebraMap (PadicAlgCl p) F (rep (p :=
+      p) q)) (0 : PadicAlgCl p) (Z / algebraMap (PadicAlgCl p) F α)
   optimal_subvariety_chart : IsGrowthLift grading3 true (w none)
   hWPrev : IsGrowthLift gradedLift false (w (some none))
   hWq : ∀ q, IsGrowthLift (OperatorModel q) true (w (some (some q)))
@@ -135,7 +136,8 @@ def ratioScale {p : ℕ} [Fact p.Prime] (α : PadicAlgCl p) : Fin 3 × Option (U
 def IsGradedLift {p : ℕ} [Fact p.Prime] {F : Type} [Field F] [Algebra (PadicAlgCl p) F]
     {l : PadicAlgCl p → PadicAlgCl p} {D : Derivation (PadicAlgCl p) F F} {α : PadicAlgCl p}
     {v : Fin 3 → F} (grading3 : ∀ j : Fin 3, AdmissibleTransformation l D (v j / v (j + 1)) (α⁻¹ ^ 3))
-    (OperatorModel : ∀ (j : Fin 3) (q : UnitResidueClass p), AdmissibleTransformation l D (v j / v (j + 1) - algebraMap (PadicAlgCl p) F (rep (p := p) q)) 0) :
+    (OperatorModel : ∀ (j : Fin 3) (q : UnitResidueClass p), AdmissibleTransformation l D (v j / v (j + 1) -
+        algebraMap (PadicAlgCl p) F (rep (p := p) q)) 0) :
     ∀ i, AdmissibleTransformation l D (shiftedCyclicRatio v i) (ratioScale α i)
   | (j, none) => grading3 j
   | (j, some q) => OperatorModel j q
@@ -143,7 +145,8 @@ def IsGradedLift {p : ℕ} [Fact p.Prime] {F : Type} [Field F] [Algebra (PadicAl
 structure StructuralData {p : ℕ} [Fact p.Prime] {F : Type} [Field F] [Algebra (PadicAlgCl p) F]
     {l : PadicAlgCl p → PadicAlgCl p} {D : Derivation (PadicAlgCl p) F F} (α : PadicAlgCl p)
     (v : Fin 3 → F) (grading3 : ∀ j : Fin 3, AdmissibleTransformation l D (v j / v (j + 1)) (α⁻¹ ^ 3))
-    (OperatorModel : ∀ (j : Fin 3) (q : UnitResidueClass p), AdmissibleTransformation l D (v j / v (j + 1) - algebraMap (PadicAlgCl p) F (rep (p := p) q)) 0) :
+    (OperatorModel : ∀ (j : Fin 3) (q : UnitResidueClass p), AdmissibleTransformation l D (v j / v (j + 1) -
+        algebraMap (PadicAlgCl p) F (rep (p := p) q)) 0) :
     Prop where
   shiftOverlap : isApproxLog p l
   flow : RegularDerivationWithConstantKernel D
@@ -152,10 +155,12 @@ structure StructuralData {p : ℕ} [Fact p.Prime] {F : Type} [Field F] [Algebra 
   hAF2 : ∀ j, (grading3 j).toHypotheses2.IsAdapted3 (v (j + 2) / algebraMap (PadicAlgCl p) F α)
   hRatioBound12 : ∀ j, HasCoprimeRationalUnitFactorization (v j / v (j + 1)) (α⁻¹ ^ 3) (v (j + 2) / algebraMap (PadicAlgCl p) F α)
   hDF2 : ∀ j q, (OperatorModel j q).toHypotheses2.IsAdapted3 (v (j + 2) / algebraMap (PadicAlgCl p) F α)
-  hRatioSubRepBound : ∀ j q, HasCoprimeRationalUnitFactorization (v j / v (j + 1) - algebraMap (PadicAlgCl p) F (rep (p := p) q)) (0 : PadicAlgCl p)
+  hRatioSubRepBound : ∀ j q, HasCoprimeRationalUnitFactorization (v j / v (j + 1) - algebraMap (PadicAlgCl p) F (rep (p :=
+      p) q)) (0 : PadicAlgCl p)
     (v (j + 2) / algebraMap (PadicAlgCl p) F α)
 
-def directionIndex {p : ℕ} [Fact p.Prime] (j : Fin 3) : Option (Option (UnitResidueClass p)) → (Fin 3 × Option (UnitResidueClass p)) × Bool
+def directionIndex {p : ℕ} [Fact p.Prime] (j : Fin 3) : Option (Option (UnitResidueClass p)) →
+    (Fin 3 × Option (UnitResidueClass p)) × Bool
   | none => ((j, none), true)
   | some none => ((j + 2, none), false)
   | some (some q) => ((j, some q), true)
@@ -365,7 +370,8 @@ theorem split_gadget_coordinate_relation {p : ℕ} [Fact p.Prime] {F : Type} [Fi
 
 theorem split_gadget_cubic_relation {p : ℕ} [Fact p.Prime] {F : Type} [Field F] [Algebra (PadicAlgCl p) F]
     {D : Derivation (PadicAlgCl p) F F} {α : PadicAlgCl p} {x y : F} (hd : NormalizedWeierstrassModel D α x y) (hα : 1 < ‖α‖) :
-    ∀ j : Fin 3, CyclicCubicDifferentialModel D α (cyclicCoordinates x y j) (cyclicCoordinates x y (j + 1)) (cyclicCoordinates x y (j + 2)) := by
+    ∀ j : Fin 3, CyclicCubicDifferentialModel D α (cyclicCoordinates x y j) (cyclicCoordinates x y (j + 1))
+        (cyclicCoordinates x y (j + 2)) := by
   obtain ⟨hx, hy, hD2⟩ := split_gadget_coordinate_relation hd
   have hE : y ^ 2 + algebraMap (PadicAlgCl p) F α * x * y + y - x ^ 3 = 0 := sub_eq_zero.2 hd.eq
   have hsum : -y / x + -1 / x + x ^ 2 / y = algebraMap (PadicAlgCl p) F α := by
@@ -764,8 +770,10 @@ theorem split_gadget_valuation_bound {p : ℕ} [Fact p.Prime] {F : Type} [Field 
   ring
 
 theorem growth_lift_valuation_bound {p : ℕ} [Fact p.Prime] {F : Type} [Field F] [Algebra (PadicAlgCl p) F]
-    {l : PadicAlgCl p → PadicAlgCl p} {D : Derivation (PadicAlgCl p) F F} {α : PadicAlgCl p} {X Y Z : F} (ht : CyclicCubicDifferentialModel D α X Y Z) (hα : 1 < ‖α‖) :
-    (∀ H : AdmissibleTransformation l D (X / Y) (α⁻¹ ^ 3), H.toHypotheses2.IsAdapted3 (Z / algebraMap (PadicAlgCl p) F α) → H.normalizedField) ∧
+    {l : PadicAlgCl p → PadicAlgCl p} {D : Derivation (PadicAlgCl p) F F} {α : PadicAlgCl p} {X Y Z : F} (ht :
+        CyclicCubicDifferentialModel D α X Y Z) (hα : 1 < ‖α‖) :
+    (∀ H : AdmissibleTransformation l D (X / Y) (α⁻¹ ^ 3), H.toHypotheses2.IsAdapted3 (Z / algebraMap (PadicAlgCl p) F α) →
+        H.normalizedField) ∧
     ∀ a : PadicAlgCl p, ‖a‖ = 1 → ∀ H : AdmissibleTransformation l D (X / Y - algebraMap (PadicAlgCl p) F a) 0,
       H.toHypotheses2.IsAdapted3 (Z / algebraMap (PadicAlgCl p) F α) → H.normalizedField := by
   have hX : X ≠ 0 := by
@@ -970,12 +978,15 @@ theorem valuation_order_proj_eq_zero (γ : Γ) : secondaryOrder (proj γ) = 0 :=
 
 theorem growth_lift_projection {p : ℕ} [Fact p.Prime] {F : Type} [Field F] [Algebra (PadicAlgCl p) F]
     {l : PadicAlgCl p → PadicAlgCl p} {D : Derivation (PadicAlgCl p) F F}
-    {α : PadicAlgCl p} {X Y Z zp : F} {grading3 : AdmissibleTransformation l D (X / Y) (α⁻¹ ^ 3)} {gradedLift : AdmissibleTransformation l D zp (α⁻¹ ^ 3)}
+    {α : PadicAlgCl p} {X Y Z zp : F} {grading3 : AdmissibleTransformation l D (X / Y) (α⁻¹ ^ 3)} {gradedLift :
+        AdmissibleTransformation l D zp (α⁻¹ ^ 3)}
     {OperatorModel : ∀ q : UnitResidueClass p, AdmissibleTransformation l D (X / Y - algebraMap (PadicAlgCl p) F (rep (p := p) q)) 0}
-    {w : Option (Option (UnitResidueClass p)) → Valuation F Γ} (h : CompatibleRayValuationFamily α X Y Z zp grading3 gradedLift OperatorModel w) :
+    {w : Option (Option (UnitResidueClass p)) → Valuation F Γ} (h : CompatibleRayValuationFamily α X Y Z zp
+        grading3 gradedLift OperatorModel w) :
     projectedUnitValuation w (p : F) < 1 ∧ (∀ g, secondaryOrder (projectedUnitValuation w g) = 0) ∧
     (∀ g, ∃ c : PadicAlgCl p, projectedUnitValuation w g = projectedUnitValuation w (algebraMap (PadicAlgCl p) F c)) ∧
-    IsApproximateDerivation2 p (projectedUnitValuation w) ((OperatorModel (unitResidueOne p)).δ 0) ∧ ∀ d (c : PadicAlgCl p), secondaryOrder (w d (algebraMap (PadicAlgCl p) F c)) = 0 := by
+    IsApproximateDerivation2 p (projectedUnitValuation w) ((OperatorModel (unitResidueOne p)).δ 0) ∧
+        ∀ d (c : PadicAlgCl p), secondaryOrder (w d (algebraMap (PadicAlgCl p) F c)) = 0 := by
   have hGOne := h.hWq (unitResidueOne p)
   have hw0 : ∀ g, projectedUnitValuation w g = proj (w (some (some (unitResidueOne p))) g) := fun g => rfl
   have hconst : ∀ d (t : PadicAlgCl p), t ≠ 0 → secondaryOrder (w d (algebraMap (PadicAlgCl p) F t)) = 0 ∧
@@ -1718,7 +1729,8 @@ theorem small_cubic_root_extension_unique {p : ℕ} [Fact p.Prime] {F : Type} [F
     (hr1 : ∀ g, secondaryOrder (omega_inl g) = 0) (hkBound5 : ∀ t, size2 (omega_inl (algebraMap (PadicAlgCl p) F t)) = Real.log ‖t‖)
     (hs1 : ∀ t, size2 (omega_inl (s - algebraMap (PadicAlgCl p) F t)) = Real.log (max 1 ‖t‖))
     (he1 : size2 (omega_inl η) < 0)
-    (hR5 : ∀ g, secondaryOrder (omega_inr_inl g) = 0) (hkBound6 : ∀ t, size2 (omega_inr_inl (algebraMap (PadicAlgCl p) F t)) = Real.log ‖t‖)
+    (hR5 : ∀ g, secondaryOrder (omega_inr_inl g) = 0) (hkBound6 : ∀ t, size2 (omega_inr_inl (algebraMap
+        (PadicAlgCl p) F t)) = Real.log ‖t‖)
     (hSqrtLe4 : ∀ t, size2 (omega_inr_inl (s - algebraMap (PadicAlgCl p) F t)) = Real.log (max 1 ‖t‖))
     (hESq : size2 (omega_inr_inl η) < 0) :
     ∀ g, omega_inl g = omega_inr_inl g := by
@@ -1784,9 +1796,11 @@ theorem small_cubic_root_extension_unique {p : ℕ} [Fact p.Prime] {F : Type} [F
 
 theorem growth_lift_valuation_unique {p : ℕ} [Fact p.Prime] {F : Type} [Field F] [Algebra (PadicAlgCl p) F]
     {l : PadicAlgCl p → PadicAlgCl p} {D : Derivation (PadicAlgCl p) F F}
-    {α : PadicAlgCl p} {X Y Z zp : F} {grading3 : AdmissibleTransformation l D (X / Y) (α⁻¹ ^ 3)} {gradedLift : AdmissibleTransformation l D zp (α⁻¹ ^ 3)}
+    {α : PadicAlgCl p} {X Y Z zp : F} {grading3 : AdmissibleTransformation l D (X / Y) (α⁻¹ ^ 3)} {gradedLift :
+        AdmissibleTransformation l D zp (α⁻¹ ^ 3)}
     {OperatorModel : ∀ q : UnitResidueClass p, AdmissibleTransformation l D (X / Y - algebraMap (PadicAlgCl p) F (rep (p := p) q)) 0}
-    {w : Option (Option (UnitResidueClass p)) → Valuation F Γ} (h : CompatibleRayValuationFamily α X Y Z zp grading3 gradedLift OperatorModel w) :
+    {w : Option (Option (UnitResidueClass p)) → Valuation F Γ} (h : CompatibleRayValuationFamily α X Y Z zp
+        grading3 gradedLift OperatorModel w) :
     ∀ d g, size2 (w d g) = size2 (projectedUnitValuation w g) := by
   intro d g
   have hB := split_gadget_integral_polynomial h.degree_blockSum_ge h.hundred_le_lam
@@ -1932,7 +1946,8 @@ theorem growth_lift_valuation_unique {p : ℕ} [Fact p.Prime] {F : Type} [Field 
     exact Real.log_neg (norm_pos_iff.mpr hc0) hc
   obtain ⟨a1, a2, a3, hMulLeftLe⟩ := nice d
   obtain ⟨b1, b2, first_index_card_le_two_pow_T, first_construction_cost_le_size⟩ := nice (some (some (unitResidueOne p)))
-  have e := congrArg size2 (small_cubic_root_extension_unique hc hVanish hRoot5 h.hRatioBound12 _ _ a1 a2 a3 hMulLeftLe b1 b2 first_index_card_le_two_pow_T first_construction_cost_le_size g)
+  have e := congrArg size2 (small_cubic_root_extension_unique hc hVanish hRoot5 h.hRatioBound12 _ _ a1 a2 a3
+      hMulLeftLe b1 b2 first_index_card_le_two_pow_T first_construction_cost_le_size g)
   rw [Valuation.map_apply, Valuation.map_apply, dim_proj, dim_proj] at e
   rw [show projectedUnitValuation w g = proj (w (some (some (unitResidueOne p))) g) from rfl, dim_proj]
   exact e
@@ -2045,7 +2060,8 @@ theorem order_zero_valuation_dim_bound {p : ℕ} [Fact p.Prime] {F : Type} [Fiel
     rintro rfl
     rw [norm_zero] at h
     exact hs (norm_le_zero_iff.1 h)
-  rw [order_zero_valuation_on_constants reduction_main2 hlg hs, order_zero_valuation_on_constants reduction_main2 hlg ht, realValue_le_iff]
+  rw [order_zero_valuation_on_constants reduction_main2 hlg hs, order_zero_valuation_on_constants reduction_main2 hlg ht,
+      realValue_le_iff]
   exact Real.log_le_log (norm_pos_iff.2 hs) h
 
 theorem growth_lift_admissible_extension {p : ℕ} [Fact p.Prime] {F : Type} [Field F] [Algebra (PadicAlgCl p) F]
@@ -2327,10 +2343,13 @@ theorem order_zero_path_approximation {p : ℕ} [Fact p.Prime] {F : Type} [Field
 
 theorem base_indicator_path_approximation {p : ℕ} [Fact p.Prime] {F : Type} [Field F] [Algebra (PadicAlgCl p) F]
     {l : PadicAlgCl p → PadicAlgCl p} {D : Derivation (PadicAlgCl p) F F}
-    {α : PadicAlgCl p} {X Y Z zp : F} {grading3 : AdmissibleTransformation l D (X / Y) (α⁻¹ ^ 3)} {gradedLift : AdmissibleTransformation l D zp (α⁻¹ ^ 3)}
+    {α : PadicAlgCl p} {X Y Z zp : F} {grading3 : AdmissibleTransformation l D (X / Y) (α⁻¹ ^ 3)} {gradedLift :
+        AdmissibleTransformation l D zp (α⁻¹ ^ 3)}
     {OperatorModel : ∀ q : UnitResidueClass p, AdmissibleTransformation l D (X / Y - algebraMap (PadicAlgCl p) F (rep (p := p) q)) 0}
-    {w : Option (Option (UnitResidueClass p)) → Valuation F Γ} (h : CompatibleRayValuationFamily α X Y Z zp grading3 gradedLift OperatorModel w) (hU : GaussApproximationComparison) :
-    ∀ d, ∃ φ : F, ∀ g, projectedUnitValuation w (growthLiftIndicator grading3 gradedLift OperatorModel d g - (OperatorModel (unitResidueOne p)).δ 0 g - φ * D g) ≤
+    {w : Option (Option (UnitResidueClass p)) → Valuation F Γ} (h : CompatibleRayValuationFamily α X Y Z zp
+        grading3 gradedLift OperatorModel w) (hU : GaussApproximationComparison) :
+    ∀ d, ∃ φ : F, ∀ g, projectedUnitValuation w (growthLiftIndicator grading3 gradedLift OperatorModel d g -
+        (OperatorModel (unitResidueOne p)).δ 0 g - φ * D g) ≤
       projectedUnitValuation w (p : F) * projectedUnitValuation w g := by
   intro d
   have hBt := split_gadget_integral_polynomial h.degree_blockSum_ge h.hundred_le_lam
@@ -2471,7 +2490,8 @@ theorem base_indicator_path_approximation {p : ℕ} [Fact p.Prime] {F : Type} [F
       simp
     rw [proj_eq_realValue_dim ((Valuation.ne_zero_iff _).2 hg), hE d' g,
       ← eq_realValue_of_order_zero ((Valuation.ne_zero_iff _).2 hg) (reduction_main2 g)]
-  have hPathApprox5 : IsApproximateDerivation2 p (projectedUnitValuation w) (growthLiftIndicator grading3 gradedLift OperatorModel d) := by
+  have hPathApprox5 : IsApproximateDerivation2 p (projectedUnitValuation w)
+      (growthLiftIndicator grading3 gradedLift OperatorModel d) := by
     rcases d with _ | _ | q
     · exact path_approximation_of_proj h.optimal_subvariety_chart.2.1 (hProj none)
     · exact path_approximation_of_proj h.hWPrev.2.1 (hProj (some none))
@@ -2483,8 +2503,10 @@ theorem base_indicator_path_approximation {p : ℕ} [Fact p.Prime] {F : Type} [F
     · exact ((OperatorModel (unitResidueOne p)).constants5 0 t).trans (grading3.constants5 0 t).symm
     · exact ((OperatorModel (unitResidueOne p)).constants5 0 t).trans (gradedLift.constants5 0 t).symm
     · exact ((OperatorModel (unitResidueOne p)).constants5 0 t).trans ((OperatorModel q).constants5 0 t).symm
-  exact hU p F D _ _ _ (projectedUnitValuation w) ((OperatorModel (unitResidueOne p)).δ 0) (growthLiftIndicator grading3 gradedLift OperatorModel d) hLimit (h.hRatioSubRepBound (unitResidueOne p)) hDz
-    reduction_main2 hlg hTransport (order_zero_path_approximation reduction_main2 hlg hMain hLt hBaseValLt) hGEstimate2.2.2.2.1 hPathApprox5 hAgree
+  exact hU p F D _ _ _ (projectedUnitValuation w) ((OperatorModel (unitResidueOne p)).δ 0)
+      (growthLiftIndicator grading3 gradedLift OperatorModel d) hLimit (h.hRatioSubRepBound (unitResidueOne p)) hDz
+    reduction_main2 hlg hTransport (order_zero_path_approximation reduction_main2 hlg hMain hLt hBaseValLt)
+        hGEstimate2.2.2.2.1 hPathApprox5 hAgree
 
 theorem le_iff_dim_le_of_order_zero2 (a b : Γ) (ha : a ≠ 0) (hb : b ≠ 0) (optionExtend : secondaryOrder a = 0)
     (hbMem : secondaryOrder b = 0) : a ≤ b ↔ size2 a ≤ size2 b := by
@@ -2708,9 +2730,11 @@ theorem split_gadget_monomial_estimate {p : ℕ} [Fact p.Prime] {F : Type} [Fiel
 
 theorem graded_lift_polynomial_bound {p : ℕ} [Fact p.Prime] {F : Type} [Field F] [Algebra (PadicAlgCl p) F]
     {l : PadicAlgCl p → PadicAlgCl p} {D : Derivation (PadicAlgCl p) F F}
-    {α : PadicAlgCl p} {X Y Z zp : F} {grading3 : AdmissibleTransformation l D (X / Y) (α⁻¹ ^ 3)} {gradedLift : AdmissibleTransformation l D zp (α⁻¹ ^ 3)}
+    {α : PadicAlgCl p} {X Y Z zp : F} {grading3 : AdmissibleTransformation l D (X / Y) (α⁻¹ ^ 3)} {gradedLift :
+        AdmissibleTransformation l D zp (α⁻¹ ^ 3)}
     {OperatorModel : ∀ q : UnitResidueClass p, AdmissibleTransformation l D (X / Y - algebraMap (PadicAlgCl p) F (rep q)) 0}
-    {w : Option (Option (UnitResidueClass p)) → Valuation F Γ} (h : CompatibleRayValuationFamily α X Y Z zp grading3 gradedLift OperatorModel w) :
+    {w : Option (Option (UnitResidueClass p)) → Valuation F Γ} (h : CompatibleRayValuationFamily α X Y Z zp
+        grading3 gradedLift OperatorModel w) :
     ∀ g, g ≠ 0 → ∃ P Q : Polynomial (PadicAlgCl p), P ≠ 0 ∧ Q ≠ 0 ∧
       projectedUnitValuation w (g * Polynomial.aeval (X / Y) Q / Polynomial.aeval (X / Y) P - 1) < 1 := by
   intro g hg
@@ -2737,7 +2761,8 @@ theorem graded_lift_polynomial_bound {p : ℕ} [Fact p.Prime] {F : Type} [Field 
   set H := OperatorModel (unitResidueOne p) with hH
   set hWidthBound := w (some (some (unitResidueOne p))) with hw1
   have hW : ∀ f, projectedUnitValuation w f = proj (hWidthBound f) := fun f => rfl
-  have hBaseDimIff : ∀ f, f ≠ 0 → (projectedUnitValuation w f ≤ 1 ↔ size2 (hWidthBound f) ≤ 0) ∧ (projectedUnitValuation w f < 1 ↔ size2 (hWidthBound f) < 0) ∧
+  have hBaseDimIff : ∀ f, f ≠ 0 → (projectedUnitValuation w f ≤ 1 ↔ size2 (hWidthBound f) ≤ 0) ∧
+      (projectedUnitValuation w f < 1 ↔ size2 (hWidthBound f) < 0) ∧
       (1 ≤ projectedUnitValuation w f ↔ 0 ≤ size2 (hWidthBound f)) := by
     intro f hf
     obtain ⟨h1, h2, h3⟩ := proj_coordinates_and_ne_zero _ ((Valuation.ne_zero_iff _).mpr hf)
@@ -2873,8 +2898,10 @@ theorem graded_lift_polynomial_bound {p : ℕ} [Fact p.Prime] {F : Type} [Field 
       _ ≤ max _ _ := Valuation.map_add _ _ _
       _ ≤ 1 := max_le (h1.trans (max_le hNormLe12 hEtaLeOne2)) (hValid3 _ (hM 0))
   have hLast2 : ∀ M : MvPolynomial (Fin 3) (PadicAlgCl p), (∀ m, ‖M.coeff m‖ ≤ 1) →
-      projectedUnitValuation w (MvPolynomial.aeval ![hOneLeZ2, 0, η] M - MvPolynomial.aeval ![hOneLeZ2, 0, 0] M) ≤ projectedUnitValuation w η :=
-    fun M hM => valuation_polynomial_eval_bound (projectedUnitValuation w) hValid3 _ _ M hM _ (valuation_monomial_zero_middle_le (projectedUnitValuation w) hOneLeZ2 η hNormLe12 hEtaLeOne2)
+      projectedUnitValuation w (MvPolynomial.aeval ![hOneLeZ2, 0, η] M - MvPolynomial.aeval ![hOneLeZ2, 0,
+          0] M) ≤ projectedUnitValuation w η :=
+    fun M hM => valuation_polynomial_eval_bound (projectedUnitValuation w) hValid3 _ _ M hM _
+        (valuation_monomial_zero_middle_le (projectedUnitValuation w) hOneLeZ2 η hNormLe12 hEtaLeOne2)
   have hPolyBound4 : ∀ M : MvPolynomial (Fin 3) (PadicAlgCl p), Polynomial.aeval (X / Y)
       (MvPolynomial.aeval ![Polynomial.X - Polynomial.C a, 0, 0] M) =
         MvPolynomial.aeval ![hOneLeZ2, 0, 0] M := by
@@ -2977,7 +3004,8 @@ theorem graded_lift_polynomial_bound {p : ℕ} [Fact p.Prime] {F : Type} [Field 
     exact mul_ne_zero hQz hBEvalNe h1
   · rw [map_mul, map_mul, hcomp, hcomp, hPolyBound4, hPolyBound4, ← hNonneg, ← hFactor9]
     have key : g * (Polynomial.aeval hOneLeZ2 Q * importedConstantZero) / (Polynomial.aeval hOneLeZ2 P * hEstimate14) - 1 =
-        ((iteratedExponentialAckBound - hEstimate14) * importedConstantZero - hEstimate14 * (EB - importedConstantZero)) / (EB * hEstimate14) := by
+        ((iteratedExponentialAckBound - hEstimate14) * importedConstantZero - hEstimate14 * (EB -
+            importedConstantZero)) / (EB * hEstimate14) := by
       have h1 : g * (Polynomial.aeval hOneLeZ2 Q * importedConstantZero) / (Polynomial.aeval hOneLeZ2 P * hEstimate14) =
           g * Polynomial.aeval hOneLeZ2 Q / Polynomial.aeval hOneLeZ2 P * importedConstantZero / hEstimate14 := by
         ring
@@ -2985,8 +3013,10 @@ theorem graded_lift_polynomial_bound {p : ℕ} [Fact p.Prime] {F : Type} [Field 
       field_simp
       ring
     rw [key, map_div₀, map_mul, hWeightedCoeffBound, hAEvalUnit, mul_one, div_one]
-    calc projectedUnitValuation w ((iteratedExponentialAckBound - hEstimate14) * importedConstantZero - hEstimate14 * (EB - importedConstantZero))
-        ≤ max (projectedUnitValuation w ((iteratedExponentialAckBound - hEstimate14) * importedConstantZero)) (projectedUnitValuation w (hEstimate14 * (EB - importedConstantZero))) := Valuation.map_sub _ _ _
+    calc projectedUnitValuation w ((iteratedExponentialAckBound - hEstimate14) * importedConstantZero -
+        hEstimate14 * (EB - importedConstantZero))
+        ≤ max (projectedUnitValuation w ((iteratedExponentialAckBound - hEstimate14) * importedConstantZero))
+            (projectedUnitValuation w (hEstimate14 * (EB - importedConstantZero))) := Valuation.map_sub _ _ _
       _ < 1 := by
         rw [map_mul, map_mul, hBEvalUnit, hAEvalUnit, mul_one, one_mul]
         exact max_lt hAAux6 hBAux7
@@ -3288,7 +3318,8 @@ theorem growth_lift_ratio_order {p : ℕ} [Fact p.Prime] {F : Type} [Field F]
     {α : PadicAlgCl p} {X Y Z zp : F} {grading3 : AdmissibleTransformation l D (X / Y) (α⁻¹ ^ 3)}
     {gradedLift : AdmissibleTransformation l D zp (α⁻¹ ^ 3)}
     {OperatorModel : ∀ q : UnitResidueClass p, AdmissibleTransformation l D (X / Y - algebraMap (PadicAlgCl p) F (rep q)) 0}
-    {w : Option (Option (UnitResidueClass p)) → Valuation F Γ} (h : CompatibleRayValuationFamily α X Y Z zp grading3 gradedLift OperatorModel w) :
+    {w : Option (Option (UnitResidueClass p)) → Valuation F Γ} (h : CompatibleRayValuationFamily α X Y Z zp
+        grading3 gradedLift OperatorModel w) :
     size2 (w (some none) (X / Y)) = 0 ∧ secondaryOrder (w (some none) (X / Y)) = -1 := by
   have hG := h.hWPrev.1
   have hsum := h.hXYZ.sum
@@ -3390,7 +3421,8 @@ theorem growth_lift_shifted_ratio_order {p : ℕ} [Fact p.Prime] {F : Type} [Fie
     {α : PadicAlgCl p} {X Y Z zp : F} {grading3 : AdmissibleTransformation l D (X / Y) (α⁻¹ ^ 3)}
     {gradedLift : AdmissibleTransformation l D zp (α⁻¹ ^ 3)}
     {OperatorModel : ∀ q : UnitResidueClass p, AdmissibleTransformation l D (X / Y - algebraMap (PadicAlgCl p) F (rep q)) 0}
-    {w : Option (Option (UnitResidueClass p)) → Valuation F Γ} (h : CompatibleRayValuationFamily α X Y Z zp grading3 gradedLift OperatorModel w)
+    {w : Option (Option (UnitResidueClass p)) → Valuation F Γ} (h : CompatibleRayValuationFamily α X Y Z zp
+        grading3 gradedLift OperatorModel w)
     (r : PadicAlgCl p) (d : Option (Option (UnitResidueClass p))) :
     secondaryOrder (w d (X / Y - algebraMap (PadicAlgCl p) F r)) = linearFactorOrder r d := by
   have hz : X / Y - algebraMap (PadicAlgCl p) F r ≠ 0 := fun h0 =>
@@ -3448,7 +3480,8 @@ theorem graded_lift_linear_factor_order {p : ℕ} [Fact p.Prime] {F : Type} [Fie
     {α : PadicAlgCl p} {X Y Z zp : F} {grading3 : AdmissibleTransformation l D (X / Y) (α⁻¹ ^ 3)}
     {gradedLift : AdmissibleTransformation l D zp (α⁻¹ ^ 3)}
     {OperatorModel : ∀ q : UnitResidueClass p, AdmissibleTransformation l D (X / Y - algebraMap (PadicAlgCl p) F (rep q)) 0}
-    {w : Option (Option (UnitResidueClass p)) → Valuation F Γ} (h : CompatibleRayValuationFamily α X Y Z zp grading3 gradedLift OperatorModel w)
+    {w : Option (Option (UnitResidueClass p)) → Valuation F Γ} (h : CompatibleRayValuationFamily α X Y Z zp
+        grading3 gradedLift OperatorModel w)
     (M : Multiset (PadicAlgCl p)) :
     (M.map fun r => X / Y - algebraMap (PadicAlgCl p) F r).prod ≠ 0 ∧
       ∀ d, secondaryOrder (w d (M.map fun r => X / Y - algebraMap (PadicAlgCl p) F r).prod) =
@@ -3472,7 +3505,8 @@ theorem graded_lift_factor_order_sum {p : ℕ} [Fact p.Prime] {F : Type} [Field 
     {α : PadicAlgCl p} {X Y Z zp : F} {grading3 : AdmissibleTransformation l D (X / Y) (α⁻¹ ^ 3)}
     {gradedLift : AdmissibleTransformation l D zp (α⁻¹ ^ 3)}
     {OperatorModel : ∀ q : UnitResidueClass p, AdmissibleTransformation l D (X / Y - algebraMap (PadicAlgCl p) F (rep q)) 0}
-    {w : Option (Option (UnitResidueClass p)) → Valuation F Γ} (h : CompatibleRayValuationFamily α X Y Z zp grading3 gradedLift OperatorModel w)
+    {w : Option (Option (UnitResidueClass p)) → Valuation F Γ} (h : CompatibleRayValuationFamily α X Y Z zp
+        grading3 gradedLift OperatorModel w)
     (P : Polynomial (PadicAlgCl p)) (hP : P ≠ 0) :
     Polynomial.aeval (X / Y) P ≠ 0 ∧ ∀ d, secondaryOrder (w d (Polynomial.aeval (X / Y) P)) =
       (P.roots.map fun r => linearFactorOrder r d).sum := by
@@ -3509,7 +3543,8 @@ theorem graded_lift_polynomial_order_sum {p : ℕ} [Fact p.Prime] {F : Type} [Fi
     {α : PadicAlgCl p} {X Y Z zp : F} {grading3 : AdmissibleTransformation l D (X / Y) (α⁻¹ ^ 3)}
     {gradedLift : AdmissibleTransformation l D zp (α⁻¹ ^ 3)}
     {OperatorModel : ∀ q : UnitResidueClass p, AdmissibleTransformation l D (X / Y - algebraMap (PadicAlgCl p) F (rep q)) 0}
-    {w : Option (Option (UnitResidueClass p)) → Valuation F Γ} (h : CompatibleRayValuationFamily α X Y Z zp grading3 gradedLift OperatorModel w)
+    {w : Option (Option (UnitResidueClass p)) → Valuation F Γ} (h : CompatibleRayValuationFamily α X Y Z zp
+        grading3 gradedLift OperatorModel w)
     (P Q : Polynomial (PadicAlgCl p)) (hP : P ≠ 0) (hQ : Q ≠ 0) :
     {d | secondaryOrder (w d (Polynomial.aeval (X / Y) P / Polynomial.aeval (X / Y) Q)) ≠ 0}.Finite ∧
       ∑ᶠ d, secondaryOrder (w d (Polynomial.aeval (X / Y) P / Polynomial.aeval (X / Y) Q)) = 0 := by
@@ -3537,9 +3572,11 @@ theorem graded_lift_polynomial_order_sum {p : ℕ} [Fact p.Prime] {F : Type} [Fi
 
 theorem graded_lift_rational_order_sum {p : ℕ} [Fact p.Prime] {F : Type} [Field F] [Algebra (PadicAlgCl p) F]
     {l : PadicAlgCl p → PadicAlgCl p} {D : Derivation (PadicAlgCl p) F F}
-    {α : PadicAlgCl p} {X Y Z zp : F} {grading3 : AdmissibleTransformation l D (X / Y) (α⁻¹ ^ 3)} {gradedLift : AdmissibleTransformation l D zp (α⁻¹ ^ 3)}
+    {α : PadicAlgCl p} {X Y Z zp : F} {grading3 : AdmissibleTransformation l D (X / Y) (α⁻¹ ^ 3)} {gradedLift :
+        AdmissibleTransformation l D zp (α⁻¹ ^ 3)}
     {OperatorModel : ∀ q : UnitResidueClass p, AdmissibleTransformation l D (X / Y - algebraMap (PadicAlgCl p) F (rep q)) 0}
-    {w : Option (Option (UnitResidueClass p)) → Valuation F Γ} (h : CompatibleRayValuationFamily α X Y Z zp grading3 gradedLift OperatorModel w) :
+    {w : Option (Option (UnitResidueClass p)) → Valuation F Γ} (h : CompatibleRayValuationFamily α X Y Z zp
+        grading3 gradedLift OperatorModel w) :
     ∀ P Q : Polynomial (PadicAlgCl p), P ≠ 0 → Q ≠ 0 →
       {d | secondaryOrder (w d (Polynomial.aeval (X / Y) P / Polynomial.aeval (X / Y) Q)) ≠ 0}.Finite ∧
       ∑ᶠ d, secondaryOrder (w d (Polynomial.aeval (X / Y) P / Polynomial.aeval (X / Y) Q)) = 0 ∧
@@ -3653,7 +3690,8 @@ theorem graded_lift_strict_dim_bound {p : ℕ} [Fact p.Prime] {F : Type} [Field 
     {D : Derivation (PadicAlgCl p) F F} {α : PadicAlgCl p} {X Y Z zp : F}
     {grading3 : AdmissibleTransformation l D (X / Y) (α⁻¹ ^ 3)} {gradedLift : AdmissibleTransformation l D zp (α⁻¹ ^ 3)}
     {OperatorModel : ∀ q : UnitResidueClass p, AdmissibleTransformation l D (X / Y - algebraMap (PadicAlgCl p) F (rep q)) 0}
-    {w : Option (Option (UnitResidueClass p)) → Valuation F Γ} (h : CompatibleRayValuationFamily α X Y Z zp grading3 gradedLift OperatorModel w)
+    {w : Option (Option (UnitResidueClass p)) → Valuation F Γ} (h : CompatibleRayValuationFamily α X Y Z zp
+        grading3 gradedLift OperatorModel w)
     (g : F) (hg : g ≠ 0) :
     ∃ P Q : Polynomial (PadicAlgCl p), P ≠ 0 ∧ Q ≠ 0 ∧
       Polynomial.aeval (X / Y) P / Polynomial.aeval (X / Y) Q ≠ 0 ∧
@@ -3685,9 +3723,11 @@ theorem graded_lift_strict_dim_bound {p : ℕ} [Fact p.Prime] {F : Type} [Field 
 
 theorem graded_lift_strict_valuation_bound {p : ℕ} [Fact p.Prime] {F : Type} [Field F] [Algebra (PadicAlgCl p) F]
     {l : PadicAlgCl p → PadicAlgCl p} {D : Derivation (PadicAlgCl p) F F}
-    {α : PadicAlgCl p} {X Y Z zp : F} {grading3 : AdmissibleTransformation l D (X / Y) (α⁻¹ ^ 3)} {gradedLift : AdmissibleTransformation l D zp (α⁻¹ ^ 3)}
+    {α : PadicAlgCl p} {X Y Z zp : F} {grading3 : AdmissibleTransformation l D (X / Y) (α⁻¹ ^ 3)} {gradedLift :
+        AdmissibleTransformation l D zp (α⁻¹ ^ 3)}
     {OperatorModel : ∀ q : UnitResidueClass p, AdmissibleTransformation l D (X / Y - algebraMap (PadicAlgCl p) F (rep q)) 0}
-    {w : Option (Option (UnitResidueClass p)) → Valuation F Γ} (h : CompatibleRayValuationFamily α X Y Z zp grading3 gradedLift OperatorModel w) :
+    {w : Option (Option (UnitResidueClass p)) → Valuation F Γ} (h : CompatibleRayValuationFamily α X Y Z zp
+        grading3 gradedLift OperatorModel w) :
     (∀ g, {d | secondaryOrder (w d g) ≠ 0}.Finite) ∧ (∀ g, ∑ᶠ d, secondaryOrder (w d g) = 0) ∧
     ∀ g, (∀ d, w d g ≤ 1) → ∃ c : PadicAlgCl p, projectedUnitValuation w (g - algebraMap (PadicAlgCl p) F c) < 1 := by
   refine ⟨fun g => ?_, fun g => ?_, fun g hg => ?_⟩
@@ -3890,9 +3930,11 @@ theorem place_extension_order_bound {p : ℕ} [Fact p.Prime] {F : Type} [Field F
 theorem graded_lift_place_bound {p : ℕ} [Fact p.Prime] {F : Type} [Field F] [Algebra (PadicAlgCl p) F]
     {l : PadicAlgCl p → PadicAlgCl p} {D : Derivation (PadicAlgCl p) F F}
     {α : PadicAlgCl p} {v : Fin 3 → F} {grading3 : ∀ j : Fin 3, AdmissibleTransformation l D (v j / v (j + 1)) (α⁻¹ ^ 3)}
-    {OperatorModel : ∀ (j : Fin 3) (q : UnitResidueClass p), AdmissibleTransformation l D (v j / v (j + 1) - algebraMap (PadicAlgCl p) F (rep (p := p) q)) 0}
+    {OperatorModel : ∀ (j : Fin 3) (q : UnitResidueClass p), AdmissibleTransformation l D (v j / v (j + 1) -
+        algebraMap (PadicAlgCl p) F (rep (p := p) q)) 0}
     (h : StructuralData α v grading3 OperatorModel) :
-    ∀ g : F, {i | ∃ a, InOpenDiscOrAnnulus (ratioScale α i) a ∧ secondaryOrder ((IsGradedLift grading3 OperatorModel i).u a g) ≠ 0}.Finite := by
+    ∀ g : F, {i | ∃ a, InOpenDiscOrAnnulus (ratioScale α i) a ∧
+        secondaryOrder ((IsGradedLift grading3 OperatorModel i).u a g) ≠ 0}.Finite := by
   intro g
   classical
   by_cases hg : g = 0
@@ -4215,7 +4257,8 @@ theorem graded_lift_order_balance {p : ℕ} [Fact p.Prime] {F : Type} [Field F]
 theorem graded_family_of_growth_lifts {p : ℕ} [Fact p.Prime] {F : Type} [Field F] [Algebra (PadicAlgCl p) F]
     {l : PadicAlgCl p → PadicAlgCl p} {D : Derivation (PadicAlgCl p) F F}
     {α : PadicAlgCl p} {v : Fin 3 → F} {grading3 : ∀ j : Fin 3, AdmissibleTransformation l D (v j / v (j + 1)) (α⁻¹ ^ 3)}
-    {OperatorModel : ∀ (j : Fin 3) (q : UnitResidueClass p), AdmissibleTransformation l D (v j / v (j + 1) - algebraMap (PadicAlgCl p) F (rep (p := p) q)) 0}
+    {OperatorModel : ∀ (j : Fin 3) (q : UnitResidueClass p), AdmissibleTransformation l D (v j / v (j + 1) -
+        algebraMap (PadicAlgCl p) F (rep (p := p) q)) 0}
     (h : StructuralData α v grading3 OperatorModel) :
     ∀ u, IsGeometricValuation (PadicAlgCl p) u → (∃ g, secondaryOrder (u g) ≠ 0) →
       ∃ i a, InOpenDiscOrAnnulus (ratioScale α i) a ∧ ∀ g, u g ≤ 1 ↔ (IsGradedLift grading3 OperatorModel i).u a g ≤ 1 := by
@@ -4403,13 +4446,15 @@ theorem cubic_growth_of_auxiliary_hypotheses : LargeParameterChartDataReduction 
   have hDiscr3 : ∀ (j : Fin 3) (q : ValuationLifts2.UnitResidueClass p),
       ∃ H : AdmissibleTransformation l D (v j / v (j + 1) - algebraMap (PadicAlgCl p) F (ValuationLifts2.rep (p := p) q)) 0,
       H.toHypotheses2.IsAdapted3 (v (j + 2) / algebraMap (PadicAlgCl p) F α) ∧
-      HasCoprimeRationalUnitFactorization (v j / v (j + 1) - algebraMap (PadicAlgCl p) F (ValuationLifts2.rep (p := p) q)) (0 : PadicAlgCl p)
+      HasCoprimeRationalUnitFactorization (v j / v (j + 1) - algebraMap (PadicAlgCl p) F (ValuationLifts2.rep (p :=
+          p) q)) (0 : PadicAlgCl p)
         (v (j + 2) / algebraMap (PadicAlgCl p) F α) :=
     fun j q => hC p F D l _ _ _ _ hl ((hE j).2.1 _ (ValuationLifts2.norm_rep q))
       (by rw [map_sub, Derivation.map_algebraMap, sub_zero]; exact (hE j).2.2)
   choose OperatorModel hDF hDBound3 using hDiscr3
   have hW : ∀ (i : Fin 3 × Option (ValuationLifts2.UnitResidueClass p)) (b : Bool), ∃ w : Valuation F Γ,
-      (b = false → ValuationLifts2.ratioScale α i ≠ 0) → ValuationLifts2.IsGrowthLift (ValuationLifts2.IsGradedLift grading3 OperatorModel i) b w := by
+      (b = false → ValuationLifts2.ratioScale α i ≠ 0) → ValuationLifts2.IsGrowthLift
+          (ValuationLifts2.IsGradedLift grading3 OperatorModel i) b w := by
     intro i b
     by_cases hb : b = false → ValuationLifts2.ratioScale α i ≠ 0
     · obtain ⟨w, hw⟩ := hG p F D l _ _ (ValuationLifts2.IsGradedLift grading3 OperatorModel i) b hb
@@ -4460,7 +4505,8 @@ theorem cubic_growth_of_auxiliary_hypotheses : LargeParameterChartDataReduction 
         · exact ((hALe j).hWq q).2.1
       compat := ValuationLifts2.base_indicator_path_approximation (hALe j) hU }
   have product_le_saturatedFamily : ValuationLifts2.StructuralData α v grading3 OperatorModel :=
-    { shiftOverlap := hl, flow := hFlow, hundred_le_lam := hα, degree_blockSum_ge := hT, hAF2 := hAF, hRatioBound12 := hAAux, hDF2 := hDF, hRatioSubRepBound := hDBound3 }
+    { shiftOverlap := hl, flow := hFlow, hundred_le_lam := hα, degree_blockSum_ge := hT, hAF2 := hAF, hRatioBound12 :=
+        hAAux, hDF2 := hDF, hRatioSubRepBound := hDBound3 }
   let A : SquareStepRayCover l D :=
     { V := Fin 3
       finite := inferInstance
@@ -4502,7 +4548,8 @@ theorem cubic_growth_of_auxiliary_hypotheses : LargeParameterChartDataReduction 
         · exact ⟨false, rfl⟩
         · exact absurd rfl h
       conn := by
-        have step : ∀ j : Fin 3, ∃ d d', (ValuationLifts2.directionIndex (p := p) j d).1 = (ValuationLifts2.directionIndex (p := p) (j + 1) d').1 :=
+        have step : ∀ j : Fin 3, ∃ d d', (ValuationLifts2.directionIndex (p := p) j d).1 =
+            (ValuationLifts2.directionIndex (p := p) (j + 1) d').1 :=
           fun j => ⟨none, some none, by simp [ValuationLifts2.directionIndex, add_assoc, show (1 : Fin 3) + 2 = 0 from rfl]⟩
         intro k
         fin_cases k

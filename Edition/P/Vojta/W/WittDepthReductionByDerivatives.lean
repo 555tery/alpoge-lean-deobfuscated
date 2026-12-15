@@ -15,7 +15,7 @@ public import P.CoordinateModels.D.DepthReductionViaFrobeniusEmbedding
 noncomputable section
 namespace ArithmeticCore.V.Vojta.TransferCertificate
 open AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.V.WittConstruction.TruncCongr ArithmeticCore.V.WittConstruction.Affine
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex)
 
 section elimination
 variable {p : ℕ} [Fact p.Prime] {ι : Type} {dep : ι → ℕ} {K : Type} [Field K]
@@ -191,10 +191,10 @@ theorem witt_elimination_of_clearing : derivativeIdealLiftStep := by
       (by push_cast at hw ⊢; linarith)
     rw [map_mul, hExp, Finset.sum_mul]
     refine Submodule.sum_mem _ fun J _ => ?_
-    by_cases hCoeffBound3 : c J = 0
-    · rw [hCoeffBound3, zero_mul, zero_mul]
+    by_cases hCoeffZero31 : c J = 0
+    · rw [hCoeffZero31, zero_mul, zero_mul]
       exact zero_mem _
-    obtain ⟨hJI, hcF⟩ := hc J hCoeffBound3
+    obtain ⟨hJI, hcF⟩ := hc J hCoeffZero31
     have hA' : A ∈ weightAtMost p _ K 1 (κ : ℝ) :=
       mem_weightAtMost_iff.2 fun a ha => (mem_weightAtMost_iff.1 hA a ha).trans (by exact_mod_cast hDeltaLeKappa)
     have h1 : c J ∈ weightAtMost p _ K 1 ((2 * ((s + 1) * (n - 1)) : ℕ) : ℝ) :=

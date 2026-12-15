@@ -30,9 +30,9 @@ theorem coeff_X_sq_mul_derivative (G : (ackermannBound2[X])[X]) (i : ℕ) :
     push_cast; ring_nf
 
 theorem coeff_twisted_derivative (G : (ackermannBound2[X])[X]) (i : ℕ) :
-    (twistedDerivative2 G).coeff i = 2 * X * (X - 1) * derivative (G.coeff i)
+    (picardFuchsOperator G).coeff i = 2 * X * (X - 1) * derivative (G.coeff i)
       - (X ^ 2 - X) * (G.coeff (i + 1) * ((i : ackermannBound2[X]) + 1)) - ((i : ackermannBound2[X]) - 1) * (X * G).coeff i := by
-  rw [twistedDerivative2, coeff_sub, coeff_C_mul, coeff_coefficient_derivative, add_mul, coeff_add, coeff_C_mul, coeff_derivative,
+  rw [picardFuchsOperator, coeff_sub, coeff_C_mul, coeff_coefficient_derivative, add_mul, coeff_add, coeff_C_mul, coeff_derivative,
     coeff_X_sq_mul_derivative]
   ring
 
@@ -46,15 +46,15 @@ section consistentBlockSum
 
 variable {ackermannBound2 K : Type} [Field ackermannBound2] [Field K] [Algebra ackermannBound2 K]
 
-theorem twisted_derivative_of_minimal_relation (l r : K) (G : (ackermannBound2[X])[X]) (hG : G ≠ 0) (hRealization : ev l r G = 0)
+theorem twisted_derivative_of_minimal_relation (l r : K) (G : (ackermannBound2[X])[X]) (hG : G ≠ 0) (hEventually25 : ev l r G = 0)
     (hm1 : 1 ≤ G.natDegree)
-    (hMin2 : ∀ H : (ackermannBound2[X])[X], ev l r H = 0 → H.natDegree < G.natDegree → H = 0)
-    (hprim : ∀ c : ackermannBound2[X], C c ∣ G → IsUnit c) (hL : ev l r (twistedDerivative2 G) = 0) :
-    ∃ b : ackermannBound2[X], twistedDerivative2 G = (C b - C (G.natDegree : ackermannBound2[X]) * X) * G := by
+    (hMinimal12 : ∀ H : (ackermannBound2[X])[X], ev l r H = 0 → H.natDegree < G.natDegree → H = 0)
+    (hprim : ∀ c : ackermannBound2[X], C c ∣ G → IsUnit c) (hL : ev l r (picardFuchsOperator G) = 0) :
+    ∃ b : ackermannBound2[X], picardFuchsOperator G = (C b - C (G.natDegree : ackermannBound2[X]) * X) * G := by
   set m := G.natDegree with hm
   set g := G.leadingCoeff with hg
   have hg0 : g ≠ 0 := leadingCoeff_ne_zero.mpr hG
-  set H := twistedDerivative2 G + C (m : ackermannBound2[X]) * X * G with hH
+  set H := picardFuchsOperator G + C (m : ackermannBound2[X]) * X * G with hH
   have hCoeffZero : ∀ i, m < i → H.coeff i = 0 := by
     intro i hi
     obtain ⟨j, rfl⟩ : ∃ j, i = j + 1 := ⟨i - 1, by omega⟩
@@ -67,26 +67,26 @@ theorem twisted_derivative_of_minimal_relation (l r : K) (G : (ackermannBound2[X
     · rw [coeff_eq_zero_of_natDegree_lt (show m < j by omega)]; simp
   have hDegLe : H.natDegree ≤ m := natDegree_le_iff_coeff_eq_zero.mpr hCoeffZero
   have hEvZero : ev l r H = 0 := by
-    rw [hH, ev_add, ev_mul, ev_mul, hL, hRealization]; simp
-  set H' := C g * H - C (H.coeff m) * G with hHReal
+    rw [hH, ev_add, ev_mul, ev_mul, hL, hEventually25]; simp
+  set H' := C g * H - C (H.coeff m) * G with hHDef9
   have hEvalZero15 : ev l r H' = 0 := by
-    rw [hHReal, ev_substitution, ev_mul, ev_mul, hEvZero, hRealization]; simp
+    rw [hHDef9, ev_substitution, ev_mul, ev_mul, hEvZero, hEventually25]; simp
   have hCoeffZeroH : ∀ i, m - 1 < i → H'.coeff i = 0 := by
     intro i hi
-    rw [hHReal, coeff_sub, coeff_C_mul, coeff_C_mul]
+    rw [hHDef9, coeff_sub, coeff_C_mul, coeff_C_mul]
     by_cases hMapAux4 : i = m
     · subst hMapAux4
       have : G.coeff m = g := by rw [hg, hm]; rfl
       rw [this]; ring
     · rw [hCoeffZero i (by omega), coeff_eq_zero_of_natDegree_lt (show G.natDegree < i by omega)]; ring
-  have hHPrimeZero : H' = 0 := hMin2 H' hEvalZero15 (by
+  have hHPrimeZero : H' = 0 := hMinimal12 H' hEvalZero15 (by
     have := natDegree_le_iff_coeff_eq_zero.mpr hCoeffZeroH
     omega)
-  have hDvd : C g ∣ C (H.coeff m) * G := ⟨H, by rw [hHReal, sub_eq_zero] at hHPrimeZero; rw [hHPrimeZero]⟩
-  obtain ⟨b, hb⟩ := coneMetricMatrix G hprim g hg0 (H.coeff m) hDvd
+  have hDvd : C g ∣ C (H.coeff m) * G := ⟨H, by rw [hHDef9, sub_eq_zero] at hHPrimeZero; rw [hHPrimeZero]⟩
+  obtain ⟨b, hb⟩ := dvd_of_C_dvd_C_mul_primitive G hprim g hg0 (H.coeff m) hDvd
   refine ⟨b, ?_⟩
   have h1 : C g * H = C g * (C b * G) := by
-    rw [hHReal, sub_eq_zero] at hHPrimeZero; rw [hHPrimeZero, hb, C_mul, mul_assoc]
+    rw [hHDef9, sub_eq_zero] at hHPrimeZero; rw [hHPrimeZero, hb, C_mul, mul_assoc]
   have h2 : H = C b * G := mul_left_cancel₀ (by simpa using hg0) h1
   rw [hH] at h2
   linear_combination h2
@@ -97,7 +97,7 @@ section Pure
 
 variable {ackermannBound2 : Type} [Field ackermannBound2]
 
-theorem pre_finiteness_statement_holds (p : ackermannBound2[X]) (n : ℕ) : (2 * X * (X - 1) * derivative p).coeff (n + 1) =
+theorem coeff_succ_two_mul_X_mul_derivative (p : ackermannBound2[X]) (n : ℕ) : (2 * X * (X - 1) * derivative p).coeff (n + 1) =
     2 * ((n : ackermannBound2) * p.coeff n - ((n : ackermannBound2) + 1) * p.coeff (n + 1)) := by
   have e : (2 * X * (X - 1) * derivative p : ackermannBound2[X]) =
       C 2 * (X ^ 2 * derivative p) - C 2 * (X * derivative p) := by simp only [map_ofNat]; ring
@@ -119,22 +119,22 @@ theorem coeff_zero_X_sq_sub_X_mul (q : ackermannBound2[X]) : ((X ^ 2 - X) * q).c
 
 variable (G : (ackermannBound2[X])[X]) (b : ackermannBound2[X])
 
-theorem tower_eq_two_pow (hLUpper : twistedDerivative2 G = (C b - C (G.natDegree : ackermannBound2[X]) * X) * G) (i : ℕ) :
+theorem coeff_operator_eigen_eq (hDeriv21 : picardFuchsOperator G = (C b - C (G.natDegree : ackermannBound2[X]) * X) * G) (i : ℕ) :
     2 * X * (X - 1) * derivative (G.coeff i) - (X ^ 2 - X) * (C ((i : ackermannBound2) + 1) * G.coeff (i + 1))
       - C ((i : ackermannBound2) - 1) * (X * G).coeff i
       = b * G.coeff i - C (G.natDegree : ackermannBound2) * (X * G).coeff i := by
-  have h := congrArg (fun p => p.coeff i) hLUpper
+  have h := congrArg (fun p => p.coeff i) hDeriv21
   simp only [coeff_twisted_derivative, coeff_linear_factor_mul2] at h
   simp only [map_add, map_sub, map_natCast, map_one]
   linear_combination h
 
 theorem cofactor_vanishes_at_zero_or_one (hprim : ∀ c : ackermannBound2[X], C c ∣ G → IsUnit c)
-    (hLUpper : twistedDerivative2 G = (C b - C (G.natDegree : ackermannBound2[X]) * X) * G) (c : ackermannBound2) (hc : c * (c - 1) = 0) :
+    (hDeriv21 : picardFuchsOperator G = (C b - C (G.natDegree : ackermannBound2[X]) * X) * G) (c : ackermannBound2) (hc : c * (c - 1) = 0) :
     b.eval c = 0 := by
   have hex : ∃ i, (G.coeff i).eval c ≠ 0 := by
-    by_contra imported_bound_spec
-    simp only [not_exists, not_not] at imported_bound_spec
-    have : C (X - C c) ∣ G := (C_dvd_iff_dvd_coeff _ _).mpr (fun i => dvd_iff_isRoot.mpr (imported_bound_spec i))
+    by_contra hEvalZero34
+    simp only [not_exists, not_not] at hEvalZero34
+    have : C (X - C c) ∣ G := (C_dvd_iff_dvd_coeff _ _).mpr (fun i => dvd_iff_isRoot.mpr (hEvalZero34 i))
     exact not_isUnit_X_sub_C c (hprim _ this)
   classical
   obtain ⟨j, hj, hBelowZero⟩ : ∃ j, (G.coeff j).eval c ≠ 0 ∧ ∀ i < j, (G.coeff i).eval c = 0 :=
@@ -143,7 +143,7 @@ theorem cofactor_vanishes_at_zero_or_one (hprim : ∀ c : ackermannBound2[X], C 
     rcases j with _ | j'
     · simp
     · rw [coeff_X_mul]; exact hBelowZero j' (by omega)
-  have h := congrArg (eval c) (tower_eq_two_pow G b hLUpper j)
+  have h := congrArg (eval c) (coeff_operator_eigen_eq G b hDeriv21 j)
   simp only [eval_sub, eval_mul, eval_X, eval_pow, eval_ofNat, eval_C, eval_one, hxg] at h
   have h3 : b.eval c * (G.coeff j).eval c = 0 := by
     linear_combination (-1 : ackermannBound2) * h + (2 * eval c (derivative (G.coeff j))
@@ -156,7 +156,7 @@ section Evaluation2
 
 variable {ackermannBound2 : Type} [Field ackermannBound2] (G : (ackermannBound2[X])[X])
 
-theorem exists_typeClass_lower_bound (hG : G ≠ 0) : ∃ k i₀ : ℕ, (∀ i, G.coeff i ≠ 0 → (G.coeff i).natDegree + i ≤ k) ∧
+theorem exists_max_weighted_degree_coeff (hG : G ≠ 0) : ∃ k i₀ : ℕ, (∀ i, G.coeff i ≠ 0 → (G.coeff i).natDegree + i ≤ k) ∧
     G.coeff i₀ ≠ 0 ∧ (G.coeff i₀).natDegree + i₀ = k := by
   obtain ⟨i₀, hi₀, hkReal⟩ := Finset.exists_mem_eq_sup G.support (support_nonempty.mpr hG)
     (fun i => (G.coeff i).natDegree + i)
@@ -172,19 +172,19 @@ theorem coeff_X_mul_above_total_degree (k : ℕ) (hk : ∀ i, G.coeff i ≠ 0 �
     · simp [hj]
     · exact coeff_eq_zero_of_natDegree_lt (by have := hk j hj; omega)
 
-theorem busemann_zero_left (b : ackermannBound2[X]) (hLUpper : twistedDerivative2 G = (C b - C (G.natDegree : ackermannBound2[X]) * X) * G) (hG : G ≠ 0)
-    (hNonneg6 : b.eval 0 = 0) (hb1 : b.eval 1 = 0) : b = 0 := by
+theorem eq_zero_of_eigen_eval_zero_eval_one (b : ackermannBound2[X]) (hDeriv21 : picardFuchsOperator G = (C b - C (G.natDegree : ackermannBound2[X]) * X) * G) (hG : G ≠ 0)
+    (hb0 : b.eval 0 = 0) (hb1 : b.eval 1 = 0) : b = 0 := by
   by_contra hb
   have hb2 : 2 ≤ b.natDegree := by
     by_contra h
     have e := eq_X_add_C_of_natDegree_le_one (show b.natDegree ≤ 1 by omega)
-    rw [e] at hNonneg6 hb1 hb
-    simp at hNonneg6 hb1
-    rw [hNonneg6, add_zero] at hb1
-    apply hb; rw [hNonneg6, hb1]; simp
-  obtain ⟨k, i₀, hk, hgi, hkReal⟩ := exists_typeClass_lower_bound G hG
+    rw [e] at hb0 hb1 hb
+    simp at hb0 hb1
+    rw [hb0, add_zero] at hb1
+    apply hb; rw [hb0, hb1]; simp
+  obtain ⟨k, i₀, hk, hgi, hkReal⟩ := exists_max_weighted_degree_coeff G hG
   set d := (G.coeff i₀).natDegree with hd
-  have h := congrArg (fun p => p.coeff (b.natDegree + d)) (tower_eq_two_pow G b hLUpper i₀)
+  have h := congrArg (fun p => p.coeff (b.natDegree + d)) (coeff_operator_eigen_eq G b hDeriv21 i₀)
   simp only [coeff_sub, coeff_C_mul] at h
   have t1 : (2 * X * (X - 1) * derivative (G.coeff i₀)).coeff (b.natDegree + d) = 0 := by
     by_cases hPowDvdPow : d = 0
@@ -218,9 +218,9 @@ section Top
 
 variable {ackermannBound2 : Type} [Field ackermannBound2] [CharZero ackermannBound2] (G : (ackermannBound2[X])[X])
 
-theorem no_positive_degree_zero_cofactor_case (hLUpper : twistedDerivative2 G = (C 0 - C (G.natDegree : ackermannBound2[X]) * X) * G) (hG : G ≠ 0)
+theorem no_positive_degree_zero_cofactor_case (hDeriv21 : picardFuchsOperator G = (C 0 - C (G.natDegree : ackermannBound2[X]) * X) * G) (hG : G ≠ 0)
     (hm1 : 1 ≤ G.natDegree) : False := by
-  obtain ⟨k, i₀, hk, hgi, hkReal⟩ := exists_typeClass_lower_bound G hG
+  obtain ⟨k, i₀, hk, hgi, hkReal⟩ := exists_max_weighted_degree_coeff G hG
   set m := G.natDegree with hm
   have hCoeffHigh : ∀ i n, k < n + i → (G.coeff i).coeff n = 0 := by
     intro i n h
@@ -233,7 +233,7 @@ theorem no_positive_degree_zero_cofactor_case (hLUpper : twistedDerivative2 G = 
   have hDerivEq : ∀ i, 2 * X * (X - 1) * derivative (G.coeff i)
       - (X ^ 2 - X) * (C ((i : ackermannBound2) + 1) * G.coeff (i + 1))
       - C ((i : ackermannBound2) - 1) * (X * G).coeff i + C (m : ackermannBound2) * (X * G).coeff i = 0 := by
-    intro i; linear_combination tower_eq_two_pow G 0 hLUpper i
+    intro i; linear_combination coeff_operator_eigen_eq G 0 hDeriv21 i
   set a : ℕ → ackermannBound2 := fun i => (G.coeff i).coeff (k - i) with ha
   have hCoeffZeroAbove : ∀ j, k < j → a j = 0 := fun j hj => hCoeffHigh j (k - j) (by omega)
   have hXC : ∀ (c : ackermannBound2) (p : ackermannBound2[X]) (n : ℕ), (X * (C c * p)).coeff n = c * (X * p).coeff n := by
@@ -247,7 +247,7 @@ theorem no_positive_degree_zero_cofactor_case (hLUpper : twistedDerivative2 G = 
   have hFirstRecurrence : 2 * (k : ackermannBound2) * a 0 - a 1 = 0 := by
     obtain ⟨k', hk'⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by omega⟩
     have h := congrArg (fun p => p.coeff (k + 1)) (hDerivEq 0)
-    simp only [coeff_add, coeff_sub, coeff_zero, pre_finiteness_statement_holds, finiteness_statement_holds, coeff_C_mul, coeff_X_mul_zero, hXC] at h
+    simp only [coeff_add, coeff_sub, coeff_zero, coeff_succ_two_mul_X_mul_derivative, finiteness_statement_holds, coeff_C_mul, coeff_X_mul_zero, hXC] at h
     have e1 := hShiftCoeff 1
     rw [hCoeffHigh 0 (k + 1) (by omega), hCoeffHigh (0 + 1) k (by omega), show k + 1 - 1 = k by omega] at *
     simp only [ha, Nat.sub_zero] at e1 ⊢
@@ -258,8 +258,8 @@ theorem no_positive_degree_zero_cofactor_case (hLUpper : twistedDerivative2 G = 
     intro j
     by_cases hjk : k < j
     · rw [hCoeffZeroAbove j hjk, hCoeffZeroAbove (j + 1) (by omega), hCoeffZeroAbove (j + 2) (by omega)]; ring
-    by_cases hIndexBound4 : j = k
-    · subst hIndexBound4
+    by_cases hjk2 : j = k
+    · subst hjk2
       have h := congrArg (fun p => p.coeff 0) (hDerivEq (j + 1))
       simp only [coeff_add, coeff_sub, coeff_zero_scaled_derivative, coeff_zero_X_sq_sub_X_mul, coeff_C_mul, coeff_X_mul, coeff_zero] at h
       rw [hCoeffZeroAbove (j + 1) (by omega), hCoeffZeroAbove (j + 2) (by omega)]
@@ -267,7 +267,7 @@ theorem no_positive_degree_zero_cofactor_case (hLUpper : twistedDerivative2 G = 
       rw [e]; push_cast at h ⊢; linear_combination h
     obtain ⟨n, hn⟩ : ∃ n, k = n + j + 1 := ⟨k - j - 1, by omega⟩
     have h := congrArg (fun p => p.coeff (n + 1)) (hDerivEq (j + 1))
-    simp only [coeff_add, coeff_sub, pre_finiteness_statement_holds, finiteness_statement_holds, coeff_C_mul, hXC, coeff_X_mul, coeff_zero] at h
+    simp only [coeff_add, coeff_sub, coeff_succ_two_mul_X_mul_derivative, finiteness_statement_holds, coeff_C_mul, hXC, coeff_X_mul, coeff_zero] at h
     have e1 : (X * G.coeff (j + 1 + 1)).coeff n = a (j + 2) := by
       rw [show n = k + 1 - (j + 2) by omega]; exact hShiftCoeff (j + 2)
     have e2 : (G.coeff (j + 1)).coeff n = a (j + 1) := by simp only [ha]; congr 1; omega
@@ -323,26 +323,26 @@ theorem no_riccati_solution : NoRiccatiSolution := by
   obtain ⟨-, hfin, hdl, -, -⟩ := hS
   have hl := transcendental_of_deriv_ne_zero2 hsProp l hdl
   have hinj : Function.Injective (aeval l : ackermannBound2[X] →ₐ[ackermannBound2] K) := transcendental_iff_injective.mp hl
-  obtain ⟨annihPoly, hGNeZero, hEvalZero⟩ := exists_algebraic_relation3 l r hl (algebraic_over_transcendental_adjoin s l hfin hl r)
+  obtain ⟨annihPoly, hGNeZero, hEvalZero⟩ := exists_ne_zero_ev_eq_zero_of_algebraic l r hl (algebraic_over_transcendental_adjoin s l hfin hl r)
   classical
   have hex : ∃ m, ∃ G : (ackermannBound2[X])[X], G ≠ 0 ∧ ev l r G = 0 ∧ G.natDegree = m :=
     ⟨_, annihPoly, hGNeZero, hEvalZero, rfl⟩
   have hExistsMinimal : ∃ d, ∃ G : (ackermannBound2[X])[X], (G ≠ 0 ∧ ev l r G = 0 ∧ G.natDegree = Nat.find hex) ∧
       G.leadingCoeff.natDegree = d := by
     obtain ⟨G, hG⟩ := Nat.find_spec hex; exact ⟨_, G, hG, rfl⟩
-  obtain ⟨G, ⟨hG, hRealization, hm⟩, hd⟩ := Nat.find_spec hExistsMinimal
-  have hMin2 : ∀ H : (ackermannBound2[X])[X], ev l r H = 0 → H.natDegree < G.natDegree → H = 0 := by
+  obtain ⟨G, ⟨hG, hEventually25, hm⟩, hd⟩ := Nat.find_spec hExistsMinimal
+  have hMinimal12 : ∀ H : (ackermannBound2[X])[X], ev l r H = 0 → H.natDegree < G.natDegree → H = 0 := by
     intro H hH hlt
-    by_contra hHNonneg
+    by_contra hHMem5
     rw [hm] at hlt
-    exact Nat.find_min hex hlt ⟨H, hHNonneg, hH, rfl⟩
+    exact Nat.find_min hex hlt ⟨H, hHMem5, hH, rfl⟩
   have hprim : ∀ c : ackermannBound2[X], C c ∣ G → IsUnit c := by
     rintro c ⟨factorPoly, hGEq⟩
     have hc0 : c ≠ 0 := by rintro rfl; simp at hGEq; exact hG hGEq
     have hFactorNeZero : factorPoly ≠ 0 := by rintro rfl; simp at hGEq; exact hG hGEq
     have hFactorEval : ev l r factorPoly = 0 := by
-      rw [hGEq, ev_mul, ev_algebraMap] at hRealization
-      exact (mul_eq_zero.mp hRealization).resolve_left (fun h => hc0 (hinj (by rw [h, map_zero])))
+      rw [hGEq, ev_mul, ev_C8] at hEventually25
+      exact (mul_eq_zero.mp hEventually25).resolve_left (fun h => hc0 (hinj (by rw [h, map_zero])))
     have hFactorDegree : factorPoly.natDegree = Nat.find hex := by rw [← hm, hGEq, natDegree_C_mul hc0]
     have hlc : G.leadingCoeff.natDegree = c.natDegree + factorPoly.leadingCoeff.natDegree := by
       rw [hGEq, leadingCoeff_mul, leadingCoeff_C, natDegree_mul hc0 (leadingCoeff_ne_zero.mpr hFactorNeZero)]
@@ -355,14 +355,14 @@ theorem no_riccati_solution : NoRiccatiSolution := by
   have hm1 : 1 ≤ G.natDegree := by
     by_contra h0
     have hGDegreeZero : G.natDegree = 0 := by omega
-    rw [eq_C_of_natDegree_eq_zero hGDegreeZero, ev_algebraMap] at hRealization
-    have : G.coeff 0 = 0 := hinj (by rw [hRealization, map_zero])
+    rw [eq_C_of_natDegree_eq_zero hGDegreeZero, ev_C8] at hEventually25
+    have : G.coeff 0 = 0 := hinj (by rw [hEventually25, map_zero])
     exact hG (by rw [eq_C_of_natDegree_eq_zero hGDegreeZero, this, map_zero])
-  have hL := ev_twisted_derivative_eq_zero hsProp l r hdl hrProp G hRealization
-  obtain ⟨b, hb⟩ := twisted_derivative_of_minimal_relation l r G hG hRealization hm1 hMin2 hprim hL
-  have hNonneg6 := cofactor_vanishes_at_zero_or_one G b hprim hb 0 (by ring)
+  have hL := ev_twisted_derivative_eq_zero hsProp l r hdl hrProp G hEventually25
+  obtain ⟨b, hb⟩ := twisted_derivative_of_minimal_relation l r G hG hEventually25 hm1 hMinimal12 hprim hL
+  have hb0 := cofactor_vanishes_at_zero_or_one G b hprim hb 0 (by ring)
   have hb1 := cofactor_vanishes_at_zero_or_one G b hprim hb 1 (by ring)
-  have hbz := busemann_zero_left G b hb hG hNonneg6 hb1
+  have hbz := eq_zero_of_eigen_eval_zero_eval_one G b hb hG hb0 hb1
   rw [hbz] at hb
   exact no_positive_degree_zero_cofactor_case G hb hG hm1
 

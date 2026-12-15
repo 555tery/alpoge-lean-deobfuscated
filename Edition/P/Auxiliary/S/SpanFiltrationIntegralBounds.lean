@@ -46,9 +46,11 @@ variable (R : Realization Q f) (hQ : ChainClosure Q) (hf : BoxEstimates Q f) (hp
   {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ] {s : Scheme2 N ρ κ} (hs : s.IsStandard Q)
 include hQ hf hp hs
 
-theorem spanStep_mem (b : ℝ) : R.towerSpan s b ∈ R.T.C ρ := matrixSpan_mem_closed _ fun i => (R.upper_ray_saturated_and_growth hQ hf hp (hs.1 i) _).1.1
+theorem spanStep_mem (b : ℝ) : R.towerSpan s b ∈ R.T.C ρ := matrixSpan_mem_closed _ fun i =>
+    (R.upper_ray_saturated_and_growth hQ hf hp (hs.1 i) _).1.1
 
-theorem spanStep_le_pow (b : ℝ) : R.towerSpan s b ≤ R.T.o.pow ρ := span_le_origin_pow fun i => (R.upper_ray_saturated_and_growth hQ hf hp (hs.1 i) _).1
+theorem spanStep_le_pow (b : ℝ) : R.towerSpan s b ≤ R.T.o.pow ρ := span_le_origin_pow fun i =>
+    (R.upper_ray_saturated_and_growth hQ hf hp (hs.1 i) _).1
 
 theorem antitone_shifted_span : Antitone (R.towerSpan s) := fun _ _ h =>
   SchemeComparison.shift_span_mono _ fun i => R.antitone_upper_ray hQ hf hp (hs.1 i) (sub_le_sub_right h _)
@@ -59,7 +61,8 @@ theorem spanStep_scale {ξ : ℝ} (hξ : 0 < ξ) (b : ℝ) : R.towerSpan (s.scal
   rfl
 
 theorem integrable_of_sandwich {g : ℝ → ℝ} (anti : Antitone g) {φ : ℝ} (hφ : 0 < φ)
-    (low : ∀ b, R.T.shiftOverlap (R.towerSpan s b) φ / φ ≤ g b) (high : ∀ b, g b ≤ R.T.growthRate (R.T.hom_isSaturated (R.towerSpan s b))) :
+    (low : ∀ b, R.T.shiftOverlap (R.towerSpan s b) φ / φ ≤ g b) (high : ∀ b,
+        g b ≤ R.T.growthRate (R.T.hom_isSaturated (R.towerSpan s b))) :
     Integrable fun b => g b - if b < 0 then (Fintype.card ρ : ℝ) else 0 := by
   choose c hc using hs.2
   have pure := fun i b => (R.upper_ray_saturated_and_growth hQ hf hp (hs.1 i) b).1
@@ -89,7 +92,8 @@ theorem antitone_saturation_spanStep : Antitone fun b => R.T.hom_isSaturated (R.
 theorem integrable_growthRate_sub :
     Integrable fun b => R.T.growthRate (R.T.hom_isSaturated (R.towerSpan s b)) - if b < 0 then (Fintype.card ρ : ℝ) else 0 :=
   R.integrable_of_sandwich hQ hf hp hs
-    (fun x _ h => LatticeGrowth.shiftOverlap_mono (saturation_and_growth_limit (R.spanStep_mem hQ hf hp hs x) (R.spanStep_le_pow hQ hf hp hs x)).1.2.1
+    (fun x _ h => LatticeGrowth.shiftOverlap_mono (saturation_and_growth_limit (R.spanStep_mem hQ hf hp hs x)
+        (R.spanStep_le_pow hQ hf hp hs x)).1.2.1
       (R.antitone_saturation_spanStep hQ hf hp hs h) zero_le_one) one_pos
     (fun b => shiftOverlap_div_le_growthRate (R.spanStep_mem hQ hf hp hs b) (R.spanStep_le_pow hQ hf hp hs b) one_pos) fun _ => le_rfl
 
@@ -101,7 +105,8 @@ theorem integrable_shiftOverlap_sub {φ : ℝ} (hφ : 0 < φ) :
     (fun _ => le_rfl) fun b => shiftOverlap_div_le_growthRate (R.spanStep_mem hQ hf hp hs b) (R.spanStep_le_pow hQ hf hp hs b) hφ
 
 omit hQ hf hp in
-private theorem span_tensorPow_mem : SubmoduleModel.Sub.span_bounded_elements_eq_top s.v (fun i => R.T.scale2 (-s.β i) (R.U (s.x i))) ∈ R.T.L ρ :=
+private theorem span_tensorPow_mem : SubmoduleModel.Sub.span_bounded_elements_eq_top s.v (fun i =>
+    R.T.scale2 (-s.β i) (R.U (s.x i))) ∈ R.T.L ρ :=
   R.T.toMeasuredLattice.combine_mem (rightInvertible_of_basis_columns hs.2) fun i => shift_mem_lattice _ (R.U_mem_lattice (hs.1 i))
 
 theorem integral_shiftOverlap_sub_le {φ : ℝ} (hφ : 0 < φ) :
@@ -113,7 +118,8 @@ theorem integral_shiftOverlap_sub_le {φ : ℝ} (hφ : 0 < φ) :
   rw [towerSpan, shift_matrixSpan _ _ fun i => mem i _]
   refine SchemeComparison.shift_span_mono _ fun i => ?_
   rw [show -b = -s.β i + -(b - s.β i) by ring, shift_add5 _ _ (mem i _)]
-  exact (shift_le_shift_iff _ (R.T.tensorPow_mem _ _ (mem i _)) (R.mem _ (hs.1 i))).2 ((R.isClosedLUB_shifted_upper_rays hQ hf hp (hs.1 i)).2.1 _ ⟨_, rfl⟩)
+  exact (shift_le_shift_iff _ (R.T.tensorPow_mem _ _ (mem i _)) (R.mem _ (hs.1 i))).2
+      ((R.isClosedLUB_shifted_upper_rays hQ hf hp (hs.1 i)).2.1 _ ⟨_, rfl⟩)
 
 theorem le_integral_growthRate :
     f s ≤ ∫ b, (R.T.growthRate (R.T.hom_isSaturated (R.towerSpan s b)) - if b < 0 then (Fintype.card ρ : ℝ) else 0) := by

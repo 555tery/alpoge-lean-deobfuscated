@@ -92,7 +92,8 @@ theorem powerBoundForClosedSupport : SupportedPowerOfShear := by
     rw [h2, weight_eq_pow_mul_index_weight, Nat.cast_mul, Nat.cast_pow, mul_comm (δ : ℝ)] at h3
     linarith [le_of_mul_le_mul_left h3 hpCastPowPos]
   obtain ⟨R, hSizePos2, hRS, hRAux, hRSpec⟩ :=
-    hExtraction (CoordIndex (constantDepth r (m + 1))) {v // v ∉ S} K w f τ U ex _ _ (δ * p ^ m) (derivativeIdeal p (c + δ) Q) hfd hlt hLowWeightCoeffMem
+    hExtraction (CoordIndex (constantDepth r (m + 1))) {v // v ∉ S} K w f τ U ex _ _ (δ * p ^ m)
+        (derivativeIdeal p (c + δ) Q) hfd hlt hLowWeightCoeffMem
   set A : Set ({v // v ∉ S} →₀ ℕ) := {β | weight (w ∘ f) β ≤ δ * p ^ m} with hA
   set k := Fintype.card {v // v ∉ S}
   have hk : Sᶜ.ncard = k := by

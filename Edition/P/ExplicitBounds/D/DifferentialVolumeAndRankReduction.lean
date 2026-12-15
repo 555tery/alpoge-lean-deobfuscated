@@ -12,7 +12,8 @@ import P.Vojta.D.DiophantineHeightBoundStatements
 
 noncomputable section
 namespace ArithBounds.DifferentialSpecialization
-open ArithmeticCore ArithmeticCore.V ArithmeticCore.V.GaussianRayBounds _root_.StatementData NumberField MvPolynomial Module Matrix ArithmeticCore.V.Vojta
+open ArithmeticCore ArithmeticCore.V ArithmeticCore.V.GaussianRayBounds _root_.StatementData NumberField
+    MvPolynomial Module Matrix ArithmeticCore.V.Vojta
   RationalHeights
 open RationalHeights.RationalPlaces (stageFactor)
 open Fintype (card)
@@ -56,13 +57,16 @@ def CoordinateHeightBound (g : ℕ) (J : ℝ) : Prop := (∀ l, ht (X.z.val (X.w
 
 def PolynomialBound (N : ℕ) (J : ℝ) : Prop := N ≤ J ∧ ∀ k, N * ht (X.z.val (X.c k)) ≤ J
 
-def ExceptionalOrLowHeightRelation (e : ℕ) (r : ℝ) : Prop := HasSmallPolynomialRelation e (X.z.val ∘ X.y) ∨ hasSmallHeightRelation e r (X.z.val
+def ExceptionalOrLowHeightRelation (e : ℕ) (r : ℝ) : Prop := HasSmallPolynomialRelation e (X.z.val ∘ X.y) ∨
+    hasSmallHeightRelation e r (X.z.val
     ∘ X.T)
 
 def AdmissibleSpecialization (G : ℕ → ℕ) (g : ℕ) (J : ℝ) : Prop :=
-  X.IsBounded3 g ∧ X.CoordinateHeightBound g J ∧ ∃ g' ≥ g, X.PolynomialBound (G g') J ∧ ¬ X.ExceptionalOrLowHeightRelation (G g) (J / (g' + 1))
+  X.IsBounded3 g ∧ X.CoordinateHeightBound g J ∧ ∃ g' ≥ g, X.PolynomialBound (G g') J ∧
+      ¬ X.ExceptionalOrLowHeightRelation (G g) (J / (g' + 1))
 
-def SizeAndSpecializationBounds (g e : ℕ) (J : ℝ) : Prop := X.IsBounded3 g ∧ X.CoordinateHeightBound g J ∧ X.PolynomialBound e J ∧ ContainsBoundedElements e X.y X.z
+def SizeAndSpecializationBounds (g e : ℕ) (J : ℝ) : Prop := X.IsBounded3 g ∧ X.CoordinateHeightBound g J ∧
+    X.PolynomialBound e J ∧ ContainsBoundedElements e X.y X.z
 
 def RepresentsWithOpposite (g : ℕ) (Φ : Finset X.K) : Prop :=
   ArithmeticCore.V.Vojta.Field.SmallAlgSet g X.y Φ ∧ (∀ f ∈ Φ, f ≠ 0) ∧ ∀ i, X.T i ∈ Φ ∧ 1 + X.T i ∈ Φ ∧ 1 +
@@ -122,7 +126,8 @@ def Embedding3.RealizesDifferentialGenerators {X X' : GaussianRayAgreement} (ε 
     (∀ x ∈ X'.κ, u x = 0) → (∀ x, u (ε.j x) = 0) → (∀ t, u (X'.w (a t)) = 0) → u = 0
 
 def HasAdmissibleExtension (G : ℕ → ℕ) {τ : Type} (ω : τ → ℚ) (g e : ℕ) (J : ℝ) : Prop :=
-  ∃ (X' : GaussianRayAgreement) (ε : Embedding3 X X') (g₁ : ℕ), ε.RealizesDifferentialGenerators ω ∧ g ≤ g₁ ∧ g₁ ≤ e ∧ X'.AdmissibleSpecialization G g₁ J
+  ∃ (X' : GaussianRayAgreement) (ε : Embedding3 X X') (g₁ : ℕ), ε.RealizesDifferentialGenerators ω ∧ g ≤ g₁ ∧
+      g₁ ≤ e ∧ X'.AdmissibleSpecialization G g₁ J
 end GaussianRayAgreement
 
 variable (G G' : ℕ → ℕ)
@@ -130,7 +135,8 @@ variable (G G' : ℕ → ℕ)
 def SpecializationGrowthTransfer : Prop := ∀ (G G' : ℕ → ℕ) (X : GaussianRayAgreement) (g g₁ k : ℕ) (J : ℝ), Good G → g ≤ g₁ → g₁ ≤
   G^[k] g → (∀ b ≥ g, G^[k + 3] b ≤ G' b) → X.AdmissibleSpecialization G' g J → X.AdmissibleSpecialization G g₁ J
 
-def SpecializationHeightBounds : Prop := ∀ (X : GaussianRayAgreement) (g : ℕ) (J : ℝ), (X.AdmissibleSpecialization G g J → X.SizeAndSpecializationBounds g g J) ∧
+def SpecializationHeightBounds : Prop := ∀ (X : GaussianRayAgreement) (g : ℕ) (J : ℝ), (X.AdmissibleSpecialization G g J →
+    X.SizeAndSpecializationBounds g g J) ∧
   (X.SizeAndSpecializationBounds g (G g) J → ∀ f, AlgOfSize2 g X.y f → (f ≠ 0 → X.z.val f ≠ 0) ∧ ht (X.z.val f) ≤ G g *
       J ∧
     (f ∈ X.κ → ht (X.z.val f) ≤ G g * (1 + ∑ k, ht (X.z.val (X.c k)))))
@@ -140,15 +146,18 @@ def _root_.ArithmeticCore.V.GaussianRayBounds.BoundedRationalExtension : Prop :=
   (∀ t, ht (ω t) ≤ g * J) → X.AdmissibleSpecialization G' g J → X.HasAdmissibleExtension G ω g (G' g) J
 
 def DerivationBoundDichotomy : Prop := ∀ (X : GaussianRayAgreement) (E : Finset Nat.Primes) (Φ : Finset X.K) (r g : ℕ)
-  (v : Fin r → Derivation ℚ X.K X.K) (Λ J : ℝ), X.SizeAndSpecializationBounds g (G g) J → X.RepresentsWithOpposite g Φ → X.BoundedIndependentDerivations g v →
+  (v : Fin r → Derivation ℚ X.K X.K) (Λ J : ℝ), X.SizeAndSpecializationBounds g (G g) J → X.RepresentsWithOpposite g Φ →
+      X.BoundedIndependentDerivations g v →
     X.HasSmallCommonRowCombination E Φ v Λ ∨ X.HasBoundedRowTransform E Φ v (Λ + G g)
 
 def VolumeExcessSubsetBound : Prop := ∀ (X : GaussianRayAgreement) (E : Finset Nat.Primes) (Φ Φ' : Finset X.K) (r g : ℕ)
-  (v : Fin r → Derivation ℚ X.K X.K) (J : ℝ), X.SizeAndSpecializationBounds g (G g) J → X.RepresentsWithOpposite g Φ → X.RepresentsWithOpposite g Φ' →
+  (v : Fin r → Derivation ℚ X.K X.K) (J : ℝ), X.SizeAndSpecializationBounds g (G g) J → X.RepresentsWithOpposite g Φ →
+      X.RepresentsWithOpposite g Φ' →
     Φ ⊆ Φ' → X.BoundedIndependentDerivations g v → X.volumeDeficit E Φ v ≤ X.volumeDeficit E Φ' v + G g
 
 def VolumeExcessRankReduction : Prop := ∀ (X : GaussianRayAgreement) (E : Finset Nat.Primes) (Φ : Finset X.K) (r g : ℕ)
-  (v : Fin r → Derivation ℚ X.K X.K) (Λ J : ℝ), X.AdmissibleSpecialization G' g J → X.RepresentsWithOpposite g Φ → X.BoundedInvolutiveDerivations g v →
+  (v : Fin r → Derivation ℚ X.K X.K) (Λ J : ℝ), X.AdmissibleSpecialization G' g J → X.RepresentsWithOpposite g Φ →
+      X.BoundedInvolutiveDerivations g v →
     -(g * J) ≤ Λ → X.HasSmallCommonRowCombination E Φ v Λ →
       ∃ (X' : GaussianRayAgreement) (Φ' : Finset X'.K) (r' g₁ : ℕ) (v' : Fin r' → Derivation ℚ X'.K X'.K), r' < r ∧
         g ≤ g₁ ∧ X'.AdmissibleSpecialization G g₁ J ∧ X'.RepresentsWithOpposite g₁ Φ' ∧ X'.BoundedInvolutiveDerivations g₁ v' ∧
@@ -160,7 +169,8 @@ def FirstIntegralsOfRowTransforms : Prop := ∀ (X : GaussianRayAgreement) (E : 
         X.HasBoundedRowTransform E Φ' v (-(J / (g + 1)))) → X.HasIndependentFirstIntegrals (G g) v
 
 def VolumeExcessOfFirstIntegrals : Prop := ∀ (X : GaussianRayAgreement) (E : Finset Nat.Primes) (Φ : Finset X.K) (r g : ℕ)
-  (v : Fin r → Derivation ℚ X.K X.K) (J : ℝ), X.AdmissibleSpecialization G g J → X.RepresentsWithOpposite g Φ → X.BoundedIndependentDerivations g v →
+  (v : Fin r → Derivation ℚ X.K X.K) (J : ℝ), X.AdmissibleSpecialization G g J → X.RepresentsWithOpposite g Φ →
+      X.BoundedIndependentDerivations g v →
     X.HasIndependentFirstIntegrals g v → X.volumeDeficit E Φ v ≤ mass2 E + J / (g + 1)
 
 def VolumeExcessBelowRank (n : ℕ) : Prop := ∀ (X : GaussianRayAgreement) (E : Finset Nat.Primes) (Φ : Finset X.K) (r g : ℕ)
@@ -189,14 +199,20 @@ def iteratedJumpBound (G : ℕ → ℕ) (b : ℕ) : ℕ := diagonal3^[4 * b + 8]
 
 def PlacePropertiesOfBoxEstimates : Prop := ∀ G G', Lift G G' → IsBounded3.BoxEstimates G → ArithmeticCore.V.Vojta.QuotientHeightBound G →
     SpecializationHeightBounds G'
-def VolumeExcessInductionStep : Prop := SpecializationGrowthTransfer → ∀ n G G₁ H G', TwoStageGrowthLift G G₁ H G' → SpecializationHeightBounds G → DerivationBoundDichotomy G →
-  VolumeExcessSubsetBound G → FirstIntegralsOfRowTransforms G → VolumeExcessOfFirstIntegrals G → VolumeExcessRankReduction G H → VolumeExcessBelowRank G n →
+def VolumeExcessInductionStep : Prop := SpecializationGrowthTransfer → ∀ n G G₁ H G', TwoStageGrowthLift G G₁ H G' →
+    SpecializationHeightBounds G → DerivationBoundDichotomy G →
+  VolumeExcessSubsetBound G → FirstIntegralsOfRowTransforms G → VolumeExcessOfFirstIntegrals G →
+      VolumeExcessRankReduction G H → VolumeExcessBelowRank G n →
       VolumeExcessBelowRank G' (n + 1)
-def RowTransformOfVolumeInduction : Prop := SpecializationGrowthTransfer → RationalHeights.ArithmeticFoundations.DerivationBasisExpansion → ∀ n G G₁ H G',
-  TwoStageGrowthLift G G₁ H G' → SpecializationHeightBounds G → DerivationBoundDichotomy G → VolumeExcessRankReduction G H → VolumeExcessBelowRank G n →
+def RowTransformOfVolumeInduction : Prop := SpecializationGrowthTransfer →
+    RationalHeights.ArithmeticFoundations.DerivationBasisExpansion → ∀ n G G₁ H G',
+  TwoStageGrowthLift G G₁ H G' → SpecializationHeightBounds G → DerivationBoundDichotomy G →
+      VolumeExcessRankReduction G H → VolumeExcessBelowRank G n →
     ArithmeticCore.V.GaussianRayBounds.CoordinateRowTransformBound G' (· ≤ n)
-def UniformRowTransformGrowth : Prop := SpecializationGrowthTransfer → ∀ G, Good G → Good (iteratedJumpBound G) ∧ (∀ b, G b ≤ iteratedJumpBound G b) ∧
-  ((∀ n, ArithmeticCore.V.GaussianRayBounds.CoordinateRowTransformBound (diagonal3^[4 * n + 4] G) (· ≤ n)) → HoldsAbove (iteratedJumpBound G) fun G' =>
+def UniformRowTransformGrowth : Prop := SpecializationGrowthTransfer → ∀ G, Good G → Good (iteratedJumpBound G) ∧
+    (∀ b, G b ≤ iteratedJumpBound G b) ∧
+  ((∀ n, ArithmeticCore.V.GaussianRayBounds.CoordinateRowTransformBound (diagonal3^[4 * n + 4] G) (· ≤ n)) →
+      HoldsAbove (iteratedJumpBound G) fun G' =>
       ArithmeticCore.V.GaussianRayBounds.CoordinateRowTransformBound G' fun _ => True)
 def SharpHeightBoundReduction : Prop := ∀ e C, chartBoundsStatement e C → SharpDiscriminantPairHeightBound
 

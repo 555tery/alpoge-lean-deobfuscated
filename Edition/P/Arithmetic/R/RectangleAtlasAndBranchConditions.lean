@@ -36,7 +36,7 @@ abbrev chartY3 (c : σ.Γ) : K := chartY (σ.chartTriple ξ υ G N c)
 
 def chartSectionEval (c : σ.Γ) (w : ℕ) (u : k[X][Y]) : K :=
   normalizedEval (σ.chartX3 ξ υ G N c) (σ.chartY3 ξ υ G N c) (G c) σ.chartDegree2 w u *
-    derivWithRespectTo k ξ (σ.chartX3 ξ υ G N c) ^ w
+    derivativeWrt k ξ (σ.chartX3 ξ υ G N c) ^ w
 
 abbrev chartGoodAt (c : σ.Γ) (P : Place2 k K) : Prop := IsRegularChartAt (σ.chartX3 ξ υ G N c) (σ.chartY3 ξ υ G N c) (G c) P
 
@@ -46,21 +46,21 @@ structure PlaneChartConditions : Prop where
   isDeg : ∀ c, TotalDegreeLE σ.chartDegree2 (G c)
   ne_zero : ∀ c, σ.chartTriple ξ υ G N c 0 ≠ 0
   importedPlaneHeightTheorem : ∀ c, IsPlaneModel (σ.chartX3 ξ υ G N c) (σ.chartY3 ξ υ G N c) (G c)
-  is_separating_parameter2 : ∀ c, isSeparatingParameter k (σ.chartX3 ξ υ G N c)
+  is_separating_parameter2 : ∀ c, IsSeparatingElement k (σ.chartX3 ξ υ G N c)
   xEq : σ.chartX3 ξ υ G N σ.baseChart = ξ
   yEq : σ.chartY3 ξ υ G N σ.baseChart = υ
 
 variable [IsAlgClosed k] [hasGraphSizeBound k K]
 
 structure IsPlaneAtlas : Prop where
-  genus_eq_sum_basis_degrees_sub_one : genus2 k K = σ.g
+  genusEq : genus2 k K = σ.g
   natDegree_eq : ∀ c, (G c).natDegree = σ.chartDegree2
   chart2 : ∀ c, IsSeparatingPlaneChart (((4 : ℕ) : ℤ) • differentialDivisor k ξ) (σ.chartTriple ξ υ G N c) (G c)
   xEq : σ.chartX3 ξ υ G N σ.baseChart = ξ
   yEq : σ.chartY3 ξ υ G N σ.baseChart = υ
   mem : ∀ s, σ.sectionValue3 ξ υ G N s ∈ pluricanonicalSpace k ξ (σ.wt s)
   cover : ∀ P, σ.chartGoodAt ξ υ G N (σ.base 0) P ∨ σ.chartGoodAt ξ υ G N (σ.base 1) P
-  exists_bad_primes : ∀ P : Place2 k K, -1 ≤ P.ord2 ξ
+  degreeEq2 : ∀ P : Place2 k K, -1 ≤ P.ord2 ξ
 
 variable {σ}
 
@@ -75,8 +75,8 @@ variable [IsAlgClosed k] [hasGraphSizeBound k K]
 structure BranchSetup.BranchConditions {σ : RectangleRepresentation} (β : BranchSetup σ) (ξ : K) (h : σ.coefficientSpace → K) (π : k[X])
     (a : Fin β.r → k) : Prop where
   injective : Function.Injective a
-  is_separating_parameter2 : isSeparatingParameter k (aeval ξ π)
-  exists_bad_primes : ∀ P : Place2 k K, P.1 ξ ≤ 1 → (∀ i, ¬P.1 (aeval ξ π - algebraMap k K (a i)) < 1) →
+  is_separating_parameter2 : IsSeparatingElement k (aeval ξ π)
+  degreeEq2 : ∀ P : Place2 k K, P.1 ξ ≤ 1 → (∀ i, ¬P.1 (aeval ξ π - algebraMap k K (a i)) < 1) →
     differentialOrder k (aeval ξ π) P = 0
   two_le_genus_of_power_relation : ∀ (P : Place2 k K) (i : Fin β.r), P.1 (aeval ξ π - algebraMap k K (a i)) < 1 →
     ∃ e : Fin (σ.chartDegree2 * β.d), P.ord2 (aeval ξ π - algebraMap k K (a i)) = e.val + 1 ∧

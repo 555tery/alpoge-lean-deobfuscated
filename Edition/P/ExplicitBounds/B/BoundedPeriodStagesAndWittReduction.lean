@@ -43,7 +43,8 @@ def IsAdmissible5 (l c W A : ℕ) : Prop := (∀ i, (κ.e i).natAbs ≤ A) ∧
   (κ.e ≠ 0 ∧ κ.ε = 0 ∧ κ.N = min (l + c + ∑ i, (κ.e i).natAbs) W) ∨ (κ.ε = 1 ∧ κ.N = W))
 
 def CoordDual (l D : ℕ) (p : ℕ) [Fact p.Prime] (n : ℕ) (c : γ → WittVector p (PrimeCoordinates.PrimeFieldClosure p))
-    (Q : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : Fin s => n) (R : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : TowerConstants2 Φ s => n) :
+    (Q : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : Fin s =>
+        n) (R : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : TowerConstants2 Φ s => n) :
     Prop :=
   ∀ (S : Type) [CommRing S] [Algebra (PrimeCoordinates.PrimeFieldClosure p) S] (T : CoordinateFamily p (Fin s) S) (Θ : WittVector p S)
     (v : CoordinateFamily p Φ S) (u : Bool → (WittVector p S)ˣ),
@@ -51,7 +52,8 @@ def CoordDual (l D : ℕ) (p : ℕ) [Fact p.Prime] (n : ℕ) (c : γ → WittVec
     IsUnit (evalParamsAndVars c' T 𝓜.dl) → evalAtRoot c' T Θ 𝓜.W = 0 →
     (∀ f, evalParamsAndVars c' T 𝓜.dl * v f = evalAtRoot c' T Θ (𝓜.el f)) →
     ev (PrimeCoordinates.PrimeFieldClosure p) _ T Q =
-      (κ.auxiliary_structure_of_components 𝓜 l D v u).coeff 0 ^ p ^ (n - 1) * ev (PrimeCoordinates.PrimeFieldClosure p) _ (κ.expTower 𝓜 v u) R
+      (κ.auxiliary_structure_of_components 𝓜 l D v u).coeff 0 ^ p ^ (n - 1) * ev (PrimeCoordinates.PrimeFieldClosure p) _
+          (κ.expTower 𝓜 v u) R
 
 theorem finite_bounded_stage_indices (Φ B : Type) [Finite Φ] [Finite B] (s l c W A : ℕ) :
     {κ : TowerIndex Φ B s | κ.IsAdmissible5 l c W A}.Finite := by
@@ -92,7 +94,8 @@ def WittCoordinateDualLifting : Prop := ∀ (γ Φ B : Type) [Fintype Φ] (s : �
   (I : Ideal (MvPolynomial γ ℤ)), satisfiesFrameIdentities 𝓜 I → ∀ (p : ℕ) [Fact p.Prime]
   (c : γ → WittVector p (PrimeCoordinates.PrimeFieldClosure p)), vanishesOnIdeal I c →
   ∀ (𝒜 : Type) [CommRing 𝒜] [Algebra (WittVector p (PrimeCoordinates.PrimeFieldClosure p)) 𝒜] (g ρ : ℕ)
-    (M : Construction6.ProjectiveLineAction (WittVector p (PrimeCoordinates.PrimeFieldClosure p)) 𝒜 s g ρ Φ B), IsUniversalProjectiveLineAction 𝓜 c M →
+    (M : Construction6.ProjectiveLineAction (WittVector p (PrimeCoordinates.PrimeFieldClosure p)) 𝒜 s g ρ Φ B),
+        IsUniversalProjectiveLineAction 𝓜 c M →
   ∀ (l m D k : ℕ) (Q : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : Fin s => m + 1) (κ : TowerIndex Φ B s),
     M.HasWeightedReduction p (PrimeCoordinates.PrimeFieldClosure p) (RingHom.id _) l m (D * p ^ m) (k * p ^ m) Q κ.frame κ.e
       κ.ε (κ.N * p ^ m) →

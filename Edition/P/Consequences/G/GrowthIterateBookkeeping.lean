@@ -11,7 +11,8 @@ public import P.Consequences.E.EffectiveIntegralBasisReductions
 
 noncomputable section
 namespace ArithmeticResults.Curves2
-open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData ArithmeticResults.RelativeHeightBounds
+open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData
+    ArithmeticResults.RelativeHeightBounds
 
 section Bounds
 variable {G : ℕ → ℕ}
@@ -138,7 +139,8 @@ theorem main_bound_assembly : EffectiveBasisBoundsAssembly := by
   have hHTwoNonneg : 0 ≤ H₂ := hH₂ ▸ nat_mul_one_add_nonneg hH₁
   have hHeightPTwo : height2 P ≤ H₂ := hH₂ ▸ hHeight.trans (le_mul_one_add (one_le_iterate_pos hB hG _ (by norm_num)) hH₁)
   have hSplitData := hApproximation11 G hG hSizeAux F K P t y r basisData4.D (G^[6] g) (P.natDegree * P.discr.natDegree) H₂ hM
-    hDNe (degreeLe_of_le6 hIndexWeightEq hPowMono3) hHeightPTwo hHTwoNonneg hΔ (hδ.trans hFiveLeSix) (hr.trans (hδ.trans hFiveLeSix)) hProductEstimate6 hDegAux4 hTargetBound3
+    hDNe (degreeLe_of_le6 hIndexWeightEq hPowMono3) hHeightPTwo hHTwoNonneg hΔ (hδ.trans hFiveLeSix)
+        (hr.trans (hδ.trans hFiveLeSix)) hProductEstimate6 hDegAux4 hTargetBound3
   obtain ⟨a, ha⟩ : ∃ a, a = (G^[6] g + 2) ^ 9 + 6 := ⟨_, rfl⟩
   obtain ⟨g₃, hg₃⟩ : ∃ x, x = G^[(G^[6] g + 2) ^ 9] (G^[6] g) := ⟨_, rfl⟩
   rw [← hg₃] at hSplitData
@@ -221,7 +223,8 @@ theorem main_bound_assembly : EffectiveBasisBoundsAssembly := by
       rw [heq]
       have hPointwiseLe : G^[99] (g₃ + 𝓑.d l) ≤ g₄ :=
         hg₄ ▸ iterate_le_iterate hB hG le_rfl (Nat.add_le_add_left (hdl l) _)
-      exact hRSFour b (degree_compatible_mono ((hs _).2.1 b hb).2 hPointwiseLe (hH34 ▸ nat_mul_one_add_mono hPointwiseLe le_rfl hHThreeNonneg))
+      exact hRSFour b (degree_compatible_mono ((hs _).2.1 b hb).2 hPointwiseLe (hH34 ▸ nat_mul_one_add_mono
+          hPointwiseLe le_rfl hHThreeNonneg))
   have hRSFive := (hRS G G^[99] hlift F K 𝓑 P y gFive heightFive hK hM hMon
     (degreeLe_of_le6 hIndexWeightEq (hIterThreeLeGFour.trans hgFourLeFive)) hHeightPFive
     (fun l => ((hdl l).trans (le_of_add_le_right hgFourLower)).trans hgFourLeFive)).2 hOmegaCompatible

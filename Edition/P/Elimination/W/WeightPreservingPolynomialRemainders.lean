@@ -83,7 +83,8 @@ private lemma sum_has_weighted_remainder {ι : Type} (s : Finset ι) (F : ι →
     (hF : ∀ i ∈ s, HasWeightedRemainder w u a G y (F i)) : HasWeightedRemainder w u a G y (∑ i ∈ s, F i) :=
   Finset.sum_induction _ _ (fun _ _ => HasWeightedRemainder.add) zero_has_weighted_remainder hF
 
-private lemma monomial_has_weighted_remainder {g : ℕ} (hG : HasWeightedPurePowerLeads u a g G) (hComponentCondition : ∀ v, HasCombinedWeightBound w u (G v) g)
+private lemma monomial_has_weighted_remainder {g : ℕ} (hG : HasWeightedPurePowerLeads u a g G) (hComponentCondition : ∀ v,
+    HasCombinedWeightBound w u (G v) g)
     (n : ℕ) : ∀ (β : φ →₀ ℕ) (c : Polynomial (MvPolynomial σ K)), weight u β = n →
       (∀ i, ∀ m ∈ (c.coeff i).support, weight w m + weight u β ≤ y) → HasWeightedRemainder w u a G y (monomial β c) := by
   classical
@@ -131,6 +132,7 @@ theorem weightedRemainderBound : WeightedBoxRemainder := by
   intro σ φ K _ _ w u a g y G F hG hComponentCondition hF
   classical
   rw [as_sum F]
-  exact sum_has_weighted_remainder _ _ fun β _ => monomial_has_weighted_remainder hG hComponentCondition _ β _ rfl fun i m hm => hF β i m hm
+  exact sum_has_weighted_remainder _ _ fun β _ => monomial_has_weighted_remainder hG hComponentCondition _ β
+      _ rfl fun i m hm => hF β i m hm
 
 end ArithmeticCore.PolynomialElimination

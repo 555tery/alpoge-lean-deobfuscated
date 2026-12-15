@@ -53,7 +53,7 @@ theorem is_integral_of_mul_mem_span (R : Subalgebra k K) {n : ℕ} (f : Fin (n +
     _ (Submodule.subset_span ⟨l, rfl⟩)
 
 theorem omega_is_integral (𝓑 : IntegralBasisData k K) (l : Fin (𝓑.m + 1)) : IsIntegral (Algebra.adjoin k {𝓑.t}) (𝓑.ω l) := by
-  refine is_integral_of_mul_mem_span _ 𝓑.ω 𝓑.s_zero (fun i j => ?_) l
+  refine is_integral_of_mul_mem_span _ 𝓑.ω 𝓑.atZero (fun i j => ?_) l
   rw [𝓑.mul_eq]
   refine Submodule.sum_mem _ fun a _ => ?_
   have : aeval 𝓑.t (𝓑.table i j a) * 𝓑.ω a =
@@ -77,7 +77,7 @@ theorem aeval_mul_pow_div_mem_adjoin_inv {t : K} (ht : t ≠ 0) {p : k[X]} {e n 
 theorem scaled_basis_isIntegral_inv (𝓑 : IntegralBasisData k K) (l : Fin (𝓑.m + 1)) :
     IsIntegral (Algebra.adjoin k {𝓑.t⁻¹}) (𝓑.ω l / 𝓑.t ^ 𝓑.d l) := by
   have ht : 𝓑.t ≠ 0 := 𝓑.transcendental.ne_zero
-  refine is_integral_of_mul_mem_span _ (fun l => 𝓑.ω l / 𝓑.t ^ 𝓑.d l) (by simp [𝓑.s_zero, 𝓑.d_zero])
+  refine is_integral_of_mul_mem_span _ (fun l => 𝓑.ω l / 𝓑.t ^ 𝓑.d l) (by simp [𝓑.atZero, 𝓑.d_zero])
     (fun i j => ?_) l
   have : 𝓑.ω i / 𝓑.t ^ 𝓑.d i * (𝓑.ω j / 𝓑.t ^ 𝓑.d j) = ∑ a, (aeval 𝓑.t (𝓑.table i j a) * 𝓑.t ^ 𝓑.d a /
       𝓑.t ^ (𝓑.d i + 𝓑.d j)) * (𝓑.ω a / 𝓑.t ^ 𝓑.d a) := by

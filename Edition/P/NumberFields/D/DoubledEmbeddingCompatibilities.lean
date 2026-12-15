@@ -59,16 +59,16 @@ private theorem matrix_action_mem_of_entries_mem {M : SubmoduleModel.{0} ℚ} {n
   exact Submodule.sum_mem _ fun j _ => Submodule.smul_mem _ _ (hz j)
 
 variable {A : ArithmeticModel} {F : Type} [Field F] [NumberField F] {ω : Basis (Fin (finrank ℚ F)) ℤ (𝓞 F)}
-  {B : ArithmeticModel2 A F} (powerData : ArithmeticRestrictionOfScalars (ω := ω) B) (e : Basis (DoubleIntegralBasisIndex F) ℤ (𝓞 F × 𝓞 F))
+  {B : ArithmeticModel2 A F} (hBAdmissible2 : ArithmeticRestrictionOfScalars (ω := ω) B) (e : Basis (DoubleIntegralBasisIndex F) ℤ (𝓞 F × 𝓞 F))
   {ι κ : Type} [Fintype ι]
   [Fintype κ]
 
 theorem pair_restriction_block_sum (S : B.M.Sub ι) (S' : B.M.Sub κ) :
-    doubledEmbed powerData e (S.blockSum S' : B.M.Sub (ι ⊕ κ)) =
+    doubledEmbed hBAdmissible2 e (S.blockSum S' : B.M.Sub (ι ⊕ κ)) =
       ArithmeticModel.perm_matrix (Equiv.sumProdDistrib ι κ (DoubleIntegralBasisIndex F)).symm
-          (ArithmeticModel.blockSum2 (doubledEmbed powerData e S) (doubledEmbed powerData e S')) := by
+          (ArithmeticModel.blockSum2 (doubledEmbed hBAdmissible2 e S) (doubledEmbed hBAdmissible2 e S')) := by
   unfold doubledEmbed
-  rw [IntegralMatrixExpansion.e_block_sum powerData.st]
+  rw [IntegralMatrixExpansion.e_block_sum hBAdmissible2.st]
   dsimp only [ArithmeticModel.commutant_bound_of_pow_sub, ArithmeticModel.blockSum2]
   rw [map_split_eq_comap_pair, map_split_eq_comap_pair, map_split_eq_comap_pair]
   refine SubmoduleModel.Sub.ext2 fun y => ?_
@@ -84,16 +84,16 @@ theorem pair_restriction_block_sum (S : B.M.Sub ι) (S' : B.M.Sub κ) :
   exact and_and_and_comm
 
 theorem pair_restriction_equivariant (g : finiteRenamingGroup CoordSlot) (S : B.M.Sub ι) :
-    doubledEmbed powerData e ((B.act.hom g).app ι S) = (A.act.hom g).app _ (doubledEmbed powerData e S) := by
+    doubledEmbed hBAdmissible2 e ((B.act.hom g).app ι S) = (A.act.hom g).app _ (doubledEmbed hBAdmissible2 e S) := by
   unfold doubledEmbed
-  rw [powerData.act, ← GeneratedSubmoduleCone.app_blockSum]
+  rw [hBAdmissible2.act, ← GeneratedSubmoduleCone.app_blockSum]
   exact ((A.act.hom g).mapComm _ _).symm
 
-theorem pair_restriction_ext_eq_stack (U : A.M.Sub Unit) : doubledEmbed powerData e (B.ext U) = SubmoduleModel.Sub.stack fun _ :
+theorem pair_restriction_ext_eq_stack (U : A.M.Sub Unit) : doubledEmbed hBAdmissible2 e (B.ext U) = SubmoduleModel.Sub.stack fun _ :
     DoubleIntegralBasisIndex F => U := by
   classical
   unfold doubledEmbed
-  rw [powerData.ext_of_split]
+  rw [hBAdmissible2.st_ext]
   dsimp only [ArithmeticModel.commutant_bound_of_pow_sub, ArithmeticModel.blockSum2]
   rw [map_split_eq_comap_pair]
   refine SubmoduleModel.Sub.ext2 fun y => ?_

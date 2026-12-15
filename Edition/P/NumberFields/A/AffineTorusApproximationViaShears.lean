@@ -9,8 +9,10 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
-open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel WeightedSupportSystem Core)
+open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels
+    ArithmeticCore.NumberFields
+open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel
+    WeightedSupportSystem Core)
 
 namespace AffineTorusApproximationReduction
 
@@ -27,7 +29,8 @@ theorem shearedPair_eq_matrix_transform (Z X : SampleDomain → ZMod (p ^ n)) (z
   ring
 
 omit [Fact p.Prime] in
-theorem nondegenerate_pair_of_nondegenerate_zero {Z X : SampleDomain → ZMod (p ^ n)} (h : Uniform2 fun ω b => shearedPair Z X 0 b ω) (z : ZMod (p ^ n)) :
+theorem nondegenerate_pair_of_nondegenerate_zero {Z X : SampleDomain → ZMod (p ^ n)} (h : Uniform2 fun ω b =>
+    shearedPair Z X 0 b ω) (z : ZMod (p ^ n)) :
     Uniform2 fun ω b => shearedPair Z X z b ω :=
   h.of_same_fibers fun ω ω' => by
     simp only [funext_iff, Bool.forall_bool, shearedPair, zero_mul, add_zero, Bool.false_eq_true, ite_false, ite_true]
@@ -38,7 +41,8 @@ theorem nondegenerate_pair_of_nondegenerate_zero {Z X : SampleDomain → ZMod (p
       exact ⟨by rw [h2] at h1; exact add_right_cancel h1, h2⟩
 
 omit [NeZero p] in
-theorem isFrame_of_false_coeff_ne_zero {w : Matrix Unit Bool (ResidueClosureWittVectors p)} (h : (w () false).coeff 0 ≠ 0) : IsFrame2 w := by
+theorem isFrame_of_false_coeff_ne_zero {w : Matrix Unit Bool (ResidueClosureWittVectors p)} (h :
+    (w () false).coeff 0 ≠ 0) : IsFrame2 w := by
   refine linearIndependent_unique_iff.2 fun h0 => h ?_
   simpa using congrFun h0 false
 
@@ -48,7 +52,8 @@ theorem is_frame_pair_row2 (y : ResidueClosureWittVectors p) : IsFrame2 (pairRow
 
 omit [NeZero p] in
 theorem residueBasisMatrix_mul_pairShear (r : ℤ) (s : ResidueClosureWittVectors p) :
-    pairRow s * (pairShearMatrix r).map (Int.cast : ℤ → ResidueClosureWittVectors p) = pairRow ((r : ResidueClosureWittVectors p) + s) := by
+    pairRow s * (pairShearMatrix r).map (Int.cast : ℤ → ResidueClosureWittVectors p) = pairRow ((r :
+        ResidueClosureWittVectors p) + s) := by
   refine Matrix.ext fun α β => ?_
   cases β <;> simp [Matrix.mul_apply, pairRow, pairShearMatrix]
   ring
@@ -59,7 +64,8 @@ open AffineTorusApproximationReduction in
 theorem affine_torus_approx_of_column_compat : AffineTorusApproximationReduction := by
   intro p _ _ W n ζ ξ κ Z X L hF _ hU hL z t y a
   have hU2 := nondegenerate_pair_of_nondegenerate_zero hU z
-  have pull : ∀ s, ξ (shearedPair Z X z) (pairRow s) a = ξ (shearedPair Z X 0) (pairRow ((z.val : ResidueClosureWittVectors p) + s)) a := by
+  have pull : ∀ s, ξ (shearedPair Z X z) (pairRow s) a = ξ (shearedPair Z X 0) (pairRow ((z.val :
+      ResidueClosureWittVectors p) + s)) a := by
     intro s
     have e := hF.pull (shearedPair Z X 0) (pairShearMatrix (z.val : ℤ)) (pairRow s) a hU
       (by rw [shearedPair_eq_matrix_transform Z X z] at hU2; exact hU2) (is_frame_pair_row2 s)
@@ -69,9 +75,12 @@ theorem affine_torus_approx_of_column_compat : AffineTorusApproximationReduction
     isFrame_of_false_coeff_ne_zero (by simp [scaleWittColumn, pairRow])
   have e1 : ξ (shearedPair Z X 0) (pairRow y) a = ξ (shearedPair Z X z) (pairRow (y - (z.val : ResidueClosureWittVectors p))) a := by
     rw [pull, add_sub_cancel]
-  have e2 : ξ (shearedPair Z X 0) (pairRow ((z.val : ResidueClosureWittVectors p) + WittVector.teichmuller p ((t⁻¹ : (PrimeFieldClosure p)ˣ) : PrimeFieldClosure p) *
-      (y - (z.val : ResidueClosureWittVectors p)))) a = ξ (shearedPair Z X z) (scaleWittColumn false t (pairRow (y - (z.val : ResidueClosureWittVectors p)))) a := by
-    rw [← pull, ← hF.unit (shearedPair Z X z) _ a (fun _ => WittVector.teichmuller p ((t⁻¹ : (PrimeFieldClosure p)ˣ) : PrimeFieldClosure p)) hU2 hframe
+  have e2 : ξ (shearedPair Z X 0) (pairRow ((z.val : ResidueClosureWittVectors p) + WittVector.teichmuller p ((t⁻¹ :
+      (PrimeFieldClosure p)ˣ) : PrimeFieldClosure p) *
+      (y - (z.val : ResidueClosureWittVectors p)))) a = ξ (shearedPair Z X z) (scaleWittColumn false t (pairRow (y -
+          (z.val : ResidueClosureWittVectors p)))) a := by
+    rw [← pull, ← hF.unit (shearedPair Z X z) _ a (fun _ => WittVector.teichmuller p ((t⁻¹ : (PrimeFieldClosure p)ˣ) :
+        PrimeFieldClosure p)) hU2 hframe
       fun _ => (Units.isUnit _).map (WittVector.teichmuller p)]
     congr 1
     ext α β

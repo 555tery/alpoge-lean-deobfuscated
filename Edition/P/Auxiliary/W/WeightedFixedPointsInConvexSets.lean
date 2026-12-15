@@ -19,7 +19,8 @@ namespace CompleteCATZeroSpace
 variable {ι G : Type*} [Group G] {X : ι → Type*} [∀ a, MetricSpace (X a)] [∀ a, CompleteCATZeroSpace (X a)]
   [∀ a, MulAction G (X a)] [∀ a, IsIsometricSMul G (X a)]
 
-theorem exists_fixedPoint_weighted_dist_le [Fintype ι] {w : ι → ℝ} (hw : ∀ a, 0 < w a) {K : ∀ a, Set (X a)} (hK : ∀ a, ClosedConvexSet (K a))
+theorem exists_fixedPoint_weighted_dist_le [Fintype ι] {w : ι → ℝ} (hw : ∀ a, 0 < w a) {K : ∀ a, Set (X a)} (hK : ∀ a,
+    ClosedConvexSet (K a))
     (x : ∀ a, X a) (hx : ∀ (g : G) a, g • x a ∈ K a) {r : ℝ}
     (hr : ∀ g : G, ∑ a, w a * dist (g • x a) (x a) ^ 2 ≤ r) :
     ∃ p : ∀ a, X a, (∀ a, p a ∈ K a) ∧ (∀ (g : G) a, g • p a = p a) ∧ ∑ a, w a * dist (p a) (x a) ^ 2 ≤ r := by
@@ -51,10 +52,12 @@ theorem exists_fixedPoint_weighted_dist_le [Fintype ι] {w : ι → ℝ} (hw : �
         (geodesic_piLp_apply p q ht a).trans (geodesic_rescaled (X := X a) _ _ _ ht)
       exact e ▸ (hK a).convex _ (hp a) _ (hq a) t ht
   have hrZeroCond : 0 ≤ r := le_trans (Finset.sum_nonneg fun a _ => mul_nonneg (hw a).le (sq_nonneg _)) (hr 1)
-  obtain ⟨p, hp, fix, controlled_approx_of_same_point⟩ := exists_fixedPoint_mem_of_orbit_subset (G := G) conv (WithLp.toLp 2 x) √r hx fun g =>
+  obtain ⟨p, hp, fix, controlled_approx_of_same_point⟩ := exists_fixedPoint_mem_of_orbit_subset (G :=
+      G) conv (WithLp.toLp 2 x) √r hx fun g =>
     Real.le_sqrt_of_sq_le ((dist_sq_eq_integral_shiftOverlap _ _).trans_le (hr g))
   exact ⟨c p, hp, fun g a => congrArg (fun q => c q a) (fix g),
-    (dist_sq_eq_integral_shiftOverlap p (WithLp.toLp 2 x)).symm.trans_le ((Real.le_sqrt dist_nonneg hrZeroCond).1 controlled_approx_of_same_point)⟩
+    (dist_sq_eq_integral_shiftOverlap p (WithLp.toLp 2 x)).symm.trans_le ((Real.le_sqrt dist_nonneg hrZeroCond).1
+        controlled_approx_of_same_point)⟩
 
 theorem exists_fixedPoint_finset_dist_le (s : Finset ι) {w : ι → ℝ} (hw : ∀ a ∈ s, 0 < w a) {K : ∀ a, Set (X a)}
     (hK : ∀ a, ClosedConvexSet (K a)) (o : ∀ a, X a) (ho : ∀ (g : G) a, g • o a = o a) (x : ∀ a, X a)

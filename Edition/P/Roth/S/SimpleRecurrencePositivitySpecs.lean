@@ -72,7 +72,8 @@ def MultiplicativeRelationBasisSpec : Prop :=
       ∀ c : Fin n → ℤ, (∃ m : ℕ, 0 < m ∧ (∏ j, μ j ^ c j) ^ m = 1) →
         ∃ q : ℤ, q ≠ 0 ∧ q • c ∈ Submodule.span ℤ (Set.range b)
 
-def MultiplicativeRelationBasisReduction : Prop := SmallHeightImpliesTorsion → HeightAbsoluteLogFormula → BasicScalarHeightBounds → MultiplicativeRelationBasisSpec
+def MultiplicativeRelationBasisReduction : Prop := SmallHeightImpliesTorsion → HeightAbsoluteLogFormula →
+    BasicScalarHeightBounds → MultiplicativeRelationBasisSpec
 
 def CriticalValueEigenmatrixSpec : Prop :=
   ∀ (K : Type) [Field K] [NumberField K] (σ : K →+* ℂ) (s m D₀ h : ℕ) (c : Fin m → K)
@@ -108,7 +109,8 @@ def TorusLaurentNegativityGapSpec : Prop :=
         -1 / (nonvanishingDepth (Module.finrank ℚ K) s m D₀ h : ℝ)
 
 def TorusLaurentNegativityGapReduction : Prop :=
-  PerturbedTorusMinimumConditions → CriticalValueEigenmatrixSpec → UnboundedRootLeadingCoeffZeroSpec → CharPolyHeightAndDegreeSpec → NonzeroPolynomialRootLowerBound →
+  PerturbedTorusMinimumConditions → CriticalValueEigenmatrixSpec → UnboundedRootLeadingCoeffZeroSpec →
+      CharPolyHeightAndDegreeSpec → NonzeroPolynomialRootLowerBound →
     BasicScalarHeightBounds → TorusLaurentNegativityGapSpec
 
 def DominantSumNegativityWindowSpec : Prop :=
@@ -121,7 +123,8 @@ def DominantSumNegativityWindowSpec : Prop :=
       (modulusLayerSum (fun s => σ (e s)) (fun s => σ (α s)) R m).re < 0
 
 def DominantSumNegativityWindowReduction : Prop :=
-  TorsionOrderBoundSpec → MultiplicativeRelationBasisSpec → BoundedTorusParametrization → QuantitativeTorusApproximation → TorusLaurentNegativityGapSpec →
+  TorsionOrderBoundSpec → MultiplicativeRelationBasisSpec → BoundedTorusParametrization → QuantitativeTorusApproximation →
+      TorusLaurentNegativityGapSpec →
     BasicScalarHeightBounds → DominantSumNegativityWindowSpec
 
 def ThresholdAndFiniteComputableSpec : Prop :=

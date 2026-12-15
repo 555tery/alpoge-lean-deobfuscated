@@ -164,8 +164,8 @@ lemma sum_log_norm_le_smallOrderCount_add_height (s : Fin 4 → F) (hs : ∀ i, 
       exact ⟨fun h => ⟨hPIn w h, h⟩, fun h => h.2⟩
   have e2 : smallOrderCount s = ∑ w ∈ S.filter (fun w => hasShallowRatioAt s w.maximalIdeal),
       Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) := by
-    change count2 (hasShallowRatioAt s) = _
-    unfold count2
+    change primeLogNormSum (hasShallowRatioAt s) = _
+    unfold primeLogNormSum
     rw [← finsum_comp_equiv FinitePlace.equivHeightOneSpectrum]
     simp only [FinitePlace.equivHeightOneSpectrum_apply]
     exact finsum_cond_eq_sum_of_cond_iff _ fun {w} _ => by

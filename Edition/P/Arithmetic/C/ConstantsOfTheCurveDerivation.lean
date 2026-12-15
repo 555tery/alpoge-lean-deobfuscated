@@ -9,7 +9,7 @@ noncomputable section
 namespace ArithmeticCore.D
 open Polynomial
 
-section DerivationExtension2
+section FieldLemmas
 variable {K : Type} [Field K]
 
 theorem coeff_inner_derivative2 (u : K[X][X]) (n : ℕ) : (hTDep u).coeff n = derivative (u.coeff n) := by
@@ -79,7 +79,7 @@ theorem derivation_dvd_step {x : K[X][X]}
   | zero => simp [curve_derivation_one]
   | succ k ih => rw [pow_succ]; exact derivation_dvd_mul ih hx
 
-end DerivationExtension2
+end FieldLemmas
 
 section Homogenize
 variable {K : Type} [Field K]
@@ -93,12 +93,12 @@ theorem dvd_homogenized_coeff_derivative2 {G u : K[X][X]} (hP : Prime G) (hg : �
     G ∣ homogenizedEval3 N u (derivative G) (hTDep Q) := by
   have hu : G ∣ derivative G * wronskianBracket G u - ((1 : ℕ) : K[X][X]) * u * wronskianBracket G (derivative G) := by
     simpa using hD
-  have hMain : G ∣ derivative G * wronskianBracket G (derivative G) -
+  have hDividesWronskian : G ∣ derivative G * wronskianBracket G (derivative G) -
       ((1 : ℕ) : K[X][X]) * derivative G * wronskianBracket G (derivative G) := by simp
   have hy : ∀ i ∈ Finset.range (N + 1), G ∣ derivative G * wronskianBracket G (u ^ i * derivative G ^ (N - i)) -
       (N : K[X][X]) * (u ^ i * derivative G ^ (N - i)) * wronskianBracket G (derivative G) := by
     intro i hi
-    have h := derivation_dvd_mul (derivation_dvd_step hu i) (derivation_dvd_step hMain (N - i))
+    have h := derivation_dvd_mul (derivation_dvd_step hu i) (derivation_dvd_step hDividesWronskian (N - i))
     rwa [Nat.add_sub_cancel' (Nat.lt_succ_iff.mp (Finset.mem_range.mp hi))] at h
   have hδ : G ∣ wronskianBracket G (homogenizedEval3 N u (derivative G) Q) := by
     obtain ⟨k, hk⟩ := hQ
@@ -171,10 +171,10 @@ theorem specialization_of_monic_relation {K : Type} [Field K] [IsAlgClosed K] [C
     obtain ⟨Q, hQ, hd, hWitness⟩ := Nat.find_spec hS
     exact ⟨_, Q, hQ, hd, hWitness, rfl⟩
   obtain ⟨Q, hQ, hd, hWitness, hk⟩ := Nat.find_spec hT
-  have hMinimal4 : ∀ Q' : K[X][X], Q' ≠ 0 → Q'.natDegree = Nat.find hS → Q'.eval₂ (φ.comp C) e = 0 →
+  have hMinDegreeSpec : ∀ Q' : K[X][X], Q' ≠ 0 → Q'.natDegree = Nat.find hS → Q'.eval₂ (φ.comp C) e = 0 →
       Nat.find hT ≤ Q'.leadingCoeff.natDegree :=
     fun Q' h1 h2 h3 => Nat.find_min' hT ⟨Q', h1, h2, h3, rfl⟩
-  have hCardLe : hTDep Q = 0 := by
+  have hLeadZero : hTDep Q = 0 := by
     by_contra h
     have hv' := eval_coeff_derivative_eq_zero2 φ hφ hP hg hD Q hWitness
     have hd' : (hTDep Q).natDegree = Nat.find hS :=
@@ -185,11 +185,11 @@ theorem specialization_of_monic_relation {K : Type} [Field K] [IsAlgClosed K] [C
     have h0 : Q.leadingCoeff.natDegree ≠ 0 := fun h0 =>
       hNonzero (by rw [eq_C_of_natDegree_eq_zero h0, derivative_C])
     have h3 := natDegree_derivative_lt h0
-    have h4 := hMinimal4 _ h hd' hv'
+    have h4 := hMinDegreeSpec _ h hd' hv'
     rw [hlc] at h4
     omega
   have hconst : ∀ i, Q.coeff i = C ((Q.coeff i).coeff 0) := fun i => by
-    have h : derivative (Q.coeff i) = 0 := by rw [← coeff_inner_derivative2, hCardLe, coeff_zero]
+    have h : derivative (Q.coeff i) = 0 := by rw [← coeff_inner_derivative2, hLeadZero, coeff_zero]
     exact eq_C_of_natDegree_eq_zero (derivative_eq_zero.mp h)
   obtain ⟨P0, hQP⟩ : ∃ P0 : K[X], Q = P0.map C :=
     ⟨Q.map constantCoeff, Polynomial.ext fun i => by
@@ -199,35 +199,35 @@ theorem specialization_of_monic_relation {K : Type} [Field K] [IsAlgClosed K] [C
     exact hQ (by rw [hQP, Polynomial.map_zero])
   have hIndexWeightEq : P0.natDegree = Nat.find hS := by
     rw [← hd, hQP, natDegree_map_eq_of_injective C_injective]
-  have hNz2 : P0.eval₂ ((φ.comp C).comp C) e = 0 := by
+  have hEvalZero : P0.eval₂ ((φ.comp C).comp C) e = 0 := by
     rw [← eval₂_map, ← hQP]
     exact hWitness
   have hpos : 0 < Nat.find hS := by
     by_contra h0
-    have hZeroAux : Q.natDegree = 0 := by omega
+    have hDegreeZero : Q.natDegree = 0 := by omega
     have hc := hWitness
-    rw [eq_C_of_natDegree_eq_zero hZeroAux, eval₂_C] at hc
-    exact hQ (by rw [eq_C_of_natDegree_eq_zero hZeroAux, hC _ ((hφ _).mp hc), map_zero])
+    rw [eq_C_of_natDegree_eq_zero hDegreeZero, eval₂_C] at hc
+    exact hQ (by rw [eq_C_of_natDegree_eq_zero hDegreeZero, hC _ ((hφ _).mp hc), map_zero])
   obtain ⟨r, hr⟩ := IsAlgClosed.exists_root P0 (natDegree_pos_iff_degree_pos.mp (by omega)).ne'
   have hfac : (X - C r) * (P0 /ₘ (X - C r)) = P0 := mul_divByMonic_eq_iff_isRoot.mpr hr
-  set hMulBound6 := P0 /ₘ (X - C r)
-  rw [← hfac, eval₂_mul, eval₂_sub, eval₂_X, eval₂_C] at hNz2
-  rcases mul_eq_zero.mp hNz2 with h | h
+  set quotientPoly := P0 /ₘ (X - C r)
+  rw [← hfac, eval₂_mul, eval₂_sub, eval₂_X, eval₂_C] at hEvalZero
+  rcases mul_eq_zero.mp hEvalZero with h | h
   · refine ⟨r, (hφ _).mp ?_⟩
-    have heBound2 : e = φ (C (C r)) := sub_eq_zero.mp h
-    rw [he, div_eq_iff hg0] at heBound2
+    have hEEqImage : e = φ (C (C r)) := sub_eq_zero.mp h
+    rw [he, div_eq_iff hg0] at hEEqImage
     rw [map_sub, map_mul, sub_eq_zero]
-    exact heBound2
+    exact hEEqImage
   · exfalso
-    have hP1 : hMulBound6 ≠ 0 := fun h1 => hP0 (by rw [← hfac, h1, mul_zero])
-    have hQLower : hMulBound6.map C ≠ 0 := fun h1 =>
+    have hP1 : quotientPoly ≠ 0 := fun h1 => hP0 (by rw [← hfac, h1, mul_zero])
+    have hMapNeZero : quotientPoly.map C ≠ 0 := fun h1 =>
       hP1 (Polynomial.map_injective _ C_injective (by rw [h1, Polynomial.map_zero]))
-    have hv1 : (hMulBound6.map C).eval₂ (φ.comp C) e = 0 := by
+    have hv1 : (quotientPoly.map C).eval₂ (φ.comp C) e = 0 := by
       rw [eval₂_map]
       exact h
-    have h5 := hMinDeg _ hQLower hv1
+    have h5 := hMinDeg _ hMapNeZero hv1
     rw [natDegree_map_eq_of_injective C_injective] at h5
-    have h6 : P0.natDegree = hMulBound6.natDegree + 1 := by
+    have hDegreeSucc : P0.natDegree = quotientPoly.natDegree + 1 := by
       rw [← hfac, natDegree_mul (X_sub_C_ne_zero r) hP1, natDegree_X_sub_C]
       omega
     omega
@@ -250,13 +250,13 @@ theorem monic_relation_at_root {K : Type} [Field K] {G : K[X][X]} (hMonic15 : G.
     simpa [finsetSum_coeff, coeff_monomial, Fin.val_inj] using h1
   · rw [eval₂_finsetSum]
     simp only [eval₂_monomial, RingHom.comp_apply]
-    have hPointwise : ∀ i : Fin (pb.dim + 1), α (c i • v i) =
+    have hBasisImage : ∀ i : Fin (pb.dim + 1), α (c i • v i) =
         α (AdjoinRoot.mk G (C (c i))) * (α (AdjoinRoot.mk G a) ^ (i : ℕ) *
           α (AdjoinRoot.mk G b) ^ (pb.dim - i)) := fun i => by
       simp only [v, Algebra.smul_def, AdjoinRoot.algebraMap_eq, map_mul, map_pow, AdjoinRoot.mk_C]
     have hsum := congrArg α hc
     rw [map_sum, map_zero] at hsum
-    simp only [hPointwise] at hsum
+    simp only [hBasisImage] at hsum
     refine (mul_eq_zero.mp ?_).resolve_right (pow_ne_zero pb.dim hb)
     rw [Finset.sum_mul, ← hsum]
     refine Finset.sum_congr rfl fun i _ => ?_

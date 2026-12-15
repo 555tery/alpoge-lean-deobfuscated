@@ -83,7 +83,8 @@ theorem FullGeodesicSlope.four_point_inequality (h : FullGeodesicSlope G) (a p b
   · exact le_max_of_le_right (by linarith)
   · exact le_max_of_le_left (by linarith)
 
-theorem realizable_by_flat_of_not_full_slope (h : ¬FullGeodesicSlope G) {O : GrowthClass} (hG : G.AsympMonotone O) : RealizableByFlat O := by
+theorem realizable_by_flat_of_not_full_slope (h : ¬FullGeodesicSlope G) {O : GrowthClass} (hG : G.AsympMonotone O) :
+    RealizableByFlat O := by
   simp only [FullGeodesicSlope, not_forall, not_le] at h
   obtain ⟨a, b, q, r, k, hr, hab, hq, hd, hk⟩ := h
   obtain ⟨θ, hθ, rfl⟩ := exists_cos_eq_of_abs_lt_one hk

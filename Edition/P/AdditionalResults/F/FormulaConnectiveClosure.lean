@@ -8,8 +8,8 @@ import P.AdditionalResults.C.ComplexDefinabilityClosureAxioms
 import P.AdditionalResults.P.PrimitiveRecursiveCodingHelpers
 
 set_option autoImplicit false
-namespace FieldClosureComparison.NumericalLemmas
-open FieldClosureComparison.complementDigitSum FieldClosureComparison.complementDigitSum.NatCoded
+namespace Complexes.NumericalLemmas
+open Complexes.FirstOrder3 Complexes.FirstOrder3.NatCoded
 
 theorem interleave_two_mul_add_one (t u : ℕ → ℂ) (n : ℕ) : interleave t u (2 * n + 1) = u n := by
   have a : ¬ (2 * n + 1) % 2 = 0 := by omega
@@ -61,6 +61,6 @@ theorem subst (P : ∀ a, (ι a → ℂ) → Prop) (h : IsFormula (Γ.flattenMat
     ⟨fun p y r => r.2 ((funext r.1 : y = x a).symm ▸ p), fun p => not_not.1 fun r => p _ ⟨fun _ => rfl, r⟩⟩
 omit T
 
-theorem formula_closure_rules : FieldClosureComparison.complementDigitSum.FormulaClosure2 := ⟨fun _ _ _ h => ⟨isFormula_not3 h, isFormula_and3 h⟩, fun Γ _ ⟨q, hq, e⟩ => ⟨_, Γ.L.nat q hq, e⟩,
+theorem formula_closure_rules : Complexes.FirstOrder3.FormulaClosure2 := ⟨fun _ _ _ h => ⟨isFormula_not3 h, isFormula_and3 h⟩, fun Γ _ ⟨q, hq, e⟩ => ⟨_, Γ.L.nat q hq, e⟩,
   fun _ _ _ _ T => ⟨isFormula_forall_index5 T, fun P h => ⟨isFormula_forall_vector4 T P h, subst T P h⟩⟩⟩
-end FieldClosureComparison.NumericalLemmas
+end Complexes.NumericalLemmas

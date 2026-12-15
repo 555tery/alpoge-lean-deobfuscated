@@ -116,13 +116,13 @@ theorem BoundedKernelInclusion.arithmetic_data_valid_of_stage (h : BoundedKernel
     rw [hExpandEq, hqBound3]
     simpa [RationalEquationData.filtrationRingMap, Polynomial.map_sum, RectangleRepresentation.homogenizedDerivative_map] using h2
   ·
-    have h1 := H.resultantDet
+    have h1 := H.chartCoeff2
     rw [RationalEquationData.normalized_constant_coeff_map] at h1
     rw [RationalEquationData.normalized_constant_coeff_map]
     exact (h.dropUnit hG (i := i + 4) (by omega)).monicOfDegree_map hG (i := i + 2) hnorm h1
   ·
-    have h1 := H.hBezout4
-    have hmn := H.resultantDet
+    have h1 := H.hCoeffDvd2
+    have hmn := H.chartCoeff2
     rw [RationalEquationData.normalized_constant_coeff_map] at h1 hmn
     have hn : s.σ.chartDegree2 * s.σ.chartDegree2 * e ≤ G^[i + 5] b :=
       hG.val_prod_le_add (hG.val_prod_le_add hpd hpd) (hG.up he (by omega))

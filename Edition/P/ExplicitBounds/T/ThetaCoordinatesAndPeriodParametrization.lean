@@ -10,7 +10,7 @@ import P.ExplicitBounds.T.ThetaTranslateNormComparison
 import P.ExplicitBounds.T.ThetaProductReflectionIdentities
 
 section
-open ArithBounds.AbelianVariety2 ArithBounds.importedTwoVarietyStatement ArithBounds.ThetaAlgebraization ArithBounds.CoordinateBoundParameters
+open ArithBounds.AbelianVariety2 ArithBounds.Embedding6 ArithBounds.ThetaAlgebraization ArithBounds.CoordinateBoundParameters
 namespace ArithBounds.ThetaUniformization
 
 open CategoryTheory AlgebraicGeometry Matrix Filter Topology
@@ -27,20 +27,20 @@ theorem addition_law_of_theta_identities {k : Type} [Field k] {r : ℕ} {e : ℚ
     k} (h : RationalThetaLaws r e θ)
     (hr : 2 ≤ r) (h₀ : (r : k) ≠ 0) (hs : hasNonvanishingTorsionShift r θ) :
       HasAdditionLaw r (rationalThetaCoordinates (r ^ 2) e θ) := by
-  have hrZeroCond : r ≠ 0 := by omega
-  have m0 : r ^ 2 ≠ 0 := pow_ne_zero 2 hrZeroCond
+  have hRNeZero : r ≠ 0 := by omega
+  have m0 : r ^ 2 ≠ 0 := pow_ne_zero 2 hRNeZero
   have hValEqOne : ∀ a (b : BoundedCoordinatePair (Fin g) (r ^ 2)), rationalThetaCoordinates (r ^ 2) e θ a b = shiftedTheta e θ
     (r ^ 2 • a) (boundedToRationalPair b) :=
     fun _ _ => rfl
   have : NeZero (r ^ 2) := ⟨m0⟩
-  have coordWeight : ∀ x : Fin (r ^ 2), ((r ^ 2 : ℕ) : ℤ) ∣ ((-x : Fin _) : ℕ) + (x : ℕ) := fun x => by
+  have hDvdNeg : ∀ x : Fin (r ^ 2), ((r ^ 2 : ℕ) : ℤ) ∣ ((-x : Fin _) : ℕ) + (x : ℕ) := fun x => by
     rw [Fin.val_neg]
     split_ifs with q
     · simp [q]
     · rw [Nat.cast_sub x.2.le, sub_add_cancel]
   have hFailure : ∀ b : BoundedCoordinatePair (Fin g) (r ^ 2),
     -boundedToRationalPair (-b) - boundedToRationalPair b ∈ integerLattice2 (Fin g) := fun b => by
-    choose f hf using coordWeight
+    choose f hf using hDvdNeg
     have m1 : ((r ^ 2 : ℕ) : ℚ) ≠ 0 := Nat.cast_ne_zero.2 m0
     have k : ∀ x : Fin (r ^ 2), -(((-x : Fin _) : ℕ) / ((r ^ 2 : ℕ) : ℚ)) - (x : ℕ) / (r ^ 2 : ℕ) =
         ((-f x : ℤ) : ℚ) := fun x => by
@@ -62,14 +62,14 @@ theorem addition_law_of_theta_identities {k : Type} [Field k] {r : ℕ} {e : ℚ
   have project2 : ∀ B : RationalCoordinatePair (Fin g), (r - 2) • B = r • B - 2 • B := fun B => by
     rw [eq_sub_iff_add_eq, ← add_smul, Nat.sub_add_cancel hr]
   refine ⟨fun a q => ?_, fun i j l => ?_⟩
-  · obtain ⟨b, b1, b2⟩ := hs (r ^ 2 • a)
-    obtain ⟨z, hz⟩ := mem_lattice_iff_integer_image.1 (sq_smul_mem_lattice b1)
+  · obtain ⟨b, hBase75, hNormSub3⟩ := hs (r ^ 2 • a)
+    obtain ⟨z, hz⟩ := mem_lattice_iff_integer_image.1 (sq_smul_mem_lattice hBase75)
     obtain ⟨i, h1, -⟩ := exists_lattice_rep_with_remainders m0 hz
     obtain ⟨v, -, hWitness⟩ := shifted_theta_proportional_mod_lattice h h1
     have := hWitness (r ^ 2 • a)
     rw [← hValEqOne, q, Pi.zero_apply, mul_zero] at this
-    exact mul_ne_zero (character_ne_zero h _) b2 this
-  · obtain ⟨b, b1, b2⟩ :=
+    exact mul_ne_zero (character_ne_zero h _) hNormSub3 this
+  · obtain ⟨b, hBase75, hNormSub3⟩ :=
       hs (boundedToRationalPair i - boundedToRationalPair j + ∑ s, boundedToRationalPair (l s))
     let o : Fin r := ⟨0, by omega⟩
     let γ : Fin r → RationalCoordinatePair (Fin g) :=
@@ -77,9 +77,9 @@ theorem addition_law_of_theta_identities {k : Type} [Field k] {r : ℕ} {e : ℚ
       boundedToRationalPair (l s) + b)
     have g1 : ∏ s, θ (γ s) ≠ 0 := Finset.prod_ne_zero_iff.2 fun s _ => by
       rcases eq_or_ne s o with rfl | q
-      · simpa [γ] using b2
+      · simpa [γ] using hNormSub3
       · simpa [γ, q] using c2
-    obtain ⟨κ, ι, H⟩ := exists_shifted_theta_prod_expansion h hrZeroCond h₀ cd
+    obtain ⟨κ, ι, H⟩ := exists_shifted_theta_prod_expansion h hRNeZero h₀ cd
       (Sum.elim (fun _ => boundedToRationalPair j) (Sum.elim (fun _ =>
         -boundedToRationalPair i) (Sum.elim γ fun s => -boundedToRationalPair (l s))))
       (by
@@ -94,14 +94,14 @@ theorem addition_law_of_theta_identities {k : Type} [Field k] {r : ℕ} {e : ℚ
             exact add_mem (add_mem (sub_mem (nsmul_bounded_pair_mem_lattice m0 i)
               (nsmul_bounded_pair_mem_lattice m0 j))
               (sum_mem fun s _ => nsmul_bounded_pair_mem_lattice m0 _))
-                (sq_smul_mem_lattice b1)
+                (sq_smul_mem_lattice hBase75)
           · change r ^ 2 • γ s ∈ _
             rw [show γ s = c from Function.update_of_ne q ..]
             exact sq_smul_mem_lattice c1
         · exact smul_neg (r ^ 2) (boundedToRationalPair (l s)) ▸ neg_mem
             (nsmul_bounded_pair_mem_lattice m0 _))
       (by
-        convert add_mem b1 (nsmul_mem c1 (Finset.univ \ {o}).card) using 1
+        convert add_mem hBase75 (nsmul_mem c1 (Finset.univ \ {o}).card) using 1
         simp only [Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr, γ,
           Finset.sum_update_of_mem (Finset.mem_univ o), Finset.sum_const, Finset.sum_neg_distrib,
           Finset.card_univ, Fintype.card_unit]
@@ -224,7 +224,7 @@ private theorem eq_mod_lattice_of_theta_smul (h : IsPeriodMatrix Ω)
     congr 1
     push_cast
     ring
-  have hTwoAux : ∀ x : (Fin g → ℤ) × (Fin g → ℤ), ∃ z : ℤ, x.1 ⬝ᵥ l.2 - x.2 ⬝ᵥ l.1 = 2 * z := fun x => by
+  have hEven : ∀ x : (Fin g → ℤ) × (Fin g → ℤ), ∃ z : ℤ, x.1 ⬝ᵥ l.2 - x.2 ⬝ᵥ l.1 = 2 * z := fun x => by
     have e0 := k₄ 0
     have e1 := k₄ x
     simp only [lattice_cast_zero, show ∀ y : RealCoordinatePair (Fin g), symplecticPairing3 0 y = 0 by
@@ -237,8 +237,8 @@ private theorem eq_mod_lattice_of_theta_smul (h : IsPeriodMatrix Ω)
       (integerToRealPair l) / 2) (by rw [mul_div_cancel₀ _ two_ne_zero, e1])
     rw [symplectic_lattice_pair, div_eq_iff two_ne_zero, mul_comm] at hz
     exact ⟨z, by exact_mod_cast hz⟩
-  choose p hp using fun i => hTwoAux (0, -Pi.single i 1)
-  choose q hq using fun i => hTwoAux (Pi.single i 1, 0)
+  choose p hp using fun i => hEven (0, -Pi.single i 1)
+  choose q hq using fun i => hEven (Pi.single i 1, 0)
   refine ⟨(p, q), congrArg _ ?_⟩
   simp only [zero_dotProduct, neg_dotProduct, single_dotProduct, one_mul, zero_sub, neg_neg,
     sub_zero] at hp hq
@@ -338,7 +338,7 @@ end ArithBounds.ThetaUniformization
 end
 
 section
-open ArithBounds.AbelianVariety2 ArithBounds.importedTwoVarietyStatement ArithBounds.CoordinateBoundParameters
+open ArithBounds.AbelianVariety2 ArithBounds.Embedding6 ArithBounds.CoordinateBoundParameters
 namespace ArithBounds.ThetaUniformization
 
 open CategoryTheory AlgebraicGeometry Matrix Filter Topology

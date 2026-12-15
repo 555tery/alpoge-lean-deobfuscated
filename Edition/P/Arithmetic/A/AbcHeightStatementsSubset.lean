@@ -18,7 +18,8 @@ def logRadical {F : Type} [Field F] [NumberField F] (I : Ideal (𝓞 F)) : ℝ :
   ∑ P ∈ (UniqueFactorizationMonoid.normalizedFactors I).toFinset, Real.log (Ideal.absNorm P : ℝ)
 
 def LogHouseNormProperties : Prop := ∀ (F : Type) [Field F] [NumberField F] (x y : 𝓞 F),
-  logHouse (x * y) ≤ logHouse x + logHouse y ∧ logHouse (x + y) ≤ max (logHouse x) (logHouse y) + 1 ∧ logHouse (-x) = logHouse x ∧ 0 ≤ logHouse x ∧
+  logHouse (x * y) ≤ logHouse x + logHouse y ∧ logHouse (x + y) ≤ max (logHouse x) (logHouse y) + 1 ∧
+      logHouse (-x) = logHouse x ∧ 0 ≤ logHouse x ∧
   (y ≠ 0 → logHouse x ≤ logHouse (x * y) + ((finrank ℚ F : ℝ) - 1) * logHouse y) ∧
   (x ≠ 0 → 0 ≤ logNorm2 x ∧ logNorm2 x ≤ finrank ℚ F * logHouse x) ∧
       (x ≠ 0 → y ≠ 0 → logNorm2 (x * y) = logNorm2 x + logNorm2 y) ∧
@@ -36,6 +37,7 @@ def IdealPowerFactorizationBound : Prop := ∀ (F : Type) [Field F] [NumberField
 
 def DegreeEstimates : Prop := ∀ (F : Type) [Field F] [NumberField F] (y : F),
   StatementData.ht (y + 1) ≤ StatementData.ht y + Real.log 2 ∧ StatementData.ht (2 * y) ≤ StatementData.ht y + Real.log 2 ∧
-  StatementData.ht y⁻¹ = StatementData.ht y ∧ StatementData.ht (y ^ 2) = 2 * StatementData.ht y ∧ StatementData.ht (-y) = StatementData.ht y
+  StatementData.ht y⁻¹ = StatementData.ht y ∧ StatementData.ht (y ^ 2) = 2 * StatementData.ht y ∧
+      StatementData.ht (-y) = StatementData.ht y
 
 end ArithmeticCore.F

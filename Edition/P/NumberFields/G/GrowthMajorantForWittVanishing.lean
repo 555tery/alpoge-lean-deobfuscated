@@ -6,7 +6,7 @@ preserve the nonzero Witt vanishing estimate.
 import P.NumberFields.E.ExplicitHeightReductionStatements
 
 noncomputable section
-namespace ArithmeticCore.NumberFields.PeriodBounds.ExplicitInequalities2
+namespace ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2
 open ArithmeticCore.V ArithmeticCore.NumberFields NumberField
 
 namespace PrimeSelectionGrowthOfVanishing
@@ -34,8 +34,8 @@ open PrimeSelectionGrowthOfVanishing in
 theorem baseBound_properties : PrimeSelectionGrowthOfVanishing := by
   intro hL B hB
   refine ⟨is_growth_function_imported_base_bound2 B, ?_⟩
-  intro F _ _ ι κ _ _ n s k J h1 h2 h3 h4 h5 hIndexJ
+  intro F _ _ ι κ _ _ n s k J h1 h2 h3 h4 h5 hHyp
   have hk := le_imported_base_bound B k
-  exact nonzero_witt_vanishing_mono (hB F ι κ n s k J h1 h2 h3 h4 h5 (((hL F).2.1 _ _ hk).trans hIndexJ)) hk
+  exact nonzero_witt_vanishing_mono (hB F ι κ n s k J h1 h2 h3 h4 h5 (((hL F).2.1 _ _ hk).trans hHyp)) hk
 
-end ArithmeticCore.NumberFields.PeriodBounds.ExplicitInequalities2
+end ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2

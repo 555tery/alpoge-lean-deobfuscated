@@ -38,7 +38,8 @@ theorem tail_coord_ne_base_coord (hn : 1 ≤ n) (s : Fin n ⊕ Fin (n - 1)) : ta
   · have h' : j.1 + 1 = 0 := congrArg (fun v : CoordIndex (binaryDepth n) => v.1.2) h
     omega
 
-theorem exists_tail_coord_of_ne_base (hn : 1 ≤ n) (v : CoordIndex (binaryDepth n)) (hWitness : v ≠ baseCoord4 hn) : ∃ s, tailCoord s = v := by
+theorem exists_tail_coord_of_ne_base (hn : 1 ≤ n) (v : CoordIndex (binaryDepth n)) (hWitness : v ≠ baseCoord4 hn) : ∃ s,
+    tailCoord s = v := by
   obtain ⟨⟨l, j⟩, hj⟩ := v
   have hj' : j < n := hj
   fin_cases l
@@ -174,7 +175,8 @@ theorem restricted_indices_tilted_upper_bound (hn : 1 ≤ n) {lam : ℝ} (hLamLo
     have := mul_nonneg hLamLowerBound (Nat.cast_nonneg (α := ℝ) ν)
     have := Nat.cast_nonneg (α := ℝ) e
     linarith
-  have h1 : (restrictedWeightIndices p n e ν).ncard ≤ {b : (Fin n ⊕ Fin (n - 1)) →₀ ℕ | Finsupp.weight (tiltedTailWeight p n lam) b ≤ (e : ℝ) + lam * ν}.ncard := by
+  have h1 : (restrictedWeightIndices p n e ν).ncard ≤ {b : (Fin n ⊕ Fin (n - 1)) →₀ ℕ | Finsupp.weight
+      (tiltedTailWeight p n lam) b ≤ (e : ℝ) + lam * ν}.ncard := by
     refine Set.ncard_le_ncard_of_injOn tailIndex2 ?_ ?_ (finite_weight_le_of_pos hw _)
     · rintro a ⟨hA7, haAux6⟩
       show _ ≤ _

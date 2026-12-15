@@ -9,8 +9,8 @@ public import P.Arithmetic.A.AuxiliaryArithmeticPrerequisites
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.ExtendedVars.PeriodBounds.AuxiliaryParameterEstimates
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField Module StatementData ArithmeticCore.UniformSelection.WittPolynomialInputs ArithmeticCore.V.QuotientClosure
+namespace ArithmeticCore.ExtendedVars.Constants2.AuxiliaryParameterEstimates
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField Module StatementData ArithmeticCore.UniformSelection.SplitGadget ArithmeticCore.V.QuotientClosure
 open ArithmeticCore.HeightElimination (logHouse onePlusLogAbsDiscriminant)
 
 private lemma sum_mult_eq_finrank (F : Type) [Field F] [NumberField F] :
@@ -67,4 +67,4 @@ theorem norm_balancing_multiplier_reduction_holds : NormBalancingMultiplierReduc
   · nlinarith
   · nlinarith
 
-end ArithmeticCore.ExtendedVars.PeriodBounds.AuxiliaryParameterEstimates
+end ArithmeticCore.ExtendedVars.Constants2.AuxiliaryParameterEstimates

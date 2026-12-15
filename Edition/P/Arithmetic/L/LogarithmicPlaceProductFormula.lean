@@ -13,7 +13,8 @@ namespace ArithmeticCore.Complete2.ProductFormulaProperties
 open NumberField Module ArithmeticCore.Complete2
 
 variable {F : Type} [Field F] [NumberField F]
-theorem finsum_places_eq_sum_add_finsum {M : Type} [AddCommMonoid M] (f : IndexSet F → M) (hf : (fun v : FinitePlace F => f (.inr v)).support.Finite) :
+theorem finsum_places_eq_sum_add_finsum {M : Type} [AddCommMonoid M] (f : IndexSet F → M) (hf : (fun v : FinitePlace F =>
+    f (.inr v)).support.Finite) :
     ∑ᶠ w, f w = ∑ v : InfinitePlace F, f (.inl v) + ∑ᶠ v : FinitePlace F, f (.inr v) := by
   classical
   have hsub : Function.support f ⊆ ((Finset.univ : Finset (InfinitePlace F)).disjSum hf.toFinset : Set (IndexSet F)) := by

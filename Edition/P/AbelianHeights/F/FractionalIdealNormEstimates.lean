@@ -20,11 +20,11 @@ section Ideals
 
 variable {L' : Type} [Field L'] [NumberField L']
 
-theorem absNorm_antitone {I T : FractionalIdeal (𝓞 L')⁰ L'} (hI : I ≠ 0) (hIdealLe3 : I ≤ T) :
+theorem absNorm_antitone {I T : FractionalIdeal (𝓞 L')⁰ L'} (hI : I ≠ 0) (hILeT2 : I ≤ T) :
     FractionalIdeal.absNorm T ≤ FractionalIdeal.absNorm I := by
   have hT : T ≠ 0 := by
     rintro rfl
-    exact hI (FractionalIdeal.le_zero_iff.mp hIdealLe3)
+    exact hI (FractionalIdeal.le_zero_iff.mp hILeT2)
   have hle : T⁻¹ * I ≤ 1 :=
     calc T⁻¹ * I ≤ T⁻¹ * T := by gcongr
       _ = 1 := inv_mul_cancel₀ hT
@@ -148,7 +148,7 @@ theorem abs_norm_algebraMap_eq_pow (x : L) :
   simp only [InfinitePlace.comap_apply]
 
 theorem exists_ideal_norm_lower_bound {ι : Type*} [Fintype ι] {y : ι → 𝓞 L} (hy : y ≠ 0) {x : L} (hx : x ≠ 0)
-    (M : Submodule (𝓞 L') L') (hMBound : M ≠ ⊥)
+    (M : Submodule (𝓞 L') L') (hMNeBot2 : M ≠ ⊥)
     (hM : ∀ c ∈ M, ∀ w : HeightOneSpectrum (𝓞 L'), ∃ i,
       w.valuation L' (c * algebraMap L L' x) ≤ w.valuation L' (algebraMap L L' (y i)) ^ 2) :
     ∃ I : FractionalIdeal (𝓞 L')⁰ L', I ≠ 0 ∧ (I : Submodule (𝓞 L') L') = M ∧
@@ -171,7 +171,7 @@ theorem exists_ideal_norm_lower_bound {ι : Type*} [Fintype ι] {y : ι → 𝓞
   set I : FractionalIdeal (𝓞 L')⁰ L' := ⟨M, FractionalIdeal.isFractional_of_le hMLe⟩ with hI3
   have hI0 : I ≠ 0 := by
     intro h
-    apply hMBound
+    apply hMNeBot2
     simpa [hI3] using congrArg FractionalIdeal.coeToSubmodule h
   refine ⟨I, hI0, rfl, ?_⟩
   have hle := absNorm_antitone hI0 (fun c hc => hMLe hc)

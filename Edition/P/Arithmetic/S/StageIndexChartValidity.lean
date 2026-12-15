@@ -37,7 +37,7 @@ theorem BoundedKernelInclusion.valid_map_of_stageIndex (h : BoundedKernelInclusi
     exact hG.val_prod_le_add hp hp
   refine ⟨h.transfer_core hG hs.model ht.core H.core,
     (h.dropUnit hG (i := i + 40) (by omega)).transfer_pair_relation hG hs.model hs.branch ht.core ht.branch H.branch, fun k => ?_,
-    (h.dropUnit hG (by omega)).transfer_mul_eq_one hG ht.U ht.invU H.mulInvU, (h.dropUnit hG (by omega)).transfer_mul_eq_one hG ht.q ht.quotOfSize_inv H.mulInvQ,
+    (h.dropUnit hG (by omega)).transfer_mul_eq_one hG ht.U ht.invU H.mulInvU, (h.dropUnit hG (by omega)).transfer_mul_eq_one hG ht.q ht.scale33 H.mulInvQ,
     fun η => (h.dropUnit hG (i := i + 3) (by omega)).coeffProduct_eq_one_map hG (ht.numerator4 η) (ht.denom η) (H.nonzero η),
     fun η => ?_⟩
   · have hd : k.1 * s.σ.chartDegree2 ^ 2 ≤ G^[i + 6] b :=
@@ -46,17 +46,17 @@ theorem BoundedKernelInclusion.valid_map_of_stageIndex (h : BoundedKernelInclusi
       (fun l => hG.up (ht.core l) (by omega)) hd (fun a q => hG.up (ht.left k a q) (by omega)) (H.independent k)
   · have hm := RectangleRepresentation.equation_monic t.core (s.lineChart η)
     have hP : ν.importedPlaneHeightTheorem.size (t.equation2 (s.lineChart η)) ≤ G^[i + 19] b := hG.up (ht.size_equation_le hG hs _) (by omega)
-    have hE : ν.importedPlaneHeightTheorem.size (t.deflatedFiber η * (derivative (t.equation2 (s.lineChart η)) ^ s.σ.chartDegree2 *
+    have hE : ν.importedPlaneHeightTheorem.size (t.numer3 η * (derivative (t.equation2 (s.lineChart η)) ^ s.σ.chartDegree2 *
         C (derivative (t.linePolynomial2 η))) - C (C (t.lineScale η)) * t.auxiliaryNumerator2 η * C ((t.denom η).comp (t.coordPoly3 η))) ≤
         G^[i + 19] b := by
       have hD := ν.doubleCoverPoly.size_derivative_le_iterate hG (ht.size_equation_le hG hs (s.lineChart η))
       have hL := ν.doubleCoverPoly.polySize_C_le_iterate hG (ν.size_derivative_le_iterate hG (ht.size_restrictToLine_le hG hs η))
       have hK := ν.doubleCoverPoly.polySize_C_le_iterate hG (ν.bounded_comp hG (hG.up (ht.denom η) (by omega)) (ht.size_coordinateSubstitution_le hG hs η))
       have hR := ν.doubleCoverPoly.polySize_C_le_iterate hG (ν.polySize_C_le_iterate hG (ht.size_offset_le hG η))
-      refine ν.importedPlaneHeightTheorem.scheme_sub_le_sum_pair hG (hG.up (ν.importedPlaneHeightTheorem.val_prod_le_add hG (hG.up (ht.deflatedFiber η) (by omega))
+      refine ν.importedPlaneHeightTheorem.scheme_sub_le_sum_pair hG (hG.up (ν.importedPlaneHeightTheorem.val_prod_le_add hG (hG.up (ht.numer3 η) (by omega))
         (ν.importedPlaneHeightTheorem.val_prod_le_add hG (ν.importedPlaneHeightTheorem.twice_pow_le hG hD (hG.up hp (by omega))) (hG.up hL (by omega)))) (by omega))
         (ν.importedPlaneHeightTheorem.val_prod_le_add hG (ν.importedPlaneHeightTheorem.val_prod_le_add hG (hG.up hR (by omega)) (ht.size_auxiliaryNumerator_le hG hs η)) (hG.up hK (by omega)))
-    have hc := H.deflatedFiber η
+    have hc := H.numer3 η
     rw [← ChartBranchData.map_deflated_fiber_relation, ChartBranchData.equation_map] at hc
     have hd := (h.dropUnit hG (i := i + 19 + 10) (by omega)).bivariate_dvd_map_of_monic hG hm hP hE hc
     rwa [ChartBranchData.map_deflated_fiber_relation, ← ChartBranchData.equation_map] at hd

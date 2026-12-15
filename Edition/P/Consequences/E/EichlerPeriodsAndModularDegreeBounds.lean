@@ -52,7 +52,7 @@ def modularDegreeUpperBound : Prop :=
       ∃ c D : ℕ, 1 ≤ c ∧ hasScaledLatticePeriods (Gamma0 M) (W.baseChange ℚ).LFunction c L ∧
         eichlerFiberDegree (Gamma0 M) (W.baseChange ℚ).LFunction c L = D ∧ (D : ℝ) ≤ C * (M : ℝ) ^ (2 + δ)
 
-def modularDegreeBoundOfAbc : Prop := AbcConjecture → modularDegreeUpperBound
+def modularDegreeBoundOfAbc : Prop := ExplicitEstimateStatements → modularDegreeUpperBound
 
 def logarithmicPeriodMultiplierBound : Prop :=
   ∃ C : ℝ, ∀ (W : WeierstrassCurve ℤ) (L : PeriodPair) (M : ℕ) (f : CuspForm (Gamma0 M) 2)

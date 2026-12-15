@@ -27,7 +27,7 @@ theorem auxiliary_counting_reduction : auxiliaryCountingReduction := by
   obtain ⟨η, hEtaAux, hEtaSpec⟩ := hinv p K (card (σ ⊕ ν)) (2 ^ l) (2 ^ δ) (reindexPolynomials e ρ) hf
   obtain ⟨q, hq, hc, ht, hw, hQAux, hk⟩ :=
     hU p K σ ν ρ g δ l y e (hch p K).1 hCount η hEtaAux hν hg hρ hp hy
-  have ht' : ∀ b ∈ q.support, ∀ i, Finsupp.weight (hHeightLe8 p i) b ≤ (l + 10 * g + 10) * p ^ 2 ^ l :=
+  have ht' : ∀ b ∈ q.support, ∀ i, Finsupp.weight (rowPrimePowerWeight p i) b ≤ (l + 10 * g + 10) * p ^ 2 ^ l :=
     fun b hb i => (ht b hb i).trans (Nat.mul_le_mul_right _ (by omega))
   refine ⟨homogenizedWittLift p K e (2 ^ l) (l + 10 * g + 10) q, hPowNeZero p K _ _ e _ _ q ht' hq,
     hSlotAdd p K _ _ e _ _ q hc ht', hEvalZero p K σ ν ρ l y _ _ e η hEtaSpec q ht' hw hk, ?_⟩

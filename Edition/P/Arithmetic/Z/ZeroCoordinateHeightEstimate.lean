@@ -10,7 +10,7 @@ public import Mathlib.RingTheory.Polynomial.RationalRoot
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.UniformSelection.HeightDescent
+namespace ArithmeticCore.UniformSelection.PolyNorms
 open Polynomial NumberField Height Module
 
 theorem norm_root_le_max {K : Type*} [NormedField K] {n : ℕ} (c : Fin n → K) {z : K}
@@ -106,12 +106,12 @@ theorem height_specialization_le (X b d : ℕ) (F : Type) [Field F] [NumberField
   have hm : ∀ i : Fin d, ∃ m : ℤ,
       (S.scale : ℚ) * ∑ l, (S.left (.inr i) l : ℚ) * lmulCharpolyCoeffs d x₀ l = m ∧ |(m : ℝ)| ≤ E * E := by
     intro i
-    obtain ⟨polyRel, ⟨hWeight, hWeightAux⟩, hRoot5⟩ := S.compat2 i
-    rw [← constantCoeff_eq_aeval_fin_zero, ← eval₂_map, ← aeval_def] at hRoot5
+    obtain ⟨polyRel, ⟨hWeight, hWeightAux⟩, hEvalZero41⟩ := S.entries2 i
+    rw [← constantCoeff_eq_aeval_fin_zero, ← eval₂_map, ← aeval_def] at hEvalZero41
     have hpmon : ((S.eqn i).map MvPolynomial.constantCoeff).Monic := polyRel.map _
-    obtain ⟨m, hm⟩ := isInteger_of_is_root_of_monic hpmon hRoot5
+    obtain ⟨m, hm⟩ := isInteger_of_is_root_of_monic hpmon hEvalZero41
     refine ⟨m, by rw [← hm]; simp, ?_⟩
-    have hEval := hRoot5
+    have hEval := hEvalZero41
     rw [← hm, aeval_def, ← eval_map,
       eval_monic_eq_pow_add_sum (hpmon.map (algebraMap ℤ ℚ)) rfl] at hEval
     set n := (((S.eqn i).map MvPolynomial.constantCoeff).map (algebraMap ℤ ℚ)).natDegree with hn
@@ -166,7 +166,7 @@ theorem height_specialization_le (X b d : ℕ) (F : Type) [Field F] [NumberField
     rw [aeval_def, ← eval_map, eval_monic_eq_pow_add_sum (hCharpolyMonic.map (algebraMap ℚ F))
       (by rw [hCharpolyMonic.natDegree_map, LinearMap.charpoly_natDegree, hd])] at h0
     simpa [coeff_map, lmulCharpolyCoeffs] using h0
-  have hg0 : (S.scale : F) ≠ 0 := Int.cast_ne_zero.mpr S.scaleBounds.1
+  have hg0 : (S.scale : F) ≠ 0 := Int.cast_ne_zero.mpr S.leadingBound.1
   set c' : Fin d → ℤ := fun i => S.scale ^ (d - 1 - (i : ℕ)) * c i with hcPrimeEq
   have hcF : ∀ l, (c l : F) = (S.scale : F) * algebraMap ℚ F (lmulCharpolyCoeffs d x₀ l) := by
     intro l
@@ -187,9 +187,9 @@ theorem height_specialization_le (X b d : ℕ) (F : Type) [Field F] [NumberField
     refine ⟨Polynomial.X ^ d + ∑ i : Fin d, C (c' i) * Polynomial.X ^ (i : ℕ), monic_X_pow_add (degree_sum_fin_lt _), ?_⟩
     simp only [eval₂_add, eval₂_X_pow, eval₂_finset_sum, eval₂_mul, eval₂_C]
     simpa using hz
-  set B : ℝ := E * (E ^ b * (E * (E * (E * E)))) with hBDef
+  set B : ℝ := E * (E ^ b * (E * (E * (E * E)))) with hB11
   have hB1 : 1 ≤ B := by
-    rw [hBDef]
+    rw [hB11]
     exact one_le_mul_of_one_le_of_one_le hOneLeE (one_le_mul_of_one_le_of_one_le (one_le_pow₀ hOneLeE)
       (one_le_mul_of_one_le_of_one_le hOneLeE (one_le_mul_of_one_le_of_one_le hOneLeE
         (one_le_mul_of_one_le_of_one_le hOneLeE hOneLeE))))
@@ -199,24 +199,24 @@ theorem height_specialization_le (X b d : ℕ) (F : Type) [Field F] [NumberField
     simp only [hcPrimeEq, Int.cast_mul, Int.cast_pow, abs_mul, abs_pow]
     refine mul_le_mul ?_ (hcb i) (abs_nonneg _) (pow_nonneg hENonneg _)
     calc |(S.scale : ℝ)| ^ (d - 1 - (i : ℕ)) ≤ E ^ (d - 1 - (i : ℕ)) :=
-          pow_le_pow_left₀ (abs_nonneg _) (hXE S.scaleBounds.2) _
+          pow_le_pow_left₀ (abs_nonneg _) (hXE S.leadingBound.2) _
       _ ≤ E ^ b := pow_le_pow_right₀ hOneLeE (by omega)
   have hScaledLeB : ∀ v : InfinitePlace F, v ((S.scale : F) * x₀) ≤ B := by
     intro v
     rw [← v.norm_embedding_eq]
-    have hRoot5 : (v.embedding ((S.scale : F) * x₀)) ^ d +
+    have hEvalZero41 : (v.embedding ((S.scale : F) * x₀)) ^ d +
         ∑ i : Fin d, ((c' i : ℤ) : ℂ) * (v.embedding ((S.scale : F) * x₀)) ^ (i : ℕ) = 0 := by
       have h := congrArg v.embedding hz
       simpa using h
-    refine (norm_root_le_max _ hRoot5).trans (max_le hB1 ?_)
+    refine (norm_root_le_max _ hEvalZero41).trans (max_le hB1 ?_)
     calc ∑ i : Fin d, ‖((c' i : ℤ) : ℂ)‖ ≤ ∑ _i : Fin d, E ^ b * (E * (E * (E * E))) :=
           Finset.sum_le_sum fun i _ => hCoeffBound i
       _ = d * (E ^ b * (E * (E * (E * E)))) := by simp
-      _ ≤ B := by rw [hBDef]; exact mul_le_mul_of_nonneg_right hDLeE (by positivity)
+      _ ≤ B := by rw [hB11]; exact mul_le_mul_of_nonneg_right hDLeE (by positivity)
   have hScaleLeE : ∀ v : InfinitePlace F, v (S.scale : F) ≤ E := by
     intro v
     rw [← v.norm_embedding_eq, map_intCast, Complex.norm_intCast]
-    exact hXE S.scaleBounds.2
+    exact hXE S.leadingBound.2
   have hgint : IsIntegral ℤ (S.scale : F) := by
     simpa using (isIntegral_algebraMap : IsIntegral ℤ (algebraMap ℤ F S.scale))
   have hZHeight := log_house_le_of_place_le hzint hB1 hScaledLeB
@@ -233,7 +233,7 @@ theorem height_specialization_le (X b d : ℕ) (F : Type) [Field F] [NumberField
   have hLogXPos : 0 < Real.log X := Real.log_pos (by exact_mod_cast (show 1 < X by omega))
   have hLogE : Real.log E = b * Real.log X := by rw [hEDef6, Real.log_pow]
   have hLogB : Real.log B = (b + 5) * Real.log E := by
-    have hBPow : B = E ^ (b + 5) := by rw [hBDef]; ring
+    have hBPow : B = E ^ (b + 5) := by rw [hB11]; ring
     rw [hBPow, Real.log_pow]; push_cast; ring
   have hHeightLe : StatementData.ht x₀ ≤ Real.log B + Real.log E := by
     unfold StatementData.ht
@@ -251,4 +251,4 @@ theorem height_threshold_spec : HoldsEventually HeightGrowthStatement := by
   have hLogXNonneg : 0 ≤ Real.log X := Real.log_nonneg (by exact_mod_cast (show 1 ≤ X by omega))
   exact mul_le_mul_of_nonneg_right (by exact_mod_cast hG b) hLogXNonneg
 
-end ArithmeticCore.UniformSelection.HeightDescent
+end ArithmeticCore.UniformSelection.PolyNorms

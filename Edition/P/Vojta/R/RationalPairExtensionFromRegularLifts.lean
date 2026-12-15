@@ -18,11 +18,11 @@ public import P.Arithmetic.T.TranscendenceBasisOverParameters
 
 @[expose] public section
 
-namespace ArithmeticCore.V.HeightBounds3.RationalExtensions
+namespace ArithmeticCore.V.Main7.SubstMap
 open ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.RegularSystemPrimeLifting
 
 theorem pair_extension_of_regular_lift : DifferentialExtensionFromLift :=
   pair_extension_of_regular_lift2 specialized_extension_regularity point_domain_generates_field lifted_coordinate_size_bounds combined_lifted_independence parameters_algebraic_over_selected derivation_eq_zero_of_generators
     alg_of_size_map_extend lifted_transcendence_basis lifted_chart_of_basis_and_duals ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.Field.DerivationFrame.transcendence_basis_over_parameters
 
-end ArithmeticCore.V.HeightBounds3.RationalExtensions
+end ArithmeticCore.V.Main7.SubstMap

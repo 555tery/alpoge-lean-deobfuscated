@@ -15,7 +15,8 @@ open MvPolynomial ArithmeticCore.V.Vojta
 
 namespace BoundedIntegerPointCombination
 
-theorem exists_sized_chart_rep_zsmul {G : ℕ → ℕ} (hG : Size2.QuotientClosure G) (hG' : Good G) (S : ProductCompatibility) {g : ℕ} {θ : S.k}
+theorem exists_sized_chart_rep_zsmul {G : ℕ → ℕ} (hG : Size2.QuotientClosure G) (hG' : Good G) (S :
+    ProductCompatibility) {g : ℕ} {θ : S.k}
     (hS : S.DataAndLawsOfSize g θ) {L : Type} [Field L] [CharZero L] [Algebra S.k L] {τ : Type} [Fintype τ] {y : τ → L}
     (hy : AlgebraicIndependent ℚ y) {η : S.G.RationalPoint2 L} {x : Fin (S.r + 1) → L} (hx : η.Has2 x)
     (hs : ∀ l, AlgOfSize2 g y (x l)) {a : ℤ} (ha : a.natAbs ≤ g) :

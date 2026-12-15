@@ -50,7 +50,8 @@ theorem volume_geodesic (F G : ImportedChain L) {τ : ℝ} (h : τ ∈ Set.Icc (
   have := bound ((τ ^ 2 * dist F G ^ 2 + 1) / e)
   rw [div_mul_cancel₀ _ e₀] at this
   linarith [mul_nonneg (sq_nonneg τ) (sq_nonneg (dist F G))]
-theorem zeroHeight_closed_convex {c : ℝ} (ne : ∃ F : ImportedChain L, F.volume3 = c) : CompleteCATZeroSpace.ClosedConvexSet {F : ImportedChain L | F.volume3 = c} where
+theorem zeroHeight_closed_convex {c : ℝ} (ne : ∃ F : ImportedChain L, F.volume3 =
+    c) : CompleteCATZeroSpace.ClosedConvexSet {F : ImportedChain L | F.volume3 = c} where
   closed := isClosed_eq continuous_volume continuous_const
   convex F hF G hG τ h := by
     rw [Set.mem_ofPred_eq] at hF hG ⊢

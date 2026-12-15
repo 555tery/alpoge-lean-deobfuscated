@@ -48,12 +48,14 @@ def DependsOnOneCoord {ι : Type} (f : (ι → F) → F) : Prop := ∃ i φ, ∀
 
 variable {ι κ : Type} {s s' : ℕ} {Φ Ψ : (ι → F) → F}
 lemma DependsOnOneCoord.coord3 (i : ι) : DependsOnOneCoord fun x => x i := ⟨i, id, fun _ => rfl⟩
-lemma DependsOnOneCoord.const [Nonempty ι] (c : F) : DependsOnOneCoord fun _ : ι → F => c := ⟨Classical.arbitrary ι, fun _ => c, fun _ => rfl⟩
+lemma DependsOnOneCoord.const [Nonempty ι] (c : F) : DependsOnOneCoord fun _ : ι → F => c := ⟨Classical.arbitrary ι,
+    fun _ => c, fun _ => rfl⟩
 lemma DependsOnOneCoord.map (h : DependsOnOneCoord Φ) (ψ : F → F) : DependsOnOneCoord fun x => ψ (Φ x) :=
   let ⟨i, φ, e⟩ := h; ⟨i, ψ ∘ φ, fun x => congrArg ψ (e x)⟩
 lemma DependsOnOneCoord.reindex2 (h : DependsOnOneCoord Φ) (r : ι → κ) : DependsOnOneCoord fun x : κ → F => Φ fun i => x (r i) :=
   let ⟨i, φ, e⟩ := h; ⟨r i, φ, fun _ => e _⟩
-lemma DependsOnOneCoord.dite2 {p : Prop} {dp : Decidable p} {f : p → (ι → F) → F} {g : ¬ p → (ι → F) → F} (hf : ∀ h, DependsOnOneCoord (f h))
+lemma DependsOnOneCoord.dite2 {p : Prop} {dp : Decidable p} {f : p → (ι → F) → F} {g : ¬ p → (ι → F) →
+    F} (hf : ∀ h, DependsOnOneCoord (f h))
     (hg : ∀ h, DependsOnOneCoord (g h)) : DependsOnOneCoord fun x => if h : p then f h x else g h x := by
   by_cases h : p <;> simp only [h, dite_true, dite_false]
   exacts [hf _, hg _]

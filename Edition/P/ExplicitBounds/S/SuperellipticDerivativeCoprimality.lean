@@ -151,7 +151,8 @@ theorem common_divisor_totalDegree_zero {F : Type} [Field F] [CharZero F] {f : F
     {n N : ℕ} (hN : 1 ≤ N) (hn : f.natDegree = n ∨ f.natDegree + 1 = n) {β : F} (hβ : f.eval β ≠ 0)
     {h : BinaryPolynomial F}
     (h1 : h ∣ normInAdjoinRoot (superellipticEquation f n N) (derivative (superellipticEquation f n N)))
-    (h2 : h ∣ normInAdjoinRoot (superellipticEquation f n N) (weightedDirectionalDerivative (superellipticEquation f n N) 1 β 0)) : h.totalDegree = 0 := by
+    (h2 : h ∣ normInAdjoinRoot (superellipticEquation f n N) (weightedDirectionalDerivative
+        (superellipticEquation f n N) 1 β 0)) : h.totalDegree = 0 := by
   have hMonic : (superellipticEquation f n N).Monic := superelliptic_equation_monic f n hN
   have hdim : (AdjoinRoot.powerBasis' hMonic).dim = N := superelliptic_equation_nat_degree f n N
   have hnorm : ∀ u : BinaryPolynomial F, Algebra.norm (BinaryPolynomial F) (AdjoinRoot.of (superellipticEquation f n N) u) = u ^ N := by
@@ -170,14 +171,16 @@ theorem common_divisor_totalDegree_zero {F : Type} [Field F] [CharZero F] {f : F
   have hDerivativeCompanion : normInAdjoinRoot (superellipticEquation f n N) (derivative (superellipticEquation f n N)) =
       (N : BinaryPolynomial F) ^ N * Algebra.norm (BinaryPolynomial F) (AdjoinRoot.root (superellipticEquation f n N)) ^ (N - 1) := by
     rw [normInAdjoinRoot, hDerivative, map_mul, AdjoinRoot.mk_C, map_pow, AdjoinRoot.mk_X, map_mul, map_pow, hnorm]
-  have hDirectionalDerivative : weightedDirectionalDerivative (superellipticEquation f n N) 1 β 0 = C (-(MvPolynomial.pderiv 0 (homogenizeSwap f n) +
+  have hDirectionalDerivative : weightedDirectionalDerivative (superellipticEquation f n N) 1 β 0 =
+      C (-(MvPolynomial.pderiv 0 (homogenizeSwap f n) +
       MvPolynomial.C β * MvPolynomial.pderiv 1 (homogenizeSwap f n))) := by
     rw [weightedDirectionalDerivative, coord_derivative_superelliptic f n hN, coord_derivative_superelliptic f n hN]
     simp only [map_one, map_zero, zero_mul, add_zero, one_mul, ← Polynomial.C_mul,
         ← Polynomial.C_add]
     congr 1
     ring
-  have hDirectionalCompanion : normInAdjoinRoot (superellipticEquation f n N) (weightedDirectionalDerivative (superellipticEquation f n N) 1 β 0) =
+  have hDirectionalCompanion : normInAdjoinRoot (superellipticEquation f n N) (weightedDirectionalDerivative
+      (superellipticEquation f n N) 1 β 0) =
       (-(MvPolynomial.pderiv 0 (homogenizeSwap f n) +
       MvPolynomial.C β * MvPolynomial.pderiv 1 (homogenizeSwap f n))) ^ N := by
     rw [normInAdjoinRoot, hDirectionalDerivative, AdjoinRoot.mk_C, hnorm]

@@ -13,7 +13,7 @@ public import P.Vojta.C.CutWeightAndSizedElementBasics
 noncomputable section
 namespace ArithmeticCore.V.AtlasAssembly
 open MvPolynomial Matrix Height ArithmeticCore.V.Vojta ArithmeticCore.V.AbcCriteria ArithmeticCore.V.AtlasAssembly.CutWeightBasics
-open ArithmeticCore.UniformSelection.HeightDescent (Small2 coeffNatAbsSum5)
+open ArithmeticCore.UniformSelection.PolyNorms (Small2 coeffNatAbsSum5)
 open Fintype (card)
 
 section Values
@@ -154,20 +154,20 @@ private theorem locallyRealizable_mono2 {a X L k L' k' : ℕ} (h : 𝒢.Admissib
   refine ⟨hs, ha, hX, fun H hHNonneg hS => hH H hHNonneg ⟨hS.1.trans (size_mono12 hle), hS.2.trans ?_⟩⟩
   exact Nat.pow_le_pow_right (by omega) (size_mono12 hle)
 
-private theorem weightedSimplex_aeval (hSizeAux : GermBasicProperties) {a X L : ℕ} {ι : Type} [Fintype ι] {y : ι → 𝒢.K}
+private theorem weightedSimplex_aeval (hGerm8 : GermBasicProperties) {a X L : ℕ} {ι : Type} [Fintype ι] {y : ι → 𝒢.K}
     {P : MvPolynomial ι ℤ} (hr : 𝒢.Admissible4 a X L 0) (hι : card ι ≤ 2 ^ a) (hy : ∀ l, 𝒢.weightedSimplex X L (y l))
     (hP : Small2 X (size L) P) : 𝒢.weightedSimplex X (L + endpointCutWeight a 1) (aeval y P) :=
-  (hSizeAux ℚ 𝒢 a X L).2.2.2.1 ι y P hr.1 hr.2.1 hr.2.2.1 hι hy hP
+  (hGerm8 ℚ 𝒢 a X L).2.2.2.1 ι y P hr.1 hr.2.1 hr.2.2.1 hι hy hP
 
-private theorem weightedSimplex_inv (hSizeAux : GermBasicProperties) {a X L : ℕ} {f : 𝒢.K} (hr : 𝒢.Admissible4 a X L 0)
+private theorem weightedSimplex_inv (hGerm8 : GermBasicProperties) {a X L : ℕ} {f : 𝒢.K} (hr : 𝒢.Admissible4 a X L 0)
     (hf : 𝒢.weightedSimplex X L f) :
     𝒢.weightedSimplex X (L + endpointCutWeight a 1) f⁻¹ :=
   weighted_simplex_mono (by have := hr.2.2.1; omega) le_rfl (by have := one_le_endpoint_cut_weight a 1; omega)
-    ((hSizeAux ℚ 𝒢 a X L).2.2.2.2.1 f hr hf).2
+    ((hGerm8 ℚ 𝒢 a X L).2.2.2.2.1 f hr hf).2
 
-private theorem val_ne_zero_of_weightedSimplex (hSizeAux : GermBasicProperties) {a X L : ℕ} {f : 𝒢.K} (hr : 𝒢.Admissible4 a X L 0)
+private theorem val_ne_zero_of_weightedSimplex (hGerm8 : GermBasicProperties) {a X L : ℕ} {f : 𝒢.K} (hr : 𝒢.Admissible4 a X L 0)
     (hf : 𝒢.weightedSimplex X L f) (h0 : f ≠ 0) : 𝒢.z.val f ≠ 0 :=
-  ((hSizeAux ℚ 𝒢 a X L).2.2.2.2.1 f hr hf).1 h0
+  ((hGerm8 ℚ 𝒢 a X L).2.2.2.2.1 f hr hf).1 h0
 end Laws
 
 private theorem log_height_normalized_sum_le {κ : Type} [Fintype κ] (y : κ → ℚ) (R : ℕ) (l : κ) (e : κ → ℤ)
@@ -223,7 +223,7 @@ private theorem card_le_of_log_deriv_det_ne_zero {I : κ → ι}
   by_contra hNonzero
   exact hI (det_zero_of_column_eq hNonzero fun k => by simp [ratioMinorMatrix, hij])
 
-private theorem exists_bounded_log_pairing_solution (hSizeAux : GermBasicProperties) (hDF : DualFrameNormalization) (hr : 𝒢.Admissible4 a X L 4)
+private theorem exists_bounded_log_pairing_solution (hGerm8 : GermBasicProperties) (hDF : DualFrameNormalization) (hr : 𝒢.Admissible4 a X L 4)
     (hf : 𝒢.NonexceptionalSUnitValuationBound a X L f) (hWitness : 𝒢.GridBoundary X L v) (hg : ∀ i, 𝒢.weightedSimplex X L (g i)) (I : κ → ι)
     (hI : (ratioMinorMatrix (𝒢.z.val ∘ f) (𝒢.importedIteratedJumpAckermannBound v f) I).det ≠ 0) :
     ∃ γ : κ → 𝒢.K, (∀ i, 𝒢.weightedSimplex X (L + endpointCutWeight a 3 + endpointCutWeight a 1) (γ i)) ∧
@@ -237,7 +237,7 @@ private theorem exists_bounded_log_pairing_solution (hSizeAux : GermBasicPropert
   have hR5 : 𝒢.Admissible4 a X L 2 :=
     locallyRealizable_mono2 hr hr.2.1 (by have := endpoint_cut_weight_mono_right3 a (by norm_num : 2 ≤ 4); omega)
   have hvf : ∀ b l, v b (f l) ∈ 𝒢.z.A := fun b l =>
-    ((hSizeAux ℚ 𝒢 a X L).2.2.2.2.2.1 (f l) (v b) hR5 (hf.2 l).1 fun i => hWitness.2 b i).1
+    ((hGerm8 ℚ 𝒢 a X L).2.2.2.2.2.1 (f l) (v b) hR5 (hf.2 l).1 fun i => hWitness.2 b i).1
   let M : Matrix κ κ 𝒢.K := Matrix.of fun b k => v b (f (I k)) / f (I k)
   have hMemM : ∀ b k, M b k ∈ 𝒢.z.A := fun b k => by
     simp only [M, Matrix.of_apply, div_eq_mul_inv]; exact 𝒢.z.A.mul_mem (hvf b _) (hMem7 _)
@@ -267,7 +267,7 @@ private theorem exists_bounded_log_pairing_solution (hSizeAux : GermBasicPropert
   · have hc : card (κ ⊕ κ) ≤ 2 ^ a := by
       rw [Fintype.card_sum]; exact (Nat.add_le_add hκ hκ).trans (add_self_le_two_pow2 a)
     have hL : L ≤ L + endpointCutWeight a 3 := Nat.le_add_right _ _
-    have h := weightedSimplex_aeval hSizeAux (ι := κ ⊕ κ) (y := Sum.elim (P i) g)
+    have h := weightedSimplex_aeval hGerm8 (ι := κ ⊕ κ) (y := Sum.elim (P i) g)
       (P := ∑ b, monomial (Finsupp.single (Sum.inl b) 1 + Finsupp.single (Sum.inr b) 1) (1 : ℤ))
       (locallyRealizable_mono2 hr (hr.2.1.trans hL) (by have := endpoint_cut_weight_four_bound a; rw [endpoint_cut_weight_zero]; omega)) hc
       (fun o => by
@@ -288,7 +288,7 @@ private theorem exists_bounded_log_pairing_solution (hSizeAux : GermBasicPropert
     simpa [logDerivPairing, M, Matrix.mulVec, dotProduct, mul_comm] using h
 
 omit [DecidableEq κ] in
-private theorem specialize_normalized_integer_sum (hSizeAux : GermBasicProperties) {R : ℕ} (hr : 𝒢.Admissible4 a X L 4) (hκ : card κ ≤ a)
+private theorem specialize_normalized_integer_sum (hGerm8 : GermBasicProperties) {R : ℕ} (hr : 𝒢.Admissible4 a X L 4) (hκ : card κ ≤ a)
     (hR : R ≤ a) {γ : κ → 𝒢.K} (hγ : ∀ i, 𝒢.weightedSimplex X (L + endpointCutWeight a 3 + endpointCutWeight a 1) (γ i)) (l : κ)
     (e : κ → ℤ) (he : ∀ i, |e i| ≤ R)
     (hNonzero : ∑ i, (e i : 𝒢.K) * (γ i / γ l) ≠ 0) :
@@ -301,7 +301,7 @@ private theorem specialize_normalized_integer_sum (hSizeAux : GermBasicPropertie
   have h1 := one_le_endpoint_cut_weight a 1
   set L₂ := L + endpointCutWeight a 3 + endpointCutWeight a 1
   have ha : a ≤ L₂ := hr.2.1.trans (by omega)
-  have hinv := weightedSimplex_inv hSizeAux (locallyRealizable_mono2 hr ha (by rw [endpoint_cut_weight_zero]; omega)) (hγ l)
+  have hinv := weightedSimplex_inv hGerm8 (locallyRealizable_mono2 hr ha (by rw [endpoint_cut_weight_zero]; omega)) (hγ l)
   have hy : ∀ o : Option κ, 𝒢.weightedSimplex X (L₂ + endpointCutWeight a 1) (o.elim (γ l)⁻¹ γ) := fun o => by
     cases o with
     | none => exact hinv
@@ -314,7 +314,7 @@ private theorem specialize_normalized_integer_sum (hSizeAux : GermBasicPropertie
             have := he i; rw [Int.abs_eq_natAbs] at this; exact_mod_cast this
       _ = card κ * R := by simp
       _ ≤ a * a := Nat.mul_le_mul hκ hR
-  have hreg := weightedSimplex_aeval hSizeAux
+  have hreg := weightedSimplex_aeval hGerm8
     (locallyRealizable_mono2 hr (ha.trans (Nat.le_add_right _ _)) (by rw [endpoint_cut_weight_zero]; omega))
     (by rw [Fintype.card_option]; exact Nat.lt_two_pow_self.trans_le' (by omega)) hy hs
   rw [aeval_sum_quadratic_monomials] at hreg
@@ -323,7 +323,7 @@ private theorem specialize_normalized_integer_sum (hSizeAux : GermBasicPropertie
     simp [div_eq_mul_inv]
   rw [heq] at hreg
   refine ⟨weighted_simplex_mono (by omega) le_rfl (by omega) hreg,
-    val_ne_zero_of_weightedSimplex hSizeAux (locallyRealizable_mono2 hr (ha.trans (by omega)) (by rw [endpoint_cut_weight_zero]; omega)) hreg hNonzero, ?_⟩
+    val_ne_zero_of_weightedSimplex hGerm8 (locallyRealizable_mono2 hr (ha.trans (by omega)) (by rw [endpoint_cut_weight_zero]; omega)) hreg hNonzero, ?_⟩
   have hm : ∀ i, γ i ∈ 𝒢.z.A := fun i => (hγ i).1
   simp only [div_eq_mul_inv]
   rw [val_sum3 _ _ _ fun i => 𝒢.z.A.mul_mem (intCast_mem 𝒢.z.A _) (𝒢.z.A.mul_mem (hm i) hinv.1)]
@@ -333,13 +333,13 @@ private theorem specialize_normalized_integer_sum (hSizeAux : GermBasicPropertie
 end Frame
 
 theorem log_pairing_specialization_assembly : InverseJacobianHeightReduction := by
-  intro hSizeAux hDF 𝒢 a X L R h ι κ _ _ _ f v g x V hr hR hf hWitness hg hH
+  intro hGerm8 hDF 𝒢 a X L R h ι κ _ _ _ f v g x V hr hR hf hWitness hg hH
   classical
   have key : ∀ I : κ → ι, (ratioMinorMatrix x V I).det ≠ 0 → ∃ γ : κ → 𝒢.K,
       (∀ i, 𝒢.weightedSimplex X (L + endpointCutWeight a 3 + endpointCutWeight a 1) (γ i)) ∧
         𝒢.z.val ∘ γ = (ratioMinorMatrix x V I)⁻¹ *ᵥ (𝒢.z.val ∘ g) ∧
         ∀ i, logDerivPairing (f ∘ I) γ (v i) = g i :=
-    fun I hI => exists_bounded_log_pairing_solution hSizeAux hDF hr hf hWitness hg I hI
+    fun I hI => exists_bounded_log_pairing_solution hGerm8 hDF hr hf hWitness hg I hI
   let Γ : (κ → ι) → κ → 𝒢.K := fun I =>
     if hI : (ratioMinorMatrix x V I).det ≠ 0 then (key I hI).choose else 0
   have hΓ : ∀ I (hI : (ratioMinorMatrix x V I).det ≠ 0), Γ I = (key I hI).choose := fun I hI => by
@@ -358,7 +358,7 @@ theorem log_pairing_specialization_assembly : InverseJacobianHeightReduction := 
     have hκ : card κ ≤ a := (card_le_of_log_deriv_det_ne_zero hI).trans hf.1
     simp only [sum_option_split, hΓ I hI] at hNonzero ⊢
     obtain ⟨hreg, hVal2, hEvalEq6⟩ :=
-      specialize_normalized_integer_sum hSizeAux hr hκ hR hs.1 l (fun i => e i) (fun i => hE (I, l, e) i) hNonzero
+      specialize_normalized_integer_sum hGerm8 hr hκ hR hs.1 l (fun i => e i) (fun i => hE (I, l, e) i) hNonzero
     refine ⟨hreg, hVal2, ?_⟩
     rw [hEvalEq6] at hVal2 ⊢
     have hy : 𝒢.z.val ∘ (key I hI).choose = _ := hs.2.1

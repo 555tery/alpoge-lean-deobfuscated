@@ -86,7 +86,7 @@ theorem transform_reduction : TransformReduction := by
     have h := hCastVNe
     rw [hCoverSupport] at h
     exact left_ne_zero_of_mul h
-  have hfNeZero2 : f ≠ 0 := by
+  have hfNeZero : f ≠ 0 := by
     intro h
     simp [h] at hlc
   obtain ⟨a, b, hab⟩ := hxy
@@ -139,7 +139,7 @@ theorem transform_reduction : TransformReduction := by
     rw [hgAux12, hg, eq_intCast]
   refine ⟨hCoverSupport, g, β, hgd, hgAux12, ?_, ?_, hβ⟩
   · apply hinj
-    rw [(hD ℤ ℂ g d β hg0 hLogEq).2, (hD ℤ ℂ f d α hfNeZero2 hr).2, hgAux12]
+    rw [(hD ℤ ℂ g d β hg0 hLogEq).2, (hD ℤ ℂ f d α hfNeZero hr).2, hgAux12]
     simp_rw [hβ, div_pow, Finset.prod_div_distrib]
     rw [transform_reduction.prod_pairs_sq_eq_pow (fun i => (x : ℂ) - α i * y), eq_intCast, hCoverSupport, mul_pow]
     have hP : (∏ i, ((x : ℂ) - α i * y)) ^ (2 * d - 2) ≠ 0 :=

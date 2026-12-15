@@ -55,17 +55,17 @@ theorem base_supplement_of_selection {a N d J₀ Q : ℕ} (hO : NumberFieldPrime
     linarith [Nat.cast_nonneg (α := ℝ) J₀]
   obtain ⟨J, hParamIndex, m0, z, tauExt, M, hJLe, hJQ, hTauNonneg, hz, hρ, hnx, hγ, hMBound, hMk, hp⟩ :=
     auxiliary_construction_holds resultant_coeff_bound_holds explicit_lift_bound_holds a N d J₀ Q F hd G α β lam hD s t hst hc hJNonneg
-  obtain ⟨p, hpp, σ, hpM, hkp, -, hWitness⟩ := hO F hd J z (rho2 hParamIndex m0) (fun _ => 0) (fun _ => degreeBound17 a N + 1)
+  obtain ⟨p, hpp, σ, hSigma, hkp, -, hpBound⟩ := hO F hd J z (rho2 hParamIndex m0) (fun _ => 0) (fun _ => degreeBound17 a N + 1)
     (fun l => tauExt * wt a l) (fun _ => d * degreeBound17 a N * tauExt) M hJLe hJQ hz hρ
     (fun j _ => ⟨le_trans (curve_bound_succ_le a N) (curve_bound_le_extended_bound a N d), hnx,
       mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)) hTauNonneg, hγ⟩)
     hMBound hMk
   have hk : hCompat8 a N < p := lt_of_le_of_lt (curve_bound_le_extended_bound a N d) hkp
   obtain ⟨TaggedIndex, hG2, hNonzero⟩ := embedding_product_nonvanishing_holds a N d (scaledPrimeThreshold a N d) p σ hParamIndex m0 z tauExt hTauNonneg (twice_mul_curve_bound_le a N d) fun i => by
-    obtain ⟨α', β', alpha, hFBound, hDAux, hDistBound, hxz, hx, hm, hEval⟩ := hp p (σ i) hpM hkp
+    obtain ⟨α', β', alpha, hFBound, hDAux, hDistBound, hxz, hx, hm, hEval⟩ := hp p (σ i) hSigma hkp
     exact single_witt_witness a N p hk (hParamIndex.map (MvPolynomial.map (σ i))) (σ i m0) (fun l => σ i (z l)) α' β' alpha hFBound hDAux hDistBound hxz
       hx hm hEval
-  exact hNonzero (hWitness TaggedIndex hG2)
+  exact hNonzero (hpBound TaggedIndex hG2)
 
 theorem imported_below_indices {X d k : ℕ} (hd : 1 ≤ d) (hX : 30 * d ≤ X) (hk : ImportedBelow X 288 (2 * k + 2)) :
     ImportedBelow X (3100000000000000 * d) (PrimeBounds.explicitGrowth 2 (amplifiedRuleSystemSize (10 * d) 1 2 k)) ∧
@@ -88,15 +88,15 @@ theorem imported_below_indices {X d k : ℕ} (hd : 1 ≤ d) (hX : 30 * d ≤ X) 
 
 theorem weighted_parameter_height_bound : WeightedHeightLinearDegreeExponents := by
   intro a N d F _ _ hd G α β lam hD s t hst
-  have hBasicBound : 1 ≤ d := hd ▸ Module.finrank_pos
+  have hOneLeD16 : 1 ≤ d := hd ▸ Module.finrank_pos
   have ha := hD.a1
   have hN := hD.N2
-  obtain ⟨hK, -, hk⟩ := block_size_and_card_bounds a N d ha hN hBasicBound
-  have hc := height_threshold_bound a N d ha hN hBasicBound
+  obtain ⟨hK, -, hk⟩ := block_size_and_card_bounds a N d ha hN hOneLeD16
+  have hc := height_threshold_bound a N d ha hN hOneLeD16
   have hX : 30 * d ≤ 15 * a * N * d := Nat.mul_le_mul_right d (by nlinarith)
   have cast : (15 * a * N * d : ℝ) = ((15 * a * N * d : ℕ) : ℝ) := by push_cast; ring
-  obtain ⟨hIndexJ, hQ⟩ : ImportedBelow _ _ (growthIndex a N d) ∧ ImportedBelow _ _ (selectionIndex a N d) := imported_below_indices hBasicBound hX ⟨hk⟩
-  have h := base_supplement_of_selection (prime_selection_bound_holds a N d hBasicBound) F hd G α β lam hD s t hst
+  obtain ⟨hIndexJ, hQ⟩ : ImportedBelow _ _ (growthIndex a N d) ∧ ImportedBelow _ _ (selectionIndex a N d) := imported_below_indices hOneLeD16 hX ⟨hk⟩
+  have h := base_supplement_of_selection (prime_selection_bound_holds a N d hOneLeD16) F hd G α β lam hD s t hst
   rw [cast, ← Nat.cast_pow, ← Nat.cast_pow]
   generalize 15 * a * N * d = X at hK hc hX hIndexJ hQ ⊢
   generalize growthIndex a N d = J at hIndexJ h
@@ -124,12 +124,12 @@ theorem superelliptic_parameter_height_bound : sourceSuperelliptic := by
   rintro N m d ⟨hN, a, ha, hm⟩ F _ _ hd f hf hfBound s t hst
   obtain ⟨G, α, β, lam, hD, hS, hCoeffBound15⟩ := superelliptic_packaging_add_two N m a F hN ha hm f hf hfBound
   have hT := weighted_parameter_height_bound a N d F hd G α β lam hD s t (hCoeffBound15 s t hst)
-  have hBasicBound : 1 ≤ d := hd ▸ Module.finrank_pos
+  have hOneLeD16 : 1 ≤ d := hd ▸ Module.finrank_pos
   have haN : a * N ≤ m + 1 := by rcases hm with h | h <;> omega
   have hbase : (15 * a * N * d : ℝ) ≤ 15 * (m + 1) * d := by
     have : 15 * a * N * d ≤ 15 * (m + 1) * d := Nat.mul_le_mul_right d (by rw [mul_assoc]; omega)
     exact_mod_cast this
-  have hdR : (1 : ℝ) ≤ d := by exact_mod_cast hBasicBound
+  have hdR : (1 : ℝ) ≤ d := by exact_mod_cast hOneLeD16
   have hmNonneg : (0 : ℝ) ≤ m := Nat.cast_nonneg m
   have hH : 0 ≤ univariateCoeffHeightSum f := Finset.sum_nonneg fun _ _ => ht_nonneg _
   have hc : ((m + 2 : ℕ) : ℝ) ≤ (15 * (m + 1) * d : ℝ) ^ 1 := by push_cast; nlinarith
@@ -150,11 +150,11 @@ theorem smooth_plane_ratio_height_bound : sourceSmoothPlane := by
   obtain ⟨G', α, β, lam, hD, hS, hCoeffBound15⟩ := plane_curve_packaging_sixth_power N F hN G hG
   have hT := weighted_parameter_height_bound 1 N d F hd G' α β lam hD
   simp only [Nat.cast_one, mul_one] at hT
-  have hBasicBound : 1 ≤ d := hd ▸ Module.finrank_pos
+  have hOneLeD16 : 1 ≤ d := hd ▸ Module.finrank_pos
   have hH : 0 ≤ multivariateCoeffHeightSum G := Finset.sum_nonneg fun _ _ => ht_nonneg _
   have hL := log_abs_discr_nonneg43 F
   have hN' : (4 : ℝ) ≤ N := by exact_mod_cast hN
-  have hMulDegree : (15 : ℝ) * N ≤ 15 * N * d := le_mul_of_one_le_right (by positivity) (by exact_mod_cast hBasicBound)
+  have hMulDegree : (15 : ℝ) * N ≤ 15 * N * d := le_mul_of_one_le_right (by positivity) (by exact_mod_cast hOneLeD16)
   have he : 16 * 10 ^ 7 * d + 2 * 6 + 2 ≤ 2 * 10 ^ 8 * d := by omega
   have hf' : 31 * 10 ^ 14 * d + 6 ≤ 4 * 10 ^ 15 * d := by omega
   generalize 16 * 10 ^ 7 * d = e at hT he

@@ -182,9 +182,9 @@ private theorem placeOrder_le_mul {L : Type} [Field L] [NumberField L]
     (w : HeightOneSpectrum (𝓞 L)) {c t : L} (hc : c ≠ 0) (ht : t ≠ 0) (k : ℕ)
     (h : w.valuation L (t ^ k / c) ≤ 1) : placeOrder2 w c ≤ k * placeOrder2 w t := by
   have hc0 : w.valuation L c ≠ 0 := (Valuation.ne_zero_iff _).2 hc
-  have hPos12 : w.valuation L (t ^ k) ≠ 0 := (Valuation.ne_zero_iff _).2 (pow_ne_zero _ ht)
+  have hNeZero68 : w.valuation L (t ^ k) ≠ 0 := (Valuation.ne_zero_iff _).2 (pow_ne_zero _ ht)
   rw [map_div₀, div_le_one₀ (zero_lt_iff.2 hc0)] at h
-  have := (WithZero.log_le_log hPos12 hc0).2 h
+  have := (WithZero.log_le_log hNeZero68 hc0).2 h
   rw [map_pow, WithZero.log_pow, nsmul_eq_mul] at this
   unfold placeOrder2
   linarith
@@ -205,9 +205,9 @@ public theorem logNorm_nonempty_of_normal : logNormNonemptyOfNormal := by
       (Ideal.absNorm_mem _)
     simpa [hNSpec] using h
   set t : L' := algebraMap L L' N with htDef2
-  have hPos12 : t ≠ 0 := (map_ne_zero _).2 hNBound
+  have hNeZero68 : t ≠ 0 := (map_ne_zero _).2 hNBound
   have htv : w'.valuation L' t < 1 := (hLiesOver N).2 hAbsNLe
-  obtain ⟨O, hOpenAux4, hValuationRing, b, hNonneg6, hb⟩ := hG L' K' g x' hx' hfg w' t hPos12 htv
+  obtain ⟨O, hOpenAux4, hValuationRing, b, hNonneg6, hb⟩ := hG L' K' g x' hx' hfg w' t hNeZero68 htv
   have hKappaBound : ∀ a : K', ∃ k : ℕ, algebraMap L K' (N ^ k) * a ∈ O := by
     intro a
     obtain ⟨k, hk⟩ := hValuationRing a
@@ -235,8 +235,8 @@ public theorem logNorm_nonempty_of_normal : logNormNonemptyOfNormal := by
       simp only [huEq, Units.val_mk0, hPEq]
       rw [this, Finset.prod_inv_distrib]
     obtain ⟨k, hk⟩ := hValuationRing (f' * P)
-    have hStrictAtK : algebraMap L' K' (t ^ k) ≠ 0 := (map_ne_zero _).2 (pow_ne_zero _ hPos12)
-    refine ⟨_, (t ^ k)⁻¹, inv_ne_zero (pow_ne_zero _ hPos12),
+    have hStrictAtK : algebraMap L' K' (t ^ k) ≠ 0 := (map_ne_zero _).2 (pow_ne_zero _ hNeZero68)
+    refine ⟨_, (t ^ k)⁻¹, inv_ne_zero (pow_ne_zero _ hNeZero68),
       ⟨1, fun _ => _, fun _ => u, fun _ => hk, ?_⟩, rfl⟩
     rw [hEvalEq6, Fin.sum_univ_one, hlog, smul_smul, smul_smul, map_inv₀]
     congr 1
@@ -247,7 +247,7 @@ public theorem logNorm_nonempty_of_normal : logNormNonemptyOfNormal := by
     have hp : 0 ≤ p := by
       rw [hpDef]; exact_mod_cast placeOrder_nonneg w hNBound hAbsNLe.le
     have hq : 0 ≤ q := by
-      rw [hqDef2]; exact_mod_cast placeOrder_nonneg w' hPos12 htv.le
+      rw [hqDef2]; exact_mod_cast placeOrder_nonneg w' hNeZero68 htv.le
     have hl : 0 ≤ Real.log (Ideal.absNorm w.asIdeal) := Real.log_natCast_nonneg _
     refine ⟨-((k * q) * p / q) * Real.log (Ideal.absNorm w.asIdeal), ?_⟩
     rintro s ⟨c, hc0, hc, rfl⟩
@@ -264,7 +264,7 @@ public theorem logNorm_nonempty_of_normal : logNormNonemptyOfNormal := by
         field_simp
       rw [this]
       exact O.mul_mem _ _ hk haMemO
-    have hValEq := placeOrder_le_mul w' hc0 hPos12 k ((hOpenAux4 _).1 hmem)
+    have hValEq := placeOrder_le_mul w' hc0 hNeZero68 k ((hOpenAux4 _).1 hmem)
     have hOrderBound4 : (placeOrder2 w' c : ℝ) ≤ k * q := by
       rw [hqDef2]; exact_mod_cast hValEq
     unfold normalizedLogAbs2

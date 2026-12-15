@@ -95,7 +95,8 @@ theorem bounded_lifted_relation {ι κ : Type} {ρ : κ → MvPolynomial ι ℤ}
     · exact mono (by omega) (sub (b := a + e + 1) (mono (by omega) (hX (.inr 2)))
         (mono (by omega) (mul (hPowBound8 (.inl u) a) (hPowBound8 (.inr 1) e))))
 
-theorem exists_norm_cofactor_logHouse_bound (hH : ArithmeticCore.V.QuotientClosure.HouseBoundsStatement) {F : Type} [Field F] [NumberField F]
+theorem exists_norm_cofactor_logHouse_bound (hH : ArithmeticCore.V.QuotientClosure.HouseBoundsStatement) {F :
+    Type} [Field F] [NumberField F]
     {y : 𝓞 F} (hy : y ≠ 0) {L : ℝ} (hL : logHouse y ≤ L) :
     ∃ algRoot : 𝓞 F, ((Algebra.norm ℤ y : ℤ) : 𝓞 F) = y * algRoot ∧ Algebra.norm ℤ y ≠ 0 ∧
       logHouse ((Algebra.norm ℤ y : ℤ) : 𝓞 F) = integerLogHeight (Algebra.norm ℤ y) ∧

@@ -9,29 +9,29 @@ import P.Periods.T.ThetaJetChangesAndReducedPointBounds
 section
 
 open ArithBounds.CoordinateBoundParameters
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix Complex ArithmeticCore.AbelianHeights2
 
 variable {g M : ℕ} {Ω : Matrix (Fin g) (Fin g) ℂ} {P Q : ThetaEvaluationPoint g}
 
-private theorem uniform_exp_bound_weighted_theta_term (h : (Ω.map im).PosDef) (b : RealCoordinatePair (Fin g))
+private theorem theta_term_uniform_bound (h : (Ω.map im).PosDef) (b : RealCoordinatePair (Fin g))
     (m : List (Fin g)) (ρ : ℝ) :
     ∃ ε > 0, ∃ K : ℝ, ∀ W : Matrix (Fin g) (Fin g) ℂ, (∀ i j, ‖W i j - Ω i j‖ ≤ ε) → ∀ z : Fin g →
       ℂ, ‖z‖ ≤ ρ → ∀ l,
-      ‖(m.map (parameterTimesShear b l)).prod * (expPiI (2 * (parameterTimesShear b l ⬝ᵥ z)) * term W b l)‖ ≤ K * Real.exp
+      ‖(m.map (shiftedIndex3 b l)).prod * (expPiI (2 * (shiftedIndex3 b l ⬝ᵥ z)) * term W b l)‖ ≤ K * Real.exp
         (-∑ i, |(l i : ℝ)|) := by
-  obtain ⟨ε, hε, K, hK⟩ := term_bound_near_period h b (m.length + Real.pi * (2 * ρ))
-  obtain ⟨K', hK'⟩ := monomial_growth_bound b m
+  obtain ⟨ε, hε, K, hK⟩ := exists_term_exp_bound h b (m.length + Real.pi * (2 * ρ))
+  obtain ⟨K', hK'⟩ := norm_le_exp_bound2 b m
   refine ⟨ε, hε, |K'| * Real.exp (Real.pi * (2 * ρ) * ∑ i, |b.1 i|) * K, fun W hW z hz l => ?_⟩
-  have h1 : ‖parameterTimesShear b l ⬝ᵥ z‖ ≤ ρ * ∑ i, (|b.1 i| + |(l i : ℝ)|) := by
+  have h1 : ‖shiftedIndex3 b l ⬝ᵥ z‖ ≤ ρ * ∑ i, (|b.1 i| + |(l i : ℝ)|) := by
     rw [Finset.mul_sum]
     refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ => ?_)
     rw [norm_mul, mul_comm, add_comm]
     exact mul_le_mul ((norm_le_pi_norm z i).trans hz) ((norm_add_le _ _).trans (by
       simp)) (norm_nonneg _)
       ((norm_nonneg z).trans hz)
-  have h2 : ‖expPiI (2 * (parameterTimesShear b l ⬝ᵥ z))‖ ≤
+  have h2 : ‖expPiI (2 * (shiftedIndex3 b l ⬝ᵥ z))‖ ≤
       Real.exp (Real.pi * (2 * ρ) * ∑ i, |b.1 i|) * Real.exp (Real.pi * (2 * ρ) * ∑ i,
         |(l i : ℝ)|) := by
     rw [← Real.exp_add, norm_exp_pi_i, ← mul_add, ← Finset.sum_add_distrib, mul_assoc, ← mul_neg]
@@ -47,49 +47,49 @@ private theorem uniform_exp_bound_weighted_theta_term (h : (Ω.map im).PosDef) (
     positivity)).trans_eq
     (by ring)
 
-private theorem theta_eq_tsum (z : Fin g → ℂ) (b : BoundedCoordinatePair (Fin g) M) :
+private theorem thetaSeries_eq_tsum2 (z : Fin g → ℂ) (b : BoundedCoordinatePair (Fin g) M) :
     thetaSeries M Ω z b =
-    thetaCharacteristicPhase b * ∑' l, expPiI (2 * (parameterTimesShear (boundedToRealPair b) l ⬝ᵥ z)) * term Ω
+    characteristicPhase4 b * ∑' l, expPiI (2 * (shiftedIndex3 (boundedToRealPair b) l ⬝ᵥ z)) * term Ω
       (boundedToRealPair b) l := by
   rw [thetaSeries, ← tsum_mul_left]
   refine tsum_congr fun l => ?_
-  have e : (fun j => (l j : ℂ) + ((b.1 j : ℕ) : ℂ) / M) = parameterTimesShear (boundedToRealPair b) l := by
-    funext j; simp [parameterTimesShear, boundedToRealPair]
-  have e' : 2 * (parameterTimesShear (boundedToRealPair b) l ⬝ᵥ fun j =>
+  have e : (fun j => (l j : ℂ) + ((b.1 j : ℕ) : ℂ) / M) = shiftedIndex3 (boundedToRealPair b) l := by
+    funext j; simp [shiftedIndex3, boundedToRealPair]
+  have e' : 2 * (shiftedIndex3 (boundedToRealPair b) l ⬝ᵥ fun j =>
     z j + ((b.2 j : ℕ) : ℂ) / M) = complexifyVector (boundedToRealPair b).1 ⬝ᵥ complexifyVector
       (boundedToRealPair b).2 +
-      2 * (parameterTimesShear (boundedToRealPair b) l ⬝ᵥ z) + (fun i =>
+      2 * (shiftedIndex3 (boundedToRealPair b) l ⬝ᵥ z) + (fun i =>
         2 * (l i : ℂ) + (boundedToRealPair b).1 i) ⬝ᵥ complexifyVector (boundedToRealPair b).2 := by
-    simp only [dotProduct, parameterTimesShear, complexifyVector, boundedToRealPair, Finset.mul_sum,
+    simp only [dotProduct, shiftedIndex3, complexifyVector, boundedToRealPair, Finset.mul_sum,
       ← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun i _ => by push_cast; ring
   simp only [e]
-  rw [thetaCharacteristicPhase, term, ← exp_pi_i_add, ← exp_pi_i_add, expPiI]
+  rw [characteristicPhase4, term, ← exp_pi_i_add, ← exp_pi_i_add, expPiI]
   congr 1
   linear_combination Real.pi * I * e'
 
-private theorem hasDerivAt_theta_series_along_line (h : (Ω.map im).PosDef) (D : Matrix (Fin g) (Fin g) ℂ)
+private theorem hasDerivAt_thetaSeries_perturb (h : (Ω.map im).PosDef) (D : Matrix (Fin g) (Fin g) ℂ)
     (z w : Fin g → ℂ)
     (b : BoundedCoordinatePair (Fin g) M) : HasDerivAt (fun s : ℂ => thetaSeries M (Ω + s • D) (z + s • w) b)
-      (thetaCharacteristicPhase b * (Real.pi * I * ∑' l,
-        (parameterTimesShear (boundedToRealPair b) l ⬝ᵥ D *ᵥ parameterTimesShear (boundedToRealPair b) l + 2 *
-        (parameterTimesShear (boundedToRealPair b) l ⬝ᵥ w)) *
-        (expPiI (2 * (parameterTimesShear (boundedToRealPair b) l ⬝ᵥ z)) * term Ω (boundedToRealPair b) l)))
+      (characteristicPhase4 b * (Real.pi * I * ∑' l,
+        (shiftedIndex3 (boundedToRealPair b) l ⬝ᵥ D *ᵥ shiftedIndex3 (boundedToRealPair b) l + 2 *
+        (shiftedIndex3 (boundedToRealPair b) l ⬝ᵥ w)) *
+        (expPiI (2 * (shiftedIndex3 (boundedToRealPair b) l ⬝ᵥ z)) * term Ω (boundedToRealPair b) l)))
           0 := by
-  obtain ⟨ε, hε, K, hK⟩ := uniform_exp_bound_weighted_theta_term h (boundedToRealPair b) [] (‖z‖ + ‖w‖)
+  obtain ⟨ε, hε, K, hK⟩ := theta_term_uniform_bound h (boundedToRealPair b) [] (‖z‖ + ‖w‖)
   have e (s : ℂ) (l) :
-    expPiI (2 * (parameterTimesShear (boundedToRealPair b) l ⬝ᵥ (z + s • w))) * term (Ω + s • D)
+    expPiI (2 * (shiftedIndex3 (boundedToRealPair b) l ⬝ᵥ (z + s • w))) * term (Ω + s • D)
     (boundedToRealPair b) l =
-      expPiI (s * (parameterTimesShear (boundedToRealPair b) l ⬝ᵥ D *ᵥ parameterTimesShear (boundedToRealPair b) l + 2 *
-        (parameterTimesShear (boundedToRealPair b) l ⬝ᵥ w))) *
-        (expPiI (2 * (parameterTimesShear (boundedToRealPair b) l ⬝ᵥ z)) * term Ω
+      expPiI (s * (shiftedIndex3 (boundedToRealPair b) l ⬝ᵥ D *ᵥ shiftedIndex3 (boundedToRealPair b) l + 2 *
+        (shiftedIndex3 (boundedToRealPair b) l ⬝ᵥ w))) *
+        (expPiI (2 * (shiftedIndex3 (boundedToRealPair b) l ⬝ᵥ z)) * term Ω
           (boundedToRealPair b) l) := by
     simp only [term, ← exp_pi_i_add, add_mulVec, smul_mulVec, dotProduct_add, dotProduct_smul,
       smul_eq_mul]
     congr 1
     ring
   have h0 : 0 < ∑ p : Fin g × Fin g, ‖D p.1 p.2‖ + 1 := by positivity
-  simp only [theta_eq_tsum, e]
+  simp only [thetaSeries_eq_tsum2, e]
   refine (hasDerivAt_tsum_linear_twist (lt_min one_pos (div_pos hε h0))
     (summable_exp_neg_lattice_l1.mul_left K) fun l s hs => ?_).const_mul _
   rw [mem_ball_zero_iff, lt_min_iff, lt_div_iff₀ h0] at hs
@@ -104,30 +104,30 @@ private theorem hasDerivAt_theta_series_along_line (h : (Ω.map im).PosDef) (D :
       rw [norm_smul]
       exact add_le_add_right (mul_le_of_le_one_left (norm_nonneg w) hs.1.le) _)) l
 
-private theorem normalized_period_deriv_eq_theta_sum (h : (Ω.map im).PosDef) (z : Fin g →
+private theorem deriv_thetaSeries_symmetricDirection (h : (Ω.map im).PosDef) (z : Fin g →
     ℂ) (b : BoundedCoordinatePair (Fin g) M) (e : Bool)
     (p : SymmetricIndex g) :
       deriv (fun s : ℂ => thetaSeries M (Ω + s • symmetricDirection p) z b) 0 / (2 * Real.pi * I) =
-      thetaCharacteristicPhase b * weightedThetaJetSeries e Ω z (boundedToRealPair b) (.inr p) := by
+      characteristicPhase4 b * weightedThetaJetSeries e Ω z (boundedToRealPair b) (.inr p) := by
   have form (x : Fin g → ℂ) : x ⬝ᵥ symmetricDirection p *ᵥ x = 2 * (x p.1.1 * x p.1.2) := by
     simp [symmetricDirection, add_mulVec, single_mulVec, dotProduct, Function.update_apply, mul_add,
       Finset.sum_add_distrib]
     ring
-  have h1 := (hasDerivAt_theta_series_along_line h (symmetricDirection p) z 0 b).deriv
+  have h1 := (hasDerivAt_thetaSeries_perturb h (symmetricDirection p) z 0 b).deriv
   simp only [form, smul_zero, add_zero, dotProduct_zero, mul_zero, mul_assoc (2 : ℂ),
     tsum_mul_left] at h1
   have h2 : (Real.pi : ℂ) ≠ 0 := ofReal_ne_zero.2 Real.pi_ne_zero
   simp only [h1, weightedThetaJetSeries, thetaJetWeight]
   field_simp
 
-theorem summable_norm_weighted_theta_terms (h : (Ω.map im).PosDef) (e : Bool) (z : Fin g →
+theorem summable_weighted_theta_terms2 (h : (Ω.map im).PosDef) (e : Bool) (z : Fin g →
     ℂ) (b : RealCoordinatePair (Fin g)) (t : ThetaColumnIndex g) :
     Summable fun l =>
-      ‖thetaJetWeight e (parameterTimesShear b l) t * (expPiI (2 * (parameterTimesShear b l ⬝ᵥ z)) * term Ω b l)‖ := by
+      ‖thetaJetWeight e (shiftedIndex3 b l) t * (expPiI (2 * (shiftedIndex3 b l ⬝ᵥ z)) * term Ω b l)‖ := by
   have key (m : List (Fin g)) :
       Summable fun l =>
-        ‖(m.map (parameterTimesShear b l)).prod * (expPiI (2 * (parameterTimesShear b l ⬝ᵥ z)) * term Ω b l)‖ := by
-    obtain ⟨ε, hε, K, hK⟩ := uniform_exp_bound_weighted_theta_term h b m ‖z‖
+        ‖(m.map (shiftedIndex3 b l)).prod * (expPiI (2 * (shiftedIndex3 b l ⬝ᵥ z)) * term Ω b l)‖ := by
+    obtain ⟨ε, hε, K, hK⟩ := theta_term_uniform_bound h b m ‖z‖
     exact (summable_exp_neg_lattice_l1.mul_left K).of_nonneg_of_le (fun _ => norm_nonneg _)
       (hK Ω (fun _ _ => by simpa using hε.le) z le_rfl)
   rcases t with (e' | j) | p
@@ -145,11 +145,11 @@ theorem weighted_theta_sum_add_lattice2 (e : Bool) (z : Fin g → ℂ) (b : Real
       (integerToRealPair l)) • weightedThetaJetSeries e Ω z b := by
   funext t
   rw [Pi.smul_apply, smul_eq_mul, weightedThetaJetSeries, weightedThetaJetSeries, ← (Equiv.addRight l.1).tsum_eq (fun n =>
-    thetaJetWeight e (parameterTimesShear b n) t * (expPiI (2 * (parameterTimesShear b n ⬝ᵥ z)) * term Ω b n)),
+    thetaJetWeight e (shiftedIndex3 b n) t * (expPiI (2 * (shiftedIndex3 b n ⬝ᵥ z)) * term Ω b n)),
       ← tsum_mul_left]
   refine tsum_congr fun n => ?_
-  have e₁ : parameterTimesShear (b + integerToRealPair l) n = parameterTimesShear b (n + l.1) := by
-    funext i; simp [parameterTimesShear, integerToRealPair]; ring
+  have e₁ : shiftedIndex3 (b + integerToRealPair l) n = shiftedIndex3 b (n + l.1) := by
+    funext i; simp [shiftedIndex3, integerToRealPair]; ring
   have e₂ : (fun i => 2 * (n i : ℂ) + (b + integerToRealPair l).1 i) ⬝ᵥ complexifyVector
     (b + integerToRealPair l).2 =
       ((l.1 ⬝ᵥ l.2 : ℤ) + symplecticPairing3 b (integerToRealPair l)) + (fun i =>
@@ -165,66 +165,66 @@ theorem weighted_theta_sum_add_lattice2 (e : Bool) (z : Fin g → ℂ) (b : Real
     add_left_comm, exp_pi_i_add]
   ring
 
-theorem left_jet_eq_weighted_theta_sum (h : IsPeriodMatrix P.1) (b : BoundedCoordinatePair (Fin g) M) :
-    thetaJetEntry M P (.inl b) = thetaCharacteristicPhase b • weightedThetaJetSeries false P.1 0 (boundedToRealPair b) := by
+theorem thetaJetEntry_inl (h : IsPeriodMatrix P.1) (b : BoundedCoordinatePair (Fin g) M) :
+    thetaJetEntry M P (.inl b) = characteristicPhase4 b • weightedThetaJetSeries false P.1 0 (boundedToRealPair b) := by
   funext t
   rw [Pi.smul_apply, smul_eq_mul]
   rcases t with (e | j) | p
-  · cases e <;> simp [thetaJetEntry, combinedThetaValue, weightedThetaJetSeries, thetaJetWeight, thetaConstant, theta_eq_tsum]
+  · cases e <;> simp [thetaJetEntry, combinedThetaValue, weightedThetaJetSeries, thetaJetWeight, thetaConstant, thetaSeries_eq_tsum2]
   · simp [thetaJetEntry, combinedThetaValue, weightedThetaJetSeries, thetaJetWeight]
-  · exact normalized_period_deriv_eq_theta_sum h.2 0 b false p
+  · exact deriv_thetaSeries_symmetricDirection h.2 0 b false p
 
-theorem right_jet_eq_weighted_theta_sum (h : IsPeriodMatrix P.1) (b : BoundedCoordinatePair (Fin g) M) :
-    thetaJetEntry M P (.inr b) = thetaCharacteristicPhase b • weightedThetaJetSeries true P.1 P.2 (boundedToRealPair b) := by
+theorem thetaJetEntry_inr (h : IsPeriodMatrix P.1) (b : BoundedCoordinatePair (Fin g) M) :
+    thetaJetEntry M P (.inr b) = characteristicPhase4 b • weightedThetaJetSeries true P.1 P.2 (boundedToRealPair b) := by
   funext t
   rw [Pi.smul_apply, smul_eq_mul]
   rcases t with (e | j) | p
-  · cases e <;> simp [thetaJetEntry, combinedThetaValue, weightedThetaJetSeries, thetaJetWeight, theta_eq_tsum]
-  · have h1 := (hasDerivAt_theta_series_along_line h.2 0 P.2 (Pi.single j 1) b).deriv
+  · cases e <;> simp [thetaJetEntry, combinedThetaValue, weightedThetaJetSeries, thetaJetWeight, thetaSeries_eq_tsum2]
+  · have h1 := (hasDerivAt_thetaSeries_perturb h.2 0 P.2 (Pi.single j 1) b).deriv
     simp only [smul_zero, add_zero, zero_mulVec, dotProduct_zero, zero_add, dotProduct_single,
       mul_one,
       mul_assoc (2 : ℂ), tsum_mul_left, ← Pi.single_smul', smul_eq_mul] at h1
     have h2 : (Real.pi : ℂ) ≠ 0 := ofReal_ne_zero.2 Real.pi_ne_zero
     simp only [thetaJetEntry, combinedThetaValue, Sum.elim_inr, h1, weightedThetaJetSeries, thetaJetWeight, ite_true]
     field_simp
-  · exact normalized_period_deriv_eq_theta_sum h.2 P.2 b true p
+  · exact deriv_thetaSeries_symmetricDirection h.2 P.2 b true p
 
-theorem hasDerivAt_theta_series_point (h : IsPeriodMatrix P.1) (b : BoundedCoordinatePair (Fin g) M) (w : Fin g →
+theorem hasDerivAt_thetaSeries_translate (h : IsPeriodMatrix P.1) (b : BoundedCoordinatePair (Fin g) M) (w : Fin g →
     ℂ) :
     HasDerivAt (fun t : ℂ => thetaSeries M P.1 (P.2 + t • w) b)
       (2 * Real.pi * I * ∑ j, thetaJetEntry M P (.inr b) (.inl (.inr j)) * w j) 0 := by
-  have h1 := hasDerivAt_theta_series_along_line h.2 0 P.2 w b
+  have h1 := hasDerivAt_thetaSeries_perturb h.2 0 P.2 w b
   simp only [smul_zero, add_zero, zero_mulVec, dotProduct_zero, zero_add, mul_assoc (2 : ℂ),
     tsum_mul_left] at h1
   convert h1 using 1
   have h2 := hasSum_sum (s := Finset.univ) fun j _ =>
-    (summable_norm_weighted_theta_terms h.2 true P.2 (boundedToRealPair b)
+    (summable_weighted_theta_terms2 h.2 true P.2 (boundedToRealPair b)
       (.inl (.inr j))).of_norm.hasSum.mul_right (w j)
   have h3 : ∑' l,
-    parameterTimesShear (boundedToRealPair b) l ⬝ᵥ w *
-    (expPiI (2 * (parameterTimesShear (boundedToRealPair b) l ⬝ᵥ P.2)) * term P.1 (boundedToRealPair b) l) =
+    shiftedIndex3 (boundedToRealPair b) l ⬝ᵥ w *
+    (expPiI (2 * (shiftedIndex3 (boundedToRealPair b) l ⬝ᵥ P.2)) * term P.1 (boundedToRealPair b) l) =
       ∑ j, weightedThetaJetSeries true P.1 P.2 (boundedToRealPair b) (.inl (.inr j)) * w j := by
     refine Eq.trans (tsum_congr fun l => ?_) h2.tsum_eq
     rw [dotProduct, Finset.sum_mul]
     exact Finset.sum_congr rfl fun j _ => by simp only [thetaJetWeight, ite_true]; ring
-  simp only [h3, right_jet_eq_weighted_theta_sum h, Pi.smul_apply, smul_eq_mul, mul_assoc, ← Finset.mul_sum]
+  simp only [h3, thetaJetEntry_inr h, Pi.smul_apply, smul_eq_mul, mul_assoc, ← Finset.mul_sum]
   ring
 
-end PeriodLatticeRealization
+end Reduction24
 
 end
 
 section
 
 open ArithBounds.CoordinateBoundParameters
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix Complex ArithmeticCore.AbelianHeights2 BoundedFourierSystems
 
 variable {g M : ℕ}
 
 private noncomputable def shiftedThetaExponent (k : ℤ) (v : Fin g → ℤ) : Sym2 (Fin g) ⊕ Fin g →₀ ℕ :=
-  Finsupp.equivFunOnFinite.symm (Sum.elim (stageExponent v) fun i => (v i + k).natAbs ^ 2)
+  Finsupp.equivFunOnFinite.symm (Sum.elim (sym2SumSquares v) fun i => (v i + k).natAbs ^ 2)
 
 private theorem natAbs_le_theta_exponent_degree (k : ℤ) (v : Fin g → ℤ) (i : Fin g) :
     (v i).natAbs ≤ (shiftedThetaExponent k v).degree := by
@@ -233,15 +233,15 @@ private theorem natAbs_le_theta_exponent_degree (k : ℤ) (v : Fin g → ℤ) (i
   exact le_trans (by omega) (Nat.le_self_pow two_ne_zero _)
 
 private theorem theta_term_eq_phase_mul_monomial (e : Bool) (b : BoundedCoordinatePair (Fin g) M) {l v : Fin g → ℤ}
-    (h : ∀ i, M * parameterTimesShear (boundedToRealPair b) l i = v i) (ξ : Sym2 (Fin g) ⊕ Fin g → ℂ) :
+    (h : ∀ i, M * shiftedIndex3 (boundedToRealPair b) l i = v i) (ξ : Sym2 (Fin g) ⊕ Fin g → ℂ) :
     (if e then fourierMonomial (thetaCoordinateShiftExponent g M) ξ else 1) *
-      (expPiI (2 * (parameterTimesShear (boundedToRealPair b) l ⬝ᵥ if e then (thetaPointOfCoords M ξ).2 else 0)) *
+      (expPiI (2 * (shiftedIndex3 (boundedToRealPair b) l ⬝ᵥ if e then (thetaPointOfCoords M ξ).2 else 0)) *
         term (thetaPointOfCoords M ξ).1 (boundedToRealPair b) l) =
       expPiI ((fun i => 2 * (l i : ℂ) + (boundedToRealPair b).1 i) ⬝ᵥ complexifyVector
         (boundedToRealPair b).2) *
         fourierMonomial (shiftedThetaExponent (if e then M else 0) v) ξ := by
   have h1 : ∀ k : ℤ, ∑ s, shiftedThetaExponent k v s * ξ s =
-      parameterTimesShear (boundedToRealPair b) l ⬝ᵥ imported_bound_variant M (ξ ∘ .inl) *ᵥ parameterTimesShear
+      shiftedIndex3 (boundedToRealPair b) l ⬝ᵥ periodMatrixOfCoords M (ξ ∘ .inl) *ᵥ shiftedIndex3
         (boundedToRealPair b) l + ∑ i, (v i + k) ^ 2 * ξ (.inr i) := fun k => by
     rw [Fintype.sum_sum_type, quadratic_form_eq_exponent_sum h]
     refine congrArg₂ _ rfl (Finset.sum_congr rfl fun i _ => ?_)
@@ -249,9 +249,9 @@ private theorem theta_term_eq_phase_mul_monomial (e : Bool) (b : BoundedCoordina
     rw [← Int.cast_natCast, Nat.cast_pow, Int.natAbs_sq]
     push_cast
     rfl
-  have h2 : parameterTimesShear (boundedToRealPair b) l ⬝ᵥ (thetaPointOfCoords M ξ).1 *ᵥ parameterTimesShear
+  have h2 : shiftedIndex3 (boundedToRealPair b) l ⬝ᵥ (thetaPointOfCoords M ξ).1 *ᵥ shiftedIndex3
     (boundedToRealPair b) l =
-      parameterTimesShear (boundedToRealPair b) l ⬝ᵥ imported_bound_variant M (ξ ∘ .inl) *ᵥ parameterTimesShear
+      shiftedIndex3 (boundedToRealPair b) l ⬝ᵥ periodMatrixOfCoords M (ξ ∘ .inl) *ᵥ shiftedIndex3
         (boundedToRealPair b) l + ∑ i, (v i : ℂ) ^ 2 * ξ (.inr i) := by
     simp only [thetaPointOfCoords, add_mulVec, dotProduct_add, ← h]
     refine congrArg₂ _ rfl (Finset.sum_congr rfl fun i _ => ?_)
@@ -267,7 +267,7 @@ private theorem theta_term_eq_phase_mul_monomial (e : Bool) (b : BoundedCoordina
     ring
   | true =>
     have h3 : ∑ i, (v i + M : ℂ) ^ 2 * ξ (.inr i) = ∑ i, (v i : ℂ) ^ 2 * ξ (.inr i) +
-        2 * (parameterTimesShear (boundedToRealPair b) l ⬝ᵥ (thetaPointOfCoords M ξ).2) + ∑ s,
+        2 * (shiftedIndex3 (boundedToRealPair b) l ⬝ᵥ (thetaPointOfCoords M ξ).2) + ∑ s,
           thetaCoordinateShiftExponent g M s * ξ s := by
       simp only [Fintype.sum_sum_type, thetaCoordinateShiftExponent, thetaPointOfCoords, dotProduct, ← h,
         Finset.mul_sum,
@@ -288,9 +288,9 @@ private theorem bounded_fourier_weighted_theta_sum (e : Bool) (b : BoundedCoordi
         (c * weightedThetaJetSeries e (thetaPointOfCoords M ξ).1 (if e then (thetaPointOfCoords M ξ).2 else 0)
           (boundedToRealPair b) t) := by
   let v : (Fin g → ℤ) → Fin g → ℤ := fun l i => M * l i + (b.1 i : ℕ)
-  have hWitness : ∀ l i, (M : ℂ) * parameterTimesShear (boundedToRealPair b) l i = v l i := fun l i => by
+  have hWitness : ∀ l i, (M : ℂ) * shiftedIndex3 (boundedToRealPair b) l i = v l i := fun l i => by
     have : (M : ℂ) ≠ 0 := Nat.cast_ne_zero.2 (b.1 i).pos.ne'
-    simp only [parameterTimesShear, boundedToRealPair, v]
+    simp only [shiftedIndex3, boundedToRealPair, v]
     push_cast
     field_simp
   have hPointwise : ∀ ξ l,
@@ -298,8 +298,8 @@ private theorem bounded_fourier_weighted_theta_sum (e : Bool) (b : BoundedCoordi
     (boundedToRealPair b).2) *
       fourierMonomial (shiftedThetaExponent (if e then M else 0) (v l)) ξ =
       (if e then fourierMonomial (thetaCoordinateShiftExponent g M) ξ else 1) *
-        (c * (thetaJetWeight e (parameterTimesShear (boundedToRealPair b) l) t *
-        (expPiI (2 * (parameterTimesShear (boundedToRealPair b) l ⬝ᵥ if e then (thetaPointOfCoords M ξ).2 else 0)) *
+        (c * (thetaJetWeight e (shiftedIndex3 (boundedToRealPair b) l) t *
+        (expPiI (2 * (shiftedIndex3 (boundedToRealPair b) l ⬝ᵥ if e then (thetaPointOfCoords M ξ).2 else 0)) *
           term (thetaPointOfCoords M ξ).1 (boundedToRealPair b) l))) := fun ξ l => by
     rw [mul_assoc, ← theta_term_eq_phase_mul_monomial e b (hWitness l), ← hw _ _ (hWitness l)]
     ring
@@ -310,7 +310,7 @@ private theorem bounded_fourier_weighted_theta_sum (e : Bool) (b : BoundedCoordi
   · obtain ⟨s, hs, hl⟩ := exists_finset_covering_lattice_box b d.degree
     exact ⟨s, hs, fun l e => hl l fun i => e ▸ natAbs_le_theta_exponent_degree _ (v l) i⟩
   · simp only [hPointwise]
-    exact ((summable_norm_weighted_theta_terms hξ.2 e _ (boundedToRealPair b) t).of_norm.mul_left _).mul_left
+    exact ((summable_weighted_theta_terms2 hξ.2 e _ (boundedToRealPair b) t).of_norm.mul_left _).mul_left
       _
 
 private theorem ThetaJetTransformation.bounded_fourier_weighted_jet_entry (hM : M ≠ 0) (s : ThetaJetTransformation g M)
@@ -323,15 +323,15 @@ private theorem ThetaJetTransformation.bounded_fourier_weighted_jet_entry (hM : 
       (if r.isRight then fourierMonomial (thetaCoordinateShiftExponent g M) ξ else 1) *
         (c * s.importedIteratedJumpAckermannBound (thetaPointOfCoords M ξ) r t) := by
   have h1 : IsOfFinOrder (s.phase r) :=
-    isOfFinOrder_iff_pow_eq_one.2 ⟨_, by positivity, s.theta_phase_pow_eq_one r⟩
-  have h2 (b : BoundedCoordinatePair (Fin g) M) : IsOfFinOrder (thetaCharacteristicPhase b) :=
-    isOfFinOrder_iff_pow_eq_one.2 ⟨_, by positivity, theta_phase_pow_eq_one2 b⟩
+    isOfFinOrder_iff_pow_eq_one.2 ⟨_, by positivity, s.phasePow r⟩
+  have h2 (b : BoundedCoordinatePair (Fin g) M) : IsOfFinOrder (characteristicPhase4 b) :=
+    isOfFinOrder_iff_pow_eq_one.2 ⟨_, by positivity, characteristicPhase_pow_eq_one b⟩
   cases r with
   | inl b =>
     refine (((bounded_fourier_weighted_theta_sum false (s.left b) t hp hw).root_of_unity_mul (h2 (s.left b))).root_of_unity_mul
       h1).congr
       fun ξ hξ => ?_
-    simp only [importedIteratedJumpAckermannBound, Sum.map_inl, left_jet_eq_weighted_theta_sum hξ, Pi.smul_apply, smul_eq_mul, Sum.isRight_inl,
+    simp only [importedIteratedJumpAckermannBound, Sum.map_inl, thetaJetEntry_inl hξ, Pi.smul_apply, smul_eq_mul, Sum.isRight_inl,
       Bool.false_eq_true,
       ite_false]
     ring
@@ -339,11 +339,11 @@ private theorem ThetaJetTransformation.bounded_fourier_weighted_jet_entry (hM : 
     refine (((bounded_fourier_weighted_theta_sum true (s.right b) t hp hw).root_of_unity_mul (h2 (s.right b))).root_of_unity_mul
       h1).congr
       fun ξ hξ => ?_
-    simp only [importedIteratedJumpAckermannBound, Sum.map_inr, right_jet_eq_weighted_theta_sum hξ, Pi.smul_apply, smul_eq_mul, Sum.isRight_inr,
+    simp only [importedIteratedJumpAckermannBound, Sum.map_inr, thetaJetEntry_inr hξ, Pi.smul_apply, smul_eq_mul, Sum.isRight_inr,
       ite_true]
     ring
 
-theorem ThetaJetTransformation.has_fourier_exp (hM : M ≠ 0) (s : ThetaJetTransformation g M)
+theorem ThetaJetTransformation.hasBoundedFourierExpansion_jet (hM : M ≠ 0) (s : ThetaJetTransformation g M)
     (r : ThetaRowIndex g M) (e : Bool) :
     HasBoundedFourierExpansion {ξ | IsPeriodMatrix (thetaPointOfCoords M ξ).1} (2 * g) fun ξ =>
       (if r.isRight then fourierMonomial (thetaCoordinateShiftExponent g M) ξ else 1) * s.importedIteratedJumpAckermannBound (thetaPointOfCoords M ξ) r
@@ -395,11 +395,11 @@ theorem ThetaJetTransformation.bounded_fourier_scaled_det_fourth (hM : M ≠ 0) 
         (f i).isRight).card) *
         ((M ^ (8 * Fintype.card ι) : ℕ) * (of fun i j =>
           s.importedIteratedJumpAckermannBound (thetaPointOfCoords M ξ) (f i) (u j)).det ^ 4) := by
-  have hDetAux4 := HasBoundedFourierExpansion.det (F := fun ξ => of fun i j =>
+  have hDet := HasBoundedFourierExpansion.det (F := fun ξ => of fun i j =>
     (if (f i).isRight then fourierMonomial (thetaCoordinateShiftExponent g M) ξ
     else 1) * (M ^ 2 * s.importedIteratedJumpAckermannBound (thetaPointOfCoords M ξ) (f i) (u j))) fun i j =>
       s.bounded_fourier_scaled_jet_entry hM (f i) (u j)
-  refine (hDetAux4.pow 4).congr fun ξ _ => ?_
+  refine (hDet.pow 4).congr fun ξ _ => ?_
   have e : (of fun i j => (M : ℂ) ^ 2 * s.importedIteratedJumpAckermannBound (thetaPointOfCoords M ξ) (f i) (u j)) =
       (M : ℂ) ^ 2 • of fun i j => s.importedIteratedJumpAckermannBound (thetaPointOfCoords M ξ) (f i) (u j) := rfl
   refine (congrArg (· ^ 4) (det_mul_column _ (of fun i j =>
@@ -408,6 +408,6 @@ theorem ThetaJetTransformation.bounded_fourier_scaled_det_fourth (hM : M ≠ 0) 
   push_cast
   ring
 
-end PeriodLatticeRealization
+end Reduction24
 
 end

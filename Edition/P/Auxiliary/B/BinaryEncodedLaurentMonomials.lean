@@ -13,7 +13,8 @@ public import P.Auxiliary.F.FrameReductionsAndIntermediateBoxes
 namespace AuxiliaryTheory.SignedSumProduct.MonomialEncoding
 open Finset FiniteConstructions Classical
 open W (F)
-open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow binaryEncode_injective binaryEncode_eq_sum)
+open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow
+    binaryEncode_injective binaryEncode_eq_sum)
 open Fintype (card)
 noncomputable section
 
@@ -21,7 +22,8 @@ def centeredExponent (d : ℕ) (v : Fin (d + 1) → F) : SignType × ℤ := (1, 
 
 abbrev ComplexSubfield (i d : ℕ) := Fin (i + 1) × Fin (d + 1)
 
-def encodedMonomial {i d : ℕ} (φ : ComplexSubfield i d → F) : LaurentPoly := ∏ j : Fin (i + 1), mono j (centeredExponent d fun t => φ (j, t))
+def encodedMonomial {i d : ℕ} (φ : ComplexSubfield i d → F) : LaurentPoly := ∏ j : Fin (i + 1),
+    mono j (centeredExponent d fun t => φ (j, t))
 
 variable {i d c m D : ℕ}
 
@@ -59,7 +61,8 @@ lemma mono_sign_eq_mul (i : ℕ) (s : SignType) (a : ℤ) : mono i (s, a) = mono
 def discriminant_estimates_le_bound (d c : ℕ) (p : (Fin i → Fin (2 * c + 1)) × Fin (m + 1)) : Fin (i + 1) → ℕ :=
   Fin.snoc (α := fun _ => ℕ) (fun j => p.1 j + (2 ^ d - c)) (2 ^ d - p.2)
 
-def encodeState (d c : ℕ) (p : (Fin i → Fin (2 * c + 1)) × Fin (m + 1)) (a : ComplexSubfield i d) : F := binaryDecode (d + 1) (discriminant_estimates_le_bound d c p a.1) a.2
+def encodeState (d c : ℕ) (p : (Fin i → Fin (2 * c + 1)) × Fin (m + 1)) (a : ComplexSubfield i d) : F :=
+    binaryDecode (d + 1) (discriminant_estimates_le_bound d c p a.1) a.2
 
 lemma binaryEncode_digitAssignment (h : c + m < 2 ^ d) (p : (Fin i → Fin (2 * c + 1)) × Fin (m + 1)) (j : Fin (i + 1)) :
     binaryEncode (fun t => encodeState d c p (j, t)) = discriminant_estimates_le_bound d c p j := by
@@ -72,7 +75,8 @@ lemma binaryEncode_digitAssignment (h : c + m < 2 ^ d) (p : (Fin i → Fin (2 * 
 
 lemma encode_state_injective (h : c + m < 2 ^ d) : (encodeState (i := i) (m := m) d c).Injective := by
   intro p q e
-  have k : ∀ j, discriminant_estimates_le_bound d c p j = discriminant_estimates_le_bound d c q j := fun j => by rw [← binaryEncode_digitAssignment h, ← binaryEncode_digitAssignment h, e]
+  have k : ∀ j, discriminant_estimates_le_bound d c p j = discriminant_estimates_le_bound d c q j :=
+      fun j => by rw [← binaryEncode_digitAssignment h, ← binaryEncode_digitAssignment h, e]
   refine Prod.ext (funext fun j => Fin.ext ?_) (Fin.ext ?_)
   · simpa [discriminant_estimates_le_bound] using k j.castSucc
   · have h1 := k (Fin.last i)
@@ -84,7 +88,8 @@ lemma encode_state_injective (h : c + m < 2 ^ d) : (encodeState (i := i) (m := m
 lemma encodedMonomial_digitAssignment (h : c + m < 2 ^ d) (p : (Fin i → Fin (2 * c + 1)) × Fin (m + 1)) :
     encodedMonomial (encodeState d c p) = monomialOf (exponentVector Fin.val c fun r => p.1 r) * mono i (1, -(p.2.1 : ℤ)) := by
   have h2 := p.2.2
-  simp only [encodedMonomial, centeredExponent, binaryEncode_digitAssignment h, Fin.prod_univ_castSucc, discriminant_estimates_le_bound, Fin.snoc_last, Fin.snoc_castSucc, exponentVector, ← prod_mono_eq_monomialOf]
+  simp only [encodedMonomial, centeredExponent, binaryEncode_digitAssignment h, Fin.prod_univ_castSucc,
+      discriminant_estimates_le_bound, Fin.snoc_last, Fin.snoc_castSucc, exponentVector, ← prod_mono_eq_monomialOf]
   congr 1
   · refine prod_congr rfl fun j _ => ?_
     rw [Nat.cast_add, Nat.cast_sub (by omega), Fin.val_castSucc]
@@ -94,7 +99,8 @@ lemma encodedMonomial_digitAssignment (h : c + m < 2 ^ d) (p : (Fin i → Fin (2
     congr 2
     push_cast; ring
 
-theorem exists_signed_monomial_representation {w : LaurentPoly} (hD : 0 < D) (hn : norm2 D w ≤ 2 ^ m) (he : VarsInRange 0 i w) (h : D * m + m < 2 ^ d) :
+theorem exists_signed_monomial_representation {w : LaurentPoly} (hD : 0 < D) (hn : norm2 D w ≤ 2 ^ m) (he :
+    VarsInRange 0 i w) (h : D * m + m < 2 ^ d) :
     ∃ β : (ComplexSubfield i d → F) → SignType, AgreesOffVar i (∑ φ, encodedMonomial φ * (β φ : LaurentPoly)) w := by
   obtain ⟨b, hb⟩ := dual_core_variant (v := (Fin.val : Fin i → ℕ)) Fin.val_injective hD hn
     fun e h1 j h2 => ⟨⟨j, (he e h1 j h2).2⟩, rfl⟩

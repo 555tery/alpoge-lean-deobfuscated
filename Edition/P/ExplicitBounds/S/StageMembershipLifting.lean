@@ -145,13 +145,15 @@ theorem stage_member_lifts (hn : 0 < n) (hι : Fintype.card ι ≤ k)
     ArithmeticCore.null p (PrimeCoordinates.PrimeFieldClosure p) n (sizeBound k) (extendedRelationFamily (s := s) p n k τ ρ u)
       (targetExponent (s := s) n k τ u) (shiftedGamma k γ) (auxiliaryLiftPowers (s := s) p n g) i
   have s1 : Submodule.span _ {auxiliaryLiftPowers (s := s) p n g i f} ⊔
-      ArithmeticCore.relationSpace p (PrimeCoordinates.PrimeFieldClosure p) n (sizeBound k) (extendedRelationFamily (s := s) p n k τ ρ u) ≤
+      ArithmeticCore.relationSpace p (PrimeCoordinates.PrimeFieldClosure p) n (sizeBound k) (extendedRelationFamily (s :=
+          s) p n k τ ρ u) ≤
           S :=
     le_sup_left
   have s2 : ArithmeticCore.null p (PrimeCoordinates.PrimeFieldClosure p) n (sizeBound k) (extendedRelationFamily (s := s) p n k τ ρ u)
       (targetExponent (s := s) n k τ u) (shiftedGamma k γ) (auxiliaryLiftPowers (s := s) p n g) i ≤ S :=
     le_sup_right
-  obtain ⟨Z, hZSpec⟩ : ∃ Z : Submodule (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => n), ∀ X,
+  obtain ⟨Z, hZSpec⟩ : ∃ Z : Submodule (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial
+      (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => n), ∀ X,
       X ∈ Z ↔ homogenizeToDegree p _ n k hn τ (extendedDegreeBound n k) (Φ X) ∈
         S * weightAtMost p _ _ 1 (2 * (extendedDegreeBound n k : ℝ)) :=
     ⟨(S * weightAtMost p _ _ 1 (2 * (extendedDegreeBound n k : ℝ))).comap
@@ -206,7 +208,8 @@ theorem stage_member_lifts (hn : 0 < n) (hι : Fintype.card ι ≤ k)
     simp only [auxiliaryLiftPowers, factorVar, hi, ↓reduceDIte, map_X]
   rw [← hFrobPow] at hDecomp
   have hb := extended_relation_coeff_power_bound hn hk τ ρ u p (Sum.inr ((⟨i, hi⟩, f), 1))
-  generalize homogenizeToDegree p (PrimeCoordinates.PrimeFieldClosure p) n k hn τ (roundedStageDegree n k γ i) (Φ P) = T at hPMemZ hDegBound ⊢
+  generalize homogenizeToDegree p (PrimeCoordinates.PrimeFieldClosure p) n k hn τ (roundedStageDegree n k γ i) (Φ P) =
+      T at hPMemZ hDegBound ⊢
   rw [← mul_one T, hDecomp, mul_add, mul_add, ← mul_assoc, mul_left_comm T, mul_left_comm T]
   refine Submodule.add_mem _ (Submodule.add_mem _ ?_ ?_) ?_
   · have := Submodule.mul_mem_mul hPMemZ hα

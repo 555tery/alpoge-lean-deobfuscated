@@ -74,11 +74,13 @@ theorem bivariate_mgf_eq_of_pos {ν γ : Measure (ℝ × ℝ)} (hν : HasAllExpo
     (h : ∀ s > 0, ∀ t > 0, bivariateMgf ν s t = bivariateMgf γ s t) (s t : ℝ) : bivariateMgf ν s t = bivariateMgf γ s t := by
   have hEventuallyOneAddMulPos : ∀ u : ℝ, ∀ᶠ τ in 𝓝 (0 : ℝ), 0 < 1 + τ * u := fun u =>
     (by fun_prop : Continuous fun τ : ℝ => 1 + τ * u).continuousAt.eventually (lt_mem_nhds (by simp))
-  have eq := (hν.analytic_bivariate_mgf_along_line (s - 1) (t - 1)).eq_of_eventuallyEq (hγ.analytic_bivariate_mgf_along_line (s - 1) (t - 1)) (z₀ := 0)
+  have eq := (hν.analytic_bivariate_mgf_along_line (s - 1) (t - 1)).eq_of_eventuallyEq
+      (hγ.analytic_bivariate_mgf_along_line (s - 1) (t - 1)) (z₀ := 0)
     (((hEventuallyOneAddMulPos (s - 1)).and (hEventuallyOneAddMulPos (t - 1))).mono fun τ hτ => h _ hτ.1 _ hτ.2)
   simpa using congrFun eq 1
 
-theorem measure_eq_of_bivariate_mgf_eq_pos {ν γ : Measure (ℝ × ℝ)} [IsProbabilityMeasure ν] [IsFiniteMeasure γ] (hν : HasAllExponentialMoments ν)
+theorem measure_eq_of_bivariate_mgf_eq_pos {ν γ : Measure (ℝ × ℝ)} [IsProbabilityMeasure ν] [IsFiniteMeasure γ]
+    (hν : HasAllExponentialMoments ν)
     (hγ : HasAllExponentialMoments γ) (h : ∀ s > 0, ∀ t > 0, bivariateMgf ν s t = bivariateMgf γ s t) : ν = γ := by
   refine Measure.ext_of_charFunDual (funext fun L => ?_)
   obtain ⟨a, b, form⟩ : ∃ a b : ℝ, ∀ (τ : ℝ) (p : ℝ × ℝ), τ * L p = τ * a * p.1 + τ * b * p.2 := by

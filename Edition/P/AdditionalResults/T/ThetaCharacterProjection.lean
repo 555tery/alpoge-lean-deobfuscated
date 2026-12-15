@@ -7,7 +7,7 @@ representatives.
 
 import P.AdditionalResults.A.AlgebraicityOfThetaTorsionValues
 
-namespace flagWeightsSatisfy
+namespace Torsion5
 
 open Complex Transcendence Transcendence.K
 namespace ThetaProjection
@@ -46,7 +46,7 @@ theorem exists_smul_translate_theta [NeZero m] (h : CellAssignment Ω) (hm : Eve
     congr 3
     push_cast
     ring
-  obtain ⟨c, hc⟩ := h.unique2 (h₁.translateWitt h (-β)) fun l => by
+  obtain ⟨c, hc⟩ := h.uniqueness2 (h₁.translateWitt h (-β)) fun l => by
     have e := congrArg (translateWitt 1 (-β)) (h₂ l)
     rw [translate_translate2, translate_smul, translate_smul, ex_intCast, smul_comm, ← inv_smul_eq_iff₀ (ex_ne_zero _)] at e
     rw [← e, translate_translate2, add_comm, smul_smul, sym_antisymm (localShiftPoint l), sym_neg_left]
@@ -80,4 +80,4 @@ end
 end ThetaProjection
 
 variable {κ N : ℕ} {σ : RingAut ℂ} {τ : ℂ}
-end flagWeightsSatisfy
+end Torsion5

@@ -114,7 +114,8 @@ theorem normalized_minor_swap_neg (hs : BaseHypotheses D a la) (i j : Fin 4) :
     normalizedDigitCombo D (normalizedSwapHalves a) (-la) i j = -normalizedDigitCombo D a la (swapHalves i) (swapHalves j) / a 1 ^ 2 := by
   simp only [normalizedDigitCombo]
   rw [show normalizedSwapHalves a = (fun k => a (swapHalves k) / a 1) from rfl, deriv_minor_div_common D _ (hs.presentedSubmodule.ne 1)]
-  show derivativeBracket D a (swapHalves j) (swapHalves i) / a 1 ^ 2 / ι (-la) = -(derivativeBracket D a (swapHalves j) (swapHalves i) / ι la) / a 1 ^ 2
+  show derivativeBracket D a (swapHalves j) (swapHalves i) / a 1 ^ 2 / ι (-la) = -(derivativeBracket D a (swapHalves j)
+      (swapHalves i) / ι la) / a 1 ^ 2
   rw [map_neg, div_neg]
   ring
 
@@ -175,30 +176,37 @@ theorem coordinate_one_transcendental (hs : BaseHypotheses D a la) : Transcenden
   apply hs.presentedSubmodule.exists_nondegenerate_index 1 3 (by decide)
   simp [derivativeBracket, hs.one, ← hc]
 
-theorem locally_realizable_of_scale_parameters (hSp : TranscendentalCoordinateSpec) (hIndepW : LocalApproximationFromComplex) (h2 : ‖(2 : K)‖ = 1 / 2) (hwi : ComplexExists D) (hs : BaseHypotheses D a la) :
+theorem locally_realizable_of_scale_parameters (hSp : TranscendentalCoordinateSpec) (hIndepW :
+    LocalApproximationFromComplex) (h2 : ‖(2 : K)‖ = 1 / 2) (hwi : ComplexExists D) (hs : BaseHypotheses D a la) :
     FullHypotheses D a la :=
   ⟨hs, hSp K F D a la h2 hs.is_curve_function_field_of_good_reduction (coordinate_one_transcendental hs), hIndepW K F D a la h2 hwi hs⟩
 
-theorem swap_second_gap_eq_first_div (hs : BaseHypotheses D a la) : secondMinusOne (normalizedSwapHalves a) = diffZeroOne a / a 1 ^ 1 := by
+theorem swap_second_gap_eq_first_div (hs : BaseHypotheses D a la) : secondMinusOne (normalizedSwapHalves a) =
+    diffZeroOne a / a 1 ^ 1 := by
   have a1 := hs.presentedSubmodule.ne 1
   simp only [secondMinusOne, diffZeroOne, normalizedSwapHalves, swap_pairs_two]
   field_simp <;> ring
 
-theorem swap_first_gap_eq_second_div (hs : BaseHypotheses D a la) : diffZeroOne (normalizedSwapHalves a) = secondMinusOne a / a 1 ^ 1 := by
+theorem swap_first_gap_eq_second_div (hs : BaseHypotheses D a la) : diffZeroOne (normalizedSwapHalves a) =
+    secondMinusOne a / a 1 ^ 1 := by
   simp only [secondMinusOne, diffZeroOne, normalizedSwapHalves, swap_pairs_zero, swap_halves_one, hs.one]
   ring
 
-theorem admissible_specialization_swap_iff (hs : BaseHypotheses D a la) : SmallDeviations K (normalizedSwapHalves a) ↔ SmallDeviations K a := by
+theorem admissible_specialization_swap_iff (hs : BaseHypotheses D a la) : SmallDeviations K (normalizedSwapHalves a) ↔
+    SmallDeviations K a := by
   unfold SmallDeviations
-  rw [swapped_coordinate_one_eq_inv hs, translateWitt 1 (swap_second_gap_eq_first_div hs), translateWitt 1 (swap_first_gap_eq_second_div hs)]
+  rw [swapped_coordinate_one_eq_inv hs, translateWitt 1 (swap_second_gap_eq_first_div hs),
+      translateWitt 1 (swap_first_gap_eq_second_div hs)]
   exact and_comm
 
 theorem strict_gap_bounds_swap_iff (hs : BaseHypotheses D a la) : SignedSumProduct K (normalizedSwapHalves a) ↔ SignedSumProduct K a := by
   unfold SignedSumProduct
-  rw [swapped_coordinate_one_eq_inv hs, strict_bound_inv_div_pow_iff 1 (swap_second_gap_eq_first_div hs), strict_bound_inv_div_pow_iff 1 (swap_first_gap_eq_second_div hs)]
+  rw [swapped_coordinate_one_eq_inv hs, strict_bound_inv_div_pow_iff 1 (swap_second_gap_eq_first_div hs),
+      strict_bound_inv_div_pow_iff 1 (swap_first_gap_eq_second_div hs)]
   exact and_comm
 
-theorem common_gap_approx_swap_iff (hs : BaseHypotheses D a la) (v : K) : LinearApprox K (normalizedSwapHalves a) v ↔ LinearApprox K a v := by
+theorem common_gap_approx_swap_iff (hs : BaseHypotheses D a la) (v : K) : LinearApprox K (normalizedSwapHalves a) v ↔
+    LinearApprox K a v := by
   have a1 := hs.presentedSubmodule.ne 1
   have e1 : secondMinusOne (normalizedSwapHalves a) - ι v * (1 + (a 1)⁻¹) = (diffZeroOne a - ι v * (1 + a 1)) / a 1 ^ 1 := by
     simp only [secondMinusOne, diffZeroOne, normalizedSwapHalves, swap_pairs_two]
@@ -210,11 +218,13 @@ theorem common_gap_approx_swap_iff (hs : BaseHypotheses D a la) (v : K) : Linear
   rw [swapped_coordinate_one_eq_inv hs, strict_bound_inv_div_pow_iff 1 e1, strict_bound_inv_div_pow_iff 1 e2]
   exact and_comm
 
-theorem exists_gap_approx_swap_iff (hs : BaseHypotheses D a la) : ExistsBalancedUnit K (normalizedSwapHalves a) ↔ ExistsBalancedUnit K a := by
+theorem exists_gap_approx_swap_iff (hs : BaseHypotheses D a la) : ExistsBalancedUnit K (normalizedSwapHalves a) ↔
+    ExistsBalancedUnit K a := by
   unfold ExistsBalancedUnit
   simp only [common_gap_approx_swap_iff hs]
 
-theorem quadratic_bound_of_swap (hs : BaseHypotheses D a la) {r : ℝ} (h : NearQuadricForm K (normalizedSwapHalves a 1) (normalizedSwapHalves a 0) (normalizedSwapHalves a 1) (normalizedSwapHalves a 2) r) :
+theorem quadratic_bound_of_swap (hs : BaseHypotheses D a la) {r : ℝ} (h : NearQuadricForm K (normalizedSwapHalves a 1)
+    (normalizedSwapHalves a 0) (normalizedSwapHalves a 1) (normalizedSwapHalves a 2) r) :
     NearQuadricForm K (a 1) (a 2) 1 (a 0 * a 1) r := by
   have a1 := hs.presentedSubmodule.ne 1
   obtain ⟨k, c, hk, hc, h⟩ := h
@@ -224,7 +234,8 @@ theorem quadratic_bound_of_swap (hs : BaseHypotheses D a la) {r : ℝ} (h : Near
   simp only [normalizedSwapHalves, swap_pairs_zero, swap_pairs_two]
   field_simp <;> ring
 
-theorem gap_approx_excludes_quarter_bound (h2 : ‖(2 : K)‖ = 1 / 2) (hR : FullHypotheses D a la) : ExistsBalancedUnit K a → ¬ SmallDeviations K a := by
+theorem gap_approx_excludes_quarter_bound (h2 : ‖(2 : K)‖ = 1 / 2) (hR : FullHypotheses D a la) : ExistsBalancedUnit K a →
+    ¬ SmallDeviations K a := by
   rintro ⟨v, hWitness, -, ⟨r', hr', hle⟩, -⟩ ⟨hd, -⟩
   haveI := hR.residue_structure
   obtain ⟨Φ, -⟩ := hR.exists_adapted_frame ∅ Set.finite_empty
@@ -250,10 +261,14 @@ theorem gap_approx_excludes_quarter_bound (h2 : ‖(2 : K)‖ = 1 / 2) (hR : Ful
   exact absurd (wl.trans this) (not_le.2 weight_const_eq_mul_sum)
 end
 
-theorem pairing_criterion_of_finite_place [IsUltrametricDist K] [IsAlgClosed K] [CharZero K] {D : Derivation K F F} {a : Fin 4 → F} {la : K}
-    (hSp : TranscendentalCoordinateSpec) (hIndepW : LocalApproximationFromComplex) (hAux10 : One) (hTwoBound : IntegralCoordinatesAndHalfRepresentation) (hThreeBound3 : SupportPointExcludesSpecialization)
-    (hFiltration4 : LocalRadiusBounds) (hHoms : ControlledApproxUpgradeBelowHalf) (hKBound7 : PairingCriterionOfControlledApprox) (h2 : ‖(2 : K)‖ = 1 / 2) (hwi : ComplexExists D)
-    (hs : BaseHypotheses D a la) (hg : ExistsBalancedUnit K a ∨ SignedSumProduct K a ∧ ExistsResidueValuation K a) : OctavicParametrization (pairing_radical_bound a) := by
+theorem pairing_criterion_of_finite_place [IsUltrametricDist K] [IsAlgClosed K] [CharZero K] {D : Derivation K F F}
+    {a : Fin 4 → F} {la : K}
+    (hSp : TranscendentalCoordinateSpec) (hIndepW : LocalApproximationFromComplex) (hAux10 : One) (hTwoBound :
+        IntegralCoordinatesAndHalfRepresentation) (hThreeBound3 : SupportPointExcludesSpecialization)
+    (hFiltration4 : LocalRadiusBounds) (hHoms : ControlledApproxUpgradeBelowHalf) (hKBound7 :
+        PairingCriterionOfControlledApprox) (h2 : ‖(2 : K)‖ = 1 / 2) (hwi : ComplexExists D)
+    (hs : BaseHypotheses D a la) (hg : ExistsBalancedUnit K a ∨ SignedSumProduct K a ∧ ExistsResidueValuation K a) :
+        OctavicParametrization (pairing_radical_bound a) := by
   have hR := locally_realizable_of_scale_parameters hSp hIndepW h2 hwi hs
   have hSize := locally_realizable_of_scale_parameters hSp hIndepW h2 hwi (finite_place_swap_neg hs)
   have hnd : ¬ SmallDeviations K a := by
@@ -263,7 +278,8 @@ theorem pairing_criterion_of_finite_place [IsUltrametricDist K] [IsAlgClosed K] 
   have hgd : ExistsBalancedUnit K a ∨ SignedSumProduct K a := hg.imp id And.left
   have hF := hAux10 K F D a la h2 hR hgd hnd
   obtain ⟨hC, hQ⟩ := hTwoBound K F D a la h2 hR hF
-  have hFAux2 := hAux10 K F D (normalizedSwapHalves a) (-la) h2 hSize (by rwa [exists_gap_approx_swap_iff hs, strict_gap_bounds_swap_iff hs]) (by rwa [admissible_specialization_swap_iff hs])
+  have hFAux2 := hAux10 K F D (normalizedSwapHalves a) (-la) h2 hSize (by rwa [exists_gap_approx_swap_iff hs,
+      strict_gap_bounds_swap_iff hs]) (by rwa [admissible_specialization_swap_iff hs])
   obtain ⟨-, hQ2⟩ := hTwoBound K F D (normalizedSwapHalves a) (-la) h2 hSize hFAux2
   have hN : LocalConfiguration K a (twoPowNeg (1 / 2)) := ⟨hQ, quadratic_bound_of_swap hs hQ2⟩
   obtain ⟨r, hr, hNLeReal⟩ := hFiltration4 K F D a la h2 hR hC hN
@@ -283,8 +299,11 @@ theorem quadratic_rep_of_perm_eighth_scale {R : Type} [Field R] {u v : Fin 4 →
   · calc (C / μ) ^ 2 + (E / μ) ^ 2 = (C ^ 2 + E ^ 2) / μ ^ 2 := by ring
       _ = α * (A / μ) * (B / μ) := by rw [e2]; ring
 
-theorem pairing_criterion_of_normalized_columns {D : Derivation K F F} {ζ : K} (hζ : ζ ^ 8 = -1) {a : Fin 4 → F} (hs : ExistsOcticWithUniqueSingularRoot.NondegenerateSolution D a) (i : Fin 3) :
-    OctavicParametrization (pairing_radical_bound fun j => ExistsOcticWithUniqueSingularRoot.reorderCoordinates (ι ζ) i a j / ExistsOcticWithUniqueSingularRoot.reorderCoordinates (ι ζ) i a 3) → OctavicParametrization (pairing_radical_bound a) := by
+theorem pairing_criterion_of_normalized_columns {D : Derivation K F F} {ζ : K} (hζ : ζ ^ 8 = -1) {a : Fin 4 →
+    F} (hs : ExistsOcticWithUniqueSingularRoot.NondegenerateSolution D a) (i : Fin 3) :
+    OctavicParametrization (pairing_radical_bound fun j => ExistsOcticWithUniqueSingularRoot.reorderCoordinates
+        (ι ζ) i a j / ExistsOcticWithUniqueSingularRoot.reorderCoordinates (ι ζ) i a 3) →
+        OctavicParametrization (pairing_radical_bound a) := by
   have hMapZetaPow : (ι ζ) ^ 8 = -1 := by rw [← map_pow, hζ, map_neg, map_one]
   have z0 : ι ζ ≠ 0 := by
     intro h
@@ -297,9 +316,11 @@ theorem pairing_criterion_of_normalized_columns {D : Derivation K F F} {ζ : K} 
   · refine quadratic_rep_of_perm_eighth_scale 1 (a 3)⁻¹ (inv_ne_zero a3) fun k => ?_
     fin_cases k <;> simp [pairing_radical_bound, ExistsOcticWithUniqueSingularRoot.reorderCoordinates, a3] <;> field_simp
   · refine quadratic_rep_of_perm_eighth_scale (Equiv.swap 1 2) (a 3)⁻¹ (inv_ne_zero a3) fun k => ?_
-    fin_cases k <;> simp [pairing_radical_bound, ExistsOcticWithUniqueSingularRoot.reorderCoordinates, a3, Equiv.swap_apply_of_ne_of_ne] <;> field_simp
+    fin_cases k <;> simp [pairing_radical_bound, ExistsOcticWithUniqueSingularRoot.reorderCoordinates, a3,
+        Equiv.swap_apply_of_ne_of_ne] <;> field_simp
   · refine quadratic_rep_of_perm_eighth_scale (Equiv.swap 1 3) (ι ζ / a 1) (div_ne_zero z0 a1) fun k => ?_
-    fin_cases k <;> simp [pairing_radical_bound, ExistsOcticWithUniqueSingularRoot.reorderCoordinates, a1, z0, div_pow, mul_pow, hMapZetaPow, Equiv.swap_apply_of_ne_of_ne] <;>
+    fin_cases k <;> simp [pairing_radical_bound, ExistsOcticWithUniqueSingularRoot.reorderCoordinates, a1, z0,
+        div_pow, mul_pow, hMapZetaPow, Equiv.swap_apply_of_ne_of_ne] <;>
       field_simp <;> ring
 end OcticCoordinateSwap
 
@@ -308,6 +329,8 @@ theorem octic_representation_reduction : PairedQuadraticsFromLocalEstimates := b
   obtain ⟨ζ, hζ⟩ := IsAlgClosed.exists_pow_nat_eq (-1 : K) (by norm_num : 0 < 8)
   obtain ⟨i, la, h⟩ := hSt K F D a ζ h2 hζ hfl hcu hwi hSolution
   dsimp only at h
-  exact OcticCoordinateSwap.pairing_criterion_of_normalized_columns hζ hSolution i (OcticCoordinateSwap.pairing_criterion_of_finite_place hSp hIndepW hAux10 hTwoBound hThreeBound3 hFiltration4 hHoms hKBound7 h2 hwi h.1 h.2)
+  exact OcticCoordinateSwap.pairing_criterion_of_normalized_columns hζ hSolution i
+      (OcticCoordinateSwap.pairing_criterion_of_finite_place hSp hIndepW hAux10 hTwoBound hThreeBound3
+      hFiltration4 hHoms hKBound7 h2 hwi h.1 h.2)
 
 end ArithmeticCore.GaussNorm

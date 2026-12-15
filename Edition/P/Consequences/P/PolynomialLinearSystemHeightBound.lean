@@ -15,12 +15,12 @@ namespace ArithmeticResults
 
 namespace PolynomialLinearSystemHeight
 
-open NumberField Height Real Module MvPolynomial LevelBounds ArithmeticCore.V.Vojta AdmissibleAbsValues
+open NumberField Height Real Module MvPolynomial Heights7 ArithmeticCore.V.Vojta AdmissibleAbsValues
 
 variable {K : Type} [Field K]
 
 private lemma abs_int_cast_le_nat_abs (v : AbsoluteValue K ℝ) (k : ℤ) : v (k : K) ≤ k.natAbs := by
-  have hEstimate20 : ∀ m : ℕ, v (m : K) ≤ m := by
+  have hNatLe : ∀ m : ℕ, v (m : K) ≤ m := by
     intro m
     induction m with
     | zero => simp
@@ -29,14 +29,14 @@ private lemma abs_int_cast_le_nat_abs (v : AbsoluteValue K ℝ) (k : ℤ) : v (k
       calc v ((m : K) + 1) ≤ v (m : K) + v 1 := v.add_le _ _
         _ ≤ m + 1 := by rw [map_one]; linarith
   obtain ⟨m, rfl | rfl⟩ := Int.eq_nat_or_neg k
-  · simpa using hEstimate20 m
-  · simpa [map_neg_eq_map] using hEstimate20 m
+  · simpa using hNatLe m
+  · simpa [map_neg_eq_map] using hNatLe m
 
 private lemma abs_monomial_le_prod_max_pow {κ : Type} [Fintype κ] (v : AbsoluteValue K ℝ) {b : ℕ}
     {Q : MvPolynomial κ ℤ} (hQ : Q.totalDegree ≤ b) {s : κ →₀ ℕ} (hs : s ∈ Q.support)
     (z : κ → K) : v (∏ i ∈ s.support, z i ^ s i) ≤ ∏ c, max (v (z c)) 1 ^ b := by
   classical
-  have hdeg : ∀ i, s i ≤ b := by
+  have hBound : ∀ i, s i ≤ b := by
     intro i
     refine le_trans ?_ ((le_totalDegree hs).trans hQ)
     by_cases hi : i ∈ s.support
@@ -48,7 +48,7 @@ private lemma abs_monomial_le_prod_max_pow {κ : Type} [Fintype κ] (v : Absolut
         rw [map_pow]
         calc v (z i) ^ s i ≤ max (v (z i)) 1 ^ s i :=
               pow_le_pow_left₀ (v.nonneg _) (le_max_left _ _) _
-          _ ≤ max (v (z i)) 1 ^ b := pow_le_pow_right₀ (le_max_right _ _) (hdeg i)
+          _ ≤ max (v (z i)) 1 ^ b := pow_le_pow_right₀ (le_max_right _ _) (hBound i)
     _ ≤ ∏ c, max (v (z c)) 1 ^ b := by
         rw [← Finset.prod_sdiff (Finset.subset_univ s.support)]
         exact le_mul_of_one_le_left (Finset.prod_nonneg fun _ _ => by positivity)
@@ -140,7 +140,7 @@ private lemma finiteMulSupport_max_pow (x : K) (D : ℕ) :
 
 private lemma finiteMulSupport_coordinate_sup {ι : Type} [Finite ι] {y : ι → K} (hy : y ≠ 0) :
     (fun v : nonarchAbsVal (K := K) => ⨆ j, v.val (y j)).HasFiniteMulSupport := by
-  obtain ⟨j₀, hjZero⟩ := Function.ne_iff.mp hy
+  obtain ⟨j₀, hyNe⟩ := Function.ne_iff.mp hy
   have hfin : (⋃ j : {j // y j ≠ 0},
       Function.mulSupport fun v : nonarchAbsVal (K := K) => v.val (y j)).Finite :=
     Set.finite_iUnion fun j => AdmissibleAbsValues.hasFiniteMulSupport j.prop
@@ -155,7 +155,7 @@ private lemma finiteMulSupport_coordinate_sup {ι : Type} [Finite ι] {y : ι �
   · rcases eq_or_ne (y j) 0 with h | h
     · simp [h]
     · exact (h1 j h).le
-  · exact le_ciSup_of_le (Finite.bddAbove_range _) j₀ (h1 j₀ hjZero).ge
+  · exact le_ciSup_of_le (Finite.bddAbove_range _) j₀ (h1 j₀ hyNe).ge
 
 private lemma mulHeight_le_of_local_bounds {ι κ : Type} [Finite ι] [Fintype κ] (y : ι → K)
     (z : κ → K) {C : ℝ} (hC : 1 ≤ C) (D : ℕ)
@@ -169,9 +169,9 @@ private lemma mulHeight_le_of_local_bounds {ι κ : Type} [Finite ι] [Fintype �
   rcases eq_or_ne y 0 with rfl | hy
   · simpa using hR
   have : Nonempty ι := (Function.ne_iff.mp hy).nonempty
-  have hStep13 : ∀ c, (fun v : nonarchAbsVal (K := K) => max (v.val (z c)) 1).HasFiniteMulSupport :=
+  have hFiniteSupport : ∀ c, (fun v : nonarchAbsVal (K := K) => max (v.val (z c)) 1).HasFiniteMulSupport :=
     fun c => by simpa using finiteMulSupport_max_pow (z c) 1
-  have hFinite24 : (fun v : nonarchAbsVal (K := K) =>
+  have hProdFiniteSupport : (fun v : nonarchAbsVal (K := K) =>
       ∏ c, max (v.val (z c)) 1 ^ D).HasFiniteMulSupport :=
     Function.HasFiniteMulSupport.prod (fun c => finiteMulSupport_max_pow (z c) D) _
   have e1 : (archAbsVal.map fun v => C * ∏ c, max (v (z c)) 1 ^ D).prod =
@@ -181,7 +181,7 @@ private lemma mulHeight_le_of_local_bounds {ι κ : Type} [Finite ι] [Fintype �
   have e2 : ∏ᶠ v : nonarchAbsVal (K := K), ∏ c, max (v.val (z c)) 1 ^ D =
       ∏ c, (∏ᶠ v : nonarchAbsVal (K := K), max (v.val (z c)) 1) ^ D := by
     rw [finprod_prod_comm _ _ fun c _ => finiteMulSupport_max_pow (z c) D]
-    exact Finset.prod_congr rfl fun c _ => (finprod_pow (hStep13 c) D).symm
+    exact Finset.prod_congr rfl fun c _ => (finprod_pow (hFiniteSupport c) D).symm
   rw [mulHeight_eq hy]
   calc (archAbsVal.map fun v => ⨆ j, v (y j)).prod * ∏ᶠ v : nonarchAbsVal, ⨆ j, v.val (y j)
       ≤ (archAbsVal.map fun v => C * ∏ c, max (v (z c)) 1 ^ D).prod *
@@ -191,7 +191,7 @@ private lemma mulHeight_le_of_local_bounds {ι κ : Type} [Finite ι] [Fintype �
             (fun v _ => Real.iSup_nonneg_of_nonnegHomClass v _)
             fun v _ => ciSup_le (hSup4 v)
         · exact finprod_le_finprod₀ (finiteMulSupport_coordinate_sup hy)
-            (fun v => Real.iSup_nonneg_of_nonnegHomClass v.val _) hFinite24
+            (fun v => Real.iSup_nonneg_of_nonnegHomClass v.val _) hProdFiniteSupport
             fun v => ciSup_le (hnon v.val (isNonarchimedean _ v.prop))
         · exact finprod_nonneg fun v => Real.iSup_nonneg_of_nonnegHomClass v.val _
         · exact Multiset.prod_map_nonneg fun v _ => by positivity
@@ -201,26 +201,26 @@ private lemma mulHeight_le_of_local_bounds {ι κ : Type} [Finite ι] [Fintype �
         ring
 
 theorem polynomial_linear_system_height_bound : PolynomialLinearSystemHeightBound := by
-  intro F _ _ n b κ _ P hP z t hDetAux4 hComponents
+  intro F _ _ n b κ _ P hP z t hDetNe hSolution
   set M : Matrix (Fin n) (Fin n) F := Matrix.of fun l i => aeval z (P l i) with hM
   set e : Fin n → F := fun l => if (l : ℕ) = 0 then 1 else 0 with he
-  have htBound : Matrix.mulVec M t = e := by
+  have hMulVecEq : Matrix.mulVec M t = e := by
     ext l
-    simp [Matrix.mulVec, dotProduct, hM, he, hComponents l]
-  have hCramer4 : Matrix.cramer M e = M.det • t := by
-    have hunit : IsUnit M := (Matrix.isUnit_iff_isUnit_det M).mpr (isUnit_iff_ne_zero.mpr hDetAux4)
+    simp [Matrix.mulVec, dotProduct, hM, he, hSolution l]
+  have hCramer : Matrix.cramer M e = M.det • t := by
+    have hunit : IsUnit M := (Matrix.isUnit_iff_isUnit_det M).mpr (isUnit_iff_ne_zero.mpr hDetNe)
     apply Matrix.mulVec_injective_iff_isUnit.mpr hunit
-    rw [Matrix.mulVec_cramer, Matrix.mulVec_smul, htBound]
+    rw [Matrix.mulVec_cramer, Matrix.mulVec_smul, hMulVecEq]
   let y : Fin (n + 1) → F := Fin.cons M.det fun i => (M.updateCol i e).det
   have hy : y = M.det • (Fin.cons 1 t : Fin (n + 1) → F) := by
     ext j
     cases j using Fin.cases with
     | zero => simp [y]
     | succ i =>
-      have := congrFun hCramer4 i
+      have := congrFun hCramer i
       rw [Matrix.cramer_apply] at this
       simp [y, this]
-  have hRealization : ∀ v : AbsoluteValue F ℝ, ∀ l, v (e l) ≤ 1 := by
+  have hAbsLeOne : ∀ v : AbsoluteValue F ℝ, ∀ l, v (e l) ≤ 1 := by
     intro v l
     simp only [he]
     split_ifs <;> simp
@@ -230,7 +230,7 @@ theorem polynomial_linear_system_height_bound : PolynomialLinearSystemHeightBoun
     (one_le_pow₀ one_le_two)
   have hMb : ∀ v : AbsoluteValue F ℝ, 1 ≤ ∏ c, max (v (z c)) 1 ^ b :=
     fun v => Finset.one_le_prod₀ fun _ _ => one_le_pow₀ (le_max_right _ _)
-  have hPowBound8 : ∀ v : AbsoluteValue F ℝ,
+  have hProdPowEq : ∀ v : AbsoluteValue F ℝ,
       (∏ c, max (v (z c)) 1 ^ b) ^ n = ∏ c, max (v (z c)) 1 ^ D := by
     intro v
     rw [← Finset.prod_pow]
@@ -246,27 +246,27 @@ theorem polynomial_linear_system_height_bound : PolynomialLinearSystemHeightBoun
       cases j using Fin.cases with
       | zero => simpa [y] using abs_det_le_factorial_mul_pow4 v M hEntryBound
       | succ i =>
-        simpa [y] using abs_det_le_factorial_mul_pow4 v _ (abs_updateCol_entry_le v M i e (hRealization v) hB hEntryBound)
+        simpa [y] using abs_det_le_factorial_mul_pow4 v _ (abs_updateCol_entry_le v M i e (hAbsLeOne v) hB hEntryBound)
     calc v (y j) ≤ n.factorial * (2 ^ b * ∏ c, max (v (z c)) 1 ^ b) ^ n := key
       _ = C * ∏ c, max (v (z c)) 1 ^ D := by
-        rw [mul_pow, hPowBound8, ← pow_mul, hSum14, hD]
+        rw [mul_pow, hProdPowEq, ← pow_mul, hSum14, hD]
         ring
   have hnon : ∀ v : AbsoluteValue F ℝ, IsNonarchimedean v → ∀ j,
       v (y j) ≤ ∏ c, max (v (z c)) 1 ^ D := by
     intro v hWitness j
     have hEntryBound : ∀ l i, v (M l i) ≤ ∏ c, max (v (z c)) 1 ^ b :=
       fun l i => nonarch_aeval_le_prod_max_pow hWitness (hP l i).1 z
-    rw [← hPowBound8]
+    rw [← hProdPowEq]
     cases j using Fin.cases with
     | zero => simpa [y] using nonarch_det_le_pow hWitness M hEntryBound
     | succ i =>
       simpa [y] using nonarch_det_le_pow hWitness _
-        (abs_updateCol_entry_le v M i e (hRealization v) (hMb v) hEntryBound)
-  have hMulHeight := mulHeight_le_of_local_bounds y z hC D hSup4 hnon
-  have hLogEstimate2 : logHeight y ≤ totalWeight F * log C + D * ∑ c, logHeight₁ (z c) := by
+        (abs_updateCol_entry_le v M i e (hAbsLeOne v) (hMb v) hEntryBound)
+  have hHeightLemma := mulHeight_le_of_local_bounds y z hC D hSup4 hnon
+  have hLogHeightBound : logHeight y ≤ totalWeight F * log C + D * ∑ c, logHeight₁ (z c) := by
     rw [logHeight_eq_log_mulHeight]
     calc log (mulHeight y) ≤ log (C ^ totalWeight F * ∏ c, mulHeight₁ (z c) ^ D) :=
-          log_le_log (mulHeight_pos y) hMulHeight
+          log_le_log (mulHeight_pos y) hHeightLemma
       _ = totalWeight F * log C + D * ∑ c, logHeight₁ (z c) := by
           rw [log_mul (by positivity) (by positivity), log_pow,
             log_prod (fun c _ => by positivity)]
@@ -280,23 +280,23 @@ theorem polynomial_linear_system_height_bound : PolynomialLinearSystemHeightBoun
       (Nat.pow_le_pow_right (by norm_num) ?_)
     rw [hD, Nat.mul_comm]
     exact Nat.le_add_right_of_le (Nat.le_add_right _ _)
-  have hDAux4 : D ≤ linearSystemHeightFactor n b :=
+  have hDLeFactor : D ≤ linearSystemHeightFactor n b :=
     calc D ≤ 2 ^ D := Nat.lt_two_pow_self.le
       _ ≤ n.factorial * 2 ^ D := Nat.le_mul_of_pos_left _ n.factorial_pos
       _ ≤ linearSystemHeightFactor n b := hCK
-  have hLogNe : log C ≤ linearSystemHeightFactor n b := by
+  have hLogCLe : log C ≤ linearSystemHeightFactor n b := by
     calc log C ≤ C := (log_le_sub_one_of_pos (by positivity)).trans (by linarith)
       _ ≤ linearSystemHeightFactor n b := by rw [hSum14]; exact_mod_cast hCK
   have hS0 : 0 ≤ (∑ c, logHeight₁ (z c)) / finrank ℚ F := by positivity
-  have hDReal : (D : ℝ) ≤ linearSystemHeightFactor n b := by exact_mod_cast hDAux4
+  have hDReal : (D : ℝ) ≤ linearSystemHeightFactor n b := by exact_mod_cast hDLeFactor
   have hcons : logHeight (Fin.cons (α := fun _ => F) 1 t) = logHeight y := by
-    rw [hy, logHeight_smul_eq_logHeight _ hDetAux4]
+    rw [hy, logHeight_smul_eq_logHeight _ hDetNe]
   unfold normalizedLogHeight2
   rw [hcons, ← Finset.sum_div]
   calc logHeight y / finrank ℚ F
       ≤ (finrank ℚ F * log C + D * ∑ c, logHeight₁ (z c)) / finrank ℚ F := by
-        rw [hw] at hLogEstimate2
-        exact div_le_div_of_nonneg_right hLogEstimate2 hd.le
+        rw [hw] at hLogHeightBound
+        exact div_le_div_of_nonneg_right hLogHeightBound hd.le
     _ = log C + D * ((∑ c, logHeight₁ (z c)) / finrank ℚ F) := by
         field_simp
     _ ≤ linearSystemHeightFactor n b * ((∑ c, logHeight₁ (z c)) / finrank ℚ F + 1) := by

@@ -11,7 +11,8 @@ public import P.Arithmetic.L.LocalRingsAndPointEvaluation
 
 noncomputable section
 namespace ArithmeticCore.Complete2.RegularDivisorHeightBound
-open AlgebraicGeometry NumberField TopologicalSpace ArithmeticCore.V.SchemeSetting2 ArithmeticCore.V.Vojta ArithmeticCore.Complete2.Variety2
+open AlgebraicGeometry NumberField TopologicalSpace ArithmeticCore.V.SchemeSetting2 ArithmeticCore.V.Vojta
+    ArithmeticCore.Complete2.Variety2
 
 variable {k : Type} [Field k] {V : Variety2 k}
 

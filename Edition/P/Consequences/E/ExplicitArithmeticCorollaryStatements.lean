@@ -53,7 +53,8 @@ def explicitLevelBasisHeightConstant (K : ℕ → ℕ) : ℕ → ℕ → ℕ :=
 def explicitRegulatorBasisConstant (K : ℕ → ℕ) : ℕ → ℕ := regulatorBasisHeightConstant (heightDenominator (K 49))
 
 def explicitMixedRadicalLevelConstant (K : ℕ → ℕ) : ℕ → ℕ → ℕ → ℕ :=
-  mixedRadicalLevelConstant explicitPeriodMultiplierConstant smallPrimeConst derivativeConstValue (periodConstant K) (explicitRegulatorConstant K)
+  mixedRadicalLevelConstant explicitPeriodMultiplierConstant smallPrimeConst derivativeConstValue (periodConstant K)
+      (explicitRegulatorConstant K)
     (torsionCardConstant (K 49))
 
 def explicitRadicalDegreeConstant (K : ℕ → ℕ) : ℕ → ℕ := radicalDegreeConstant (explicitLevelDegreeConstant K)
@@ -146,7 +147,8 @@ def RadicalDerivativeRegulatorBound (C : ℕ → ℕ → ℕ → ℕ) : Prop :=
 def AbcImpliesLevelAndRegulatorBounds : Prop :=
   ∀ K : ℕ → ℕ, (∀ n : ℕ, AbcInequalityAt (1 / ((n : ℝ) + 1)) (K n)) →
     LevelDerivativeRegulatorBound (explicitLevelDerivativeConstant K) ∧ CentralPeriodNumeratorBound (explicitCentralNumeratorConstant K) ∧
-      ConditionalLevelBasisHeightBound (explicitLevelBasisHeightConstant K) ∧ InvariantLogPowerRegulatorBound (explicitRegulatorConstant K)
+      ConditionalLevelBasisHeightBound (explicitLevelBasisHeightConstant K) ∧ InvariantLogPowerRegulatorBound
+          (explicitRegulatorConstant K)
 
 def AbcImpliesMixedAndBasisBounds : Prop :=
   ∀ K : ℕ → ℕ, (∀ n : ℕ, AbcInequalityAt (1 / ((n : ℝ) + 1)) (K n)) →
@@ -156,10 +158,12 @@ def AbcModularityImpliesRadicalBounds : Prop :=
   ∀ K : ℕ → ℕ, (∀ n : ℕ, AbcInequalityAt (1 / ((n : ℝ) + 1)) (K n)) → WeierstrassFrickeModularity →
     WeightedRadicalDegreeBound (explicitRadicalDegreeConstant K) ∧ RadicalDerivativeRegulatorBound (explicitRadicalDerivativeConstant K)
 
-def ShortModelComparisonFromScaleBound : Prop := MinimalModelCommonScaleBound → CanonicalHeightConvergence → ShortModelHeightComparison shortModelHeightConstant
+def ShortModelComparisonFromScaleBound : Prop := MinimalModelCommonScaleBound → CanonicalHeightConvergence →
+    ShortModelHeightComparison shortModelHeightConstant
 
 def RegulatorBoundFromHeightInputs : Prop :=
-  ∀ d s : ℕ, ShortModelHeightComparison s → CanonicalHeightParallelogram → CanonicalHeightLowerBound (1 / (d : ℝ)) → ReducedBasisProductBound →
+  ∀ d s : ℕ, ShortModelHeightComparison s → CanonicalHeightParallelogram → CanonicalHeightLowerBound (1 / (d : ℝ)) →
+      ReducedBasisProductBound →
     InvariantLogPowerRegulatorBound (regulatorBoundConstant d s)
 
 def LevelDerivativeBoundFromInputs : Prop :=
@@ -178,12 +182,14 @@ def LevelBasisBoundFromDerivativeBound : Prop :=
     ConditionalLevelBasisHeightBound (levelBasisHeightConstant S d)
 
 def RegulatorBasisBoundFromHeightInputs : Prop :=
-  ∀ d s : ℕ, ShortModelHeightComparison s → CanonicalHeightParallelogram → CanonicalHeightLowerBound (1 / (d : ℝ)) → ReducedBasisProductBound →
+  ∀ d s : ℕ, ShortModelHeightComparison s → CanonicalHeightParallelogram → CanonicalHeightLowerBound (1 / (d : ℝ)) →
+      ReducedBasisProductBound →
     RegulatorBasisHeightBound (regulatorBasisHeightConstant d)
 
 def MixedRadicalLevelBoundsFromInputs : Prop :=
   ∀ (m l : ℕ) (C : ℕ → ℕ → ℕ) (P R : ℕ → ℕ) (s t : ℕ), WeierstrassLFunction → WeierstrassCoefficientBound →
-    primeTraceReductionBounds → weightedRadicalDividesLevel → GammaZeroPeriodMultiplierBound m → CentralValueEichlerPeriodIdentity → SmallPrimeNonDivisor l →
+    primeTraceReductionBounds → weightedRadicalDividesLevel → GammaZeroPeriodMultiplierBound m →
+        CentralValueEichlerPeriodIdentity → SmallPrimeNonDivisor l →
     DerivativeAtOneBound C → PeriodLowerBound P → ShortModelHeightComparison s → TorsionCardBound t →
     InvariantLogPowerRegulatorBound R → MixedRadicalLevelBounds (mixedRadicalLevelConstant m l C P R t)
 

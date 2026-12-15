@@ -17,13 +17,15 @@ namespace ArithmeticCore.ExplicitTowerBounds
 open ArithmeticCore.Complete2.IdealSheafHeightBounds
 
 theorem slope_one_ingredients : AuxiliaryParameterEstimates :=
-  ⟨EffectiveTranscendence.slope_one_ingredients, frame_matrix_estimate, height_comparison_proof, valuation_matrix_bounds2, tower_parameter_bounds,
+  ⟨EffectiveTranscendence.slope_one_ingredients, frame_matrix_estimate, height_comparison_proof,
+      valuation_matrix_bounds2, tower_parameter_bounds,
     inequality_consequences, final_reduction⟩
 
 theorem explicit_atlas_place_bound : ExplicitAtlasPlaceBound := (explicit_bounds slope_one_ingredients).1
 
 theorem tower_bound_statement_holds : SharpIdealAtlasInequality uniformTowerBound := (explicit_bounds slope_one_ingredients).2
 
-theorem bounded_degree_height_conclusions : SharpIdealPairInequality ∧ SharpIdealInequality := ⟨(main_consequences slope_one_ingredients).1, (main_consequences slope_one_ingredients).2.1⟩
+theorem bounded_degree_height_conclusions : SharpIdealPairInequality ∧ SharpIdealInequality :=
+    ⟨(main_consequences slope_one_ingredients).1, (main_consequences slope_one_ingredients).2.1⟩
 
 end ArithmeticCore.ExplicitTowerBounds

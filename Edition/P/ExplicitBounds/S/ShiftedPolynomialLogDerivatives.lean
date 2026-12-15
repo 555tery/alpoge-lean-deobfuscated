@@ -195,9 +195,11 @@ theorem shifted_family_bound_of_components : ControlledColorPairReduction := by
     simp only [Fintype.card_option, Fintype.card_sum]; omega
   have hsym : ∀ o, Bounded2 (2 ^ (3 * A + 2)) (shiftedFamily ξ o) := by
     have hX : Bounded2 (2 ^ A) (X none : MvPolynomial (Option ι) ℤ) :=
-      DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mono5 hOneLeTwoPowA (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_variable _)
+      DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mono5 hOneLeTwoPowA
+          (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_variable _)
     have hC : Bounded2 (2 ^ A) (MvPolynomial.C 1 : MvPolynomial (Option ι) ℤ) :=
-      DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_const_of_nat_abs_le (by rw [Int.natAbs_one]; exact Nat.one_le_two_pow)
+      DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_const_of_nat_abs_le
+          (by rw [Int.natAbs_one]; exact Nat.one_le_two_pow)
     rintro (_ | i | i | i)
     · exact DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mono5 Nat.one_le_two_pow
         (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_variable _)

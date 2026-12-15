@@ -13,9 +13,9 @@ theorem integer_log_height_nonneg3 (x : ℤ) : 0 ≤ ArithmeticCore.integerLogHe
   exact Real.log_nonneg (le_max_left _ _)
 
 theorem rule_piece_height_ratio_bounds : rulePieceHeightRatioBounds := by
-  intro T Q J q y e hScale3 hIndexJ hV r hr f hf
+  intro T Q J q y e hySpec hIndexJ hV r hr f hf
   have h := (hV.sum_product_of_injective_placement r hr).1 f hf
-  have ht := (hScale3.tau f.ϖ).2
+  have ht := (hySpec.tau f.ϖ).2
   have hk : (0:ℝ) ≤ 1 / (T.k : ℝ) := by positivity
   have h0 := integer_log_height_nonneg3 (y r.z f.ϖ)
   refine ⟨div_nonneg h0 hIndexJ.le, ?_⟩

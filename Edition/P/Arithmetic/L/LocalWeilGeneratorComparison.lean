@@ -39,7 +39,8 @@ private theorem bound_le_bound_double_prod (hL : ProductFormulaProperties) (w : 
     (i : Fin m) (j : Fin n) : w.bound (N i j) ≤ w.bound (∏ i, ∏ j, N i j) :=
   (bound_le_bound_prod hL w (N i) j).trans (bound_le_bound_prod hL w (fun i => ∏ j, N i j) i)
 
-private theorem sup_norm_le_of_linear_combinations (hL : ProductFormulaProperties) (w : IndexSet F) {n m : ℕ} (u : Fin n → F) (v : Fin m → F)
+private theorem sup_norm_le_of_linear_combinations (hL : ProductFormulaProperties) (w : IndexSet F) {n m : ℕ} (u : Fin n →
+    F) (v : Fin m → F)
     (c : Fin n → Fin m → F) (B : ℕ+) (hc : ∀ i j, w.norm (c i j) ≤ w.bound B) (huv : ∀ i, u i = ∑ j, c i j * v j) :
     ⨆ i, w.norm (u i) ≤ w.bound (2 ^ m * B) * ⨆ j, w.norm (v j) := by
   have hS : 0 ≤ ⨆ j, w.norm (v j) := Real.iSup_nonneg fun j => ((hL F).1 w (v j) 0).2.2.1
@@ -103,7 +104,8 @@ private theorem exists_regular_transition_generators {Y : V.X.IdealSheafData} {U
 end ArithmeticCore.Complete2.IdealSheafHeightBounds.LocalWeilBoundReduction
 
 namespace ArithmeticCore.Complete2.IdealSheafHeightBounds
-open Variety2 ArithmeticCore.V.SchemeSetting2 ArithmeticCore.Complete2 ArithmeticCore.Complete2.LocalWeilBoundReduction ArithmeticCore.Complete2.IdealSheafHeightBounds.LocalWeilBoundReduction
+open Variety2 ArithmeticCore.V.SchemeSetting2 ArithmeticCore.Complete2 ArithmeticCore.Complete2.LocalWeilBoundReduction
+    ArithmeticCore.Complete2.IdealSheafHeightBounds.LocalWeilBoundReduction
 
 theorem local_weil_bound_reduction : LocalWeilBoundReduction := by
   intro hL hB _ k _ _ V Y l U n h s t hW hh ht N

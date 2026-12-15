@@ -101,7 +101,7 @@ private theorem mul_max_one_eq_sq (g : ℕ) : g * max g 1 = g ^ 2 := by
 
 private theorem bounded_substituteLawPoly {g r : ℕ} {q : MvPolynomial (Option (Fin (r + 1))) ℤ}
     {ql : Fin (r + 1) → MvPolynomial (Option (Fin (r + 1) ⊕ Fin (r + 1))) ℤ} (hq : ArithmeticCore.V.Vojta.Bounded2 g q)
-    (hQ4 : ∀ l, ArithmeticCore.V.Vojta.Bounded2 g (ql l)) : ArithmeticCore.V.Vojta.Bounded2 (g ^ 2 + g) (substituteLawPoly q ql) := by
+    (hBounded31 : ∀ l, ArithmeticCore.V.Vojta.Bounded2 g (ql l)) : ArithmeticCore.V.Vojta.Bounded2 (g ^ 2 + g) (substituteLawPoly q ql) := by
   have hf : ∀ o : Option (Fin (r + 1)), ArithmeticCore.V.Vojta.Bounded2 (max g 1)
       (o.elim (X (Sum.inr none)) fun l => rename reindexOptionSum (ql l)) := by
     rintro (_ | l)
@@ -109,20 +109,20 @@ private theorem bounded_substituteLawPoly {g r : ℕ} {q : MvPolynomial (Option 
         (Fin (r + 1) ⊕ Option (Fin (r + 1))) 0 0 0 0).2.2.1 _)
     · obtain ⟨-, -, -, -, -, -, -, -, -, hRename, -⟩ := ArithmeticCore.V.Vojta.polynomial_bound_properties2 _
         (Fin (r + 1) ⊕ Option (Fin (r + 1))) g g (ql l) (ql l)
-      exact bounded_of_le (le_max_left g 1) (hRename (hQ4 l) reindexOptionSum)
+      exact bounded_of_le (le_max_left g 1) (hRename (hBounded31 l) reindexOptionSum)
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, haevalEq, -⟩ := ArithmeticCore.V.Vojta.polynomial_bound_properties2 _ _ g (max g 1) q q
   have := haevalEq hq _ hf
   rwa [mul_max_one_eq_sq, add_comm] at this
 
 theorem totalDegree_translatePoly_le_sq {g : ℕ} {k : Type} [Field k] {θ : k} {r : ℕ} {σ : MvPolynomial (Fin (r + 1)) k}
     {law : Fin (r + 1) → MvPolynomial (Fin (r + 1) ⊕ Fin (r + 1)) k} (hσ : Sized2 g θ σ)
-    (hDistEq : ∀ l, ∃ q, ArithmeticCore.V.Vojta.Bounded2 g q ∧
+    (hLawBounded : ∀ l, ∃ q, ArithmeticCore.V.Vojta.Bounded2 g q ∧
       aeval (fun o : Option (Fin (r + 1) ⊕ Fin (r + 1)) => o.elim (C θ) X) q = law l)
     {L : Type} [Field L] [Algebra k L] (y : Fin (r + 1) → L) : (translatePoly σ law y).totalDegree ≤ g ^ 2 := by
   obtain ⟨q, hq, rfl⟩ := hσ
-  choose ql hSplitAux3 hQ4 using hDistEq
+  choose ql hSplitAux3 hBounded31 using hLawBounded
   obtain rfl : law = fun l => aeval (fun o : Option (Fin (r + 1) ⊕ Fin (r + 1)) => o.elim (C θ) X) (ql l) :=
-    funext fun l => (hQ4 l).symm
+    funext fun l => (hBounded31 l).symm
   rw [specialise_substitute_eq_aeval]
   refine (total_degree_aeval_le_mul (D := 1) _ (fun o => ?_) _).trans ?_
   · rcases o with i | o <;> simp [totalDegree_X]
@@ -136,9 +136,9 @@ theorem totalDegree_translatePoly_le_sq {g : ℕ} {k : Type} [Field k] {θ : k} 
 
 theorem logHeight_translatePoly_coeff_le {g : ℕ} {k : Type} [Field k] {θ : k} {r : ℕ}
     {σ : MvPolynomial (Fin (r + 1)) k} {law : Fin (r + 1) → MvPolynomial (Fin (r + 1) ⊕ Fin (r + 1)) k}
-    {μ : MvPolynomial Unit ℤ} (hμ : μ ≠ 0) (hSpan5 : ArithmeticCore.V.Vojta.Bounded2 g μ)
+    {μ : MvPolynomial Unit ℤ} (hμ : μ ≠ 0) (hBounded32 : ArithmeticCore.V.Vojta.Bounded2 g μ)
     (hθ : aeval (fun _ => θ) μ = 0) (hσ : Sized2 g θ σ)
-    (hDistEq : ∀ l, ∃ q, ArithmeticCore.V.Vojta.Bounded2 g q ∧
+    (hLawBounded : ∀ l, ∃ q, ArithmeticCore.V.Vojta.Bounded2 g q ∧
       aeval (fun o : Option (Fin (r + 1) ⊕ Fin (r + 1)) => o.elim (C θ) X) q = law l)
     {L : Type} [Field L] [NumberField L] [Algebra k L] (y : Fin (r + 1) → L) (b : Fin (r + 1)) (hb : y b = 1)
     {β : Type} [Finite β] (m : β → Fin (r + 1) →₀ ℕ) :
@@ -146,9 +146,9 @@ theorem logHeight_translatePoly_coeff_le {g : ℕ} {k : Type} [Field k] {θ : k}
       (g ^ 2 + g) * logHeight y + (g ^ 2 + g) * (g + 1) * finrank ℚ L := by
   have := Fintype.ofFinite β
   obtain ⟨q, hq, rfl⟩ := hσ
-  choose ql hSplitAux3 hQ4 using hDistEq
+  choose ql hSplitAux3 hBounded31 using hLawBounded
   obtain rfl : law = fun l => aeval (fun o : Option (Fin (r + 1) ⊕ Fin (r + 1)) => o.elim (C θ) X) (ql l) :=
-    funext fun l => (hQ4 l).symm
+    funext fun l => (hBounded31 l).symm
   set t := algebraMap k L θ
   set w : Option (Fin (r + 1)) → L := fun o => o.elim t y
   set Q : (Fin (r + 1) →₀ ℕ) → MvPolynomial (Option (Fin (r + 1))) ℤ :=
@@ -172,7 +172,7 @@ theorem logHeight_translatePoly_coeff_le {g : ℕ} {k : Type} [Field k] {θ : k}
     rw [this]
     exact logHeight_comp_le _ _
   have htLower : logHeight₁ t ≤ finrank ℚ L * g :=
-    GeneratedCotangent2.Vojta.logHeight_parameter_le_of_bounded hμ hSpan5 hθ L
+    GeneratedCotangent2.Vojta.logHeight_parameter_le_of_bounded hμ hBounded32 hθ L
   have hVal2 := GeneratedCotangent2.LocalHeightEstimates.logHeight_aeval_le2 (S := g ^ 2 + g)
     (fun j => (E j).elim 0 fun e => Q (m e)) hQb w
   calc logHeight (fun e => (translatePoly (GeneratedCotangent2.specialise2 θ q)

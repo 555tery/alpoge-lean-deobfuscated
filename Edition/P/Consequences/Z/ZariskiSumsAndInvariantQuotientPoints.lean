@@ -28,8 +28,8 @@ private theorem zariski_dominated_finset_sum {S : ProductCompatibility} {M : Typ
 
 theorem exists_descended_point {G : ℕ → ℕ} (hG : Good G) (hT : QuantitativeInputs G) (hSLe7 : BoundedDifferenceEquations G) (S : ProductCompatibility) {g : ℕ} {θ : S.k}
     (hS : S.DataAndLawsOfSize g θ) {K₀ : Type} [Field K₀] [Algebra S.k K₀] [Algebra S.E K₀] [IsScalarTower S.k S.E K₀]
-    {Z : S.G.RationalPoint2 K₀} {pt0 : Fin (S.r + 1)} {ζ : Fin (S.r + 1) → K₀} {T₀ : Finset (Fin (S.r + 1))}
-    (hDataZ : S.PointOfSize g Z pt0 ζ T₀) (hZNondeg : S.specialisations Z = Set.univ) {L : Type} [Field L] [Algebra S.k L]
+    {Z : S.G.RationalPoint2 K₀} {chartIndex4 : Fin (S.r + 1)} {ζ : Fin (S.r + 1) → K₀} {T₀ : Finset (Fin (S.r + 1))}
+    (hDataZ : S.PointOfSize g Z chartIndex4 ζ T₀) (hZNondeg : S.specialisations Z = Set.univ) {L : Type} [Field L] [Algebra S.k L]
     [Algebra S.E L] [IsScalarTower S.k S.E L] {δ : S.G.RationalPoint2 L} {o : Fin (S.r + 1)} {b : Fin (S.r + 1) → L}
     {T : Finset (Fin (S.r + 1))} (hδ : S.PointOfSize g δ o b T) {H : AddSubgroup (S.G.RationalPoint2 S.E)}
     (hH : S.specialisations δ = H) (Ω : Type) [Field Ω] [CharZero Ω] [IsAlgClosed Ω] [Algebra S.k Ω] [Algebra S.E Ω]
@@ -51,10 +51,10 @@ theorem exists_descended_point {G : ℕ → ℕ} (hG : Good G) (hT : Quantitativ
   set mappedZ := S.G.map S.homogeneous (IsScalarTower.toAlgHom S.k K₀ Ω) Z
   set x : Fin (S.r + 1) → Ω := fun l => algebraMap K₀ Ω (ζ l) with hxDef
   have hx : mappedZ.Has2 x := S.G.map_has_coords S.homogeneous (IsScalarTower.toAlgHom S.k K₀ Ω) hDataZ.2.1
-  have hxo : x pt0 = 1 := by simp [hxDef, hDataZ.1.2.1]
+  have hxo : x chartIndex4 = 1 := by simp [hxDef, hDataZ.1.2.1]
   have hRealization : ∀ p : MvPolynomial (Fin (S.r + 1)) ℤ, aeval x p = algebraMap K₀ Ω (aeval ζ p) := fun p =>
     (IntegralApproximationReduction.map_aeval_int5 (algebraMap K₀ Ω) ζ p).symm
-  obtain ⟨R, K₁, _, _, _, κ, hR, hsAux7⟩ := hSLe7 S g θ hS K₀ Z pt0 ζ T₀ hDataZ hZNondeg L δ o b T hδ
+  obtain ⟨R, K₁, _, _, _, κ, hR, hsAux7⟩ := hSLe7 S g θ hS K₀ Z chartIndex4 ζ T₀ hDataZ hZNondeg L δ o b T hδ
   have hlc : ∀ l, aeval x (R l).leadingCoeff ≠ 0 := fun l => by
     rw [hRealization]
     exact (map_ne_zero _).2 (hR l).2
@@ -64,16 +64,16 @@ theorem exists_descended_point {G : ℕ → ℕ} (hG : Good G) (hT : Quantitativ
     rw [h0, Polynomial.leadingCoeff_zero] at hlm
     exact hlc l hlm.symm
   set A : Set (S.G.RationalPoint2 Ω) :=
-    {η | κ.Specialises2 S.E η ∧ δ.Specialises2 S.E (mappedZ - η) ∧ ∃ y, η.Has2 y ∧ y pt0 = 1}
+    {η | κ.Specialises2 S.E η ∧ δ.Specialises2 S.E (mappedZ - η) ∧ ∃ y, η.Has2 y ∧ y chartIndex4 = 1}
   set U : Finset (Fin (S.r + 1) → Ω) :=
     Fintype.piFinset fun l => ((R l).map (aeval x).toRingHom).roots.toFinset with hU
-  have hyU : ∀ η ∈ A, ∀ y, η.Has2 y → y pt0 = 1 → y ∈ U := by
+  have hyU : ∀ η ∈ A, ∀ y, η.Has2 y → y chartIndex4 = 1 → y ∈ U := by
     rintro η ⟨hκη, hEtaBound13, -⟩ y hy hyo
     rw [Fintype.mem_piFinset]
     intro l
     rw [Multiset.mem_toFinset, Polynomial.mem_roots (hPolyMap6 l), Polynomial.IsRoot, Polynomial.eval_map]
     exact hRoot5 η y hκη hEtaBound13 hy hyo l
-  have hSelection : ∀ η ∈ A, ∃ y, η.Has2 y ∧ y pt0 = 1 := fun η hη => hη.2.2
+  have hSelection : ∀ η ∈ A, ∃ y, η.Has2 y ∧ y chartIndex4 = 1 := fun η hη => hη.2.2
   choose! hChainY2 hCoeff3 hFamilySpec14 using hSelection
   have hmaps : Set.MapsTo hChainY2 A U := fun η hη => hyU η hη _ (hCoeff3 η hη) (hFamilySpec14 η hη)
   have hinj : Set.InjOn hChainY2 A := fun η hη η' hHalf e =>

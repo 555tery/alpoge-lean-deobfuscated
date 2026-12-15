@@ -30,7 +30,8 @@ def wt {n : ℕ} (s t : SignedDigitExpansion dep → ℝ≥0) : IsPlaneNorm dep 
   if (q.2 : ℕ) = SignedDigitExpansion.depth3 q.1.1 then (if q.1.2 then t q.1.1 else s q.1.1) else 0
 
 open Classical in
-def o097893 [Fintype ι] (T : Finset ι) : ℕ := (Finset.univ.filter fun β : SignedDigitExpansion dep => SignedDigitExpansion.slot β ∈ T).card
+def o097893 [Fintype ι] (T : Finset ι) : ℕ := (Finset.univ.filter fun β : SignedDigitExpansion dep =>
+    SignedDigitExpansion.slot β ∈ T).card
 
 structure StageDatum (V : Type) where
   y : V
@@ -43,7 +44,8 @@ def StageDatum.map {V V' : Type} (f : V → V') (x : StageDatum dep V) : StageDa
 def StageDatum.SlotIndex {V : Type} (x : StageDatum dep V) : Prop := x.s ≠ 0 ∨ x.t ≠ 0
 
 def stageSubspace [Fintype ι] [DecidableEq ι] {p : ℕ} [Fact p.Prime] [NeZero p] {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ}
-    (ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination W n) (E : IsPlaneNorm dep → PrimeCoordinates.SampleDomain → ZMod (p ^ n)) (σ : ℝ) (x : StageDatum dep (ι → ZMod (p ^ n))) :
+    (ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination W n) (E : IsPlaneNorm dep → PrimeCoordinates.SampleDomain →
+        ZMod (p ^ n)) (σ : ℝ) (x : StageDatum dep (ι → ZMod (p ^ n))) :
     W.M.Sub Unit :=
   (ζ (survives dep x.y E) (wt dep x.s x.t)).step (x.β * σ)
 
@@ -57,7 +59,8 @@ def volume3 (β : SignedDigitExpansion dep) (α : ℝ) : StageDatum dep V := ⟨
 def cut2 (ω : ι → ℝ≥0) (γ : ℝ) : StageDatum dep V := ⟨0, 0, fun β => ω (SignedDigitExpansion.slot β), γ * s.N⟩
 def controlled_approx_of_same_point (z : V) (T : Finset ι) (θ : ℝ) : StageDatum dep V :=
   ⟨z, fun β => if SignedDigitExpansion.slot β ∈ T then 1 else 0, 0, o097893 dep T * s.A - θ * s.N⟩
-def slotCell (β : SignedDigitExpansion dep) : LatticeExpression (StageDatum dep V) := .atom (volume3 dep β s.A) ⊓ .atom ⟨0, 0, Pi.single β 1, 0⟩
+def slotCell (β : SignedDigitExpansion dep) : LatticeExpression (StageDatum dep V) :=
+    .atom (volume3 dep β s.A) ⊓ .atom ⟨0, 0, Pi.single β 1, 0⟩
 def M : LatticeExpression (StageDatum dep V) :=
   match (Finset.univ : Finset (SignedDigitExpansion dep)).toList with
   | [] => .atom ⟨0, 0, 0, s.A⟩
@@ -93,8 +96,10 @@ structure InfiniteDepthModel (X : ExponentVector) (R : GrowthScale) (τ : ι →
   val_mem_tight_zero : ∀ x : StageDatum dep (ι → IntegerSequence), HasZeroLogGrowth R x.y → x.SlotIndex → val x ∈ Tight 0
   supMemTight : ∀ z, Admissible3 R τ z → ∀ S ∈ Tight z, ∀ S' ∈ Tight z, S ⊔ S' ∈ Tight z
   infMemTight : ∀ z, Admissible3 R τ z → ∀ S ∈ Tight z, ∀ S' ∈ Tight z, S ⊓ S' ∈ Tight z
-  rel_bound : ∀ u g S S', (Place2.fin u).withinBounds R → 0 ≤ g → finiteIndex u g S S' ≤ (Place2.fin u).depth R * g * ValuedLattice.rel S S'
-  finiteIndex_triangle : ∀ u g S S' S'', (Place2.fin u).withinBounds R → 0 ≤ g → finiteIndex u g S S'' ≤ finiteIndex u g S S' + finiteIndex u g S' S''
+  rel_bound : ∀ u g S S', (Place2.fin u).withinBounds R → 0 ≤ g → finiteIndex u g S S' ≤ (Place2.fin u).depth R *
+      g * ValuedLattice.rel S S'
+  finiteIndex_triangle : ∀ u g S S' S'', (Place2.fin u).withinBounds R → 0 ≤ g → finiteIndex u g S S'' ≤
+      finiteIndex u g S S' + finiteIndex u g S' S''
   supMono : ∀ u g z S', (Place2.fin u).withinBounds R → 0 ≤ g → Admissible3 R τ z → ∀ S₁ ∈ Tight z, ∀ S₂ ∈ Tight z,
     finiteIndex u g (S₁ ⊔ S₂) S' ≤ finiteIndex u g S₁ S' + finiteIndex u g S₂ S'
   inf_bound : ∀ u g z S, (Place2.fin u).withinBounds R → 0 ≤ g → Admissible3 R τ z → ∀ S₁ ∈ Tight z, ∀ S₂ ∈ Tight z,
@@ -116,14 +121,16 @@ structure InfiniteDepthModel (X : ExponentVector) (R : GrowthScale) (τ : ι →
   small : ∀ C : ℝ, ∀ᶠ p in R.indexedPrimeFilter, (C * σ p) ^ 3 ≤ ((p.2 : ℕ) : ℝ)
   red : ∀ x x' : LatticeExpression (StageDatum dep (ι → IntegerSequence)), x.everyAtom (fun a => Admissible3 R τ a.y ∧ a.SlotIndex) →
     x'.everyAtom (fun a => Admissible3 R τ a.y ∧ a.SlotIndex) →
-    Tendsto (fun p : ℕ × Nat.Primes => ValuedLattice.rel ((x.map (StageDatum.map (reduceAt p.1 _))).eval (stageSubspace (ζ p) (E p) (σ p)))
+    Tendsto (fun p : ℕ × Nat.Primes => ValuedLattice.rel ((x.map (StageDatum.map (reduceAt p.1 _))).eval
+        (stageSubspace (ζ p) (E p) (σ p)))
       ((x'.map (StageDatum.map (reduceAt p.1 _))).eval (stageSubspace (ζ p) (E p) (σ p)))) R.indexedPrimeFilter
       (𝓝 (ValuedLattice.rel (x.eval val) (x'.eval val)))
 
 attribute [instance] InfiniteDepthModel.rk
 
 variable {dep}
-def InfiniteDepthModel.eval {X : ExponentVector} {R : GrowthScale} {τ : ι → ℝ≥0} (W : InfiniteDepthModel dep X R τ) (s : InfiniteDepthScaling) {V : Type} (Y : V → ι → IntegerSequence)
+def InfiniteDepthModel.eval {X : ExponentVector} {R : GrowthScale} {τ : ι → ℝ≥0} (W : InfiniteDepthModel dep X R τ)
+    (s : InfiniteDepthScaling) {V : Type} (Y : V → ι → IntegerSequence)
     (x : LatticeExpression (Constraint ι V)) : W.𝔏 :=
   (x.compose_sum fun a => InfiniteDepthScaling.S dep s (mapConstraint Y a)).eval W.val
 end Setup2
@@ -131,11 +138,15 @@ end Setup2
 section Mod
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {dep : ι → ℕ} {p : ℕ} [Fact p.Prime] [NeZero p]
   {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ}
-def evalConstraintExpr (s : InfiniteDepthScaling) (ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination W n) (E : IsPlaneNorm dep → PrimeCoordinates.SampleDomain → ZMod (p ^ n)) (σ : ℝ) {V : Type}
+def evalConstraintExpr (s : InfiniteDepthScaling) (ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination W n)
+    (E : IsPlaneNorm dep → PrimeCoordinates.SampleDomain → ZMod (p ^ n)) (σ : ℝ) {V : Type}
     (y : V → ι → ℤ) (x : LatticeExpression (Constraint ι V)) : W.M.Sub Unit :=
-  (x.compose_sum fun a => InfiniteDepthScaling.S dep s (mapConstraint (fun v l => ((y v l : ℤ) : ZMod (p ^ n))) a)).eval (stageSubspace ζ E σ)
-def stageRelativeDimension (s : InfiniteDepthScaling) (ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination W n) (E : IsPlaneNorm dep → PrimeCoordinates.SampleDomain → ZMod (p ^ n)) (σ : ℝ) : ℝ :=
-  ValuedLattice.rel ((InfiniteDepthScaling.M dep s (V := ι → ZMod (p ^ n))).eval (stageSubspace ζ E σ)) ((InfiniteDepthScaling.CoordPolynomial dep s (V := ι → ZMod (p ^ n))).eval (stageSubspace ζ E σ))
+  (x.compose_sum fun a => InfiniteDepthScaling.S dep s (mapConstraint (fun v l => ((y v l : ℤ) :
+      ZMod (p ^ n))) a)).eval (stageSubspace ζ E σ)
+def stageRelativeDimension (s : InfiniteDepthScaling) (ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination W n)
+    (E : IsPlaneNorm dep → PrimeCoordinates.SampleDomain → ZMod (p ^ n)) (σ : ℝ) : ℝ :=
+  ValuedLattice.rel ((InfiniteDepthScaling.M dep s (V := ι → ZMod (p ^ n))).eval (stageSubspace ζ E σ))
+      ((InfiniteDepthScaling.CoordPolynomial dep s (V := ι → ZMod (p ^ n))).eval (stageSubspace ζ E σ))
 end Mod
 
 end ArithmeticCore.G

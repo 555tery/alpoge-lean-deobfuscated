@@ -40,9 +40,9 @@ instance : Finite (TraceMatrixPattern s) :=
 
 def infiniteIndicator (t : TraceMatrixPattern s) : ℕ := if t.infinite then 1 else 0
 
-def scale_transfer_props {R : Type} [CommRing R] (t : TraceMatrixPattern s) (A : ℕ) (tendsto_inv_one : WeightedBasisIndex s.σ.g → R) (quotOfSize_inv : R) :
+def scale_transfer_props {R : Type} [CommRing R] (t : TraceMatrixPattern s) (A : ℕ) (tendsto_inv_one : WeightedBasisIndex s.σ.g → R) (scale33 : R) :
     ExtendedBasisIndex s.σ.g → R
-  | .inl i => if t.infinite then (if i.1.1 = 4 then tendsto_inv_one i else quotOfSize_inv ^ A) else 1
+  | .inl i => if t.infinite then (if i.1.1 = 4 then tendsto_inv_one i else scale33 ^ A) else 1
   | .inr true => 1
   | .inr false => if t.good then 1 else 0
 
@@ -119,7 +119,7 @@ abbrev scale_transfer_props (t : TraceMatrixPattern s) : ExtendedBasisIndex s.σ
 
 structure IsCompatibleLineClassChart {Λ : Set (TraceMatrixPattern s)} (D : LineClassChart s Λ (V.X o).F) : Prop where
   invU : D.base.invU = (h.U : (V.X o).F)⁻¹
-  quotOfSize_inv : D.base.quotOfSize_inv = (h.q : (V.X o).F)⁻¹
+  scale33 : D.base.scale33 = (h.q : (V.X o).F)⁻¹
   table : ∀ f η, (D.classes.table f η).RepresentsEquationsAndTraces ((V.C o).eventual_base_mem η)
     fun i => h.scale_transfer_props f.1 i • (V.C o).extendedFrameValues (V.f o) η i
   θ : ∀ f a, D.θ f a =

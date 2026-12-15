@@ -61,7 +61,8 @@ private theorem auxiliary_weight_budget_le (p a M : ℕ) (ha : 1 ≤ a) :
 
 theorem exists_weighted_witt_auxiliaries {p : ℕ} [Fact p.Prime] {K : Type} [Field K] [CharP K p] {a N δ : ℕ}
     {w0 secondGenerator Q : CurveWittPolynomial K} {Δ : MvPolynomial (Fin 2) K} (ha : 1 ≤ a) (hN : 1 ≤ N)
-    (hg : correctedWittSDerivation p K w0 ≠ 0) (hw1 : correctedWittSDerivation p K secondGenerator = -(w0 ^ (p - 1) * correctedWittSDerivation p K w0))
+    (hg : correctedWittSDerivation p K w0 ≠ 0) (hw1 : correctedWittSDerivation p K secondGenerator =
+        -(w0 ^ (p - 1) * correctedWittSDerivation p K w0))
     (hWeightedHomogeneous : (correctedWittSDerivation p K w0).IsWeightedHomogeneous (curveWittWeights a p) (a * (N - 1)))
     (hLocalBound3 : w0.IsWeightedHomogeneous (curveWittWeights a p) (a * N))
     (hLocalSpec : secondGenerator.IsWeightedHomogeneous (curveWittWeights a p) (p * (a * N)))
@@ -111,7 +112,8 @@ theorem exists_weighted_witt_auxiliaries {p : ℕ} [Fact p.Prime] {K : Type} [Fi
         eval ξ (correctedWittSDerivation p K w0) ^ (2 * p) * eval ξ Q ^ discriminantPower a (M + 1) := by
     intro ξ hξ
     obtain ⟨r, hr⟩ := Ideal.mem_span_singleton'.1
-      (truncated_taylor_sub_mem_span (correctedWittSDerivation p K) p (correctedWittSDerivation p K w0) w0 (Q ^ discriminantPower a (M + 1)))
+      (truncated_taylor_sub_mem_span (correctedWittSDerivation p K) p (correctedWittSDerivation p K w0) w0
+          (Q ^ discriminantPower a (M + 1)))
     have h := congrArg (eval ξ) hr
     simp only [map_mul, map_sub, map_pow, hξ, mul_zero] at h
     exact sub_eq_zero.1 h.symm

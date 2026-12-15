@@ -13,7 +13,7 @@ public import P.Vojta.B.BlockScalingAndNormalization
 noncomputable section
 namespace ArithmeticCore.V.Vojta.ExplicitBoundsAndTwoVarietyInputs
 
-open WeightedHeightBounds NumberField Height MvPolynomial Module ArithmeticCore.V.CenteredGaussianCombinations ArithmeticCore.V.CenteredGaussianCombinations.BlockScaling
+open HeightFunctions NumberField Height MvPolynomial Module ArithmeticCore.V.CenteredGaussianCombinations ArithmeticCore.V.CenteredGaussianCombinations.BlockScaling
 
 private theorem mul_one_add_log_abs_discr_nonneg {F : Type} [Field F] [NumberField F] {c : ℝ} (hc : 0 ≤ c) :
     0 ≤ c * (1 + Real.log |(discr F : ℝ)|) := by
@@ -46,11 +46,11 @@ theorem uniform_bounds_of_compatible_leads : UniformBoundsOfCompatibleLeads := b
   set c : S.B → F := fun b => (x (.inl (lead b)))⁻¹ with hcEq8
   have hc : ∀ b, c b ≠ 0 := fun b => inv_ne_zero (hz _)
   choose k hk using S.homogeneous
-  have hDerivative : ∀ i l, aeval (fun l => c (S.β l) * x l) (pderiv l (S.ρ i)) =
+  have hPderivScale : ∀ i l, aeval (fun l => c (S.β l) * x l) (pderiv l (S.ρ i)) =
       (c (S.β l))⁻¹ * (blockPowerProduct c (k i) * aeval x (pderiv l (S.ρ i))) := fun i l =>
     (eq_inv_mul_iff_mul_eq₀ (hc _)).mpr (aeval_pderiv_block_scale (hk i) c x l)
   obtain ⟨h1, h2, h3, h4⟩ := hx
-  have hStage2 : S.satisfiesStageHypotheses (fun l => c (S.β l) * x l)
+  have hScaledSol : S.satisfiesStageHypotheses (fun l => c (S.β l) * x l)
       (fun s l => c (S.β l) / c (S.β (.inl s)) * v s l) := by
     refine ⟨fun i => ?_, ?_, fun s t => ?_, fun s i => ?_⟩
     · rw [aeval_block_smul_of_weighted_homogeneous (hk i), h1, mul_zero]
@@ -59,7 +59,7 @@ theorem uniform_bounds_of_compatible_leads : UniformBoundsOfCompatibleLeads := b
             (Matrix.of fun i j => aeval x (pderiv (.inr j) (S.ρ i))) *
               Matrix.diagonal (fun j => (c (S.β (.inr j)))⁻¹) := by
         ext i j
-        simp only [Matrix.of_apply, Matrix.mul_diagonal, Matrix.diagonal_mul, hDerivative]
+        simp only [Matrix.of_apply, Matrix.mul_diagonal, Matrix.diagonal_mul, hPderivScale]
         ring
       rw [hM, Matrix.det_mul, Matrix.det_mul, Matrix.det_diagonal, Matrix.det_diagonal]
       exact mul_ne_zero
@@ -76,15 +76,15 @@ theorem uniform_bounds_of_compatible_leads : UniformBoundsOfCompatibleLeads := b
           aeval (fun l => c (S.β l) * x l) (pderiv l (S.ρ i)) =
             ((c (S.β (.inl s)))⁻¹ * blockPowerProduct c (k i)) * (v s l * aeval x (pderiv l (S.ρ i))) :=
           fun l => by
-        rw [hDerivative]
+        rw [hPderivScale]
         have := hc (S.β l)
         field_simp
       rw [Finset.sum_congr rfl fun l _ => hPointwise l, ← Finset.mul_sum, h4, mul_zero]
-  have hGSize : S.isNormalized lead (fun l => c (S.β l) * x l) := by
+  have hLeadScaled : S.isNormalized lead (fun l => c (S.β l) * x l) := by
     refine ⟨fun s => mul_ne_zero (hc _) (hz s), fun s => ?_⟩
     simp only [hL s, hcEq8]
     exact inv_mul_cancel₀ (hz _)
-  rcases hN lead hL F _ _ hStage2 hGSize with hE | hle
+  rcases hN lead hL F _ _ hScaledSol hLeadScaled with hE | hle
   ·
     obtain ⟨H, hHNonneg, hHs, hEstimate11⟩ := hE
     refine Or.inl ⟨H, hHNonneg, hHs, ?_⟩

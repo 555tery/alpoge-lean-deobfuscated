@@ -18,28 +18,28 @@ namespace DenominatorClearing2
 section Algebra
 variable {S : Type} [CommRing S]
 
-theorem cancel_common_unit_factors {d w b t β adjugateTracePairing : S} {K : ℕ} (hD : IsUnit (d * w ^ K * b * t))
-    (h : d * w ^ K * b * t * β = w ^ K * b * t * adjugateTracePairing) : d * β = adjugateTracePairing :=
+theorem cancel_common_unit_factors {d w b t β cofactor3 : S} {K : ℕ} (hD : IsUnit (d * w ^ K * b * t))
+    (h : d * w ^ K * b * t * β = w ^ K * b * t * cofactor3) : d * β = cofactor3 :=
   hD.mul_left_cancel (by linear_combination d * h)
 
-theorem cancel_to_scaled_inverse_power {d w b t u Z c P : S} {K j : ℕ} (hjRange : j ≤ K) (hD : IsUnit (d * w ^ K * b * t))
+theorem cancel_to_scaled_inverse_power {d w b t u Z c P : S} {K j : ℕ} (hjLeK2 : j ≤ K) (hD : IsUnit (d * w ^ K * b * t))
     (hu : u * w = 1) (h : d * w ^ K * b * t * Z = w ^ (K - j) * b * t * c * P) : d * Z = c * P * u ^ j := by
-  have hK : w ^ (K - j) * w ^ j = w ^ K := pow_sub_mul_pow w hjRange
+  have hK : w ^ (K - j) * w ^ j = w ^ K := pow_sub_mul_pow w hjLeK2
   have hq : (u * w) ^ j = 1 := by rw [hu, one_pow]
   exact hD.mul_left_cancel (by
     linear_combination d * h - (d * b * t * c * P * w ^ (K - j)) * hq + (d * b * t * c * P * u ^ j) * hK)
 
-theorem cancel_to_factor_inverse_power {d w b' adjugateTracePairing t u Z c P : S} {K j : ℕ} (hjRange : j ≤ K)
-    (hD : IsUnit (d * w ^ K * (b' * adjugateTracePairing) * t)) (hu : u * w = 1)
-    (h : d * w ^ K * (b' * adjugateTracePairing) * t * Z = d * w ^ (K - j) * b' * t * c * P) : adjugateTracePairing * Z = c * P * u ^ j := by
-  have hK : w ^ (K - j) * w ^ j = w ^ K := pow_sub_mul_pow w hjRange
+theorem cancel_to_factor_inverse_power {d w b' cofactor3 t u Z c P : S} {K j : ℕ} (hjLeK2 : j ≤ K)
+    (hD : IsUnit (d * w ^ K * (b' * cofactor3) * t)) (hu : u * w = 1)
+    (h : d * w ^ K * (b' * cofactor3) * t * Z = d * w ^ (K - j) * b' * t * c * P) : cofactor3 * Z = c * P * u ^ j := by
+  have hK : w ^ (K - j) * w ^ j = w ^ K := pow_sub_mul_pow w hjLeK2
   have hq : (u * w) ^ j = 1 := by rw [hu, one_pow]
   exact hD.mul_left_cancel (by
-    linear_combination adjugateTracePairing * h - (d * b' * adjugateTracePairing * t * c * P * w ^ (K - j)) * hq + (d * b' * adjugateTracePairing * t * c * P * u ^ j) * hK)
+    linear_combination cofactor3 * h - (d * b' * cofactor3 * t * c * P * w ^ (K - j)) * hq + (d * b' * cofactor3 * t * c * P * u ^ j) * hK)
 
-theorem cancel_to_inverse_power {d w b t u Z g : S} {K e : ℕ} (heBound : e ≤ K) (hD : IsUnit (d * w ^ K * b * t))
+theorem cancel_to_inverse_power {d w b t u Z g : S} {K e : ℕ} (heLeK2 : e ≤ K) (hD : IsUnit (d * w ^ K * b * t))
     (hu : u * w = 1) (h : d * w ^ K * b * t * Z = d * w ^ (K - e) * b * t * g) : Z = g * u ^ e := by
-  have hK : w ^ (K - e) * w ^ e = w ^ K := pow_sub_mul_pow w heBound
+  have hK : w ^ (K - e) * w ^ e = w ^ K := pow_sub_mul_pow w heLeK2
   have hq : (u * w) ^ e = 1 := by rw [hu, one_pow]
   exact hD.mul_left_cancel (by
     linear_combination h - (d * b * t * g * w ^ (K - e)) * hq + (d * b * t * g * u ^ e) * hK)
@@ -205,17 +205,17 @@ theorem cleared_representation_spec : IsTrivialReduction 𝒜 M τ (base_proof �
       simp only [discriminant_estimates_le_bound, reductionDenominator, map_mul, map_pow] at hj
       exact cancel_to_inverse_power (by unfold to_exp_poly; omega) hD' hu hj
     refine ⟨fun j => ?_, fun i j => ?_, fun j => ?_, ?_⟩
-    · have hJMem := j.isLt
+    · have hjLt8 := j.isLt
       rw [hY j]
       simp only [hasseDeriv_map, hEvalFlatten, signedHasseNumerator, map_mul, map_pow, map_neg, map_one]
       exact factor_positive_power_product (by omega)
-    · have hModelAux2 := j.isLt
+    · have hjLt7 := j.isLt
       have hj := h (.inr (.inl (some i, j)))
       simp only [discriminant_estimates_le_bound, reductionDenominator, map_mul, map_pow, map_neg] at hj
       simp only [hasseDeriv_map, hEvalFlatten, hχ]
       rw [← neg_mul, mul_pow, ← mul_assoc]
       exact cancel_to_scaled_inverse_power (by unfold to_exp_poly; omega) hD' hu hj
-    · have hModelAux2 := j.isLt
+    · have hjLt7 := j.isLt
       have hsplit : evaluationHom2 c x (flattenedBetaProduct 𝒜) =
           evaluationHom2 c x (∏ g ∈ @Finset.erase _ (Classical.decEq φ) Finset.univ f, flattenPolynomial (𝒜.β g)) *
             evaluationHom2 c x (flattenPolynomial (𝒜.β f)) := by
@@ -235,7 +235,7 @@ theorem cleared_representation_spec : IsTrivialReduction 𝒜 M τ (base_proof �
           evaluationHom2 c x (clearedSubstitution2 𝒜 τ) * (u ^ 𝒜.W.natDegree) ^ (scaledSubstitutionPolynomial 𝒜 τ).natDegree := by
         rw [eval_clearedSubstitution 𝒜 τ c x hu]
         refine congrArg (MvPolynomial.aeval · τ) (funext fun j => ?_)
-        have hJMem := j.isLt
+        have hjLt8 := j.isLt
         rw [hY j, map_mul, map_pow]
         exact raise_inverse_power hu (by omega)
       rw [hτ]
@@ -256,7 +256,7 @@ theorem cleared_representation_spec : IsTrivialReduction 𝒜 M τ (base_proof �
     have hY : ∀ j : Fin 𝒜.W.natDegree, evaluationHom2 c x (signedHasseNumerator 𝒜 j * flattenedDerivative 𝒜 ^ (j : ℕ)) * u ^ 𝒜.W.natDegree =
         if (j : ℕ) + 1 = 𝒜.W.natDegree then -1 else 0 := by
       intro j
-      have hJMem := j.isLt
+      have hjLt8 := j.isLt
       split_ifs with hj
       · have h1 : 𝒜.W.natDegree - (j : ℕ) = 1 := by omega
         have hp : u ^ 𝒜.W.natDegree = u ^ (j : ℕ) * u := by

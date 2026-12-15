@@ -156,7 +156,8 @@ private theorem family_height_bound_le_succ (n e s : ℕ) :
     rw [family_height_bound_succ s, family_height_bound_succ (s + 1)]
     exact Nat.add_le_add_right (Nat.mul_le_mul_left _ (ih _)) _
 
-private theorem exists_bounded_family_eliminant (hProductSqBound : PolynomialProductSizeBound) (hHeightTransfer2 : PolynomialFactorSizeBound)
+private theorem exists_bounded_family_eliminant (hProductSqBound : PolynomialProductSizeBound) (hHeightTransfer2 :
+    PolynomialFactorSizeBound)
     (hNondeg : EffectivePairElimination) (n e : ℕ) :
     ∀ (s : ℕ) (G : Fin (s + 1) → MvPolynomial (Fin (n + 1)) ℤ) (H : ℕ), CoprimeOverRat G →
       (∀ i, DegreeHeightBound e H (G i)) →

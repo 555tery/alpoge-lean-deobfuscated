@@ -9,7 +9,7 @@ public import P.Arithmetic.F.FilteredChartTreeStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.FrobeniusProjectiveFiltration.FilteredChartTree
+namespace ArithmeticCore.FrobeniusProjectiveFiltration.Difference
 
 open Polynomial
 
@@ -40,4 +40,4 @@ theorem divided_diff_of_inverse_residue : inverseResidueImpliesDividedDiff := by
     | nil => simp [dividedDifference]
     | cons c L => simp [dividedDifference]
 
-end ArithmeticCore.FrobeniusProjectiveFiltration.FilteredChartTree
+end ArithmeticCore.FrobeniusProjectiveFiltration.Difference

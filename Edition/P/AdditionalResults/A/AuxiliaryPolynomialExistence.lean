@@ -15,6 +15,9 @@ set_option maxSynthPendingDepth 3
 namespace CyclicIsogenyBounds.PeriodMethod
 
 theorem exists_auxiliary_polynomial : CyclicIsogenyBounds.PeriodMethod.analyticDimensionBound :=
-  CyclicIsogenyBounds.PeriodMethod.A.analytic_bound_of_auxiliary_estimates CyclicIsogenyBounds.PeriodMethod.exists_odd_interpolation_parameter transcendence_derivations auxiliary_polydisc_decay directional_value_decay directional_value_zero_of_small CyclicIsogenyBounds.PeriodMethod.mixed_vanishing_of_directional
+  CyclicIsogenyBounds.PeriodMethod.A.analytic_bound_of_auxiliary_estimates
+      CyclicIsogenyBounds.PeriodMethod.exists_odd_interpolation_parameter transcendence_derivations
+      auxiliary_polydisc_decay directional_value_decay directional_value_zero_of_small
+      CyclicIsogenyBounds.PeriodMethod.mixed_vanishing_of_directional
 
 end CyclicIsogenyBounds.PeriodMethod

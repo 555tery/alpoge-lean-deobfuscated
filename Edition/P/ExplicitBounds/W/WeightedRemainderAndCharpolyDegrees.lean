@@ -23,7 +23,8 @@ private lemma weightedDegreeAtMost.mono {d : ℕ} {p : R[X][X]} {e e' : ℤ} (h 
 private lemma weighted_degree_zero (d : ℕ) (e : ℤ) : weightedDegreeAtMost d (0 : R[X][X]) e := fun b hb => by
   simp at hb
 
-private lemma weightedDegreeAtMost.add {d : ℕ} {p q : R[X][X]} {e : ℤ} (hp : weightedDegreeAtMost d p e) (hq : weightedDegreeAtMost d q e) :
+private lemma weightedDegreeAtMost.add {d : ℕ} {p q : R[X][X]} {e : ℤ} (hp : weightedDegreeAtMost d p e) (hq :
+    weightedDegreeAtMost d q e) :
     weightedDegreeAtMost d (p + q) e := by
   intro b hb
   rw [coeff_add] at hb ⊢
@@ -41,13 +42,15 @@ private lemma weightedDegreeAtMost.add {d : ℕ} {p q : R[X][X]} {e : ℤ} (hp :
   · have : ((p.coeff b + q.coeff b).natDegree : ℤ) ≤ (q.coeff b).natDegree := by exact_mod_cast h
     linarith
 
-private lemma weightedDegreeAtMost.neg2 {d : ℕ} {p : R[X][X]} {e : ℤ} (hp : weightedDegreeAtMost d p e) : weightedDegreeAtMost d (-p) e := by
+private lemma weightedDegreeAtMost.neg2 {d : ℕ} {p : R[X][X]} {e : ℤ} (hp : weightedDegreeAtMost d p e) :
+    weightedDegreeAtMost d (-p) e := by
   intro b hb
   rw [coeff_neg, neg_ne_zero] at hb
   rw [coeff_neg, natDegree_neg]
   exact hp b hb
 
-private lemma weightedDegreeAtMost.sub2 {d : ℕ} {p q : R[X][X]} {e : ℤ} (hp : weightedDegreeAtMost d p e) (hq : weightedDegreeAtMost d q e) :
+private lemma weightedDegreeAtMost.sub2 {d : ℕ} {p q : R[X][X]} {e : ℤ} (hp : weightedDegreeAtMost d p e) (hq :
+    weightedDegreeAtMost d q e) :
     weightedDegreeAtMost d (p - q) e := by
   rw [sub_eq_add_neg]
   exact hp.add hq.neg2
@@ -59,7 +62,8 @@ private lemma nat_degree_sum_le_int {ι : Type*} (s : Finset ι) (f : ι → R[X
     omega
   omega
 
-private lemma weightedDegreeAtMost.mul {d : ℕ} {p q : R[X][X]} {e f : ℤ} (hp : weightedDegreeAtMost d p e) (hq : weightedDegreeAtMost d q f) :
+private lemma weightedDegreeAtMost.mul {d : ℕ} {p q : R[X][X]} {e f : ℤ} (hp : weightedDegreeAtMost d p e) (hq :
+    weightedDegreeAtMost d q f) :
     weightedDegreeAtMost d (p * q) (e + f) := by
   intro b hb
   rw [coeff_mul] at hb ⊢

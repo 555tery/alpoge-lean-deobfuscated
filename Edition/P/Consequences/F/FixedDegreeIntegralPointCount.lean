@@ -26,13 +26,15 @@ theorem adjoin_preimage_generators_eq_top {F : Type} [Field F] [NumberField F] (
 private theorem ht_nonneg4 {F : Type} [Field F] [NumberField F] (z : F) : 0 ≤ ht z :=
   div_nonneg (zero_le_logHeight₁ z) (Nat.cast_nonneg _)
 
-private theorem nonzero_coordinate_finset_card_le (importedMixedShimuraHeightsProof : WeightedMassHeightProperties) (facts : NumberFieldHeightFacts)
+private theorem nonzero_coordinate_finset_card_le (importedMixedShimuraHeightsProof : WeightedMassHeightProperties)
+    (facts : NumberFieldHeightFacts)
     (sum : ∀ d, SmallWeightedMassPointBound {d} fun C L => L + C) (d c : ℕ) (hc : c ≠ 0) : ∃ L : ℕ,
     ∀ (F : Type) [Field F] [NumberField F], finrank ℚ F = d → ∀ a b : F, 4 * a ^ 3 + 27 * b ^ 2 ≠ 0 →
       ∀ s : Finset (F × F), (∀ p ∈ s, p ∈ integralPointsAwayFrom a b (c : F) ∧ p.1 * p.2 ≠ 0) →
         s.card ≤ d * (L + 1) := by
   obtain ⟨LocalAlgebraicChart, hCBound, hh⟩ := id importedMixedShimuraHeightsProof
-  obtain ⟨L, hL⟩ := integral_points_encard_bounded importedMixedShimuraHeightsProof facts sum d c hc (LocalAlgebraicChart + LocalAlgebraicChart ^ 2)
+  obtain ⟨L, hL⟩ := integral_points_encard_bounded importedMixedShimuraHeightsProof facts sum d c hc
+      (LocalAlgebraicChart + LocalAlgebraicChart ^ 2)
   refine ⟨L, fun F _ _ hd a b hΔ s hs => ?_⟩
   by_contra hlt
   push Not at hlt

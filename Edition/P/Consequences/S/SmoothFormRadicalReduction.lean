@@ -52,7 +52,7 @@ def hypersurfacePair (m N : ℕ)
   x := genericCoordinates2 m
   x_zero := rfl
   x_ne := genericCoordinates_ne_zero m
-  adjoin_eq_top := hadj
+  auxProof := hadj
   n := m
   shiftDerivation := shiftDerivation
   r := 1

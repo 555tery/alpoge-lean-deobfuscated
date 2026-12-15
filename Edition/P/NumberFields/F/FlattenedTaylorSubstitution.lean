@@ -152,7 +152,7 @@ theorem coeff_aeval_sum_low_degrees {R : Type} [CommRing R] {m : ℕ}
       rw [this, ← constantCoeff_eq, hT, zero_mul]
     · rw [substitution_coeff_eq_zero hΦ (by omega), mul_zero]
 
-section CombinationSystem
+section FieldSection3
 variable {F : Type} [Field F]
 
 def flattenedCoeff (s : Fin r → 𝓞 F) (c : Finset (Fin (r * k)) → ℤ) (I : Finset (Fin (r * k))) :
@@ -223,6 +223,6 @@ theorem coeff_aeval_taylor_flattened {m : ℕ} (s : Fin r → 𝓞 F)
     rw [this, mul_zero]
   · rw [substitution_coeff_eq_zero hΦ (by rw [frequency_profile_degree]; omega), zero_mul]
 
-end CombinationSystem
+end FieldSection3
 
 end ArithmeticCore.NumberFields.FlattenedTaylor

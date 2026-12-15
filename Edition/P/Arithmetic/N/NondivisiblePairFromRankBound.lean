@@ -23,9 +23,9 @@ theorem bounded_nondivisible_pair_of_rank (hS1 : CurveDifferentialRankLowerBound
     have h' := hA.degree_lt_norm_natDegree
     rw [h, natDegree_zero] at h'
     omega
-  obtain ⟨E, hEStep, hWeightEq11, w, hESpec2⟩ := exists_monic_scalar_mul_pow hDeltaNeZero p
-  have hM : E.natDegree = p * Δ.natDegree := hWeightEq11
-  have hEBound : E ≠ 1 := by
+  obtain ⟨E, hEMonic, hEDegree, w, hESpec⟩ := exists_monic_scalar_mul_pow hDeltaNeZero p
+  have hM : E.natDegree = p * Δ.natDegree := hEDegree
+  have hENeOne : E ≠ 1 := by
     rintro rfl
     rw [natDegree_one] at hM
     exact (Nat.mul_pos hp0 hδ).ne hM
@@ -45,17 +45,17 @@ theorem bounded_nondivisible_pair_of_rank (hS1 : CurveDifferentialRankLowerBound
     intro z
     have h : AdjoinRoot.mk G (C E * z) = AdjoinRoot.mk G (derivative G ^ p) *
         (AdjoinRoot.mk G b ^ p * AdjoinRoot.mk G (C (C w)) * AdjoinRoot.mk G z) := by
-      simp only [hESpec2, map_mul, map_pow, hDeltaFactor]
+      simp only [hESpec, map_mul, map_pow, hDeltaFactor]
       ring
     rw [h]
     exact Ideal.mul_mem_right _ _ (Ideal.mem_span_singleton_self _)
   have : Module.Finite K (degreeLT K E.natDegree) := Module.Finite.equiv (degreeLTEquiv K E.natDegree).symm
   have hmem : ∀ i x, coeffModLinear G E i x ∈ degreeLT K E.natDegree := fun i x => by
-    rw [mem_degreeLT, reduceCoeff_eq, ← degree_eq_natDegree hEStep.ne_zero]
-    exact degree_modByMonic_lt _ hEStep
+    rw [mem_degreeLT, reduceCoeff_eq, ← degree_eq_natDegree hEMonic.ne_zero]
+    exact degree_modByMonic_lt _ hEMonic
   have hlt : ∀ i x, (coeffModLinear G E i x).natDegree < E.natDegree := fun i x => by
     rw [reduceCoeff_eq]
-    exact natDegree_modByMonic_lt _ hEStep hEBound
+    exact natDegree_modByMonic_lt _ hEMonic hENeOne
   have hsurj : LinearMap.range ((quotientLinearMap G I).comp (assemblePolynomial N E.natDegree)) = ⊤ := by
     rw [LinearMap.range_eq_top]
     intro y
@@ -116,18 +116,18 @@ theorem bounded_nondivisible_pair_of_rank (hS1 : CurveDifferentialRankLowerBound
     exact h
   have hx1 := mod_monic_eval_eq hA.monic hA.deg hNBound E (-(b ^ p * c) * qs)
   have hx2 := mod_monic_eval_eq hA.monic hA.deg hNBound E (-(b ^ p * coeffwiseDerivative2 G ^ p) * qs)
-  have hCFactor : C E = C (Δ ^ p) * C (C w) := by rw [hESpec2, map_mul]
-  rw [hCFactor] at hx1 hx2
-  obtain ⟨exists_subgroup_transfer_data, hqt⟩ : ∃ exists_subgroup_transfer_data, exists_subgroup_transfer_data = -(C (C w) * coeffQuotient G E N (-(b ^ p * coeffwiseDerivative2 G ^ p) * qs)) := ⟨_, rfl⟩
+  have hCE2 : C E = C (Δ ^ p) * C (C w) := by rw [hESpec, map_mul]
+  rw [hCE2] at hx1 hx2
+  obtain ⟨qt, hqt⟩ : ∃ qt, qt = -(C (C w) * coeffQuotient G E N (-(b ^ p * coeffwiseDerivative2 G ^ p) * qs)) := ⟨_, rfl⟩
   obtain ⟨R', hR'⟩ : ∃ R', R' = coeffRemainder G E N (-(b ^ p * coeffwiseDerivative2 G ^ p) * qs) := ⟨_, rfl⟩
-  have hGDvd : G ∣ C (Δ ^ p) * exists_subgroup_transfer_data - b ^ p * coeffwiseDerivative2 G ^ p * qs - R' :=
+  have hGDvd : G ∣ C (Δ ^ p) * qt - b ^ p * coeffwiseDerivative2 G ^ p * qs - R' :=
     ⟨(-(b ^ p * coeffwiseDerivative2 G ^ p) * qs) /ₘ G, by rw [hqt, hR']; linear_combination hx2⟩
-  refine ⟨-(C (C w) * coeffQuotient G E N (-(b ^ p * c) * qs)), qs, exists_subgroup_transfer_data, coeffRemainder G E N (-(b ^ p * c) * qs), R',
+  refine ⟨-(C (C w) * coeffQuotient G E N (-(b ^ p * c) * qs)), qs, qt, coeffRemainder G E N (-(b ^ p * c) * qs), R',
     ⟨⟨(-(b ^ p * c) * qs) /ₘ G, by linear_combination hx1⟩, hGDvd⟩, ⟨?_, ?_⟩, ?_⟩
   · intro i hi
     rw [coeff_polynomial_expansion] at hi ⊢
-    split_ifs at hi ⊢ with upperScaleNN
-    · have h := natDegree_add_le_of_coeff_zero (hlt _ _) (hCoeffVanish i upperScaleNN) hi
+    split_ifs at hi ⊢ with hILt2
+    · have h := natDegree_add_le_of_coeff_zero (hlt _ _) (hCoeffVanish i hILt2) hi
       rw [hM, hk] at h
       have h' : (((coeffModLinear G E i (-(b ^ p * c) * qs)).natDegree + (k1_2 p N + 2 * a * N + a * i) : ℕ) : ℤ) ≤
           ((p * Δ.natDegree : ℕ) : ℤ) := by exact_mod_cast h
@@ -137,8 +137,8 @@ theorem bounded_nondivisible_pair_of_rank (hS1 : CurveDifferentialRankLowerBound
   · intro i hi
     rw [hR', coeff_polynomial_expansion] at hi
     rw [hR', coeff_polynomial_expansion]
-    split_ifs at hi ⊢ with upperScaleNN
-    · have h := natDegree_add_le_of_coeff_zero (hlt _ _) (hPullbackAux i upperScaleNN) hi
+    split_ifs at hi ⊢ with hILt2
+    · have h := natDegree_add_le_of_coeff_zero (hlt _ _) (hPullbackAux i hILt2) hi
       rw [hM, hk] at h
       have h' : (((coeffModLinear G E i (-(b ^ p * coeffwiseDerivative2 G ^ p) * qs)).natDegree + (k1_2 p N + 2 * a * N + pPlusCeilDivTwice p N + a * i) :
           ℕ) : ℤ) ≤ ((p * Δ.natDegree : ℕ) : ℤ) := by exact_mod_cast h
@@ -147,11 +147,11 @@ theorem bounded_nondivisible_pair_of_rank (hS1 : CurveDifferentialRankLowerBound
     · exact absurd rfl hi
   · intro hdvd
     apply hφ
-    have h3 : G ∣ C (Δ ^ p) * exists_subgroup_transfer_data - b ^ p * coeffwiseDerivative2 G ^ p * qs := by
+    have h3 : G ∣ C (Δ ^ p) * qt - b ^ p * coeffwiseDerivative2 G ^ p * qs := by
       have h := dvd_add hGDvd hdvd
       rwa [sub_add_cancel] at h
     have h4 := AdjoinRoot.mk_eq_mk.mpr h3
-    have h5 : AdjoinRoot.mk G (coeffwiseDerivative2 G ^ p * qs) = AdjoinRoot.mk G (derivative G ^ p) * AdjoinRoot.mk G exists_subgroup_transfer_data := by
+    have h5 : AdjoinRoot.mk G (coeffwiseDerivative2 G ^ p * qs) = AdjoinRoot.mk G (derivative G ^ p) * AdjoinRoot.mk G qt := by
       apply mul_left_cancel₀ (pow_ne_zero p hBNeZero)
       simp only [map_mul, map_pow, hDeltaFactor] at h4 ⊢
       linear_combination -h4

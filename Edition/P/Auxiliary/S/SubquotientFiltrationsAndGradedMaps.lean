@@ -33,9 +33,11 @@ theorem subquotientMap_top : upper_companion A B h Unit ⊤ = ⊤ := by
   exact top_unique (hS ▸ (upper_companion A B h Unit).mono le_top)
 theorem subquotientMap_bot : upper_companion A B h Unit ⊥ = ⊥ :=
   CompleteValuedLattice.eq_bot_of_val_nonpos (by rw [FiniteRankModel.val_eq_dim, val_subquotientMap, bot_inf_eq, bot_inf_eq, sub_self])
-theorem subquotientFiltration_step (x : M.F) (a : ℝ) : (subquotientFiltration A B h x).step a = upper_companion A B h Unit (x.step a) := rfl
+theorem subquotientFiltration_step (x : M.F) (a : ℝ) : (subquotientFiltration A B h x).step a =
+    upper_companion A B h Unit (x.step a) := rfl
 theorem subquotientFiltration_bounded {x : M.F} {R : ℝ} (hx : x.SupportedIn R) : (subquotientFiltration A B h x).SupportedIn R :=
-  ⟨fun a ha => by rw [subquotientFiltration_step, hx.low a ha, subquotientMap_top], fun a ha => by rw [subquotientFiltration_step, hx.high a ha, subquotientMap_bot]⟩
+  ⟨fun a ha => by rw [subquotientFiltration_step, hx.low a ha, subquotientMap_top],
+      fun a ha => by rw [subquotientFiltration_step, hx.high a ha, subquotientMap_bot]⟩
 
 end Res
 
@@ -54,15 +56,18 @@ theorem coordinateInsertion_action {n : ℕ} (j : Fin n) (y : Unit → M.W) (q :
     act2 M.W (coordinateInsertion K j) y q = if q.2 = j then y () else 0 := by
   simp [arithmeticAction_apply, coordinateInsertion, ite_smul]
 
-theorem exists_gradedMap_component_maps : ∃ ρ : ∀ j : Fin C.n, ContractiveSupHom (exists_lattice_matrix_factorization (C.c j.castSucc) ⊥ bot_le) C.inducedMap, ∀ S H,
+theorem exists_gradedMap_component_maps : ∃ ρ : ∀ j : Fin C.n, ContractiveSupHom (exists_lattice_matrix_factorization
+    (C.c j.castSucc) ⊥ bot_le) C.inducedMap, ∀ S H,
     C.gradedMap Unit S ≤ H ↔ ∀ j, (ρ j).app Unit (upper_companion (C.c j.castSucc) ⊥ bot_le Unit S) ≤ H := by
-  have hA : ∀ j : Fin C.n, (C.c j.castSucc).map (coordinateInsertion K j) ≤ SubmoduleModel.Sub.stack fun j : Fin C.n => C.c j.castSucc := by
+  have hA : ∀ j : Fin C.n, (C.c j.castSucc).map (coordinateInsertion K j) ≤ SubmoduleModel.Sub.stack fun j : Fin C.n =>
+      C.c j.castSucc := by
     rintro j _ ⟨y, hy, rfl⟩
     refine SubmoduleModel.Sub.mem_pi2.2 fun k => ?_
     simp only [coordinateInsertion_action]
     split_ifs with hk
     exacts [hk ▸ hy, Submodule.zero_mem _]
-  choose ρ hρ using fun j => exists_subquotient_contractive_map bot_le C.product_succ_le_product_castSucc (coordinateInsertion K j) (hA j) (by simp)
+  choose ρ hρ using fun j => exists_subquotient_contractive_map bot_le C.product_succ_le_product_castSucc
+      (coordinateInsertion K j) (hA j) (by simp)
   refine ⟨ρ, fun S H => ⟨fun h j => le_trans (quotientLift_le_iff2.1 fun x hx => ?_) h,
     fun h => quotientLift_le_iff2.1 fun x hx => ?_⟩⟩
   · obtain ⟨y, hy, hx⟩ := (hρ j _ x).1 hx

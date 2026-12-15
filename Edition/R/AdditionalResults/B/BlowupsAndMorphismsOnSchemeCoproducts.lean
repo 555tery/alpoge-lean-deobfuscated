@@ -152,14 +152,14 @@ private theorem map_ker_comp_app_of_surjective {T W Z : Scheme.{u}} (f : T ⟶ W
         (RingHom.ker (CommRingCat.Hom.hom ((f ≫ g).app U)))
       = RingHom.ker (CommRingCat.Hom.hom (f.app V)) := by
   subst hUV
-  have auxiliaryBlockCompatibility : g.appLE U (g ⁻¹ᵁ U) e = g.app U := by
+  have hAppLE : g.appLE U (g ⁻¹ᵁ U) e = g.app U := by
     show g.app U ≫ W.presheaf.map (homOfLE e).op = g.app U
     have h1 : (homOfLE e).op = 𝟙 (Opposite.op (g ⁻¹ᵁ U)) := rfl
     rw [h1, W.presheaf.map_id, Category.comp_id]
   have hcomp : CommRingCat.Hom.hom ((f ≫ g).app U)
       = RingHom.comp (CommRingCat.Hom.hom (f.app (g ⁻¹ᵁ U)))
           (CommRingCat.Hom.hom (g.app U)) := rfl
-  rw [auxiliaryBlockCompatibility, hcomp]
+  rw [hAppLE, hcomp]
   exact map_ker_comp_of_surjective _ _ hsurj
 
 private theorem ker_comp_comap_open_immersion {T W Z : Scheme.{u}} (f : T ⟶ W) (g : W ⟶ Z)
@@ -497,12 +497,12 @@ private theorem coprod_desc_base_image {X A B : Scheme.{u}} (a : A ⟶ X) (b : B
         ∪ ⇑b.base '' (⇑(coprod.inr : B ⟶ A ⨿ B).base ⁻¹' W) := by
   ext p
   constructor
-  · rintro ⟨z, hzMem3, rfl⟩
+  · rintro ⟨z, hzMem2, rfl⟩
     rcases coprod_point_cases z with ⟨x, hx⟩ | ⟨y, hy⟩
     · subst hx
-      exact Or.inl ⟨x, Set.mem_preimage.mpr hzMem3, (coprod_desc_base_inl a b x).symm⟩
+      exact Or.inl ⟨x, Set.mem_preimage.mpr hzMem2, (coprod_desc_base_inl a b x).symm⟩
     · subst hy
-      exact Or.inr ⟨y, Set.mem_preimage.mpr hzMem3, (coprod_desc_base_inr a b y).symm⟩
+      exact Or.inr ⟨y, Set.mem_preimage.mpr hzMem2, (coprod_desc_base_inr a b y).symm⟩
   · rintro (⟨x, hx, rfl⟩ | ⟨y, hy, rfl⟩)
     · exact ⟨(coprod.inl : A ⟶ A ⨿ B).base x, Set.mem_preimage.mp hx, coprod_desc_base_inl a b x⟩
     · exact ⟨(coprod.inr : B ⟶ A ⨿ B).base y, Set.mem_preimage.mp hy, coprod_desc_base_inr a b y⟩
@@ -527,17 +527,17 @@ private theorem open_embedding_desc_of_disjoint {X A B : Scheme.{u}} (a : A ⟶ 
       (b.isOpenEmbedding.isOpenMap _
         (hW.preimage (coprod.inr : B ⟶ A ⨿ B).isOpenEmbedding.continuous))
   have hinj : Function.Injective ⇑(coprod.desc a b).base := by
-    intro z z' hzAux
+    intro z z' hEq
     rcases coprod_point_cases z with ⟨x, rfl⟩ | ⟨x, rfl⟩ <;>
       rcases coprod_point_cases z' with ⟨y, rfl⟩ | ⟨y, rfl⟩
-    · rw [coprod_desc_base_inl, coprod_desc_base_inl] at hzAux
-      rw [a.isOpenEmbedding.injective hzAux]
-    · rw [coprod_desc_base_inl, coprod_desc_base_inr] at hzAux
-      exact absurd hzAux (hd x y)
-    · rw [coprod_desc_base_inr, coprod_desc_base_inl] at hzAux
-      exact absurd hzAux.symm (hd y x)
-    · rw [coprod_desc_base_inr, coprod_desc_base_inr] at hzAux
-      rw [b.isOpenEmbedding.injective hzAux]
+    · rw [coprod_desc_base_inl, coprod_desc_base_inl] at hEq
+      rw [a.isOpenEmbedding.injective hEq]
+    · rw [coprod_desc_base_inl, coprod_desc_base_inr] at hEq
+      exact absurd hEq (hd x y)
+    · rw [coprod_desc_base_inr, coprod_desc_base_inl] at hEq
+      exact absurd hEq.symm (hd y x)
+    · rw [coprod_desc_base_inr, coprod_desc_base_inr] at hEq
+      rw [b.isOpenEmbedding.injective hEq]
   exact Topology.IsOpenEmbedding.of_continuous_injective_isOpenMap hcont hinj hopen
 
 private theorem comp_stalk_map {P Q R : Scheme.{u}} (f : P ⟶ Q) (g : Q ⟶ R) (p : ↥P) :
@@ -602,15 +602,15 @@ private theorem is_iso_desc_of_disjoint_cover {X A B : Scheme.{u}} (a : A ⟶ X)
 
 theorem is_iso_desc_of_compl_opens {X : Scheme.{u}} (U V : X.Opens) (h : IsCompl U V) :
     IsIso (coprod.desc U.ι V.ι) := by
-  have hRangeEq : Set.range ⇑U.ι.base = (U : Set ↥X) := by simp
-  have hCRel : Set.range ⇑V.ι.base = (V : Set ↥X) := by simp
+  have hRangeU : Set.range ⇑U.ι.base = (U : Set ↥X) := by simp
+  have hRangeV : Set.range ⇑V.ι.base = (V : Set ↥X) := by simp
   refine is_iso_desc_of_disjoint_cover U.ι V.ι ?_ ?_
   · intro x y hxy
     have hxU : U.ι.base x ∈ (U : Set ↥X) := by
-      rw [← hRangeEq]
+      rw [← hRangeU]
       exact Set.mem_range_self x
     have hyV : V.ι.base y ∈ (V : Set ↥X) := by
-      rw [← hCRel]
+      rw [← hRangeV]
       exact Set.mem_range_self y
     rw [hxy] at hxU
     have hmem : V.ι.base y ∈ (U : Set ↥X) ∩ (V : Set ↥X) := ⟨hxU, hyV⟩
@@ -623,12 +623,12 @@ theorem is_iso_desc_of_compl_opens {X : Scheme.{u}} (U V : X.Opens) (h : IsCompl
         rw [h.sup_eq_top]
         simp
       simpa using hz
-    rcases hz2 with hzMem | hzV
+    rcases hz2 with hzU | hzV
     · refine Or.inl ?_
-      rw [← hRangeEq] at hzMem
-      exact Set.mem_range.mp hzMem
+      rw [← hRangeU] at hzU
+      exact Set.mem_range.mp hzU
     · refine Or.inr ?_
-      rw [← hCRel] at hzV
+      rw [← hRangeV] at hzV
       exact Set.mem_range.mp hzV
 
 private theorem compl_open_ranges_disjoint {X : Scheme.{u}} {U V : X.Opens} (h : IsCompl U V)
@@ -662,11 +662,11 @@ private theorem desc_cone_fst_range_subset_inl {X A F : Scheme.{u}} (f : A ⟶ X
   have hfin : U.ι.base ((PullbackCone.snd s).base t) = g.base b := by
     rw [← e1, ← hb]
     exact e2
-  have hChartMem : U.ι.base ((PullbackCone.snd s).base t) ∈ Set.range ⇑V.ι.base := by
+  have hRangeMem : U.ι.base ((PullbackCone.snd s).base t) ∈ Set.range ⇑V.ι.base := by
     rw [hfin]
     exact hg (Set.mem_range_self b)
   exact compl_open_ranges_disjoint h (U.ι.base ((PullbackCone.snd s).base t))
-    (Set.mem_range_self _) hChartMem
+    (Set.mem_range_self _) hRangeMem
 
 private theorem is_pullback_desc_compl_left {X A F : Scheme.{u}} (f : A ⟶ X) (g : F ⟶ X)
     {U V : X.Opens} (h : IsCompl U V)
@@ -750,12 +750,12 @@ private theorem desc_cone_fst_range_subset_inr {X A F : Scheme.{u}} (f : A ⟶ X
   have hd : (coprod.inl : A ⟶ A ⨿ F) ≫ coprod.desc f g = f := coprod.inl_desc f g
   have e2 : (coprod.desc f g).base ((coprod.inl : A ⟶ A ⨿ F).base a) = f.base a := by
     rw [← comp_base_apply, hd]
-  have hfa2 : f.base a = V.ι.base ((PullbackCone.snd s).base t) := by
+  have hBaseEq : f.base a = V.ι.base ((PullbackCone.snd s).base t) := by
     rw [← e2, ha, e1]
   refine not_mem_both_compl_opens h (f.base a) ?_ ?_
   · rw [← range_opens_iota U]
     exact hf (Set.mem_range_self a)
-  · rw [hfa2, ← range_opens_iota V]
+  · rw [hBaseEq, ← range_opens_iota V]
     exact Set.mem_range_self _
 
 private theorem is_pullback_desc_compl_right {X A F : Scheme.{u}} (f : A ⟶ X) (g : F ⟶ X)
@@ -850,7 +850,7 @@ theorem smooth_coprod_desc {X A B : Scheme.{u}} (f : A ⟶ X) (g : B ⟶ X)
 
 theorem proper_coprod_desc {X A B : Scheme.{u}} (f : A ⟶ X) (g : B ⟶ X)
     [IsProper f] [IsProper g] : IsProper (coprod.desc f g) := by
-  have hMapEq12 : IsProper (coprod.map f g) := by
+  have hProper : IsProper (coprod.map f g) := by
     refine MorphismProperty.IsLocalAtTarget.of_forall_pullbackSnd
       (K := Scheme.zariskiPrecoverage)
       (R := (coprodOpenCover.{u, u} X X).presieve₀)

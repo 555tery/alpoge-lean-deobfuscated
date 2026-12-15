@@ -232,6 +232,17 @@ class Library:
         require(start <= len(rows), "The original trailing blank line was omitted in the draft")
         return start, rows[start - 1:start - 1 + length]
 
+    def wrap_counts(self):
+        """Count actual continuation edits once per reading module and original line."""
+        modules = lines = breaks = 0
+        for module in self.by_name.values():
+            wrapped = [n for kind, n, _ in module.spacing if kind == "b"]
+            if wrapped:
+                modules += 1
+                lines += len(set(wrapped))
+                breaks += len(wrapped)
+        return modules, lines, breaks
+
     def verify(self, graph=None):
         expected = {m.path for m in self.by_name.values()}
         require(len(expected) == len(self.by_name), "Overlapping reading paths")
@@ -241,6 +252,9 @@ class Library:
         print(f"Recovered {len(self.by_source):,}/{len(self.hashes):,} original files "
               f"from {len(self.by_name):,} reading modules")
         print(f"{len(set(self.inverse.values())):,} original spellings, {len(self.inverse):,} readings")
+        modules, lines, breaks = self.wrap_counts()
+        print(f"Wrapped {lines:,} source lines in {modules:,} reading modules "
+              f"with {breaks:,} continuation lines")
 
 
 def main():

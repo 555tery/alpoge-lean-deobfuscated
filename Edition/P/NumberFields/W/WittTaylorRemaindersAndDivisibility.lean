@@ -36,9 +36,9 @@ private theorem rootCofactor_coeff_zero_mem_weight (r m q : ℕ) (g₀ : WittVec
     (mul_mem_weightAtMost (ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData.WittArithmeticWeightBounds.C_mem_weight_at_most_zero2 (g₀.coeff 0)) hProdBound)
   have hcard : ((Finset.univ.erase v).card : ℝ) ≤ q := by
     exact_mod_cast (Finset.card_erase_le).trans (by simp)
-  have hpPow : (0 : ℝ) < (p : ℝ) ^ m := pow_pos (Nat.cast_pos.2 (Fact.out : p.Prime).pos) m
+  have hPowPos15 : (0 : ℝ) < (p : ℝ) ^ m := pow_pos (Nat.cast_pos.2 (Fact.out : p.Prime).pos) m
   rw [zero_add, ← div_eq_mul_one_div]
-  exact div_le_div_of_nonneg_right hcard hpPow.le
+  exact div_le_div_of_nonneg_right hcard hPowPos15.le
 
 theorem taylor_step_membership2 (hP : TruncatedRootCofactorIdentity) (hH : LowWeightTaylorRemainderBound) : TaylorStepMembership2 := by
   intro p _ K _ r m k q g₀ θ v ρ j₀ c' Y w P N₀ D Λ Γ hw hG hParam hN hNBound hΛ hΓ hx0 hx1 hFinal
@@ -70,10 +70,10 @@ theorem taylor_step_membership2 (hP : TruncatedRootCofactorIdentity) (hH : LowWe
   have hPowMem : c ^ (p ^ m * D - N₀) ∈ weightAtMost p (auxVarDepth r m) K 1 ((m + 1) * q * D) := by
     have h1 := pow_mem_weight_le (pow_mem_weight_le (rootCofactor_coeff_zero_mem_weight r m q g₀ θ v) (m + 1)) (p ^ m * D - N₀)
     refine ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData.WittArithmeticWeightBounds.mem_weight_le_of_le ?_ h1
-    have hpPow : (0 : ℝ) < (p : ℝ) ^ m := pow_pos (Nat.cast_pos.2 (Fact.out : p.Prime).pos) m
+    have hPowPos15 : (0 : ℝ) < (p : ℝ) ^ m := pow_pos (Nat.cast_pos.2 (Fact.out : p.Prime).pos) m
     have hE : ((p ^ m * D - N₀ : ℕ) : ℝ) ≤ (p : ℝ) ^ m * D := by exact_mod_cast Nat.sub_le _ _
     have hScaledLeD : ((p ^ m * D - N₀ : ℕ) : ℝ) / (p : ℝ) ^ m ≤ D := by
-      rw [div_le_iff₀ hpPow]; linarith
+      rw [div_le_iff₀ hPowPos15]; linarith
     calc ((p ^ m * D - N₀ : ℕ) : ℝ) * ((m + 1 : ℕ) * (q / (p : ℝ) ^ m))
         = (m + 1) * q * (((p ^ m * D - N₀ : ℕ) : ℝ) / (p : ℝ) ^ m) := by push_cast; ring
       _ ≤ (m + 1) * q * D := mul_le_mul_of_nonneg_left hScaledLeD (by positivity)
@@ -190,7 +190,7 @@ theorem prod_coeff_pow_mem_weight2 {Γ : ℝ} (hw : ∀ j ≤ m, w.coeff j ∈ w
 
 end auxEvalHom
 
-section combine4
+section PrimeCharacteristic
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {r m k : ℕ}
   {ρ : Fin 5 → MvPolynomial (Constraint r) (WittVector p K)} {w : WittVector p (CoordPolynomial K (auxVarDepth r m))}
   {c' : WittVector p K}
@@ -239,7 +239,7 @@ theorem ev_monomial_mem_relation_mul_weight2 {Λ Γ D' : ℝ} (hΛ : 0 ≤ Λ) (
     (mem_weight_le_of_le ?_ (mul_mem_weightAtMost hWeightBound hQ)))
   nlinarith [indexWeight_nonneg (p := p) (ω := (1 : Fin 2 → ℝ)) (fun _ => zero_le_one) I]
 
-end combine4
+end PrimeCharacteristic
 
 end LowWeightTaylorRemainderBound
 
@@ -405,7 +405,7 @@ end DistinctPowerProductDivisibility
 open DistinctPowerProductDivisibility in
 theorem distinct_power_product_divisibility : DistinctPowerProductDivisibility := by
   intro p _ K _ r m n y N Q hy hQ
-  have hWitness : Function.Injective fun j => zeroCoordIndex7 r m (y j) := fun i j h =>
+  have hIndexInjective : Function.Injective fun j => zeroCoordIndex7 r m (y j) := fun i j h =>
     hy (congrArg (fun v : CoordIndex (auxVarDepth r m) => v.1.1) h)
   have hPowBound8 : ∀ j, liftedVariable p K r m (y j) ^ N j =
       monomial (Finsupp.single (zeroCoordIndex7 r m (y j)) (p ^ m * N j)) 1 := by
@@ -419,7 +419,7 @@ theorem distinct_power_product_divisibility : DistinctPowerProductDivisibility :
   rw [Finsupp.finsetSum_apply]
   by_cases hu : ∃ j, zeroCoordIndex7 r m (y j) = u
   · obtain ⟨j, rfl⟩ := hu
-    rw [Finset.sum_eq_single j (fun i _ hij => Finsupp.single_eq_of_ne (fun h => hij (hWitness h.symm)))
+    rw [Finset.sum_eq_single j (fun i _ hij => Finsupp.single_eq_of_ne (fun h => hij (hIndexInjective h.symm)))
       (fun h => absurd (Finset.mem_univ j) h), Finsupp.single_eq_same]
     have hj := hQ j
     rw [← dvd_iff_exists_eq_mul_right, hPowBound8, monomial_one_dvd_iff_le_support] at hj

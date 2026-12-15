@@ -37,7 +37,8 @@ structure PlanarGrowthData (B : Type) : Type 1 where
   γ : J → ℝ
   pt : B → Bool
 
-attribute [instance] PlanarGrowthData.fintypeA PlanarGrowthData.decidableEqA PlanarGrowthData.fintypeC PlanarGrowthData.decidableEqC PlanarGrowthData.fintypeJ PlanarGrowthData.decidableEqJ
+attribute [instance] PlanarGrowthData.fintypeA PlanarGrowthData.decidableEqA PlanarGrowthData.fintypeC
+    PlanarGrowthData.decidableEqC PlanarGrowthData.fintypeJ PlanarGrowthData.decidableEqJ
 
 namespace PlanarGrowthData
 variable (D : PlanarGrowthData B)
@@ -67,7 +68,8 @@ structure Good (ε γ₀ : ℝ) : Prop where
     halfSupportIntegral2 (D.nodePoints b) - ∑ j with D.segmentNode j = b, t j * D.γ j ≤ halfSupportIntegral2 (D.interpolatedPoints t b)
   rem : ∀ i, halfSupportIntegral2 (D.combined_hypotheses i) ≤ halfSupportIntegral2 (D.nodePoints (D.nodeOf i)) - D.clusterWeight i
   small : ∑ i, halfSupportIntegral2 (D.pos '' {a | D.indexOf a = some i}) ≤ ε
-  scheme_base_of_smooth_curve_inputs : ∀ b, (∃ a, D.node a = b ∧ D.IsRetained a) ∧ halfSupportIntegral2 (D.nodePoints b) - ε ≤ halfSupportIntegral2 (D.pos '' {a | D.node a = b ∧ D.IsRetained a})
+  scheme_base_of_smooth_curve_inputs : ∀ b, (∃ a, D.node a = b ∧ D.IsRetained a) ∧
+      halfSupportIntegral2 (D.nodePoints b) - ε ≤ halfSupportIntegral2 (D.pos '' {a | D.node a = b ∧ D.IsRetained a})
 
 end PlanarGrowthData
 
@@ -95,8 +97,10 @@ private theorem exists_ball_assignment (hC : SeparatedApproximation K ε P r γ�
     simp only [h, dite_true, huniq _ h.choose_spec]
 
 private theorem exists_growth_data_of_samples (hC : SeparatedApproximation K ε P r γ₀) (hε : 0 < ε) (hK : ∀ b, Bornology.IsBounded (K b))
-    (V : B → Finset EuclideanPlane) (hNonzero : ∀ b, (V b).Nonempty) (hPSubsetV : ∀ b, P b ⊆ V b) (hVK : ∀ b, (V b : Set EuclideanPlane) ⊆ K b)
-    (hSampleLowerBound : ∀ b, halfSupportIntegral2 (K b) - γ₀ ≤ halfSupportIntegral2 (V b)) (hout : ∀ b, ∀ p ∈ P b, ∃ q ∈ V b, q ∉ Metric.ball p r) :
+    (V : B → Finset EuclideanPlane) (hNonzero : ∀ b, (V b).Nonempty) (hPSubsetV : ∀ b, P b ⊆ V b) (hVK : ∀ b,
+        (V b : Set EuclideanPlane) ⊆ K b)
+    (hSampleLowerBound : ∀ b, halfSupportIntegral2 (K b) - γ₀ ≤ halfSupportIntegral2 (V b)) (hout : ∀ b,
+        ∀ p ∈ P b, ∃ q ∈ V b, q ∉ Metric.ball p r) :
     ∃ D : PlanarGrowthData B, D.Good ε γ₀ ∧ ∀ b, D.nodePoints b = V b := by
   classical
   obtain ⟨indexOf, hcap⟩ := exists_ball_assignment hC V
@@ -117,9 +121,11 @@ private theorem exists_growth_data_of_samples (hC : SeparatedApproximation K ε 
   let _ := Fintype.ofFinite (Pair Sigma.fst indexOf Sigma.fst)
   let D : PlanarGrowthData B :=
     { A := Σ b, V b, C := Σ b, P b, J := Pair Sigma.fst indexOf Sigma.fst, node := Sigma.fst, pos := pos,
-      indexOf := indexOf, nodeOf := Sigma.fst, selectedPoint := Pair.selectedPoint, component3 := Pair.classIndex, position2 := fun j => pos j.outsidePoint,
+      indexOf := indexOf, nodeOf := Sigma.fst, selectedPoint := Pair.selectedPoint, component3 :=
+          Pair.classIndex, position2 := fun j => pos j.outsidePoint,
       γ := fun j => j.lossWeight pos k x, pt := fun b => decide (K b).Subsingleton }
-  have hγ : ∀ i, D.clusterWeight i = halfSupportIntegral2 (D.nodePoints i.1) - halfSupportIntegral2 (pos '' outsideClass Sigma.fst indexOf Sigma.fst i) := hM.sum_weights_eq_integral_sub
+  have hγ : ∀ i, D.clusterWeight i = halfSupportIntegral2 (D.nodePoints i.1) - halfSupportIntegral2
+      (pos '' outsideClass Sigma.fst indexOf Sigma.fst i) := hM.sum_weights_eq_integral_sub
   have hIntegralZeroOfSubsingleton : ∀ b, (K b).Subsingleton → halfSupportIntegral2 (D.nodePoints b) = 0 := fun b hb => by
     obtain ⟨q, hq⟩ := hNonzero b
     have hsub : (V b : Set EuclideanPlane).Subsingleton := hb.anti (hVK b)
@@ -127,7 +133,8 @@ private theorem exists_growth_data_of_samples (hC : SeparatedApproximation K ε 
   have hPointSpec : ∀ b p (hp : p ∈ P b), D.IsRetained ⟨b, p, hPSubsetV b hp⟩ := fun b p hp => Or.inl <| by
     have : indexOf ⟨b, p, hPSubsetV b hp⟩ = some ⟨b, p, hp⟩ := (hcap _ _).2 ⟨rfl, Metric.mem_ball_self hC.r_pos⟩
     exact this.trans_ne (Option.some_ne_none _)
-  refine ⟨D, ⟨hFstSurjective, hM.hNodeOfIndex, Pair.selected_class_eq, fun i => ?_, fun b hb => hIntegralZeroOfSubsingleton b (of_decide_eq_true hb),
+  refine ⟨D, ⟨hFstSurjective, hM.hNodeOfIndex, Pair.selected_class_eq, fun i => ?_, fun b hb =>
+      hIntegralZeroOfSubsingleton b (of_decide_eq_true hb),
     fun j => ?_, fun j => ?_, hM.averaged_pair_nonneg, fun i => ?_, fun t _ b => hM.ratio_scalar_descends t b, fun i => ?_, ?_,
     fun b => ?_⟩, hFiberImage⟩
   ·
@@ -138,7 +145,8 @@ private theorem exists_growth_data_of_samples (hC : SeparatedApproximation K ε 
     refine dist_pos.2 fun heq => ((hFiberMem _ _).1 j.outside_mem).2 ?_
     exact (show pos j.selectedPoint = pos j.outsidePoint from heq) ▸ ((hcap _ _).1 j.selected_class_eq).2
   ·
-    have hCommute13 : halfSupportIntegral2 (pos '' outsideClass Sigma.fst indexOf Sigma.fst i) ≤ halfSupportIntegral2 (K i.1 \ Metric.ball i.2 r) := by
+    have hCommute13 : halfSupportIntegral2 (pos '' outsideClass Sigma.fst indexOf Sigma.fst i) ≤
+        halfSupportIntegral2 (K i.1 \ Metric.ball i.2 r) := by
       refine halfPerimeter_mono ?_ ((hK i.1).subset Set.sdiff_subset)
       rintro _ ⟨a, ha, rfl⟩
       exact ⟨((hFiberMem _ _).1 ha).1 ▸ hPosMem a, ((hFiberMem _ _).1 ha).2⟩
@@ -164,7 +172,8 @@ private theorem exists_growth_data_of_samples (hC : SeparatedApproximation K ε 
     · obtain ⟨a, rfl⟩ := hFstSurjective b
       exact ⟨⟨a, rfl, Or.inr (decide_eq_true hb)⟩, by linarith [hIntegralZeroOfSubsingleton _ hb, halfPerimeter_nonneg hPosImageBounded]⟩
     · obtain ⟨⟨p, hp⟩, hFullPoint⟩ := hC.full b hb
-      have h1 : halfSupportIntegral2 (D.nodePoints b) ≤ halfSupportIntegral2 (K b) := halfPerimeter_mono ((hFiberImage b).subset.trans (hVK b)) (hK b)
+      have h1 : halfSupportIntegral2 (D.nodePoints b) ≤ halfSupportIntegral2 (K b) :=
+          halfPerimeter_mono ((hFiberImage b).subset.trans (hVK b)) (hK b)
       have h2 : halfSupportIntegral2 (P b) ≤ halfSupportIntegral2 (pos '' {a | a.1 = b ∧ D.IsRetained a}) :=
         halfPerimeter_mono (fun q hq => ⟨⟨b, q, hPSubsetV b hq⟩, ⟨rfl, hPointSpec b q hq⟩, rfl⟩) hPosImageBounded
       exact ⟨⟨_, rfl, hPointSpec b p hp⟩, by linarith⟩
@@ -178,7 +187,8 @@ theorem exists_uniform_growth_data (K : B → Set EuclideanPlane) (hK : ∀ b, (
   obtain ⟨P, r, γ₀, hC⟩ := PlanarSupport2.exists_separated_approximation K hK' hε
   refine ⟨γ₀, hC.gammaZero_pos, fun S hS => ?_⟩
   choose V hNonzero hSSubsetV hPSubsetV hVK hSampleLowerBound hout using hC.exists_finite_enlargement hK' S hS
-  obtain ⟨D, hD, hFiberImage⟩ := exists_growth_data_of_samples hC hε (fun b => (hK b).2.1.isBounded) V hNonzero hPSubsetV hVK hSampleLowerBound hout
+  obtain ⟨D, hD, hFiberImage⟩ := exists_growth_data_of_samples hC hε (fun b =>
+      (hK b).2.1.isBounded) V hNonzero hPSubsetV hVK hSampleLowerBound hout
   exact ⟨D, hD, fun b => hFiberImage b ▸ ⟨coe_subset.2 (hSSubsetV b), hVK b⟩⟩
 
 end AuxiliaryTheory.PlanarValuation

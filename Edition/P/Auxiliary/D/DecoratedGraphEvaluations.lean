@@ -32,7 +32,8 @@ structure Decoration (D : PlanarGrowthData B) (Z W : Type) : Type 1 where
   θ : B → ExtendedLabel → Z → ℚ
   η : ∀ j, ExtendedLabel → Dc j → Db → ℚ
 
-attribute [instance] Decoration.instRing4 Decoration.instAlgebra4 Decoration.instField3 Decoration.instCharP Decoration.instFintype5 Decoration.instDecEq2 Decoration.instNontrivial2
+attribute [instance] Decoration.instRing4 Decoration.instAlgebra4 Decoration.instField3 Decoration.instCharP
+    Decoration.instFintype5 Decoration.instDecEq2 Decoration.instNontrivial2
   Decoration.card2
 
 namespace Decoration

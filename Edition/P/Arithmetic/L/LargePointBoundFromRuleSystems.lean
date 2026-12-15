@@ -56,8 +56,13 @@ theorem pointBound_of_ruleSystem_bounds [Size2] (span : hTwoLeC) {ι κ φ : Typ
   intro z hz
   have hpq : ¬ (p : ℤ) ∣ q := fun h => hNotDvdProduct (Dvd.dvd.mul_right h M)
   obtain ⟨hrep, hRepSpec⟩ := relations_pow_dvd_eval ι κ φ n s k pl w y e ρ q p z hp.out hpq (fun i => (hρ i).2) hRhoAux hz
-  exact witt_vanishing_from_stage_bounds2 pre_finiteness_statement_holds translation_length_lower_bound translated_monotone_statement_holds span (final_assembly_holds translated_monotone_statement_holds weighted_rule_statement_holds copied_substitution_weight_bounds substitution_statement_holds frobenius_power_statement_holds constant_tuple_expression_membership) stage_relative_dimension_gain_bound2 ι κ φ n s k hι hκ hφ hn hnk hL z ρ (fun j f => X (pl j f)) g τ γ x p N
-    (vertexInput (s := s) (k := k) n z ρ (fun j f => X (pl j f))) (fun v l => integerLogHeight (vertexCoordValue (s := s) (k := k) n y w ρ pl v l) / J)
+  exact witt_vanishing_from_stage_bounds2 pre_finiteness_statement_holds translation_length_lower_bound
+      translated_monotone_statement_holds span (final_assembly_holds translated_monotone_statement_holds
+      weighted_rule_statement_holds copied_substitution_weight_bounds substitution_statement_holds
+      frobenius_power_statement_holds constant_tuple_expression_membership) stage_relative_dimension_gain_bound2
+      ι κ φ n s k hι hκ hφ hn hnk hL z ρ (fun j f => X (pl j f)) g τ γ x p N
+    (vertexInput (s := s) (k := k) n z ρ (fun j f => X (pl j f))) (fun v l => integerLogHeight (vertexCoordValue (s :=
+        s) (k := k) n y w ρ pl v l) / J)
     (fun i f => integerLogHeight (w i f) / J)
     (fun c => ⟨(hρ c).1.1, hRepSpec c⟩) (fun j _ f => by rw [totalDegree_X]; exact hOneLeK) hkp hkLe hNSpec
     (fun _ _ => Int.ModEq.refl _) (fun _ _ => rfl) hG (hPrimeSpec _ hrep) hA

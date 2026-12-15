@@ -55,7 +55,7 @@ theorem bounded_parameter_data : BoundedParameterInputs :=
     parameters := readCoordinate.parameters
     slot_optional_label_card_le := AbcCriteria.Compatibility.finite_place_ramification_discriminant_bounds
     importedIteratedJumpAckermannBound := One.padic_row_reduction
-    minpoly := HeightBounds3.Compatibility.minpoly_coefficient_height_bound
+    minpoly := Main7.Compatibility.minpoly_coefficient_height_bound
     placeLogSum := SmallHeight.place_log_sum_le_sum_heights
     quot := s.height
     tangent := PrimeDefects.QuantitativeMatrixDescent.tangent_uniqueness_and_bounds_after_step
@@ -67,7 +67,7 @@ theorem absolute_value_and_basis_data : AbsoluteValueAndBasisInputs :=
   have basis := local_diff_basis_of_fractions regular_fraction_on_affine
   { slot_optional_label_card_le := rational_places_facts_hold
     dual := dual_derivation_basis_reduction rank_differentials_eq_dim derivation_basis_exists LogJacobianBounds.dual_derivations_exist
-    hAssemblyAux := fun h => h valuative_center_exists rank_differentials_eq_dim det_pairing_exists
+    logNorm3 := fun h => h valuative_center_exists rank_differentials_eq_dim det_pairing_exists
       (affine_canonical_form_reduction closed_center_dominating basis wedge_sum_collapse)
       (affine_normal_crossing_reduction (local_frame_reduction product_deriv_valuation_bound formally_smooth_derivation_extend extend_derivation_adic_completion
         extend_dominating_valuation select_unit_jacobian_subframe) closed_center_dominating basis closed_point_parameters_exist

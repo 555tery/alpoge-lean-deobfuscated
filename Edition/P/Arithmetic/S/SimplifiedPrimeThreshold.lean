@@ -11,14 +11,17 @@ import P.Consequences.P.PrimeToPSubgroupsOfGLTwo
 
 namespace ArithmeticCore.EllipticCurves.SimplifiedThreshold
 
-open StatementData ArithmeticResults ArithmeticResults.EllipticArithmetic ArithmeticResults.EllipticTorsionTheory ArithmeticCore.ExtendedVars.RationalPlaces NumberField Module Real
+open StatementData ArithmeticResults ArithmeticResults.EllipticArithmetic ArithmeticResults.EllipticTorsionTheory
+    ArithmeticCore.ExtendedVars.RationalPlaces NumberField Module Real
 
 theorem uniformization_consequence : ExplicitPrimeBoundConjunction :=
-  assemble_uniformization_consequence exists_complex_weierstrass_periods complex_uniformization_holds torsion_product_identity_holds lattice_period_lower_bound
+  assemble_uniformization_consequence exists_complex_weierstrass_periods complex_uniformization_holds
+      torsion_product_identity_holds lattice_period_lower_bound
     invariant_line_or_contains_sl_two prime_to_p_gl_two_subgroup_cases
 
 theorem sl_containment_implies_full_image : SLContainmentImpliesFullImage :=
-  galois_torsion_reduction theta_galois_realization_holds theta_weight_exists exists_weil_representation bounded_fundamental_domain_modulus
+  galois_torsion_reduction theta_galois_realization_holds theta_weight_exists exists_weil_representation
+      bounded_fundamental_domain_modulus
 
 theorem height_conductor_bound_fiftieth (d : ℕ) : FieldInequalityAt d (1 / 50) (abcConstant d 49) := by
   have h := height_conductor_bound_abc_constant2 d 49
@@ -31,6 +34,7 @@ theorem prime_le_explicit_bound (F : Type) [Field F] [NumberField F] (W : Weiers
     (hA : A = abcConstant d 49) :
     (p : ℝ) ≤ hugePrimeThreshold + 2 * d + 1 + (c * 2 ^ γ * (42 * γ) ^ (21 * γ)) ^ 2 +
       c * (2 * (d + 50 * |A| * (1 + log |(discr F : ℝ)|))) ^ γ :=
-  height_radical_prime_bounds_hold.2.2 c γ d A (hc ▸ hγ ▸ uniformization_consequence.2) (hA ▸ height_conductor_bound_fiftieth d) F hd W p hΔ hcSpec2 hp hN
+  height_radical_prime_bounds_hold.2.2 c γ d A (hc ▸ hγ ▸ uniformization_consequence.2)
+      (hA ▸ height_conductor_bound_fiftieth d) F hd W p hΔ hcSpec2 hp hN
 
 end ArithmeticCore.EllipticCurves.SimplifiedThreshold

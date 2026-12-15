@@ -11,7 +11,7 @@ public import P.Roth.S.SkolemProblemSpecifications
 namespace ArithmeticCore.Roth2.Subspace2
 
 private theorem zero_within_bound_of_periodic {f : ℕ → ℤ} {L B : ℕ} (hL : 0 < L)
-    (hf : ZerosPeriodicFrom2 f L B) {k : ℕ} (hk : f k = 0) : ∃ k' ≤ B + L, f k' = 0 := by
+    (hf : ZerosPeriodicStrictlyAfter f L B) {k : ℕ} (hk : f k = 0) : ∃ k' ≤ B + L, f k' = 0 := by
   by_cases hkle : k ≤ B + L
   · exact ⟨k, hkle, hk⟩
   · have hCongr3 := Nat.mod_lt (k - (B + 1)) hL

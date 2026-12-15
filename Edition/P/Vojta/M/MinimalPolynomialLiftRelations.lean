@@ -20,14 +20,14 @@ theorem truncatedMonicPoly_bounded (hB : PolynomialBoundProperties) {n : ℕ} (h
   have mono : ∀ {g g' : ℕ} {P : MvPolynomial ((σ × Fin d) ⊕ τ) ℤ}, g ≤ g' → Bounded2 g P → Bounded2 g' P :=
     fun h hP => (hB _ Unit _ _ _ 0).1 h hP
   have hX : ∀ i, Bounded2 1 (X i : MvPolynomial ((σ × Fin d) ⊕ τ) ℤ) := (hB _ Unit 0 0 0 0).2.2.1
-  have hPowBound8 : ∀ {g : ℕ} {P : MvPolynomial ((σ × Fin d) ⊕ τ) ℤ}, Bounded2 g P → ∀ k, Bounded2 (k * g) (P ^ k) :=
+  have hPowBounded : ∀ {g : ℕ} {P : MvPolynomial ((σ × Fin d) ⊕ τ) ℤ}, Bounded2 g P → ∀ k, Bounded2 (k * g) (P ^ k) :=
     fun hP => (hB _ Unit _ 0 _ 0).2.2.2.2.2.2.2.1 hP
   have hxv : ∀ k, Bounded2 k (X (.inr v) ^ k : MvPolynomial ((σ × Fin d) ⊕ τ) ℤ) := fun k => by
-    simpa using hPowBound8 (hX (.inr v)) k
-  have hPointwise : ∀ k : Fin d, Bounded2 d (X (.inl (s, k)) * X (.inr v) ^ (k : ℕ) : MvPolynomial ((σ × Fin d) ⊕ τ) ℤ) :=
+    simpa using hPowBounded (hX (.inr v)) k
+  have hMonomialBounded : ∀ k : Fin d, Bounded2 d (X (.inl (s, k)) * X (.inr v) ^ (k : ℕ) : MvPolynomial ((σ × Fin d) ⊕ τ) ℤ) :=
     fun k => mono (by omega) ((hB _ Unit 1 k _ _).2.2.2.2.2.2.1 (hX _) (hxv k))
   have hsum := ((hB ((σ × Fin d) ⊕ τ) (Fin d) d 0 0 0).2.2.2.2.2.2.2.2.2.2.2.2.1
-    (Finset.univ.filter fun k : Fin d => (k : ℕ) < n) _ fun k _ => hPointwise k).1
+    (Finset.univ.filter fun k : Fin d => (k : ℕ) < n) _ fun k _ => hMonomialBounded k).1
   have hcard : (Finset.univ.filter fun k : Fin d => (k : ℕ) < n).card ≤ d :=
     (Finset.card_filter_le _ _).trans (by simp)
   have h1 : Bounded2 (2 * d) (X (.inr v) ^ n : MvPolynomial ((σ × Fin d) ⊕ τ) ℤ) := mono (by omega) (hxv n)

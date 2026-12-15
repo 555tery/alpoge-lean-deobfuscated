@@ -11,7 +11,7 @@ public import P.Vojta.D.DeterminantVolumeAndDerivationAlgebra
 
 noncomputable section
 
-namespace ArithmeticCore.V.AbcCriteria.RationalPlaces.System
+namespace ArithmeticCore.V.AbcCriteria.stages2.System
 open Module
 
 variable {K ι : Type} [Field K] [Fintype ι]
@@ -193,9 +193,9 @@ theorem finrank_add_two_le {i₀ : ι} (hi₀ : g i₀ = 1)
 theorem chartMatrix_det_ne_zero (bracket : DerivationIndependence) {C : Submodule K (Derivation ℚ K K)} (hC : C ≤ pairingKernel W f g)
     (hdisj : Disjoint (bilinearRadical (pairingKernel W f g) (bracketCorrectionForm f g)) C)
     (hsup : pairingKernel W f g ≤ bilinearRadical (pairingKernel W f g) (bracketCorrectionForm f g) ⊔ C) {c : ℕ}
-    {h : Fin c → Derivation ℚ K K} (hh : LinearIndependent K h) (hSpan : Submodule.span K (Set.range h) = C) :
+    {h : Fin c → Derivation ℚ K K} (hh : LinearIndependent K h) (hSpanEq35 : Submodule.span K (Set.range h) = C) :
     (Matrix.of fun a a' => logDerivPairing f g ⁅h a, h a'⁆).det ≠ 0 := by
-  have hmem : ∀ a, h a ∈ C := fun a => hSpan ▸ Submodule.subset_span (Set.mem_range_self a)
+  have hmem : ∀ a, h a ∈ C := fun a => hSpanEq35 ▸ Submodule.subset_span (Set.mem_range_self a)
   intro hDetAux4
   obtain ⟨z, hz, hzM⟩ := Matrix.exists_vecMul_eq_zero_iff.2 hDetAux4
   have hxC : ∑ a, z a • h a ∈ C := C.sum_mem fun a _ => C.smul_mem _ (hmem a)
@@ -209,7 +209,7 @@ theorem chartMatrix_det_ne_zero (bracket : DerivationIndependence) {C : Submodul
           rw [pairing_bracket_eq_form bracket (hC (hmem a)) (hC (hmem a'))]
       _ = 0 := hcol
   have hCLeKer : C ≤ LinearMap.ker (bracketCorrectionForm f g (∑ a, z a • h a)) :=
-    hSpan ▸ Submodule.span_le.2 (Set.range_subset_iff.2 hxh)
+    hSpanEq35 ▸ Submodule.span_le.2 (Set.range_subset_iff.2 hxh)
   have hxR : ∑ a, z a • h a ∈ bilinearRadical (pairingKernel W f g) (bracketCorrectionForm f g) := by
     refine mem_bilinearRadical.2 ⟨hC hxC, fun y hy => ?_⟩
     obtain ⟨r, hr, y', hy', rfl⟩ := Submodule.mem_sup.1 (hsup hy)
@@ -219,10 +219,10 @@ theorem chartMatrix_det_ne_zero (bracket : DerivationIndependence) {C : Submodul
 
 end Kernel
 
-end ArithmeticCore.V.AbcCriteria.RationalPlaces.System
+end ArithmeticCore.V.AbcCriteria.stages2.System
 
-namespace ArithmeticCore.V.AbcCriteria.RationalPlaces
-open Module ArithmeticCore.V.AbcCriteria.RationalPlaces.System
+namespace ArithmeticCore.V.AbcCriteria.stages2
+open Module ArithmeticCore.V.AbcCriteria.stages2.System
 
 theorem bracket_pairing_identity : DerivationIndependence := by
   intro K ι _ _ _ f g v h hWitness hh
@@ -304,4 +304,4 @@ theorem symplectic_decomposition_holds : DerivationImplication := by
     exact (pairing_bracket_eq_form bracket (hBalance (hMemRange3 a)) (hDiffMem6 x)).trans ((mem_bilinearRadical.1 (hMemRange3 a)).2 _ (hDiffMem6 x))
   · exact chartMatrix_det_ne_zero bracket hCAux4 hdisj hsup hwLin hw
 
-end ArithmeticCore.V.AbcCriteria.RationalPlaces
+end ArithmeticCore.V.AbcCriteria.stages2

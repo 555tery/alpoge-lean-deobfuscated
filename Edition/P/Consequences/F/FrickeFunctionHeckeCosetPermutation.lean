@@ -61,7 +61,7 @@ theorem frickeFunction_heckeAction_perm (hW : frickeInvariance) (k : Fin 3) (p l
       rw [h]
       exact div_pos τ.im_pos hLowerBound
     have hDivEqComplex : (p : ℂ) * (j : ℕ) = l * m + (b : ℕ) := by exact_mod_cast hDivEq2
-    have hCastNe : (l : ℂ) ≠ 0 := by exact_mod_cast hl.ne_zero
+    have hCastLNeZero : (l : ℂ) ≠ 0 := by exact_mod_cast hl.ne_zero
     rw [ModularGroup.coe_T_zpow_smul_eq, heckeAction]
     simp only [ofComplex_apply_of_im_pos hMapAux4, ofComplex_apply_of_im_pos hImAux, UpperHalfPlane.coe_mk]
     push_cast

@@ -16,26 +16,26 @@ variable {ν : Type} [Fintype ν] [DecidableEq ν] {Ω W : Matrix ν ν ℂ}
 
 theorem ForwardStep.siegelProof (s : ForwardStep Ω W) (h : CellAssignment Ω) : CellAssignment W := by
   cases s with
-  | translate S hS => exact siegel_add_symmetric_int h hS
-  | rotate U hU => exact siegel_unimodular_congruence h hU
-  | invert i => exact partialInversion_mem h i
+  | translate S hS => exact siegel_add_intSymm h hS
+  | rotate U hU => exact siegel_congr h hU
+  | invert i => exact siegel_partialInversion h i
 
 theorem exists_theta_norm_translate (h : CellAssignment Ω) (S : Matrix ν ν ℤ) (hS : S.IsSymm) (c : V ν) :
     ∃ a, ‖thetaChar (Ω + S.map (↑)) c‖ = ‖thetaChar Ω a‖ := by
-  obtain ⟨T, hT⟩ := exists_theta_transform_translation hS
-  obtain ⟨a, ha⟩ := (hT Ω h).exists_homogeneous_conjugate_product c
+  obtain ⟨T, hT⟩ := exists_thetaTransformation_translate hS
+  obtain ⟨a, ha⟩ := (hT Ω h).exists_scaled_witness c
   exact ⟨a, by simp [ha]⟩
 
 theorem exists_theta_norm_unimodular (h : CellAssignment Ω) (U : Matrix ν ν ℤ) (hU : IsUnit U.det) (c : V ν) :
     ∃ a, ‖thetaChar ((U.map (↑))ᵀ * Ω * U.map (↑)) c‖ = ‖thetaChar Ω a‖ := by
-  obtain ⟨T, hT⟩ := exists_theta_transform_unimodular hU
-  obtain ⟨a, ha⟩ := (hT Ω h).exists_homogeneous_conjugate_product c
+  obtain ⟨T, hT⟩ := exists_thetaTransformation_congr hU
+  obtain ⟨a, ha⟩ := (hT Ω h).exists_scaled_witness c
   exact ⟨a, by simp [ha]⟩
 
 theorem exists_theta_norm_sq_partial_inv (h : CellAssignment Ω) (i : ν) (c : V ν) :
-    ∃ a, ‖thetaChar (partialInversionMatrix i Ω) c‖ ^ 2 = ‖Ω i i‖ * ‖thetaChar Ω a‖ ^ 2 := by
-  obtain ⟨a, ha⟩ := (partial_inversion_theta_compatible h i).exists_homogeneous_conjugate_product c
-  have h0 : Ω i i ≠ 0 := fun e => by simpa [e] using diagonal_im_pos h i
+    ∃ a, ‖thetaChar (partialInversion i Ω) c‖ ^ 2 = ‖Ω i i‖ * ‖thetaChar Ω a‖ ^ 2 := by
+  obtain ⟨a, ha⟩ := (isThetaTransformation_partialInversion h i).exists_scaled_witness c
+  have h0 : Ω i i ≠ 0 := fun e => by simpa [e] using diag_im_pos2 h i
   have h1 : ‖(-I * Ω i i) ^ (1 / 2 : ℂ)‖ ^ 2 = ‖Ω i i‖ := by
     rw [← norm_pow, one_div, cpow_ofNat_inv_pow]
     simp

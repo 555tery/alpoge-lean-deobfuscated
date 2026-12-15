@@ -83,11 +83,11 @@ private theorem fin_foldr_add_of_map_add {A : Type*} [AddCommMonoid A] :
 
 theorem multi_deriv_add {h : ℕ} (D : Fin h → Derivation k R R) (α : Fin h → ℕ) (f g : R) :
     multiDeriv2 D α (f + g) = multiDeriv2 D α f + multiDeriv2 D α g := by
-  have hStep17 : ∀ (i : Fin h) (x y : R),
+  have hMarked : ∀ (i : Fin h) (x y : R),
       (⇑(D i))^[α i] (x + y) = (⇑(D i))^[α i] x + (⇑(D i))^[α i] y := by
     intro i x y
     exact iterate_map_add (D i) (α i) x y
-  exact fin_foldr_add_of_map_add h (fun i y => (⇑(D i))^[α i] y) hStep17 f g
+  exact fin_foldr_add_of_map_add h (fun i y => (⇑(D i))^[α i] y) hMarked f g
 
 private theorem ideal_mul_pred_pow_le_pow (J : Ideal R) (n : ℕ) :
     J * J ^ (n - 1) ≤ J ^ n := by
@@ -242,7 +242,7 @@ private theorem iterate_deriv_mul {B S : Type*} [CommRing B] [CommRing S] [Algeb
   induction n with
   | zero => simp
   | succ n ih =>
-      have hStep17 : ∀ i ∈ Finset.range (n + 1),
+      have hMarked : ∀ i ∈ Finset.range (n + 1),
           D (((n.choose i : ℕ) : S) * ((⇑D)^[i] x * (⇑D)^[n - i] y))
             = ((n.choose i : ℕ) : S) * ((⇑D)^[i + 1] x * (⇑D)^[n - i] y)
               + ((n.choose i : ℕ) : S) * ((⇑D)^[i] x * (⇑D)^[n + 1 - i] y) := by
@@ -257,7 +257,7 @@ private theorem iterate_deriv_mul {B S : Type*} [CommRing B] [CommRing S] [Algeb
         simp only [smul_eq_mul]
         ring
       rw [Function.iterate_succ_apply', ih, map_sum]
-      refine Eq.trans (Finset.sum_congr rfl hStep17) ?_
+      refine Eq.trans (Finset.sum_congr rfl hMarked) ?_
       rw [Finset.sum_add_distrib]
       exact binomial_sums_eq_succ (fun i => (⇑D)^[i] x) (fun i => (⇑D)^[i] y) n
 
@@ -415,14 +415,14 @@ private theorem commute_fin_foldr {A : Type*} (E : A → A) :
 theorem commute_multi_deriv {h : ℕ} (D : Fin h → Derivation k R R) (E : R → R)
     (hE : ∀ i : Fin h, ∀ x : R, E (D i x) = D i (E x)) (α : Fin h → ℕ) (x : R) :
     E (multiDeriv2 D α x) = multiDeriv2 D α (E x) := by
-  have hStep17 : ∀ (i : Fin h) (y : R),
+  have hMarked : ∀ (i : Fin h) (y : R),
       E ((⇑(D i))^[α i] y) = (⇑(D i))^[α i] (E y) := by
     intro i y
     have hc : Function.Commute E (⇑(D i) : R → R) := fun z => hE i z
     exact hc.iterate_right (α i) y
   show E (Fin.foldr h (fun i y => (⇑(D i))^[α i] y) x)
       = Fin.foldr h (fun i y => (⇑(D i))^[α i] y) (E x)
-  exact commute_fin_foldr E h (fun i y => (⇑(D i))^[α i] y) hStep17 x
+  exact commute_fin_foldr E h (fun i y => (⇑(D i))^[α i] y) hMarked x
 
 private theorem multi_deriv_add_index_induction :
     ∀ (n : ℕ) (D : Fin n → Derivation k R R),

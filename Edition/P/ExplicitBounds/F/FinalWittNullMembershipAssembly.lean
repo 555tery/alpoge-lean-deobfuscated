@@ -90,7 +90,8 @@ private theorem lifted_pair_product_weight_bound {p : ℕ} [Fact p.Prime] {K : T
 section ParameterSection
 variable (N q d t u : ℕ)
 
-theorem levelExponent_eq_kappa18 : ∀ j, levelExponent2 d (importedKappa16 N q d t) (importedKappa19 N q d t u) j = importedKappa18 N q d t u j
+theorem levelExponent_eq_kappa18 : ∀ j, levelExponent2 d (importedKappa16 N q d t) (importedKappa19 N q d t u) j =
+    importedKappa18 N q d t u j
   | 0 => rfl
   | 1 => rfl
   | j + 2 => by
@@ -102,7 +103,8 @@ theorem one_le_imported_kappa22 : 1 ≤ importedKappa22 N q d t u := by
   exact Nat.one_le_pow _ _ (by omega)
 
 private theorem kappa11_auxiliary_bounds (hd : 1 ≤ d) :
-    N * (importedKappa9 N q t + importedKappa8 N q) ≤ importedKappa11 N q d t ∧ d * N ≤ importedKappa11 N q d t ∧ 1 ≤ importedKappa9 N q t + importedKappa8 N q := by
+    N * (importedKappa9 N q t + importedKappa8 N q) ≤ importedKappa11 N q d t ∧ d * N ≤ importedKappa11 N q d t ∧
+        1 ≤ importedKappa9 N q t + importedKappa8 N q := by
   have hs : 1 ≤ importedKappa8 N q := by unfold importedKappa8; omega
   refine ⟨?_, ?_, by omega⟩
   swap
@@ -158,15 +160,20 @@ theorem lifted_bezout_relation_mem (hR : LiftedRelationsMembership) (p : ℕ) [F
     (σ : Fin d → (R →+* WittVector p (PrimeCoordinates.PrimeFieldClosure p))) (B : Fin q → Matrix (Fin N) (Fin N) R) (matrixIndex
         : Fin d → Fin q)
     (M M₀ : ℤ) (shiftCoeff2 : ℕ) (j₁ j₂ : Fin N) (i : Fin d) :
-    wittFrobeniusSubstitution p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
-            (X (MultiIndexPresentationVariable.seventhSingleton, i) * X (MultiIndexPresentationVariable.a, i) + X (MultiIndexPresentationVariable.eighthSingleton, i) * X (MultiIndexPresentationVariable.fifthSingleton, i) - C (M₀ : PrimeCoordinates.PrimeFieldClosure
+    wittFrobeniusSubstitution p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d =>
+        importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
+            (X (MultiIndexPresentationVariable.seventhSingleton, i) * X (MultiIndexPresentationVariable.a,
+                i) + X (MultiIndexPresentationVariable.eighthSingleton,
+                i) * X (MultiIndexPresentationVariable.fifthSingleton, i) - C (M₀ : PrimeCoordinates.PrimeFieldClosure
                 p)) ∈
       relationSpace p (PrimeCoordinates.PrimeFieldClosure p) (importedKappa10 N q t + 1) (importedKappa22 N q d t u)
         (wittRelationFamily p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (importedKappa10 N q t + 1)) := by
   have h := hR N q d t u p R σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (.inr (.inr (.inr (.inr 3)))) i (one_le_imported_kappa22 N q
       d t u)
   have hx : specializedRelations N q d t R B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (.inr (.inr (.inr (.inr 3)))) =
-      X MultiIndexPresentationVariable.seventhSingleton * X MultiIndexPresentationVariable.a + X MultiIndexPresentationVariable.eighthSingleton * X MultiIndexPresentationVariable.fifthSingleton - C (M₀ : R) := rfl
+      X MultiIndexPresentationVariable.seventhSingleton * X MultiIndexPresentationVariable.a +
+          X MultiIndexPresentationVariable.eighthSingleton * X MultiIndexPresentationVariable.fifthSingleton -
+          C (M₀ : R) := rfl
   rw [hx] at h
   simpa only [map_sub, map_add, map_mul, rename_X, map_X, rename_C, map_C, RingHom.coe_comp,
       Function.comp_apply,
@@ -182,15 +189,21 @@ theorem assemble_final_null_membership : FinalNullMembershipAssembly := by
   have hWeightFormula : multiIndexVariableWeight N q d t c h' MultiIndexPresentationVariable.energy =
       (2 * importedKappa11 N q d t + 1 / (2 * importedKappa13 N q d t)) * importedKappa13 N q d t + 2 * importedKappa11 N q d t := rfl
   have hWeightGEq : multiIndexVariableWeight N q d t c h' MultiIndexPresentationVariable.g = N := rfl
-  obtain ⟨ex, hex⟩ := hC p (MultiIndexPresentationVariable N q d (importedKappa5 N t)) (MultiIndexRelationIndex N q d (importedKappa5 N t)) d (importedKappa10 N q t) (importedKappa22 N q
+  obtain ⟨ex, hex⟩ := hC p (MultiIndexPresentationVariable N q d (importedKappa5 N t)) (MultiIndexRelationIndex N q d
+      (importedKappa5 N t)) d (importedKappa10 N q t) (importedKappa22 N q
       d t u)
     (halfKappa22 N q d t u) (importedKappa16 N q d t) (d * (importedKappa12 N q d t + importedKappa16 N q d t))
-    (wittRelationFamily p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (importedKappa10 N q t + 1)) distinguishedPresentationVariable (multiIndexVariableWeight N q d t c h') (multiIndexStageWeightBound N q
+    (wittRelationFamily p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (importedKappa10 N q t +
+        1)) distinguishedPresentationVariable (multiIndexVariableWeight N q d t c h') (multiIndexStageWeightBound N q
         d t u h')
-    (multiIndexExponentSequence N q d t u) (importedKappa19 N q d t u) MultiIndexPresentationVariable.a MultiIndexPresentationVariable.fifthSingleton MultiIndexPresentationVariable.seventhSingleton MultiIndexPresentationVariable.eighthSingleton M₀ (liftedEnergyGProduct2 p N q d t)
-    (d * (importedKappa12 N q d t * ((2 * importedKappa11 N q d t + 1 / (2 * importedKappa13 N q d t)) * importedKappa13 N q d t + 2 * importedKappa11 N q d
+    (multiIndexExponentSequence N q d t u) (importedKappa19 N q d t u) MultiIndexPresentationVariable.a
+        MultiIndexPresentationVariable.fifthSingleton MultiIndexPresentationVariable.seventhSingleton
+        MultiIndexPresentationVariable.eighthSingleton M₀ (liftedEnergyGProduct2 p N q d t)
+    (d * (importedKappa12 N q d t * ((2 * importedKappa11 N q d t + 1 / (2 * importedKappa13 N q d t)) *
+        importedKappa13 N q d t + 2 * importedKappa11 N q d
         t) +
-      importedKappa16 N q d t * N)) h δ hd (by simp [MultiIndexPresentationVariable.a, MultiIndexPresentationVariable.fifthSingleton, MultiIndexPresentationVariable.one2]) hMExtra
+      importedKappa16 N q d t * N)) h δ hd (by simp [MultiIndexPresentationVariable.a,
+          MultiIndexPresentationVariable.fifthSingleton, MultiIndexPresentationVariable.one2]) hMExtra
     (relation_variable_weight_nonneg N q d t hd c h' hc hh)
     (fun j hj1 _ => by
       obtain ⟨j', rfl⟩ : ∃ j', j = j' + 1 := ⟨j - 1, by omega⟩

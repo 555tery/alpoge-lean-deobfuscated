@@ -19,9 +19,11 @@ open TensorWordExpansion
 
 def admissibleFlats : Set Flat := {G | G.asympMonotoneAll ∧ G.PositivelyHomogeneous}
 
-theorem exists_discretization_bound (F : Flat) (hF : F ∈ admissibleFlats) (L : List (LabeledTensor EuclideanPlane)) (δ κ : ℝ) (hL : ∀ l ∈ L, ∀ v, ‖l.y v‖ ≤ 1)
+theorem exists_discretization_bound (F : Flat) (hF : F ∈ admissibleFlats) (L : List (LabeledTensor EuclideanPlane))
+    (δ κ : ℝ) (hL : ∀ l ∈ L, ∀ v, ‖l.y v‖ ≤ 1)
     (hδ : 0 < δ) (hκ : 0 < κ) :
-    ∃ (Λ : Type) (_ : Fintype Λ) (_ : DecidableEq Λ) (pos : Λ → EuclideanPlane) (e : CellSide → Λ) (π : EuclideanPlane → Λ) (ϱ : ℕ) (B : ℝ),
+    ∃ (Λ : Type) (_ : Fintype Λ) (_ : DecidableEq Λ) (pos : Λ → EuclideanPlane) (e : CellSide → Λ) (π : EuclideanPlane →
+        Λ) (ϱ : ℕ) (B : ℝ),
       (∀ l, pos (e l) = referencePoint l) ∧ (∀ p, ‖p‖ ≤ 1 → dist p (pos (π p)) ≤ κ) ∧ 0 < ϱ ∧
       (ϱ * Fintype.card Λ : ℝ) ≤ B ∧
       ∀ (x : LabeledTensor EuclideanPlane) (N v : ℝ), Integral x.T → x.T ≠ 0 → (∀ u, ‖x.y u‖ ≤ 1) → 1 ≤ N → x.logFormatSize ≤ N →
@@ -89,7 +91,8 @@ theorem RealizableByFlat.minimalFlatData_nonempty (h : DistinguishedFlatExists) 
   obtain ⟨C, hC⟩ := exists_approx_lower_bound F hF L δ (κ / 2) hL hδ (half_pos hκ)
   refine ⟨C, fun x N v s H S hx h0 hy hN hn hS hWitness ha => ?_⟩
   obtain ⟨A, hA, -, hE⟩ := LabeledTensor.supportLogLe.exists_restriction (T := x.T) (y := x.y) hn
-  have := hC (mkLabeled (fun z : ∀ u, A u => x.T fun u => z u) x.y) N v _ _ (fun z => hx _) (hE.1.upper_companion.ne_zero_of_ne_zero h0) hy hN
+  have := hC (mkLabeled (fun z : ∀ u, A u => x.T fun u => z u) x.y) N v _ _ (fun z =>
+      hx _) (hE.1.upper_companion.ne_zero_of_ne_zero h0) hy hN
     (by simpa [LabeledTensor.logFormatSize] using hA) (fun G hG hl => (hWitness G hG hl).trans_eq (G.congr hE x.y))
     ((ha.to_approximable hx hS (half_pos hκ)).restrict2 A)
   nlinarith

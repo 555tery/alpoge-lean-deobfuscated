@@ -97,9 +97,9 @@ theorem nonarch_abv_sum_le (w : AbsoluteValue L ℝ) (hna : IsNonarchimedean w) 
     exact (hna _ _).trans (max_le (h i (Finset.mem_insert_self i s))
       (ih fun j hj => h j (Finset.mem_insert_of_mem hj)))
 
-theorem abv_factorial_eq_one_of_le (w : AbsoluteValue L ℝ) (hna : IsNonarchimedean w) {m d : ℕ} (hMulLe : m ≤ d)
+theorem abv_factorial_eq_one_of_le (w : AbsoluteValue L ℝ) (hna : IsNonarchimedean w) {m d : ℕ} (hmLeD2 : m ≤ d)
     (hd : w (d.factorial : L) = 1) : w (m.factorial : L) = 1 := by
-  obtain ⟨c, hc⟩ := Nat.factorial_dvd_factorial hMulLe
+  obtain ⟨c, hc⟩ := Nat.factorial_dvd_factorial hmLeD2
   have h1 : ∀ k : ℕ, w (k : L) ≤ 1 := fun k => IsNonarchimedean.apply_natCast_le_one (by simp) (by simp) hna
   have h2 : w (d.factorial : L) = w (m.factorial : L) * w (c : L) := by rw [hc, Nat.cast_mul, map_mul]
   refine le_antisymm (h1 _) ?_
@@ -109,7 +109,7 @@ end RootLogDerivIntegralStepOfAuxiliaryBounds
 
 theorem root_log_deriv_integral_step_of_aux_bounds : RootLogDerivIntegralStepOfAuxiliaryBounds := by
   intro hCB hContainment hTAux hConeValue hCP L _ _ _ w d n hnd hna hParam hB g hg hIndexWeightEq hS x hx hx0
-  have hMulLe := RootLogDerivIntegralStepOfAuxiliaryBounds.normalized_derivative_monic_and_degree2 hg hIndexWeightEq
+  have hmLeD2 := RootLogDerivIntegralStepOfAuxiliaryBounds.normalized_derivative_monic_and_degree2 hg hIndexWeightEq
   have hSubS : LevelConstantCoeffAndLogDerivCondition w n (normalizedDerivative n g) :=
     fun s hs => hS s (RootLogDerivIntegralStepOfAuxiliaryBounds.mem_root_invariants_of_normalized_deriv2 hs)
   have hunit : ∀ s ∈ rootInvariants2 (n + 1) g, PowerSeries.coeff 0 s = 0 → s = 0 := fun s hs => (hS s hs).1
@@ -120,11 +120,11 @@ theorem root_log_deriv_integral_step_of_aux_bounds : RootLogDerivIntegralStepOfA
   have hValLeOne : w (logDerivativeAtZero a) ≤ 1 := by
     by_cases ha0 : a = 0
     · simp [ha0, logDerivativeAtZero]
-    · exact hB _ hMulLe.1 hMulLe.2 hSubS a (ha.resolve_left ha0) ha0
+    · exact hB _ hmLeD2.1 hmLeD2.2 hSubS a (ha.resolve_left ha0) ha0
   have hCoeffOne : PowerSeries.coeff 1 a = PowerSeries.coeff 0 a * logDerivativeAtZero a := by
     refine RootLogDerivIntegralStepOfAuxiliaryBounds.coeff_one_eq_coeff_zero_mul_log_deriv fun h0 => ?_
     by_contra ha0
-    exact hContainment L _ a hMulLe.1 (RootLogDerivIntegralStepOfAuxiliaryBounds.coeff_eq_zero_of_constant_coeff_eq_zero hMulLe.1 hMulLe.2 fun s hs => (hSubS s hs).1)
+    exact hContainment L _ a hmLeD2.1 (RootLogDerivIntegralStepOfAuxiliaryBounds.coeff_eq_zero_of_constant_coeff_eq_zero hmLeD2.1 hmLeD2.2 fun s hs => (hSubS s hs).1)
       (ha.resolve_left ha0) ha0 h0
   obtain ⟨y, rfl⟩ : ∃ y, x = a + y := ⟨x - a, by ring⟩
   simp only [add_sub_cancel_left] at hy hwy hApproxDist
@@ -203,7 +203,7 @@ theorem root_log_deriv_integral_step_of_aux_bounds : RootLogDerivIntegralStepOfA
     rw [map_mul] at hsum
     exact le_of_mul_le_mul_left hsum hpos
   have hy1 : PowerSeries.coeff 1 y = PowerSeries.coeff 0 y * logDerivativeAtZero y := RootLogDerivIntegralStepOfAuxiliaryBounds.coeff_one_eq_coeff_zero_mul_log_deriv fun h => absurd h hy0
-  have hLogX : logDerivativeAtZero (a + y) =
+  have hLogDerivAdd : logDerivativeAtZero (a + y) =
       (PowerSeries.coeff 0 a * logDerivativeAtZero a + PowerSeries.coeff 0 y * logDerivativeAtZero y) / PowerSeries.coeff 0 (a + y) := by
     rw [logDerivativeAtZero, map_add, hCoeffOne, hy1]
   have hxpos : 0 < w (PowerSeries.coeff 0 (a + y)) := w.pos hCoeffZeroNe
@@ -214,7 +214,7 @@ theorem root_log_deriv_integral_step_of_aux_bounds : RootLogDerivIntegralStepOfA
       ring
     rw [e, w.map_neg] at h
     exact h.trans (max_le le_rfl hwy)
-  rw [hLogX, map_div₀, div_le_one hxpos]
+  rw [hLogDerivAdd, map_div₀, div_le_one hxpos]
   refine (hna _ _).trans (max_le ?_ ?_) <;> rw [map_mul]
   · exact (mul_le_mul hwa hValLeOne (w.nonneg _) hxpos.le).trans (mul_one _).le
   · exact (mul_le_mul hwy hValYLeOne (w.nonneg _) hxpos.le).trans (mul_one _).le

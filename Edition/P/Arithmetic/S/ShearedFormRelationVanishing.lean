@@ -7,7 +7,7 @@ import P.Arithmetic.S.ShearedRelationDataSpecifications
 
 open scoped BigOperators
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Gadget
 open MvPolynomial NumberField
 open AuxiliaryTheory.CoordinateModels.PrimeFactorGroups (ex)
 
@@ -70,4 +70,4 @@ theorem sheared_constraint_vanishing : ShearedConstraintVanishing := by
     simp only [ShearedFormData.constraintValues, Sum.elim_inl, Matrix.cons_val]
     linear_combination hR.exists_bounded_integral_representative
 
-end ArithmeticCore.SquarefreeHomogeneousForm
+end ArithmeticCore.Gadget

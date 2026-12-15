@@ -34,7 +34,8 @@ private theorem hundred_mul_cube_le_baseGrowth (b : ℕ) : 100 * (b + 1) ^ 3 ≤
   calc 100 * (b + 1) ^ 3 ≤ (b + 2) ^ 97 * (b + 2) ^ 3 := Nat.mul_le_mul h2 h1
     _ = baseGrowth 0 b := by simp only [baseGrowth]; ring
 
-private theorem baseGrowth_le_importedBound (hF : GrowthIterationProperties) (b : ℕ) : baseGrowth 0 b ≤ importedProjectiveLevelBound 0 2 b := by
+private theorem baseGrowth_le_importedBound (hF : GrowthIterationProperties) (b : ℕ) : baseGrowth 0 b ≤
+    importedProjectiveLevelBound 0 2 b := by
   have h := ((hF 0).2.2 (baseGrowth 0) (hF 0).1).1 1 (9 ^ 2) b b (by norm_num) le_rfl
   rw [Function.iterate_one] at h
   exact h

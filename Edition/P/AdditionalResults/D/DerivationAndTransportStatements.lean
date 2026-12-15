@@ -35,42 +35,42 @@ def CovariantFrameTransportEquation : Prop :=
 
 def UniqueDerivativeDecomposition : Prop :=
   ∀ (K : Type) [Field K] [CharZero K] (d : Derivation ℚ K K) (y : Fin 5 → K),
-    aeval y (HasSecondDerivAtZero ℤ) ≠ 0 → ∃! n : Fin 3 → K, IsUltrametricNorm d y n
+    aeval y (qCubeSubRSquare ℤ) ≠ 0 → ∃! n : Fin 3 → K, DerivationCoordinateFormula d y n
 
 def DecompositionCoeffsInFirstFiltration : Prop :=
   ∀ (F : Type) [Field F] [CharZero F] (x : Fin 10 → F) (z δ : ℕ) (ξ : Fin 10 → F)
     (lam mu m : Fin 10 → MvPolynomial (Fin 10) ℤ) (ValuedField : Type) [Field ValuedField] [CharZero ValuedField]
     (η : Fin 10 → ValuedField) (d : Derivation ℚ ValuedField ValuedField) (i : Fin 10),
-    1024 ≤ δ → isRegularAtPoint x z δ ξ lam mu m → universalWittCertificateTransfer z δ ξ m η → upperUnit z lam m η ≠ 0 →
-    i.val < z → IsDualDerivationFamily z η d i →
-      (∀ n : Fin 3 → ValuedField, IsUltrametricNorm d (selectedMultiplicity lam η) n → ∀ k, n k ∈ Frame2 z δ lam m η 1) ∧
-        ∀ n' : Fin 3 → ValuedField, IsUltrametricNorm d (secondBlockPoint lam η) n' → ∀ k, n' k ∈ Frame2 z δ lam m η 1
+    1024 ≤ δ → IsEliminationSetup x z δ ξ lam mu m → IsGenericModel z δ ξ m η → jacobianDiscrProduct z lam m η ≠ 0 →
+    i.val < z → IsDualDerivationOn z η d i →
+      (∀ n : Fin 3 → ValuedField, DerivationCoordinateFormula d (firstHalfEval lam η) n → ∀ k, n k ∈ Frame2 z δ lam m η 1) ∧
+        ∀ n' : Fin 3 → ValuedField, DerivationCoordinateFormula d (secondBlockPoint lam η) n' → ∀ k, n' k ∈ Frame2 z δ lam m η 1
 
 def hwLe : Prop :=
   ∀ (F : Type) [Field F] [NumberField F] (y q : Fin 5 → F), Good y → Good q → q 0 - y 0 ≠ 0 →
     ∀ (z δ : ℕ) (ξ : Fin 10 → F) (lam mu m : Fin 10 → MvPolynomial (Fin 10) ℤ),
-    1024 ≤ δ → 1 ≤ z → isRegularAtPoint (jInvariantFromQR y q) z δ ξ lam mu m →
+    1024 ≤ δ → 1 ≤ z → IsEliminationSetup (jInvariantFromQR y q) z δ ξ lam mu m →
     ∀ (ValuedField : Type) [Field ValuedField] [CharZero ValuedField] (η : Fin 10 → ValuedField) (d : Fin 10 → Derivation ℚ ValuedField ValuedField),
-    universalWittCertificateTransfer z δ ξ m η → aeval (selectedMultiplicity lam η) (hrZeroCond ℤ) = 0 →
-    (∀ i : Fin 10, i.val < z → IsDualDerivationFamily z η (d i) i) →
-    ∀ w : Fin 10, w.val + 1 = z → d w (selectedMultiplicity lam η 0) ≠ 0 →
-    (∀ i : Fin 10, i.val < z → IsUltrametricNorm (d i) (selectedMultiplicity lam η) 0) →
+    IsGenericModel z δ ξ m η → aeval (firstHalfEval lam η) (inverseScaleRelation ℤ) = 0 →
+    (∀ i : Fin 10, i.val < z → IsDualDerivationOn z η (d i) i) →
+    ∀ w : Fin 10, w.val + 1 = z → d w (firstHalfEval lam η 0) ≠ 0 →
+    (∀ i : Fin 10, i.val < z → DerivationCoordinateFormula (d i) (firstHalfEval lam η) 0) →
       CyclicIsogenyBounds.Core.holdsAfterForwardStep y (δ ^ 14)
 
 def keyEstimate : Prop :=
   ∀ (F : Type) [Field F] [NumberField F] (y q : Fin 5 → F), Good y → Good q → q 0 - y 0 ≠ 0 →
     ∀ (z δ : ℕ) (ξ : Fin 10 → F) (lam mu m : Fin 10 → MvPolynomial (Fin 10) ℤ),
-    1024 ≤ δ → 1 ≤ z → isRegularAtPoint (jInvariantFromQR y q) z δ ξ lam mu m →
+    1024 ≤ δ → 1 ≤ z → IsEliminationSetup (jInvariantFromQR y q) z δ ξ lam mu m →
     ∀ (ValuedField : Type) [Field ValuedField] [CharZero ValuedField] (η : Fin 10 → ValuedField) (d : Fin 10 → Derivation ℚ ValuedField ValuedField),
-    universalWittCertificateTransfer z δ ξ m η → aeval (selectedMultiplicity lam η) (hrZeroCond ℤ) = 0 ∧ aeval (secondBlockPoint lam η) (hrZeroCond ℤ) = 0 →
-    (∀ i : Fin 10, i.val < z → IsDualDerivationFamily z η (d i) i) →
-    ∀ w : Fin 10, w.val + 1 = z → d w (selectedMultiplicity lam η 0) ≠ 0 →
+    IsGenericModel z δ ξ m η → aeval (firstHalfEval lam η) (inverseScaleRelation ℤ) = 0 ∧ aeval (secondBlockPoint lam η) (inverseScaleRelation ℤ) = 0 →
+    (∀ i : Fin 10, i.val < z → IsDualDerivationOn z η (d i) i) →
+    ∀ w : Fin 10, w.val + 1 = z → d w (firstHalfEval lam η 0) ≠ 0 →
     ∀ i : Fin 10, i.val < z → ∀ n n' : Fin 3 → ValuedField,
-    IsUltrametricNorm (d i) (selectedMultiplicity lam η) n → IsUltrametricNorm (d i) (secondBlockPoint lam η) n' → n ≠ 0 →
+    DerivationCoordinateFormula (d i) (firstHalfEval lam η) n → DerivationCoordinateFormula (d i) (secondBlockPoint lam η) n' → n ≠ 0 →
     ∀ (nu : AddValuation ValuedField (WithTop ℤ)) (π : ValuedField), IsAdaptedValuation (κ := predecessorField z η) (η w) nu π →
     0 < nu (firstCoordGap lam η) →
       ∃ i' ∈ ({2, 3, 4} : Finset (Fin 5)),
-        nu (aeval η (bind₁ lam (taylorPoly (finalDegreeBound δ) i')) / ((finalDegreeBound δ).factorial : ValuedField)) ≤
+        nu (aeval η (bind₁ lam (taylorRemainderPoly (finalDegreeBound δ) i')) / ((finalDegreeBound δ).factorial : ValuedField)) ≤
           (((finalDegreeBound δ : ℕ) : ℤ) : WithTop ℤ)
 
 end

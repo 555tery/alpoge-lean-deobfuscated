@@ -16,23 +16,23 @@ theorem scale2 (w : A) : (LinearIndependent K fun n : ℕ => w ^ n) ↔ Transcen
   simp only [← map_pow, aeval_algHom_apply] at this
   simpa [transcendental_iff] using this
 
-theorem upper_companion {t : A} (h : Transcendental K t) : ∃ (Ω : Type) (_ : Field Ω) (_ : Algebra K Ω) (ρ : A →ₐ[K] Ω), Transcendental K (ρ t) := by
+theorem exists_field_preserving_transcendental {t : A} (h : Transcendental K t) : ∃ (Ω : Type) (_ : Field Ω) (_ : Algebra K Ω) (ρ : A →ₐ[K] Ω), Transcendental K (ρ t) := by
   obtain ⟨P, _, e⟩ := Ideal.exists_comap_eq_of_mem_minimalPrimes_of_injective (f := (aeval t : K[X] →ₐ[K] A).toRingHom)
     (transcendental_iff_injective.1 h) ⊥ (by rw [IsDomain.minimalPrimes_eq_singleton_bot]; rfl)
   refine ⟨P.ResidueField, inferInstance, inferInstance, IsScalarTower.toAlgHom K A _, transcendental_iff.2 fun p z => ?_⟩
   rw [aeval_algHom_apply] at z
   exact e.le ((Ideal.algebraMap_residueField_eq_zero (I := P)).1 z)
 
-theorem linear_combination_not_torsion {L : Type} [Field L] [Algebra K L] {w : L} (h : Transcendental K w) : ∃ (Ω : Type) (_ : Field Ω) (_ : Algebra L Ω) (j : L →+* Ω),
+theorem exists_extension_transcendental_over {L : Type} [Field L] [Algebra K L] {w : L} (h : Transcendental K w) : ∃ (Ω : Type) (_ : Field Ω) (_ : Algebra L Ω) (j : L →+* Ω),
     (∀ c : K, j (algebraMap K L c) = algebraMap L Ω (algebraMap K L c)) ∧ Transcendental L (j w) := by
   have b : LinearIndependent L fun n : ℕ => ((1 : L) ⊗ₜ[K] w) ^ n := by
     simpa only [Algebra.TensorProduct.tmul_pow, one_pow] using Module.Flat.linearIndependent_one_tmul (S := L) ((scale2 w).2 h)
-  obtain ⟨Ω, _, _, ρ, t⟩ := upper_companion ((scale2 _).1 b)
+  obtain ⟨Ω, _, _, ρ, t⟩ := exists_field_preserving_transcendental ((scale2 _).1 b)
   refine ⟨Ω, inferInstance, inferInstance, ρ.toRingHom.comp (Algebra.TensorProduct.includeRight (R := K) (A := L) (B := L)).toRingHom, fun c => ?_, t⟩
   rw [← ρ.commutes, ← IsScalarTower.algebraMap_apply K L (L ⊗[K] L)]
   exact congrArg ρ (AlgHom.commutes _ c)
 
-theorem constraintMatrix {L Ω : Type} [Field L] [Field Ω] {r : ℕ} (i j : L →+* Ω) {M : Matrix (Fin r) (Fin r) L} (h : M.det ≠ 0) :
+theorem matrixOfInnerProducts {L Ω : Type} [Field L] [Field Ω] {r : ℕ} (i j : L →+* Ω) {M : Matrix (Fin r) (Fin r) L} (h : M.det ≠ 0) :
     ∃ g : Matrix (Fin r) (Fin r) Ω, g.det ≠ 0 ∧ ∀ (c : L) (ν v : Fin r → L), (∀ a, j (ν a) = i (ν a)) → v = c • M.mulVec ν →
       ∃ c' : Ω, (fun u => j (v u)) = c' • g.mulVec fun u => i (v u) := by
   have d : ∀ f : L →+* Ω, IsUnit (M.map f).det := fun f => by
@@ -50,7 +50,7 @@ theorem constraintMatrix {L Ω : Type} [Field L] [Field Ω] {r : ℕ} (i j : L �
     · simp [z]
     · rw [div_mul_cancel₀ _ ((map_ne_zero i).2 z)]
 
-theorem dropUnit {k E L Ω : Type} [Field k] [Field E] [Field L] [Field Ω] [Algebra k E] [Algebra E Ω] [Algebra L Ω] (δ : Derivation L Ω Ω)
+theorem exists_derivation_restriction {k E L Ω : Type} [Field k] [Field E] [Field L] [Field Ω] [Algebra k E] [Algebra E Ω] [Algebra L Ω] (δ : Derivation L Ω Ω)
     (h : ∀ c : k, δ (algebraMap E Ω (algebraMap k E c)) = 0) (f : Ω →ₗ[E] E) : ∃ D : Derivation k E E, ∀ e, D e = f (δ (algebraMap E Ω e)) := by
   have m : ∀ a b, f (δ (algebraMap E Ω (a * b))) = a • f (δ (algebraMap E Ω b)) + b • f (δ (algebraMap E Ω a)) := fun a b => by
     rw [map_mul, Derivation.leibniz, algebraMap_smul, algebraMap_smul, map_add, map_smul, map_smul]

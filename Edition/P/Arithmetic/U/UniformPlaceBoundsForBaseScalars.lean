@@ -20,7 +20,7 @@ theorem exists_bound_algebraMap_all_places (k : Type) [Field k] [NumberField k] 
     ∃ N : ℕ+, ∀ (F : Type) [Field F] [NumberField F] [Algebra k F] (w : IndexSet F),
       w.norm (algebraMap k F c) ≤ w.bound N := by
   have hc : IsAlgebraic ℤ c := IsFractionRing.isAlgebraic_iff ℤ _ _ |>.mpr (.of_finite ℚ c)
-  obtain ⟨m, r, hm, hOneLe3⟩ := hc.exists_nsmul_eq (𝓞 k)
+  obtain ⟨m, r, hm, hNsmulEq⟩ := hc.exists_nsmul_eq (𝓞 k)
   obtain ⟨H, hH⟩ := exists_nat_gt (Finset.univ.sup' Finset.univ_nonempty fun u : InfinitePlace k => u c)
   refine ⟨⟨(H + 1) * m, Nat.mul_pos H.succ_pos (Nat.pos_of_ne_zero hm)⟩, ?_⟩
   intro F _ _ _ w
@@ -37,24 +37,24 @@ theorem exists_bound_algebraMap_all_places (k : Type) [Field k] [NumberField k] 
     rw [InfinitePlace.map_natCast]
     exact pow_le_pow_left₀ (apply_nonneg _ _) h1 _
   · have hpos : 0 < v (m : F) := FinitePlace.pos_iff.mpr (by exact_mod_cast hm)
-    have hNPos : 0 < v (((H + 1) * m : ℕ) : F) :=
+    have hvPos : 0 < v (((H + 1) * m : ℕ) : F) :=
       FinitePlace.pos_iff.mpr (by exact_mod_cast Nat.mul_ne_zero H.succ_ne_zero hm)
-    have hEstimate20 : ∀ n : ℕ, v (n : F) ≤ 1 := fun n => by
+    have hvNatLe : ∀ n : ℕ, v (n : F) ≤ 1 := fun n => by
       simpa using finitePlace_integer_le_one3 v (n : 𝓞 F)
     have hx : v (m : F) * v (algebraMap k F c) ≤ 1 := by
       rw [← map_mul]
       have : (m : F) * algebraMap k F c = algebraMap k F (r : k) := by
-        rw [RingOfIntegers.coe_eq_algebraMap, ← hOneLe3, nsmul_eq_mul, map_mul, map_natCast]
+        rw [RingOfIntegers.coe_eq_algebraMap, ← hNsmulEq, nsmul_eq_mul, map_mul, map_natCast]
       rw [this]
       exact finitePlace_integer_le_one3 v ⟨_, (RingOfIntegers.isIntegral_coe r).algebraMap⟩
     have hN : v (((H + 1) * m : ℕ) : F) ≤ v (m : F) := by
       rw [Nat.cast_mul, map_mul]
-      exact mul_le_of_le_one_left (apply_nonneg _ _) (hEstimate20 _)
+      exact mul_le_of_le_one_left (apply_nonneg _ _) (hvNatLe _)
     simp only [IndexSet.bound, IndexSet.norm, PNat.mk_coe]
     refine le_max_of_le_right ?_
     calc v (algebraMap k F c) ≤ (v (m : F))⁻¹ := by
           rw [inv_eq_one_div, le_div_iff₀ hpos, mul_comm]
           exact hx
-      _ ≤ (v (((H + 1) * m : ℕ) : F))⁻¹ := inv_anti₀ hNPos hN
+      _ ≤ (v (((H + 1) * m : ℕ) : F))⁻¹ := inv_anti₀ hvPos hN
 
 end ArithmeticCore.Complete2.AdjoinBoundedReduction

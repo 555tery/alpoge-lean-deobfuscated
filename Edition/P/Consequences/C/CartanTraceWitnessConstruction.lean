@@ -18,7 +18,8 @@ open scoped Classical
 theorem exists_cartan_trace_witnesses : anticommutingMatrixFamily := by
   intro p _ J d hIndexJ hp hd
   have hp2 : p ≠ 2 := by omega
-  obtain ⟨K, hDetNe7, hIdealLe, hKDet, hKTrace, hKRelation2, hAnticommute2⟩ := IsAnisotropicTraceless.exists_anticommuting_witness hIndexJ hp
+  obtain ⟨K, hDetNe7, hIdealLe, hKDet, hKTrace, hKRelation2, hAnticommute2⟩ :=
+      IsAnisotropicTraceless.exists_anticommuting_witness hIndexJ hp
   refine ⟨⟨K, hDetNe7, hIdealLe⟩, ?_⟩
   set T : Finset (ZMod p) := Finset.univ.filter (fun t : ZMod p => t ≠ 0 ∧
     ∃ m ∈ Finset.Icc 1 d, IsScalarMatrix ((t • (1 : Matrix (Fin 2) (Fin 2) (ZMod p)) + J) ^ (6 * m))) with hT

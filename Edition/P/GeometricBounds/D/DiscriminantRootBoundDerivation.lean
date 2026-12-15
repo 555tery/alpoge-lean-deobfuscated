@@ -69,7 +69,7 @@ theorem discr_const_pow_le (d : ℕ) :
   norm_num
 
 theorem scaled_growth_product_le_iterate_bound {G G' : ℕ → ℕ} (hG : Good G) (hL : ∀ b, G^[99] b ≤ G' b) (d g : ℕ)
-    (third_joint_of_generation_and_bounds : d ≤ g) :
+    (hdLe5 : d ≤ g) :
     2 * G ((3 * d + 1) * (g + 1)) * ((2 ^ (d + 2) ^ 3) ^ 2 * (3 * 2 ^ (d + 2) ^ 3) ^ d) ≤
       G' g := by
   have h1 : (g + 2) ^ 2 ≤ G g :=
@@ -119,9 +119,9 @@ theorem scaled_growth_product_le_iterate_bound {G G' : ℕ → ℕ} (hG : Good G
     _ ≤ G' g := hL g
 
 theorem discr_bound_le_lift_real {G G' : ℕ → ℕ} (hG : Good G) (hL : ∀ b, G^[99] b ≤ G' b) (d g : ℕ)
-    (third_joint_of_generation_and_bounds : d ≤ g) :
+    (hdLe5 : d ≤ g) :
     2 * (G ((3 * d + 1) * (g + 1)) : ℝ) * (ResidueVector d ^ 2 * (3 * ResidueVector d) ^ d) ≤ (G' g : ℝ) := by
-  have h := scaled_growth_product_le_iterate_bound hG hL d g third_joint_of_generation_and_bounds
+  have h := scaled_growth_product_le_iterate_bound hG hL d g hdLe5
   have e : 2 * (G ((3 * d + 1) * (g + 1)) : ℝ) * (ResidueVector d ^ 2 * (3 * ResidueVector d) ^ d) =
       ((2 * G ((3 * d + 1) * (g + 1)) * ((2 ^ (d + 2) ^ 3) ^ 2 * (3 * 2 ^ (d + 2) ^ 3) ^ d) : ℕ) :
         ℝ) := by
@@ -134,13 +134,13 @@ theorem discr_bound_le_lift_real {G G' : ℕ → ℕ} (hG : Good G) (hL : ∀ b,
 end derive_discriminant_root_bound
 
 theorem derive_discriminant_root_bound : RootSeparationToRationalApproximation := by
-  intro hS G G' hL hD g d third_joint_of_generation_and_bounds f hf hdisc α hα β hβ q hq hqAux15
+  intro hS G G' hL hD g d hdLe5 f hf hdisc α hα β hβ q hq hqAux15
   subst hf
   set n := f.natDegree with hn
-  set c0 : ℝ := ResidueVector n with hc0Def
-  have hc0 : 1 ≤ c0 := by rw [hc0Def]; unfold ResidueVector; exact one_le_pow₀ (by norm_num)
-  set g' : ℕ := (3 * n + 1) * (g + 1) with hGPrimeDef
-  have hLeBound : n ≤ g' := by rw [hGPrimeDef]; nlinarith
+  set c0 : ℝ := ResidueVector n with hcZeroDef
+  have hc0 : 1 ≤ c0 := by rw [hcZeroDef]; unfold ResidueVector; exact one_le_pow₀ (by norm_num)
+  set g' : ℕ := (3 * n + 1) * (g + 1) with hgDef5
+  have hLeBound : n ≤ g' := by rw [hgDef5]; nlinarith
   have hB : UniformRootSeparation n (1 / ((g' : ℝ) + 1)) (G g' : ℝ) := hD g' n hLeBound
   set e : ℝ := 1 / ((g' : ℝ) + 1) with heDef2
   have he : 0 < e := by positivity
@@ -149,7 +149,7 @@ theorem derive_discriminant_root_bound : RootSeparationToRationalApproximation :
     have : (0 : ℝ) ≤ g' := Nat.cast_nonneg _
     linarith
   have hExp : ((3 * n + 1 : ℕ) : ℝ) * e ≤ 1 / ((g : ℝ) + 1) := by
-    rw [heDef2, hGPrimeDef, mul_one_div, div_le_div_iff₀ (by positivity) (by positivity)]
+    rw [heDef2, hgDef5, mul_one_div, div_le_div_iff₀ (by positivity) (by positivity)]
     push_cast
     nlinarith
   set importedConstantZero : ℝ := (G g' : ℝ) with hConstantEq
@@ -176,29 +176,29 @@ theorem derive_discriminant_root_bound : RootSeparationToRationalApproximation :
   have hqb := hqNeRoot β hβ
   have hm : 0 < ‖α - q‖ := norm_pos_iff.mpr (sub_ne_zero.mpr hqa.symm)
   set x : ℤ := q.num with hxDef
-  set y : ℤ := (q.den : ℤ) with hyDef2
-  have hyR : ((y : ℤ) : ℝ) = (q.den : ℝ) := by simp [hyDef2]
+  set y : ℤ := (q.den : ℤ) with hyDen
+  have hyR : ((y : ℤ) : ℝ) = (q.den : ℝ) := by simp [hyDen]
   have hy0 : (0 : ℝ) < q.den := by exact_mod_cast q.den_pos
   have hy1 : (1 : ℝ) ≤ q.den := by exact_mod_cast q.den_pos
   have hxC : ((x : ℤ) : ℂ) = (q : ℂ) * ((y : ℤ) : ℂ) := by
     have := q.den_nz
-    rw [hxDef, hyDef2, Rat.cast_def]
+    rw [hxDef, hyDen, Rat.cast_def]
     push_cast
     field_simp
-  have hyCast : ((y : ℤ) : ℂ) = ((q.den : ℝ) : ℂ) := by simp [hyDef2]
+  have hyCast : ((y : ℤ) : ℂ) = ((q.den : ℝ) : ℂ) := by simp [hyDen]
   have hcop : IsCoprime x y := Rat.isCoprime_num_den q
   set V : ℤ := MvPolynomial.eval ![x, y] (f.homogenize n) with hVDef
   have hCastVEq : ((V : ℤ) : ℚ) = aeval q f * (q.den : ℚ) ^ n := by
     have h1 := MvPolynomial.map_eval (Int.castRingHom ℚ) ![x, y] (f.homogenize n)
-    have hx1 : ((Int.castRingHom ℚ) ∘ ![x, y]) 1 ≠ 0 := by simp [hyDef2, q.den_nz]
+    have hx1 : ((Int.castRingHom ℚ) ∘ ![x, y]) 1 ≠ 0 := by simp [hyDen, q.den_nz]
     rw [← homogenize_map, eval_homogenize natDegree_map_le _ hx1] at h1
     have hx0 : ((Int.castRingHom ℚ) ∘ ![x, y]) 0 / ((Int.castRingHom ℚ) ∘ ![x, y]) 1 = q := by
-      simp [hxDef, hyDef2, Rat.num_div_den]
+      simp [hxDef, hyDen, Rat.num_div_den]
     have heBound2 : eval q (f.map (Int.castRingHom ℚ)) = aeval q f := by
       rw [eval_map, aeval_def]; rfl
     rw [hx0, heBound2] at h1
     rw [← hVDef] at h1
-    simpa [hyDef2] using h1
+    simpa [hyDen] using h1
   have hV0 : V ≠ 0 := by
     intro h0
     have h2 : aeval q f * (q.den : ℚ) ^ n = 0 := by rw [← hCastVEq, h0]; simp
@@ -265,7 +265,7 @@ theorem derive_discriminant_root_bound : RootSeparationToRationalApproximation :
           mul_le_mul_of_nonneg_left hPowBound8 (mul_pos hConstantPos4 hRightPos).le
   have h2 := hLow4.trans hP
   rw [div_le_iff₀ (mul_pos (mul_pos two_pos (pow_pos hy0 2)) hm)] at h2
-  have hC : 2 * importedConstantZero * K ≤ (G' g : ℝ) := derive_discriminant_root_bound.discr_bound_le_lift_real hL.1 hL.2 n g third_joint_of_generation_and_bounds
+  have hC : 2 * importedConstantZero * K ≤ (G' g : ℝ) := derive_discriminant_root_bound.discr_bound_le_lift_real hL.1 hL.2 n g hdLe5
   have hConstPos2 : 0 < 2 * importedConstantZero * K := by positivity
   rw [div_le_iff₀ (mul_pos (mul_pos hRightPos (pow_pos hy0 2)) hETBound)]
   calc (G' g : ℝ)⁻¹ ≤ (2 * importedConstantZero * K)⁻¹ := inv_anti₀ hConstPos2 hC

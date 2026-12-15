@@ -54,27 +54,27 @@ theorem abs_scale_A_le_two_mul_cube (h : satisfiesStageHypotheses T s m) : |s.A|
   have h1 := one_le_height h
   have h3 := cast_le_cube_of_stage_hypotheses h
   have hA := h.A
-  have hNonneg := s.A_pos
+  have hAPos7 := s.A_pos
   rw [abs_le]; constructor <;> linarith
 
 theorem abs_A_add_eps_mul_N_le_two_mul_cube (h : satisfiesStageHypotheses T s m) : |s.A + s.ε * s.N| ≤ 2 * (m : ℝ) ^ 3 := by
   have h1 := one_le_height h
   have h3 := cast_le_cube_of_stage_hypotheses h
   have hA := h.A
-  have hNonneg := s.A_pos
-  have hBoundedRep : s.ε * s.N ≤ 1 * s.N := mul_le_mul_of_nonneg_right h.e s.N_pos.le
+  have hAPos7 := s.A_pos
+  have hEpsMulLe : s.ε * s.N ≤ 1 * s.N := mul_le_mul_of_nonneg_right h.e s.N_pos.le
   have hN := h.N
   have hEpsNPos : 0 < s.ε * s.N := mul_pos s.ε_pos s.N_pos
   rw [abs_le]; constructor <;> linarith
 
-theorem abs_gamma_mul_N_le_two_mul_cube (h : satisfiesStageHypotheses T s m) {γ : ℝ} (hGamma : 0 ≤ γ) (hγ : γ ≤ m) : |γ * s.N| ≤ 2 * (m : ℝ) ^ 3 := by
+theorem abs_gamma_mul_N_le_two_mul_cube (h : satisfiesStageHypotheses T s m) {γ : ℝ} (hGammaNonneg21 : 0 ≤ γ) (hγ : γ ≤ m) : |γ * s.N| ≤ 2 * (m : ℝ) ^ 3 := by
   have h1 := one_le_height h
   have h3 := cast_le_cube_of_stage_hypotheses h
-  have hle : γ * s.N ≤ γ := mul_le_of_le_one_right hGamma h.N
-  have h0 : 0 ≤ γ * s.N := mul_nonneg hGamma s.N_pos.le
+  have hle : γ * s.N ≤ γ := mul_le_of_le_one_right hGammaNonneg21 h.N
+  have h0 : 0 ≤ γ * s.N := mul_nonneg hGammaNonneg21 s.N_pos.le
   rw [abs_le]; constructor <;> linarith
 
-theorem abs_count_mul_A_sub_theta_mul_N_le (h : satisfiesStageHypotheses T s m) (U : Finset T.ι) {θ : ℝ} (hTheta : 0 ≤ θ) (hθ : θ ≤ m) :
+theorem abs_count_mul_A_sub_theta_mul_N_le (h : satisfiesStageHypotheses T s m) (U : Finset T.ι) {θ : ℝ} (hThetaNonneg21 : 0 ≤ θ) (hθ : θ ≤ m) :
     |(G.o097893 T.dep U : ℝ) * s.A - θ * s.N| ≤ 2 * (m : ℝ) ^ 3 := by
   have h1 := one_le_height h
   have h3 := cast_le_cube_of_stage_hypotheses h
@@ -82,12 +82,12 @@ theorem abs_count_mul_A_sub_theta_mul_N_le (h : satisfiesStageHypotheses T s m) 
     have : G.o097893 T.dep U ≤ m ^ 2 := (restricted_coord_count_le_sq h.wf U).trans (Nat.pow_le_pow_left h.k 2)
     exact_mod_cast this
   have hA := h.A
-  have hNonneg := s.A_pos
-  have hOEq : (G.o097893 T.dep U : ℝ) * s.A ≤ (m : ℝ) ^ 2 * m := mul_le_mul hnb hA hNonneg.le (sq_nonneg _)
-  have hIneq2 : (m : ℝ) ^ 2 * m = (m : ℝ) ^ 3 := by ring
-  have hDepNonneg : 0 ≤ (G.o097893 T.dep U : ℝ) * s.A := mul_nonneg (Nat.cast_nonneg _) hNonneg.le
-  have hThetaMulLower : θ * s.N ≤ θ := mul_le_of_le_one_right hTheta h.N
-  have hThetaNNonneg : 0 ≤ θ * s.N := mul_nonneg hTheta s.N_pos.le
+  have hAPos7 := s.A_pos
+  have hCardMulLe : (G.o097893 T.dep U : ℝ) * s.A ≤ (m : ℝ) ^ 2 * m := mul_le_mul hnb hA hAPos7.le (sq_nonneg _)
+  have hCubeEq : (m : ℝ) ^ 2 * m = (m : ℝ) ^ 3 := by ring
+  have hDepNonneg : 0 ≤ (G.o097893 T.dep U : ℝ) * s.A := mul_nonneg (Nat.cast_nonneg _) hAPos7.le
+  have hThetaMulLe : θ * s.N ≤ θ := mul_le_of_le_one_right hThetaNonneg21 h.N
+  have hThetaNNonneg : 0 ≤ θ * s.N := mul_nonneg hThetaNonneg21 s.N_pos.le
   rw [abs_le]; constructor <;> linarith
 
 theorem volume_withinBounds (h : satisfiesStageHypotheses T s m) (β : G.SignedDigitExpansion T.dep) {α : ℝ} (hα : |α| ≤ 2 * (m : ℝ) ^ 3) :
@@ -125,14 +125,14 @@ theorem weight_cut_withinBounds (h : satisfiesStageHypotheses T s m) {ω : T.ι 
   rw [hβ]
   exact hl
 
-theorem threshold_datum_withinBounds (h : satisfiesStageHypotheses T s m) {y : CoordinateFamily T} {U : Finset T.ι} {θ : ℝ} (hU : U.Nonempty) (hTheta : 0 ≤ θ)
+theorem threshold_datum_withinBounds (h : satisfiesStageHypotheses T s m) {y : CoordinateFamily T} {U : Finset T.ι} {θ : ℝ} (hU : U.Nonempty) (hThetaNonneg21 : 0 ≤ θ)
     (hθ : θ ≤ T.k) (hy : y.2 = false → y.1 ∈ T.small) :
     FieldInequalityAt.withinBounds T m (G.InfiniteDepthScaling.controlled_approx_of_same_point (V := CoordinateFamily T) T.dep s y U θ) := by
   unfold FieldInequalityAt.withinBounds
   obtain ⟨l, hl⟩ := hU
   obtain ⟨β, hβ⟩ := exists_representative_of_blocks h.wf l
   have hk : (T.k : ℝ) ≤ m := by exact_mod_cast h.k
-  refine ⟨fun β' => ⟨?_, zero_le_one⟩, ⟨β, Or.inl ?_⟩, abs_count_mul_A_sub_theta_mul_N_le h U hTheta (hθ.trans hk), hy⟩
+  refine ⟨fun β' => ⟨?_, zero_le_one⟩, ⟨β, Or.inl ?_⟩, abs_count_mul_A_sub_theta_mul_N_le h U hThetaNonneg21 (hθ.trans hk), hy⟩
   · show (if G.SignedDigitExpansion.slot β' ∈ U then (1 : ℝ≥0) else 0) ≤ 1
     split_ifs <;> simp
   · show (1 : ℝ≥0) / 2 ≤ if G.SignedDigitExpansion.slot β ∈ U then 1 else 0
@@ -142,7 +142,7 @@ theorem threshold_datum_withinBounds (h : satisfiesStageHypotheses T s m) {y : C
 
 theorem everyAtom_M_bounded_and_fixed (h : satisfiesStageHypotheses T s m) :
     (G.InfiniteDepthScaling.M (V := CoordinateFamily T) T.dep s).everyAtom (fun a => FieldInequalityAt.withinBounds T m a ∧ FieldInequalityAt.GenericFiberDistBound T a) := by
-  have hBetaMem : ∀ β, (G.InfiniteDepthScaling.slotCell (V := CoordinateFamily T) T.dep s β).everyAtom (fun a => FieldInequalityAt.withinBounds T m a ∧ FieldInequalityAt.GenericFiberDistBound T a) :=
+  have hBranchSpec : ∀ β, (G.InfiniteDepthScaling.slotCell (V := CoordinateFamily T) T.dep s β).everyAtom (fun a => FieldInequalityAt.withinBounds T m a ∧ FieldInequalityAt.GenericFiberDistBound T a) :=
     fun β => ⟨volume_withinBounds h β (abs_scale_A_le_two_mul_cube h), single_withinBounds_and_fixed h β⟩
   obtain ⟨l⟩ := h.wf.ne
   obtain ⟨β₀, -⟩ := exists_representative_of_blocks h.wf l
@@ -154,7 +154,7 @@ theorem everyAtom_M_bounded_and_fixed (h : satisfiesStageHypotheses T s m) :
   split
   · rename_i he
     exact absurd he hNonzero
-  · exact (LatticeExpression.everyAtom_infList ..).2 ⟨hBetaMem _, List.forall_mem_map.2 fun β _ => hBetaMem β⟩
+  · exact (LatticeExpression.everyAtom_infList ..).2 ⟨hBranchSpec _, List.forall_mem_map.2 fun β _ => hBranchSpec β⟩
 
 theorem everyAtom_witt_bounded_and_fixed (h : satisfiesStageHypotheses T s m) :
     (G.InfiniteDepthScaling.CoordPolynomial (V := CoordinateFamily T) T.dep s).everyAtom (fun a => FieldInequalityAt.withinBounds T m a ∧ FieldInequalityAt.GenericFiberDistBound T a) := by
@@ -176,20 +176,20 @@ theorem up_false_atom_bounds_and_support : falseLiftAtomBoundsAndSupport := by
   refine LatticeExpression.everyAtom.compose_sum (fun ℓ hℓ => ?_) hx
   cases ℓ with
   | t z U θ =>
-    have hEllSpec : (U.Nonempty ∧ 0 ≤ θ ∧ θ ≤ (T.k : ℝ)) ∧ z ∈ T.small := hℓ
-    exact ⟨⟨LatticeExpression.everyAtom.mono hfix (everyAtom_M_bounded_and_fixed h), ⟨threshold_datum_withinBounds h hEllSpec.1.1 hEllSpec.1.2.1 hEllSpec.1.2.2 (fun _ => hEllSpec.2), rfl⟩⟩,
+    have hState3 : (U.Nonempty ∧ 0 ≤ θ ∧ θ ≤ (T.k : ℝ)) ∧ z ∈ T.small := hℓ
+    exact ⟨⟨LatticeExpression.everyAtom.mono hfix (everyAtom_M_bounded_and_fixed h), ⟨threshold_datum_withinBounds h hState3.1.1 hState3.1.2.1 hState3.1.2.2 (fun _ => hState3.2), rfl⟩⟩,
       LatticeExpression.everyAtom.mono hfix (everyAtom_witt_bounded_and_fixed h)⟩
   | c ω γ =>
-    have hEllSpec : (∀ l, ω l ≤ 1) ∧ (∃ l, 1 / 2 ≤ ω l) ∧ 0 ≤ γ ∧ γ ≤ (T.k : ℝ) := hℓ.1
-    exact ⟨⟨LatticeExpression.everyAtom.mono hfix (everyAtom_M_bounded_and_fixed h), hfix _ (weight_cut_withinBounds h hEllSpec.1 hEllSpec.2.1
-      (abs_gamma_mul_N_le_two_mul_cube h hEllSpec.2.2.1 (hEllSpec.2.2.2.trans hk)))⟩, LatticeExpression.everyAtom.mono hfix (everyAtom_witt_bounded_and_fixed h)⟩
+    have hState3 : (∀ l, ω l ≤ 1) ∧ (∃ l, 1 / 2 ≤ ω l) ∧ 0 ≤ γ ∧ γ ≤ (T.k : ℝ) := hℓ.1
+    exact ⟨⟨LatticeExpression.everyAtom.mono hfix (everyAtom_M_bounded_and_fixed h), hfix _ (weight_cut_withinBounds h hState3.1 hState3.2.1
+      (abs_gamma_mul_N_le_two_mul_cube h hState3.2.2.1 (hState3.2.2.2.trans hk)))⟩, LatticeExpression.everyAtom.mono hfix (everyAtom_witt_bounded_and_fixed h)⟩
 
 theorem up_true_t_atom_bounds_and_support : trueThresholdAtomBoundsAndSupport := by
-  intro T s m h z U θ hValid
-  have hValidity : U.Nonempty ∧ 0 ≤ θ ∧ θ ≤ (T.k : ℝ) := hValid
+  intro T s m h z U θ hRegionData
+  have hRegionData2 : U.Nonempty ∧ 0 ≤ θ ∧ θ ≤ (T.k : ℝ) := hRegionData
   have hfix : ∀ a : FieldInequalityAt T, FieldInequalityAt.withinBounds T m a ∧ FieldInequalityAt.GenericFiberDistBound T a → FieldInequalityAt.withinBounds T m a ∧ FieldInequalityAt.supportedAtVertex T (some z) a :=
     fun a ha => ⟨ha.1, Or.inr ha.2⟩
   exact ⟨⟨LatticeExpression.everyAtom.mono hfix (everyAtom_M_bounded_and_fixed h),
-    ⟨threshold_datum_withinBounds h hValidity.1 hValidity.2.1 hValidity.2.2 (fun e => by simp at e), Or.inl rfl⟩⟩, LatticeExpression.everyAtom.mono hfix (everyAtom_witt_bounded_and_fixed h)⟩
+    ⟨threshold_datum_withinBounds h hRegionData2.1 hRegionData2.2.1 hRegionData2.2.2 (fun e => by simp at e), Or.inl rfl⟩⟩, LatticeExpression.everyAtom.mono hfix (everyAtom_witt_bounded_and_fixed h)⟩
 
 end ArithmeticCore.E.LiftedConstraints

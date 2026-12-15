@@ -84,7 +84,8 @@ def OrbitHeightGrowthBound (G : ℕ → ℕ) : Prop :=
       ∑ m ∈ Finset.range N, normalizedProjectiveHeight (f.iterateApply α m) ≤ normalizedProjectiveHeight (f.iterateApply α N) + N * G g ∧
         (G g ≤ N → (2 : ℝ) ^ (N - G g) ≤ normalizedProjectiveHeight (f.iterateApply α N))
 
-def OrbitGrowthFromHeightAndCount : Prop := ∀ G G', Lift G G' → ProjectiveHeightLowerBound G → BoundedHeightCount2 G → OrbitHeightGrowthBound G'
+def OrbitGrowthFromHeightAndCount : Prop := ∀ G G', Lift G G' → ProjectiveHeightLowerBound G → BoundedHeightCount2 G →
+    OrbitHeightGrowthBound G'
 
 def EarlierOrbitPrimeSupportBound : Prop :=
   ∀ (F : Type) [Field F] [NumberField F] (x : ℕ → Fin 2 → F) (β : F) (N : ℕ),
@@ -143,7 +144,8 @@ def NewFactorPrimeTransfer (G : ℕ → ℕ) : Prop :=
           IsValuationCloseTo v β (f.apply^[i] ![a, 1]) ∧ ∀ s < i, ¬ IsValuationCloseTo v β (f.apply^[s] ![a, 1])
 
 def NewFactorPrimeTransferReduction : Prop :=
-  ∀ G G', Lift G G' → BoundedNonunitPrimeSupport → DehomogenizedTargetNonzero → DehomogenizedIterateHeightBound G → MonicDivisorHeightBound G →
+  ∀ G G', Lift G G' → BoundedNonunitPrimeSupport → DehomogenizedTargetNonzero → DehomogenizedIterateHeightBound G →
+      MonicDivisorHeightBound G →
     BoundedCoprimeBezout G → PolynomialQuotientHeightBound G → NewFactorPrimeTransfer G'
 
 def SimplePrimeTransfer (G : ℕ → ℕ) : Prop :=
@@ -156,7 +158,8 @@ def SimplePrimeTransfer (G : ℕ → ℕ) : Prop :=
             isSimpleTargetHit v β (f.apply^[i] ![a, 1])
 
 def SimplePrimeTransferReduction : Prop :=
-  ∀ G G', Lift G G' → BoundedNonunitPrimeSupport → DehomogenizedTargetNonzero → DehomogenizedIterateHeightBound G → MonicDivisorHeightBound G →
+  ∀ G G', Lift G G' → BoundedNonunitPrimeSupport → DehomogenizedTargetNonzero → DehomogenizedIterateHeightBound G →
+      MonicDivisorHeightBound G →
     BoundedCoprimeBezout G → PolynomialQuotientHeightBound G → SimplePrimeTransfer G'
 
 def PolynomialPrimeSumLowerBounds (F : Type) [Field F] [NumberField F] (G : ℕ → ℕ) (g₀ : ℕ) : Prop :=

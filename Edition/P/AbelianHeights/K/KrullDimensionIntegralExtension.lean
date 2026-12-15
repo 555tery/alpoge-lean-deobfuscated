@@ -8,7 +8,7 @@ public import P.AbelianHeights.K.KrullDimensionStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.AbelianHeights2.coefficientRing
+namespace ArithmeticCore.AbelianHeights2.Growth4
 
 theorem krull_dim_eq_of_integral_injective : IntegralExtensionKrullDim := by
   intro S R _ _ _ hinj _
@@ -20,4 +20,4 @@ theorem krull_dim_eq_of_integral_injective : IntegralExtensionKrullDim := by
   obtain ⟨L, hL, -, -⟩ := Ideal.exists_ltSeries_of_hasGoingUp l P.asIdeal
   exact hL ▸ Order.LTSeries.length_le_krullDim L
 
-end ArithmeticCore.AbelianHeights2.coefficientRing
+end ArithmeticCore.AbelianHeights2.Growth4

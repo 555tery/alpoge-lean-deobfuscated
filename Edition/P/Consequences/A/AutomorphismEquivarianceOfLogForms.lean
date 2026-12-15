@@ -155,7 +155,8 @@ theorem assemble_automorphism_equivariance : ArithmeticPeriodReduction := by
     refine hXiSpec5 q e hq ((hz id hq).2 ?_)
     filter_upwards [Filter.inter_mem hFamilySpec13 hB] with t ht
     exact h0 t ht
-  have hClosed4 : ∀ (u : S.G.RationalPoint2 S.E → S.G.RationalPoint2 S.E) (X : Set (S.G.RationalPoint2 S.E)), (∀ᶠ t in (𝒰 : Filter _), u t ∈ X) →
+  have hClosed4 : ∀ (u : S.G.RationalPoint2 S.E → S.G.RationalPoint2 S.E) (X : Set (S.G.RationalPoint2 S.E)),
+      (∀ᶠ t in (𝒰 : Filter _), u t ∈ X) →
       S.zariskiDominated X (γ u) := by
     intro u X hu q e hq h0
     rw [hz u hq]
@@ -218,7 +219,8 @@ theorem assemble_automorphism_equivariance : ArithmeticPeriodReduction := by
   have hSmulComm2 : ∀ b a (x : L), s (lam b a • x) = lam b a • s x := by
     intro b a x
     rw [Algebra.smul_def, map_mul, hStepEq2, hLamFixed, ← Algebra.smul_def]
-  have hvs : ∀ D i a, s (S.logDerivative D (orbitPoint3 i) a) = S.logDerivative (conj S projectiveStarNorm σR hSigmaMap2 D) (orbitPoint3 (i + 1)) a := by
+  have hvs : ∀ D i a, s (S.logDerivative D (orbitPoint3 i) a) = S.logDerivative (conj S projectiveStarNorm σR
+      hSigmaMap2 D) (orbitPoint3 (i + 1)) a := by
     intro D i a
     rw [← hEtaLe4, log_derivative_conj_map S s σR hStepEq2]
   have hStep17 : ∀ D, (fun ib => s (W D ib)) =
@@ -232,7 +234,8 @@ theorem assemble_automorphism_equivariance : ArithmeticPeriodReduction := by
     · have hi : (ib.1 : ℕ) + 1 = Ψ.natDegree := by omega
       have hr := hrel (conj S projectiveStarNorm σR hSigmaMap2 D) ib.2
       rw [Finset.sum_range_succ, ← Fin.sum_univ_eq_sum_range (fun i => (Ψ.coeff i : L) *
-        ∑ a, lam ib.2 a • S.logDerivative (conj S projectiveStarNorm σR hSigmaMap2 D) (orbitPoint3 i) a), Polynomial.coeff_natDegree] at hr
+        ∑ a, lam ib.2 a • S.logDerivative (conj S projectiveStarNorm σR hSigmaMap2 D) (orbitPoint3 i) a),
+            Polynomial.coeff_natDegree] at hr
       have hlead : (Ψ.leadingCoeff : L) ≠ 0 := by
         have : Ψ ≠ 0 := by
           rintro rfl
@@ -311,7 +314,8 @@ theorem assemble_automorphism_equivariance : ArithmeticPeriodReduction := by
   have hr : ∀ b D, ∑ a, lam b a • S.logDerivative D ξ a = ∑ k, tb b k * D (yb b k) :=
     fun b D => (hw0 b D).symm.trans (hrep b D)
   let Z : Finset L := Finset.univ.biUnion fun b => Finset.univ.image (tb b) ∪ Finset.univ.image (yb b)
-  obtain ⟨J, hIndexJ, hJAuxStep⟩ := exists_common_period_of_algebraic σR hSigmaPeriodic projectiveStarNorm hSigmaMap2 Y hj hIterFixesY Z (by
+  obtain ⟨J, hIndexJ, hJAuxStep⟩ := exists_common_period_of_algebraic σR hSigmaPeriodic projectiveStarNorm
+      hSigmaMap2 Y hj hIterFixesY Z (by
     intro z hz
     simp only [Z, Finset.mem_biUnion, Finset.mem_union, Finset.mem_image, Finset.mem_univ, true_and] at hz
     obtain ⟨b, ⟨k, rfl⟩ | ⟨k, rfl⟩⟩ := hz
@@ -322,7 +326,8 @@ theorem assemble_automorphism_equivariance : ArithmeticPeriodReduction := by
   have hy : ∀ b k, projectiveStarNorm^[J] (yb b k) = yb b k := fun b k => hJAuxStep _ (Finset.mem_biUnion.2
     ⟨b, Finset.mem_univ _, Finset.mem_union_right _ (Finset.mem_image_of_mem _ (Finset.mem_univ _))⟩)
   have hIterate : ∀ (J : ℕ) (D : Derivation S.E L L) a,
-      S.logDerivative ((conj S projectiveStarNorm σR hSigmaMap2)^[J] D) (orbitPoint3 J) a = projectiveStarNorm^[J] (S.logDerivative D ξ a) := by
+      S.logDerivative ((conj S projectiveStarNorm σR hSigmaMap2)^[J] D) (orbitPoint3 J) a =
+          projectiveStarNorm^[J] (S.logDerivative D ξ a) := by
     intro J
     induction J with
     | zero => intro D a; simp [hEta]

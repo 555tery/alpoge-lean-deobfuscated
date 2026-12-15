@@ -103,7 +103,8 @@ theorem aeval_rat_mem_valuation_subring2 (hq : ∀ q : ℚ, (q : K) ∈ O) {x : 
   rw [h]
   exact (aeval (⟨x, hx⟩ : valuationRatSubalgebra O hq) p).2
 
-theorem eval_polynomial_mem_valuation_subring (P : TwoVariableDifferentialCoordinates K) (hq : ∀ q : ℚ, (q : K) ∈ O) (hx : P.x ∈ O) (hy : P.y ∈ O) (G : BivariateRatPolynomial) :
+theorem eval_polynomial_mem_valuation_subring (P : TwoVariableDifferentialCoordinates K) (hq : ∀ q : ℚ,
+    (q : K) ∈ O) (hx : P.x ∈ O) (hy : P.y ∈ O) (G : BivariateRatPolynomial) :
     P.evalPolynomial G ∈ O := by
   have h : P.evalPolynomial G =
       (valuationRatSubalgebra O hq).val (aevalAeval (⟨P.x, hx⟩ : valuationRatSubalgebra O hq) ⟨P.y, hy⟩ G) :=
@@ -111,7 +112,8 @@ theorem eval_polynomial_mem_valuation_subring (P : TwoVariableDifferentialCoordi
   rw [h]
   exact (aevalAeval (⟨P.x, hx⟩ : valuationRatSubalgebra O hq) ⟨P.y, hy⟩ G).2
 
-theorem eval_eq_map_of_coordinates {P : TwoVariableDifferentialCoordinates K} {P' : TwoVariableDifferentialCoordinates L} (g : K →+* L) (hx : P'.x = g P.x) (hy : P'.y = g P.y)
+theorem eval_eq_map_of_coordinates {P : TwoVariableDifferentialCoordinates K} {P' : TwoVariableDifferentialCoordinates L}
+    (g : K →+* L) (hx : P'.x = g P.x) (hy : P'.y = g P.y)
     (G : BivariateRatPolynomial) : P'.evalPolynomial G = g (P.evalPolynomial G) := by
   rw [TwoVariableDifferentialCoordinates.evalPolynomial, TwoVariableDifferentialCoordinates.evalPolynomial, hx, hy]
   exact aevalAeval_algHom_apply g.toRatAlgHom P.x P.y G
@@ -120,10 +122,13 @@ theorem aevalAeval_monomial (x y : K) (n : ℕ) (p : ℚ[X]) :
     aevalAeval x y (monomial n p : BivariateRatPolynomial) = aeval x p * y ^ n := by
   rw [← C_mul_X_pow_eq_monomial, map_mul, map_pow, aevalAeval_C, aevalAeval_Y]
 
-theorem eval_sub_rat_constant (P : TwoVariableDifferentialCoordinates K) (f : BivariateRatPolynomial) (q : ℚ) : P.evalPolynomial (f - C (C q)) = P.evalPolynomial f - q := by
-  rw [TwoVariableDifferentialCoordinates.evalPolynomial, TwoVariableDifferentialCoordinates.evalPolynomial, map_sub, aevalAeval_C, aeval_C, eq_ratCast]
+theorem eval_sub_rat_constant (P : TwoVariableDifferentialCoordinates K) (f : BivariateRatPolynomial) (q :
+    ℚ) : P.evalPolynomial (f - C (C q)) = P.evalPolynomial f - q := by
+  rw [TwoVariableDifferentialCoordinates.evalPolynomial, TwoVariableDifferentialCoordinates.evalPolynomial,
+      map_sub, aevalAeval_C, aeval_C, eq_ratCast]
 
-theorem eval_eq_eval_map_aeval (P : TwoVariableDifferentialCoordinates K) (f : BivariateRatPolynomial) : P.evalPolynomial f = (f.map (aeval P.x).toRingHom).eval P.y := by
+theorem eval_eq_eval_map_aeval (P : TwoVariableDifferentialCoordinates K) (f : BivariateRatPolynomial) :
+    P.evalPolynomial f = (f.map (aeval P.x).toRingHom).eval P.y := by
   induction f using Polynomial.induction_on' with
   | add p q hp hq => rw [TwoVariableDifferentialCoordinates.evalPolynomial] at *; rw [map_add, hp, hq, Polynomial.map_add, eval_add]
   | monomial n p =>
@@ -134,13 +139,15 @@ theorem derivation_ratCast_eq_zero (D : Derivation ℚ K K) (q : ℚ) : D (q : K
   rw [← eq_ratCast (algebraMap ℚ K) q]
   exact D.map_algebraMap q
 
-theorem second_derivation_eval (P : TwoVariableDifferentialCoordinates K) (G : BivariateRatPolynomial) : P.D₂ (P.evalPolynomial G) = P.evalPolynomial (derivative G) := by
+theorem second_derivation_eval (P : TwoVariableDifferentialCoordinates K) (G : BivariateRatPolynomial) :
+    P.D₂ (P.evalPolynomial G) = P.evalPolynomial (derivative G) := by
   induction G using Polynomial.induction_on' with
   | add p q hp hq =>
     simp only [TwoVariableDifferentialCoordinates.evalPolynomial] at *
     rw [map_add, map_add, hp, hq, derivative_add, map_add]
   | monomial n p =>
-    rw [TwoVariableDifferentialCoordinates.evalPolynomial, TwoVariableDifferentialCoordinates.evalPolynomial, derivative_monomial, aevalAeval_monomial, aevalAeval_monomial,
+    rw [TwoVariableDifferentialCoordinates.evalPolynomial, TwoVariableDifferentialCoordinates.evalPolynomial,
+        derivative_monomial, aevalAeval_monomial, aevalAeval_monomial,
       Derivation.leibniz, Derivation.leibniz_pow, Derivation.map_aeval, P.dual.2.2.1, P.dual.2.2.2]
     simp only [map_mul, map_natCast, smul_eq_mul, nsmul_eq_mul, mul_one]
     ring
@@ -153,7 +160,8 @@ end FieldEmbeddings
 section SaturatedFiltration
 variable {K : Type} [Field K] [CharZero K]
 
-theorem cubic_cover_derivative_unit_and_jacobian (hS : MonicSmoothDerivativeBezout) (P : TwoVariableDifferentialCoordinates K) (O : ValuationSubring K) (f : BivariateRatPolynomial) (a b : ℚ) (s : K)
+theorem cubic_cover_derivative_unit_and_jacobian (hS : MonicSmoothDerivativeBezout) (P :
+    TwoVariableDifferentialCoordinates K) (O : ValuationSubring K) (f : BivariateRatPolynomial) (a b : ℚ) (s : K)
     (hf : f.Monic) (hd : 0 < f.natDegree) (hab : a ≠ b) (hOff2 : IsSmoothPlaneCurve (f - C (C a)))
     (hx : HasTranscendentalResidue2 O P.x) (hG : O.valuation (P.evalPolynomial f - a) < 1) (h0 : P.evalPolynomial f - a ≠ 0)
     (hs : s ^ 3 * (P.evalPolynomial f - b) = P.evalPolynomial f - a) :
@@ -207,7 +215,8 @@ theorem cubic_cover_derivative_unit_and_jacobian (hS : MonicSmoothDerivativeBezo
     eval_sub_rat_constant, show P.evalPolynomial (C w) = aeval P.x w from aevalAeval_C _ _ _] at e
   have hfy : P.evalPolynomial (derivative f) ≠ 0 ∧ (P.evalPolynomial (derivative f))⁻¹ ∈ O := by
     have : ¬ O.valuation (P.evalPolynomial (derivative f)) < 1 := fun h => by
-      have h2 := Valuation.map_add_lt _ (valuation_mul_lt_one_of_mem_left2 (eval_polynomial_mem_valuation_subring P hq hXIntegral hY5 p) hG)
+      have h2 := Valuation.map_add_lt _ (valuation_mul_lt_one_of_mem_left2 (eval_polynomial_mem_valuation_subring
+          P hq hXIntegral hY5 p) hG)
         (valuation_mul_lt_one_of_mem_left2 (eval_polynomial_mem_valuation_subring P hq hXIntegral hY5 q) h)
       rw [e, hx w hw] at h2
       exact lt_irrefl _ h2
@@ -224,7 +233,8 @@ theorem cubic_cover_derivative_unit_and_jacobian (hS : MonicSmoothDerivativeBezo
 
 end SaturatedFiltration
 
-theorem cubic_cover_regular_of_expansions (hS : MonicSmoothDerivativeBezout) (hF : Frame) (hV : VerticalLogJacobianExpansion) (hH : HorizontalLogJacobianExpansion) : CubicCoverRegularity := by
+theorem cubic_cover_regular_of_expansions (hS : MonicSmoothDerivativeBezout) (hF : Frame) (hV :
+    VerticalLogJacobianExpansion) (hH : HorizontalLogJacobianExpansion) : CubicCoverRegularity := by
   intro K _ _ P s f A₁ A₂ B a b hK hf hab hs hsa hsb h₁ h₂ hB O hO
   have hd : 0 < f.natDegree := by
     have := h₁.1
@@ -236,7 +246,8 @@ theorem cubic_cover_regular_of_expansions (hS : MonicSmoothDerivativeBezout) (hF
   rw [not_or] at h0
   obtain ⟨ha0, hNonneg6⟩ := h0
   have hq : ∀ q : ℚ, (q : K) ∈ O := ratCast_mem_of_grid_boundary hO.2.choose_spec
-  have hA : P.evalPolynomial (A₁ * A₂ * B) = P.evalPolynomial A₁ * P.evalPolynomial A₂ * P.evalPolynomial B := by simp only [TwoVariableDifferentialCoordinates.evalPolynomial, map_mul]
+  have hA : P.evalPolynomial (A₁ * A₂ * B) = P.evalPolynomial A₁ * P.evalPolynomial A₂ *
+      P.evalPolynomial B := by simp only [TwoVariableDifferentialCoordinates.evalPolynomial, map_mul]
   have hab' : (a : K) - b ≠ 0 := by rwa [sub_ne_zero, Ne, Rat.cast_inj]
   by_cases c1 : HasTranscendentalResidue2 O P.x ∧ O.valuation (P.evalPolynomial f - a) < 1
   · obtain ⟨hy, hsMem, hfy, hFactor26, hs0, hj⟩ := cubic_cover_derivative_unit_and_jacobian hS P O f a b s hf hd hab hsa c1.1 c1.2 ha0 hs
@@ -244,7 +255,8 @@ theorem cubic_cover_regular_of_expansions (hS : MonicSmoothDerivativeBezout) (hF
     refine ⟨P.x, hXIntegral, s, hsMem, 27 * P.evalPolynomial (A₁ * A₂ * B) * (P.evalPolynomial f - b) ^ 3 *
       (P.evalPolynomial (derivative f))⁻¹ ^ 3 * (((a - b)⁻¹ : ℚ) : K) ^ 3, ?_, ?_⟩
     · refine mul_mem (mul_mem (mul_mem (mul_mem (by simp) (eval_polynomial_mem_valuation_subring P hq hXIntegral hy _))
-        (pow_mem (sub_mem (eval_polynomial_mem_valuation_subring P hq hXIntegral hy _) (hq b)) _)) (pow_mem hFactor26 _)) (pow_mem (hq _) _)
+        (pow_mem (sub_mem (eval_polynomial_mem_valuation_subring P hq hXIntegral hy _) (hq b)) _))
+            (pow_mem hFactor26 _)) (pow_mem (hq _) _)
     · rw [hj, ← hs]
       push_cast
       field_simp
@@ -273,7 +285,8 @@ theorem cubic_cover_regular_of_expansions (hS : MonicSmoothDerivativeBezout) (hF
       field_simp
       ring
   obtain ⟨u, hu, v, hWitness, P', O', hx', hy', hc, hFApplied⟩ := hF K P O hK hO
-  have hermitian_pairing_neg_left : ∀ g, P'.evalPolynomial g = algebraMap K _ (P.evalPolynomial g) := eval_eq_map_of_coordinates (algebraMap K _) hx' hy'
+  have hermitian_pairing_neg_left : ∀ g, P'.evalPolynomial g = algebraMap K _ (P.evalPolynomial g) :=
+      eval_eq_map_of_coordinates (algebraMap K _) hx' hy'
   have hq' : ∀ q : ℚ, (q : AlgebraicClosure K) ∈ O' := fun q => by
     rw [← map_ratCast (algebraMap K (AlgebraicClosure K)) q, ← ValuationSubring.mem_comap, hc]
     exact hq q
@@ -294,12 +307,15 @@ theorem cubic_cover_regular_of_expansions (hS : MonicSmoothDerivativeBezout) (hF
   obtain ⟨e₂, he₂, E₂⟩ := hpos a A₂ hsa h₂ n1
   obtain ⟨e₃, heThreeEq, E₃⟩ := hpos b B hsb hB fun hx h => c2 ⟨hx, h⟩
   refine ⟨u, hu, v, hWitness, e₁ * e₂ * e₃, mul_mem (mul_mem he₁ he₂) heThreeEq, ?_⟩
-  rw [hA, show P.evalPolynomial A₁ * P.evalPolynomial A₂ * P.evalPolynomial B / ((P.evalPolynomial f - a) ^ 2 * (P.evalPolynomial f - b)) =
-    P.evalPolynomial A₁ / (P.evalPolynomial f - a) * (P.evalPolynomial A₂ / (P.evalPolynomial f - a)) * (P.evalPolynomial B / (P.evalPolynomial f - b)) by
+  rw [hA, show P.evalPolynomial A₁ * P.evalPolynomial A₂ * P.evalPolynomial B / ((P.evalPolynomial f - a) ^ 2 *
+      (P.evalPolynomial f - b)) =
+    P.evalPolynomial A₁ / (P.evalPolynomial f - a) * (P.evalPolynomial A₂ / (P.evalPolynomial f - a)) *
+        (P.evalPolynomial B / (P.evalPolynomial f - b)) by
       rw [div_mul_div_comm, div_mul_div_comm, sq], E₁, E₂, E₃]
   ring
 
 end CubicCoverRegularityReduction
 
-theorem cubic_cover_regularity_reduction : CubicCoverRegularityReduction := CubicCoverRegularityReduction.cubic_cover_regular_of_expansions
+theorem cubic_cover_regularity_reduction : CubicCoverRegularityReduction :=
+    CubicCoverRegularityReduction.cubic_cover_regular_of_expansions
 end ArithmeticCore.Deduction2.RationalValues2

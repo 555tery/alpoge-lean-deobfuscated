@@ -92,7 +92,8 @@ def CyclotomicInertiaOrbitBound : Prop :=
       p - 1 ≤ finrank F K * finrank ℚ F * {y | ∃ σ, isInertiaFixing K v σ ∧ σ ζ = y}.ncard
 
 def InertiaDegreeBoundFromTheta : Prop :=
-  ThetaTorsionGaloisRealization → ThetaWeightExists → FiniteWeilRepresentation → BoundedFundamentalDomainModulus → CyclotomicInertiaOrbitBound →
+  ThetaTorsionGaloisRealization → ThetaWeightExists → FiniteWeilRepresentation → BoundedFundamentalDomainModulus →
+      CyclotomicInertiaOrbitBound →
     InertiaTwelfthRootDegreeBound
 
 def InertiaOrbitNormValuation : Prop :=

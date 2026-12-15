@@ -47,7 +47,7 @@ theorem specialization_bounds_of_minors : SpecializationBoundFromMinors := by
   obtain ⟨ξ, hξ⟩ : ∃ ξ : β → Fin c ⊕ Fin s → K, ∀ a, ξ a = ι ∘ u a ∘ e := ⟨_, fun _ => rfl⟩
   have hEvalEq : ∀ a, logJacobian2 (Sum.elim δ D) (ξ a) = ψ * ι (logJacobian2 basisFam (u a)) := fun a => by
     rw [hξ]; exact hcon (u a)
-  choose Sf Nf hSSub2 hSAux2 using fun p : β × (Fin s → Fin c ⊕ Fin s) =>
+  choose Sf Nf hSSub2 hNfSpec using fun p : β × (Fin s → Fin c ⊕ Fin s) =>
     conditional_integral_specialization root κ (fun B => logJacobian2 D (ξ p.1 ∘ B) / logJacobian2 D (ξ p.1 ∘ p.2))
       (logJacobian2 (Sum.elim δ D) (ξ p.1) / logJacobian2 D (ξ p.1 ∘ p.2)) (logJacobian2 D (ξ p.1 ∘ p.2) ≠ 0)
       (hBase K κ hK c s δ D hδ hSpanMem (ξ p.1) p.2)
@@ -99,7 +99,7 @@ theorem specialization_bounds_of_minors : SpecializationBoundFromMinors := by
       have h1 : w (φ ⟨_, hy B⟩) ≤ w (φ ⟨_, hy B₀⟩) := hmax B (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hB⟩)
       rw [← hmul, map_mul, map_mul] at h1
       exact (mul_le_iff_le_one_left hwy).mp h1
-  obtain ⟨hb, hb'⟩ := hSAux2 (a, B₀) A (hSA (a, B₀)) hr hρ F φ w m hm (hS' (a, B₀)) hw hB₀
+  obtain ⟨hb, hb'⟩ := hNfSpec (a, B₀) A (hSA (a, B₀)) hr hρ F φ w m hm (hS' (a, B₀)) hw hB₀
   have hxy : (⟨_, hx⟩ : A) = ⟨_, hρ⟩ * ⟨_, hy B₀⟩ := Subtype.ext (by
     show _ = logJacobian2 (Sum.elim δ D) (ξ a) / logJacobian2 D (ξ a ∘ B₀) * logJacobian2 D (ξ a ∘ B₀)
     rw [div_mul_cancel₀ _ hB₀, hEvalEq])

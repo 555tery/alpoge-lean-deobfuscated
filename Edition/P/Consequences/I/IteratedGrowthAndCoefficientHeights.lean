@@ -160,7 +160,8 @@ theorem height_estimate_of_step_bound : CoefficientHeightEstimate := by
       rw [pow_add]
       exact Ideal.mul_mem_right _ _ hmem
     obtain ⟨a, ha, hab⟩ := exists_homog_repr_coeffHeight_le f hf (by omega : m ≤ N + m) b hMem7
-    obtain ⟨hb1, hb2⟩ := size_bounds_le_four_iterates (g := g) (n := Fintype.card ι) (k := Fintype.card κ) (m := m) (N := N) hG (by omega) (by omega) (by omega) hN
+    obtain ⟨hb1, hb2⟩ := size_bounds_le_four_iterates (g := g) (n := Fintype.card ι) (k := Fintype.card κ) (m :=
+        m) (N := N) hG (by omega) (by omega) (by omega) hN
     refine ⟨N + m, a, ha, fun k => ⟨(hab k).1.totalDegree_le.trans (by omega), (hab k).2.trans ?_⟩⟩
     exact mul_le_mul_of_nonneg_right (by exact_mod_cast hb2.trans h4) hS
 

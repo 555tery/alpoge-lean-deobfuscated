@@ -14,7 +14,8 @@ noncomputable section
 namespace ArithmeticResults.LogCotangent2.UniformFrameExistenceStatement
 open importedLogForms
 
-theorem adjoin_eq_of_chart_representatives {S : ProductCompatibility} {L : Type} [Field L] [Algebra S.k L] [Algebra S.E L] {W : S.G.RationalPoint2 L}
+theorem adjoin_eq_of_chart_representatives {S : ProductCompatibility} {L : Type} [Field L] [Algebra S.k L]
+    [Algebra S.E L] {W : S.G.RationalPoint2 L}
     {b b' : Fin (S.r + 1)} {y y' : Fin (S.r + 1) → L} (hy : W.Has2 y) (hy' : W.Has2 y') (hb : S.ω.InChart2 b y)
     (hb' : S.ω.InChart2 b' y') :
     IntermediateField.adjoin S.E (Set.range y) = IntermediateField.adjoin S.E (Set.range y') := by

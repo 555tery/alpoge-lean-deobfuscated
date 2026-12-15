@@ -41,17 +41,23 @@ namespace ArithmeticCore.EffectiveTranscendence
 open ArithmeticCore.V
 
 theorem slope_one_ingredients : AuxiliaryParameterEstimates :=
-  ⟨bounded_algebraic_element_count, valuation_pivot_exists, change_of_transcendence_basis, bounded_generator_step, integrality_transfer, small_derivative_criterion,
-    valuation_jacobian_bound, criterion_to_closure_step2, transcendental_step_extension2, triangular_model_construction, pole_clearing_step,
+  ⟨bounded_algebraic_element_count, valuation_pivot_exists, change_of_transcendence_basis, bounded_generator_step,
+      integrality_transfer, small_derivative_criterion,
+    valuation_jacobian_bound, criterion_to_closure_step2, transcendental_step_extension2, triangular_model_construction,
+        pole_clearing_step,
     placewise_regularity_bound, unit_power_height_step, local_log_jacobian_bound, local_form_bound_step, basis_size_bound,
-    specialized_divisorial_step, independent_specialization_step, lifted_pair_height_bounds2, lifted_independent_form_height_bound, specialization_height_dichotomy2, nested_growth_assembly,
+    specialized_divisorial_step, independent_specialization_step, lifted_pair_height_bounds2,
+        lifted_independent_form_height_bound, specialization_height_dichotomy2, nested_growth_assembly,
     sized_element_closure, growth_satisfies_hypotheses, iterate_tower_bound, cutoff_reduction2, specialisation_point_exists,
     germ_assembly, explicit_period_bounds, tangent_minor_derived_bounds⟩
 
-theorem main_period_specialization_bound : MainPeriodSpecializationBound := (explicit_bounds arithmetic_proof_inputs slope_one_ingredients germ_logJacobian_place_sum_bound).1
+theorem main_period_specialization_bound : MainPeriodSpecializationBound :=
+    (explicit_bounds arithmetic_proof_inputs slope_one_ingredients germ_logJacobian_place_sum_bound).1
 
-theorem main_sharp_lang_vojta : MainSharpLangVojta := (explicit_bounds arithmetic_proof_inputs slope_one_ingredients germ_logJacobian_place_sum_bound).2.1
+theorem main_sharp_lang_vojta : MainSharpLangVojta :=
+    (explicit_bounds arithmetic_proof_inputs slope_one_ingredients germ_logJacobian_place_sum_bound).2.1
 
-theorem main_degree_adjusted_bound : MainDegreeAdjustedBound := (explicit_bounds arithmetic_proof_inputs slope_one_ingredients germ_logJacobian_place_sum_bound).2.2
+theorem main_degree_adjusted_bound : MainDegreeAdjustedBound :=
+    (explicit_bounds arithmetic_proof_inputs slope_one_ingredients germ_logJacobian_place_sum_bound).2.2
 
 end ArithmeticCore.EffectiveTranscendence

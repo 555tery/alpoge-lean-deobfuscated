@@ -97,7 +97,8 @@ private theorem bounded_mul39 {g h : ℕ} {p q : MvPolynomial ι ℤ} (hp : Boun
 def polynomialSize (q : MvPolynomial ι ℤ) : ℕ := sInf {g | Bounded2 g q}
 
 theorem polynomial_size_le_iff {g : ℕ} {q : MvPolynomial ι ℤ} : polynomialSize q ≤ g ↔ Bounded2 g q := by
-  refine ⟨fun h => bounded_mono166 (Nat.sInf_mem (s := {g | Bounded2 g q}) ⟨_, bounded_degree_add_coeff_norm q⟩) h, fun h => Nat.sInf_le h⟩
+  refine ⟨fun h => bounded_mono166 (Nat.sInf_mem (s := {g | Bounded2 g q}) ⟨_, bounded_degree_add_coeff_norm q⟩) h,
+      fun h => Nat.sInf_le h⟩
 
 theorem polynomial_size_zero : polynomialSize (0 : MvPolynomial ι ℤ) = 0 := by
   refine Nat.le_zero.mp (polynomial_size_le_iff.mpr ⟨by simp, by simp⟩)

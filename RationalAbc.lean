@@ -8,6 +8,9 @@ import RationalAbc.LocalEstimate.Division
 import RationalAbc.LocalEstimate.Transfer
 import RationalAbc.LocalEstimate.TranslatedSpan
 import RationalAbc.LocalEstimate.Pairing
+import RationalAbc.LocalEstimate.GridShifts
+import RationalAbc.LocalEstimate.LiftLength
+import RationalAbc.LocalEstimate.LowWeightProjection
 import RationalAbc.Certificates
 import RationalAbc.Elimination.Support
 import RationalAbc.Elimination.IdealPowerDerivative
@@ -20,6 +23,8 @@ import RationalAbc.Elimination.ProductWeights
 import RationalAbc.Elimination.EliminateVariable
 import RationalAbc.Elimination.IdealPowerReduction
 import RationalAbc.Elimination.IdealPowerDescent
+import RationalAbc.Elimination.IrreducibleFactor
+import RationalAbc.Elimination.OneSlotGrid
 import RationalAbc.Elimination.HomogeneousLiftLevelZero
 import RationalAbc.UniformTransfer
 

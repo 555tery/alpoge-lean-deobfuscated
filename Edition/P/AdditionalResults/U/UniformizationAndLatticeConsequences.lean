@@ -9,7 +9,8 @@ import P.AdditionalResults.C.ComplexUniformizationAndTorsionStatements
 
 namespace Hypotheses
 
-open AbelianVarietyArithmetic Filter Topology CategoryTheory AlgebraicGeometry Limits TorsionInertia ComplexPoints Matrix TensorProduct ComplexUniformization
+open AbelianVarietyArithmetic Filter Topology CategoryTheory AlgebraicGeometry Limits TorsionInertia ComplexPoints
+    Matrix TensorProduct ComplexUniformization
 open Algebra.TensorProduct (productMap includeLeft includeRight)
 
 theorem exists_uniformization_coordinates : HasUniformizationCoordinates := fun _ X => by

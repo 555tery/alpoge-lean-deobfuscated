@@ -169,7 +169,8 @@ section
 open Filter
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
-open ArithmeticCore.NumberFields AuxiliaryTheory AuxiliaryTheory.MetricCone AuxiliaryTheory.CoordinateModels AuxiliaryTheory.CoordinateModels.TorusOrbits
+open ArithmeticCore.NumberFields AuxiliaryTheory AuxiliaryTheory.MetricCone AuxiliaryTheory.CoordinateModels
+    AuxiliaryTheory.CoordinateModels.TorusOrbits
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector)
 
 variable {p : ℕ} [Fact p.Prime]
@@ -206,7 +207,8 @@ private theorem IsApproxShiftUnit.inv2 {u : (Compatibility M)ˣ} (h : IsApproxSh
   refine ⟨fun a => (φ a)⁻¹, hs.map _, fun a => by simp only [hper a],
       Units.inv_eq_of_mul_eq_one_right ?_⟩
   beta_reduce
-  rw [hu, GradingRep.subst_computed_inputs, GradingRep.subst_computed_inputs, ← funCalc_mul (hs.map Units.val) (hs.map fun x : Kˣ => ((x⁻¹ : Kˣ) : K)),
+  rw [hu, GradingRep.subst_computed_inputs, GradingRep.subst_computed_inputs, ← funCalc_mul (hs.map Units.val)
+      (hs.map fun x : Kˣ => ((x⁻¹ : Kˣ) : K)),
     ← funCalc_one (C := N.gradedFamily)]
   congr 1
   funext a
@@ -240,7 +242,8 @@ private theorem torus_ratio_is_approx_shift_unit (D e : ℕ) (s : (PrimeFieldClo
     rw [scaledFloor_add_inv_prime_pow, h0]
     congr 1
     ring
-  · rw [Units.val_mul, ← map_inv, GradingRep.tor_val, GradingRep.tor_val, GradingRep.subst_computed_inputs, GradingRep.subst_computed_inputs, ← funCalc_mul]
+  · rw [Units.val_mul, ← map_inv, GradingRep.tor_val, GradingRep.tor_val, GradingRep.subst_computed_inputs,
+      GradingRep.subst_computed_inputs, ← funCalc_mul]
     · congr 1
       funext a
       simp only [Pi.mul_apply]
@@ -274,8 +277,10 @@ private theorem exists_depth_change_conjugator (D e : ℕ) (w : LevelVector p m)
     group
     rfl
 
-private theorem tensorPow_frobenius_roots_cons (D : ℕ) (l : LevelVector p m × PrimeFieldClosure p) (u : List (LevelVector p m × PrimeFieldClosure p)) :
-    X.scale2 D (inverseFrobeniusWord D (l :: u)) = X.indicatorWeight 0 l.1 D (inverseIterateFrobenius D l.2) • X.scale2 D (inverseFrobeniusWord D u) := by
+private theorem tensorPow_frobenius_roots_cons (D : ℕ) (l : LevelVector p m × PrimeFieldClosure p) (u :
+    List (LevelVector p m × PrimeFieldClosure p)) :
+    X.scale2 D (inverseFrobeniusWord D (l :: u)) = X.indicatorWeight 0 l.1 D (inverseIterateFrobenius D l.2) •
+        X.scale2 D (inverseFrobeniusWord D u) := by
   simp only [scale2, levelProduct, inverseFrobeniusWord, List.map_cons, List.prod_cons, mul_smul]
 
 private theorem eventually_tensorPow_prime_filtration (u : List (LevelVector p m × PrimeFieldClosure p)) :
@@ -307,8 +312,10 @@ private theorem tensorPow_depth_approximation : WordCauchyEstimate X := by
     rw [tensorPow_frobenius_roots_cons, hg, mul_smul, mul_smul]
     have hxy := hC (D + e) hD'
     have n₁ := (hWitness.controlled_approx_unit_action (h₁.controlled_approx_unit_action hxy)).trans hxy.symm
-    have n₃ : ControlledApprox (X.indicatorWeight 0 l.1 D (inverseIterateFrobenius D l.2) • unitAction2 v • X.scale2 (D + e) (inverseFrobeniusWord (D + e) u))
-        (X.indicatorWeight 0 l.1 D (inverseIterateFrobenius D l.2) • X.scale2 D (inverseFrobeniusWord D u)) ((c₁ + 3 * C) / (p : ℝ) ^ D) :=
+    have n₃ : ControlledApprox (X.indicatorWeight 0 l.1 D (inverseIterateFrobenius D l.2) • unitAction2 v •
+        X.scale2 (D + e) (inverseFrobeniusWord (D + e) u))
+        (X.indicatorWeight 0 l.1 D (inverseIterateFrobenius D l.2) • X.scale2 D (inverseFrobeniusWord D u))
+            ((c₁ + 3 * C) / (p : ℝ) ^ D) :=
       (n₁.smul _).mono (le_of_eq (by ring))
     have n₄ := hWitness.inv2.controlled_approx_unit_action (h₂.controlled_approx_unit_action n₃.symm)
     exact (n₃.symm.trans n₄.symm).mono (le_of_eq (by ring))
@@ -327,7 +334,8 @@ namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure)
 
-def teichmullerExpansionModPow : Prop := ∀ (p : ℕ) [Fact p.Prime] (n : ℕ) (x : ResidueClosureWittVectors p), ∃ t : ℕ → PrimeFieldClosure p,
+def teichmullerExpansionModPow : Prop := ∀ (p : ℕ) [Fact p.Prime] (n : ℕ) (x : ResidueClosureWittVectors p),
+    ∃ t : ℕ → PrimeFieldClosure p,
   (p : ResidueClosureWittVectors p) ^ n ∣ x - ∑ c ∈ Finset.range n, (p : ResidueClosureWittVectors p) ^ c * WittVector.teichmuller p (t c)
 
 end ArithmeticCore.NumberFields.AuxiliaryEstimates

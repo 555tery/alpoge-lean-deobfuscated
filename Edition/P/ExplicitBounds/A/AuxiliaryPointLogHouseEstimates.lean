@@ -21,10 +21,12 @@ private theorem eval_assignment_relation_eq_zero {N q d t : ℕ} (B : Fin q → 
     (hy' : ∀ g i b, (M : 𝓞 F) ^ importedKappa5 N t * ∑ j, B g.1 i j * y b j = upperUnit g ^ (g.2 i : ℕ) * y' (g, i,
         b))
     (hA : ∑ g, A g * ∏ g' ∈ Finset.univ.erase g, upperUnit g' ^ multiIndexProductExponent N q t g' = (M : 𝓞 F) ^ importedKappa15 N q t)
-    (h₁ : (M₀ : 𝓞 F) * signedMaximalMinor y j₁ = gg * a) (h₂ : (M₀ : 𝓞 F) * (signedMaximalMinor y j₂ + (shiftCoeff2 : 𝓞 F) * signedMaximalMinor y j₁) =
+    (h₁ : (M₀ : 𝓞 F) * signedMaximalMinor y j₁ = gg * a) (h₂ : (M₀ : 𝓞 F) * (signedMaximalMinor y j₂ + (shiftCoeff2 :
+        𝓞 F) * signedMaximalMinor y j₁) =
         gg * cc)
     (hb : s₀ * a + t₀ * cc = (M₀ : 𝓞 F)) (x : MultiIndexRelationIndex N q d (importedKappa5 N t)) :
-    eval (auxiliaryAssignment B matrixIndex y ε θ upperUnit y' A a cc gg s₀ t₀) (specializedRelations N q d t (𝓞 F) B matrixIndex M M₀ shiftCoeff2 j₁ j₂
+    eval (auxiliaryAssignment B matrixIndex y ε θ upperUnit y' A a cc gg s₀ t₀) (specializedRelations N q d t
+        (𝓞 F) B matrixIndex M M₀ shiftCoeff2 j₁ j₂
         x) = 0 := by
   rcases x with ⟨ρ, i, b⟩ | ρ | k | ⟨g, i, b⟩ | k
   · simp [specializedRelations, multiIndexRelations, matrixRowLinearForm2, auxiliaryAssignment]
@@ -84,7 +86,8 @@ private theorem linear_le_kappa {N q d t : ℕ} (hN : 1 ≤ N) : 8 * d * N + 8 �
   nlinarith [Nat.zero_le (importedKappa11 N q d t * importedKappa13 N q d t),
     Nat.zero_le (importedKappa15 N q t * importedKappa20 N q t * (8 * d * N + 8))]
 
-private theorem index_bound_le_imported_kappa15 {N q t : ℕ} (g : MatrixMultiIndex N q (importedKappa5 N t)) : multiIndexProductExponent N q t g ≤ importedKappa15 N
+private theorem index_bound_le_imported_kappa15 {N q t : ℕ} (g : MatrixMultiIndex N q (importedKappa5 N t)) :
+    multiIndexProductExponent N q t g ≤ importedKappa15 N
     q t := by
   have hs : ∑ i, (g.2 i : ℕ) ≤ N * importedKappa5 N t :=
     calc ∑ i, (g.2 i : ℕ) ≤ ∑ _i : Fin N, importedKappa5 N t := Finset.sum_le_sum fun i _ =>
@@ -122,16 +125,19 @@ private theorem log_terms_le_combined_constant (parameterBound2 cN growthBound3 
     (hOneLeHeight2 : 1 ≤ hh) (hL : L ≤ hh - 1) (h₀ : x₀ ≤ cN N q d t u * hh) (h₁ : x₁ ≤ growthBound3 N q d t u * hh) :
     1 + (N : ℝ) * N + ((importedKappa13 N q d t + 1 : ℕ) : ℝ) * d + (((importedKappa6 N q : ℕ) : ℝ) * 1 + (N : ℝ) * importedKappa5
         N t) + L +
-      ((importedKappa5 N t + importedKappa15 N q t : ℕ) : ℝ) * x₀ + x₁ ≤ importedKappa23 parameterBound2 cN growthBound3 N q d t u * hh := by
+      ((importedKappa5 N t + importedKappa15 N q t : ℕ) : ℝ) * x₀ + x₁ ≤ importedKappa23 parameterBound2 cN
+          growthBound3 N q d t u * hh := by
   have hg := degree_sum_le_kappa (q := q) (t := t) hN
   have hKappaSumBound : N * N + (importedKappa13 N q d t + 1) * d + importedKappa6 N q + N * importedKappa5 N t + 1 +
-      (importedKappa5 N t + importedKappa15 N q t) * cN N q d t u + growthBound3 N q d t u ≤ importedKappa23 parameterBound2 cN growthBound3 N q d t u := by
+      (importedKappa5 N t + importedKappa15 N q t) * cN N q d t u + growthBound3 N q d t u ≤
+          importedKappa23 parameterBound2 cN growthBound3 N q d t u := by
     unfold importedKappa23
     nlinarith [Nat.zero_le (importedKappa13 N q d t * d * cN N q d t u), Nat.zero_le (d * cN N q d t u),
       Nat.zero_le ((importedKappa15 N q t + importedKappa5 N t + importedKappa13 N q d t * d + d) * growthBound3 N q d t u),
       Nat.zero_le ((importedKappa15 N q t + importedKappa5 N t + importedKappa13 N q d t * d + d + 4) * parameterBound2 N q d t u)]
   have hGroupedKappaBound : ((N * N + (importedKappa13 N q d t + 1) * d + importedKappa6 N q + N * importedKappa5 N t + 1 +
-      (importedKappa5 N t + importedKappa15 N q t) * cN N q d t u + growthBound3 N q d t u : ℕ) : ℝ) ≤ importedKappa23 parameterBound2 cN growthBound3 N q d t u
+      (importedKappa5 N t + importedKappa15 N q t) * cN N q d t u + growthBound3 N q d t u : ℕ) :
+          ℝ) ≤ importedKappa23 parameterBound2 cN growthBound3 N q d t u
           := by
     exact_mod_cast hKappaSumBound
   push_cast at hGroupedKappaBound ⊢
@@ -150,8 +156,10 @@ private theorem factorial_le_exp_sq (N : ℕ) : (N.factorial : ℝ) ≤ Real.exp
 
 private theorem slot_weight_le_five_sq {N q d t : ℕ} (hN : 2 ≤ N) (hOneLeD6 : 1 ≤ d) {c' : Fin d → Fin N → ℝ}
     (hc : ∀ ρ i, -(2 * d * N : ℝ) ≤ c' ρ i ∧ c' ρ i ≤ 1) {h' : ℝ} (h0 : 0 ≤ h') (hle : h' ≤ N)
-    {commonBound : ℝ} (hNLeBound : (N : ℝ) ≤ commonBound) (hKappaElevenLe : (importedKappa11 N q d t : ℝ) ≤ commonBound) (heR : (importedKappa13 N q d t : ℝ) ≤ commonBound)
-    (hKappaTwentyOneLe : (importedKappa21 N q d t : ℝ) ≤ commonBound) (hTenLeBound : 10 ≤ commonBound) (l : MultiIndexPresentationVariable N q d (importedKappa5 N t)) :
+    {commonBound : ℝ} (hNLeBound : (N : ℝ) ≤ commonBound) (hKappaElevenLe : (importedKappa11 N q d t :
+        ℝ) ≤ commonBound) (heR : (importedKappa13 N q d t : ℝ) ≤ commonBound)
+    (hKappaTwentyOneLe : (importedKappa21 N q d t : ℝ) ≤ commonBound) (hTenLeBound : 10 ≤ commonBound) (l :
+        MultiIndexPresentationVariable N q d (importedKappa5 N t)) :
     multiIndexVariableWeight N q d t c' h' l ≤ 5 * commonBound ^ 2 := by
   have hKappaElevenNonneg : (0 : ℝ) ≤ importedKappa11 N q d t := Nat.cast_nonneg _
   have he0 : (0 : ℝ) ≤ importedKappa13 N q d t := Nat.cast_nonneg _
@@ -170,7 +178,8 @@ private theorem slot_weight_le_five_sq {N q d t : ℕ} (hN : 2 ≤ N) (hOneLeD6 
     nlinarith
   · show 2 * (importedKappa11 N q d t : ℝ) + c' ρ i + 1 / (2 * importedKappa13 N q d t) ≤ _
     nlinarith [(hc ρ i).2]
-  · show 3 * (importedKappa11 N q d t : ℝ) - (importedKappa9 N q t * ∑ i, c' ρ i + N * importedKappa8 N q) + 1 / (2 * importedKappa13 N q d
+  · show 3 * (importedKappa11 N q d t : ℝ) - (importedKappa9 N q t * ∑ i, c' ρ i + N * importedKappa8 N q) +
+      1 / (2 * importedKappa13 N q d
       t) ≤ _
     have hs : -((N : ℝ) * (2 * d * N)) ≤ ∑ i, c' ρ i := by
       have := Finset.sum_le_sum (fun i (_ : i ∈ Finset.univ) => (hc ρ i).1)
@@ -192,7 +201,8 @@ private theorem slot_weight_le_five_sq {N q d t : ℕ} (hN : 2 ≤ N) (hOneLeD6 
   · fin_cases k
     · show 2 * (importedKappa11 N q d t : ℝ) ≤ _
       nlinarith
-    · show (2 * (importedKappa11 N q d t : ℝ) + 1 / (2 * importedKappa13 N q d t)) * importedKappa13 N q d t + 2 * importedKappa11 N q d t ≤ _
+    · show (2 * (importedKappa11 N q d t : ℝ) + 1 / (2 * importedKappa13 N q d t)) * importedKappa13 N q d t +
+        2 * importedKappa11 N q d t ≤ _
       nlinarith
     · show (importedKappa21 N q d t : ℝ) ≤ _
       nlinarith
@@ -209,7 +219,8 @@ private theorem slot_weight_le_five_sq {N q d t : ℕ} (hN : 2 ≤ N) (hOneLeD6 
 
 private theorem slot_weight_le_kappa {N q d t u : ℕ} (hN : 2 ≤ N) (hOneLeD6 : 1 ≤ d) {c' : Fin d → Fin N → ℝ}
     (hc : ∀ ρ i, -(2 * d * N : ℝ) ≤ c' ρ i ∧ c' ρ i ≤ 1) {h' : ℝ} (h0 : 0 ≤ h') (hle : h' ≤ N)
-    (l : MultiIndexPresentationVariable N q d (importedKappa5 N t)) : multiIndexVariableWeight N q d t c' h' l ≤ importedKappa22 N q d t u := by
+    (l : MultiIndexPresentationVariable N q d (importedKappa5 N t)) : multiIndexVariableWeight N q d t c' h' l ≤
+        importedKappa22 N q d t u := by
   obtain ⟨hNB, -, -, hAB, heB, hwB, hPowerLowerBound⟩ := imported_kappa22_base_lower_bounds N q d t u
   have hScaledSqLeFourth : 5 * importedKappa22Base N q d t u ^ 2 ≤ 20 * importedKappa22Base N q d t u ^ 4 := by
     have : importedKappa22Base N q d t u ^ 2 ≤ importedKappa22Base N q d t u ^ 4 := Nat.pow_le_pow_right (by omega) (by
@@ -245,7 +256,8 @@ variable {F : Type} [Field F] [NumberField F]
 
 private theorem logHouse_mul_prod_pow_le {N q d t : ℕ} (hN : 1 ≤ N) {J : ℝ} (hIndexJ : 0 ≤ J) {ψ : 𝓞 F} {upperUnit : MatrixMultiIndex N
     q (importedKappa5 N t) → 𝓞 F}
-    (hψ : HeightElimination.logHouse ψ ≤ ((2 * importedKappa11 N q d t + 1 / (2 * importedKappa13 N q d t)) * importedKappa13 N q d t + 2 * importedKappa11 N q d t) * J)
+    (hψ : HeightElimination.logHouse ψ ≤ ((2 * importedKappa11 N q d t + 1 / (2 * importedKappa13 N q d t)) *
+        importedKappa13 N q d t + 2 * importedKappa11 N q d t) * J)
     (hu : ∀ g, HeightElimination.logHouse (upperUnit g) ≤ (8 * d * N + 8) * J) :
     HeightElimination.logHouse (ψ * ∏ g, upperUnit g ^ multiIndexProductExponent N q t g) ≤ (importedKappa21 N q d t : ℝ) * J := by
   have hsum : ∑ g, HeightElimination.logHouse (upperUnit g ^ multiIndexProductExponent N q t g) ≤
@@ -262,7 +274,8 @@ private theorem logHouse_mul_prod_pow_le {N q d t : ℕ} (hN : 1 ≤ N) {J : ℝ
           ring
   have hle := (log_house_mul_le ψ _).trans (add_le_add hψ ((log_house_prod_le_sum _ _).trans hsum))
   obtain ⟨-, -, t2⟩ := inv_two_kappa_bounds N q d t
-  have hw : ((2 * importedKappa11 N q d t + 1 / (2 * importedKappa13 N q d t)) * importedKappa13 N q d t + 2 * importedKappa11 N q d t : ℝ) +
+  have hw : ((2 * importedKappa11 N q d t + 1 / (2 * importedKappa13 N q d t)) * importedKappa13 N q d t + 2 *
+      importedKappa11 N q d t : ℝ) +
       (importedKappa20 N q t : ℝ) * importedKappa15 N q t * (8 * d * N + 8) ≤ importedKappa21 N q d t := by
     unfold importedKappa21
     push_cast
@@ -290,7 +303,8 @@ private theorem logHouse_assignment_le_weight {N q d t u : ℕ} (hN : 2 ≤ N) (
         : ℤ}
     (hF : FinitePlaceAuxiliaryData N q d t B T a y o J upperUnit y' A M)
     {o' : ℝ} {j₁ j₂ : Fin N} {shiftCoeff2 : ℕ} {M₀ : ℤ} {a' cc gg s₀ t₀ : 𝓞 F} {h' : ℝ}
-    (hP : SignedMinorAuxiliaryData N q d t u y o' J j₁ j₂ shiftCoeff2 M₀ a' cc gg s₀ t₀ h') (l : MultiIndexPresentationVariable N q d (importedKappa5 N t)) :
+    (hP : SignedMinorAuxiliaryData N q d t u y o' J j₁ j₂ shiftCoeff2 M₀ a' cc gg s₀ t₀ h') (l :
+        MultiIndexPresentationVariable N q d (importedKappa5 N t)) :
     HeightElimination.logHouse (auxiliaryAssignment B (liftedSlotIndex num matrixIndex2) y ε θ upperUnit y' A a' cc gg s₀ t₀ l) ≤
       multiIndexVariableWeight N q d t (liftedExponents num c) h' l * J := by
   have hN' : (2 : ℝ) ≤ N := by exact_mod_cast hN
@@ -311,7 +325,8 @@ private theorem logHouse_assignment_le_weight {N q d t u : ℕ} (hN : 2 ≤ N) (
     · rw [hI.zero ρ hρ, zero_mul, log_house_zero, lifted_exponents_of_not_mem_range c hρ, add_zero]
       exact mul_nonneg (by positivity) hIndexJ
   · show HeightElimination.logHouse (ε ρ * θ) ≤
-      (3 * importedKappa11 N q d t - (importedKappa9 N q t * ∑ i, liftedExponents num c ρ i + N * importedKappa8 N q) + 1 / (2 * importedKappa13 N q d
+      (3 * importedKappa11 N q d t - (importedKappa9 N q t * ∑ i, liftedExponents num c ρ i + N * importedKappa8 N q) +
+          1 / (2 * importedKappa13 N q d
           t)) * J
     by_cases hρ : ρ ∈ Set.range num
     · obtain ⟨w, rfl⟩ := hρ
@@ -353,7 +368,8 @@ private theorem logHouse_det_le {q N : ℕ} (B : Fin q → Matrix (Fin N) (Fin N
 end Field
 
 theorem auxiliary_point_construction : ArithmeticSolutionAssembly := by
-  intro parameterBound2 cN growthBound3 hInfLemma hFinLemma hPairing hPairingBound hPairingAux hIndexBound N q d t u hN F _ _ hd B hB T matrixIndex2 fF y hli c a
+  intro parameterBound2 cN growthBound3 hInfLemma hFinLemma hPairing hPairingBound hPairingAux hIndexBound N
+      q d t u hN F _ _ hd B hB T matrixIndex2 fF y hli c a
       J hc1 hcLower5
     hAction4 hUpperBound hLogTBound hValEq hinf hfin hvol hIndexJ ξ hξ hXiYRel hXiYProp
   have hOneLeD6 : 1 ≤ d := hd ▸ Module.finrank_pos
@@ -362,15 +378,18 @@ theorem auxiliary_point_construction : ArithmeticSolutionAssembly := by
   have hlH : 0 ≤ Real.log (matrixFamilyHouse B) := Real.log_nonneg (one_le_matrix_house_bound B)
   have hOneLeHeight2 : 1 ≤ matrixDiscriminantHeight B := by unfold matrixDiscriminantHeight; linarith
   have hLogBLeSubOne : Real.log (matrixFamilyHouse B) ≤ matrixDiscriminantHeight B - 1 := by unfold matrixDiscriminantHeight; linarith
-  have hY : parameterBound2 N q d t u + cN N q d t u + growthBound3 N q d t u + 1 ≤ importedKappa23 parameterBound2 cN growthBound3 N q d t u := by
+  have hY : parameterBound2 N q d t u + cN N q d t u + growthBound3 N q d t u + 1 ≤
+      importedKappa23 parameterBound2 cN growthBound3 N q d t u := by
     unfold importedKappa23; exact Nat.le_mul_of_pos_left _ (by positivity)
   have hFourLeKappaTwentyThree : 4 ≤ importedKappa23 parameterBound2 cN growthBound3 N q d t u := by
     unfold importedKappa23
     exact le_trans (by omega : 4 ≤ 4 * 1) (Nat.mul_le_mul (by omega) (by omega))
-  have hcF : ∀ k : ℕ, k ≤ importedKappa23 parameterBound2 cN growthBound3 N q d t u → (k : ℝ) * matrixDiscriminantHeight B ≤ J := fun k hk =>
+  have hcF : ∀ k : ℕ, k ≤ importedKappa23 parameterBound2 cN growthBound3 N q d t u →
+      (k : ℝ) * matrixDiscriminantHeight B ≤ J := fun k hk =>
     le_trans (mul_le_mul_of_nonneg_right (by exact_mod_cast hk) (by linarith)) hIndexJ
   have hFourLeJ : 4 ≤ J := by
-    have hFourLeKappaCast : (4 : ℝ) ≤ importedKappa23 parameterBound2 cN growthBound3 N q d t u := by exact_mod_cast hFourLeKappaTwentyThree
+    have hFourLeKappaCast : (4 : ℝ) ≤ importedKappa23 parameterBound2 cN growthBound3 N q d t u := by exact_mod_cast
+        hFourLeKappaTwentyThree
     nlinarith
   have hJNonneg : 0 ≤ J := by linarith
   obtain ⟨num, ε, θ, hI⟩ := hInfLemma N q d t u hN F hd B hB matrixIndex2 y hli c J hc1 hcLower5 hinf (hcF _ (by
@@ -410,17 +429,20 @@ theorem auxiliary_point_construction : ArithmeticSolutionAssembly := by
       hP.hFirstEq3 hP.hCombEq hP.bezoutIdentity
   · intro x m
     refine log_house_le_of_house_le_exp _ (mul_nonneg (Nat.cast_nonneg _) (by linarith)) ?_
-    exact (house_coeff_le_coeffHouseSum _ m).trans ((polynomial_norm_le_twice_coeff_bound hN B (liftedSlotIndex num matrixIndex2) M M₀ shiftCoeff2
+    exact (house_coeff_le_coeffHouseSum _ m).trans ((polynomial_norm_le_twice_coeff_bound hN B
+        (liftedSlotIndex num matrixIndex2) M M₀ shiftCoeff2
         hP.hShiftLe3 j₁ j₂ x).trans
       ((twice_coeff_bound_le_exp (by omega) B M M₀).trans (Real.exp_le_exp.2
-        (log_terms_le_combined_constant parameterBound2 cN growthBound3 (by omega) hOneLeHeight2 hLogBLeSubOne hF.hMHeight2 hP.mZeroHeightLe))))
+        (log_terms_le_combined_constant parameterBound2 cN growthBound3 (by omega) hOneLeHeight2 hLogBLeSubOne
+            hF.hMHeight2 hP.mZeroHeightLe))))
   · exact slot_weight_le_kappa hN hOneLeD6 (lifted_exponents_bounds num hc1 hcLower5) hhNonneg hP.h_le
   · have hKappaUpperBound : ∀ n : ℕ, n ≤ importedKappa22 N q d t u → (n : ℝ) * J ≤ importedKappa22 N q d t u * J := fun n hn =>
       mul_le_mul_of_nonneg_right (by exact_mod_cast hn) hJNonneg
     obtain ⟨hNB, -, hParameterBound, -, -, hwB, hPowerLowerBound⟩ := imported_kappa22_base_lower_bounds N q d t u
     have hDKappaLeKappaTwentyTwo : d * importedKappa21 N q d t ≤ importedKappa22 N q d t u := by
       have := twenty_mul_pow_four_le_imported_kappa22 N q d t u
-      have h2 : d * importedKappa21 N q d t ≤ importedKappa22Base N q d t u * importedKappa22Base N q d t u := Nat.mul_le_mul hParameterBound hwB
+      have h2 : d * importedKappa21 N q d t ≤ importedKappa22Base N q d t u * importedKappa22Base N q d t u :=
+          Nat.mul_le_mul hParameterBound hwB
       have h3 : importedKappa22Base N q d t u * importedKappa22Base N q d t u ≤ importedKappa22Base N q d t u ^ 4 := by
         rw [← sq]; exact Nat.pow_le_pow_right (by omega) (by norm_num)
       omega
@@ -434,10 +456,12 @@ theorem auxiliary_point_construction : ArithmeticSolutionAssembly := by
     intro j hj
     cases j with
     | zero =>
-      have hz : auxiliaryAssignment B (liftedSlotIndex num matrixIndex2) y ε θ upperUnit y' A a' cc gg s₀ t₀ (distinguishedPresentationVariable 0) =
+      have hz : auxiliaryAssignment B (liftedSlotIndex num matrixIndex2) y ε θ upperUnit y' A a' cc gg s₀ t₀
+          (distinguishedPresentationVariable 0) =
           (∑ ρ, ε ρ) ^ importedKappa13 N q d t * θ * ∏ g, upperUnit g ^ multiIndexProductExponent N q t g := rfl
       rw [hz]
-      have hφ : HeightElimination.logHouse ((∑ ρ, ε ρ) ^ importedKappa13 N q d t * θ * ∏ g, upperUnit g ^ multiIndexProductExponent N q t g) ≤ (importedKappa21 N q d t
+      have hφ : HeightElimination.logHouse ((∑ ρ, ε ρ) ^ importedKappa13 N q d t * θ * ∏ g,
+          upperUnit g ^ multiIndexProductExponent N q t g) ≤ (importedKappa21 N q d t
           : ℝ) * J :=
         hsize (MultiIndexPresentationVariable.squareInterp)
       have hNormProductNeZero : Algebra.norm ℤ ((∑ ρ, ε ρ) ^ importedKappa13 N q d t * θ) ≠ 0 := Algebra.norm_ne_zero_iff.2
@@ -452,7 +476,8 @@ theorem auxiliary_point_construction : ArithmeticSolutionAssembly := by
         ring
       have hsum : Real.log |(Algebra.norm ℤ ((∑ ρ, ε ρ) ^ importedKappa13 N q d t * θ) : ℝ)| +
           ∑ g, (multiIndexProductExponent N q t g : ℝ) * Real.log |(Algebra.norm ℤ (upperUnit g) : ℝ)| ≤
-          ArithmeticCore.integerLogHeight (Algebra.norm ℤ ((∑ ρ, ε ρ) ^ importedKappa13 N q d t * θ * ∏ g, upperUnit g ^ multiIndexProductExponent N q t
+          ArithmeticCore.integerLogHeight (Algebra.norm ℤ ((∑ ρ, ε ρ) ^ importedKappa13 N q d t * θ * ∏ g,
+              upperUnit g ^ multiIndexProductExponent N q t
               g)) := by
         refine le_trans (le_of_eq ?_) (log_abs_le_integer_log_height _)
         rw [hnorm]
@@ -461,15 +486,19 @@ theorem auxiliary_point_construction : ArithmeticSolutionAssembly := by
           (Finset.prod_ne_zero_iff.2 fun g _ => pow_ne_zero _ (by exact_mod_cast hu0 g)),
           Real.log_prod (fun g _ => pow_ne_zero _ (by exact_mod_cast hu0 g))]
         simp only [Real.log_pow]
-      refine ⟨?_, hPairingBound N q d t u _ _ _ _ _ J hN hOneLeD6 (by linarith) hvol hI.coefficientBound3 hF.auxiliary_structure_of_components hsum⟩
-      calc ArithmeticCore.integerLogHeight (Algebra.norm ℤ ((∑ ρ, ε ρ) ^ importedKappa13 N q d t * θ * ∏ g, upperUnit g ^ multiIndexProductExponent N q t g))
-          ≤ d * HeightElimination.logHouse ((∑ ρ, ε ρ) ^ importedKappa13 N q d t * θ * ∏ g, upperUnit g ^ multiIndexProductExponent N q t g) := (hIndexBound d F
+      refine ⟨?_, hPairingBound N q d t u _ _ _ _ _ J hN hOneLeD6 (by linarith) hvol hI.coefficientBound3
+          hF.auxiliary_structure_of_components hsum⟩
+      calc ArithmeticCore.integerLogHeight (Algebra.norm ℤ ((∑ ρ, ε ρ) ^ importedKappa13 N q d t * θ * ∏ g,
+          upperUnit g ^ multiIndexProductExponent N q t g))
+          ≤ d * HeightElimination.logHouse ((∑ ρ, ε ρ) ^ importedKappa13 N q d t * θ * ∏ g,
+              upperUnit g ^ multiIndexProductExponent N q t g) := (hIndexBound d F
               hd _).1
         _ ≤ d * ((importedKappa21 N q d t : ℝ) * J) := mul_le_mul_of_nonneg_left hφ (Nat.cast_nonneg _)
         _ = ((d * importedKappa21 N q d t : ℕ) : ℝ) * J := by push_cast; ring
         _ ≤ _ := hKappaUpperBound _ hDKappaLeKappaTwentyTwo
     | succ j =>
-      have hz : auxiliaryAssignment B (liftedSlotIndex num matrixIndex2) y ε θ upperUnit y' A a' cc gg s₀ t₀ (distinguishedPresentationVariable (j +
+      have hz : auxiliaryAssignment B (liftedSlotIndex num matrixIndex2) y ε θ upperUnit y' A a' cc gg s₀ t₀
+          (distinguishedPresentationVariable (j +
           1)) = cc := rfl
       rw [hz]
       have hNormCcNeZero : Algebra.norm ℤ cc ≠ 0 := Algebra.norm_ne_zero_iff.2 hP.ccNeZero
@@ -534,7 +563,8 @@ theorem auxiliary_point_construction : ArithmeticSolutionAssembly := by
                 have := mul_le_mul_of_nonneg_left hLogBLeJ (Nat.cast_nonneg (α := ℝ) N)
                 linarith only [this])) hdNonneg)
         _ = _ := by simp
-    have hTotalHeightBound : (d : ℝ) * (2 * importedKappa11 N q d t * importedKappa13 N q d t + 1 + 2 * importedKappa11 N q d t) + 3 * d * N + 2 +
+    have hTotalHeightBound : (d : ℝ) * (2 * importedKappa11 N q d t * importedKappa13 N q d t + 1 + 2 *
+        importedKappa11 N q d t) + 3 * d * N + 2 +
         q * d * (N * N + N) ≤ importedKappa22 N q d t u := by
       have h := (Nat.cast_le (α := ℝ)).2 (degree_count_le_kappa N q d t u)
       have e : ((d * (2 * importedKappa11 N q d t * importedKappa13 N q d t + 1 + 2 * importedKappa11 N q d t) + 3 * d * N + 2 +
@@ -551,6 +581,7 @@ theorem auxiliary_point_construction : ArithmeticSolutionAssembly := by
       have h' := mul_le_mul_of_nonneg_left h (by positivity : (0 : ℝ) ≤ q * d)
       linarith only [h']
     have e2 := mul_le_mul_of_nonneg_right hTotalHeightBound hJNonneg
-    linarith only [h1, h2, h3, h4, h5, hDetNormFamily, hNormProductHeightBound, hHeightNormGgLe, hHeightNormCcLe, hSumHeightDetLe, hLogHeightMLe, hLogHeightMZeroLe, e1, e2]
+    linarith only [h1, h2, h3, h4, h5, hDetNormFamily, hNormProductHeightBound, hHeightNormGgLe, hHeightNormCcLe,
+        hSumHeightDetLe, hLogHeightMLe, hLogHeightMZeroLe, e1, e2]
 
 end ArithBounds.SubspaceTheorem2

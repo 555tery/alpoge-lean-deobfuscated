@@ -9,7 +9,7 @@ import P.NumberFields.F.FiveExplicitHeightBounds
 import P.NumberFields.A.AuxiliaryRelationReductionInterfaces
 
 noncomputable section
-namespace ArithmeticCore.NumberFields.PeriodBounds.ExplicitInequalities2
+namespace ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2
 open NumberField Height MvPolynomial Module ArithmeticCore.V
 open StatementData (ht)
 open ArithmeticCore.V.Vojta (Good jump2 Lift IteratedLift HoldsAbove Bounded2 Exceptional2 AlgOfSize2 QuotOfSize2 Specialises2 IsTangentData tangentLogMinor
@@ -96,12 +96,12 @@ def SpecialisedPolynomialHeightBound : Prop :=
         (logHeight y / finrank ℚ F) + parameterBound4 (G g) F
 
 def NormalizedSystemHeightBound : Prop := ∀ (S : System) (lead : S.B → S.σ) (n : ℕ), S.IsCompatibleLead lead → card (S.σ ⊕ S.ν) ≤ n →
-  (∀ i, WeightedHeightBounds.Small2 S.β n (S.ρ i)) → ∀ (F : Type) [Field F] [NumberField F] (x : S.σ ⊕ S.ν → F)
+  (∀ i, HeightFunctions.Small2 S.β n (S.ρ i)) → ∀ (F : Type) [Field F] [NumberField F] (x : S.σ ⊕ S.ν → F)
     (v : S.σ → S.σ ⊕ S.ν → F), S.satisfiesStageHypotheses x v → S.isNormalized lead x → S.Exceptional2 (G n) x ∨
       logHeight (S.restrictedTuple v) ≤ S.rhs (1 / (n + 1)) 0 x + finrank ℚ F * parameterBound4 (G n) F
-end ArithmeticCore.NumberFields.PeriodBounds.ExplicitInequalities2
+end ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2
 
-namespace ArithmeticCore.NumberFields.PeriodBounds.ExplicitInequalities2
+namespace ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2
 open ArithmeticCore.V
 open ArithmeticCore.V.Vojta (Good jump2 Lift IteratedLift RegularStateReduction QuotientHeightBound TangentUniquenessAndQuotientBounds)
 
@@ -134,4 +134,4 @@ def PeriodHeightOfDualBasisBound : Prop := DualDerivationsExist → LogJacobianB
 def ImportedVojtaBoundComputability : Prop := Vojta.GrowthAmplificationComputable → ∀ B, Computable B → Computable (importedVojtaBound B)
 def PeriodEstimateOfPeriodValueHeight : Prop := ∀ G, PeriodHeightTruncatedCountBound G → polylogSpecializationBound
 
-end ArithmeticCore.NumberFields.PeriodBounds.ExplicitInequalities2
+end ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2

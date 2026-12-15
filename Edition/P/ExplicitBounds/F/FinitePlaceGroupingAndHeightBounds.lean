@@ -121,7 +121,8 @@ theorem cast_mul_pred_sub_eq_max (l n s : ℕ) :
     · have hsl' : (l : ℝ) * ((n : ℝ) - 1) < s := by rw [← h1]; exact_mod_cast hsLe
       rw [Nat.sub_eq_zero_of_le hsLe.le, Nat.cast_zero, max_eq_left (by linarith)]
 
-theorem group_exponent_le_kappa15 (N q t : ℕ) (g : MatrixMultiIndex N q (importedKappa5 N t)) : multiIndexProductExponent N q t g ≤ importedKappa15 N q t := by
+theorem group_exponent_le_kappa15 (N q t : ℕ) (g : MatrixMultiIndex N q (importedKappa5 N t)) :
+    multiIndexProductExponent N q t g ≤ importedKappa15 N q t := by
   have h1 : ∑ i, (g.2 i : ℕ) ≤ N * importedKappa5 N t := by
     calc ∑ i, (g.2 i : ℕ) ≤ ∑ _i : Fin N, importedKappa5 N t := Finset.sum_le_sum fun i _ => Fin.is_le (g.2 i)
       _ = N * importedKappa5 N t := by simp
@@ -160,7 +161,8 @@ def groupedPrimeIdealProduct (N q t : ℕ) (hN : 1 ≤ N) (T : Finset (FinitePla
 end Types
 
 theorem kappa21_dominates_height_terms (N q d t : ℕ) (hN : 2 ≤ N) (hq : 1 ≤ q) (hd : 1 ≤ d) :
-    6 * N * (d + 2) * importedKappa15 N q t + 1 ≤ importedKappa21 N q d t ∧ 3 + 6 * N * importedKappa5 N t * d ≤ importedKappa21 N q d t := by
+    6 * N * (d + 2) * importedKappa15 N q t + 1 ≤ importedKappa21 N q d t ∧ 3 + 6 * N * importedKappa5 N t *
+        d ≤ importedKappa21 N q d t := by
   have hr : 1 ≤ importedKappa5 N t := by
     unfold importedKappa5
     have := two_le_kappa4 (N := N) (t := t) (by omega)

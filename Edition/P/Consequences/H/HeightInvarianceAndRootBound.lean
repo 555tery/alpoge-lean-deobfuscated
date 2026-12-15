@@ -114,7 +114,7 @@ private lemma max_abs_root_le_two_mul_prod {K : Type} [Field K] (v : AbsoluteVal
     max (v ρ) 1 ≤ 2 * ∏ i ∈ Finset.range n, max (v (c i)) 1 := by
   set B := ∏ i ∈ Finset.range n, max (v (c i)) 1 with hB
   have hB1 : 1 ≤ B := Finset.one_le_prod₀ fun _ _ => le_max_right _ _
-  have hB3 : ∀ i ∈ Finset.range n, v (c i) ≤ B := fun i hi =>
+  have hTermLe11 : ∀ i ∈ Finset.range n, v (c i) ≤ B := fun i hi =>
     Finset.le_prod_max_one hi fun i => v (c i)
   refine max_le ?_ (by linarith)
   by_contra hlt
@@ -128,7 +128,7 @@ private lemma max_abs_root_le_two_mul_prod {K : Type} [Field K] (v : AbsoluteVal
       _ ≤ ∑ i ∈ Finset.range n, v (c i * ρ ^ i) := v.sum_le _ _
       _ ≤ ∑ i ∈ Finset.range n, B * r ^ i := Finset.sum_le_sum fun i hi => by
         rw [map_mul, map_pow]
-        exact mul_le_mul_of_nonneg_right (hB3 i hi) (by positivity)
+        exact mul_le_mul_of_nonneg_right (hTermLe11 i hi) (by positivity)
   have hGeomSum : (∑ i ∈ Finset.range n, r ^ i) * (r - 1) = r ^ n - 1 := geom_sum_mul r n
   have hrn : 0 < r ^ n := by positivity
   have h1 : r ^ n * (r - 1) ≤ B * (r ^ n - 1) := by
@@ -143,7 +143,7 @@ private lemma max_abs_root_le_prod_nonarch {K : Type} [Field K] {v : AbsoluteVal
     max (v ρ) 1 ≤ ∏ i ∈ Finset.range n, max (v (c i)) 1 := by
   set B := ∏ i ∈ Finset.range n, max (v (c i)) 1 with hB
   have hB1 : 1 ≤ B := Finset.one_le_prod₀ fun _ _ => le_max_right _ _
-  have hB3 : ∀ i ∈ Finset.range n, v (c i) ≤ B := fun i hi =>
+  have hTermLe11 : ∀ i ∈ Finset.range n, v (c i) ≤ B := fun i hi =>
     Finset.le_prod_max_one hi fun i => v (c i)
   refine max_le ?_ hB1
   by_contra hlt
@@ -157,7 +157,7 @@ private lemma max_abs_root_le_prod_nonarch {K : Type} [Field K] {v : AbsoluteVal
   have hsum : v (∑ i ∈ Finset.range n, c i * ρ ^ i) ≤ B * r ^ (n - 1) := by
     refine (hWitness.apply_sum_le_sup hs).trans (Finset.sup'_le hs _ fun i hi => ?_)
     rw [map_mul, map_pow]
-    exact mul_le_mul (hB3 i hi)
+    exact mul_le_mul (hTermLe11 i hi)
       (pow_le_pow_right₀ hr1 (by have := Finset.mem_range.mp hi; omega)) (by positivity)
       (by linarith)
   have hrn : r ^ n = r * r ^ (n - 1) := by

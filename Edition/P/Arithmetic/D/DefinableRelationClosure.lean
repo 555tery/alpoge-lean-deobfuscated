@@ -52,9 +52,9 @@ theorem bidefinable_mvpoly_zero {p : α → MvPolynomial ℕ ℤ} (hp : IsComput
     exact mixRows_even x y j
   have hr : Computable fun a => renameVars2 (fun j => 2 * j) (c a) :=
     computable_reindex (ρ := fun p : α × ℕ => 2 * p.2) (by fun_prop) hc
-  refine ⟨⟨fun a => [renameVars2 (fun j => 2 * j) (c a)], squareSlot.tailComplementSum.prepend (Computable.const []) hr, fun a x => ?_⟩,
+  refine ⟨⟨fun a => [renameVars2 (fun j => 2 * j) (c a)], Computable2.tailComplementSum.prepend (Computable.const []) hr, fun a x => ?_⟩,
     ⟨fun a => [pre 1 (renameVars2 (fun j => 2 * j) (c a)) ++ [(true, [])]],
-      squareSlot.tailComplementSum.prepend (Computable.const []) (squareSlot.tailComplementSum.list_append2 (computable_pre hr) (Computable.const _)), fun a x => ?_⟩⟩
+      Computable2.tailComplementSum.prepend (Computable.const []) (Computable2.tailComplementSum.list_append2 (computable_pre hr) (Computable.const _)), fun a x => ?_⟩⟩
   · show _ ↔ ∃ y, VanishesOn2 _ _
     simp only [is_saturated_singleton_iff, key, exists_const]
   · show _ ↔ ∃ y, VanishesOn2 _ _
@@ -98,7 +98,7 @@ theorem definable_ball_list {R : α × β → (ℕ → ℂ) → Prop} {l : α �
   classical
   obtain ⟨E, hE, hBounds⟩ := hR
   refine ⟨fun a => (l a).flatMap fun b => (E (a, b)).map (renameVars2 (pairOddIndex (encode b))),
-    squareSlot.tailComplementSum.list_flat_map hl (h := fun a b => (E (a, b)).map (renameVars2 (pairOddIndex (encode b))))
+    Computable2.tailComplementSum.list_flat_map hl (h := fun a b => (E (a, b)).map (renameVars2 (pairOddIndex (encode b))))
       (computable_map_reindex (ρ := fun p : (α × β) × ℕ => pairOddIndex (encode p.1.2) p.2)
         (computable_pairOddIndex (k := fun p : α × β => encode p.2) (Computable.encode.comp Computable.snd)) hE),
     fun a x => ?_⟩
@@ -119,9 +119,9 @@ theorem computable_branch_var : Computable guardIndex :=
 theorem computable_pre_code {γ : Type} [Primcodable γ] {t : γ → ℕ} {c : γ → SearchProcedure2} (ht : Computable t)
     (hc : Computable c) : Computable fun a => pre (t a) (c a) := by
   unfold pre
-  exact squareSlot.tailComplementSum.map hc (h := fun a m => (m.1, t a :: m.2))
+  exact Computable2.tailComplementSum.map hc (h := fun a m => (m.1, t a :: m.2))
     ((Computable.fst.comp Computable.snd).pair
-      (squareSlot.tailComplementSum.prepend (Computable.snd.comp Computable.snd) (ht.comp Computable.fst)))
+      (Computable2.tailComplementSum.prepend (Computable.snd.comp Computable.snd) (ht.comp Computable.fst)))
 
 theorem computable_tagged_system {E : α × β → List SearchProcedure2} (hE : Computable E) :
     Computable fun p : α × β => guardedSystem (E p) (encode p.2) := by
@@ -133,14 +133,14 @@ theorem computable_tagged_system {E : α × β → List SearchProcedure2} (hE : 
       pre (guardIndex (encode q.1.2)) (renameVars2 (shiftedPairOddIndex (encode q.1.2)) q.2) :=
     computable_pre_code (computable_branch_var.comp (Computable.encode.comp (Computable.snd.comp Computable.fst))) h1
   unfold guardedSystem
-  exact squareSlot.tailComplementSum.map hE (h := fun p c => pre (guardIndex (encode p.2)) (renameVars2 (shiftedPairOddIndex (encode p.2)) c)) h2
+  exact Computable2.tailComplementSum.map hE (h := fun p c => pre (guardIndex (encode p.2)) (renameVars2 (shiftedPairOddIndex (encode p.2)) c)) h2
 
 theorem computable_branch_selector {l : α → List β} (hl : Computable l) :
     Computable fun a => inverseSumPoly ((l a).map encode) := by
   unfold inverseSumPoly
-  exact squareSlot.tailComplementSum.list_append2 (squareSlot.tailComplementSum.map (squareSlot.tailComplementSum.map hl (h := fun _ b => encode b) (Computable.encode.comp Computable.snd))
+  exact Computable2.tailComplementSum.list_append2 (Computable2.tailComplementSum.map (Computable2.tailComplementSum.map hl (h := fun _ b => encode b) (Computable.encode.comp Computable.snd))
       (h := fun _ e => (false, [1, guardIndex e]))
-      ((Computable.const false).pair (squareSlot.tailComplementSum.prepend (squareSlot.tailComplementSum.prepend (Computable.const [])
+      ((Computable.const false).pair (Computable2.tailComplementSum.prepend (Computable2.tailComplementSum.prepend (Computable.const [])
         (computable_branch_var.comp Computable.snd)) (Computable.const 1)))) (Computable.const _)
 
 theorem definable_bex_list {R : α × β → (ℕ → ℂ) → Prop} {l : α → List β} (hR : IsDiophantineRel R) (hl : Computable l) :
@@ -148,7 +148,7 @@ theorem definable_bex_list {R : α × β → (ℕ → ℂ) → Prop} {l : α →
   classical
   obtain ⟨E, hE, hBounds⟩ := hR
   refine ⟨fun a => inverseSumPoly ((l a).map encode) :: (l a).flatMap fun b => guardedSystem (E (a, b)) (encode b),
-    squareSlot.tailComplementSum.prepend (squareSlot.tailComplementSum.list_flat_map hl (h := fun a b => guardedSystem (E (a, b)) (encode b)) (computable_tagged_system hE))
+    Computable2.tailComplementSum.prepend (Computable2.tailComplementSum.list_flat_map hl (h := fun a b => guardedSystem (E (a, b)) (encode b)) (computable_tagged_system hE))
       (computable_branch_selector hl), fun a x => ?_⟩
   simp only [hBounds]
   show (∃ b ∈ l a, ∃ y, VanishesOn2 (E (a, b)) (interleave6 x y)) ↔ ∃ y, VanishesOn2 _ (interleave6 x y)

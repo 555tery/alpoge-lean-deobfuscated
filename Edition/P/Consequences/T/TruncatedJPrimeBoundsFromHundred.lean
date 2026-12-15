@@ -25,7 +25,8 @@ def WeightedJOrderBound (p A N : ℕ) (ρ j₁ j₂ : L) (w : HeightOneSpectrum 
 
 noncomputable def truncatedJPrimeSum {F : Type} [Field F] [NumberField F] (M p : ℕ) (j : F) : ℝ :=
   (∑ᶠ (v : HeightOneSpectrum (𝓞 F)) (_ : projectiveVanishingOrder v (6 * p : F) = 0 ∧
-      ((0 < -projectiveVanishingOrder v j ∧ -projectiveVanishingOrder v j < M) ∨ (0 < projectiveVanishingOrder v j ∧ ¬ (3 : ℤ) ∣ projectiveVanishingOrder v j) ∨
+      ((0 < -projectiveVanishingOrder v j ∧ -projectiveVanishingOrder v j < M) ∨ (0 < projectiveVanishingOrder v j ∧
+          ¬ (3 : ℤ) ∣ projectiveVanishingOrder v j) ∨
         (0 < projectiveVanishingOrder v (j - 1728) ∧ ¬ (2 : ℤ) ∣ projectiveVanishingOrder v (j - 1728)))),
     log (Ideal.absNorm v.asIdeal)) / finrank ℚ F
 

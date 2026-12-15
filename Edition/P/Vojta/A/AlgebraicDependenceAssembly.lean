@@ -23,7 +23,8 @@ theorem algebraic_dependence_holds : AlgebraicDependenceStatement := by
   have hR3 : ∀ y' : V π → ℂ, R π y' ↔ R' (Sum.elim Empty.elim y') := fun y' =>
     hR' (PUnit.unit, y') (Sum.elim Empty.elim y') ⟨trivial, by rw [Sum.elim_comp_inr]⟩
   have hA : IsBoundedDiophantine (c π) fun z : Option (κ π) ⊕ V π → ℂ => R π (z ∘ Sum.inr) := by
-    refine IsBoundedDiophantine.congr' (IsBoundedDiophantine.reindex2 hd (Sum.elim Empty.elim Sum.inr : Empty ⊕ V π → Option (κ π) ⊕ V π)) fun z => ?_
+    refine IsBoundedDiophantine.congr' (IsBoundedDiophantine.reindex2 hd (Sum.elim Empty.elim Sum.inr : Empty ⊕ V π →
+        Option (κ π) ⊕ V π)) fun z => ?_
     rw [hR3]
     have : (Sum.elim Empty.elim (z ∘ Sum.inr) : Empty ⊕ V π → ℂ) = z ∘ Sum.elim Empty.elim Sum.inr :=
       funext fun o => by rcases o with e | u; exact e.elim; rfl
@@ -36,7 +37,8 @@ theorem algebraic_dependence_holds : AlgebraicDependenceStatement := by
     definable_eq_coords S DominatesAckIterates _ _
   let upperThreshold : Fin 3 → (Option (κ π) ⊕ V π → ℂ) → Prop := ![fun z => R π (z ∘ Sum.inr),
     fun z => ∀ k, z (Sum.inr (a π k)) = z (Sum.inl (some k)), fun z => z (Sum.inr v) = z (Sum.inl none)]
-  have h3 := DominatesAckIterates.all _ (Fin 3) upperThreshold (c π + G (Nat.card (κ π) + G (2 * encode diffCode)) + G (2 * encode diffCode) + 3)
+  have h3 := DominatesAckIterates.all _ (Fin 3) upperThreshold (c π + G (Nat.card (κ π) + G (2 * encode diffCode)) +
+      G (2 * encode diffCode) + 3)
     (by simp) fun j => by
       fin_cases j
       · exact IsBoundedDiophantine.mono' hA (by omega)
@@ -45,7 +47,8 @@ theorem algebraic_dependence_holds : AlgebraicDependenceStatement := by
   have hQ := DominatesAckIterates.ex (Option (κ π)) (V π) (fun z => ∀ j, upperThreshold j z) _ h3
   let enum : κ π ≃ Fin (Nat.card (κ π)) := Finite.equivFin (κ π)
   let e : Option (κ π) → ℕ := fun o => o.elim 0 fun k => (enum k : ℕ) + 1
-  obtain ⟨E', hEPrime, hO⟩ := DominatesAckIterates.order (Option (κ π)) _ e (G (G (c π + G (Nat.card (κ π) + G (2 * encode diffCode)) + G (2 * encode diffCode) + 3)) + Nat.card (κ π))
+  obtain ⟨E', hEPrime, hO⟩ := DominatesAckIterates.order (Option (κ π)) _ e (G (G (c π + G (Nat.card (κ π) +
+      G (2 * encode diffCode)) + G (2 * encode diffCode) + 3)) + Nat.card (κ π))
     (IsBoundedDiophantine.mono' hQ (Nat.le_add_right _ (Nat.card (κ π))))
     fun o => by rcases o with _ | k <;> simp [e]; have := (enum k).2; omega
   let x' : ℕ → ℂ := fun k => if h : k < Nat.card (κ π) then y (a π (enum.symm ⟨k, h⟩)) else 0

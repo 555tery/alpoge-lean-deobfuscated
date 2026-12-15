@@ -12,7 +12,7 @@ public import P.Vojta.U.UniformBoundsByFiniteSystemReindexing
 
 noncomputable section
 namespace ArithmeticCore.V.Vojta.ExplicitBoundsAndTwoVarietyInputs
-open WeightedHeightBounds ArithmeticCore.V.CenteredGaussianCombinations
+open HeightFunctions ArithmeticCore.V.CenteredGaussianCombinations
 
 private theorem growth_le_lift4 {G G' : ℕ → ℕ} (hG : Lift G G') (b : ℕ) : G b ≤ G' b := by
   have auxiliaryBlockCompatibility : id ≤ G := fun c =>

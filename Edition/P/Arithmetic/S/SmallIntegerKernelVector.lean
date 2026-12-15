@@ -28,8 +28,8 @@ theorem exists_small_int_kernel_vector {α β : Type*} [Fintype α] [Fintype β]
     rw [abs_one]
     nlinarith
   · have hmn : m < n := by omega
-    obtain ⟨t, hPos12, htA, htBound6⟩ := Int.Matrix.exists_ne_zero_int_vec_norm_le A hmn hm0
-    refine ⟨t, hPos12, htA, fun a => ?_⟩
+    obtain ⟨t, htNeZero, htA, htNormLe⟩ := Int.Matrix.exists_ne_zero_int_vec_norm_le A hmn hm0
+    refine ⟨t, htNeZero, htA, fun a => ?_⟩
     have hAn : ‖A‖ ≤ (H : ℝ) := by
       rw [Matrix.norm_le_iff (by positivity)]
       intro i j
@@ -44,15 +44,15 @@ theorem exists_small_int_kernel_vector {α β : Type*} [Fintype α] [Fintype β]
       have : (2 * m : ℝ) ≤ n := by exact_mod_cast hcard
       linarith
     have key : ‖t‖ ≤ (n : ℝ) * (H + 1) := by
-      calc ‖t‖ ≤ _ := htBound6
+      calc ‖t‖ ≤ _ := htNormLe
         _ ≤ ((n : ℝ) * max 1 ‖A‖) ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le hb1 he
         _ = n * max 1 ‖A‖ := Real.rpow_one _
         _ ≤ n * (H + 1) := by
           gcongr
           exact max_le (by linarith [(H.cast_nonneg : (0 : ℝ) ≤ H)]) (by linarith)
-    have hPowAux4 : ((|t a| : ℤ) : ℝ) ≤ (n : ℝ) * (H + 1) := by
+    have hAbsLe : ((|t a| : ℤ) : ℝ) ≤ (n : ℝ) * (H + 1) := by
       rw [Int.cast_abs, ← Int.norm_eq_abs]
       exact (norm_le_pi_norm t a).trans key
-    exact_mod_cast hPowAux4
+    exact_mod_cast hAbsLe
 
 end ArithmeticCore.HeightUnderFieldExtension

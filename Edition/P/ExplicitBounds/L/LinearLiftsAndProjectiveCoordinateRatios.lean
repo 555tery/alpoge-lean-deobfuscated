@@ -10,8 +10,8 @@ import P.ExplicitBounds.A.AnalyticLiftingOfProjectiveHomomorphisms
 import P.ExplicitBounds.H.HermiteReductionAndPeriodicMeromorphy
 
 section
-open ArithBounds.importedTwoVarietyStatement ArithBounds.CoordinateBoundParameters
-namespace ArithBounds.AbelianVariety2.LevelBounds
+open ArithBounds.Embedding6 ArithBounds.CoordinateBoundParameters
+namespace ArithBounds.AbelianVariety2.Abelian2
 
 open Filter Topology Matrix CategoryTheory AlgebraicGeometry
 
@@ -115,11 +115,11 @@ theorem exists_algebraic_matrix_lift {F : AlgebraicIntermediateField} {B : Abeli
     obtain ⟨k1_2, k2⟩ := section_value_differentiableAt_zero _ hTripleLeQuadruple (hAuxiliary.self_of_nhds ▸ hs) s
     exact ⟨(k1_2.and hAuxiliary).mono fun x hx => hx.2 ▸ hx.1,
       k2.congr_of_eventuallyEq (hAuxiliary.mono fun x hx => congrArg (evalSection2 · W s) hx)⟩⟩
-  have d := hasFDerivAt_pi.2 fun i => (hw.holomorphic _ (b.t i) (by
+  have d := hasFDerivAt_pi.2 fun i => (hw.hTranslate6 _ (b.t i) (by
     rw [map_zero, ← v.map_zero]; exact hWitness.mem)).2.hasFDerivAt
   refine ((normalized_uniformization_properties hWitness).2.2 _ _ _ hw d z).trans (congrArg v (funext fun i =>
     ?_))
-  have k : ∀ l, fderiv ℂ (fun x => Z x (C.uniformCoordIndex l)) 0 z = L z l := fun l => by
+  have k : ∀ l, fderiv ℂ (fun x => Z x (C.coordinate10 l)) 0 z = L z l := fun l => by
     rw [((hasFDerivAt_pi'.1 l1 l).congr_of_eventuallyEq
       (three_term_ratio_bound.mono fun x hx => by simp only [hx, C.coordinate_section_value])).fderiv]
     rfl
@@ -127,12 +127,12 @@ theorem exists_algebraic_matrix_lift {F : AlgebraicIntermediateField} {B : Abeli
     (hAuxiliary.mono fun x hx => congrArg (evalSection2 · b.U (b.t i)) hx), hc' i e _ Y hyPos y2 hTripleLeQuadruple,
       Matrix.map_mul,
     ← mulVec_mulVec, Matrix.map_map, ← RingHom.coe_comp, ← c2]
-  simp [mulVec, dotProduct, one_le_y, ← k, StandardEtaleChart.uniformCoordIndex]
+  simp [mulVec, dotProduct, one_le_y, ← k, StandardEtaleChart.coordinate10]
 
 theorem linear_map_eq_zero_of_kills_torsion {I I' H H' : Type} [Fintype I] [Fintype I'] [AddCommGroup H]
     [AddCommGroup H']
     {u : (I → ℂ) →+ H} {u' : (I' → ℂ) →+ H'} (s : Submodule.span ℝ (u.ker : Set (I → ℂ)) = ⊤)
-      (d : ImportedEmbedding.HasIsolatedKernel u')
+      (d : torsionInput.HasIsolatedKernel u')
     {L : (I → ℂ) →ₗ[ℂ] I' → ℂ} (h : ∀ x, IsOfFinAddOrder (u x) → u' (L x) = 0) : L = 0 := by
   have k : ∀ l ∈ u.ker, L l = 0 := fun l m => by
     by_contra c
@@ -150,13 +150,13 @@ theorem linear_map_eq_zero_of_kills_torsion {I I' H H' : Type} [Fintype I] [Fint
     Submodule.span_le.2 k
   exact LinearMap.ext fun x => this (s.ge Submodule.mem_top)
 
-end ArithBounds.AbelianVariety2.LevelBounds
+end ArithBounds.AbelianVariety2.Abelian2
 
 end
 
 section
-open ArithBounds.importedTwoVarietyStatement ArithBounds.HolomorphicDivision
-namespace ArithBounds.AbelianVariety2.LevelBounds
+open ArithBounds.Embedding6 ArithBounds.HolomorphicDivision
+namespace ArithBounds.AbelianVariety2.Abelian2
 
 open Filter Topology Matrix CategoryTheory AlgebraicGeometry
 variable {K : AlgebraicIntermediateField} {A : AbelianVariety4 K} {σ : K →+* ℂ} {V : A.X.left.Opens}
@@ -170,7 +170,7 @@ theorem exists_local_section_quotient {I : Type} [Fintype I] {t : I → Γ(A.X.l
   obtain ⟨R, θ, _, y, -⟩ := Scheme.exists_affine_mem_range_and_range_subset
     (U := ⊤) (x := (u a).toSchemeHom (IsLocalRing.closedPoint ℂ)) trivial
   obtain ⟨U, h₁, h₂, h₃⟩ := exists_open_of_affine_open_immersion2 (S := R) θ
-  obtain ⟨r, hrZeroCond, hr⟩ := Metric.isOpen_iff.1 (k.holomorphic U 0).1 a fun x _ => by
+  obtain ⟨r, hDivNe, hr⟩ := Metric.isOpen_iff.1 (k.hTranslate6 U 0).1 a fun x _ => by
     obtain ⟨y, e⟩ := y
     have := h₁ (Set.mem_univ y)
     rw [show x = IsLocalRing.closedPoint ℂ from Subsingleton.elim (α := PrimeSpectrum ℂ) _ _]
@@ -178,18 +178,18 @@ theorem exists_local_section_quotient {I : Type} [Fintype I] {t : I → Γ(A.X.l
   have : Nonempty (R →+* ℂ) :=
     ⟨(Affine.factor_through_affine_open (R := R) θ (u a).toSchemeHom (by
     rintro _ ⟨x, rfl⟩
-    exact h₃ _ (hr (Metric.mem_ball_self hrZeroCond) (Set.mem_univ x)))).choose⟩
+    exact h₃ _ (hr (Metric.mem_ball_self hDivNe) (Set.mem_univ x)))).choose⟩
   choose! Z hDataZ using fun z (m : z ∈ Metric.ball a r) =>
     Affine.factor_through_affine_open (R := R) θ (u z).toSchemeHom (by
     rintro _ ⟨x, rfl⟩
     exact h₃ _ (hr m (Set.mem_univ x)))
   have hAnalytic2 : ∀ x, AnalyticOnNhd ℂ (Z · x) (Metric.ball a r) := fun x => by
     obtain ⟨s', rfl⟩ := h₂ x
-    exact ((analytic_on_nhd_of_differentiable_on (k.holomorphic U s').1 (k.holomorphic U s').2).mono hr).congr
+    exact ((analytic_on_nhd_of_differentiable_on (k.hTranslate6 U s').1 (k.hTranslate6 U s').2).mono hr).congr
       Metric.isOpen_ball fun z m => by
         rw [hDataZ z m]
         exact (section_value_comp_specMap h₁ _).2 s'
-  refine ⟨r, hrZeroCond, fun b m v => ?_⟩
+  refine ⟨r, hDivNe, fun b m v => ?_⟩
   obtain ⟨f, g, hAtZero3, e⟩ := section_value_locally_fraction (S := R) θ (z₀ := Z b) (hDataZ b m ▸ v) s
   refine ⟨(Z · g), (Z · f), fun z n => ⟨hAnalytic2 g z n, hAnalytic2 f z n, fun q => hAtZero3
     ((hAnalytic2 f).eqOn_zero_of_preconnected_of_eventuallyEq_zero (convex_ball a r).isPreconnected n
@@ -201,23 +201,23 @@ theorem section_value_meromorphic {I : Type} [Fintype I] {t : I → Γ(A.X.left,
     ℂ) →+ Points2 A σ} (k : IsNormalizedComplexUniformization t u)
     (s : Γ(A.X.left, V)) :
       CoordinateBoundParameters.AnalyticLifting.isLocallyMeromorphic fun z => evalSection2 (u z).toSchemeHom V s := by
-  choose r hrZeroCond h using exists_local_section_quotient k s
+  choose r hDivNe h using exists_local_section_quotient k s
   have n : ∀ a ∈ closure {z | ⊤ ≤ (u z).toSchemeHom ⁻¹ᵁ V}, ∃ b ∈ Metric.ball a (r a),
     ⊤ ≤ (u b).toSchemeHom ⁻¹ᵁ V :=
-    fun a m => mem_closure_iff_nhds.1 m _ (Metric.ball_mem_nhds a (hrZeroCond a))
+    fun a m => mem_closure_iff_nhds.1 m _ (Metric.ball_mem_nhds a (hDivNe a))
   have c : closure {z | ⊤ ≤ (u z).toSchemeHom ⁻¹ᵁ V} = Set.univ :=
     IsClopen.eq_univ ⟨isClosed_closure,
-    Metric.isOpen_iff.2 fun a m => ⟨r a, hrZeroCond a, fun z q => by
-      obtain ⟨b, b1, b2⟩ := n a m
-      obtain ⟨f, g, e⟩ := h a b b1 b2
+    Metric.isOpen_iff.2 fun a m => ⟨r a, hDivNe a, fun z q => by
+      obtain ⟨b, hBase75, hNormSub3⟩ := n a m
+      obtain ⟨f, g, e⟩ := h a b hBase75 hNormSub3
       refine mem_closure_iff_frequently.2 (((e z q).2.2.1.and_eventually
         (Metric.isOpen_ball.mem_nhds q)).mono fun w v => ((e w v.2).2.2.2 v.1).1)⟩⟩
     ⟨0, subset_closure k.mem⟩
   intro a
-  obtain ⟨b, b1, b2⟩ := n a (c.ge trivial)
-  obtain ⟨f, g, e⟩ := h a b b1 b2
-  have := e a (Metric.mem_ball_self (hrZeroCond a))
-  exact ⟨f, g, this.1, this.2.1, this.2.2.1, mem_of_superset (Metric.ball_mem_nhds a (hrZeroCond a))
+  obtain ⟨b, hBase75, hNormSub3⟩ := n a (c.ge trivial)
+  obtain ⟨f, g, e⟩ := h a b hBase75 hNormSub3
+  have := e a (Metric.mem_ball_self (hDivNe a))
+  exact ⟨f, g, this.1, this.2.1, this.2.2.1, mem_of_superset (Metric.ball_mem_nhds a (hDivNe a))
     fun w v q => ((e w v).2.2.2 q).2⟩
 
 theorem exists_compact_coset_representatives {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -231,13 +231,13 @@ theorem exists_compact_coset_representatives {E : Type} [NormedAddCommGroup E] [
   exact ⟨l, (Submodule.span_le (p := Λ.toIntSubmodule)).2 (Module.Basis.ofSpan_subset s.ge) l.2,
     subset_closure (add_comm l.1 z ▸ e)⟩
 
-end ArithBounds.AbelianVariety2.LevelBounds
+end ArithBounds.AbelianVariety2.Abelian2
 
 end
 
 section
-open ArithBounds.importedTwoVarietyStatement ArithBounds.HolomorphicDivision ArithBounds.CoordinateBoundParameters
-namespace ArithBounds.AbelianVariety2.LevelBounds
+open ArithBounds.Embedding6 ArithBounds.HolomorphicDivision ArithBounds.CoordinateBoundParameters
+namespace ArithBounds.AbelianVariety2.Abelian2
 
 open Filter Topology Matrix CategoryTheory AlgebraicGeometry
 
@@ -248,19 +248,19 @@ variable {K : AlgebraicIntermediateField} {A : AbelianVariety4 K} {σ : K →+* 
   {κ : Points2 A σ →+ H} {M : Matrix ν I ℂ}
 
 omit [Fintype ι] in
-theorem ratio_eq_of_projectively_equal {x y : ι → ℂ} (h : ImportedEmbedding.IsProportional2 x y) (i j : ι) :
+theorem ratio_eq_of_projectively_equal {x y : ι → ℂ} (h : torsionInput.IsProportional2 x y) (i j : ι) :
     x i / x j = y i / y j := by
   obtain ⟨c, c0, rfl⟩ := h
   exact mul_div_mul_left _ _ c0
 
 omit [Fintype ι] in
-theorem ne_zero_iff_of_projectively_equal {x y : ι → ℂ} (h : ImportedEmbedding.IsProportional2 x y) (j : ι) :
+theorem ne_zero_iff_of_projectively_equal {x y : ι → ℂ} (h : torsionInput.IsProportional2 x y) (j : ι) :
     x j ≠ 0 ↔ y j ≠ 0 := by
   obtain ⟨c, c0, rfl⟩ := h
   simp [c0]
 
 theorem exists_polynomial_relation_for_ratios (k : IsNormalizedComplexUniformization t u) (s : Submodule.span ℝ
-    (u.ker : Set (I → ℂ)) = ⊤) (e : ImportedEmbedding.IsProjectiveUniformization π f)
+    (u.ker : Set (I → ℂ)) = ⊤) (e : torsionInput.IsProjectiveUniformization π f)
     (l : ∀ x, κ (u x) = π (M *ᵥ x)) : ∃ P : MvPolynomial (Option I) ℂ, P ≠ 0 ∧
       ∀ Q : Points2 A σ, ⊤ ≤ Q.toSchemeHom ⁻¹ᵁ V → ∀ w i j, π w = κ Q → f w j ≠ 0 →
         MvPolynomial.eval (fun o => o.elim (f w i / f w j) fun r =>
@@ -299,13 +299,13 @@ theorem exists_polynomial_relation_for_ratios (k : IsNormalizedComplexUniformiza
   | none =>
     exact (hAnalytic2 i z).continuousAt.div (hAnalytic2 j z).continuousAt ((ne_zero_iff_of_projectively_equal b j).1 n)
   | some r =>
-    exact ((k.holomorphic V (t r)).2.differentiableAt ((k.holomorphic V (t r)).1.mem_nhds hQ)).continuousAt
+    exact ((k.hTranslate6 V (t r)).2.differentiableAt ((k.hTranslate6 V (t r)).1.mem_nhds hQ)).continuousAt
 
 theorem exists_conjugate_matrix_lift (k : IsNormalizedComplexUniformization t u) (s : Submodule.span ℝ
-    (u.ker : Set (I → ℂ)) = ⊤) (e : ImportedEmbedding.IsProjectiveUniformization π f)
-    (e' : ImportedEmbedding.IsProjectiveUniformization π' f') (l : ∀ x, κ (u x) = π (M *ᵥ x)) {τ : RingAut ℂ}
+    (u.ker : Set (I → ℂ)) = ⊤) (e : torsionInput.IsProjectiveUniformization π f)
+    (e' : torsionInput.IsProjectiveUniformization π' f') (l : ∀ x, κ (u x) = π (M *ᵥ x)) {τ : RingAut ℂ}
       (c : (τ : ℂ →+* ℂ).comp σ = σ)
-    {m : H →+ H'} (h : ∀ z z', m (π z) = π' z' → ImportedEmbedding.IsProportional2 (τ ∘ f z) (f' z')) :
+    {m : H →+ H'} (h : ∀ z z', m (π z) = π' z' → torsionInput.IsProportional2 (τ ∘ f z) (f' z')) :
     ∃ M' : Matrix ν I ℂ, ∀ Q x, Points2.mapPoints A _ c Q = u x → m (κ Q) = π' (M' *ᵥ x) := by
   obtain ⟨P, P0, hP⟩ := exists_polynomial_relation_for_ratios k s e l
   have c' : (τ.symm : ℂ →+* ℂ).comp σ = σ := RingHom.ext fun y => by
@@ -316,12 +316,12 @@ theorem exists_conjugate_matrix_lift (k : IsNormalizedComplexUniformization t u)
     CoordinateBoundParameters.AnalyticLifting.exists_matrix_lift_of_ratio_relation2 e'
     (m.comp (κ.comp ((Points2.mapPoints A _ c').comp u)))
     (τ := fun z r => evalSection2 (u z).toSchemeHom V (t r)) (analyticAt_pi_iff.2 fun j =>
-      analytic_on_nhd_of_differentiable_on (k.holomorphic V (t j)).1 (k.holomorphic V (t j)).2 0 k.mem) k.deriv
+      analytic_on_nhd_of_differentiable_on (k.hTranslate6 V (t j)).1 (k.hTranslate6 V (t j)).2 0 k.mem) k.deriv
     (P := MvPolynomial.map (τ : ℂ →+* ℂ) P)
     (fun n => P0 (MvPolynomial.map_injective (τ : ℂ →+* ℂ) τ.injective (n.trans (map_zero _).symm)))
-    (mem_of_superset ((k.holomorphic V 0).1.mem_nhds k.mem) fun x hx w i j hw n => by
+    (mem_of_superset ((k.hTranslate6 V 0).1.mem_nhds k.mem) fun x hx w i j hw n => by
       obtain ⟨a, b⟩ := section_value_comp_specMap hx (τ.symm : ℂ →+* ℂ)
-      obtain ⟨z, hz⟩ := e.jet_block_map_eq_top (κ (Points2.mapPoints A _ c' (u x)))
+      obtain ⟨z, hz⟩ := e.hSurj28 (κ (Points2.mapPoints A _ c' (u x)))
       have p := h z w (by rw [hz, hw]; rfl)
       have n' : f z j ≠ 0 := fun q => (ne_zero_iff_of_projectively_equal p j).2 n (by simp [q])
       have := congrArg (τ : ℂ →+* ℂ) (hP (Points2.mapPoints A _ c' (u x)) a z i j hz n')
@@ -342,6 +342,6 @@ theorem exists_conjugate_matrix_lift (k : IsNormalizedComplexUniformization t u)
   rw [← this]
   rfl
 
-end ArithBounds.AbelianVariety2.LevelBounds
+end ArithBounds.AbelianVariety2.Abelian2
 
 end

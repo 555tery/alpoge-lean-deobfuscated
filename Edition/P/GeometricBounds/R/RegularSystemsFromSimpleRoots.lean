@@ -151,8 +151,10 @@ theorem regular_system_from_simple_roots : SectionCoordinateBoundFromSize := by
     · exact absurd ((hT _).2 rfl) hi
     · exact (polynomial_bound_properties2 (Fin n ⊕ (Fin Q.N ⊕ (Fin Q.N ⊕ Fin Q.A))) Unit s (2 * s) (rename _ (P p)) 0).1 (by omega)
         ((polynomial_bound_properties2 _ _ s s (P p) (P p)).2.2.2.2.2.2.2.2.2.1 (hPb p) _)
-    · exact (polynomial_bound_properties2 (Fin n ⊕ (Fin Q.N ⊕ (Fin Q.N ⊕ Fin Q.A))) Unit s (2 * s) (rename Sum.inr (Q.presentedSubmodule S (e k))) 0).1
-        (by omega) ((polynomial_bound_properties2 _ _ s s (Q.presentedSubmodule S (e k)) (Q.presentedSubmodule S (e k))).2.2.2.2.2.2.2.2.2.1 ((hs.2 (e k)).2 S).1 Sum.inr))
+    · exact (polynomial_bound_properties2 (Fin n ⊕ (Fin Q.N ⊕ (Fin Q.N ⊕ Fin Q.A))) Unit s (2 * s)
+        (rename Sum.inr (Q.presentedSubmodule S (e k))) 0).1
+        (by omega) ((polynomial_bound_properties2 _ _ s s (Q.presentedSubmodule S (e k)) (Q.presentedSubmodule S
+            (e k))).2.2.2.2.2.2.2.2.2.1 ((hs.2 (e k)).2 S).1 Sum.inr))
     hLimit (Sum.inr (Sum.inr l))
   let π : (Finset.univ.map (Function.Embedding.inl : Fin n ↪ Fin n ⊕ (Fin Q.N ⊕ (Fin Q.N ⊕ Fin Q.A)))) → Fin n :=
     fun u => Sum.getLeft u.1 ((hT _).1 u.2)

@@ -72,7 +72,8 @@ theorem rat_mul_height_le_of_scaled_integer {q : ℚ} {n : ℕ} {z : ℤ} {A : �
 
 def coordinateHeightFactor2 (b : ℕ) : ℕ := 2 * b ^ 2 + 3 * b
 
-theorem bound_of_dominating_function (hC : ArithBounds.Construction6.CharpolyEqProdEmbeddings) {G : ℕ → ℕ} (hG : ∀ b, coordinateHeightFactor2 b ≤ G b) :
+theorem bound_of_dominating_function (hC : ArithBounds.Construction6.CharpolyEqProdEmbeddings) {G : ℕ →
+    ℕ} (hG : ∀ b, coordinateHeightFactor2 b ≤ G b) :
     ArithBounds.Construction6.LeftCoordinateHeightBound G := by
   intro X b s r d F _ _ x₀ S hd hX hdb hS i
   have σ : Fin d ≃ (F →ₐ[ℚ] ℂ) := (Fintype.equivFinOfCardEq ((AlgHom.card ℚ F ℂ).trans hd)).symm
@@ -100,7 +101,8 @@ theorem bound_of_dominating_function (hC : ArithBounds.Construction6.CharpolyEqP
   have hTwoLeE : 2 ≤ E := hX2.trans hXE
   have hOneLeE : 1 ≤ E := by linarith
   have size : |(S.leftCoordinates i : ℝ)| ≤ E ^ d * (E ^ b * (E * E ^ d) ^ d) := by
-    have term : ∀ l, |((S.left (.inl i) l : ℤ) : ℝ) * (ArithBounds.Construction6.charpolyCoefficients d x₀ l : ℝ)| ≤ E ^ b * (E * E ^ d) ^ d := fun l => by
+    have term : ∀ l, |((S.left (.inl i) l : ℤ) : ℝ) * (ArithBounds.Construction6.charpolyCoefficients d x₀ l :
+        ℝ)| ≤ E ^ b * (E * E ^ d) ^ d := fun l => by
       have left : |((S.left (.inl i) l : ℤ) : ℝ)| ≤ (X : ℝ) ^ b := by
         rw [← Int.cast_abs, ← Nat.cast_natAbs]
         exact_mod_cast S.inv.2.2.1 (.inl i) l

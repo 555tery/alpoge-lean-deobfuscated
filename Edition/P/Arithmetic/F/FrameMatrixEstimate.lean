@@ -90,7 +90,7 @@ theorem frame_matrix_estimate : FrameMatrixEstimate := by
   have hinj : Function.Injective 𝒜.base := 𝒜.independent.injective.of_comp
   have hds : V.dim ≤ s := by simpa using Fintype.card_le_of_injective _ hinj
   have htBound5 : IsTranscendenceBasis ℚ 𝒜.τ :=
-    (hSizeAux5 V.K V.dim 𝒜.τ).1 g ⟨𝒜.independent, by omega, s, by omega, 𝒜.t 0, fun l => h𝒜.2 0 l, 𝒜.isUnit_ratio⟩
+    (hSizeAux5 V.K V.dim 𝒜.τ).1 g ⟨𝒜.independent, by omega, s, by omega, 𝒜.t 0, fun l => h𝒜.2 0 l, 𝒜.adjoinTop⟩
   have hFewOpt : IsBoundedCoordinateBasis (g + 1) (atlasPair 𝒜 shiftDerivation) (atlasCoordinateIndex 𝒜) :=
     ⟨htBound5, show V.dim ≤ g + 1 by omega, show s + 1 ≤ g + 1 by omega⟩
   have hOneLeF : AlgSizeClosureProperties (g + 1) (card_weightLevel_sqrt_growth (g + 1)) 𝒜.τ := t1.field V.K V.dim 𝒜.τ htBound5 (by omega)

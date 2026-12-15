@@ -30,13 +30,13 @@ theorem card_weightLevel_sqrt_growth {n : ℕ} (P : MvPolynomial (Fin n) ℂ) : 
     rw [map_mul, eval_X, norm_mul, pow_succ, ← mul_assoc]
     exact mul_le_mul (b ξ) (by nlinarith [sq_nonneg (‖ξ i‖ - 1)]) (norm_nonneg _) (by positivity)
 
-theorem lossWeight {g x N K : ℝ} {u v : ℂ} {m k l : ℕ} (hStepAux5 : 0 ≤ g) (x0 : 0 < x) (hPos13 : 0 < N) (K0 : 0 < K) (h : ‖u‖ ^ 2 * x ^ m ≤ K * N ^ k) :
+theorem lossWeight {g x N K : ℝ} {u v : ℂ} {m k l : ℕ} (hStepAux5 : 0 ≤ g) (x0 : 0 < x) (hNPos32 : 0 < N) (K0 : 0 < K) (h : ‖u‖ ^ 2 * x ^ m ≤ K * N ^ k) :
     g * ‖u * v‖ ^ 2 * Real.exp (-(Real.log K + (k + l : ℕ) * Real.log N)) ≤ g * ‖v‖ ^ 2 * Real.exp (-(m * Real.log x + l * Real.log N)) := by
-  simp only [Real.exp_neg, Real.exp_add, Real.exp_nat_mul, Real.exp_log x0, Real.exp_log hPos13, Real.exp_log K0, ← div_eq_mul_inv]
+  simp only [Real.exp_neg, Real.exp_add, Real.exp_nat_mul, Real.exp_log x0, Real.exp_log hNPos32, Real.exp_log K0, ← div_eq_mul_inv]
   rw [div_le_div_iff₀ (by positivity) (by positivity), norm_mul]
   exact le_of_eq_of_le (by ring) ((mul_le_mul_of_nonneg_left h (show 0 ≤ g * ‖v‖ ^ 2 * N ^ l by positivity)).trans_eq (by ring))
 
-theorem bound {p x N B B' : ℝ} {D : ℂ} {c d : ℕ} (m : ℕ) (hNPos4 : 1 ≤ N) (hBOne : 1 ≤ B') (hD : ‖D‖ ≤ B' * N ^ d) (h : p * x * ‖D‖ ^ c ≤ B * N ^ c) :
+theorem bound {p x N B B' : ℝ} {D : ℂ} {c d : ℕ} (m : ℕ) (hNPos4 : 1 ≤ N) (hBOneLe : 1 ≤ B') (hD : ‖D‖ ≤ B' * N ^ d) (h : p * x * ‖D‖ ^ c ≤ B * N ^ c) :
     ‖D ^ (c * m)‖ ^ 2 * (max (p * x) 1) ^ m ≤ ((|B| + B' ^ c) * B' ^ c) ^ m * N ^ ((c + d * c + d * c) * m) := by
   have a : ‖D‖ ^ c ≤ B' ^ c * N ^ (d * c) := (pow_le_pow_left₀ (norm_nonneg _) hD c).trans_eq (by rw [mul_pow, pow_mul])
   have b : max (p * x) 1 * ‖D‖ ^ c ≤ (|B| + B' ^ c) * N ^ (c + d * c) := by
@@ -70,7 +70,7 @@ theorem lintegral_le_of_superlevel_bounds {n : ℕ} {U : Set (Fin n → ℂ)} {W
   · exact iSup_le fun k => h _ (by positivity)
   · exact Monotone.directed_le fun a b exists_fourth_roots => Set.inter_subset_inter_right U (Set.preimage_mono (Set.Ioi_subset_Ioi (Nat.one_div_le_one_div exists_fourth_roots)))
 
-theorem rescaledValuation {n : ℕ} {y : Fin n → ℂ} {f ψ W : (Fin n → ℂ) → ℝ} {B : NNReal} {C ρ : ℝ} (hRhoPositive : 0 < ρ) (hf : ContinuousAt f y) (hψ : ContinuousAt ψ y) (hAtZero3 : 0 < f y)
+theorem lintegral_exp_log_not_bounded {n : ℕ} {y : Fin n → ℂ} {f ψ W : (Fin n → ℂ) → ℝ} {B : NNReal} {C ρ : ℝ} (hRhoPos20 : 0 < ρ) (hf : ContinuousAt f y) (hψ : ContinuousAt ψ y) (hAtZero3 : 0 < f y)
     (hW : ∀ᶠ ξ in 𝓝 y, W ξ ≤ C * ‖ξ - y‖)
     (h : ∀ s ≤ ρ, ∀ ε > 0, ∫⁻ ξ in ball y s, ENNReal.ofReal (f ξ * Real.exp (-((2 * n + 1 : ℕ) * Real.log (max (W ξ) ε) + ψ ξ))) ≤ B) : False := by
   obtain ⟨δ, δ0, hδ⟩ := exists_between (mul_pos hAtZero3 (Real.exp_pos (-ψ y)))
@@ -78,7 +78,7 @@ theorem rescaledValuation {n : ℕ} {y : Fin n → ℂ} {f ψ W : (Fin n → ℂ
   obtain ⟨v, v0, hWitness⟩ : ∃ v : ℝ, 0 < v ∧ volume (ball (0 : Fin n → ℂ) 1) = ENNReal.ofReal v :=
     ⟨_, ENNReal.toReal_pos (measure_ball_pos _ _ one_pos).ne' measure_ball_lt_top.ne, (ENNReal.ofReal_toReal measure_ball_lt_top.ne).symm⟩
   obtain ⟨K, K0, hK⟩ : ∃ K, 0 < K ∧ C ≤ K := ⟨|C| + 1, by positivity, by linarith [le_abs_self C]⟩
-  obtain ⟨s, s0, hs⟩ := exists_between (lt_min (lt_min hRhoPositive hrZeroCond) (show 0 < δ * v / (K ^ (2 * n + 1) * (B + 1)) by positivity))
+  obtain ⟨s, s0, hs⟩ := exists_between (lt_min (lt_min hRhoPos20 hrZeroCond) (show 0 < δ * v / (K ^ (2 * n + 1) * (B + 1)) by positivity))
   simp only [lt_min_iff] at hs
   have a := (setLIntegral_mono' (f := fun _ => ENNReal.ofReal (δ / (K * s) ^ (2 * n + 1))) measurableSet_ball fun ξ m => ENNReal.ofReal_le_ofReal ?_).trans
     (h s hs.1.1.le (K * s) (by positivity))

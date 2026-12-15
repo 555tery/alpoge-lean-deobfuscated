@@ -29,7 +29,8 @@ theorem blockDiag_restrict_inr [Fintype 𝒜] [Fintype 𝒜'] (w : σ → 𝒜 �
   refine ⟨⟨fun _ _ => rfl, fun v => ⟨Sum.elim 0 v, rfl⟩⟩, fun α v => ?_⟩
   simp [tripleForm, Fintype.sum_sum_type, blockDiagWeights]
 
-theorem isFrameReduction_blockDiag {A : LocalExpansionData} (P : A.pairConsistencyIndicator) (w : σ → 𝒜 → A.CoordPolynomial) (w' : σ' → 𝒜' → A.CoordPolynomial)
+theorem isFrameReduction_blockDiag {A : LocalExpansionData} (P : A.pairConsistencyIndicator) (w : σ → 𝒜 →
+    A.CoordPolynomial) (w' : σ' → 𝒜' → A.CoordPolynomial)
     (hw : IsFrameAtPrime P w) (hw' : IsFrameAtPrime P w') : IsFrameAtPrime P (blockDiagWeights w w') := by
   unfold IsFrameAtPrime IsFrame2 at *
   let f := (LinearEquiv.sumArrowLequivProdArrow 𝒜 𝒜' (PrimeCoordinates.PrimeFieldClosure (P.1 : ℕ))

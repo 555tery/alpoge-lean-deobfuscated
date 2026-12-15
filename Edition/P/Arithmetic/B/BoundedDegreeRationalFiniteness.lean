@@ -68,19 +68,19 @@ theorem finite_of_bounded_degree_and_height {r : ℕ} (ι : Type) [Finite ι] (h
   refine Set.Finite.of_injOn (f := F)
     (t := Set.pi Set.univ (fun _ => insert none (some '' {q : ℚ | logHeight₁ q ≤ B}))) ?_ ?_ ?_
   · intro c hc p _
-    obtain ⟨-, -, -, -, hHeight⟩ := hab c hc
+    obtain ⟨-, -, -, -, hcFinal⟩ := hab c hc
     dsimp only [F]
     split_ifs with hp
     · refine Set.mem_insert_of_mem _ ⟨_, ?_, rfl⟩
-      refine (hHeight (fun j => ((p.2 j : ℕ) : ℤ)) hp p.1).trans ?_
+      refine (hcFinal (fun j => ((p.2 j : ℕ) : ℤ)) hp p.1).trans ?_
       refine (le_abs_self _).trans ?_
       exact Finset.single_le_sum (f := fun x : Fin r → Fin (N + 1) =>
         |C * (1 + ∑ j, logHeight₁ ((((x j : ℕ) : ℤ) : ℚ)))|)
         (fun _ _ => abs_nonneg _) (Finset.mem_univ p.2)
     · exact Set.mem_insert _ _
   · intro c hc c' hc' hF
-    obtain ⟨hb, hca, hbBound2, haBound, -⟩ := hab c hc
-    obtain ⟨hb', hCEq6, hOrdTransLe, hComparisonAux4, -⟩ := hab c' hc'
+    obtain ⟨hb, hca, hOrdTransLe2, hComparisonAux, -⟩ := hab c hc
+    obtain ⟨hb', hCEqOther, hOrdTransLeOther, hComparisonAux4, -⟩ := hab c' hc'
     funext i
     have hQ : (a c i * b c' - a c' i * b c) * (h * b c) = 0 := by
       refine eq_zero_of_eval_fin_grid_eq_zero (N := N) _ (fun j => ?_) (fun x => ?_)
@@ -89,13 +89,13 @@ theorem finite_of_bounded_degree_and_height {r : ℕ} (ι : Type) [Finite ι] (h
         have h3 := MvPolynomial.degreeOf_mul_le j (a c i) (b c')
         have h4 := MvPolynomial.degreeOf_mul_le j (a c' i) (b c)
         have h5 := MvPolynomial.degreeOf_mul_le j h (b c)
-        have h6 : h.degreeOf j ≤ ∑ k, h.degreeOf k :=
+        have hDegreeOfLeSum : h.degreeOf j ≤ ∑ k, h.degreeOf k :=
           Finset.single_le_sum (f := fun k => h.degreeOf k) (fun _ _ => Nat.zero_le _)
             (Finset.mem_univ j)
-        have := haBound i j
+        have := hComparisonAux i j
         have := hComparisonAux4 i j
-        have := hbBound2 j
-        have := hOrdTransLe j
+        have := hOrdTransLe2 j
+        have := hOrdTransLeOther j
         omega
       · have hx := congrFun hF (i, x)
         change MvPolynomial.eval (pt x) _ = 0
@@ -103,27 +103,27 @@ theorem finite_of_bounded_degree_and_height {r : ℕ} (ι : Type) [Finite ι] (h
         split_ifs at hx with hp hp'
         · rw [Option.some.injEq] at hx
           rw [map_mul] at hp hp'
-          have hWitness := right_ne_zero_of_mul hp
+          have hRightNeZero := right_ne_zero_of_mul hp
           have hv' := right_ne_zero_of_mul hp'
-          rw [div_eq_div_iff hWitness hv'] at hx
+          rw [div_eq_div_iff hRightNeZero hv'] at hx
           simp only [map_mul, map_sub, hx, sub_self, zero_mul]
         · rw [not_not] at hp
           rw [map_mul, hp, mul_zero]
-    have hBoundAux5 : h * b c ≠ 0 := mul_ne_zero hh hb
+    have hMulNeZero : h * b c ≠ 0 := mul_ne_zero hh hb
     have hab' : a c i * b c' = a c' i * b c :=
-      sub_eq_zero.mp ((mul_eq_zero.mp hQ).resolve_right hBoundAux5)
+      sub_eq_zero.mp ((mul_eq_zero.mp hQ).resolve_right hMulNeZero)
     have hinj := IsFractionRing.injective (MvPolynomial (Fin r) ℚ)
       (FractionRing (MvPolynomial (Fin r) ℚ))
     have hB0 : algebraMap _ (FractionRing (MvPolynomial (Fin r) ℚ)) (b c) ≠ 0 :=
       (map_ne_zero_iff _ hinj).mpr hb
-    have hFactor9 : algebraMap _ (FractionRing (MvPolynomial (Fin r) ℚ)) (b c') ≠ 0 :=
+    have hAlgMapBNeZero : algebraMap _ (FractionRing (MvPolynomial (Fin r) ℚ)) (b c') ≠ 0 :=
       (map_ne_zero_iff _ hinj).mpr hb'
-    refine mul_right_cancel₀ (mul_ne_zero hB0 hFactor9) ?_
+    refine mul_right_cancel₀ (mul_ne_zero hB0 hAlgMapBNeZero) ?_
     calc c i * (algebraMap _ _ (b c) * algebraMap _ _ (b c'))
         = algebraMap _ _ (a c i * b c') := by rw [map_mul, ← hca i]; ring
       _ = algebraMap _ _ (a c' i * b c) := by rw [hab']
       _ = c' i * (algebraMap _ _ (b c) * algebraMap _ _ (b c')) := by
-        rw [map_mul, ← hCEq6 i]; ring
+        rw [map_mul, ← hCEqOther i]; ring
   · exact Set.Finite.pi (fun _ =>
       ((NumberField.finite_setOfPred_logHeight₁_le (K := ℚ) B).image _).insert none)
 

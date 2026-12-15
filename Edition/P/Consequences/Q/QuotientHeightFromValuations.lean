@@ -37,7 +37,7 @@ private lemma valuation_order_div (q : HeightOneSpectrum (𝓞 K)) {x y : K} (hx
   ring
 
 theorem log_height_div_le_of_valuation_eq : HeightOfRatioBound := by
-  intro K _ _ S c c' hc hc' hValEq hSup4
+  intro K _ _ S c c' hc hc' hPlaceCond hSup
   set x := c' / c with hxDef3
   have hx : x ≠ 0 := div_ne_zero hc' hc
   have hd : (0 : ℝ) < finrank ℚ K := by exact_mod_cast Module.finrank_pos
@@ -46,7 +46,7 @@ theorem log_height_div_le_of_valuation_eq : HeightOfRatioBound := by
       have hpos : 0 < w c := w.pos_iff.mpr hc
       have hlt : w x < 2 := by
         rw [hxDef3, map_div₀, div_lt_iff₀ hpos]
-        exact hSup4 w
+        exact hSup w
       calc Real.posLog (w x) ≤ Real.posLog 2 :=
             Real.posLog_le_posLog (by linarith [apply_nonneg w x]) hlt.le
         _ = Real.log 2 := Real.posLog_eq_log (by norm_num)
@@ -56,7 +56,7 @@ theorem log_height_div_le_of_valuation_eq : HeightOfRatioBound := by
       _ = finrank ℚ K * Real.log 2 := by
           rw [← sum_mul]; exact_mod_cast congrArg (fun n : ℕ => (n : ℝ) * Real.log 2) InfinitePlace.sum_mult_eq
   have hoff : ∀ q ∉ S, Real.posLog (FinitePlace.mk q x) = 0 := fun q hq => by
-    rw [pos_log_finite_place_eq q hx, valuation_order_div q hc' hc, hValEq q hq]
+    rw [pos_log_finite_place_eq q hx, valuation_order_div q hc' hc, hPlaceCond q hq]
     simp
   have hfin : ∑ᶠ v : FinitePlace K, Real.posLog (v x) ≤
       ∑ q ∈ S, |(valuationOrder2 q c' : ℝ) - valuationOrder2 q c| * logNorm2 q := by
@@ -72,7 +72,7 @@ theorem log_height_div_le_of_valuation_eq : HeightOfRatioBound := by
           refine mul_le_mul_of_nonneg_right ?_ (Real.log_natCast_nonneg _)
           push_cast
           exact max_le (abs_nonneg _) (by rw [← abs_neg]; exact le_abs_self _)
-  have hDegree : logHeight₁ x ≤ finrank ℚ K * Real.log 2 + ∑ q ∈ S, |(valuationOrder2 q c' : ℝ) - valuationOrder2 q c| * logNorm2 q := by
+  have hHeightBound : logHeight₁ x ≤ finrank ℚ K * Real.log 2 + ∑ q ∈ S, |(valuationOrder2 q c' : ℝ) - valuationOrder2 q c| * logNorm2 q := by
     rw [NumberField.logHeight₁_eq]
     exact add_le_add hinf hfin
   rw [affineHeight2, div_le_iff₀ hd, add_mul, div_mul_cancel₀ _ hd.ne']

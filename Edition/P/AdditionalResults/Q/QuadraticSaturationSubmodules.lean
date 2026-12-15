@@ -6,7 +6,7 @@ bounds for traces.
 
 import Mathlib
 set_option autoImplicit false
-namespace DerivationHeights.Frame2.ApproximateQuadraticFormPrinciple
+namespace DerivationHeights.Frame2.LinearIndependence
 open Submodule Finset Filter MvPolynomial
 variable {Ω Y R ι ι' : Type} [Field Ω] [Field Y] [Field R] [Algebra Ω R] {V T : Submodule Ω R} {s : ℕ} {t g : R}
 theorem prod_pow_mem_pow_sum (S : Finset ι) {f : ι → R} (h : ∀ i, f i ∈ V) (α : ι → ℕ) : ∏ i ∈ S, f i ^ α i ∈ V ^ ∑ i ∈ S, α i := by
@@ -41,7 +41,7 @@ theorem one2 (h : t ∈ V) (l : T ≤ V ^ s) (k : ∀ O : ValuationSubring R, (�
     ⟨0, by simpa [div_mul_cancel₀ _ z]⟩, rfl⟩)
   rw [← map_pow] at q
   exact q.not_gt ((div_lt_one₀ (O.valuation.pos_iff.2 z)).1 (map_div₀ O.valuation x _ ▸ this))
-theorem bound_of_combined_polynomial_families [Fintype ι] {x : ι → R} (k : ∀ j, x j ^ s ∈ Lower T (subset_span ⟨j, rfl⟩ : x j ∈ span Ω (Set.range x))) :
+theorem eventually_span_pow_add_le_mul [Fintype ι] {x : ι → R} (k : ∀ j, x j ^ s ∈ Lower T (subset_span ⟨j, rfl⟩ : x j ∈ span Ω (Set.range x))) :
     ∀ᶠ c in atTop, span Ω (Set.range x) ^ (s + c) ≤ T * span Ω (Set.range x) ^ c := by
   classical
   choose N k using k
@@ -63,7 +63,7 @@ theorem bound_of_combined_polynomial_families [Fintype ι] {x : ι → R} (k : �
   simp only [pow_one] at this
   exact this
 variable [Algebra Y R] [FiniteDimensional Y R]
-theorem degree_blockSum_ge {A : Type} [CommRing A] [Algebra A Y] (h : ∀ O : ValuationSubring R, (∀ a, algebraMap Y R (algebraMap A Y a) ∈ O) → g ∈ O) :
+theorem isIntegral_trace_of_forall_valuationSubring {A : Type} [CommRing A] [Algebra A Y] (h : ∀ O : ValuationSubring R, (∀ a, algebraMap Y R (algebraMap A Y a) ∈ O) → g ∈ O) :
     IsIntegral A (Algebra.trace Y R g) := by
   let _ := ((algebraMap Y R).comp (algebraMap A Y)).toAlgebra
   have : IsScalarTower A Y R := .of_algebraMap_eq' rfl
@@ -72,7 +72,7 @@ theorem degree_blockSum_ge {A : Type} [CommRing A] [Algebra A Y] (h : ∀ O : Va
   obtain ⟨O, a, b⟩ := Subring.exists_le_valuationSubring_of_isIntegrallyClosedIn (R := (integralClosure A R).toSubring) n
   exact b (h O fun c => a ((integralClosure A R).algebraMap_mem c))
 variable [Algebra Ω Y] [IsScalarTower Ω Y R]
-theorem exists_algebraicIndependent3 {y : ι → Y} {j : ℕ} (i : AlgebraicIndependent Ω y) (htPos2 : IntermediateField.adjoin Ω (Set.range y) = ⊤)
+theorem trdeg_quotient_ker_eq2 {y : ι → Y} {j : ℕ} (i : AlgebraicIndependent Ω y) (htPos2 : IntermediateField.adjoin Ω (Set.range y) = ⊤)
     (h : ∀ O : ValuationSubring R, (∀ c, algebraMap Ω R c ∈ O) → ∀ γ, 1 ≤ γ → (∀ i, O.valuation (algebraMap Y R (y i)) ≤ γ) →
       O.valuation g ≤ γ ^ j) : Algebra.trace Y R g ∈ span Ω (insert 1 (Set.range y)) ^ j := by
   have sj := fun a => (IntermediateField.mem_adjoin_range_iff Ω y a).1 (htPos2.ge trivial)
@@ -81,7 +81,7 @@ theorem exists_algebraicIndependent3 {y : ι → Y} {j : ℕ} (i : AlgebraicInde
     let _ := (aeval y : MvPolynomial ι Ω →ₐ[Ω] Y).toAlgebra
     have : FaithfulSMul (MvPolynomial ι Ω) Y := (faithfulSMul_iff_algebraMap_injective _ _).2 i
     have := IsFractionRing.of_field (MvPolynomial ι Ω) Y sj
-    refine IsIntegrallyClosed.isIntegral_iff.1 (degree_blockSum_ge fun O k => (O.valuation_le_one_iff _).1 ((h O (fun c => ?_) 1 le_rfl fun i =>
+    refine IsIntegrallyClosed.isIntegral_iff.1 (isIntegral_trace_of_forall_valuationSubring fun O k => (O.valuation_le_one_iff _).1 ((h O (fun c => ?_) 1 le_rfl fun i =>
       (O.valuation_le_one_iff _).2 (aeval_X (R := Ω) y i ▸ k (X i))).trans_eq (one_pow j)))
     rw [IsScalarTower.algebraMap_apply Ω Y R, ← aeval_C y]; exact k (C c)
   have d : P.totalDegree ≤ j := by
@@ -114,7 +114,7 @@ theorem exists_algebraicIndependent3 {y : ι → Y} {j : ℕ} (i : AlgebraicInde
           · exact (le_total P.totalDegree Q.totalDegree).imp (fun b => ⟨P, Q, (not_or.1 z).2, b, rfl⟩)
               fun b => ⟨Q, P, (not_or.1 z).1, b, inv_div _ _⟩ }
     have hyPos : y l ≠ 0 := i.ne_zero l
-    obtain ⟨⟨_, P', Q, a, b, rfl⟩, q⟩ := IsIntegrallyClosed.isIntegral_iff.1 (degree_blockSum_ge (A := A) (g := (y l ^ j)⁻¹ • g) fun O k => by
+    obtain ⟨⟨_, P', Q, a, b, rfl⟩, q⟩ := IsIntegrallyClosed.isIntegral_iff.1 (isIntegral_trace_of_forall_valuationSubring (A := A) (g := (y l ^ j)⁻¹ • g) fun O k => by
       have v0 := O.valuation.pos_iff.2 ((map_ne_zero (algebraMap Y R)).2 hyPos)
       have u : ∀ P : MvPolynomial ι Ω, P.totalDegree ≤ 1 → O.valuation (algebraMap Y R (aeval y P)) ≤ O.valuation (algebraMap Y R (y l)) :=
         fun P b => (div_le_one₀ v0).1 (by
@@ -136,4 +136,4 @@ theorem exists_algebraicIndependent3 {y : ι → Y} {j : ℕ} (i : AlgebraicInde
   rw [← Algebra.smul_def, pow_add, ← mul_one (∏ i ∈ _, _)]
   exact smul_mem _ _ (mul_mem_mul (prod_pow_mem_pow_sum _ (fun i => subset_span (.inr ⟨i, rfl⟩)) α)
     (by simpa only [one_pow] using pow_mem_pow _ (subset_span (Set.mem_insert (1 : Y) (Set.range y))) r))
-end DerivationHeights.Frame2.ApproximateQuadraticFormPrinciple
+end DerivationHeights.Frame2.LinearIndependence

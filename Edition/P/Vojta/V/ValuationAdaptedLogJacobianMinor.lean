@@ -34,12 +34,12 @@ private lemma log_derivative_rows_independent [Field F] [Fintype κ] (x : ι →
 
 private lemma exists_submatrix_det_ne_zero2 [Field F] [Fintype ι] [Fintype κ] [DecidableEq κ] (W : Matrix κ ι F) (hW : LinearIndependent F W.row) :
     ∃ I : κ → ι, (W.submatrix id I).det ≠ 0 := by
-  obtain ⟨κ', a, ha, hSpan, hli⟩ : ∃ (κ' : Type) (a : κ' → ι), Function.Injective a ∧
+  obtain ⟨κ', a, ha, hARange, hli⟩ : ∃ (κ' : Type) (a : κ' → ι), Function.Injective a ∧
       Submodule.span F (Set.range (W.col ∘ a)) = Submodule.span F (Set.range W.col) ∧
       LinearIndependent F (W.col ∘ a) := exists_linearIndependent' F W.col
   have : Fintype κ' := Fintype.ofInjective a ha
   have hcard : Fintype.card κ' = Fintype.card κ := by
-    rw [linearIndependent_iff_card_eq_finrank_span.mp hli, Set.finrank, hSpan, ← rank_eq_finrank_span_cols,
+    rw [linearIndependent_iff_card_eq_finrank_span.mp hli, Set.finrank, hARange, ← rank_eq_finrank_span_cols,
       hW.rank_matrix]
   let e : κ ≃ κ' := Fintype.equivOfCardEq hcard.symm
   refine ⟨a ∘ e, ?_⟩

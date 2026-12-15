@@ -19,7 +19,7 @@ variable {k : Type} [Field k] {r : ℕ} {ι : Type} {ρ : ι → MvPolynomial (F
 namespace TorusExtension
 variable {T : ProjectiveGroupFunctor ρ} {t : ℕ} {E : TorusExtension T t}
 
-theorem ChartData.projective_model_of_section_data (hF : InfinitesimalFormExistence) (hρ : Homogeneous2 ρ) (hT : ∀ j, T.IsChart2 j) (D : E.ChartData) :
+theorem ChartData.projective_model_of_section_data (hF : InfinitesimalFormExistence) (hρ : Homogeneous2 ρ) (hT : ∀ j, T.degreeBound30 j) (D : E.ChartData) :
     E.HasProjectiveLogFormModel := by
   classical
   obtain ⟨n, ρ', hRhoBound2, hV, hC⟩ := D.exists_homogeneous_lift_equations hρ hT
@@ -74,7 +74,7 @@ theorem ChartData.projective_model_of_section_data (hF : InfinitesimalFormExiste
     funext l
     simp only [mulTable, if_neg hc]
   have hVal2 : ∀ {L : Type} [Field L] [Algebra k L] {x y : Fin (ambientDimension r t + 1) → L},
-      ArithmeticCore.AmpleCotangent2.IsTangentData ρ' x y → Interior2 (coordDependencies r t) x → ∀ a c, x c ≠ 0 →
+      ArithmeticCore.Specialization16.IsTangentData ρ' x y → Interior2 (coordDependencies r t) x → ∀ a c, x c ≠ 0 →
       logValue2 (M + (d + 1)) (mulTable a c) (coordDependencies r t c) c x y =
         logValue2 M (cF a (coord2 r t (index r t c).2.1 (index r t c).2.1 none)) ∅
           (coord2 r t (index r t c).2.1 (index r t c).2.1 none) x y := by
@@ -131,7 +131,7 @@ theorem ChartData.projective_model_of_section_data (hF : InfinitesimalFormExiste
     show G.FieldInequalityAt (P - Q) o fun a => TrivSqZeroExt.inl (algebraMap k R (e a)) +
       TrivSqZeroExt.inr (∑ l, aeval x (mulTable a b l) * y l)
     by_cases hb : IsDiagonalChart r t b
-    · have hxb : x b = 1 := by simpa using congrArg TrivSqZeroExt.fst (G.eq_of_heightBound hQ).1
+    · have hxb : x b = 1 := by simpa using congrArg TrivSqZeroExt.fst (G.pointLift hQ).1
       have hFun : (fun a => TrivSqZeroExt.inl (algebraMap k R (e a)) +
           TrivSqZeroExt.inr (∑ l, aeval x (mulTable a b l) * y l) : Fin (ambientDimension r t + 1) → DualNumber R) =
           fun a => TrivSqZeroExt.inl (algebraMap k R (e a)) + TrivSqZeroExt.inr (∑ l, aeval x (cF a b l) * y l) :=
@@ -146,7 +146,7 @@ theorem ChartData.projective_model_of_section_data (hF : InfinitesimalFormExiste
       · rw [not_subsingleton_iff_nontrivial] at hR
         have : Nontrivial (DualNumber R) :=
           ⟨⟨0, 1, fun h => zero_ne_one (α := R) (by simpa using congrArg TrivSqZeroExt.fst h)⟩⟩
-        exact absurd (G.isChart_ev_range hQ) hb
+        exact absurd (G.chartOf2 hQ) hb
 
 end TorusExtension
 end ArithmeticResults.LogCotangent2

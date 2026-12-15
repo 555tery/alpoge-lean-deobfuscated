@@ -11,7 +11,7 @@ public import P.AdditionalResults.S.SL2LiftCounting
 
 namespace SL2LiftCounting
 
-private lemma map_mul_zmod_SL2 {p : ℕ} (M N : Matrix (Fin 2) (Fin 2) ℤ) :
+private lemma map_intCast_mul8 {p : ℕ} (M N : Matrix (Fin 2) (Fin 2) ℤ) :
     (M * N).map (Int.cast : ℤ → ZMod p) = M.map Int.cast * N.map Int.cast :=
   Matrix.map_mul (f := Int.castRingHom (ZMod p))
 
@@ -37,9 +37,9 @@ private lemma inverse_mul_rotation_eq_one :
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
 
 theorem count_mul_rotation_eq (p : ℕ) (g : Matrix (Fin 2) (Fin 2) (ZMod p)) (T : ℕ) :
-    count2 p (g * !![0, -1; 1, 0]) T = count2 p g T := by
+    boundedLiftCount2 p (g * !![0, -1; 1, 0]) T = boundedLiftCount2 p g T := by
   classical
-  unfold count2
+  unfold boundedLiftCount2
   refine Finset.card_nbij' (fun M => Matrix.of.symm (Matrix.of M * !![0, 1; -1, 0]))
     (fun M => Matrix.of.symm (Matrix.of M * !![0, -1; 1, 0])) ?_ ?_ ?_ ?_
   · intro M hM
@@ -49,7 +49,7 @@ theorem count_mul_rotation_eq (p : ℕ) (g : Matrix (Fin 2) (Fin 2) (ZMod p)) (T
     · intro i j
       fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, hb i 0, hb i 1, neg_le, le_neg]
     · simp [Matrix.det_mul, hDetAux4]
-    · simp only [Equiv.apply_symm_apply, map_mul_zmod_SL2, hMapEq12, mul_assoc, rotation_mul_cast_inverse_eq_one]
+    · simp only [Equiv.apply_symm_apply, map_intCast_mul8, hMapEq12, mul_assoc, rotation_mul_cast_inverse_eq_one]
       exact mul_one g
   · intro M hM
     simp only [Finset.coe_filter, Fintype.mem_piFinset, Finset.mem_Icc, Set.mem_ofPred_eq] at hM ⊢
@@ -58,7 +58,7 @@ theorem count_mul_rotation_eq (p : ℕ) (g : Matrix (Fin 2) (Fin 2) (ZMod p)) (T
     · intro i j
       fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, hb i 0, hb i 1, neg_le, le_neg]
     · simp [Matrix.det_mul, hDetAux4]
-    · simp only [Equiv.apply_symm_apply, map_mul_zmod_SL2, hMapEq12, map_cast_rotation]
+    · simp only [Equiv.apply_symm_apply, map_intCast_mul8, hMapEq12, map_cast_rotation]
   · intro M _
     simp only [Equiv.apply_symm_apply, Matrix.mul_assoc, inverse_mul_rotation_eq_one, Matrix.mul_one,
       Equiv.symm_apply_apply]

@@ -46,11 +46,11 @@ theorem relation_lift_membership : RelationLiftMembership := by
   intro ι κ φ _ _ _ n s k hn hk τ ρ u p _ i
   haveI : CharP (PrimeCoordinates.PrimeFieldClosure p) p :=
     charP_of_injective_algebraMap (algebraMap (ZMod p) (PrimeCoordinates.PrimeFieldClosure p)).injective p
-  have hFrob := coeff_zero_pow_aeval_eq_frobenius_lift p (PrimeCoordinates.PrimeFieldClosure p) n (relationPolys (s := s) n k τ ρ u i)
-  refine ⟨hFrob, ?_⟩
+  have hSpecialized := coeff_zero_pow_aeval_eq_frobenius_lift p (PrimeCoordinates.PrimeFieldClosure p) n (relationPolys (s := s) n k τ ρ u i)
+  refine ⟨hSpecialized, ?_⟩
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-  have hkAux : 1 ≤ hSecondCoord k := by
-    have hAuxBound := Nat.one_le_pow 8 k hk
+  have hOneLe : 1 ≤ hSecondCoord k := by
+    have hOneLePow := Nat.one_le_pow 8 k hk
     unfold hSecondCoord
     omega
   let v : CoordIndex (fun _ : RelationIndex κ φ s => m + 1) := ⟨(i, 0), Nat.succ_pos m⟩
@@ -59,17 +59,17 @@ theorem relation_lift_membership : RelationLiftMembership := by
     classical
     rw [X_pow_eq_monomial]
     simp [support_monomial]
-  have hdeg := indexWeight_single_eq_one (σ := RelationIndex κ φ s) p m v rfl
+  have hPowMem := indexWeight_single_eq_one (σ := RelationIndex κ φ s) p m v rfl
   refine Submodule.mem_map.2 ⟨X v ^ p ^ m, Submodule.mem_inf.2 ⟨?_, ?_⟩, ?_⟩
   · refine (mem_weightedDegGeOne (p := p)).2 fun a ha => ?_
     rw [hsupp, Finset.mem_singleton] at ha
     subst ha
-    exact hdeg.ge
+    exact hPowMem.ge
   · refine (mem_weightAtMost_iff (p := p)).2 fun a ha => ?_
     rw [hsupp, Finset.mem_singleton] at ha
     subst ha
-    rw [hdeg]
-    exact_mod_cast hkAux
+    rw [hPowMem]
+    exact_mod_cast hOneLe
   · simp only [AlgHom.toLinearMap_apply, map_pow, ev_X, Nat.add_sub_cancel]
     rfl
 

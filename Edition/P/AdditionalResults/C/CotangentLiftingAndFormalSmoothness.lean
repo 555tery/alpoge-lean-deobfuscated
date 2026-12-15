@@ -24,7 +24,7 @@ variable {R R' : Type*} [CommRing R] [CommRing R'] [Algebra R R'] (T : Submonoid
 private theorem exists_scaled_retraction [Module.Finite R N] [Module.FinitePresentation R F]
     [Module.Projective R' Q'] (i : N →ₗ[R] F) (p : F →ₗ[R] Q) (hip : Function.Exact i p)
     (hp : Function.Surjective p) (q : Q →ₗ[R] Q') [IsLocalizedModule T q]
-    (hKer : ∀ x, i x = 0 → ∃ t ∈ T, t • x = 0) :
+    (hVanish33 : ∀ x, i x = 0 → ∃ t ∈ T, t • x = 0) :
     ∃ r : F →ₗ[R] N, ∃ t ∈ T, r ∘ₗ i = t • LinearMap.id := by
   have hq : IsBaseChange R' q := (isLocalizedModule_iff_isBaseChange T R' q).mp inferInstance
   let tensorInclN := TensorProduct.mk R R' N 1
@@ -49,9 +49,9 @@ private theorem exists_scaled_retraction [Module.Finite R N] [Module.FinitePrese
     have hK0 : ∀ z : R' ⊗[R] K, z = 0 := by
       intro z
       obtain ⟨⟨k, s⟩, rfl⟩ := IsLocalizedModule.mk'_surjective T (TensorProduct.mk R R' K 1) z
-      obtain ⟨t, ht, hStrictAtK⟩ := hKer k k.2
+      obtain ⟨t, ht, hTMulZero⟩ := hVanish33 k k.2
       rw [Function.uncurry_apply_pair, IsLocalizedModule.mk'_eq_zero']
-      exact ⟨⟨t, ht⟩, Subtype.ext (by simpa using hStrictAtK)⟩
+      exact ⟨⟨t, ht⟩, Subtype.ext (by simpa using hTMulZero)⟩
     rw [injective_iff_map_eq_zero]
     intro y hy
     obtain ⟨z, rfl⟩ := (hK y).mp hy
@@ -71,10 +71,10 @@ private theorem exists_scaled_retraction [Module.Finite R N] [Module.FinitePrese
     simp only [hLift7, tensorInclN, TensorProduct.mk_apply] at h2 ⊢
     rw [show (1 : R') ⊗ₜ[R] i n = i' (1 ⊗ₜ n) by simp [i'], h2, TensorProduct.tmul_smul]
     rfl
-  obtain ⟨v, hWitness⟩ := Module.Finite.exists_smul_of_comp_eq_of_isLocalizedModule T tensorInclN _ _ H
+  obtain ⟨v, hSmulEq⟩ := Module.Finite.exists_smul_of_comp_eq_of_isLocalizedModule T tensorInclN _ _ H
   refine ⟨(v : R) • h, (v * u : T), (v * u).2, ?_⟩
   rw [LinearMap.smul_comp]
-  simpa [mul_smul, Submonoid.smul_def] using hWitness
+  simpa [mul_smul, Submonoid.smul_def] using hSmulEq
 
 end Module
 
@@ -136,18 +136,18 @@ theorem exists_lifting_of_smooth_localization [Algebra.Smooth P S]
   have : Module.Finite C E.Cotangent := Module.Finite.of_restrictScalars_finite S C _
   have : Module.FinitePresentation C E.CotangentSpace :=
     inferInstanceAs (Module.FinitePresentation C (C ⊗[S] Ω[S⁄P]))
-  have hKer : ∀ x, E.cotangentComplex x = 0 → ∃ t ∈ T, t • x = 0 := by
+  have hVanish33 : ∀ x, E.cotangentComplex x = 0 → ∃ t ∈ T, t • x = 0 := by
     intro x hx
     let y : E.H1Cotangent := ⟨x, hx⟩
     let e := E.equivH1CotangentOfFormallySmooth
-    obtain ⟨⟨t, ht⟩, hScaledY⟩ := (IsLocalizedModule.eq_zero_iff (S := T)
+    obtain ⟨⟨t, ht⟩, hTSmulZero⟩ := (IsLocalizedModule.eq_zero_iff (S := T)
       (f := Algebra.H1Cotangent.map P P C C') (m := e y)).mp (Subsingleton.elim _ _)
     refine ⟨t, ht, ?_⟩
-    have : t • y = 0 := e.injective (by rw [map_smul, map_zero]; exact hScaledY)
+    have : t • y = 0 := e.injective (by rw [map_smul, map_zero]; exact hTSmulZero)
     exact congrArg Subtype.val this
   obtain ⟨r, t, ht, hr⟩ := exists_scaled_retraction T (R' := C') E.cotangentComplex E.toKaehler
     E.exact_cotangentComplex_toKaehler E.toKaehler_surjective (KaehlerDifferential.map P P C C')
-    hKer
+    hVanish33
   obtain ⟨c, rfl⟩ := hf t
   exact ⟨c, lifting_of_cotangent_retraction hf c r hr, ht⟩
 

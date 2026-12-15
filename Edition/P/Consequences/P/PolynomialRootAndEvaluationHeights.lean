@@ -162,7 +162,7 @@ lemma root_le_card_mul_coeff_prod (v : AbsoluteValue F ℝ) {c : F[X]} (hc : c �
     exact (le_max_left _ _).trans (hsum.trans (by gcongr))
   have hRewrite5 : v x = v c.leadingCoeff⁻¹ * v (c.leadingCoeff * x) := by
     rw [← map_mul, ← mul_assoc, inv_mul_cancel₀ hlc, one_mul]
-  have hCardLe36 : ((Finset.range c.natDegree).card : ℝ) ≤ (Finset.range (c.natDegree + 1)).card := by
+  have hCardLe : ((Finset.range c.natDegree).card : ℝ) ≤ (Finset.range (c.natDegree + 1)).card := by
     simp
   have hP : 0 ≤ ∏ i ∈ Finset.range c.natDegree,
       max (v (if i < c.natDegree then c.coeff i else c.leadingCoeff⁻¹)) 1 :=
@@ -312,11 +312,11 @@ lemma ht_eval_eval_le {A : F[X][X]} {d : ℕ} {h : ℝ} (hA : DegreeHeightBound2
         have h2 : (p.1 : ℝ) ≤ d := by exact_mod_cast Nat.lt_succ_iff.mp hp.1
         have e1 := ht_mul_le2 ((A.coeff p.1).coeff p.2 * x ^ p.2) (z ^ p.1)
         have e2 := ht_mul_le2 ((A.coeff p.1).coeff p.2) (x ^ p.2)
-        have e3 := hA.2 p.1 p.2
-        have hEstimate12 := ht_pow_le x p.2
-        have hRelBound := ht_pow_le z p.1
-        have hSix2 : (p.2 : ℝ) * ht x ≤ d * ht x := mul_le_mul_of_nonneg_right h1 hx
-        have hSeven : (p.1 : ℝ) * ht z ≤ d * ht z := mul_le_mul_of_nonneg_right h2 hz
+        have hAp := hA.2 p.1 p.2
+        have hPowX := ht_pow_le x p.2
+        have hPowZ := ht_pow_le z p.1
+        have hMulX : (p.2 : ℝ) * ht x ≤ d * ht x := mul_le_mul_of_nonneg_right h1 hx
+        have hMulZ : (p.1 : ℝ) * ht z ≤ d * ht z := mul_le_mul_of_nonneg_right h2 hz
         linarith
     _ = (d + 1) ^ 2 * (h + d * ht x + d * ht z) := by
         rw [Finset.sum_const, nsmul_eq_mul, hcard]
@@ -343,18 +343,18 @@ lemma ht_double_sum_le {ι κ : Type*} (s : Finset ι) (u : Finset κ) (x : ι �
     rcases Nat.eq_zero_or_pos m with rfl | hm0
     · simpa using Real.log_nonneg hN1
     · exact Real.log_le_log (by exact_mod_cast hm0) hm
-  have hBounds2 : ∀ a ∈ s, ht (∑ b ∈ u, x a b) ≤ Real.log N + N * h := fun a ha => by
+  have hHtSumLe : ∀ a ∈ s, ht (∑ b ∈ u, x a b) ≤ Real.log N + N * h := fun a ha => by
     refine (ht_sum_le_log_card_add_sum3 u _).trans ?_
     have : ∑ b ∈ u, ht (x a b) ≤ u.card * h :=
       (Finset.sum_le_card_nsmul u _ h (fun b hb => hx a ha b hb)).trans_eq (by rw [nsmul_eq_mul])
     nlinarith [hLogBound28 _ hu, mul_le_mul_of_nonneg_right hu h0]
   refine (ht_sum_le_log_card_add_sum3 s _).trans ?_
-  have hLevelParam : 0 ≤ Real.log N + N * h := by
+  have hBoundNonneg : 0 ≤ Real.log N + N * h := by
     have := Real.log_nonneg hN1
     positivity
   have : ∑ a ∈ s, ht (∑ b ∈ u, x a b) ≤ s.card * (Real.log N + N * h) :=
-    (Finset.sum_le_card_nsmul s _ _ hBounds2).trans_eq (by rw [nsmul_eq_mul])
-  nlinarith [hLogBound28 _ hs, mul_le_mul_of_nonneg_right hs hLevelParam]
+    (Finset.sum_le_card_nsmul s _ _ hHtSumLe).trans_eq (by rw [nsmul_eq_mul])
+  nlinarith [hLogBound28 _ hs, mul_le_mul_of_nonneg_right hs hBoundNonneg]
 
 omit [NumberField F] in
 lemma coeff_coeff_mul_eq_double_sum (A B : F[X][X]) (i j : ℕ) :
@@ -412,21 +412,21 @@ lemma degree_le_mul {A B : F[X][X]} {d e : ℕ} (hA : DegreeLe2 A d) (hB : Degre
 lemma size_bound_mul {G : ℕ → ℕ} (hG : Good G) {A B : F[X][X]} {d : ℕ} {h : ℝ} (hA : DegreeHeightBound2 A d h)
     (hB : DegreeHeightBound2 B d h) (h0 : 0 ≤ h) : DegreeHeightBound2 (A * B) (G d) (G d * (1 + h)) := by
   have hG2 := quadratic_bound_le_growth hG d
-  have hTwoPow : d + d ≤ G d := by nlinarith
-  have hdeg := degree_le_mul hA.1 hB.1
-  refine ⟨⟨hdeg.1.trans hTwoPow, fun i => (hdeg.2 i).trans hTwoPow⟩, fun i j => ?_⟩
+  have hTwoDLeG : d + d ≤ G d := by nlinarith
+  have hBounds := degree_le_mul hA.1 hB.1
+  refine ⟨⟨hBounds.1.trans hTwoDLeG, fun i => (hBounds.2 i).trans hTwoDLeG⟩, fun i j => ?_⟩
   have hpos : (0 : ℝ) ≤ G d * (1 + h) := by positivity
   by_cases hij : i ≤ d + d ∧ j ≤ d + d
   · rw [coeff_coeff_mul_eq_double_sum]
     have hN1 : (1 : ℝ) ≤ 2 * d + 1 := by
       have : (0 : ℝ) ≤ d := by positivity
       linarith
-    have upperScaleNN : ((Finset.HasAntidiagonal.antidiagonal i).card : ℝ) ≤ 2 * d + 1 := by
+    have hAntiCardI : ((Finset.HasAntidiagonal.antidiagonal i).card : ℝ) ≤ 2 * d + 1 := by
       rw [Finset.Nat.card_antidiagonal]
       have : (i : ℝ) ≤ d + d := by exact_mod_cast hij.1
       push_cast
       linarith
-    have hJMem : ((Finset.HasAntidiagonal.antidiagonal j).card : ℝ) ≤ 2 * d + 1 := by
+    have hAntiCardJ : ((Finset.HasAntidiagonal.antidiagonal j).card : ℝ) ≤ 2 * d + 1 := by
       rw [Finset.Nat.card_antidiagonal]
       have : (j : ℝ) ≤ d + d := by exact_mod_cast hij.2
       push_cast
@@ -435,17 +435,17 @@ lemma size_bound_mul {G : ℕ → ℕ} (hG : Good G) {A B : F[X][X]} {d : ℕ} {
         ht ((A.coeff a.1).coeff b.1 * (B.coeff a.2).coeff b.2) ≤ 2 * h := fun a _ b _ => by
       have := ht_mul_le2 ((A.coeff a.1).coeff b.1) ((B.coeff a.2).coeff b.2)
       linarith [hA.2 a.1 b.1, hB.2 a.2 b.2]
-    refine (ht_double_sum_le _ _ _ hN1 upperScaleNN hJMem hValLe7 (by linarith)).trans ?_
+    refine (ht_double_sum_le _ _ _ hN1 hAntiCardI hAntiCardJ hValLe7 (by linarith)).trans ?_
     set N : ℝ := 2 * d + 1 with hN
-    have hLogNormBound : Real.log N ≤ N := (Real.log_le_sub_one_of_pos (by linarith)).trans (by linarith)
+    have hLogNLe : Real.log N ≤ N := (Real.log_le_sub_one_of_pos (by linarith)).trans (by linarith)
     have hGBound4 : 2 * N ^ 2 ≤ (G d : ℝ) := by rw [hN]; exact_mod_cast hG2
     have hNN : N ≤ N ^ 2 := by nlinarith
     have := mul_le_mul_of_nonneg_right hGBound4 (by linarith : (0 : ℝ) ≤ 1 + h)
     nlinarith [mul_nonneg (mul_nonneg (by linarith : (0 : ℝ) ≤ N) (by linarith : (0 : ℝ) ≤ N)) h0]
   · have hz : ((A * B).coeff i).coeff j = 0 := by
       rcases not_and_or.mp hij with hi | hj
-      · rw [coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt hdeg.1 (by omega)), coeff_zero]
-      · exact coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt (hdeg.2 i) (by omega))
+      · rw [coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt hBounds.1 (by omega)), coeff_zero]
+      · exact coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt (hBounds.2 i) (by omega))
     rw [hz, ht_zero9]
     exact hpos
 

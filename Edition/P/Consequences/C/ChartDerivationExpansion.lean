@@ -55,14 +55,14 @@ theorem derivation_chart_coord_eq_sum (hρ : Homogeneous2 ρ) (Φ : ω.GenericFr
   have hiBound4 : ω.InChart2 b ζ' := by
     refine ⟨hb, by simp [ζ', hZetaBaseNeZero], fun i => ?_⟩
     obtain ⟨e, he⟩ := hρ i
-    rw [hOff2, SpecialisationsClosedUnderSubAdd.aeval_smul_of_is_homogeneous4 he, Φ.renameToChartVariables.2.2 i, mul_zero]
-  obtain ⟨P, hP⟩ := importedLogForms.RationalPoint2.exists_point_of_equations (ω := ω) hρ Φ.renameToChartVariables.2.2
-    ⟨o, Φ.renameToChartVariables.1, by rw [Φ.renameToChartVariables.2.1]; exact one_ne_zero⟩
+    rw [hOff2, SpecialisationsClosedUnderSubAdd.aeval_smul_of_is_homogeneous4 he, Φ.inChart.2.2 i, mul_zero]
+  obtain ⟨P, hP⟩ := importedLogForms.RationalPoint2.exists_point_of_equations (ω := ω) hρ Φ.inChart.2.2
+    ⟨o, Φ.inChart.1, by rw [Φ.inChart.2.1]; exact one_ne_zero⟩
   have hP' : P.Has2 ζ' := by
     rw [hOff2]
     exact hP.smul (inv_ne_zero hZetaBaseNeZero)
   have hValEq14 : ∀ i a, ω.value2 a b ζ' (Φ.D i) = algebraMap k K (Φ.e i a) := fun i a =>
-    (importedLogForms.value_eq_of_normalized_reps hρ hP' hP hiBound4 Φ.renameToChartVariables a (Φ.D i)).trans (Φ.wordTerm_eq_sum_extensions i a)
+    (importedLogForms.value_eq_of_normalized_reps hρ hP' hP hiBound4 Φ.inChart a (Φ.D i)).trans (Φ.coeffEq i a)
   let W : Fin (r + 1) → K := fun m =>
     (if m = l then 1 else 0) - ∑ a, aeval ζ' (ω.c a b m) * aeval ζ' (d a l)
   have hR : ∀ Δ : Derivation k K K,

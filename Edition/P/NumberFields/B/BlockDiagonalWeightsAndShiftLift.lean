@@ -92,23 +92,23 @@ private theorem sum_scaled_coeff_eq_transformed_coeff {F : Type} [Field F] [Numb
 set_option maxHeartbeats 1000000 in
 theorem weighted_shift_lift_step : consequenceOfDecrementAndBasicLifts := by
   intro hTate hMain6 A n L hL H T G c₀ hF j hj C iC hThird ω z o c D hConeValue hz ho hD hc hS
-  have hHundredLeU : 100 ≤ L.U := hL.hundred_le_scale.1
-  have hn : 0 < n := hL.hundred_le_scale.2.1
+  have hHundredLeU : 100 ≤ L.U := hL.sizes2.1
+  have hn : 0 < n := hL.sizes2.2.1
   have hxU : (L.U : ℝ) ≤ L.x := hL.size.2.2.2
-  have hDepK : (1 : ℝ) ≤ L.H := hL.size.2.2.1
-  have hJAux : (L.U : ℝ) ^ 36 * (L.H + L.x) ≤ L.J := hL.size.1
-  have hHAux5 : 4 * H ≤ L.J := hF.size.1
+  have hOneLeH : (1 : ℝ) ≤ L.H := hL.size.2.2.1
+  have hUPowLeJ : (L.U : ℝ) ^ 36 * (L.H + L.x) ≤ L.J := hL.size.1
+  have hFourHLe : 4 * H ≤ L.J := hF.size.1
   have hEllNonneg : 0 ≤ G.ℓ := G.weight.1
   have hRLe9 : G.ℓ * G.r ≤ H := G.weight.2
   have hCount2 : 100 * (n ^ 2 * (c₀ + 1) * (G.r + 1) ^ n) ≤ L.U :=
     le_trans (le_of_eq (by ring)) hF.count.2
   have hc' : c ≤ 40 * (n ^ 2 * (c₀ + 1) * (G.r + 1) ^ n) := le_trans hc (le_of_eq (by ring))
   have hU : (100 : ℝ) ≤ L.U := by exact_mod_cast hHundredLeU
-  have hStepLe2 : (1 : ℝ) ≤ L.U := by linarith
+  have hOneLeU : (1 : ℝ) ≤ L.U := by linarith
   have hx0 : 0 ≤ L.x := by linarith
   have hHNonneg : 0 ≤ H := le_trans (mul_nonneg hEllNonneg (Nat.cast_nonneg _)) hRLe9
   have hP0 : 1 ≤ (G.r + 1) ^ n := Nat.one_le_pow _ _ (by omega)
-  have hrAux2 : G.r + 1 ≤ (G.r + 1) ^ n := Nat.le_self_pow hn.ne' _
+  have hSelfLePow : G.r + 1 ≤ (G.r + 1) ^ n := Nat.le_self_pow hn.ne' _
   have hLogBound : (G.r + 1) ^ n ≤ n * (G.r + 1) ^ n := Nat.le_mul_of_pos_left _ hn
   have hNLe16 : n ≤ n * (G.r + 1) ^ n := Nat.le_mul_of_pos_right _ (by omega)
   have hQ : n * (G.r + 1) ^ n ≤ n ^ 2 * (c₀ + 1) * (G.r + 1) ^ n := by
@@ -119,29 +119,29 @@ theorem weighted_shift_lift_step : consequenceOfDecrementAndBasicLifts := by
   have hK : Fintype.card (NonemptySmallSubsets (j + 1) G.r) ≤ (G.r + 1) ^ n :=
     (card_nonempty_small_subsets_le (j + 1) G.r).trans (Nat.pow_le_pow_right (by omega) hj)
   have hRangeBound5 : G.r + 1 ≤ L.U := by omega
-  have hRangeEq : (G.r : ℝ) + 1 ≤ L.U := by exact_mod_cast hRangeBound5
-  have hU15 : 100 * (L.U : ℝ) ≤ (L.U : ℝ) ^ 15 := by
+  have hRLeUReal : (G.r : ℝ) + 1 ≤ L.U := by exact_mod_cast hRangeBound5
+  have hHundredUPow15 : 100 * (L.U : ℝ) ≤ (L.U : ℝ) ^ 15 := by
     calc 100 * (L.U : ℝ) ≤ L.U * L.U := by nlinarith
       _ = (L.U : ℝ) ^ 2 := by ring
-      _ ≤ (L.U : ℝ) ^ 15 := pow_le_pow_right₀ hStepLe2 (by norm_num)
-  have hU30 : 100 * (L.U : ℝ) ^ 15 ≤ (L.U : ℝ) ^ 30 := by
+      _ ≤ (L.U : ℝ) ^ 15 := pow_le_pow_right₀ hOneLeU (by norm_num)
+  have hHundredPow30 : 100 * (L.U : ℝ) ^ 15 ≤ (L.U : ℝ) ^ 30 := by
     calc 100 * (L.U : ℝ) ^ 15 ≤ L.U * (L.U : ℝ) ^ 15 := by gcongr
       _ = (L.U : ℝ) ^ 16 := by ring
-      _ ≤ (L.U : ℝ) ^ 30 := pow_le_pow_right₀ hStepLe2 (by norm_num)
-  have hU36 : 100 * (L.U : ℝ) ^ 30 ≤ (L.U : ℝ) ^ 36 := by
+      _ ≤ (L.U : ℝ) ^ 30 := pow_le_pow_right₀ hOneLeU (by norm_num)
+  have hHundredPow36 : 100 * (L.U : ℝ) ^ 30 ≤ (L.U : ℝ) ^ 36 := by
     calc 100 * (L.U : ℝ) ^ 30 ≤ L.U * (L.U : ℝ) ^ 30 := by gcongr
       _ = (L.U : ℝ) ^ 31 := by ring
-      _ ≤ (L.U : ℝ) ^ 36 := pow_le_pow_right₀ hStepLe2 (by norm_num)
+      _ ≤ (L.U : ℝ) ^ 36 := pow_le_pow_right₀ hOneLeU (by norm_num)
   have hJx : (L.U : ℝ) ^ 36 * L.x ≤ L.J := by
     have h1 : 0 ≤ (L.U : ℝ) ^ 36 * L.H := by positivity
     nlinarith
   have hx1 : L.x ≤ L.U * L.x := by nlinarith
-  have hXLe4 : 100 * (L.U * L.x) ≤ (L.U : ℝ) ^ 15 * L.x := by
-    have := mul_le_mul_of_nonneg_right hU15 hx0; linarith
-  have hU30x : 100 * ((L.U : ℝ) ^ 15 * L.x) ≤ (L.U : ℝ) ^ 30 * L.x := by
-    have := mul_le_mul_of_nonneg_right hU30 hx0; linarith
-  have hU36x : 100 * ((L.U : ℝ) ^ 30 * L.x) ≤ (L.U : ℝ) ^ 36 * L.x := by
-    have := mul_le_mul_of_nonneg_right hU36 hx0; linarith
+  have hHundredUx15 : 100 * (L.U * L.x) ≤ (L.U : ℝ) ^ 15 * L.x := by
+    have := mul_le_mul_of_nonneg_right hHundredUPow15 hx0; linarith
+  have hHundredUx30 : 100 * ((L.U : ℝ) ^ 15 * L.x) ≤ (L.U : ℝ) ^ 30 * L.x := by
+    have := mul_le_mul_of_nonneg_right hHundredPow30 hx0; linarith
+  have hHundredUx36 : 100 * ((L.U : ℝ) ^ 30 * L.x) ≤ (L.U : ℝ) ^ 36 * L.x := by
+    have := mul_le_mul_of_nonneg_right hHundredPow36 hx0; linarith
   have hJNonneg : 0 ≤ L.J := by linarith
   set Φ := G.flag j hj with hΦ
   set inducedMap : Finset (Fin G.r) → ℝ := blockOfSubmodules L.J (G.ℓ + 4 * L.x) with graphSubgroup_def
@@ -306,7 +306,7 @@ theorem weighted_shift_lift_step : consequenceOfDecrementAndBasicLifts := by
           simp only [tripleForm, Fintype.sum_sum_type, hW, block_diag_weights_inr_inl, block_diag_weights_inr_inr,
             Sum.elim_inl, Sum.elim_inr, Int.cast_zero, mul_zero, zero_mul,
             Finset.sum_const_zero, add_zero]
-    have hPowerEstimate3 := hTate L hL hF.base.1 traceOrthogonalCenter (fun β : {β // a ≤ rk β} => W β.1)
+    have hApplied := hTate L hL hF.base.1 traceOrthogonalCenter (fun β : {β // a ≤ rk β} => W β.1)
       (fun β => ord p β.1) α 1 (inducedMap I.1.1 - 5 * L.x) (weightFun2 p) (ratioScale p)
       (hApply a p hle hsum) hCardN2 (by have := hSumRewrite2 a p hsum; omega) hI0 one_ne_zero hBase4 hYBound hYAux
       hTest hSp
@@ -329,14 +329,14 @@ theorem weighted_shift_lift_step : consequenceOfDecrementAndBasicLifts := by
           simp [α] at this
         rw [Function.update_of_ne hNonzero]
         rfl
-    rw [hValEq] at hPowerEstimate3
+    rw [hValEq] at hApplied
     have hs1 := sum_update_add_eq_add p I (p I - 1) (fun k _ => k)
     have hSqrtLe4 := sum_update_add_eq_add p I (p I - 1) (fun k I' => (k : ℝ) * (inducedMap I'.1.1 - 5 * L.x))
     have hcast : ((p I - 1 : ℕ) : ℝ) = (p I : ℝ) - 1 := by
       rw [Nat.cast_sub (by omega)]
       simp
     rw [hcast] at hSqrtLe4
-    refine ((hMain6 L hL _ _ _ _ _).2 hPowerEstimate3).1 _ _ ?_ ?_
+    refine ((hMain6 L hL _ _ _ _ _).2 hApplied).1 _ _ ?_ ?_
     · simp only [weightFun2]
       linarith
     · simp only [ratioScale]

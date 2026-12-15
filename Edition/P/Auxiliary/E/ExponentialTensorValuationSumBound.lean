@@ -85,7 +85,8 @@ theorem val_diagonal_tensor_le {D : P → Type} [∀ p, Fintype (D p)] {U : (∀
   simp only [add_mul, one_mul, sum_add_distrib] at hU
   linarith
 
-theorem exp_val_le_sum_exp_weighted_val (hF : F.AsympMonotone O) (hw : ∀ ω, 0 ≤ w ω) (hw1 : ∑ ω, w ω = 1) {B : (∀ p, X p) → ℚ} (hB : B ≠ 0)
+theorem exp_val_le_sum_exp_weighted_val (hF : F.AsympMonotone O) (hw : ∀ ω, 0 ≤ w ω) (hw1 : ∑ ω, w ω =
+    1) {B : (∀ p, X p) → ℚ} (hB : B ≠ 0)
     {S : ι → (∀ v, Y v) → ℚ} (hS : ∀ j, Integral (S j) ∧ S j ≠ 0) (h : AsympRestricts O (push Sum.inl B) (∑ j, S j)) {G : ℝ}
     (hG : F.g (id : P → P) ≤ G) (h0 : 0 < G) : Real.exp (F.val (mkLabeled B id) / G) ≤
       ∑ j, Real.exp ((∑ ω, w ω * F.val (mkLabeled (S j) (Sum.elim id (σ ω)))) / G) := by

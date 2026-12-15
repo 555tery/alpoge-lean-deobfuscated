@@ -47,7 +47,8 @@ theorem valuation_rat_cast_eq_zpow_padic_val {w : pairConsistencyIndicator L} {q
     w.valuation L (r : L) = w.valuation L (q : L) ^ padicValRat q r := by
   have hqPos2 : w.valuation L (q : L) ≠ 0 :=
     (Valuation.ne_zero_iff _).2 (Nat.cast_ne_zero.2 hq.1.ne_zero)
-  rw [Rat.cast_def, map_div₀, valuation_int_cast_eq_pow_padic_val hq (Rat.num_ne_zero.2 hr), valuation_nat_cast_eq_pow_padic_val hq r.den_nz,
+  rw [Rat.cast_def, map_div₀, valuation_int_cast_eq_pow_padic_val hq (Rat.num_ne_zero.2 hr),
+      valuation_nat_cast_eq_pow_padic_val hq r.den_nz,
     ← zpow_natCast, ← zpow_natCast, ← zpow_sub₀ hqPos2]
   rfl
 

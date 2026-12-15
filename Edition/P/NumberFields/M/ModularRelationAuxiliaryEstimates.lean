@@ -13,17 +13,17 @@ import P.Arithmetic.W.WittDenominatorFrobeniusNonvanishing
 import P.Vojta.G.GrowthIterationAndJumpClosure
 
 noncomputable section
-namespace ArithmeticCore.NumberFields.PeriodBounds.ExplicitInequalities2.AuxiliaryParameterBounds2
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField Module ArithmeticCore.V ArithmeticCore.UniformSelection.WittPolynomialInputs HeightElimination
+namespace ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2.AuxiliaryParameterBounds2
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField Module ArithmeticCore.V ArithmeticCore.UniformSelection.SplitGadget HeightElimination
 open ArithmeticCore.V.QuotientClosure (specialize IsLiftData hasSmallHomogeneousRelation period_height_bounds)
 open ArithmeticCore.V.Vojta (Bounded2 Good)
 open ArithmeticCore.V.Vojta.TransferCertificate (SpecializationDegreeAndLogHouseBounds)
-open ArithmeticCore.V.Vojta.TransferCertificate.ClearedMonomialBounds (HomogeneousExponent)
-open ArithmeticCore.ExtendedVars.PeriodBounds.AuxiliaryParameterEstimates (homogeneous_relation_of_monomial_sum specialization_evaluation_naturality denominator_frobenius_power_ne_zero)
-open ArithmeticCore.ExtendedVars.PeriodBounds.AuxiliaryParameterEstimates.LogHouseEstimates (logHouse_one2 logHouse_natCast logHouse_pow_le logHouse_monomial_le logHouse_det_le)
+open ArithmeticCore.V.Vojta.TransferCertificate.FixedDegree4 (HomogeneousExponent)
+open ArithmeticCore.ExtendedVars.Constants2.AuxiliaryParameterEstimates (homogeneous_relation_of_monomial_sum specialization_evaluation_naturality denominator_frobenius_power_ne_zero)
+open ArithmeticCore.ExtendedVars.Constants2.AuxiliaryParameterEstimates.Assembly2 (logHouse_one2 logHouse_natCast logHouse_pow_le logHouse_monomial_le logHouse_det_le)
 open Fintype (card)
-open ArithmeticCore.NumberFields.PositivelyHomogeneous.FactorExtension.BoundedFactorization (log_norm_mul_of_ne_zero log_norm_le_log_house)
-open ArithmeticCore.NumberFields.PeriodBounds.ExplicitInequalities2.ClearedSubstitutionBounds (clearedMonomial eval_cleared_monomial specialize_den_num_relation map_specialize
+open ArithmeticCore.NumberFields.PositivelyHomogeneous.FactorExtension.MainProof3 (log_norm_mul_of_ne_zero log_norm_le_log_house)
+open ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2.ClearedSubstitutionBounds (clearedMonomial eval_cleared_monomial specialize_den_num_relation map_specialize
   logNorm_natCast coeff_zero_ne_zero_of_is_unit3)
 
 def determinantVanishingCriterion (G : ℕ → ℕ) (N n k a a' κ E c₀ : ℕ) : Prop :=
@@ -47,13 +47,13 @@ def uniformWittVanishing (G : ℕ → ℕ) (ι κ : Type) [Fintype ι] [Fintype 
       vanishesOnWittNullSpace p n s k (fun l => σ (z l)) (fun i => MvPolynomial.map σ (r i)) u g τ γ
 
 theorem auxiliary_gamma_bound {c a' Γ s L J r₀ ε W g ι : ℝ} (hIndexJ : 0 < J) (hs : s = (L - r₀ * J + ε) / J)
-    (hε : ε ≤ r₀ * J / 2) (hsAux3 : s ≤ W) (ha' : 0 ≤ a') (hCardPos : 0 ≤ Γ) (hΓ : Γ = 2 * g * (c + a' * (W + 1) + 1))
+    (hε : ε ≤ r₀ * J / 2) (hSLeW : s ≤ W) (ha' : 0 ≤ a') (hGammaNonneg17 : 0 ≤ Γ) (hΓ : Γ = 2 * g * (c + a' * (W + 1) + 1))
     (hr₀ : r₀ * g = 1) (hι : ι ≤ 1) : c + (a' + Γ) * s + ι ≤ Γ * (L / J) := by
   have e1 : L / J = s + (r₀ * J - ε) / J := by rw [hs]; field_simp; ring
   have e2 : r₀ / 2 ≤ (r₀ * J - ε) / J := by rw [le_div_iff₀ hIndexJ]; linarith
   have hGammaHalf : Γ * (r₀ / 2) = c + a' * (W + 1) + 1 := by rw [hΓ]; linear_combination (c + a' * (W + 1) + 1) * hr₀
   have hMulLe : a' * s ≤ a' * (W + 1) := mul_le_mul_of_nonneg_left (by linarith) ha'
-  have hGammaMulLe := mul_le_mul_of_nonneg_left e2 hCardPos
+  have hGammaMulLe := mul_le_mul_of_nonneg_left e2 hGammaNonneg17
   have hDistrib2 : (a' + Γ) * s = a' * s + Γ * s := by ring
   rw [e1, mul_add]
   linarith
@@ -70,12 +70,12 @@ theorem auxiliary_parameter_estimate (additionLawsExistIff : heightScaleProperti
       G (card (HomogeneousExponent σ κ)) + k + G g * (k + 1) +
       card (HomogeneousExponent σ κ) * (W + G (card (HomogeneousExponent σ κ))) + (card (HomogeneousExponent σ κ)).factorial +
       (g * g + g + 4)) ≤ k')
-    (hRhoBound2 : uniformWittVanishing G (AuxiliaryRelationVar α β (HomogeneousExponent σ κ)) (β ⊕ Unit ⊕ HomogeneousExponent σ κ × HomogeneousExponent σ κ)
+    (hOneLeGRho : uniformWittVanishing G (AuxiliaryRelationVar α β (HomogeneousExponent σ κ)) (β ⊕ Unit ⊕ HomogeneousExponent σ κ × HomogeneousExponent σ κ)
       n 3 k' ρ')
-    (hB1 : 1 ≤ B) (hGrowth3 : G (card (AuxiliaryRelationVar α β (HomogeneousExponent σ κ)) +
+    (hB1 : 1 ≤ B) (hBLarge3 : G (card (AuxiliaryRelationVar α β (HomogeneousExponent σ κ)) +
       card (β ⊕ Unit ⊕ HomogeneousExponent σ κ × HomogeneousExponent σ κ) + n + 3 + k') ≤ B)
-    (hρ : 0 < ρ) (hRhoIneq : ρ ≤ 1) (hRhoMulLeOne : ρ * (2 * g * (G (card (HomogeneousExponent σ κ)) + 1)) ≤ 1)
-    (hRhoHeight : ρ * G (g * g + g + 4) ≤ ρ') (hRhoLePrime : ρ ≤ ρ') (hr₀ : r₀ * g = 1) :
+    (hρ : 0 < ρ) (hRhoLeOne4 : ρ ≤ 1) (hRhoSmall : ρ * (2 * g * (G (card (HomogeneousExponent σ κ)) + 1)) ≤ 1)
+    (hRhoGLe : ρ * G (g * g + g + 4) ≤ ρ') (hRhoLe13 : ρ ≤ ρ') (hr₀ : r₀ * g = 1) :
     ∀ (F : Type) [Field F] [NumberField F] (J γ' : ℝ) (c : γ → 𝓞 F) z τ M,
       IntegralPresentationData den num k B ρ J c z τ M → 0 ≤ γ' → (γ' + 1) * J ≤ a * logNorm2 (z (.inl u)) →
       (∀ (p : ℕ) [Fact p.Prime] (s : 𝓞 F →+* ResidueClosureWittVectors p), k < p → IsUnit (s M) →
@@ -92,7 +92,7 @@ theorem auxiliary_parameter_estimate (additionLawsExistIff : heightScaleProperti
   have hOneLeF : 1 ≤ fieldConstant2 F := hfE ▸ (hSL 1).1
   have hFLeRhoJ : fieldConstant2 F ≤ ρ * J := by rw [← hfE]; exact ((hSL 1).2.2 B hB1).trans hP.transferCost
   have hJPos : 0 < J := pos_of_mul_pos_right (by linarith) hρ.le
-  have hRhoMulJLeJ : ρ * J ≤ J := mul_le_of_le_one_left hJPos.le hRhoIneq
+  have hRhoMulJLeJ : ρ * J ≤ J := mul_le_of_le_one_left hJPos.le hRhoLeOne4
   have hOneLeRhoJ : 1 ≤ ρ * J := by linarith
   have hJ1 : 1 ≤ J := by linarith
   have hFLeJ : fieldConstant2 F ≤ J := by linarith
@@ -132,7 +132,7 @@ theorem auxiliary_parameter_estimate (additionLawsExistIff : heightScaleProperti
   have hFNonneg : 0 ≤ fieldConstant2 F := by linarith
   have hCMulLe : C * fieldConstant2 F ≤ cs * fieldConstant2 F := mul_le_mul_of_nonneg_right hCLeCs hFNonneg
   have hCsRhoLe : (cs : ℝ) * ρ ≤ r₀ / 2 := by
-    have h1 := mul_le_mul_of_nonneg_left hRhoMulLeOne hR0Pos.le
+    have h1 := mul_le_mul_of_nonneg_left hRhoSmall hR0Pos.le
     have h2 : r₀ * (ρ * (2 * g * ((cs : ℝ) + 1))) = 2 * ((cs : ℝ) * ρ) + 2 * ρ := by
       linear_combination (2 * ρ * (cs + 1)) * hr₀
     linarith only [h1, h2, hρ]
@@ -190,7 +190,7 @@ theorem auxiliary_parameter_estimate (additionLawsExistIff : heightScaleProperti
   have hC0KJNonneg : (0 : ℝ) ≤ c₀ * k * J := by positivity
   have hXe : ((c₀ : ℝ) * k + 2) * J = c₀ * k * J + 2 * J := by ring
   have hTwoFLe : 2 * fieldConstant2 F ≤ (c₀ * k + 2) * J := by linarith only [hFLeJ, hC0KJNonneg, hXe]
-  obtain ⟨a0, ha0, hU⟩ := cancel F (D ^ E) ((c₀ * k + 2) * J) (pow_ne_zero E hP.hDenNeZero2) hTwoFLe
+  obtain ⟨a0, ha0, hU⟩ := cancel F (D ^ E) ((c₀ * k + 2) * J) (pow_ne_zero E hP.hDenom6) hTwoFLe
   set U := 1 + a0 * D ^ E with hUDef2
   have hUle : logHouse U ≤ (c₀ * k + 4 + E * (G g * (k + 1))) * J := by
     have h1 := (hl.2 1 (a0 * D ^ E)).2.1
@@ -245,7 +245,7 @@ theorem auxiliary_parameter_estimate (additionLawsExistIff : heightScaleProperti
     have hbq := bound γ (AuxiliaryRelationVar α β μ) (clearedMonomial den num e E Subtype.val q) (g * g + g + 4)
       (specialize_den_num_relation den num e E Subtype.val hg hden hnum hE (fun i => i.2.trans_le hκ) q)
     refine ⟨(hbq.1 _ c).trans hGSqLeK, fun a => ((hbq.2 F c (ρ * J) hOneLeRhoJ hP.small).1 a).trans ?_, ?_⟩
-    · have h1 := mul_le_mul_of_nonneg_right hRhoHeight hJPos.le
+    · have h1 := mul_le_mul_of_nonneg_right hRhoGLe hJPos.le
       have h2 : ((G (g * g + g + 4) : ℕ) : ℝ) * (ρ * J) = ρ * G (g * g + g + 4) * J := by ring
       linarith only [h1, h2]
     · show eval x (specialize c (clearedMonomial den num e E Subtype.val q)) = 0
@@ -297,9 +297,9 @@ theorem auxiliary_parameter_estimate (additionLawsExistIff : heightScaleProperti
       show (c₀ * k : ℝ) + (a' + Γ) * scaleChain + 1 / k' ≤ (Γ : ℝ) * (logNorm2 (w : 𝓞 F) / J)
       rw [logNorm_natCast w hw1]
       exact auxiliary_gamma_bound hJPos hScaleEq12 hCsFLe hScaleLeW (Nat.cast_nonneg _) (Nat.cast_nonneg _) hGammaEq hr₀ hinv
-  have hProdNeZero : M * D * (Matrix.of mm).det ≠ 0 := mul_ne_zero (mul_ne_zero hP.modulus.1 hP.hDenNeZero2) hTVSpec
+  have hProdNeZero : M * D * (Matrix.of mm).det ≠ 0 := mul_ne_zero (mul_ne_zero hP.modulus.1 hP.hDenom6) hTVSpec
   have hHouseProd : logNorm2 (M * D * (Matrix.of mm).det) ≤ k' * J := by
-    rw [log_norm_mul_of_ne_zero (mul_ne_zero hP.modulus.1 hP.hDenNeZero2) hTVSpec, log_norm_mul_of_ne_zero hP.modulus.1 hP.hDenNeZero2]
+    rw [log_norm_mul_of_ne_zero (mul_ne_zero hP.modulus.1 hP.hDenom6) hTVSpec, log_norm_mul_of_ne_zero hP.modulus.1 hP.hDenom6]
     have h1 := hP.modulus.2
     have h2 := (log_norm_le_log_house D).trans hHouseD
     have h3 := (log_norm_le_log_house _).trans (logHouse_det_le period_height_bounds (Matrix.of mm) (B := (W + cs) * J) (by positivity)
@@ -310,8 +310,8 @@ theorem auxiliary_parameter_estimate (additionLawsExistIff : heightScaleProperti
         k * J + G g * ((k + 1) * J) + m * ((W + cs) * J) + m.factorial * J := by ring
     linarith only [h1, h2, h3, h4, h5, hSumMulJ]
   have hGBoundRho : logDegreeDiscScale (G (card (AuxiliaryRelationVar α β μ) + card (β ⊕ Unit ⊕ μ × μ) + n + 3 + k')) F ≤ ρ' * J :=
-    ((hSL _).2.2 B hGrowth3).trans (hP.transferCost.trans (mul_le_mul_of_nonneg_right hRhoLePrime hJPos.le))
-  obtain ⟨p, hp, σ', hunit, hkp, hPSpec⟩ := hRhoBound2 F J x rels (auxSlotVar u) (auxSlotWeight a Γ) tauExt scaleSeq
+    ((hSL _).2.2 B hBLarge3).trans (hP.transferCost.trans (mul_le_mul_of_nonneg_right hRhoLe13 hJPos.le))
+  obtain ⟨p, hp, σ', hunit, hkp, hPSpec⟩ := hOneLeGRho F J x rels (auxSlotVar u) (auxSlotWeight a Γ) tauExt scaleSeq
     (M * D * (Matrix.of mm).det) hGBoundRho hHouseTau hRels hChainBounds hProdNeZero hHouseProd
   have hUnitDDet : IsUnit (σ' (D * (Matrix.of mm).det)) := isUnit_of_dvd_unit (map_dvd σ' ⟨M, by ring⟩) hunit
   have hUnitD : IsUnit (σ' D) := isUnit_of_dvd_unit (map_dvd σ' (dvd_mul_right D _)) hUnitDDet
@@ -343,4 +343,4 @@ theorem auxiliary_parameter_estimate (additionLawsExistIff : heightScaleProperti
   rw [hEvalEqD, hDetEq, ← map_mul] at hC0Spec
   exact coeff_zero_ne_zero_of_is_unit3 hUnitDDet hC0Spec
 
-end ArithmeticCore.NumberFields.PeriodBounds.ExplicitInequalities2.AuxiliaryParameterBounds2
+end ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2.AuxiliaryParameterBounds2

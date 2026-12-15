@@ -5,10 +5,10 @@ covering constants, products, powers and sums, for use in computable bound bookk
 
 import Mathlib
 
-namespace ProjectiveVarieties2.L.projector2
+namespace ProjectiveVarieties2.L.GrowthBounds6
 variable {x a b e f : ℕ}
 
-theorem degreeBlock (h : 2 ≤ x) (c : ℕ) : c ≤ x ^ c := (Nat.lt_pow_self h).le
+theorem le_pow_self4 (h : 2 ≤ x) (c : ℕ) : c ≤ x ^ c := (Nat.lt_pow_self h).le
 
 theorem segmentProfile (p : a ≤ x ^ e) (q : b ≤ x ^ f) : a * b ≤ x ^ (e + f) := pow_add x e f ▸ Nat.mul_le_mul p q
 
@@ -20,6 +20,6 @@ theorem ad (h : 2 ≤ x) (p : a ≤ x ^ e) (q : b ≤ x ^ f) : a + b ≤ x ^ (e 
   rw [pow_succ]
   nlinarith
 
-theorem taggedConsistencyRows (r : ℕ) : r ≤ (2 * r) ^ 1 := by rw [pow_one]; omega
+theorem le_two_mul_pow_one (r : ℕ) : r ≤ (2 * r) ^ 1 := by rw [pow_one]; omega
 
-end ProjectiveVarieties2.L.projector2
+end ProjectiveVarieties2.L.GrowthBounds6

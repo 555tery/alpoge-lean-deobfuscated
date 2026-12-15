@@ -13,7 +13,7 @@ public import P.Vojta.L.LogJacobianSpecializationFramework
 
 noncomputable section
 namespace ArithmeticCore.V.Vojta.Field
-open StatementData NumberField Height MvPolynomial Module ArithmeticCore.V.FrameSpecialization
+open StatementData NumberField Height MvPolynomial Module ArithmeticCore.V.Derivations2
 open ArithmeticCore.UniformSelection.Core (ImportedModel)
 open Fintype (card)
 

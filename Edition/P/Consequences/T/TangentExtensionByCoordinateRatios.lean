@@ -25,9 +25,9 @@ def ratioVariable (T : Finset ι) {r : ℕ} (b l : Fin (r + 1)) (β : Bool) : T 
   .inr (.inr (b, l, β))
 
 open Classical in
-def ratioExtensionEquations (T : Finset ι) (residueMap : ι → MvPolynomial ι ℤ) {r : ℕ} (indexedWittVariables : Fin (r + 1) → ι)
+def ratioExtensionEquations (T : Finset ι) (polys5 : ι → MvPolynomial ι ℤ) {r : ℕ} (indexedWittVariables : Fin (r + 1) → ι)
     (z : Fin (r + 1) → F) : RatioExtensionIndex ι T r → MvPolynomial (T ⊕ RatioExtensionIndex ι T r) ℤ
-  | .inl i => rename (originalVariable T r) (residueMap i)
+  | .inl i => rename (originalVariable T r) (polys5 i)
   | .inr (b, l, false) => if z b = 0 then X (ratioVariable T b l false) else
       X (originalVariable T r (indexedWittVariables b)) * X (ratioVariable T b l false) - X (originalVariable T r (indexedWittVariables l))
   | .inr (b, l, true) => X (ratioVariable T b l true) - 1 - X (ratioVariable T b l false)
@@ -116,12 +116,12 @@ private theorem pderiv_rename_ratio_eq_zero (T : Finset ι) {r : ℕ} (P : MvPol
     pderiv (.inr (.inr k)) (rename (originalVariable T r) P) = 0 :=
   pderiv_rename_eq_zero_of_not_mem_range _ _ (fun i => original_variable_ne_ratio T r i k) P
 
-theorem ratio_extension_is_tangent (T : Finset ι) (residueMap : ι → MvPolynomial ι ℤ) (x : ι → F)
-    (hx : IsRegularSystemAt T residueMap x) {r : ℕ} (indexedWittVariables : Fin (r + 1) → ι) (z : Fin (r + 1) → F)
+theorem ratio_extension_is_tangent (T : Finset ι) (polys5 : ι → MvPolynomial ι ℤ) (x : ι → F)
+    (hx : IsRegularSystemAt T polys5 x) {r : ℕ} (indexedWittVariables : Fin (r + 1) → ι) (z : Fin (r + 1) → F)
     (hxc : ∀ l, x (indexedWittVariables l) = z l) (v : T → ι → F)
     (hv1 : ∀ s t : T, v s t = if s = t then 1 else 0)
-    (hWitness : ∀ s, ∀ i ∉ T, ∑ j, v s j * aeval x (pderiv j (residueMap i)) = 0) :
-    ArithmeticCore.V.Vojta.IsTangentData (ratioExtensionEquations T residueMap indexedWittVariables z) (ratioExtensionPoint T x z) (ratioExtensionTangent T v indexedWittVariables z) := by
+    (hWitness : ∀ s, ∀ i ∉ T, ∑ j, v s j * aeval x (pderiv j (polys5 i)) = 0) :
+    ArithmeticCore.V.Vojta.IsTangentData (ratioExtensionEquations T polys5 indexedWittVariables z) (ratioExtensionPoint T x z) (ratioExtensionTangent T v indexedWittVariables z) := by
   have hcomp := extension_point_comp_original T (r := r) x z
   refine ⟨?_, ?_, fun s t => rfl, ?_⟩
   · rintro (i | ⟨b, l, _ | _⟩)
@@ -137,7 +137,7 @@ theorem ratio_extension_is_tangent (T : Finset ι) (residueMap : ι → MvPolyno
     obtain ⟨u, hu, hMAux3⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr hDetAux4
     apply hu
     have hAction4 : ∀ j,
-        ∑ k, aeval (ratioExtensionPoint T x z) (pderiv (.inr k) (ratioExtensionEquations T residueMap indexedWittVariables z j)) * u k = 0 :=
+        ∑ k, aeval (ratioExtensionPoint T x z) (pderiv (.inr k) (ratioExtensionEquations T polys5 indexedWittVariables z j)) * u k = 0 :=
       fun j => by simpa [Matrix.mulVec, dotProduct] using congrFun hMAux3 j
     have fiberSumTensor : ∀ i, u (.inl i) = 0 := by
       have hw := hx.2 (fun l => if h : l ∈ T then 0 else u (.inl ⟨l, h⟩))
@@ -199,9 +199,9 @@ theorem ratio_extension_is_tangent (T : Finset ι) (residueMap : ι → MvPolyno
         Finset.sum_sub_distrib]
 
 omit [Fintype ι] in
-theorem ratio_extension_equation_bounded (T : Finset ι) (residueMap : ι → MvPolynomial ι ℤ) {m : ℕ}
-    (hm : ∀ i ∉ T, Bounded2 m (residueMap i)) {r : ℕ} (indexedWittVariables : Fin (r + 1) → ι) (z : Fin (r + 1) → F)
-    (j : RatioExtensionIndex ι T r) : Bounded2 (m + 3) (ratioExtensionEquations T residueMap indexedWittVariables z j) := by
+theorem ratio_extension_equation_bounded (T : Finset ι) (polys5 : ι → MvPolynomial ι ℤ) {m : ℕ}
+    (hm : ∀ i ∉ T, Bounded2 m (polys5 i)) {r : ℕ} (indexedWittVariables : Fin (r + 1) → ι) (z : Fin (r + 1) → F)
+    (j : RatioExtensionIndex ι T r) : Bounded2 (m + 3) (ratioExtensionEquations T polys5 indexedWittVariables z j) := by
   rcases j with i | ⟨b, l, _ | _⟩
   · exact ((hm i i.2).rename _).mono (by omega)
   · by_cases hb : z b = 0

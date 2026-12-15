@@ -29,13 +29,13 @@ private theorem spanning_rank_le_field_bound (F : Type) [Field F] [NumberField F
 theorem frobenius_parameter_bounds : houseConsequenceStatement := by
   intro A n S₀ S b C Q V U p j₀ J t G Ω h
   obtain ⟨hc₀, -, -, hLamEq, -, hResidualEq, hNumEq, hη⟩ := h.above.eq
-  have hb : 20 ≤ b := h.hundred_le_lam.hTwentyLeB
+  have hb : 20 ≤ b := h.hundred_le_lam.twenty_le_b
   have htLower2 : 11 * (n : ℝ) + 20 ≤ t := h.hundred_le_lam.t_lower_bound.2.1
   have ht20 : (20 : ℝ) ≤ t := by linarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)]
   have ht1 : (1 : ℝ) ≤ t := by linarith
   have hJ20 : (20 : ℝ) ≤ J := h.hundred_le_lam.powerBound3
   have hJPos : (0 : ℝ) < J := by linarith
-  have hp : t ^ (10 * (b + 30)) ≤ J := h.hundred_le_lam.hTPowLargeLeJ
+  have hp : t ^ (10 * (b + 30)) ≤ J := h.hundred_le_lam.t_pow_le_j
   have hLamEq2 : (S.lam : ℝ) = (S₀.lam : ℝ) := by rw [hLamEq]
   have hLamLower : t ^ b ≤ (S.lam : ℝ) := by rw [hLamEq2, h.num.lam]; exact Nat.le_ceil _
   have hLamLeTPowSucc : (S.lam : ℝ) ≤ t ^ (b + 1) := by
@@ -103,7 +103,7 @@ theorem frobenius_parameter_bounds : houseConsequenceStatement := by
   ·
     have hle : J ≤ Real.exp t :=
       calc J = Real.exp (Real.log J) := (Real.exp_log hJPos).symm
-        _ ≤ Real.exp t := Real.exp_le_exp.2 h.hundred_le_lam.log_two_le
+        _ ≤ Real.exp t := Real.exp_le_exp.2 h.hundred_le_lam.hLogLe46
     rw [Real.exp_neg]
     exact inv_anti₀ hJPos hle
   ·
@@ -143,7 +143,7 @@ theorem frobenius_parameter_bounds : houseConsequenceStatement := by
     have h2 := h.num.card
     have h3 : logRootDiscriminant A.F ≤ J := by
       obtain ⟨hdiff, hfl, hsum⟩ := h.par.size.2
-      have hEvalAux2 : 0 ≤ presentationLiftBound A.F n := by unfold presentationLiftBound; positivity
+      have hFieldTermNonneg : 0 ≤ presentationLiftBound A.F n := by unfold presentationLiftBound; positivity
       have hQ : (1 : ℝ) ≤ (Q : ℝ) ^ 100 :=
         one_le_pow₀ (by exact_mod_cast (by have := h.par.Q_lower_bound.1; omega : 1 ≤ Q))
       by_cases hs : 0 ≤ logApproximationScale A.F + degreeErrorConstant A.F + presentationLiftBound A.F n

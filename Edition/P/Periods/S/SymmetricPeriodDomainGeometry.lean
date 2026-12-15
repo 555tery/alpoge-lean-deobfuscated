@@ -11,41 +11,41 @@ open Transcendence.K Matrix
 
 variable {g M : ℕ} {ξ : Sym2 (Fin g) → ℂ}
 
-theorem period_matrix_add_smul (ξ v : Sym2 (Fin g) → ℂ) (t : ℂ) : imported_bound_variant M (ξ + t • v) = imported_bound_variant M ξ + t • imported_bound_variant M v := by
+theorem period_matrix_add_smul (ξ v : Sym2 (Fin g) → ℂ) (t : ℂ) : periodMatrixOfCoords M (ξ + t • v) = periodMatrixOfCoords M ξ + t • periodMatrixOfCoords M v := by
   ext i j
-  simp only [imported_bound_variant, of_apply, Matrix.add_apply, Matrix.smul_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
+  simp only [periodMatrixOfCoords, of_apply, Matrix.add_apply, Matrix.smul_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
     Finset.sum_add_distrib, ← Finset.mul_sum]
   split_ifs <;> ring
 
-theorem period_matrix_is_symm (ξ : Sym2 (Fin g) → ℂ) : (imported_bound_variant M ξ).IsSymm := by
+theorem period_matrix_is_symm (ξ : Sym2 (Fin g) → ℂ) : (periodMatrixOfCoords M ξ).IsSymm := by
   refine IsSymm.ext fun i j => ?_
   by_cases h : i = j
   · rw [h]
-  · simp only [imported_bound_variant, of_apply, ite_eq_right h, ite_eq_right (Ne.symm h), Sym2.eq_swap (a := j)]
+  · simp only [periodMatrixOfCoords, of_apply, ite_eq_right h, ite_eq_right (Ne.symm h), Sym2.eq_swap (a := j)]
 
-private noncomputable def periodCoordMap (g M : ℕ) : (Sym2 (Fin g) → ℂ) →ₗ[ℂ] Matrix (Fin g) (Fin g) ℂ where
-  toFun := imported_bound_variant M
+private noncomputable def periodMatrixLinearMap (g M : ℕ) : (Sym2 (Fin g) → ℂ) →ₗ[ℂ] Matrix (Fin g) (Fin g) ℂ where
+  toFun := periodMatrixOfCoords M
   map_add' ξ v := by simpa using period_matrix_add_smul ξ v 1
   map_smul' t v := by
-    have h0 : imported_bound_variant M (0 : Sym2 (Fin g) → ℂ) = 0 := by
+    have h0 : periodMatrixOfCoords M (0 : Sym2 (Fin g) → ℂ) = 0 := by
       ext i j
-      simp [imported_bound_variant]
+      simp [periodMatrixOfCoords]
     simpa [h0] using period_matrix_add_smul (M := M) 0 v t
 
-private theorem siegel_period_matrix_iff :
-    CellAssignment (imported_bound_variant M ξ) ↔ ∀ x : Fin g → ℝ, x ≠ 0 → 0 < x ⬝ᵥ (imported_bound_variant M ξ).map Complex.im *ᵥ x := by
+private theorem siegel_iff_posDef_im2 :
+    CellAssignment (periodMatrixOfCoords M ξ) ↔ ∀ x : Fin g → ℝ, x ≠ 0 → 0 < x ⬝ᵥ (periodMatrixOfCoords M ξ).map Complex.im *ᵥ x := by
   refine ⟨fun h x hx => by simpa using h.2.dotProduct_mulVec_pos hx, fun h => ⟨period_matrix_is_symm ξ, ?_⟩⟩
   refine PosDef.of_dotProduct_mulVec_pos ?_ fun x hx => by simpa using h x hx
   exact isHermitian_iff_isSymm.2 ((period_matrix_is_symm ξ).map _)
 
 private theorem period_im_quadratic_shift (t : ℂ) (x : Fin g → ℝ) :
-    x ⬝ᵥ (imported_bound_variant M fun j => ξ j + t).map Complex.im *ᵥ x = x ⬝ᵥ (imported_bound_variant M ξ).map Complex.im *ᵥ x +
+    x ⬝ᵥ (periodMatrixOfCoords M fun j => ξ j + t).map Complex.im *ᵥ x = x ⬝ᵥ (periodMatrixOfCoords M ξ).map Complex.im *ᵥ x +
       t.im * (M ^ 2 * ((∑ i, x i) ^ 2 + (g + 2) * (x ⬝ᵥ x))) := by
-  have e : (imported_bound_variant M fun j => ξ j + t).map Complex.im = (imported_bound_variant M ξ).map Complex.im +
+  have e : (periodMatrixOfCoords M fun j => ξ j + t).map Complex.im = (periodMatrixOfCoords M ξ).map Complex.im +
       (t.im * M ^ 2) • (of (fun _ _ => 1) + ((g : ℝ) + 2) • (1 : Matrix (Fin g) (Fin g) ℝ)) := by
     have hM : (M : ℂ) ^ 2 = (((M : ℝ) ^ 2 : ℝ) : ℂ) := by push_cast; rfl
     ext i j
-    simp only [imported_bound_variant, map_apply, of_apply, Matrix.add_apply, Matrix.smul_apply, one_apply, smul_eq_mul, hM,
+    simp only [periodMatrixOfCoords, map_apply, of_apply, Matrix.add_apply, Matrix.smul_apply, one_apply, smul_eq_mul, hM,
       Complex.im_ofReal_mul, Finset.sum_add_distrib]
     split_ifs
     · simp
@@ -59,24 +59,24 @@ private theorem period_im_quadratic_shift (t : ℂ) (x : Fin g → ℝ) :
   simp only [smul_eq_mul]
   ring
 
-theorem eq_zero_of_period_matrix_eq_zero (hM : M ≠ 0) (h : imported_bound_variant M ξ = 0) : ξ = 0 := by
+theorem eq_zero_of_period_matrix_eq_zero (hM : M ≠ 0) (h : periodMatrixOfCoords M ξ = 0) : ξ = 0 := by
   have hM' : (M : ℂ) ^ 2 ≠ 0 := pow_ne_zero _ (Nat.cast_ne_zero.2 hM)
   have h1 : ∀ i j, i ≠ j → ξ s(i, j) = 0 := fun i j hij => by
-    simpa [imported_bound_variant, hij, hM] using congrFun (congrFun h i) j
+    simpa [periodMatrixOfCoords, hij, hM] using congrFun (congrFun h i) j
   funext e
   induction e using Sym2.ind with
   | h i j =>
     by_cases hij : i = j
     · subst hij
       have h2 := congrFun (congrFun h i) i
-      simp only [imported_bound_variant, of_apply, ite_true, Matrix.zero_apply] at h2
+      simp only [periodMatrixOfCoords, of_apply, ite_true, Matrix.zero_apply] at h2
       rw [Finset.sum_eq_single i (fun k _ hk => h1 i k hk.symm) (by simp)] at h2
       have h3 := (mul_eq_zero.1 h2).resolve_left hM'
       rw [Pi.zero_apply]
       linear_combination h3 / 4
     · exact h1 i j hij
 
-theorem exists_period_coords_of_is_symm (hM : M ≠ 0) {Ω : Matrix (Fin g) (Fin g) ℂ} (h : Ω.IsSymm) : ∃ ξ, imported_bound_variant M ξ = Ω := by
+theorem exists_period_coords_of_is_symm (hM : M ≠ 0) {Ω : Matrix (Fin g) (Fin g) ℂ} (h : Ω.IsSymm) : ∃ ξ, periodMatrixOfCoords M ξ = Ω := by
   have hM' : (M : ℂ) ≠ 0 := Nat.cast_ne_zero.2 hM
   refine ⟨Sym2.lift ⟨fun i j => (if i = j then (Ω i i - ∑ k ∈ Finset.univ.erase i, Ω i k) / 4 else Ω i j) / M ^ 2,
     fun i j => ?_⟩, ?_⟩
@@ -84,7 +84,7 @@ theorem exists_period_coords_of_is_symm (hM : M ≠ 0) {Ω : Matrix (Fin g) (Fin
     · rw [hij]
     · simp only [ite_eq_right hij, ite_eq_right (Ne.symm hij), h.apply i j]
   · ext i j
-    simp only [imported_bound_variant, of_apply, Sym2.lift_mk]
+    simp only [periodMatrixOfCoords, of_apply, Sym2.lift_mk]
     by_cases hij : i = j
     · subst hij
       have e : ∑ k ∈ Finset.univ.erase i,
@@ -100,53 +100,53 @@ theorem exists_period_coords_of_is_symm (hM : M ≠ 0) {Ω : Matrix (Fin g) (Fin
       field_simp
       ring
 
-theorem is_open_period_domain : IsOpen {ξ : Sym2 (Fin g) → ℂ | CellAssignment (imported_bound_variant M ξ)} := by
+theorem isOpen_siegel_coords2 : IsOpen {ξ : Sym2 (Fin g) → ℂ | CellAssignment (periodMatrixOfCoords M ξ)} := by
   refine isOpen_iff_eventually.2 fun ξ h => ?_
-  have hc : Continuous fun z : (Sym2 (Fin g) → ℂ) × (Fin g → ℝ) => z.2 ⬝ᵥ (imported_bound_variant M z.1).map Complex.im *ᵥ z.2 := by
-    have h1 : Continuous fun z : (Sym2 (Fin g) → ℂ) × (Fin g → ℝ) => imported_bound_variant M z.1 :=
-      (periodCoordMap g M).continuous_of_finiteDimensional.comp continuous_fst
+  have hc : Continuous fun z : (Sym2 (Fin g) → ℂ) × (Fin g → ℝ) => z.2 ⬝ᵥ (periodMatrixOfCoords M z.1).map Complex.im *ᵥ z.2 := by
+    have h1 : Continuous fun z : (Sym2 (Fin g) → ℂ) × (Fin g → ℝ) => periodMatrixOfCoords M z.1 :=
+      (periodMatrixLinearMap g M).continuous_of_finiteDimensional.comp continuous_fst
     exact continuous_snd.dotProduct ((h1.matrix_map Complex.continuous_im).matrix_mulVec continuous_snd)
   have h2 := (isCompact_sphere (0 : Fin g → ℝ) 1).eventually_forall_of_forall_eventually (x₀ := ξ)
-    (P := fun η x => 0 < x ⬝ᵥ (imported_bound_variant M η).map Complex.im *ᵥ x) fun x hx =>
-      hc.continuousAt.eventually (lt_mem_nhds (siegel_period_matrix_iff.1 h x (by rintro rfl; simp at hx)))
+    (P := fun η x => 0 < x ⬝ᵥ (periodMatrixOfCoords M η).map Complex.im *ᵥ x) fun x hx =>
+      hc.continuousAt.eventually (lt_mem_nhds (siegel_iff_posDef_im2.1 h x (by rintro rfl; simp at hx)))
   filter_upwards [h2] with η hη
-  refine siegel_period_matrix_iff.2 fun x hx => ?_
-  have hrZeroCond : 0 < ‖x‖⁻¹ := inv_pos.2 (norm_pos_iff.2 hx)
+  refine siegel_iff_posDef_im2.2 fun x hx => ?_
+  have hInvNormPos : 0 < ‖x‖⁻¹ := inv_pos.2 (norm_pos_iff.2 hx)
   have h3 := hη (‖x‖⁻¹ • x) (by simp [norm_smul, hx])
   simp only [mulVec_smul, dotProduct_smul, smul_dotProduct, smul_eq_mul] at h3
-  exact (mul_pos_iff_of_pos_left hrZeroCond).1 ((mul_pos_iff_of_pos_left hrZeroCond).1 h3)
+  exact (mul_pos_iff_of_pos_left hInvNormPos).1 ((mul_pos_iff_of_pos_left hInvNormPos).1 h3)
 
-theorem is_preconnected_period_domain : IsPreconnected {ξ : Sym2 (Fin g) → ℂ | CellAssignment (imported_bound_variant M ξ)} := by
-  refine Convex.isPreconnected fun ξ hξ η hη a b ha hb hab => siegel_period_matrix_iff.2 fun x hx => ?_
-  have e : (imported_bound_variant M (a • ξ + b • η)).map Complex.im =
-      a • (imported_bound_variant M ξ).map Complex.im + b • (imported_bound_variant M η).map Complex.im := by
-    have e1 : imported_bound_variant M (a • ξ + b • η) = (a : ℂ) • imported_bound_variant M ξ + (b : ℂ) • imported_bound_variant M η := by
-      have := (periodCoordMap g M).map_add ((a : ℂ) • ξ) ((b : ℂ) • η)
+theorem isPreconnected_siegel_coords : IsPreconnected {ξ : Sym2 (Fin g) → ℂ | CellAssignment (periodMatrixOfCoords M ξ)} := by
+  refine Convex.isPreconnected fun ξ hξ η hη a b ha hb hab => siegel_iff_posDef_im2.2 fun x hx => ?_
+  have e : (periodMatrixOfCoords M (a • ξ + b • η)).map Complex.im =
+      a • (periodMatrixOfCoords M ξ).map Complex.im + b • (periodMatrixOfCoords M η).map Complex.im := by
+    have e1 : periodMatrixOfCoords M (a • ξ + b • η) = (a : ℂ) • periodMatrixOfCoords M ξ + (b : ℂ) • periodMatrixOfCoords M η := by
+      have := (periodMatrixLinearMap g M).map_add ((a : ℂ) • ξ) ((b : ℂ) • η)
       rwa [map_smul, map_smul] at this
     rw [e1]
     ext i j
     simp
   rw [e, add_mulVec, smul_mulVec, smul_mulVec, dotProduct_add, dotProduct_smul, dotProduct_smul]
-  exact (convex_Ioi (0 : ℝ)) (siegel_period_matrix_iff.1 hξ x hx) (siegel_period_matrix_iff.1 hη x hx) ha hb hab
+  exact (convex_Ioi (0 : ℝ)) (siegel_iff_posDef_im2.1 hξ x hx) (siegel_iff_posDef_im2.1 hη x hx) ha hb hab
 
 theorem is_compact_period_preimage (hM : M ≠ 0) {K : Set (Matrix (Fin g) (Fin g) ℂ)} (hK : IsCompact K) :
-    IsCompact {ξ : Sym2 (Fin g) → ℂ | imported_bound_variant M ξ ∈ K} := by
-  exact ((periodCoordMap g M).isClosedEmbedding_of_injective
+    IsCompact {ξ : Sym2 (Fin g) → ℂ | periodMatrixOfCoords M ξ ∈ K} := by
+  exact ((periodMatrixLinearMap g M).isClosedEmbedding_of_injective
     (LinearMap.ker_eq_bot'.2 fun _ h => eq_zero_of_period_matrix_eq_zero hM h)).isCompact_preimage hK
 
-theorem siegel_period_shift_of_im_nonneg (h : CellAssignment (imported_bound_variant M ξ)) {t : ℂ} (ht : 0 ≤ t.im) : CellAssignment (imported_bound_variant M fun j => ξ j + t) := by
-  refine siegel_period_matrix_iff.2 fun x hx => ?_
+theorem siegel_add_const (h : CellAssignment (periodMatrixOfCoords M ξ)) {t : ℂ} (ht : 0 ≤ t.im) : CellAssignment (periodMatrixOfCoords M fun j => ξ j + t) := by
+  refine siegel_iff_posDef_im2.2 fun x hx => ?_
   rw [period_im_quadratic_shift]
   have h1 : 0 ≤ x ⬝ᵥ x := Finset.sum_nonneg fun i _ => mul_self_nonneg (x i)
-  exact add_pos_of_pos_of_nonneg (siegel_period_matrix_iff.1 h x hx) (by positivity)
+  exact add_pos_of_pos_of_nonneg (siegel_iff_posDef_im2.1 h x hx) (by positivity)
 
-theorem ImaginaryPartLowerBound.signMatrix {ε : ℝ} (hε : 0 < ε) (h : ImaginaryPartLowerBound ε (imported_bound_variant M ξ)) : CellAssignment (imported_bound_variant M ξ) := by
-  refine siegel_period_matrix_iff.2 fun x hx => lt_of_lt_of_le (mul_pos hε ?_) (h x)
+theorem ImaginaryPartLowerBound.isSiegel_of_lowerBound {ε : ℝ} (hε : 0 < ε) (h : ImaginaryPartLowerBound ε (periodMatrixOfCoords M ξ)) : CellAssignment (periodMatrixOfCoords M ξ) := by
+  refine siegel_iff_posDef_im2.2 fun x hx => lt_of_lt_of_le (mul_pos hε ?_) (h x)
   exact lt_of_le_of_ne (Finset.sum_nonneg fun i _ => mul_self_nonneg (x i))
     fun e => hx (dotProduct_self_eq_zero.1 e.symm)
 
-theorem ImaginaryPartLowerBound.shift {R B : ℕ} (hR : R ≠ 0) (hB : M ^ 2 * (2 * g + 2) * R ≤ B) (h : ImaginaryPartLowerBound (2 / R) (imported_bound_variant M ξ))
-    {t : ℂ} (ht : t.im = -1 / B) : ImaginaryPartLowerBound (1 / R) (imported_bound_variant M fun j => ξ j + t) := by
+theorem ImaginaryPartLowerBound.shift {R B : ℕ} (hR : R ≠ 0) (hB : M ^ 2 * (2 * g + 2) * R ≤ B) (h : ImaginaryPartLowerBound (2 / R) (periodMatrixOfCoords M ξ))
+    {t : ℂ} (ht : t.im = -1 / B) : ImaginaryPartLowerBound (1 / R) (periodMatrixOfCoords M fun j => ξ j + t) := by
   intro x
   have hR' : (0 : ℝ) < R := Nat.cast_pos.2 (Nat.pos_of_ne_zero hR)
   have h1 : 0 ≤ x ⬝ᵥ x := Finset.sum_nonneg fun i _ => mul_self_nonneg (x i)

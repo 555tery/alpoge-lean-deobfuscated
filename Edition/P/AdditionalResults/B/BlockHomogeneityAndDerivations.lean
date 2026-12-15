@@ -6,9 +6,9 @@ with partial specialisation.
 
 import P.AdditionalResults.B.BlockHomogeneousTangentSetup
 
-namespace IteratedDegreeBounds
+namespace Bound3
 
-open WeightedHeightBounds MvPolynomial NumberField Height Module Function Set
+open HeightFunctions MvPolynomial NumberField Height Module Function Set
 
 variable {ι ι' σ B B' Z R F : Type} [DecidableEq B] [DecidableEq B'] [CommRing R] [CommRing F] [Algebra R F]
 
@@ -120,7 +120,7 @@ theorem IsBlockHomogeneous.stableLead {r : ℕ} (z : Z → F) {G : MvPolynomial 
   obtain ⟨k, hk⟩ := h
   let T : (Option (Fin r) → ℕ) →+ Fin r → ℕ := (LinearMap.funLeft ℕ ℕ some).toAddMonoidHom
   refine ⟨T k, ?_⟩
-  rw [IteratedDegreeBounds.stableLead, aeval_def, Subsingleton.elim (algebraMap ℤ _) (C.comp (Int.castRingHom F))]
+  rw [Bound3.stableLead, aeval_def, Subsingleton.elim (algebraMap ℤ _) (C.comp (Int.castRingHom F))]
   refine eval2_isWeightedHomogeneous T (Int.castRingHom F) (fun l => ?_) hk
   cases l with
   | inl i =>
@@ -132,4 +132,4 @@ theorem IsBlockHomogeneous.stableLead {r : ℕ} (z : Z → F) {G : MvPolynomial 
       funext fun j => by simp [T, glue2, LinearMap.funLeft_apply, Pi.single_apply]]
     exact isWeightedHomogeneous_X F _ v
 
-end IteratedDegreeBounds
+end Bound3

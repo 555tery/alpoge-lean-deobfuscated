@@ -10,7 +10,8 @@ namespace ArithmeticCore.EffectiveDiophantineBounds
 open D (scaledPrimeThreshold)
 
 theorem prime_threshold_complexity_bounds {a N d : ℕ} (ha : 1 ≤ a) (hN : 2 ≤ N) (hd : 1 ≤ d) :
-    combinedStageValue a N + 1 ≤ hCompat8 a N ∧ combinedStageValue a N + 1 ≤ (30 * a * N ^ 2 * d) ^ 2 ∧ 2 * d * hCompat8 a N ≤ scaledPrimeThreshold (2 * a * N) N d ∧
+    combinedStageValue a N + 1 ≤ hCompat8 a N ∧ combinedStageValue a N + 1 ≤ (30 * a * N ^ 2 * d) ^ 2 ∧
+        2 * d * hCompat8 a N ≤ scaledPrimeThreshold (2 * a * N) N d ∧
       30 * a * N ^ 2 * d ≤ scaledPrimeThreshold (2 * a * N) N d ∧ 20 * max a d ≤ 30 * a * N ^ 2 * d ∧
       2 * a * N ^ 2 ≤ 30 * a * N ^ 2 * d ∧ N ≤ 30 * a * N ^ 2 * d ∧ 120 * d ≤ 30 * a * N ^ 2 * d := by
   obtain ⟨u, hu⟩ : ∃ u, u = a * N ^ 2 := ⟨_, rfl⟩
@@ -79,7 +80,8 @@ theorem height_bounds_of_pow_seventeen_le {B Y Q h : ℝ} (hB : 100 ≤ B) (hY :
   · have e : B * (1 + B ^ 4 * (1 + 2 * (B ^ 3 * Y))) = B + B ^ 5 + 2 * (B ^ 8 * Y) := by ring
     linarith [lo 5, scale2 3 16 (by norm_num), scale2 5 16 (by norm_num), scale2 8 16 (by norm_num)]
 
-theorem normalized_height_le_log_bound {B Λ h μ k d n lx : ℝ} (hΛ : 1 ≤ Λ) (hh : 8 * B ^ 2 * Λ ≤ h) (hnNonneg : 0 ≤ n) (hn : n + 1 ≤ B ^ 2)
+theorem normalized_height_le_log_bound {B Λ h μ k d n lx : ℝ} (hΛ : 1 ≤ Λ) (hh : 8 * B ^ 2 * Λ ≤ h) (hnNonneg :
+    0 ≤ n) (hn : n + 1 ≤ B ^ 2)
     (hd : 1 ≤ d) (hμ : 1 ≤ μ) (hk : 20 * μ ≤ k) (hx : d * (h - 1) ≤ lx) :
     d * n * ((h + 3 * Λ) / (10 * μ * h)) + 1 / k ≤ (n + 1) * (lx / (10 * μ * h)) := by
   have h₁ : (n + 1) * Λ ≤ B ^ 2 * Λ := mul_le_mul_of_nonneg_right hn (by linarith)

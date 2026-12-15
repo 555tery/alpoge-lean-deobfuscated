@@ -21,7 +21,8 @@ noncomputable def normalizedLogNormSum3 (S : Set (HeightOneSpectrum (𝓞 F))) :
   (∑ᶠ v ∈ S, log (Ideal.absNorm v.asIdeal)) / finrank ℚ F
 
 def smallZeroPlaces (n : ℕ) (j : F) : Set (HeightOneSpectrum (𝓞 F)) :=
-  {v | (n : 𝓞 F) ∉ v.asIdeal ∧ (projectiveVanishingOrder v j = 1 ∨ projectiveVanishingOrder v j = 2 ∨ projectiveVanishingOrder v (j - 1728) = 1)}
+  {v | (n : 𝓞 F) ∉ v.asIdeal ∧ (projectiveVanishingOrder v j = 1 ∨ projectiveVanishingOrder v j = 2 ∨
+      projectiveVanishingOrder v (j - 1728) = 1)}
 
 def boundedPolePlaces (n M : ℕ) (j : F) : Set (HeightOneSpectrum (𝓞 F)) :=
   {v | (n : 𝓞 F) ∉ v.asIdeal ∧ 0 < -projectiveVanishingOrder v j ∧ -projectiveVanishingOrder v j < M}

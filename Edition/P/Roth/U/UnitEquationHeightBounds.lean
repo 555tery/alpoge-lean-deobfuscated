@@ -34,25 +34,25 @@ private theorem no_vanishing_subsum_of_unit_equation {n : ℕ} (a x : Fin n → 
   classical
   have tail : ∀ J : Finset (Fin (n + 1)), J.Nonempty → (0 : Fin (n + 1)) ∉ J →
       ∑ j ∈ J, augmentedUnitEquation a x j ≠ 0 := by
-    intro J hIndexJ h0
+    intro J hJNonempty h0
     have hinj : Set.InjOn Fin.succ (Fin.succ ⁻¹' (J : Set (Fin (n + 1)))) :=
       (Fin.succ_injective n).injOn
     rw [← Finset.sum_preimage Fin.succ J hinj (augmentedUnitEquation a x)
       (fun j hj hr => absurd (Set.mem_range.2 (Fin.exists_succ_eq.2 fun h' => h0 (h' ▸ hj))) hr)]
     simp only [augmentedUnitEquation, Fin.cons_succ]
     apply hI
-    obtain ⟨j, hj⟩ := hIndexJ
+    obtain ⟨j, hj⟩ := hJNonempty
     obtain ⟨i, rfl⟩ := Fin.exists_succ_eq.2 fun h' : j = 0 => h0 (h' ▸ hj)
     exact ⟨i, Finset.mem_preimage.2 hj⟩
-  intro I hI0 hIndicator2
+  intro I hI0 hICond
   by_cases h0 : (0 : Fin (n + 1)) ∈ I
-  · have hc : (Iᶜ).Nonempty := Finset.nonempty_iff_ne_empty.2 fun he => hIndicator2 ((Finset.compl_eq_empty_iff I).1 he)
+  · have hc : (Iᶜ).Nonempty := Finset.nonempty_iff_ne_empty.2 fun he => hICond ((Finset.compl_eq_empty_iff I).1 he)
     have hc0 : (0 : Fin (n + 1)) ∉ Iᶜ := by simpa [Finset.mem_compl] using h0
     have hs : ∑ j ∈ I, augmentedUnitEquation a x j + ∑ j ∈ Iᶜ, augmentedUnitEquation a x j = 0 := by
       rw [Finset.sum_add_sum_compl]
       exact sum_unit_equation_vector_eq_zero a x h
-    intro hZeroTerm
-    rw [hZeroTerm, zero_add] at hs
+    intro hZero
+    rw [hZero, zero_add] at hs
     exact tail _ hc hc0 hs
   · exact tail I hI0 h0
 
@@ -104,19 +104,19 @@ private theorem height_unit_equation_vector_le {n : ℕ} (T : Finset (FinitePlac
   classical
   have hd : (0 : ℝ) < Module.finrank ℚ K := by exact_mod_cast Module.finrank_pos
   let N : FinitePlace K → ℝ := fun v => Real.log (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)
-  have hNBound : ∀ v, 0 ≤ N v := fun v => Real.log_natCast_nonneg _
-  let hFix5 : FinitePlace K → ℝ := fun v => if v ∈ T then N v else 0
+  have hNNonneg : ∀ v, 0 ≤ N v := fun v => Real.log_natCast_nonneg _
+  let localTerm : FinitePlace K → ℝ := fun v => if v ∈ T then N v else 0
   let g : Fin n → FinitePlace K → ℝ := fun i v => if v (a i) ≠ 1 then N v else 0
   have hg0 : ∀ i v, 0 ≤ g i v := fun i v => by
     dsimp only [g]
     split_ifs
-    exacts [hNBound v, le_rfl]
-  have hT0 : ∀ v, 0 ≤ hFix5 v := fun v => by
-    dsimp only [hFix5]
+    exacts [hNNonneg v, le_rfl]
+  have hTermNonneg : ∀ v, 0 ≤ localTerm v := fun v => by
+    dsimp only [localTerm]
     split_ifs
-    exacts [hNBound v, le_rfl]
-  have hGNonneg : ∀ v, 0 ≤ hFix5 v + ∑ i, g i v := fun v =>
-    add_nonneg (hT0 v) (Finset.sum_nonneg fun i _ => hg0 i v)
+    exacts [hNNonneg v, le_rfl]
+  have hGNonneg : ∀ v, 0 ≤ localTerm v + ∑ i, g i v := fun v =>
+    add_nonneg (hTermNonneg v) (Finset.sum_nonneg fun i _ => hg0 i v)
   have hgs : ∀ i, Function.HasFiniteSupport (g i) := by
     intro i
     have hS : (Function.mulSupport fun v : FinitePlace K => v (a i)).Finite :=
@@ -125,25 +125,25 @@ private theorem height_unit_equation_vector_le {n : ℕ} (T : Finset (FinitePlac
     by_contra h
     simp only [Function.mem_mulSupport, ne_eq, not_not] at h
     exact hWitness (by simp [g, h])
-  have hTs : Function.HasFiniteSupport hFix5 := by
+  have hTs : Function.HasFiniteSupport localTerm := by
     refine T.finite_toSet.subset fun v hWitness => ?_
     by_contra h
     have h' : v ∉ T := fun hm => h (Finset.mem_coe.2 hm)
-    exact hWitness (by simp [hFix5, h'])
+    exact hWitness (by simp [localTerm, h'])
   have hSumFiniteSupport : Function.HasFiniteSupport fun v => ∑ i, g i v :=
     Function.HasFiniteSupport.sum (fun i => hgs i) Finset.univ
-  have hGProperty : Function.HasFiniteSupport fun v => hFix5 v + ∑ i, g i v := hTs.add hSumFiniteSupport
+  have hFiniteSupp : Function.HasFiniteSupport fun v => localTerm v + ∑ i, g i v := hTs.add hSumFiniteSupport
   have key : ∀ v : FinitePlace K, (∃ i j, v (augmentedUnitEquation a x i) ≠ v (augmentedUnitEquation a x j)) →
-      N v ≤ hFix5 v + ∑ i, g i v := by
-    intro v hNonzero
+      N v ≤ localTerm v + ∑ i, g i v := by
+    intro v hvCond
     by_cases hT : v ∈ T
-    · have e : hFix5 v = N v := if_pos hT
+    · have e : localTerm v = N v := if_pos hT
       have := Finset.sum_nonneg fun i (_ : i ∈ Finset.univ) => hg0 i v
       linarith
     · have hex : ∃ i, v (a i) ≠ 1 := by
         by_contra imported_bound_spec
         push_neg at imported_bound_spec
-        obtain ⟨i, j, hij⟩ := hNonzero
+        obtain ⟨i, j, hij⟩ := hvCond
         have h1 : ∀ k, v (augmentedUnitEquation a x k) = 1 := by
           intro k
           refine Fin.cases ?_ (fun m => ?_) k
@@ -153,16 +153,16 @@ private theorem height_unit_equation_vector_le {n : ℕ} (T : Finset (FinitePlac
       obtain ⟨i, hi⟩ := hex
       have e : g i v = N v := if_pos hi
       have := Finset.single_le_sum (f := fun k => g k v) (fun k _ => hg0 k v) (Finset.mem_univ i)
-      linarith [hT0 v]
-  have hWeightAux : ∑ᶠ v, hFix5 v = Real.log (placesNormProduct T) := by
-    rw [finsum_eq_sum_of_support_subset hFix5 (s := T) fun v hWitness => ?_]
+      linarith [hTermNonneg v]
+  have hFinsumEq : ∑ᶠ v, localTerm v = Real.log (placesNormProduct T) := by
+    rw [finsum_eq_sum_of_support_subset localTerm (s := T) fun v hWitness => ?_]
     · rw [placesNormProduct, Real.log_prod fun v _ => ?_]
       · exact Finset.sum_congr rfl fun v hWitness => if_pos hWitness
       · have := HeightOneSpectrum.one_lt_absNorm v.maximalIdeal
         exact Nat.cast_ne_zero.2 (by omega)
     · by_contra h
       have h' : v ∉ T := fun hm => h (Finset.mem_coe.2 hm)
-      exact hWitness (by simp [hFix5, h'])
+      exact hWitness (by simp [localTerm, h'])
   have hgi : ∀ i, ∑ᶠ v, g i v ≤ 2 * formHeight2 a * (Module.finrank ℚ K : ℝ) := by
     intro i
     have h5 := (scalar_height_and_support_bounds K).2.2.2.2 (a i) (ha i)
@@ -171,18 +171,18 @@ private theorem height_unit_equation_vector_le {n : ℕ} (T : Finset (FinitePlac
     exact h5.trans (mul_le_mul_of_nonneg_right (by linarith) hd.le)
   unfold logRadical2
   rw [div_le_iff₀ hd]
-  refine le_trans (finsum_le_finsum ?_ hGProperty fun v => ite_le_of_imp_le (key v) (hGNonneg v)) ?_
-  · refine hGProperty.subset fun v hWitness => ?_
+  refine le_trans (finsum_le_finsum ?_ hFiniteSupp fun v => ite_le_of_imp_le (key v) (hGNonneg v)) ?_
+  · refine hFiniteSupp.subset fun v hWitness => ?_
     by_contra h
-    have h0 : hFix5 v + ∑ i, g i v = 0 := by simpa using h
+    have h0 : localTerm v + ∑ i, g i v = 0 := by simpa using h
     apply hWitness
     dsimp only
     split_ifs with hP
     · have := key v hP
-      have hAbsNLe : N v = Real.log (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ) := rfl
-      linarith [hNBound v]
+      have hNDef : N v = Real.log (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ) := rfl
+      linarith [hNNonneg v]
     · rfl
-  rw [finsum_add_distrib hTs hSumFiniteSupport, hWeightAux,
+  rw [finsum_add_distrib hTs hSumFiniteSupport, hFinsumEq,
     finsum_sum_comm Finset.univ (fun v i => g i v) fun i _ => hgs i]
   have hsum : ∑ i, ∑ᶠ v, g i v ≤ ∑ _i : Fin n, 2 * formHeight2 a * (Module.finrank ℚ K : ℝ) :=
     Finset.sum_le_sum fun i _ => hgi i

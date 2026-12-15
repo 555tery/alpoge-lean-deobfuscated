@@ -8,7 +8,8 @@ import P.NumberFields.W.WittComparisonReductionStatementsPart3
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.CMFieldProperties2.ScaledWittComparison
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate
+    AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.NumberFields
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure)
 
 theorem exists_translated_duality_lift : translatedDualityLiftExistence := by
@@ -20,7 +21,8 @@ theorem exists_translated_duality_lift : translatedDualityLiftExistence := by
   have hN : P.N ≤ p := by linarith [ok.five_mul_N_le_R]
   obtain ⟨μ, hμ⟩ := CommutingPolynomialEvaluation.exists_alg_hom_of_commute (K := PrimeFieldClosure p) ν fun β β' =>
     CommutingPolynomialEvaluation.graded_pieces_commute m.a.rep (hν.center_mem β) (hν.center_mem β')
-  obtain ⟨b, hb⟩ := CommutingPolynomialEvaluation.exists_pair_det_eq_vanishingProduct (π P.N) {a | dualIndexWeight p 1 a < P.N} (hd.surj P.N hN)
+  obtain ⟨b, hb⟩ := CommutingPolynomialEvaluation.exists_pair_det_eq_vanishingProduct (π P.N)
+      {a | dualIndexWeight p 1 a < P.N} (hd.surj P.N hN)
     ((hd.ker P.N hN).trans (congrArg (MvPolynomial.restrictSupport _) (Set.ext fun a => (not_lt (b := P.N)).symm)))
   exact ⟨⟨π, e, ϱ, μ, hd, (funext hμ).symm ▸ hν, b, hb⟩, χ, hMap, hRhoSpec⟩
 

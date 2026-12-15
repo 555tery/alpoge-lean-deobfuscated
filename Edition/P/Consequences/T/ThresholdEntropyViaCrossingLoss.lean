@@ -36,12 +36,12 @@ theorem threshold_condEntropy_le_crossing_loss (additionLawsExistIff : EntropyBa
   have hQ : ∀ y, 0 < Q y ∧ Q y < 1 := by
     intro y; by_cases h : y.1 <;> simp [Q, h, hPos12, htLower, hqPos2, hqLower]
   have hdet' : μ.IsDeterminedBy W Y := by
-    intro ω hω ω' hOmega h
-    have := hDetAux4 ω hω ω' hOmega h
+    intro ω hω ω' hOmegaMem h
+    have := hDetAux4 ω hω ω' hOmegaMem h
     simp only [Prod.mk.injEq] at this
     simp only [Y, this.1, this.2]
-  have pathRayCut : μ.condEntropy x W ≤ μ.condEntropy x Y := (additionLawsExistIff μ x Y W hμ).2.2.2.1 hdet'
-  have hEstimate21 := BinaryLogLoss.condEntropy_le_sum_binary_log_loss μ hμ x Y Q hQ
+  have hCondEntLe : μ.condEntropy x W ≤ μ.condEntropy x Y := (additionLawsExistIff μ x Y W hμ).2.2.2.1 hdet'
+  have hEntropyBound := BinaryLogLoss.condEntropy_le_sum_binary_log_loss μ hμ x Y Q hQ
   have hnl : ∀ y, 0 ≤ -Real.log (Q y) ∧ 0 ≤ -Real.log (1 - Q y) := by
     intro y
     have h1 := hQ y
@@ -57,18 +57,18 @@ theorem threshold_condEntropy_le_crossing_loss (additionLawsExistIff : EntropyBa
       exact Finset.mem_product.mpr ⟨Finset.mem_univ _, Finset.mem_image_of_mem c hω⟩
     · exact add_nonneg (mul_nonneg (prob_nonneg2 μ hμ _) (hnl y).1) (mul_nonneg (prob_nonneg2 μ hμ _) (hnl y).2)
   rw [Finset.sum_product_right] at step3
-  calc μ.condEntropy x W ≤ _ := pathRayCut.trans hEstimate21
+  calc μ.condEntropy x W ≤ _ := hCondEntLe.trans hEntropyBound
     _ ≤ _ := by convert step3 using 3
     _ ≤ _ := by
       refine Finset.sum_le_sum fun l _ => ?_
       rw [Fintype.sum_Prop]
-      have hLogQ : Q (True, l) = q l := by simp [Q]
+      have hQTrue : Q (True, l) = q l := by simp [Q]
       have hQF : Q (False, l) = t l := by simp [Q]
-      rw [hLogQ, hQF]
+      rw [hQTrue, hQF]
       have n1 := hnl (True, l)
-      have hFirstBound4 := hnl (False, l)
-      rw [hLogQ] at n1
-      rw [hQF] at hFirstBound4
+      have hNlFalse := hnl (False, l)
+      rw [hQTrue] at n1
+      rw [hQF] at hNlFalse
       have e1 : (μ.hProb2 fun ω => x ω ∧ Y ω = (True, l)) ≤ μ.hProb2 fun ω => c ω = l ∧ ρ < (Z ω : ℝ) :=
         prob_mono2 μ hμ fun ω h => by
           simp only [x, Y, Prod.mk.injEq, eq_iff_iff, iff_true] at h
@@ -78,19 +78,19 @@ theorem threshold_condEntropy_le_crossing_loss (additionLawsExistIff : EntropyBa
         prob_mono2 μ hμ fun ω h => by
           simp only [x, Y, Prod.mk.injEq, eq_iff_iff, iff_true] at h
           exact ⟨h.2.2, h.1, h.2.1⟩
-      have e3 : (μ.hProb2 fun ω => x ω ∧ Y ω = (False, l)) ≤
+      have hProbFalseLe : (μ.hProb2 fun ω => x ω ∧ Y ω = (False, l)) ≤
           μ.hProb2 fun ω => c ω = l ∧ ρ < (Z ω : ℝ) ∧ ¬ ρ < ((Z ω + V ω : ℤ) : ℝ) :=
         prob_mono2 μ hμ fun ω h => by
           simp only [x, Y, Prod.mk.injEq, eq_iff_iff, iff_false] at h
           exact ⟨h.2.2, h.1, h.2.1⟩
-      have hEstimate12 : (μ.hProb2 fun ω => ¬ x ω ∧ Y ω = (False, l)) ≤ μ.hProb2 fun ω => c ω = l :=
+      have hProbNotLe : (μ.hProb2 fun ω => ¬ x ω ∧ Y ω = (False, l)) ≤ μ.hProb2 fun ω => c ω = l :=
         prob_mono2 μ hμ fun ω h => by
           simp only [Y, Prod.mk.injEq] at h
           exact h.2.2
       have f1 := mul_le_mul_of_nonneg_right e1 n1.1
       have f2 := mul_le_mul_of_nonneg_right e2 n1.2
-      have hCombined3 := mul_le_mul_of_nonneg_right e3 hFirstBound4.1
-      have hConstraint := mul_le_mul_of_nonneg_right hEstimate12 hFirstBound4.2
+      have hScaledFirst := mul_le_mul_of_nonneg_right hProbFalseLe hNlFalse.1
+      have hScaledSecond := mul_le_mul_of_nonneg_right hProbNotLe hNlFalse.2
       linarith
 
 end ArithmeticResults.SumProduct2.ThresholdCrossingLoss

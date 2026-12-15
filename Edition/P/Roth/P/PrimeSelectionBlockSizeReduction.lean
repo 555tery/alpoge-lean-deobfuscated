@@ -14,7 +14,8 @@ namespace ArithmeticCore.Roth2.Subspace2
 open NumberField ArithmeticCore
 
 theorem number_field_prime_selection_bound_mono2 {d : ℕ} {ι κ : Type} [Fintype ι] [Fintype κ] {n s k J₀ Q J₁ Q₁ : ℕ}
-    (h : NumberFieldPrimeSelectionBound d ι κ n s k J₀ Q) (hIndexJ : J₀ ≤ J₁) (hQ : Q ≤ Q₁) : NumberFieldPrimeSelectionBound d ι κ n s k J₁ Q₁ := by
+    (h : NumberFieldPrimeSelectionBound d ι κ n s k J₀ Q) (hIndexJ : J₀ ≤ J₁) (hQ : Q ≤ Q₁) :
+        NumberFieldPrimeSelectionBound d ι κ n s k J₁ Q₁ := by
   intro F _ _ hF J z ρ u g τ γ M hJ' hD hz hρ hu hM hMk
   have hQ' : (Q : ℝ) ≤ Q₁ := Nat.cast_le.2 hQ
   have hD0 : 0 ≤ 1 + Real.log |(discr F : ℝ)| := by

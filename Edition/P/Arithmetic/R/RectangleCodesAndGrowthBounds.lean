@@ -80,7 +80,7 @@ theorem card_codeSpace_le {K s r W : ℕ} (hs : 0 < s) (hK : s + r ≤ K) (hW : 
         _ = 2 ^ K * A ^ K := mul_pow 2 A K
         _ ≤ A * A ^ K := Nat.mul_le_mul_right _ htwo
         _ = A ^ (K + 1) := by ring
-    have hRewrite2 : n.factorial ^ (s + 1) ≤ A ^ (K + 1) :=
+    have hFacPowLe : n.factorial ^ (s + 1) ≤ A ^ (K + 1) :=
       (Nat.pow_le_pow_left hfac _).trans (Nat.pow_le_pow_right hA1 (by omega))
     have h6 : 6 * K ≤ A ^ (2 * K - 2) :=
       (six_mul_le_four_pow K h2).trans (Nat.pow_le_pow_left
@@ -88,7 +88,7 @@ theorem card_codeSpace_le {K s r W : ℕ} (hs : 0 < s) (hK : s + r ≤ K) (hW : 
     calc 3 * (2 * ((2 * W + 1) ^ n * (n * n.factorial ^ (s + 1))))
         = 6 * n * ((2 * W + 1) ^ n * n.factorial ^ (s + 1)) := by ring
       _ ≤ 6 * K * (A ^ (K + 1) * A ^ (K + 1)) :=
-          Nat.mul_le_mul (Nat.mul_le_mul_left 6 hK) (Nat.mul_le_mul hbase hRewrite2)
+          Nat.mul_le_mul (Nat.mul_le_mul_left 6 hK) (Nat.mul_le_mul hbase hFacPowLe)
       _ ≤ A ^ (2 * K - 2) * (A ^ (K + 1) * A ^ (K + 1)) := Nat.mul_le_mul_right _ h6
       _ = A ^ (4 * K) := by
           rw [← pow_add, ← pow_add]
@@ -217,7 +217,7 @@ end ArithmeticCore.FixedDegree2
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.UniformExplicitBoundsForm
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
+open ArithmeticCore.V.HeightBounds3.SubstMap (subst)
 
 namespace TorsionChartEquationsVanish
 
@@ -291,19 +291,19 @@ private theorem lt_recursive_height_threshold (d n L : ℕ) : L < recursiveHeigh
   calc L < L + 8 * (d + 3) + 1 := by omega
     _ ≤ _ := Nat.le_mul_of_pos_left _ (by positivity)
 
-private theorem level_pow_le_double_exp (hEnergy : DescentLevelGrowthBound) (d L : ℕ) :
+private theorem level_pow_le_double_exp (hDescentGrowth : DescentLevelGrowthBound) (d L : ℕ) :
     (descentProjectiveBound d L + 1) ^ (d + 1) ≤ 2 ^ 2 ^ (L + descentLevelIncrement d) :=
   ((Nat.pow_le_pow_left (by omega) _).trans
-    (Nat.pow_le_pow_right (by omega) (by omega))).trans (hEnergy d L)
+    (Nat.pow_le_pow_right (by omega) (by omega))).trans (hDescentGrowth d L)
 
-private theorem initial_level_le_double_exp (hLevel4 : ProjectiveBoundMonotone) (hEnergy : DescentLevelGrowthBound) (n d L : ℕ) :
+private theorem initial_level_le_double_exp (baseBound12 : ProjectiveBoundMonotone) (hDescentGrowth : DescentLevelGrowthBound) (n d L : ℕ) :
     recursiveHeightFactor d n 0 L ≤ 2 ^ 2 ^ (L + descentLevelIncrement d) := by
   have h : recursiveHeightFactor d n 0 L ≤ descentProjectiveBound d L := by
     rw [recursiveHeightFactor]
-    exact hLevel4 d _ _ (double_exp_mono3 (Nat.le_add_right L (8 * (d + 3))))
+    exact baseBound12 d _ _ (double_exp_mono3 (Nat.le_add_right L (8 * (d + 3))))
   calc recursiveHeightFactor d n 0 L ≤ descentProjectiveBound d L + 2 := by omega
     _ ≤ (descentProjectiveBound d L + 2) ^ (d + 3) := Nat.le_self_pow (by omega) _
-    _ ≤ _ := hEnergy d L
+    _ ≤ _ := hDescentGrowth d L
 
 private theorem mul_le_of_forall_lt2 {a b c A s : ℕ} (ha : a ≤ 2 ^ 2 ^ A) (hb : b ≤ 2 ^ 2 ^ A)
     (hc : c ≤ 2 ^ 2 ^ (A + s + 2)) : a * b * c ≤ 2 ^ 2 ^ (A + (s + 1) + 2) := by
@@ -319,12 +319,12 @@ private theorem mul_le_of_forall_lt2 {a b c A s : ℕ} (ha : a ≤ 2 ^ 2 ^ A) (h
     _ ≤ _ := Nat.pow_le_pow_right (by norm_num) (by omega)
 
 theorem descent_level_double_exp_bound : HeightFactorBoundFromGrowth := by
-  intro hLevel4 hEnergy d n s
+  intro baseBound12 hDescentGrowth d n s
   induction s with
   | zero =>
     intro L
     have h := lt_recursive_height_threshold d n (L + (0 + 1) * descentLevelIncrement d)
-    exact (initial_level_le_double_exp hLevel4 hEnergy n d L).trans (double_exp_mono3 (by omega))
+    exact (initial_level_le_double_exp baseBound12 hDescentGrowth n d L).trans (double_exp_mono3 (by omega))
   | succ s ih =>
     intro L
     have hAddStep : L + descentLevelIncrement d + (s + 1) * descentLevelIncrement d = L + (s + 1 + 1) * descentLevelIncrement d := by
@@ -335,7 +335,7 @@ theorem descent_level_double_exp_bound : HeightFactorBoundFromGrowth := by
     have hAuxBound17 := lt_recursive_height_threshold d n (L + (s + 1 + 1) * descentLevelIncrement d)
     rw [recursiveHeightFactor]
     exact mul_le_of_forall_lt2 (double_exp_mono3 (recursiveHeightThreshold_mono d n (by omega)))
-      ((level_pow_le_double_exp hEnergy d L).trans (double_exp_mono3 (by omega))) hIH4
+      ((level_pow_le_double_exp hDescentGrowth d L).trans (double_exp_mono3 (by omega))) hIH4
 
 end ArithmeticCore.FixedDegree2
 

@@ -24,7 +24,10 @@ def CubicMixedParityForcesEight : Prop := OnSquarefreeCubicModels fun u => ∀ T
 
 def SevenExclusionFromDyadicGap : Prop := DyadicFlowAndComplexTransfer → NoDyadicResidueGapSeven → CubicMixedParitySevenExclusion
 def EightFromUnitGapOrderRestriction : Prop := DyadicFlowAndComplexTransfer → OrderSumRestrictionOfUnitGap → CubicMixedParityForcesEight
-def FullFinitenessFromCubicExclusions : Prop := InfiniteQuadruplesGiveSpecializationFamily → RationalModelConeExclusion → NormalizedOrderTransfer → CubicOddSevenFullExclusion → CubicMixedParitySevenExclusion → ValuationAdmissibility
-def LowGenusOcticFromComplexCase : Prop := InfiniteQuadruplesGiveSpecializationFamily → RationalModelConeExclusion → NormalizedOrderTransfer → CubicOddSevenFullExclusion → CubicMixedParityForcesEight → ValuationAdmissibility → LowGenusPowerOctic
+def FullFinitenessFromCubicExclusions : Prop := InfiniteQuadruplesGiveSpecializationFamily → RationalModelConeExclusion →
+    NormalizedOrderTransfer → CubicOddSevenFullExclusion → CubicMixedParitySevenExclusion → ValuationAdmissibility
+def LowGenusOcticFromComplexCase : Prop := InfiniteQuadruplesGiveSpecializationFamily → RationalModelConeExclusion →
+    NormalizedOrderTransfer → CubicOddSevenFullExclusion → CubicMixedParityForcesEight → ValuationAdmissibility →
+    LowGenusPowerOctic
 
 end ArithmeticCore.DiophantineExamples

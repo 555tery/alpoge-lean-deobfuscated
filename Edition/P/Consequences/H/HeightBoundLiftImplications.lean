@@ -13,7 +13,7 @@ public import P.Vojta.G.GrowthIterationAndJumpClosure
 @[expose] public section
 
 namespace ArithmeticResults.RelativeHeightBounds
-open ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3
+open ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7
 
 theorem height_bound_implications_of_lift {G G' : ℕ → ℕ} (h : IteratedLift 1 G G') :
     ((TangentMinorHeightBound G fun g d => G (g + d)) → UnrestrictedDenseHeightBound G') ∧ (DegreeBoundStatement G G → BoundedDegreeDenseHeightBound G') :=

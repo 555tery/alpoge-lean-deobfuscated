@@ -29,7 +29,8 @@ def ExistsPrimePowerSystemBound : Prop := ∃ B : ℕ → ℕ → ℕ → ℕ �
 
 def PrimePowerBoundOfHeightEstimates : Prop := ZeroSumRadicalBoundExistence → ExistsPrimePowerSystemBound
 
-def ExplicitPrimePowerBoundReduction (A : ℕ → ℕ) : Prop := ZeroSumRadicalBounds A → PrimePowerSystemSolutionBound (mixedSystemSolutionBound A)
+def ExplicitPrimePowerBoundReduction (A : ℕ → ℕ) : Prop := ZeroSumRadicalBounds A →
+    PrimePowerSystemSolutionBound (mixedSystemSolutionBound A)
 
 def ComputablePrimePowerSolvability : Prop :=
   ∀ s L D : ℕ, ComputablePred fun x : (Fin s → ℕ) × (Fin L → Fin s → ℤ) × (Fin L → Fin D → ℤ) ×
@@ -113,7 +114,8 @@ def IntegerImageCriterionAndBound : Prop :=
             ∀ d, |z d| ≤ minorDeterminantBound L H +
               L * minorDeterminantBound L H * (W + D * (H + 1) * minorDeterminantBound L H)
 
-def IntegerImageOfRationalImageBounds : Prop := BoundedRationalImageDenominator → BoundedRationalImageEquations → IntegerImageCriterionAndBound
+def IntegerImageOfRationalImageBounds : Prop := BoundedRationalImageDenominator → BoundedRationalImageEquations →
+    IntegerImageCriterionAndBound
 
 def FactorialPeriodPowerCongruence : Prop :=
   ∀ (q M : ℤ) (F : ℕ), M ≠ 0 → |M| ≤ F → ∀ n t : ℕ, F ≤ n →
@@ -146,7 +148,8 @@ def PrimePowerSystemExponentBound (A : ℕ → ℕ) : Prop :=
         SatisfiesMixedSystem q C C' b n' z' ∧ ∀ i, n' i ≤ eliminationHeightBound A s L H
 
 def SystemExponentBoundOfBlockReduction (A : ℕ → ℕ) : Prop :=
-  IntegerImageCriterionAndBound → FactorialPeriodPowerCongruence → MinimalZeroSumDecomposition → MinimalPrimePowerExponentBounds A → BlockwiseExponentReduction →
+  IntegerImageCriterionAndBound → FactorialPeriodPowerCongruence → MinimalZeroSumDecomposition →
+      MinimalPrimePowerExponentBounds A → BlockwiseExponentReduction →
     PrimePowerSystemExponentBound A
 
 def SolutionBoundOfExponentBound (A : ℕ → ℕ) : Prop :=

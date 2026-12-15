@@ -35,9 +35,9 @@ open IntermediateField KaehlerDifferential Module in
 theorem genus_theory_of_trace_dual_bounds : GenusTheoryOfTraceDualBounds := by
   unfold GenusTheoryOfTraceDualBounds GenusAndRegularFormsDimension
   intro hPairs hReductionInput4 hIndependence hSpaceAux3 hFirstStep hPowLe8 k K _ _ _ _
-  have two : IsFunctionField2 k K → FiniteDimensional k (regularDifferentials3 k K) ∧
+  have two : IsFunctionField2 k K → FiniteDimensional k (regularFormsAtAllValuationRings k K) ∧
       ∀ A B : Subalgebra k K, CoveringAffinePair A B →
-        FiniteDimensional k (H A B) ∧ finrank k (H A B) = finrank k (regularDifferentials3 k K) := by
+        FiniteDimensional k (H A B) ∧ finrank k (H A B) = finrank k (regularFormsAtAllValuationRings k K) := by
     intro hF
     obtain ⟨-, ⟨t, ht⟩, hbij⟩ := hPairs k K hF.1
     have hTMul : Transcendental k t := ht.1
@@ -47,11 +47,11 @@ theorem genus_theory_of_trace_dual_bounds : GenusTheoryOfTraceDualBounds := by
         map_add' := fun a b => add_smul a b _
         map_smul' := fun c a => by simp only [RingHom.id_apply]; exact smul_assoc c a _ }
     let e : K ≃ₗ[k] Ω[K⁄k] := LinearEquiv.ofBijective f (hbij t ht)
-    let N : Submodule k K := (regularDifferentials3 k K).comap (e : K →ₗ[k] Ω[K⁄k])
+    let N : Submodule k K := (regularFormsAtAllValuationRings k K).comap (e : K →ₗ[k] Ω[K⁄k])
     have hmem : ∀ s, s ∈ N ↔ TraceIntegral k t s ∧ TraceIntegral k t⁻¹ (t ^ 2 * s) := by
       intro s
       rw [hPowLe8 k K hF.1 t s ht, hPowLe8 k K hF.1 t⁻¹ _ (isSeparatingParameter_inv ht)]
-      simp only [N, e, f, Submodule.mem_comap, regularDifferentials3, Submodule.mem_iInf,
+      simp only [N, e, f, Submodule.mem_comap, regularFormsAtAllValuationRings, Submodule.mem_iInf,
         sq_mul_smul_D_inv hPos12, neg_mem_iff, LinearEquiv.coe_coe, LinearEquiv.ofBijective_apply,
         LinearMap.coe_mk, AddHom.coe_mk]
       exact ⟨fun h => ⟨fun W hW _ => h W hW, fun W hW _ => h W hW⟩,
@@ -59,11 +59,11 @@ theorem genus_theory_of_trace_dual_bounds : GenusTheoryOfTraceDualBounds := by
     obtain ⟨φ⟩ := hFirstStep k K hF.1 t N ht hmem
     have hfin : FiniteDimensional k (H (integralClosureAdjoin k t) (integralClosureAdjoin k t⁻¹)) :=
       (hSpaceAux3 k K hF.1 hF t hTMul).1
-    let Ψ : regularDifferentials3 k K ≃ₗ[k] Module.Dual k (H (integralClosureAdjoin k t) (integralClosureAdjoin k t⁻¹)) :=
-      (e.ofSubmodules N (regularDifferentials3 k K)
+    let Ψ : regularFormsAtAllValuationRings k K ≃ₗ[k] Module.Dual k (H (integralClosureAdjoin k t) (integralClosureAdjoin k t⁻¹)) :=
+      (e.ofSubmodules N (regularFormsAtAllValuationRings k K)
         (Submodule.map_comap_eq_of_surjective e.surjective _)).symm.trans φ
-    have hreg : FiniteDimensional k (regularDifferentials3 k K) := Ψ.symm.finiteDimensional
-    have hrank : finrank k (regularDifferentials3 k K) = finrank k (H (integralClosureAdjoin k t) (integralClosureAdjoin k t⁻¹)) :=
+    have hreg : FiniteDimensional k (regularFormsAtAllValuationRings k K) := Ψ.symm.finiteDimensional
+    have hrank : finrank k (regularFormsAtAllValuationRings k K) = finrank k (H (integralClosureAdjoin k t) (integralClosureAdjoin k t⁻¹)) :=
       Ψ.finrank_eq.trans Subspace.dual_finrank_eq
     refine ⟨hreg, fun A B hAB => ?_⟩
     obtain ⟨ψ⟩ := hIndependence k K hF.1 A B _ _ hAB (hReductionInput4 k K hF.1 t hTMul).1

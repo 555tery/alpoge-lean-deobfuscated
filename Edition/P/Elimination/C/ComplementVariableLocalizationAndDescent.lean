@@ -96,7 +96,8 @@ theorem isUnit_localize_of_supported {R : MvPolynomial σ K} (hR : R ≠ 0) (hs 
   exact (isUnit_iff_ne_zero.mpr h0).map C
 
 def localizedSubstitution (τ : MvPolynomial σ K →ₐ[K] MvPolynomial φ (MvPolynomial σ K)) :
-    MvPolynomial φ (ComplementFractionField f K) →ₐ[ComplementFractionField f K] MvPolynomial φ (MvPolynomial φ (ComplementFractionField f K)) :=
+    MvPolynomial φ (ComplementFractionField f K) →ₐ[ComplementFractionField f K] MvPolynomial φ (MvPolynomial φ
+        (ComplementFractionField f K)) :=
   aeval fun v => MvPolynomial.map (localizeComplement f (K := K)).toRingHom (τ (X (f v)))
 
 theorem localized_substitution_commutes (τ : MvPolynomial σ K →ₐ[K] MvPolynomial φ (MvPolynomial σ K))
@@ -117,7 +118,8 @@ theorem localized_substitution_commutes (τ : MvPolynomial σ K →ₐ[K] MvPoly
       · simp [localize_complement_X_outside f h, localizedSubstitution, hτ s h, MvPolynomial.algebraMap_eq]
   exact DFunLike.congr_fun key Q
 
-def localizeNestedCoefficients : MvPolynomial φ (Polynomial (MvPolynomial σ K)) →+* MvPolynomial φ (Polynomial (MvPolynomial φ (ComplementFractionField f K))) :=
+def localizeNestedCoefficients : MvPolynomial φ (Polynomial (MvPolynomial σ K)) →+* MvPolynomial φ (Polynomial
+    (MvPolynomial φ (ComplementFractionField f K))) :=
   MvPolynomial.map (Polynomial.mapRingHom (localizeComplement f (K := K)).toRingHom)
 
 private theorem clear_polynomial_denominators {A B : Type*} [CommRing A] [CommRing B] (g : A →+* B)
@@ -178,7 +180,8 @@ private abbrev complementDenominators (f : φ ↪ σ) (K : Type) [Field K] : Sub
   (nonZeroDivisors (MvPolynomial {s : σ // s ∉ Set.range f} K)).map (rename Subtype.val)
 
 private theorem clear_complement_denominators (y : MvPolynomial φ (ComplementFractionField f K)) :
-    ∃ d ∈ complementDenominators f K, ∃ x, (localizeComplement f (K := K)).toRingHom x = (localizeComplement f (K := K)).toRingHom d * y := by
+    ∃ d ∈ complementDenominators f K, ∃ x, (localizeComplement f (K := K)).toRingHom x = (localizeComplement f (K :=
+        K)).toRingHom d * y := by
   simp only [AlgHom.toRingHom_eq_coe, RingHom.coe_coe]
   induction y using MvPolynomial.induction_on with
   | C a =>
@@ -199,7 +202,8 @@ private theorem clear_complement_denominators (y : MvPolynomial φ (ComplementFr
 
 theorem descend_monic_ideal_relation (G : Set (MvPolynomial φ (Polynomial (MvPolynomial σ K))))
     (p : Polynomial (MvPolynomial φ (ComplementFractionField f K))) (hp : p.Monic)
-    (hmem : (C p : MvPolynomial φ (Polynomial (MvPolynomial φ (ComplementFractionField f K)))) ∈ Ideal.span (localizeNestedCoefficients f '' G)) :
+    (hmem : (C p : MvPolynomial φ (Polynomial (MvPolynomial φ (ComplementFractionField f K)))) ∈ Ideal.span
+        (localizeNestedCoefficients f '' G)) :
     ∃ M : Polynomial (MvPolynomial σ K), M.leadingCoeff ≠ 0 ∧ M.leadingCoeff ∈ supported K (Set.range f)ᶜ ∧
       (C M : MvPolynomial φ (Polynomial (MvPolynomial σ K))) ∈ Ideal.span G := by
   obtain ⟨d, hd, x, hx, e⟩ := clear_ideal_span_denominators (localizeNestedCoefficients f) _

@@ -21,16 +21,19 @@ def recursiveStep (G : ℕ → ℕ) : Prop :=
   ∀ (g : ℕ) (σ ν : Type) [Fintype σ] [DecidableEq σ] [Fintype ν] [DecidableEq ν] (ρ : ν → MvPolynomial (σ ⊕ ν) ℤ)
     (S : SumProductState σ), Fintype.card (σ ⊕ ν) ≤ g → (∀ i, Bounded2 g (ρ i)) → S.Size2 g →
     ∀ (F : Type) [Field F] [NumberField F] (g' : ℕ) (r : ℝ), g + finrank ℚ F ≤ g' → 1 ≤ g' * r →
-      ∀ (x : σ ⊕ ν → F) (v : σ → σ ⊕ ν → F) (c : S.γ → F), IsTangentData ρ x v → S.FieldInequalityAt c (x ∘ .inl) → IsExceptionalPoint g x v →
+      ∀ (x : σ ⊕ ν → F) (v : σ → σ ⊕ ν → F) (c : S.γ → F), IsTangentData ρ x v → S.FieldInequalityAt c (x ∘ .inl) →
+          IsExceptionalPoint g x v →
         G g' * (1 + Real.log |(discr F : ℝ)|) ≤ ∑ l, ht (x l) → (∀ j, G g' * ht (c j) ≤ ∑ l, ht (x l)) →
         Exceptional2 (G g) (x ∘ .inl) ∨ ∃ (S' : SumProductState σ) (c' : S'.γ → F), S'.Size2 (G g) ∧ S'.FieldInequalityAt c' (x ∘ .inl) ∧
           (∀ j, ht (c' j) ≤ r * ∑ l, ht (x l)) ∧ S'.T.card < S.T.card
 
 def StateReductionOfWeightCut : Prop := CutOutInWeight2 → StateReductionOfLift
-def RecursiveStepOfRegularDescent : Prop := ∀ G G', IteratedLift 1 G G' → RegularStateReduction G → RegularStateDescentAlternatives G → recursiveStep G'
+def RecursiveStepOfRegularDescent : Prop := ∀ G G', IteratedLift 1 G G' → RegularStateReduction G →
+    RegularStateDescentAlternatives G → recursiveStep G'
 def TangentExceptionOfRecursiveStep : Prop := ∀ G G', IteratedLift 1 G G' → recursiveStep G → TangentExceptionalBound G'
 
-theorem tangent_exception_of_state_descent (additionLawsExistIff : GrowthClosureProperties) (level : RecursiveStepOfRegularDescent) (final : TangentExceptionOfRecursiveStep) : TangentExceptionOfStateDescent :=
+theorem tangent_exception_of_state_descent (additionLawsExistIff : GrowthClosureProperties) (level :
+    RecursiveStepOfRegularDescent) (final : TangentExceptionOfRecursiveStep) : TangentExceptionOfStateDescent :=
   fun G _ h next step => final _ _ ((additionLawsExistIff G h.1).2.2.2.2.2.2.2.2.2.2 1 _ h).2
     (level G _ ⟨h.1, fun _ => le_rfl⟩ next step)
 

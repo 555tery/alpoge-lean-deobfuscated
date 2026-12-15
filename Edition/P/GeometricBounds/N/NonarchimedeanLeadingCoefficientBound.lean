@@ -96,18 +96,18 @@ theorem nonarch_bound_from_model : NonarchBoundFromModel := by
       exact B.mul_mem (hIotaMem a) hx
   have hBControl : Ψ η * J ^ m ∈ B := hSpanEq11 η hLabelBound.2
   have hProdMem2 : Ψ η * J ^ m ∈ O := by
-    by_cases hqPos2 : q = 0
+    by_cases hqZero6 : q = 0
     · have h0 : (O.comap Ψ).valuation η = 0 := by
         apply le_antisymm _ zero_le
-        simpa [hqPos2, zero_pow hm.ne'] using hle
+        simpa [hqZero6, zero_pow hm.ne'] using hle
       rw [Valuation.zero_iff] at h0
       simp [h0]
-    · have hvAux : (O.comap Ψ).valuation q ^ m ≠ 0 := pow_ne_zero _ ((Valuation.ne_zero_iff _).2 hqPos2)
+    · have hvAux : (O.comap Ψ).valuation q ^ m ≠ 0 := pow_ne_zero _ ((Valuation.ne_zero_iff _).2 hqZero6)
       have hDivEq2 : η / q ^ m ∈ O.comap Ψ := by
         rw [← ValuationSubring.valuation_le_one_iff, map_div₀, map_pow]
         exact (div_le_one₀ (zero_lt_iff.2 hvAux)).2 hle
       rw [ValuationSubring.mem_comap] at hDivEq2
-      have hAevalPsi : Ψ q ≠ 0 := (map_ne_zero Ψ).2 hqPos2
+      have hAevalPsi : Ψ q ≠ 0 := (map_ne_zero Ψ).2 hqZero6
       have heq : Ψ η * J ^ m = Ψ (η / q ^ m) * (Ψ q * J) ^ m := by
         rw [map_div₀, map_pow, mul_pow]
         field_simp

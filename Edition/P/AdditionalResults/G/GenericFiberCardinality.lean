@@ -16,7 +16,7 @@ open Polynomial
 
 namespace C
 
-theorem generic_fibre_card_eq_degree : TwoEmbeddingInterpolation.HasLocalProductExpansion.generic_split_fiber_card := by
+theorem generic_fibre_card_eq_degree : TwoEmbeddingInterpolation.Resultant3.generic_split_fiber_card := by
   intro L _ _ m SampleDomain hMeas3
   classical
   obtain ⟨⟨hfin, hcard⟩, hFiberSum⟩ := TwoEmbeddingInterpolation.generic_split_fiber_card hMeas3

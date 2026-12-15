@@ -8,7 +8,7 @@ import P.Arithmetic.E.ExplicitNumberFieldHeightInequalities
 import P.Arithmetic.S.StageChainSmallTangentRelations
 
 namespace ArithmeticCore.FixedDegree2
-open ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Vojta ArithmeticCore.ExtendedVars ArithmeticCore.ExtendedVars.PrimeDefects ArithmeticCore.NumberFields ArithmeticCore.NumberFields.PeriodBounds
+open ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Vojta ArithmeticCore.ExtendedVars ArithmeticCore.ExtendedVars.PrimeDefects ArithmeticCore.NumberFields ArithmeticCore.NumberFields.Constants2
 open ArithmeticCore.UniformExplicitBoundsForm
 
 structure AuxiliaryParameterEstimates : Prop where
@@ -18,7 +18,7 @@ structure AuxiliaryParameterEstimates : Prop where
   scaledLevelSum : ForwardChainObstructionReduction
   input : FilteredQuotientBound
   chain : StageChainLocalLogBoundReduction
-  auxiliary_polynomial_existence : AuxiliaryPolynomialsReduction
+  modelData4 : AuxiliaryPolynomialsReduction
   witt_filtration_criterion : WittFiltrationCriterion
   linear : LinearChangeOfVariables
   inverse : FormalInverseWithGrowth
@@ -31,7 +31,7 @@ structure AuxiliaryParameterEstimates : Prop where
   diagonalIteratedJump : StageChainFiltrationAssembly
   plain : ParametrizationFromPolynomialBounds
   kinds : LocalExponentSelection
-  mainTheorem : BasisReductionFromIntegralScaling
+  localSystem : BasisReductionFromIntegralScaling
   decomposition : TriangularFactorization
   exists_routing : StageChainConstructionAssembly
   small : SmallParameterEstimate
@@ -42,15 +42,15 @@ theorem side_bound_of_proofs (s : AuxiliaryParameterEstimates) : SmallTangentRel
   have leaf : ∀ {P}, holdsAfterForwardStep P → P (importedProjectiveLevelBound 0 1) := fun h => h 0 _ _ (forward_step_projective_level_of_lt (i := 0) growth_properties_hold3)
   have clear := WittConstruction.clearing_of_quantitative_inputs witt_polynomial_inputs_hold
   have span := PeriodRepresentation.weighted_span_laws
-  have den := IntegralScaling.integral_scaling_of_ideal_bound small_ideal_element_of_approximation
+  have den := Construction15.integral_scaling_of_ideal_bound small_ideal_element_of_approximation
   have lin := s.linear s.witt_filtration_criterion
-  exact s.small heightScale_properties_hold growth_properties_hold3 span (s.auxiliary_polynomial_existence weighted_chart_count_bound_holds newton_lift_polynomial_statement_holds)
+  exact s.small heightScale_properties_hold growth_properties_hold3 span (s.modelData4 weighted_chart_count_bound_holds newton_lift_polynomial_statement_holds)
     (s.diagonalIteratedJump span lin (s.Lemmas2 span lin s.exists_bounded_coeffs_det_ne_zero) (s.normal span s.witt_filtration_criterion lin s.inverse)
       (s.chart2 span s.witt_filtration_criterion lin) s.triangular _ (s.false_of_approximation_and_cells span growth_properties_hold3 fun a =>
         elimination_reduction clear PolynomialElimination.elim a _ _ (forward_step_projective_level_of_lt (i := 0) growth_properties_hold3)))
     (s.plain polynomial_bound_properties2)
     (s.exists_routing growth_properties_hold3 polynomial_bound_properties2 den (leaf ArithmeticBoundInputs.quotient_height_bound_of_forward_step) One.leading_minor_pivot_bounds
-      (s.kinds (ramified_uniformizer_reduction fractional_ideal_approximation) (archimedean_bound_holds small_ideal_element_of_approximation)) (s.mainTheorem den) s.decomposition)
+      (s.kinds (ramified_uniformizer_reduction fractional_ideal_approximation) (archimedean_bound_holds small_ideal_element_of_approximation)) (s.localSystem den) s.decomposition)
     (s.chain heightScale_properties_hold growth_properties_hold3 den polynomial_bound_properties2 (leaf assemble_polynomial_growth_bound.2.2) (leaf ArithmeticBoundInputs.degree_one_representation_step)
       (leaf ArithmeticBoundInputs.quotient_height_bound_of_forward_step) (s.input span clear)
       (s.scaledLevelSum heightScale_properties_hold growth_properties_hold3 (large_norm_translate_holds fractional_ideal_approximation) (leaf ArithmeticBoundInputs.specialization_height_bound_step)

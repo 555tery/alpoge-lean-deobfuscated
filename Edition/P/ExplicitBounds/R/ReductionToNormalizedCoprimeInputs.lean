@@ -39,7 +39,8 @@ private theorem exists_sign_mul_abs (x : ℤ) : ∃ s : ℤ, |s| = 1 ∧ s * |x|
 
 theorem exists_normalized_form {d : ℕ} {F : MvPolynomial (Fin 2) ℤ} (hF : SquarefreeHomogeneousForm d F) {x y : ℤ}
     (hxy : IsCoprime x y) :
-    ∃ (G : MvPolynomial (Fin 2) ℤ) (u v : ℤ), SquarefreeHomogeneousForm d G ∧ binaryPolyCoeffL1Norm G ≤ binaryPolyCoeffL1Norm F ∧ 0 ≤ u ∧ u ≤ v ∧
+    ∃ (G : MvPolynomial (Fin 2) ℤ) (u v : ℤ), SquarefreeHomogeneousForm d G ∧ binaryPolyCoeffL1Norm G ≤
+        binaryPolyCoeffL1Norm F ∧ 0 ≤ u ∧ u ≤ v ∧
       v = max |x| |y| ∧ IsCoprime u v ∧ evalBinaryPoly G u v = evalBinaryPoly F x y := by
   obtain ⟨s, hs, hsx⟩ := exists_sign_mul_abs x
   obtain ⟨r, hr, hrUnit⟩ := exists_sign_mul_abs y

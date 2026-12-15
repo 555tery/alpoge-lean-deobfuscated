@@ -9,7 +9,8 @@ import P.ExplicitBounds.E.EvaluationHeightsAndDehomogenization
 
 noncomputable section
 namespace ArithBounds.ProjectiveEstimates.PolynomialEstimates3.QuotientBounds
-open ArithmeticCore AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial _root_.NumberField Module _root_.StatementData
+open ArithmeticCore AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial _root_.NumberField
+    Module _root_.StatementData
   Height V V.Vojta
 open Fintype (card)
 

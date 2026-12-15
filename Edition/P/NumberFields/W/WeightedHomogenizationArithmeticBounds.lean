@@ -138,8 +138,8 @@ theorem extended_setup_of_bounds (hH : HouseAndLogNormLaws) (hW : ScaleAndWeight
 
 theorem extended_relation_bounds_and_vanishing (hS : extendedRelationDegreeHeightBounds) (hV : extendedRelationVanishing) : ExtendedRelationBoundsAndVanishing := by
   intro F _ _ ι κ _ _ n s k _ _ hn hnk _ heightScale Q' J z ρ u τ q c hIndexJ hQ hτ hρ hq
-  obtain ⟨hEvalZero, hLabelBound⟩ := hV F ι κ n s k J z ρ u τ q c hq fun i => (hρ i).2
-  exact ⟨fun i => ⟨hS F ι κ n s k hn hnk heightScale Q' J ρ u τ hIndexJ hQ hτ (fun i => (hρ i).1) i, hEvalZero i⟩, hLabelBound⟩
+  obtain ⟨hVanishing, hLenBound⟩ := hV F ι κ n s k J z ρ u τ q c hq fun i => (hρ i).2
+  exact ⟨fun i => ⟨hS F ι κ n s k hn hnk heightScale Q' J ρ u τ hIndexJ hQ hτ (fun i => (hρ i).1) i, hVanishing i⟩, hLenBound⟩
 
 theorem extended_relation_map_and_bounds (hM : weightedHomogenizeMapLaw) (hW : mappedRelationDegreeWeightBounds) : ExtendedRelationMapAndBounds := by
   intro F _ _ ι κ _ _ n s k τ ρ u R _ σ hτ hρ

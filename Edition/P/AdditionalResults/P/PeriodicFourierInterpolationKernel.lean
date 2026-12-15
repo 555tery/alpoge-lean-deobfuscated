@@ -105,7 +105,7 @@ namespace CyclicIsogenyBounds.PeriodMethod.AnalyticInterpolation
 
 open Complex Set Filter Topology Metric
 
-theorem norm_sin_sq_eq (z : ℂ) : ‖Complex.sin z‖ ^ 2 = Real.sin z.re ^ 2 + Real.sinh z.im ^ 2 := by
+theorem norm_sin_sq (z : ℂ) : ‖Complex.sin z‖ ^ 2 = Real.sin z.re ^ 2 + Real.sinh z.im ^ 2 := by
   have h1 : Complex.sin z = ((Real.sin z.re * Real.cosh z.im : ℝ) : ℂ) +
       ((Real.cos z.re * Real.sinh z.im : ℝ) : ℂ) * I := by
     conv_lhs => rw [← Complex.re_add_im z]
@@ -121,14 +121,14 @@ theorem pi_mul_nat_mul_im (n : ℕ) (z : ℂ) : ((Real.pi : ℂ) * (n : ℂ) * z
   simp [Complex.mul_im]
 
 theorem abs_sinh_le_norm_grid_sine (n : ℕ) (z : ℂ) : |Real.sinh (Real.pi * n * z.im)| ≤ ‖gridSine n z‖ := by
-  have h := norm_sin_sq_eq ((Real.pi : ℂ) * (n : ℂ) * z)
+  have h := norm_sin_sq ((Real.pi : ℂ) * (n : ℂ) * z)
   rw [pi_mul_nat_mul_re, pi_mul_nat_mul_im] at h
   have h2 : |Real.sinh (Real.pi * n * z.im)| ^ 2 ≤ ‖gridSine n z‖ ^ 2 := by
     rw [sq_abs, gridSine, h]; nlinarith [sq_nonneg (Real.sin (Real.pi * n * z.re))]
   exact (sq_le_sq₀ (abs_nonneg _) (norm_nonneg _)).1 h2
 
 theorem norm_grid_sine_le_cosh (n : ℕ) (z : ℂ) : ‖gridSine n z‖ ≤ Real.cosh (Real.pi * n * z.im) := by
-  have h := norm_sin_sq_eq ((Real.pi : ℂ) * (n : ℂ) * z)
+  have h := norm_sin_sq ((Real.pi : ℂ) * (n : ℂ) * z)
   rw [pi_mul_nat_mul_re, pi_mul_nat_mul_im] at h
   have h2 : ‖gridSine n z‖ ^ 2 ≤ Real.cosh (Real.pi * n * z.im) ^ 2 := by
     rw [gridSine, h, Real.cosh_sq]
@@ -145,7 +145,7 @@ theorem odd_grid_angle_add_one {p n : ℕ} (hn : n = 2 * p + 1) (t : ℂ) :
     (Real.pi : ℂ) * (n : ℂ) * (t + 1) = ((Real.pi : ℂ) * n * t + Real.pi) + (p : ℂ) * (2 * Real.pi) := by
   rw [hn]; push_cast; ring
 
-theorem sine_product_add_one {p n : ℕ} (hn : n = 2 * p + 1) (t : ℂ) : gridSine n (t + 1) = - gridSine n t := by
+theorem gridSine_add_one {p n : ℕ} (hn : n = 2 * p + 1) (t : ℂ) : gridSine n (t + 1) = - gridSine n t := by
   unfold gridSine
   rw [odd_grid_angle_add_one hn, Complex.sin_add_nat_mul_two_pi, Complex.sin_add_pi]
 
@@ -165,7 +165,7 @@ theorem deriv_grid_sine_ne_zero_at_zero {n : ℕ} (hn : 0 < n) {z : ℂ} (h : gr
   unfold gridSine at h
   rw [h, hc] at this; norm_num at this
 
-theorem sine_product_zero_at_lattice_in_strip {n : ℕ} (hn : 0 < n) {z : ℂ} (h : gridSine n z = 0) :
+theorem eq_int_div_of_gridSine_eq_zero {n : ℕ} (hn : 0 < n) {z : ℂ} (h : gridSine n z = 0) :
     ∃ k : ℤ, z = (k : ℂ) / (n : ℂ) := by
   obtain ⟨k, hk⟩ := Complex.sin_eq_zero_iff.1 h
   refine ⟨k, ?_⟩
@@ -237,11 +237,11 @@ theorem norm_fourier_kernel_le {p n : ℕ} (hn : n = 2 * p + 1) (u : ℂ) :
   simp
 
 theorem norm_periodic_interpolant_le (φ : ℂ → ℂ) {p n : ℕ} (hn : n = 2 * p + 1) {ε : ℝ}
-    (growthLabelNode : ∀ j : ℕ, j < n → ‖φ ((j : ℂ) / (n : ℂ))‖ ≤ ε) (t : ℂ) :
+    (hNormSmall3 : ∀ j : ℕ, j < n → ‖φ ((j : ℂ) / (n : ℂ))‖ ≤ ε) (t : ℂ) :
     ‖periodicInterpolant φ p n t‖ ≤ n * ε * Real.exp (2 * Real.pi * p * |t.im|) := by
   have hnNonneg : 0 < n := by omega
   have hnR : (0 : ℝ) < n := by exact_mod_cast hnNonneg
-  have hε : 0 ≤ ε := le_trans (norm_nonneg _) (growthLabelNode 0 hnNonneg)
+  have hε : 0 ≤ ε := le_trans (norm_nonneg _) (hNormSmall3 0 hnNonneg)
   unfold periodicInterpolant
   rw [norm_mul]
   have hE := Real.exp_pos (2 * Real.pi * p * |t.im|)
@@ -257,7 +257,7 @@ theorem norm_periodic_interpolant_le (φ : ℂ → ℂ) {p n : ℕ} (hn : n = 2 
         have : (j : ℂ) / (n : ℂ) = (((j : ℝ) / n : ℝ) : ℂ) := by push_cast; try rfl
         rw [this, Complex.sub_im, Complex.ofReal_im, sub_zero]
       rw [hMapAux4] at hk
-      exact mul_le_mul (growthLabelNode j (Finset.mem_range.1 hj)) hk (norm_nonneg _) hε
+      exact mul_le_mul (hNormSmall3 j (Finset.mem_range.1 hj)) hk (norm_nonneg _) hε
     refine (Finset.sum_le_sum this).trans ?_
     simp
   have h2 : ‖(1 : ℂ) / (n : ℂ)‖ = 1 / (n : ℝ) := by
@@ -273,7 +273,7 @@ theorem error_vanishes_at_grid_sine_zero (φ : ℂ → ℂ) {p n : ℕ} (hn : n 
     φ z - periodicInterpolant φ p n z = 0 ∧ z.im = 0 := by
   have hnNonneg : 0 < n := by omega
   have hn' : (n : ℂ) ≠ 0 := by exact_mod_cast hnNonneg.ne'
-  obtain ⟨k, rfl⟩ := sine_product_zero_at_lattice_in_strip hnNonneg hz
+  obtain ⟨k, rfl⟩ := eq_int_div_of_gridSine_eq_zero hnNonneg hz
   have hnz : (0 : ℤ) < n := by exact_mod_cast hnNonneg
   have hApply5 : (((k % n).toNat : ℕ) : ℤ) = k % n := Int.toNat_of_nonneg (Int.emod_nonneg _ hnz.ne')
   have hDivDecomp : (k : ℂ) / n = (((k % n).toNat : ℕ) : ℂ) / n + ((k / n : ℤ) : ℂ) := by

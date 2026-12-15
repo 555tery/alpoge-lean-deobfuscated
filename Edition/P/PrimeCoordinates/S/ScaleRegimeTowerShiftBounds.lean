@@ -55,7 +55,7 @@ theorem _root_.ArithmeticCore.Scales.eventually_next_budget_bound
   · rw [exponent_sub_one_add_one n j]
     exact_mod_cast h.prime_pow_div_budget_le_inv_fifth _
 theorem _root_.ArithmeticCore.Scales.exists_scales_for_nondegenerate_pair (a' : ℕ)
-    [ArithmeticCore.Scales.Control (n : ℝ)] [ArithmeticCore.Scales.Control (C₀ : ℝ)] (hCoeffAux3 : 6 * a' + 9 ≤ ArithmeticCore.Scales.logT.al) : ∃ r a : ℕ, r = 2 * a' + 2 ∧ a = 6 * a' + 8 ∧ (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (p : PowerOfTwoConstraints C₀ s.J) (W : ResidueClosureModel p.1) [W.IsDense]
+    [ArithmeticCore.Scales.Control (n : ℝ)] [ArithmeticCore.Scales.Control (C₀ : ℝ)] (hAlBound2 : 6 * a' + 9 ≤ ArithmeticCore.Scales.logT.al) : ∃ r a : ℕ, r = 2 * a' + 2 ∧ a = 6 * a' + 8 ∧ (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (p : PowerOfTwoConstraints C₀ s.J) (W : ResidueClosureModel p.1) [W.IsDense]
     (T : TowerConstants2 W n s.lam (ArithmeticCore.Scales.etaOfScale s)) (j : ℕ), j < n → ∀ (yo : (SampleDomain → ZMod (s.budget n C₀ (ex n j + 1))) → W.M.F)
     (X : SampleDomain → ZMod (s.budget n C₀ (ex n j + 1))) (X' : SampleDomain → ZMod (s.budget n C₀ (ex n (j + 1) + 1))),
     TaggedSlotIndex T j ((ArithmeticCore.Scales.invLogPow s) a * s.lam) yo → TowerShiftBounds T j ((ArithmeticCore.Scales.invLogPow s) a * s.lam) (2 * s.budget n C₀ (ex n (j + 1) + 1)) yo →
@@ -73,7 +73,7 @@ theorem _root_.ArithmeticCore.Scales.exists_scales_for_nondegenerate_pair (a' : 
     ArithmeticCore.Scales.eventually_log_power_absorption 30 (2 * r + 1) r (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
     ArithmeticCore.Scales.eventually_log_power_absorption 5 0 a' (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))]
     with s num eventually_sizeParams_of_large_radius one ⟨pos, anti, _⟩ lin normalize_to_quadric last p W _ T j hj yo X X' hS hP hu v hWitness
-  clear hCoeffAux3
+  clear hAlBound2
   have h := num p
   have hl := h.eventually_lam_pos
   have ht : 0 < (ArithmeticCore.Scales.encoding_of_combined_input s) := by linarith [h.t_lower_bound]
@@ -97,7 +97,7 @@ theorem _root_.ArithmeticCore.Scales.exists_scales_for_nondegenerate_pair (a' : 
     exact mul_le_mul_of_nonneg_right (by simpa using last) hl.le
   exact ⟨yh, hM.mono fin, fun E hE => (hd E hE).trans fin⟩
 theorem _root_.ArithmeticCore.Scales.exists_projection_approx_next_level (a' : ℕ)
-    [ArithmeticCore.Scales.Control (n : ℝ)] [ArithmeticCore.Scales.Control (C₀ : ℝ)] (hCoeffAux3 : 2 * a' + 3 ≤ ArithmeticCore.Scales.logT.al) : ∃ r : ℕ, r = 2 * a' + 2 ∧ (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (p : PowerOfTwoConstraints C₀ s.J) (W : ResidueClosureModel p.1) [W.IsDense]
+    [ArithmeticCore.Scales.Control (n : ℝ)] [ArithmeticCore.Scales.Control (C₀ : ℝ)] (hAlBound2 : 2 * a' + 3 ≤ ArithmeticCore.Scales.logT.al) : ∃ r : ℕ, r = 2 * a' + 2 ∧ (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (p : PowerOfTwoConstraints C₀ s.J) (W : ResidueClosureModel p.1) [W.IsDense]
     (T : TowerConstants2 W n s.lam (ArithmeticCore.Scales.etaOfScale s)) (j : ℕ), j < n → ∀ (X' : SampleDomain → ZMod (s.budget n C₀ (ex n (j + 1) + 1))) (V : SampleDomain → ℤ),
     Uniform2 X' → Indep X' V → SizeParams s n C₀ V → (∀ ω, |(V ω : ℝ)| ≤ s.budget n C₀ (ex n (j + 1))) →
     ∃ E₀, PrimePowerApproximation s E₀ (lift2 X') ∧ ∀ E, PrimePowerApproximation s E V →
@@ -108,7 +108,7 @@ theorem _root_.ArithmeticCore.Scales.exists_projection_approx_next_level (a' : �
     ArithmeticCore.Scales.eventually_one_le_invLogPow_mul_lambda (a' + 1) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.Scales.eventually_log_power_absorption 4 0 a' (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
     ArithmeticCore.Scales.eventually_mul_log_pow_le_lambda 1 (2 * (a' + 1)) (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))] with s num eventually_sizeParams_of_large_radius one last hρ p W _ T j hj X' V hX hi hV hm
-  clear hCoeffAux3
+  clear hAlBound2
   have h := num p
   obtain ⟨X₀, hXZeroSpec, hXZeroBound⟩ := (eventually_sizeParams_of_large_radius _ X' (base_le_budget_succ s n C₀ _) hX).2 p
   obtain ⟨L₀, hNondegL, hLZeroIndep⟩ := hV.2 p
@@ -122,15 +122,15 @@ theorem _root_.ArithmeticCore.Scales.exists_projection_approx_next_level (a' : �
     have : 0 < s.J := by linarith [h.powerBound3]
     gcongr
     linarith [Nat.cast_nonneg (α := ℝ) (s.budget n C₀ (ex n (j + 1)))]
-  obtain ⟨E₀, hEZero, hd⟩ := ArithmeticCore.Scales.exists_shift_approx_tower_step_bound h (T := T) hj (h.hLogBound8 _ (exponent_succ_le n (j + 1))) (h.prime_pow_div_budget_le_inv_fifth _) hle ρ₁
+  obtain ⟨E₀, hE0Spec, hd⟩ := ArithmeticCore.Scales.exists_shift_approx_tower_step_bound h (T := T) hj (h.hLogBound8 _ (exponent_succ_le n (j + 1))) (h.prime_pow_div_budget_le_inv_fifth _) hle ρ₁
     (by rw [ρ₂]; linarith) hX hi hm hBudgetRatioLe hXZeroSpec hXZeroBound hNondegL hLZeroIndep
-  refine ⟨E₀, hEZero, fun E hE => (hd E hE).trans ?_⟩
+  refine ⟨E₀, hE0Spec, fun E hE => (hd E hE).trans ?_⟩
   have := mul_le_mul_of_nonneg_right last h.eventually_lam_pos.le
   simp only [pow_zero, mul_one, add_zero] at this
   rw [sqrt_lam_sq_div_rho h]
   linarith
 theorem _root_.ArithmeticCore.Scales.exists_pair_approx_linear_combination (c : ℕ)
-    [ArithmeticCore.Scales.Control (n : ℝ)] [ArithmeticCore.Scales.Control (C₀ : ℝ)] (hOffNe : 4 * c + 5 ≤ ArithmeticCore.Scales.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (p : PowerOfTwoConstraints C₀ s.J) (W : ResidueClosureModel p.1) [W.IsDense]
+    [ArithmeticCore.Scales.Control (n : ℝ)] [ArithmeticCore.Scales.Control (C₀ : ℝ)] (hBeLower2 : 4 * c + 5 ≤ ArithmeticCore.Scales.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (p : PowerOfTwoConstraints C₀ s.J) (W : ResidueClosureModel p.1) [W.IsDense]
     (x x' : (SampleDomain → ZMod ((p.1 : ℕ) ^ n)) → W.M.F) (X Y : SampleDomain → ℤ) (Q : ℤ) (E' : SampleDomain → ZMod ((p.1 : ℕ) ^ n)),
     EquivariantPolarFamily x → EquivariantPolarFamily x' → Le x (partitionValue W) → Le x' (partitionValue W) → Loc X → Loc Y → SizeParams s n C₀ (fun ω => X ω + Q * Y ω) →
     Uniform2 E' → Indep E' (fun ω => X ω + Q * Y ω) → prob (fun ω => E' ω ≠ project2 _ Y ω) ≤ s.J⁻¹ ^ 5 →
@@ -142,7 +142,7 @@ theorem _root_.ArithmeticCore.Scales.exists_pair_approx_linear_combination (c : 
     ArithmeticCore.Scales.eventually_lambda_power_absorption 8 0 c (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
     ArithmeticCore.Scales.eventually_le_lambda 1 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))]
     with s num small last hl p W _ x x' X Y Q E' hx hx' le _ _ _ eventually_sizeParams_of_large_radius hEPrimeNondegenerate hi hFourMulAddLe
-  clear hOffNe
+  clear hBeLower2
   obtain ⟨L₀, hNondegL, hLZeroIndep⟩ := eventually_sizeParams_of_large_radius.2 p
   obtain ⟨E₁, E₂, hu, hpr, hd⟩ := ArithmeticCore.Scales.exists_affine_residue_proj_coupling (num p) hx hx' le hNondegL hLZeroIndep hEPrimeNondegenerate hi hFourMulAddLe
   refine ⟨E₁, E₂, hu, hpr, fun E hE => (hd E hE).trans ?_⟩

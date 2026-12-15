@@ -90,7 +90,8 @@ theorem dist_sq_joinedRays_le {a b q : P} {r κ : ℝ} (h : TangentRealization G
       field_simp
       ring
 
-theorem joinedRays_cosine_comparison {a b q : P} {r θ : ℝ} (h : TangentRealization G (G.interp a b r) G₁ upperRay) (hr : r ∈ Set.Ioo (0 : ℝ) 1)
+theorem joinedRays_cosine_comparison {a b q : P} {r θ : ℝ} (h : TangentRealization G (G.interp a b r) G₁ upperRay)
+    (hr : r ∈ Set.Ioo (0 : ℝ) 1)
     (hd : HasDerivAt (fun s => G.d q (G.interp a b s)) (-Real.cos θ * G.d a b) r) (hab : 0 < G.d a b)
     (hγ : ∀ s t, G₁.d (joinedRays upperRay a b (r * G.d a b) ((1 - r) * G.d a b) s)
       (joinedRays upperRay a b (r * G.d a b) ((1 - r) * G.d a b) t) = |s - t|) {s : ℝ} (hs : 0 ≤ s) :
@@ -112,7 +113,8 @@ theorem exists_isometric_strip {Q₁ : Type} {G₁ : GeodesicValuation Q₁} {up
     (hd : HasDerivAt (fun s => G.d q (G.interp a b s)) (-Real.cos θ * G.d a b) r) {A B Q : EuclideanPlane}
     (hA : A = !₂[-(r * G.d a b), 0]) (hB : B = !₂[(1 - r) * G.d a b, 0])
     (hQ : Q = G.d q (G.interp a b r) • !₂[Real.cos θ, Real.sin θ]) (hQPos7 : 0 < Q 1) {T : ℝ} (hT : 1 < T) :
-    ∃ f : EuclideanPlane → Q₁, (∀ p ∈ {w : EuclideanPlane | 0 ≤ w 1 ∧ w 1 < T * Q 1}, ∀ p' ∈ {w : EuclideanPlane | 0 ≤ w 1 ∧ w 1 < T * Q 1},
+    ∃ f : EuclideanPlane → Q₁, (∀ p ∈ {w : EuclideanPlane | 0 ≤ w 1 ∧ w 1 < T * Q 1}, ∀ p' ∈ {w :
+        EuclideanPlane | 0 ≤ w 1 ∧ w 1 < T * Q 1},
       G₁.d (f p) (f p') = dist p p') ∧ ∀ i, G₁.d (f (![A, B, Q] i)) (upperRay (![a, b, q] i) 1) = 0 := by
   have hr' : r ∈ Set.Icc (0 : ℝ) 1 := Set.Ioo_subset_Icc_self hr
   have hTPos : 0 < T := one_pos.trans hT
@@ -152,7 +154,8 @@ theorem exists_isometric_strip {Q₁ : Type} {G₁ : GeodesicValuation Q₁} {up
 theorem convex_horizontal_strip (h : ℝ) : Convex ℝ {w : EuclideanPlane | 0 ≤ w 1 ∧ w 1 < h} :=
   (convex_Ico (0 : ℝ) h).is_linear_preimage (f := fun w : EuclideanPlane => w 1) ⟨fun _ _ => rfl, fun _ _ => rfl⟩
 
-theorem horizontal_strip_mem_nhds {h : ℝ} {c : EuclideanPlane} (h0 : 0 < c 1) (h1 : c 1 < h) : {w : EuclideanPlane | 0 ≤ w 1 ∧ w 1 < h} ∈ 𝓝 c :=
+theorem horizontal_strip_mem_nhds {h : ℝ} {c : EuclideanPlane} (h0 : 0 < c 1) (h1 : c 1 < h) : {w :
+    EuclideanPlane | 0 ≤ w 1 ∧ w 1 < h} ∈ 𝓝 c :=
   (by fun_prop : Continuous fun w : EuclideanPlane => w 1).continuousAt.preimage_mem_nhds (Ico_mem_nhds h0 h1)
 
 theorem exists_flat_of_geodesic_deriv (G : GeodesicValuation P) (a b q : P) (r θ : ℝ) (hr : r ∈ Set.Ioo (0 : ℝ) 1)
@@ -178,7 +181,8 @@ theorem exists_flat_of_geodesic_deriv (G : GeodesicValuation P) (a b q : P) (r �
     · simpa [hA] using add_pos hQPos7 hc
     · simpa [hB] using add_pos hQPos7 hc
     · simpa [hQPos7.le] using hc
-  obtain ⟨F', hhom, hBound, hle⟩ := G₁.exists_homogeneous_flat_of_isometry f _ hH c (horizontal_strip_mem_nhds hc (lt_add_of_pos_left _ hQPos7)) hf
+  obtain ⟨F', hhom, hBound, hle⟩ := G₁.exists_homogeneous_flat_of_isometry f _ hH c (horizontal_strip_mem_nhds hc
+      (lt_add_of_pos_left _ hQPos7)) hf
   refine ⟨F', hhom, fun O hO => hBound O (hCover O hO), fun x N ε l hN hε hl hx => ?_⟩
   have hDistLe : ∀ v, G₁.d (upperRay (x.y v) 1) (f (∑ j, l v j • ![A, B, Q] j)) ≤ ε := fun v => by
     refine d_le_of_sq_le_sq _ hε ((dist_sq_barycenter_le _ f _ hH hf _ hmem _ (hl v).1 (hl v).2 _).trans (le_trans ?_ (hx v)))

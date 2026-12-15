@@ -10,7 +10,7 @@ public import P.Arithmetic.P.PlacesOverPrimesAndNormalizedOrders
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.UniformSelection.HeightDescent.HeightBoundFromLocalEstimates
+namespace ArithmeticCore.UniformSelection.PolyNorms.HeightBoundFromLocalEstimates
 open ArithmeticCore.UniformSelection.Core NumberField IsDedekindDomain
 
 variable {L F : Type} [Field L] [NumberField L] [Field F] [NumberField F] {d s : ℕ}
@@ -150,10 +150,10 @@ theorem exists_finset_primes_unit_valuation {ι : Type} [Finite ι] (y : ι → 
   by_contra h1
   exact hq (h.mem_toFinset.2 (Set.mem_iUnion.2 ⟨⟨i, hi⟩, w, hw, h1⟩))
 
-end ArithmeticCore.UniformSelection.HeightDescent.HeightBoundFromLocalEstimates
+end ArithmeticCore.UniformSelection.PolyNorms.HeightBoundFromLocalEstimates
 
-open ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.HeightDescent.HeightBoundFromLocalEstimates NumberField in
-theorem ArithmeticCore.UniformSelection.HeightDescent.bound_of_auxiliary_estimates : ArithmeticCore.UniformSelection.HeightDescent.HeightDescentOfLocalBounds := by
+open ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.PolyNorms.HeightBoundFromLocalEstimates NumberField in
+theorem ArithmeticCore.UniformSelection.PolyNorms.bound_of_auxiliary_estimates : ArithmeticCore.UniformSelection.PolyNorms.HeightDescentOfLocalBounds := by
   intro hT hF hI hL hC hProductBound27 hCount4 hHeightBound2 hRadical5 L F _ _ _ _ _ d s σ x₀ ζ g A hd hG hΔ
   classical
   have hdPos : 0 < d := hd ▸ Module.finrank_pos
@@ -168,14 +168,14 @@ theorem ArithmeticCore.UniformSelection.HeightDescent.bound_of_auxiliary_estimat
   choose P hP using fun (q : Nat.Primes) (γ : L ≃ₐ[ℚ] L) (i : Fin d) => exists_place_under_embedding (σ i) (w q γ)
   choose H hH hfin using fun (q : Nat.Primes) (γ : L ≃ₐ[ℚ] L) =>
     local_determinant_log_lower_bound hT hF hI hL hC σ x₀ ζ g A hdn hG hΔ ((hw q γ).over (hw₀ q)) (hP q γ)
-  choose approxShiftWithLevel hIntegralInv2 hJi hinf using fun γ : L ≃ₐ[ℚ] L =>
+  choose sigmaImage hIntegralInv2 hJi hinf using fun γ : L ≃ₐ[ℚ] L =>
     hC L ζ (fun i => σ i x₀) g A (place (τ₀.comp (γ : L →+* L))) hG.ne hΔ
   choose γ hγ using fun q : Nat.Primes => exists_sum_le_card_mul_value fun γ : L ≃ₐ[ℚ] L =>
     (-normalizedValue2 (w q γ) q (jacobian5 ζ (fun i => σ i x₀) g (H q γ)) - nonunitBaseIndicator ζ (fun i => σ i x₀) (w q γ) (H q γ)) *
       Real.log (q : ℕ)
   obtain ⟨γi, hInvMem⟩ := exists_sum_le_card_mul_value fun γ : L ≃ₐ[ℚ] L =>
-    Real.log ‖τ₀ (γ (jacobian5 ζ (fun i => σ i x₀) g (approxShiftWithLevel γ)))‖
-  refine ⟨fun q => w q (γ q), fun q => H q (γ q), τ₀.comp (γi : L →+* L), approxShiftWithLevel γi, fun q => hH q (γ q), hJi γi,
+    Real.log ‖τ₀ (γ (jacobian5 ζ (fun i => σ i x₀) g (sigmaImage γ)))‖
+  refine ⟨fun q => w q (γ q), fun q => H q (γ q), τ₀.comp (γi : L →+* L), sigmaImage γi, fun q => hH q (γ q), hJi γi,
     hIntegralInv2 γi, ?_⟩
   obtain ⟨S, hS⟩ := exists_finset_primes_unit_valuation (ι := (Unit ⊕ Fin d ⊕ Fin d) ⊕ (Fin s → OrbitIndex d) ⊕ OrbitIndex d)
     (Sum.elim (Sum.elim (fun _ => Δ) (Sum.elim (fun i => σ i x₀) fun i => σ i (1 - x₀)))
@@ -228,7 +228,7 @@ theorem ArithmeticCore.UniformSelection.HeightDescent.bound_of_auxiliary_estimat
   have hLogTwo : Real.log 2 ≤ 1 := by linarith [Real.log_le_sub_one_of_pos two_pos]
   have a1 := Finset.sum_le_sum fun q (_ : q ∈ S) => (Finset.sum_le_sum fun γ (_ : γ ∈ Finset.univ) => hfin q γ).trans (hγ q)
   have a2 : ∑ γ : L ≃ₐ[ℚ] L, (∑ a, localContribution (fun y => -Real.log ‖τ₀ (γ y)‖) (σ (A a) x₀) - s -
-      -Real.log ‖τ₀ (γ Δ)‖) ≤ n * Real.log ‖τ₀ (γi (jacobian5 ζ (fun i => σ i x₀) g (approxShiftWithLevel γi)))‖ := by
+      -Real.log ‖τ₀ (γ Δ)‖) ≤ n * Real.log ‖τ₀ (γi (jacobian5 ζ (fun i => σ i x₀) g (sigmaImage γi)))‖ := by
     refine (Finset.sum_le_sum fun γ _ => ?_).trans hInvMem
     have h := hinf γ
     simp only [place_apply, RingHom.comp_apply, RingHom.coe_coe, map_natCast, Complex.norm_natCast] at h
@@ -256,6 +256,6 @@ theorem ArithmeticCore.UniformSelection.HeightDescent.bound_of_auxiliary_estimat
   have hGrowth10 : n * (s * Real.log 2) ≤ n * s := mul_le_mul_of_nonneg_left (mul_le_of_le_one_right hs hLogTwo) hnNonneg.le
   have a7 : n * (2 * s + (n + 1) * (2 * (s + 1) * n)) ≤ n * (4 * (s + 1) * (n + 1) ^ 2) :=
     mul_le_mul_of_nonneg_left (by nlinarith [mul_nonneg hs hnNonneg.le, mul_nonneg hs (sq_nonneg n), sq_nonneg n]) hnNonneg.le
-  change _ ≤ n * (_ + Real.log ‖τ₀ (γi (jacobian5 ζ (fun i => σ i x₀) g (approxShiftWithLevel γi)))‖)
+  change _ ≤ n * (_ + Real.log ‖τ₀ (γi (jacobian5 ζ (fun i => σ i x₀) g (sigmaImage γi)))‖)
   rw [← hn] at hMulRightLe
   linarith

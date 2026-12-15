@@ -55,7 +55,8 @@ theorem exists_coeff_sub_val_gt_pow_card {L ι : Type} [Field L] [NumberField L]
 end ArithmeticCore.UniformSelection.Loc
 
 open Polynomial ArithmeticCore.UniformSelection.Loc in
-theorem ArithmeticCore.UniformSelection.Loc.exists_factor_of_surjective : ArithmeticCore.UniformSelection.Loc.OrbitPolynomialCoeffSeparation := by
+theorem ArithmeticCore.UniformSelection.Loc.exists_factor_of_surjective :
+    ArithmeticCore.UniformSelection.Loc.OrbitPolynomialCoeffSeparation := by
   classical
   intro L _ _ w q C S H θ _ hApproxOf hint hDist8 γ hγ
   have hc : ∀ h : H, w.valuation L ((q : L) ^ C) < w.valuation L (γ ((h : L ≃ₐ[ℚ] L) θ) - θ) := by

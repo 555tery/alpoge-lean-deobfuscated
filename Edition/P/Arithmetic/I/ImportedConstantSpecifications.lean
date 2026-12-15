@@ -37,11 +37,13 @@ theorem imported_bound_closing : DivisorCountBound (divisorCountConstant Explici
   corollary_of_augmented_shared_input _ ExplicitConstantsForm2.natural_inequality_holds
 
 theorem integer_constant_pair :
-    FieldSzpiroBound (jHeightConstant ExplicitConstantsForm2.abcVariantConstant) ∧ FieldJHeightBound (jHeightConstant ExplicitConstantsForm2.abcVariantConstant) :=
+    FieldSzpiroBound (jHeightConstant ExplicitConstantsForm2.abcVariantConstant) ∧
+        FieldJHeightBound (jHeightConstant ExplicitConstantsForm2.abcVariantConstant) :=
   corollary_of_reused_input _ ExplicitConstantsForm2.abc_variant_holds
 
 theorem integer_constant_secondary :
-    FieldNaiveHeightBound (jHeightConstant ExplicitConstantsForm2.abcVariantConstant) ∧ FieldFaltingsHeightBound (faltingsFieldConstant ExplicitConstantsForm2.abcVariantConstant) :=
+    FieldNaiveHeightBound (jHeightConstant ExplicitConstantsForm2.abcVariantConstant) ∧
+        FieldFaltingsHeightBound (faltingsFieldConstant ExplicitConstantsForm2.abcVariantConstant) :=
   corollary_of_specialized_input _ ExplicitConstantsForm2.abc_variant_holds
 
 theorem integer_constant_tail : GoodReductionJHeightBound (goodReductionConstant ExplicitConstantsForm2.abcVariantConstant) :=
@@ -62,35 +64,43 @@ theorem abelian_degree_spec :
   ReciprocalBoundConsequences.unit_bound_valid ExplicitConstantsForm2.abc_variant_holds
 
 theorem abelian_height_spec :
-    ReciprocalBoundConsequences.twoRootSuperellipticFamily (ReciprocalBoundConsequences.quarterBound ExplicitConstantsForm2.abcVariantConstant) :=
+    ReciprocalBoundConsequences.twoRootSuperellipticFamily (ReciprocalBoundConsequences.quarterBound
+        ExplicitConstantsForm2.abcVariantConstant) :=
   ReciprocalBoundConsequences.quarter_bound_valid ExplicitConstantsForm2.abc_variant_holds
 
 theorem abelian_base_spec :
-    ReciprocalBoundConsequences.generalizedFermatFamily (ReciprocalBoundConsequences.fiftiethBound ExplicitConstantsForm2.abcVariantConstant) :=
+    ReciprocalBoundConsequences.generalizedFermatFamily (ReciprocalBoundConsequences.fiftiethBound
+        ExplicitConstantsForm2.abcVariantConstant) :=
   ReciprocalBoundConsequences.fiftieth_bound_valid ExplicitConstantsForm2.abc_variant_holds
 
 theorem abelian_count_spec :
-    ReciprocalBoundConsequences.hyperellipticFamily (ReciprocalBoundConsequences.iteratedUnitBound ExplicitConstantsForm2.abcVariantConstant) :=
+    ReciprocalBoundConsequences.hyperellipticFamily (ReciprocalBoundConsequences.iteratedUnitBound
+        ExplicitConstantsForm2.abcVariantConstant) :=
   ReciprocalBoundConsequences.iterated_unit_bound_valid ExplicitConstantsForm2.abc_variant_holds
 
 theorem abelian_cover_spec :
-    ReciprocalBoundConsequences.superellipticFamily (ReciprocalBoundConsequences.derivedQuarterBound ExplicitConstantsForm2.abcVariantConstant) :=
+    ReciprocalBoundConsequences.superellipticFamily (ReciprocalBoundConsequences.derivedQuarterBound
+        ExplicitConstantsForm2.abcVariantConstant) :=
   ReciprocalBoundConsequences.derived_quarter_bound_valid ExplicitConstantsForm2.abc_variant_holds
 
 theorem abelian_step_spec :
-    ReciprocalBoundConsequences.ellipticIntegralPointConst (ReciprocalBoundConsequences.specializedUnitBound ExplicitConstantsForm2.abcVariantConstant) :=
+    ReciprocalBoundConsequences.ellipticIntegralPointConst (ReciprocalBoundConsequences.specializedUnitBound
+        ExplicitConstantsForm2.abcVariantConstant) :=
   ReciprocalBoundConsequences.specialized_unit_bound_valid ExplicitConstantsForm2.abc_variant_holds
 
 theorem abelian_iterate_spec :
-    ReciprocalBoundConsequences.thueMahlerFamily (ReciprocalBoundConsequences.thueMahlerConst ExplicitConstantsForm2.abcVariantConstant) :=
+    ReciprocalBoundConsequences.thueMahlerFamily (ReciprocalBoundConsequences.thueMahlerConst
+        ExplicitConstantsForm2.abcVariantConstant) :=
   ReciprocalBoundConsequences.thueMahler_family_of_heightConductor ExplicitConstantsForm2.abc_variant_holds
 
 theorem abelian_bound_spec :
-    ReciprocalBoundConsequences.thueIntFamily (ReciprocalBoundConsequences.primarySequenceBound ExplicitConstantsForm2.abcVariantConstant) :=
+    ReciprocalBoundConsequences.thueIntFamily (ReciprocalBoundConsequences.primarySequenceBound
+        ExplicitConstantsForm2.abcVariantConstant) :=
   ReciprocalBoundConsequences.primary_sequence_bound_valid ExplicitConstantsForm2.abc_variant_holds
 
 theorem abelian_jump_spec :
-    ReciprocalBoundConsequences.thueMahlerIntFamily (ReciprocalBoundConsequences.companionSequenceBound ExplicitConstantsForm2.abcVariantConstant) :=
+    ReciprocalBoundConsequences.thueMahlerIntFamily (ReciprocalBoundConsequences.companionSequenceBound
+        ExplicitConstantsForm2.abcVariantConstant) :=
   ReciprocalBoundConsequences.companion_sequence_bound_valid ExplicitConstantsForm2.abc_variant_holds
 
 theorem abelian_final_spec :

@@ -53,17 +53,17 @@ theorem independent_family_base_case (E : IndependentParameterField) {γ ι : Ty
       ∀ i, IsIntegral (Algebra.adjoin (gen c) (Set.range fun k => ∑ i, ℓ k i * z i)) (z i) := by
   classical
   let e : Fin (Fintype.card ι) ≃ ι := (Fintype.equivFin ι).symm
-  have hEvalEq6 : (fun k => ∑ i, ((if e k = i then 1 else 0 : ℤ) : E.K) * z i) = z ∘ e := by
+  have hSumEq47 : (fun k => ∑ i, ((if e k = i then 1 else 0 : ℤ) : E.K) * z i) = z ∘ e := by
     funext k
     simp
   refine ⟨Fintype.card ι, fun k i => if e k = i then 1 else 0, ?_, ?_, ?_⟩
-  · rw [hEvalEq6]
+  · rw [hSumEq47]
     refine ⟨hz.1.trans hg, ?_, fun k => alg_of_size_mono2 hg (hz.2.2 (e k))⟩
     simpa using hz.2.1.trans hg
-  · rw [hEvalEq6]
+  · rw [hSumEq47]
     exact hi.comp e e.injective
   · intro i
-    rw [hEvalEq6]
+    rw [hSumEq47]
     exact is_integral_of_mem_subalgebra (Algebra.subset_adjoin ⟨e.symm i, by simp⟩)
 
 end iteratedNormalizationStatement
@@ -102,7 +102,7 @@ theorem iterated_normalization_holds : iteratedNormalizationStatement := by
     obtain ⟨r, scaledForm, hFrameCond, hind, hint⟩ := ih (F g) {i // i ≠ j} z' hCardCast hc' hz'
     let ℓ : Fin r → ι → ℤ := fun k i =>
       if h : i = j then -∑ i' : {i // i ≠ j}, scaledForm k i' * (n i' : ℤ) else scaledForm k ⟨i, h⟩
-    have hEvalEq6 : (fun k => ∑ i, (ℓ k i : E.K) * z i) = fun k => ∑ i, (scaledForm k i : E.K) * z' i := by
+    have hSumEq47 : (fun k => ∑ i, (ℓ k i : E.K) * z i) = fun k => ∑ i, (scaledForm k i : E.K) * z' i := by
       funext k
       rw [Fintype.sum_eq_add_sum_subtype_ne _ j]
       simp only [ℓ, z', ↓reduceDIte]
@@ -118,11 +118,11 @@ theorem iterated_normalization_holds : iteratedNormalizationStatement := by
       rw [e]
       ring
     refine ⟨r, ℓ, ?_, ?_, ?_⟩
-    · rw [hEvalEq6, Function.iterate_succ_apply]
+    · rw [hSumEq47, Function.iterate_succ_apply]
       exact hFrameCond
-    · rw [hEvalEq6]
+    · rw [hSumEq47]
       exact hind
-    · rw [hEvalEq6]
+    · rw [hSumEq47]
       set A := Algebra.adjoin (gen c) (Set.range fun k => ∑ i, (scaledForm k i : E.K) * z' i)
       have hValMem2 : IsIntegral A (z j) := by
         refine is_integral_trans_of_forall_mem (T := Algebra.adjoin (gen c) (Set.range z')) ?_ hj

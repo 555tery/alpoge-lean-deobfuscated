@@ -31,8 +31,10 @@ theorem comparison_constant_le_two_pow {b n k B κ ε : ℕ} (hB : b + 3 ≤ B) 
     omega
   have hDoubleBound5 : 2 * b ≤ 2 ^ ε := le_two_pow_of_exponent_le2 b2 (by omega)
   have hE : 100 * (b + 1) * k * (10 ^ 4 * b ^ 2 * (2 * b) ^ b * k + 1) ≤ 2 ^ ε :=
-    le_two_pow_of_exponent_le2 (mul_le_two_pow_add4 (mul_le_two_pow_add4 (mul_le_two_pow_add4 (show 100 ≤ 2 ^ 7 by norm_num) (show b + 1 ≤ 2 ^ b by omega)) hk)
-      (succ_le_two_pow_succ (mul_le_two_pow_add4 (mul_le_two_pow_add4 (mul_le_two_pow_add4 (show 10 ^ 4 ≤ 2 ^ 14 by norm_num) (pow_le_two_pow_mul6 (show b ≤ 2 ^ b by omega) 2))
+    le_two_pow_of_exponent_le2 (mul_le_two_pow_add4 (mul_le_two_pow_add4 (mul_le_two_pow_add4 (show 100 ≤
+        2 ^ 7 by norm_num) (show b + 1 ≤ 2 ^ b by omega)) hk)
+      (succ_le_two_pow_succ (mul_le_two_pow_add4 (mul_le_two_pow_add4 (mul_le_two_pow_add4 (show 10 ^ 4 ≤
+          2 ^ 14 by norm_num) (pow_le_two_pow_mul6 (show b ≤ 2 ^ b by omega) 2))
         (pow_le_two_pow_mul6 b2 b)) hk))) (by omega)
   simp only [UniformDimensionBounds.importedComparisonConstant]
   generalize 100 * (b + 1) * k * (10 ^ 4 * b ^ 2 * (2 * b) ^ b * k + 1) = E at hE
@@ -41,35 +43,43 @@ theorem comparison_constant_le_two_pow {b n k B κ ε : ℕ} (hB : b + 3 ≤ B) 
     have h₁ : (b + 2) * E ≤ 2 ^ (ε + ε) := mul_le_two_pow_add4 (by omega) hE
     have h₂ : 5 + (b + 2) * E ≤ 2 ^ (ε + ε + 1) :=
       (add_comm _ _).trans_le (add_le_two_pow_succ2 h₁ (show 5 ≤ 2 ^ 3 by norm_num) (by omega))
-    exact le_two_pow_of_exponent_le2 (mul_le_two_pow_add4 (mul_le_two_pow_add4 (show 4 ≤ 2 ^ 2 by norm_num) hEpsRel) (add_le_two_pow_succ2 h₂ hDoubleBound5 (by omega))) (by omega)
+    exact le_two_pow_of_exponent_le2 (mul_le_two_pow_add4 (mul_le_two_pow_add4 (show 4 ≤ 2 ^ 2 by norm_num) hEpsRel)
+        (add_le_two_pow_succ2 h₂ hDoubleBound5 (by omega))) (by omega)
   generalize 4 * n * (5 + (b + 2) * E + 2 * b) = A at hA
   have hundred_le_lam : 16 * ε ≤ n ^ 2 * B * ε :=
     Nat.mul_le_mul_right ε ((Nat.pow_le_pow_left hn 2).trans (Nat.le_mul_of_pos_right _ (by omega)))
   have hH : (3 ^ (25 + b) * E ^ (b + 2)) ^ (8 * n ^ 2) ≤ 2 ^ (8 * (n ^ 2 * B * ε)) := by
-    refine le_two_pow_of_exponent_le2 (pow_le_two_pow_mul6 (mul_le_two_pow_add4 (pow_le_two_pow_mul6 (show 3 ≤ 2 ^ 2 by norm_num) _) (pow_le_two_pow_mul6 hE _)) _) ?_
+    refine le_two_pow_of_exponent_le2 (pow_le_two_pow_mul6 (mul_le_two_pow_add4 (pow_le_two_pow_mul6 (show 3 ≤
+        2 ^ 2 by norm_num) _) (pow_le_two_pow_mul6 hE _)) _) ?_
     have h₁ : 2 * (25 + b) + ε * (b + 2) ≤ ε * B :=
       le_trans (by rw [show b + 3 = b + 2 + 1 from rfl, mul_add_one]; omega) (Nat.mul_le_mul_left ε hB)
     exact (Nat.mul_le_mul_right _ h₁).trans_eq (by ring)
   generalize (3 ^ (25 + b) * E ^ (b + 2)) ^ (8 * n ^ 2) = H at hH
   generalize n ^ 2 * B * ε = W at hundred_le_lam hH
   have hY : 7 * n * H * b * E ^ 3 * A ^ 2 ≤ 2 ^ (9 * W) :=
-    le_two_pow_of_exponent_le2 (mul_le_two_pow_add4 (mul_le_two_pow_add4 (mul_le_two_pow_add4 (mul_le_two_pow_add4 (mul_le_two_pow_add4 (show 7 ≤ 2 ^ 3 by norm_num) hEpsRel) hH) (show b ≤ 2 ^ ε by omega))
+    le_two_pow_of_exponent_le2 (mul_le_two_pow_add4 (mul_le_two_pow_add4 (mul_le_two_pow_add4 (mul_le_two_pow_add4
+        (mul_le_two_pow_add4 (show 7 ≤ 2 ^ 3 by norm_num) hEpsRel) hH) (show b ≤ 2 ^ ε by omega))
       (pow_le_two_pow_mul6 hE 3)) (pow_le_two_pow_mul6 hA 2)) (by omega)
   have h₁ : 9 * W * (2 * b) ≤ 18 * (W * B) := (Nat.mul_le_mul_left _ (show 2 * b ≤ 2 * B by omega)).trans_eq (by ring)
   have h₂ : W ≤ W * B := Nat.le_mul_of_pos_right _ (by omega)
-  exact le_two_pow_of_exponent_le2 (add_le_two_pow_succ2 (mul_le_two_pow_add4 (mul_le_two_pow_add4 (mul_le_two_pow_add4 (mul_le_two_pow_add4 (mul_le_two_pow_add4 (show 100 ≤ 2 ^ 7 by norm_num)
-    (show b ≤ 2 ^ ε by omega)) hEpsRel) (pow_le_two_pow_mul6 hE 3)) hA) (pow_le_two_pow_mul6 hY (2 * b))) (show 100 ≤ 2 ^ 7 by norm_num) (by omega))
+  exact le_two_pow_of_exponent_le2 (add_le_two_pow_succ2 (mul_le_two_pow_add4 (mul_le_two_pow_add4
+      (mul_le_two_pow_add4 (mul_le_two_pow_add4 (mul_le_two_pow_add4 (show 100 ≤ 2 ^ 7 by norm_num)
+    (show b ≤ 2 ^ ε by omega)) hEpsRel) (pow_le_two_pow_mul6 hE 3)) hA) (pow_le_two_pow_mul6 hY (2 * b)))
+        (show 100 ≤ 2 ^ 7 by norm_num) (by omega))
     (by omega)
 
-theorem scaled_preliminary_bound_le_cubic {n : ℕ} (hn : 65 ≤ n) : 200 * PreliminaryApproximation.combinedLiftExponent n ≤ 2 ^ 24 * (n * n * n) := by
+theorem scaled_preliminary_bound_le_cubic {n : ℕ} (hn : 65 ≤ n) : 200 * PreliminaryApproximation.combinedLiftExponent n ≤
+    2 ^ 24 * (n * n * n) := by
   have q : 65 * n ≤ n * n := Nat.mul_le_mul_right n hn
   have hb : PreliminaryApproximation.liftScaleExponent n ≤ 112 * (n * n) := by
     have h₁ : (108 * n + 72) * (n + 1) = 108 * (n * n) + 180 * n + 72 := by ring
     have h₂ : hWMeasurable 2000 n ≤ n + 2000 := by unfold hWMeasurable; omega
     unfold PreliminaryApproximation.liftScaleExponent
     omega
-  have hc : PreliminaryApproximation.liftExponentMultiplier n ≤ 233 * n := by unfold PreliminaryApproximation.liftExponentMultiplier; omega
-  have h₁ : PreliminaryApproximation.liftScaleExponent n * PreliminaryApproximation.liftExponentMultiplier n ≤ 26096 * (n * n * n) := (Nat.mul_le_mul hb hc).trans_eq (by ring)
+  have hc : PreliminaryApproximation.liftExponentMultiplier n ≤ 233 *
+      n := by unfold PreliminaryApproximation.liftExponentMultiplier; omega
+  have h₁ : PreliminaryApproximation.liftScaleExponent n * PreliminaryApproximation.liftExponentMultiplier n ≤
+      26096 * (n * n * n) := (Nat.mul_le_mul hb hc).trans_eq (by ring)
   have h₂ : n * n ≤ n * n * n := Nat.le_mul_of_pos_right _ (by omega)
   unfold PreliminaryApproximation.combinedLiftExponent
   omega
@@ -81,7 +91,8 @@ theorem enlarge_growth_add_two_le_two_pow {a n k u : ℕ} (hn : 65 ≤ n) (ha : 
   simp only [enlargeGrowth, squareEnvelope, amplifiedGrowth, scaledGrowth, HasUniformCoordinateApproximation.poweredCubicBound]
   have hR : amplificationFactor ((4 * 2 + 2) * a) 2 n (1000 * k ^ 8) ≤ 2 ^ (1160642560 * (u * u)) := by
     have h₁ : 2 * (1000 * k ^ 8) + 2 ≤ 2 ^ (385 * u) :=
-      le_two_pow_of_exponent_le2 (add_le_two_pow_succ2 (mul_le_two_pow_add4 (show 2 ≤ 2 ^ 1 by norm_num) (mul_le_two_pow_add4 (show 1000 ≤ 2 ^ 10 by norm_num) hMulBound7))
+      le_two_pow_of_exponent_le2 (add_le_two_pow_succ2 (mul_le_two_pow_add4 (show 2 ≤ 2 ^ 1 by norm_num)
+          (mul_le_two_pow_add4 (show 1000 ≤ 2 ^ 10 by norm_num) hMulBound7))
         (show 2 ≤ 2 ^ 1 by norm_num) (by omega)) (by omega)
     have h₂ : (4 * 2 + 14) * ((2 * 2 + 3) * ((4 * 2 + 2) * a) * n) + 10 * (2 + 2) ≤ 3014656 * u := by
       have : (2 * 2 + 3) * ((4 * 2 + 2) * a) * n = 70 * (a * n) := by ring
@@ -102,13 +113,16 @@ theorem enlarge_growth_add_two_le_two_pow {a n k u : ℕ} (hn : 65 ≤ n) (ha : 
   have w₂ : u * u * (u * u * n ^ 2) * (n * n * n) = u ^ 4 * n ^ 5 := by ring
   generalize u * u * (u * u * n ^ 2) = W at hF w₁ w₂
   have hQ : 100 * (2 * R * F) ^ 3 ≤ 2 ^ (2 ^ 76 * W) :=
-    le_two_pow_of_exponent_le2 (mul_le_two_pow_add4 (show 100 ≤ 2 ^ 7 by norm_num) (pow_le_two_pow_mul6 (mul_le_two_pow_add4 (mul_le_two_pow_add4 (show 2 ≤ 2 ^ 1 by norm_num) hR) hF) 3))
+    le_two_pow_of_exponent_le2 (mul_le_two_pow_add4 (show 100 ≤ 2 ^ 7 by norm_num) (pow_le_two_pow_mul6
+        (mul_le_two_pow_add4 (mul_le_two_pow_add4 (show 2 ≤ 2 ^ 1 by norm_num) hR) hF) 3))
       (by omega)
   have w₃ : W ≤ u ^ 4 * n ^ 5 := w₂ ▸ Nat.le_mul_of_pos_right _ (by positivity)
   have hL : (100 * (2 * R * F) ^ 3) ^ (200 * PreliminaryApproximation.combinedLiftExponent n) ≤ 2 ^ (2 ^ 100 * (u ^ 4 * n ^ 5)) :=
-    le_two_pow_of_exponent_le2 (pow_le_two_pow_mul6 hQ _) ((Nat.mul_le_mul_left _ (scaled_preliminary_bound_le_cubic hn)).trans_eq (by rw [← w₂]; ring))
+    le_two_pow_of_exponent_le2 (pow_le_two_pow_mul6 hQ _) ((Nat.mul_le_mul_left _
+        (scaled_preliminary_bound_le_cubic hn)).trans_eq (by rw [← w₂]; ring))
   generalize u ^ 4 * n ^ 5 = V at w₃ hL
-  exact le_two_pow_of_exponent_le2 (add_le_two_pow_succ2 (pow_le_two_pow_mul6 (mul_le_two_pow_add4 (mul_le_two_pow_add4 (show 10 ^ 4 ≤ 2 ^ 14 by norm_num) hMulBound7)
+  exact le_two_pow_of_exponent_le2 (add_le_two_pow_succ2 (pow_le_two_pow_mul6 (mul_le_two_pow_add4
+      (mul_le_two_pow_add4 (show 10 ^ 4 ≤ 2 ^ 14 by norm_num) hMulBound7)
     (succ_le_two_pow_succ (mul_le_two_pow_add4 (succ_le_two_pow_succ hL) hR))) 2) (show 2 ≤ 2 ^ 1 by norm_num) (by omega)) (by omega)
 
 theorem cutoff_reduction : SizeBoundToCutoff := by
@@ -133,6 +147,7 @@ theorem cutoff_reduction : SizeBoundToCutoff := by
     (hk.trans_eq (by rw [mul_assoc]))
   refine le_two_pow_of_exponent_le2 main ?_
   rw [show (j * (depth j + 1)) ^ 4 * (depth j + 1) ^ 5 = j ^ 4 * (depth j + 1) ^ 9 by ring]
-  exact le_two_pow_of_exponent_le2 (b := 36 * j + 107) (mul_le_two_pow_add4 (le_refl (2 ^ 103)) (mul_le_two_pow_add4 hEstimate3 hSmallVal)) (by unfold depthExponent; omega)
+  exact le_two_pow_of_exponent_le2 (b := 36 * j + 107) (mul_le_two_pow_add4 (le_refl (2 ^ 103))
+      (mul_le_two_pow_add4 hEstimate3 hSmallVal)) (by unfold depthExponent; omega)
 
 end ArithmeticCore.AbcCriteria

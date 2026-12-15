@@ -163,7 +163,7 @@ private lemma weightedNorm_substTaylor_le {s : Fin r → 𝓞 F} {ℓ : ℝ}
     (hs : ∀ i, house ((s i : 𝓞 F) : F) ≤ Real.exp ℓ) (P : MvPolynomial (Fin r) ℤ) :
     weightedNorm ℓ (taylorExpansion s P) ≤
       ∑ μ ∈ P.support, |((P.coeff μ : ℤ) : ℝ)| * Real.exp (ℓ * μ.degree) * 2 ^ μ.degree := by
-  have hLin2 : ∀ i, weightedNorm ℓ (C (s i) + X i : MvPolynomial (Fin r) (𝓞 F)) ≤
+  have hShiftVarBound : ∀ i, weightedNorm ℓ (C (s i) + X i : MvPolynomial (Fin r) (𝓞 F)) ≤
       2 * Real.exp ℓ := fun i => by
     have h1 := weightedNorm_C_le (r := r) ℓ (s i)
     have h2 := weightedNorm_X_le (F := F) ℓ i
@@ -176,14 +176,14 @@ private lemma weightedNorm_substTaylor_le {s : Fin r → 𝓞 F} {ℓ : ℝ}
     rw [eq_intCast, ← map_intCast (C : 𝓞 F →+* MvPolynomial (Fin r) (𝓞 F))]
     refine (weightedNorm_C_le ℓ _).trans ?_
     simp
-  have hProdBound : weightedNorm ℓ (∏ i, (C (s i) + X i : MvPolynomial (Fin r) (𝓞 F)) ^ μ i) ≤
+  have hShiftProductBound : weightedNorm ℓ (∏ i, (C (s i) + X i : MvPolynomial (Fin r) (𝓞 F)) ^ μ i) ≤
       ∏ i, (2 * Real.exp ℓ) ^ μ i :=
     (weightedNorm_prod_le ℓ _ _).trans (Finset.prod_le_prod₀
       (fun i _ => weighted_norm_nonneg ℓ _)
       (fun i _ => (weighted_norm_pow_le ℓ _ _).trans
-        (pow_le_pow_left₀ (weighted_norm_nonneg ℓ _) (hLin2 i) _)))
+        (pow_le_pow_left₀ (weighted_norm_nonneg ℓ _) (hShiftVarBound i) _)))
   calc _ ≤ |((P.coeff μ : ℤ) : ℝ)| * ∏ i, (2 * Real.exp ℓ) ^ μ i :=
-        mul_le_mul hconst hProdBound (weighted_norm_nonneg ℓ _) (abs_nonneg _)
+        mul_le_mul hconst hShiftProductBound (weighted_norm_nonneg ℓ _) (abs_nonneg _)
     _ = _ := by
         rw [Finset.prod_pow_eq_pow_sum, ← Finsupp.degree_eq_sum, mul_pow, mul_comm ℓ,
           Real.exp_nat_mul]
@@ -192,19 +192,19 @@ private lemma weightedNorm_substTaylor_le {s : Fin r → 𝓞 F} {ℓ : ℝ}
 private lemma substTaylor_weighted_coeff_bound {s : Fin r → 𝓞 F} {ℓ B : ℝ} {k m : ℕ}
     (hs : ∀ i, house ((s i : 𝓞 F) : F) ≤ Real.exp ℓ) {P : MvPolynomial (Fin r) ℤ}
     (hP : hasWeightedPolynomialBound ℓ k P B) : hasWeightedJetBound ℓ m (taylorExpansion s P) (Real.exp (2 * k * r) * B) := by
-  obtain ⟨hdeg, hCoeffBound⟩ := hP
-  have hB : 0 ≤ B := (mul_nonneg (abs_nonneg _) (Real.exp_pos _).le).trans (hCoeffBound 0)
+  obtain ⟨hDegSum2, hBound58⟩ := hP
+  have hB : 0 ≤ B := (mul_nonneg (abs_nonneg _) (Real.exp_pos _).le).trans (hBound58 0)
   intro ν _
   refine (weighted_coeff_le_weightedNorm ℓ _ ν).trans ((weightedNorm_substTaylor_le hs P).trans ?_)
   have hcard : (P.support.card : ℝ) ≤ ((k : ℝ) + 1) ^ r := by
-    exact_mod_cast card_support_le_of_degree_of_le2 hdeg
+    exact_mod_cast card_support_le_of_degree_of_le2 hDegSum2
   have htwo : (2 : ℝ) ^ (k * r) ≤ Real.exp (k * r) := by
     have := two_pow_le_exp (k * r)
     push_cast at this
     exact this
   calc ∑ μ ∈ P.support, |((P.coeff μ : ℤ) : ℝ)| * Real.exp (ℓ * μ.degree) * 2 ^ μ.degree
       ≤ ∑ _μ ∈ P.support, B * 2 ^ (k * r) := Finset.sum_le_sum fun μ hμ =>
-        mul_le_mul (hCoeffBound μ) (pow_le_pow_right₀ one_le_two (degree_le_mul_of_mem_support hdeg hμ))
+        mul_le_mul (hBound58 μ) (pow_le_pow_right₀ one_le_two (degree_le_mul_of_mem_support hDegSum2 hμ))
           (by positivity) hB
     _ = P.support.card * (B * 2 ^ (k * r)) := by rw [Finset.sum_const, nsmul_eq_mul]
     _ ≤ ((k : ℝ) + 1) ^ r * (B * 2 ^ (k * r)) := by gcongr
@@ -220,12 +220,12 @@ private lemma weighted_polynomial_bound_mul2 {ℓ B B' : ℝ} {k k' : ℕ} {P P'
     (hP : hasWeightedPolynomialBound ℓ k P B) (hP' : hasWeightedPolynomialBound ℓ k' P' B') :
     hasWeightedPolynomialBound ℓ (k + k') (P * P') (Real.exp (k * r) * (B * B')) := by
   classical
-  obtain ⟨hdeg, hCoeffBound⟩ := hP
-  obtain ⟨hDegBound, hCoeffAux5⟩ := hP'
-  have hB : 0 ≤ B := (mul_nonneg (abs_nonneg _) (Real.exp_pos _).le).trans (hCoeffBound 0)
-  have hB' : 0 ≤ B' := (mul_nonneg (abs_nonneg _) (Real.exp_pos _).le).trans (hCoeffAux5 0)
-  refine ⟨fun i => (degreeOf_mul_le i P P').trans (add_le_add (hdeg i) (hDegBound i)), fun ν => ?_⟩
-  have hPointwise : ∀ x ∈ antidiagonal ν,
+  obtain ⟨hDegSum2, hBound58⟩ := hP
+  obtain ⟨hPPrimeFirst, hPPrimeSecond⟩ := hP'
+  have hB : 0 ≤ B := (mul_nonneg (abs_nonneg _) (Real.exp_pos _).le).trans (hBound58 0)
+  have hB' : 0 ≤ B' := (mul_nonneg (abs_nonneg _) (Real.exp_pos _).le).trans (hPPrimeSecond 0)
+  refine ⟨fun i => (degreeOf_mul_le i P P').trans (add_le_add (hDegSum2 i) (hPPrimeFirst i)), fun ν => ?_⟩
+  have hAntidiagonalTermBound : ∀ x ∈ antidiagonal ν,
       |((P.coeff x.1 : ℤ) : ℝ) * (P'.coeff x.2 : ℝ)| * Real.exp (ℓ * ν.degree) ≤
         if x.1 ∈ P.support then B * B' else 0 := by
     intro x hx
@@ -234,7 +234,7 @@ private lemma weighted_polynomial_bound_mul2 {ℓ B B' : ℝ} {k k' : ℕ} {P P'
     · rw [← hx, map_add, Nat.cast_add, mul_add, Real.exp_add, abs_mul]
       calc _ = (|(P.coeff x.1 : ℝ)| * Real.exp (ℓ * x.1.degree)) *
             (|(P'.coeff x.2 : ℝ)| * Real.exp (ℓ * x.2.degree)) := by ring
-        _ ≤ B * B' := mul_le_mul (hCoeffBound _) (hCoeffAux5 _) (by positivity) hB
+        _ ≤ B * B' := mul_le_mul (hBound58 _) (hPPrimeSecond _) (by positivity) hB
     · rw [notMem_support_iff.mp h]
       simp
   have hcard : ((antidiagonal ν).filter fun x => x.1 ∈ P.support).card ≤
@@ -248,9 +248,9 @@ private lemma weighted_polynomial_bound_mul2 {ℓ B B' : ℝ} {k k' : ℕ} {P P'
       refine Prod.ext hxy ?_
       rw [← h2, ← hxy] at h1
       exact add_left_cancel h1
-  have hCardCast : (((antidiagonal ν).filter fun x => x.1 ∈ P.support).card : ℝ) ≤
+  have hFilteredCardBound : (((antidiagonal ν).filter fun x => x.1 ∈ P.support).card : ℝ) ≤
       ((k : ℝ) + 1) ^ r := by
-    exact_mod_cast hcard.trans (card_support_le_of_degree_of_le2 hdeg)
+    exact_mod_cast hcard.trans (card_support_le_of_degree_of_le2 hDegSum2)
   rw [coeff_mul]
   push_cast
   calc |∑ x ∈ antidiagonal ν, (P.coeff x.1 : ℝ) * P'.coeff x.2| * Real.exp (ℓ * ν.degree)
@@ -259,7 +259,7 @@ private lemma weighted_polynomial_bound_mul2 {ℓ B B' : ℝ} {k k' : ℕ} {P P'
         rw [← Finset.sum_mul]
         exact mul_le_mul_of_nonneg_right (Finset.abs_sum_le_sum_abs _ _) (Real.exp_pos _).le
     _ ≤ ∑ x ∈ antidiagonal ν, if x.1 ∈ P.support then B * B' else 0 :=
-        Finset.sum_le_sum hPointwise
+        Finset.sum_le_sum hAntidiagonalTermBound
     _ = ((antidiagonal ν).filter fun x => x.1 ∈ P.support).card * (B * B') := by
         rw [Finset.sum_ite, Finset.sum_const_zero, add_zero, Finset.sum_const, nsmul_eq_mul]
     _ ≤ ((k : ℝ) + 1) ^ r * (B * B') := by gcongr

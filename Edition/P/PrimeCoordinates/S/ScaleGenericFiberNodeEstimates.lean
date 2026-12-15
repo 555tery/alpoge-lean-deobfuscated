@@ -84,20 +84,20 @@ theorem _root_.ArithmeticCore.Scales.exists_eventually_scaled_box_dist_bound
       (R : ℝ) ≤ s.lam ^ 2 ∧ |z.mean2| ≤ 2 ∧ d.D z ≤ lo (ArithmeticCore.Scales.etaOfScale s) s.lam * (D₁ + D₂ + s.lam ^ C') ∧
       ForMostGoodPrimes (s.invLambdaPow 1) fun p : PowerOfTwoConstraints C₀ s.J => ∀ a b, dist (A.restrictValue p.1 z) (lowerScaleNN (ArithmeticCore.Scales.etaOfScale s) s.lam • (a ⊞₂ b)) ≤
         lo (ArithmeticCore.Scales.etaOfScale s) s.lam * (dist (A.restrictValue p.1 y₁) a + dist (A.restrictValue p.1 y₂) b) + 3) := by
-  obtain ⟨C', hConstPos, hProduct3⟩ := ArithmeticCore.Scales.exists_rat_approx_add_reduction hA h₀ 1 (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
+  obtain ⟨C', hC2, hCBound⟩ := ArithmeticCore.Scales.exists_rat_approx_add_reduction hA h₀ 1 (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
   refine ⟨C', by omega, ?_⟩
-  filter_upwards [hProduct3,
+  filter_upwards [hCBound,
     ArithmeticCore.Scales.eventually_unitIntervalModel,
     ArithmeticCore.Scales.eventually_mul_log_pow_le_lambda 8 1 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
-    ArithmeticCore.Scales.eventually_scale_pos] with s hProduct3 hw hMulLe33 ⟨ht, hLe3, _⟩ y₁ y₂ D₁ D₂ h₁ h₂ hDFirst hDSecond
-  clear hConstPos
-  rw [pow_one] at hProduct3 hMulLe33
+    ArithmeticCore.Scales.eventually_scale_pos] with s hCBound hw hMulLe33 ⟨ht, hLe3, _⟩ y₁ y₂ D₁ D₂ h₁ h₂ hDFirst hDSecond
+  clear hC2
+  rw [pow_one] at hCBound hMulLe33
   have hlo : 0 ≤ lo (ArithmeticCore.Scales.etaOfScale s) s.lam := by linarith [hw.lamLower]
   have e : (lowerScaleNN (ArithmeticCore.Scales.etaOfScale s) s.lam : ℝ) = lo (ArithmeticCore.Scales.etaOfScale s) s.lam := Real.coe_toNNReal _ hlo
-  obtain ⟨w, hw₀, -, hwBound⟩ := hProduct3 y₁ y₂ _ _ _ _ h₁ h₂ (by linarith) (by linarith) hDFirst hDSecond
-  obtain ⟨z, fin, clippedFloor, hD, controlled_approx_of_same_point, mean⟩ := (hw₀.smul hA (lowerScaleNN (ArithmeticCore.Scales.etaOfScale s) s.lam)).discretize hA one_pos
+  obtain ⟨w, hw₀, -, hwBound⟩ := hCBound y₁ y₂ _ _ _ _ h₁ h₂ (by linarith) (by linarith) hDFirst hDSecond
+  obtain ⟨z, fin, hBound, hD, hW, mean⟩ := (hw₀.smul hA (lowerScaleNN (ArithmeticCore.Scales.etaOfScale s) s.lam)).discretize hA one_pos
     (Nat.le_ceil (lowerScaleNN (ArithmeticCore.Scales.etaOfScale s) s.lam * ((ArithmeticCore.Scales.encoding_of_combined_input s) + 1 + ((ArithmeticCore.Scales.encoding_of_combined_input s) + 1) + 1) + 2 * 1))
-  refine ⟨z, _, fin, grid_bounded_one_iff_integer_step.1 clippedFloor, ?_, by simpa using mean, e ▸ hD, hwBound.mono le_rfl fun p hp a b => ?_⟩
+  refine ⟨z, _, fin, grid_bounded_one_iff_integer_step.1 hBound, ?_, by simpa using mean, e ▸ hD, hwBound.mono le_rfl fun p hp a b => ?_⟩
   · refine (Nat.ceil_lt_add_one (by positivity)).le.trans ?_
     rw [e]
     have := mul_le_mul_of_nonneg_right hw.lo_le (show 0 ≤ (ArithmeticCore.Scales.encoding_of_combined_input s) + 1 + ((ArithmeticCore.Scales.encoding_of_combined_input s) + 1) + 1 by linarith)
@@ -105,7 +105,7 @@ theorem _root_.ArithmeticCore.Scales.exists_eventually_scaled_box_dist_bound
   · have hti : lo (ArithmeticCore.Scales.etaOfScale s) s.lam * s.invLambdaPow 1 ≤ 1 := by
       rw [Sc.invLambdaPow, pow_one, ← div_eq_mul_inv, div_le_one (by linarith)]
       exact hw.lo_le
-    have h₃ := (lipschitz_reduce p.1 _ _).trans controlled_approx_of_same_point
+    have h₃ := (lipschitz_reduce p.1 _ _).trans hW
     rw [ArithmeticModel.reduce_smul] at h₃
     have h₄ := (dist_triangle _ _ _).trans (add_le_add hp (dist_box_eq_of_compatible _ _ a b))
     have h₅ := dist_triangle (A.restrictValue p.1 z) (lowerScaleNN (ArithmeticCore.Scales.etaOfScale s) s.lam • A.restrictValue p.1 w) (lowerScaleNN (ArithmeticCore.Scales.etaOfScale s) s.lam • (a ⊞₂ b))

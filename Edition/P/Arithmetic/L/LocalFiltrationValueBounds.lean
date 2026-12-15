@@ -58,7 +58,8 @@ theorem local_value_and_height_bounds : ConstrainedValueMetricBounds := by
         -(Real.log q * ((A.pl q).b y n - (A.pl q).b y n')) by
           ring, abs_neg, abs_mul, abs_of_nonneg hLogBound28]
     exact mul_le_mul_of_nonneg_left h hLogBound28
-  · have h := ((A.pl q).center_properties (Filtration2.indicator2 S) (Filtration2.indicator2 T)).2.2.2.2 n ImportedChain.o hn (A.pl q).height_origin
+  · have h := ((A.pl q).center_properties (Filtration2.indicator2 S) (Filtration2.indicator2 T)).2.2.2.2 n
+      ImportedChain.o hn (A.pl q).height_origin
     rw [(A.pl q).busemann_origin, (A.pl q).busemann_origin, sub_zero, sub_zero, busemann_indicator_eq_local_height2 q S hn,
         busemann_indicator_eq_local_height2 q T hn] at h
     have hc : dist (Filtration2.indicator2 S).center2 (Filtration2.indicator2 T).center2 ≤ √(ValuedLattice.dist2 S T) := by

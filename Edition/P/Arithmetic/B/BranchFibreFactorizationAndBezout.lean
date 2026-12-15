@@ -74,7 +74,7 @@ theorem IsBranchedProjectionData.exists_nonvanishing_fibre_quotient (h : IsBranc
       AttainsDivisorBound ((v : ℤ) • differentialDivisor k ξ) T Q := by
   obtain ⟨hTauNonneg, hIndexWeightEq, -, -, -⟩ := h.fibre_degree_and_order_bounds (a i)
   set τ := aeval ξ π - algebraMap k K (a i) with hτ
-  have hW := (canonical_degree_and_dimension (k := k) h.is_separating_parameter2).1
+  have hW := (degree_and_dimension_differentialDivisor (k := k) h.is_separating_parameter2).1
   have hg := h.two_le_genus
   let E : Divisor3 k K := (principalDivisorOfFunction k τ).mapRange (fun z => max (z - e) 0) (by simp)
   have hE : ∀ P, E P = max (P.ord2 τ - e) 0 := fun P => by simp [E, principal_divisor_apply]
@@ -134,7 +134,7 @@ theorem IsBranchedProjectionData.exists_fibre_power_decomposition (h : IsBranche
   obtain ⟨hTauNonneg, hIndexWeightEq, hle, hfin, -⟩ := h.fibre_degree_and_order_bounds (a i)
   set τ := aeval ξ π - algebraMap k K (a i) with hτ
   set W := differentialDivisor k ξ with hCast2
-  have hW := (canonical_degree_and_dimension (k := k) h.is_separating_parameter2).1
+  have hW := (degree_and_dimension_differentialDivisor (k := k) h.is_separating_parameter2).1
   have hg := h.two_le_genus
   have hs0 := h.ne_zero
   have hq : (π - C (a i)).Monic := h.monic.sub_of_left (degree_C_le.trans_lt (by
@@ -167,7 +167,7 @@ theorem IsBranchedProjectionData.exists_fibre_power_decomposition (h : IsBranche
     have e1 : P.ord2 U = P.ord2 τ + d * P.ord2 s := by
       rw [hUDef2, P.order_mul3 hTauNonneg (pow_ne_zero _ hs0), ← zpow_natCast, P.order_zpow2]
     have e2 := hsP P
-    rcases (h.exists_bad_primes P).eq_or_lt with h1 | h1
+    rcases (h.degreeEq2 P).eq_or_lt with h1 | h1
     · have e3 := hUpperEstimate P h1.symm
       have hEstimate12 : P.ord2 s + 4 * W P = 1 := by rw [e2, ← h1]; norm_num
       have hRelBound : P.ord2 U + 4 * d * W P = 0 := by linear_combination e1 + e3 + (d : ℤ) * hEstimate12

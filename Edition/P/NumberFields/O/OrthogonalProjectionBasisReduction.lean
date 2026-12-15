@@ -96,7 +96,7 @@ theorem exists_projection_reduced_basis : projectionReducedBasisExistence := by
       | smul n y _ hy =>
         obtain ⟨l, hl, rfl⟩ := hy
         exact ⟨n • l, smul_mem _ n hl, map_zsmul _ _ _⟩
-    choose l hlLeL hIH3 using fun j => hlift (c' j) (hcSpan ▸ subset_span ⟨j, rfl⟩)
+    choose l hBasisMem8 hIH3 using fun j => hlift (c' j) (hcSpan ▸ subset_span ⟨j, rfl⟩)
     obtain ⟨B, hB0, hBs⟩ : ∃ B : Fin (d + 1) → E, B 0 = v ∧ ∀ j, B j.succ = l j :=
       ⟨Fin.cons v l, rfl, fun j => rfl⟩
     have hSpanEq : span ℤ (Set.range B) = span ℤ (Set.range b') := by
@@ -105,11 +105,11 @@ theorem exists_projection_reduced_basis : projectionReducedBasisExistence := by
         rintro _ ⟨k, rfl⟩
         cases k using Fin.cases with
         | zero => rw [hB0]; exact hFactorEq
-        | succ j => rw [hBs]; exact hlLeL j
+        | succ j => rw [hBs]; exact hBasisMem8 j
       · intro x hx
         obtain ⟨n, hn⟩ := (mem_span_range_iff_exists_fun ℤ).1 (hProjMemSpan x hx)
         have hy : x - ∑ j, n j • l j ∈ span ℤ (Set.range b') :=
-          sub_mem hx (sum_mem fun j _ => smul_mem _ _ (hlLeL j))
+          sub_mem hx (sum_mem fun j _ => smul_mem _ _ (hBasisMem8 j))
         have hy0 : projectOff v (x - ∑ j, n j • l j) = 0 := by
           simp only [map_sub, map_sum, map_zsmul, hIH3, hn, sub_self]
         have hyv : x - ∑ j, n j • l j = (⟪v, x - ∑ j, n j • l j⟫_ℝ / ‖v‖ ^ 2) • v :=

@@ -16,7 +16,7 @@ open NumberField Height Module MvPolynomial ArithmeticCore.V.Vojta
 
 private theorem one_le_iSup_option_elim {F κ : Type} [Field F] [Finite κ] (v : AbsoluteValue F ℝ)
     (b : κ → F) : 1 ≤ ⨆ o : Option κ, v (o.elim 1 b) := by
-  simpa using ArithmeticCore.V.PairHeightApplications.absVal_le_iSup v (fun o : Option κ => o.elim 1 b) none
+  simpa using ArithmeticCore.V.Northcott3.absVal_le_iSup v (fun o : Option κ => o.elim 1 b) none
 
 private theorem iSup_aeval_le_bound {F κ : Type} [Field F] [Finite κ] {L S : ℕ} (v : AbsoluteValue F ℝ)
     (Q : Fin (L + 1) → MvPolynomial κ ℤ) (b : κ → F) (c : ℝ)
@@ -26,7 +26,7 @@ private theorem iSup_aeval_le_bound {F κ : Type} [Field F] [Finite κ] {L S : �
         ∏ _j : Unit, (⨆ o : Option κ, v (o.elim 1 b)) ^ S) := by
   simp only [map_one, ciSup_const, one_mul, Finset.univ_unique, Finset.prod_singleton]
   exact ciSup_le fun j => h j _ (one_le_iSup_option_elim v b) fun i =>
-    ArithmeticCore.V.PairHeightApplications.absVal_le_iSup v (fun o : Option κ => o.elim 1 b) (some i)
+    ArithmeticCore.V.Northcott3.absVal_le_iSup v (fun o : Option κ => o.elim 1 b) (some i)
 
 theorem logHeight_aeval_le2 {F κ : Type} [Field F] [NumberField F] [Finite κ] {L S : ℕ}
     (Q : Fin (L + 1) → MvPolynomial κ ℤ) (hQ : ∀ j, Bounded2 S (Q j)) (b : κ → F) :
@@ -36,7 +36,7 @@ theorem logHeight_aeval_le2 {F κ : Type} [Field F] [NumberField F] [Finite κ] 
   have hBase4 : (fun _ : Unit => (1 : F)) ≠ 0 := fun h => one_ne_zero (congrFun h ())
   have hb : ∀ _j : Unit, (fun o : Option κ => o.elim 1 b) ≠ 0 :=
     fun _ h => one_ne_zero (congrFun h none)
-  have key := ArithmeticCore.V.PairHeightApplications.logHeight_le_of_local_bounds3 (fun j => aeval b (Q j))
+  have key := ArithmeticCore.V.Northcott3.logHeight_le_of_local_bounds3 (fun j => aeval b (Q j))
     (fun _ : Unit => (1 : F)) hBase4 (fun _ : Unit => fun o : Option κ => o.elim 1 b) hb (fun _ => S)
     (c := 2 ^ S) (one_le_pow₀ one_le_two)
     (fun v _ => iSup_aeval_le_bound v Q b _ fun j _R hR hbAux2 => by

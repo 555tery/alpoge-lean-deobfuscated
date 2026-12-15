@@ -11,7 +11,7 @@ open scoped Pointwise
 
 namespace ArithmeticCore.NumberFields
 
-section Auxiliary13
+section AuxiliaryLemmas12
 
 variable {E : Type*} [NormedAddCommGroup E] {L L' : Submodule ℤ E}
 
@@ -68,7 +68,7 @@ private theorem periodic_measure_eq_coset_tsum [NormedSpace ℝ E] [FiniteDimens
   simp only [Set.mem_vadd_set_iff_neg_vadd_mem, Submodule.vadd_def, vadd_eq_add, coset_prod_sublattice_equiv_apply]
   rw [show -(((q.out : L) : E) + m) + x = -((q.out : L) : E) + (-(m : E) + x) by abel]
 
-end Auxiliary13
+end AuxiliaryLemmas12
 
 theorem lattice_translate_union_measure_le {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] (μ : Measure E) [μ.IsAddHaarMeasure]
@@ -83,19 +83,19 @@ theorem lattice_translate_union_measure_le {E : Type*} [NormedAddCommGroup E] [N
     ext y
     simp only [Set.mem_vadd_set_iff_neg_vadd_mem, hPEq, Set.mem_ofPred_eq, Submodule.vadd_def, vadd_eq_add]
     constructor
-    · rintro ⟨m, hm, hmLeT⟩
-      exact ⟨-(l : E) + m, L.add_mem (L.neg_mem l.2) hm, by convert hmLeT using 1; abel⟩
-    · rintro ⟨m, hm, hmLeT⟩
-      exact ⟨(l : E) + m, L.add_mem l.2 hm, by convert hmLeT using 1; abel⟩
+    · rintro ⟨m, hm, hEqAdd⟩
+      exact ⟨-(l : E) + m, L.add_mem (L.neg_mem l.2) hm, by convert hEqAdd using 1; abel⟩
+    · rintro ⟨m, hm, hEqAdd⟩
+      exact ⟨(l : E) + m, L.add_mem l.2 hm, by convert hEqAdd using 1; abel⟩
   have hU : ∀ l : L, l +ᵥ (Set.univ : Set E) = Set.univ := fun l => Set.vadd_set_univ
   have hMeasLe : μ (P ∩ F) ≤ μ T := by
     rw [hF.measure_eq_tsum T]
     calc μ (P ∩ F) ≤ μ (⋃ l : L, (l +ᵥ T) ∩ F) := by
           apply measure_mono
-          rintro y ⟨⟨m, hm, hmLeT⟩, hMem⟩
+          rintro y ⟨⟨m, hm, hEqAdd⟩, hMem⟩
           refine Set.mem_iUnion.mpr ⟨-⟨m, hm⟩, ?_, hMem⟩
           rw [Set.mem_vadd_set_iff_neg_vadd_mem]
-          simpa [Submodule.vadd_def, add_comm] using hmLeT
+          simpa [Submodule.vadd_def, add_comm] using hEqAdd
       _ ≤ ∑' l : L, μ ((l +ᵥ T) ∩ F) := measure_iUnion_le _
   calc μ (P ∩ G) * μ F = ∑' _q : L ⧸ sublatticeAddSubgroup L L', μ (P ∩ F) * μ F := by
         rw [periodic_measure_eq_coset_tsum h hF hG hP, ENNReal.tsum_mul_right]

@@ -31,7 +31,8 @@ def ResidueRatioCostBound (k : Type) {F : Type} [Field k] [NumberField k] [Field
     (transferCost : FinitePlace F → ℝ) : Prop :=
   ∀ (P : FinitePlace F) (w : FinitePlace k) (u : Fin d → k) (c : k) (e : ℕ), IsCompatibleOver P w →
     (∀ t : k, ∃ γ, IsRootInvariantTangentLift (lmulCharpolyCoeffs k d x₀) (t • u) γ) → w c ≤ Ideal.absNorm w.maximalIdeal.asIdeal →
-    (∀ f ∈ reflectedAuxiliaryList (MvPolynomial.X : Fin d → MvPolynomial (Fin d) ℚ), MvPolynomial.aeval (lmulCharpolyCoeffs k d x₀) f ≠ 0 →
+    (∀ f ∈ reflectedAuxiliaryList (MvPolynomial.X : Fin d → MvPolynomial (Fin d) ℚ),
+        MvPolynomial.aeval (lmulCharpolyCoeffs k d x₀) f ≠ 0 →
       w (directionalLogDeriv (lmulCharpolyCoeffs k d x₀) u f -
         c * order w ((d.factorial : k) ^ e * MvPolynomial.aeval (lmulCharpolyCoeffs k d x₀) f)) ≤ 1) →
     P (residueRatio x₀ u) ≤ Real.exp (transferCost P) * min (P x₀) (P (1 - x₀))
@@ -66,7 +67,8 @@ def WeightedSumOverPlacesAbove : Prop := ∀ (F L : Type) [Field F] [NumberField
 
 def LocalResidueRatioEstimate : Prop := ∀ (k F : Type) [Field k] [NumberField k] [Field F] [NumberField F] [Algebra k F] (d : ℕ)
   (x₀ : F) (P : FinitePlace F) (w : FinitePlace k) (π : k) (u : Fin d → k) (c : k) (e : ℕ), finrank k F = d →
-  x₀ ≠ 0 → x₀ ≠ 1 → IsCompatibleOver P w → order w π = 1 → (∀ t : k, ∃ γ, IsRootInvariantTangentLift (lmulCharpolyCoeffs k d x₀) (t • u) γ) →
+  x₀ ≠ 0 → x₀ ≠ 1 → IsCompatibleOver P w → order w π = 1 → (∀ t : k, ∃ γ, IsRootInvariantTangentLift
+      (lmulCharpolyCoeffs k d x₀) (t • u) γ) →
   w c ≤ Ideal.absNorm w.maximalIdeal.asIdeal →
   (∀ f ∈ reflectedAuxiliaryList (MvPolynomial.X : Fin d → MvPolynomial (Fin d) ℚ), MvPolynomial.aeval (lmulCharpolyCoeffs k d x₀) f ≠ 0 →
     w (directionalLogDeriv (lmulCharpolyCoeffs k d x₀) u f -
@@ -87,13 +89,15 @@ def SmallPrimeCostBound : Prop := ∀ (k F : Type) [Field k] [NumberField k] [Fi
 
 def CoprimeCostBound : Prop := ∀ (k F : Type) [Field k] [NumberField k] [Field F] [NumberField F] [Algebra k F] (d : ℕ)
   (x₀ : F) (e : FinitePlace F → ℤ) (s : Finset (FinitePlace F)), x₀ ≠ 0 → x₀ ≠ 1 → IsUniformizerOrderFamily k e →
-    ∑ P ∈ s.filter (fun P => P (d.factorial : F) = 1), placeCostExponent d x₀ e P ≤ finrank ℚ F * (logarithmicRadical2 x₀ + logRootDiscriminant F)
+    ∑ P ∈ s.filter (fun P => P (d.factorial : F) = 1), placeCostExponent d x₀ e P ≤ finrank ℚ F *
+        (logarithmicRadical2 x₀ + logRootDiscriminant F)
 
 def CostSupportFinite : Prop := ∀ (k F : Type) [Field k] [NumberField k] [Field F] [NumberField F] [Algebra k F] (d : ℕ)
   (x₀ : F) (e : FinitePlace F → ℤ), x₀ ≠ 0 → x₀ ≠ 1 → IsUniformizerOrderFamily k e →
     (Function.support (placeCostExponent d x₀ e)).Finite
 
-def ResidueRatioBoundAssembly : Prop := FinitePlaceRestrictionExists → PlaceNormFacts → ResidueCharacteristicFacts → LocalResidueRatioEstimate → SmallPrimeCostBound → CoprimeCostBound → CostSupportFinite →
+def ResidueRatioBoundAssembly : Prop := FinitePlaceRestrictionExists → PlaceNormFacts → ResidueCharacteristicFacts →
+    LocalResidueRatioEstimate → SmallPrimeCostBound → CoprimeCostBound → CostSupportFinite →
   finitePlaceResidueRatioBound
 
 def NonarchimedeanDetBound : Prop := ∀ (L : Type) [Field L] (v : AbsoluteValue L ℝ) (s : ℕ) (N : Matrix (Fin s) (Fin s) L)
@@ -138,15 +142,19 @@ def GlobalMinorSumBound : Prop := ∀ (k F L : Type) [Field k] [NumberField k] [
 def InvariantSizeConstantBound : Prop := ∀ d s : ℕ, s ≤ d →
   s * (2 + 10 * ((d : ℝ) + 1) ^ 3 + d * Real.log (4 * d * 4 ^ d)) + Real.log s.factorial ≤ factorialBound d
 
-def TangentHeightReductionFromPlaceBounds : Prop := ResidueRatioEmbeddingMinor → PlaceRestrictionFormulas → finitePlaceResidueRatioBound → FiniteMinorEstimate → ArchimedeanMinorEstimate → TangentHeightFromLocalBounds →
+def TangentHeightReductionFromPlaceBounds : Prop := ResidueRatioEmbeddingMinor → PlaceRestrictionFormulas →
+    finitePlaceResidueRatioBound → FiniteMinorEstimate → ArchimedeanMinorEstimate → TangentHeightFromLocalBounds →
   GlobalMinorSumBound → InvariantSizeConstantBound → LogDerivTangentHeightBound
 
 def LocalResidueEstimateReduction : Prop := ResidueRatioPlaceBound → PlaceNormFacts → LocalResidueRatioEstimate
 def CoprimeCostFromDiscriminant : Prop := RamificationDiscriminantBound → CoprimeCostBound
 def RamificationCostBound : Prop := RamificationDiscriminantBound → CostSupportFinite
 def NonarchimedeanMinorBound : Prop := NonarchimedeanDetBound → FinitePlaceRestrictionExists → FiniteMinorEstimate
-def ArchimedeanMinorBound : Prop := ResidueRatioPlaceBound → ArithmeticCore.ExtendedVars.PrimeDefects.InvariantTangentHeightBound.ComplexDetColumnBound → ArchimedeanMinorEstimate
-def TangentBoundBaseChange : Prop := PlaceRestrictionFormulas → LogProductFormula3 → WeightedSumOverPlacesAbove → TangentHeightFromLocalBounds
-def GlobalSumFromComplementaryHeight : Prop := PlaceRestrictionFormulas → WeightedSumOverPlacesAbove → ComplementaryHeightBound → GlobalMinorSumBound
+def ArchimedeanMinorBound : Prop := ResidueRatioPlaceBound →
+    ArithmeticCore.ExtendedVars.PrimeDefects.InvariantTangentHeightBound.ComplexDetColumnBound → ArchimedeanMinorEstimate
+def TangentBoundBaseChange : Prop := PlaceRestrictionFormulas → LogProductFormula3 → WeightedSumOverPlacesAbove →
+    TangentHeightFromLocalBounds
+def GlobalSumFromComplementaryHeight : Prop := PlaceRestrictionFormulas → WeightedSumOverPlacesAbove →
+    ComplementaryHeightBound → GlobalMinorSumBound
 
 end ArithmeticCore.UniformExplicitBoundsForm

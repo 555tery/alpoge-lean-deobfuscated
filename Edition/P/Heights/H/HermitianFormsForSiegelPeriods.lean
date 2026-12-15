@@ -17,10 +17,10 @@ theorem exists_hermitian_im_eq_symplectic {W : Matrix n n ℂ} (s : W.IsSymm) (p
   have r (a a' : n → ℝ) : (fun i => ((W *ᵥ (fun i => (a i : ℂ)) + fun i => (a' i : ℂ)) i).re) = W.map Complex.re *ᵥ a + a' := funext fun i => by simp [mulVec, dotProduct, Complex.re_sum]
   have m (a a' : n → ℝ) : (fun i => ((W *ᵥ (fun i => (a i : ℂ)) + fun i => (a' i : ℂ)) i).im) = W.map Complex.im *ᵥ a := funext fun i => by simp [mulVec, dotProduct, Complex.im_sum]
   have u := (isUnit_iff_isUnit_det _).1 p.isUnit
-  have swapLabel {M : Matrix n n ℝ} (h : M.IsSymm) (x y : n → ℝ) : M *ᵥ x ⬝ᵥ y = x ⬝ᵥ M *ᵥ y := by rw [dotProduct_mulVec, ← mulVec_transpose, h.eq]
+  have hSymmDot {M : Matrix n n ℝ} (h : M.IsSymm) (x y : n → ℝ) : M *ᵥ x ⬝ᵥ y = x ⬝ᵥ M *ᵥ y := by rw [dotProduct_mulVec, ← mulVec_transpose, h.eq]
   refine ⟨((16 : ℝ) • (W.map Complex.im)⁻¹).map Complex.ofReal, (p.inv.smul (by norm_num : (0 : ℝ) < 16)).isHermitian.map _ fun x => by simp, fun a a' b b' => ?_⟩
-  rw [im_pairing_real_matrix, r, r, m, m, swapLabel (s.map _), smul_mulVec, smul_mulVec, mulVec_smul, mulVec_mulVec, mulVec_mulVec, nonsing_inv_mul _ u, mul_nonsing_inv _ u, one_mulVec, one_mulVec,
-    dotProduct_smul, dotProduct_smul, add_dotProduct, dotProduct_add, swapLabel (s.map _), dotProduct_comm b', dotProduct_comm b a', smul_eq_mul, smul_eq_mul]
+  rw [im_pairing_real_matrix, r, r, m, m, hSymmDot (s.map _), smul_mulVec, smul_mulVec, mulVec_smul, mulVec_mulVec, mulVec_mulVec, nonsing_inv_mul _ u, mul_nonsing_inv _ u, one_mulVec, one_mulVec,
+    dotProduct_smul, dotProduct_smul, add_dotProduct, dotProduct_add, hSymmDot (s.map _), dotProduct_comm b', dotProduct_comm b a', smul_eq_mul, smul_eq_mul]
   ring
 omit [DecidableEq n] in
 theorem pull {m : Type} [Fintype m] (H : Matrix n n ℂ) (N : Matrix n m ℂ) (z w : m → ℂ) : star w ⬝ᵥ (Nᴴ * H * N) *ᵥ z = star (N *ᵥ w) ⬝ᵥ H *ᵥ N *ᵥ z := by

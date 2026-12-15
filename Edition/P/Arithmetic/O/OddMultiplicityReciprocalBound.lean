@@ -92,7 +92,8 @@ theorem base_eq_mk_dim_zero {g : F} (hg : g ≠ 0) : S.projectedUnitValuation g 
   rw [S.real2]; rfl
 
 theorem base_lt_iff_dim_lt {x y : F} (hx : x ≠ 0) (hy : y ≠ 0) :
-    S.projectedUnitValuation x < S.projectedUnitValuation y ↔ size2 (S.projectedUnitValuation x) < size2 (S.projectedUnitValuation y) := by
+    S.projectedUnitValuation x < S.projectedUnitValuation y ↔ size2 (S.projectedUnitValuation x) <
+        size2 (S.projectedUnitValuation y) := by
   rw [lt_iff_dim_lt_or_eq ((Valuation.ne_zero_iff _).mpr hx) ((Valuation.ne_zero_iff _).mpr hy), S.real2, S.real2]
   simp
 
@@ -101,7 +102,8 @@ theorem base_eq_one_iff_dim_eq_zero {x : F} (hx : x ≠ 0) : S.projectedUnitValu
   · intro h; rw [h, dim_one19]
   · intro h; rw [base_eq_mk_dim_zero S hx, h, one_eq_mk_zero2]
 
-theorem direction_lt_of_base_lt7 {x y : F} (h : S.projectedUnitValuation x < S.projectedUnitValuation y) (d : S.Dir) : S.w d x < S.w d y := by
+theorem direction_lt_of_base_lt7 {x y : F} (h : S.projectedUnitValuation x < S.projectedUnitValuation y) (d :
+    S.Dir) : S.w d x < S.w d y := by
   have hy : y ≠ 0 := by rintro rfl; simp at h
   by_cases hx : x = 0
   · subst hx; rw [map_zero]; exact zero_lt_iff.mpr ((Valuation.ne_zero_iff _).mpr hy)
@@ -114,12 +116,14 @@ theorem direction_order_eq_of_small_sub {x y : F} (h : S.projectedUnitValuation 
   have := direction_lt_of_base_lt7 S h d
   rw [Valuation.map_eq_of_sub_lt (S.w d) this]
 
-theorem direction_le_one_iff_order_nonneg {g : F} (hg : S.projectedUnitValuation g = 1) (d : S.Dir) : S.w d g ≤ 1 ↔ 0 ≤ secondaryOrder (S.w d g) := by
+theorem direction_le_one_iff_order_nonneg {g : F} (hg : S.projectedUnitValuation g = 1) (d : S.Dir) : S.w d g ≤ 1 ↔
+    0 ≤ secondaryOrder (S.w d g) := by
   have hStepAux5 : g ≠ 0 := by rintro rfl; simp at hg
   rw [le_iff_dim_lt_or_eq2 ((Valuation.ne_zero_iff _).mpr hStepAux5) one_ne_zero, valuationOrder_one7, dim_one19, S.size, hg, dim_one19]
   simp
 
-theorem direction_lt_one_iff_order_pos {g : F} (hg : S.projectedUnitValuation g = 1) (d : S.Dir) : S.w d g < 1 ↔ 0 < secondaryOrder (S.w d g) := by
+theorem direction_lt_one_iff_order_pos {g : F} (hg : S.projectedUnitValuation g = 1) (d : S.Dir) : S.w d g < 1 ↔
+    0 < secondaryOrder (S.w d g) := by
   have hStepAux5 : g ≠ 0 := by rintro rfl; simp at hg
   rw [lt_iff_dim_lt_or_eq ((Valuation.ne_zero_iff _).mpr hStepAux5) one_ne_zero, valuationOrder_one7, dim_one19, S.size, hg, dim_one19]
   simp
@@ -144,7 +148,8 @@ theorem direction_const_eq_one {c : K} (hc : S.projectedUnitValuation (algebraMa
   have h0 : algebraMap K F c ≠ 0 := by rintro h; rw [h] at hc; simp at hc
   rw [eq_mk_dim_order3 ((Valuation.ne_zero_iff _).mpr h0), S.size, S.const, hc, dim_one19, one_eq_mk_zero2]; rfl
 
-theorem direction_const_lt_of_order_neg {g : F} (hg : S.projectedUnitValuation g = 1) {d : S.Dir} (hd : secondaryOrder (S.w d g) < 0) {c : K}
+theorem direction_const_lt_of_order_neg {g : F} (hg : S.projectedUnitValuation g = 1) {d : S.Dir} (hd :
+    secondaryOrder (S.w d g) < 0) {c : K}
     (hc : S.projectedUnitValuation (algebraMap K F c) ≤ 1) : S.w d (algebraMap K F c) < S.w d g := by
   have h1 : 1 < S.w d g := by
     rw [← not_le, direction_le_one_iff_order_nonneg S hg]; omega
@@ -157,7 +162,8 @@ namespace odd_multiplicity_reciprocal_bound
 theorem weighted_order_count_bound (r : ℕ) (k : Fin r → ℕ) (l : ℕ) (hk : ∀ i, 0 < k i) (hl : 0 < l) (X : Prop)
     (o hLocal13 : ℤ) (mulVec_mem : Fin r → ℤ) (hUpperEstimate : o < 0 → ∀ i, mulVec_mem i = o) (hnon : 0 ≤ o → ∀ i, 0 ≤ mulVec_mem i)
     (huniq : ∀ i j, 0 < mulVec_mem i → 0 < mulVec_mem j → i = j) (c1 : o - 1 ≤ hLocal13) (c2 : 0 ≤ o → 0 ≤ hLocal13)
-    (finiteness_branch_of_auxiliary_results : X → o ≤ hLocal13) (index_sub_one_le_bound : ∀ i, mulVec_mem i - 1 ≤ hLocal13) (index_le_bound : X → ∀ i, mulVec_mem i ≤ hLocal13)
+    (finiteness_branch_of_auxiliary_results : X → o ≤ hLocal13) (index_sub_one_le_bound : ∀ i,
+        mulVec_mem i - 1 ≤ hLocal13) (index_le_bound : X → ∀ i, mulVec_mem i ≤ hLocal13)
     (coordWeight : ¬X → (o < 0 → (l : ℤ) ∣ o) ∧ ∀ i, 0 < mulVec_mem i → (k i : ℤ) ∣ mulVec_mem i) :
     ((r : ℚ) - 1) * ((max 0 (-o) : ℤ) : ℚ) - ((max 0 (-o) : ℤ) : ℚ) / l -
       ∑ i, ((max 0 (mulVec_mem i) : ℤ) : ℚ) / k i ≤ ((hLocal13 - ∑ i, mulVec_mem i : ℤ) : ℚ) := by
@@ -252,7 +258,8 @@ def IsDerivativeControlParameter (X : Set S.Dir) (t : F) : Prop := IsDerivativeC
     ∀ d, secondaryOrder (S.w d g) - 1 ≤ secondaryOrder (S.w d (D g)) ∧ (0 ≤ secondaryOrder (S.w d g) → 0 ≤ secondaryOrder (S.w d (D g))) ∧
       (d ∈ X → secondaryOrder (S.w d g) ≤ secondaryOrder (S.w d (D g)))
 
-theorem base_sub_const_eq_one_of_order_neg {g : F} (hg : S.projectedUnitValuation g = 1) {d0 : S.Dir} (hdNonneg : secondaryOrder (S.w d0 g) < 0) {c : K}
+theorem base_sub_const_eq_one_of_order_neg {g : F} (hg : S.projectedUnitValuation g = 1) {d0 : S.Dir} (hdNonneg :
+    secondaryOrder (S.w d0 g) < 0) {c : K}
     (hc : S.projectedUnitValuation (algebraMap K F c) ≤ 1) : S.projectedUnitValuation (g - algebraMap K F c) = 1 := by
   have e : S.w d0 (g - algebraMap K F c) = S.w d0 g := by
     apply Valuation.map_eq_of_sub_lt
@@ -264,10 +271,12 @@ theorem base_sub_const_eq_one_of_order_neg {g : F} (hg : S.projectedUnitValuatio
     intro h; rw [h, map_zero] at e; exact hStepAux5 e.symm
   rw [base_eq_one_iff_dim_eq_zero S h0, ← S.size d0, e, S.size, hg, dim_one19]
 
-theorem sub_one_le_sum_inv_odd_multiplicities (X : Set S.Dir) {t : F} (hT : IsDerivativeControlParameter S X t) {g : F} (hg : S.projectedUnitValuation g = 1) {d0 : S.Dir}
+theorem sub_one_le_sum_inv_odd_multiplicities (X : Set S.Dir) {t : F} (hT : IsDerivativeControlParameter S X t)
+    {g : F} (hg : S.projectedUnitValuation g = 1) {d0 : S.Dir}
     (hdNonneg : secondaryOrder (S.w d0 g) < 0) {r : ℕ} (c : Fin r → K) (k : Fin r → ℕ) (l : ℕ)
     (hk : ∀ i, Odd (k i)) (hl : Odd l)
-    (hc : ∀ i, S.projectedUnitValuation (algebraMap K F (c i)) ≤ 1 ∧ ∀ j, i ≠ j → S.projectedUnitValuation (algebraMap K F (c i - c j)) = 1)
+    (hc : ∀ i, S.projectedUnitValuation (algebraMap K F (c i)) ≤ 1 ∧ ∀ j, i ≠ j →
+        S.projectedUnitValuation (algebraMap K F (c i - c j)) = 1)
     (hDivEq2 : ∀ d, d ∉ X → (secondaryOrder (S.w d g) < 0 → (l : ℤ) ∣ secondaryOrder (S.w d g)) ∧ ∀ i,
       0 < secondaryOrder (S.w d (g - algebraMap K F (c i))) → (k i : ℤ) ∣ secondaryOrder (S.w d (g - algebraMap K F (c i))))
     (hMainAux : S.projectedUnitValuation (D g * t) = S.projectedUnitValuation g * S.projectedUnitValuation (D t)) :
@@ -341,7 +350,8 @@ theorem sub_one_le_sum_inv_odd_multiplicities (X : Set S.Dir) {t : F} (hT : IsDe
   have hdMem4 : d0 ∈ s := by
     simp only [hs, Finset.mem_union, Set.Finite.mem_toFinset]
     exact Or.inl (Or.inr (show secondaryOrder (S.w d0 g) ≠ 0 by omega))
-  refine reciprocal_bound_of_sum_estimates s r k l (fun d => ((max 0 (-secondaryOrder (S.w d g)) : ℤ) : ℚ)) (fun d => (secondaryOrder (S.w d h) : ℚ))
+  refine reciprocal_bound_of_sum_estimates s r k l (fun d => ((max 0 (-secondaryOrder (S.w d g)) : ℤ) : ℚ)) (fun d =>
+      (secondaryOrder (S.w d h) : ℚ))
     (fun i d => ((max 0 (secondaryOrder (S.w d (gi i))) : ℤ) : ℚ)) (fun d => by exact_mod_cast le_max_left _ _)
     d0 hdMem4 (by exact_mod_cast (show 0 < max 0 (-secondaryOrder (S.w d0 g)) by omega)) ?_ ?_ ?_
   · have := hsum h (Or.inl rfl)
@@ -393,8 +403,10 @@ theorem base_two_mul_lt_one {x : F} (hx : S.projectedUnitValuation x ≤ 1) : S.
     _ = S.projectedUnitValuation 2 := mul_one _
     _ < 1 := base_two_lt_one2 S
 
-theorem exists_sq_approx_of_not_multiplicative {X : Set S.Dir} {t : F} (hT : IsDerivativeControlParameter S X t) {g : F} (hg : S.projectedUnitValuation g = 1)
-    (hna : S.projectedUnitValuation (D g * t) ≠ S.projectedUnitValuation g * S.projectedUnitValuation (D t)) : ∃ a, S.projectedUnitValuation (g - a ^ 2) < 1 := by
+theorem exists_sq_approx_of_not_multiplicative {X : Set S.Dir} {t : F} (hT : IsDerivativeControlParameter S X t)
+    {g : F} (hg : S.projectedUnitValuation g = 1)
+    (hna : S.projectedUnitValuation (D g * t) ≠ S.projectedUnitValuation g * S.projectedUnitValuation (D t)) : ∃ a,
+        S.projectedUnitValuation (g - a ^ 2) < 1 := by
   obtain ⟨⟨⟨_, hnorm, happ⟩, hDBound2⟩, ht, _⟩ := hT
   obtain ⟨a, b, he⟩ := happ g
   rw [hg, mul_one] at he
@@ -424,9 +436,11 @@ theorem exists_sq_approx_of_not_multiplicative {X : Set S.Dir} {t : F} (hT : IsD
       ring
     rw [hKey, Valuation.map_add_eq_of_lt_right, map_mul, h1, one_mul]
     rw [map_mul, h1, one_mul]
-    have hTwoMulLt : ∀ y : Γ, y ≤ S.projectedUnitValuation 2 * S.projectedUnitValuation (D t) → y < S.projectedUnitValuation (D t) := fun y hy =>
+    have hTwoMulLt : ∀ y : Γ, y ≤ S.projectedUnitValuation 2 * S.projectedUnitValuation (D t) →
+        y < S.projectedUnitValuation (D t) := fun y hy =>
       lt_of_le_of_lt hy (by
-        calc S.projectedUnitValuation 2 * S.projectedUnitValuation (D t) < 1 * S.projectedUnitValuation (D t) := mul_lt_mul_of_pos_right (base_two_lt_one2 S) hDtValPos
+        calc S.projectedUnitValuation 2 * S.projectedUnitValuation (D t) < 1 * S.projectedUnitValuation (D t) :=
+            mul_lt_mul_of_pos_right (base_two_lt_one2 S) hDtValPos
           _ = S.projectedUnitValuation (D t) := one_mul _)
     refine Valuation.map_add_lt _ (Valuation.map_add_lt _ ?_ ?_) ?_
     · calc S.projectedUnitValuation (D e * t) ≤ S.projectedUnitValuation e * S.projectedUnitValuation (D t) := hDBound2 e
@@ -434,7 +448,9 @@ theorem exists_sq_approx_of_not_multiplicative {X : Set S.Dir} {t : F} (hT : IsD
         _ = S.projectedUnitValuation (D t) := one_mul _
     · apply hTwoMulLt
       rw [map_mul, map_mul]
-      calc S.projectedUnitValuation 2 * S.projectedUnitValuation a * S.projectedUnitValuation (D a * t) ≤ S.projectedUnitValuation 2 * S.projectedUnitValuation a * (S.projectedUnitValuation a * S.projectedUnitValuation (D t)) :=
+      calc S.projectedUnitValuation 2 * S.projectedUnitValuation a * S.projectedUnitValuation (D a * t) ≤
+          S.projectedUnitValuation 2 * S.projectedUnitValuation a * (S.projectedUnitValuation a *
+          S.projectedUnitValuation (D t)) :=
             mul_le_mul_right (hDBound2 a) _
         _ = S.projectedUnitValuation 2 * (S.projectedUnitValuation a ^ 2 * S.projectedUnitValuation (D t)) := by rw [sq]; ac_rfl
         _ ≤ S.projectedUnitValuation 2 * (1 * S.projectedUnitValuation (D t)) := mul_le_mul_right (mul_le_mul_left haAux6 _) _
@@ -442,8 +458,10 @@ theorem exists_sq_approx_of_not_multiplicative {X : Set S.Dir} {t : F} (hT : IsD
     · apply hTwoMulLt
       rw [map_mul, map_mul, map_mul]
       calc S.projectedUnitValuation 2 * (S.projectedUnitValuation t * S.projectedUnitValuation b) * S.projectedUnitValuation (D b * t) ≤
-            S.projectedUnitValuation 2 * (S.projectedUnitValuation t * S.projectedUnitValuation b) * (S.projectedUnitValuation b * S.projectedUnitValuation (D t)) := mul_le_mul_right (hDBound2 b) _
-        _ = S.projectedUnitValuation 2 * ((S.projectedUnitValuation t * S.projectedUnitValuation b ^ 2) * S.projectedUnitValuation (D t)) := by rw [sq]; ac_rfl
+            S.projectedUnitValuation 2 * (S.projectedUnitValuation t * S.projectedUnitValuation b) *
+                (S.projectedUnitValuation b * S.projectedUnitValuation (D t)) := mul_le_mul_right (hDBound2 b) _
+        _ = S.projectedUnitValuation 2 * ((S.projectedUnitValuation t * S.projectedUnitValuation b ^ 2) *
+            S.projectedUnitValuation (D t)) := by rw [sq]; ac_rfl
         _ ≤ S.projectedUnitValuation 2 * (1 * S.projectedUnitValuation (D t)) := mul_le_mul_right (mul_le_mul_left hb2 _) _
         _ = S.projectedUnitValuation 2 * S.projectedUnitValuation (D t) := by rw [one_mul]
   refine ⟨a, ?_⟩
@@ -468,7 +486,8 @@ theorem base_unit_and_order_of_sq_approx {x y : F} (hx : S.projectedUnitValuatio
     valuationOrder_pow5 ((Valuation.ne_zero_iff _).mpr hyPos) 2]
   push_cast; ring
 
-theorem sq_approx_sub_sq {a A g : F} (hA : S.projectedUnitValuation A ≤ 1) (ha : S.projectedUnitValuation a ≤ 1) (hga : S.projectedUnitValuation (g - a ^ 2) < 1) :
+theorem sq_approx_sub_sq {a A g : F} (hA : S.projectedUnitValuation A ≤ 1) (ha : S.projectedUnitValuation a ≤
+    1) (hga : S.projectedUnitValuation (g - a ^ 2) < 1) :
     S.projectedUnitValuation (g - A ^ 2 - (a - A) ^ 2) < 1 := by
   rw [show g - A ^ 2 - (a - A) ^ 2 = (g - a ^ 2) + 2 * (A * (a - A)) by ring]
   refine Valuation.map_add_lt _ hga (base_two_mul_lt_one S ?_)
@@ -478,7 +497,8 @@ theorem sq_approx_sub_sq {a A g : F} (hA : S.projectedUnitValuation A ≤ 1) (ha
     _ = S.projectedUnitValuation A := mul_one _
     _ ≤ 1 := hA
 
-theorem base_sub_eq_one_of_sq_sub_sq {B C : F} (hB : S.projectedUnitValuation B ≤ 1) (hC : S.projectedUnitValuation C ≤ 1) (h : S.projectedUnitValuation (B ^ 2 - C ^ 2) = 1) :
+theorem base_sub_eq_one_of_sq_sub_sq {B C : F} (hB : S.projectedUnitValuation B ≤ 1) (hC : S.projectedUnitValuation C ≤
+    1) (h : S.projectedUnitValuation (B ^ 2 - C ^ 2) = 1) :
     S.projectedUnitValuation (B - C) = 1 := by
   apply eq_one_of_sq_eq_one
   rw [← map_pow, ← h]
@@ -491,7 +511,8 @@ theorem base_sub_eq_one_of_sq_sub_sq {B C : F} (hB : S.projectedUnitValuation B 
     _ = S.projectedUnitValuation C := mul_one _
     _ ≤ 1 := hC
 
-theorem sub_one_le_sum_inv_of_pole_order [IsAlgClosed K] (X : Set S.Dir) {t : F} (hT : IsDerivativeControlParameter S X t) {r : ℕ} (k : Fin r → ℕ)
+theorem sub_one_le_sum_inv_of_pole_order [IsAlgClosed K] (X : Set S.Dir) {t : F} (hT : IsDerivativeControlParameter S X t)
+    {r : ℕ} (k : Fin r → ℕ)
     (l : ℕ) (hk : ∀ i, Odd (k i)) (hl : Odd l) (d0 : S.Dir) (n : ℕ) :
     ∀ (g : F) (c : Fin r → K), S.projectedUnitValuation g = 1 → secondaryOrder (S.w d0 g) = -(n : ℤ) → 0 < n →
     (∀ i, S.projectedUnitValuation (algebraMap K F (c i)) ≤ 1 ∧ ∀ j, i ≠ j → S.projectedUnitValuation (algebraMap K F (c i - c j)) = 1) →
@@ -541,7 +562,8 @@ theorem odd_multiplicity_reciprocal_bound : OddRamificationReciprocalBound := by
     push Not at h
     obtain ⟨a, ha⟩ := S.regular g fun d => (odd_multiplicity_reciprocal_bound.direction_le_one_iff_order_nonneg S hg d).mpr (h d)
     exact hnc a ha
-  exact odd_multiplicity_reciprocal_bound.sub_one_le_sum_inv_of_pole_order S X hT k l hk hl d0 (-secondaryOrder (S.w d0 g)).toNat g c hg (by omega) (by omega) hc
+  exact odd_multiplicity_reciprocal_bound.sub_one_le_sum_inv_of_pole_order S X hT k l hk hl d0 (-secondaryOrder
+      (S.w d0 g)).toNat g c hg (by omega) (by omega) hc
     hDivEq2
 
 end ArithmeticCore.DiophantineExamples

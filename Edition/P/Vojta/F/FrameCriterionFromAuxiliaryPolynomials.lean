@@ -19,9 +19,9 @@ namespace ArithmeticCore.V.AuxiliaryTower
 open ArithmeticCore.UniformSelection.Approximation3
 
 theorem frame_height_of_auxiliary_polynomials
-    (auxiliary_polynomial_existence : ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p], ArithmeticCore.UniformSelection.AuxVar.AuxiliaryPolynomials p K)
+    (hTheta32 : ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p], ArithmeticCore.UniformSelection.AuxVar.AuxiliaryPolynomials p K)
     (family : WittConstruction.FamilyEliminationBounds) : ModelReductionStep :=
-  transfer_step_of_auxiliary_polynomial (fun p _ => auxiliary_from_reductions p _ (auxiliary_polynomial_existence p _) (approximation_field_condition p _ weighted_homogenization)
+  transfer_step_of_auxiliary_polynomial (fun p _ => auxiliary_from_reductions p _ (hTheta32 p _) (approximation_field_condition p _ weighted_homogenization)
     (approximation_over_prime_characteristic p _ (truncated_witt_normalization p) weighted_homogenization) (prime_characteristic_approximation_property p _ (truncated_witt_normalization p) weighted_homogenization) (filtered_space_exists _)) family
 
 end ArithmeticCore.V.AuxiliaryTower

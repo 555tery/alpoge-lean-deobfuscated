@@ -37,7 +37,8 @@ private def initialSumProductState (σ : Type) [Fintype σ] : SumProductState σ
   R := fun _ => 0
 
 private theorem initial_sum_product_state_size (σ : Type) [Fintype σ] (g : ℕ) : (initialSumProductState σ).Size2 g :=
-  ⟨by show Fintype.card Empty ≤ g; rw [Fintype.card_eq_zero]; exact Nat.zero_le g, fun j => j.elim, fun _ => ⟨by simp [initialSumProductState], by simp [initialSumProductState]⟩⟩
+  ⟨by show Fintype.card Empty ≤ g; rw [Fintype.card_eq_zero]; exact Nat.zero_le g, fun j => j.elim, fun _ =>
+      ⟨by simp [initialSumProductState], by simp [initialSumProductState]⟩⟩
 
 private theorem initial_state_height_conductor_bound {σ F : Type} [Fintype σ] [Field F] (t : σ → F) :
     (initialSumProductState σ).FieldInequalityAt (fun j => j.elim) t :=
@@ -112,7 +113,8 @@ theorem tangent_exception_of_recursive_step : TangentExceptionOfRecursiveStep :=
             mul_le_mul_of_nonneg_left (hcNormLt j) (hpos _).le
         _ = ∑ l, ht (x l) := by field_simp
   have h0 := key (Fintype.card σ) 0 (initialSumProductState σ) (fun j => j.elim) hσ (by simp [initialSumProductState])
-    (by simpa [initialSumProductState] using hσ) (initial_sum_product_state_size σ _) (initial_state_height_conductor_bound _) (fun j => j.elim)
+    (by simpa [initialSumProductState] using hσ) (initial_sum_product_state_size σ _)
+        (initial_state_height_conductor_bound _) (fun j => j.elim)
   exact exceptional_mono ((succ_iterate_le_jump hG le_rfl).trans (hBaseProductFormula g)) h0
 
 end ArithmeticCore.V.Vojta.QuantitativeMatrixDescent

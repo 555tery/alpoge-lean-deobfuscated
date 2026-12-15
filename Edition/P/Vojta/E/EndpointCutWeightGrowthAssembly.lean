@@ -27,9 +27,9 @@ private theorem four_sq_le_two_pow_two_pow (n : ℕ) : 4 * n ^ 2 ≤ 2 ^ 2 ^ n :
         _ ≤ (4 * n ^ 2) ^ 2 := by nlinarith
         _ ≤ (2 ^ 2 ^ n) ^ 2 := Nat.pow_le_pow_left ih 2
 
-private theorem endpointCutWeight_mono2 {a b k l : ℕ} (hab : a ≤ b) (hCeil : k ≤ l) : endpointCutWeight a k ≤ endpointCutWeight b l :=
+private theorem endpointCutWeight_mono2 {a b k l : ℕ} (hab : a ≤ b) (hkLe12 : k ≤ l) : endpointCutWeight a k ≤ endpointCutWeight b l :=
   calc (1000 * (a + 1)) ^ k ≤ (1000 * (b + 1)) ^ k := Nat.pow_le_pow_left (by omega) k
-    _ ≤ (1000 * (b + 1)) ^ l := Nat.pow_le_pow_right (by omega) hCeil
+    _ ≤ (1000 * (b + 1)) ^ l := Nat.pow_le_pow_right (by omega) hkLe12
 
 private theorem endpointCutWeight_pos (a k : ℕ) : 0 < endpointCutWeight a k := by
   unfold endpointCutWeight
@@ -150,11 +150,11 @@ theorem growth_bound_assembly : GermRowTransformAssembly := by
     linarith only [h1, h2, hΛ]
   have hLambdaBound8 : -J ≤ Λ := by linarith only [hLambdaNonneg, hJNonneg]
   rcases hMain20 ι (Fin 𝒢.s) (𝒢.z.val ∘ f) (𝒢.importedIteratedJumpAckermannBound 𝒢.D f) (Real.exp (-Λ)) (fun l => (rescaledSupportFiber.1.2 l).2) hIndependence
-    (Real.exp_pos _) with hSAux5 | hSB
+    (Real.exp_pos _) with hCase12 | hSB
   · exfalso
     obtain ⟨𝒢', X', L', n, r', b, f', v', u', hr', hStepBounds2, hStepSpec2, hStepConclusion2⟩ :=
       hRecursion 𝒢 a (up s a) k A X (A ^ 3 * L) 𝒢.s J 0 Λ ι Empty f 𝒢.D _ hk hka hExpLe18 hCutWeightLeProduct hScaledAdmissible2 hDerivSpec2 le_rfl hQ
-        hLambdaBound8 hSAux5
+        hLambdaBound8 hCase12
     have hr1 : (1 : ℝ) ≤ 𝒢.s := by exact_mod_cast Nat.succ_le_of_lt (Nat.lt_of_le_of_lt (Nat.zero_le r') hr')
     have hs' : 𝒢'.s ≤ up s a := hStepBounds2.1
     have hUpLeLPrime : up s a ≤ L' := hStepBounds2.2.1

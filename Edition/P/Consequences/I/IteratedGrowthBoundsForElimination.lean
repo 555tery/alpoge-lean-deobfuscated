@@ -69,7 +69,8 @@ private theorem cubic_growth_bound_le_iterate : Vojta.boxParameterBound G m ≤ 
 
 private theorem elimination_growth_le_iterate : Vojta.combinedBoxGrowthBound G m ≤ G^[13] S :=
   hG.up (add_le_growth_iterate5 hG (hG.growth_le_step (cubic_growth_bound_le_iterate hG hm))
-    (hG.growth_le_step (max_le_growth_iterate2 hG (power_tower_le_growth_iterate hG hm) (hG.growth_le_step (power_tower_le_growth_iterate hG hm)))))
+    (hG.growth_le_step (max_le_growth_iterate2 hG (power_tower_le_growth_iterate hG hm) (hG.growth_le_step
+        (power_tower_le_growth_iterate hG hm)))))
     (by norm_num)
 
 private theorem elimination_step_le_iterate : Vojta.eliminationStep (Vojta.combinedBoxGrowthBound G) m ≤ G^[15] S := by
@@ -108,8 +109,10 @@ private theorem elimination_step_add_le_iterate {G : ℕ → ℕ} (hG : Arithmet
   hG.up (add_le_growth_iterate5 hG (elimination_step_le_iterate hG (Nat.le_add_right m B))
     (le_zero_iterate (Nat.le_add_left B m))) (by norm_num)
 
-theorem iterated_elimination_le_lifted_growth {G G' : ℕ → ℕ} (hIndexJ : ArithmeticCore.V.Vojta.IteratedLift 4 G G') (g d j : ℕ) (hj : j ≤ g + 1) :
-    Vojta.boxEstimateBound G (ArithmeticCore.V.Vojta.growthValue G) ((Vojta.eliminationStep (Vojta.combinedBoxGrowthBound G))^[j] (Vojta.squareOfSizeAddTwo g))
+theorem iterated_elimination_le_lifted_growth {G G' : ℕ → ℕ} (hIndexJ : ArithmeticCore.V.Vojta.IteratedLift 4 G G')
+    (g d j : ℕ) (hj : j ≤ g + 1) :
+    Vojta.boxEstimateBound G (ArithmeticCore.V.Vojta.growthValue G) ((Vojta.eliminationStep
+        (Vojta.combinedBoxGrowthBound G))^[j] (Vojta.squareOfSizeAddTwo g))
         d ≤ ArithmeticCore.V.Vojta.growthValue G' g d ∧
       (g + 2) * G ((Vojta.eliminationStep (Vojta.combinedBoxGrowthBound G))^[j] (Vojta.squareOfSizeAddTwo g)) * d ≤
         ArithmeticCore.V.Vojta.growthValue G' g d := by

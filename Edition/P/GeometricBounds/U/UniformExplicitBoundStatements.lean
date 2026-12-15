@@ -71,8 +71,10 @@ def NormalizedDifferenceHeightBound : Prop := ∀ (F : Type) [Field F] [NumberFi
   diffHeight2 y / finrank ℚ F ≤ (1 + ε) * (primeSum2 (collisionPlaces y) / finrank ℚ F) +
     B * (Real.log |(NumberField.discr F : ℝ)| / finrank ℚ F + (1 + Real.log (finrank ℚ F)) ^ B)
 
-def AllUniformBounds : Prop := UniformDifferenceHeightBound d r ε B ∧ UniformRootsHeightBound d r ε B ∧ UniformIntegerRadicalBound d ε B ∧ UniformRootSeparation d ε B ∧
-  UniformMonicRootSeparation d ε B ∧ UniformRationalApproximation d ε B⁻¹ ∧ (∀ m, m ∣ d → d < m * (d - 2) → UniformSuperellipticRootBound d m r ε B) ∧
+def AllUniformBounds : Prop := UniformDifferenceHeightBound d r ε B ∧ UniformRootsHeightBound d r ε B ∧
+    UniformIntegerRadicalBound d ε B ∧ UniformRootSeparation d ε B ∧
+  UniformMonicRootSeparation d ε B ∧ UniformRationalApproximation d ε B⁻¹ ∧ (∀ m, m ∣ d → d < m * (d - 2) →
+      UniformSuperellipticRootBound d m r ε B) ∧
     (3 ≤ d → UniformBinaryFormValueBound d ε B ∧ BinaryFormRadicalBoundWith d ε B ∧ ∀ m, 0 < m → UniformSuperellipticPointBound d m ε B)
 
 def AckermannUniformBounds : Prop := ∀ g d : ℕ, d ≤ g → AllUniformBounds d g (1 / (g + 1)) (ack 16 (g + 5))
@@ -80,9 +82,12 @@ def AckermannUniformBounds : Prop := ∀ g d : ℕ, d ≤ g → AllUniformBounds
 def AckermannNormalizedBound : Prop := ∀ g d : ℕ, d ≤ g → NormalizedDifferenceHeightBound d (1 / (g + 1)) (ack 16 (g + 5))
 
 theorem conjectures_iff_uniform_bounds : (PointBounds2 ↔ ∀ d r, ∀ ε > 0, ∃ B, UniformDifferenceHeightBound d r ε B) ∧
-    (PolynomialRootsHeightBound ↔ ∀ d r, ∀ ε > 0, ∃ B, UniformRootsHeightBound d r ε B) ∧ (IntegerDifferencesRadicalBound ↔ ∀ d, ∀ ε > 0, ∃ B, UniformIntegerRadicalBound d ε B) ∧
-    (RootSeparationUpperBound ↔ ∀ d, ∀ ε > 0, ∃ B, UniformRootSeparation d ε B) ∧ (MonicRootSeparationBound ↔ ∀ d, ∀ ε > 0, ∃ B, UniformMonicRootSeparation d ε B) ∧
-    (RootApproximationLowerBound ↔ ∀ d, ∀ ε > 0, ∃ c > 0, UniformRationalApproximation d ε c) ∧ (BinaryFormValueRadicalBound ↔ ∀ d, 3 ≤ d → ∀ ε > 0, ∃ B, UniformBinaryFormValueBound d ε B) ∧
+    (PolynomialRootsHeightBound ↔ ∀ d r, ∀ ε > 0, ∃ B, UniformRootsHeightBound d r ε B) ∧
+        (IntegerDifferencesRadicalBound ↔ ∀ d, ∀ ε > 0, ∃ B, UniformIntegerRadicalBound d ε B) ∧
+    (RootSeparationUpperBound ↔ ∀ d, ∀ ε > 0, ∃ B, UniformRootSeparation d ε B) ∧ (MonicRootSeparationBound ↔
+        ∀ d, ∀ ε > 0, ∃ B, UniformMonicRootSeparation d ε B) ∧
+    (RootApproximationLowerBound ↔ ∀ d, ∀ ε > 0, ∃ c > 0, UniformRationalApproximation d ε c) ∧
+        (BinaryFormValueRadicalBound ↔ ∀ d, 3 ≤ d → ∀ ε > 0, ∃ B, UniformBinaryFormValueBound d ε B) ∧
     (BinaryFormRadicalBound2 ↔ ∀ d, 3 ≤ d → ∀ ε > 0, ∃ B, BinaryFormRadicalBoundWith d ε B) ∧
     (SuperellipticRootHeightBound ↔ ∀ d m r, m ∣ d → d < m * (d - 2) → ∀ ε > 0, ∃ B, UniformSuperellipticRootBound d m r ε B) ∧
     (SuperellipticPointBound2 ↔ ∀ d m, 3 ≤ d → 0 < m → ∀ ε > 0, ∃ B, UniformSuperellipticPointBound d m ε B) :=

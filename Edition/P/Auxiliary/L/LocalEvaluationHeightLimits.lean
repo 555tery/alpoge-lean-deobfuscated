@@ -99,9 +99,9 @@ theorem finite_evaluation_height_le_slope {u : ℕ → ℕ} (hu : (Place2.fin u)
       (k + 1) * S.ht F.seq2 ≤ (Place2.fin u).depth R * (S.stageFactor _).busemannSlope x ((S.stageFactor (.fin u)).ν (S.truncate2 a (S.K Z w))) := by
   have zero : (Place2.fin 1).depth R = 0 := by
     simpa [Place2.depth, Place2.u, GrowthScale.budget] using GrowthScale.ultralimit_eq_of_tendsto (R := R) (tendsto_const_nhds (x := (0 : ℝ)))
-  have auxiliary_structure_of_components := S.finitePair_mul_pow_eq u 1 u 1 x (S.truncate2 a (S.K Z w)) (by simp) hu zero (GrowthScale.exponential_bound_const 1) (by simp)
-  rw [Nat.cast_one, one_smul] at auxiliary_structure_of_components
-  rw [← auxiliary_structure_of_components]
+  have hApply := S.finitePair_mul_pow_eq u 1 u 1 x (S.truncate2 a (S.K Z w)) (by simp) hu zero (GrowthScale.exponential_bound_const 1) (by simp)
+  rw [Nat.cast_one, one_smul] at hApply
+  rw [← hApply]
   refine height_inequality_of_normalized_limits hy F.rep (tendsto_log_div_J hu).1 (S.tendsto_finitePair_limit hu.2.1 hy F.rep) (tendsto_normalized_error_zero F) k ?_
   filter_upwards [e, hu.1] with i e hi
   rw [e]
@@ -117,10 +117,10 @@ theorem infinite_evaluation_height_le_slope {u : ℕ → ℕ} (hu : (Place2.inf 
       (((k + 1) * pieceRange S a i : ℕ) : ℝ) ≤ (k + 1) * ((2 * a : ℝ≥0) + 1) * S.lam i ∧
       (pieceRange S a i : ℝ) ≤ (k + 1) * ((2 * a : ℝ≥0) + 1) * S.lam i ∧ 1 ≤ |(u i : ℚ)| := by
     filter_upwards [e, hu.1, eventually_ceil_mul_lambda_le S (2 * a)] with i e hi hr
-    have hundred_le_lam : (((k + 1) * pieceRange S a i : ℕ) : ℝ) ≤ (k + 1) * ((2 * a : ℝ≥0) + 1) * S.lam i := by
+    have hCastLe : (((k + 1) * pieceRange S a i : ℕ) : ℝ) ≤ (k + 1) * ((2 * a : ℝ≥0) + 1) * S.lam i := by
       rw [Nat.cast_mul, Nat.cast_succ, mul_assoc]
       gcongr
-    refine ⟨?_, ?_, hundred_le_lam, le_trans (by exact_mod_cast Nat.le_mul_of_pos_left _ k.succ_pos) hundred_le_lam, ?_⟩
+    refine ⟨?_, ?_, hCastLe, le_trans (by exact_mod_cast Nat.le_mul_of_pos_left _ k.succ_pos) hCastLe, ?_⟩
     · simpa [LocalModels.Data2.degree2, F.range, pieceRange] using e.2
     · simpa only [support_zero_eq_base, F.range] using (F.E i).int 0
     · rw [Nat.abs_cast]

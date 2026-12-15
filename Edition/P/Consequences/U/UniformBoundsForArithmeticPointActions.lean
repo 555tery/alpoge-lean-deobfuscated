@@ -62,12 +62,14 @@ def SpecialisationSizeBound : Prop :=
       (∀ l, AlgOfSize2 g (fun t : T' => W t) (b l)) → y ∈ S.specialisations P → P.Specialises2 S.E η
 
 def BoundedUniformFrameExistence : Prop :=
-  ∀ (S : ProductCompatibility) (g : ℕ) (θ : S.k), S.DataAndLawsOfSize g θ → ∀ (Ω : Type) [Field Ω] [CharZero Ω] [IsAlgClosed Ω] [Algebra S.k Ω]
+  ∀ (S : ProductCompatibility) (g : ℕ) (θ : S.k), S.DataAndLawsOfSize g θ → ∀ (Ω : Type) [Field Ω] [CharZero Ω]
+      [IsAlgClosed Ω] [Algebra S.k Ω]
     [Algebra S.E Ω] [IsScalarTower S.k S.E Ω] (P : S.G.RationalPoint2 Ω) o ξ T,
     S.PointOfSize g P o ξ T → IsTranscendenceBasis S.E (fun t : T => ξ t) → Nonempty (S.SpecialisationSubgroupData (G g) P o ξ T)
 
 def BoundedPolynomialMapModuloSubgroup : Prop :=
-  ∀ (S : ProductCompatibility) (g : ℕ) (θ : S.k), S.BoundedDataWithUniversalPoint g θ → ∀ (L : Type) [Field L] [Algebra S.k L] [Algebra S.E L] [IsScalarTower S.k S.E L]
+  ∀ (S : ProductCompatibility) (g : ℕ) (θ : S.k), S.BoundedDataWithUniversalPoint g θ → ∀ (L : Type) [Field L]
+      [Algebra S.k L] [Algebra S.E L] [IsScalarTower S.k S.E L]
     (δ : S.G.RationalPoint2 L) o b T (H : AddSubgroup (S.G.RationalPoint2 S.E)), S.PointOfSize g δ o b T → S.specialisations δ = H →
     ∀ (o : Fin (S.r + 1)) (e : Fin (S.r + 1) → S.E), S.ω.InChart2 o e → (0 : S.G.RationalPoint2 S.E).Has2 e →
     ∃ (n : ℕ) (f : Fin (S.r + 1) → MvPolynomial (Fin (S.r + 1)) S.E) (V : Finset S.E), n ≠ 0 ∧ n ≤ G g ∧
@@ -77,7 +79,8 @@ def BoundedPolynomialMapModuloSubgroup : Prop :=
           ∀ s ∈ H, ∀ y, (p + s).Has2 y → y o = 1 → eval y (f o) ≠ 0 → p'.Has2 fun l => eval y (f l)
 
 def BoundedArithmeticDifferencePolynomial : Prop :=
-  ∀ (S : ProductCompatibility) (g : ℕ) (θ : S.k), S.BoundedDataWithUniversalPoint g θ → ∀ (Ω : Type) [Field Ω] [CharZero Ω] [IsAlgClosed Ω] [Algebra S.k Ω]
+  ∀ (S : ProductCompatibility) (g : ℕ) (θ : S.k), S.BoundedDataWithUniversalPoint g θ → ∀ (Ω : Type) [Field Ω]
+      [CharZero Ω] [IsAlgClosed Ω] [Algebra S.k Ω]
     [Algebra S.E Ω] [IsScalarTower S.k S.E Ω] (P : S.G.RationalPoint2 Ω) o ξ T (Ψ : S.SpecialisationSubgroupData g P o ξ T),
     ∀ F : IntermediateField S.k S.E, FiniteDimensional S.k F → finrank S.k F ≤ g →
     ∃ (V : Finset S.E) (σ : S.E ≃ₐ[S.k] S.E) (Φ : Polynomial ℤ), BoundedExceptionalSet (G g) V ∧ Ψ.V ⊆ V ∧
@@ -93,14 +96,16 @@ def FactorialAutomorphismStability : Prop :=
         ∀ v ∈ T, (fun i => (s ^ (G (Fintype.card n)).factorial) (v i)) ∈ T
 
 def FactorialPeriodModuloFrame : Prop :=
-  ∀ (S : ProductCompatibility) (g : ℕ) (θ : S.k), S.DataAndLawsOfSize g θ → ∀ (Ω : Type) [Field Ω] [CharZero Ω] [IsAlgClosed Ω] [Algebra S.k Ω]
+  ∀ (S : ProductCompatibility) (g : ℕ) (θ : S.k), S.DataAndLawsOfSize g θ → ∀ (Ω : Type) [Field Ω] [CharZero Ω]
+      [IsAlgClosed Ω] [Algebra S.k Ω]
     [Algebra S.E Ω] [IsScalarTower S.k S.E Ω] (P : S.G.RationalPoint2 Ω) o ξ T (Ψ : S.SpecialisationSubgroupData g P o ξ T),
     ∀ (σ : S.E ≃ₐ[S.k] S.E) (Φ : Polynomial ℤ) (x : S.G.RationalPoint2 S.E) w, (∀ t ∈ Ψ.V, σ t = t) → Φ ≠ 0 → BoundedIntPolynomial g Φ →
       x.Has2 w → ImportedGeneralCase (G g) ξ T w → Polynomial.aeval (S.act2 σ) Φ x ∈ Ψ.H →
         (S.act2 σ ^ (G g).factorial) x - x ∈ Ψ.H
 
 def BoundedIntegerPointCombination : Prop :=
-  ∀ (S : ProductCompatibility) (g : ℕ) (θ : S.k), S.DataAndLawsOfSize g θ → ∀ (Ω : Type) [Field Ω] [Algebra S.k Ω] [Algebra S.E Ω] [IsScalarTower S.k S.E Ω]
+  ∀ (S : ProductCompatibility) (g : ℕ) (θ : S.k), S.DataAndLawsOfSize g θ → ∀ (Ω : Type) [Field Ω] [Algebra S.k Ω]
+      [Algebra S.E Ω] [IsScalarTower S.k S.E Ω]
     (τ : Type) [Fintype τ] (v : τ → Ω) (n : ℕ) (η : Fin (n + 1) → S.G.RationalPoint2 Ω)
     (b : Fin (n + 1) → Fin (S.r + 1) → Ω) (a : Fin (n + 1) → ℤ), Fintype.card τ + n ≤ g → AlgebraicIndependent S.E v →
     (∀ i, (η i).Has2 (b i) ∧ (a i).natAbs ≤ g ∧ ∀ l, AlgOfSize2 g v (b i l)) →
@@ -113,7 +118,8 @@ def AdjoinDegreeAndDiscriminantBound : Prop :=
         G (g + finrank ℚ F) * (1 + Real.log |(discr F : ℝ)|)
 
 def BoundedArithmeticDifferenceMultiple : Prop :=
-  ∀ (S : ProductCompatibility) (g : ℕ) (θ : S.k), S.BoundedDataWithUniversalPoint g θ → ∀ (Ω : Type) [Field Ω] [CharZero Ω] [IsAlgClosed Ω] [Algebra S.k Ω]
+  ∀ (S : ProductCompatibility) (g : ℕ) (θ : S.k), S.BoundedDataWithUniversalPoint g θ → ∀ (Ω : Type) [Field Ω]
+      [CharZero Ω] [IsAlgClosed Ω] [Algebra S.k Ω]
     [Algebra S.E Ω] [IsScalarTower S.k S.E Ω] (P : S.G.RationalPoint2 Ω) o ξ T (Ψ : S.SpecialisationSubgroupData g P o ξ T),
     ∀ F : IntermediateField S.k S.E, FiniteDimensional S.k F → finrank S.k F ≤ g →
     ∃ (V : Finset S.E) (R : ℕ), BoundedExceptionalSet (G g) V ∧ Ψ.V ⊆ V ∧ R ≠ 0 ∧ R ≤ G g ∧
@@ -122,30 +128,43 @@ def BoundedArithmeticDifferenceMultiple : Prop :=
           R • (S.act2 τ x - x) ∈ Ψ.H
 
 def PowerActionAnnihilatorStatement : Prop := rationalSubfieldDegreeBound → ∀ G G', IteratedLift 1 G G' → BoundedPowerActionAnnihilator G'
-def TorsionReductionAnnihilatorStatement : Prop := rationalSubfieldDegreeBound → FiniteTorsion → ClosedSubgroupFiniteIndexModel → integralReductionSubgroups →
+def TorsionReductionAnnihilatorStatement : Prop := rationalSubfieldDegreeBound → FiniteTorsion →
+    ClosedSubgroupFiniteIndexModel → integralReductionSubgroups →
   ∀ G G', IteratedLift 1 G G' → BoundedPowerActionAnnihilator G → BoundedTorsionReductionAnnihilator G'
-def TorsionCoordinatesStatement : Prop := ∀ G G' G'', IteratedLift 1 G G' → IteratedLift 1 G' G'' → QuantitativeInputs G → BoundedGenericLift G G' → BoundedIntegerPointCombination G →
+def TorsionCoordinatesStatement : Prop := ∀ G G' G'', IteratedLift 1 G G' → IteratedLift 1 G' G'' →
+    QuantitativeInputs G → BoundedGenericLift G G' → BoundedIntegerPointCombination G →
   SpecialisationSizeBound G → BoundedTorsionCoordinates G''
 def GroupLawGeneratorBounds : Prop := ∀ G G', IteratedLift 1 G G' → QuantitativeInputs G → BoundedGoodReductionSet G'
 def PrimeAndFrobeniusLiftStatement : Prop := ∀ G G', IteratedLift 1 G G' → BoundedPrimeAndFrobeniusLift G'
-def RelationPolynomialBounds : Prop := ∀ G G', IteratedLift 1 G G' → QuantitativeInputs G → Size2.IntegralNormalization2 G → BoundedSpecialisation2 G → BoundedSpecializationEquations G'
-def SpecializationTransferFromEquations : Prop := ∀ G G', IteratedLift 1 G G' → QuantitativeInputs G → BoundedSpecializationEquations G → SpecialisationSizeBound G'
-def UniformFrameExistenceStatement : Prop := ClosedSubgroupFiniteIndexModel → ∀ G G', IteratedLift 1 G G' → QuantitativeInputs G → BoundedDifferentialBasis G → BoundedSubgroupDecomposition G →
+def RelationPolynomialBounds : Prop := ∀ G G', IteratedLift 1 G G' → QuantitativeInputs G →
+    Size2.IntegralNormalization2 G → BoundedSpecialisation2 G → BoundedSpecializationEquations G'
+def SpecializationTransferFromEquations : Prop := ∀ G G', IteratedLift 1 G G' → QuantitativeInputs G →
+    BoundedSpecializationEquations G → SpecialisationSizeBound G'
+def UniformFrameExistenceStatement : Prop := ClosedSubgroupFiniteIndexModel → ∀ G G', IteratedLift 1 G G' →
+    QuantitativeInputs G → BoundedDifferentialBasis G → BoundedSubgroupDecomposition G →
   BoundedSpecializationEquations G → BoundedUniformFrameExistence G'
 def PolynomialQuotientMapStatement : Prop :=
-  ∀ G G', IteratedLift 1 G G' → QuantitativeInputs G → BoundedSpecialisation2 G → BoundedDifferenceEquations G → BoundedSpecializationEquations G → BoundedPolynomialMapModuloSubgroup G'
-def ArithmeticDifferencePolyStatement : Prop := integralReductionSubgroups → localGroupLawEstimate → primePowerOrderDescent → ∀ G G', IteratedLift 1 G G' → QuantitativeInputs G →
-  BoundedTorsionReductionAnnihilator G → BoundedTorsionCoordinates G → BoundedGoodReductionSet G → BoundedPrimeAndFrobeniusLift G → SpecialisationSizeBound G → BoundedPolynomialMapModuloSubgroup G →
+  ∀ G G', IteratedLift 1 G G' → QuantitativeInputs G → BoundedSpecialisation2 G → BoundedDifferenceEquations G →
+      BoundedSpecializationEquations G → BoundedPolynomialMapModuloSubgroup G'
+def ArithmeticDifferencePolyStatement : Prop := integralReductionSubgroups → localGroupLawEstimate →
+    primePowerOrderDescent → ∀ G G', IteratedLift 1 G G' → QuantitativeInputs G →
+  BoundedTorsionReductionAnnihilator G → BoundedTorsionCoordinates G → BoundedGoodReductionSet G →
+      BoundedPrimeAndFrobeniusLift G → SpecialisationSizeBound G → BoundedPolynomialMapModuloSubgroup G →
   BoundedArithmeticDifferencePolynomial G'
 def FactorialStabilityStatement : Prop := ∀ G G', IteratedLift 1 G G' → FactorialAutomorphismStability G'
-def FramePeriodReduction : Prop := UsesStepsOfStabilizerClosure → InvariantDifferentialDecomposition → ∀ G G' G'', IteratedLift 1 G G' → IteratedLift 1 G' G'' → QuantitativeInputs G →
-  BoundedGenericLift G G' → BoundedRelationsGiveSpecialisation G → SpecialisationSizeBound G → BoundedIntegerPointCombination G → FactorialAutomorphismStability G → FactorialPeriodModuloFrame G''
+def FramePeriodReduction : Prop := UsesStepsOfStabilizerClosure → InvariantDifferentialDecomposition →
+    ∀ G G' G'', IteratedLift 1 G G' → IteratedLift 1 G' G'' → QuantitativeInputs G →
+  BoundedGenericLift G G' → BoundedRelationsGiveSpecialisation G → SpecialisationSizeBound G →
+      BoundedIntegerPointCombination G → FactorialAutomorphismStability G → FactorialPeriodModuloFrame G''
 def IntegerPointCombinationStatement : Prop := ∀ G G', IteratedLift 1 G G' → QuantitativeInputs G → BoundedIntegerPointCombination G'
 def AdjoinDiscriminantStatement : Prop := ∀ G G', IteratedLift 1 G G' → AdjoinDegreeAndDiscriminantBound G'
 def DifferenceMultipleFromPeriod : Prop :=
-  ∀ G G', IteratedLift 1 G G' → BoundedArithmeticDifferencePolynomial G → FactorialPeriodModuloFrame G → BoundedArithmeticDifferenceMultiple G'
-def UniformArithmeticBoundsReduction : Prop := ∀ G G' G'', IteratedLift 1 G G' → IteratedLift 1 G' G'' → QuantitativeInputs G → BoundedGenericLift G G' →
-  BoundedUniversalPoint G → BoundedIntegerPointCombination G → BoundedUniformFrameExistence G → BoundedArithmeticDifferenceMultiple G → BoundedDifferentialBasis G → BoundedIntegralApproximation G →
+  ∀ G G', IteratedLift 1 G G' → BoundedArithmeticDifferencePolynomial G → FactorialPeriodModuloFrame G →
+      BoundedArithmeticDifferenceMultiple G'
+def UniformArithmeticBoundsReduction : Prop := ∀ G G' G'', IteratedLift 1 G G' → IteratedLift 1 G' G'' →
+    QuantitativeInputs G → BoundedGenericLift G G' →
+  BoundedUniversalPoint G → BoundedIntegerPointCombination G → BoundedUniformFrameExistence G →
+      BoundedArithmeticDifferenceMultiple G → BoundedDifferentialBasis G → BoundedIntegralApproximation G →
   SpecialisedCoordinateHeightBound G → AdjoinDegreeAndDiscriminantBound G → BoundaryFreeCosetHeightBound G''
 
 end ArithmeticResults.LogCotangent2

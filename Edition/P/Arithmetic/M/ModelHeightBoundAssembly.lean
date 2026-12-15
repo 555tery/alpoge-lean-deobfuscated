@@ -9,6 +9,7 @@ import P.Arithmetic.A.AuxiliaryPolynomialModPrimeAssembly
 
 namespace ArithmeticCore.EffectiveDiophantineBounds.SourceBounds
 
-theorem s_integral_point_height_bound : SIntegralPointHeightBound := base_supplement_of_model_and_aux shifted_integral_model_exists curve_bound
+theorem s_integral_point_height_bound : SIntegralPointHeightBound :=
+    base_supplement_of_model_and_aux shifted_integral_model_exists curve_bound
 
 end ArithmeticCore.EffectiveDiophantineBounds.SourceBounds

@@ -19,11 +19,11 @@ def MinimalModelExists : Prop :=
   ∀ E : WeierstrassCurve ℚ, E.Δ ≠ 0 → ∃ (C : VariableChange ℚ) (W : WeierstrassCurve ℤ),
     W.baseChange ℚ = C • E ∧ ImportedIsGloballyMinimal W ∧ importedConductor (W.baseChange ℚ) = importedConductor E
 
-def RadicalDividesConductor : Prop :=
+def PositiveConductorAndWeightedRadicalDvd : Prop :=
   ∀ W : WeierstrassCurve ℤ, W.Δ ≠ 0 → ImportedIsGloballyMinimal W →
     1 ≤ importedConductor (W.baseChange ℚ) ∧ curveWeightedRadical W ∣ importedConductor (W.baseChange ℚ)
 
-def ConductorDividesRadical : Prop :=
+def ConductorDivides1728WeightedRadical : Prop :=
   ∀ W : WeierstrassCurve ℤ, W.Δ ≠ 0 → ImportedIsGloballyMinimal W →
     importedConductor (W.baseChange ℚ) ∣ 1728 * curveWeightedRadical W
 
@@ -53,7 +53,7 @@ def AbcCurveSizeBounds : Prop :=
       importedFaltingsHeightInt W ≤ log (importedSizeRoot ε K N) ∧
       ∀ k : ℕ, 1 ≤ k → (importedTamagawaProduct W : ℝ) ≤ (2 * k) ^ 2 ^ k * importedSizeRoot ε K N ^ (12 / k : ℝ)
 
-def ModularParametrizationBound : Prop :=
+def ConditionalModularFiberBound : Prop :=
   LevelBoundedSignedFrickeModularity → ∀ ε K : ℝ, 0 < ε → ε < 1 / 5 → 1 ≤ K → AbcInequalityAt ε K →
     ∀ W : WeierstrassCurve ℤ, W.Δ ≠ 0 → ImportedIsGloballyMinimal W → ∀ N : ℕ, N = importedConductor (W.baseChange ℚ) →
       ∃ (L : PeriodPair) (M : ℕ) (f : CuspForm (Gamma0 M) 2) (c D : ℕ), isCompatibleModularCurveData W L f ∧

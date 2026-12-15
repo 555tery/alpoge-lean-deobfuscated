@@ -112,8 +112,10 @@ theorem place_product_le_of_local_bounds {k : ℕ} (T : Finset (FinitePlace K))
     (Finset.prod_le_prod₀ (fun v _ => hNonneg v) hQ) (Finset.prod_nonneg fun v _ => hNonneg v)
     (Finset.prod_nonneg fun w _ => pow_nonneg ((hw w).trans (hP w)) _)
 
-theorem log_bound_of_product_estimates {k d R₁ R₂ : ℕ} {relativeMultiplicativeHeight auxHeight Θ Δ D scaleA scaleB ρ baseVal M c₂ scaleC betaBase : ℝ}
-    (hHeightPos5 : 0 < relativeMultiplicativeHeight) (hBetaPos4 : 0 < betaBase) (hDeltaPos6 : 0 < scaleA) (hLamPos5 : 0 < scaleB) (hRhoNonneg4 : 0 ≤ ρ)
+theorem log_bound_of_product_estimates {k d R₁ R₂ : ℕ} {relativeMultiplicativeHeight auxHeight Θ Δ D scaleA
+    scaleB ρ baseVal M c₂ scaleC betaBase : ℝ}
+    (hHeightPos5 : 0 < relativeMultiplicativeHeight) (hBetaPos4 : 0 < betaBase) (hDeltaPos6 : 0 < scaleA)
+        (hLamPos5 : 0 < scaleB) (hRhoNonneg4 : 0 ≤ ρ)
     (hBaseNonneg : 0 ≤ baseVal) (hMPos8 : 0 < M) (hc₂ : 0 < c₂) (hDenPos5 : 0 < scaleC) (hThetaNonneg5 : 0 ≤ Θ) (hD0 : 0 ≤ D)
     (hrel : relativeMultiplicativeHeight ≤ auxHeight) (hΘ : auxHeight ≤ Θ * (c₂ ^ d * relativeMultiplicativeHeight) ^ R₁) (hΔ : 1 ≤ Δ)
     (hD : 1 ≤ D * (scaleC ^ d) ^ R₂) (hProdLe7 : D ^ k * Δ * Θ ≤ scaleA ^ d * scaleB ^ d * ρ ^ d * baseVal ^ k)
@@ -136,7 +138,8 @@ theorem log_bound_of_product_estimates {k d R₁ R₂ : ℕ} {relativeMultiplica
     exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hBaseNonneg hM k) (by positivity)
   have h3 : relativeMultiplicativeHeight * betaBase ^ d ≤
       scaleA ^ d * scaleB ^ d * M ^ k * (c₂ ^ d * relativeMultiplicativeHeight) ^ R₁ * ((scaleC ^ d) ^ R₂) ^ k := by
-    calc relativeMultiplicativeHeight * betaBase ^ d ≤ (scaleA ^ d * scaleB ^ d * ρ ^ d * M ^ k) * (c₂ ^ d * relativeMultiplicativeHeight) ^ R₁ *
+    calc relativeMultiplicativeHeight * betaBase ^ d ≤ (scaleA ^ d * scaleB ^ d * ρ ^ d * M ^ k) * (c₂ ^ d *
+        relativeMultiplicativeHeight) ^ R₁ *
           ((scaleC ^ d) ^ R₂) ^ k * betaBase ^ d := mul_le_mul_of_nonneg_right h2 (by positivity)
       _ = (scaleA ^ d * scaleB ^ d * M ^ k * (c₂ ^ d * relativeMultiplicativeHeight) ^ R₁ * ((scaleC ^ d) ^ R₂) ^ k) *
           (ρ * betaBase) ^ d := by ring
@@ -257,6 +260,7 @@ theorem filtration_log_terms_le {n k R : ℕ} (hk : k ≤ n) (hR : 1 ≤ R) {h�
   have hP0 : 0 ≤ P := by rw [hP]; positivity
   have hPH1Nonneg : 0 ≤ P * h₁ := mul_nonneg hP0 hh₁
   rw [hgoal]
-  linarith [hP0, hPH1Nonneg, hm1, hMulH1, hKeyMul, hPowMul, m1, hKeySq, hKeyCube, hKeyLin, hKeyTwoSq, hKeyRLin, hKeyRSq, hKeyRCube, hKLogFactLe, hKH1Le, hTerm, hRTerm, hKRTerm, hLogFactChooseLe]
+  linarith [hP0, hPH1Nonneg, hm1, hMulH1, hKeyMul, hPowMul, m1, hKeySq, hKeyCube, hKeyLin, hKeyTwoSq, hKeyRLin,
+      hKeyRSq, hKeyRCube, hKLogFactLe, hKH1Le, hTerm, hRTerm, hKRTerm, hLogFactChooseLe]
 
 end ArithBounds.SubspaceTheorem2.hHouse4

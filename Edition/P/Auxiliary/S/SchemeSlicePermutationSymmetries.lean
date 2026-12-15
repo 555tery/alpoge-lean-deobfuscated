@@ -27,7 +27,8 @@ theorem slice_invariant_of_perm_and_maps {V : Type} {X Λ : V → Type} [Fintype
     {c : ∀ v, X v → Λ v} {T : (∀ v, X v) → ℚ} {n : ℕ} {τ : ∀ v, Λ v → ℕ} (σ : Equiv.Perm (Fin n))
     (e : Fin n → ∀ v, X v → X v) (hT : ∀ k z, T (fun v => e k v (z v)) = T z) (hc : ∀ k v a, c v (e k v a) = c v a)
     (z : ∀ v, Fin n → X v) : coordinateSubmodule c T n τ (fun v k => e k v (z v (σ k))) = coordinateSubmodule c T n τ z := by
-  have hReindexEq (v : V) : left_independent_input_proof (c v) (fun k => e k v (z v (σ k))) = left_independent_input_proof (c v) (z v) := by
+  have hReindexEq (v : V) : left_independent_input_proof (c v) (fun k => e k v (z v (σ k))) =
+      left_independent_input_proof (c v) (z v) := by
     rw [← counts_comp_perm (c v) (z v) σ]
     exact funext fun _ => count_eq_of_iff fun k => by rw [hc]
   by_cases h : ∀ v, left_independent_input_proof (c v) (z v) = τ v
@@ -43,7 +44,8 @@ def permuteWordPositions (g : Equiv.Perm (Fin (2 ^ j))) : Equiv.Perm (SchemeAlph
   (Equiv.refl _).prodCongr (g.arrowCongr (Equiv.refl _))
 
 omit [Fintype ρ] [Fintype κ] in
-theorem permute_word_positions_assignment (g : Equiv.Perm (Fin (2 ^ j))) (r : ρ) (i : κ) (ω : CMFieldProperties2 I j) (v : SchemeVertex E) :
+theorem permute_word_positions_assignment (g : Equiv.Perm (Fin (2 ^ j))) (r : ρ) (i : κ) (ω : CMFieldProperties2 I j)
+    (v : SchemeVertex E) :
     permuteWordPositions g (schemeAssignment s I E j r i ω v) = schemeAssignment s I E j r i (g • ω) v := by
   rcases v with (_ | _) | _ <;> rfl
 
@@ -62,7 +64,8 @@ def move (σ : Equiv.Perm (Fin n)) (g : Fin n → Equiv.Perm (Fin (2 ^ j))) : Eq
 
 theorem move_mem_tensor_stabilizer (σ : Equiv.Perm (Fin n)) (g : Fin n → Equiv.Perm (Fin (2 ^ j))) :
     (fun _ => move σ g) ∈ tensorStabilizer (typeModel s I E j n τ) :=
-  slice_invariant_of_perm_and_maps σ (fun k _ => permuteWordPositions (g k)) (fun k => scheme_tensor_permute_positions (g k)) fun _ _ _ => rfl
+  slice_invariant_of_perm_and_maps σ (fun k _ => permuteWordPositions (g k)) (fun k =>
+      scheme_tensor_permute_positions (g k)) fun _ _ _ => rfl
 
 omit [Fintype ρ] [Fintype κ] in
 theorem move_assignment_word (σ : Equiv.Perm (Fin n)) (g : Fin n → Equiv.Perm (Fin (2 ^ j))) (r : Fin n → ρ) (i : Fin n → κ)
@@ -70,7 +73,8 @@ theorem move_assignment_word (σ : Equiv.Perm (Fin n)) (g : Fin n → Equiv.Perm
       int_matrix_ext_of_mod_mul_vec s E (fun k => r (σ k)) (fun k => i (σ k)) (fun k => g k • ω (σ k)) v :=
   funext fun _ => permute_word_positions_assignment ..
 
-theorem exists_move_of_type_model_ne_zero (b : Bool) {x x' : SchemeVertex E → Fin n → SchemeAlphabet ρ κ I j} (hx : typeModel s I E j n τ x ≠ 0)
+theorem exists_move_of_type_model_ne_zero (b : Bool) {x x' : SchemeVertex E → Fin n → SchemeAlphabet ρ κ I j}
+    (hx : typeModel s I E j n τ x ≠ 0)
     (hx' : typeModel s I E j n τ x' ≠ 0) : ∃ σ g, move σ g (x (.inl b)) = x' (.inl b) := by
   obtain ⟨r, i, ω, ho, rfl⟩ := exists_admissible_of_apply_ne_zero hx
   obtain ⟨r', i', ω', ho', rfl⟩ := exists_admissible_of_apply_ne_zero hx'
@@ -82,19 +86,22 @@ theorem exists_move_of_type_model_ne_zero (b : Bool) {x x' : SchemeVertex E → 
 
 omit [Fintype ρ] [Fintype κ] in
 theorem column_assignment_eq_imp {r r' : Fin n → ρ} {i i' : Fin n → κ} {ω ω' : Fin n → CMFieldProperties2 I j}
-    (h : int_matrix_ext_of_mod_mul_vec s E r i ω (.inl false) = int_matrix_ext_of_mod_mul_vec s E r' i' ω' (.inl false)) : i = i' ∧ ω = ω' := by
+    (h : int_matrix_ext_of_mod_mul_vec s E r i ω (.inl false) = int_matrix_ext_of_mod_mul_vec s E r' i' ω' (.inl false)) :
+        i = i' ∧ ω = ω' := by
   simp only [funext_iff, int_matrix_ext_of_mod_mul_vec, schemeAssignment, Prod.mk.injEq, Sum.inl.injEq] at h
   exact ⟨funext fun k => (h k).1, funext fun k => CMFieldProperties2.class_word_bot_injective (funext (h k).2)⟩
 
 omit [Fintype ρ] [Fintype κ] in
 theorem row_assignment_eq_imp {r r' : Fin n → ρ} {i i' : Fin n → κ} {ω ω' : Fin n → CMFieldProperties2 I j}
-    (h : int_matrix_ext_of_mod_mul_vec s E r i ω (.inl true) = int_matrix_ext_of_mod_mul_vec s E r' i' ω' (.inl true)) : r = r' ∧ ω = ω' := by
+    (h : int_matrix_ext_of_mod_mul_vec s E r i ω (.inl true) = int_matrix_ext_of_mod_mul_vec s E r' i' ω' (.inl true)) :
+        r = r' ∧ ω = ω' := by
   simp only [funext_iff, int_matrix_ext_of_mod_mul_vec, schemeAssignment, Prod.mk.injEq, Sum.inr.injEq] at h
   exact ⟨funext fun k => (h k).1, funext fun k => CMFieldProperties2.class_word_bot_injective (funext (h k).2)⟩
 
 theorem dyadic_scale_pos (j : ℕ) : 0 < dyadicScale j := Real.sqrt_pos.2 (by positivity)
 
-theorem scheme_labels_eq_scaled_labels (E : Finset ℝ) (j : ℕ) (L : ℝ) : schemeLabels E j L = trapezoidPositions (fun e : E => e * dyadicScale j) L := by
+theorem scheme_labels_eq_scaled_labels (E : Finset ℝ) (j : ℕ) (L : ℝ) : schemeLabels E j L =
+    trapezoidPositions (fun e : E => e * dyadicScale j) L := by
   funext v
   rcases v with (_ | _) | _ <;> rfl
 

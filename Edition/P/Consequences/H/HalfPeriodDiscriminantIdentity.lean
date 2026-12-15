@@ -62,7 +62,8 @@ private lemma im_ratio_ne_zero (L : PeriodPair) : (L.ω₂ / L.ω₁).im ≠ 0 :
     rw [Complex.real_smul, Complex.real_smul, hTailBound]; field_simp; push_cast; ring)
   norm_num at this
 
-private lemma exists_reduced_period_pair_same_lattice (L : PeriodPair) : ∃ Λ : PeriodPair, Λ.lattice = L.lattice ∧ IsReducedPeriodPair Λ := by
+private lemma exists_reduced_period_pair_same_lattice (L : PeriodPair) : ∃ Λ : PeriodPair, Λ.lattice = L.lattice ∧
+    IsReducedPeriodPair Λ := by
   have h0 : L.ω₁ ≠ 0 := by simpa using L.indep.ne_zero 0
   have hi := im_ratio_ne_zero L
   set ε : ℤ := if 0 < (L.ω₂ / L.ω₁).im then 1 else -1 with hε
@@ -178,7 +179,8 @@ private lemma half_period_derivative_product {W : WeierstrassCurve ℂ} {Λ : Pe
   have rho_inv_mul_rho := Λ.ω₂_mem_lattice
   have n1 : Λ.ω₁ / 2 ∉ Λ.lattice := not_mem_lattice_of_non_integral Λ (1 / 2) 0 (by push_cast; ring) (by norm_num)
   have hFirstBound4 : Λ.ω₂ / 2 ∉ Λ.lattice := not_mem_lattice_of_non_integral Λ 0 (1 / 2) (by push_cast; ring) (by norm_num)
-  have sampleDegrees : (Λ.ω₁ + Λ.ω₂) / 2 ∉ Λ.lattice := not_mem_lattice_of_non_integral Λ (1 / 2) (1 / 2) (by push_cast; ring) (by norm_num)
+  have sampleDegrees : (Λ.ω₁ + Λ.ω₂) / 2 ∉ Λ.lattice := not_mem_lattice_of_non_integral Λ (1 / 2) (1 / 2)
+      (by push_cast; ring) (by norm_num)
   refine product_derivative_cubic_roots (weierstrassP_half_period_root Λ _ (by rwa [mul_div_cancel₀ _ two_ne_zero]) n1)
     (weierstrassP_half_period_root Λ _ (by rwa [mul_div_cancel₀ _ two_ne_zero]) hFirstBound4)
     (weierstrassP_half_period_root Λ _ (by rw [mul_div_cancel₀ _ two_ne_zero]; exact add_mem m1 rho_inv_mul_rho) sampleDegrees) ?_ ?_ ?_
@@ -294,7 +296,8 @@ theorem lattice_bound_from_curve : ComplexTorsionBoundFromPeriods := by
   obtain ⟨L, relativeDegreeError⟩ := hU W (by rw [hDiscNe5]; norm_num)
   obtain ⟨Λ, hLambdaCoords, hReductionBound⟩ := exists_reduced_period_pair_same_lattice L
   have hCompatible9 : IsCompatiblePeriodPair W Λ := by
-    unfold IsCompatiblePeriodPair PeriodPair.g₂ PeriodPair.g₃ at *; rw [eisenstein_eq_of_lattice_eq hLambdaCoords]; exact relativeDegreeError
+    unfold IsCompatiblePeriodPair PeriodPair.g₂ PeriodPair.g₃ at *; rw [eisenstein_eq_of_lattice_eq hLambdaCoords];
+        exact relativeDegreeError
   have hg2 : Λ.g₂ = 108 * c₄ := by rw [hCompatible9.1, hC4_3]; ring
   have hg3 : Λ.g₃ = 216 * c₆ := by rw [hCompatible9.2, hC6_3]; ring
   have hdisc : Λ.g₂ ^ 3 - 27 * Λ.g₃ ^ 2 = 6 ^ 12 := by
@@ -378,7 +381,8 @@ theorem lattice_bound_from_curve : ComplexTorsionBoundFromPeriods := by
       (by rw [e1]; push_cast; ring) (by rw [e2]; push_cast; ring)
     have hC := (hD Λ').2 (by rw [e1, e2, add_div, div_self hOmega2]; simpa using hy1)
     have e3 : ((Λ.ω₁ + Λ.ω₂) / Λ.ω₁).im = τ.im := by rw [add_div, div_self hOmega2]; simp [hTauDef2]
-    rw [e1, e2, weierstrassP_eq_of_lattice_eq hLambdaBound, show Λ'.g₂ = Λ.g₂ by unfold PeriodPair.g₂; rw [eisenstein_eq_of_lattice_eq hLambdaBound],
+    rw [e1, e2, weierstrassP_eq_of_lattice_eq hLambdaBound, show Λ'.g₂ =
+        Λ.g₂ by unfold PeriodPair.g₂; rw [eisenstein_eq_of_lattice_eq hLambdaBound],
       e3] at hC
     rw [← hTauDef2] at hB
     set T := |τ.im| ^ 2 + 1 / 4 with hTDef

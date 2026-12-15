@@ -10,11 +10,11 @@ set_option autoImplicit false
 
 open Filter Topology Set
 
-namespace ProjectiveVarieties2.OperatorModel.hWLe3
+namespace ProjectiveVarieties2.OperatorModel.rootCoveringExists
 
-theorem etale_localization_jacobian {M Y ι : Type} [TopologicalSpace M] [T2Space M] [CompactSpace M] (π : Y → M) (V : ι → Set M)
+theorem exists_compact_cover_space {M Y ι : Type} [TopologicalSpace M] [T2Space M] [CompactSpace M] (π : Y → M) (V : ι → Set M)
     (σ : ι → M → Y) (hV : ∀ i, IsOpen (V i)) (hσ : ∀ i x, π (σ i x) = x)
-    (cast_val_of_dvd : ∀ y, ∃ i, π y ∈ V i ∧ σ i (π y) = y)
+    (hCover55 : ∀ y, ∃ i, π y ∈ V i ∧ σ i (π y) = y)
     (heq : ∀ i i' x, x ∈ V i → x ∈ V i' → σ i x = σ i' x → ∀ᶠ x' in 𝓝 x, σ i x' = σ i' x')
     (hNonzero : ∀ i i' x, x ∈ V i → x ∈ V i' → σ i x ≠ σ i' x → ∀ᶠ x' in 𝓝 x, σ i x' ≠ σ i' x')
     (hfin : ∀ x, ∃ s : Set ι, s.Finite ∧ (∀ i ∈ s, x ∈ V i) ∧ ∀ y, ∃ i ∈ s, σ i (π y) = y) :
@@ -45,8 +45,8 @@ theorem etale_localization_jacobian {M Y ι : Type} [TopologicalSpace M] [T2Spac
     · rw [hσ]; exact h3
   refine ⟨t, ⟨fun y y' hy => ?_⟩, ?_, fun i => ?_⟩
   · by_cases h : π y = π y'
-    · obtain ⟨i, hi, chartData4⟩ := cast_val_of_dvd y
-      obtain ⟨i', hi', ei'⟩ := cast_val_of_dvd y'
+    · obtain ⟨i, hi, chartData4⟩ := hCover55 y
+      obtain ⟨i', hi', ei'⟩ := hCover55 y'
       have hn : σ i (π y) ≠ σ i' (π y) := by rw [chartData4, h, ei']; exact hy
       obtain ⟨W, hW, hOpenW, hWx⟩ := eventually_nhds_iff.1 (hNonzero i i' (π y) hi (h ▸ hi') hn)
       refine ⟨_, _, (hs i).inter (hOpenW.preimage hπ), hs i', ⟨⟨hi, chartData4⟩, hWx⟩, ⟨hi', ei'⟩, ?_⟩
@@ -90,7 +90,7 @@ theorem roots_of_unity_finite {a : ℕ} (ha : 0 < a) : {ω : ℂ | ω ^ a = 1}.F
   (Polynomial.nthRoots a (1 : ℂ)).toFinset.finite_toSet.subset fun ω h => by
     simpa [Polynomial.mem_nthRoots ha] using h
 
-theorem eventually_eq_of_pow {M : Type} [TopologicalSpace M] {a : ℕ} (ha : 0 < a) {f f' : M → ℂ} {x : M} (hf : ContinuousAt f x)
+theorem eventually_eq_of_pow_eq2 {M : Type} [TopologicalSpace M] {a : ℕ} (ha : 0 < a) {f f' : M → ℂ} {x : M} (hf : ContinuousAt f x)
     (hf' : ContinuousAt f' x) (h0 : f' x ≠ 0) (he : f x = f' x) (hp : ∀ᶠ x' in 𝓝 x, f x' ^ a = f' x' ^ a) :
     ∀ᶠ x' in 𝓝 x, f x' = f' x' := by
   have hq : ContinuousAt (fun x' => f x' / f' x') x := hf.div hf' h0
@@ -104,7 +104,7 @@ theorem eventually_eq_of_pow {M : Type} [TopologicalSpace M] {a : ℕ} (ha : 0 <
     rw [div_pow, h3, div_self (pow_ne_zero _ h2)]
   · exact (div_eq_one_iff_eq h2).1 h
 
-theorem exists_fourth_root_of_vanishing {M : Type} [TopologicalSpace M] [T2Space M] [CompactSpace M] {a : ℕ} (ha : 0 < a) (Γ : M → ℂ)
+theorem exists_root_cover {M : Type} [TopologicalSpace M] [T2Space M] [CompactSpace M] {a : ℕ} (ha : 0 < a) (Γ : M → ℂ)
     (hΓ : ∀ x, Γ x ≠ 0) (j : M → M → ℂ) (hj : ∀ x, ∀ᶠ x' in 𝓝 x, j x x' ≠ 0) (Q : M → (M → ℂ) → Prop)
     (loc : ∀ x ζ, ζ ^ a = Γ x → ∃ (V : Set M) (s : M → ℂ), IsOpen V ∧ x ∈ V ∧ s x = ζ ∧ (∀ x', s x' ^ a = Γ x') ∧
       (∀ x' ∈ V, ContinuousAt (fun x'' => j x' x'' * s x'') x') ∧ Q x s) :
@@ -119,13 +119,13 @@ theorem exists_fourth_root_of_vanishing {M : Type} [TopologicalSpace M] [T2Space
   have hσ : ∀ i i' x, σ i x = σ i' x ↔ i.1.2 x = i'.1.2 x := fun i i' x =>
     ⟨fun h => congrArg (fun y : Y => y.1.2) h, fun h => Subtype.ext (Prod.ext rfl h)⟩
   have hnz : ∀ (i : ι) x, i.1.2 x ≠ 0 := fun i x h => hΓ x (by rw [← i.2.2.1 x, h, zero_pow ha.ne'])
-  have cast_val_of_dvd : ∀ y : Y, ∃ i : ι, (y.1.1 ∈ i.1.1 ∧ σ i y.1.1 = y) ∧ Q y.1.1 i.1.2 := fun y => by
+  have hCover55 : ∀ y : Y, ∃ i : ι, (y.1.1 ∈ i.1.1 ∧ σ i y.1.1 = y) ∧ Q y.1.1 i.1.2 := fun y => by
     obtain ⟨V, s, h1, h2, h3, h4, h5, h6⟩ := loc y.1.1 y.1.2 y.2
     exact ⟨⟨(V, s), h1, h4, h5⟩, ⟨h2, Subtype.ext (Prod.ext rfl h3)⟩, h6⟩
-  obtain ⟨t, h2, hc, he⟩ := etale_localization_jacobian (fun y : Y => y.1.1) (fun i : ι => i.1.1) σ (fun i => i.2.1) (fun _ _ => rfl)
-    (fun y => (cast_val_of_dvd y).imp fun _ h => h.1)
+  obtain ⟨t, h2, hc, he⟩ := exists_compact_cover_space (fun y : Y => y.1.1) (fun i : ι => i.1.1) σ (fun i => i.2.1) (fun _ _ => rfl)
+    (fun y => (hCover55 y).imp fun _ h => h.1)
     (fun i i' x hx hx' h => by
-      have h1 := eventually_eq_of_pow ha (i.2.2.2 x hx) (i'.2.2.2 x hx') (mul_ne_zero (hj x).self_of_nhds (hnz i' x))
+      have h1 := eventually_eq_of_pow_eq2 ha (i.2.2.2 x hx) (i'.2.2.2 x hx') (mul_ne_zero (hj x).self_of_nhds (hnz i' x))
         (by rw [(hσ _ _ _).1 h]) (Eventually.of_forall fun x' => by rw [mul_pow, mul_pow, i.2.2.1, i'.2.2.1])
       filter_upwards [h1, hj x] with x' h3 h4
       exact (hσ _ _ _).2 (mul_left_cancel₀ h4 h3))
@@ -136,7 +136,7 @@ theorem exists_fourth_root_of_vanishing {M : Type} [TopologicalSpace M] [T2Space
       exact h3 (by simp [(hσ _ _ _).1 h4]))
     (fun x => by
       obtain ⟨ζ, hζ⟩ := IsAlgClosed.exists_pow_nat_eq (Γ x) ha
-      obtain ⟨i, ⟨hi, -⟩, -⟩ := cast_val_of_dvd ⟨(x, ζ), hζ⟩
+      obtain ⟨i, ⟨hi, -⟩, -⟩ := hCover55 ⟨(x, ζ), hζ⟩
       let F : {ω : ℂ | ω ^ a = 1} → ι := fun ω => ⟨(i.1.1, fun x' => ω.1 * i.1.2 x'), i.2.1,
         fun x' => by
           have hω : ω.1 ^ a = 1 := ω.2
@@ -158,9 +158,9 @@ theorem exists_fourth_root_of_vanishing {M : Type} [TopologicalSpace M] [T2Space
     fun y => ?_⟩
   · rintro y ⟨h1, h3⟩
     exact Subtype.ext (Prod.ext h1 h3)
-  · obtain ⟨i, hi, hQ⟩ := cast_val_of_dvd y
+  · obtain ⟨i, hi, hQ⟩ := hCover55 y
     obtain ⟨e, e1, e2, e3⟩ := he i
     refine ⟨e, e1, by rw [e3]; exact hi, fun x => by rw [e2], ?_⟩
     rw [e2]; exact hQ
 
-end ProjectiveVarieties2.OperatorModel.hWLe3
+end ProjectiveVarieties2.OperatorModel.rootCoveringExists

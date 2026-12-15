@@ -9,7 +9,7 @@ public import P.AbelianHeights.M.MonicRelationsRealizabilityStatement
 
 @[expose] public section
 
-namespace ArithmeticCore.AbelianHeights2.coefficientRing
+namespace ArithmeticCore.AbelianHeights2.Growth4
 
 open MvPolynomial ArithmeticCore.AbelianHeights2
 
@@ -20,13 +20,13 @@ private theorem aeval_smul_of_is_homogeneous7 {σ : Type*} {p : MvPolynomial σ 
   conv_rhs => rw [p.as_sum]
   simp only [map_sum, Finset.mul_sum, MvPolynomial.aeval_monomial]
   refine Finset.sum_congr rfl fun d hd => ?_
-  have hdeg : (d.sum fun _ e => e) = m := by
+  have hWeightSum : (d.sum fun _ e => e) = m := by
     simpa [Finsupp.weight_apply] using hp (mem_support_iff.mp hd)
-  rw [Finsupp.sum] at hdeg
+  rw [Finsupp.sum] at hWeightSum
   simp only [Pi.smul_apply, smul_eq_mul, mul_pow, Finsupp.prod_mul]
-  have hPowBound8 : (d.prod fun _ e => κ ^ e) = κ ^ m := by
-    rw [Finsupp.prod, Finset.prod_pow_eq_pow_sum, hdeg]
-  rw [hPowBound8]
+  have hProdPow : (d.prod fun _ e => κ ^ e) = κ ^ m := by
+    rw [Finsupp.prod, Finset.prod_pow_eq_pow_sum, hWeightSum]
+  rw [hProdPow]
   ring
 
 private theorem eval_map_smul_homogeneous {σ : Type*} {q : Polynomial (MvPolynomial σ ℚ)} {k : ℕ}
@@ -39,11 +39,11 @@ private theorem eval_map_smul_homogeneous {σ : Type*} {q : Polynomial (MvPolyno
   rw [AlgHom.toRingHom_eq_coe, RingHom.coe_coe, aeval_smul_of_is_homogeneous7 (hq i)]
 
 private theorem monic_homog_root_eq_zero {σ : Type*} {q : Polynomial (MvPolynomial σ ℚ)}
-    {k : ℕ} (hk : 0 < k) (hMon : q.Monic)
+    {k : ℕ} (hk : 0 < k) (hMonic42 : q.Monic)
     (hq : ∀ i, (q.coeff i).IsHomogeneous (k * (q.natDegree - i))) (v : σ → ℂ) {W : ℂ}
     (h : (q.map (aeval (R := ℚ) ((0 : ℂ) • v)).toRingHom).eval W = 0) : W = 0 := by
   rw [eval_map_smul_homogeneous hq, Finset.sum_range_succ, Finset.sum_eq_zero, zero_add] at h
-  · simp only [Nat.sub_self, mul_zero, pow_zero, hMon.coeff_natDegree, map_one, one_mul] at h
+  · simp only [Nat.sub_self, mul_zero, pow_zero, hMonic42.coeff_natDegree, map_one, one_mul] at h
     exact eq_zero_of_pow_eq_zero h
   · intro i hi
     have : k * (q.natDegree - i) ≠ 0 :=
@@ -73,19 +73,19 @@ theorem frameRealizability_of_homog_relations {g M : ℕ}
         (q.map (aeval (R := ℚ) (thetaConstant M τ)).toRingHom).eval (thetaFrameDeterminant M τ f) = 0) :
     frameRealizableOverExtension g M := by
   intro τ hτ L _ _ i y ⟨κ, hκ⟩
-  choose q hMon hhom hRoot5 using h
+  choose q hMonic42 hhom hRoot5 using h
   have hk : 0 < thetaFrameExponent g := by unfold thetaFrameExponent; omega
-  have hRootMem4 (f : Frame g M) :
+  have hEvalZero (f : Frame g M) :
       ((q f).map (aeval (R := ℚ) (κ • (i ∘ y))).toRingHom).eval (thetaFrameDeterminant M τ f) = 0 := by
     rw [← hκ]
     exact hRoot5 f τ hτ
   let := i.toAlgebra
   let α : Frame g M → ℂ := fun f => thetaFrameDeterminant M τ f / κ ^ thetaFrameExponent g
   have hint (f : Frame g M) : IsIntegral L (α f) := by
-    by_cases hKappaPos : κ = 0
-    · simp [α, hKappaPos, zero_pow hk.ne', isIntegral_zero]
-    refine ⟨(q f).map (aeval (R := ℚ) y).toRingHom, (hMon f).map _, ?_⟩
-    have key := root_of_scaled_monic_homog (hhom f) hKappaPos (i ∘ y) (hRootMem4 f)
+    by_cases hEval41 : κ = 0
+    · simp [α, hEval41, zero_pow hk.ne', isIntegral_zero]
+    refine ⟨(q f).map (aeval (R := ℚ) y).toRingHom, (hMonic42 f).map _, ?_⟩
+    have key := root_of_scaled_monic_homog (hhom f) hEval41 (i ∘ y) (hEvalZero f)
     rw [Polynomial.eval_map] at key
     rw [Polynomial.eval₂_map]
     convert key using 2
@@ -99,14 +99,14 @@ theorem frameRealizability_of_homog_relations {g M : ℕ}
     fun f => ⟨α f, IntermediateField.subset_adjoin L _ ⟨f, rfl⟩⟩, RingHom.ext fun _ => rfl,
     κ ^ thetaFrameExponent g, funext fun f => ?_⟩
   change thetaFrameDeterminant M τ f = κ ^ thetaFrameExponent g * (thetaFrameDeterminant M τ f / κ ^ thetaFrameExponent g)
-  by_cases hKappaPos : κ = 0
-  · have hW := monic_homog_root_eq_zero hk (hMon f) (hhom f) (i ∘ y) (hKappaPos ▸ hRootMem4 f)
+  by_cases hEval41 : κ = 0
+  · have hW := monic_homog_root_eq_zero hk (hMonic42 f) (hhom f) (i ∘ y) (hEval41 ▸ hEvalZero f)
     simp [hW]
-  · rw [mul_div_cancel₀ _ (pow_ne_zero _ hKappaPos)]
+  · rw [mul_div_cancel₀ _ (pow_ne_zero _ hEval41)]
 
 theorem eventual_realizability_of_monic_relations : RealizabilityOfMonicRelations := by
   intro H g hg
-  obtain ⟨M₀, hM5, hH⟩ := H g hg
-  exact ⟨M₀, hM5, fun M hM hdvd => frameRealizability_of_homog_relations (hH M hM hdvd)⟩
+  obtain ⟨M₀, hMZeroPos, hH⟩ := H g hg
+  exact ⟨M₀, hMZeroPos, fun M hM hdvd => frameRealizability_of_homog_relations (hH M hM hdvd)⟩
 
-end ArithmeticCore.AbelianHeights2.coefficientRing
+end ArithmeticCore.AbelianHeights2.Growth4

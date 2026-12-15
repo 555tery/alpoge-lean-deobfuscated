@@ -120,7 +120,7 @@ theorem exists_finite_place_of_normalized_abs (hI : IntegralNonarchimedeanBound 
     rw [WithZeroMulInt.toNNReal_neg_apply _ WithZero.coe_ne_zero, WithZero.unzero_coe, toAdd_ofAdd, NNReal.coe_zpow, NNReal.coe_natCast]
   have evalCoeffs : ∀ x ≠ 0, ∃ k : ℤ, w.1 x = (Ideal.absNorm I : ℝ) ^ k := fun x h =>
     ⟨_, val x _ (WithZero.exp_log ((Valuation.ne_zero_iff _).2 h)).symm⟩
-  have scaleChain : ∀ x, w.1 x < 1 → w.1 x ≤ (p : ℝ)⁻¹ := fun x h => by
+  have hValGap : ∀ x, w.1 x < 1 → w.1 x ≤ (p : ℝ)⁻¹ := fun x h => by
     by_cases z : x = 0
     · rw [z, map_zero]
       positivity
@@ -148,10 +148,10 @@ theorem exists_finite_place_of_normalized_abs (hI : IntegralNonarchimedeanBound 
   replace e := congrFun e
   obtain ⟨ϖ, hϖ⟩ := P.valuation_exists_uniformizer F
   have hVarpiVal2 := val ϖ _ hϖ
-  refine ⟨w, θ, t0, not_lt.1 fun g => ?_, e, wp, scaleChain, ϖ, fun z => ?_, ?_, fun z h => ?_⟩
+  refine ⟨w, θ, t0, not_lt.1 fun g => ?_, e, wp, hValGap, ϖ, fun z => ?_, ?_, fun z h => ?_⟩
   · have := rpow_lt_rpow_of_exponent_gt (w.1.pos p0) wp g
     rw [rpow_one, e, hWitness] at this
-    exact this.not_ge (scaleChain _ wp)
+    exact this.not_ge (hValGap _ wp)
   · rw [z, map_zero] at hVarpiVal2
     exact (zpow_pos (one_pos.trans hNPos4) _).ne hVarpiVal2
   · rw [hVarpiVal2, zpow_lt_one_iff_right₀ hNPos4]
@@ -222,7 +222,7 @@ theorem matrix_construction_of_height_formula (hI : IntegralNonarchimedeanBound 
   exact k.2 _
 theorem val (hI : IntegralNonarchimedeanBound F) (hL : LogHeightPlaceSum F) {D : ℕ} (hD : finrank ℚ F ≤ D) {p : ℕ} {v : AbsoluteValue L ℝ} (h : p.Prime ∧ IsNonarchimedean v ∧ v p = (p : ℝ)⁻¹) :
     (∀ z, v (f z) < 1 → v (f z) ^ D ≤ (p : ℝ)⁻¹) ∧ ∃ ϖ ≠ 0, v (f ϖ) < 1 ∧ ∀ z ≠ 0, ∃ k : ℤ, v (f z) = v (f ϖ) ^ k := by
-  obtain ⟨w, θ, t0, -, e, -, scaleChain, ϖ, uniformizer2, hUniformizerSpec, hϖ⟩ := exists_finite_place_of_normalized_abs hI h.1 (normalized_nonarchimedean_comp f h).2.1 (normalized_nonarchimedean_comp f h).2.2
+  obtain ⟨w, θ, t0, -, e, -, hValGap, ϖ, uniformizer2, hUniformizerSpec, hϖ⟩ := exists_finite_place_of_normalized_abs hI h.1 (normalized_nonarchimedean_comp f h).2.1 (normalized_nonarchimedean_comp f h).2.2
   replace e : ∀ x, v (f x) = w.1 x ^ θ := fun x => (e x).symm
   have p0 : (p : F) ≠ 0 := Nat.cast_ne_zero.2 h.1.ne_zero
   have pp : (0 : ℝ) < p := by exact_mod_cast h.1.pos
@@ -231,7 +231,7 @@ theorem val (hI : IntegralNonarchimedeanBound F) (hL : LogHeightPlaceSum F) {D :
     · rw [Finset.sum_singleton, sub_zero, zero_add, zero_sub, neg_le, ← mul_neg, ← log_inv, ← log_pow,
         log_le_log_iff (by positivity) (w.1.pos p0)] at k
       rw [← map_pow, ← map_pow, ← h.2.2, ← map_natCast f, e, e, map_pow]
-      refine rpow_le_rpow (pow_nonneg (w.1.nonneg _) _) (le_trans (pow_le_pow_left₀ (w.1.nonneg _) (scaleChain z (not_le.1 fun q => ?_)) _) k) t0.le
+      refine rpow_le_rpow (pow_nonneg (w.1.nonneg _) _) (le_trans (pow_le_pow_left₀ (w.1.nonneg _) (hValGap z (not_le.1 fun q => ?_)) _) k) t0.le
       exact g.not_ge (e z ▸ one_le_rpow q t0.le)
     · exact sub_nonneg.2 (log_nonpos (w.1.nonneg _) (hI _ w.add_le _ (by exact_mod_cast isIntegral_algebraMap (R := ℤ) (A := F) (x := p))))
     · obtain ⟨_, φ, rfl⟩ := u

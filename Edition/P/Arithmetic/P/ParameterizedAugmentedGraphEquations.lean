@@ -15,7 +15,7 @@ open ArithmeticCore.V.Vojta.TransferCertificate.ClearedMonomialBounds (bounded_X
 open ArithmeticCore.V.Vojta.Size2.MonicRootAddMulBound (bounded_add2 bounded_mul26 bounded_mono92)
 open ArithmeticCore.V.Vojta.ExplicitBoundsAndTwoVarietyInputs.HypersurfaceHeightBound (bounded_rename22)
 open ArithmeticCore.V.QuotientAndDeterminantSizeBounds.AuxiliaryPolynomials2 (specialize_rename)
-open ArithmeticCore.NumberFields.PeriodBounds.ExplicitInequalities2.ClearedSubstitutionBounds (bounded_one)
+open ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2.ClearedSubstitutionBounds (bounded_one)
 
 variable {γ α β κ : Type}
 

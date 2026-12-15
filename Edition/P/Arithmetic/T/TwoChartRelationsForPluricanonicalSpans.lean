@@ -92,7 +92,7 @@ def chartRelationTerm (e : α → X.K) (la la' : Fin 3 → α → Fin (c + 1)) (
     (fun t => boundedMonomialValue _ _ (chartX (evalLinearTriple e la)) (chartY (evalLinearTriple e la)) t /
       aevalAeval (chartX (evalLinearTriple e la)) (chartY (evalLinearTriple e la)) (derivative G) ^ (k * (8 * g - 8)))
     fun t => -(boundedMonomialValue _ _ (chartX (evalLinearTriple e la')) (chartY (evalLinearTriple e la')) t *
-      (derivWithRespectTo X.F X.x (chartX (evalLinearTriple e la')) / derivWithRespectTo X.F X.x (chartX (evalLinearTriple e la))) ^ k /
+      (derivativeWrt X.F X.x (chartX (evalLinearTriple e la')) / derivativeWrt X.F X.x (chartX (evalLinearTriple e la))) ^ k /
       aevalAeval (chartX (evalLinearTriple e la')) (chartY (evalLinearTriple e la')) (derivative G') ^ (k * (8 * g - 8)))
 
 theorem span_sections_of_chart_relations (hg : 2 ≤ g) (h : X.IsFourCanonicalChart e la G) (h' : X.IsFourCanonicalChart e la' G')
@@ -100,18 +100,18 @@ theorem span_sections_of_chart_relations (hg : 2 ≤ g) (h : X.IsFourCanonicalCh
     (z : ι → ChartRelationIndex g k → X.F)
     (hz : ∀ c, ∑ i, c i • chartRelationTerm e la la' G G' k i = 0 ↔ c ∈ Submodule.span X.F (Set.range z)) :
     Submodule.span X.F (Set.range fun a => (∑ t, z a (Sum.inl t) • chartRelationTerm e la la' G G' k (Sum.inl t)) *
-      derivWithRespectTo X.F X.x (chartX (evalLinearTriple e la)) ^ k) = X.indexedComponent k := by
+      derivativeWrt X.F X.x (chartX (evalLinearTriple e la)) ^ k) = X.indexedComponent k := by
   obtain ⟨-, hY, hD⟩ := h.ne_zero_of_ne_zero
   obtain ⟨-, hY', hD'⟩ := h'.ne_zero_of_ne_zero
   let Φ : (ChartRelationIndex g k → X.F) →ₗ[X.F] X.K := ∑ t, (LinearMap.proj (R := X.F) (φ := fun _ => X.F)
     (Sum.inl t : ChartRelationIndex g k)).smulRight
-    (chartRelationTerm e la la' G G' k (Sum.inl t) * derivWithRespectTo X.F X.x (chartX (evalLinearTriple e la)) ^ k)
+    (chartRelationTerm e la la' G G' k (Sum.inl t) * derivativeWrt X.F X.x (chartX (evalLinearTriple e la)) ^ k)
   have hΦ : ∀ c, Φ c = (∑ t, c (Sum.inl t) • chartRelationTerm e la la' G G' k (Sum.inl t)) *
-      derivWithRespectTo X.F X.x (chartX (evalLinearTriple e la)) ^ k := fun c => by
+      derivativeWrt X.F X.x (chartX (evalLinearTriple e la)) ^ k := fun c => by
     simp [Φ, Finset.sum_mul]
   have hinr : ∀ c : ChartRelationIndex g k → X.F, ∑ t, c (Sum.inr t) • chartRelationTerm e la la' G G' k (Sum.inr t) =
       -((∑ t, c (Sum.inr t) • boundedMonomialValue _ _ (chartX (evalLinearTriple e la')) (chartY (evalLinearTriple e la')) t) *
-        (derivWithRespectTo X.F X.x (chartX (evalLinearTriple e la')) / derivWithRespectTo X.F X.x (chartX (evalLinearTriple e la))) ^ k /
+        (derivativeWrt X.F X.x (chartX (evalLinearTriple e la')) / derivativeWrt X.F X.x (chartX (evalLinearTriple e la))) ^ k /
         aevalAeval (chartX (evalLinearTriple e la')) (chartY (evalLinearTriple e la')) (derivative G') ^ (k * (8 * g - 8))) :=
     fun c => by
       simp only [chartRelationTerm, Sum.elim_inr, smul_neg, Finset.sum_neg_distrib, Finset.sum_div, Finset.sum_mul,
@@ -119,7 +119,7 @@ theorem span_sections_of_chart_relations (hg : 2 ≤ g) (h : X.IsFourCanonicalCh
   have hrel : ∀ c : ChartRelationIndex g k → X.F, ∑ i, c i • chartRelationTerm e la la' G G' k i = 0 ↔
       ∑ t, c (Sum.inl t) • chartRelationTerm e la la' G G' k (Sum.inl t) =
       (∑ t, c (Sum.inr t) • boundedMonomialValue _ _ (chartX (evalLinearTriple e la')) (chartY (evalLinearTriple e la')) t) *
-        (derivWithRespectTo X.F X.x (chartX (evalLinearTriple e la')) / derivWithRespectTo X.F X.x (chartX (evalLinearTriple e la))) ^ k /
+        (derivativeWrt X.F X.x (chartX (evalLinearTriple e la')) / derivativeWrt X.F X.x (chartX (evalLinearTriple e la))) ^ k /
         aevalAeval (chartX (evalLinearTriple e la')) (chartY (evalLinearTriple e la')) (derivative G') ^ (k * (8 * g - 8)) :=
     fun c => by rw [Fintype.sum_sum_type, hinr, ← sub_eq_add_neg, sub_eq_zero]
   have hinl : ∀ c : ChartRelationIndex g k → X.F, ∑ t, c (Sum.inl t) • chartRelationTerm e la la' G G' k (Sum.inl t) =
@@ -138,7 +138,7 @@ theorem span_sections_of_chart_relations (hg : 2 ≤ g) (h : X.IsFourCanonicalCh
       simp only [div_pow]
       field_simp⟩
   have hSpan : Submodule.span X.F (Set.range fun a => (∑ t, z a (Sum.inl t) • chartRelationTerm e la la' G G' k (Sum.inl t)) *
-      derivWithRespectTo X.F X.x (chartX (evalLinearTriple e la)) ^ k) = (Submodule.span X.F (Set.range z)).map Φ := by
+      derivativeWrt X.F X.x (chartX (evalLinearTriple e la)) ^ k) = (Submodule.span X.F (Set.range z)).map Φ := by
     rw [Submodule.map_span, ← Set.range_comp]
     congr 2
     funext a

@@ -25,7 +25,8 @@ theorem prod_prob_eq_sum_second_slices (μ₁ : FiniteDistribution Ω₁) (μ₂
   refine sum_congr rfl fun ω₁ _ => ?_
   split_ifs <;> ring
 
-theorem exists_second_slice_prob_ge (μ₁ : FiniteDistribution Ω₁) (μ₂ : FiniteDistribution Ω₂) (h₂ : μ₂.IsProbability) (E : Ω₁ × Ω₂ → Prop) {κ : ℝ}
+theorem exists_second_slice_prob_ge (μ₁ : FiniteDistribution Ω₁) (μ₂ : FiniteDistribution Ω₂) (h₂ :
+    μ₂.IsProbability) (E : Ω₁ × Ω₂ → Prop) {κ : ℝ}
     (h : κ ≤ (μ₁.abelianProd μ₂).hProb2 E) : ∃ ω₂ ∈ μ₂.supp, κ ≤ μ₁.hProb2 fun ω₁ => E (ω₁, ω₂) := by
   by_contra hNonzero
   push Not at hNonzero

@@ -11,8 +11,8 @@ public import P.Vojta.D.DerivationLiftsAlongEmbeddings
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3.RationalPlaces
-open ArithmeticCore.V.Vojta ArithmeticCore.V.AbcCriteria ArithmeticCore.V.AbcCriteria.ArithmeticFoundations MvPolynomial
+namespace ArithmeticCore.V.Main7.stages2
+open ArithmeticCore.V.Vojta ArithmeticCore.V.AbcCriteria ArithmeticCore.V.AbcCriteria.Assumptions2 MvPolynomial
 
 private theorem derivation_sum_smul_apply4 {K : Type} [Field K] [CharZero K] {ι : Type} [Fintype ι] (c : ι → K)
     (d : ι → Derivation ℚ K K) (x : K) : (∑ i, c i • d i) x = ∑ i, c i * d i x := by
@@ -137,7 +137,7 @@ private theorem lift_eq_of_coords {X X' : GaussianRayAgreement} (ε : GaussianRa
     intro i
     show u (ε.j (X.T i)) - ∑ a, c a * ε.j (v a (X.T i)) = 0
     rw [hT, sub_self]
-  exact sub_eq_zero.mp (ArithmeticCore.V.AbcCriteria.RationalPlaces.DerivationFrameExtension.eq_zero_of_vanishes_on_transcendence_basis ε.j X.κ X.T X.basis hd hDerivZero hCardLe x)
+  exact sub_eq_zero.mp (ArithmeticCore.V.AbcCriteria.stages2.DerivationFrameExtension.eq_zero_of_vanishes_on_transcendence_basis ε.j X.κ X.T X.basis hd hDerivZero hCardLe x)
 
 private abbrev NewCoordinateIndex {X X' : GaussianRayAgreement} (ε : GaussianRayAgreement.Extension3 X X') : Type :=
   {k : Fin X'.s // ∀ i, ε.e i ≠ k}
@@ -334,4 +334,4 @@ theorem derivation_extension_holds : DerivationFrameExtensionReduction := by
     · simp [lift_inl_map ε v hWitness.1]
   · exact (hP _).mpr (bracket_preserves_extension_condition ε v hinv.2 u h ((hP u).mp hu) ((hP h).mp hh))
 
-end ArithmeticCore.V.HeightBounds3.RationalPlaces
+end ArithmeticCore.V.Main7.stages2

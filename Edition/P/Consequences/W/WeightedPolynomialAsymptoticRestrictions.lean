@@ -95,7 +95,8 @@ private theorem restricted_C {α : M → ℤ} {ρ : ℝ} {l : ℕ} {c : R} (hc :
   rw [C_apply]
   exact RestrictedPolynomial.term α ρ l 0 c (by rwa [monomialWeight_zero, add_zero])
 
-private def polynomialRestriction (S : LeveledWeightedFiltration R M L) (wt : J → M → ℤ) : LeveledWeightedFiltration (MvPolynomial J R) M L where
+private def polynomialRestriction (S : LeveledWeightedFiltration R M L) (wt : J → M →
+    ℤ) : LeveledWeightedFiltration (MvPolynomial J R) M L where
   V α ρ l := {a | RestrictedPolynomial S wt α ρ l a}
   mono α ρ ρ' l l' hρ hl a ha := RestrictedPolynomial.mono α ρ ρ' l l' a hρ hl ha
   zero_mem α ρ l := restricted_zero α ρ l

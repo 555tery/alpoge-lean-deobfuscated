@@ -19,7 +19,7 @@ def restrictDerivation4 (A : Subalgebra k E) (D : Derivation k E E) (h : ∀ x �
   map_one_eq_zero' := Subtype.ext D.map_one_eq_zero
   leibniz' a b := Subtype.ext (D.leibniz a b)
 
-theorem restrictedStabilizer {S : Set L} (D : Derivation F L L) (h : ∀ s ∈ S, D s ∈ Algebra.adjoin F S) (x : L) (hx : x ∈ Algebra.adjoin F S) :
+theorem derivation_mem_adjoin3 {S : Set L} (D : Derivation F L L) (h : ∀ s ∈ S, D s ∈ Algebra.adjoin F S) (x : L) (hx : x ∈ Algebra.adjoin F S) :
     D x ∈ Algebra.adjoin F S :=
   Algebra.adjoin_induction (p := fun x _ => D x ∈ Algebra.adjoin F S) h
     (fun c => by rw [D.map_algebraMap]; exact zero_mem _) (fun _ _ _ _ a b => by rw [map_add]; exact add_mem a b)
@@ -29,7 +29,7 @@ theorem restrictedStabilizer {S : Set L} (D : Derivation F L L) (h : ∀ s ∈ S
 variable (j : E →+* L) (hj : ∀ c, j (algebraMap k E c) = algebraMap F L (algebraMap k F c))
 include hj
 
-theorem polysMappingInto {ι : Type} (y : ι → E) (x : E) (hx : x ∈ Algebra.adjoin k (range y)) :
+theorem map_mem_adjoin_range2 {ι : Type} (y : ι → E) (x : E) (hx : x ∈ Algebra.adjoin k (range y)) :
     j x ∈ Algebra.adjoin F (range fun i => j (y i)) :=
   Algebra.adjoin_induction (p := fun x _ => j x ∈ Algebra.adjoin F (range fun i => j (y i)))
     (by rintro _ ⟨i, rfl⟩; exact Algebra.subset_adjoin ⟨i, rfl⟩)
@@ -49,7 +49,7 @@ theorem rescaleUnit (A : Subalgebra k E) [IsFractionRing A E] (S : Set L) (h : �
   obtain ⟨r, hr, s, hs, e⟩ := IntermediateField.mem_adjoin_iff_div.1 (le (top ▸ trivial : z ∈ _))
   exact ⟨⟨r, hr⟩, ⟨s, hs⟩, e⟩
 
-theorem exists_common_frame_coordinates {ι : Type} [Fintype ι] (z : ι → L) (hz : ∀ i, z i ∈ Submodule.span F (range j)) :
+theorem exists_linearIndependent_decomposition {ι : Type} [Fintype ι] (z : ι → L) (hz : ∀ i, z i ∈ Submodule.span F (range j)) :
     ∃ (q : ℕ) (c : Fin q → F) (x : Fin q → ι → E), LinearIndependent k c ∧ ∀ i, z i = ∑ l, c l • j (x l i) := by
   classical
   let bs := Module.Basis.ofVectorSpace k F
@@ -75,7 +75,7 @@ theorem exists_common_frame_coordinates {ι : Type} [Fintype ι] (z : ι → L) 
   rfl
 
 omit hj in
-theorem val_cons_one (O : ValuationSubring L) {b : L} : O.valuation b = 1 ↔ b ≠ 0 ∧ b ∈ O ∧ b⁻¹ ∈ O := by
+theorem valuation_eq_one_iff10 (O : ValuationSubring L) {b : L} : O.valuation b = 1 ↔ b ≠ 0 ∧ b ∈ O ∧ b⁻¹ ∈ O := by
   rw [← O.valuation_le_one_iff, ← O.valuation_le_one_iff, map_inv₀]
   refine ⟨fun h => ⟨fun e => ?_, h.le, by rw [h, inv_one]⟩, fun ⟨h0, h1, h2⟩ => le_antisymm h1 ?_⟩
   · rw [e, map_zero] at h; exact zero_ne_one h
@@ -90,7 +90,7 @@ theorem sum_mul_prod_ite_eq {ι κ : Type} [Fintype ι] [DecidableEq ι] [Fintyp
     rw [Finset.prod_eq_zero (Finset.mem_univ t) (if_neg ht.symm), mul_zero]
 
 omit hj in
-theorem coordinate_relation_degree_one {ι κ : Type} [Fintype ι] [DecidableEq ι] [Fintype κ] {q : ℕ} (c : Fin q → F) (x : Fin q → (ι → κ) → E) (e : E)
+theorem mul_sum_prod_eq_sum_smul {ι κ : Type} [Fintype ι] [DecidableEq ι] [Fintype κ] {q : ℕ} (c : Fin q → F) (x : Fin q → (ι → κ) → E) (e : E)
     (v : ι → κ → E) : j e * ∑ J : ι → κ, (∑ l, c l • j (x l J)) * ∏ t, j (v t (J t)) =
       ∑ l, c l • j (e * ∑ J : ι → κ, x l J * ∏ t, v t (J t)) := by
   simp only [map_mul, map_sum, map_prod, Finset.sum_mul, Finset.mul_sum, Finset.smul_sum, smul_mul_assoc, mul_smul_comm]

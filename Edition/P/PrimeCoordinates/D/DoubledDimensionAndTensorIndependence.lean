@@ -74,7 +74,8 @@ theorem arithmeticAction_mem_of_terms {A : M.Sub ι} (c : ρ → K) {z : ι → 
 
 variable [DecidableEq ρ] {t : Matrix (μ × κ) ρ K} {s : Matrix ρ (μ × κ) K}
 
-theorem flat_tensor_eq_blockDiagonal_map (h : s * t = 1) (A : M.Sub ι) {T : (M.toSubmoduleModel.power2 κ).Sub μ} (hT : flat T = Sub.map t ⊤) :
+theorem flat_tensor_eq_blockDiagonal_map (h : s * t = 1) (A : M.Sub ι) {T : (M.toSubmoduleModel.power2 κ).Sub μ}
+    (hT : flat T = Sub.map t ⊤) :
     flat ((replicateSub κ A).vectorTimesRow T) = (Sub.stack fun _ : ρ => A).map (blockDiagonalLift ι t) := by
   have row : ∀ y : μ → κ → M.W, y ∈ T.1 ↔ ∃ z, act2 M.W t z = fun q => y q.1 q.2 := fun y => by
     rw [← flat.symm_apply_apply T, mem_flat_symm, hT]
@@ -101,7 +102,8 @@ theorem dim_map_of_injective (t : Matrix μ ι K) (h : ∀ x, act2 M.W t x = 0 �
   have ker : A ⊓ Sub.comap2 t ⊥ = ⊥ := bot_unique fun x hx => h x hx.2
   rw [dim_eq_map_add_ker t A, ker, dim_bot, add_zero]
 
-theorem dim_flat_tensor_of_split_image (h : s * t = 1) (A : M.Sub ι) {T : (M.toSubmoduleModel.power2 κ).Sub μ} (hT : flat T = Sub.map t ⊤) :
+theorem dim_flat_tensor_of_split_image (h : s * t = 1) (A : M.Sub ι) {T : (M.toSubmoduleModel.power2 κ).Sub μ}
+    (hT : flat T = Sub.map t ⊤) :
     size2 (M := M) (flat ((replicateSub κ A).vectorTimesRow T)) = Fintype.card ρ * size2 A := by
   rw [flat_tensor_eq_blockDiagonal_map h A hT, dim_map_of_injective, dim_stack_const]
   refine fun z hz => funext fun q => ?_
@@ -117,13 +119,15 @@ theorem dim_map_top_of_left_inverse (h : s * t = 1) : size2 (M := M) (Sub.map t 
 
 def importedPlaneHeightTheorem (M : FiniteRankModel.{0} K) : FiniteRankModel.{0} K := (M.power2 (Fin 2)).rescale2 (1 / 2) (by norm_num)
 
-theorem dim_doubled_eq_half_flat (A : (M.toSubmoduleModel.power2 (Fin 2)).Sub ι) : size2 (M := importedPlaneHeightTheorem M) A = size2 (M := M) (flat A) / 2 := by
+theorem dim_doubled_eq_half_flat (A : (M.toSubmoduleModel.power2 (Fin 2)).Sub ι) : size2 (M :=
+    importedPlaneHeightTheorem M) A = size2 (M := M) (flat A) / 2 := by
   refine (dimension_rescale (M.power2 (Fin 2)) _ _ A).trans ?_
   rw [dimension_power_eq_flat]
   push_cast
   ring
 
-def doublingHom (M : FiniteRankModel.{0} K) : M.toSubmoduleModel.Hom (importedPlaneHeightTheorem M).toSubmoduleModel := powerHom M.toSubmoduleModel (Fin 2)
+def doublingHom (M : FiniteRankModel.{0} K) : M.toSubmoduleModel.Hom (importedPlaneHeightTheorem M).toSubmoduleModel :=
+    powerHom M.toSubmoduleModel (Fin 2)
 
 theorem dim_doublingHom (A : M.Sub ι) : size2 (M := importedPlaneHeightTheorem M) ((doublingHom M).app ι A) = size2 A := by
   refine (dim_doubled_eq_half_flat (replicateSub (Fin 2) A)).trans ?_

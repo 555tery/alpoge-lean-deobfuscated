@@ -63,7 +63,7 @@ theorem direction_selection : DirectionSelection := by
   have hI₀ : 𝒮.exists_eval_det_ne_zero_of_indep c t ϑ (fun i => .inl (𝓛.e i)) ≠ 0 := by
     have hIdentityMinor : A.submatrix id (fun i => .inl (𝓛.e i)) = 1 := by
       ext j i
-      simp [Matrix.one_apply, hV.hIdentityBlock]
+      simp [Matrix.one_apply, hV.A_inl]
     rw [hMinorEq, hIdentityMinor, Matrix.det_one, mul_one]
     exact Finset.prod_ne_zero_iff.2 fun i _ => inv_ne_zero (hx _)
   have hMinorNe : ∀ I, 𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I ≠ 0 → (A.submatrix id I).det ≠ 0 := fun I hI hZeroTerm =>
@@ -101,14 +101,14 @@ theorem direction_selection : DirectionSelection := by
     · exact Finset.sum_congr rfl fun j _ => by ring
     · rw [Finset.sum_comm]
       exact Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun b _ => by ring
-  · obtain ⟨I, hI, hISpec2⟩ := exists_max_valuation_index w (fun _ => FinitePlace.pos_iff) (𝒮.exists_eval_det_ne_zero_of_indep c t ϑ) _ hI₀
+  · obtain ⟨I, hI, hMaxBound11⟩ := exists_max_valuation_index w (fun _ => FinitePlace.pos_iff) (𝒮.exists_eval_det_ne_zero_of_indep c t ϑ) _ hI₀
     refine ⟨I, hMinorNe I hI, fun b y hZeroTerm l => ?_⟩
-    have key := (((hdir b).2 I y hI (hKernel b y I hZeroTerm) l).1 w hISpec2)
+    have key := (((hdir b).2 I y hI (hKernel b y I hZeroTerm) l).1 w hMaxBound11)
     rw [hquot]
     simpa using key
-  · obtain ⟨I, hI, hISpec2⟩ := exists_max_valuation_index w (fun _ => InfinitePlace.pos_iff) (𝒮.exists_eval_det_ne_zero_of_indep c t ϑ) _ hI₀
+  · obtain ⟨I, hI, hMaxBound11⟩ := exists_max_valuation_index w (fun _ => InfinitePlace.pos_iff) (𝒮.exists_eval_det_ne_zero_of_indep c t ϑ) _ hI₀
     refine ⟨I, hMinorNe I hI, fun b y hZeroTerm l => ?_⟩
     rw [hquot]
-    exact ((hdir b).2 I y hI (hKernel b y I hZeroTerm) l).2 w hISpec2
+    exact ((hdir b).2 I y hI (hKernel b y I hZeroTerm) l).2 w hMaxBound11
 
 end ArithmeticCore.ExtendedVars.PointBounds2.ScaledPointBound

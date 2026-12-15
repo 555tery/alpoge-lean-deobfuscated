@@ -176,7 +176,8 @@ theorem construction (N : ℕ) : ∀ m n k : ℤ, m.natAbs = N → IsCoprime m n
     omega
   have hPoint4 : PythagoreanTriple d y X := by
     unfold PythagoreanTriple; linear_combination -hX2 - hd
-  obtain ⟨g, h, third_joint_of_generation_and_bounds, hyg, hNondegenerate5, hgh, growthLabelVertex, -⟩ := PythagoreanTriple.coprime_classification' hPoint4
+  obtain ⟨g, h, third_joint_of_generation_and_bounds, hyg, hNondegenerate5, hgh, growthLabelVertex, -⟩ :=
+      PythagoreanTriple.coprime_classification' hPoint4
     (Int.isCoprime_iff_gcd_eq_one.mp hdy) hdOdd hXZero
   have hg0 : g ≠ 0 := by rintro rfl; simp at hyg; exact hy0 hyg
   have hhNonneg2 : h ≠ 0 := by rintro rfl; simp at hyg; exact hy0 hyg

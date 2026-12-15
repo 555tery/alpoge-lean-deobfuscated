@@ -30,7 +30,8 @@ theorem supported_teichmuller_words_exist : SupportedWordApproximation := by
     obtain ⟨l, hl, c, -, rfl⟩ := hx
     exact ⟨l, hl, c, single_eq_smul_basisVector l _⟩
   · intro l
-    rw [teichmullerWordSum_flatMap, Finset.sum_map_toList w.support fun i => teichmullerWordSum (basisPrimePowerWord (m := m) i (t i) (m + 1))]
+    rw [teichmullerWordSum_flatMap, Finset.sum_map_toList w.support fun i => teichmullerWordSum (basisPrimePowerWord (m :=
+        m) i (t i) (m + 1))]
     simp only [teichmuller_word_sum_basis_prime_power _ _ _ le_rfl, Finsupp.finsetSum_apply, Finsupp.single_apply,
       Finset.sum_ite_eq']
     split_ifs with h

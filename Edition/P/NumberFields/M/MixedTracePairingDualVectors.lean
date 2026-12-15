@@ -82,7 +82,7 @@ private theorem mixed_trace_pairing_smul_right (c : ℝ) (u v : mixedSpace F) :
 
 theorem exists_codifferent_pair_norm_le_dual (x : mixedSpace F) {ε : ℝ} (hε : 0 < ε)
     (y : EuclideanMixedPair F) (hy : y ≠ 0)
-    (hDual : isTraceFreeDualVector (Submodule.span ℤ
+    (hInSpan : isTraceFreeDualVector (Submodule.span ℤ
         (Set.range fun p : 𝓞 F × 𝓞 F => shearMatrix F x ε ((p.1 : F), (p.2 : F)))) y) :
     ∃ a ∈ FractionalIdeal.dual ℤ ℚ (1 : FractionalIdeal (𝓞 F)⁰ F),
       ∃ b ∈ FractionalIdeal.dual ℤ ℚ (1 : FractionalIdeal (𝓞 F)⁰ F),
@@ -108,19 +108,19 @@ theorem exists_codifferent_pair_norm_le_dual (x : mixedSpace F) {ε : ℝ} (hε 
       Submodule.span ℤ (Set.range fun p : 𝓞 F × 𝓞 F => shearMatrix F x ε ((p.1 : F), (p.2 : F))) :=
     fun a b => Submodule.subset_span ⟨(a, b), rfl⟩
   obtain ⟨α, hα, hαq⟩ := exists_codifferent_of_integral_pairing (ε⁻¹ • q) fun b => by
-    obtain ⟨m, hm⟩ := hDual _ (hmem 0 b)
+    obtain ⟨m, hm⟩ := hInSpan _ (hmem 0 b)
     refine ⟨m, ?_⟩
     rw [key] at hm
     simpa [mixed_trace_pairing_zero_right] using hm
-  obtain ⟨β, hβ, hBetaP⟩ := exists_codifferent_of_integral_pairing (ε • p + ε⁻¹ • (x * q)) fun b => by
-    obtain ⟨m, hm⟩ := hDual _ (hmem b 0)
+  obtain ⟨β, hβ, hBeta⟩ := exists_codifferent_of_integral_pairing (ε • p + ε⁻¹ • (x * q)) fun b => by
+    obtain ⟨m, hm⟩ := hInSpan _ (hmem b 0)
     refine ⟨m, ?_⟩
     rw [key] at hm
     simpa [mixed_trace_pairing_zero_right] using hm
   have hq : q = ε • mixedEmbedding F α := by rw [hαq, smul_inv_smul₀ hε0]
   have hp : p = ε⁻¹ • (mixedEmbedding F β - x * mixedEmbedding F α) := by
-    rw [hBetaP, hq, mul_smul_comm, inv_smul_smul₀ hε0, add_sub_cancel_right, inv_smul_smul₀ hε0]
-  have hShearEq : shearMatrix F x ε (-α, β) = WithLp.toLp 2 (e.symm (-q), e.symm p) := by
+    rw [hBeta, hq, mul_smul_comm, inv_smul_smul₀ hε0, add_sub_cancel_right, inv_smul_smul₀ hε0]
+  have hEval : shearMatrix F x ε (-α, β) = WithLp.toLp 2 (e.symm (-q), e.symm p) := by
     have hs : shearMatrix F x ε (-α, β) = WithLp.toLp 2 (e.symm (ε • mixedEmbedding F (-α)),
         e.symm (ε⁻¹ • (mixedEmbedding F β + x * mixedEmbedding F (-α)))) := rfl
     rw [hs, hq, hp, map_neg, smul_neg, mul_neg, ← sub_eq_add_neg]
@@ -130,16 +130,16 @@ theorem exists_codifferent_pair_norm_le_dual (x : mixedSpace F) {ε : ℝ} (hε 
     push Not at h
     obtain ⟨h1, h2⟩ := h
     have hα0 : α = 0 := neg_eq_zero.mp h1
-    have hqPos2 : q = tracePairingTransform (e 0) := by simp [hq, hα0, tracePairingTransform]; rfl
+    have hqEq : q = tracePairingTransform (e 0) := by simp [hq, hα0, tracePairingTransform]; rfl
     have hp0 : p = tracePairingTransform (e 0) := by simp [hp, hα0, h2, tracePairingTransform]; rfl
     have hy1 : y₁ = 0 := e.injective (trace_pairing_transform_injective hp0)
-    have hy2 : y₂ = 0 := e.injective (trace_pairing_transform_injective hqPos2)
+    have hy2 : y₂ = 0 := e.injective (trace_pairing_transform_injective hqEq)
     apply hy
-    have hYY : y = WithLp.toLp 2 (y₁, y₂) := rfl
-    rw [hYY, hy1, hy2]
+    have hyEq : y = WithLp.toLp 2 (y₁, y₂) := rfl
+    rw [hyEq, hy1, hy2]
     rfl
   · refine (pow_le_pow_iff_left₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).mp ?_
-    rw [hShearEq, WithLp.prod_norm_sq_eq_of_L2, WithLp.prod_norm_sq_eq_of_L2 y]
+    rw [hEval, WithLp.prod_norm_sq_eq_of_L2, WithLp.prod_norm_sq_eq_of_L2 y]
     simp only [WithLp.toLp_fst, WithLp.toLp_snd, map_neg, norm_neg]
     have h1 := trace_pairing_transform_norm_le y₁
     have h2 := trace_pairing_transform_norm_le y₂

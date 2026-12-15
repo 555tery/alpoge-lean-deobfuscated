@@ -30,12 +30,12 @@ private lemma exists_unit_mul_pow_of_ne_zero
     rw [SModEq.zero, smul_eq_mul, Ideal.mul_top]
     exact not_not.mp fun hk => h ⟨k, hk⟩
   classical
-  have hkReal : Nat.find hex ≠ 0 := by
+  have hFindNeZero : Nat.find hex ≠ 0 := by
     intro h0
     have := Nat.find_spec hex
     rw [h0, pow_zero, Ideal.one_eq_top] at this
     exact this Submodule.mem_top
-  obtain ⟨n, hn⟩ := Nat.exists_eq_succ_of_ne_zero hkReal
+  obtain ⟨n, hn⟩ := Nat.exists_eq_succ_of_ne_zero hFindNeZero
   have hxn : x ∈ maximalIdeal A ^ n := not_not.mp (Nat.find_min hex (show n < Nat.find hex by omega))
   rw [hPowBound8, Ideal.mem_span_singleton'] at hxn
   obtain ⟨u, hu⟩ := hxn

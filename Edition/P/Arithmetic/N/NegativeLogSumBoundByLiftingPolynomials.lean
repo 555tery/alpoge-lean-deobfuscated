@@ -28,7 +28,7 @@ theorem negative_log_sum_lt_of_polynomial_eval (hΓ : IsWittGluingLogBound Γ) {
       (scaledHeightSize F J).size (MvPolynomial.aeval x r) ≤ Γ^[i] b)
     (hβ : ∀ f, (mvPolynomialSizeStructure ι).size (β f) ≤ Γ^[i] b ∧ MvPolynomial.aeval x (β f) ∈ Set.range x ∧
       (scaledHeightSize F J).size (MvPolynomial.aeval x (β f)) ≤ Γ^[i] b ∧ MvPolynomial.aeval x (β f) ≠ 0)
-    (hForms : HasFilteredCommonMultiple (Γ^[i] b)
+    (hCommon3 : HasFilteredCommonMultiple (Γ^[i] b)
       (fun f => Ideal.Quotient.mk (Ideal.span (boundedRelations x (Γ^[i + 2] b))) '' Z f)
       fun f => Ideal.Quotient.mk (Ideal.span (boundedRelations x (Γ^[i + 2] b))) (β f))
     (u : InfinitePlace F → φ) (w : FinitePlace F → φ) (hD : onePlusLogAbsDiscriminant F ≤ J / (Γ^[i + 3] b : ℕ))
@@ -67,7 +67,7 @@ theorem negative_log_sum_lt_of_polynomial_eval (hΓ : IsWittGluingLogBound Γ) {
   have hpf : WittGluingCondition I z β' (Γ^[i + 2] b) := by
     refine HasFilteredCommonMultiple.witt_gluing_of_variable_cover (Z := fun f => Ideal.Quotient.mk I '' Z f) ?_ ?_
     · intro p _ hp x₀
-      obtain ⟨Φ, hPhi, hΦ⟩ := hForms.mono (hG.iterate_growth_le_tower (by omega) le_rfl) p hp x₀
+      obtain ⟨Φ, hPhi, hΦ⟩ := hCommon3.mono (hG.iterate_growth_le_tower (by omega) le_rfl) p hp x₀
       exact ⟨Φ, hPhi, fun f => by dsimp only; rw [hX (β' f) (β f) (hβ f).1 (hβ' f).symm]; exact hΦ f⟩
     · rintro f _ ⟨r, hr, rfl⟩
       obtain ⟨l, hl⟩ := (hDataZ f r hr).2.1
@@ -119,7 +119,7 @@ theorem negative_log_sum_lt_of_liftable (hΓ : IsWittGluingLogBound Γ) {i b : �
   have hreach : (mvPolynomialSizeStructure L).HasSmallLifts
       (MvPolynomial.aeval (Subtype.val : L → F) : MvPolynomial L ℤ →ₐ[ℤ] F).toRingHom W :=
     fun z hz => ⟨MvPolynomial.X ⟨z, hW8 z hz⟩, size_variable_le_one _, by simp⟩
-  obtain ⟨Z₀, β₀, hBoundZ, hBetaLift, hSizeBound19, hBetaAux19, hForms⟩ := hlift (MvPolynomial L ℤ) (mvPolynomialSizeStructure L) _ hreach
+  obtain ⟨Z₀, β₀, hBoundZ, hBetaLift, hSizeBound19, hBetaAux19, hCommon3⟩ := hlift (MvPolynomial L ℤ) (mvPolynomialSizeStructure L) _ hreach
   have hmem : ∀ f, ∀ r ∈ Z₀ f, MvPolynomial.aeval (Subtype.val : L → F) r ∈ Z f := fun f r hr => by
     rw [← hBoundZ f]
     exact Set.mem_image_of_mem _ hr
@@ -136,7 +136,7 @@ theorem negative_log_sum_lt_of_liftable (hΓ : IsWittGluingLogBound Γ) {i b : �
       have e : MvPolynomial.aeval (Subtype.val : L → F) (β₀ f) = β f := hBetaLift f
       rw [e]
       exact ⟨hG.up (hBetaAux19 f) (by omega), ⟨⟨β f, hBetaAux7 f⟩, rfl⟩, hG.up (hβ f) (by omega), hβ₀ f⟩)
-    ((hForms _ (Ideal.Quotient.mk _) ((isStageIndex_quotient _ _).mono (hG.iterate_growth_le_tower (by omega) le_rfl))).mono
+    ((hCommon3 _ (Ideal.Quotient.mk _) ((isStageIndex_quotient _ _).mono (hG.iterate_growth_le_tower (by omega) le_rfl))).mono
       (hG.iterate_growth_le_tower (by omega) le_rfl))
     u w (hD.trans hDivEq2) (fun l r hr => hw l _ (hmem _ r hr))
     fun v r hr => (hu v _ (hmem _ r hr)).trans (Real.exp_le_exp.2 hDivEq2)

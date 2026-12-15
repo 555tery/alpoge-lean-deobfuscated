@@ -7,7 +7,7 @@ function.
 import P.ExplicitBounds.A.AlgebraicHomomorphismsOfGeometricPoints
 
 section
-open ArithBounds.importedTwoVarietyStatement ArithBounds.CoordinateBoundParameters
+open ArithBounds.Embedding6 ArithBounds.CoordinateBoundParameters
 namespace ArithBounds.EffectiveBounds.UniformCoordinateBounds
 
 open NumberField Matrix Complex
@@ -34,7 +34,7 @@ theorem computable_nat_mul5 {f g : ℕ → ℕ} (hf : Computable f) (hg : Comput
 end ArithBounds.EffectiveBounds.ComputableOperations
 
 section
-open ArithBounds.importedTwoVarietyStatement
+open ArithBounds.Embedding6
 namespace ArithBounds.EffectiveBounds.UniformCoordinateBounds
 
 open NumberField Matrix Complex

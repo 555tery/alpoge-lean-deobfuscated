@@ -6,7 +6,7 @@ dimensions of subspaces annihilated by these operators using a graded kernel.
 import P.PrimeSelection.O.OrderedWittOperatorPolynomialProducts
 
 open AuxiliaryTheory AuxiliaryTheory.FiniteRankModel AuxiliaryTheory.SubmoduleModel ArithmeticCore.PrimeBounds.GradedOperators
-open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (PrimeFieldClosure2 respectsWeights four_point_height_bound)
+open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (PrimeFieldClosure2 respectsWeights coordinatesOverSlots)
 open AuxiliaryTheory.CoordinateModels.WittPolynomials (WittMultiIndex CoordIndex CoordPolynomial dualIndexWeight indicatorWeight2)
 
 noncomputable section
@@ -34,8 +34,8 @@ private theorem tuple_weight_apply_eq_dual_weight (a : WittMultiIndex dep) (l : 
 
 omit [Fact p.Prime] in
 private theorem remaining_tuple_weight_empty_apply (t : CoordIndex dep → ℕ) (l : ι) :
-    remainingWeight (coordinateWeight3 p) ∅ t l = ∑ β ∈ four_point_height_bound dep {l}, scaledCoord2 p t β := by
-  simp only [remainingWeight, Finset.compl_empty, Finset.sum_apply, Pi.smul_apply, coordinateWeight3, four_point_height_bound,
+    remainingWeight (coordinateWeight3 p) ∅ t l = ∑ β ∈ coordinatesOverSlots dep {l}, scaledCoord2 p t β := by
+  simp only [remainingWeight, Finset.compl_empty, Finset.sum_apply, Pi.smul_apply, coordinateWeight3, coordinatesOverSlots,
     Finset.sum_filter, scaledCoord2, indicatorWeight2]
   refine Finset.sum_congr rfl fun β _ => ?_
   split_ifs <;> simp [div_eq_mul_inv]
@@ -74,7 +74,7 @@ private theorem singleton_dual_weight_le_total (a : WittMultiIndex dep) (l : ι)
 
 private theorem coeff_proj_ne_zero_degree (a : WittMultiIndex dep) (t : CoordIndex dep → ℕ)
     (hNonzero : (flattenedGradedOperator Z h).coeff a * Z.G.π t ≠ 0) (l : ι) :
-    dualIndexWeight p (indicatorWeight2 {l}) a = ∑ β ∈ four_point_height_bound dep {l}, scaledCoord2 p t β := by
+    dualIndexWeight p (indicatorWeight2 {l}) a = ∑ β ∈ coordinatesOverSlots dep {l}, scaledCoord2 p t β := by
   obtain ⟨t', ht'⟩ : ∃ t', Z.G.π t' * (flattenedGradedOperator Z h).coeff a * Z.G.π t ≠ 0 := by
     by_contra imported_bound_spec
     exact hNonzero (mul_proj_eq_zero_of_blocks_zero Z.G fun t' => not_not.1 fun h' => imported_bound_spec ⟨t', h'⟩)

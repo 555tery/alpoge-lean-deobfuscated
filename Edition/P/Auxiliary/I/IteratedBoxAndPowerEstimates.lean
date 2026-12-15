@@ -24,12 +24,15 @@ variable {V : Val} {Frame2 : Frame} {T h i₀ i₁ K : ℕ}
 lemma basic_companion {b μ e A E D k₀ W₀ v₁ : ℕ} (H : recursiveStep V Frame2 T h i₀ i₁ K b μ e A E D k₀ W₀ v₁) (hF : Frame2.Flat i₀ i₁ h)
     (K1 : 1 ≤ K) (hMuPos2 : 0 < μ) (heLeE : e ≤ E) (A2 : 2 ≤ A) (hD : 4000 * (b + 1) ≤ D) (j : ℕ) : ∀ i W k, i₀ ≤ i →
     i + j * E ≤ i₁ → k < μ ^ j → k ≤ T → W₀ ≤ W → v₁ ≤ stageWidth W k → A ^ j * D * stageWidth W k ≤ 2 ^ T →
-    DeductionBoxBound Frame2 T h i ⟨j * E, K * (A ^ j * D * stageWidth W k), K * (A ^ j * D * stageWidth W k) * (k₀ + 1) ^ 2, 0, A ^ j * D * stageWidth W k⟩
+    DeductionBoxBound Frame2 T h i ⟨j * E, K * (A ^ j * D * stageWidth W k), K * (A ^ j * D * stageWidth W k) *
+        (k₀ + 1) ^ 2, 0, A ^ j * D * stageWidth W k⟩
       W (2 ^ (2 * k)) (b * k) := by
   have plain : ∀ j i W k, i₀ ≤ i → i + j * E ≤ i₁ → k ≤ k₀ →
-      DeductionBoxBound Frame2 T h i ⟨j * E, K * (A ^ j * D * stageWidth W k), K * (A ^ j * D * stageWidth W k) * (k₀ + 1) ^ 2, 0, A ^ j * D * stageWidth W k⟩
+      DeductionBoxBound Frame2 T h i ⟨j * E, K * (A ^ j * D * stageWidth W k), K * (A ^ j * D * stageWidth W k) *
+          (k₀ + 1) ^ 2, 0, A ^ j * D * stageWidth W k⟩
         W (2 ^ (2 * k)) (b * k) := fun j i W k hi hi' hk => by
-    refine DeductionBoxBound.mono (DeductionBoxBound.basis2 le_rfl) ⟨Nat.zero_le _, Nat.zero_le _, ?_, le_rfl, Nat.zero_le _⟩ (flat_subinterval hF hi hi')
+    refine DeductionBoxBound.mono (DeductionBoxBound.basis2 le_rfl) ⟨Nat.zero_le _, Nat.zero_le _, ?_, le_rfl,
+        Nat.zero_le _⟩ (flat_subinterval hF hi hi')
       le_rfl le_rfl le_rfl
     calc W * (1000 * 2 ^ (2 * k) * (b * k + 1) * (2 * k + 1) ^ 2)
         ≤ W * (1000 * 2 ^ (2 * k) * ((b + 1) * (k + 1)) * (2 * (k₀ + 1)) ^ 2) := by
@@ -67,7 +70,8 @@ lemma basic_companion {b μ e A E D k₀ W₀ v₁ : ℕ} (H : recursiveStep V F
     rw [add_mul] at hMulSquare
     omega
 
-lemma exists_power_scale_parameters {e x c : ℕ} (a d : ℕ) (a0 : 0 < a) (d0 : 0 < d) (scaled_C_zero_add_beta_le_C_zero_aux : 2 ≤ x) (h : c ^ e ≤ x) :
+lemma exists_power_scale_parameters {e x c : ℕ} (a d : ℕ) (a0 : 0 < a) (d0 : 0 < d)
+    (scaled_C_zero_add_beta_le_C_zero_aux : 2 ≤ x) (h : c ^ e ≤ x) :
     ∃ r μ, 0 < r ∧ 2 ≤ μ ∧ d * μ ≤ x ^ r ∧ (a * c ^ r) ^ e ≤ μ ^ 2 := by
   have a1 : 1 ≤ a ^ e := Nat.one_le_pow _ _ a0
   obtain ⟨r, hr⟩ : ∃ r, r = 2 * a ^ e * d * d := ⟨_, rfl⟩

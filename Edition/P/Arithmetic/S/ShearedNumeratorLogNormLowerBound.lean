@@ -6,7 +6,7 @@ sheared numerator from below in terms of the original ratio height.
 import P.Arithmetic.S.ShearedRelationDataSpecifications
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Gadget
 open NumberField Module ArithmeticCore.HeightElimination ArithmeticCore.F
 open AuxiliaryTheory.CoordinateModels.PrimeFactorGroups (ex)
 
@@ -69,7 +69,7 @@ theorem split_factor_ne_zero (hR : R.Good q G a b B) : R.auxiliary_structure_of_
     intro hp
     have hs := hR.split
     rw [hp, zero_mul] at hs
-    exact mul_ne_zero (by exact_mod_cast hR.nonzero3.2.1) hR.value_ne_zero_iff_isUnitAt2 hs
+    exact mul_ne_zero (by exact_mod_cast hR.nonzero3.2.1) hR.ySpec hs
   intro h0
   unfold ShearedFormData.auxiliary_structure_of_components at h0
   obtain ⟨j, -, hj⟩ := Finset.prod_eq_zero_iff.mp h0
@@ -124,4 +124,4 @@ theorem sheared_norm_bound_of_integral_size : LeadNormBoundFromIntegralSize := b
     field_simp
   nlinarith
 
-end ArithmeticCore.SquarefreeHomogeneousForm
+end ArithmeticCore.Gadget

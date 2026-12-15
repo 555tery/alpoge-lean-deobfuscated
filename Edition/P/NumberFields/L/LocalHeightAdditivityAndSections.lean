@@ -40,11 +40,11 @@ end Graph
 variable (A : LocalExpansionData) (q : Nat.Primes) {n : A.X q}
 
 theorem localHeight_bot {ι : Type} [Fintype ι] (n : A.X q) : A.B.localHeight q (⊥ : A.M.Sub ι) n = 0 := by
-  rw [ArithmeticModel2.localHeight, GenericFiberDegreeEstimates.VolumeAxioms.frobeniusLiftCompat.lift_bot, Closed2.heightAt_bot n.pt.2]
+  rw [ArithmeticModel2.localHeight, Lengths.ClosureAxioms.frobeniusLiftCompat.lift_bot, Closed2.heightAt_bot n.pt.2]
 
 theorem localHeight_top_of_volume_zero {ι : Type} [Fintype ι] (hn : (A.bracket2 q).volume3 n = 0) : A.B.localHeight q (⊤ : A.M.Sub ι) n = 0 := by
   have volume3 : (A.bracket2 q).T.toMeasuredLattice.volume3 n.pt.1 = 0 := hn
-  rw [ArithmeticModel2.localHeight, GenericFiberDegreeEstimates.VolumeAxioms.frobeniusLiftCompat.lift_top2, Closed2.heightAt_origin_pow n.pt.2, volume3, mul_zero]
+  rw [ArithmeticModel2.localHeight, Lengths.ClosureAxioms.frobeniusLiftCompat.lift_top2, Closed2.heightAt_origin_pow n.pt.2, volume3, mul_zero]
 
 theorem localHeight_blockSum {ι κ : Type} [Fintype ι] [Fintype κ] (S : A.M.Sub ι) (S' : A.M.Sub κ) (n : A.X q) :
     A.B.localHeight q (S.blockSum S' : A.M.Sub (ι ⊕ κ)) n = A.B.localHeight q S n + A.B.localHeight q S' n := by
@@ -54,7 +54,7 @@ theorem localHeight_blockSum {ι κ : Type} [Fintype ι] [Fintype κ] (S : A.M.S
 theorem localHeight_map_unimodular {ι κ : Type} [Fintype ι] [Fintype κ] [DecidableEq ι] [DecidableEq κ] {t : Matrix κ ι ℤ}
     {s : Matrix ι κ ℤ} (h : s * t = 1) (S : A.M.Sub ι) (n : A.X q) :
     A.B.localHeight q (S.map (intMatrixCast A.F t)) n = A.B.localHeight q S n := by
-  rw [ArithmeticModel2.localHeight, TowerAuxiliary.LocalEvalDefectLowerBound.lift_map_eq_map_of_left_inverse A q h S, Closed2.heightAt_map_invertible h (A.B.pure2 q S).1 n.pt.2]
+  rw [ArithmeticModel2.localHeight, Inputs3.LocalEvalDefectLowerBound.lift_map_eq_map_of_left_inverse A q h S, Closed2.heightAt_map_invertible h (A.B.pure2 q S).1 n.pt.2]
   rfl
 
 theorem localHeight_reindex2 {ι κ : Type} [Fintype ι] [Fintype κ] (e : ι ≃ κ) (S : A.M.Sub ι) {T : A.M.Sub κ}
@@ -116,8 +116,8 @@ theorem localHeight_lam (hn : (A.bracket2 q).volume3 n = 0) :
   rw [SupportReduction.lam, localHeight_sigmaTensor A q (fun i : SupportReduction.JetIndex E.R => (E.z i.1).step ((E.R i.1 : ℝ) - (i.2 : ℕ))),
     Fintype.sum_sigma]
   refine Finset.sum_congr rfl fun v _ => ?_
-  rw [TowerAuxiliary.AdaptedEvalTowerInequality.local_b_eq_sum_height q (E.int v) hn,
-    TowerAuxiliary.AdaptedEvalTowerInequality.sum_Ioc_eq_sum_range_reverse (E.R v) fun a => A.B.localHeight q ((E.z v).step a) n, Finset.sum_range]
+  rw [Inputs3.AdaptedEvalTowerInequality.local_b_eq_sum_height q (E.int v) hn,
+    Inputs3.AdaptedEvalTowerInequality.sum_Ioc_eq_sum_range_reverse (E.R v) fun a => A.B.localHeight q ((E.z v).step a) n, Finset.sum_range]
 
 theorem generated_lam : A.B.toEquivariantModel.Generated (SupportReduction.lam E.z E.R) := by
   rw [SupportReduction.lam, LocalModels.productSub, ← Finset.inf_univ_eq_iInf]
@@ -133,15 +133,15 @@ theorem localHeight_section_lower_bound (hn : (A.bracket2 q).volume3 n = 0) {e :
   set t := SupportReduction.binomialRowFactor co
   have word : A.B.toEquivariantModel.Generated S :=
     SubmoduleModel.Generated.blockSum (SubmoduleModel.Generated.top _) (generated_lam E)
-  have fin : A.B.localMapDefect q t S ≠ ∞ := TowerAuxiliary.SectionEvalLocalHeightLowerBound.extendedLocalDefect_ne_top A q (A.dg.summable t S word)
+  have fin : A.B.localMapDefect q t S ≠ ∞ := Inputs3.SectionEvalLocalHeightLowerBound.extendedLocalDefect_ne_top A q (A.dg.summable t S word)
   have hK : (A.bracket2 q).T.isIntegralSaturated ((A.B.placeImage q S) ⊓ SubmoduleModel.Sub.comap2 t ⊥) := by
-    rw [← GenericFiberDegreeEstimates.VolumeAxioms.frobeniusLiftCompat.lift_kernel]
+    rw [← Lengths.ClosureAxioms.frobeniusLiftCompat.lift_kernel]
     exact (A.B.pure2 q _).1
   have law := Closed2.heightAt_le_kernel_add t (A.B.pure2 q S).1 hK (A.B.pure2 q (S.map (intMatrixCast A.F t))).1
-    (GenericFiberDegreeEstimates.VolumeAxioms.frobeniusLiftCompat.frobeniusLift_map_le A q t S) fin n.pt.2
-  rw [← GenericFiberDegreeEstimates.VolumeAxioms.frobeniusLiftCompat.lift_kernel] at law
+    (Lengths.ClosureAxioms.frobeniusLiftCompat.frobeniusLift_map_le A q t S) fin n.pt.2
+  rw [← Lengths.ClosureAxioms.frobeniusLiftCompat.lift_kernel] at law
   change A.B.localHeight q S n ≤ A.B.localHeight q _ n + A.B.localHeight q (S.map (intMatrixCast A.F t)) n + (A.B.localMapDefect q t S).toReal at law
-  have commutant_bound_of_pow_sub : S.map (intMatrixCast A.F t) = ⊤ := by
+  have hMapEqTop : S.map (intMatrixCast A.F t) = ⊤ := by
     rw [SupportReduction.cast_graph_matrix]
     exact SupportReduction.map_graph_matrix_eq_top _ _ (SupportReduction.map_co_top_eq_top E.toData2 E.cast E.one he)
   have split : Matrix.fromCols (1 : Matrix (Fin e) (Fin e) ℤ) (0 : Matrix (Fin e) (SupportReduction.JetIndex E.R) ℤ) *
@@ -153,7 +153,7 @@ theorem localHeight_section_lower_bound (hn : (A.bracket2 q).volume3 n = 0) {e :
   have ker : S ⊓ SubmoduleModel.Sub.comap2 (intMatrixCast A.F t) ⊥ = (E.product_le_sections e).map (intMatrixCast A.F (Matrix.fromRows (1 : Matrix (Fin e) (Fin e) ℤ) co)) := by
     rw [SupportReduction.cast_graph_matrix, cast, SupportReduction.sections_eq_iInf_branchSpace E.toData2 E.cast E.one e]
     exact evalGraphClosure_eq_map _ _
-  rw [ker, localHeight_map_unimodular A q split, commutant_bound_of_pow_sub, localHeight_top_of_volume_zero A q hn, add_zero] at law
+  rw [ker, localHeight_map_unimodular A q split, hMapEqTop, localHeight_top_of_volume_zero A q hn, add_zero] at law
   rw [localHeight_blockSum, localHeight_top_of_volume_zero A q hn, zero_add, localHeight_lam E hn] at law
   linarith
 
@@ -168,26 +168,26 @@ theorem adjusted_degree_section_bound : SectionAdjustedDegreeLowerBound := by
     ring
   simp only [hneg, Finset.sum_add_distrib, ← Finset.mul_sum]
   rcases Nat.eq_zero_or_pos E.degree2 with hR | hR
-  · have hR2 : ∀ v, E.R v = 0 := fun v =>
+  · have hREqZero : ∀ v, E.R v = 0 := fun v =>
       Nat.eq_zero_of_le_zero (hR ▸ Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ v))
     have hD : ∀ v, A.D (E.z v) = 0 := fun v => by
-      have := GenericFiberDegreeEstimates.LamDegreeFormula.D_eq_neg_sum_indexWeight_of_integerStep A (E.z v) (E.int v)
-      rw [hR2 v] at this
+      have := Lengths.LamDegreeFormula.D_eq_neg_sum_indexWeight_of_integerStep A (E.z v) (E.int v)
+      rw [hREqZero v] at this
       simpa using this
     have hb : ∀ v, (A.bracket2 q).b (E.z v) n = 0 := fun v => by
-      have := TowerAuxiliary.AdaptedEvalTowerInequality.local_b_eq_sum_height q (E.int v) hn
-      rw [hR2 v] at this
+      have := Inputs3.AdaptedEvalTowerInequality.local_b_eq_sum_height q (E.int v) hn
+      rw [hREqZero v] at this
       simpa using this
     simp only [hD, hb, neg_zero, Finset.sum_const_zero, mul_zero, add_zero, hR, Nat.cast_zero]
-    rw [degreeWithLocalHeight, hR, mul_zero, GenericFiberDegreeEstimates.LamDegreeFormula.deg_eq_zero_of_isEmpty, localHeight_of_isEmpty A q]
+    rw [degreeWithLocalHeight, hR, mul_zero, Lengths.LamDegreeFormula.deg_eq_zero_of_isEmpty, localHeight_of_isEmpty A q]
     simp
-  · have indicatorWeight := GenericFiberDegreeEstimates.section_degree_with_defects_bound A E (2 * E.degree2) {q} hR (by omega)
-    rw [Finset.sum_singleton] at indicatorWeight
+  · have hAtSingleton := Lengths.section_degree_with_defects_bound A E (2 * E.degree2) {q} hR (by omega)
+    rw [Finset.sum_singleton] at hAtSingleton
     have twist := localHeight_section_lower_bound E hn (le_refl (2 * E.degree2))
-    have hlog := TowerAuxiliary.SectionDegreeLowerBound.log_two_mul_height_radius_nonneg E.H E.degree2 hR
+    have hNonneg := Inputs3.SectionDegreeLowerBound.log_two_mul_height_radius_nonneg E.H E.degree2 hR
     have hsq : 0 ≤ (E.degree2 : ℝ) ^ 2 := sq_nonneg _
-    have hundred_le_lam := mul_nonneg hsq hlog
-    have slotDegree := mul_le_mul_of_nonneg_left twist hL
+    have hProdNonneg := mul_nonneg hsq hNonneg
+    have hTwistMulLe := mul_le_mul_of_nonneg_left twist hL
     rw [degreeWithLocalHeight]
     nlinarith
 

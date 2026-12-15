@@ -17,7 +17,8 @@ open ArithmeticModel
 
 def UniformBoundsAtReciprocalSucc (P : ℕ → ℕ → ℝ → ℝ → Prop) (G : ℕ → ℕ) : Prop := ∀ g d : ℕ, d ≤ g → P d g (1 / (g + 1)) (G g)
 
-def UniformBoundTransfer (P Q : ℕ → ℕ → ℝ → ℝ → Prop) : Prop := ∀ G G', Lift G G' → UniformBoundsAtReciprocalSucc P G → UniformBoundsAtReciprocalSucc Q G'
+def UniformBoundTransfer (P Q : ℕ → ℕ → ℝ → ℝ → Prop) : Prop := ∀ G G', Lift G G' → UniformBoundsAtReciprocalSucc P G →
+    UniformBoundsAtReciprocalSucc Q G'
 
 def ResidueVector (d : ℕ) : ℝ := 2 ^ (d + 2) ^ 3
 
@@ -43,9 +44,12 @@ def BinaryFormShearReduction : Prop := ∀ (d : ℕ) (G : MvPolynomial (Fin 2) �
 def DifferenceHeightToRootsHeight : Prop := UniformBoundTransfer UniformDifferenceHeightBound UniformRootsHeightBound
 def DifferenceHeightToIntegerRadical : Prop := UniformBoundTransfer UniformDifferenceHeightBound fun d _ => UniformIntegerRadicalBound d
 def RootsHeightToScaledRootDifference : Prop := UniformBoundTransfer UniformRootsHeightBound fun d _ => UniformScaledRootDifferenceBound d
-def ScaledDifferenceToRootSeparation : Prop := UniformBoundTransfer (fun d _ => UniformScaledRootDifferenceBound d) fun d _ => UniformRootSeparation d
-def RootSeparationToMonicSeparation : Prop := UniformBoundTransfer (fun d _ => UniformRootSeparation d) fun d _ => UniformMonicRootSeparation d
-def RootSeparationToRationalApproximation : Prop := IntegerPolynomialSizeBounds2 → UniformBoundTransfer (fun d _ => UniformRootSeparation d) fun d _ ε B => UniformRationalApproximation d ε B⁻¹
+def ScaledDifferenceToRootSeparation : Prop := UniformBoundTransfer (fun d _ =>
+    UniformScaledRootDifferenceBound d) fun d _ => UniformRootSeparation d
+def RootSeparationToMonicSeparation : Prop := UniformBoundTransfer (fun d _ => UniformRootSeparation d) fun d _ =>
+    UniformMonicRootSeparation d
+def RootSeparationToRationalApproximation : Prop := IntegerPolynomialSizeBounds2 → UniformBoundTransfer (fun d _ =>
+    UniformRootSeparation d) fun d _ ε B => UniformRationalApproximation d ε B⁻¹
 def RootSeparationToBinaryFormValues : Prop := IntegerPolynomialSizeBounds2 → VandermondePairBound →
   UniformBoundTransfer (fun d _ => UniformRootSeparation d) fun d _ ε B => 3 ≤ d → UniformBinaryFormValueBound d ε B
 def BinaryFormValuesToThueBound : Prop := IntegerPolynomialSizeBounds2 → BinaryFormShearReduction →
@@ -53,6 +57,7 @@ def BinaryFormValuesToThueBound : Prop := IntegerPolynomialSizeBounds2 → Binar
 def RootsHeightToSuperellipticRoots : Prop := Curves2.pairScoreBounds → Curves2.badPlaceSumBound →
   UniformBoundTransfer UniformRootsHeightBound fun d r ε B => ∀ m, m ∣ d → d < m * (d - 2) → UniformSuperellipticRootBound d m r ε B
 def ThueBoundToSuperellipticPoints : Prop :=
-  UniformBoundTransfer (fun d _ ε B => 3 ≤ d → BinaryFormRadicalBoundWith d ε B) fun d _ ε B => 3 ≤ d → ∀ m, 0 < m → UniformSuperellipticPointBound d m ε B
+  UniformBoundTransfer (fun d _ ε B => 3 ≤ d → BinaryFormRadicalBoundWith d ε B) fun d _ ε B => 3 ≤ d →
+      ∀ m, 0 < m → UniformSuperellipticPointBound d m ε B
 
 end ArithmeticCore.MilnorWood2.CombinedExplicitBoundsForm

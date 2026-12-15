@@ -40,7 +40,8 @@ def binaryFormRadicalBound (q : ℕ) (δ : ℝ) (B : ℕ) : Prop :=
 
 def binaryFormRadicalBoundFamily (B : ℕ → ℕ → ℕ) : Prop := ∀ q n : ℕ, 3 ≤ q → binaryFormRadicalBound q (1 / (n + 1)) (B q n)
 
-def cubicRadicalImpliesHeightBound : Prop := ∀ n B : ℕ, binaryFormRadicalBound 3 (1 / ((n + 1 : ℕ) + 1)) B → heightRadicalBound (1 / (n + 1)) B
+def cubicRadicalImpliesHeightBound : Prop := ∀ n B : ℕ, binaryFormRadicalBound 3 (1 / ((n + 1 : ℕ) + 1)) B →
+    heightRadicalBound (1 / (n + 1)) B
 
 def heightRecursionDiscriminantBound : Prop := ∀ (B : ℕ) (F : Type) [Field F] [NumberField F],
   parameterBound4 B F ≤ (9 * B * B.factorial : ℕ) * (1 + Real.log |(discr F : ℝ)|)

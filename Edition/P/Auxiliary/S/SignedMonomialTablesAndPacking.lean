@@ -13,7 +13,8 @@ namespace AuxiliaryTheory.SignedSumProduct
 open Finset FiniteConstructions Classical
 open TensorRestrictions (BinaryVector)
 open W (F)
-open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow binaryEncode_injective binaryEncode_eq_sum)
+open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow
+    binaryEncode_injective binaryEncode_eq_sum)
 open Fintype (card)
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
@@ -63,7 +64,8 @@ lemma exists_combined_monomial_table {M : Type} [Fintype M] [Nonempty M] (hM : c
 
 def evalGraphClosure {InputVar E : Type} (f : (InputVar → F) → E → F) (y : InputVar ⊕ E → F) : SignType × ℤ :=
   if (fun k => y (.inr k)) = f fun k => y (.inl k) then (1, 0) else (0, 0)
-lemma graph_table_exponent_zero {InputVar E : Type} (f : (InputVar → F) → E → F) (y : InputVar ⊕ E → F) : (evalGraphClosure f y).2 = 0 := by
+lemma graph_table_exponent_zero {InputVar E : Type} (f : (InputVar → F) → E → F) (y : InputVar ⊕ E →
+    F) : (evalGraphClosure f y).2 = 0 := by
   unfold evalGraphClosure; split_ifs <;> rfl
 lemma mono_graph_table_eq_indicator {InputVar E : Type} (i : ℕ) (f : (InputVar → F) → E → F) (c : InputVar → F) (a : E → F) :
     mono i (evalGraphClosure f (Sum.elim c a)) = indicator2 (a = f c) :=
@@ -71,8 +73,10 @@ lemma mono_graph_table_eq_indicator {InputVar E : Type} (i : ℕ) (f : (InputVar
 
 variable [V : Val] {ι InputVar E StepIndex J : Type} {s i : ℕ}
 
-lemma auxiliary_substitute_graph_table [Nonempty ι] [Fintype StepIndex] [Fintype E] {f : (InputVar → F) → E → F} (hf : HasUnitMonomialCost V i (evalGraphClosure f))
-    {cd : (ι → F) → StepIndex → InputVar → F} (hc : ∀ b k, DependsOnOneCoord (cd · b k)) {Φ : (ι ⊕ StepIndex × E → F) → LaurentPoly} (h : hasSizeBound s Φ) :
+lemma auxiliary_substitute_graph_table [Nonempty ι] [Fintype StepIndex] [Fintype E] {f : (InputVar → F) → E →
+    F} (hf : HasUnitMonomialCost V i (evalGraphClosure f))
+    {cd : (ι → F) → StepIndex → InputVar → F} (hc : ∀ b k, DependsOnOneCoord (cd · b k)) {Φ : (ι ⊕ StepIndex × E →
+        F) → LaurentPoly} (h : hasSizeBound s Φ) :
     hasSizeBound (card (StepIndex × E) + (card StepIndex + s)) fun x => Φ (Sum.elim x fun p => f (cd x p.1) p.2) := by
   have h1 := prod_uniform fun b : StepIndex => hf (ι ⊕ StepIndex × E)
     (fun x => Sum.elim (cd (fun j => x (.inl j)) b) fun k => x (.inr (b, k)))
@@ -93,8 +97,10 @@ lemma auxiliary_weight_predicate [Nonempty ι] [Fintype J] {a : (ι → F) → J
       rw [pow_succ]; omega
   have h3 : Nat.log 2 (card J) ≤ card J := Nat.log_le_self _ _
   generalize Nat.log 2 (card J) = l at h1 h2 h3
-  refine of_size_le (elim_unique_witness (indicator_and (weight_count_circuit (w := l + 1) (fun j => (ha j).reindex2 Sum.inl) fun k => DependsOnOneCoord.coord3 (.inr k))
-    (circuit_comp_coords (fun k => DependsOnOneCoord.coord3 (.inr k)) fun o => indicator2 (Q (binaryEncode o)))) (fun x => binaryDecode (l + 1) (wt (a x))) fun x o => ?_)
+  refine of_size_le (elim_unique_witness (indicator_and (weight_count_circuit (w := l + 1) (fun j =>
+      (ha j).reindex2 Sum.inl) fun k => DependsOnOneCoord.coord3 (.inr k))
+    (circuit_comp_coords (fun k => DependsOnOneCoord.coord3 (.inr k)) fun o => indicator2 (Q (binaryEncode o)))) (fun x =>
+        binaryDecode (l + 1) (wt (a x))) fun x o => ?_)
     (by simp only [Fintype.card_fin]; omega)
   simp only [Sum.elim_inl, Sum.elim_inr]
   refine ⟨fun h => ⟨eq_binaryDecode_of_encode_eq h.1, h.1 ▸ h.2⟩, ?_⟩

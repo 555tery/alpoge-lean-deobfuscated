@@ -12,7 +12,7 @@ public import P.Arithmetic.L.LiftingSpecializedMonicRoots
 
 open scoped BigOperators
 noncomputable section
-namespace ArithmeticCore.UniformSelection.HeightDescent.FactorizationLift
+namespace ArithmeticCore.UniformSelection.PolyNorms.FactorizationLift
 open Polynomial IntermediateField
 
 section
@@ -289,7 +289,7 @@ theorem exists_poly_coord_of_roots {H b s r d : ℕ} {a : Fin d → ℚ} (S : Su
     exact (algebraMap (RationalFunctionField4 s) (FunctionFieldAlgebraicClosure s)).injective.comp (IsFractionRing.injective _ _)
   have hFourK : (S.scale : FunctionFieldAlgebraicClosure s) ≠ 0 := by
     rw [← map_intCast (algebraMap (IntegerPolynomialRing s) (FunctionFieldAlgebraicClosure s))]
-    exact (map_ne_zero_iff _ hinj).2 (Int.cast_ne_zero.2 S.scaleBounds.1)
+    exact (map_ne_zero_iff _ hinj).2 (Int.cast_ne_zero.2 S.leadingBound.1)
   have hqBound := (monic_poly_monic_and_natDegree (scaledPolyCoeff S w)).2
   set xs : Fin d → FunctionFieldAlgebraicClosure s := fun i => (y i : FunctionFieldAlgebraicClosure s) / S.scale with hxs
   have hProdBound : ∏ i, (X - C (xs i)) =
@@ -360,12 +360,12 @@ theorem factorization_statement_of_bounds (hCP : EmbeddingHeightEstimate) (hPAux
   have hw : ∀ i : Fin r, ∃ w : IntegralFunctionRing s, ((S.eqn i).map integralClosureInclusion).IsRoot w ∧
       χ w = algebraMap ℚ ℂ (S.scale * ∑ l, (S.left (.inr i) l : ℚ) * lmulCharpolyCoeffs d x₀ l) := by
     intro i
-    refine polynomial_root_lifting s _ χ _ ((S.compat2 i).1.map _) ?_
-    rw [IsRoot, Polynomial.map_map, eval_map, hChi10, ← hom_eval₂, (S.compat2 i).2.2, map_zero]
+    refine polynomial_root_lifting s _ χ _ ((S.entries2 i).1.map _) ?_
+    rw [IsRoot, Polynomial.map_map, eval_map, hChi10, ← hom_eval₂, (S.entries2 i).2.2, map_zero]
   choose w hIntegral52 hCharpolyMonic2 using hw
   have hwH : ∀ i, HasComplexGrowthBound N (b + 1) (w i) := fun i =>
-    hR N b s _ (w i) hN ((S.compat2 i).1.map _)
-      (fun k => by rw [coeff_map]; exact (hH s N b b 0 0 hN).2.2.2.2.1 _ ((S.compat2 i).2.1.2 k))
+    hR N b s _ (w i) hN ((S.entries2 i).1.map _)
+      (fun k => by rw [coeff_map]; exact (hH s N b b 0 0 hN).2.2.2.2.1 _ ((S.entries2 i).2.1.2 k))
       (hIntegral52 i)
   obtain ⟨hqm, hqBound⟩ : (scaledMonicPoly2 S w).Monic ∧ (scaledMonicPoly2 S w).natDegree = d :=
     monic_poly_monic_and_natDegree (scaledPolyCoeff S w)
@@ -384,7 +384,7 @@ theorem factorization_statement_of_bounds (hCP : EmbeddingHeightEstimate) (hPAux
     rw [Int.natAbs_mul, two_mul, pow_add]
     refine Nat.mul_le_mul ?_ (S.inv.2.2.2 l o)
     rcases o with j | i
-    · simpa [scaleWeights] using S.scaleBounds.2
+    · simpa [scaleWeights] using S.leadingBound.2
     · simpa [scaleWeights] using hBAux2
   have hcHAux : ∀ l, HasComplexGrowthBound N (3 * b + 1 + d) (recoveredCoeff S w l) := by
     intro l
@@ -398,7 +398,7 @@ theorem factorization_statement_of_bounds (hCP : EmbeddingHeightEstimate) (hPAux
     refine integral_size_mul hH hN (integral_size_int_cast2 hH hN ?_) (integral_size_mono hH hN (hcHAux l) (by omega))
     rw [Int.natAbs_pow]
     calc S.scale.natAbs ^ (d - 1 - (l : ℕ)) ≤ (N ^ b) ^ (d - 1 - (l : ℕ)) :=
-          Nat.pow_le_pow_left S.scaleBounds.2 _
+          Nat.pow_le_pow_left S.leadingBound.2 _
       _ ≤ (N ^ b) ^ b := Nat.pow_le_pow_right hBAux2 (by omega)
       _ = N ^ (b * b) := by rw [← pow_mul]
   have hCoeffSize : ∀ k, HasComplexGrowthBound N (b * b + (4 * b + 1)) ((scaledMonicPoly2 S w).coeff k) := by
@@ -431,14 +431,14 @@ theorem factorization_statement_of_bounds (hCP : EmbeddingHeightEstimate) (hPAux
         | simpa using hPair2 (-1) (by simp)) hZetaRoot
   obtain ⟨A₁, -, hAdjoin6, hFinSupp, hExtension18⟩ := exists_field_adjoin_roots_finrank_le_pow b r
     (⊥ : IntermediateField (RationalFunctionField4 s) (FunctionFieldAlgebraicClosure s)) (fun i => (w i : FunctionFieldAlgebraicClosure s))
-    (fun i => (S.eqn i).map (algebraMap (IntegerPolynomialRing s) (FunctionFieldAlgebraicClosure s))) (fun i => (S.compat2 i).1.map _)
+    (fun i => (S.eqn i).map (algebraMap (IntegerPolynomialRing s) (FunctionFieldAlgebraicClosure s))) (fun i => (S.entries2 i).1.map _)
     (fun i k => by
       rw [coeff_map, IsScalarTower.algebraMap_apply (IntegerPolynomialRing s) (RationalFunctionField4 s) (FunctionFieldAlgebraicClosure s)]
       exact IntermediateField.algebraMap_mem _ _)
     (fun i => by
       rw [IsScalarTower.algebraMap_eq (IntegerPolynomialRing s) (IntegralFunctionRing s) (FunctionFieldAlgebraicClosure s), ← Polynomial.map_map]
       exact map_eval_coe_of_isRoot (hIntegral52 i))
-    (fun i => natDegree_map_le.trans (S.compat2 i).2.1.1)
+    (fun i => natDegree_map_le.trans (S.entries2 i).2.1.1)
   haveI := hFinSupp
   obtain ⟨A₂, hAdm12, hRootMem6, hFinite9, hFiniteAux5⟩ := exists_field_adjoin_root_finrank_le A₁ (ζ : FunctionFieldAlgebraicClosure s)
     (X ^ d.factorial - C 1) (monic_X_pow_sub_C 1 hnNonneg)
@@ -514,7 +514,7 @@ theorem factorization_statement_of_bounds (hCP : EmbeddingHeightEstimate) (hPAux
             χ := χ
             hχ := hχ
             g₀ := S.scale
-            hg := ⟨S.scaleBounds.1, S.scaleBounds.2.trans (Nat.pow_le_pow_right (by omega)
+            hg := ⟨S.leadingBound.1, S.leadingBound.2.trans (Nat.pow_le_pow_right (by omega)
               ((by have := quadratic_le_rootDegreeBound b; nlinarith : b ≤ rootDegreeBound b).trans hbG))⟩
             y := y
             hy := fun i => ⟨hThetaEval2 i.succ, integral_size_mono hH hN (hyHeight i) ((quadratic_le_rootDegreeBound b).trans hbG),
@@ -523,4 +523,4 @@ theorem factorization_statement_of_bounds (hCP : EmbeddingHeightEstimate) (hPAux
             hζ := ⟨hThetaEval2 0, hZetaPow, by rw [hZetaEq3]; exact Complex.isPrimitiveRoot_exp _ hnNonneg⟩
             coords := exists_poly_coord_of_roots S w y hEvalY }⟩
 
-end ArithmeticCore.UniformSelection.HeightDescent.FactorizationLift
+end ArithmeticCore.UniformSelection.PolyNorms.FactorizationLift

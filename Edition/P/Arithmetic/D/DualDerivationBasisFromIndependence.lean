@@ -37,8 +37,8 @@ theorem transcendenceBasis_and_exists_dual_basis {K : Type} [Field K] [CharZero 
   have hrank : Module.finrank K (Derivation ℚ K K) = n := by
     rw [Module.finrank_eq_card_basis b, Fintype.card_fin]
   obtain ⟨T, hsub, hT⟩ := exists_isTranscendenceBasis_superset hτ.to_subtype_range
-  obtain ⟨D, -, hDT⟩ := hD K ⊥ T (↑) ((isTranscendenceBasis_bot_iff _).mpr hT)
-  have hLin2 : LinearIndependent K D := linearIndependent_of_dual (x := (↑)) hDT
+  obtain ⟨D, -, hDSpec⟩ := hD K ⊥ T (↑) ((isTranscendenceBasis_bot_iff _).mpr hT)
+  have hDIndep : LinearIndependent K D := linearIndependent_of_dual (x := (↑)) hDSpec
   have hrange : Set.range τ = T := by
     refine hsub.antisymm fun t ht => ?_
     by_contra hnot
@@ -49,15 +49,15 @@ theorem transcendenceBasis_and_exists_dual_basis {K : Type} [Field K] [CharZero 
       · exact absurd ⟨j, hij.symm⟩ hnot
       · exact absurd ⟨i, hij⟩ hnot
       · rw [hτ.injective hij]
-    have hle := (hLin2.comp f hf).fintype_card_le_finrank
+    have hle := (hDIndep.comp f hf).fintype_card_le_finrank
     rw [hrank, Fintype.card_option, Fintype.card_fin] at hle
     omega
-  have hTauT : IsTranscendenceBasis ℚ τ := by
-    refine ⟨hτ, fun s hs hTauLe5 => ?_⟩
-    rw [hrange] at hTauLe5 ⊢
-    simpa using hT.2 s hs (by simpa using hTauLe5)
-  obtain ⟨E, -, hE⟩ := hD K ⊥ (Fin n) τ ((isTranscendenceBasis_bot_iff _).mpr hTauT)
-  refine ⟨hTauT, basisOfLinearIndependentOfCardEqFinrank' E (linearIndependent_of_dual hE)
+  have hTrBasis : IsTranscendenceBasis ℚ τ := by
+    refine ⟨hτ, fun s hs hRangeSub => ?_⟩
+    rw [hrange] at hRangeSub ⊢
+    simpa using hT.2 s hs (by simpa using hRangeSub)
+  obtain ⟨E, -, hE⟩ := hD K ⊥ (Fin n) τ ((isTranscendenceBasis_bot_iff _).mpr hTrBasis)
+  refine ⟨hTrBasis, basisOfLinearIndependentOfCardEqFinrank' E (linearIndependent_of_dual hE)
     (by rw [Fintype.card_fin, hrank]), fun a c => ?_⟩
   rw [coe_basisOfLinearIndependentOfCardEqFinrank', hE]
   exact if_congr eq_comm rfl rfl

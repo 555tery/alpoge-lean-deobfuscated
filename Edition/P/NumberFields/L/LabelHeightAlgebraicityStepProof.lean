@@ -7,7 +7,7 @@ import P.NumberFields.A.AuxiliaryRelationReductionInterfaces
 import P.Vojta.L.LabelHeightAlgebraicityIterateBounds
 
 noncomputable section
-namespace ArithmeticCore.NumberFields.PeriodBounds.ExplicitInequalities2
+namespace ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials NumberField Module Height ArithmeticCore.V ArithmeticCore.V.PeriodRepresentation ArithmeticCore.V.AuxiliaryTower ArithmeticCore.V.WittConstruction
 open ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.TransferCertificate ArithmeticCore.V.Vojta.TransferCertificate.labelHeightAlgebraicityStep
 open StatementData (ht)
@@ -17,7 +17,7 @@ theorem label_height_algebraicity_step : labelHeightAlgebraicityStep := by
   intro hSL G G' hL family cover count product γ Φ B _ _ _ s 𝓜 I n k g C fiberSumTensor hcomp hDetProd hn hnk hC4
   have hG : Good G := hL.1
   obtain ⟨D', hOrdLe, hD'⟩ := family γ Φ B s 𝓜 I g fiberSumTensor hcomp hDetProd n hn
-  set scale2 : ℕ := D' * Fintype.card Φ * g + 1 with hTensorPowDef
+  set scale2 : ℕ := D' * Fintype.card Φ * g + 1 with hNDef7
   have hTensorPowBound : scale2 ≤ G^[5] g := mul_add_one_le_iterate_five hG (by omega) hOrdLe (by have := hDetProd.1; omega)
   obtain ⟨e, heLeOne, he⟩ := hD' k scale2
   have heG : e ≤ G^[7] g := le_iterate_seven_of_le hG hnk hTensorPowBound heLeOne
@@ -57,9 +57,9 @@ theorem label_height_algebraicity_step : labelHeightAlgebraicityStep := by
       intro i f
       obtain ⟨R₀, hR0Mem, hRZeroRefines⟩ := hR₀ f.1 f.2
       exact (hA i).2 f.1 l D R₀ hR0Mem hRZeroRefines
-    choose R hBezout2 hTenBound using hR
-    refine ⟨m, Q, A, R, h, hh, hWeight, hQSpec, fun i => ⟨mem_weight_at_most_of_le12 (hA i).1 ?_, fun f => ⟨mem_weight_at_most_of_le12 (hBezout2 i f) ?_,
-      formHeight2 p n c f (Q i) (R i f) (hTenBound i f)⟩⟩⟩ <;> exact Nat.cast_le.2 (le_max_left _ _)
+    choose R hQMem15 hRDeg using hR
+    refine ⟨m, Q, A, R, h, hh, hWeight, hQSpec, fun i => ⟨mem_weight_at_most_of_le12 (hA i).1 ?_, fun f => ⟨mem_weight_at_most_of_le12 (hQMem15 i f) ?_,
+      formHeight2 p n c f (Q i) (R i f) (hRDeg i f)⟩⟩⟩ <;> exact Nat.cast_le.2 (le_max_left _ _)
   set matrixBlock_conj : ℕ := G g'' + 8 * (g' + e + G g' + 1) with hCoverBoundDef
   have hCoverBoundLe : matrixBlock_conj ≤ G^[12] g' := growth_sum_le_twelfth_iterate hG hGDoublePrimeBound (heG.trans (hG.iterate_growth_le_tower le_rfl hgg'))
   have hGPrimeLe4 : g' ≤ matrixBlock_conj := by omega
@@ -137,7 +137,7 @@ theorem label_height_algebraicity_step : labelHeightAlgebraicityStep := by
     have h1 : max C 0 ≤ (g : ℝ) := max_le hC4 (Nat.cast_nonneg _)
     have h2 : (D' : ℝ) * Fintype.card Φ * max C 0 ≤ D' * Fintype.card Φ * g :=
       mul_le_mul_of_nonneg_left h1 (by positivity)
-    rw [hTensorPowDef]
+    rw [hNDef7]
     push_cast
     linarith
   have hValEq : 1 * (finrank ℚ F : ℝ) * J ≤ negativeLocalLogSum (fun f : 𝒞 => evalCoeffPoly c (Sum.elim t fun j => (u j : F)) ϑ
@@ -165,4 +165,4 @@ theorem label_height_algebraicity_step : labelHeightAlgebraicityStep := by
     (fun f h0 => hNonzero _ _ _ (by rw [← hβ f, h0, zero_div]))
     (fun w i => by rw [hz (b' w) i]; exact (hb w).2 i) (fun w i => by rw [hz (a' w) i]; exact (ha w).2 i) hValEq
 
-end ArithmeticCore.NumberFields.PeriodBounds.ExplicitInequalities2
+end ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2

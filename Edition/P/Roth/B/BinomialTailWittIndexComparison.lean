@@ -70,7 +70,8 @@ private theorem card_firstSlotIndices (n : ℕ) (hn : 1 ≤ n) : (firstSlotIndic
   omega
 
 private theorem free_coordWeight_eq_pow_mul (p n : ℕ) (hn : 1 ≤ n) (k : Fin (2 * n - 1)) :
-    coordWeight p (wittCoordOptionEquiv n hn (some k)) = (p : ℝ) ^ freeCoordLevel n k * coordWeight p (wittCoordOptionEquiv n hn none) := by
+    coordWeight p (wittCoordOptionEquiv n hn (some k)) = (p : ℝ) ^ freeCoordLevel n k * coordWeight p
+        (wittCoordOptionEquiv n hn none) := by
   simp only [coordWeight, wittCoordOptionEquiv, Equiv.coe_fn_mk, binaryDepth]
   ring
 
@@ -310,7 +311,8 @@ private theorem lattice_count_lt_of_binomial_bound (h1 : WeightedSimplexLatticeB
         rw [one_mul, ← hA]
         exact hS
 
-theorem witt_count_lt_of_lattice_estimates (h1 : WeightedSimplexLatticeBounds) (h2 : WeightedSimplexVolumeFormula) : binomialWittCountComparison := by
+theorem witt_count_lt_of_lattice_estimates (h1 : WeightedSimplexLatticeBounds) (h2 : WeightedSimplexVolumeFormula) :
+    binomialWittCountComparison := by
   intro p _ n d e ν hn he hν hMainBound
   have hp : (2 : ℝ) ≤ p := by exact_mod_cast (Fact.out : p.Prime).two_le
   have hwPos : ∀ k, 0 < coordWeight p (wittCoordOptionEquiv n hn (some k)) := fun k => by

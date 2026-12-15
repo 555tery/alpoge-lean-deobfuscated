@@ -171,7 +171,7 @@ theorem HasTaggedMatrixLimit.lift (hΦ : HasTaggedMatrixLimit O η' l' u Φ) (h'
     have hSamePointApprox := ((O.lift_up_zero h hG).smul h hG (upperThreshold η' l')).controlled_approx_of_same_point _ u₁
     rw [← pr (hThreshold3.outputNode _ u₁) (hThreshold3.eqv.perm_apply_eq_of_fixes_torsion u₁) ((hSamePointApprox.slotCompression u₁ hp (transition_weights_admissible ((isAdmissibleWeight.const 0).smul _))).1 t) f₀,
       ← pr ((weighted_digit_sum_symmetric p₂).outputNode _ u₁) ((weighted_digit_sum_symmetric (D := D) p₂).eqv.perm_apply_eq_of_fixes_torsion u₁)
-        (((controlled_refl _ _).slotCompression u₁ hp p₂).1 t) (p₁.eqv.perm_apply_eq_of_fixes_torsion u₀), ← split, box_comm (weighted_digit_sum_mem D _ _ (inputCoord p j 1))]
+        (((controlled_refl _ _).slotCompression u₁ hp p₂).1 t) (p₁.eqv.perm_apply_eq_of_fixes_torsion u₀), ← split, box_comm (weightedDigitConeSum D _ _ (inputCoord p j 1))]
     exact ((lipschitz_proj ((stabilizer_fixed_closed_subcone (inputCoord p j 0)).1.closed_convex_nonempty (stabilizer_fixed_closed_subcone _).2)).dist_le_mul _ _).trans_eq (one_mul _)
 
 end ArithmeticCore.E.PreliminaryApproximation.LocalConstruction

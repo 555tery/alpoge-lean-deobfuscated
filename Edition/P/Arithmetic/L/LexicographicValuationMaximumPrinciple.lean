@@ -7,7 +7,8 @@ import P.Arithmetic.G.GaussVertexFrameConstruction
 
 noncomputable section
 namespace ArithmeticCore.GaussNorm.ComplexDegreeBound
-open Classical ArithmeticCore.ValuationComplexes ArithmeticCore.PadicCubicGrowth ArithmeticCore.GaussNorm ArithmeticCore.GaussNorm.AlgebraicOrbits
+open Classical ArithmeticCore.ValuationComplexes ArithmeticCore.PadicCubicGrowth ArithmeticCore.GaussNorm
+    ArithmeticCore.GaussNorm.AlgebraicOrbits
 
 def lexValue (x : ℝ) (k : ℤ) : Γ := ((Multiplicative.ofAdd (toLex (x, k)) : Multiplicative (ℝ ×ₗ ℤ)) : Γ)
 theorem lex_value_mul (x y : ℝ) (k j : ℤ) : lexValue x k * lexValue y j = lexValue (x + y) (k + j) := by
@@ -40,8 +41,10 @@ theorem valuation_order_pow14 {a : Γ} (ha : a ≠ 0) (n : ℕ) : secondaryOrder
   induction n with
   | zero => simp [valuation_order_one5]
   | succ n ih => rw [pow_succ, valuation_order_mul24 (pow_ne_zero _ ha) ha, ih]; push_cast; ring
-theorem eq_of_dim_and_order_eq {a b : Γ} (ha : a ≠ 0) (hb : b ≠ 0) (h1 : size2 a = size2 b) (h2 : secondaryOrder a = secondaryOrder b) : a = b :=
-  le_antisymm ((le_iff_dim_lt_or_eq_and_order_ge2 ha hb).2 (Or.inr ⟨h1, h2.ge⟩)) ((le_iff_dim_lt_or_eq_and_order_ge2 hb ha).2 (Or.inr ⟨h1.symm, h2.le⟩))
+theorem eq_of_dim_and_order_eq {a b : Γ} (ha : a ≠ 0) (hb : b ≠ 0) (h1 : size2 a = size2 b) (h2 : secondaryOrder a =
+    secondaryOrder b) : a = b :=
+  le_antisymm ((le_iff_dim_lt_or_eq_and_order_ge2 ha hb).2 (Or.inr ⟨h1,
+      h2.ge⟩)) ((le_iff_dim_lt_or_eq_and_order_ge2 hb ha).2 (Or.inr ⟨h1.symm, h2.le⟩))
 theorem dim_nonpos_of_le_one {a : Γ} (ha : a ≠ 0) (h : a ≤ 1) : size2 a ≤ 0 := by
   rcases (le_iff_dim_lt_or_eq_and_order_ge2 ha one_ne_zero).1 h with h | ⟨h, -⟩
   · rw [dim_one15] at h; exact h.le
@@ -70,11 +73,13 @@ local notation "ι" => algebraMap K F
 theorem gauss_value_parameter {t : F} {w : Valuation F Γ} (hw : w ∈ gaussValuations K t) : w t = 1 := by
   simpa using hw.2 Polynomial.X
 
-def adjustedDim (S : DirectionalValuationSystem 2 K F D) (g t : F) (k : ℕ) : ℝ := size2 (S.projectedUnitValuation g) - k * max 0 (size2 (S.projectedUnitValuation t))
+def adjustedDim (S : DirectionalValuationSystem 2 K F D) (g t : F) (k : ℕ) : ℝ :=
+    size2 (S.projectedUnitValuation g) - k * max 0 (size2 (S.projectedUnitValuation t))
 def adjustedOrder (S : DirectionalValuationSystem 2 K F D) (g t : F) (k : ℕ) (d : S.Dir) : ℤ :=
   secondaryOrder (S.w d g) - k * (if 0 < size2 (S.projectedUnitValuation t) then secondaryOrder (S.w d t) else 0)
 
-theorem flat (S : DirectionalValuationSystem 2 K F D) {t : F} (ht : t ≠ 0) (hns : ¬ (S.projectedUnitValuation t = 1 ∧ ∀ c : K, ¬ S.projectedUnitValuation (t - ι c) < 1))
+theorem flat (S : DirectionalValuationSystem 2 K F D) {t : F} (ht : t ≠ 0) (hns : ¬ (S.projectedUnitValuation t = 1 ∧
+    ∀ c : K, ¬ S.projectedUnitValuation (t - ι c) < 1))
     (h0 : size2 (S.projectedUnitValuation t) = 0) (d : S.Dir) : S.w d t = 1 := by
   have e1 : S.projectedUnitValuation t = 1 := eq_of_dim_and_order_eq ((Valuation.ne_zero_iff _).2 ht) one_ne_zero (by rw [h0, dim_one15])
     (by rw [S.real2, valuation_order_one5])
@@ -118,10 +123,12 @@ theorem edge_interp_eq_sub_movement (C : Complex 2 K F D base pairing_radical_bo
     rw [map_inv₀, dim_inv (t0 _ _), (C.S z').size] at h2
     rw [max_eq_right h.le, max_eq_right (by linarith), if_pos h, eg, intervalProjection2]; push_cast; ring
 
-theorem movement_zero_at_non_gauss_max (C : Complex 2 K F D base pairing_radical_bound) {z : C.V} {g t : F} (k : ℕ) (hg0 : g ≠ 0) (hPos12 : t ≠ 0)
+theorem movement_zero_at_non_gauss_max (C : Complex 2 K F D base pairing_radical_bound) {z : C.V} {g t : F} (k :
+    ℕ) (hg0 : g ≠ 0) (hPos12 : t ≠ 0)
     (hmax : ∀ z', adjustedDim (C.S z') g t k ≤ adjustedDim (C.S z) g t k)
     (hFlat3 : ∀ z : C.V, ¬ isGaussVertex C t z → size2 ((C.S z).projectedUnitValuation t) = 0 → ∀ d, secondaryOrder ((C.S z).w d t) = 0)
-    (hz : ¬ isGaussVertex C t z) (hb : g ∈ base ∧ t ∈ base) (hT : ∀ δ, g ∈ pairing_radical_bound δ ∧ t ∈ pairing_radical_bound δ ∧ t⁻¹ ∈ pairing_radical_bound δ)
+    (hz : ¬ isGaussVertex C t z) (hb : g ∈ base ∧ t ∈ base) (hT : ∀ δ, g ∈ pairing_radical_bound δ ∧
+        t ∈ pairing_radical_bound δ ∧ t⁻¹ ∈ pairing_radical_bound δ)
     (hgl : g ∈ degreeBounded K t k) : ∀ d, adjustedOrder (C.S z) g t k d = 0 := by
   have hNormSmul : ∀ d, (C.S z).w d g ≠ 0 := fun d => (Valuation.ne_zero_iff _).2 hg0
   have ofFunction : ∀ d, (C.S z).w d t ≠ 0 := fun d => (Valuation.ne_zero_iff _).2 hPos12
@@ -187,10 +194,12 @@ theorem movement_zero_at_non_gauss_max (C : Complex 2 K F D base pairing_radical
 
 theorem adjusted_dim_nonpos [IsUltrametricDist K] [IsAlgClosed K] (C : Complex 2 K F D base pairing_radical_bound) (core : Core C)
     (hN : ∀ x, isNormCompatible K (C.S x).projectedUnitValuation) {g t : F} (k : ℕ) (hg0 : g ≠ 0) (hD : D t ≠ 0) (h1 : (1 : F) ∈ base)
-    (hb : g ∈ base ∧ t ∈ base) (hT : ∀ δ, g ∈ pairing_radical_bound δ ∧ t ∈ pairing_radical_bound δ ∧ t⁻¹ ∈ pairing_radical_bound δ) (hgl : g ∈ degreeBounded K t k)
+    (hb : g ∈ base ∧ t ∈ base) (hT : ∀ δ, g ∈ pairing_radical_bound δ ∧ t ∈ pairing_radical_bound δ ∧
+        t⁻¹ ∈ pairing_radical_bound δ) (hgl : g ∈ degreeBounded K t k)
     (hle : ∀ x, isGaussVertex C t x → size2 ((C.S x).projectedUnitValuation g) ≤ 0) : ∀ z, adjustedDim (C.S z) g t k ≤ 0 := by
   have hPos12 : t ≠ 0 := fun h => hD (by rw [h, map_zero])
-  have hFlat3 : ∀ z : C.V, ¬ isGaussVertex C t z → size2 ((C.S z).projectedUnitValuation t) = 0 → ∀ d, secondaryOrder ((C.S z).w d t) = 0 :=
+  have hFlat3 : ∀ z : C.V, ¬ isGaussVertex C t z → size2 ((C.S z).projectedUnitValuation t) = 0 →
+      ∀ d, secondaryOrder ((C.S z).w d t) = 0 :=
     fun z hz h0 d => by
       rw [flat (C.S z) hPos12 (fun ⟨a, b⟩ => hz (mem_centered_of_sub_not_lt_one2 _ (hN z) a b)) h0 d, valuation_order_one5]
   have hV : ∀ x, isGaussVertex C t x → adjustedDim (C.S x) g t k ≤ 0 := fun x hx => by

@@ -51,7 +51,8 @@ theorem CoeffFiltrationBound.sum2 (hΦ : Monotone Φ.F) {ι : Type} {t : Finset 
       (ih fun l hl => h l (Finset.mem_insert_of_mem hl))
 
 omit [Fact p.Prime] in
-theorem CoeffFiltrationBound.of_hasWittDegreeBound (hΦ : Monotone Φ.F) (ha : HasWittDegreeBound Φ γ m a) : CoeffFiltrationBound p Φ α γ m a :=
+theorem CoeffFiltrationBound.of_hasWittDegreeBound (hΦ : Monotone Φ.F) (ha : HasWittDegreeBound Φ γ m a) :
+    CoeffFiltrationBound p Φ α γ m a :=
   fun j hj => hΦ (mul_le_mul_of_nonneg_right (le_add_of_nonneg_right (by positivity))
     (by positivity)) (ha j hj)
 

@@ -8,11 +8,11 @@ public import P.AdditionalResults.N.NumberFieldCountingStatements
 
 @[expose] public section
 
-namespace CountingFields2
+namespace DedekindLocal
 open NumberField Module
 
 def GeneratorCountEstimates : Prop := ∀ d : ℕ, ∀ ε > (0 : ℝ), ∃ C : ℝ, ∀ m M : ℕ, 0 < m → m ≤ M →
   FiniteWithCardAtMost {K | finrank ℚ K.1 = d ∧ (discr K.1).natAbs ≤ M ∧ ∀ p : ℕ, p.Prime → (p : ℤ) ∣ discr K.1 → p ∣ m}
     (C * (M : ℝ) ^ ε)
 
-end CountingFields2
+end DedekindLocal

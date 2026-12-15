@@ -43,7 +43,7 @@ theorem exists_two_chart_integral_basis : ArithmeticResults.Curves2.TwoChartInte
       m := m
       ω := b
       d := fun l => integralityExponentAtInfinity k t (ω l)
-      s_zero := by rw [hb]; exact h1
+      atZero := by rw [hb]; exact h1
       d_zero := by simp only [h1, pole_order_one]
       d_pos := fun l hl => hMin2.pole_order_pos_of_ne_one_index hK.2 ht hcard h1 hl
       trace_pow_eq := fun l hl => by rw [hb]; exact hStepError l hl

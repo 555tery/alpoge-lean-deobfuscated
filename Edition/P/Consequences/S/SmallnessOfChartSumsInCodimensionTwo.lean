@@ -153,7 +153,8 @@ private theorem neg_log_le_max_with_error {ν m a G c : ℝ} (hν : 0 ≤ ν) (h
 
 private theorem place_log_jacobian_sum_eq_finset_sum2 {F B : Type} [Field F] [NumberField F] (j : Option B → F)
     (u : Option B → Unit → F) (hj : j none = 1) (hu : ∀ i, u none i = 1) (T : Finset (FinitePlace F))
-    (selectionMatrix : FinitePlace F → Option B) (hRep : ∀ w ∉ T, selectionMatrix w = none) (hLogNonneg9 : ∀ w ∈ T, ∀ i, w (u (selectionMatrix w) i) = 1) :
+    (selectionMatrix : FinitePlace F → Option B) (hRep : ∀ w ∉ T, selectionMatrix w = none) (hLogNonneg9 : ∀ w ∈ T,
+        ∀ i, w (u (selectionMatrix w) i) = 1) :
     placeLogSum j u (fun _ => none) selectionMatrix = ∑ w ∈ T, Real.log (w (j (selectionMatrix w))) := by
   classical
   unfold placeLogSum
@@ -170,12 +171,14 @@ private theorem place_log_jacobian_sum_eq_finset_sum2 {F B : Type} [Field F] [Nu
     simp [hRep w hTEstimate, hj, hu]
 
 theorem small_of_chart_ideal_top [NumberField k] (ξ : Fin (r + 1) → K) (b : Fin (r + 1)) {ι' : Type} [Finite ι']
-    (τ : ι' → MvPolynomial (Fin (r + 1)) k) (hτ : Ideal.span (Set.range τ) ⊔ RingHom.ker (aeval (fun l => ξ l / ξ b) : MvPolynomial (Fin (r + 1)) k →ₐ[k] K) = ⊤) :
+    (τ : ι' → MvPolynomial (Fin (r + 1)) k) (hτ : Ideal.span (Set.range τ) ⊔ RingHom.ker (aeval (fun l =>
+        ξ l / ξ b) : MvPolynomial (Fin (r + 1)) k →ₐ[k] K) = ⊤) :
     ω.Small2 ξ (chartLogSum ξ b τ) := by
   classical
   have := Fintype.ofFinite ι'
   obtain ⟨a, ha⟩ := exists_aeval_sum_mul_of_mem_sup_ker τ
-    (show (1 : MvPolynomial (Fin (r + 1)) k) ∈ Ideal.span (Set.range τ) ⊔ RingHom.ker (aeval (fun l => ξ l / ξ b) : MvPolynomial (Fin (r + 1)) k →ₐ[k] K) from hτ ▸ Submodule.mem_top)
+    (show (1 : MvPolynomial (Fin (r + 1)) k) ∈ Ideal.span (Set.range τ) ⊔ RingHom.ker (aeval (fun l =>
+        ξ l / ξ b) : MvPolynomial (Fin (r + 1)) k →ₐ[k] K) from hτ ▸ Submodule.mem_top)
   obtain ⟨R, hR, hWeighted2⟩ := exists_common_coeff_denominator (r := r) (Finset.univ.image a)
   refine importedLogForms.Small2.of_le2 0 (Finset.univ.image fun l => ξ l / ξ b) fun d =>
     ⟨d * Real.log R, fun F _ _ hd z hz hk t ⟨T, hT, ht⟩ => ?_⟩
@@ -255,9 +258,14 @@ theorem small_of_adjoin_jacobian_minor [NumberField k] (hρ : Homogeneous2 ρ) {
     {d : Fin Φ.n → Fin (r + 1) → MvPolynomial (Fin (r + 1)) k}
     (hd : ∀ i l, Φ.D i (ξ l / ξ b) = aeval (fun j => ξ j / ξ b) (d i l)) (hLocalAux2 : LocalLogJacobianSumRepresentation) {ι' : Type}
     [Finite ι'] (τ : ι' → MvPolynomial (Fin (r + 1)) k) {s₁ s₂ : MvPolynomial (Fin (r + 1)) k}
-    (h₁ : s₁ ∈ Ideal.span (Set.range τ) ⊔ RingHom.ker (aeval (fun l => ξ l / ξ b) : MvPolynomial (Fin (r + 1)) k →ₐ[k] K)) (h₂ : s₂ ∈ Ideal.span (Set.range τ) ⊔ RingHom.ker (aeval (fun l => ξ l / ξ b) : MvPolynomial (Fin (r + 1)) k →ₐ[k] K)) (i j : Fin Φ.n)
-    (hM : (∑ l, d i l * pderiv l s₁) * (∑ l, d j l * pderiv l s₂) - (∑ l, d j l * pderiv l s₁) * (∑ l, d i l * pderiv l s₂) ∉ Ideal.span (Set.range τ) ⊔ RingHom.ker (aeval (fun l => ξ l / ξ b) : MvPolynomial (Fin (r + 1)) k →ₐ[k] K))
-    (hs : ω.Small2 ξ (chartLogSum ξ b fun q : Option ι' => q.elim ((∑ l, d i l * pderiv l s₁) * (∑ l, d j l * pderiv l s₂) - (∑ l, d j l * pderiv l s₁) * (∑ l, d i l * pderiv l s₂)) τ)) :
+    (h₁ : s₁ ∈ Ideal.span (Set.range τ) ⊔ RingHom.ker (aeval (fun l => ξ l / ξ b) : MvPolynomial (Fin (r +
+        1)) k →ₐ[k] K)) (h₂ : s₂ ∈ Ideal.span (Set.range τ) ⊔ RingHom.ker (aeval (fun l =>
+        ξ l / ξ b) : MvPolynomial (Fin (r + 1)) k →ₐ[k] K)) (i j : Fin Φ.n)
+    (hM : (∑ l, d i l * pderiv l s₁) * (∑ l, d j l * pderiv l s₂) - (∑ l, d j l * pderiv l s₁) * (∑ l,
+        d i l * pderiv l s₂) ∉ Ideal.span (Set.range τ) ⊔ RingHom.ker (aeval (fun l =>
+        ξ l / ξ b) : MvPolynomial (Fin (r + 1)) k →ₐ[k] K))
+    (hs : ω.Small2 ξ (chartLogSum ξ b fun q : Option ι' => q.elim ((∑ l, d i l * pderiv l s₁) * (∑ l,
+        d j l * pderiv l s₂) - (∑ l, d j l * pderiv l s₁) * (∑ l, d i l * pderiv l s₂)) τ)) :
     ω.Small2 ξ (chartLogSum ξ b τ) := by
   classical
   have := Fintype.ofFinite ι'
@@ -268,19 +276,26 @@ theorem small_of_adjoin_jacobian_minor [NumberField k] (hρ : Homogeneous2 ρ) {
     refine Finset.sum_congr rfl fun l _ => ?_
     show _ = _ • Φ.D c (ξ l / ξ b)
     rw [hd c l, map_mul, smul_eq_mul, mul_comm]
-  have hKernelEq : RingHom.ker (aeval (fun l => ξ l / ξ b) : MvPolynomial (Fin (r + 1)) k →ₐ[k] K) ≤ Ideal.span (Set.range τ) ⊔ RingHom.ker (aeval (fun l => ξ l / ξ b) : MvPolynomial (Fin (r + 1)) k →ₐ[k] K) := le_sup_right
-  have hMulVecY : aeval (fun l => ξ l / ξ b) ((∑ l, d i l * pderiv l s₁) * (∑ l, d j l * pderiv l s₂) - (∑ l, d j l * pderiv l s₁) * (∑ l, d i l * pderiv l s₂)) = Φ.D i (aeval (fun l => ξ l / ξ b) s₁) * Φ.D j (aeval (fun l => ξ l / ξ b) s₂) -
+  have hKernelEq : RingHom.ker (aeval (fun l => ξ l / ξ b) : MvPolynomial (Fin (r + 1)) k →ₐ[k] K) ≤
+      Ideal.span (Set.range τ) ⊔ RingHom.ker (aeval (fun l => ξ l / ξ b) : MvPolynomial (Fin (r +
+      1)) k →ₐ[k] K) := le_sup_right
+  have hMulVecY : aeval (fun l => ξ l / ξ b) ((∑ l, d i l * pderiv l s₁) * (∑ l, d j l * pderiv l s₂) - (∑ l,
+      d j l * pderiv l s₁) * (∑ l, d i l * pderiv l s₂)) = Φ.D i (aeval (fun l => ξ l / ξ b) s₁) * Φ.D j (aeval (fun l =>
+      ξ l / ξ b) s₂) -
       Φ.D j (aeval (fun l => ξ l / ξ b) s₁) * Φ.D i (aeval (fun l => ξ l / ξ b) s₂) := by
     simp only [map_sub, map_mul, hchain]
   have hFirstNonzero : aeval (fun l => ξ l / ξ b) s₁ ≠ 0 := fun h0 => hM (hKernelEq (by rw [RingHom.mem_ker, hMulVecY, h0]; simp))
   have hNe12 : aeval (fun l => ξ l / ξ b) s₂ ≠ 0 := fun h0 => hM (hKernelEq (by rw [RingHom.mem_ker, hMulVecY, h0]; simp))
   obtain ⟨fn, hermitian_pairing_neg_left⟩ : ∃ fn : Fin 2 × Fin 2 × Fin 2 → K, ∀ e p c, fn (e, p, c) = (if p = 0 then 0 else 1) +
-      (if e = 0 then aeval (fun l => ξ l / ξ b) s₁ / aeval (fun l => ξ l / ξ b) s₂ else aeval (fun l => ξ l / ξ b) s₂ / aeval (fun l => ξ l / ξ b) s₁) :=
+      (if e = 0 then aeval (fun l => ξ l / ξ b) s₁ / aeval (fun l => ξ l / ξ b) s₂ else aeval (fun l =>
+          ξ l / ξ b) s₂ / aeval (fun l => ξ l / ξ b) s₁) :=
     ⟨fun β => (if β.2.1 = 0 then 0 else 1) +
-      (if β.1 = 0 then aeval (fun l => ξ l / ξ b) s₁ / aeval (fun l => ξ l / ξ b) s₂ else aeval (fun l => ξ l / ξ b) s₂ / aeval (fun l => ξ l / ξ b) s₁), fun _ _ _ => rfl⟩
+      (if β.1 = 0 then aeval (fun l => ξ l / ξ b) s₁ / aeval (fun l => ξ l / ξ b) s₂ else aeval (fun l =>
+          ξ l / ξ b) s₂ / aeval (fun l => ξ l / ξ b) s₁), fun _ _ _ => rfl⟩
   obtain ⟨idx, hidx⟩ : ∃ idx : Fin 2 × Fin 2 × Fin 2 → Fin Φ.n, ∀ e p c, idx (e, p, c) = if c = 0 then i else j :=
     ⟨fun β => if β.2.2 = 0 then i else j, fun _ _ _ => rfl⟩
-  have hLocalDeriv := hLocalAux2 k r ι ρ hρ ω K o ξ Φ {β : Fin 2 × Fin 2 × Fin 2 // Φ.D (idx β) (fn β) ≠ 0} (fun β => fn β.1) (fun β => idx β.1) (fun β => β.2)
+  have hLocalDeriv := hLocalAux2 k r ι ρ hρ ω K o ξ Φ {β : Fin 2 × Fin 2 × Fin 2 // Φ.D (idx β) (fn β) ≠ 0} (fun β =>
+      fn β.1) (fun β => idx β.1) (fun β => β.2)
   obtain ⟨a₁, ha₁⟩ := exists_aeval_sum_mul_of_mem_sup_ker τ h₁
   obtain ⟨a₂, ha₂⟩ := exists_aeval_sum_mul_of_mem_sup_ker τ h₂
   obtain ⟨R, hR, hWeighted2⟩ := exists_common_coeff_denominator (r := r) (Finset.univ.image a₁ ∪ Finset.univ.image a₂ ∪
@@ -299,7 +314,9 @@ theorem small_of_adjoin_jacobian_minor [NumberField k] (hρ : Homogeneous2 ρ) {
       upperUnit = fun β _ => β.elim 1 fun β => z.val (fn β.1) := ⟨_, rfl⟩
   have hKey2 : ∀ w ∈ T, ∃ β : Option {β : Fin 2 × Fin 2 × Fin 2 // Φ.D (idx β) (fn β) ≠ 0}, (∀ i', w (upperUnit β i') = 1) ∧
       -Real.log (⨆ q, w (z.val (aeval (fun l => ξ l / ξ b) (τ q)))) ≤
-        -Real.log (⨆ q : Option ι', w (z.val (aeval (fun l => ξ l / ξ b) (q.elim ((∑ l, d i l * pderiv l s₁) * (∑ l, d j l * pderiv l s₂) - (∑ l, d j l * pderiv l s₁) * (∑ l, d i l * pderiv l s₂)) τ)))) + Real.log (w (rankIndex β)) +
+        -Real.log (⨆ q : Option ι', w (z.val (aeval (fun l => ξ l / ξ b) (q.elim ((∑ l, d i l * pderiv l s₁) * (∑ l,
+            d j l * pderiv l s₂) - (∑ l, d j l * pderiv l s₁) * (∑ l, d i l * pderiv l s₂)) τ)))) + Real.log
+            (w (rankIndex β)) +
           2 * -Real.log (w (R : F)) := by
     intro w hw
     have hSizePos2 : 0 < w (R : F) := FinitePlace.pos_iff.2 (by exact_mod_cast hR.ne')
@@ -326,45 +343,61 @@ theorem small_of_adjoin_jacobian_minor [NumberField k] (hρ : Homogeneous2 ρ) {
     rw [iSup_option_aeval_eq_max z _ w _ τ]
     generalize (⨆ q, w (z.val (aeval (fun l => ξ l / ξ b) (τ q)))) = ν at hSignBound hs₁ hs₂ ⊢
     have hDerivSpec5 : ∀ (e : Fin 2) (boxAverage hDBound7 : MvPolynomial (Fin (r + 1)) k) (c₁ c₂ : Fin Φ.n),
-        (if e = 0 then aeval (fun l => ξ l / ξ b) s₁ / aeval (fun l => ξ l / ξ b) s₂ else aeval (fun l => ξ l / ξ b) s₂ / aeval (fun l => ξ l / ξ b) s₁) =
+        (if e = 0 then aeval (fun l => ξ l / ξ b) s₁ / aeval (fun l => ξ l / ξ b) s₂ else aeval (fun l =>
+            ξ l / ξ b) s₂ / aeval (fun l => ξ l / ξ b) s₁) =
           aeval (fun l => ξ l / ξ b) boxAverage / aeval (fun l => ξ l / ξ b) hDBound7 →
         aeval (fun l => ξ l / ξ b) hDBound7 ≠ 0 → (c₁ = i ∧ c₂ = j ∨ c₁ = j ∧ c₂ = i) →
-        aeval (fun l => ξ l / ξ b) ((∑ l, d i l * pderiv l s₁) * (∑ l, d j l * pderiv l s₂) - (∑ l, d j l * pderiv l s₁) * (∑ l, d i l * pderiv l s₂)) = aeval (fun l => ξ l / ξ b) hDBound7 * (Φ.D c₁ (aeval (fun l => ξ l / ξ b) boxAverage / aeval (fun l => ξ l / ξ b) hDBound7) * Φ.D c₂ (aeval (fun l => ξ l / ξ b) hDBound7) -
-          Φ.D c₂ (aeval (fun l => ξ l / ξ b) boxAverage / aeval (fun l => ξ l / ξ b) hDBound7) * Φ.D c₁ (aeval (fun l => ξ l / ξ b) hDBound7)) →
+        aeval (fun l => ξ l / ξ b) ((∑ l, d i l * pderiv l s₁) * (∑ l, d j l * pderiv l s₂) - (∑ l,
+            d j l * pderiv l s₁) * (∑ l, d i l * pderiv l s₂)) = aeval (fun l => ξ l / ξ b) hDBound7 *
+            (Φ.D c₁ (aeval (fun l => ξ l / ξ b) boxAverage / aeval (fun l => ξ l / ξ b) hDBound7) *
+            Φ.D c₂ (aeval (fun l => ξ l / ξ b) hDBound7) -
+          Φ.D c₂ (aeval (fun l => ξ l / ξ b) boxAverage / aeval (fun l => ξ l / ξ b) hDBound7) * Φ.D c₁ (aeval (fun l =>
+              ξ l / ξ b) hDBound7)) →
         w (z.val (aeval (fun l => ξ l / ξ b) boxAverage)) ≤ w (z.val (aeval (fun l => ξ l / ξ b) hDBound7)) →
         w (z.val (aeval (fun l => ξ l / ξ b) hDBound7)) ≤ (w (R : F))⁻¹ * ν →
         w (z.val (aeval (fun l => ξ l / ξ b) (∑ l, d c₁ l * pderiv l hDBound7))) ≤ (w (R : F))⁻¹ →
         w (z.val (aeval (fun l => ξ l / ξ b) (∑ l, d c₂ l * pderiv l hDBound7))) ≤ (w (R : F))⁻¹ →
         ∃ β : Option {β : Fin 2 × Fin 2 × Fin 2 // Φ.D (idx β) (fn β) ≠ 0}, (∀ i', w (upperUnit β i') = 1) ∧
-          -Real.log ν ≤ -Real.log (max (w (z.val (aeval (fun l => ξ l / ξ b) ((∑ l, d i l * pderiv l s₁) * (∑ l, d j l * pderiv l s₂) - (∑ l, d j l * pderiv l s₁) * (∑ l, d i l * pderiv l s₂))))) ν) + Real.log (w (rankIndex β)) +
+          -Real.log ν ≤ -Real.log (max (w (z.val (aeval (fun l => ξ l / ξ b) ((∑ l, d i l * pderiv l s₁) * (∑ l,
+              d j l * pderiv l s₂) - (∑ l, d j l * pderiv l s₁) * (∑ l, d i l * pderiv l s₂))))) ν) +
+              Real.log (w (rankIndex β)) +
             2 * -Real.log (w (R : F)) := by
       intro e boxAverage hDBound7 c₁ c₂ hbase hD hcPair hMid hOrderCond hWeightBound20 he₁ he₂
       have hValueMemA : aeval (fun l => ξ l / ξ b) boxAverage / aeval (fun l => ξ l / ξ b) hDBound7 ∈ z.A := by
         have := hFnMemA (e, 0, 0)
         rwa [hermitian_pairing_neg_left, if_pos rfl, zero_add, hbase] at this
-      have hDerivChoiceMemA : ∀ c : Fin 2, Φ.D (if c = 0 then i else j) (aeval (fun l => ξ l / ξ b) boxAverage / aeval (fun l => ξ l / ξ b) hDBound7) ∈ z.A := fun c => by
+      have hDerivChoiceMemA : ∀ c : Fin 2, Φ.D (if c = 0 then i else j) (aeval (fun l =>
+          ξ l / ξ b) boxAverage / aeval (fun l => ξ l / ξ b) hDBound7) ∈ z.A := fun c => by
         have := hDA (e, 0, c)
         rwa [hermitian_pairing_neg_left, hidx, if_pos rfl, zero_add, hbase] at this
-      have hDerivMemA : ∀ c, (c = i ∨ c = j) → Φ.D c (aeval (fun l => ξ l / ξ b) boxAverage / aeval (fun l => ξ l / ξ b) hDBound7) ∈ z.A := by
+      have hDerivMemA : ∀ c, (c = i ∨ c = j) → Φ.D c (aeval (fun l => ξ l / ξ b) boxAverage / aeval (fun l =>
+          ξ l / ξ b) hDBound7) ∈ z.A := by
         rintro c (rfl | rfl)
         · simpa using hDerivChoiceMemA 0
         · simpa using hDerivChoiceMemA 1
       have hc₁ : c₁ = i ∨ c₁ = j := by rcases hcPair with ⟨h, -⟩ | ⟨h, -⟩ <;> simp [h]
       have hc₂ : c₂ = i ∨ c₂ = j := by rcases hcPair with ⟨-, h⟩ | ⟨-, h⟩ <;> simp [h]
-      have hzM : z.val (aeval (fun l => ξ l / ξ b) ((∑ l, d i l * pderiv l s₁) * (∑ l, d j l * pderiv l s₂) - (∑ l, d j l * pderiv l s₁) * (∑ l, d i l * pderiv l s₂))) = z.val (aeval (fun l => ξ l / ξ b) hDBound7) *
-          (z.val (Φ.D c₁ (aeval (fun l => ξ l / ξ b) boxAverage / aeval (fun l => ξ l / ξ b) hDBound7)) * z.val (aeval (fun l => ξ l / ξ b) (∑ l, d c₂ l * pderiv l hDBound7)) -
-            z.val (Φ.D c₂ (aeval (fun l => ξ l / ξ b) boxAverage / aeval (fun l => ξ l / ξ b) hDBound7)) * z.val (aeval (fun l => ξ l / ξ b) (∑ l, d c₁ l * pderiv l hDBound7))) := by
+      have hzM : z.val (aeval (fun l => ξ l / ξ b) ((∑ l, d i l * pderiv l s₁) * (∑ l, d j l * pderiv l s₂) - (∑ l,
+          d j l * pderiv l s₁) * (∑ l, d i l * pderiv l s₂))) = z.val (aeval (fun l => ξ l / ξ b) hDBound7) *
+          (z.val (Φ.D c₁ (aeval (fun l => ξ l / ξ b) boxAverage / aeval (fun l => ξ l / ξ b) hDBound7)) *
+              z.val (aeval (fun l => ξ l / ξ b) (∑ l, d c₂ l * pderiv l hDBound7)) -
+            z.val (Φ.D c₂ (aeval (fun l => ξ l / ξ b) boxAverage / aeval (fun l => ξ l / ξ b) hDBound7)) *
+                z.val (aeval (fun l => ξ l / ξ b) (∑ l, d c₁ l * pderiv l hDBound7))) := by
         rw [hMid, ← hchain c₂ hDBound7, ← hchain c₁ hDBound7,
           mem_and_val_mul z (aeval_mem hk hy _) (z.A.sub_mem (z.A.mul_mem (hDerivMemA c₁ hc₁) (aeval_mem hk hy _))
             (z.A.mul_mem (hDerivMemA c₂ hc₂) (aeval_mem hk hy _))),
           val_sub4 z (z.A.mul_mem (hDerivMemA c₁ hc₁) (aeval_mem hk hy _)) (z.A.mul_mem (hDerivMemA c₂ hc₂) (aeval_mem hk hy _)),
           mem_and_val_mul z (hDerivMemA c₁ hc₁) (aeval_mem hk hy _), mem_and_val_mul z (hDerivMemA c₂ hc₂) (aeval_mem hk hy _)]
       have hGNonneg : 0 ≤ max (w (z.val (Φ.D i (aeval (fun l => ξ l / ξ b) boxAverage / aeval (fun l => ξ l / ξ b) hDBound7))))
-          (w (z.val (Φ.D j (aeval (fun l => ξ l / ξ b) boxAverage / aeval (fun l => ξ l / ξ b) hDBound7)))) := le_max_of_le_left (apply_nonneg w _)
-      have hMaxBound2 : w (z.val (aeval (fun l => ξ l / ξ b) ((∑ l, d i l * pderiv l s₁) * (∑ l, d j l * pderiv l s₂) - (∑ l, d j l * pderiv l s₁) * (∑ l, d i l * pderiv l s₂)))) ≤ w (z.val (aeval (fun l => ξ l / ξ b) hDBound7)) *
+          (w (z.val (Φ.D j (aeval (fun l => ξ l / ξ b) boxAverage / aeval (fun l => ξ l / ξ b) hDBound7)))) :=
+              le_max_of_le_left (apply_nonneg w _)
+      have hMaxBound2 : w (z.val (aeval (fun l => ξ l / ξ b) ((∑ l, d i l * pderiv l s₁) * (∑ l,
+          d j l * pderiv l s₂) - (∑ l, d j l * pderiv l s₁) * (∑ l, d i l * pderiv l s₂)))) ≤ w (z.val (aeval (fun l =>
+          ξ l / ξ b) hDBound7)) *
           (max (w (z.val (Φ.D i (aeval (fun l => ξ l / ξ b) boxAverage / aeval (fun l => ξ l / ξ b) hDBound7))))
             (w (z.val (Φ.D j (aeval (fun l => ξ l / ξ b) boxAverage / aeval (fun l => ξ l / ξ b) hDBound7)))) * (w (R : F))⁻¹) := by
-        have key : w (z.val (aeval (fun l => ξ l / ξ b) ((∑ l, d i l * pderiv l s₁) * (∑ l, d j l * pderiv l s₂) - (∑ l, d j l * pderiv l s₁) * (∑ l, d i l * pderiv l s₂)))) ≤ w (z.val (aeval (fun l => ξ l / ξ b) hDBound7)) *
+        have key : w (z.val (aeval (fun l => ξ l / ξ b) ((∑ l, d i l * pderiv l s₁) * (∑ l, d j l * pderiv l s₂) - (∑ l,
+            d j l * pderiv l s₁) * (∑ l, d i l * pderiv l s₂)))) ≤ w (z.val (aeval (fun l => ξ l / ξ b) hDBound7)) *
             (max (w (z.val (Φ.D c₁ (aeval (fun l => ξ l / ξ b) boxAverage / aeval (fun l => ξ l / ξ b) hDBound7))))
               (w (z.val (Φ.D c₂ (aeval (fun l => ξ l / ξ b) boxAverage / aeval (fun l => ξ l / ξ b) hDBound7)))) * (w (R : F))⁻¹) := by
           rw [hzM, map_mul]
@@ -378,20 +411,23 @@ theorem small_of_adjoin_jacobian_minor [NumberField k] (hρ : Homogeneous2 ρ) {
         · rwa [max_comm] at key
       by_cases hD0 : w (z.val (aeval (fun l => ξ l / ξ b) hDBound7)) = 0
       · refine ⟨none, fun _ => by simp [huu2], ?_⟩
-        have hm0 : w (z.val (aeval (fun l => ξ l / ξ b) ((∑ l, d i l * pderiv l s₁) * (∑ l, d j l * pderiv l s₂) - (∑ l, d j l * pderiv l s₁) * (∑ l, d i l * pderiv l s₂)))) = 0 :=
+        have hm0 : w (z.val (aeval (fun l => ξ l / ξ b) ((∑ l, d i l * pderiv l s₁) * (∑ l, d j l * pderiv l s₂) - (∑ l,
+            d j l * pderiv l s₁) * (∑ l, d i l * pderiv l s₂)))) = 0 :=
           le_antisymm (by simpa [hD0] using hMaxBound2) (apply_nonneg w _)
         rw [hm0, max_eq_right hSignBound, hJ3]
         simp only [Option.elim_none, map_one, Real.log_one]
         linarith
       have hDPos : 0 < w (z.val (aeval (fun l => ξ l / ξ b) hDBound7)) := lt_of_le_of_ne (apply_nonneg w _) (Ne.symm hD0)
       have hUle : w (z.val (aeval (fun l => ξ l / ξ b) boxAverage / aeval (fun l => ξ l / ξ b) hDBound7)) ≤ 1 := by
-        have hmul : z.val (aeval (fun l => ξ l / ξ b) boxAverage / aeval (fun l => ξ l / ξ b) hDBound7) * z.val (aeval (fun l => ξ l / ξ b) hDBound7) = z.val (aeval (fun l => ξ l / ξ b) boxAverage) := by
+        have hmul : z.val (aeval (fun l => ξ l / ξ b) boxAverage / aeval (fun l => ξ l / ξ b) hDBound7) *
+            z.val (aeval (fun l => ξ l / ξ b) hDBound7) = z.val (aeval (fun l => ξ l / ξ b) boxAverage) := by
           rw [← mem_and_val_mul z hValueMemA (aeval_mem hk hy _), div_mul_cancel₀ _ hD]
         have h2 := congrArg w hmul
         rw [map_mul] at h2
         nlinarith
       obtain ⟨β, hLogNonneg9, hlog⟩ : ∃ β : Option {β : Fin 2 × Fin 2 × Fin 2 // Φ.D (idx β) (fn β) ≠ 0}, (∀ i', w (upperUnit β i') = 1) ∧
-          Real.log (w (rankIndex β)) = Real.log (max 1 (max (w (z.val (Φ.D i (aeval (fun l => ξ l / ξ b) boxAverage / aeval (fun l => ξ l / ξ b) hDBound7))))
+          Real.log (w (rankIndex β)) = Real.log (max 1 (max (w (z.val (Φ.D i (aeval (fun l =>
+              ξ l / ξ b) boxAverage / aeval (fun l => ξ l / ξ b) hDBound7))))
             (w (z.val (Φ.D j (aeval (fun l => ξ l / ξ b) boxAverage / aeval (fun l => ξ l / ξ b) hDBound7)))))) := by
         by_cases hG : max (w (z.val (Φ.D i (aeval (fun l => ξ l / ξ b) boxAverage / aeval (fun l => ξ l / ξ b) hDBound7))))
             (w (z.val (Φ.D j (aeval (fun l => ξ l / ξ b) boxAverage / aeval (fun l => ξ l / ξ b) hDBound7)))) ≤ 1
@@ -399,15 +435,20 @@ theorem small_of_adjoin_jacobian_minor [NumberField k] (hρ : Homogeneous2 ρ) {
           rw [hJ3, max_eq_left hG]
           simp
         push_neg at hG
-        obtain ⟨cs, hcs⟩ : ∃ cs : Fin 2, w (z.val (Φ.D (if cs = 0 then i else j) (aeval (fun l => ξ l / ξ b) boxAverage / aeval (fun l => ξ l / ξ b) hDBound7))) =
-            max (w (z.val (Φ.D i (aeval (fun l => ξ l / ξ b) boxAverage / aeval (fun l => ξ l / ξ b) hDBound7)))) (w (z.val (Φ.D j (aeval (fun l => ξ l / ξ b) boxAverage / aeval (fun l => ξ l / ξ b) hDBound7)))) := by
+        obtain ⟨cs, hcs⟩ : ∃ cs : Fin 2, w (z.val (Φ.D (if cs = 0 then i else j) (aeval (fun l =>
+            ξ l / ξ b) boxAverage / aeval (fun l => ξ l / ξ b) hDBound7))) =
+            max (w (z.val (Φ.D i (aeval (fun l => ξ l / ξ b) boxAverage / aeval (fun l =>
+                ξ l / ξ b) hDBound7)))) (w (z.val (Φ.D j (aeval (fun l => ξ l / ξ b) boxAverage / aeval (fun l =>
+                ξ l / ξ b) hDBound7)))) := by
           rcases le_total (w (z.val (Φ.D i (aeval (fun l => ξ l / ξ b) boxAverage / aeval (fun l => ξ l / ξ b) hDBound7))))
             (w (z.val (Φ.D j (aeval (fun l => ξ l / ξ b) boxAverage / aeval (fun l => ξ l / ξ b) hDBound7)))) with h | h
           · exact ⟨1, by simp [max_eq_right h]⟩
           · exact ⟨0, by simp [max_eq_left h]⟩
-        obtain ⟨hOrderAux, hps⟩ : ∃ hOrderAux : Fin 2, hOrderAux = if w (z.val (aeval (fun l => ξ l / ξ b) boxAverage / aeval (fun l => ξ l / ξ b) hDBound7)) = 1 then 0 else 1 :=
+        obtain ⟨hOrderAux, hps⟩ : ∃ hOrderAux : Fin 2, hOrderAux = if w (z.val (aeval (fun l =>
+            ξ l / ξ b) boxAverage / aeval (fun l => ξ l / ξ b) hDBound7)) = 1 then 0 else 1 :=
           ⟨_, rfl⟩
-        have hFnEq : fn (e, hOrderAux, cs) = (if hOrderAux = 0 then 0 else 1) + aeval (fun l => ξ l / ξ b) boxAverage / aeval (fun l => ξ l / ξ b) hDBound7 := by
+        have hFnEq : fn (e, hOrderAux, cs) = (if hOrderAux = 0 then 0 else 1) + aeval (fun l =>
+            ξ l / ξ b) boxAverage / aeval (fun l => ξ l / ξ b) hDBound7 := by
           rw [hermitian_pairing_neg_left, hbase]
         have hDerivFnEq : Φ.D (idx (e, hOrderAux, cs)) (fn (e, hOrderAux, cs)) =
             Φ.D (if cs = 0 then i else j) (aeval (fun l => ξ l / ξ b) boxAverage / aeval (fun l => ξ l / ξ b) hDBound7) := by
@@ -427,7 +468,8 @@ theorem small_of_adjoin_jacobian_minor [NumberField k] (hρ : Homogeneous2 ρ) {
             exact finite_place_one_add_eq_one_of_lt_one w (lt_of_le_of_ne hUle hStepLe2)
         refine ⟨some ⟨(e, hOrderAux, cs), hDNe2⟩, fun _ => by simpa [huu2] using hw1, ?_⟩
         have hFnNe : fn (e, hOrderAux, cs) ≠ 0 := fun h => hDNe2 (by rw [h, map_zero])
-        have hValMul4 : z.val (Φ.D (idx (e, hOrderAux, cs)) (fn (e, hOrderAux, cs)) / fn (e, hOrderAux, cs)) * z.val (fn (e, hOrderAux, cs)) =
+        have hValMul4 : z.val (Φ.D (idx (e, hOrderAux, cs)) (fn (e, hOrderAux, cs)) / fn (e, hOrderAux,
+            cs)) * z.val (fn (e, hOrderAux, cs)) =
             z.val (Φ.D (idx (e, hOrderAux, cs)) (fn (e, hOrderAux, cs))) := by
           rw [← mem_and_val_mul z (hLogDerivMemA _) (hFnMemA _), div_mul_cancel₀ _ hFnNe]
         have h2 := congrArg w hValMul4
@@ -445,21 +487,28 @@ theorem small_of_adjoin_jacobian_minor [NumberField k] (hρ : Homogeneous2 ρ) {
       rw [hMulVecY, ← derivation_det_div (Φ.D j) (Φ.D i) hFirstNonzero]
       ring
   choose selectionMatrix hRep using hKey2
-  obtain ⟨selection, hSelection3⟩ : ∃ selection : FinitePlace F → Option {β : Fin 2 × Fin 2 × Fin 2 // Φ.D (idx β) (fn β) ≠ 0}, selection = fun w => if h : w ∈ T then selectionMatrix w h else none :=
+  obtain ⟨selection, hSelection3⟩ : ∃ selection : FinitePlace F → Option {β : Fin 2 × Fin 2 × Fin 2 // Φ.D (idx β)
+      (fn β) ≠ 0}, selection = fun w => if h : w ∈ T then selectionMatrix w h else none :=
     ⟨_, rfl⟩
   have hsum := place_log_jacobian_sum_eq_finset_sum2 rankIndex upperUnit (by rw [hJ3]; rfl) (fun _ => by rw [huu2]; rfl) T selection
     (fun w hw => by simp only [hSelection3, dif_neg hw]) (fun w hw i' => by simp only [hSelection3, dif_pos hw]; exact (hRep w hw).1 i')
-  refine ⟨(∑ w ∈ T, -Real.log (⨆ q : Option ι', w (z.val (aeval (fun l => ξ l / ξ b) (q.elim ((∑ l, d i l * pderiv l s₁) * (∑ l, d j l * pderiv l s₂) - (∑ l, d j l * pderiv l s₁) * (∑ l, d i l * pderiv l s₂)) τ))))) +
+  refine ⟨(∑ w ∈ T, -Real.log (⨆ q : Option ι', w (z.val (aeval (fun l => ξ l / ξ b) (q.elim ((∑ l,
+      d i l * pderiv l s₁) * (∑ l, d j l * pderiv l s₂) - (∑ l, d j l * pderiv l s₁) * (∑ l,
+      d i l * pderiv l s₂)) τ))))) +
       placeLogSum rankIndex upperUnit (fun _ => none) selection,
     ⟨_, _, ⟨T, hT, rfl⟩, ⟨fun _ => none, selection, by rw [hJ3, huu2]⟩, le_rfl⟩, ?_⟩
   have hR' := sum_neg_log_finite_place_nat_cast_le2 R hR T
   have hL := importedLogForms.one_le_one_add_log_abs_discr2 F
   have hLogBound3 : 0 ≤ Real.log R := Real.log_nonneg (by exact_mod_cast hR)
-  have h2 : t ≤ (∑ w ∈ T, -Real.log (⨆ q : Option ι', w (z.val (aeval (fun l => ξ l / ξ b) (q.elim ((∑ l, d i l * pderiv l s₁) * (∑ l, d j l * pderiv l s₂) - (∑ l, d j l * pderiv l s₁) * (∑ l, d i l * pderiv l s₂)) τ))))) +
+  have h2 : t ≤ (∑ w ∈ T, -Real.log (⨆ q : Option ι', w (z.val (aeval (fun l => ξ l / ξ b) (q.elim ((∑ l,
+      d i l * pderiv l s₁) * (∑ l, d j l * pderiv l s₂) - (∑ l, d j l * pderiv l s₁) * (∑ l,
+      d i l * pderiv l s₂)) τ))))) +
       (∑ w ∈ T, Real.log (w (rankIndex (selection w)))) + 2 * ∑ w ∈ T, -Real.log (w (R : F)) := by
     rw [ht]
     calc ∑ w ∈ T, -Real.log (⨆ q, w (z.val (aeval (fun l => ξ l / ξ b) (τ q))))
-        ≤ ∑ w ∈ T, (-Real.log (⨆ q : Option ι', w (z.val (aeval (fun l => ξ l / ξ b) (q.elim ((∑ l, d i l * pderiv l s₁) * (∑ l, d j l * pderiv l s₂) - (∑ l, d j l * pderiv l s₁) * (∑ l, d i l * pderiv l s₂)) τ)))) +
+        ≤ ∑ w ∈ T, (-Real.log (⨆ q : Option ι', w (z.val (aeval (fun l => ξ l / ξ b) (q.elim ((∑ l,
+            d i l * pderiv l s₁) * (∑ l, d j l * pderiv l s₂) - (∑ l, d j l * pderiv l s₁) * (∑ l,
+            d i l * pderiv l s₂)) τ)))) +
             Real.log (w (rankIndex (selection w))) + 2 * -Real.log (w (R : F))) := by
           refine Finset.sum_le_sum fun w hw => ?_
           have := (hRep w hw).2
@@ -484,7 +533,8 @@ theorem small_of_trdeg_add_two_le [NumberField k] (hρ : Homogeneous2 ρ) {o : F
   | _ J ih =>
   intro ι' _ τ hIndexJ hH
   have hLimit4 : ∀ f : MvPolynomial (Fin (r + 1)) k,
-      Ideal.span (Set.range fun q : Option ι' => q.elim f τ) ⊔ RingHom.ker (aeval (fun l => ξ l / ξ b) : MvPolynomial (Fin (r + 1)) k →ₐ[k] K) = J ⊔ Ideal.span {f} := fun f => by
+      Ideal.span (Set.range fun q : Option ι' => q.elim f τ) ⊔ RingHom.ker (aeval (fun l =>
+          ξ l / ξ b) : MvPolynomial (Fin (r + 1)) k →ₐ[k] K) = J ⊔ Ideal.span {f} := fun f => by
     have hr : Set.range (fun q : Option ι' => q.elim f τ) = insert f (Set.range τ) := by
       ext p
       constructor

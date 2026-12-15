@@ -10,11 +10,11 @@ noncomputable section
 namespace ArithmeticCore.NumberFields
 open NumberField Module
 
-section TranscendenceBasisAlgSize
+section NumberFieldLemmas
 variable (F : Type) [Field F] [NumberField F]
 def dual_core_variant : ℕ := Nat.clog 2 (finrank ℚ F) + 2
 def logApproximationScale : ℝ := Real.log (3 * idealApproximationConstant F) + logRootDiscriminant F
-end TranscendenceBasisAlgSize
+end NumberFieldLemmas
 
 def value2 {R : Type} [CommRing R] {r : ℕ} (s : Fin r → R) (c : Finset (Fin r) → ℤ) : R := ∑ J, (c J : R) * squarefreeMonomialDerivative s ∅ J
 
@@ -39,7 +39,7 @@ structure WeightedShiftFlag {F : Type} [Field F] [NumberField F] {r : ℕ} (s : 
   rank : NonemptySmallSubsets m r → ℕ
   rank_inj : Function.Injective rank
   step : NonemptySmallSubsets m r → 𝓞 F
-  bound15 : ∀ I, step I ≠ 0 ∧ house ((step I : 𝓞 F) : F) ≤ Real.exp H
+  step_bound2 : ∀ I, step I ≠ 0 ∧ house ((step I : 𝓞 F) : F) ≤ Real.exp H
   wt : NonemptySmallSubsets m r → ℝ
   weaken_factorial_parameter : ∀ I, |wt I| ≤ H
   shift : ∀ I (N : ℤ), ∃ c, value2 s c = 0 ∧ transformedTaylorCoeff s g I c = N * step I ∧ (∀ I', rank I < rank I' → transformedTaylorCoeff s g I' c = 0) ∧

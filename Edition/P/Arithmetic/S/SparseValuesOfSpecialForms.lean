@@ -162,7 +162,8 @@ theorem few_values_of_nonlinear_composition (hS : PolyDerivLowerCount) (P : ℚ[
         rw [this]
         linarith
 
-theorem few_values_of_quadratic_norm (hI : QuadraticNormCharacterExists) (hConeValue : InertEvenCount) (u v : BinaryPolynomial2) (Δ : ℤ) (c e : ℚ)
+theorem few_values_of_quadratic_norm (hI : QuadraticNormCharacterExists) (hConeValue : InertEvenCount) (u v :
+    BinaryPolynomial2) (Δ : ℤ) (c e : ℚ)
     (hΔ : ¬ IsSquare Δ) : sourceLandauFew (C c * (u ^ 2 - C (Δ : ℚ) * v ^ 2) + C e) := by
   classical
   have hVal2 : ∀ z, val (C c * (u ^ 2 - C (Δ : ℚ) * v ^ 2) + C e) z =

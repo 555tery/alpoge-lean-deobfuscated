@@ -11,7 +11,7 @@ public import P.Vojta.F.FirstIntegralVolumeExcessAssembly
 
 noncomputable section
 namespace ArithmeticCore.V.AbcCriteria.FirstIntegralHeightBound
-open NumberField Filter TensorValuationExtension ArithmeticFoundations Function
+open NumberField Filter TensorValuationExtension Assumptions2 Function
 
 theorem finite_places_place_norm_ne_one (product : RationalProductFormulaAndHeight) {x : ℚ} (hx : x ≠ 0) : {w | placeNorm w x ≠ 1}.Finite := by
   refine (product x hx).1.subset fun w hw h => hw ?_

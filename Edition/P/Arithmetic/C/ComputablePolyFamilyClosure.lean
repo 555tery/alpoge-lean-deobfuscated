@@ -28,7 +28,7 @@ theorem computable_mvpoly_family_closure : PolyClosureStep := by
     mul := fun ⟨c, hc, hcSpec⟩ ⟨d, hd, hWeightEq⟩ => ⟨fun a => SearchProcedure2.mul (c a) (d a), by fun_prop, fun a => by
       rw [val_X_mul hC, hcSpec, hWeightEq]⟩
     ite := fun {_ _ _ _ b _} hb ⟨c, hc, hcSpec⟩ ⟨d, hd, hWeightEq⟩ => ⟨fun a => if b a then c a else d a,
-      squareSlot.tailComplementSum.ite_guard hb hc hd, fun a => by dsimp only; split_ifs <;> simp [hcSpec, hWeightEq]⟩
+      Computable2.tailComplementSum.ite_guard hb hc hd, fun a => by dsimp only; split_ifs <;> simp [hcSpec, hWeightEq]⟩
     sum := fun {_ _ n _} hn ⟨c, hc, hcSpec⟩ => ⟨fun a => (List.range (n a)).flatMap fun i => c (a, i), by fun_prop,
       fun a => by rw [val_flatMap, range_map_sum_eq_finset_sum]; simp only [hcSpec]⟩
     prod := fun {_ _ n _} hn ⟨c, hc, hcSpec⟩ => ⟨fun a => listProd (List.range (n a)) fun i => c (a, i), by fun_prop,

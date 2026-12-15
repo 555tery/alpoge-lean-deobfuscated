@@ -18,18 +18,18 @@ open Fintype (card)
 theorem up_dominates_budget_terms {r a k : ℕ} (hr : r ≤ a) (hk : k ≤ a) :
     4 ^ r + 2 * a + (2 * a + 5) * (a + r * (a * (2 * (2 * r * a * k) + 1)) ^ r) ≤ up r a := by
   set b := a + 3 with hb
-  have hBBound : 3 ≤ b := by omega
+  have hThreeLeB : 3 ≤ b := by omega
   have hb1 : 0 < b := by omega
-  have computable_bound_principle : r ≤ b := by omega
+  have hrLeB : r ≤ b := by omega
   have hab : a ≤ b := by omega
   have hX : a * (2 * (2 * r * a * k) + 1) ≤ b ^ 5 := by
     have h1 : r * a * k ≤ a * a * a := Nat.mul_le_mul (Nat.mul_le_mul hr le_rfl) hk
     calc a * (2 * (2 * r * a * k) + 1) ≤ a * (4 * (a * a * a) + 1) := by
           apply Nat.mul_le_mul le_rfl; nlinarith
       _ ≤ b ^ 5 := by rw [hb]; ring_nf; nlinarith [Nat.zero_le (a ^ 5), Nat.zero_le (a ^ 3), Nat.zero_le (a ^ 2)]
-  have hXLe : r * (a * (2 * (2 * r * a * k) + 1)) ^ r ≤ b ^ (5 * r + 1) := by
+  have hPowLe : r * (a * (2 * (2 * r * a * k) + 1)) ^ r ≤ b ^ (5 * r + 1) := by
     calc r * (a * (2 * (2 * r * a * k) + 1)) ^ r ≤ b * (b ^ 5) ^ r :=
-          Nat.mul_le_mul computable_bound_principle (Nat.pow_le_pow_left hX r)
+          Nat.mul_le_mul hrLeB (Nat.pow_le_pow_left hX r)
       _ = b ^ (5 * r + 1) := by rw [← pow_mul, pow_succ]; ring
   have hpos : 1 ≤ b ^ (5 * r + 1) := Nat.one_le_pow _ _ hb1
   have hsum : a + r * (a * (2 * (2 * r * a * k) + 1)) ^ r ≤ b ^ (5 * r + 2) := by
@@ -39,19 +39,19 @@ theorem up_dominates_budget_terms {r a k : ℕ} (hr : r ≤ a) (hk : k ≤ a) :
     calc a + r * (a * (2 * (2 * r * a * k) + 1)) ^ r ≤ 2 * b ^ (5 * r + 1) := by omega
       _ ≤ b * b ^ (5 * r + 1) := Nat.mul_le_mul (by omega) le_rfl
       _ = b ^ (5 * r + 2) := by ring
-  have hPow25 : 2 * a + 5 ≤ b ^ 2 := by rw [hb]; nlinarith
+  have hLeBSq : 2 * a + 5 ≤ b ^ 2 := by rw [hb]; nlinarith
   set M := b ^ (5 * r + 4) with hM
-  have hProdBound : (2 * a + 5) * (a + r * (a * (2 * (2 * r * a * k) + 1)) ^ r) ≤ M := by
+  have hLeM : (2 * a + 5) * (a + r * (a * (2 * (2 * r * a * k) + 1)) ^ r) ≤ M := by
     calc (2 * a + 5) * (a + r * (a * (2 * (2 * r * a * k) + 1)) ^ r) ≤ b ^ 2 * b ^ (5 * r + 2) :=
-          Nat.mul_le_mul hPow25 hsum
+          Nat.mul_le_mul hLeBSq hsum
       _ = M := by rw [hM, ← pow_add]; ring_nf
   have h4 : 4 ^ r ≤ M := by
     calc 4 ^ r ≤ (b ^ 2) ^ r := Nat.pow_le_pow_left (by nlinarith) r
       _ = b ^ (2 * r) := by rw [← pow_mul, mul_comm]
       _ ≤ M := Nat.pow_le_pow_right hb1 (by omega)
-  have hArith2 : 2 * a ≤ M := le_trans (by nlinarith : 2 * a ≤ b ^ 2) (Nat.pow_le_pow_right hb1 (by omega))
+  have hTwoALeM : 2 * a ≤ M := le_trans (by nlinarith : 2 * a ≤ b ^ 2) (Nat.pow_le_pow_right hb1 (by omega))
   calc 4 ^ r + 2 * a + (2 * a + 5) * (a + r * (a * (2 * (2 * r * a * k) + 1)) ^ r) ≤ 3 * M := by omega
-    _ ≤ b * M := Nat.mul_le_mul hBBound le_rfl
+    _ ≤ b * M := Nat.mul_le_mul hThreeLeB le_rfl
     _ = b ^ (5 * r + 5) := by rw [hM]; ring
     _ ≤ up r a := by
       unfold up
@@ -63,7 +63,7 @@ theorem doubled_pow_cut_weight_le {r a' A L : ℕ} (hr : 1 ≤ r) (h4 : 4 ^ r �
   set c := 1000 * (a' + 1) with hc
   have hc1 : 1 ≤ c := by omega
   have hA1 : 1 ≤ A := le_trans (Nat.one_le_pow _ _ (by omega)) hA
-  have hAux : 4 ^ (s + 1) * endpointCutWeight a' 6 ≤ A ^ 3 := by
+  have hLeACube : 4 ^ (s + 1) * endpointCutWeight a' 6 ≤ A ^ 3 := by
     calc 4 ^ (s + 1) * endpointCutWeight a' 6 ≤ c * c ^ 6 := Nat.mul_le_mul (by omega) le_rfl
       _ = c ^ 7 := by ring
       _ ≤ c ^ 10 := Nat.pow_le_pow_right hc1 (by norm_num)
@@ -74,14 +74,14 @@ theorem doubled_pow_cut_weight_le {r a' A L : ℕ} (hr : 1 ≤ r) (h4 : 4 ^ r �
         = A ^ (2 * s + 2) * (4 ^ (s + 1) * endpointCutWeight a' 6) * L := by
           rw [show 2 * (s + 1 - 1) + 2 = 2 * (s + 1) by omega, mul_pow, pow_mul,
             show 2 ^ 2 = 4 by norm_num]; ring
-    _ ≤ A ^ (2 * s + 2) * A ^ 3 * L := Nat.mul_le_mul (Nat.mul_le_mul le_rfl hAux) le_rfl
+    _ ≤ A ^ (2 * s + 2) * A ^ 3 * L := Nat.mul_le_mul (Nat.mul_le_mul le_rfl hLeACube) le_rfl
     _ = A ^ (2 * (s + 1) + 3) * L := by ring
 
 theorem nat_le_budget_of_specialization {𝒢 : Germ ℚ} {a X L L' : ℕ} {J : ℝ} (h : 𝒢.StronglyAdmissible a X L L' J) {N : ℕ} (hN : N ≤ L') :
     (N : ℝ) ≤ J := by
   obtain ⟨-, -, -, hX, m, hm, -⟩ := h
   have h0 : N + 1 ≤ 2 ^ N := Nat.lt_two_pow_self (n := N)
-  have hAtZero : L' + 1 ≤ 2 ^ L' := Nat.lt_two_pow_self (n := L')
+  have hLtTwoPow : L' + 1 ≤ 2 ^ L' := Nat.lt_two_pow_self (n := L')
   have h1 : 2 ^ L' + 1 ≤ 2 ^ 2 ^ L' := Nat.lt_two_pow_self (n := 2 ^ L')
   have hP : 2 * (L' + 1) ≤ (m + 2) ^ size L' := by
     calc 2 * (L' + 1) ≤ 2 * 2 ^ L' := by omega
@@ -92,9 +92,9 @@ theorem nat_le_budget_of_specialization {𝒢 : Germ ℚ} {a X L L' : ℕ} {J : 
   have hLogTwo := Real.log_two_gt_d9
   have hLogTwoLeLogX : Real.log 2 ≤ Real.log X :=
     Real.log_le_log (by norm_num) (by exact_mod_cast hX)
-  have hNLe : (N : ℝ) ≤ L' := by exact_mod_cast hN
-  have hProdPos : (0 : ℝ) ≤ ((m + 2) ^ size L' : ℕ) := Nat.cast_nonneg _
-  nlinarith [mul_le_mul_of_nonneg_left hLogTwoLeLogX hProdPos]
+  have hNLeL : (N : ℝ) ≤ L' := by exact_mod_cast hN
+  have hPowNonneg : (0 : ℝ) ≤ ((m + 2) ^ size L' : ℕ) := Nat.cast_nonneg _
+  nlinarith [mul_le_mul_of_nonneg_left hLogTwoLeLogX hPowNonneg]
 
 theorem slope_budget_combination {r c a k : ℕ} {J Λ G S C₁ C₂ : ℝ} (hr : 1 ≤ r) (hc : c + 2 ≤ 2 * r) (ha : 0 < a)
     (hk : 0 < k) (hS : ((2 * r * a * k : ℕ) : ℝ) * S ≤ 2 * (a * J)) (hC₁ : 0 ≤ C₁) (hC₂ : 0 ≤ C₂)
@@ -110,15 +110,15 @@ theorem slope_budget_combination {r c a k : ℕ} {J Λ G S C₁ C₂ : ℝ} (hr 
   have hrS : r * k * S ≤ J := by
     have : 2 * a * (r * k * S) ≤ 2 * a * J := by linarith
     exact le_of_mul_le_mul_left this (by positivity)
-  have hSRel : c / 2 * S ≤ J / k := by
+  have hLeDiv : c / 2 * S ≤ J / k := by
     rw [le_div_iff₀ hk']
     rcases le_or_gt S 0 with hS0 | hS0
     · nlinarith [mul_nonneg hc0 hk'.le, mul_nonpos_iff.2 (Or.inr ⟨hS0, mul_nonneg hc0 hk'.le⟩)]
     · have hd : (0 : ℝ) ≤ r - c / 2 := by linarith
       nlinarith [mul_nonneg hd (mul_pos hS0 hk').le]
-  have hOneLeK : C₁ + C₂ ≤ J / k := by
+  have hSumLeDiv : C₁ + C₂ ≤ J / k := by
     rw [le_div_iff₀ hk']; linarith
-  have hMin2 : min Λ (r * Λ) ≤ (c / 2 + 1) * Λ := by
+  have hMinLe : min Λ (r * Λ) ≤ (c / 2 + 1) * Λ := by
     rcases le_total 0 Λ with hL | hL
     · exact le_trans (min_le_left _ _) (by nlinarith)
     · exact le_trans (min_le_right _ _) (by nlinarith)

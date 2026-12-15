@@ -8,7 +8,7 @@ public import P.Arithmetic.F.FilteredChartTreeStatements
 
 public section
 
-namespace ArithmeticCore.FrobeniusProjectiveFiltration.FilteredChartTree
+namespace ArithmeticCore.FrobeniusProjectiveFiltration.Difference
 
 open NumberField
 
@@ -43,4 +43,4 @@ theorem integer_ratio_place_log_formula : integerRatioPlaceLogIdentity := by
   rw [hinf, hfin]
   ring
 
-end ArithmeticCore.FrobeniusProjectiveFiltration.FilteredChartTree
+end ArithmeticCore.FrobeniusProjectiveFiltration.Difference

@@ -14,7 +14,7 @@ public import Q.AdditionalResults.S.ShiftedTeichmullerExpansions
 open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore.UniformSelection.IsSplitGadget
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.WittPolynomialInputs
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.SplitGadget
 
 section Inverse
 variable {p : ℕ} [Fact p.Prime]
@@ -119,7 +119,7 @@ theorem wittVariables_filtered {ι : Type} (dep : ι → ℕ) (l : ι) (m : ℕ)
 
 end Grading
 
-section Consequences2
+section RingLemmas
 variable {S : Type} [CommRing S]
 
 theorem pow_mem_mul4 (Φ : WittAuxiliary.Filtration2 S) {x : S} {γ : ℤ} (hx : x ∈ Φ.F γ) (e : ℕ) : x ^ e ∈ Φ.F (e * γ) := by
@@ -140,7 +140,7 @@ theorem prod_pow_mem2 (Φ : WittAuxiliary.Filtration2 S) {σ : Type*} (s : Finse
     exact Φ.mul (pow_mem_mul4 Φ (h i (Finset.mem_insert_self _ _)) _)
       (ih fun l hl => h l (Finset.mem_insert_of_mem hl))
 
-end Consequences2
+end RingLemmas
 
 section BasicProperties2
 variable (p : ℕ) [Fact p.Prime] (K : Type) [Field K]
@@ -300,9 +300,9 @@ theorem clear_witt_denominator_ne_zero {ζ : Type} (k : ℕ) (R : JetCoeffIndex 
 
 end Clear
 
-theorem clear : ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (n : ℕ), ArithmeticCore.UniformSelection.WittPolynomialInputs.HomogenizationProperty p K n := by
+theorem clear : ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (n : ℕ), ArithmeticCore.UniformSelection.SplitGadget.HomogenizationProperty p K n := by
   intro p _ K _ _ n
-  unfold ArithmeticCore.UniformSelection.WittPolynomialInputs.HomogenizationProperty
+  unfold ArithmeticCore.UniformSelection.SplitGadget.HomogenizationProperty
   intro ζ _ k R hn hR
   refine ⟨clearWittDenominator p K n k R, ?_, clear_witt_denominator_ne_zero p K n k R hn hR, ?_⟩
   · have h := exact_weight_of_witt_homogeneous p K (clear_witt_denominator_homogeneous p K n k R hn hR)

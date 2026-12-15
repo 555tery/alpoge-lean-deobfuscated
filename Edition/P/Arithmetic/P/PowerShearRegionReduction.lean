@@ -92,11 +92,13 @@ theorem wide_preimage_of_power_region (hσ : ∀ z, automorphismPointMap σ z = 
   · have h2 : (N : ℝ) < z.2 := by exact_mod_cast hcz
     exact lt_of_le_of_lt (le_trans (le_max_left _ _) (le_max_left _ _)) (hN.trans h2)
 
-theorem power_region_subset_shear_images {σ₁ σ₂ : BinaryPolynomial2 ≃ₐ[ℚ] BinaryPolynomial2} (hSigmaOneApply : ∀ z, automorphismPointMap σ₁ z = (s * z.1 + a * z.2 ^ n, z.2))
+theorem power_region_subset_shear_images {σ₁ σ₂ : BinaryPolynomial2 ≃ₐ[ℚ] BinaryPolynomial2} (hSigmaOneApply : ∀ z,
+    automorphismPointMap σ₁ z = (s * z.1 + a * z.2 ^ n, z.2))
     (hPowerRelation : ∀ z, automorphismPointMap σ₂ z = (-s * z.1 + a * z.2 ^ n, z.2)) (hs : s ≠ 0) {κ₁ κ₂ c₁ c₂ : ℝ}
     (hc₁ : 0 ≤ c₁) :
     curveNeighborhood n a (min κ₁ κ₂ * |(s : ℝ)|) (max c₁ c₂) ⊆
-      automorphismPointMap σ₁ '' powerSector n κ₁ c₁ ∪ automorphismPointMap σ₂ '' powerSector n κ₂ c₂ ∪ automorphismPointMap σ₁ '' {z | |z.1| ≤ 0} := by
+      automorphismPointMap σ₁ '' powerSector n κ₁ c₁ ∪ automorphismPointMap σ₂ '' powerSector n κ₂ c₂ ∪
+          automorphismPointMap σ₁ '' {z | |z.1| ≤ 0} := by
   intro z hz
   have hs' : (0 : ℝ) < |(s : ℝ)| := abs_pos.2 (by exact_mod_cast hs)
   have key : ∀ (τ : BinaryPolynomial2 ≃ₐ[ℚ] BinaryPolynomial2) (t : ℚ) (κ' c' : ℝ), |(t : ℝ)| = |(s : ℝ)| → min κ₁ κ₂ ≤ κ' →
@@ -132,7 +134,8 @@ theorem power_region_subset_shear_images {σ₁ σ₂ : BinaryPolynomial2 ≃ₐ
   · exact Or.inl (Or.inl ⟨_, key σ₁ s κ₁ c₁ rfl (min_le_left _ _) (le_max_left _ _) hSigmaOneApply h,
       shear_apply_inverse hSigmaOneApply hs z⟩)
 
-theorem exceptional_or_power_saving_shear_images (hL : PowerSavingClosure) (hT : CoordinateChangeTransport) {f : BinaryPolynomial2} {S : Set (ℚ × ℚ)} {κ c r : ℝ}
+theorem exceptional_or_power_saving_shear_images (hL : PowerSavingClosure) (hT : CoordinateChangeTransport) {f :
+    BinaryPolynomial2} {S : Set (ℚ × ℚ)} {κ c r : ℝ}
     (hσ : ∀ z, automorphismPointMap σ z = (s * z.1 + a * z.2 ^ n, z.2)) (hn : 1 ≤ n) (hr : 0 < r)
     (hsr : |(s : ℝ)| = r) (hκ : 0 < κ) (hc : 0 < c) (hS : curveNeighborhood n a κ c ⊆ S)
     (hSmallDist : ∀ z : ℤ × ℤ, ∃ w : ℤ × ℤ, automorphismPointMap σ ((w.1 : ℚ), (w.2 : ℚ)) = ((z.1 : ℚ), (z.2 : ℚ)))
@@ -168,9 +171,11 @@ theorem power_region_reduction : IntegerSlopeAssembly := by
   have hd : (0 : ℚ) < a.den := by exact_mod_cast a.pos
   have hs : (1 / (a.den : ℚ)) ≠ 0 := by positivity
   obtain ⟨σ₁, hSigmaOneApply, hGenerates, hSigmaOneSpec, hDegreeAux, hSigmaOneBound⟩ := hC f n μ a (1 / a.den) hf hn hs
-  obtain ⟨σ₂, hPowerRelation, hSigmaTwoGenerates, hSigmaTwoSpec2, hTotalDegLe2, hSigmaTwoBound⟩ := hC f n μ a (-(1 / a.den)) hf hn (neg_ne_zero.2 hs)
+  obtain ⟨σ₂, hPowerRelation, hSigmaTwoGenerates, hSigmaTwoSpec2, hTotalDegLe2, hSigmaTwoBound⟩ :=
+      hC f n μ a (-(1 / a.den)) hf hn (neg_ne_zero.2 hs)
   have hr : (0 : ℝ) < |((1 / (a.den : ℚ) : ℚ) : ℝ)| := abs_pos.2 (by exact_mod_cast hs)
-  rcases exceptional_or_power_saving_shear_images hL hT hSigmaOneApply hn hr rfl hκ hc hS (shear_surjective_on_int_points hSigmaOneApply 1 (by push_cast; field_simp))
+  rcases exceptional_or_power_saving_shear_images hL hT hSigmaOneApply hn hr rfl hκ hc hS
+      (shear_surjective_on_int_points hSigmaOneApply 1 (by push_cast; field_simp))
       hdeg hCases hDegreeAux hSigmaOneBound (hCaseSplit _ hGenerates hSigmaOneSpec) with h | ⟨κ₁, c₁, hκ₁, hc₁, h₁, hl⟩
   · exact Or.inr h
   rcases exceptional_or_power_saving_shear_images hL hT hPowerRelation hn hr (by rw [Rat.cast_neg, abs_neg]) hκ hc hS

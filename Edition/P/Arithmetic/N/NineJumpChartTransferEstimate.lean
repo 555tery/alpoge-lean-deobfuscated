@@ -33,7 +33,8 @@ private theorem ReducedBasisFamily.transfer_of_size_and_cost_bounds (hΓ : IsWit
   have hm' : (0 : ℝ) < m := Nat.cast_pos.2 hm
   rw [div_eq_inv_mul]
   have hJ₀ : 0 ≤ V.J () := zero_le_one.trans ((V.X ()).one_le_size.trans (V.size_le ()))
-  refine V.controlled_lattice_pair_of_bounds () (mul_nonneg (inv_nonneg.2 hm'.le) hJ₀) ((V.transferCost_discr_le_exp ()).trans (Real.exp_le_exp.2 ?_))
+  refine V.controlled_lattice_pair_of_bounds () (mul_nonneg (inv_nonneg.2 hm'.le) hJ₀) ((V.transferCost_discr_le_exp
+      ()).trans (Real.exp_le_exp.2 ?_))
     (hV.lam_four_le_exp hΓ hs hb hd hm hmb hIndexJ) (hV.exp_neg_le_lam_fourfold_degree hΓ hs hb hd hm hmb hIndexJ)
   rw [← div_eq_inv_mul, le_div_iff₀ hm']
   push_cast at hTotalBound2

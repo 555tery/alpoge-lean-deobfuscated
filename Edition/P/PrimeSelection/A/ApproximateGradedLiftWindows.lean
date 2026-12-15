@@ -23,7 +23,8 @@ private theorem cell_mono3 (X : GeometricPoint2 p Ω j κ) {E F : Set (logT B)} 
     (hF : MeasurableSet F) (h : E ⊆ F) : X.C.cell E ≤ X.C.cell F :=
   X.C.cell_mono_ae hE hF h.eventuallyLE
 
-private theorem translate_witt_cell_mono_on_strip (X : GeometricPoint2 p Ω j κ) (P : Orthogonal2) {E F : Set (logT B)} (hE : MeasurableSet E)
+private theorem translate_witt_cell_mono_on_strip (X : GeometricPoint2 p Ω j κ) (P : Orthogonal2) {E F :
+    Set (logT B)} (hE : MeasurableSet E)
     (hF : MeasurableSet F) (h : E ∩ P.boundedStrip ⊆ F) : X.translateWitt P (X.C.cell E) ≤ X.translateWitt P (X.C.cell F) := by
   have hM : MeasurableSet (P.admissibleRegion : Set (logT B)) := P.measurableSet_lower_region
   have hK := hM.diff P.measurableSet_truncated_strip
@@ -104,7 +105,8 @@ private theorem digit_gain_close (P : Orthogonal2) {D s : ℕ} (hs : s ≤ p ^ D
     nlinarith [this.1, this.2]
 
 namespace ApproxGradedLift
-variable {M : FiniteRankModel.{0} (PrimeFieldClosure2 p)} {c s : ℕ} {w : IntervalDimensionModel M j c} {η : ℝ} (g : ApproxGradedLift w s η)
+variable {M : FiniteRankModel.{0} (PrimeFieldClosure2 p)} {c s : ℕ} {w : IntervalDimensionModel M j c} {η :
+    ℝ} (g : ApproxGradedLift w s η)
 
 omit [Fintype B] in
 private theorem lift_monotone : Monotone g.lift := fun S S' h => by
@@ -115,7 +117,8 @@ private theorem lift_bot2 : g.lift ⊥ = ⊥ :=
   CompleteValuedLattice.eq_bot_of_val_nonpos (L := g.N.Sub Unit) (((g.length ⊥).2).trans_eq (by rw [dim_bot, mul_zero]))
 end ApproxGradedLift
 
-private theorem dim_translate_le_one (X : GeometricPoint2 p Ω j κ) (P : Orthogonal2) (S : Ω.Sub Unit) : size2 (X.translateWitt P S) ≤ 1 := by
+private theorem dim_translate_le_one (X : GeometricPoint2 p Ω j κ) (P : Orthogonal2) (S : Ω.Sub Unit) :
+    size2 (X.translateWitt P S) ≤ 1 := by
   have top : size2 (⊤ : Ω.Sub Unit) = 1 := by
     rw [← X.C.cellUniv, ← val_eq_dim, X.C.valCell _ .univ, X.law, probReal_univ]
   have h₁ : size2 (S ⊓ X.M P) ≤ size2 (⊤ : Ω.Sub Unit) := dim_strictMono.monotone le_top
@@ -134,7 +137,8 @@ variable {X : GeometricPoint2 p Ω j κ} {P : Orthogonal2} {D c s : ℕ} {η : �
 
 omit [Fintype B] [DecidableEq B] [Fact p.Prime] in
 private theorem measurable_set_strip_inter_coord_box [Finite B] (d : B → ℕ) :
-    MeasurableSet (P.boundedStrip ∩ {ω : logT B | ∀ β, |P.y ω β - CoordinateModels.AuxiliaryEstimate.relativeDimensionGain p j D d β| ≤ 2}) := by
+    MeasurableSet (P.boundedStrip ∩ {ω : logT B | ∀ β,
+        |P.y ω β - CoordinateModels.AuxiliaryEstimate.relativeDimensionGain p j D d β| ≤ 2}) := by
   have := Fintype.ofFinite B
   refine P.measurableSet_truncated_strip.inter ?_
   rw [Set.ofPred_forall]
@@ -159,7 +163,8 @@ private theorem proj_le_lift_cell (hs : s ≤ p ^ D) (d : B → ℕ) :
 
 private theorem lift_cell_le_proj (hs : s ≤ p ^ D) (E : Set (logT B)) (hE : MeasurableSet E) :
     g.lift (X.translateWitt P (X.C.cell E)) ≤
-      g.a.G.sub2 {d | ∃ ω ∈ E ∩ P.boundedStrip, ∀ β, |P.y ω β - CoordinateModels.AuxiliaryEstimate.relativeDimensionGain p j D d β| ≤ 2} := by
+      g.a.G.sub2 {d | ∃ ω ∈ E ∩ P.boundedStrip, ∀ β, |P.y ω β - CoordinateModels.AuxiliaryEstimate.relativeDimensionGain
+          p j D d β| ≤ 2} := by
   have cover : X.translateWitt P (X.C.cell E) ≤
       w.G.sub2 {h | ∃ ω ∈ E ∩ P.boundedStrip, ∀ β, GeometricPoint2.dependsOn (p := p) P D ω β = h β} := by
     rw [hw]
@@ -173,14 +178,16 @@ private theorem lift_cell_le_proj (hs : s ≤ p ^ D) (E : Set (logT B)) (hE : Me
 private theorem gain_le_of_proj_ne_zero (hs : s ≤ p ^ D) (d : B → ℕ) (hd : g.a.G.π d ≠ 0) (β : B) :
     CoordinateModels.AuxiliaryEstimate.relativeDimensionGain p j D d β ≤ P.R + P.Δ + 2 := by
   by_contra! hβ
-  have empty : P.boundedStrip ∩ {ω : logT B | ∀ β, |P.y ω β - CoordinateModels.AuxiliaryEstimate.relativeDimensionGain p j D d β| ≤ 2} = ∅ := by
+  have empty : P.boundedStrip ∩ {ω : logT B | ∀ β, |P.y ω β - CoordinateModels.AuxiliaryEstimate.relativeDimensionGain
+      p j D d β| ≤ 2} = ∅ := by
     refine Set.eq_empty_of_forall_notMem fun ω ⟨hω, hOtherMem⟩ => ?_
     have h₁ := (abs_le.1 (hOtherMem β)).1
     have h₂ := (hω.1 β).1
     simp only [Orthogonal2.y, lowerUnit] at h₁ h₂
     linarith [(hω.2 β).2]
   have := proj_le_lift_cell g hw hs d
-  rw [empty, X.C.cell_empty, GeometricPoint2.translateWitt, interval_map_bot, ApproxGradedLift.lift_bot2, le_bot_iff, respectsWeights.sub2,
+  rw [empty, X.C.cell_empty, GeometricPoint2.translateWitt, interval_map_bot, ApproxGradedLift.lift_bot2,
+      le_bot_iff, respectsWeights.sub2,
     respectsWeights.setProj_singleton, EndomorphismTheory.endoMap_top_eq_bot_iff] at this
   exact hd this
 

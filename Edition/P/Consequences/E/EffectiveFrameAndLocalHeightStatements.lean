@@ -41,11 +41,13 @@ def BoundedSpecialisationLifting : Prop :=
       aeval w' h ≠ 0 → ∃ z : ArithmeticCore.V.RationalPoint2 E.K F, HasFiniteFieldModel g E.y z ∧ ∀ l, z.val (w l) = w' l
 
 def BoundedRelationsGiveSpecialisation : Prop :=
-  ∀ (E : IndependentParameterField) (g : ℕ) (ι : Type) [Fintype ι] (w : ι → E.K), E.StructuralData g w → ∀ (L : Type) [Field L] [CharZero L]
+  ∀ (E : IndependentParameterField) (g : ℕ) (ι : Type) [Fintype ι] (w : ι → E.K), E.StructuralData g w →
+      ∀ (L : Type) [Field L] [CharZero L]
     (x : ι → L), (∀ h : MvPolynomial ι ℤ, Bounded2 (G g) h → aeval w h = 0 → aeval x h = 0) → Specialises2 w x
 
 def IntegralElementAbsoluteValueBound : Prop :=
-  ∀ (E : IndependentParameterField) (g : ℕ) (γ ι : Type) [Fintype γ] [Fintype ι] (c : γ → E.K) (y : ι → E.K) (f : E.K), E.StructuralData g c →
+  ∀ (E : IndependentParameterField) (g : ℕ) (γ ι : Type) [Fintype γ] [Fintype ι] (c : γ → E.K) (y : ι →
+      E.K) (f : E.K), E.StructuralData g c →
     E.StructuralData g y → AlgOfSize2 g E.y f → (∀ O : ValuationSubring E.K, (∀ a ∈ gen c, a ∈ O) → (∀ i, y i ∈ O) → f ∈ O) →
     ∀ (F : Type) [Field F] (z : ArithmeticCore.V.RationalPoint2 E.K F), HasFiniteFieldModel (G g) E.y z →
       ∀ (w : AbsoluteValue F ℝ) (μ ν : ℝ), 1 ≤ μ → 1 ≤ ν → (∀ i, w (z.val (y i)) ≤ μ) →
@@ -69,7 +71,8 @@ def LogDerivativeHeightBound : Prop :=
     (ρ : ι → MvPolynomial (Fin (r + 1)) k), Homogeneous2 ρ → ∀ (ω : importedLogForms ρ) (K : Type) [Field K] [CharZero K]
     [Algebra k K] (o : Fin (r + 1)) (ξ : Fin (r + 1) → K) (Φ : ω.GenericFrame o ξ) (U : Finset γ)
     (T : Finset (Fin (r + 1))), Φ.DataAndLawsOfSize g c U T →
-    ∀ (F : Type) [Field F] [NumberField F] (z : ArithmeticCore.V.RationalPoint2 K F), HasFiniteFieldModel (G g) (combinedParameters c U ξ T) z → ∀ a b,
+    ∀ (F : Type) [Field F] [NumberField F] (z : ArithmeticCore.V.RationalPoint2 K F), HasFiniteFieldModel (G g)
+        (combinedParameters c U ξ T) z → ∀ a b,
       placeLogSum (B := Option {β : K × Fin Φ.n // AlgOfSize2 g (combinedParameters c U ξ T) β.1 ∧ Φ.D β.2 β.1 ≠ 0})
         (fun β => β.elim 1 fun β => z.val (Φ.D β.1.2 β.1.1 / β.1.1)) (fun β (_ : Unit) => β.elim 1 fun β => z.val β.1.1)
         a b ≤ ω.localHeightAllowance G g (fun j => z.val (algebraMap k K (c j))) fun l => z.val (ξ l)
@@ -104,7 +107,8 @@ def HomogeneousLocalHeightBound : Prop :=
     (T : Finset (Fin (r + 1))), Φ.DataAndLawsOfSize g c U T → ω.HasRegularRatioDerivatives o ξ →
     ∀ (ι' : Type) [Fintype ι'] (σ : ι' → MvPolynomial (Fin (r + 1)) k) (e : ℕ), (∀ i, (σ i).IsHomogeneous e) →
     Fintype.card ι' ≤ g → (∀ i, PolynomialOfSize g c (σ i)) → ω.HasValuationDerivativeWitness o ξ σ →
-    ∀ (F : Type) [Field F] [NumberField F] (z : ArithmeticCore.V.RationalPoint2 K F), HasFiniteFieldModel (G g) (combinedParameters c U ξ T) z → ∀ V : Finset (FinitePlace F),
+    ∀ (F : Type) [Field F] [NumberField F] (z : ArithmeticCore.V.RationalPoint2 K F), HasFiniteFieldModel (G g)
+        (combinedParameters c U ξ T) z → ∀ V : Finset (FinitePlace F),
       placeLogHeightRatioSum e (fun l => z.val (ξ l)) (fun i => z.val (aeval ξ (σ i))) V ≤
         G g * ∑ w ∈ V, Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) +
           ω.localHeightAllowance G g (fun j => z.val (algebraMap k K (c j))) fun l => z.val (ξ l)
@@ -118,7 +122,8 @@ def ChartLocalHeightBound : Prop :=
     (∀ i, AlgOfSize2 g (combinedParameters c U ξ T) (aeval (fun l => ξ l / ξ b) (τ i))) →
     (∀ (L : Type) [Field L] [Algebra k L] (x : Fin (r + 1) → L), SpecializesPolynomialRelations k (fun l => ξ l / ξ b) x →
       (∀ i, aeval x (τ i) = 0) → Algebra.trdeg k (IntermediateField.adjoin k (Set.range x)) + 2 ≤ Φ.n) →
-    ∀ (F : Type) [Field F] [NumberField F] (z : ArithmeticCore.V.RationalPoint2 K F), HasFiniteFieldModel (G g) (combinedParameters c U ξ T) z → ∀ V : Finset (FinitePlace F),
+    ∀ (F : Type) [Field F] [NumberField F] (z : ArithmeticCore.V.RationalPoint2 K F), HasFiniteFieldModel (G g)
+        (combinedParameters c U ξ T) z → ∀ V : Finset (FinitePlace F),
       (∀ w ∈ V, ∀ l, w (z.val (ξ l / ξ b)) ≤ 1) →
       ∑ w ∈ V, -Real.log (⨆ i, w (z.val (aeval (fun l => ξ l / ξ b) (τ i)))) ≤
         ω.localHeightAllowance G g (fun j => z.val (algebraMap k K (c j))) fun l => z.val (ξ l)
@@ -130,7 +135,8 @@ def RadicalSectionExcessBound : Prop :=
     (T : Finset (Fin (r + 1))), Φ.DataAndLawsOfSize g c U T → ∀ b, ω.Λ b = ∅ → ξ b ≠ 0 →
     ∀ s : MvPolynomial (Fin (r + 1)) k, PolynomialOfSize g c s → aeval (fun l => ξ l / ξ b) s ≠ 0 →
     (RingHom.ker (aeval fun l => ξ l / ξ b : _ →ₐ[k] K) ⊔ Ideal.span {s}).IsRadical →
-    ∀ (F : Type) [Field F] [NumberField F] (z : ArithmeticCore.V.RationalPoint2 K F), HasFiniteFieldModel (G g) (combinedParameters c U ξ T) z → ∀ V : Finset (FinitePlace F),
+    ∀ (F : Type) [Field F] [NumberField F] (z : ArithmeticCore.V.RationalPoint2 K F), HasFiniteFieldModel (G g)
+        (combinedParameters c U ξ T) z → ∀ V : Finset (FinitePlace F),
       (∀ w ∈ V, ∀ l, w (z.val (ξ l / ξ b)) ≤ 1) →
       ∑ w ∈ V, (-Real.log (w (z.val (aeval (fun l => ξ l / ξ b) s))) -
         Real.log (Ideal.absNorm w.maximalIdeal.asIdeal)) ≤
@@ -145,24 +151,35 @@ def PolynomialDerivativeExpansion : Prop :=
           D (x l) = ∑ a, ω.value2 a b x D * aeval x (d a l)
 
 def BoundedAlgebraicSizeCount : Prop := ∀ G G', IteratedLift 1 G G' → QuantitativeInputs G → BoundedSpecialisationLifting G'
-def NormalizationToSpecialisation : Prop := ∀ G G', IteratedLift 1 G G' → QuantitativeInputs G → Size2.IntegralNormalization2 G → BoundedRelationsGiveSpecialisation G'
+def NormalizationToSpecialisation : Prop := ∀ G G', IteratedLift 1 G G' → QuantitativeInputs G →
+    Size2.IntegralNormalization2 G → BoundedRelationsGiveSpecialisation G'
 def SpecializedRootBound : Prop := ∀ G G', IteratedLift 1 G G' → QuantitativeInputs G → IntegralElementAbsoluteValueBound G'
-def DeriveBoundedFrameExistence : Prop := GenericFrameExistence → ∀ G G', Good G → QuantitativeInputs G → BoundedGenericLift G G' → BoundedFrameExistence G'
+def DeriveBoundedFrameExistence : Prop := GenericFrameExistence → ∀ G G', Good G → QuantitativeInputs G →
+    BoundedGenericLift G G' → BoundedFrameExistence G'
 def DeriveLogDerivativeHeightBound : Prop := ∀ G G', IteratedLift 1 G G' → QuantitativeInputs G → LogDerivativeHeightBound G'
-def DeriveLogDerivativeEscape : Prop := ∀ G G' G'', IteratedLift 1 G G' → IteratedLift 1 G' G'' → QuantitativeInputs G → BoundedRelationsGiveSpecialisation G → BoundedGenericLift G G' → BoundedLogDerivativeOutsideRing G''
-def DeriveUnitDerivativeEscape : Prop := ∀ G G' G'', IteratedLift 1 G G' → IteratedLift 1 G' G'' → QuantitativeInputs G → BoundedRelationsGiveSpecialisation G → BoundedGenericLift G G' → BoundedUnitDerivativeOutsideRing G''
+def DeriveLogDerivativeEscape : Prop := ∀ G G' G'', IteratedLift 1 G G' → IteratedLift 1 G' G'' →
+    QuantitativeInputs G → BoundedRelationsGiveSpecialisation G → BoundedGenericLift G G' →
+    BoundedLogDerivativeOutsideRing G''
+def DeriveUnitDerivativeEscape : Prop := ∀ G G' G'', IteratedLift 1 G G' → IteratedLift 1 G' G'' →
+    QuantitativeInputs G → BoundedRelationsGiveSpecialisation G → BoundedGenericLift G G' →
+    BoundedUnitDerivativeOutsideRing G''
 def CoordinateDataReduction : Prop :=
-  ∀ G G', IteratedLift 1 G G' → QuantitativeInputs G → IntegralElementAbsoluteValueBound G → LogDerivativeHeightBound G → BoundedLogDerivativeOutsideRing G → HomogeneousLocalHeightBound G'
+  ∀ G G', IteratedLift 1 G G' → QuantitativeInputs G → IntegralElementAbsoluteValueBound G → LogDerivativeHeightBound G →
+      BoundedLogDerivativeOutsideRing G → HomogeneousLocalHeightBound G'
 def FinitePlaceUnitReduction : Prop :=
-  ∀ G G', IteratedLift 1 G G' → QuantitativeInputs G → IntegralElementAbsoluteValueBound G → LogDerivativeHeightBound G → BoundedUnitDerivativeOutsideRing G → ChartLocalHeightBound G'
+  ∀ G G', IteratedLift 1 G G' → QuantitativeInputs G → IntegralElementAbsoluteValueBound G → LogDerivativeHeightBound G →
+      BoundedUnitDerivativeOutsideRing G → ChartLocalHeightBound G'
 def FinitePlaceHeightBound : Prop :=
   ∀ G G', IteratedLift 1 G G' → QuantitativeInputs G → LogDerivativeHeightBound G → ChartLocalHeightBound G → RadicalSectionExcessBound G'
-def AssembleEffectiveHeightBounds : Prop := ∀ G G', IteratedLift 1 G G' → QuantitativeInputs G → BoundedSpecialisationLifting G → BoundedFrameExistence G → HomogeneousLocalHeightBound G →
+def AssembleEffectiveHeightBounds : Prop := ∀ G G', IteratedLift 1 G G' → QuantitativeInputs G →
+    BoundedSpecialisationLifting G → BoundedFrameExistence G → HomogeneousLocalHeightBound G →
   ChartLocalHeightBound G → RadicalSectionExcessBound G → UniformCosetOrHeightBound G (growthValue G) →
   SinglePolynomialHeightBound G' (growthValue G') ∧ PolynomialFamilyHeightBound G' (growthValue G')
 def DerivePolynomialDerivativeExpansion : Prop := ClosedSubgroupFiniteIndexModel → GenericFrameExistence → PolynomialDerivativeExpansion
-def EmptyBoundaryProximityReduction : Prop := PolynomialDerivativeExpansion → ∀ G G' G'', IteratedLift 1 G G' → IteratedLift 1 G' G'' → QuantitativeInputs G →
-  BoundedGenericLift G G' → BoundedUniversalPoint G → BoundedDifferentialBasis G → BoundedIntegralApproximation G → SpecialisedCoordinateHeightBound G → BoundedSpecialisationLifting G →
+def EmptyBoundaryProximityReduction : Prop := PolynomialDerivativeExpansion → ∀ G G' G'', IteratedLift 1 G G' →
+    IteratedLift 1 G' G'' → QuantitativeInputs G →
+  BoundedGenericLift G G' → BoundedUniversalPoint G → BoundedDifferentialBasis G → BoundedIntegralApproximation G →
+      SpecialisedCoordinateHeightBound G → BoundedSpecialisationLifting G →
   HomogeneousLocalHeightBound G → EmptyBoundaryProximityBound G'' (growthValue G'')
 def GenericFrameReduction : Prop := GenericFrameExistence → EmptyBoundaryDerivativeRegularity
 

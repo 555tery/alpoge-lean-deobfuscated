@@ -65,12 +65,12 @@ lemma MetricClass.two_mul_dist_le_of_geodesics (h : S Y d) {a c b b' e e'} (h1 :
   have key : ∀ m : ℕ, (m : ℝ) * d b e ≤ K + d b b' + m * ((d b' e + d b e') / 2) := by
     intro m
     have hv1 : (⌊θ * m⌋₊ : ℝ) ≤ θ * m := Nat.floor_le (by positivity)
-    have hVSpec3 := Nat.lt_floor_add_one (θ * m)
+    have hFloorLt3 := Nat.lt_floor_add_one (θ * m)
     obtain ⟨l, hl'⟩ :=
       hK m ⌊θ * m⌋₊ (Nat.floor_le_of_le (mul_le_of_le_one_left (by positivity) hThetaLeOne))
     rw [h1, h2, ← h3] at hl'
     have p1 := mul_le_mul_of_nonneg_right hv1 hδ.le
-    have p2 := mul_le_mul_of_nonneg_right hVSpec3.le hδ.le
+    have p2 := mul_le_mul_of_nonneg_right hFloorLt3.le hδ.le
     have hThetaMulDistEq : θ * m * d b b' = m * (d b e' - d b' e) / 2 := by linear_combination (m : ℝ) / 2 * hθ
     rcases le_max_iff.1 (sub_le_iff_le_add'.2 hl') with H | H <;> linarith
   by_contra hc
@@ -353,7 +353,7 @@ lemma IsGeodesicProfile.distance_bounds {L} (hL : IsGeodesicProfile S L) : ∃ w
   obtain ⟨Y, d, A, γ, hY, hγ, hProfile⟩ := hL
   obtain ⟨Z, D, i, P, hDataZ, hi, hP0, hPs, hk⟩ := I.exists_iterated_extension hY 3
   haveI : Nonempty Z := ⟨i A⟩
-  choose! m hmP hMD using hk
+  choose! m hmP hDist18 using hk
   have hD := I.o153732 hDataZ
   have hDA : ∀ s, D (i (γ s)) (i A) = L s := fun s => by rw [hi, hProfile]
   have hGammaDist : ∀ s t, s ∈ Icc (-1 : ℝ) 2 → t ∈ Icc (-1 : ℝ) 2 → D (i (γ s)) (i (γ t)) = |s - t| :=
@@ -383,12 +383,12 @@ lemma IsGeodesicProfile.distance_bounds {L} (hL : IsGeodesicProfile S L) : ∃ w
       D (G s t e) (i A) = (1 - e * t) * L (e * s) := fun s t hs ht => by
     filter_upwards [pos, hEventuallyMulLeOne t] with e he intervalProjection2
     have hr : e * t ∈ Icc (0 : ℝ) 1 := ⟨by positivity, intervalProjection2⟩
-    have hd := hMD 0 (by norm_num) _ _ _ (hP0 0 (γ (e * s))) (hP0 0 A) hr
+    have hd := hDist18 0 (by norm_num) _ _ _ (hP0 0 (γ (e * s))) (hP0 0 A) hr
     rw [← hG] at hd
     exact ⟨by rw [hG]; exact hmP 0 (by norm_num) _ _ _ (hP0 0 _) (hP0 0 A) hr, hd,
       by rw [hd.1, hDA], by rw [hd.2, hDA]⟩
   have hScaledPath : ∀ s, 0 ≤ s → Control D (i (γ 0)) fun e => i (γ (e * s)) := fun s hs => ⟨s, by
-    filter_upwards [pos, hEventuallyMulLeOne s] with e he hNegS
+    filter_upwards [pos, hEventuallyMulLeOne s] with e he hScale38
     rw [hGammaDist _ _ (by norm_num) ⟨by nlinarith, by linarith⟩, zero_sub, abs_neg,
       abs_of_nonneg (by positivity)]⟩
   have hGLinearApproach : ∀ s t, 0 ≤ s → 0 ≤ t → Control D (i (γ 0)) (G s t) := fun s t hs ht =>
@@ -416,7 +416,7 @@ lemma IsGeodesicProfile.distance_bounds {L} (hL : IsGeodesicProfile S L) : ∃ w
         D (z.1 e) (m 2 (z.1 e) (i A) (e * t)) = e * t * D (z.1 e) (i A) ∧
         D (m 2 (z.1 e) (i A) (e * t)) (i A) = (1 - e * t) * D (z.1 e) (i A) := by
       filter_upwards [H, pos, hEventuallyMulLeOne t] with e h he intervalProjection2
-      obtain ⟨d1, d2⟩ := hMD 2 (by norm_num) (z.1 e) (i A) (e * t) h.1 (hP0 2 A) ⟨by positivity, intervalProjection2⟩
+      obtain ⟨d1, d2⟩ := hDist18 2 (by norm_num) (z.1 e) (i A) (e * t) h.1 (hP0 2 A) ⟨by positivity, intervalProjection2⟩
       exact ⟨he, intervalProjection2, h.2.1, h.2.2, d1, d2⟩
     have hy : Control D (i (γ 0)) fun e => m 2 (z.1 e) (i A) (e * t) :=
       Control.of_dist_le2 I hDataZ z.2 (hTendstoDiff.const_mul t) (E.mono fun e h => by
@@ -449,7 +449,7 @@ lemma IsGeodesicProfile.distance_bounds {L} (hL : IsGeodesicProfile S L) : ∃ w
     have tr := I.degree_blockSum_ge hw ⟨_, hScaledPath s hs⟩ z ⟨_, hy⟩
     unfold IsBetweenAt
     constructor <;> linarith
-  have hSegment : ∀ x y : ℝ × ℝ, 0 ≤ x → 0 ≤ y → ∀ r ∈ Icc (0 : ℝ) 1,
+  have hConvex4 : ∀ x y : ℝ × ℝ, 0 ≤ x → 0 ≤ y → ∀ r ∈ Icc (0 : ℝ) 1,
       IsBetweenAt (fun x y => w (Φ x) (Φ y)) x y r ((1 - r) • x + r • y) := by
     rintro ⟨x1, xSecond⟩ ⟨yFirst, y2⟩ ⟨hx1, hx2⟩ ⟨hy1, hy2⟩ r hr
     replace hx1 : 0 ≤ x1 := hx1
@@ -457,16 +457,16 @@ lemma IsGeodesicProfile.distance_bounds {L} (hL : IsGeodesicProfile S L) : ∃ w
     replace hy1 : 0 ≤ yFirst := hy1
     replace hy2 : 0 ≤ y2 := hy2
     obtain ⟨v1, hv1⟩ : ∃ v, v = (1 - r) * x1 + r * yFirst := ⟨_, rfl⟩
-    obtain ⟨v2, hVSpec3⟩ : ∃ v, v = (1 - r) * xSecond + r * y2 := ⟨_, rfl⟩
+    obtain ⟨v2, hFloorLt3⟩ : ∃ v, v = (1 - r) * xSecond + r * y2 := ⟨_, rfl⟩
     rw [show (1 - r) • ((x1, xSecond) : ℝ × ℝ) + r • (yFirst, y2) = (v1, v2) from
-      Prod.ext (by simp [hv1]) (by simp [hVSpec3])]
+      Prod.ext (by simp [hv1]) (by simp [hFloorLt3])]
     have hVOneNonneg : 0 ≤ v1 := by rw [hv1]; nlinarith [hr.1, hr.2]
-    have hVTwoNonneg : 0 ≤ v2 := by rw [hVSpec3]; nlinarith [hr.1, hr.2]
+    have hVTwoNonneg : 0 ≤ v2 := by rw [hFloorLt3]; nlinarith [hr.1, hr.2]
     have hg1 : Tendsto (fun e => (1 - r) * (xSecond * L (e * x1)) + r * (y2 * L (e * yFirst))) (𝓝[>] 0)
         (𝓝 (v2 * L 0)) := by
       convert (((hLc x1 hx1).const_mul xSecond).const_mul (1 - r)).add
         (((hLc yFirst hy1).const_mul y2).const_mul r) using 2
-      rw [hVSpec3]; ring
+      rw [hFloorLt3]; ring
     have hg2 : Tendsto (fun e => (L (e * v1) - L 0) / e - (1 - r) * ((L (e * x1) - L 0) / e) -
         r * ((L (e * yFirst) - L 0) / e) + ((1 - r) * (xSecond * L (e * x1)) + r * (y2 * L (e * yFirst))))
         (𝓝[>] 0) (𝓝 (v2 * L 0)) := by
@@ -479,15 +479,15 @@ lemma IsGeodesicProfile.distance_bounds {L} (hL : IsGeodesicProfile S L) : ∃ w
         D (u e) (i A) ≤ L (e * v1) - e * ((L (e * v1) - L 0) / e -
           (1 - r) * ((L (e * x1) - L 0) / e) - r * ((L (e * yFirst) - L 0) / e) +
             ((1 - r) * (xSecond * L (e * x1)) + r * (y2 * L (e * yFirst)))) := by
-      filter_upwards [hEventuallyG x1 xSecond hx1 hx2, hEventuallyG yFirst y2 hy1 hy2, pos, hEventuallyMulLeOne x1, hEventuallyMulLeOne yFirst] with e chainAction gy he ex evalValues
-      have du := hMD 1 (by norm_num) _ _ r chainAction.1 gy.1 hr
+      filter_upwards [hEventuallyG x1 xSecond hx1 hx2, hEventuallyG yFirst y2 hy1 hy2, pos, hEventuallyMulLeOne x1, hEventuallyMulLeOne yFirst] with e hRestrict16 gy he ex evalValues
+      have du := hDist18 1 (by norm_num) _ _ r hRestrict16.1 gy.1 hr
       rw [← hu] at du
       have c1 := I.conv hDataZ hr (hSegmentProperty (s := e * x1) (t := e * yFirst) (u := e * v1)
         ⟨by nlinarith, by linarith⟩ ⟨by nlinarith, by linarith⟩ hr (by rw [hv1]; ring)) du
       have c2 := I.conv hDataZ hr du (I.isBetweenAt_self hDataZ (i A) r)
-      rw [chainAction.2.2.1, gy.2.2.1] at c1
-      rw [chainAction.2.2.2, gy.2.2.2] at c2
-      refine ⟨by rw [hu]; exact hmP 1 (by norm_num) _ _ r chainAction.1 gy.1 hr, du, c1.trans_eq (by ring),
+      rw [hRestrict16.2.2.1, gy.2.2.1] at c1
+      rw [hRestrict16.2.2.2, gy.2.2.2] at c2
+      refine ⟨by rw [hu]; exact hmP 1 (by norm_num) _ _ r hRestrict16.1 gy.1 hr, du, c1.trans_eq (by ring),
         c2.trans_eq ?_⟩
       linear_combination div_mul_cancel₀ (L (e * v1) - L 0) he.ne' -
         (1 - r) * div_mul_cancel₀ (L (e * x1) - L 0) he.ne' -
@@ -505,8 +505,8 @@ lemma IsGeodesicProfile.distance_bounds {L} (hL : IsGeodesicProfile S L) : ∃ w
       filter_upwards [hUMidSecond, hPhiMidSecond, hEventuallyMidpoint, hEventuallyG v1 v2 hVOneNonneg hVTwoNonneg, pos, hEventuallyMulLeOne v2] with e h1 h2 h3 h4 he ev
       rw [h1, h2, hΦ v1 v2 hVOneNonneg hVTwoNonneg]
       have hr : e * v2 ∈ Icc (0 : ℝ) 1 := ⟨by positivity, ev⟩
-      have c := I.conv hDataZ hr (hMD 2 (by norm_num) _ (i A) _ h3.1 (hP0 2 A) hr)
-        (hMD 2 (by norm_num) _ (i A) _ (hPs 1 _ h4.1) (hP0 2 A) hr)
+      have c := I.conv hDataZ hr (hDist18 2 (by norm_num) _ (i A) _ h3.1 (hP0 2 A) hr)
+        (hDist18 2 (by norm_num) _ (i A) _ (hPs 1 _ h4.1) (hP0 2 A) hr)
       rw [I.self hDataZ, mul_zero, add_zero] at c
       nlinarith [mul_nonneg hr.1 (hD (u e) (G v1 v2 e))])).1
     have z0 : w ⟨u, hULinearApproach⟩ (Φ (v1, v2)) = 0 := by
@@ -543,13 +543,13 @@ lemma IsGeodesicProfile.distance_bounds {L} (hL : IsGeodesicProfile S L) : ∃ w
         I.degree_blockSum_ge hDataZ (i (γ (e * s))) (G s 0 e) (G s t e), I.comm hDataZ (G s 0 e) (i (γ (e * s)))]
     exact le_antisymm (hLimitEq _ _ _ _ ((hLc s hs).const_mul t) (H.mono fun e h => h.le))
       (hlo _ _ _ _ ((hLc s hs).const_mul t) (H.mono fun e h => h.ge))
-  refine ⟨fun x y => w (Φ x) (Φ y), I.pull hw Φ, hSegment, fun s t t' hs ht hNextTNonneg => ?_,
+  refine ⟨fun x y => w (Φ x) (Φ y), I.pull hw Φ, hConvex4, fun s t t' hs ht hNextTNonneg => ?_,
     fun s s' t hs hs' ht => ?_, fun s s' hs hs' => ?_, fun a ha => ?_⟩ <;> beta_reduce
   · rcases hNextTNonneg.eq_or_lt with rfl | hlt
     · rw [sub_self, zero_mul]
       exact I.self hw _
     have ht' : 0 < t' := ht.trans_lt hlt
-    have hd := hSegment (s, 0) (s, t') (Prod.le_def.2 ⟨hs, le_rfl⟩) (Prod.le_def.2 ⟨hs, ht'.le⟩) (t / t')
+    have hd := hConvex4 (s, 0) (s, t') (Prod.le_def.2 ⟨hs, le_rfl⟩) (Prod.le_def.2 ⟨hs, ht'.le⟩) (t / t')
       ⟨by positivity, (div_le_one ht').2 hNextTNonneg⟩
     rw [show (1 - t / t') • ((s, 0) : ℝ × ℝ) + (t / t') • (s, t') = (s, t) from
       Prod.ext (by simp only [Prod.fst_add, Prod.smul_fst, smul_eq_mul]; ring)
@@ -559,14 +559,14 @@ lemma IsGeodesicProfile.distance_bounds {L} (hL : IsGeodesicProfile S L) : ∃ w
     rw [h2, hVerticalDist s t' hs ht'.le]
     linear_combination (-L 0) * div_mul_cancel₀ t ht'.ne'
   · refine hLimitEq _ _ (fun _ => |s - s'|) _ tendsto_const_nhds ?_
-    filter_upwards [hEventuallyG s t hs ht, hEventuallyG s' t hs' ht, pos, hEventuallyMulLeOne s, hEventuallyMulLeOne s', hEventuallyMulLeOne t] with e h1 h2 he hNegS es' intervalProjection2
+    filter_upwards [hEventuallyG s t hs ht, hEventuallyG s' t hs' ht, pos, hEventuallyMulLeOne s, hEventuallyMulLeOne s', hEventuallyMulLeOne t] with e h1 h2 he hScale38 es' intervalProjection2
     simp only [hΦ s t hs ht, hΦ s' t hs' ht]
     have c := I.conv hDataZ ⟨by positivity, intervalProjection2⟩ h1.2.1 h2.2.1
     rw [I.self hDataZ, hGammaDist _ _ ⟨by nlinarith, by linarith⟩ ⟨by nlinarith, by linarith⟩, ← mul_sub,
       abs_mul, abs_of_pos he] at c
     nlinarith [mul_nonneg (mul_nonneg he.le ht) (mul_nonneg he.le (abs_nonneg (s - s')))]
   · refine hlo _ _ (fun _ => |s - s'|) _ tendsto_const_nhds ?_
-    filter_upwards [hEventuallyG s 0 hs le_rfl, hEventuallyG s' 0 hs' le_rfl, pos, hEventuallyMulLeOne s, hEventuallyMulLeOne s'] with e h1 h2 he hNegS es'
+    filter_upwards [hEventuallyG s 0 hs le_rfl, hEventuallyG s' 0 hs' le_rfl, pos, hEventuallyMulLeOne s, hEventuallyMulLeOne s'] with e h1 h2 he hScale38 es'
     simp only [hΦ s 0 hs le_rfl, hΦ s' 0 hs' le_rfl]
     have t1 := I.degree_blockSum_ge hDataZ (i (γ (e * s))) (G s 0 e) (i (γ (e * s')))
     rw [hGammaDist _ _ ⟨by nlinarith, by linarith⟩ ⟨by nlinarith, by linarith⟩, ← mul_sub, abs_mul,
@@ -592,7 +592,7 @@ lemma IsGeodesicProfile.distance_bounds {L} (hL : IsGeodesicProfile S L) : ∃ w
 
 lemma IsGeodesicProfile.flat {L} (hL : IsGeodesicProfile S L) : ∃ N, IsPlaneNorm S N ∧ N (0, -1) = L 0 ∧
     ∀ a ∈ Ico (-1:ℝ) 2, N (a, -1) ≤ L a := by
-  obtain ⟨w, hw, hSegment, hVertical, hProfileSegment, hProfileScaling, last⟩ := IsGeodesicProfile.distance_bounds I hL
+  obtain ⟨w, hw, hConvex4, hVertical, hProfileSegment, hProfileScaling, last⟩ := IsGeodesicProfile.distance_bounds I hL
   have mk : ∀ q : ℝ × ℝ, 0 ≤ q.1 → 0 ≤ q.2 → 0 ≤ q := fun q h1 h2 => Prod.le_def.2 ⟨h1, h2⟩
   have hWCoordBound : ∀ p q : ℝ × ℝ, 0 ≤ p → 0 ≤ q → w p q ≤ |p.1 - q.1| + |p.2 - q.2| * L 0 := by
     rintro ⟨p1, p2⟩ ⟨cartanForm_map_one, complement_mul_add⟩ ⟨hp1, hp2⟩ ⟨hQFirstNonneg, hQSecondNonneg⟩
@@ -618,8 +618,8 @@ lemma IsGeodesicProfile.flat {L} (hL : IsGeodesicProfile S L) : ∃ N, IsPlaneNo
       rw [smul_add, smul_smul, mul_inv_cancel₀ hr.ne', one_smul, sub_smul, one_smul]
       abel
     have hz' : 0 ≤ r⁻¹ • z := smul_nonneg (inv_nonneg.2 hr.le) hz
-    have d1 := hSegment x (x + r⁻¹ • z) hx (add_nonneg hx hz') r ⟨hr.le, hr1⟩
-    have d2 := hSegment y (y + r⁻¹ • z) hy (add_nonneg hy hz') r ⟨hr.le, hr1⟩
+    have d1 := hConvex4 x (x + r⁻¹ • z) hx (add_nonneg hx hz') r ⟨hr.le, hr1⟩
+    have d2 := hConvex4 y (y + r⁻¹ • z) hy (add_nonneg hy hz') r ⟨hr.le, hr1⟩
     rw [pt x] at d1
     rw [pt y] at d2
     have c := I.conv hw ⟨hr.le, hr1⟩ d1 d2
@@ -633,13 +633,13 @@ lemma IsGeodesicProfile.flat {L} (hL : IsGeodesicProfile S L) : ∃ N, IsPlaneNo
     have hm : l⁻¹ ∈ Icc (0 : ℝ) 1 := ⟨inv_nonneg.2 hLPos.le, inv_le_one_of_one_le₀ hl⟩
     have pt : ∀ u : ℝ × ℝ, (1 - l⁻¹) • (0 : ℝ × ℝ) + l⁻¹ • (l • u) = u := fun u => by
       rw [smul_zero, zero_add, smul_smul, inv_mul_cancel₀ hLPos.ne', one_smul]
-    have d1 := hSegment 0 (l • (p + x)) le_rfl (smul_nonneg hLPos.le hpx) _ hm
-    have d2 := hSegment 0 (l • x) le_rfl (smul_nonneg hLPos.le hx) _ hm
+    have d1 := hConvex4 0 (l • (p + x)) le_rfl (smul_nonneg hLPos.le hpx) _ hm
+    have d2 := hConvex4 0 (l • x) le_rfl (smul_nonneg hLPos.le hx) _ hm
     rw [pt] at d1
     rw [pt] at d2
     have c := I.conv hw hm d1 d2
     rw [I.self hw, mul_zero, zero_add] at c
-    have d3 := hSegment (l • x) (l • (p + x)) (smul_nonneg hLPos.le hx) (smul_nonneg hLPos.le hpx) _ hm
+    have d3 := hConvex4 (l • x) (l • (p + x)) (smul_nonneg hLPos.le hx) (smul_nonneg hLPos.le hpx) _ hm
     rw [show (1 - l⁻¹) • (l • x) + l⁻¹ • (l • (p + x)) = p + l • x by
       rw [smul_smul, smul_smul, sub_mul, one_mul, inv_mul_cancel₀ hLPos.ne', one_smul, sub_smul,
         one_smul]
@@ -690,7 +690,7 @@ lemma IsGeodesicProfile.flat {L} (hL : IsGeodesicProfile S L) : ∃ N, IsPlaneNo
     have eq : (1 - r) • o + r • (p + o) = r • p + o := by
       rw [smul_add, sub_smul, one_smul]
       abel
-    have d := hSegment _ _ hx hpx r ⟨h0.le, h1⟩
+    have d := hConvex4 _ _ hx hpx r ⟨h0.le, h1⟩
     rw [eq] at d
     have hrx : 0 ≤ (1 - r) • o + r • (p + o) :=
       add_nonneg (smul_nonneg (by linarith) hx) (smul_nonneg h0.le hpx)

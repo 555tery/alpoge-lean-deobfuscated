@@ -21,7 +21,7 @@ theorem derivation_aeval_eq_sum_pderiv26 [Fintype σ] (δ : Derivation Ω R R) (
     simp only [map_mul, aeval_X, Derivation.leibniz, smul_eq_mul, ih, map_add, pderiv_X, Pi.single_apply, apply_ite (aeval f), map_zero, mul_add, Finset.sum_add_distrib,
       mul_ite, mul_one, mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ite_true, Finset.mul_sum]
     exact congrArg₂ _ (mul_comm _ _) (Finset.sum_congr rfl fun _ _ => mul_left_comm _ _ _)
-theorem exists_mem_ideal_pderiv_eq_det (f : σ → R) (n : ℕ) (Q : MvPolynomial σ Ω) : (aeval (fun b => Polynomial.C (f b) * Polynomial.X) Q : Polynomial R).coeff n = aeval f (homogeneousComponent n Q) := by
+theorem coeff_aeval_scaled_eq_homogeneousComponent (f : σ → R) (n : ℕ) (Q : MvPolynomial σ Ω) : (aeval (fun b => Polynomial.C (f b) * Polynomial.X) Q : Polynomial R).coeff n = aeval f (homogeneousComponent n Q) := by
   induction Q using MvPolynomial.induction_on' with
   | monomial s a =>
     have : (aeval (fun b => Polynomial.C (f b) * Polynomial.X) (monomial s a) : Polynomial R) = Polynomial.C (aeval f (monomial s a)) * Polynomial.X ^ s.degree := by
@@ -33,7 +33,7 @@ theorem exists_mem_ideal_pderiv_eq_det (f : σ → R) (n : ℕ) (Q : MvPolynomia
 variable [CharZero Ω] [Fintype κ] [DecidableEq κ] {D : κ → Derivation Ω R R} {f : Option κ → R}
   (w : (Matrix.of fun a b : Option κ => a.elim (f b) fun a => D a (f b)).det ≠ 0)
 include w
-theorem eq_zero_of_vanishing (n : ℕ) (P : MvPolynomial (Option κ) Ω) (h : P.IsHomogeneous n) (z : aeval f P = 0) : P = 0 := by
+theorem eq_zero_of_homogeneous_aeval_eq_zero (n : ℕ) (P : MvPolynomial (Option κ) Ω) (h : P.IsHomogeneous n) (z : aeval f P = 0) : P = 0 := by
   induction n generalizing P with
   | zero =>
     rw [totalDegree_eq_zero_iff_eq_C.1 (Nat.le_zero.1 h.totalDegree_le)] at z ⊢
@@ -51,7 +51,7 @@ theorem exists_homogeneous_multiplier_poly {y : κ → R} (hy : IsTranscendenceB
     ∃ l', ∃ d' ∈ V ^ l', ∃ P ≠ (0 : MvPolynomial (Option κ) Ω), P.IsHomogeneous (l + l') ∧ d * d' = aeval f P := by
   obtain ⟨g, hg⟩ : ∃ g : Option κ → Polynomial R, g = fun b => Polynomial.C (f b) * Polynomial.X := ⟨_, rfl⟩
   have i : AlgebraicIndependent Ω g := algebraicIndependent_iff.2 fun Q z => (sum_homogeneousComponent Q).symm.trans (Finset.sum_eq_zero fun n _ =>
-    eq_zero_of_vanishing w n _ (homogeneousComponent_isHomogeneous n Q) (by rw [← exists_mem_ideal_pderiv_eq_det, ← hg, z, Polynomial.coeff_zero]))
+    eq_zero_of_homogeneous_aeval_eq_zero w n _ (homogeneousComponent_isHomogeneous n Q) (by rw [← coeff_aeval_scaled_eq_homogeneousComponent, ← hg, z, Polynomial.coeff_zero]))
   have b := i.isTranscendenceBasis_of_trdeg_le_of_finite (by
     rw [← trdeg_add_eq Ω R, ← hy.cardinalMk_eq_trdeg, Polynomial.trdeg_of_isDomain, Cardinal.mk_option])
   let S : Subalgebra Ω (Polynomial R) :=
@@ -65,17 +65,17 @@ theorem exists_homogeneous_multiplier_poly {y : κ → R} (hy : IsTranscendenceB
         split_ifs with e
         · rw [e, pow_zero]; exact Submodule.algebraMap_mem c
         · exact zero_mem _ }
-  have normExponent : ∀ n a, a ∈ V ^ n → Polynomial.monomial n a ∈ S := fun n a h j => by
+  have hMonomialMem : ∀ n a, a ∈ V ^ n → Polynomial.monomial n a ∈ S := fun n a h j => by
     rw [Polynomial.coeff_monomial]
     split_ifs with e
     exacts [e ▸ h, zero_mem _]
-  obtain ⟨t, mt, ⟨r, realSquareMatrix⟩, hrZeroCond, e⟩ := (b.isAlgebraic.1 (Polynomial.monomial l d)).exists_nonzero_eq_adjoin_mul
+  obtain ⟨t, mt, ⟨r, hrAdjoin⟩, hrSpec, e⟩ := (b.isAlgebraic.1 (Polynomial.monomial l d)).exists_nonzero_eq_adjoin_mul
     (mem_nonZeroDivisors_of_ne_zero fun z => d0 ((Polynomial.monomial_eq_zero_iff _ _).1 z))
-  obtain ⟨Q, rfl⟩ := (Algebra.adjoin_range_eq_range_aeval Ω g).le realSquareMatrix
-  have powActRingHom : t ∈ S := Algebra.adjoin_le (S := S) (union_subset (range_subset_iff.2 fun b => by
-    rw [congrFun hg b, Polynomial.C_mul_X_eq_monomial]; exact normExponent 1 _ (by rw [pow_one]; exact m b)) (singleton_subset_iff.2 (normExponent l d hd))) ((Algebra.adjoin_union_eq_adjoin_adjoin Ω _ _).ge mt)
+  obtain ⟨Q, rfl⟩ := (Algebra.adjoin_range_eq_range_aeval Ω g).le hrAdjoin
+  have htMemS : t ∈ S := Algebra.adjoin_le (S := S) (union_subset (range_subset_iff.2 fun b => by
+    rw [congrFun hg b, Polynomial.C_mul_X_eq_monomial]; exact hMonomialMem 1 _ (by rw [pow_one]; exact m b)) (singleton_subset_iff.2 (hMonomialMem l d hd))) ((Algebra.adjoin_union_eq_adjoin_adjoin Ω _ _).ge mt)
   replace e : Polynomial.monomial l d * t = aeval g Q := e
-  have t0 : t ≠ 0 := fun z => hrZeroCond (Subtype.ext (e.symm.trans (by rw [z, mul_zero]; rfl)))
-  have c : d * t.leadingCoeff = aeval f (homogeneousComponent (l + t.natDegree) Q) := by rw [← exists_mem_ideal_pderiv_eq_det, ← hg, ← e, add_comm, Polynomial.coeff_monomial_mul, Polynomial.leadingCoeff]
-  exact ⟨_, _, powActRingHom t.natDegree, _, fun z => mul_ne_zero d0 (Polynomial.leadingCoeff_ne_zero.2 t0) (c.trans (by rw [z, map_zero])), homogeneousComponent_isHomogeneous _ Q, c⟩
+  have t0 : t ≠ 0 := fun z => hrSpec (Subtype.ext (e.symm.trans (by rw [z, mul_zero]; rfl)))
+  have c : d * t.leadingCoeff = aeval f (homogeneousComponent (l + t.natDegree) Q) := by rw [← coeff_aeval_scaled_eq_homogeneousComponent, ← hg, ← e, add_comm, Polynomial.coeff_monomial_mul, Polynomial.leadingCoeff]
+  exact ⟨_, _, htMemS t.natDegree, _, fun z => mul_ne_zero d0 (Polynomial.leadingCoeff_ne_zero.2 t0) (c.trans (by rw [z, map_zero])), homogeneousComponent_isHomogeneous _ Q, c⟩
 end UniformBounds2.LangFieldBounds

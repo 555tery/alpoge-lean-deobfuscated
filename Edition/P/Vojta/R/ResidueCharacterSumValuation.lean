@@ -109,56 +109,56 @@ private lemma coeff_aeval_scaled_vars2 {Ω : Type} [Field Ω] {c : ℕ} (s : Fin
 
 private lemma valuation_sum_lt_one_of_residue_relation {Ω : Type} [Field Ω] {O : ValuationSubring Ω} {n c : ℕ}
     (S : Finset (Fin n))
-    (j₀ : Fin c) (lamRest : Fin n → O) (hRescale2 sign2 : Fin n → Fin c → O) (coordType : Fin c → O)
-    (hFormAux7 : map (IsLocalRing.residue O) (∑ l, affineLinearForm2 0 (fun j => hRescale2 l j * sign2 l j) *
-      ∏ k ∈ Finset.univ.erase l, affineLinearForm2 (lamRest k) (hRescale2 k)) = 0)
-    (hκ : O.valuation (coordType j₀ : Ω) = 1)
-    (hS3 : ∀ l ∈ S, lamRest l = 1 ∧ ∀ j, O.valuation ((hRescale2 l j : Ω) - coordType j) < 1)
-    (hTm : ∀ l ∉ S, (lamRest l = 1 ∧ ¬ ∀ j, O.valuation ((hRescale2 l j : Ω) - coordType j) < 1) ∨
-      (O.valuation (lamRest l : Ω) < 1 ∧ ∃ j, hRescale2 l j = -1)) :
-    O.valuation (∑ l ∈ S, (sign2 l j₀ : Ω)) < 1 := by
+    (j₀ : Fin c) (lamRest : Fin n → O) (rowCoeffs correction3 : Fin n → Fin c → O) (basePoint24 : Fin c → O)
+    (hResidueSum2 : map (IsLocalRing.residue O) (∑ l, affineLinearForm2 0 (fun j => rowCoeffs l j * correction3 l j) *
+      ∏ k ∈ Finset.univ.erase l, affineLinearForm2 (lamRest k) (rowCoeffs k)) = 0)
+    (hκ : O.valuation (basePoint24 j₀ : Ω) = 1)
+    (hNearBase : ∀ l ∈ S, lamRest l = 1 ∧ ∀ j, O.valuation ((rowCoeffs l j : Ω) - basePoint24 j) < 1)
+    (hTm : ∀ l ∉ S, (lamRest l = 1 ∧ ¬ ∀ j, O.valuation ((rowCoeffs l j : Ω) - basePoint24 j) < 1) ∨
+      (O.valuation (lamRest l : Ω) < 1 ∧ ∃ j, rowCoeffs l j = -1)) :
+    O.valuation (∑ l ∈ S, (correction3 l j₀ : Ω)) < 1 := by
   have hres : ∀ x y : O, IsLocalRing.residue O x = IsLocalRing.residue O y ↔
       O.valuation ((x : Ω) - y) < 1 := fun x y => by
     rw [← sub_eq_zero, ← map_sub, ← valuation_lt_one_iff_residue_zero]
     exact Iff.rfl
-  have hκ' : IsLocalRing.residue O (coordType j₀) ≠ 0 := fun h => by
+  have hκ' : IsLocalRing.residue O (basePoint24 j₀) ≠ 0 := fun h => by
     have h1 := (valuation_lt_one_iff_residue_zero O _).2 h
     rw [hκ] at h1
     exact lt_irrefl _ h1
-  have hS' : ∀ l ∈ S, map (IsLocalRing.residue O) (affineLinearForm2 (lamRest l) (hRescale2 l)) =
-      affineLinearForm2 1 (fun j => IsLocalRing.residue O (coordType j)) := fun l hl => by
-    rw [map_affine_linear_form, (hS3 l hl).1, map_one]
+  have hS' : ∀ l ∈ S, map (IsLocalRing.residue O) (affineLinearForm2 (lamRest l) (rowCoeffs l)) =
+      affineLinearForm2 1 (fun j => IsLocalRing.residue O (basePoint24 j)) := fun l hl => by
+    rw [map_affine_linear_form, (hNearBase l hl).1, map_one]
     congr 1
     funext j
-    exact (hres _ _).2 ((hS3 l hl).2 j)
-  have hT' : ∀ l ∉ S, ∃ b₀ b, map (IsLocalRing.residue O) (affineLinearForm2 (lamRest l) (hRescale2 l)) = affineLinearForm2 b₀ b ∧
-      ¬ ∀ j, b j = b₀ * IsLocalRing.residue O (coordType j) := by
+    exact (hres _ _).2 ((hNearBase l hl).2 j)
+  have hT' : ∀ l ∉ S, ∃ b₀ b, map (IsLocalRing.residue O) (affineLinearForm2 (lamRest l) (rowCoeffs l)) = affineLinearForm2 b₀ b ∧
+      ¬ ∀ j, b j = b₀ * IsLocalRing.residue O (basePoint24 j) := by
     intro l hl
-    refine ⟨IsLocalRing.residue O (lamRest l), fun j => IsLocalRing.residue O (hRescale2 l j), map_affine_linear_form _ _ _,
+    refine ⟨IsLocalRing.residue O (lamRest l), fun j => IsLocalRing.residue O (rowCoeffs l j), map_affine_linear_form _ _ _,
       fun imported_bound_spec => ?_⟩
-    rcases hTm l hl with ⟨h1, h2⟩ | ⟨h1, cVar, h2⟩
+    rcases hTm l hl with ⟨h1, h2⟩ | ⟨h1, jMax, h2⟩
     · refine h2 fun j => ?_
       have h3 := imported_bound_spec j
       rw [h1, map_one, one_mul] at h3
       exact (hres _ _).1 h3
-    · have h3 := imported_bound_spec cVar
+    · have h3 := imported_bound_spec jMax
       rw [(valuation_lt_one_iff_residue_zero O _).1 h1, zero_mul] at h3
       dsimp only at h3
       rw [h2, map_neg, map_one, neg_eq_zero] at h3
       exact one_ne_zero h3
-  have hsum : ∑ l, affineLinearForm2 0 (fun j => IsLocalRing.residue O (hRescale2 l j * sign2 l j)) *
-      ∏ k ∈ Finset.univ.erase l, map (IsLocalRing.residue O) (affineLinearForm2 (lamRest k) (hRescale2 k)) = 0 := by
-    rw [← hFormAux7, map_sum]
+  have hsum : ∑ l, affineLinearForm2 0 (fun j => IsLocalRing.residue O (rowCoeffs l j * correction3 l j)) *
+      ∏ k ∈ Finset.univ.erase l, map (IsLocalRing.residue O) (affineLinearForm2 (lamRest k) (rowCoeffs k)) = 0 := by
+    rw [← hResidueSum2, map_sum]
     refine Finset.sum_congr rfl fun l _ => ?_
     rw [map_mul, map_prod, map_affine_linear_form, map_zero]
-  have key := cluster_coeff_sum_eq_zero (fun l => map (IsLocalRing.residue O) (affineLinearForm2 (lamRest l) (hRescale2 l)))
-    (fun l j => IsLocalRing.residue O (hRescale2 l j * sign2 l j)) S _ j₀ hκ' hS' hT' hsum
-  have hKey7 : IsLocalRing.residue O (coordType j₀) * IsLocalRing.residue O (∑ l ∈ S, sign2 l j₀) = 0 := by
+  have key := cluster_coeff_sum_eq_zero (fun l => map (IsLocalRing.residue O) (affineLinearForm2 (lamRest l) (rowCoeffs l)))
+    (fun l j => IsLocalRing.residue O (rowCoeffs l j * correction3 l j)) S _ j₀ hκ' hS' hT' hsum
+  have hKey7 : IsLocalRing.residue O (basePoint24 j₀) * IsLocalRing.residue O (∑ l ∈ S, correction3 l j₀) = 0 := by
     rw [← key, map_sum, Finset.mul_sum]
     refine Finset.sum_congr rfl fun l hl => ?_
-    rw [map_mul, (hres _ _).2 ((hS3 l hl).2 j₀)]
+    rw [map_mul, (hres _ _).2 ((hNearBase l hl).2 j₀)]
   have h := (valuation_lt_one_iff_residue_zero O _).2 ((mul_eq_zero.1 hKey7).resolve_left hκ')
-  rwa [show ((∑ l ∈ S, sign2 l j₀ : O) : Ω) = ∑ l ∈ S, (sign2 l j₀ : Ω) from map_sum O.subtype _ _] at h
+  rwa [show ((∑ l ∈ S, correction3 l j₀ : O) : Ω) = ∑ l ∈ S, (correction3 l j₀ : Ω) from map_sum O.subtype _ _] at h
 
 section Main
 
@@ -169,7 +169,7 @@ private lemma residue_cluster_sum_small {n c : ℕ} (p : Fin n → Fin c → Ω)
     (S : Finset (Fin n))
     (hp : ∀ l j, p l j = 0 ∨ p l j ∈ 𝒲.H ∧ D (p l j) / p l j ∈ O)
     (hr : ∀ j, r j ∈ 𝒲.H ∧ p i j / r j ∈ O) (hi : O.valuation (p i j₀ / r j₀) = 1)
-    (hApproxDist : ∀ α, 𝒲.ControlledApprox D ((∏ l, (1 - ∑ j, X j * C (p l j)) : MvPolynomial (Fin c) Ω).coeff α))
+    (hCoeffBound47 : ∀ α, 𝒲.ControlledApprox D ((∏ l, (1 - ∑ j, X j * C (p l j)) : MvPolynomial (Fin c) Ω).coeff α))
     (hS : ∀ l, l ∈ S ↔ ∀ j, O.valuation ((p l j - p i j) / r j) < 1) :
     O.valuation (∑ l ∈ S, (D (p l j₀) / p l j₀ - 𝒲.ch (p l j₀))) < 1 := by
   classical
@@ -194,23 +194,23 @@ private lemma residue_cluster_sum_small {n c : ℕ} (p : Fin n → Fin c → Ω)
         fun _ => rfl, Or.inl rfl⟩
     · push Not at h
       obtain ⟨j₁, hj₁⟩ := h
-      obtain ⟨cVar, -, hjm⟩ := Finset.exists_max_image Finset.univ (fun j => O.valuation (q l j))
+      obtain ⟨jMax, -, hjm⟩ := Finset.exists_max_image Finset.univ (fun j => O.valuation (q l j))
         ⟨j₁, Finset.mem_univ _⟩
       have h1 : 1 < O.valuation (q l j₁) := not_le.1 fun h' => hj₁ ((O.valuation_le_one_iff _).1 h')
-      have hgt : 1 < O.valuation (q l cVar) := lt_of_lt_of_le h1 (hjm j₁ (Finset.mem_univ _))
-      have hNonzero : q l cVar ≠ 0 := fun h0 => by rw [h0, map_zero] at hgt; simp at hgt
-      have hp0 : p l cVar ≠ 0 := fun h0 => hNonzero (by rw [hqv, h0, zero_mul])
-      have hpos : 0 < O.valuation (q l cVar) := lt_trans zero_lt_one hgt
-      refine ⟨q l cVar, hCoeffAbs l cVar hp0, (O.valuation_le_one_iff _).1 ?_,
+      have hgt : 1 < O.valuation (q l jMax) := lt_of_lt_of_le h1 (hjm j₁ (Finset.mem_univ _))
+      have hNonzero : q l jMax ≠ 0 := fun h0 => by rw [h0, map_zero] at hgt; simp at hgt
+      have hp0 : p l jMax ≠ 0 := fun h0 => hNonzero (by rw [hqv, h0, zero_mul])
+      have hpos : 0 < O.valuation (q l jMax) := lt_trans zero_lt_one hgt
+      refine ⟨q l jMax, hCoeffAbs l jMax hp0, (O.valuation_le_one_iff _).1 ?_,
         fun j => (O.valuation_le_one_iff _).1 ?_, fun h' => absurd (h' j₁) hj₁,
-        Or.inr ⟨?_, cVar, mul_inv_cancel₀ hNonzero⟩⟩
+        Or.inr ⟨?_, jMax, mul_inv_cancel₀ hNonzero⟩⟩
       · rw [map_inv₀]; exact inv_le_one_of_one_le₀ hgt.le
       · rw [map_mul, map_inv₀, ← div_eq_mul_inv]
         exact (div_le_one₀ hpos).2 (hjm j (Finset.mem_univ _))
       · rw [map_inv₀]; exact inv_lt_one_of_one_lt₀ hgt
-  choose lam hSummand hLamInvMem hMulInvMem hOneLeLam hCases8 using hLamBound
+  choose lam hSummand hLamInvMem hMulInvMem hLamOne hCases8 using hLamBound
   have hLamNonneg : ∀ l, lam l ≠ 0 := fun l => ne_zero_of_mem_h 𝒲 (hSummand l)
-  have hLamEq3 : ∀ l ∈ S, lam l = 1 := fun l hl => hOneLeLam l (hSubring l hl)
+  have hLamEq3 : ∀ l ∈ S, lam l = 1 := fun l hl => hLamOne l (hSubring l hl)
   obtain ⟨a, ha⟩ : ∃ a : Fin n → Fin c → Ω,
       a = fun l j => if p l j = 0 then 0 else D (p l j) / p l j - 𝒲.ch (p l j) := ⟨_, rfl⟩
   have haMemO : ∀ l j, a l j ∈ O := fun l j => by
@@ -306,7 +306,7 @@ private lemma residue_cluster_sum_small {n c : ℕ} (p : Fin n → Fin c → Ω)
       rw [hQ, coeff_C_mul, coeff_aeval_scaled_vars2]
     rw [coeff_add', coeff_weighted_derivation, coeff_C_mul, hcoeff]
     rw [hcoeff] at hCAux8
-    have hnα := hApproxDist α
+    have hnα := hCoeffBound47 α
     rw [← hP] at hnα
     rcases hnα with he | ⟨heH, hAlphaAux8⟩
     · rw [he]; simp
@@ -388,7 +388,7 @@ private lemma residue_cluster_sum_small {n c : ℕ} (p : Fin n → Fin c → Ω)
       exact Finset.sum_congr rfl fun l _ => by ring
     rw [e]
     exact small_coeffs_sub O hB (small_sum O _ _ fun l _ => small_coeffs_mul_integral O (hA l) (hIntegral7 _))
-  have hFormAux7 : map (IsLocalRing.residue O) (∑ l, AnalyticDiscComparisons l * ∏ k ∈ Finset.univ.erase l, Lower k) = 0 := by
+  have hResidueSum2 : map (IsLocalRing.residue O) (∑ l, AnalyticDiscComparisons l * ∏ k ∈ Finset.univ.erase l, Lower k) = 0 := by
     refine residue_map_eq_zero_of_small O _ ?_
     have : map O.subtype (∑ l, AnalyticDiscComparisons l * ∏ k ∈ Finset.univ.erase l, Lower k) =
         ∑ l, affineLinearForm2 0 (fun j => scaleK l j * a l j) *
@@ -397,7 +397,7 @@ private lemma residue_cluster_sum_small {n c : ℕ} (p : Fin n → Fin c → Ω)
     rw [this]
     exact hF
   have hfin := valuation_sum_lt_one_of_residue_relation S j₀ (fun l => ⟨(lam l)⁻¹, hLamInvMem l⟩) (fun l j => ⟨scaleK l j, hCoeffMem7 l j⟩)
-    (fun l j => ⟨a l j, haMemO l j⟩) (fun j => ⟨-(q i j), O.neg_mem _ (hq5 j)⟩) hFormAux7 ?_ ?_ ?_
+    (fun l j => ⟨a l j, haMemO l j⟩) (fun j => ⟨-(q i j), O.neg_mem _ (hq5 j)⟩) hResidueSum2 ?_ ?_ ?_
   · have e : ∑ l ∈ S, (D (p l j₀) / p l j₀ - 𝒲.ch (p l j₀)) = ∑ l ∈ S, a l j₀ := by
       refine Finset.sum_congr rfl fun l hl => ?_
       have hp0 : p l j₀ ≠ 0 := by
@@ -418,7 +418,7 @@ private lemma residue_cluster_sum_small {n c : ℕ} (p : Fin n → Fin c → Ω)
       Valuation.map_neg]
     exact hSBound2 l hl j
   · intro l hl
-    rcases hCases8 l with h1 | ⟨hOff2, cVar, hjm⟩
+    rcases hCases8 l with h1 | ⟨hLarge11, jMax, hjm⟩
     · left
       refine ⟨Subtype.ext (by simp [h1]), fun imported_bound_spec => hl ((hS l).2 fun j => ?_)⟩
       have h2 := imported_bound_spec j
@@ -428,7 +428,7 @@ private lemma residue_cluster_sum_small {n c : ℕ} (p : Fin n → Fin c → Ω)
         Valuation.map_neg] at h2
       exact h2
     · right
-      exact ⟨hOff2, cVar, Subtype.ext (by change scaleK l cVar = -1; rw [hCoeffEq11, hjm])⟩
+      exact ⟨hLarge11, jMax, Subtype.ext (by change scaleK l jMax = -1; rw [hCoeffEq11, hjm])⟩
 
 end Main
 
@@ -436,7 +436,7 @@ end ResidueSumStatement
 
 open ResidueSumStatement in
 theorem residue_sum_assembly : ResidueSumStatement := by
-  intro _ Ω _ _ _ O N n c 𝒲 D p r i j₀ hp hr hi hApproxDist
-  exact residue_cluster_sum_small 𝒲 D p r i j₀ _ hp hr hi hApproxDist fun l => by simp
+  intro _ Ω _ _ _ O N n c 𝒲 D p r i j₀ hp hr hi hCoeffBound47
+  exact residue_cluster_sum_small 𝒲 D p r i j₀ _ hp hr hi hCoeffBound47 fun l => by simp
 
 end ArithmeticCore.V.AtlasAssembly

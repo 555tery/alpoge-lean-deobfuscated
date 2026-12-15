@@ -20,11 +20,14 @@ theorem fraction_ring_equiv_of_generators {F K σ : Type} [Field F] [Field K] [A
     Nonempty (K ≃ₐ[F] FractionRing (MvPolynomial σ F ⧸ I)) := by
   subst hI
   have := RingHom.ker_isPrime (aeval z : MvPolynomial σ F →ₐ[F] K)
-  obtain ⟨f, hf, hAuxBound6⟩ : ∃ f : (MvPolynomial σ F ⧸ RingHom.ker (aeval z : MvPolynomial σ F →ₐ[F] K)) →ₐ[F] K, Function.Injective f ∧ ∀ p, f (Ideal.Quotient.mk _ p) = aeval z p :=
+  obtain ⟨f, hf, hAuxBound6⟩ : ∃ f : (MvPolynomial σ F ⧸ RingHom.ker (aeval z : MvPolynomial σ F →ₐ[F] K)) →ₐ[F] K,
+      Function.Injective f ∧ ∀ p, f (Ideal.Quotient.mk _ p) = aeval z p :=
     ⟨Ideal.kerLiftAlg _, Ideal.kerLiftAlg_injective _, fun p => Ideal.kerLiftAlg_mk _ p⟩
   let : Algebra (MvPolynomial σ F ⧸ RingHom.ker (aeval z : MvPolynomial σ F →ₐ[F] K)) K := f.toRingHom.toAlgebra
-  have : FaithfulSMul (MvPolynomial σ F ⧸ RingHom.ker (aeval z : MvPolynomial σ F →ₐ[F] K)) K := (faithfulSMul_iff_algebraMap_injective _ K).mpr hf
-  have : IsScalarTower F (MvPolynomial σ F ⧸ RingHom.ker (aeval z : MvPolynomial σ F →ₐ[F] K)) K := IsScalarTower.of_algebraMap_eq fun c => (f.commutes c).symm
+  have : FaithfulSMul (MvPolynomial σ F ⧸ RingHom.ker (aeval z : MvPolynomial σ F →ₐ[F] K)) K :=
+      (faithfulSMul_iff_algebraMap_injective _ K).mpr hf
+  have : IsScalarTower F (MvPolynomial σ F ⧸ RingHom.ker (aeval z : MvPolynomial σ F →ₐ[F] K)) K :=
+      IsScalarTower.of_algebraMap_eq fun c => (f.commutes c).symm
   have : IsFractionRing (MvPolynomial σ F ⧸ RingHom.ker (aeval z : MvPolynomial σ F →ₐ[F] K)) K := by
     refine IsFractionRing.of_field _ K fun x => ?_
     have hx : x ∈ IntermediateField.adjoin F (Set.range z) := hz ▸ IntermediateField.mem_top

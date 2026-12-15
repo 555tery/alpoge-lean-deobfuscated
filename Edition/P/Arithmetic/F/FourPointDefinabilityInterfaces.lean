@@ -43,10 +43,10 @@ def tangentRelationDefinable : Prop := ∀ (a : ℕ) (G : ℕ → ℕ), IsGrowth
       UnivariateCoefficientBound (G g) P ∧ ∀ (S : Type) [Field S] (S' : Type) [Field S'] [Algebra S S'] (c : γ → S)
         (u : IntegralVars γ σ s r n → S) (t : Fin s → S') (ϑ : S'),
         let c' := algebraMap S S' ∘ c
-        let hAdmissible4 := algebraMap S S' ∘ Sum.elim c u
+        let baseMap5 := algebraMap S S' ∘ Sum.elim c u
         ((𝒮.Regular2 c' t ϑ → ∑ l, aeval (𝒮.coord2 c' t ϑ) (pderiv l (ρ i)) *
             (𝒮.coord2 c' t ϑ l * 𝒮.logDeriv4 c' t ϑ (Sum.elim (algebraMap S S' ∘ directionVectors u b) 0) l) = 0) ↔
-          (evalCoeffPoly c' t ϑ 𝒮.W = 0 → evalCoeffPoly hAdmissible4 t ϑ D ≠ 0 → evalCoeffPoly hAdmissible4 t ϑ P = 0))
+          (evalCoeffPoly c' t ϑ 𝒮.W = 0 → evalCoeffPoly baseMap5 t ϑ D ≠ 0 → evalCoeffPoly baseMap5 t ϑ P = 0))
 
 def integralEquationDefinable : Prop := ∀ (a : ℕ) (G : ℕ → ℕ), IsGrowthFunction a G → ∀ (γ σ : Type) [Fintype γ] [Fintype σ]
   [DecidableEq σ] (s r n g : ℕ) (𝒮 : ScaledEmbedding γ s (σ ⊕ Fin r)) (ρ : Fin r → MvPolynomial (σ ⊕ Fin r) ℤ), s ≤ card σ →
@@ -56,12 +56,12 @@ def integralEquationDefinable : Prop := ∀ (a : ℕ) (G : ℕ → ℕ), IsGrowt
       UnivariateCoefficientBound (G g) P ∧ ∀ (S : Type) [Field S] (S' : Type) [Field S'] [Algebra S S'] (c : γ → S)
         (u : IntegralVars γ σ s r n → S) (t : Fin s → S') (ϑ : S'),
         let c' := algebraMap S S' ∘ c
-        let hAdmissible4 := algebraMap S S' ∘ Sum.elim c u
+        let baseMap5 := algebraMap S S' ∘ Sum.elim c u
         ((𝒮.Regular2 c' t ϑ → ∀ y, 𝒮.exists_eval_det_ne_zero_of_indep c' t ϑ I ≠ 0 →
             let v := 𝒮.logDeriv4 c' t ϑ (Sum.elim (algebraMap S S' ∘ directionVectors u b) y)
             (∀ j, v (I j) = 0) → v l ^ n +
               ∑ k, aeval (fun I' => 𝒮.exists_eval_det_ne_zero_of_indep c' t ϑ I' / 𝒮.exists_eval_det_ne_zero_of_indep c' t ϑ I) (coeffPolys u b I l k) * v l ^ (k : ℕ) = 0) ↔
-          (evalCoeffPoly c' t ϑ 𝒮.W = 0 → evalCoeffPoly hAdmissible4 t ϑ D ≠ 0 → evalCoeffPoly hAdmissible4 t ϑ P = 0))
+          (evalCoeffPoly c' t ϑ 𝒮.W = 0 → evalCoeffPoly baseMap5 t ϑ D ≠ 0 → evalCoeffPoly baseMap5 t ϑ P = 0))
 
 def integralityDefinable : Prop := ∀ (a : ℕ) (G : ℕ → ℕ), IsGrowthFunction a G → ∀ (γ σ : Type) [Fintype γ] [Fintype σ] [DecidableEq σ]
   (s r n g : ℕ) (𝒮 : ScaledEmbedding γ s (σ ⊕ Fin r)) (ρ : Fin r → MvPolynomial (σ ⊕ Fin r) ℤ), s ≤ card σ →

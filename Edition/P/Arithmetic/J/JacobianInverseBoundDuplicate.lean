@@ -157,7 +157,7 @@ private theorem totalDegree_jacobianDet_le {σ ν R : Type} [Fintype ν] [Decida
     (jacobianDet9 ρ).totalDegree ≤ card ν * k := by
   rw [jacobianDet9, Matrix.det_apply]
   refine (totalDegree_finsetSum _ _).trans (Finset.sup_le fun π _ => ?_)
-  have hProdBound : (∏ i, (Matrix.of fun i j => pderiv (Sum.inr j) (ρ i)) (π i) i).totalDegree ≤
+  have hPowEq28 : (∏ i, (Matrix.of fun i j => pderiv (Sum.inr j) (ρ i)) (π i) i).totalDegree ≤
       card ν * k := by
     refine (totalDegree_finsetProd _ _).trans ?_
     rw [← smul_eq_mul, ← Finset.card_univ, ← Finset.sum_const]
@@ -389,9 +389,9 @@ theorem jacobian_inverse_bound_reduction : JacobianInverseBoundReduction := by
         (((c + k + 1) * (c + k + 2) ^ 5 : ℕ) : ℝ) := by exact_mod_cast hBounded3
     linarith [key, hA, hB, hbd']
   · have hExpLog3 : C (a'.coeff 0) * QuadrilateralValuationData = 1 + u := by rw [huDef]; ring
-    have hProdBound : W ^ N * QuadrilateralValuationData ^ N = (1 - (-u) ^ (T +  1)) ^ N := by
+    have hPowEq28 : W ^ N * QuadrilateralValuationData ^ N = (1 - (-u) ^ (T +  1)) ^ N := by
       rw [← mul_pow, hW, ← one_add_mul_alternating_geom_sum, ←                      hExpLog3]; ring
-    rw [hProdBound]
+    rw [hPowEq28]
     have hq : (-u) ^ (T + 1) ∈ highIndexIdeal2 p m                 Γ T (σ ⊕ ν) S := by
       show ∀ a ∈ ((-u) ^ (T + 1)).support, T < index p m Γ a
       intro a ha

@@ -100,13 +100,13 @@ private theorem local_rep_swap_rows (hPK : ModelPointGeometry) (hP : P ∈ S.W) 
 
 private theorem local_rep_row_add_of_tail_le (hPK : ModelPointGeometry) (hP : P ∈ S.W) (Z : 𝒜 → IntegerObservable) (w : σ → 𝒜 → A.CoordPolynomial)
     (a : σ × Fin n → ℝ≥0) (y : A.M.F) (e p : ℝ) (c : A.CoordPolynomial) {α γ : σ} (hαγ : α ≠ γ)
-    (hComp2 : ∀ l, level2 (fun j => a (α, j)) l ≤ level2 (fun j => a (γ, j)) l)
+    (hIndexLe8 : ∀ l, level2 (fun j => a (α, j)) l ≤ level2 (fun j => a (γ, j)) l)
     (h : S.IsFrameApproximationAtPrime P Z w a y e p) :
     S.IsFrameApproximationAtPrime P Z (addRowsWithCoefficients (fun _ : Unit => α) (fun _ => γ) (fun _ => c) w) a y e p := by
   obtain ⟨hw, h⟩ := h
   refine ⟨local_frame_row_add P w c hαγ hw, fun E hE => ?_⟩
   rw [((hPK S P w E hP hw hE.1).shearMatrix _ _ (fun _ => c) ⟨fun _ _ _ => rfl, fun _ _ => hαγ⟩).2 a
-    fun _ => Or.inr hComp2]
+    fun _ => Or.inr hIndexLe8]
   exact h E hE
 
 theorem local_row_operations_of_inputs : swapAtStep := by
@@ -122,7 +122,7 @@ theorem local_row_operations_of_inputs : swapAtStep := by
   have hPvUnit : IsUnit (P.2 (v : A.CoordPolynomial)) := by
     rw [map_intCast]
     exact isUnit_of_mul_isUnit_right hNvUnit
-  have hComp2 : ∀ l, level2 (fun j => orderIndicator (n := n) (o ∘ Equiv.swap α γ) (α, j)) l ≤
+  have hIndexLe8 : ∀ l, level2 (fun j => orderIndicator (n := n) (o ∘ Equiv.swap α γ) (α, j)) l ≤
       level2 (fun j => orderIndicator (n := n) (o ∘ Equiv.swap α γ) (γ, j)) l := by
     intro l
     have h3 := (hPrime S (o ∘ Equiv.swap α γ) fun β => ho _).2.2.1
@@ -139,7 +139,7 @@ theorem local_row_operations_of_inputs : swapAtStep := by
       by_cases hβ : β = α
       · simpa [hβ] using hN
       · simp [hβ]).2 h2
-  have h4 := local_rep_row_add_of_tail_le S P hPK hP Z _ _ y e p 1 hαγ hComp2 h3
+  have h4 := local_rep_row_add_of_tail_le S P hPK hP Z _ _ y e p 1 hαγ hIndexLe8 h3
   have h5 := (local_rep_scale_rows_iff S P hP Z _ (Function.update 1 γ (v : A.CoordPolynomial))
     (orderIndicator (o ∘ Equiv.swap α γ)) y e p fun β => by
       by_cases hβ : β = γ

@@ -17,7 +17,7 @@ namespace WittRepresentationTransfer
 variable {A : LocalExpansionData} {n : ℕ} {L : LiftParameters A n}
 
 private theorem two_le_rho (h : L.ParameterConditions) : 2 ≤ L.ρ := by
-  have hU : (100 : ℝ) ≤ L.U := by exact_mod_cast h.hundred_le_scale.1
+  have hU : (100 : ℝ) ≤ L.U := by exact_mod_cast h.sizes2.1
   have hl : (L.U : ℝ) ^ 30 ≤ L.S.lam := h.lam.1
   have hTenPowNineLe : (2 : ℝ) ≤ (L.U : ℝ) ^ 9 * L.S.lam := by
     have a : (1 : ℝ) ≤ (L.U : ℝ) ^ 9 := one_le_pow₀ (by linarith)
@@ -28,7 +28,7 @@ private theorem two_le_rho (h : L.ParameterConditions) : 2 ≤ L.ρ := by
   exact_mod_cast hTenPowNineLe.trans hρ
 
 private theorem two_le_epsilon_div_ten (h : L.ParameterConditions) : 2 ≤ L.ε / 10 := by
-  have hU : (100 : ℝ) ≤ L.U := by exact_mod_cast h.hundred_le_scale.1
+  have hU : (100 : ℝ) ≤ L.U := by exact_mod_cast h.sizes2.1
   have hl : (L.U : ℝ) ^ 30 ≤ L.S.lam := h.lam.1
   have h5 : (0 : ℝ) < (L.U : ℝ) ^ 5 := by positivity
   have hTwentyLeUPow : (20 : ℝ) ≤ (L.U : ℝ) ^ 25 :=
@@ -42,9 +42,9 @@ private theorem two_le_epsilon_div_ten (h : L.ParameterConditions) : 2 ≤ L.ε 
 
 private theorem twice_G_div_rho_sub_one_le (h : L.ParameterConditions) {G : ℝ} (hG : G ≤ n * L.S.κ * (L.U : ℝ) ^ 2) :
     2 * G / ((L.ρ - 1 : ℕ) : ℝ) ≤ L.ε / 100 := by
-  have hU : (100 : ℝ) ≤ L.U := by exact_mod_cast h.hundred_le_scale.1
+  have hU : (100 : ℝ) ≤ L.U := by exact_mod_cast h.sizes2.1
   have hn : (n : ℝ) ≤ L.U / 10 := by
-    have : ((10 * n : ℕ) : ℝ) ≤ L.U := by exact_mod_cast h.hundred_le_scale.2.2
+    have : ((10 * n : ℕ) : ℝ) ≤ L.U := by exact_mod_cast h.sizes2.2.2
     push_cast at this
     linarith
   have hκ : L.S.κ ≤ 2 / 5 * (L.S.lam : ℝ) ^ 2 := h.lam.2.2
@@ -66,7 +66,7 @@ private theorem twice_G_div_rho_sub_one_le (h : L.ParameterConditions) {G : ℝ}
   have hUFifthPos : (0 : ℝ) < (L.U : ℝ) ^ 5 := by positivity
   rw [div_le_iff₀ cpos]
   calc 2 * G ≤ 2 * ((L.U / 10) * (2 / 5 * (L.S.lam : ℝ) ^ 2) * (L.U : ℝ) ^ 2) := by
-        have := L.S.hKappaNonneg
+        have := L.S.kappa_nonneg3
         have : (n : ℝ) * L.S.κ ≤ (L.U / 10) * (2 / 5 * (L.S.lam : ℝ) ^ 2) :=
           mul_le_mul hn hκ this (by positivity)
         nlinarith [sq_nonneg (L.U : ℝ)]
@@ -86,16 +86,16 @@ end WittRepresentationTransfer
 open WittRepresentationTransfer in
 theorem lift_transfer_of_inputs : representationTransferReduction := by
   intro hMost hInitial hAssume hDistBound A n L h 𝒜 σ _ _ _ _ 𝒜' _ _ Z Z' φ w w' a y g k D e m hk hMCond hD
-    rep weightedColumnBlocks loc off block_shear_intertwines_rows card sum
-  set c : ℝ≥0 := ((L.ρ - 1 : ℕ) : ℝ≥0) with hcEq
+    rep weightedColumnBlocks loc off spread4 card sum
+  set c : ℝ≥0 := ((L.ρ - 1 : ℕ) : ℝ≥0) with hCDef8
   have two := two_le_rho h
-  have cpos : 0 < c := by rw [hcEq]; exact_mod_cast (by omega : 0 < L.ρ - 1)
+  have cpos : 0 < c := by rw [hCDef8]; exact_mod_cast (by omega : 0 < L.ρ - 1)
   have f1 : A.isFiniteBasic (k⁻¹ • y) := hMCond.smul k⁻¹
   obtain ⟨y₃, f₃, hYThreeAux, D₃, d₃⟩ :=
     A.exists_scaled_step_approx (f1.truncate2 c) (Filtration2.truncate_supportedIn (k⁻¹ • y) c) 1
   have hYThreeRho : LocalModels.IsIntegerStep y₃ L.ρ := by
     have e1 : ⌈((1 : ℝ≥0) : ℝ) * (c : ℝ)⌉₊ + 1 = L.ρ := by
-      rw [NNReal.coe_one, one_mul, hcEq, NNReal.coe_natCast, Nat.ceil_natCast]
+      rw [NNReal.coe_one, one_mul, hCDef8, NNReal.coe_natCast, Nat.ceil_natCast]
       omega
     rwa [e1] at hYThreeAux
   have hD1 : A.D (k⁻¹ • y) ≤ D := by
@@ -111,8 +111,8 @@ theorem lift_transfer_of_inputs : representationTransferReduction := by
       _ ≤ A.D (k⁻¹ • y) := by rw [NNReal.coe_one, one_mul]; exact A.D_truncate_le f1 c
       _ ≤ D := hD1
   refine (hMost L.S).mono rep le_rfl fun P hP hR => ?_
-  have hπ : 0 < L.π := h.hProb2.1
-  have hπ' : L.π ≤ 1 / 1000 := h.hProb2.2.1
+  have hπ : 0 < L.π := h.piBound2.1
+  have hπ' : L.π ≤ 1 / 1000 := h.piBound2.2.1
   have m1 := (hDistBound L.S P Z w (k • a) y (k * e) (90 * L.π) hP hR).smul k⁻¹
   rw [smul_smul, inv_mul_cancel₀ hk.ne', one_smul] at m1
   have hInvKMulKE : ((k⁻¹ : ℝ≥0) : ℝ) * (k * e) = e := by
@@ -124,7 +124,7 @@ theorem lift_transfer_of_inputs : representationTransferReduction := by
     have hWeightNonneg : 0 ≤ hRelation3 L.S a 0 := Real.sqrt_nonneg _
     have hWeightSqLe : hRelation3 L.S a 0 ^ 2 ≤ n * L.S.κ * (L.U : ℝ) ^ 2 := by
       have s0 : 0 ≤ ∑ x, (a x : ℝ) := Finset.sum_nonneg fun _ _ => (a _).coe_nonneg
-      have hNMulKappaNonneg : 0 ≤ (n : ℝ) * L.S.κ := mul_nonneg n.cast_nonneg L.S.hKappaNonneg
+      have hNMulKappaNonneg : 0 ≤ (n : ℝ) * L.S.κ := mul_nonneg n.cast_nonneg L.S.kappa_nonneg3
       calc hRelation3 L.S a 0 ^ 2 ≤ (√(n * L.S.κ) * ∑ x, (a x : ℝ)) ^ 2 :=
             pow_le_pow_left₀ hWeightNonneg (hInitial L.S a 0).2.1 2
         _ = n * L.S.κ * (∑ x, (a x : ℝ)) ^ 2 := by rw [mul_pow, Real.sq_sqrt hNMulKappaNonneg]
@@ -132,7 +132,7 @@ theorem lift_transfer_of_inputs : representationTransferReduction := by
     have hDistLeEpsDiv : dist ((L.S.point2 w a P E).truncate2 c) (L.S.point2 w a P E) ≤ L.ε / 100 := by
       refine (pl.clip a c cpos).trans ?_
       have := twice_G_div_rho_sub_one_le h hWeightSqLe
-      rwa [hcEq, NNReal.coe_natCast]
+      rwa [hCDef8, NNReal.coe_natCast]
     have d1 : dist (A.restrictValue P y₃) (A.restrictValue P ((k⁻¹ • y).truncate2 c)) ≤ 2 := by
       refine ((A.lipschitz_reduce P).dist_le_mul _ _).trans ?_
       rw [NNReal.coe_one, one_mul]
@@ -148,10 +148,10 @@ theorem lift_transfer_of_inputs : representationTransferReduction := by
     (by linarith)
   obtain ⟨E, hE⟩ := weightedColumnBlocks P hP
   have hResetDist := (hDistBound L.S P Z w a y₃ _ _ hP hDistAtYThree).reset Z' φ w' g L.π (100 * L.π) loc ⟨E, hE⟩ off
-    block_shear_intertwines_rows (by linarith)
+    spread4 (by linarith)
   have hRadiusValueNonneg : 0 ≤ L.S.conditionalEntropy_le_error_bound (L.π + L.π + 100 * L.π) := by
     unfold IntervalDimensionModel.conditionalEntropy_le_error_bound; positivity
-  have hRadiusEstimate := h.hProb2.2.2.2.2.2 (L.π + L.π + 100 * L.π) (by linarith) (by linarith)
+  have hRadiusEstimate := h.piBound2.2.2.2.2.2 (L.π + L.π + 100 * L.π) (by linarith) (by linarith)
   have hCardAPrimeLeN : (Fintype.card 𝒜' : ℝ) ≤ L.N := by exact_mod_cast card
   have step : (∑ x, (a x : ℝ)) * Fintype.card 𝒜' * L.S.conditionalEntropy_le_error_bound (L.π + L.π + 100 * L.π) ≤
       L.U * L.N * L.S.conditionalEntropy_le_error_bound (L.π + L.π + 100 * L.π) := by

@@ -18,7 +18,7 @@ namespace ArithmeticCore.FrobeniusProjectiveFiltration
 open coordinateData.V FunctionFields IntermediateField Module Polynomial
 open scoped Polynomial.Bivariate
 
-variable {k L hFirstCoord2 ExtendedLabel : Type} [Field k] [Field L] [Algebra k L] [Field hFirstCoord2] [Field ExtendedLabel] [Algebra hFirstCoord2 ExtendedLabel]
+variable {k L residueField6 boundedField : Type} [Field k] [Field L] [Algebra k L] [Field residueField6] [Field boundedField] [Algebra residueField6 boundedField]
 
 theorem exists_bivariate_poly_of_mem_adjoin {F E : Type} [Field F] [Field E] [Algebra F E] {x y z : E}
     (hz : z ∈ Algebra.adjoin F {x, y}) : ∃ p : F[X][Y], aevalAeval x y p = z := by
@@ -38,12 +38,12 @@ theorem exists_bivariate_fraction {F E : Type} [Field F] [Field E] [Algebra F E]
   · exact ⟨0, 1, by simp, by simp [hq]⟩
   · exact ⟨p, q, hq, rfl⟩
 
-theorem exists_frobenius_point_reduction (V : ValuationSubring k) (r : V →+* hFirstCoord2) (hr : Function.Surjective r)
-    (hr₀ : ∀ a : V, r a = 0 ↔ V.valuation (a : k) < 1) {G : V[X][Y]} {x y : L} {stageCost yb : ExtendedLabel}
+theorem exists_frobenius_point_reduction (V : ValuationSubring k) (r : V →+* residueField6) (hr : Function.Surjective r)
+    (hr₀ : ∀ a : V, r a = 0 ↔ V.valuation (a : k) < 1) {G : V[X][Y]} {x y : L} {stageCost yb : boundedField}
     (h : IsPlaneModel x y (G.map (mapRingHom (algebraMap V k))))
     (hb : IsPlaneModel stageCost yb (G.map (mapRingHom r))) :
-    ∃ R : FrobeniusPointReduction k L hFirstCoord2 ExtendedLabel, R.baseValuationSubring = V ∧ (∀ a : V, R.reduceBase a = r a) ∧ y ∈ R.W ∧
-      R.localBallFamily x = stageCost ∧ R.localBallFamily y = yb ∧ R.IsGoodReductionParameter x := by
+    ∃ R : FrobeniusPointReduction k L residueField6 boundedField, R.baseValuationSubring = V ∧ (∀ a : V, R.reduceBase a = r a) ∧ y ∈ R.W ∧
+      R.residueMap8 x = stageCost ∧ R.residueMap8 y = yb ∧ R.IsGoodReductionParameter x := by
   set f : V →+* k := algebraMap V k with hf
   have hinj : Function.Injective (mapRingHom f) :=
     map_injective f (show Function.Injective (fun a : V => (a : k)) from Subtype.val_injective)
@@ -52,8 +52,8 @@ theorem exists_frobenius_point_reduction (V : ValuationSubring k) (r : V →+* h
   have hNatDeg6 : (G.map (mapRingHom r)).natDegree = G.natDegree := hGAux2.natDegree_map _
   let ev : V[X][Y] →+* L :=
     (aevalAeval x y : k[X][Y] →ₐ[k] L).toRingHom.comp (mapRingHom (mapRingHom f))
-  let norm_eval_le_pow : V[X][Y] →+* ExtendedLabel :=
-    (aevalAeval stageCost yb : hFirstCoord2[X][Y] →ₐ[hFirstCoord2] ExtendedLabel).toRingHom.comp (mapRingHom (mapRingHom r))
+  let norm_eval_le_pow : V[X][Y] →+* boundedField :=
+    (aevalAeval stageCost yb : residueField6[X][Y] →ₐ[residueField6] boundedField).toRingHom.comp (mapRingHom (mapRingHom r))
   have hRealization : ∀ u, ev u = aevalAeval x y (u.map (mapRingHom f)) := fun _ => rfl
   have hEvalDef7 : ∀ u, norm_eval_le_pow u = aevalAeval stageCost yb (u.map (mapRingHom r)) := fun _ => rfl
   have hKer : ∀ u, ev u = 0 → norm_eval_le_pow u = 0 := by
@@ -74,21 +74,21 @@ theorem exists_frobenius_point_reduction (V : ValuationSubring k) (r : V →+* h
   have hKerEq : RingHom.ker ev.rangeRestrict ≤ RingHom.ker norm_eval_le_pow := fun u hu => by
     rw [RingHom.mem_ker] at hu ⊢
     exact hKer u (congrArg Subtype.val hu)
-  let ρ : A →+* ExtendedLabel := ev.rangeRestrict.liftOfSurjective hsurj ⟨norm_eval_le_pow, hKerEq⟩
+  let ρ : A →+* boundedField := ev.rangeRestrict.liftOfSurjective hsurj ⟨norm_eval_le_pow, hKerEq⟩
   have hρ : ∀ u, ρ (ev.rangeRestrict u) = norm_eval_le_pow u := fun u =>
     RingHom.liftOfRightInverse_comp_apply _ _ _ _ _
   have hEvalC2 : ∀ a : V, ev (C (C a)) = algebraMap k L a := fun a => by
     rw [hRealization]; simp [hf]
-  have hEvalC4 : ∀ a : V, norm_eval_le_pow (C (C a)) = algebraMap hFirstCoord2 ExtendedLabel (r a) := fun a => by
+  have hEvalC4 : ∀ a : V, norm_eval_le_pow (C (C a)) = algebraMap residueField6 boundedField (r a) := fun a => by
     rw [hEvalDef7]; simp
   have hVAux8 : ∀ a : V, algebraMap k L a ∈ A := fun a => ⟨C (C a), hEvalC2 a⟩
-  have hRhoNe : ∀ a : V, ρ ⟨algebraMap k L a, hVAux8 a⟩ = algebraMap hFirstCoord2 ExtendedLabel (r a) := fun a => by
+  have hRhoNe : ∀ a : V, ρ ⟨algebraMap k L a, hVAux8 a⟩ = algebraMap residueField6 boundedField (r a) := fun a => by
     rw [← hEvalC4, ← hρ]
     congr 1
     exact Subtype.ext (hEvalC2 a).symm
-  have hLUpper : ∀ g : ExtendedLabel, ∃ a b : A, ρ b ≠ 0 ∧ g = ρ a / ρ b := by
+  have hLUpper : ∀ g : boundedField, ∃ a b : A, ρ b ≠ 0 ∧ g = ρ a / ρ b := by
     intro g
-    obtain ⟨p, q, hq, rfl⟩ := exists_bivariate_fraction hb.adjoin_eq_top2 g
+    obtain ⟨p, q, hq, rfl⟩ := exists_bivariate_fraction hb.heightBound22 g
     have hs := map_surjective (mapRingHom r) (map_surjective r hr)
     obtain ⟨P, rfl⟩ := hs p
     obtain ⟨Q, rfl⟩ := hs q
@@ -152,7 +152,7 @@ theorem exists_frobenius_point_reduction (V : ValuationSubring k) (r : V →+* h
     · intro h0
       rw [hEvalDef7] at h0
       have hz := hb.eq_zero_of_degree_lt_of_eval_zero ?_ h0
-      · have h2 := congrArg (fun P : hFirstCoord2[X][Y] => (P.coeff j₀).coeff i₀) hz
+      · have h2 := congrArg (fun P : residueField6[X][Y] => (P.coeff j₀).coeff i₀) hz
         simp only [coeff_map, coe_mapRingHom, hQLower, map_one, coeff_zero] at h2
         exact one_ne_zero h2
       · rw [hNatDeg6]
@@ -164,7 +164,7 @@ theorem exists_frobenius_point_reduction (V : ValuationSubring k) (r : V →+* h
         mul_inv_cancel₀ hc, map_one, one_mul]
   have hL : ∀ g : L, g ≠ 0 → ∃ (c : k) (a b : A), ρ a ≠ 0 ∧ ρ b ≠ 0 ∧ g = algebraMap k L c * a / b := by
     intro g hg
-    obtain ⟨p, q, hq, rfl⟩ := exists_bivariate_fraction h.adjoin_eq_top2 g
+    obtain ⟨p, q, hq, rfl⟩ := exists_bivariate_fraction h.heightBound22 g
     have hp : aevalAeval x y p ≠ 0 := fun h0 => hg (by rw [h0, zero_div])
     obtain ⟨c₁, u₁, hu₁, e₁⟩ := hScale9 p hp
     obtain ⟨c₂, secondVolume, hu₂, e₂⟩ := hScale9 q hq
@@ -175,7 +175,7 @@ theorem exists_frobenius_point_reduction (V : ValuationSubring k) (r : V →+* h
     simp only [RingHom.coe_rangeRestrict]
     field_simp
   obtain ⟨R, hSubset2, hWeighted2, hRA⟩ := exists_reduction_of_fraction_reps V r hr hr₀ A ρ hVAux8 hRhoNe hL hLUpper
-  have hres : ∀ u, ev u ∈ R.W ∧ R.localBallFamily (ev u) = norm_eval_le_pow u := fun u => by
+  have hres : ∀ u, ev u ∈ R.W ∧ R.residueMap8 (ev u) = norm_eval_le_pow u := fun u => by
     have := hRA (ev.rangeRestrict u)
     rwa [hρ] at this
   have hx : ev (C X) = x := by rw [hRealization]; simp

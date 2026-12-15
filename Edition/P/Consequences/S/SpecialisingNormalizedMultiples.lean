@@ -13,15 +13,15 @@ namespace ArithmeticResults.LogCotangent2.UniformArithmeticBoundsReduction
 
 theorem specialise_normalized_nsmul_coords (S : ProductCompatibility) {Ω : Type} [Field Ω] [Algebra S.k Ω] [Algebra S.E Ω] [IsScalarTower S.k S.E Ω]
     {A : Subalgebra S.E Ω} (φ : A →ₐ[S.E] S.E) (hunit : ∀ a : A, φ a ≠ 0 → IsUnit a)
-    {hasCubeInputSize : S.G.RationalPoint2 Ω} {ξ : Fin (S.r + 1) → Ω} (hXiMem : ∀ l, ξ l ∈ A) (hPBound2 : hasCubeInputSize.Has2 ξ) {P : S.G.RationalPoint2 S.E}
+    {basePoint29 : S.G.RationalPoint2 Ω} {ξ : Fin (S.r + 1) → Ω} (hXiMem : ∀ l, ξ l ∈ A) (hHas7 : basePoint29.Has2 ξ) {P : S.G.RationalPoint2 S.E}
     (hP : P.Has2 fun l => φ ⟨ξ l, hXiMem l⟩) (R : ℕ) {o' : Fin (S.r + 1)} {compositeMap : Fin (S.r + 1) → Ω}
-    (hXiNonzero : (R • hasCubeInputSize).Has2 compositeMap) (ho' : compositeMap o' = 1)
-    (hActionAux : ∀ (a : A) (l : Fin (S.r + 1)), (a : Ω) * compositeMap l = 1 → φ a ≠ 0) :
+    (hXiNonzero : (R • basePoint29).Has2 compositeMap) (ho' : compositeMap o' = 1)
+    (hUnitImage : ∀ (a : A) (l : Fin (S.r + 1)), (a : Ω) * compositeMap l = 1 → φ a ≠ 0) :
     ∃ hCombinedMem : ∀ l, compositeMap l ∈ A, (R • P).Has2 fun l => φ ⟨compositeMap l, hCombinedMem l⟩ := by
   classical
   obtain ⟨J, hIndexJ, -⟩ := S.exists_coupling A.val Subtype.val_injective φ
-  have hmem : (hasCubeInputSize, P) ∈ J := (hIndexJ hasCubeInputSize P).2 ⟨fun l => ⟨ξ l, hXiMem l⟩, hPBound2, hP⟩
-  have hMemR2 : (R • hasCubeInputSize, R • P) ∈ J := by simpa using J.nsmul_mem hmem R
+  have hmem : (basePoint29, P) ∈ J := (hIndexJ basePoint29 P).2 ⟨fun l => ⟨ξ l, hXiMem l⟩, hHas7, hP⟩
+  have hMemR2 : (R • basePoint29, R • P) ∈ J := by simpa using J.nsmul_mem hmem R
   obtain ⟨z, hzMem3, hEvalAux⟩ := (hIndexJ _ _).1 hMemR2
   obtain ⟨u, -, hu⟩ := hzMem3.exists_finite_approx_smul hXiNonzero
   have hSpecialization2 : ∀ l, compositeMap l = u * (z l : Ω) := fun l => by simp [hu]
@@ -37,7 +37,7 @@ theorem specialise_normalized_nsmul_coords (S : ProductCompatibility) {Ω : Type
       rw [hSpecialization2, Subalgebra.coe_mul, ← hWitness]
       calc (z o' : Ω) * ((↑v⁻¹ : A) : Ω) * (u * ((v : A) : Ω)) = u * (z o' : Ω) * (((v : A) : Ω) * ((↑v⁻¹ : A) : Ω)) := by ring
         _ = 1 := by rw [hVEq, mul_one, ← hSpecialization2, ho']
-    have h2 := hActionAux _ hRegular h1
+    have h2 := hUnitImage _ hRegular h1
     rw [map_mul] at h2
     exact left_ne_zero_of_mul h2
   obtain ⟨w, hw⟩ := hunit _ hzEq

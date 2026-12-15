@@ -12,14 +12,14 @@ open Finset Matrix Transcendence.K
 
 variable {R S : Type} [CommRing R] [CommRing S] {g M : ℕ} (l u : (Fin g → ℤ) × (Fin g → ℤ))
 
-theorem map_option_laurent_eval (φ : R →+* S) (ζ : R) (y : LayeredIndex (Fin g) M → R) : φ (int_matrix_ext_of_mod_mul_vec ζ y l u) = int_matrix_ext_of_mod_mul_vec (φ ζ) (φ ∘ y) l u := by
-  simp only [int_matrix_ext_of_mod_mul_vec, map_sum, map_mul, map_pow, Function.comp_apply]
+theorem map_twistedThetaSum (φ : R →+* S) (ζ : R) (y : LayeredIndex (Fin g) M → R) : φ (twistedThetaSum ζ y l u) = twistedThetaSum (φ ζ) (φ ∘ y) l u := by
+  simp only [twistedThetaSum, map_sum, map_mul, map_pow, Function.comp_apply]
 
-theorem support_weight_smul (ζ c : R) (y : LayeredIndex (Fin g) M → R) : int_matrix_ext_of_mod_mul_vec ζ (c • y) l u = c * int_matrix_ext_of_mod_mul_vec ζ y l u := by
-  simp only [int_matrix_ext_of_mod_mul_vec, mul_sum, Pi.smul_apply, smul_eq_mul, mul_left_comm]
+theorem twistedThetaSum_smul (ζ c : R) (y : LayeredIndex (Fin g) M → R) : twistedThetaSum ζ (c • y) l u = c * twistedThetaSum ζ y l u := by
+  simp only [twistedThetaSum, mul_sum, Pi.smul_apply, smul_eq_mul, mul_left_comm]
 
 theorem theta_sum_eq_translate_at_torsion (hM : M ≠ 0) {Ω : Matrix (Fin g) (Fin g) ℂ} (h : CellAssignment Ω) :
-    int_matrix_ext_of_mod_mul_vec (ex (1 / M ^ 2)) (thetaNullValue M Ω) l u = translateWitt 1 (torsion_of_smooth_case M u) (thetaChar Ω) (torsion_of_smooth_case M l) := by
+    twistedThetaSum (ex (1 / M ^ 2)) (thetaNullValue M Ω) l u = translateWitt 1 (torsion_of_smooth_case M u) (thetaChar Ω) (torsion_of_smooth_case M l) := by
   have := NeZero.mk hM
   have M₁ : (M : ℂ) ≠ 0 := NeZero.ne _
   have M₂ : (M : ℤ) ≠ 0 := NeZero.ne _
@@ -34,7 +34,7 @@ theorem theta_sum_eq_translate_at_torsion (hM : M ≠ 0) {Ω : Matrix (Fin g) (F
     exact Fin.ext ((Int.natCast_modEq_iff.1 this).eq_of_lt_of_lt b.2 a.2)
   have quotient (a : Fin M) (x : ℤ) : ((a : ℕ) + M * x) / M = x := by
     rw [Int.add_mul_ediv_left _ _ M₂, Int.ediv_eq_zero_of_lt (Int.natCast_nonneg _) (Int.ofNat_lt.2 a.2), zero_add]
-  have f : (univ.filter fun r' : LayeredIndex (Fin g) M => CompatibleOrder M (l + u) (hBetaLe5.up r')) = {r} := by
+  have f : (univ.filter fun r' : LayeredIndex (Fin g) M => ModEqPair M (l + u) (hBetaLe5.up r')) = {r} := by
     refine eq_singleton_iff_unique_mem.2 ⟨mem_filter.2 ⟨mem_univ _, fun i => ?_⟩, fun r' b => ?_⟩
     · simp [hq]
     · have c := (mem_filter.1 b).2
@@ -49,7 +49,7 @@ theorem theta_sum_eq_translate_at_torsion (hM : M ≠ 0) {Ω : Matrix (Fin g) (F
     push_cast
     field_simp
     ring
-  rw [int_matrix_ext_of_mod_mul_vec, f, sum_singleton]
+  rw [twistedThetaSum, f, sum_singleton]
   simp only [q₁, q₂, power]
   rw [translateWitt, e, theta_lattice_shift h, ← hBetaLe5.ex_intCast, ← hBetaLe5.ex_add, ← mul_assoc, ← hBetaLe5.ex_add, thetaNullValue]
   congr 2

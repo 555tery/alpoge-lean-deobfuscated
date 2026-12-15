@@ -21,7 +21,8 @@ variable {V X I G : Type} [Fintype V] [DecidableEq V] [Fintype X] [Fintype I] [D
   [Group G] [MulAction G I] [MulAction.IsPretransitive G I]
 variable (F : Flat) {T : (V → X) → ℚ} {u : V} {c : X → I} {y : V → EuclideanPlane} {a p b : EuclideanPlane}
 
-theorem midpoint_val_bound_with_error (hG : HasLabelSymmetry G T u c) (h0 : T ≠ 0) (ha : a ∈ segment ℝ (y u) p) (hp : p ∈ segment ℝ (y u) b)
+theorem midpoint_val_bound_with_error (hG : HasLabelSymmetry G T u c) (h0 : T ≠ 0) (ha : a ∈ segment ℝ (y u) p)
+    (hp : p ∈ segment ℝ (y u) b)
     (mid : p = (1 / 2 : ℝ) • a + (1 / 2 : ℝ) • b) {R : ℕ} (hR : Fintype.card I < 2 ^ R) :
     (F.g (extendLabels p y) - F.g (extendLabels a y)) * Real.log (Fintype.card I) -
         (F.g (extendLabels p y) * Real.log 2 + 2 * F.g (extendLabels p y) * Real.log R) ≤
@@ -30,10 +31,12 @@ theorem midpoint_val_bound_with_error (hG : HasLabelSymmetry G T u c) (h0 : T �
   have hN : 0 < Fintype.card I := Fintype.card_pos
   have m0 : 0 < m := by omega
   have : Nonempty (Fin m) := ⟨⟨0, m0⟩⟩
-  have start := (val_twisted_copy_le_of_outer_label F.toTensorValuation w T u c y a p).trans (add_le_add_left (val_extend_twice_le_of_mem_segment T u c F ha) _)
+  have start := (val_twisted_copy_le_of_outer_label F.toTensorValuation w T u c y a p).trans (add_le_add_left
+      (val_extend_twice_le_of_mem_segment T u c F ha) _)
   have stop := (val_twisted_copy_le_of_symmetry F.toTensorValuation w T u c y b p hG).trans
     (add_le_add_left ((val_extend_twice_swap_le T u c F.toTensorValuation y b p).trans (val_extend_twice_le_of_mem_segment T u c F hp)) _)
-  have middle := le_val_twisted_copy_of_injective F.toTensorValuation w u c y p A hinj fun j => copy_label_large_subset_bound F.toTensorValuation u c hG h0 (hA j) hR (extendLabels p y)
+  have middle := le_val_twisted_copy_of_injective F.toTensorValuation w u c y p A hinj fun j =>
+      copy_label_large_subset_bound F.toTensorValuation u c hG h0 (hA j) hR (extendLabels p y)
   have conv := (convexOn_val_extend_labels F (frobeniusRootMatrix w T u c) (extendLabels p y)).2 (Set.mem_univ a) (Set.mem_univ b)
     one_half_pos.le one_half_pos.le (add_halves 1)
   simp only [← mid, smul_eq_mul] at conv
@@ -55,7 +58,8 @@ theorem isPretransitive_pi_action (k : ℕ) : MulAction.IsPretransitive (Fin k �
 
 omit [Fintype V] [DecidableEq V] [Fintype X] [Fintype I] [DecidableEq I] [Nonempty I]
   [MulAction.IsPretransitive G I] in
-theorem HasLabelSymmetry.scale2 (hG : HasLabelSymmetry G T u c) (k : ℕ) : HasLabelSymmetry (Fin k → G) (scale2 k T) u fun (x : Fin k → X) n => c (x n) := by
+theorem HasLabelSymmetry.scale2 (hG : HasLabelSymmetry G T u c) (k : ℕ) : HasLabelSymmetry (Fin k →
+    G) (scale2 k T) u fun (x : Fin k → X) n => c (x n) := by
   choose r hT hc using hG
   refine fun g => ⟨fun v x n => r (g n) v (x n), fun x => ?_, fun x => funext fun n => hc ..⟩
   exact prod_congr rfl fun n _ => hT (g n) fun v => x v n
@@ -68,7 +72,8 @@ theorem val_copy_label_tensor_pow (T : (V → X) → ℚ) (u : V) (c : X → I) 
   refine F.congr (Equivalent.of_equiv3 (fun _ => (Equiv.arrowProdEquivProdArrow ..).symm) fun z => ?_) y'
   simp [copyLabel, AuxiliaryTheory.scale2, prod_ite_zero, funext_iff]
 
-theorem exists_power_series_correction (hG : HasLabelSymmetry G T u c) (h0 : T ≠ 0) (ha : a ∈ segment ℝ (y u) p) (hp : p ∈ segment ℝ (y u) b)
+theorem exists_power_series_correction (hG : HasLabelSymmetry G T u c) (h0 : T ≠ 0) (ha : a ∈ segment ℝ (y u) p)
+    (hp : p ∈ segment ℝ (y u) b)
     (mid : p = (1 / 2 : ℝ) • a + (1 / 2 : ℝ) • b) :
     (F.g (extendLabels p y) - F.g (extendLabels a y)) * Real.log (Fintype.card I) ≤
       F.val (mkLabeled (copyLabel T u c) (extendLabels b y)) - F.val (mkLabeled (copyLabel T u c) (extendLabels p y)) := by

@@ -10,7 +10,7 @@ public import P.Vojta.D.DeterminantVolumeAndDerivationAlgebra
 
 noncomputable section
 
-namespace ArithmeticCore.V.AbcCriteria.RationalPlaces.AdmissibleBounds
+namespace ArithmeticCore.V.AbcCriteria.stages2.AdmissibleBounds
 
 section Construction12
 variable {F : Type} [Field F] (w : AbsoluteValue F ℝ)
@@ -267,11 +267,11 @@ theorem quotient_volume_bound_of_pivot (pivot : PivotNormalization) : ColumnChan
         mul_le_mul hLocal26 hf (mul_nonneg (w.nonneg _) hV1') (mul_nonneg hSBound hV1)
     _ = _ := by rw [← component_entropy_mul, ← component_entropy_mul, ← component_entropy_pow]; ring
 
-end ArithmeticCore.V.AbcCriteria.RationalPlaces.AdmissibleBounds
+end ArithmeticCore.V.AbcCriteria.stages2.AdmissibleBounds
 
-namespace ArithmeticCore.V.AbcCriteria.RationalPlaces
+namespace ArithmeticCore.V.AbcCriteria.stages2
 
 theorem volume_lemmas_from_pivot : VolumeLemmasFromPivot := fun pivot =>
   ⟨AdmissibleBounds.linear_block_bound_of_pivot pivot, AdmissibleBounds.bilinear_block_bound_of_pivot pivot, AdmissibleBounds.quotient_volume_bound_of_pivot pivot⟩
 
-end ArithmeticCore.V.AbcCriteria.RationalPlaces
+end ArithmeticCore.V.AbcCriteria.stages2

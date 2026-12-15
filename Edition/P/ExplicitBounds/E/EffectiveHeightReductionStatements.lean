@@ -17,7 +17,8 @@ variable (G : ℕ → ℕ)
 
 def complexityBounded (g : ℕ) {γ ι ζ φ : Type} (𝒜 : MonicEquationData γ ι ζ φ) : Prop :=
   ArithmeticCore.V.Vojta.Bounded2 g 𝒜.D ∧ ArithmeticCore.V.Vojta.UnivariateCoefficientBound g 𝒜.W ∧
-    (∀ f i, ArithmeticCore.V.Vojta.UnivariateCoefficientBound g (𝒜.z f i)) ∧ ∀ f, ArithmeticCore.V.Vojta.UnivariateCoefficientBound g (𝒜.β f)
+    (∀ f i, ArithmeticCore.V.Vojta.UnivariateCoefficientBound g (𝒜.z f i)) ∧
+        ∀ f, ArithmeticCore.V.Vojta.UnivariateCoefficientBound g (𝒜.β f)
 
 def heightAlgebraicity {γ σ ν ζ φ : Type} (𝒜 : MonicEquationData γ (σ ⊕ ν) ζ φ)
     (I : Ideal (MvPolynomial γ ℤ)) (d e : ℕ) (δ C r ρ : ℝ) : Prop :=
@@ -91,7 +92,8 @@ def integralPointWittLift : Prop := ∀ (d : ℕ) (ι κ : Type) [Fintype ι] [F
   ∀ (F : Type) [Field F] [NumberField F], finrank ℚ F = d →
   ∀ (J : ℝ) (z : ι → 𝓞 F) (r : κ → MvPolynomial ι (𝓞 F)) (u : ℕ → ι) (g : ℕ → ℕ) (τ : ι → ℝ)
     (γ : ℕ → ℝ) (M : ℤ),
-    ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F ≤ ρ * J → (∀ l, ArithmeticCore.HeightElimination.logHouse (z l) ≤ τ l * J ∧ τ l ≤ k) →
+    ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F ≤ ρ * J → (∀ l,
+        ArithmeticCore.HeightElimination.logHouse (z l) ≤ τ l * J ∧ τ l ≤ k) →
     (∀ i, (r i).totalDegree ≤ k ∧ (∀ a, ArithmeticCore.HeightElimination.logHouse ((r i).coeff a) ≤ ρ * J) ∧ eval z (r i) = 0) →
     (∀ j < s, g j ≤ k ∧ 0 ≤ γ j ∧ γ j + 1 / k ≤ g j * (ArithmeticCore.integerLogHeight (Algebra.norm ℤ (z (u j))) / J)) →
     M ≠ 0 → ArithmeticCore.integerLogHeight M ≤ k * J →
@@ -119,12 +121,15 @@ def smallDeterminantBasis : Prop := ∀ (d : ℕ) (μ : Type) [Fintype μ] [Deci
     C ≤ G (d + card μ) ∧
   ∀ (F : Type) [Field F] [NumberField F], finrank ℚ F = d →
   ∀ (y : μ → 𝓞 F) (w : ℕ) (L Y : ℝ), 0 ≤ L →
-  (∀ i, ArithmeticCore.HeightElimination.logHouse (y i) ≤ Y) → L + Y + C * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F ≤ Real.log w →
+  (∀ i, ArithmeticCore.HeightElimination.logHouse (y i) ≤ Y) →
+      L + Y + C * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F ≤ Real.log w →
   (∀ c : μ → 𝓞 F, (∀ i, ArithmeticCore.HeightElimination.logHouse (c i) ≤ L) → ∑ i, c i * y i = 0 → c = 0) →
     ∃ (t : μ → 𝓞 F) (v : μ → μ → 𝓞 F),
       (Matrix.of fun b i => t b * y i + (w : 𝓞 F) * v b i).det ≠ 0 ∧ ∀ b i,
-      ArithmeticCore.HeightElimination.logHouse (t b * y i + (w : 𝓞 F) * v b i) ≤ Real.log w - L / 2 + C * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F ∧
-      ArithmeticCore.HeightElimination.logHouse (t b) ≤ 2 * Real.log w ∧ ArithmeticCore.HeightElimination.logHouse (v b i) ≤ 2 * Real.log w
+      ArithmeticCore.HeightElimination.logHouse (t b * y i + (w : 𝓞 F) * v b i) ≤ Real.log w - L / 2 + C *
+          ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F ∧
+      ArithmeticCore.HeightElimination.logHouse (t b) ≤ 2 * Real.log w ∧ ArithmeticCore.HeightElimination.logHouse
+          (v b i) ≤ 2 * Real.log w
 
 def specializationHeightBound : Prop := ∀ (γ α : Type) (f : MvPolynomial (γ ⊕ α) ℤ) (g : ℕ),
     ArithmeticCore.V.Vojta.Bounded2 g f →
@@ -132,10 +137,12 @@ def specializationHeightBound : Prop := ∀ (γ α : Type) (f : MvPolynomial (γ
   ∀ (F : Type) [Field F] [NumberField F] (c : γ → 𝓞 F) (L : ℝ), 1 ≤ L →
     (∀ j, ArithmeticCore.HeightElimination.logHouse (c j) ≤ L) →
     (∀ a, ArithmeticCore.HeightElimination.logHouse ((specialize c f).coeff a) ≤ G g * L) ∧
-    ∀ x : α → 𝓞 F, (∀ l, ArithmeticCore.HeightElimination.logHouse (x l) ≤ L) → ArithmeticCore.HeightElimination.logHouse (evalParamsAndVars c x f) ≤ G g * L
+    ∀ x : α → 𝓞 F, (∀ l, ArithmeticCore.HeightElimination.logHouse (x l) ≤ L) →
+        ArithmeticCore.HeightElimination.logHouse (evalParamsAndVars c x f) ≤ G g * L
 
 def reducedRepresentativeExists : Prop := ∀ (F : Type) [Field F] [NumberField F] (x : 𝓞 F) (m : ℤ), m ≠ 0 →
-  ∃ y : 𝓞 F, (m : 𝓞 F) ∣ x - y ∧ ArithmeticCore.HeightElimination.logHouse y ≤ ArithmeticCore.integerLogHeight m + G (finrank ℚ F) * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F
+  ∃ y : 𝓞 F, (m : 𝓞 F) ∣ x - y ∧ ArithmeticCore.HeightElimination.logHouse y ≤ ArithmeticCore.integerLogHeight m +
+      G (finrank ℚ F) * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F
 
 def multiPointWittVanishing : Prop := ∀ (d N n k a a' κ E : ℕ), 0 < n →
     ∃ c₀ ≤ G (d + N + n + k + a + a' + κ + E),
@@ -176,13 +183,16 @@ def unitAdjustmentBound : Prop := ∀ (ζ φ : Type) [Fintype ζ] [Fintype φ] (
     ∃ (n : φ → Bool → 𝓞 F) (w : φ → Bool → ζ → 𝓞 F) (y g : φ → 𝓞 F) (U M μ : 𝓞 F) (ν ν' : ℝ),
       (∀ f s, n f s ≠ 0 ∧ ArithmeticCore.HeightElimination.logHouse (n f s) ≤ ν ∧
         ∀ i, (w f s i : F) = n f s * z f i ∧ ArithmeticCore.HeightElimination.logHouse (w f s i) ≤ ν) ∧
-      (∀ f, ArithmeticCore.HeightElimination.logHouse (y f) ≤ ν' ∧ ArithmeticCore.HeightElimination.logHouse (g f) ≤ N * J) ∧ ν ≤ N * J ∧ ν' ≤ N * J ∧ U ≠ 0 ∧
+      (∀ f, ArithmeticCore.HeightElimination.logHouse (y f) ≤ ν' ∧ ArithmeticCore.HeightElimination.logHouse (g f) ≤
+          N * J) ∧ ν ≤ N * J ∧ ν' ≤ N * J ∧ U ≠ 0 ∧
       ArithmeticCore.HeightElimination.logHouse U ≤ N * J ∧ M ≠ 0 ∧
-      ArithmeticCore.HeightElimination.logHouse M ≤ N * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F ∧ ArithmeticCore.HeightElimination.logHouse μ ≤ N * J ∧
+      ArithmeticCore.HeightElimination.logHouse M ≤ N * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F ∧
+          ArithmeticCore.HeightElimination.logHouse μ ≤ N * J ∧
       ∑ f, (y f : F) * n f true ^ A / β f ≠ 0 ∧
       (M : F) * ∑ f, (y f : F) * n f true ^ A / β f =
         U * (∑ f, (g f : F) * n f false ^ A / β f + μ * ∑ f, (y f : F) * n f true ^ A / β f) ∧
-      d * (ν' + A * ν) + negativeLocalLogSum β a b ≤ ArithmeticCore.integerLogHeight (Algebra.norm ℤ U) + N * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F
+      d * (ν' + A * ν) + negativeLocalLogSum β a b ≤ ArithmeticCore.integerLogHeight (Algebra.norm ℤ U) + N *
+          ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F
 
 def degreeOneRepresentation : Prop := ∀ (γ ι ζ φ : Type) [Fintype ζ] [Fintype φ]
     (𝒜 : MonicEquationData γ ι ζ φ) (A e g : ℕ),
@@ -226,13 +236,15 @@ def wittMembership_holds : Prop := Construction6.wittToolkit → ∀ G G', Arith
     wittMembershipBound G'
 def wittIdeal_of_modular : Prop := ∀ G G', ArithmeticCore.V.Vojta.Lift G G' → wittMembershipBound G →
     specializationHeightBound G → modularMembershipToRelation G → wittIdealToRelation G'
-def unitAdjustment_of_reducedRep : Prop := IdealLogApproximationStatement → BoundedDenominatorClearingStatement → ∀ G G', ArithmeticCore.V.Vojta.Lift G G' →
+def unitAdjustment_of_reducedRep : Prop := IdealLogApproximationStatement → BoundedDenominatorClearingStatement →
+    ∀ G G', ArithmeticCore.V.Vojta.Lift G G' →
     reducedRepresentativeExists G → unitAdjustmentBound G'
 def degreeOneRepresentation_holds : Prop := ∀ G G', ArithmeticCore.V.Vojta.Lift G G' → degreeOneRepresentation G'
 def degreeOneWitt_of_specialization : Prop := Construction6.wittToolkit → ∀ G G', ArithmeticCore.V.Vojta.Lift G G' →
     specializationHeightBound G → degreeOneWittMembership G'
 def degreeOneTransfer_of_components : Prop := BoundedDenominatorClearingStatement → ∀ G G', ArithmeticCore.V.Vojta.Lift G G' →
     wittIdealToRelation G → unitAdjustmentBound G → degreeOneRepresentation G → degreeOneWittMembership G →
-    specializationHeightBound G → ArithmeticCore.V.Vojta.QuotientHeightBound G → ArithmeticCore.V.Vojta.TransferCertificate.holdsForDegree G' (· = 1)
+    specializationHeightBound G → ArithmeticCore.V.Vojta.QuotientHeightBound G →
+        ArithmeticCore.V.Vojta.TransferCertificate.holdsForDegree G' (· = 1)
 
 end ArithBounds.EffectiveChain

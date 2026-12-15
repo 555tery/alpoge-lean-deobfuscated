@@ -110,7 +110,8 @@ theorem scaled_forms_height_alternative (G : ℕ → ℕ → ℕ → ℕ → ℕ
     funext i
     rw [hL']
     simp [Pi.smul_apply', Units.smul_def]
-  have hF' : PlacewiseLinearIndependent L' T matrixIndex2 hSmulFixed5 := ⟨fun w => hScaleLinearIndependent _ (hF.1 w), fun v hWitness => hScaleLinearIndependent _ (hF.2 v hWitness)⟩
+  have hF' : PlacewiseLinearIndependent L' T matrixIndex2 hSmulFixed5 := ⟨fun w => hScaleLinearIndependent _ (hF.1 w),
+      fun v hWitness => hScaleLinearIndependent _ (hF.2 v hWitness)⟩
   obtain ⟨μ, hμ, hMuAux, hMuBound, hμf⟩ := hSP n d K hd x hx
   obtain ⟨c, hc⟩ : ∃ c : ℝ, c = (exponentFn d : ℝ) * (1 + Real.log |(discr K : ℝ)|) := ⟨_, rfl⟩
   have hc0 : 0 ≤ c := by
@@ -196,7 +197,8 @@ theorem scaled_forms_height_alternative (G : ℕ → ℕ → ℕ → ℕ → ℕ
   have hbLeHeightAddSZero : ∀ w i, b w i ≤ absoluteLogProjectiveHeight x + S₀ := fun w i => by
     rw [hb]
     exact (hwB _ w).trans hBS
-  have hNegSchemeBound : -logVolume (LocalFormMatrices.ofLinearForms L' T matrixIndex2 hSmulFixed5) a b ≤ d * (R * absoluteLogProjectiveHeight x + S₀) := by
+  have hNegSchemeBound : -logVolume (LocalFormMatrices.ofLinearForms L' T matrixIndex2 hSmulFixed5) a b ≤ d *
+      (R * absoluteLogProjectiveHeight x + S₀) := by
     have h1 := neg_frame_log_sum_le L' T matrixIndex2 hSmulFixed5 hF' (fun r j => (hLPrimeHeight r j).1) hXPrimeIntegral hT' hB0 hwB
     rw [← ha, ← hb, hd] at h1
     calc _ ≤ R * d * B := h1
@@ -207,7 +209,8 @@ theorem scaled_forms_height_alternative (G : ℕ → ℕ → ℕ → ℕ → ℕ
   obtain ⟨hLamPos, hlm⟩ := hExpansion K n R L' T matrixIndex2 hSmulFixed5 hF' a b xs lam hMinima
   have hli : LinearIndependent K xs := hMinima.1
   have htop : spanFirstVectors xs n = ⊤ := initial_span_eq_top hli
-  obtain ⟨minIndex, hXPrimeMemFamily, hMinIndexMinimal⟩ : ∃ minIndex, x' ∈ spanFirstVectors xs minIndex ∧ ∀ k < minIndex, x' ∉ spanFirstVectors xs k := by
+  obtain ⟨minIndex, hXPrimeMemFamily, hMinIndexMinimal⟩ : ∃ minIndex, x' ∈ spanFirstVectors xs minIndex ∧
+      ∀ k < minIndex, x' ∉ spanFirstVectors xs k := by
     classical
     have hex : ∃ k, x' ∈ spanFirstVectors xs k := ⟨n, by rw [htop]; exact Submodule.mem_top⟩
     exact ⟨Nat.find hex, Nat.find_spec hex, fun k hk => Nat.find_min hex hk⟩
@@ -306,7 +309,8 @@ theorem scaled_forms_height_alternative (G : ℕ → ℕ → ℕ → ℕ → ℕ
     obtain ⟨k, hk, hkLe5, hKGap⟩ := hE
     have hOneLeK : 1 ≤ k := le_trans hOneLeMinIndex hkLe5
     have hω := hWitness22 n R d (n ^ 2 * (t + 1) - 1) (2 * R ^ n * n ^ 2 * (n + R + 1) * (t + 1) - 1)
-      hn K hd L' h₁ hLPrimeHeight hHeightOneNonneg T matrixIndex2 hSmulFixed5 hF' a b xs lam hMinima (absoluteLogProjectiveHeight x) S₀ hSZeroNonneg hbLeHeightAddSZero hNegSchemeBound k hk hOneLeK hKGap
+      hn K hd L' h₁ hLPrimeHeight hHeightOneNonneg T matrixIndex2 hSmulFixed5 hF' a b xs lam hMinima
+          (absoluteLogProjectiveHeight x) S₀ hSZeroNonneg hbLeHeightAddSZero hNegSchemeBound k hk hOneLeK hKGap
       hGMulBound
     rw [hu₁] at hω
     have e1 : (R : ℝ) ^ n * (((n : ℝ) + R + 1) * absoluteLogProjectiveHeight x /
@@ -317,7 +321,8 @@ theorem scaled_forms_height_alternative (G : ℕ → ℕ → ℕ → ℕ → ℕ
         absoluteLogProjectiveHeight x / ((n : ℝ) ^ 2 * ((t : ℝ) + 1)) / 2 := by
       rw [← e1]
       exact mul_le_mul_of_nonneg_left hω hRPowNonneg
-    have hCSevenHeightLt : (C₇ n R d : ℝ) * heightDiscriminantBound K h₁ < absoluteLogProjectiveHeight x / ((n : ℝ) ^ 2 * ((t : ℝ) + 1)) / 2 := by
+    have hCSevenHeightLt : (C₇ n R d : ℝ) * heightDiscriminantBound K h₁ < absoluteLogProjectiveHeight x / ((n :
+        ℝ) ^ 2 * ((t : ℝ) + 1)) / 2 := by
       rw [div_div, lt_div_iff₀ (by positivity)]
       have one_le_I_two : (C₇ n R d : ℝ) * heightDiscriminantBound K h₁ ≤ (C₇ n R d : ℝ) * (((Cₛ n R d : ℝ) + 1) * H) :=
         mul_le_mul_of_nonneg_left hsS h7
@@ -327,7 +332,8 @@ theorem scaled_forms_height_alternative (G : ℕ → ℕ → ℕ → ℕ → ℕ
       linarith
     rw [hs₁] at hKGap
     have hN1 : 0 ≤ Real.log (placesNormProduct T) / d := div_nonneg hHeightAuxBound (by linarith)
-    have hGenusAtK := hSmallSolutions n R d K hd L' h₁ hLPrimeHeight hHeightOneNonneg T matrixIndex2 hSmulFixed5 hF' a b xs lam hMinima k hk hOneLeK
+    have hGenusAtK := hSmallSolutions n R d K hd L' h₁ hLPrimeHeight hHeightOneNonneg T matrixIndex2 hSmulFixed5
+        hF' a b xs lam hMinima k hk hOneLeK
       (by linarith)
     refine ⟨spanFirstVectors xs k, initial_span_rigid_of_wedge_span L hli hk hOneLeK ?_, ?_⟩
     · have e := wedge_kernel_space_smul_forms L hMCastNeZero (wedge2 (initialFamily xs k hk.le))
@@ -385,7 +391,8 @@ theorem scaled_forms_height_alternative (G : ℕ → ℕ → ℕ → ℕ → ℕ
     have hMinimaEstimate := hMk n R d K hd L' h₁ hLPrimeHeight hHeightOneNonneg T matrixIndex2 hSmulFixed5 hF' a b xs lam hMinima
     rw [Real.log_prod (fun j _ => (hLamPos j).ne')] at hMinimaEstimate
     have hAbsLowerBound := (abs_le.mp hMinimaEstimate).1
-    have hV := sum_log_scaled_forms_le_log_lhs_add L L' m hScaledFormEntry (fun r j => (hLPrimeHeight r j).1) T matrixIndex2 hSmulFixed5 hXPrimeNeZero hXPrimeIntegral hm
+    have hV := sum_log_scaled_forms_le_log_lhs_add L L' m hScaledFormEntry (fun r j =>
+        (hLPrimeHeight r j).1) T matrixIndex2 hSmulFixed5 hXPrimeNeZero hXPrimeIntegral hm
       hLogMLeHeightOne hInfiniteDotNeZero hT''
     rw [← ha, ← hb, hd] at hV
     have hip : 0 < ∏ w : InfinitePlace K, infiniteNorm2 w x' ^ w.mult :=
@@ -438,7 +445,8 @@ theorem scaled_forms_height_alternative (G : ℕ → ℕ → ℕ → ℕ → ℕ
       linarith
     have hNegLogLhsBound : -Real.log (lhs L T matrixIndex2 hSmulFixed5 x) ≤
         d * (((n : ℝ) + 1 / ((t : ℝ) + 1)) * absoluteLogProjectiveHeight x) + (n.choose 2 : ℝ) * Real.log (placesNormProduct T) := by
-      have e : (d : ℝ) * (((n : ℝ) + 1 / ((t : ℝ) + 1)) * absoluteLogProjectiveHeight x) = n * (d * absoluteLogProjectiveHeight x) + d * ε' := by
+      have e : (d : ℝ) * (((n : ℝ) + 1 / ((t : ℝ) + 1)) * absoluteLogProjectiveHeight x) =
+          n * (d * absoluteLogProjectiveHeight x) + d * ε' := by
         rw [hε']
         ring
       rw [← hLhsScaleEq, e]
@@ -451,7 +459,8 @@ theorem scaled_forms_height_alternative (G : ℕ → ℕ → ℕ → ℕ → ℕ
     linarith
 
 theorem height_alternative_of_balance_and_size : SubspaceExponentStatement := by
-  intro G C₃ C₇ Cₛ exponentFn hMin hMk hSmallSolutions hBalance hAuxEstimate hSc hSP hWitness22 n R d t hn K _ _ hd L x hx hno hA T matrixIndex2 hSmulFixed5
+  intro G C₃ C₇ Cₛ exponentFn hMin hMk hSmallSolutions hBalance hAuxEstimate hSc hSP hWitness22 n R d t hn K
+      _ _ hd L x hx hno hA T matrixIndex2 hSmulFixed5
     hF
   obtain ⟨-, -, -, -, -, hHeightAuxProp, hSpec25, -⟩ := height_and_frame_norm_properties
   obtain ⟨-, -, hBoundSpec3, -⟩ := hSpec25 K n R L T
@@ -462,7 +471,8 @@ theorem height_alternative_of_balance_and_size : SubspaceExponentStatement := by
     ring
   have hc : (0 : ℝ) ≤ 4 ^ n * n := by positivity
   have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast (by omega : 1 ≤ n)
-  rcases scaled_forms_height_alternative G C₃ C₇ Cₛ exponentFn hMin hMk hSmallSolutions hSP hWitness22 hn hd L m hm hInt hLogLe21 T matrixIndex2
+  rcases scaled_forms_height_alternative G C₃ C₇ Cₛ exponentFn hMin hMk hSmallSolutions hSP hWitness22 hn hd
+      L m hm hInt hLogLe21 T matrixIndex2
     hSmulFixed5 hF hx hA with ⟨r, hr0, hr⟩ | ⟨U, hU, hxU⟩ | h
   · exfalso
     obtain ⟨h1, h2⟩ := hHeightAuxProp K n R L r hr0

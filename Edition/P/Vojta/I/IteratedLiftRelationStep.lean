@@ -32,7 +32,7 @@ theorem iterated_lift_relation_step : vanishingToModularRelation := by
   set c₀ := (algebra d g n k a a' κ E hn).choose with hc₀
   have hcZeroLe2 : c₀ ≤ G (d + g + n + k + a + a' + κ + E) :=
     (algebra d g n k a a' κ E hn).choose_spec.1
-  set natSmulCancels : ℕ := G (d + m) with hnLarge
+  set natSmulCancels : ℕ := G (d + m) with hShortLe2
   have hUpperBound3 : (short d (HomogeneousIndex σ κ)).choose ≤ natSmulCancels :=
     (short d (HomogeneousIndex σ κ)).choose_spec.1
   set N₂ : ℕ := G (g + 1) with hN₂

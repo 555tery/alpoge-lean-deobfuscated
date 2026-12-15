@@ -6,7 +6,7 @@ seven times.
 
 import P.NumberFields.E.ExplicitHeightReductionStatements
 
-namespace ArithmeticCore.NumberFields.PeriodBounds.ExplicitInequalities2
+namespace ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2
 open ArithmeticCore.V.Vojta (jump2)
 
 namespace ImportedVojtaBoundComputability
@@ -43,4 +43,4 @@ open ImportedVojtaBoundComputability in
 theorem computable_final_bound3 : ImportedVojtaBoundComputability := fun hIndexJ _ hB =>
   computable_iterate_jump5 hIndexJ (computable_imported_base_bound3 hB) 7
 
-end ArithmeticCore.NumberFields.PeriodBounds.ExplicitInequalities2
+end ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2

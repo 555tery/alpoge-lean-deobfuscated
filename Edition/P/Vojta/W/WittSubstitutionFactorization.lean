@@ -60,8 +60,8 @@ private lemma exists_nonzero_minor_of_row_indep {k : Type*} [Field k] {m n : ℕ
     simpa [Matrix.rank] using hB.rank_matrix
   have hsurj : ∀ j : Fin m, ∃ v : Fin n → k, B *ᵥ v = Pi.single j 1 := fun j => by
     have hj : Pi.single j (1 : k) ∈ LinearMap.range B.mulVecLin := hrange ▸ Submodule.mem_top
-    obtain ⟨v, hWitness⟩ := LinearMap.mem_range.1 hj
-    exact ⟨v, by simpa using hWitness⟩
+    obtain ⟨v, hvEq⟩ := LinearMap.mem_range.1 hj
+    exact ⟨v, by simpa using hvEq⟩
   choose c hc using hsurj
   let C : Matrix (Fin n) (Fin m) k := of fun l j => c j l
   have hBC : B * C = 1 := by
@@ -69,12 +69,12 @@ private lemma exists_nonzero_minor_of_row_indep {k : Type*} [Field k] {m n : ℕ
     have := congrFun (hc j) i
     simp only [mulVec, dotProduct] at this
     simp [mul_apply, C, this, Pi.single_apply, one_apply]
-  have hExp : (B * C).det = ∑ τ : Fin m → Fin n, (∏ j, C (τ j) j) * (B.submatrix id τ).det := by
+  have hDetExpand : (B * C).det = ∑ τ : Fin m → Fin n, (∏ j, C (τ j) j) * (B.submatrix id τ).det := by
     rw [← det_transpose, transpose_mul]
-    have hAction4 : Cᵀ * Bᵀ = fun j => ∑ l, C l j • Bᵀ l := by
+    have hTransposeMul : Cᵀ * Bᵀ = fun j => ∑ l, C l j • Bᵀ l := by
       ext j i
       simp [mul_apply, Finset.sum_apply, mul_comm]
-    rw [hAction4]
+    rw [hTransposeMul]
     change detRowAlternating (fun j => ∑ l, C l j • Bᵀ l) = _
     have h := (detRowAlternating (n := Fin m) (R := k)).toMultilinearMap.map_sum
       (fun j l => C l j • Bᵀ l)
@@ -85,17 +85,17 @@ private lemma exists_nonzero_minor_of_row_indep {k : Type*} [Field k] {m n : ℕ
     rfl
   by_contra imported_bound_spec
   push Not at imported_bound_spec
-  have : (B * C).det = 0 := by rw [hExp]; simp [imported_bound_spec]
+  have : (B * C).det = 0 := by rw [hDetExpand]; simp [imported_bound_spec]
   rw [hBC, det_one] at this
   exact one_ne_zero this
 
 theorem witt_substitution_factorization : VandermondeTwistNonsingular := by
   intro k _ m n B hB hk
   classical
-  obtain ⟨τ₀, hTauHalf⟩ := exists_nonzero_minor_of_row_indep B hB
+  obtain ⟨τ₀, hTauSpec⟩ := exists_nonzero_minor_of_row_indep B hB
   obtain ⟨τ, hτ, hmax⟩ := Finset.exists_max_image
     (Finset.univ.filter fun τ : Fin m → Fin n => (B.submatrix id τ).det ≠ 0)
-    (fun τ => ∑ r, (τ r : ℕ)) ⟨τ₀, by simpa using hTauHalf⟩
+    (fun τ => ∑ r, (τ r : ℕ)) ⟨τ₀, by simpa using hTauSpec⟩
   simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hτ hmax
   set A := B.submatrix id τ with hA
   let E : Matrix (Fin m) (Fin n) k := of fun r l => (B.submatrix id (Function.update τ r l)).det
@@ -110,7 +110,7 @@ theorem witt_substitution_factorization : VandermondeTwistNonsingular := by
     · subst hs
       simp [A]
     · simp [A, hs]
-  have hAE : A * E = A.det • B := by
+  have hAdjugateMul : A * E = A.det • B := by
     ext i l
     have := congrFun (mulVec_cramer A (fun i => B i l)) i
     rw [← hcol l] at this
@@ -127,11 +127,11 @@ theorem witt_substitution_factorization : VandermondeTwistNonsingular := by
     have : (τ r : ℕ) < l := hl
     omega
   have hEDiag : ∀ r, E r (τ r) = A.det := fun r => by simp [E, A]
-  have hTauInjective : Function.Injective τ := by
+  have hTauInj : Function.Injective τ := by
     intro a b hab
     by_contra hNonzero
     exact hτ (det_zero_of_column_eq hNonzero fun i => by simp [A, hab])
-  have hmn : m ≤ n := by simpa using Fintype.card_le_of_injective τ hTauInjective
+  have hmn : m ≤ n := by simpa using Fintype.card_le_of_injective τ hTauInj
   have hn2 : n ≤ n ^ 2 := by rw [sq]; exact Nat.le_mul_self n
   let N : Matrix (Fin n) (Fin m) k[X] := of fun l j => C (((l : ℕ) : k) ^ (j : ℕ)) * X ^ (l : ℕ)
   have heval : ∀ x : k, ((E.map C * N).det).eval x =
@@ -144,9 +144,9 @@ theorem witt_substitution_factorization : VandermondeTwistNonsingular := by
   have hentry : ∀ r j, ((E.map C * N) r j).natDegree ≤ τ r ∧
       ((E.map C * N) r j).coeff (τ r) = A.det * ((τ r : ℕ) : k) ^ (j : ℕ) := by
     intro r j
-    have hExp : (E.map C * N) r j = ∑ l, C (E r l * ((l : ℕ) : k) ^ (j : ℕ)) * X ^ (l : ℕ) := by
+    have hDetExpand : (E.map C * N) r j = ∑ l, C (E r l * ((l : ℕ) : k) ^ (j : ℕ)) * X ^ (l : ℕ) := by
       simp [N, mul_apply, map_mul, mul_assoc]
-    rw [hExp]
+    rw [hDetExpand]
     constructor
     · refine natDegree_sum_le_of_forall_le _ _ fun l _ => ?_
       by_cases hl : τ r < l
@@ -159,7 +159,7 @@ theorem witt_substitution_factorization : VandermondeTwistNonsingular := by
         rw [coeff_C_mul_X_pow, ite_eq_right_iff]
         exact fun h => absurd (Fin.ext h.symm) hl
       · simp
-  obtain ⟨hdeg, hcoeff⟩ := det_degree_bound_and_coeff (E.map C * N) (fun r => (τ r : ℕ)) fun r j =>
+  obtain ⟨polyFamily, hcoeff⟩ := det_degree_bound_and_coeff (E.map C * N) (fun r => (τ r : ℕ)) fun r j =>
     (hentry r j).1
   have hP : (E.map C * N).det ≠ 0 := by
     intro h0
@@ -170,7 +170,7 @@ theorem witt_substitution_factorization : VandermondeTwistNonsingular := by
         simp [(hentry r j).2, vandermonde_apply]
       rw [this, det_mul_column]
       refine mul_ne_zero (Finset.prod_ne_zero_iff.2 fun _ _ => hτ)
-        (det_vandermonde_ne_zero_iff.2 fun a b hab => hTauInjective (Fin.ext ?_))
+        (det_vandermonde_ne_zero_iff.2 fun a b hab => hTauInj (Fin.ext ?_))
       exact nat_cast_injective_up_to_sq hk (((τ a).isLt.le).trans hn2) (((τ b).isLt.le).trans hn2) hab
     rw [← hcoeff, h0, coeff_zero] at htop
     exact htop rfl
@@ -188,10 +188,10 @@ theorem witt_substitution_factorization : VandermondeTwistNonsingular := by
         ((l : ℕ) : k) ^ (j : ℕ) * ((i : ℕ) : k) ^ (l : ℕ)).det =
         A.det ^ m * (B * of fun (l : Fin n) (j : Fin m) =>
         ((l : ℕ) : k) ^ (j : ℕ) * ((i : ℕ) : k) ^ (l : ℕ)).det := by
-      rw [← det_mul, ← Matrix.mul_assoc, hAE, Matrix.smul_mul, det_smul, Fintype.card_fin]
+      rw [← det_mul, ← Matrix.mul_assoc, hAdjugateMul, Matrix.smul_mul, det_smul, Fintype.card_fin]
     rw [hi, mul_zero] at key
     exact (mul_eq_zero.1 key).resolve_left hτ
-  · calc (E.map C * N).det.natDegree ≤ ∑ r, (τ r : ℕ) := hdeg
+  · calc (E.map C * N).det.natDegree ≤ ∑ r, (τ r : ℕ) := polyFamily
       _ ≤ ∑ _r : Fin m, n := Finset.sum_le_sum fun r _ => (τ r).isLt.le
       _ = m * n := by simp
       _ ≤ n * n := Nat.mul_le_mul_right n hmn

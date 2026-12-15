@@ -10,7 +10,7 @@ public import P.Arithmetic.N.NonarchimedeanLocalFactorReduction
 
 noncomputable section
 namespace ArithmeticCore.ExtendedVars.PrimeDefects.InvariantTangentHeightBound
-open Polynomial NumberField ArithmeticCore.One ArithmeticCore.UniformSelection.HeightDescent
+open Polynomial NumberField ArithmeticCore.One ArithmeticCore.UniformSelection.PolyNorms
 
 namespace LocalTangentBoundOfRootEstimates
 
@@ -108,7 +108,7 @@ theorem exists_alg_closed_abv_extension2 (hE : NonarchimedeanExtensionToAlgClose
 theorem bounds2 (hS : ReflectedAuxiliaryListProperties) (hA : RootSeriesFactorization) (hR : RootValuationLogDerivativeTransfer) (hT : NonarchimedeanRootLogDerivativeBound)
     {F : Type} [Field F] [NumberField F] (w : AbsoluteValue F ℝ) {d : ℕ} (x₀ : F) (u : Fin d → ℚ)
     (γ : Fin d → PowerSeries ℚ) (hd : Module.finrank ℚ F = d) (hx0 : x₀ ≠ 0) (hx1 : x₀ ≠ 1)
-    (hAlong : IsRootInvariantTangentLift (lmulCharpolyCoeffs d x₀) u γ) {L : Type} [Field L] [CharZero L] [IsAlgClosed L] (ι : F →+* L)
+    (hGeneric9 : IsRootInvariantTangentLift (lmulCharpolyCoeffs d x₀) u γ) {L : Type} [Field L] [CharZero L] [IsAlgClosed L] (ι : F →+* L)
     (w' : AbsoluteValue L ℝ) (hAbsExtension : ∀ z, w' (ι z) = w z) (hna : IsNonarchimedean w' ∨ w 2 = 2)
     (hLogBound28 : ∀ f ∈ reflectedAuxiliaryList (MvPolynomial.X : Fin d → MvPolynomial (Fin d) ℚ),
       w (directionalLogDeriv (lmulCharpolyCoeffs d x₀) u f : F) ≤ 1) :
@@ -119,7 +119,7 @@ theorem bounds2 (hS : ReflectedAuxiliaryListProperties) (hA : RootSeriesFactoriz
         padicNorm q (directionalLogDeriv (lmulCharpolyCoeffs d x₀) u f - ρ * padicValRat q (MvPolynomial.eval (lmulCharpolyCoeffs d x₀) f)) < 1) →
         w x₀ = 1 → w (residueRatio x₀ u) < 1 := by
   have hcard : Fintype.card (F →ₐ[ℚ] L) = d := (AlgHom.card ℚ F L).trans hd
-  obtain ⟨η, hη, hChartAux⟩ := hA F L d x₀ (Fintype.equivFinOfCardEq hcard).symm u γ hd hAlong
+  obtain ⟨η, hη, hChartAux⟩ := hA F L d x₀ (Fintype.equivFinOfCardEq hcard).symm u γ hd hGeneric9
   set i₀ := Fintype.equivFinOfCardEq hcard ι.toRatAlgHom
   have hσ : ∀ z, (Fintype.equivFinOfCardEq hcard).symm i₀ z = ι z := fun z => by simp [i₀]
   have hEtaConstCoeff : PowerSeries.coeff 0 (η i₀) = ι x₀ := by rw [(hChartAux i₀).1, hσ]
@@ -127,7 +127,7 @@ theorem bounds2 (hS : ReflectedAuxiliaryListProperties) (hA : RootSeriesFactoriz
   have hsym : ∀ s ∈ reflectedAuxiliaryList (fun l => PowerSeries.map (algebraMap ℚ L) (γ l)),
       (PowerSeries.coeff 0 s = 0 → s = 0) ∧ w' (logDerivativeAtZero s) ≤ 1 := by
     intro s hs
-    obtain ⟨f, hf, h0, -, hj⟩ := exists_root_invariant_log_deriv_lift hS hAlong hs
+    obtain ⟨f, hf, h0, -, hj⟩ := exists_root_invariant_log_deriv_lift hS hGeneric9 hs
     refine ⟨h0, ?_⟩
     rw [hj, ← map_ratCast ι, hAbsExtension]
     exact hLogBound28 f hf
@@ -186,7 +186,7 @@ theorem bounds2 (hS : ReflectedAuxiliaryListProperties) (hA : RootSeriesFactoriz
   have hc : ∀ s ∈ rootInvariants2 d (monicOfCoeffs fun l => PowerSeries.map (algebraMap ℚ L) (γ l)), s ≠ 0 →
       ∃ e : ℤ, w' (PowerSeries.coeff 0 s) = (q : ℝ) ^ (-e) ∧ w' (logDerivativeAtZero s - ρ * e) < 1 := by
     intro s hs hs0
-    obtain ⟨f, hf, h0, hc0, hj⟩ := exists_root_invariant_log_deriv_lift hS hAlong (List.mem_append_left _ hs)
+    obtain ⟨f, hf, h0, hc0, hj⟩ := exists_root_invariant_log_deriv_lift hS hGeneric9 (List.mem_append_left _ hs)
     have hWitness : MvPolynomial.eval (lmulCharpolyCoeffs d x₀) f ≠ 0 := fun hWitness => hs0 (h0 (by rw [hc0, hWitness, Rat.cast_zero]))
     refine ⟨padicValRat q (MvPolynomial.eval (lmulCharpolyCoeffs d x₀) f), ?_, ?_⟩
     · rw [hc0, hQ, padicNorm.eq_zpow_of_nonzero hWitness]
@@ -213,8 +213,8 @@ theorem bounds2 (hS : ReflectedAuxiliaryListProperties) (hA : RootSeriesFactoriz
 end LocalTangentBoundOfRootEstimates
 
 theorem residue_ratio_place : LocalTangentBoundOfRootEstimates := by
-  intro hS hA hR hT hE F _ _ w d x₀ u γ hd hx0 hx1 hAlong hw 𝒮 hLogBound28
+  intro hS hA hR hT hE F _ _ w d x₀ u γ hd hx0 hx1 hGeneric9 hw 𝒮 hLogBound28
   obtain ⟨L, _, _, _, ι, w', hAbsExtension, hna⟩ := LocalTangentBoundOfRootEstimates.exists_alg_closed_abv_extension2 hE w hw
-  exact LocalTangentBoundOfRootEstimates.bounds2 hS hA hR hT w x₀ u γ hd hx0 hx1 hAlong ι w' hAbsExtension hna hLogBound28
+  exact LocalTangentBoundOfRootEstimates.bounds2 hS hA hR hT w x₀ u γ hd hx0 hx1 hGeneric9 ι w' hAbsExtension hna hLogBound28
 
 end ArithmeticCore.ExtendedVars.PrimeDefects.InvariantTangentHeightBound

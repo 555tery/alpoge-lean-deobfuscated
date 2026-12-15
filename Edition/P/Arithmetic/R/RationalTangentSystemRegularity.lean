@@ -11,7 +11,7 @@ import P.Arithmetic.S.SpecializationNonvanishingAlternative
 noncomputable section
 namespace ArithmeticCore.ExtendedVars.PointBounds2.PointBoundReduction
 open MvPolynomial NumberField StatementData ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.FourPointHypotheses.RationalTangentConditions
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
+open ArithmeticCore.V.Main7.SubstMap (subst)
 open ArithmeticCore.UniformExplicitBoundsForm (FieldInequalityAt height2)
 open Fintype (card)
 

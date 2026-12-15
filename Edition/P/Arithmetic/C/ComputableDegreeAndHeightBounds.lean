@@ -13,7 +13,7 @@ theorem computable_required_degree2 : requiredDegreeComputability := fun _ _ s _
   have cl := computable_lambda s (Computable.fst (α := ℕ) (β := ℕ)) Computable.snd
   computable_required_degree s Computable.fst (computable_exponent_r Computable.fst Computable.snd) cl (hm.comp cl) (hk.comp cl)
 
-theorem computable_height_threshold2 : heightThresholdComputability := fun _ _ _ _ _ hc hIndexJ hQ => computable_height_threshold hc Computable.fst Computable.snd hIndexJ hQ
+theorem computable_height_threshold2 : heightThresholdComputability := fun _ _ _ _ _ hc hFn hQ => computable_height_threshold hc Computable.fst Computable.snd hFn hQ
 
 theorem computable_transfer_bound : ImportedBlockSizeComputabilityReduction := fun _ _ =>
   computable_nat_mul (computable_nat_mul (computable_nat_const 32) (computable_nat_pow (computable_nat_add Computable.id (computable_nat_const 1)) (computable_nat_const 2)))

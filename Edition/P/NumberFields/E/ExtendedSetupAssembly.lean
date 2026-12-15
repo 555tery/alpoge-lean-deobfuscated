@@ -22,35 +22,35 @@ private theorem nonneg_of_log_house_le_mul2 {F : Type} [Field F] [NumberField F]
   linarith
 
 theorem extended_setup_of_bounds (hH : HouseAndLogNormLaws) (hW : ScaleAndWeightBounds) (hP : selectedProductAndLevelBounds) : HeightTransferBounds := by
-  intro F _ _ ι _ n s k _ hn hnk hs J z u g τ γ M hIndexJ hz hu hM hLeJ
+  intro F _ _ ι _ n s k _ hn hnk hs J z u g τ γ M hIndexJ hz hu hM hTauSpec
   have hTauNonneg : ∀ l, 0 ≤ τ l := fun l => nonneg_of_log_house_le_mul2 hIndexJ (hz l).1
   exact ⟨hTauNonneg, (hW ι n s k τ u hn hnk fun l => ⟨hTauNonneg l, (hz l).2⟩).2.1,
-    hP hH F ι n s k hn hnk hs J z u g τ γ M hIndexJ hz hu hM hLeJ⟩
+    hP hH F ι n s k hn hnk hs J z u g τ γ M hIndexJ hz hu hM hTauSpec⟩
 
-theorem extended_coord_and_prime_log_bounds (hN : primeLogBoundsOfHeightRecursion) (hH : HouseAndLogNormLaws) (hO : baseAndHomogenizingCoordinateBounds) (hComp12 : factorSlotCoordinateBounds) (hSC : bezoutSlotCoordinateBounds) : extendedCoordinateAndPrimeLogBounds := by
-  intro hT F _ _ ι _ n s k _ hn hnk _ Q' J z u τ q c hIndexJ hz hMeasurable hq hTwoLe7 hc
+theorem extended_coord_and_prime_log_bounds (hN : primeLogBoundsOfHeightRecursion) (hH : HouseAndLogNormLaws) (hO : baseAndHomogenizingCoordinateBounds) (hKeyStep : factorSlotCoordinateBounds) (hSC : bezoutSlotCoordinateBounds) : extendedCoordinateAndPrimeLogBounds := by
+  intro hT F _ _ ι _ n s k _ hn hnk _ Q' J z u τ q c hIndexJ hz hZSpec hq hQBound hc
   have hk : 1 ≤ k := le_trans hn hnk
-  obtain ⟨hJNonneg, -, hAux, hImage2, hQq, hQReal⟩ := hN hT F k Q' q J hk hIndexJ hq hTwoLe7
+  obtain ⟨hJNonneg, -, hThirdBound, hImage, hQq, hQReal⟩ := hN hT F k Q' q J hk hIndexJ hq hQBound
   have hz' : ∀ l, logHouse (z l) ≤ τ l * J ∧ 0 ≤ τ l ∧ τ l ≤ 1 / 4 :=
     fun l => ⟨(hz l).1, nonneg_of_log_house_le_mul2 hJNonneg (hz l).1, (hz l).2⟩
-  have hOAux := hO F ι n s k hn hnk Q' J z u τ q c hJNonneg hq hImage2 hz'
-  have hRankBound7 := hComp12 hH F ι n s k hn hnk Q' J z u τ q c hJNonneg hq hImage2 hQq hz' (fun j => (hMeasurable j j.2).1)
-  have hHouseAux2 := hSC hH F ι n s k hn hnk Q' J z u τ q c hJNonneg hq hImage2 hQq hQReal hz' (fun j => hMeasurable j j.2)
+  have hOuterBound := hO F ι n s k hn hnk Q' J z u τ q c hJNonneg hq hImage hz'
+  have hMidBound := hKeyStep hH F ι n s k hn hnk Q' J z u τ q c hJNonneg hq hImage hQq hz' (fun j => (hZSpec j j.2).1)
+  have hChainBound := hSC hH F ι n s k hn hnk Q' J z u τ q c hJNonneg hq hImage hQq hQReal hz' (fun j => hZSpec j j.2)
     (fun j => hc j j.2)
-  refine ⟨?_, hAux⟩
+  refine ⟨?_, hThirdBound⟩
   rintro (l | ⟨⟩ | ⟨⟨j, ⟨⟩⟩, a⟩)
-  · exact hOAux.1 l
-  · exact hOAux.2
+  · exact hOuterBound.1 l
+  · exact hOuterBound.2
   · fin_cases a
-    · exact hRankBound7 j 0 (Or.inl rfl)
-    · exact hRankBound7 j 1 (Or.inr rfl)
-    · exact hHouseAux2 j 2 (Or.inl rfl)
-    · exact hHouseAux2 j 3 (Or.inr rfl)
+    · exact hMidBound j 0 (Or.inl rfl)
+    · exact hMidBound j 1 (Or.inr rfl)
+    · exact hChainBound j 2 (Or.inl rfl)
+    · exact hChainBound j 3 (Or.inr rfl)
 
 theorem extended_relation_bounds_and_vanishing (hS : extendedRelationDegreeHeightBounds) (hV : extendedRelationVanishing) : ExtendedRelationBoundsAndVanishing := by
-  intro F _ _ ι κ _ _ n s k _ _ hn hnk _ heightScale Q' J z ρ u τ q c hIndexJ hQ hτ hρ hq
-  obtain ⟨hEvalZero, hLabelBound⟩ := hV F ι κ n s k J z ρ u τ q c hq fun i => (hρ i).2
-  exact ⟨fun i => ⟨hS F ι κ n s k hn hnk heightScale Q' J ρ u τ hIndexJ hQ hτ (fun i => (hρ i).1) i, hEvalZero i⟩, hLabelBound⟩
+  intro F _ _ ι κ _ _ n s k _ _ hn hnk _ hKappaSpec Q' J z ρ u τ q c hIndexJ hQ hτ hρ hq
+  obtain ⟨hVanishing, hLenBound⟩ := hV F ι κ n s k J z ρ u τ q c hq fun i => (hρ i).2
+  exact ⟨fun i => ⟨hS F ι κ n s k hn hnk hKappaSpec Q' J ρ u τ hIndexJ hQ hτ (fun i => (hρ i).1) i, hVanishing i⟩, hLenBound⟩
 
 theorem extended_relation_map_and_bounds (hM : weightedHomogenizeMapLaw) (hW : mappedRelationDegreeWeightBounds) : ExtendedRelationMapAndBounds := by
   intro F _ _ ι κ _ _ n s k τ ρ u R _ σ hτ hρ

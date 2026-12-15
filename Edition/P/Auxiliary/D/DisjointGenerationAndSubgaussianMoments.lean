@@ -31,11 +31,14 @@ def indexElement (I : Finset CoordSlot) : W.M.F := W.F (PartitionPath.negStep �
 def SignedDigitExpansion.top (B : SignedDigitExpansion) : W.M.F := W.F (PartitionPath.F B.coord3)
 def SignedDigitExpansion.neg2 (B : SignedDigitExpansion) : W.M.F := B.g • indexElement W B.I
 def IsGenerated (y : W.M.F) : Prop := ∀ t, y.step t ∈ W.M.approxClosure W.basicSubs Unit
-def disjointGenerators (I : Finset CoordSlot) : Set (W.M.Sub Unit) := {U | ∃ I', Disjoint I I' ∧ U ∈ supportedSteps PartitionPath.IsAdapted2 W.F I'}
-def IsDisjointGenerated (I : Finset CoordSlot) {ι : Type} [Fintype ι] (S : W.M.Sub ι) : Prop := S ∈ W.M.approxClosure (disjointGenerators W I) ι
+def disjointGenerators (I : Finset CoordSlot) : Set (W.M.Sub Unit) := {U | ∃ I', Disjoint I I' ∧
+    U ∈ supportedSteps PartitionPath.IsAdapted2 W.F I'}
+def IsDisjointGenerated (I : Finset CoordSlot) {ι : Type} [Fintype ι] (S : W.M.Sub ι) : Prop :=
+    S ∈ W.M.approxClosure (disjointGenerators W I) ι
 def StepsDisjointGenerated (I : Finset CoordSlot) (y : W.M.F) : Prop := ∀ t, IsDisjointGenerated W I (y.step t)
 def SignedDigitExpansion.IsAdapted (B : SignedDigitExpansion) (y : W.M.F) : Prop := StepsDisjointGenerated W B.I (B.g⁻¹ • y)
-def HasGaussianMoments {L : Type} [CompleteValuedLattice L] (x : Filtration2 L) : Prop := ∀ k : ℕ, Integrable (fun t : ℝ => t ^ (2 * k)) x.extendedGroupLaw ∧
+def HasGaussianMoments {L : Type} [CompleteValuedLattice L] (x : Filtration2 L) : Prop := ∀ k : ℕ,
+    Integrable (fun t : ℝ => t ^ (2 * k)) x.extendedGroupLaw ∧
   ∫ t, t ^ (2 * k) ∂x.extendedGroupLaw ≤ (Nat.doubleFactorial (2 * k - 1) : ℝ) * norm2 x ^ (2 * k)
 
 end PrimeCoordinates

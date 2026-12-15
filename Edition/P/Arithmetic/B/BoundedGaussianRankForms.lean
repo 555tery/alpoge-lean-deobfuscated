@@ -20,9 +20,9 @@ theorem exists_bounded_forms_with_gaussian_rank (P : Pair) (m k N : ℕ) (f : Fi
     ∃ g T, FormsBounded2 g P T m k f ∧ HasBoundedGaussianWitness g P m k f := by
   classical
   obtain ⟨𝒞⟩ := importedCharts.exists_period_representation P m k N f hf
-  obtain ⟨T, hT⟩ := exists_transcendence_basis_subfamily P P.x P.adjoin_eq_top
+  obtain ⟨T, hT⟩ := exists_transcendence_basis_subfamily P P.x P.auxProof
   let ι : Type :=
-    (Fin 𝒞.gradedRepresentative × Fin 𝒞.pairing_radical_bound × Fin m × Fin P.n) ⊕ (Fin (P.M + 1) × Fin (P.M + 1) × Bool)
+    (Fin 𝒞.hPair6 × Fin 𝒞.pairing_radical_bound × Fin m × Fin P.n) ⊕ (Fin (P.M + 1) × Fin (P.M + 1) × Bool)
   let v : ι → P.K := Sum.elim (fun q => 𝒞.u q.1 q.2.1 q.2.2.1 q.2.2.2)
     fun q => if q.2.2 then 1 + P.x q.1 / P.x q.2.1 else P.x q.1 / P.x q.2.1
   let e := Fintype.equivFin ι

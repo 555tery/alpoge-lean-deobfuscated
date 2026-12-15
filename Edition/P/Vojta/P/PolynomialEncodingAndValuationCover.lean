@@ -145,7 +145,7 @@ lemma exists_mul_mem_span_of_relations {K : Type} [Field K] (N L : ℕ) (ξ : �
 
 end Reduction
 
-section AuxiliaryBounds4
+section LocalLemmas2
 
 variable {K : Type} [Field K] [CharZero K]
 
@@ -265,6 +265,6 @@ lemma exists_valuation_cover_relation {a J : ℕ} (y : Fin a → K) (x z : Fin J
           rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun j _ => by ring
       _ = aeval y s := by rw [hCastC, mul_one]
 
-end AuxiliaryBounds4
+end LocalLemmas2
 
 end ArithmeticCore.V.SchemeSetting2.CertificateExistence

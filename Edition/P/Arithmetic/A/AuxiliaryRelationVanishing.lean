@@ -20,11 +20,11 @@ theorem cast_mu_eq_mul : (R.μ : 𝓞 F) = (R.M₀ : 𝓞 F) * R.M₁ := by
   simp only [μ]; push_cast; ring
 
 theorem requiredDegree : R.α ^ r * (R.U * R.a₁) = (R.M₁ : 𝓞 F) * R.a := by
-  have hFactorEq2 : (R.hInPolar : 𝓞 F) * R.a = R.U * R.a₂ := R.hFactorEq2
+  have hARelation : (R.hInPolar : 𝓞 F) * R.a = R.U * R.a₂ := R.hARelation
   have hz : R.ζ ^ r * R.α ^ r = (R.toRatSubalgebra : 𝓞 F) ^ r := by rw [← mul_pow, R.eα]
   rw [cast_m_one_eq_product]; simp only [a₁]
   linear_combination (R.U * (R.hbStep : 𝓞 F) ^ r * R.nb * R.hNormHeight2 * R.a₂) * hz -
-    ((R.toRatSubalgebra : 𝓞 F) ^ r * (R.hbStep : 𝓞 F) ^ r * R.nb * R.hNormHeight2) * hFactorEq2
+    ((R.toRatSubalgebra : 𝓞 F) ^ r * (R.hbStep : 𝓞 F) ^ r * R.nb * R.hNormHeight2) * hARelation
 
 theorem hB10 : R.β ^ r * (R.V * R.b₁) = (R.M₁ : 𝓞 F) * (R.c - R.a) := by
   have hIdentity5 : (R.nb : 𝓞 F) * (R.c - R.a) = R.V * R.b₂ := R.hIdentity5
@@ -34,9 +34,9 @@ theorem hB10 : R.β ^ r * (R.V * R.b₁) = (R.M₁ : 𝓞 F) * (R.c - R.a) := by
     ((R.toRatSubalgebra : 𝓞 F) ^ r * (R.hbStep : 𝓞 F) ^ r * R.hInPolar * R.hNormHeight2) * hIdentity5
 
 theorem mul_c_one_eq_scaled_c : R.W * R.c₁ = (R.M₁ : 𝓞 F) * R.c := by
-  have hCoeffEq7 : (R.hNormHeight2 : 𝓞 F) * R.c = R.W * R.c₂ := R.hCoeffEq7
+  have hCRelation : (R.hNormHeight2 : 𝓞 F) * R.c = R.W * R.c₂ := R.hCRelation
   rw [cast_m_one_eq_product]; simp only [c₁]
-  linear_combination -((R.toRatSubalgebra : 𝓞 F) ^ r * (R.hbStep : 𝓞 F) ^ r * R.hInPolar * R.nb) * hCoeffEq7
+  linear_combination -((R.toRatSubalgebra : 𝓞 F) ^ r * (R.hbStep : 𝓞 F) ^ r * R.hInPolar * R.nb) * hCRelation
 
 end AuxiliaryArithmeticData
 

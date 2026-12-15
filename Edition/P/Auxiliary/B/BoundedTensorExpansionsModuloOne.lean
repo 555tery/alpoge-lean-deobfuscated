@@ -31,12 +31,14 @@ theorem BoundedExpansion.mono (h : BoundedExpansion θ acc J H S T) (ha : acc �
   exact ⟨ι, _, R, c, Z, hc.trans hIndexJ, fun i => ⟨(hR i).1.mono hH, fun x => ((hR i).2 x).trans hH⟩,
     fun x => (h x).trans ha⟩
 
-theorem BoundedExpansion.right (h : BoundedExpansion θ acc J H S T) (h' : HeightRestricts H' T U) : BoundedExpansion θ acc J (H * H') S U := by
+theorem BoundedExpansion.right (h : BoundedExpansion θ acc J H S T) (h' : HeightRestricts H' T U) :
+    BoundedExpansion θ acc J (H * H') S U := by
   obtain ⟨ι, _, R, c, Z, hc, hR, h⟩ := h
   refine ⟨ι, _, R, c, Z, hc, fun i => ⟨(hR i).1.trans h', fun x => ((hR i).2 x).trans ?_⟩, h⟩
   exact le_mul_of_one_le_right (zero_le_one.trans (hR i).1.one_le_height) h'.one_le_height
 
-theorem HeightRestricts.to_boundedExpansion (h : HeightRestricts H S T) (hS : ∀ x, |(S x : ℝ)| ≤ H) (θ : ℝ) : BoundedExpansion θ 0 1 H S T :=
+theorem HeightRestricts.to_boundedExpansion (h : HeightRestricts H S T) (hS : ∀ x, |(S x : ℝ)| ≤ H) (θ : ℝ) :
+    BoundedExpansion θ 0 1 H S T :=
   ⟨Unit, inferInstance, fun _ => S, fun _ => θ, 0, by simp, fun _ => ⟨h, hS⟩, fun x => by simp⟩
 
 theorem BoundedExpansion.compose_sum {κ : Type} [Fintype κ] {S' : κ → (∀ v, X v) → ℚ} {c : κ → ℝ} {W : (∀ v, X v) → ℤ}
@@ -97,7 +99,8 @@ theorem BoundedExpansion.signedLocalApply {N : ℝ} (h : BoundedExpansion θ acc
       |∑ y : ∀ v, Y v, (∏ v, (A v (x v) (y v) : ℝ)) * f y| ≤ N * b := fun f b x hb hf =>
     (abs_signed_sum_le_sum_abs A f x).trans <| (sum_le_card_nsmul univ _ b fun y _ => hf y).trans <| by
       simpa using mul_le_mul_of_nonneg_right hc hb
-  refine ⟨ι, _, fun i => AuxiliaryTheory.signedLocalApply A (R i), c, fun x => ∑ y : ∀ v, Y v, (∏ v, (A v (x v) (y v) : ℤ)) * W y, hIndexJ,
+  refine ⟨ι, _, fun i => AuxiliaryTheory.signedLocalApply A (R i), c, fun x => ∑ y : ∀ v, Y v, (∏ v,
+      (A v (x v) (y v) : ℤ)) * W y, hIndexJ,
     fun i => ⟨?_, fun x => ?_⟩, fun x => ?_⟩
   · exact ((signed_transform_int_restriction A _).intRestricts_trans (hR i).1).mono
       (le_mul_of_one_le_left (zero_le_one.trans (hR i).1.one_le_height) hN)

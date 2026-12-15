@@ -221,11 +221,11 @@ theorem approxConst_computable {K : ℕ → ℕ → ℕ → ℕ} (hK : Computabl
     Computable fun p : ℕ × ℕ × ℕ => approxConst K p.1 p.2.1 p.2.2 := by
   have hPowBound8 : Computable₂ ((· ^ ·) : ℕ → ℕ → ℕ) := (Primrec₂.unpaired'.1 Nat.Primrec.pow).to_comp
   have hmul : Computable₂ ((· * ·) : ℕ → ℕ → ℕ) := Primrec.nat_mul.to_comp
-  have hAdd2 : Computable₂ ((· + ·) : ℕ → ℕ → ℕ) := Primrec.nat_add.to_comp
+  have hAddComp : Computable₂ ((· + ·) : ℕ → ℕ → ℕ) := Primrec.nat_add.to_comp
   have he : Computable fun p : ℕ × ℕ × ℕ => p.1 := Computable.fst
   have hH : Computable fun p : ℕ × ℕ × ℕ => p.2.1 := Computable.fst.comp Computable.snd
-  have he1 : Computable fun p : ℕ × ℕ × ℕ => p.1 + 1 := hAdd2.comp he (Computable.const 1)
-  exact hmul.comp (hmul.comp (hAdd2.comp hK (Computable.const 1)) (hPowBound8.comp he1 (Computable.const 2)))
-    (hPowBound8.comp (hAdd2.comp hH (Computable.const 3)) he1)
+  have he1 : Computable fun p : ℕ × ℕ × ℕ => p.1 + 1 := hAddComp.comp he (Computable.const 1)
+  exact hmul.comp (hmul.comp (hAddComp.comp hK (Computable.const 1)) (hPowBound8.comp he1 (Computable.const 2)))
+    (hPowBound8.comp (hAddComp.comp hH (Computable.const 3)) he1)
 
 end ArithmeticResults

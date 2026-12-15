@@ -7,7 +7,7 @@ specialization of nonsingular matrices and weighted balancing selections.
 import Mathlib
 set_option autoImplicit false
 
-namespace ProjectiveVarieties2.K.hMulLe17
+namespace ProjectiveVarieties2.K.SignedDigits2
 open Matrix
 
 theorem clear {α : Type} [Fintype α] (q : α → ℚ) (h : ∀ a, 0 ≤ q a) : ∃ (d : ℕ) (n : α → ℕ), 0 < d ∧ ∀ a, (n a : ℚ) = d * q a := by
@@ -22,7 +22,7 @@ theorem clear {α : Type} [Fintype α] (q : α → ℚ) (h : ∀ a, 0 ≤ q a) :
   choose n hn using h1
   exact ⟨∏ b, (q b).den, n, Finset.prod_pos fun b _ => (q b).den_pos, hn⟩
 
-theorem trivialAbelianVariety (Ω R : Type) [Field Ω] [IsAlgClosed Ω] [CommRing R] [Nontrivial R] [Algebra Ω R] [Algebra.FiniteType Ω R] :
+theorem nonempty_algHom_of_finiteType3 (Ω R : Type) [Field Ω] [IsAlgClosed Ω] [CommRing R] [Nontrivial R] [Algebra Ω R] [Algebra.FiniteType Ω R] :
     Nonempty (R →ₐ[Ω] Ω) := by
   obtain ⟨M, hM⟩ := Ideal.exists_maximal R
   letI : Field (R ⧸ M) := Ideal.Quotient.field M
@@ -37,7 +37,7 @@ theorem spec {Ω k ι : Type} [Field Ω] [IsAlgClosed Ω] [Field k] [Fintype ι]
   have hs : s.Finite := (Set.finite_range _).insert _
   let R : Subalgebra Ω k := Algebra.adjoin Ω s
   have : Algebra.FiniteType Ω R := (Subalgebra.fg_iff_finiteType R).1 (Subalgebra.fg_def.2 ⟨s, hs, rfl⟩)
-  obtain ⟨ψ⟩ := trivialAbelianVariety Ω R
+  obtain ⟨ψ⟩ := nonempty_algHom_of_finiteType3 Ω R
   let l' : Matrix ι ι R := Matrix.of fun i j => ⟨l i j, Algebra.subset_adjoin (Set.mem_insert_of_mem _ ⟨(i, j), rfl⟩)⟩
   have h1 : l'.map (R.val : R →+* k) = l := rfl
   refine ⟨R, inferInstance, algebraMap Ω R, (R.val : R →+* k), (ψ : R →+* Ω), l', Subtype.val_injective, fun _ => rfl,
@@ -51,17 +51,17 @@ theorem spec {Ω k ι : Type} [Field Ω] [IsAlgClosed Ω] [Field k] [Fintype ι]
   rw [h4]
   exact left_ne_zero_of_mul_eq_one (by rw [← map_mul, h2, map_one])
 
-theorem normalize_with_positions {J ι : Type} [Fintype J] [Fintype ι] (w : J → ι → ℕ) (𝒮 : Set (Set J)) (hNonzero : 𝒮.Nonempty)
-    (controlled_approx_of_same_point : ∀ S ∈ 𝒮, ∀ [Fintype S], ∃ c : S → ℚ, (∀ s, 0 ≤ c s) ∧ ∑ s, c s = 1 ∧ ∀ t : S,
+theorem exists_nat_balanced_combination {J ι : Type} [Fintype J] [Fintype ι] (w : J → ι → ℕ) (𝒮 : Set (Set J)) (hNonzero : 𝒮.Nonempty)
+    (hConvex8 : ∀ S ∈ 𝒮, ∀ [Fintype S], ∃ c : S → ℚ, (∀ s, 0 ≤ c s) ∧ ∑ s, c s = 1 ∧ ∀ t : S,
       (∑ s, c s • fun i => (w s i : ℚ)) ⬝ᵥ (∑ s, c s • fun i => (w s i : ℚ)) ≤ (∑ s, c s • fun i => (w s i : ℚ)) ⬝ᵥ fun i => (w t i : ℚ)) :
     ∃ S ∈ 𝒮, ∃ (d : ℕ) (n : ι → ℕ), 0 < d ∧ (∀ I ∈ S, ∑ i, n i ^ 2 ≤ d * ∑ i, w I i * n i) ∧ ∀ S' ∈ 𝒮,
       (∀ I ∈ S', ∑ i, n i ^ 2 ≤ d * ∑ i, w I i * n i) → ∃ c : J → ℕ, c ≠ 0 ∧
         (∀ I, ¬ (I ∈ S' ∧ d * ∑ i, w I i * n i = ∑ i, n i ^ 2) → c I = 0) ∧ ∀ i, d * ∑ I, c I * w I i = (∑ I, c I) * n i := by
   classical
-  have hApproxBound2 : ∀ S ∈ 𝒮, ∃ (c : J → ℚ) (β : ι → ℚ), (∀ I, 0 ≤ c I) ∧ (∀ I ∉ S, c I = 0) ∧ ∑ I, c I = 1 ∧
+  have hConvex : ∀ S ∈ 𝒮, ∃ (c : J → ℚ) (β : ι → ℚ), (∀ I, 0 ≤ c I) ∧ (∀ I ∉ S, c I = 0) ∧ ∑ I, c I = 1 ∧
       (∀ i, β i = ∑ I, c I * w I i) ∧ ∀ t ∈ S, ∑ i, β i * β i ≤ ∑ i, β i * w t i := by
     intro S hS
-    obtain ⟨c, h0, h1, h2⟩ := controlled_approx_of_same_point S hS
+    obtain ⟨c, h0, h1, h2⟩ := hConvex8 S hS
     have key : ∀ f : J → ℚ, ∑ I, (if h : I ∈ S then c ⟨I, h⟩ else 0) * f I = ∑ s : S, c s * f s := fun f => by
       rw [← Fintype.sum_subtype_add_sum_subtype (fun I => I ∈ S)]
       rw [Finset.sum_eq_zero (s := Finset.univ (α := {I // ¬ I ∈ S})) (fun I _ => by rw [dif_neg I.2, zero_mul]), add_zero]
@@ -73,7 +73,7 @@ theorem normalize_with_positions {J ι : Type} [Fintype J] [Fintype ι] (w : J �
       · simp only [h, dite_false]; exact le_rfl
     · simpa [h1] using key fun _ => 1
     · rw [key fun I => (w I i : ℚ), Finset.sum_apply]; rfl
-  choose! c β c0 cS c1 hβ hn using hApproxBound2
+  choose! c β c0 cS c1 hβ hn using hConvex
   obtain ⟨S, hS, hmax⟩ := Set.exists_max_image 𝒮 (fun S => ∑ i, β S i * β S i) (Set.toFinite _) hNonzero
   obtain ⟨d, n, hd, hdn⟩ := clear (β S) fun i => by
     rw [hβ S hS]; exact Finset.sum_nonneg fun I _ => mul_nonneg (c0 S hS I) (Nat.cast_nonneg _)
@@ -82,12 +82,12 @@ theorem normalize_with_positions {J ι : Type} [Fintype J] [Fintype ι] (w : J �
     push_cast; rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun i _ => by rw [hdn]; ring
   have e2 : ∀ I, ((d * ∑ i, w I i * n i : ℕ) : ℚ) = (d : ℚ) ^ 2 * ∑ i, β S i * w I i := fun I => by
     push_cast; rw [Finset.mul_sum, Finset.mul_sum]; exact Finset.sum_congr rfl fun i _ => by rw [hdn]; ring
-  have e3 : ∀ I, (∑ i, n i ^ 2 ≤ d * ∑ i, w I i * n i) ↔ ∑ i, β S i * β S i ≤ ∑ i, β S i * w I i := fun I => by
+  have hIneqIff : ∀ I, (∑ i, n i ^ 2 ≤ d * ∑ i, w I i * n i) ↔ ∑ i, β S i * β S i ≤ ∑ i, β S i * w I i := fun I => by
     rw [← Nat.cast_le (α := ℚ), e1, e2, mul_le_mul_iff_right₀ hd']
-  refine ⟨S, hS, d, n, hd, fun I hI => (e3 I).2 (hn S hS I hI), fun S' hS' h' => ?_⟩
+  refine ⟨S, hS, d, n, hd, fun I hI => (hIneqIff I).2 (hn S hS I hI), fun S' hS' h' => ?_⟩
   have f1 : ∀ I, 0 ≤ c S' I * (∑ i, β S i * w I i - ∑ i, β S i * β S i) := fun I => by
     by_cases hI : I ∈ S'
-    · exact mul_nonneg (c0 S' hS' I) (sub_nonneg.2 ((e3 I).1 (h' I hI)))
+    · exact mul_nonneg (c0 S' hS' I) (sub_nonneg.2 ((hIneqIff I).1 (h' I hI)))
     · rw [cS S' hS' I hI, zero_mul]
   have f2 : ∑ I, c S' I * (∑ i, β S i * w I i - ∑ i, β S i * β S i) = ∑ i, β S i * β S' i - ∑ i, β S i * β S i := by
     simp only [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, c1 S' hS', one_mul]
@@ -95,19 +95,19 @@ theorem normalize_with_positions {J ι : Type} [Fintype J] [Fintype ι] (w : J �
     simp only [hβ S' hS', Finset.mul_sum]
     rw [Finset.sum_comm]
     exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun I _ => by ring
-  have hCombined3 : 0 ≤ ∑ i, β S i * β S' i - ∑ i, β S i * β S i := f2 ▸ Finset.sum_nonneg fun I _ => f1 I
-  have hConstraint : ∑ i, (β S' i - β S i) ^ 2 = ∑ i, β S' i * β S' i - 2 * ∑ i, β S i * β S' i + ∑ i, β S i * β S i := by
+  have hDiffNonneg : 0 ≤ ∑ i, β S i * β S' i - ∑ i, β S i * β S i := f2 ▸ Finset.sum_nonneg fun I _ => f1 I
+  have hSqExpand : ∑ i, (β S' i - β S i) ^ 2 = ∑ i, β S' i * β S' i - 2 * ∑ i, β S i * β S' i + ∑ i, β S i * β S i := by
     rw [Finset.mul_sum, ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun i _ => by ring
-  have hSpec12 : ∑ i, (β S' i - β S i) ^ 2 = 0 := by
+  have hSqSumZero : ∑ i, (β S' i - β S i) ^ 2 = 0 := by
     refine le_antisymm ?_ (Finset.sum_nonneg fun i _ => sq_nonneg _)
     have := hmax S' hS'
-    rw [hConstraint]; linarith
-  have hWeight4 : ∀ i, β S' i = β S i := fun i =>
-    sub_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 ((Finset.sum_eq_zero_iff_of_nonneg fun i _ => sq_nonneg _).1 hSpec12 i (Finset.mem_univ i)))
-  have hPowLe15 : ∀ I, c S' I * (∑ i, β S i * w I i - ∑ i, β S i * β S i) = 0 := fun I => by
+    rw [hSqExpand]; linarith
+  have hBetaEq : ∀ i, β S' i = β S i := fun i =>
+    sub_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 ((Finset.sum_eq_zero_iff_of_nonneg fun i _ => sq_nonneg _).1 hSqSumZero i (Finset.mem_univ i)))
+  have hCompSlack : ∀ I, c S' I * (∑ i, β S i * w I i - ∑ i, β S i * β S i) = 0 := fun I => by
     refine (Finset.sum_eq_zero_iff_of_nonneg fun I _ => f1 I).1 ?_ I (Finset.mem_univ I)
-    rw [f2]; simp only [hWeight4, sub_self]
+    rw [f2]; simp only [hBetaEq, sub_self]
   obtain ⟨D, C, hD, hC⟩ := clear (c S') (c0 S' hS')
   have g1 : ((∑ I, C I : ℕ) : ℚ) = D := by
     push_cast; simp only [hC, ← Finset.mul_sum, c1 S' hS', mul_one]
@@ -117,7 +117,7 @@ theorem normalize_with_positions {J ι : Type} [Fintype J] [Fintype ι] (w : J �
     exact hD.ne (by exact_mod_cast g1)
   · have : c S' I = 0 := by
       by_cases h : I ∈ S'
-      · rcases mul_eq_zero.1 (hPowLe15 I) with h1 | h1
+      · rcases mul_eq_zero.1 (hCompSlack I) with h1 | h1
         · exact h1
         · refine absurd ⟨h, ?_⟩ hI
           rw [← Nat.cast_inj (R := ℚ), e1, e2, sub_eq_zero.1 h1]
@@ -125,7 +125,7 @@ theorem normalize_with_positions {J ι : Type} [Fintype J] [Fintype ι] (w : J �
     have h2 := hC I
     rw [this, mul_zero] at h2
     exact_mod_cast h2
-  · rw [← Nat.cast_inj (R := ℚ), Nat.cast_mul (∑ I, C I), g1, hdn, ← hWeight4, hβ S' hS']
+  · rw [← Nat.cast_inj (R := ℚ), Nat.cast_mul (∑ I, C I), g1, hdn, ← hBetaEq, hβ S' hS']
     push_cast
     simp only [hC, Finset.mul_sum]
     exact Finset.sum_congr rfl fun I _ => by ring
@@ -136,4 +136,4 @@ theorem eval2 {ι : Type} [Fintype ι] [DecidableEq ι] {m : ℕ} (I : Fin m →
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [Finset.sum_congr rfl (g := fun _ => n i) fun s hs => by rw [(Finset.mem_filter.1 hs).2], Finset.sum_const, smul_eq_mul]
 
-end ProjectiveVarieties2.K.hMulLe17
+end ProjectiveVarieties2.K.SignedDigits2

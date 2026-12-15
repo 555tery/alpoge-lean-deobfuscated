@@ -126,21 +126,21 @@ theorem exists_minimal_prime_over_point [Field L] [Algebra k L] {Z : Set (σ ⊕
   obtain ⟨J, g, le⟩ := Ideal.exists_minimalPrimes_le (J := RingHom.ker (aeval (Sum.elim a c) : _ →ₐ[L] L)) (I := vanishingIdeal L Z) fun f v => v _ m
   refine ⟨J, g, le, fun P z => ?_⟩
   have := g.1.1
-  obtain ⟨ε, hFirstTerm⟩ : ∃ ε : (σ ⊕ τ → L) → MvPolynomial (σ ⊕ τ) L →ₐ[k] L, ∀ w f, ε w f = aeval w f := ⟨fun w => (aeval w).restrictScalars k, fun _ _ => rfl⟩
-  obtain ⟨μ, ψ, hK6, k1_2⟩ : ∃ (μ : _ →ₐ[k] _ ⧸ J) (ψ : (_ ⧸ J) →ₐ[k] L), (∀ f, μ f = 0 ↔ f ∈ J) ∧ ∀ f, ψ (μ f) = aeval (Sum.elim a c) f :=
-    ⟨Ideal.Quotient.mkₐ k J, Ideal.Quotient.liftₐ J (ε _) fun f v => (hFirstTerm _ f).trans (le v), fun _ => Ideal.Quotient.eq_zero_iff_mem, hFirstTerm _⟩
-  have k2 : ψ ∘ μ ∘ X ∘ .inl = a := funext fun x => by simp [k1_2]
-  have hMulLe18 : ∀ w, ε w ∘ X ∘ .inl = w ∘ .inl := fun w => funext fun x => by simp [hFirstTerm]
-  have hLower8 : aeval (Sum.elim (μ ∘ X ∘ .inl) (μ ∘ X ∘ .inr)) P = μ (map (algebraMap k L) P) :=
+  obtain ⟨ε, hEval⟩ : ∃ ε : (σ ⊕ τ → L) → MvPolynomial (σ ⊕ τ) L →ₐ[k] L, ∀ w f, ε w f = aeval w f := ⟨fun w => (aeval w).restrictScalars k, fun _ _ => rfl⟩
+  obtain ⟨μ, ψ, hMuKer, hPsiMu⟩ : ∃ (μ : _ →ₐ[k] _ ⧸ J) (ψ : (_ ⧸ J) →ₐ[k] L), (∀ f, μ f = 0 ↔ f ∈ J) ∧ ∀ f, ψ (μ f) = aeval (Sum.elim a c) f :=
+    ⟨Ideal.Quotient.mkₐ k J, Ideal.Quotient.liftₐ J (ε _) fun f v => (hEval _ f).trans (le v), fun _ => Ideal.Quotient.eq_zero_iff_mem, hEval _⟩
+  have hCompInl : ψ ∘ μ ∘ X ∘ .inl = a := funext fun x => by simp [hPsiMu]
+  have hEvalInl : ∀ w, ε w ∘ X ∘ .inl = w ∘ .inl := fun w => funext fun x => by simp [hEval]
+  have hAevalMap : aeval (Sum.elim (μ ∘ X ∘ .inl) (μ ∘ X ∘ .inr)) P = μ (map (algebraMap k L) P) :=
     DFunLike.congr_fun (algHom_ext (f := aeval _) (g := μ.comp (mapAlgHom (Algebra.ofId k L))) (by rintro (x | x) <;> simp)) P
-  rw [← hK6, ← hLower8]
-  refine aeval_eq_zero_of_algebraic_lift ψ (fun Q v => ?_) (fun x => ⟨p x, ((eval_and_map_comp_alg_hom μ _ _).1 _).trans ((hK6 _).2 (g.1.2 fun w y => ?_)), by rw [k2]; exact o x⟩) P
-    ((congrArg ψ hLower8).trans (by rw [k1_2, aeval_map_algebraMap, z]))
-  · refine (comp_aeval_apply _ μ Q).symm.trans ((hK6 _).2 (g.1.2 fun w y => ?_))
-    rw [k2] at v
-    rw [← hFirstTerm, ← l w y Q v, ← hMulLe18]
+  rw [← hMuKer, ← hAevalMap]
+  refine aeval_eq_zero_of_algebraic_lift ψ (fun Q v => ?_) (fun x => ⟨p x, ((eval_and_map_comp_alg_hom μ _ _).1 _).trans ((hMuKer _).2 (g.1.2 fun w y => ?_)), by rw [hCompInl]; exact o x⟩) P
+    ((congrArg ψ hAevalMap).trans (by rw [hPsiMu, aeval_map_algebraMap, z]))
+  · refine (comp_aeval_apply _ μ Q).symm.trans ((hMuKer _).2 (g.1.2 fun w y => ?_))
+    rw [hCompInl] at v
+    rw [← hEval, ← l w y Q v, ← hEvalInl]
     exact comp_aeval_apply ..
-  · rw [← hFirstTerm, ← (eval_and_map_comp_alg_hom ..).1, hMulLe18, hFirstTerm, Function.comp_apply, aeval_X]
+  · rw [← hEval, ← (eval_and_map_comp_alg_hom ..).1, hEvalInl, hEval, Function.comp_apply, aeval_X]
     exact e w y x
 theorem nat_degree_root_le_coeff_bound [CommRing B] [IsDomain B] {q : Polynomial (Polynomial B)} (n : q ≠ 0) {d : ℕ} (h : ∀ i, (q.coeff i).natDegree ≤ d) {y}
     (e : q.eval y = 0) : y.natDegree ≤ d := by

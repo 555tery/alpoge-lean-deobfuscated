@@ -109,16 +109,16 @@ theorem atlas_local_integrality : AtlasValuationAssembly := by
   have hKappaPos : κ ≠ 0 := ne_zero_of_isEquationOn hU hκ
   have hPhiNonneg : φ ≠ 0 := fun h0 => hK.1 (by rw [h0, zero_smul])
   refine ⟨fun O hO => ?_, fun D h hD hh => ?_⟩
-  · obtain ⟨I, c, hCAux8, hc⟩ := hCF k V (𝒜.U i) s (𝒜.t i) K (φ • wedge2 𝒜.τ) κ O hU
+  · obtain ⟨I, c, hCoeffMem49, hc⟩ := hCF k V (𝒜.U i) s (𝒜.t i) K (φ • wedge2 𝒜.τ) κ O hU
       (𝒜.embedCoordVars i) hK hκ hO
     have hScaledEq2 : κ⁻¹ * φ = c * jacobianDet4 (fun j => shiftDerivation j) (𝒜.t i ∘ I) :=
       scalar_eq_mul_jacobian_of_wedge_eq hFE (hCastEq k V) shiftDerivation hDerivative hc
     obtain ⟨hc0, heq⟩ := ne_zero_and_div_mul_eq_inv hKappaPos hPhiNonneg hScaledEq2
     refine ⟨I, ?_⟩
     rw [show jacobianDet4 shiftDerivation (𝒜.t i ∘ I) = jacobianDet4 (fun j => shiftDerivation j) (𝒜.t i ∘ I) from rfl, heq]
-    exact one_le_valuation_inv_of_mem O hCAux8 hc0
+    exact one_le_valuation_inv_of_mem O hCoeffMem49 hc0
   · intro O hO
-    obtain ⟨I, d, u, hd, ⟨c, hCAux8, hc⟩, hu, hWitness⟩ :=
+    obtain ⟨I, d, u, hd, ⟨c, hCoeffMem49, hc⟩, hu, hWitness⟩ :=
       hDF k V (𝒜.U i) s (𝒜.t i) K D (φ • wedge2 𝒜.τ) κ h O hU (𝒜.embedCoordVars i) hK hκ hD hh hO
     let y : Fin V.dim → V.K := 𝒜.t i ∘ I
     let d' : Fin V.dim → Derivation ℚ V.K V.K := fun l => (d l).restrictScalars ℚ
@@ -143,6 +143,6 @@ theorem atlas_local_integrality : AtlasValuationAssembly := by
         rw [hl]
         exact iteratedDeriv_congr (fun l x => by rw [dualBasisDeriv_eq_of_kronecker shiftDerivation d' hd' l]; rfl) L h
     · rw [show logJacobianDet shiftDerivation u = logJacobianDet (fun j => shiftDerivation j) u from rfl, key, map_mul]
-      exact one_le_mul hWitness (one_le_valuation_inv_of_mem O hCAux8 hc0)
+      exact one_le_mul hWitness (one_le_valuation_inv_of_mem O hCoeffMem49 hc0)
 
 end ArithmeticCore.V.AtlasAssembly

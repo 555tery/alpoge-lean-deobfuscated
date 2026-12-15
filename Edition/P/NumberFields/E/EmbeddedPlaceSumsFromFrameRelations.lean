@@ -6,7 +6,7 @@ small polynomial relations for coordinates from an embedded field.
 import P.NumberFields.E.ExplicitHeightReductionStatements
 
 noncomputable section
-namespace ArithmeticCore.NumberFields.PeriodBounds.ExplicitInequalities2
+namespace ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2
 open StatementData NumberField Height MvPolynomial Module ArithmeticCore.V
 open ArithmeticCore.V.Vojta (Good Lift Bounded2 AlgOfSize2 IndependentParameterField)
 open ArithmeticCore.V.Vojta.Field (Sized2 IsAdmissible8)
@@ -132,14 +132,14 @@ private lemma small_aux_polynomial_of_frame_place_sum (additionLawsExistIff : he
     have h0 : placeLogSum (fun _ : B => (1 : F)) (fun β i => z.val (ξ β i)) a b = 0 := by simp [placeLogSum]
     rw [h1, h0] at hle
     have hg₁ : (0 : ℝ) ≤ g₁ := Nat.cast_nonneg _
-    have hDeltaNonneg : 0 < δ := by
+    have hDeltaPos : 0 < δ := by
       by_contra h
       have := mul_nonpos_of_nonneg_of_nonpos hg₁ (not_lt.1 h)
       linarith
     have hd : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
     have hGSq : (2 : ℝ) ≤ G g₂ := by exact_mod_cast (by omega : 2 ≤ g₂ + 2).trans (add_two_le_growth hG g₂)
     have hJNonneg : 0 < J := lt_of_lt_of_le (by linarith) (((additionLawsExistIff F).2.2.1 (G g₂)).trans hIndexJ)
-    have := mul_pos (mul_pos hDeltaNonneg hd) hJNonneg
+    have := mul_pos (mul_pos hDeltaPos hd) hJNonneg
     linarith
   · exact gate g X τ γ μ y c w hS hs B ξ hB hξ hNonzero
 
@@ -347,4 +347,4 @@ theorem relation_bound_holds : EmbeddedRelationOfFrameRelation := by
     a' b' hFrameEstimate
   exact has_small_aux_polynomial_mono11 hrel hG₁
 
-end ArithmeticCore.NumberFields.PeriodBounds.ExplicitInequalities2
+end ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2

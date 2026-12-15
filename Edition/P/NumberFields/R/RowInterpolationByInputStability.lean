@@ -26,7 +26,8 @@ theorem residue_point_injective {k : ℕ} {N : Fin k → ℤ} (hN : Function.Inj
 
 theorem residue_interp_dist_le_sum {W : PrimeCoordinates.ResidueClosureModel p} {k : ℕ} {N : Fin k → ℤ}
     (hN : Function.Injective fun v => (N v : ZMod p)) (u z : Fin k → W.M.F) (s : OnePoint (PrimeCoordinates.PrimeFieldClosure p)) :
-    dist (perfectFieldFiltration p (fun v => residueProjectivePoint (N v : ZMod p)) u s) (perfectFieldFiltration p (fun v => residueProjectivePoint (N v : ZMod p)) z s) ≤
+    dist (perfectFieldFiltration p (fun v => residueProjectivePoint (N v : ZMod p)) u s) (perfectFieldFiltration p
+        (fun v => residueProjectivePoint (N v : ZMod p)) z s) ≤
       ∑ v, dist (u v) (z v) := by
   classical
   have hi := residue_point_injective hN
@@ -34,9 +35,11 @@ theorem residue_interp_dist_le_sum {W : PrimeCoordinates.ResidueClosureModel p} 
   rw [Finset.sum_image hi.injOn]
   simp only [hi.extend_apply]
 
-theorem norm_eq2 [NeZero p] {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ} {ζ : PrimePowerCombination W n} {ξ : WittFrameCombination W n} {κ : ℝ}
+theorem norm_eq2 [NeZero p] {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ} {ζ : PrimePowerCombination W n}
+    {ξ : WittFrameCombination W n} {κ : ℝ}
     (hR : WittFrameCombinationLaws ζ ξ κ) {A σ : Type} [Fintype A] [DecidableEq A] [Fintype σ] [DecidableEq σ]
-    (Z : A → SampleDomain → ZMod (p ^ n)) {w w' : Matrix σ A (ResidueClosureWittVectors p)} (a : σ × Fin n → ℝ≥0) (hDataZ : Uniform2 (fun ω α => Z α ω))
+    (Z : A → SampleDomain → ZMod (p ^ n)) {w w' : Matrix σ A (ResidueClosureWittVectors p)} (a : σ × Fin n →
+        ℝ≥0) (hDataZ : Uniform2 (fun ω α => Z α ω))
     (hw : IsFrame2 w) (hw' : IsFrame2 w') : norm2 (ξ Z w a) = norm2 (ξ Z w' a) := by
   have h := hR.gram Z w a a hDataZ hw
   have h' := hR.gram Z w' a a hDataZ hw'
@@ -56,10 +59,12 @@ theorem row_gram_bound_of_exact_inputs : RowGramBoundOfExactInputs := by
     norm_eq2 hR Z a hDataZ (SlopeEstimates.RowShearEstimates.is_frame_add_scaled_rows hinj s hw) hw
   have hex := hE Z w a top bot k N s hDataZ hw hinj hI hN hs
   have hd := residue_interp_dist_le_sum hN u (fun v => z (N v : ResidueClosureWittVectors p)) (wittResiduePoint s)
-  have hip := inner_sub_le_norm_mul_dist (z s) (perfectFieldFiltration p (fun v => residueProjectivePoint (N v : ZMod p)) (fun v => z (N v : ResidueClosureWittVectors p)) (wittResiduePoint s))
+  have hip := inner_sub_le_norm_mul_dist (z s) (perfectFieldFiltration p (fun v => residueProjectivePoint (N v :
+      ZMod p)) (fun v => z (N v : ResidueClosureWittVectors p)) (wittResiduePoint s))
     (perfectFieldFiltration p (fun v => residueProjectivePoint (N v : ZMod p)) u (wittResiduePoint s))
   rw [inner_comm (z s), inner_comm (z s), hzs, dist_comm] at hip
-  have hsum : ∑ v, X * (X - dist (u v) (z (N v : ResidueClosureWittVectors p))) = k * X ^ 2 - X * ∑ v, dist (u v) (z (N v : ResidueClosureWittVectors p)) := by
+  have hsum : ∑ v, X * (X - dist (u v) (z (N v : ResidueClosureWittVectors p))) = k * X ^ 2 - X * ∑ v,
+      dist (u v) (z (N v : ResidueClosureWittVectors p)) := by
     simp only [mul_sub, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
       Finset.mul_sum]
     ring

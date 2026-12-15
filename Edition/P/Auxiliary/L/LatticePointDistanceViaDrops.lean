@@ -32,7 +32,8 @@ theorem rel_shift_eq_drop (A B : T.L Unit) (r : ℝ) : ValuedLattice.rel A (Shif
   rw [drop, ← e, ← T.rel_refl, ← stepIndex_of_ge inf_le_left]
   exact (stepIndex_eq_volume_sub A.2 (A ⊓ ShiftValuedLattice.shift r B).2).symm
 
-theorem pairing_eq_of_comparable (x x' : T.toMeasuredLattice.X) (r : ℝ) : ImportedChain.shiftOverlap x x' r = drop x.pt.1 x'.pt.1 r := rel_shift_eq_drop _ _ r
+theorem pairing_eq_of_comparable (x x' : T.toMeasuredLattice.X) (r : ℝ) : ImportedChain.shiftOverlap x x' r =
+    drop x.pt.1 x'.pt.1 r := rel_shift_eq_drop _ _ r
 
 theorem base_val_eq_origin : (ShiftValuedLattice.base : T.L Unit).1 = T.o := SubmoduleModel.Sub.pow_unit T.o
 
@@ -93,7 +94,8 @@ theorem dist_eq2 (x x' : T.toMeasuredLattice.X) :
     dist x x' = √(2 * ∫ r in Ioi (0 : ℝ), (drop x.pt.1 x'.pt.1 r + drop x'.pt.1 x.pt.1 r)) := by
   simp only [ImportedChain.dist_eq_sqrt_shiftOverlap, pairing_eq_of_comparable]
 
-theorem reduction_dist_sq_le_step_error_sum (x x' : T.toMeasuredLattice.X) {φ : ℝ} (h₁ : T.scale2 φ T.o ≤ x.pt.1) (h₂ : x.pt.1 ≤ T.scale2 (-φ) T.o)
+theorem reduction_dist_sq_le_step_error_sum (x x' : T.toMeasuredLattice.X) {φ : ℝ} (h₁ : T.scale2 φ T.o ≤ x.pt.1)
+    (h₂ : x.pt.1 ≤ T.scale2 (-φ) T.o)
     (h₁' : T.scale2 φ T.o ≤ x'.pt.1) (h₂' : x'.pt.1 ≤ T.scale2 (-φ) T.o) :
     dist x x' ^ 2 ≤ 4 * φ * ((T.rel x.pt.1 x'.pt.1).toReal + (T.rel x'.pt.1 x.pt.1).toReal) := by
   have hφ := nonneg_of_shift_le_shift (h₁.trans h₂)
@@ -145,7 +147,8 @@ theorem drop_trunc_le (x : T.toMeasuredLattice.X) (φ : ℕ) {r : ℝ} (hr : 0 �
     exact T.rel_mono_left (T.pow_le_pow_of_le _ φ.cast_nonneg _ ho) _
   · rw [← T.rel_refl x.pt.1 (T.scale2 (-r) T.o)]
     refine T.rel_anti_right _ ?_
-    rw [trunc_val, shift_sup _ ((T.C _).inf_mem hx (T.tensorPow_mem _ _ ho)) (T.tensorPow_mem _ _ ho), shift_inf _ hx (T.tensorPow_mem _ _ ho),
+    rw [trunc_val, shift_sup _ ((T.C _).inf_mem hx (T.tensorPow_mem _ _ ho)) (T.tensorPow_mem _ _ ho),
+        shift_inf _ hx (T.tensorPow_mem _ _ ho),
       ← shift_add5 _ _ ho]
     exact le_sup_of_le_left (inf_le_inf hxr (shift_antitone (add_le_of_nonpos_right (neg_nonpos.2 φ.cast_nonneg)) ho))
 

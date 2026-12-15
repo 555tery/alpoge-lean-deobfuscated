@@ -21,19 +21,19 @@ theorem up {L L' : Type} [Field L] [Field L'] (χ : L →+* L') (O : ValuationSu
 
 variable {A L σ J : Type} [CommRing A] [Field L]
 
-theorem valuation_le_of_comap_le (O : ValuationSubring L) {x y z : L} (e : x = y * z) (m : z ∈ O) : O.valuation x ≤ O.valuation y := by
+theorem valuation_le_of_eq_mul_mem2 (O : ValuationSubring L) {x y z : L} (e : x = y * z) (m : z ∈ O) : O.valuation x ≤ O.valuation y := by
   rw [e, map_mul]
   exact mul_le_of_le_one_right' ((O.valuation_le_one_iff z).2 m)
 
 theorem small {f : A →+* L} {O : ValuationSubring L} (hf : ∀ a, f a ∈ O) {x : σ → L} (hx : ∀ i, x i ∈ O) {G : J → MvPolynomial σ A}
-    {r : O.ValueGroup} (hrZeroCond : 0 < r) (h : ∀ j, O.valuation (eval₂ f x (G j)) < r) {g : MvPolynomial σ A} (m : g ∈ Ideal.span (Set.range G)) :
+    {r : O.ValueGroup} (hRPos27 : 0 < r) (h : ∀ j, O.valuation (eval₂ f x (G j)) < r) {g : MvPolynomial σ A} (m : g ∈ Ideal.span (Set.range G)) :
     O.valuation (eval₂ f x g) < r := by
   induction m using Submodule.span_induction with
   | mem _ m => obtain ⟨j, rfl⟩ := m; exact h j
   | zero => rwa [eval₂_zero, map_zero]
   | add p q _ _ a b => rw [eval₂_add]; exact Valuation.map_add_lt _ a b
   | smul c p _ a =>
-    refine (valuation_le_of_comap_le O (z := eval₂ f x c) (by rw [smul_eq_mul, eval₂_mul, mul_comm]) ?_).trans_lt a
+    refine (valuation_le_of_eq_mul_mem2 O (z := eval₂ f x c) (by rw [smul_eq_mul, eval₂_mul, mul_comm]) ?_).trans_lt a
     induction c using MvPolynomial.induction_on with
     | C a => rw [eval₂_C]; exact hf a
     | add p q a b => rw [eval₂_add]; exact add_mem a b
@@ -48,7 +48,7 @@ theorem den {A' : Type} [CommRing A'] [IsDomain A] [Algebra A L] [IsFractionRing
   obtain ⟨a, ha⟩ := hWitness ⟨t, α, mem_support_iff.2 (right_ne_zero_of_mul m')⟩
   exact ⟨a, i (by rw [h, ha, coeff_C_mul, map_mul, h, Algebra.smul_def])⟩
 
-theorem scale_transfer_props [Fintype σ] [Algebra A L] {d : ℕ} {p : MvPolynomial σ A} (h : p.IsHomogeneous d) (c : L) (x : σ → L) :
+theorem aeval_mul_of_isHomogeneous8 [Fintype σ] [Algebra A L] {d : ℕ} {p : MvPolynomial σ A} (h : p.IsHomogeneous d) (c : L) (x : σ → L) :
     aeval (fun i => c * x i) p = c ^ d * aeval x p := by
   rw [aeval_def, aeval_def, eval₂_eq', eval₂_eq', Finset.mul_sum]
   refine Finset.sum_congr rfl fun α m => ?_
@@ -66,12 +66,12 @@ theorem periodPoints2 {Ω : Type} [Field Ω] [IsDomain A] [Algebra A Ω] [Algebr
   classical
   have top : Submodule.span Ω {x : Fin N → Ω | ∀ j, aeval x (G j) = 0} = ⊤ := by
     by_contra h
-    obtain ⟨f, hAtZero3, hf⟩ := Submodule.exists_le_ker_of_lt_top _ (lt_top_iff_ne_top.2 h)
+    obtain ⟨f, hFNe, hf⟩ := Submodule.exists_le_ker_of_lt_top _ (lt_top_iff_ne_top.2 h)
     have := sp (fun i => f fun j => if i = j then 1 else 0) fun x hx => by
       have h1 : f x = 0 := hf (Submodule.subset_span hx)
       rw [LinearMap.pi_apply_eq_sum_univ] at h1
       exact (Finset.sum_congr rfl fun i _ => mul_comm _ _).trans h1
-    refine hAtZero3 (LinearMap.ext fun x => ?_)
+    refine hFNe (LinearMap.ext fun x => ?_)
     rw [LinearMap.pi_apply_eq_sum_univ]
     exact Finset.sum_eq_zero fun i _ => smul_eq_zero.2 (.inr (congrFun this i))
   choose n c P e using fun i : Fin N => Submodule.mem_span_set'.1 (top.ge (Submodule.mem_top (x := fun j => if i = j then 1 else 0)))
@@ -81,7 +81,7 @@ theorem periodPoints2 {Ω : Type} [Field Ω] [IsDomain A] [Algebra A Ω] [Algebr
     ⟨fun i a o => ⟨_, ht _ (Finset.mem_image_of_mem _ (Finset.mem_univ ⟨i, a, o⟩))⟩, fun _ _ _ => Algebra.smul_def _ _⟩
   have hOneLeZ2 : ∀ i a j, aeval (fun m => z i a (some m)) (G j) = 0 := fun i a j => Subtype.ext
     ((comp_aeval_apply _ (integralClosure A Ω).val _).trans ((congrArg (aeval · (G j)) (funext fun m => hz i a (some m))).trans
-      ((scale_transfer_props (hG j) _ (P i a).1).trans (mul_eq_zero_of_right _ ((P i a).2 j)))))
+      ((aeval_mul_of_isHomogeneous8 (hG j) _ (P i a).1).trans (mul_eq_zero_of_right _ ((P i a).2 j)))))
   have topGram : ∀ i m, ∑ a, z i a none * z i a (some m) = if i = m then algebraMap A _ (t * t) else 0 := fun i m => Subtype.ext (by
     have := congrFun (e i) m
     rw [Finset.sum_apply] at this
@@ -109,8 +109,8 @@ theorem periodPoints2 {Ω : Type} [Field Ω] [IsDomain A] [Algebra A Ω] [Algebr
       rw [Finset.sum_comm]
       simp only [← Finset.mul_sum, ← map_sum ρ, topGram, apply_ite ρ, map_zero, mul_ite, mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
       exact congrArg _ (RingHom.congr_fun hρ _)
-    refine (Valuation.map_sum_lt _ v0 fun a (_ : a ∈ Finset.univ) => (valuation_le_of_comap_le O' rfl (hm (z i a none))).trans_lt (h a)).not_ge
-      (valuation_le_of_comap_le O' (z := χ (l i)⁻¹) ?_ (((O'.comap χ).valuation_le_one_iff _).1 (by rw [map_inv₀, li, inv_one])))
+    refine (Valuation.map_sum_lt _ v0 fun a (_ : a ∈ Finset.univ) => (valuation_le_of_eq_mul_mem2 O' rfl (hm (z i a none))).trans_lt (h a)).not_ge
+      (valuation_le_of_eq_mul_mem2 O' (z := χ (l i)⁻¹) ?_ (((O'.comap χ).valuation_le_one_iff _).1 (by rw [map_inv₀, li, inv_one])))
     rw [q, mul_right_comm, ← map_mul, mul_inv_cancel₀ relativeMass, map_one, one_mul]
   refine ⟨L', inferInstance, χ, O', _, rfl, fun z => v0 (le_zero_iff.1 (ha.trans_eq ?_)), fun j => ?_, fun m => hm _, ha⟩
   · rw [Finset.sum_eq_zero fun m _ => mul_eq_zero_of_right _ (congrFun z m), map_zero]

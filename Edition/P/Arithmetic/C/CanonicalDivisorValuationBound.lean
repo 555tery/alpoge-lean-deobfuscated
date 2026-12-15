@@ -11,13 +11,13 @@ public import P.Arithmetic.P.PairToAtlasTransferStatements
 
 noncomputable section
 namespace ArithmeticCore.Complete2.AtlasInequalityTransfer
-open StatementData NumberField Height Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3 ArithmeticCore.V.HeightBounds3.HeightTransfer2 ArithmeticCore.V.SchemeSetting2 Variety2
+open StatementData NumberField Height Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticCore.V.Main7.HeightTransfer2 ArithmeticCore.V.SchemeSetting2 Variety2
 
 variable {k : Type} [Field k] [NumberField k] {V : Variety2 k} {q s : ℕ}
 
 theorem exists_jacobian_valuation_ge_one (hFE : DetPairingExists) (hCastEq : KaehlerRankEqDim) (hCF : AffineCanonicalFormIntegral)
     (𝒜 : V.Atlas2 q s) (shiftDerivation : Basis (Fin V.dim) V.K (Derivation ℚ V.K V.K))
-    (hDerivative : ∀ a b, shiftDerivation b (𝒜.τ a) = if a = b then 1 else 0) {K : V.Divisor2} {φ κ : V.K} {i : Fin (q + 1)}
+    (hDual15 : ∀ a b, shiftDerivation b (𝒜.τ a) = if a = b then 1 else 0) {K : V.Divisor2} {φ κ : V.K} {i : Fin (q + 1)}
     (hK : K.IsDivisorOf2 (φ • wedge2 𝒜.τ)) (hκ : K.IsEquationOn2 (𝒜.U i) κ) (hU : ∃ x, x ∈ (𝒜.U i).1)
     (O : ValuationSubring V.K) (hO : ContainsCoords O (𝒜.t i)) :
     ∃ I : Fin V.dim → Fin s, 1 ≤ O.valuation (κ / φ * jacobianDet4 (⇑shiftDerivation) (𝒜.t i ∘ I)) := by
@@ -37,7 +37,7 @@ theorem exists_jacobian_valuation_ge_one (hFE : DetPairingExists) (hCastEq : Kae
     unfold jacobianDet4
     have : (Matrix.of fun a b => shiftDerivation b (𝒜.τ a)) = (1 : Matrix (Fin V.dim) (Fin V.dim) V.K) := by
       ext a b
-      simp [hDerivative, Matrix.one_apply]
+      simp [hDual15, Matrix.one_apply]
     rw [this, Matrix.det_one]
   have key : κ⁻¹ * φ = c * jacobianDet4 (⇑shiftDerivation) (𝒜.t i ∘ I) := by
     have := congrArg E hc

@@ -11,9 +11,9 @@ set_option maxSynthPendingDepth 3
 
 namespace ArithmeticDeduction
 
-theorem source_eq2 : @PolynomialValues.Arithmetic.Deduction.SectorPacking.SectorPacking = @_root_.ArithmeticCore.Deduction2.sourceSectorPacking.sourceSectorPacking := rfl
-theorem evaluation_eq : @PolynomialValues.Arithmetic.Deduction.AnySector.sector = @_root_.ArithmeticCore.Deduction2.SectorPacking2.sourceSector := rfl
-theorem statement_eq : @PolynomialValues.Arithmetic.Deduction.AnySector.DegreeTwo = @_root_.ArithmeticCore.Deduction2.SectorPacking2.sourceDegreeTwo := rfl
+theorem sector_packing_predicate_eq : @PolynomialValues.Arithmetic.Deduction.SectorPacking.SectorPacking = @_root_.ArithmeticCore.Deduction2.sourceSectorPacking.sourceSectorPacking := rfl
+theorem sector_domain_eq : @PolynomialValues.Arithmetic.Deduction.AnySector.sector = @_root_.ArithmeticCore.Deduction2.SectorPacking2.sourceSector := rfl
+theorem sector_degree_two_eq : @PolynomialValues.Arithmetic.Deduction.AnySector.DegreeTwo = @_root_.ArithmeticCore.Deduction2.SectorPacking2.sourceDegreeTwo := rfl
 
 theorem target_matches : PolynomialValues.Sectors = (_root_.ArithmeticCore.Deduction2.SectorPacking2.sourceDegreeTwo ∧ _root_.ArithmeticCore.Deduction2.sourceSectorPacking.sourceSectorPacking) := rfl
 

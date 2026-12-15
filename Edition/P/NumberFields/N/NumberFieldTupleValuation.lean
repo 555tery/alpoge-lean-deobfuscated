@@ -54,21 +54,21 @@ theorem rule_coordinate_admissibility : RuleCoordinateAdmissibility := by
   have he1 : 1 / (importedConstantSizeC k : ℝ) ≤ hEvalAux7 k / k := by
     have : 1 / (importedConstantSizeC k : ℝ) ≤ 2 / (importedConstantSizeC k : ℝ) := by gcongr; norm_num
     linarith
-  have hCastSize : ((Q:ℝ) + 1) * (importedConstantSizeC k : ℝ) ≤ (((Q + 1) * importedConstantSizeC k : ℕ) : ℝ) := by push_cast; exact le_rfl
+  have hProductLeCast : ((Q:ℝ) + 1) * (importedConstantSizeC k : ℝ) ≤ (((Q + 1) * importedConstantSizeC k : ℕ) : ℝ) := by push_cast; exact le_rfl
   have hQQ' : (Q:ℝ) ≤ (((Q + 1) * importedConstantSizeC k : ℕ) : ℝ) := by nlinarith
-  have hQPos : 0 < (Q + 1) * importedConstantSizeC k := Nat.mul_pos (Nat.succ_pos Q) (one_le_imported_constant_size k)
+  have hSuccMulCPos : 0 < (Q + 1) * importedConstantSizeC k := Nat.mul_pos (Nat.succ_pos Q) (one_le_imported_constant_size k)
   have hTauNonneg : ∀ l, 0 ≤ τ l := fun l => (hτ l).1
   obtain ⟨-, hA2, -⟩ := hA
-  have hScaleBound : ∀ m, 1 / (importedConstantSizeC k : ℝ) ≤ (roundedWeight x m : ℝ) := fun m => by linarith [(hA2 m).1, hTauNonneg m]
+  have hInvCLe : ∀ m, 1 / (importedConstantSizeC k : ℝ) ≤ (roundedWeight x m : ℝ) := fun m => by linarith [(hA2 m).1, hTauNonneg m]
   have htT : ∀ l, 1 / (importedConstantSizeC k : ℝ) ≤ (baseWeight3 (κ := κ) x l : ℝ) := by
     have h1 : 1 / (importedConstantSizeC k : ℝ) ≤ ((1 : ℝ≥0) : ℝ) := by
       rw [NNReal.coe_one, div_le_one hCPos]; linarith
     intro l
     rcases l with m | c | ⟨j, f⟩ | ⟨j, m⟩ | _
-    · exact hScaleBound m
+    · exact hInvCLe m
     · exact h1
     · exact h1
-    · exact hScaleBound m
+    · exact hInvCLe m
     · exact h1
   have hgp : ∀ (gp : ι → Fin (b_le_T2 ι n s k + 1)) m, ((gp m : ℕ)) ≤ hRename2 (Fintype.card ι) n k s :=
     fun gp m => Nat.lt_succ_iff.mp (gp m).isLt
@@ -115,7 +115,7 @@ theorem rule_coordinate_admissibility : RuleCoordinateAdmissibility := by
     · exact ⟨hZeroLe _, hs0 _ hLogHouseZero⟩
     · exact ⟨hZeroLe _, hs0 _ (hLogHouseNat _ (hgp gp m))⟩
     · exact ⟨hZeroLe _, hs0 _ (ad_period_on_grade_two hQNonneg (hStep F ι k _ (hRename2 (Fintype.card ι) n k s) J (ρ c) (fun m => (gp m : ℕ)) c1
-        hQPos (hgp gp) (hρ c)) hCastSize constSet hL hConstBound2 hJ')⟩
+        hSuccMulCPos (hgp gp) (hρ c)) hProductLeCast constSet hL hConstBound2 hJ')⟩
     · exact ⟨hZeroLe _, hs0 _ (hLogHouseNat _ (hgp gp _))⟩
     · by_cases hji : j ≤ i
       · have hWitness : integralInputTuple (s := s) (k := k) n y ρ pl (.inr (.inr (i, gp))) (.inr (.inr (.inr (.inl (j, m))))) =

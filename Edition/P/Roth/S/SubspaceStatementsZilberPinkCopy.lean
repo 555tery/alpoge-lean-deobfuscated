@@ -35,20 +35,20 @@ def subspaceHeightParameter {R : ℕ} (L : Fin R → Fin n → K) (T : Finset (F
   1 + listHeight2 L + Real.log |(discr K : ℝ)| + Real.log (placesNormProduct T)
 
 def lhs {R : ℕ} (L : Fin R → Fin n → K) (T : Finset (FinitePlace K))
-    (fI2 : InfinitePlace K → Fin n → Fin R) (fF2 : FinitePlace K → Fin n → Fin R) (x : Fin n → K) : ℝ :=
-  (∏ w : InfinitePlace K, ∏ i : Fin n, (w (L (fI2 w i) ⬝ᵥ x) / infiniteNorm2 w x) ^ w.mult) *
-    ∏ v ∈ T, ∏ i : Fin n, v (L (fF2 v i) ⬝ᵥ x) / finiteNorm2 v x
+    (archIndex : InfinitePlace K → Fin n → Fin R) (finiteIndex3 : FinitePlace K → Fin n → Fin R) (x : Fin n → K) : ℝ :=
+  (∏ w : InfinitePlace K, ∏ i : Fin n, (w (L (archIndex w i) ⬝ᵥ x) / infiniteNorm2 w x) ^ w.mult) *
+    ∏ v ∈ T, ∏ i : Fin n, v (L (finiteIndex3 v i) ⬝ᵥ x) / finiteNorm2 v x
 
 def PlacewiseLinearIndependent {R : ℕ} (L : Fin R → Fin n → K) (T : Finset (FinitePlace K))
-    (fI2 : InfinitePlace K → Fin n → Fin R) (fF2 : FinitePlace K → Fin n → Fin R) : Prop :=
-  (∀ w, LinearIndependent K fun i => L (fI2 w i)) ∧ ∀ v ∈ T, LinearIndependent K fun i => L (fF2 v i)
+    (archIndex : InfinitePlace K → Fin n → Fin R) (finiteIndex3 : FinitePlace K → Fin n → Fin R) : Prop :=
+  (∀ w, LinearIndependent K fun i => L (archIndex w i)) ∧ ∀ v ∈ T, LinearIndependent K fun i => L (finiteIndex3 v i)
 
 def SubspaceGapBound (n R d t A : ℕ) : Prop :=
   ∀ (K : Type) [Field K] [NumberField K], Module.finrank ℚ K = d →
     ∀ (L : Fin R → Fin n → K) (T : Finset (FinitePlace K))
-      (fI2 : InfinitePlace K → Fin n → Fin R) (fF2 : FinitePlace K → Fin n → Fin R), PlacewiseLinearIndependent L T fI2 fF2 →
+      (archIndex : InfinitePlace K → Fin n → Fin R) (finiteIndex3 : FinitePlace K → Fin n → Fin R), PlacewiseLinearIndependent L T archIndex finiteIndex3 →
     ∀ x : Fin n → K, x ≠ 0 →
-      lhs L T fI2 fF2 x ≤ relativeMultiplicativeHeight x ^ (-((n : ℝ) + 1 / ((t : ℝ) + 1))) → (A : ℝ) * subspaceHeightParameter L T < absoluteLogProjectiveHeight x →
+      lhs L T archIndex finiteIndex3 x ≤ relativeMultiplicativeHeight x ^ (-((n : ℝ) + 1 / ((t : ℝ) + 1))) → (A : ℝ) * subspaceHeightParameter L T < absoluteLogProjectiveHeight x →
       ∃ y : Fin n → K, y ≠ 0 ∧ y ⬝ᵥ x = 0 ∧ absoluteLogProjectiveHeight y ≤ A * subspaceHeightParameter L T
 
 def SubspaceGapExists : Prop := ∀ n R d t : ℕ, 2 ≤ n → ∃ A : ℕ, SubspaceGapBound n R d t A
@@ -61,9 +61,9 @@ def SubspaceGapEffective : Prop :=
 def SubspaceBoundWithTwoConstants (n R d t A B : ℕ) : Prop :=
   ∀ (K : Type) [Field K] [NumberField K], Module.finrank ℚ K = d →
     ∀ (L : Fin R → Fin n → K) (T : Finset (FinitePlace K))
-      (fI2 : InfinitePlace K → Fin n → Fin R) (fF2 : FinitePlace K → Fin n → Fin R), PlacewiseLinearIndependent L T fI2 fF2 →
+      (archIndex : InfinitePlace K → Fin n → Fin R) (finiteIndex3 : FinitePlace K → Fin n → Fin R), PlacewiseLinearIndependent L T archIndex finiteIndex3 →
     ∀ x : Fin n → K, x ≠ 0 →
-      lhs L T fI2 fF2 x ≤ relativeMultiplicativeHeight x ^ (-((n : ℝ) + 1 / ((t : ℝ) + 1))) → (A : ℝ) * subspaceHeightParameter L T < absoluteLogProjectiveHeight x →
+      lhs L T archIndex finiteIndex3 x ≤ relativeMultiplicativeHeight x ^ (-((n : ℝ) + 1 / ((t : ℝ) + 1))) → (A : ℝ) * subspaceHeightParameter L T < absoluteLogProjectiveHeight x →
       ∃ y : Fin n → K, y ≠ 0 ∧ y ⬝ᵥ x = 0 ∧ absoluteLogProjectiveHeight y ≤ B * (1 + listHeight2 L)
 
 def SubspaceGapSplitExists : Prop := ∃ B : ℕ → ℕ, ∀ n R d t : ℕ, 2 ≤ n → ∃ A : ℕ, SubspaceBoundWithTwoConstants n R d t A (B n)

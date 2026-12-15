@@ -34,7 +34,7 @@ def emptyEquationSystem (Y : ImportedModel k K) : WeightedEquationSystem Y where
   deg := fun j => j.elim0
   level := 1
   weight := fun j => j.elim0
-  projective_level_two_pos := one_pos
+  levelPos := one_pos
   homogeneous := fun j => j.elim0
   proper := fun j => j.elim0
 
@@ -63,7 +63,7 @@ theorem regular_empty_system_of_regular_on (Y : ImportedModel k K) (O : Valuatio
     rw [mul_div_cancel_right₀ _ (hu0 a)]
     simp only [hw]
 
-section Variety2
+section Helpers12
 
 variable {k : Type} [Field k] (V : ImportedProjVariety k)
 
@@ -98,7 +98,7 @@ theorem exists_model_of_nonzero_coords : ∃ (Y : ImportedModel k V.functionFiel
   have hmem : ∀ j, V.coord2 (ι j) / V.coord2 (ι 0) ∈ V.functionField2 := fun j =>
     IntermediateField.subset_adjoin _ _ ⟨ι j, ι 0, hι 0, rfl⟩
   let x : Fin (Fintype.card S - 1 + 1) → V.functionField2 := fun j => ⟨_, hmem j⟩
-  refine ⟨{ M := Fintype.card S - 1, x := x, x_zero := ?_, x_ne := ?_, adjoin_eq_top := ?_ }, ι,
+  refine ⟨{ M := Fintype.card S - 1, x := x, x_zero := ?_, x_ne := ?_, auxProof := ?_ }, ι,
     fun j => rfl, hι, hsurj⟩
   · exact Subtype.ext (div_self (hc 0))
   · intro j h
@@ -143,7 +143,7 @@ theorem aeval_model_eq_zero_iff_rename_mem (Y : ImportedModel k V.functionField2
   rw [← aeval_coord_eq_zero_iff_mem_ideal, ← ZeroMemClass.coe_eq_zero, h]
   simp [hc]
 
-end Variety2
+end Helpers12
 
 end ArithmeticCore.ImportedLogarithmicSpecialAck.EmptySystemReduction
 
@@ -164,8 +164,8 @@ theorem density_obstruction_of_non_density : NonDensityToObstructionStep := by
   have hPoint4 : IsPointOf2 Y (y ∘ ι) := by
     refine ⟨fun h0 => ?_, fun H e hH hHx => ?_⟩
     · obtain ⟨i, hi⟩ := Function.ne_iff.1 hy.1
-      have hXCoordNondeg : X i ∉ V.ideal := fun hXCoordNondeg => hi (by simpa using hy.2 _ hXCoordNondeg)
-      obtain ⟨j, rfl⟩ := hsurj i hXCoordNondeg
+      have hXNotMem2 : X i ∉ V.ideal := fun hXNotMem2 => hi (by simpa using hy.2 _ hXNotMem2)
+      obtain ⟨j, rfl⟩ := hsurj i hXNotMem2
       exact hi (congrFun h0 j)
     · rw [← aeval_rename]
       exact hy.2 _ ((aeval_model_eq_zero_iff_rename_mem V Y ι hx hc hH).1 hHx)

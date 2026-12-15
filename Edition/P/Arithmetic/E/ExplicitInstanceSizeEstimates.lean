@@ -8,7 +8,7 @@ public import P.Arithmetic.S.SquarefreeFormHeightAssemblyInputs
 
 @[expose] public section
 
-namespace ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Gadget
 
 namespace InstanceSizeBounds
 
@@ -55,23 +55,23 @@ theorem instance_size_bounds : InstanceSizeBounds := by
   generalize auxiliaryLength s q t = l at hl hC hlast ⊢
   generalize hS : numeratorPower q m + depthScaledWeightBound s l m + initialNumeratorDegree q s l m + stageVanishingOrder d q s l m κ (d + 1) = S at hC
   have hSK : numeratorPower q m + stageVanishingOrder d q s l m κ (d + 1) ≤ S := by omega
-  have hTermLeSup : ∀ j ≤ d, stageVanishingOrder d q s l m κ j ≤ S := fun j hj => by
+  have hLeS : ∀ j ≤ d, stageVanishingOrder d q s l m κ j ≤ S := fun j hj => by
     have := stage_order_le_initial_degree_add_last (s := s) (l := l) (m := m) (κ := κ) (by omega : 1 ≤ q) hd (by omega : j ≤ d + 1)
     omega
-  have hrFourth : r ^ 2 + 10 ≤ r ^ 4 := by nlinarith [pow_le_pow_left₀ (by omega : 0 ≤ 18) hr 2]
-  generalize hR : r ^ 4 = R at hC hrFourth ⊢
+  have hRSqLe : r ^ 2 + 10 ≤ r ^ 4 := by nlinarith [pow_le_pow_left₀ (by omega : 0 ≤ 18) hr 2]
+  generalize hR : r ^ 4 = R at hC hRSqLe ⊢
   have hS1 : 1 ≤ S := by omega
   have hR1 : 1 ≤ R := by omega
-  have hqAux : 1 ≤ d * q := Nat.one_le_iff_ne_zero.mpr (by positivity)
-  have hQPos3 : 1 ≤ q * R := Nat.one_le_iff_ne_zero.mpr (by positivity)
+  have hDQ : 1 ≤ d * q := Nat.one_le_iff_ne_zero.mpr (by positivity)
+  have hQR : 1 ≤ q * R := Nat.one_le_iff_ne_zero.mpr (by positivity)
   have hP : 100 * R ≤ 100 * d * q * R := by
-    rw [show 100 * d * q * R = 100 * R * (d * q) by ring]; exact Nat.le_mul_of_pos_right _ hqAux
-  have hNatDegEq : 100 * d ≤ 100 * d * q * R := by
-    rw [show 100 * d * q * R = 100 * d * (q * R) by ring]; exact Nat.le_mul_of_pos_right _ hQPos3
-  have hPrimeBound : 100 * d * q ≤ 100 * d * q * R := Nat.le_mul_of_pos_right _ hR1
-  have hPIn : 100 * d * q * R ≤ requiredInstanceSize s m κ d q t := by rw [hC]; exact Nat.le_mul_of_pos_right _ hS1
+    rw [show 100 * d * q * R = 100 * R * (d * q) by ring]; exact Nat.le_mul_of_pos_right _ hDQ
+  have hDLe : 100 * d ≤ 100 * d * q * R := by
+    rw [show 100 * d * q * R = 100 * d * (q * R) by ring]; exact Nat.le_mul_of_pos_right _ hQR
+  have hDQLe : 100 * d * q ≤ 100 * d * q * R := Nat.le_mul_of_pos_right _ hR1
+  have hCLe : 100 * d * q * R ≤ requiredInstanceSize s m κ d q t := by rw [hC]; exact Nat.le_mul_of_pos_right _ hS1
   have hSC : S ≤ requiredInstanceSize s m κ d q t := by rw [hC]; exact Nat.le_mul_of_pos_left _ (by nlinarith)
-  refine ⟨fun j hj => (hTermLeSup j hj).trans hSC, ?_, by omega, by omega, ?_, ?_, by omega, hl, ?_⟩
+  refine ⟨fun j hj => (hLeS j hj).trans hSC, ?_, by omega, by omega, ?_, ?_, by omega, hl, ?_⟩
   · simp only [Fintype.card_sum, Fintype.card_fin]
     omega
   · have : m + 1 ≤ numeratorPower q m := by unfold numeratorPower; nlinarith

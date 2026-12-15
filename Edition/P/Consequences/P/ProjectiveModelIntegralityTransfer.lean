@@ -24,16 +24,16 @@ theorem mem_valuation_subring_of_pow_mem {L : Type} [Field L] (O : ValuationSubr
   rw [map_pow] at h
   exact (pow_le_one_iff hn).1 h
 
-theorem mem_of_integral_chart_rep {T : ProjectiveGroupFunctor ρ} (hΛ : ∀ b, ω.Λ b = ∅ ↔ T.IsChart2 b) {L : Type} [Field L] [Algebra k L]
+theorem mem_of_integral_chart_rep {T : ProjectiveGroupFunctor ρ} (hΛ : ∀ b, ω.Λ b = ∅ ↔ T.degreeBound30 b) {L : Type} [Field L] [Algebra k L]
     {O : ValuationSubring L} {G : ω.importedGroupLaw} (e : T.CoordinateFamily L ≃+ G.RationalPoint2 L) (he : ∀ P x, (e P).Has2 x ↔ T.Has2 P x)
     {H : AddSubgroup (G.RationalPoint2 L)} (hH : ∀ P x, P.Has2 x → (P ∈ H ↔ HasIntegralChartWithEmptyBoundary ω.Λ O x)) {Q : T.CoordinateFamily L}
-    {j : Fin (r + 1)} {z : Fin (r + 1) → L} (hj : T.IsChart2 j) (hz : T.FieldInequalityAt Q j z) (hO : ∀ l, z l ∈ O) :
+    {j : Fin (r + 1)} {z : Fin (r + 1) → L} (hj : T.degreeBound30 j) (hz : T.FieldInequalityAt Q j z) (hO : ∀ l, z l ∈ O) :
     e Q ∈ H := by
-  have h1 : z j = 1 := (T.eq_of_heightBound hz).1
+  have h1 : z j = 1 := (T.pointLift hz).1
   have hHas4 : (e Q).Has2 z := (he Q z).2 ⟨j, by rw [h1]; exact one_ne_zero, by rwa [h1, inv_one, one_smul]⟩
   exact (hH _ _ hHas4).2 ⟨j, (hΛ j).2 hj, by rw [h1]; exact one_ne_zero, fun l => by rw [h1, div_one]; exact hO l⟩
 
-theorem exists_integral_chart_rep_of_mem {T : ProjectiveGroupFunctor ρ} (hΛ : ∀ b, ω.Λ b = ∅ ↔ T.IsChart2 b) {L : Type} [Field L]
+theorem exists_integral_chart_rep_of_mem {T : ProjectiveGroupFunctor ρ} (hΛ : ∀ b, ω.Λ b = ∅ ↔ T.degreeBound30 b) {L : Type} [Field L]
     [Algebra k L] {O : ValuationSubring L} {G : ω.importedGroupLaw} (e : T.CoordinateFamily L ≃+ G.RationalPoint2 L)
     (he : ∀ P x, (e P).Has2 x ↔ T.Has2 P x) {H : AddSubgroup (G.RationalPoint2 L)}
     (hH : ∀ P x, P.Has2 x → (P ∈ H ↔ HasIntegralChartWithEmptyBoundary ω.Λ O x)) {Q : T.CoordinateFamily L} (hQ : e Q ∈ H) :

@@ -12,7 +12,7 @@ public import P.CoordinateModels.F.FrobeniusDescentForWittPolynomials
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm.LocalCertificateExistence
+namespace ArithmeticCore.Gadget.LocalCertificateExistence
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
 
 def parameterMatrix {A : Type} [CommRing A] (θ : A) : Matrix (Fin 2) (Fin 2) A := !![0, 1; 1, θ]
@@ -43,4 +43,4 @@ def certificateDepth (q l : ℕ) : ℕ := 4 ^ ((l + firstPowerExponent q + 1) / 
 def certificateSizeBound (q l : ℕ) : ℕ :=
   (2 * (8 * (certificateDepth q l + 1) ^ 2 * (l + (matrixAuxiliaryOffset q + 2))) + 1) ^ (4 * certificateDepth q l + 2)
 
-end ArithmeticCore.SquarefreeHomogeneousForm.LocalCertificateExistence
+end ArithmeticCore.Gadget.LocalCertificateExistence

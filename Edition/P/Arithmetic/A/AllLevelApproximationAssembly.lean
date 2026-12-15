@@ -69,7 +69,8 @@ theorem mul_pow_le_pow_of_sqrt_bound {t X l : ℝ} {b : ℕ} (ht : 1 ≤ t) (h :
 end densityApproxOfAllLevels
 
 open densityApproxOfAllLevels in
-theorem lift_family_of_all_levels_with_aux (sizes : allLevelsApproximation) {A : ArithmeticModel} (d : DegreeTheory A) (h : d.DegreeEstimates 2000)
+theorem lift_family_of_all_levels_with_aux (sizes : allLevelsApproximation) {A : ArithmeticModel} (d :
+    DegreeTheory A) (h : d.DegreeEstimates 2000)
     (n : ℕ) (J t : ℝ)
     {Q : ∀ (p : Nat.Primes) (n : ℕ) (η : ℝ) (Λ : Finset ℝ), CombinationSystem (p := p) (A.res p) n η Λ → Prop}
     (spanningFamily : ∀ (p : Nat.Primes) (η : ℝ) (Λ : Finset ℝ), 0 < η → η < 1 / 4 →
@@ -95,7 +96,8 @@ theorem lift_family_of_all_levels_with_aux (sizes : allLevelsApproximation) {A :
   have : Scales.Control (2000 : ℝ) := ⟨by exact_mod_cast m₂⟩
   have all := eventually_scale_iff.1 ((ArithmeticCore.Scales.eventually_size_and_log_bounds n (C₀ := 10) (by omega)).and
       (ArithmeticCore.Scales.eventually_scale_pos.and
-    (ArithmeticCore.Scales.eventually_mul_lambda_pow_le_J 2 1 (le_T_of_le_million (by norm_num)) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)))))
+    (ArithmeticCore.Scales.eventually_mul_lambda_pow_le_J 2 1 (le_T_of_le_million (by norm_num))
+        (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)))))
   have hSevenLeT : (7 : ℝ) ≤ t := (le_T_of_le_million (by norm_num)).trans hT
   have ht : (3 : ℝ) ≤ t := by linarith
   have hSevenLeJ : (7 : ℝ) ≤ J :=
@@ -182,7 +184,8 @@ theorem all_levels_approximation : allLevelsApproximation := by
       (coordinate_average hBase extract_constant_term line_average_distance) shifted_box_estimate
   have hBoxConsequence : EnergyStep := energy_step choose_samples hPrimeBounds hScaleBounds hBoxAvg
   have hScaleAux : ApproximateFixedPoint := find_approximate_fixed_point hPrimeBounds hScaleBounds initialize_box hBoxConsequence
-  have hExtensionAux : RationalApproximation := rational_approximation hPrimeBounds hScaleBounds hExtend (evaluate_independent_input hExtend)
+  have hExtensionAux : RationalApproximation := rational_approximation hPrimeBounds hScaleBounds hExtend
+      (evaluate_independent_input hExtend)
   have hApproxAux : InitialColumn := initial_column hPrimeBounds hScaleBounds hScaleAux
       (initial_box_comparison hBase) choose_model hExtensionAux
     compare_model_to_reference compare_approximation_to_model diagonal_identity
@@ -193,9 +196,11 @@ theorem all_levels_approximation : allLevelsApproximation := by
     choose_fourth_term control_fourth_term choose_intermediate_model hPreTransformAux transfer_model_error
         (scaled_model_estimates hExtend) choose_model compare_approximation_to_model compare_scaled_model
   have hInvariant : DiagonalApproximation := approximation_on_diagonal hPrimeBounds hScaleBounds compare_scales
-  exact @all_levels_of_induction_estimates hPrimeBounds hApproxAux hPrimeApproxAux hInvariant half_scale_distance choose_test_family tail_distance level_induction_of_width_params adjacent_level_order
+  exact @all_levels_of_induction_estimates hPrimeBounds hApproxAux hPrimeApproxAux hInvariant half_scale_distance
+      choose_test_family tail_distance level_induction_of_width_params adjacent_level_order
       line_norm_bounds parameters_at_each_prime
-    approximate_weighted_points reduction_distance control_sum_defect two_point_identities normalized_average_distance approximate_weighted_sum approximate_fibre
+    approximate_weighted_points reduction_distance control_sum_defect two_point_identities normalized_average_distance
+        approximate_weighted_sum approximate_fibre
         extend_to_larger_size small_size_lifts
     induct_on_size
 

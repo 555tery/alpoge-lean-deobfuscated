@@ -109,7 +109,7 @@ def PolynomialSubstitutionBounds : Prop :=
       mvPolynomialCoeffNorm (MvPolynomial.bind₁ lam f) ≤ mvPolynomialCoeffNorm f * M ^ f.totalDegree) ∧
     ((∀ i, (lam i).totalDegree ≤ 1) → (MvPolynomial.bind₁ lam f).totalDegree ≤ f.totalDegree)
 
-def UniformizerOrderBounds : Prop :=
+def IntegerRelationBound : Prop :=
   ∀ (ι : Type) (n h : ℕ) (Ψ : Fin n → ι →₀ ℤ) (i₀ : Fin n),
     (∀ i, finsuppCoeffNorm (Ψ i) ≤ 2 ^ h) →
     (∃ v : Fin n → ℚ, v i₀ ≠ 0 ∧ ∀ x : ι, ∑ i, v i * (Ψ i x : ℚ) = 0) →
@@ -146,11 +146,11 @@ def PolynomialRootHeightBound2 : Prop :=
   ∀ (F : Type) [Field F] [CharZero F] (G : ℤ[X]) (l : F), G ≠ 0 → aeval l G = 0 →
     affineHeight2 l ≤ Real.log (polynomialCoeffNorm2 G) + Real.log G.natDegree
 
-def DerivationWordHeightBounds : Prop :=
+def DivisorCountBound4 : Prop :=
   ∀ n : ℕ, n.divisors.card ^ 3 ≤ 64 * n
 
 open Classical in
-def FilteredSpanGrowth : Prop :=
+def ValuationBoundStatement : Prop :=
   ∀ (F : Type) [Field F] (w : AddValuation F (WithTop ℤ)) (s : Multiset F) (t : WithTop ℤ),
     w (s.esymm (s.filter fun x => w x ≤ t).card) = ((s.filter fun x => w x ≤ t).map w).sum
 

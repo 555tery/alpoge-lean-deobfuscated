@@ -277,15 +277,15 @@ private theorem block_shear_intertwines_rows [Fintype 𝒜] {R σ σ' B : Type} 
 
 private theorem N_le_exp_and_bound {A : LocalExpansionData} {n : ℕ} {L : LiftParameters A n} (hL : L.ParameterConditions) :
     (L.N : ℝ) ≤ Real.exp L.x ∧ 2 * L.N * Real.exp (-L.x) ≤ L.π := by
-  obtain ⟨-, hProbLower, hProbUpper, hProbBound, -, -⟩ := hL.hProb2
-  have hU : (100 : ℝ) ≤ L.U := by exact_mod_cast hL.hundred_le_scale.1
+  obtain ⟨-, hProbLower, hProbUpper, hProbBound, -, -⟩ := hL.piBound2
+  have hU : (100 : ℝ) ≤ L.U := by exact_mod_cast hL.sizes2.1
   have hTwoLeUPow : (2 : ℝ) ≤ (L.U : ℝ) ^ 20 :=
     calc (2 : ℝ) ≤ L.U := by linarith
       _ ≤ (L.U : ℝ) ^ 20 := le_self_pow₀ (by linarith) (by norm_num)
-  have hex : Real.exp (-L.x) ≤ Real.exp (n * L.S.linearTerm - L.x) :=
+  have hex : Real.exp (-L.x) ≤ Real.exp (n * L.S.logP2 - L.x) :=
     Real.exp_le_exp.2 (by nlinarith [mul_nonneg (Nat.cast_nonneg n : (0 : ℝ) ≤ n) hProbBound])
   have h2 : 2 * L.N * Real.exp (-L.x) ≤ L.π :=
-    calc 2 * L.N * Real.exp (-L.x) ≤ (L.U : ℝ) ^ 20 * L.N * Real.exp (n * L.S.linearTerm - L.x) := by
+    calc 2 * L.N * Real.exp (-L.x) ≤ (L.U : ℝ) ^ 20 * L.N * Real.exp (n * L.S.logP2 - L.x) := by
           gcongr
       _ ≤ L.π := hProbUpper
   refine ⟨?_, h2⟩
@@ -312,10 +312,10 @@ theorem bounded_block_shear_of_base : shearDisplacementLiftStep := by
         (addRowsWithCoefficients (Sum.inl ∘ top) (Sum.inr ∘ bot) (fun _ => (N : A.CoordPolynomial)) (blockDiagWeights w w')) := by
     intro N
     by_cases hN : |(N : ℝ)| ≤ Real.exp Y
-    · choose F hFAux5 hComm using hF N hN
+    · choose F hFAux5 hBound40 using hF N hN
       obtain ⟨g, hg⟩ := (hB Z (Sum.elim z z') L.x hZ).2 (Set.range Sum.inl) (shift F)
         (shift_depends_on_right F) (shift_zero_off_left F) (abs_shift_le_exp_sub F hFAux5 hc)
-      exact ⟨g, fun _ => ⟨_, le_trans hg hoff, block_shear_intertwines_rows w w' top bot _ F hComm⟩⟩
+      exact ⟨g, fun _ => ⟨_, le_trans hg hoff, block_shear_intertwines_rows w w' top bot _ F hBound40⟩⟩
     · exact ⟨1, fun h => absurd h hN⟩
   choose g hg using key
   exact ⟨g, hg⟩
@@ -356,40 +356,40 @@ theorem parameter_estimates2 (h : L.ParameterConditions) : L.U ^ 13 * L.ρ ≤ L
       ((pow_succ' _ _).symm.trans_le (pow_le_pow_right₀ hNeg hij))) t0)
   have one : ∀ i : ℕ, (1 : ℝ) ≤ (L.U : ℝ) ^ i := fun i => one_le_pow₀ hNeg
   have hOneLeJ : 1 ≤ L.J := x1.trans hXJ
-  have lam_fst : (1 : ℝ) ≤ L.S.lam := (one 30).trans lam
-  have hFlatRep : L.U ^ 13 * L.ρ ≤ L.S.depth5 :=
+  have hOneLeLam : (1 : ℝ) ≤ L.S.lam := (one 30).trans lam
+  have hUPowMulRhoLe : L.U ^ 13 * L.ρ ≤ L.S.depth5 :=
     (Nat.mul_le_mul_right _ (Nat.pow_le_pow_right (by omega) (by norm_num))).trans low
-  refine ⟨hFlatRep, le_trans (mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hNeg (by norm_num))
+  refine ⟨hUPowMulRhoLe, le_trans (mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hNeg (by norm_num))
       (h0.trans hT)) Db, ?_, ?_,
     (L.U : ℝ) ^ 13 * L.x, ?_, ?_, ?_⟩
   · linarith [w (zero_le_one.trans hOneLeJ) (show 0 < 15 by norm_num),
       mul_le_mul_of_nonneg_left (le_self_pow₀ hOneLeJ two_ne_zero) (zero_le_one.trans (one 15))]
-  · have hRegularPow : (L.U : ℝ) ^ 13 * L.ρ ≤ L.S.depth5 := by exact_mod_cast hFlatRep
-    have hundred_le_lam : (1 : ℝ) ≤ (L.U : ℝ) ^ 9 * L.S.lam :=      one_le_mul_of_one_le_of_one_le (one 9) lam_fst
-    have rho4 : (1 : ℝ) ≤ L.ρ := hundred_le_lam.trans (Nat.le_ceil _)
+  · have hPowThirteenRhoLe : (L.U : ℝ) ^ 13 * L.ρ ≤ L.S.depth5 := by exact_mod_cast hUPowMulRhoLe
+    have hOneLeUPowMulLam : (1 : ℝ) ≤ (L.U : ℝ) ^ 9 * L.S.lam :=      one_le_mul_of_one_le_of_one_le (one 9) hOneLeLam
+    have hOneLeRho : (1 : ℝ) ≤ L.ρ := hOneLeUPowMulLam.trans (Nat.le_ceil _)
     have hRhoMulLe2 : (L.ρ : ℝ) ≤ 2 * ((L.U : ℝ) ^ 9 * L.S.lam) :=
         (Nat.ceil_lt_add_one (by linarith)).le.trans         (by linarith)
-    have hSizeBound8 : (1 : ℝ) ≤ L.S.depth5 := by exact_mod_cast L.S.one_le
+    have hOneLeWidth : (1 : ℝ) ≤ L.S.depth5 := by exact_mod_cast L.S.one_le
     have c0 := L.S.additionLawsExistIff.nonneg
     have term : ∀ {a : ℝ}, a ≤ 2 * ((L.U : ℝ) ^ 26 * L.S.depth5) →
         L.S.c₀ * ((L.U : ℝ) ^ 13 * L.ρ) ^ 2 * a ≤
         2 * ((L.U : ℝ) ^ 26 * (L.S.c₀ * (L.S.depth5 : ℝ) ^ 3)) := fun ha =>
       ((mul_le_mul_of_nonneg_left ha (by positivity)).trans
           (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left
-        (pow_le_pow_left₀ (by positivity) hRegularPow 2) c0) (by positivity))).trans_eq (by ring)
+        (pow_le_pow_left₀ (by positivity) hPowThirteenRhoLe 2) c0) (by positivity))).trans_eq (by ring)
     have t₁ := term (a := (L.U : ℝ) ^ 13 * Real.log (2 * (L.U : ℝ) ^ 13))
         ((mul_le_mul_of_nonneg_left
       (Real.log_le_self (by positivity)) (by positivity)).trans (by
-        linarith [le_mul_of_one_le_right (show 0 ≤ (L.U : ℝ) ^ 26 by positivity) hSizeBound8]))
+        linarith [le_mul_of_one_le_right (show 0 ≤ (L.U : ℝ) ^ 26 by positivity) hOneLeWidth]))
     have t₂ := term (a := Real.log (2 * (L.U : ℝ) ^ 13 * L.ρ))
         ((Real.log_le_self (by positivity)).trans (by
-      linarith [le_mul_of_one_le_left (zero_le_one.trans hSizeBound8) (one 26)]))
+      linarith [le_mul_of_one_le_left (zero_le_one.trans hOneLeWidth) (one 26)]))
     have t₃ := w (show 0 ≤ L.S.c₀ * (L.S.depth5 : ℝ) ^ 3 by positivity) (show 26 < 60 by norm_num)
-    have hIndexJ : L.J ≤ L.h := by
+    have hJLeH : L.J ≤ L.h := by
       rw [LiftParameters.h, le_div_iff₀ (by positivity), mul_comm]
       exact mul_le_mul_of_nonneg_right (((pow_le_pow_right₀ hNeg (show 3 ≤ 30 by norm_num)).trans
           lam).trans
-        (le_self_pow₀ lam_fst two_ne_zero)) (by linarith)
+        (le_self_pow₀ hOneLeLam two_ne_zero)) (by linarith)
     have err : evaluationError L.S.c₀ (L.U ^ 13) L.ρ (L.U ^ 13) ≤ L.h / 4 := by
       rw [evaluationError]
       push_cast

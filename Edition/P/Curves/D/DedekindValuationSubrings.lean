@@ -44,7 +44,7 @@ theorem exists_comparable_multiples [IsDedekindDomain A] (p : Ideal A) [p.IsPrim
 theorem exists_mul_mem_or_inv_mem [IsDedekindDomain A] [IsFractionRing A K] (p : Ideal A) [p.IsPrime] (x : K) :
     ∃ s : A, s ∉ p ∧ ((s : K) * x ∈ A ∨ (s : K) * x⁻¹ ∈ A) := by
   obtain ⟨a, b, hb, rfl⟩ := IsFractionRing.div_surjective A x
-  have hNonneg6 : (b : K) ≠ 0 := fun h => nonZeroDivisors.ne_zero hb (Subtype.ext h)
+  have hbNe10 : (b : K) ≠ 0 := fun h => nonZeroDivisors.ne_zero hb (Subtype.ext h)
   obtain ⟨s, c, hs, e | e⟩ := exists_comparable_multiples p a b
   · refine ⟨s, hs, Or.inl ?_⟩
     have e' : (s : K) * a = c * b := congrArg Subtype.val e
@@ -232,14 +232,14 @@ theorem isCoatom_of_ne_top [IsDedekindDomain A] [IsFractionRing A K] (W : Valuat
 theorem finite_pairs [IsDedekindDomain A] [IsFractionRing A K] (f : K) :
     {W : ValuationSubring K | (A : Set K) ⊆ W ∧ f ∉ W}.Finite := by
   obtain ⟨a, b, hb, rfl⟩ := IsFractionRing.div_surjective A f
-  have hNonneg6 : b ≠ 0 := nonZeroDivisors.ne_zero hb
-  have hKAux : (b : K) ≠ 0 := fun e => hNonneg6 (Subtype.ext e)
+  have hbNe10 : b ≠ 0 := nonZeroDivisors.ne_zero hb
+  have hKAux : (b : K) ≠ 0 := fun e => hbNe10 (Subtype.ext e)
   let g : ValuationSubring K → Set A := fun W => {x : A | W.valuation (x : K) < 1}
   refine Set.Finite.of_finite_image (f := g) ?_ ?_
   · refine ((Ideal.finite_factors (I := Ideal.span {b}) ?_).image
       fun v : IsDedekindDomain.HeightOneSpectrum A => (v.asIdeal : Set A)).subset ?_
     · rw [Ne, Ideal.zero_eq_bot, Ideal.span_singleton_eq_bot]
-      exact hNonneg6
+      exact hbNe10
     · rintro _ ⟨W, ⟨hA, hf⟩, rfl⟩
       have hW : W ≠ ⊤ := fun e => hf (e ▸ ValuationSubring.mem_top _)
       refine ⟨⟨centre2 W hA, centre_isPrime W hA, centre_ne_bot W hA hW⟩, ?_, rfl⟩

@@ -84,10 +84,10 @@ theorem support_dichotomy_from_gap_bounds : SmallCombinationOrRowTransformReduct
   intro slot_optional_label_card_le short exists_slot_bound hWeighted3 ι κ _ _ _ x V ε hx hV hε
   classical
   obtain ⟨⟨M, hMiFinite, hM⟩, -⟩ := exists_slot_bound ι x hx
-  have hLabelBound : ∀ w (z : ℚ), RationalPlaces.stageFactor w z = placeNorm w z := slot_optional_label_card_le.1
-  choose I hI hINeBot using fun q : Nat.Primes => hWeighted3 ℚ ι κ (RationalPlaces.stageFactor (some q)) (fun _ => (1 : ℚ))
+  have hLabelBound : ∀ w (z : ℚ), stages2.stageFactor w z = placeNorm w z := slot_optional_label_card_le.1
+  choose I hI hDiscFactor using fun q : Nat.Primes => hWeighted3 ℚ ι κ (stages2.stageFactor (some q)) (fun _ => (1 : ℚ))
     (V * M (some q)) (fun _ => one_ne_zero) (row_indep_mul_of_det_ne_zero hV (hM (some q)).1)
-  obtain ⟨I₀, hI₀, hI0Spec⟩ := hWeighted3 ℚ ι κ (RationalPlaces.stageFactor none) x V hx hV
+  obtain ⟨I₀, hI₀, hI0Spec⟩ := hWeighted3 ℚ ι κ (stages2.stageFactor none) x V hx hV
   set L : Nat.Primes → Matrix κ κ ℚ := fun q => ratioMinorMatrix (fun _ => (1 : ℚ)) (V * M (some q)) (I q) with hL
   set L₀ := ratioMinorMatrix x V I₀ with hLogEstimate
   have hball : ∀ (q : Nat.Primes) (c : κ → ℚ), WittCoeffFiltrationBound2 (some q) 1 x (c ᵥ* V) ↔ ∀ b, padicNorm q ((c ᵥ* L q) b) ≤ 1 := by
@@ -101,7 +101,7 @@ theorem support_dichotomy_from_gap_bounds : SmallCombinationOrRowTransformReduct
     · intro h l
       rw [← div_one ((c ᵥ* (V * M (some q))) l), log_deriv_ratio_reconstruction _ _ _ (hI q)]
       refine padic_norm_sum_mul_le_one q _ _ h fun b => ?_
-      have := hINeBot q b l
+      have := hDiscFactor q b l
       rwa [hLabelBound, placeNorm_prime_le_one_iff] at this
   have hfin : (Set.range fun q => (L q)ᵀ).Finite :=
     ((hMiFinite.prod (Set.finite_univ (α := κ → ι))).image
@@ -110,21 +110,21 @@ theorem support_dichotomy_from_gap_bounds : SmallCombinationOrRowTransformReduct
         exact ⟨(M (some q), I q), ⟨⟨some q, rfl⟩, trivial⟩, rfl⟩)
   have hε' : 0 < ε / 2 ^ card κ := by positivity
   rcases short κ (fun q => (L q)ᵀ) L₀ᵀ (ε / 2 ^ card κ) hfin (fun q => by simpa using hI q) (by simpa using hI₀) hε'
-    with ⟨θ, hTheta, hPadicLe, hThetaCoe⟩ | ⟨e, he0, heq, preliminary_input_proof⟩
+    with ⟨θ, hThetaPos14, hTheta33, hBound92⟩ | ⟨e, he0, heq, preliminary_input_proof⟩
   · left
-    refine ⟨θ, hTheta, fun w c hc => ?_⟩
+    refine ⟨θ, hThetaPos14, fun w c hc => ?_⟩
     rcases w with _ | q
     · rw [dotProduct_eq_sum_change_basis L₀ hI₀, placeNorm_none_eq_abs]
       have hc' : ∀ b, |((c ᵥ* L₀) b : ℝ)| ≤ 1 := fun b => by
         rw [hLogEstimate, vecMul_log_deriv_matrix_apply]
         exact hc (I₀ b)
-      refine (abs_sum_mul_le_card_mul2 _ _ zero_le_one hc' hThetaCoe).trans ?_
+      refine (abs_sum_mul_le_card_mul2 _ _ zero_le_one hc' hBound92).trans ?_
       calc (card κ : ℝ) * (1 * (ε / 2 ^ card κ)) ≤ 2 ^ card κ * (ε / 2 ^ card κ) := by
             rw [one_mul]; exact mul_le_mul_of_nonneg_right card_cast_le_two_pow_card hε'.le
         _ = ε := by field_simp
     · show placeNorm (some q) (c ⬝ᵥ θ) ≤ 1
       rw [dotProduct_eq_sum_change_basis (L q) (hI q), placeNorm_prime_le_one_iff]
-      exact padic_norm_sum_mul_le_one q _ _ ((hball q c).1 hc) (hPadicLe q)
+      exact padic_norm_sum_mul_le_one q _ _ ((hball q c).1 hc) (hTheta33 q)
   · right
     refine ⟨eᵀ, by simpa using he0, fun w b => ?_⟩
     rw [transpose_mul_row_eq_vecMul]

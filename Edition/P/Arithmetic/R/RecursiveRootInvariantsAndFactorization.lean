@@ -11,7 +11,7 @@ public import P.Arithmetic.S.SharpInequalityTangentReduction
 
 noncomputable section
 namespace ArithmeticCore.One
-open Polynomial ArithmeticCore.UniformSelection.HeightDescent
+open Polynomial ArithmeticCore.UniformSelection.PolyNorms
 
 section Symbols
 variable {R : Type} [CommRing R] [Algebra ℚ R]

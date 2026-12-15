@@ -10,7 +10,7 @@ import P.AdditionalResults.T.TaylorHomomorphismsFromDerivations
 set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
-namespace CyclicIsogenyBounds.PeriodMethod.LatticeCounting
+namespace CyclicIsogenyBounds.PeriodMethod.TaylorSeries2
 
 open Finset CyclicIsogenyBounds.PeriodMethod.Z
 
@@ -18,22 +18,22 @@ noncomputable section
 
 variable {B : Type} [CommRing B] [Algebra ℂ B]
 
-def toWeightedSystem (D : Derivation ℂ B B) (k : ℕ) (b : B) : B :=
+def dividedDerivative (D : Derivation ℂ B B) (k : ℕ) (b : B) : B :=
   ((k.factorial : ℂ)⁻¹) • (D.toLinearMap ^ k) b
 
 theorem iterate_eq_linear_map_pow (D : Derivation ℂ B B) (k : ℕ) : (⇑D)^[k] = ⇑(D.toLinearMap ^ k) := by
   rw [Module.End.coe_pow]
   rfl
 
-theorem divided_deriv_add (D : Derivation ℂ B B) (k : ℕ) (a b : B) : toWeightedSystem D k (a + b) = toWeightedSystem D k a + toWeightedSystem D k b := by
-  simp [toWeightedSystem, map_add, smul_add]
+theorem divided_deriv_add (D : Derivation ℂ B B) (k : ℕ) (a b : B) : dividedDerivative D k (a + b) = dividedDerivative D k a + dividedDerivative D k b := by
+  simp [dividedDerivative, map_add, smul_add]
 
 theorem divided_deriv_sum {ι : Type} (D : Derivation ℂ B B) (k : ℕ) (s : Finset ι) (f : ι → B) :
-    toWeightedSystem D k (∑ i ∈ s, f i) = ∑ i ∈ s, toWeightedSystem D k (f i) := by
-  simp [toWeightedSystem, map_sum, smul_sum]
+    dividedDerivative D k (∑ i ∈ s, f i) = ∑ i ∈ s, dividedDerivative D k (f i) := by
+  simp [dividedDerivative, map_sum, smul_sum]
 
-theorem divided_deriv_smul (D : Derivation ℂ B B) (k : ℕ) (c : ℂ) (b : B) : toWeightedSystem D k (c • b) = c • toWeightedSystem D k b := by
-  simp [toWeightedSystem, map_smul, smul_comm c]
+theorem divided_deriv_smul (D : Derivation ℂ B B) (k : ℕ) (c : ℂ) (b : B) : dividedDerivative D k (c • b) = c • dividedDerivative D k b := by
+  simp [dividedDerivative, map_smul, smul_comm c]
 
 theorem inv_factorial_mul_choose2 (i j : ℕ) :
     (((i + j).factorial : ℂ)⁻¹) * ((i + j).choose i : ℂ) =
@@ -47,12 +47,12 @@ theorem inv_factorial_mul_choose2 (i j : ℕ) :
   field_simp
 
 theorem divided_deriv_mul (D : Derivation ℂ B B) (k : ℕ) (a b : B) :
-    toWeightedSystem D k (a * b) = ∑ ij ∈ antidiagonal k, toWeightedSystem D ij.1 a * toWeightedSystem D ij.2 b := by
-  unfold toWeightedSystem
+    dividedDerivative D k (a * b) = ∑ hInjective28 ∈ antidiagonal k, dividedDerivative D hInjective28.1 a * dividedDerivative D hInjective28.2 b := by
+  unfold dividedDerivative
   rw [← iterate_eq_linear_map_pow, show (⇑D)^[k] (a * b) = (⇑(D.restrictScalars ℤ))^[k] (a * b) from rfl,
     CyclicIsogenyBounds.G.Iterate3.iterate_derivation_mul2, smul_sum]
-  refine sum_congr rfl fun ij hij => ?_
-  obtain ⟨i, j⟩ := ij
+  refine sum_congr rfl fun hInjective28 hij => ?_
+  obtain ⟨i, j⟩ := hInjective28
   have hk : i + j = k := HasAntidiagonal.mem_antidiagonal.1 hij
   subst hk
   rw [← iterate_eq_linear_map_pow, ← iterate_eq_linear_map_pow, smul_mul_smul_comm, ← Nat.cast_smul_eq_nsmul ℂ, smul_smul,
@@ -71,8 +71,8 @@ theorem multi_deriv_fin_succ {n : ℕ} (δ : Fin (n + 1) → Derivation ℂ B B)
   rfl
 
 theorem divided_multi_deriv_fin_succ {n : ℕ} (δ : Fin (n + 1) → Derivation ℂ B B) (μ : Fin (n + 1) →₀ ℕ) (b : B) :
-    dividedMultiDeriv δ μ b = toWeightedSystem (δ 0) (μ 0) (dividedMultiDeriv (fun j => δ j.succ) μ.tail b) := by
-  unfold dividedMultiDeriv toWeightedSystem
+    dividedMultiDeriv δ μ b = dividedDerivative (δ 0) (μ 0) (dividedMultiDeriv (fun j => δ j.succ) μ.tail b) := by
+  unfold dividedMultiDeriv dividedDerivative
   rw [multi_deriv_fin_succ, iterate_eq_linear_map_pow, map_smul, smul_smul, Fin.prod_univ_succ, mul_inv]
   simp only [Finsupp.tail_apply]
 
@@ -98,13 +98,13 @@ theorem divided_multi_deriv_sum {ι : Type} {n : ℕ} (δ : Fin n → Derivation
     simpa using h
   | insert x s hx ih => rw [sum_insert hx, sum_insert hx, divided_multi_deriv_add, ih]
 
-theorem divided_deriv_zero (D : Derivation ℂ B B) (k : ℕ) : toWeightedSystem D k (0 : B) = 0 := by
-  simp [toWeightedSystem]
+theorem divided_deriv_zero (D : Derivation ℂ B B) (k : ℕ) : dividedDerivative D k (0 : B) = 0 := by
+  simp [dividedDerivative]
 
-theorem divided_deriv_one (D : Derivation ℂ B B) (k : ℕ) : toWeightedSystem D k (1 : B) = if k = 0 then 1 else 0 := by
+theorem divided_deriv_one (D : Derivation ℂ B B) (k : ℕ) : dividedDerivative D k (1 : B) = if k = 0 then 1 else 0 := by
   rcases k with _ | k
-  · simp [toWeightedSystem]
-  · simp only [toWeightedSystem, ← iterate_eq_linear_map_pow, Function.iterate_succ_apply, Derivation.map_one_eq_zero]
+  · simp [dividedDerivative]
+  · simp only [dividedDerivative, ← iterate_eq_linear_map_pow, Function.iterate_succ_apply, Derivation.map_one_eq_zero]
     rw [iterate_eq_linear_map_pow, map_zero, smul_zero]
     simp
 
@@ -215,12 +215,12 @@ def taylorSeriesRingHom {n : ℕ} (δ : Fin n → Derivation ℂ B B) (α : B �
 
 end
 
-end CyclicIsogenyBounds.PeriodMethod.LatticeCounting
+end CyclicIsogenyBounds.PeriodMethod.TaylorSeries2
 
 namespace CyclicIsogenyBounds.PeriodMethod.Z
 
 theorem exists_taylor_series_ring_hom : MatrixSubspaceSizeProperties := by
   intro B _ _ n δ _ α
-  exact ⟨LatticeCounting.taylorSeriesRingHom δ α, fun _ => rfl⟩
+  exact ⟨TaylorSeries2.taylorSeriesRingHom δ α, fun _ => rfl⟩
 
 end CyclicIsogenyBounds.PeriodMethod.Z

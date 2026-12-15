@@ -9,7 +9,8 @@ section
 
 noncomputable section
 namespace ArithBounds.ProjectiveEstimates.LevelBounds
-open ArithmeticCore MvPolynomial AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ProjectiveEstimates.OrderedLevels ArithmeticCore.V.Vojta
+open ArithmeticCore MvPolynomial AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V
+    ProjectiveEstimates.OrderedLevels ArithmeticCore.V.Vojta
   MonicEquationData
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure)
 
@@ -54,7 +55,8 @@ theorem auxiliary_section_construction : auxiliaryLiftReduction := by
     hParam _ _ _ _ _ (ideal_vanishes_map cc (ideal_vanishes_map φ hc)) (frame_solution_map cc hSatisfies)
   simp only [ColumnExchange.map, ← name cc] at a₂ a₃ a₅ a₇ b₁ b₃ b₄ hFirstGroupBound b₆ hSecondGroupBound b₈ hSecondGroupFinal
   set x : CoordinateFamily p (σ ⊕ Fin r) Ω := fun l => (𝒩.name.x l).elim 0 v
-  have hSubstEvalEq : ∀ P, Construction6.wittEval p (PrimeFieldClosure p) x (DifferentialSpecialization.RationalExtensions.subst (c ∘ j) P) =
+  have hSubstEvalEq : ∀ P, Construction6.wittEval p (PrimeFieldClosure p) x
+      (DifferentialSpecialization.RationalExtensions.subst (c ∘ j) P) =
       evalParamsAndVars (φ ∘ c ∘ j) x P := eval2_subst_eq_eval_params_and_vars φ _ x
   obtain ⟨Q, hQ⟩ := hAux p (PrimeFieldClosure p) σ (Fin r)
       (fun i => DifferentialSpecialization.RationalExtensions.subst (c ∘ j) (𝓛.ρ i)) K δ l y
@@ -155,7 +157,8 @@ theorem auxiliary_section_construction : auxiliaryLiftReduction := by
       fun Ω' _ _ _ _ u => ?_⟩
   · have := (Finset.sum_le_card_nsmul _ _ W fun l _ => L₁ l).trans (Nat.mul_le_mul_right W hCardSumLeK)
     linarith
-  clear hSlMapped hR hQ gen sub ins a₂ a₃ a₅ a₇ a₈ b₁ b₃ b₄ hFirstGroupBound b₆ hSecondGroupBound b₈ hSecondGroupFinal mem hSubstEvalEq hinj hy hl
+  clear hSlMapped hR hQ gen sub ins a₂ a₃ a₅ a₇ a₈ b₁ b₃ b₄ hFirstGroupBound b₆ hSecondGroupBound b₈
+      hSecondGroupFinal mem hSubstEvalEq hinj hy hl
       hAux hSl hT
   have : CharP Ω' p := charP_of_injective_algebraMap (algebraMap (PrimeFieldClosure p) Ω').injective p
   let χ := WittVector.map (p := p) (algebraMap Ω Ω')
@@ -196,10 +199,12 @@ theorem auxiliary_section_construction : auxiliaryLiftReduction := by
   have h₃ := fun l => hE (.inl (.inl (.inr l)))
   have h₄ : E (.inr none) = u (true, κ.real) := by simpa [GaussianRayAgreement.chartCoordinate] using hE (.inr none)
   have h₅ := fun j => hE (.inr (some j))
-  simp only [GaussianRayAgreement.chartCoordinate, GaussianRayAgreement.auxiliary_structure_of_components, one_mul, zpow_zero, mul_one] at h₂ h₃ h₅ hβ
+  simp only [GaussianRayAgreement.chartCoordinate, GaussianRayAgreement.auxiliary_structure_of_components,
+      one_mul, zpow_zero, mul_one] at h₂ h₃ h₅ hβ
   generalize u (false, κ.real) = U at h₁ h₂ h₃ h₅ hβ hE ad
   generalize u (true, κ.real) = Λ at h₄ hβ hE
-  clear d₁ d₂ d₃ hTri hMulLe hDenSix hFinalBound c₂ hFBound hFFinalBound hParam hS name hElimEqE sat hQPrime hQZero hRSpec hRPrimeSpec two hKMulDLeW K1 D2
+  clear d₁ d₂ d₃ hTri hMulLe hDenSix hFinalBound c₂ hFBound hFFinalBound hParam hS name hElimEqE sat hQPrime
+      hQZero hRSpec hRPrimeSpec two hKMulDLeW K1 D2
       hDLeW hWLeKMulW hCardMulLeTwoW hCardSumLeK hK hr
   clear hQPrimeAux e0 L₁ L₂ L₃ hSatisfies hc hp hκ P Q
   let π : Option (Fin r) → WittVector p Ω' :=

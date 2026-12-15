@@ -10,7 +10,7 @@ public import P.Arithmetic.A.AlgebraicModelAndDescentReductions
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.UniformSelection.HeightDescent
+namespace ArithmeticCore.UniformSelection.PolyNorms
 open MvPolynomial IntermediateField
 
 namespace JacobianRelations
@@ -164,8 +164,8 @@ theorem exists_maximal_vanishing_pderiv {R : Type} [CommRing R] (u : σ → R) (
   classical
   have hex : ∃ n, ∃ l : List σ, iteratedPderiv l p ≠ 0 ∧ aeval u (iteratedPderiv l p) = 0 ∧
       (iteratedPderiv l p).totalDegree = n := ⟨_, [], hp, hu, rfl⟩
-  obtain ⟨l, hLowerBound, hlu, hln⟩ := Nat.find_spec hex
-  refine ⟨l, hLowerBound, hlu, fun o ho => ?_⟩
+  obtain ⟨l, hDerivNeZero6, hlu, hln⟩ := Nat.find_spec hex
+  refine ⟨l, hDerivNeZero6, hlu, fun o ho => ?_⟩
   by_contra hNonzero
   have hlt := total_degree_pderiv_add_one_le o _ hNonzero
   exact Nat.find_min hex (m := (pderiv o (iteratedPderiv l p)).totalDegree) (by omega) ⟨o :: l, hNonzero, ho, rfl⟩
@@ -174,13 +174,13 @@ end Poly
 
 section Jacobian
 
-theorem det_eq_zero_of_polynomial_relation (hEval6 : DerivationChainRule) {K : Type} [Field K] [CharZero K] {ι : Type} [Fintype ι]
+theorem det_eq_zero_of_polynomial_relation (chainRule : DerivationChainRule) {K : Type} [Field K] [CharZero K] {ι : Type} [Fintype ι]
     {s : ℕ} (D : Fin s → Derivation ℤ K K) (u : ι → K) (e : Fin s → ι) (he : Function.Injective e)
-    (Q : MvPolynomial ι ℤ) (hQ : Q ≠ 0) (hPairAux3 : aeval u Q = 0)
+    (Q : MvPolynomial ι ℤ) (hQ : Q ≠ 0) (hAevalZero16 : aeval u Q = 0)
     (hout : ∀ o, o ∉ Set.range e → pderiv o Q = 0) :
     (Matrix.of fun a i => D i (u (e a))).det = 0 := by
   classical
-  obtain ⟨l, hLowerBound, hlu, hBelowFind⟩ := exists_maximal_vanishing_pderiv u Q hQ hPairAux3
+  obtain ⟨l, hDerivNeZero6, hlu, hBelowFind⟩ := exists_maximal_vanishing_pderiv u Q hQ hAevalZero16
   have hPderivZeroOutsideRange : ∀ o, o ∉ Set.range e → pderiv o (iteratedPderiv l Q) = 0 := fun o ho =>
     (pderiv_eq_zero_iff_support o _).2 (iterated_pderiv_preserves_absence o Q ((pderiv_eq_zero_iff_support o Q).1 (hout o ho)) l)
   have hExistsNonzeroPderivEval : ∃ a, aeval u (pderiv (e a) (iteratedPderiv l Q)) ≠ 0 := by
@@ -202,7 +202,7 @@ theorem det_eq_zero_of_polynomial_relation (hEval6 : DerivationChainRule) {K : T
       intro m hm
       rw [hsupp m hm]
       simp
-    have hc0 : (iteratedPderiv l Q).coeff 0 ≠ 0 := fun h0 => hLowerBound (by rw [hR, h0, map_zero])
+    have hc0 : (iteratedPderiv l Q).coeff 0 ≠ 0 := fun h0 => hDerivNeZero6 (by rw [hR, h0, map_zero])
     apply hc0
     have h := hlu
     rw [hR, aeval_C, eq_intCast] at h
@@ -211,7 +211,7 @@ theorem det_eq_zero_of_polynomial_relation (hEval6 : DerivationChainRule) {K : T
   apply Matrix.exists_vecMul_eq_zero_iff.1
   refine ⟨fun a => aeval u (pderiv (e a) (iteratedPderiv l Q)), fun h => ha₀ (congrFun h a₀), ?_⟩
   funext i
-  have hDerivEval := hEval6 K ι (D i) u (iteratedPderiv l Q)
+  have hDerivEval := chainRule K ι (D i) u (iteratedPderiv l Q)
   rw [hlu, map_zero] at hDerivEval
   simp only [Matrix.vecMul, dotProduct, Matrix.of_apply, Pi.zero_apply]
   calc ∑ a, aeval u (pderiv (e a) (iteratedPderiv l Q)) * D i (u (e a))
@@ -223,7 +223,7 @@ theorem det_eq_zero_of_polynomial_relation (hEval6 : DerivationChainRule) {K : T
         rw [hPderivZeroOutsideRange o hno, map_zero, zero_mul]
     _ = 0 := hDerivEval.symm
 
-theorem exists_small_relation_two_pderivs (hEval6 : DerivationChainRule) {K : Type} [Field K] [CharZero K] {s : ℕ}
+theorem exists_small_relation_two_pderivs (chainRule : DerivationChainRule) {K : Type} [Field K] [CharZero K] {s : ℕ}
     (D : Fin s → Derivation ℤ K K) (v : Option (Fin s) → K) (j : Fin s)
     (h1 : (Matrix.of fun a i => D i (v (some a))).det ≠ 0)
     (h2 : (Matrix.of fun a i => D i (Function.update (fun i => v (some i)) j (v none) a)).det ≠ 0)
@@ -232,9 +232,9 @@ theorem exists_small_relation_two_pderivs (hEval6 : DerivationChainRule) {K : Ty
     ∃ P, Small2 X (c * c + c) P ∧ aeval v P = 0 ∧ aeval v (pderiv none P) ≠ 0 ∧
       aeval v (pderiv (some j) P) ≠ 0 := by
   classical
-  obtain ⟨l, hLowerBound, hlv, hBelowFind⟩ := exists_maximal_vanishing_pderiv v P₀ hP₀ hWitness
-  refine ⟨_, small_iterated_pderiv2 hX hs l hLowerBound, hlv, fun h => h1 ?_, fun h => h2 ?_⟩
-  · refine det_eq_zero_of_polynomial_relation hEval6 D v some (Option.some_injective _) _ hLowerBound hlv fun o ho => ?_
+  obtain ⟨l, hDerivNeZero6, hlv, hBelowFind⟩ := exists_maximal_vanishing_pderiv v P₀ hP₀ hWitness
+  refine ⟨_, small_iterated_pderiv2 hX hs l hDerivNeZero6, hlv, fun h => h1 ?_, fun h => h2 ?_⟩
+  · refine det_eq_zero_of_polynomial_relation chainRule D v some (Option.some_injective _) _ hDerivNeZero6 hlv fun o ho => ?_
     cases o with
     | none => exact hBelowFind none h
     | some k => exact absurd ⟨k, rfl⟩ ho
@@ -243,7 +243,7 @@ theorem exists_small_relation_two_pderivs (hEval6 : DerivationChainRule) {K : Ty
       intro k k' hk
       simp only [e] at hk
       split_ifs at hk with h₁ h₂ <;> simp_all
-    have hDerivAtV := det_eq_zero_of_polynomial_relation hEval6 D v e he _ hLowerBound hlv fun o ho => by
+    have hDerivAtV := det_eq_zero_of_polynomial_relation chainRule D v e he _ hDerivNeZero6 hlv fun o ho => by
       cases o with
       | none => exact absurd ⟨j, by simp [e]⟩ ho
       | some k =>
@@ -260,4 +260,4 @@ end Jacobian
 
 end JacobianRelations
 
-end ArithmeticCore.UniformSelection.HeightDescent
+end ArithmeticCore.UniformSelection.PolyNorms

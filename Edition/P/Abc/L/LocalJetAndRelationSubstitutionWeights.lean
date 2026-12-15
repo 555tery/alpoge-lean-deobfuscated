@@ -52,7 +52,8 @@ private theorem local_jet_tuple_degree_bound (v : Fin 3) (e : ℕ) (l : Fin 2) :
   have hA : WittAuxiliary.HasWittDegreeBound (weightFiltration p (constantDepth 3 (m + 1)) K (m + 1) Finset.univ) ((e + 1 : ℕ) : ℤ) m
       (z 1 ^ e * z 2) :=
     (((witt_variable_degree_bound p K m 1).pow e).mul (witt_variable_degree_bound p K m 2)).of_eq2 (by push_cast; ring)
-  have hB : WittAuxiliary.HasWittDegreeBound (weightFiltration p (constantDepth 3 (m + 1)) K (m + 1) Finset.univ) ((e + 1 : ℕ) : ℤ) m (z 0) :=
+  have hB : WittAuxiliary.HasWittDegreeBound (weightFiltration p (constantDepth 3 (m + 1)) K (m + 1) Finset.univ)
+      ((e + 1 : ℕ) : ℤ) m (z 0) :=
     (witt_variable_degree_bound p K m 0).mono hm (by omega)
   have hC : WittAuxiliary.HasWittDegreeBound (weightFiltration p (constantDepth 3 (m + 1)) K (m + 1) Finset.univ) ((e + 1 : ℕ) : ℤ) m
       (z 1 ^ e * z 2 - z 0) := by

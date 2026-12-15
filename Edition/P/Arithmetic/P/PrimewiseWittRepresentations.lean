@@ -35,7 +35,7 @@ def weightDist (S : FrobeniusData d n) (a b : σ × Fin n → ℝ≥0) : ℝ :=
   √(product_le_sections S (fun x => (a x : ℝ) - b x) fun x => (a x : ℝ) - b x)
 
 def weightedDegreeBudget (S : FrobeniusData d n) (z : σ → ℝ) (a : σ × Fin n → ℝ≥0) : ℝ :=
-  ∑ x, (a x : ℝ) * ((1 + S.hL) * ((x.2 : ℕ) + 1) * S.κ * z x.1 + S.errorRate) +
+  ∑ x, (a x : ℝ) * ((1 + S.hL) * ((x.2 : ℕ) + 1) * S.κ * z x.1 + S.bounds_spec) +
     Fintype.card (σ × Fin n) * (2 * S.c₀ * (S.depth5 : ℝ) ^ 2)
 
 end ArithmeticCore.E.DegreeCompatible

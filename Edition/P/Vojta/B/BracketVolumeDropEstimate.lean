@@ -13,10 +13,10 @@ import P.Arithmetic.L.LocalPointEvaluationArithmetic
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3.RationalPlaces
-open StatementData Module ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.AbcCriteria ArithmeticCore.V.AbcCriteria.ArithmeticFoundations
-open ArithmeticCore.V.AbcCriteria.RationalPlaces (stageFactor ProductFormulaProperties)
-open ArithmeticCore.V.AbcCriteria.RationalPlaces.ComputableBound (scaled_single_column_volume_bound scaled_alternating_det_volume_bound log_deriv_pairing_eq_on_span
+namespace ArithmeticCore.V.Main7.stages2
+open StatementData Module ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.AbcCriteria ArithmeticCore.V.AbcCriteria.Assumptions2
+open ArithmeticCore.V.AbcCriteria.stages2 (stageFactor ProductFormulaProperties)
+open ArithmeticCore.V.AbcCriteria.stages2.ComputableBound (scaled_single_column_volume_bound scaled_alternating_det_volume_bound log_deriv_pairing_eq_on_span
   log_deriv_pairing_lie_bracket logDerivCoefficient logDerivArgument deriv_eq_coeff_mul_log_deriv log_deriv_choice_cases
   abs_one_add_eq_one_of_lt_one2 log_deriv_pairing_neg)
 open ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.HeightBoundAssembly (val_zero2 val_one2 mem_and_val_add mem_and_val_mul val_sub14 val_sum7 div_mem_and_val_div5
@@ -459,4 +459,4 @@ theorem bracket_volume_drop_holds : ContactApproximationReduction := by
   push_cast at lin exists_biadditive_polarization
   linarith
 
-end ArithmeticCore.V.HeightBounds3.RationalPlaces
+end ArithmeticCore.V.Main7.stages2

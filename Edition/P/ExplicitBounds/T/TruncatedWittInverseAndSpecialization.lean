@@ -227,7 +227,8 @@ theorem dehomogenize_extended_relation_coeff (hn : 0 < n) (u : ℕ → φ → Mv
   rw [extendedRelationFamily, loweredSystem]
   refine (WittVector.map_coeff (dehomogenize (PrimeCoordinates.PrimeFieldClosure p) n hn).toRingHom _ j).symm.trans ?_
   have h : ⇑(WittVector.map (dehomogenize (PrimeCoordinates.PrimeFieldClosure p) n hn).toRingHom) ∘
-      wittVariables p (fun _ : LiftedVar ι φ s => n) (PrimeCoordinates.PrimeFieldClosure p) = specializedVariables p (PrimeCoordinates.PrimeFieldClosure p) n :=
+      wittVariables p (fun _ : LiftedVar ι φ s => n) (PrimeCoordinates.PrimeFieldClosure p) =
+          specializedVariables p (PrimeCoordinates.PrimeFieldClosure p) n :=
     funext (map_dehomogenize_wittVariables hn)
   rw [map_aeval_int, h]
 

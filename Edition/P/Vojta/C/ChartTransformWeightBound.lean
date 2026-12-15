@@ -23,28 +23,28 @@ theorem positive_char_polynomial_statement : positiveCharPolynomialStatement := 
   obtain ⟨leftExponent, h12, a3, h3, rfl⟩ := Finset.mem_add.mp (support_mul _ _ ha)
   obtain ⟨a1, h1, a2, h2, rfl⟩ := Finset.mem_add.mp (support_mul _ _ h12)
   have hM1 := IsWeightedHomogeneous.prod (R := K) (w := w) Finset.univ
-    (fun i => X (zeroCoordIdx5 m (e.symm i)) ^ (D * p ^ m - Finsupp.weight (hHeightLe8 p i) b))
-    (fun i => (D * p ^ m - Finsupp.weight (hHeightLe8 p i) b) • w (zeroCoordIdx5 m (e.symm i)))
+    (fun i => X (zeroCoordIdx5 m (e.symm i)) ^ (D * p ^ m - Finsupp.weight (rowPrimePowerWeight p i) b))
+    (fun i => (D * p ^ m - Finsupp.weight (rowPrimePowerWeight p i) b) • w (zeroCoordIdx5 m (e.symm i)))
     (fun i _ => (isWeightedHomogeneous_X K w _).pow _)
   have hM2 := IsWeightedHomogeneous.prod (R := K) (w := w) b.support
     (fun v => X (succCoordIdx m (e.symm v.1, v.2)) ^ b v)
     (fun v => b v • w (succCoordIdx m (e.symm v.1, v.2)))
     (fun v _ => (isWeightedHomogeneous_X K w _).pow _)
   have hFirstSupportBound := hM1 (mem_support_iff.mp h2)
-  have hPowBound := hM2 (mem_support_iff.mp h3)
-  have hSqrtLe4 : (∑ i, (D * p ^ m - Finsupp.weight (hHeightLe8 p i) b) • w (zeroCoordIdx5 m (e.symm i))) =
-      D * p ^ m - Finsupp.weight (hHeightLe8 p (e l)) b := by
-    have : ∀ i, (D * p ^ m - Finsupp.weight (hHeightLe8 p i) b) • w (zeroCoordIdx5 m (e.symm i)) =
-        if i = e l then D * p ^ m - Finsupp.weight (hHeightLe8 p i) b else 0 := by
+  have hM2Supp := hM2 (mem_support_iff.mp h3)
+  have hSumEq : (∑ i, (D * p ^ m - Finsupp.weight (rowPrimePowerWeight p i) b) • w (zeroCoordIdx5 m (e.symm i))) =
+      D * p ^ m - Finsupp.weight (rowPrimePowerWeight p (e l)) b := by
+    have : ∀ i, (D * p ^ m - Finsupp.weight (rowPrimePowerWeight p i) b) • w (zeroCoordIdx5 m (e.symm i)) =
+        if i = e l then D * p ^ m - Finsupp.weight (rowPrimePowerWeight p i) b else 0 := by
       intro i
       simp only [w, zeroCoordIdx5, pow_zero, smul_eq_mul, Equiv.symm_apply_eq]
       split_ifs <;> simp
     simp only [this, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
   have hSupportWeightSumEq : (∑ v ∈ b.support, b v • w (succCoordIdx m (e.symm v.1, v.2))) =
-      Finsupp.weight (hHeightLe8 p (e l)) b := by
+      Finsupp.weight (rowPrimePowerWeight p (e l)) b := by
     rw [Finsupp.weight_apply, Finsupp.sum]
     refine Finset.sum_congr rfl fun v _ => ?_
-    simp only [w, succCoordIdx, hHeightLe8, Equiv.symm_apply_eq]
+    simp only [w, succCoordIdx, rowPrimePowerWeight, Equiv.symm_apply_eq]
   obtain ⟨a0, ha0, rfl⟩ := Finset.mem_image.mp
     ((support_rename_of_injective (p := q.coeff b) (f := fun i => zeroCoordIdx5 m (e.symm i)) (by
       intro i j hij
@@ -68,7 +68,7 @@ theorem positive_char_polynomial_statement : positiveCharPolynomialStatement := 
           split_ifs <;> simp
       _ ≤ p ^ m := hle
   have hbl := ht b hb (e l)
-  rw [map_add, map_add, hFirstSupportBound, hPowBound, hSqrtLe4, hSupportWeightSumEq]
+  rw [map_add, map_add, hFirstSupportBound, hM2Supp, hSumEq, hSupportWeightSumEq]
   rw [add_mul, one_mul]
   omega
 

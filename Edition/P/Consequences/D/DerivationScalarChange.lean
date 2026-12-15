@@ -63,7 +63,7 @@ theorem DifferentialBasisData.exists_log_derivative_combination_expansion {g : �
     split_ifs <;> simp
   choose hE5 heE using fun k => derivation_extend_base S (e k)
   have hLogDerivativeEq : ∀ (D : Derivation S.E Ω Ω) b, S.logDerivative D P b = S.ω.value2 b o ξ (D.restrictScalars S.k) :=
-    fun D b => S.G.sum_term_eq_triple_form S.homogeneous b (D.restrictScalars S.k) Γ.has_transfer Γ.renameToChartVariables
+    fun D b => S.G.sum_term_eq_triple_form S.homogeneous b (D.restrictScalars S.k) Γ.has_transfer Γ.inChart
   have hLogDerivativeFormula : ∀ (D : Derivation S.E Ω Ω) b, S.logDerivative D P b = ∑ l, aeval ξ (S.ω.c b o l) * D (ξ l) :=
     fun D b => hLogDerivativeEq D b
   have hLin2 : ∀ (D : Derivation S.E Ω Ω) i, ∑ b, Γ.lam i b • S.logDerivative D P b =
@@ -98,7 +98,7 @@ theorem DifferentialBasisData.exists_log_derivative_combination_expansion {g : �
       have h : hE5 (Sum.inr s) (S.ω.value2 b o ξ (hE5 (Sum.inl j))) -
           hE5 (Sum.inl j) (S.ω.value2 b o ξ (hE5 (Sum.inr s))) =
           S.ω.value2 b o ξ (fun x => hE5 (Sum.inr s) (hE5 (Sum.inl j) x) - hE5 (Sum.inl j) (hE5 (Sum.inr s) x)) :=
-        S.closed Ω o ξ Γ.renameToChartVariables b ((hE5 (Sum.inr s)).restrictScalars S.k) ((hE5 (Sum.inl j)).restrictScalars S.k)
+        S.closed Ω o ξ Γ.inChart b ((hE5 (Sum.inr s)).restrictScalars S.k) ((hE5 (Sum.inl j)).restrictScalars S.k)
       rw [hLogDerivativeEq, hLogDerivativeEq, ← sub_eq_zero]
       refine h.trans (Finset.sum_eq_zero fun l _ => ?_)
       simp only [heE, hcomm, sub_self, mul_zero]

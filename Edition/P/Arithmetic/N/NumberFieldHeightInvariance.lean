@@ -6,7 +6,7 @@ coordinate pair and proves invariance under embeddings and conjugacy.
 import P.Arithmetic.T.TangentSystemHeightIteration
 import P.Roth.H.HeightUnderExtensionsAndAutomorphisms
 
-namespace ArithmeticCore.UniformExplicitBoundsForm.HeightEstimates
+namespace ArithmeticCore.UniformExplicitBoundsForm.Reduction19
 open NumberField Module IntermediateField
 open StatementData (ht)
 
@@ -38,4 +38,4 @@ theorem ht_eq_of_minpoly_root {k F L : Type} [Field k] [NumberField k] [Field F]
         (ht_map ((k⟮x⟯).val : k⟮x⟯ →+* F) _).symm
     _ = ht x := by rw [hGenVal]
 
-end ArithmeticCore.UniformExplicitBoundsForm.HeightEstimates
+end ArithmeticCore.UniformExplicitBoundsForm.Reduction19

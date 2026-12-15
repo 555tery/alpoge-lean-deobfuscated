@@ -15,7 +15,7 @@ public import P.Arithmetic.B.BigSectionValuationFacts
 
 noncomputable section
 namespace ArithmeticCore.Complete2.AtlasInequalityTransfer
-open StatementData NumberField Height Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3 ArithmeticCore.V.HeightBounds3.HeightTransfer2
+open StatementData NumberField Height Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticCore.V.Main7.HeightTransfer2
   ArithmeticCore.V.SchemeSetting2 Variety2
 
 variable {k : Type} [Field k] [NumberField k] {V : Variety2 k} {q s : ℕ}
@@ -40,7 +40,7 @@ private theorem le_third_iterate_bounds {G : ℕ → ℕ} (hG : Good G) (g : ℕ
 theorem atlas_truncated_log_jacobian_bound (hCastEq : KaehlerRankEqDim) (hFE : DetPairingExists) (hCF : AffineCanonicalFormIntegral)
     {G : ℕ → ℕ} (hG : Good G) (hS : Size2.BoxEstimates G) (hUAux4 : PlaceTruncatedLogJacobianBound G) {g : ℕ}
     (𝒜 : V.Atlas2 q s) (h𝒜 : 𝒜.Size2 g) (shiftDerivation : Basis (Fin V.dim) V.K (Derivation ℚ V.K V.K))
-    (hDerivative : ∀ a b, shiftDerivation b (𝒜.τ a) = if a = b then 1 else 0) {K : V.Divisor2} {φ κ : V.K}
+    (hDual15 : ∀ a b, shiftDerivation b (𝒜.τ a) = if a = b then 1 else 0) {K : V.Divisor2} {φ κ : V.K}
     {i : Fin (q + 1)} (hK : K.IsDivisorOf2 (φ • wedge2 𝒜.τ)) (hφ : AlgOfSize2 g 𝒜.τ φ)
     (hκ : 𝒜.IsEquation2 g K i κ) (hU : ∃ x, x ∈ (𝒜.U i).1) {F : Type} [Field F] [NumberField F]
     (z : RationalPoint2 V.K F) (hz : ContainsAlgebraicElementsOfSize (G (thirdIterate G g)) 𝒜.τ z) (w : IndexSet F)
@@ -60,10 +60,10 @@ theorem atlas_truncated_log_jacobian_bound (hCastEq : KaehlerRankEqDim) (hFE : D
   obtain ⟨u, hu, hIndexJ, hle⟩ :=
     hUAux4 (thirdIterate G g) (atlasPair 𝒜 shiftDerivation) (atlasCoordinateIndex 𝒜) s (𝒜.t i) (κ / φ)
     (atlas_pair_bounded h𝒜 (growth_aux_bounds hG (fun _ _ => 0) g 0).1 shiftDerivation)
-    (atlas_pair_admissible 𝒜 shiftDerivation hDerivative)
+    (atlas_pair_admissible 𝒜 shiftDerivation hDual15)
     (le_trans (by have := h𝒜.1; omega) hg1) (fun j => alg_of_size_mono2 hg1 (h𝒜.2 i j))
     (alg_of_size_mono2 hGLePow hsize)
-    (fun O hO => exists_jacobian_valuation_ge_one hFE hCastEq hCF 𝒜 shiftDerivation hDerivative hK hκ.1 hU O hO) F z w
+    (fun O hO => exists_jacobian_valuation_ge_one hFE hCastEq hCF 𝒜 shiftDerivation hDual15 hK hκ.1 hU O hO) F z w
     hz hb
   refine ⟨u, hu, hIndexJ, ?_⟩
   rw [← hValEq14]
@@ -72,7 +72,7 @@ theorem atlas_truncated_log_jacobian_bound (hCastEq : KaehlerRankEqDim) (hFE : D
 theorem atlas_log_divisor_jacobian_bound {G : ℕ → ℕ} (hG : Good G) (hS : Size2.BoxEstimates G) (hCAux2 : AtlasLogDerivFrame G)
     (hNormLe7 : LogJacobianWitnessTransfer G) {g : ℕ} (𝒜 : V.Atlas2 q s) (h𝒜 : 𝒜.Size2 g)
     (shiftDerivation : Basis (Fin V.dim) V.K (Derivation ℚ V.K V.K))
-    (hDerivative : ∀ a b, shiftDerivation b (𝒜.τ a) = if a = b then 1 else 0)
+    (hDual15 : ∀ a b, shiftDerivation b (𝒜.τ a) = if a = b then 1 else 0)
     {K D : V.Divisor2} {φ κ h : V.K} {i : Fin (q + 1)} (hK : K.IsDivisorOf2 (φ • wedge2 𝒜.τ))
     (hφ : AlgOfSize2 g 𝒜.τ φ) (hκ : 𝒜.IsEquation2 g K i κ) (hU : ∃ x, x ∈ (𝒜.U i).1)
     (hD : D.IsNormalCrossings2)
@@ -97,11 +97,11 @@ theorem atlas_log_divisor_jacobian_bound {G : ℕ → ℕ} (hG : Good G) (hS : S
     rw [mem_and_val_mul z hProduct hhMem, hq]
   have hfr : HasLogDerivFrame (thirdIterate G g) 𝒜.τ shiftDerivation (𝒜.t i) (κ / φ * h) :=
     has_log_deriv_frame_mono (by have := succ_le_growth4 hG (G g); omega)
-      (hCAux2 g k V q s 𝒜 shiftDerivation K D φ κ h i h𝒜 hDerivative hU hK hκ.1 hD hh)
+      (hCAux2 g k V q s 𝒜 shiftDerivation K D φ κ h i h𝒜 hDual15 hU hK hκ.1 hD hh)
   obtain ⟨u, hu, hIndexJ, hle⟩ :=
     hNormLe7 (thirdIterate G g) (atlasPair 𝒜 shiftDerivation) (atlasCoordinateIndex 𝒜) s (𝒜.t i) (κ / φ * h)
     (atlas_pair_bounded h𝒜 (growth_aux_bounds hG (fun _ _ => 0) g 0).1 shiftDerivation)
-    (atlas_pair_admissible 𝒜 shiftDerivation hDerivative)
+    (atlas_pair_admissible 𝒜 shiftDerivation hDual15)
     (le_trans (by have := h𝒜.1; omega) hg1) (fun j => alg_of_size_mono2 hg1 (h𝒜.2 i j))
     (alg_of_size_mono2 hGrowthAux11 hsize) hfr F z w hz hb
   refine ⟨u, hu, hIndexJ, ?_⟩

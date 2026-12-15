@@ -22,11 +22,11 @@ public import P.Vojta.L.LogJacobianMapAndFoundationsAssembly
 
 @[expose] public section
 
-namespace ArithmeticCore.V.AbcCriteria.ArithmeticFoundations
+namespace ArithmeticCore.V.AbcCriteria.Assumptions2
 
 theorem exists_extension_preserving_asymp : BoundedUltraproductExists ∧ ScaledEmbeddingsExist ∧ JacobianDefectAsymptoticsStep :=
   assemble_arithmetic_foundations LogJacobianBounds.finite_dual_derivations_exist LogJacobianBounds.derivation_eq_zero_of_basis degree_estimates place_residue_properties exists_fg_subfield_with_basis exists_fg_transcendence_descent rational_finite_place_prime_equivalence
     exists_bounded_height_ultraproduct exists_sublinear_height_subfield exists_ultraproduct_points ultraproduct_poly_transfer_of_eval derivation_consequences_of_uniqueness scaled_embedding_foundations place_sum_of_prime_equivalence
     ultraproduct_foundation_of_frames
 
-end ArithmeticCore.V.AbcCriteria.ArithmeticFoundations
+end ArithmeticCore.V.AbcCriteria.Assumptions2

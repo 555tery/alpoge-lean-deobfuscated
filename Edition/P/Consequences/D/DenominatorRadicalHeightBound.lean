@@ -57,7 +57,8 @@ theorem exists_prime_support_log_norm_le {p : ℕ} (hp : 1 ≤ p) : ∃ S : Fins
 theorem log_norm_le_of_dvd_pole_order {x : F} (hx : x ≠ 0) {p : ℕ} (hp : 1 ≤ p) (w : HeightOneSpectrum (𝓞 F))
     (hw : 1 < w.valuation F x) (hdvd : (p : ℤ) ∣ projectiveVanishingOrder w x) :
     ArithmeticCore.ProjectiveVanishingOrders.logNorm2 w ≤
-      1 / p * (max 0 (-(ArithmeticCore.ProjectiveVanishingOrders.projectiveVanishingOrder w x : ℝ)) * ArithmeticCore.ProjectiveVanishingOrders.logNorm2 w) := by
+      1 / p * (max 0 (-(ArithmeticCore.ProjectiveVanishingOrders.projectiveVanishingOrder w x :
+          ℝ)) * ArithmeticCore.ProjectiveVanishingOrders.logNorm2 w) := by
   have hValEq : projectiveVanishingOrder w x < 0 := by
     have h1 := ((ArithmeticCore.ProjectiveVanishingOrders.order_valuation_compat F w x hx).1).not
     push Not at h1
@@ -99,7 +100,8 @@ theorem log_denominator_radical_le (x : F) {p : ℕ} (hp : 1 ≤ p)
     positivity
   obtain ⟨S, hS, hprime⟩ := exists_prime_support_log_norm_le (F := F) hp
   set g : HeightOneSpectrum (𝓞 F) → ℝ := fun w =>
-    max 0 (-(ArithmeticCore.ProjectiveVanishingOrders.projectiveVanishingOrder w x : ℝ)) * ArithmeticCore.ProjectiveVanishingOrders.logNorm2 w with hg
+    max 0 (-(ArithmeticCore.ProjectiveVanishingOrders.projectiveVanishingOrder w x :
+        ℝ)) * ArithmeticCore.ProjectiveVanishingOrders.logNorm2 w with hg
   have hQ : {w : HeightOneSpectrum (𝓞 F) | 1 < w.valuation F x}.Finite := by
     refine (ArithmeticCore.ProjectiveVanishingOrders.finite_vanishing_order_support F x hx).subset fun w hw => ?_
     intro h0
@@ -113,14 +115,16 @@ theorem log_denominator_radical_le (x : F) {p : ℕ} (hp : 1 ≤ p)
     rw [Function.mem_support] at hw
     by_contra hc
     push Not at hc
-    have h0 : 0 ≤ ArithmeticCore.ProjectiveVanishingOrders.projectiveVanishingOrder w x := ((ArithmeticCore.ProjectiveVanishingOrders.order_valuation_compat F w x hx).1).1 hc
+    have h0 : 0 ≤ ArithmeticCore.ProjectiveVanishingOrders.projectiveVanishingOrder w x :=
+        ((ArithmeticCore.ProjectiveVanishingOrders.order_valuation_compat F w x hx).1).1 hc
     apply hw
     simp only [hg]
     rw [max_eq_left (by have : (0 : ℝ) ≤ ArithmeticCore.ProjectiveVanishingOrders.projectiveVanishingOrder w x := by exact_mod_cast h0
                         linarith), zero_mul]
   have hLogSum : ∑ w ∈ hQ.toFinset, g w ≤ Height.logHeight₁ x := by
     rw [← finsum_eq_sum_of_support_subset g hsupp]
-    exact ArithmeticCore.ProjectiveVanishingOrders.pole_order_sum_le_height ArithmeticCore.ProjectiveVanishingOrders.poslog_eq_pole_order_mul_log_norm F x
+    exact ArithmeticCore.ProjectiveVanishingOrders.pole_order_sum_le_height
+        ArithmeticCore.ProjectiveVanishingOrders.poslog_eq_pole_order_mul_log_norm F x
   have hPoint4 : ∀ w ∈ hQ.toFinset, log (Ideal.absNorm w.asIdeal) ≤
       (if w ∈ S then log (Ideal.absNorm w.asIdeal) else 0) + 1 / p * g w := by
     intro w hw

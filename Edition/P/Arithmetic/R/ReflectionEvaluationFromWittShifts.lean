@@ -12,7 +12,7 @@ public import P.Arithmetic.W.WittSeriesShiftAndReflection
 noncomputable section
 namespace ArithmeticCore.FrobeniusProjectiveFiltration.Vojta
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex)
 
 private theorem map_ev_eq_ev_witt_map {p : ℕ} [Fact p.Prime] {K L S S' : Type} [Field K] [CommRing S]
     [CommRing S'] [Algebra K S] [Algebra K S'] (g : S →ₐ[K] S') (z : CoordinateFamily p L S)

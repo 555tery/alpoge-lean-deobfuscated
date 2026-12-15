@@ -31,13 +31,13 @@ theorem restrict_coord_index_eq (hX : X.satisfiesStageHypotheses g) (a : X.U ⊕
 
 private theorem alg_of_size_mono4 {τ C : Type} [CommRing C] {e e' : ℕ} {u : τ → C} {t : C} (he : e ≤ e')
     (ht : AlgOfSize2 e u t) : AlgOfSize2 e' u t := by
-  obtain ⟨H, hHNonneg, hErrorBound, hHeightBound2⟩ := ht
-  exact ⟨H, hHNonneg, (ArithmeticCore.V.Vojta.polynomial_bound_properties2 _ τ e e' H H).1 he hErrorBound, hHeightBound2⟩
+  obtain ⟨H, hHNe4, hEvalH6, hRest21⟩ := ht
+  exact ⟨H, hHNe4, (ArithmeticCore.V.Vojta.polynomial_bound_properties2 _ τ e e' H H).1 he hEvalH6, hRest21⟩
 
 private theorem exceptional_mono {σ C : Type} [CommRing C] {e e' : ℕ} {t : σ → C} (he : e ≤ e')
     (ht : Exceptional2 e t) : Exceptional2 e' t := by
-  obtain ⟨H, hHNonneg, hErrorBound, hHeightBound2⟩ := ht
-  exact ⟨H, hHNonneg, (ArithmeticCore.V.Vojta.polynomial_bound_properties2 _ σ e e' H H).1 he hErrorBound, hHeightBound2⟩
+  obtain ⟨H, hHNe4, hEvalH6, hRest21⟩ := ht
+  exact ⟨H, hHNe4, (ArithmeticCore.V.Vojta.polynomial_bound_properties2 _ σ e e' H H).1 he hEvalH6, hRest21⟩
 
 private theorem quot_of_size_mono {τ C : Type} [CommRing C] {e e' : ℕ} {w : τ → C} {t : C} (he : e ≤ e')
     (ht : QuotOfSize2 e w t) : QuotOfSize2 e' w t := by
@@ -51,13 +51,13 @@ private theorem pair_bounded_mono {P : StatementData.Pair} {T : Fin P.n → Fin 
 
 private theorem alg_of_size_of_reindex {τ τ' C : Type} [CommRing C] {e : ℕ} (y : τ → C) (σ : τ' ≃ τ) {t : C}
     (ht : AlgOfSize2 e (y ∘ σ) t) : AlgOfSize2 e y t := by
-  obtain ⟨H, hHNonneg, hErrorBound, hHeightBound2⟩ := ht
-  refine ⟨rename (Option.map σ) H, fun h0 => hHNonneg ?_, (ArithmeticCore.V.Vojta.polynomial_bound_properties2 _ (Option τ) e e H H).2.2.2.2.2.2.2.2.2.1 hErrorBound _, ?_⟩
+  obtain ⟨H, hHNe4, hEvalH6, hRest21⟩ := ht
+  refine ⟨rename (Option.map σ) H, fun h0 => hHNe4 ?_, (ArithmeticCore.V.Vojta.polynomial_bound_properties2 _ (Option τ) e e H H).2.2.2.2.2.2.2.2.2.1 hEvalH6 _, ?_⟩
   · exact rename_injective _ (Option.map_injective σ.injective) (h0.trans (map_zero _).symm)
   · have he : ((fun o : Option τ => o.elim t y) ∘ Option.map σ) = fun o => o.elim t (y ∘ σ) := by
       funext o
       rcases o with _ | i <;> rfl
-    rw [aeval_rename, he, hHeightBound2]
+    rw [aeval_rename, he, hRest21]
 
 private theorem log_height_le_of_nonzero_coords {F : Type} [Field F] [NumberField F] {ι ι' : Type} [Finite ι] [Finite ι']
     (x : ι → F) (y : ι' → F) (σ : ι → ι') (h : ∀ i, x i ≠ 0 → x i = y (σ i)) : logHeight x ≤ logHeight y := by
@@ -66,16 +66,16 @@ private theorem log_height_le_of_nonzero_coords {F : Type} [Field F] [NumberFiel
   rw [hx]
   exact logHeight_comp_le _ _
 
-private theorem le_of_coupled_bounds_of_coeff_le_half {Y Φ x₀ A t a₁ S₁ S₂ d Hc combinedValue L : ℝ} (hA : 0 ≤ A) (ht : 0 ≤ t) (hUpper : A * t * a₁ ≤ 1 / 2)
-    (hYNonneg : 0 ≤ Y) (hY : Y ≤ A * (d + Hc + t * Φ)) (hΦ : Φ ≤ a₁ * Y + S₁ * L + S₂ * d + S₂ * Hc + combinedValue)
-    (hx : x₀ ≤ Y) : x₀ ≤ 2 * A * (d + Hc + t * (S₁ * L + S₂ * d + S₂ * Hc + combinedValue)) := by
+private theorem le_of_coupled_bounds_of_coeff_le_half {Y Φ x₀ A t a₁ S₁ S₂ d Hc logNormSum L : ℝ} (hA : 0 ≤ A) (ht : 0 ≤ t) (hSmall39 : A * t * a₁ ≤ 1 / 2)
+    (hYNonneg : 0 ≤ Y) (hY : Y ≤ A * (d + Hc + t * Φ)) (hΦ : Φ ≤ a₁ * Y + S₁ * L + S₂ * d + S₂ * Hc + logNormSum)
+    (hx : x₀ ≤ Y) : x₀ ≤ 2 * A * (d + Hc + t * (S₁ * L + S₂ * d + S₂ * Hc + logNormSum)) := by
   have e1 := mul_le_mul_of_nonneg_left hΦ (mul_nonneg hA ht)
   have e2 : A * (d + Hc + t * Φ) = A * (d + Hc) + A * t * Φ := by ring
-  have e3 : A * t * (a₁ * Y + S₁ * L + S₂ * d + S₂ * Hc + combinedValue) =
-      A * t * a₁ * Y + A * t * (S₁ * L + S₂ * d + S₂ * Hc + combinedValue) := by ring
-  have key : A * t * a₁ * Y ≤ 1 / 2 * Y := mul_le_mul_of_nonneg_right hUpper hYNonneg
-  have hEstimate12 : 2 * A * (d + Hc + t * (S₁ * L + S₂ * d + S₂ * Hc + combinedValue)) =
-      2 * (A * (d + Hc) + A * t * (S₁ * L + S₂ * d + S₂ * Hc + combinedValue)) := by ring
+  have hExpand28 : A * t * (a₁ * Y + S₁ * L + S₂ * d + S₂ * Hc + logNormSum) =
+      A * t * a₁ * Y + A * t * (S₁ * L + S₂ * d + S₂ * Hc + logNormSum) := by ring
+  have key : A * t * a₁ * Y ≤ 1 / 2 * Y := mul_le_mul_of_nonneg_right hSmall39 hYNonneg
+  have hEstimate12 : 2 * A * (d + Hc + t * (S₁ * L + S₂ * d + S₂ * Hc + logNormSum)) =
+      2 * (A * (d + Hc) + A * t * (S₁ * L + S₂ * d + S₂ * Hc + logNormSum)) := by ring
   rw [hEstimate12]
   linarith
 
@@ -84,11 +84,11 @@ private theorem stage_bounds_le_growth_iterates {G : ℕ → ℕ} (hG : Good G) 
     2 * G (G^[40] g) + 2 * G (G^[40] g) * t * (g + 3) ^ 3 ≤ G^[60] g ∧
       2 * G (G^[40] g) * d + 2 * G (G^[40] g) * t * G (G^[3] (G^[40] g) + d) +
         2 * G (G^[40] g) * t * (g + 3) ^ 3 * d ≤ G^[60] (g + d) := by
-  obtain ⟨-, -, -, hmono, hBounded2, hPowLe, -⟩ := ArithmeticCore.V.Vojta.growth_closure_properties_hold G hG
-  have hAdd2 := fun i b x y (hx : x ≤ G^[i] b) (hy : y ≤ G^[i] b) => (hBounded2 i b x y hx hy).1
-  have hmul := fun i b x y (hx : x ≤ G^[i] b) (hy : y ≤ G^[i] b) => (hBounded2 i b x y hx hy).2.1
-  have hPowBound8 := fun i b x y (hx : x ≤ G^[i] b) (hy : y ≤ G^[i] b) => (hBounded2 i b x y hx hy).2.2.1
-  have hGAtX := fun i b x y (hx : x ≤ G^[i] b) (hy : y ≤ G^[i] b) => (hBounded2 i b x y hx hy).2.2.2.2.2
+  obtain ⟨-, -, -, hmono, hAddBound9, hPowLe, -⟩ := ArithmeticCore.V.Vojta.growth_closure_properties_hold G hG
+  have hAdd2 := fun i b x y (hx : x ≤ G^[i] b) (hy : y ≤ G^[i] b) => (hAddBound9 i b x y hx hy).1
+  have hmul := fun i b x y (hx : x ≤ G^[i] b) (hy : y ≤ G^[i] b) => (hAddBound9 i b x y hx hy).2.1
+  have hPowBound8 := fun i b x y (hx : x ≤ G^[i] b) (hy : y ≤ G^[i] b) => (hAddBound9 i b x y hx hy).2.2.1
+  have hGAtX := fun i b x y (hx : x ≤ G^[i] b) (hy : y ≤ G^[i] b) => (hAddBound9 i b x y hx hy).2.2.2.2.2
   have up : ∀ {x b : ℕ} (i j : ℕ), i ≤ j → x ≤ G^[i] b → x ≤ G^[j] b := fun i j hij hx =>
     hx.trans (hmono i j _ _ hij le_rfl)
   have hA : G (G^[40] g) = G^[41] g := (Function.iterate_succ_apply' G 40 g).symm
@@ -98,54 +98,54 @@ private theorem stage_bounds_le_growth_iterates {G : ℕ → ℕ} (hG : Good G) 
     le_trans (by omega : k ≤ 10 ^ 9) ((hPowLe b).trans (hmono 3 41 b b (by norm_num) le_rfl))
   constructor
   · have hb : g ≤ G^[41] g := hmono 0 41 g g (by norm_num) le_rfl
-    have hHalf3 : 2 * G^[41] g ≤ G^[42] g := hmul 41 g _ _ (small g 2 (by norm_num)) le_rfl
+    have hIterDouble : 2 * G^[41] g ≤ G^[42] g := hmul 41 g _ _ (small g 2 (by norm_num)) le_rfl
     have hg3 : g + 3 ≤ G^[42] g := hAdd2 41 g _ _ hb (small g 3 le_rfl)
     have hCubeBound8 : (g + 3) ^ 3 ≤ G^[43] g := hPowBound8 42 g _ _ hg3 (up 41 42 (by norm_num) (small g 3 le_rfl))
     have hDoubleAtNonneg : 2 * G^[41] g * t ≤ G^[44] g :=
-      hmul 43 g _ _ (up 42 43 (by norm_num) hHalf3) (up 41 43 (by norm_num) (ht.trans hb))
+      hmul 43 g _ _ (up 42 43 (by norm_num) hIterDouble) (up 41 43 (by norm_num) (ht.trans hb))
     have h4 : 2 * G^[41] g * t * (g + 3) ^ 3 ≤ G^[45] g := hmul 44 g _ _ hDoubleAtNonneg (up 43 44 (by norm_num) hCubeBound8)
     have h5 : 2 * G^[41] g + 2 * G^[41] g * t * (g + 3) ^ 3 ≤ G^[46] g :=
-      hAdd2 45 g _ _ (up 42 45 (by norm_num) hHalf3) h4
+      hAdd2 45 g _ _ (up 42 45 (by norm_num) hIterDouble) h4
     exact up 46 60 (by norm_num) h5
   · set b := g + d
     have hgb : g ≤ b := Nat.le_add_right g d
     have hdb : d ≤ b := Nat.le_add_left d g
     have hb : b ≤ G^[41] b := hmono 0 41 b b (by norm_num) le_rfl
     have hAStep : G^[41] g ≤ G^[41] b := hmono 41 41 g b le_rfl hgb
-    have hHalf3 : 2 * G^[41] g ≤ G^[42] b := hmul 41 b _ _ (small b 2 (by norm_num)) hAStep
-    have hDoubleProductBound : 2 * G^[41] g * d ≤ G^[43] b := hmul 42 b _ _ hHalf3 (up 41 42 (by norm_num) (hdb.trans hb))
-    have hDoubleAtNonneg : 2 * G^[41] g * t ≤ G^[43] b := hmul 42 b _ _ hHalf3 (up 41 42 (by norm_num) ((ht.trans hgb).trans hb))
-    have hFourthPower : G^[43] g + d ≤ G^[44] b :=
+    have hIterDouble : 2 * G^[41] g ≤ G^[42] b := hmul 41 b _ _ (small b 2 (by norm_num)) hAStep
+    have hDoubleProductBound : 2 * G^[41] g * d ≤ G^[43] b := hmul 42 b _ _ hIterDouble (up 41 42 (by norm_num) (hdb.trans hb))
+    have hDoubleAtNonneg : 2 * G^[41] g * t ≤ G^[43] b := hmul 42 b _ _ hIterDouble (up 41 42 (by norm_num) ((ht.trans hgb).trans hb))
+    have hIterAdd2 : G^[43] g + d ≤ G^[44] b :=
       hAdd2 43 b _ _ (hmono 43 43 g b le_rfl hgb) (up 41 43 (by norm_num) (hdb.trans hb))
-    have hGrowthStep : G (G^[43] g + d) ≤ G^[45] b := hGAtX 44 b _ _ hFourthPower hFourthPower
-    have hUpperBound : 2 * G^[41] g * t * G (G^[43] g + d) ≤ G^[46] b := hmul 45 b _ _ (up 43 45 (by norm_num) hDoubleAtNonneg) hGrowthStep
+    have hGrowthStep : G (G^[43] g + d) ≤ G^[45] b := hGAtX 44 b _ _ hIterAdd2 hIterAdd2
+    have hIterLe20 : 2 * G^[41] g * t * G (G^[43] g + d) ≤ G^[46] b := hmul 45 b _ _ (up 43 45 (by norm_num) hDoubleAtNonneg) hGrowthStep
     have hg3 : g + 3 ≤ G^[42] b := hAdd2 41 b _ _ (hgb.trans hb) (small b 3 le_rfl)
     have hCubeBound8 : (g + 3) ^ 3 ≤ G^[43] b := hPowBound8 42 b _ _ hg3 (up 41 42 (by norm_num) (small b 3 le_rfl))
     have hProductBound16 : 2 * G^[41] g * t * (g + 3) ^ 3 ≤ G^[44] b := hmul 43 b _ _ hDoubleAtNonneg hCubeBound8
-    have hTCube : 2 * G^[41] g * t * (g + 3) ^ 3 * d ≤ G^[45] b :=
+    have hProdLe29 : 2 * G^[41] g * t * (g + 3) ^ 3 * d ≤ G^[45] b :=
       hmul 44 b _ _ hProductBound16 (up 41 44 (by norm_num) (hdb.trans hb))
     have hTotalBound6 : 2 * G^[41] g * d + 2 * G^[41] g * t * G (G^[43] g + d) ≤ G^[47] b :=
-      hAdd2 46 b _ _ (up 43 46 (by norm_num) hDoubleProductBound) hUpperBound
+      hAdd2 46 b _ _ (up 43 46 (by norm_num) hDoubleProductBound) hIterLe20
     have hS : 2 * G^[41] g * d + 2 * G^[41] g * t * G (G^[43] g + d) + 2 * G^[41] g * t * (g + 3) ^ 3 * d ≤
-        G^[48] b := hAdd2 47 b _ _ hTotalBound6 (up 45 47 (by norm_num) hTCube)
+        G^[48] b := hAdd2 47 b _ _ hTotalBound6 (up 45 47 (by norm_num) hProdLe29)
     exact up 48 60 (by norm_num) hS
 
 private theorem auxiliary_size_le_iterate_sixty {G : ℕ → ℕ} (hG : Good G) (g n c : ℕ) (hn : n ≤ g) (hc : c ≤ g) :
     G (G^[2] (G (G^[3] (G^[40] g)))) + G^[3] (G (G^[3] (G^[40] g)) + n) + c * 1 ≤ G^[60] g := by
-  obtain ⟨-, -, -, hmono, hBounded2, -⟩ := ArithmeticCore.V.Vojta.growth_closure_properties_hold G hG
-  have hFourthPower : G^[3] (G^[40] g) = G^[43] g := (Function.iterate_add_apply G 3 40 g).symm
+  obtain ⟨-, -, -, hmono, hAddBound9, -⟩ := ArithmeticCore.V.Vojta.growth_closure_properties_hold G hG
+  have hIterAdd2 : G^[3] (G^[40] g) = G^[43] g := (Function.iterate_add_apply G 3 40 g).symm
   have hFourLe2 : G (G^[43] g) = G^[44] g := (Function.iterate_succ_apply' G 43 g).symm
   have hEllLarge : G^[2] (G^[44] g) = G^[46] g := (Function.iterate_add_apply G 2 44 g).symm
   have hNatBound : G (G^[46] g) = G^[47] g := (Function.iterate_succ_apply' G 46 g).symm
-  rw [hFourthPower, hFourLe2, hEllLarge, hNatBound]
+  rw [hIterAdd2, hFourLe2, hEllLarge, hNatBound]
   have hn' : G^[44] g + n ≤ G^[45] g :=
-    (hBounded2 44 g _ _ le_rfl (hn.trans (hmono 0 44 g g (by norm_num) le_rfl))).1
+    (hAddBound9 44 g _ _ le_rfl (hn.trans (hmono 0 44 g g (by norm_num) le_rfl))).1
   have hLarge2 : G^[3] (G^[45] g) = G^[48] g := (Function.iterate_add_apply G 3 45 g).symm
-  have hUpperBound : G^[3] (G^[44] g + n) ≤ G^[48] g := hLarge2 ▸ hmono 3 3 _ _ le_rfl hn'
+  have hIterLe20 : G^[3] (G^[44] g + n) ≤ G^[48] g := hLarge2 ▸ hmono 3 3 _ _ le_rfl hn'
   have hT1 : G^[47] g ≤ G^[48] g := hmono 47 48 g g (by norm_num) le_rfl
-  have hLeftAux2 : G^[47] g + G^[3] (G^[44] g + n) ≤ G^[49] g := (hBounded2 48 g _ _ hT1 hUpperBound).1
-  have hTCube : c * 1 ≤ G^[49] g := by rw [mul_one]; exact hc.trans (hmono 0 49 g g (by norm_num) le_rfl)
-  exact ((hBounded2 49 g _ _ hLeftAux2 hTCube).1).trans (hmono 50 60 g g (by norm_num) le_rfl)
+  have hLeftAux2 : G^[47] g + G^[3] (G^[44] g + n) ≤ G^[49] g := (hAddBound9 48 g _ _ hT1 hIterLe20).1
+  have hProdLe29 : c * 1 ≤ G^[49] g := by rw [mul_one]; exact hc.trans (hmono 0 49 g g (by norm_num) le_rfl)
+  exact ((hAddBound9 49 g _ _ hLeftAux2 hProdLe29).1).trans (hmono 50 60 g g (by norm_num) le_rfl)
 
 set_option maxHeartbeats 800000 in
 theorem exists_polynomial_height_bound {G : ℕ → ℕ} (hG : Good G) (hT : QuantitativeInputs G) (hX : X.satisfiesStageHypotheses g) :
@@ -156,7 +156,7 @@ theorem exists_polynomial_height_bound {G : ℕ → ℕ} (hG : Good G) (hT : Qua
             ∑ j, logHeight₁ (c j)) + G^[60] (g + finrank ℚ F) * (1 + Real.log |(discr F : ℝ)|) := by
   classical
   obtain ⟨hL, -, hPBound2, -, -, -, -, hCompat3, hF3⟩ := hT
-  obtain ⟨-, -, -, hmono, hBounded2, -⟩ := ArithmeticCore.V.Vojta.growth_closure_properties_hold G hG
+  obtain ⟨-, -, -, hmono, hAddBound9, -⟩ := ArithmeticCore.V.Vojta.growth_closure_properties_hold G hG
   obtain ⟨shiftDerivation, hDerivative⟩ := X.exists_compatible_derivation_basis hX
   set e := Fintype.equivFin (X.U ⊕ X.T) with he
   set P := X.pair2 hX shiftDerivation with hP
@@ -212,7 +212,7 @@ theorem exists_polynomial_height_bound {G : ℕ → ℕ} (hG : Good G) (hT : Qua
     obtain ⟨hEvalFew, hEvalOptimal⟩ := X.evaluation_set_few_optimal hG hL hX hDerivative
     refine ⟨(Finset.card_union_le _ _).trans ?_, fun f hf => ?_⟩
     · have h1 : m + G g₁ ≤ G^[0 + 1] (G g₁) :=
-        (hBounded2 0 (G g₁) _ _ (hLeGOne.trans hg1LeG) le_rfl).1
+        (hAddBound9 0 (G g₁) _ _ (hLeGOne.trans hg1LeG) le_rfl).1
       exact (Nat.add_le_add hEvalFew hMappedFamily.1).trans (h1.trans (hmono 1 2 _ _ (by norm_num) le_rfl))
     · rcases Finset.mem_union.1 hf with hf | hf
       · exact alg_of_size_mono4 ((hLeGOne.trans hg1LeG).trans hGG2) (hEvalOptimal f hf)
@@ -220,7 +220,7 @@ theorem exists_polynomial_height_bound {G : ℕ → ℕ} (hG : Good G) (hT : Qua
         have hx : P.x ∘ restrictTo = X.v ∘ e.symm := funext hPx
         rw [hx] at h1
         exact alg_of_size_mono4 hGG2 (alg_of_size_of_reindex X.v e.symm h1)
-  obtain ⟨h₀, hPointSpec6, hPointAux2, hPoint4⟩ := hPBound2 E g₂ (γ ⊕ Fin (r + 1)) X.W (X.exceptionalValues shiftDerivation ∪ mappedFamily) hFrameCond hX.gen_congr hFew
+  obtain ⟨h₀, hPointSpec6, hPointAux2, hPoint4⟩ := hPBound2 E g₂ (γ ⊕ Fin (r + 1)) X.W (X.exceptionalValues shiftDerivation ∪ mappedFamily) hFrameCond hX.genTop hFew
   let N : MvPolynomial (γ ⊕ Fin (r + 1)) ℤ := ∏ i ∈ Finset.univ.filter (fun i => X.W i ≠ 0), MvPolynomial.X i
   refine ⟨h₀ * rename ι Q * N, ?_, ?_, ?_⟩
   · have hQReal := (ArithmeticCore.V.Vojta.polynomial_bound_properties2 _ (γ ⊕ Fin (r + 1)) _ 0 Q Q).2.2.2.2.2.2.2.2.2.1 hQb ι
@@ -343,10 +343,10 @@ theorem exists_polynomial_height_bound {G : ℕ → ℕ} (hG : Good G) (hT : Qua
   have hEvalHeight2 : logHeight (fun i => aeval (fun i => z.val (P.x i)) (hOrderAux i)) ≤
       logHeight fun i => z.val (X.normalizedPairCoords hX shiftDerivation i) := by
     rw [hEvalSmul]
-    by_cases hqPos2 : z.val qs = 0
-    · rw [hqPos2, zero_smul, logHeight_zero]
+    by_cases hZero49 : z.val qs = 0
+    · rw [hZero49, zero_smul, logHeight_zero]
       exact logHeight_nonneg _
-    · rw [logHeight_smul_eq_logHeight _ hqPos2]
+    · rw [logHeight_smul_eq_logHeight _ hZero49]
   have hk : ∀ k : Fin P.n, logHeight₁ (z.val (X.normalizedPairCoords hX shiftDerivation k.succ)) =
       Sum.elim (fun j : X.U => logHeight₁ (c j)) (fun t : X.T => logHeight₁ (fs (some t) / fs none)) (e.symm k) := by
     intro k
@@ -358,7 +358,7 @@ theorem exists_polynomial_height_bound {G : ℕ → ℕ} (hG : Good G) (hT : Qua
       rw [div_eq_mul_inv, mem_and_val_mul z (hfA _) hInvMem19, (val_inv_and_ne_zero3 z (hfA none) hInvMem19 hX.denomNeZero).1, ← div_eq_mul_inv]
   have hsum : logHeight (fun i => z.val (X.normalizedPairCoords hX shiftDerivation i)) ≤
       ∑ j, logHeight₁ (c j) + (X.T.card : ℝ) * logHeight fs := by
-    refine (ArithmeticCore.V.PairHeightApplications.log_height_le_sum_log_height_one3 _).trans ?_
+    refine (ArithmeticCore.V.Northcott3.log_height_le_sum_log_height_one3 _).trans ?_
     have hFourK : ∑ k : Fin P.n, Sum.elim (fun j : X.U => logHeight₁ (c j))
         (fun t : X.T => logHeight₁ (fs (some t) / fs none)) (e.symm k) =
         ∑ a : X.U ⊕ X.T, Sum.elim (fun j : X.U => logHeight₁ (c j))
@@ -391,7 +391,7 @@ theorem exists_polynomial_height_bound {G : ℕ → ℕ} (hG : Good G) (hT : Qua
   set d : ℝ := (finrank ℚ F : ℝ) with hd
   set L : ℝ := 1 + Real.log |(discr F : ℝ)| with hLDef
   set Hc : ℝ := ∑ j, logHeight₁ (c j) with hHEstimate
-  set combinedValue : ℝ := ∑ u ∈ V, Real.log (Ideal.absNorm u.maximalIdeal.asIdeal) with hVs
+  set logNormSum : ℝ := ∑ u ∈ V, Real.log (Ideal.absNorm u.maximalIdeal.asIdeal) with hVs
   set Y : ℝ := logHeight fun i => z.val (P.x i) with hYDef
   set Φ : ℝ := logHeight fs with hPhiDef
   set A : ℝ := (G m : ℝ) with hADef
@@ -403,7 +403,7 @@ theorem exists_polynomial_height_bound {G : ℕ → ℕ} (hG : Good G) (hT : Qua
     have h1 : (1 : ℝ) ≤ |(discr F : ℝ)| := by exact_mod_cast Int.one_le_abs (NumberField.discr_ne_zero F)
     linarith [Real.log_nonneg h1]
   have hHeightNonneg16 : 0 ≤ Hc := Finset.sum_nonneg fun j _ => zero_le_logHeight₁ _
-  have hCombinedNonneg : 0 ≤ combinedValue := Finset.sum_nonneg fun u _ => Real.log_natCast_nonneg _
+  have hCombinedNonneg : 0 ≤ logNormSum := Finset.sum_nonneg fun u _ => Real.log_natCast_nonneg _
   have hNonneg : 0 ≤ A := Nat.cast_nonneg _
   have hPos12 : 0 ≤ t := Nat.cast_nonneg _
   have hOneLeS2 : 1 ≤ S₂ := one_le_pow₀ (by linarith [(Nat.cast_nonneg g : (0 : ℝ) ≤ g)])
@@ -412,7 +412,7 @@ theorem exists_polynomial_height_bound {G : ℕ → ℕ} (hG : Good G) (hT : Qua
     calc Y ≤ A * (d + logHeight (fun i => aeval (fun i => z.val (P.x i)) (hOrderAux i))) := h2
       _ ≤ A * (d + (Hc + t * Φ)) := by gcongr
       _ = A * (d + Hc + t * Φ) := by ring
-  have hΦ : Φ ≤ 1 / ((g₁ : ℝ) + 1) * Y + S₁ * L + S₂ * d + S₂ * Hc + combinedValue := by
+  have hΦ : Φ ≤ 1 / ((g₁ : ℝ) + 1) * Y + S₁ * L + S₂ * d + S₂ * Hc + logNormSum := by
     have hsq : ((g : ℝ) + 3) ^ 2 * Hc ≤ S₂ * Hc :=
       mul_le_mul_of_nonneg_right (pow_le_pow_right₀ (by linarith [(Nat.cast_nonneg g : (0 : ℝ) ≤ g)])
         (by norm_num)) hHeightNonneg16
@@ -425,19 +425,19 @@ theorem exists_polynomial_height_bound {G : ℕ → ℕ} (hG : Good G) (hT : Qua
     omega
   have hEstimate20 : 2 * G m * X.T.card ≤ g₁ := by
     have hGAux2 : G m ≤ G^[1] m := le_rfl
-    have hTwoM := (hBounded2 1 m _ _ hGAux2 hGAux2).1
+    have hTwoM := (hAddBound9 1 m _ _ hGAux2 hGAux2).1
     have hPowTwentyTwo : G m ≤ G^[2] m := hmono 1 2 m m (by norm_num) le_rfl
-    have h3 := (hBounded2 2 m _ _ hTwoM hPowTwentyTwo).2.1
+    have h3 := (hAddBound9 2 m _ _ hTwoM hPowTwentyTwo).2.1
     calc 2 * G m * X.T.card ≤ (G m + G m) * G m := by rw [two_mul]; exact Nat.mul_le_mul_left _ hDegreeEstimate
       _ ≤ G^[2 + 1] m := h3
-  have hUpper : A * t * (1 / ((g₁ : ℝ) + 1)) ≤ 1 / 2 := by
+  have hSmall39 : A * t * (1 / ((g₁ : ℝ) + 1)) ≤ 1 / 2 := by
     have hc : (2 : ℝ) * A * t ≤ (g₁ : ℝ) + 1 := by
       have : ((2 * G m * X.T.card : ℕ) : ℝ) ≤ g₁ := by exact_mod_cast hEstimate20
       push_cast at this
       linarith
     rw [mul_one_div, div_le_iff₀ (by positivity)]
     linarith
-  have hab := le_of_coupled_bounds_of_coeff_le_half hNonneg hPos12 hUpper (logHeight_nonneg _) hY hΦ hxy
+  have hab := le_of_coupled_bounds_of_coeff_le_half hNonneg hPos12 hSmall39 (logHeight_nonneg _) hY hΦ hxy
   obtain ⟨hOneLe2, hCTwoLe⟩ := stage_bounds_le_growth_iterates hG g (finrank ℚ F) X.T.card (by
     have h1 : X.T.card ≤ r + 1 := (Finset.card_le_univ _).trans (by simp)
     have := hX.card_le; omega)
@@ -449,10 +449,10 @@ theorem exists_polynomial_height_bound {G : ℕ → ℕ} (hG : Good G) (hT : Qua
     have := (Nat.cast_le (α := ℝ)).2 hCTwoLe
     push_cast at this
     simpa [hADef, htDef2, hS₂, hS₁, hd, hm, hg₁, stageSizeBound] using this
-  have e1 : 2 * A * (d + Hc + t * (S₁ * L + S₂ * d + S₂ * Hc + combinedValue)) =
-      (2 * A + 2 * A * t * S₂) * Hc + 2 * A * t * combinedValue + (2 * A * d + 2 * A * t * S₂ * d) + 2 * A * t * S₁ * L := by
+  have e1 : 2 * A * (d + Hc + t * (S₁ * L + S₂ * d + S₂ * Hc + logNormSum)) =
+      (2 * A + 2 * A * t * S₂) * Hc + 2 * A * t * logNormSum + (2 * A * d + 2 * A * t * S₂ * d) + 2 * A * t * S₁ * L := by
     ring
-  have k1_2 : 2 * A * t * combinedValue ≤ (2 * A + 2 * A * t * S₂) * combinedValue := by
+  have k1_2 : 2 * A * t * logNormSum ≤ (2 * A + 2 * A * t * S₂) * logNormSum := by
     have hDoubleAtNonneg : 0 ≤ 2 * A * t := mul_nonneg (mul_nonneg (by norm_num) hNonneg) hPos12
     have hle : 2 * A * t * 1 ≤ 2 * A * t * S₂ := mul_le_mul_of_nonneg_left hOneLeS2 hDoubleAtNonneg
     have : 2 * A * t ≤ 2 * A + 2 * A * t * S₂ := by linarith
@@ -460,18 +460,18 @@ theorem exists_polynomial_height_bound {G : ℕ → ℕ} (hG : Good G) (hT : Qua
   have k2 : 2 * A * d + 2 * A * t * S₂ * d ≤ (2 * A * d + 2 * A * t * S₂ * d) * L :=
     le_mul_of_one_le_right (add_nonneg (mul_nonneg (mul_nonneg (by norm_num) hNonneg) hdNonneg)
       (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) hNonneg) hPos12) (by linarith)) hdNonneg)) hLBound2
-  have hLower8 : (2 * A + 2 * A * t * S₂) * (combinedValue + Hc) ≤ (G^[60] g : ℝ) * (combinedValue + Hc) :=
+  have hLower8 : (2 * A + 2 * A * t * S₂) * (logNormSum + Hc) ≤ (G^[60] g : ℝ) * (logNormSum + Hc) :=
     mul_le_mul_of_nonneg_right hUpperEstimate5 (add_nonneg hCombinedNonneg hHeightNonneg16)
   have hFirstTerm : (2 * A * d + 2 * A * t * S₁ + 2 * A * t * S₂ * d) * L ≤ (G^[60] (g + finrank ℚ F) : ℝ) * L :=
     mul_le_mul_of_nonneg_right hWeightedSumBound (by linarith)
-  calc logHeight x ≤ 2 * A * (d + Hc + t * (S₁ * L + S₂ * d + S₂ * Hc + combinedValue)) := hab
-    _ ≤ (G^[60] g : ℝ) * (combinedValue + Hc) + (G^[60] (g + finrank ℚ F) : ℝ) * L := by
-      have e2 : (2 * A + 2 * A * t * S₂) * (combinedValue + Hc) = (2 * A + 2 * A * t * S₂) * Hc + (2 * A + 2 * A * t * S₂) * combinedValue := by
+  calc logHeight x ≤ 2 * A * (d + Hc + t * (S₁ * L + S₂ * d + S₂ * Hc + logNormSum)) := hab
+    _ ≤ (G^[60] g : ℝ) * (logNormSum + Hc) + (G^[60] (g + finrank ℚ F) : ℝ) * L := by
+      have e2 : (2 * A + 2 * A * t * S₂) * (logNormSum + Hc) = (2 * A + 2 * A * t * S₂) * Hc + (2 * A + 2 * A * t * S₂) * logNormSum := by
         ring
-      have e3 : (2 * A * d + 2 * A * t * S₁ + 2 * A * t * S₂ * d) * L =
+      have hExpand28 : (2 * A * d + 2 * A * t * S₁ + 2 * A * t * S₂ * d) * L =
           (2 * A * d + 2 * A * t * S₂ * d) * L + 2 * A * t * S₁ * L := by
         ring
       rw [e1]
-      linarith [k1_2, k2, hLower8, hFirstTerm, e2, e3]
+      linarith [k1_2, k2, hLower8, hFirstTerm, e2, hExpand28]
 
 end ArithmeticResults.LogCotangent2.LocalHeightBoundStatement.WeightedCopyFamily

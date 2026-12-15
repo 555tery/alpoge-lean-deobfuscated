@@ -134,16 +134,16 @@ theorem card_small_shifts_le_one2 (w : InfinitePlace F) (x y : F) (n : ℕ) :
   · exact two_small_shifts_impossible w x y hb.1 hab ha.2 hb.2
   · exact two_small_shifts_impossible w x y ha.1 hab hb.2 ha.2
 
-theorem log_lower_bound_of_mul_le {H M A c : ℝ} (hMBound : 0 ≤ M) (hA : M = 0 → A = 0) (hPowerBound : M ≤ c * A) (hc : 1 ≤ c)
+theorem log_lower_bound_of_mul_le {H M A c : ℝ} (hNonneg42 : 0 ≤ M) (hA : M = 0 → A = 0) (hLeMul4 : M ≤ c * A) (hc : 1 ≤ c)
     (hH : H ≤ Real.log M) : H - Real.log c ≤ Real.log A := by
-  rcases eq_or_lt_of_le hMBound with h0 | hpos
+  rcases eq_or_lt_of_le hNonneg42 with h0 | hpos
   · rw [hA h0.symm, Real.log_zero]
     rw [← h0, Real.log_zero] at hH
     linarith [Real.log_nonneg hc]
   · have hAPos : 0 < A := by
       by_contra hle
       nlinarith
-    have := Real.log_le_log hpos hPowerBound
+    have := Real.log_le_log hpos hLeMul4
     rw [Real.log_mul (by positivity) hAPos.ne'] at this
     linarith
 
@@ -350,7 +350,7 @@ private theorem bivariate_house_norm_shear_le {q : ℕ} {G : MvPolynomial (Fin 2
   rw [shear_eq_sum_support]
   refine (coeff_house_sum_sum_le2 _ _).trans ?_
   have hj : (1 : ℝ) ≤ (j : ℝ) + 1 := by linarith [(Nat.cast_nonneg j : (0 : ℝ) ≤ j)]
-  have hPointwise : ∀ d ∈ G.support, coeffHouseSum3
+  have hHouseBound2 : ∀ d ∈ G.support, coeffHouseSum3
       (C (G.coeff d) * ((X 0 - C (j : 𝓞 F) * X 1) ^ d 0 * X 1 ^ d 1)) ≤
       Real.exp B * ((j : ℝ) + 1) ^ q := by
     intro d hd
@@ -370,7 +370,7 @@ private theorem bivariate_house_norm_shear_le {q : ℕ} {G : MvPolynomial (Fin 2
           rw [mul_one]
           exact mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hj hq) (Real.exp_pos _).le
   calc ∑ d ∈ G.support, coeffHouseSum3 (C (G.coeff d) * ((X 0 - C (j : 𝓞 F) * X 1) ^ d 0 * X 1 ^ d 1))
-        ≤ ∑ _d ∈ G.support, Real.exp B * ((j : ℝ) + 1) ^ q := Finset.sum_le_sum hPointwise
+        ≤ ∑ _d ∈ G.support, Real.exp B * ((j : ℝ) + 1) ^ q := Finset.sum_le_sum hHouseBound2
     _ = G.support.card * (Real.exp B * ((j : ℝ) + 1) ^ q) := by rw [Finset.sum_const, nsmul_eq_mul]
     _ ≤ (q + 1) * (Real.exp B * ((j : ℝ) + 1) ^ q) :=
         mul_le_mul_of_nonneg_right (by exact_mod_cast card_support_le_degree_add_one2 hG) (by positivity)
@@ -379,16 +379,16 @@ theorem shear_coeff_log_house_bound : ShearCoeffLogHouseBound := by
   intro F _ _ q G B j hG hB hc i
   have hj : (1 : ℝ) ≤ (j : ℝ) + 1 := by linarith [(Nat.cast_nonneg j : (0 : ℝ) ≤ j)]
   have hq : (1 : ℝ) ≤ (q : ℝ) + 1 := by linarith [(Nat.cast_nonneg q : (0 : ℝ) ≤ q)]
-  have hT1 : (1 : ℝ) ≤ (q + 1) * (Real.exp B * ((j : ℝ) + 1) ^ q) :=
+  have hOneLe : (1 : ℝ) ≤ (q + 1) * (Real.exp B * ((j : ℝ) + 1) ^ q) :=
     one_le_mul_of_one_le_of_one_le hq (one_le_mul_of_one_le_of_one_le (Real.one_le_exp hB)
         (one_le_pow₀ hj))
   have hHouseBound : house ((((shearMatrix (j : 𝓞 F) G).coeff i : 𝓞 F)) : F) ≤
       (q + 1) * (Real.exp B * ((j : ℝ) + 1) ^ q) :=
     (house_coeff_le_coeff_house_sum3 _ _).trans (bivariate_house_norm_shear_le j hG hc)
-  have hlog : logHouse ((shearMatrix (j : 𝓞 F) G).coeff i) ≤
+  have hHeightLog : logHouse ((shearMatrix (j : 𝓞 F) G).coeff i) ≤
       Real.log ((q + 1) * (Real.exp B * ((j : ℝ) + 1) ^ q)) := by
     unfold logHouse
-    exact Real.log_le_log (by positivity) (max_le hT1 hHouseBound)
+    exact Real.log_le_log (by positivity) (max_le hOneLe hHouseBound)
   have e : Real.log ((q + 1) * (Real.exp B * ((j : ℝ) + 1) ^ q)) =
       Real.log ((q : ℝ) + 1) + (B + q * Real.log ((j : ℝ) + 1)) := by
     rw [Real.log_mul (by positivity) (by positivity), Real.log_mul (by positivity) (by positivity),

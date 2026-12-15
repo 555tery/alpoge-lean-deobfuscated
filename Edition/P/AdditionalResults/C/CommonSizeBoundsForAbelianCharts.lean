@@ -52,7 +52,7 @@ theorem exists_nat_mul_mem_adjoin_int {k : Type} [Field k] [CharZero k] (α : k)
     rw [e]
     exact mul_mem hx hy
 
-theorem inv_ratio_mem_adjoin_of_cover {k : Type} [Field k] [CharZero k] {α : k} (hα : IsIntegral ℤ α) {N : ℕ}
+theorem inv_mem_adjoin2 {k : Type} [Field k] [CharZero k] {α : k} (hα : IsIntegral ℤ α) {N : ℕ}
     (hN : 0 < N) : (N : k)⁻¹ ∈ Algebra.adjoin ℤ {α + (N : k)⁻¹} := by
   have hNBound : (N : k) ≠ 0 := Nat.cast_ne_zero.mpr hN.ne'
   obtain ⟨f, hfm, hf⟩ := hα
@@ -102,20 +102,20 @@ theorem inv_ratio_mem_adjoin_of_cover {k : Type} [Field k] [CharZero k] {α : k}
   have hmem := mul_mem (pow_mem (neg_mem (one_mem _)) f.natDegree) (sub_mem hwAux4 (mul_mem hθ hSAuxiliary))
   rwa [← key] at hmem
 
-theorem adjoin_eq_top_of_mem {k : Type} [Field k] [CharZero k] {β γ : k}
+theorem adjoin_eq_top_of_generator_mem_adjoin {k : Type} [Field k] [CharZero k] {β γ : k}
     (hβ : IntermediateField.adjoin ℚ {β} = ⊤) (h : β ∈ IntermediateField.adjoin ℚ {γ}) :
     IntermediateField.adjoin ℚ {γ} = ⊤ := by
   rw [eq_top_iff, ← hβ]
   exact IntermediateField.adjoin_simple_le_iff.2 h
 
-theorem exists_primitive_integral_generator (k : Type) [Field k] [NumberField k] (S : Finset k) :
+theorem exists_primitive_element_adjoin (k : Type) [Field k] [NumberField k] (S : Finset k) :
     ∃ θ : k, IntermediateField.adjoin ℚ {θ} = ⊤ ∧ ∀ s ∈ S, s ∈ Algebra.adjoin ℤ {θ} := by
   classical
   obtain ⟨thetaZero, hθ₀⟩ := Field.exists_primitive_element ℚ k
   have halg : IsAlgebraic ℤ thetaZero := (IsFractionRing.isAlgebraic_iff ℤ ℚ k).mpr (IsAlgebraic.of_finite ℚ thetaZero)
   obtain ⟨y, hy0, hyIntegral⟩ := halg.exists_integral_multiple
   have hAdjoinTop3 : IntermediateField.adjoin ℚ {y • thetaZero} = ⊤ := by
-    refine adjoin_eq_top_of_mem hθ₀ ?_
+    refine adjoin_eq_top_of_generator_mem_adjoin hθ₀ ?_
     have e : thetaZero = algebraMap ℚ k ((y : ℚ)⁻¹) * (y • thetaZero) := by
       rw [zsmul_eq_mul, map_inv₀, eq_ratCast, Rat.cast_intCast]
       have hy : (y : k) ≠ 0 := Int.cast_ne_zero.mpr hy0
@@ -129,12 +129,12 @@ theorem exists_primitive_integral_generator (k : Type) [Field k] [NumberField k]
     trivial
   choose m hm hms using fun s => exists_nat_mul_mem_adjoin_int (y • thetaZero) (hmem s)
   have hN : 0 < ∏ s ∈ S, m s := Finset.prod_pos fun s _ => hm s
-  have hinv := inv_ratio_mem_adjoin_of_cover hyIntegral hN
+  have hinv := inv_mem_adjoin2 hyIntegral hN
   have hα : y • thetaZero ∈ Algebra.adjoin ℤ {y • thetaZero + ((∏ s ∈ S, m s : ℕ) : k)⁻¹} := by
     have e : y • thetaZero = (y • thetaZero + ((∏ s ∈ S, m s : ℕ) : k)⁻¹) - ((∏ s ∈ S, m s : ℕ) : k)⁻¹ := by ring
     have hm' := sub_mem (Algebra.self_mem_adjoin_singleton ℤ (y • thetaZero + ((∏ s ∈ S, m s : ℕ) : k)⁻¹)) hinv
     rwa [← e] at hm'
-  refine ⟨y • thetaZero + ((∏ s ∈ S, m s : ℕ) : k)⁻¹, adjoin_eq_top_of_mem hAdjoinTop3 ?_, fun s hs => ?_⟩
+  refine ⟨y • thetaZero + ((∏ s ∈ S, m s : ℕ) : k)⁻¹, adjoin_eq_top_of_generator_mem_adjoin hAdjoinTop3 ?_, fun s hs => ?_⟩
   · have e : y • thetaZero = (y • thetaZero + ((∏ s ∈ S, m s : ℕ) : k)⁻¹) -
         algebraMap ℚ k ((∏ s ∈ S, m s : ℕ) : ℚ)⁻¹ := by
       rw [map_inv₀, map_natCast]
@@ -155,7 +155,7 @@ theorem exists_primitive_integral_generator (k : Type) [Field k] [NumberField k]
     exact mul_mem (mul_mem (natCast_mem _ _) hinv)
       (Algebra.adjoin_le (Set.singleton_subset_iff.2 hα) (hms s))
 
-theorem aeval_eq_add_difference_mul {k τ : Type} [Field k] {θ : k} {p : MvPolynomial τ k}
+theorem exists_int_polynomial_lift {k τ : Type} [Field k] {θ : k} {p : MvPolynomial τ k}
     (h : ∀ m, p.coeff m ∈ Algebra.adjoin ℤ {θ}) :
     ∃ q : MvPolynomial (Option τ) ℤ, aeval (fun o : Option τ => o.elim (C θ) X) q = p := by
   classical
@@ -189,7 +189,7 @@ theorem exists_exceptional_bound_singleton {k : Type} [Field k] [NumberField k] 
     bounded_of_size_le le_rfl, ?_⟩
   rw [MvPolynomial.aeval_def, MvPolynomial.eval₂_const_pUnitAlgEquiv_symm, ← Polynomial.aeval_def, hp]
 
-def poleVanishingSubgroup {K : Ground2} {A : AbelianVariety2 K} {r : ℕ} (c : A.importedCharts (r + 1)) :
+def vanishingForms {K : Ground2} {A : AbelianVariety2 K} {r : ℕ} (c : A.importedCharts (r + 1)) :
     Set (MvPolynomial (Fin (r + 1)) K) :=
   {f | (∃ e, f.IsHomogeneous e) ∧ ∀ P y, c.RepresentsPoint P y → aeval y f = 0}
 
@@ -199,10 +199,10 @@ open CommonChartSize in
 theorem exists_common_chart_size : CommonChartSize := by
   intro hL K _ A r c n σ
   classical
-  obtain ⟨T, hTAction, hSpan⟩ := (Submodule.fg_span_iff_fg_span_finset_subset (poleVanishingSubgroup c)).1
-    (IsNoetherian.noetherian (Ideal.span (poleVanishingSubgroup c)))
+  obtain ⟨T, hTAction, hSpan⟩ := (Submodule.fg_span_iff_fg_span_finset_subset (vanishingForms c)).1
+    (IsNoetherian.noetherian (Ideal.span (vanishingForms c)))
   let ρ : Fin T.card → MvPolynomial (Fin (r + 1)) K := fun i => (T.equivFin.symm i : MvPolynomial (Fin (r + 1)) K)
-  have hRhoMem5 : ∀ i, ρ i ∈ poleVanishingSubgroup c := fun i => hTAction (T.equivFin.symm i).2
+  have hRhoMem5 : ∀ i, ρ i ∈ vanishingForms c := fun i => hTAction (T.equivFin.symm i).2
   have hRhoLeT : Set.range ρ = ↑T := by
     ext f
     constructor
@@ -214,20 +214,20 @@ theorem exists_common_chart_size : CommonChartSize := by
   let S : Finset K := (Finset.univ.biUnion fun i => (σ i).support.image (σ i).coeff) ∪
     (Finset.univ.biUnion fun i => (ρ i).support.image (ρ i).coeff) ∪
     (Finset.univ.biUnion fun j => Finset.univ.biUnion fun l => (law j l).support.image (law j l).coeff)
-  obtain ⟨θ, hθ, hS⟩ := exists_primitive_integral_generator K S
+  obtain ⟨θ, hθ, hS⟩ := exists_primitive_element_adjoin K S
   have hcoeff : ∀ {τ : Type} (p : MvPolynomial τ K), (∀ α ∈ p.support, p.coeff α ∈ S) →
       ∀ α, p.coeff α ∈ Algebra.adjoin ℤ {θ} := fun p hp α => by
     by_cases hα : α ∈ p.support
     · exact hS _ (hp α hα)
     · rw [notMem_support_iff.1 hα]
       exact zero_mem _
-  choose hFixed23 hSep3 using fun i => aeval_eq_add_difference_mul (θ := θ) (hcoeff (σ i) fun α hα =>
+  choose hFixed23 hSep3 using fun i => exists_int_polynomial_lift (θ := θ) (hcoeff (σ i) fun α hα =>
     Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_biUnion.2 ⟨i, Finset.mem_univ _,
       Finset.mem_image_of_mem _ hα⟩)))
-  choose coeffFamily2 hqRho using fun i => aeval_eq_add_difference_mul (θ := θ) (hcoeff (ρ i) fun α hα =>
+  choose coeffFamily2 hqRho using fun i => exists_int_polynomial_lift (θ := θ) (hcoeff (ρ i) fun α hα =>
     Finset.mem_union_left _ (Finset.mem_union_right _ (Finset.mem_biUnion.2 ⟨i, Finset.mem_univ _,
       Finset.mem_image_of_mem _ hα⟩)))
-  choose ql hQ4 using fun j l => aeval_eq_add_difference_mul (θ := θ) (hcoeff (law j l) fun α hα =>
+  choose ql hQ4 using fun j l => exists_int_polynomial_lift (θ := θ) (hcoeff (law j l) fun α hα =>
     Finset.mem_union_right _ (Finset.mem_biUnion.2 ⟨j, Finset.mem_univ _, Finset.mem_biUnion.2 ⟨l,
       Finset.mem_univ _, Finset.mem_image_of_mem _ hα⟩⟩))
   obtain ⟨smallWeight, hSizeSpec⟩ := exists_exceptional_bound_singleton θ
@@ -254,7 +254,7 @@ theorem exists_common_chart_size : CommonChartSize := by
       hb.2.trans (Nat.pow_le_pow_right two_pos (by simp only [g]; omega))⟩, hz⟩
   · simp only [g]
     omega
-  · have hIdealLe3 : Ideal.span (Set.range ρ) = Ideal.span (poleVanishingSubgroup c) := by
+  · have hIdealLe3 : Ideal.span (Set.range ρ) = Ideal.span (vanishingForms c) := by
       rw [hRhoLeT]
       exact hSpan.symm
     intro f e hf
@@ -264,7 +264,7 @@ theorem exists_common_chart_size : CommonChartSize := by
       rw [pow_zero, one_mul, hIdealLe3]
       exact Ideal.subset_span ⟨⟨e, hf⟩, h⟩
     · intro h P y hy
-      have hle : Ideal.span (poleVanishingSubgroup c) ≤
+      have hle : Ideal.span (vanishingForms c) ≤
           RingHom.ker (aeval y : MvPolynomial (Fin (r + 1)) K →ₐ[K] Algebraic2).toRingHom :=
         Ideal.span_le.2 fun f' hf' => (RingHom.mem_ker).2 (hf'.2 P y hy)
       obtain ⟨j, -, hunit, -⟩ := hy

@@ -11,7 +11,8 @@ public import P.Consequences.T.TorsionDescentAndDenominatorInputs
 
 namespace ArithmeticResults
 
-theorem stable_line_bound_of_product_bounds (hr : StableCyclicTorsionProductDescends) (ho : GeometricTorsionValuationBounds) (he : EmbeddedTorsionProductLowerBound)
+theorem stable_line_bound_of_product_bounds (hr : StableCyclicTorsionProductDescends) (ho :
+    GeometricTorsionValuationBounds) (he : EmbeddedTorsionProductLowerBound)
     (hc : LocalProductBoundsImplyRadicalBound) : StableLineDenominatorBound := by
   obtain ⟨B, hB⟩ := he
   obtain ⟨C, hC⟩ := hc B
@@ -20,7 +21,8 @@ theorem stable_line_bound_of_product_bounds (hr : StableCyclicTorsionProductDesc
   obtain ⟨h0, hw⟩ := ho F W p T ρ hΔ hp h3 hT hρ
   exact hC F p _ ρ hp h3 h0 hw (hB F W p T ρ hΔ hp h3 hT hρ)
 
-theorem prime_to_p_bound_of_pole_alternative (ho : TorsionFieldPoleOrderAlternative) (hc : PoleAlternativeImpliesRadicalBound) : PrimeToPDegreeDenominatorBound := by
+theorem prime_to_p_bound_of_pole_alternative (ho : TorsionFieldPoleOrderAlternative) (hc :
+    PoleAlternativeImpliesRadicalBound) : PrimeToPDegreeDenominatorBound := by
   obtain ⟨C, hC⟩ := hc
   exact ⟨C, fun F _ _ W p L hΔ hp h3 hf hg hd hfix =>
     hC F p _ hp (ho F W p L hΔ hp h3 hf hg hd hfix)⟩

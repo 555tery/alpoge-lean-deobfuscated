@@ -33,7 +33,8 @@ theorem exists_common_support (x : ι → X) (y : κ → X) :
   obtain ⟨g, hg⟩ := exists_triangular_factorization (x := y) (w := w) (e ▸ subset_union_right)
   exact ⟨n, w, f, g, hw, hf, hg⟩
 
-theorem map_comap_selection_of_injective {f : ι → κ} (hf : Injective f) (S : M.Sub ι) : (S.comap2 (selectionMatrix R f)).map (selectionMatrix R f) = S := by
+theorem map_comap_selection_of_injective {f : ι → κ} (hf : Injective f) (S : M.Sub ι) :
+    (S.comap2 (selectionMatrix R f)).map (selectionMatrix R f) = S := by
   refine Sub.ext fun y => ⟨fun h => ?_, fun h => ?_⟩
   · obtain ⟨x, hx, rfl⟩ := Sub.mem_map_reindex.1 h
     exact Sub.mem_comap_reindex.1 hx
@@ -41,7 +42,8 @@ theorem map_comap_selection_of_injective {f : ι → κ} (hf : Injective f) (S :
     exact Sub.mem_map_reindex.2 ⟨_, Sub.mem_comap_reindex.2 (e.symm ▸ h), e⟩
 
 theorem map_inl_comap_sum_map (f : ι → κ) (T : M.Sub (ι ⊕ μ)) :
-    (T.comap2 (selectionMatrix R (Sum.map f id))).map (selectionMatrix R Sum.inl) = (T.map (selectionMatrix R Sum.inl)).comap2 (selectionMatrix R f) := by
+    (T.comap2 (selectionMatrix R (Sum.map f id))).map (selectionMatrix R Sum.inl) =
+        (T.map (selectionMatrix R Sum.inl)).comap2 (selectionMatrix R f) := by
   refine Sub.ext fun y => ⟨fun h => ?_, fun h => ?_⟩
   · obtain ⟨x, hx, rfl⟩ := Sub.mem_map_reindex.1 h
     exact Sub.mem_comap_reindex.2 (Sub.mem_map_reindex.2 ⟨_, Sub.mem_comap_reindex.1 hx, rfl⟩)
@@ -129,7 +131,8 @@ theorem Le.inf2 (h : Le c A B) (h' : Le c A C) : Le c A (B ⊓ C) := by
   obtain ⟨κ, _, y, S', T', h₁', h₂', h₃'⟩ := h'
   obtain ⟨n, w, f, g, -, rfl, rfl⟩ := exists_common_support x y
   simp only [pull_comp] at h₁ h₃ h₁' h₃'
-  exact ((le_pull_of_map_extractResidue_le w (compatible_inf_mono c (c.comap _ h₂) (c.comap _ h₂'))).mono_left2 (le_inf h₁ h₁')).mono_right2
+  exact ((le_pull_of_map_extractResidue_le w (compatible_inf_mono c (c.comap _ h₂) (c.comap _ h₂'))).mono_left2
+      (le_inf h₁ h₁')).mono_right2
     (inf_le_inf h₃ h₃')
 
 theorem Le.congr {z : ι → X} (hz : Injective z) {S T : M.Sub ι} (h : Le c (pull z S) (pull z T)) : c.le S T := by
@@ -194,7 +197,8 @@ theorem exists_matrix_coordinate_vectors (v : ι → X →₀ R) :
   classical
   obtain ⟨n, x, hx, e⟩ := exists_injective_enum (finite_iUnion fun i => (v i).support.finite_toSet)
   refine ⟨n, x, Matrix.of fun i k => v i (x k), funext fun i => Finsupp.ext fun a => ?_⟩
-  simp only [arithmeticAction_apply, coordinateVectors, Matrix.of_apply, Finsupp.finsetSum_apply, Finsupp.smul_apply, Finsupp.single_apply]
+  simp only [arithmeticAction_apply, coordinateVectors, Matrix.of_apply, Finsupp.finsetSum_apply, Finsupp.smul_apply,
+      Finsupp.single_apply]
   by_cases ha : a ∈ range x
   · obtain ⟨k, rfl⟩ := ha
     simp [hx.eq_iff]

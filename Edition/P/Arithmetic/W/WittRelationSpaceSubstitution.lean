@@ -32,7 +32,7 @@ theorem alg_hom_comp_ev {ι S S' : Type} [CommRing S] [Algebra K S] [CommRing S'
   simp only [ev, AlgHom.comp_apply, aeval_X, WittVector.map_coeff]
   rfl
 
-theorem witt_matrix_subst_mem_weight_interval (hScoreBound : SubstPreservesWeight) (κ : Type) (d n k : ℕ) (e : Fin d → Fin d → WittVector p K)
+theorem witt_matrix_subst_mem_weight_interval (hSubstWeight : SubstPreservesWeight) (κ : Type) (d n k : ℕ) (e : Fin d → Fin d → WittVector p K)
     {P : CoordPolynomial K (fun _ : κ × Fin d => n)}
     (hP : P ∈ weightAtLeast p (fun _ : κ × Fin d => n) K 1 1 ⊓ weightAtMost p (fun _ : κ × Fin d => n) K 1 k) :
     wittLinearSubstitution p K κ d n e P ∈ weightAtLeast p (fun _ : κ × Fin d => n) K 1 1 ⊓ weightAtMost p (fun _ : κ × Fin d => n) K 1 k := by
@@ -48,29 +48,29 @@ theorem witt_matrix_subst_mem_weight_interval (hScoreBound : SubstPreservesWeigh
   refine Submodule.smul_mem _ _ ?_
   have hd : wittLinearSubstitution p K κ d n e (monomial a 1) ∈
       exactWeight p (fun _ : κ × Fin d => n) K 1 (indexWeight p (1 : κ × Fin d → ℝ) a) :=
-    hScoreBound p K κ d n e (fun _ => 1) a
+    hSubstWeight p K κ d n e (fun _ => 1) a
   rw [exactWeight, mem_restrictSupport_iff] at hd
-  have hA7 : 1 ≤ indexWeight p (1 : κ × Fin d → ℝ) a := h1 ha
-  have haAux6 : indexWeight p (1 : κ × Fin d → ℝ) a ≤ k := h2 ha
+  have hOneLe : 1 ≤ indexWeight p (1 : κ × Fin d → ℝ) a := h1 ha
+  have hLeK : indexWeight p (1 : κ × Fin d → ℝ) a ≤ k := h2 ha
   rw [Submodule.mem_inf, weightAtLeast, weightAtMost, mem_restrictSupport_iff, mem_restrictSupport_iff]
   refine ⟨fun b hb => ?_, fun b hb => ?_⟩
   · have hb' : indexWeight p (1 : κ × Fin d → ℝ) b = indexWeight p (1 : κ × Fin d → ℝ) a := hd hb
     show 1 ≤ indexWeight p (1 : κ × Fin d → ℝ) b
     rw [hb']
-    exact hA7
+    exact hOneLe
   · have hb' : indexWeight p (1 : κ × Fin d → ℝ) b = indexWeight p (1 : κ × Fin d → ℝ) a := hd hb
     show indexWeight p (1 : κ × Fin d → ℝ) b ≤ k
     rw [hb']
-    exact haAux6
+    exact hLeK
 
 end WittRelationSpaceSubstitution
 
 open WittRelationSpaceSubstitution in
-theorem relation_space_map_le_of_witt_subst (hScoreBound : SubstPreservesWeight) (hEAux : EvalCompSubst) : RelationSpaceMonotone := by
+theorem relation_space_map_le_of_witt_subst (hSubstWeight : SubstPreservesWeight) (hEvalSubst2 : EvalCompSubst) : RelationSpaceMonotone := by
   intro p _ K _ ν κ d n k ψ e r r' h
   rintro _ ⟨_, ⟨P, hP, rfl⟩, rfl⟩
-  refine ⟨wittLinearSubstitution p K κ d n e P, WittRelationSpaceSubstitution.witt_matrix_subst_mem_weight_interval hScoreBound κ d n k e hP, ?_⟩
-  have h1 := hEAux p K κ d n e (CoordPolynomial K (fun _ : ν => n)) r'
+  refine ⟨wittLinearSubstitution p K κ d n e P, WittRelationSpaceSubstitution.witt_matrix_subst_mem_weight_interval hSubstWeight κ d n k e hP, ?_⟩
+  have h1 := hEvalSubst2 p K κ d n e (CoordPolynomial K (fun _ : ν => n)) r'
   have h2 := WittRelationSpaceSubstitution.alg_hom_comp_ev (K := K) n ψ r
   simp only [AlgHom.toLinearMap_apply]
   calc ev K (fun _ : κ × Fin d => n) r' (wittLinearSubstitution p K κ d n e P)

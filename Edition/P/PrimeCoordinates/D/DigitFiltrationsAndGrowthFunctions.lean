@@ -23,17 +23,17 @@ abbrev LevelFunction (W : ResidueClosureModel p) (j : ℕ) : Type := (SampleDoma
 def prefixPartitionSum (W : ResidueClosureModel p) (j : ℕ) : LevelFunction W j := fun E => coneSum (Finset.range j) fun i => partitionValue W (reduce2 p i ∘ E)
 def oppositeDigitSum (W : ResidueClosureModel p) (j : ℕ) (B : SignedDigitExpansion) : LevelFunction W j := fun E =>
   coneSum (Finset.range j) fun i => partitionValue W (fun ω => (E ω).val / p ^ i) ⊞₂ B.neg2 W
-def weighted_digit_sum_mem (D : WeightedSupportSystem W) (j : ℕ) (γ : ℕ → ℝ → ℝ≥0) : LevelFunction W j := fun E =>
+def weightedDigitConeSum (D : WeightedSupportSystem W) (j : ℕ) (γ : ℕ → ℝ → ℝ≥0) : LevelFunction W j := fun E =>
   coneSum (Finset.range j) fun i => D.fibre_interp_indicator_eq_box_add (γ i) (slotCompression p i ∘ E)
 abbrev LevelFunction.up {j : ℕ} (n : ℕ) (x : LevelFunction W j) : LevelFunction W n := fun E => x (reduce2 p j ∘ E)
 def prependDigit {j : ℕ} (G : LevelFunction W j) : LevelFunction W (j + 1) := fun L => partitionValue W (slotCompression p 0 ∘ L) ⊞₂ G (down3 p j ∘ L)
 variable (D : WeightedSupportSystem W) (η l : ℝ)
-def windowDigitSum (j : ℕ) : LevelFunction W j := weighted_digit_sum_mem D j fun _ => windowIndicator η l
-def complementDigitSum (j : ℕ) : LevelFunction W j := weighted_digit_sum_mem D j fun _ => 1 - windowIndicator η l
+def windowDigitSum (j : ℕ) : LevelFunction W j := weightedDigitConeSum D j fun _ => windowIndicator η l
+def complementDigitSum (j : ℕ) : LevelFunction W j := weightedDigitConeSum D j fun _ => 1 - windowIndicator η l
 def tailComplementSum (j : ℕ) : LevelFunction W (j + 1) := fun L => complementDigitSum D η l j (down3 p j ∘ L)
 def transitionWeights (j : ℕ) (ϱ : ℝ≥0) (γ : ℝ → ℝ≥0) (i : ℕ) : ℝ → ℝ≥0 :=
   (if i < j then ϱ • windowIndicator η l else 0) + (if i = 0 then γ * (1 - windowIndicator η l) else 0) + if i = j then γ * windowIndicator η l else 0
-def degree4 (j : ℕ) (ϱ : ℝ≥0) (γ : ℝ → ℝ≥0) : LevelFunction W (j + 1) := weighted_digit_sum_mem D (j + 1) (transitionWeights η l j ϱ γ)
+def degree4 (j : ℕ) (ϱ : ℝ≥0) (γ : ℝ → ℝ≥0) : LevelFunction W (j + 1) := weightedDigitConeSum D (j + 1) (transitionWeights η l j ϱ γ)
 
 structure Good (j : ℕ) (G : LevelFunction W j) : Prop where
   symmetric2 : EquivariantPolarFamily G
@@ -58,7 +58,7 @@ private theorem prefix_partition_sum_fixed {j : ℕ} {E : SampleDomain → ZMod 
 theorem digit_sums_opposite_and_cancel {j : ℕ} {B : SignedDigitExpansion} {E : SampleDomain → ZMod (p ^ j)} (hE : Uniform2 E) (hB : B.Is E) :
     Filtration2.IsOpposite (prefixPartitionSum W j E) (oppositeDigitSum W j B E) ∧ (InFixedPolar (prefixPartitionSum W j E) ∧ Invariant2 E (prefixPartitionSum W j E)) ∧
       (InFixedPolar (oppositeDigitSum W j B E) ∧ B.On2 (oppositeDigitSum W j B E)) ∧
-      (∀ γ : ℕ → ℝ → ℝ≥0, (∀ i, isAdmissibleWeight p (γ i)) → Filtration2.CancelsOnSteps (prefixPartitionSum W j E) (oppositeDigitSum W j B E) (weighted_digit_sum_mem D j γ E)) ∧
+      (∀ γ : ℕ → ℝ → ℝ≥0, (∀ i, isAdmissibleWeight p (γ i)) → Filtration2.CancelsOnSteps (prefixPartitionSum W j E) (oppositeDigitSum W j B E) (weightedDigitConeSum D j γ E)) ∧
       ∀ y, B.IsAdapted W y → Filtration2.CancelsOnSteps (prefixPartitionSum W j E) (oppositeDigitSum W j B E) y := by
   have hOnRange := fun i (hi : i ∈ Finset.range j) => complementary_digit_opposites (W := W) hE hB (range_subset_of_mem_range hi)
     (partition_reduce_eq_low_digits (Finset.mem_range.1 hi).le) (congrArg (· ⊞₂ B.neg2 W) (partition_div_pow_eq_high_digits (Finset.mem_range.1 hi).le))
@@ -126,21 +126,21 @@ private theorem exists_flat_digit_support_cone (D : WeightedSupportSystem W) {j 
   let ⟨𝒦, flat, mem, outputNode, _⟩ := D.flat (nondegenerate_digit_family hE)
   ⟨𝒦, flat, fun γ hγ i hi => mem γ ⟨i, hi⟩ hγ, fun x hx => (outputNode x hx).1⟩
 
-theorem weighted_digit_sum_symmetric {j : ℕ} {γ : ℕ → ℝ → ℝ≥0} (h : ∀ i, isAdmissibleWeight p (γ i)) : EquivariantPolarFamily (weighted_digit_sum_mem D j γ) := by
+theorem weighted_digit_sum_symmetric {j : ℕ} {γ : ℕ → ℝ → ℝ≥0} (h : ∀ i, isAdmissibleWeight p (γ i)) : EquivariantPolarFamily (weightedDigitConeSum D j γ) := by
   refine ⟨fun g E hE => ?_, fun E hE => ?_⟩
-  · rw [weighted_digit_sum_mem, smul_finset_box_sum]
+  · rw [weightedDigitConeSum, smul_finset_box_sum]
     exact finsetBoxSum_congr fun i hi => D.eqv _ (h i) g _ (nondegenerate_slot_pair hE (Finset.mem_range.1 hi))
   · obtain ⟨𝒦, flat, mem, outputNode⟩ := exists_flat_digit_support_cone D hE
     exact outputNode _ ((toClosedCone flat).coneSum fun i hi => mem _ (h i) i (Finset.mem_range.1 hi))
 theorem weighted_digit_sum_linear_and_gram {j : ℕ} {γ γ' : ℕ → ℝ → ℝ≥0} (h : ∀ i, isAdmissibleWeight p (γ i)) (h' : ∀ i, isAdmissibleWeight p (γ' i)) (c : ℝ≥0)
-    {E : SampleDomain → ZMod (p ^ j)} (hE : Uniform2 E) : weighted_digit_sum_mem D j (γ + γ') E = weighted_digit_sum_mem D j γ E ⊞₂ weighted_digit_sum_mem D j γ' E ∧
-      weighted_digit_sum_mem D j (c • γ) E = c • weighted_digit_sum_mem D j γ E ∧
-      pairing2 (weighted_digit_sum_mem D j γ E) (weighted_digit_sum_mem D j γ' E) = ∑ i ∈ Finset.range j, ∫ μ, (γ i μ * γ' i μ : ℝ) ∂D.m := by
+    {E : SampleDomain → ZMod (p ^ j)} (hE : Uniform2 E) : weightedDigitConeSum D j (γ + γ') E = weightedDigitConeSum D j γ E ⊞₂ weightedDigitConeSum D j γ' E ∧
+      weightedDigitConeSum D j (c • γ) E = c • weightedDigitConeSum D j γ E ∧
+      pairing2 (weightedDigitConeSum D j γ E) (weightedDigitConeSum D j γ' E) = ∑ i ∈ Finset.range j, ∫ μ, (γ i μ * γ' i μ : ℝ) ∂D.m := by
   obtain ⟨𝒦, flat, mem, -⟩ := exists_flat_digit_support_cone D hE
   have m := fun i (hi : i ∈ Finset.range j) => mem _ (h i) i (Finset.mem_range.1 hi)
   have m' := fun i (hi : i ∈ Finset.range j) => mem _ (h' i) i (Finset.mem_range.1 hi)
   have u := fun i (hi : i ∈ Finset.range j) => nondegenerate_slot_pair hE (Finset.mem_range.1 hi)
-  unfold weighted_digit_sum_mem
+  unfold weightedDigitConeSum
   refine ⟨?_, ?_, ?_⟩
   · rw [← finsetBoxSum_box flat m m']
     exact finsetBoxSum_congr fun i hi => D.add (h i) (h' i) (u i hi)
@@ -152,14 +152,14 @@ theorem weighted_digit_sum_linear_and_gram {j : ℕ} {γ γ' : ℕ → ℝ → �
     intro k hk hki
     exact gram_eq_zero_of_indep (indep_digits_of_ne hE (Finset.mem_range.1 hi) (Finset.mem_range.1 hk) hki.symm)
       ((D.symmetric2 (h' i)).outputNode _ (u i hi)) ((D.eqv _ (h' i)).perm_apply_eq_of_fixes_torsion (u i hi)) ((D.eqv _ (h k)).perm_apply_eq_of_fixes_torsion (u k hk))
-theorem weighted_digit_sum_one {j : ℕ} {E : SampleDomain → ZMod (p ^ j)} (hE : Uniform2 E) : weighted_digit_sum_mem D j (fun _ => 1) E = partitionValue W E := by
+theorem weighted_digit_sum_one {j : ℕ} {E : SampleDomain → ZMod (p ^ j)} (hE : Uniform2 E) : weightedDigitConeSum D j (fun _ => 1) E = partitionValue W E := by
   obtain ⟨𝒦, flat, digit⟩ := exists_flat_subcone_digits (W := W) hE
   rw [partition_eq_all_digits, partition_digits_eq_box_sum hE flat digit subset_rfl]
   exact finsetBoxSum_congr fun i hi => D.one _ (nondegenerate_slot_pair hE (Finset.mem_range.1 hi))
 theorem weighted_digit_sum_up {j n : ℕ} (h : j ≤ n) {γ : ℕ → ℝ → ℝ≥0} (hγ : ∀ i, isAdmissibleWeight p (γ i)) {E : SampleDomain → ZMod (p ^ n)}
-    (hE : Uniform2 E) : (weighted_digit_sum_mem D j γ).up n E = weighted_digit_sum_mem D n (fun i => if i < j then γ i else 0) E := by
+    (hE : Uniform2 E) : (weightedDigitConeSum D j γ).up n E = weightedDigitConeSum D n (fun i => if i < j then γ i else 0) E := by
   obtain ⟨𝒦, flat, mem, -⟩ := exists_flat_digit_support_cone D hE
-  unfold LevelFunction.up weighted_digit_sum_mem
+  unfold LevelFunction.up weightedDigitConeSum
   beta_reduce
   rw [box_sum_range_of_tail_zero flat h (fun i hi => by rw [ite_eq_left hi]; exact mem _ (hγ i) i (hi.trans_le h))
     fun i hi hi' => by rw [ite_eq_right hi.not_gt, D.topPath (nondegenerate_slot_pair hE hi')]]
@@ -167,10 +167,10 @@ theorem weighted_digit_sum_up {j n : ℕ} (h : j ≤ n) {γ : ℕ → ℝ → �
   rw [ite_eq_left (Finset.mem_range.1 hi)]
   exact congrArg _ (funext fun ω => digit_reduce (Finset.mem_range.1 hi) h _)
 private theorem weighted_digit_sum_succ {j : ℕ} {γ : ℕ → ℝ → ℝ≥0} (hγ : ∀ i, isAdmissibleWeight p (γ i)) {L : SampleDomain → ZMod (p ^ (j + 1))}
-    (hL : Uniform2 L) : weighted_digit_sum_mem D (j + 1) γ L =
-      D.fibre_interp_indicator_eq_box_add (γ 0) (slotCompression p 0 ∘ L) ⊞₂ weighted_digit_sum_mem D j (fun i => γ (i + 1)) (down3 p j ∘ L) := by
+    (hL : Uniform2 L) : weightedDigitConeSum D (j + 1) γ L =
+      D.fibre_interp_indicator_eq_box_add (γ 0) (slotCompression p 0 ∘ L) ⊞₂ weightedDigitConeSum D j (fun i => γ (i + 1)) (down3 p j ∘ L) := by
   obtain ⟨𝒦, flat, mem, -⟩ := exists_flat_digit_support_cone D hL
-  unfold weighted_digit_sum_mem
+  unfold weightedDigitConeSum
   simp only [digit_tail_eq_succ]
   exact box_sum_range_succ_head flat fun i hi => mem _ (hγ i) i hi
 theorem approx_pull {j n : ℕ} (h : j ≤ n) {E : SampleDomain → ZMod (p ^ n)} (hE : Uniform2 E) {x x' : W.M.F}
@@ -189,7 +189,7 @@ theorem approx_pull {j n : ℕ} (h : j ≤ n) {E : SampleDomain → ZMod (p ^ n)
     exact controlled_approx_box_direction (ih hCompNondeg hx hx' hn) B.of_equiv2 B.of_equiv2 (eval_pairing_cancels (hx.mono (determined_comp _ _))) (eval_pairing_cancels (prefix_partition_sum_fixed hCompNondeg))
       (eval_pairing_cancels (hx'.mono (determined_comp _ _))) (eval_pairing_cancels (prefix_partition_sum_fixed hCompNondeg))
 theorem ControlledApprox.slotCompression {j : ℕ} {E : SampleDomain → ZMod (p ^ j)} (hE : Uniform2 E) (hp : 3 ≤ p) {γ : ℕ → ℝ → ℝ≥0}
-    (hγ : ∀ i, isAdmissibleWeight p (γ i)) {x : W.M.F} (h : ControlledApprox (prefixPartitionSum W j E) x (weighted_digit_sum_mem D j γ E)) :
+    (hγ : ∀ i, isAdmissibleWeight p (γ i)) {x : W.M.F} (h : ControlledApprox (prefixPartitionSum W j E) x (weightedDigitConeSum D j γ E)) :
     (∀ t : ℝ≥0, InFixedPolar (x ⊞₂ t • prefixPartitionSum W j E)) ∧ HasGaussianMoments x := by
   obtain ⟨B, hB⟩ := exists_representing_block hE
   obtain ⟨of_equiv2, n, n', eval_pairing_cancels, -⟩ := digit_sums_opposite_and_cancel (D := D) hE hB
@@ -348,7 +348,7 @@ theorem le_partition : Le G (partitionValue W) :=
 theorem up_properties {n : ℕ} (hn : j ≤ n) : EquivariantPolarFamily (G.up n) ∧ Le (G.up n) (G.up n) ∧ Le (G.up n) (partitionValue W) ∧
     (∀ (β : (ZMod (p ^ n))ˣ) E, Uniform2 E → G.up n (fun ω => β * E ω) = G.up n E) ∧
     (∀ E, Uniform2 E → pairing2 (partitionValue W E) (G.up n E) = j * dyadicScale η) ∧
-    ∀ E, Uniform2 E → ControlledApprox (prefixPartitionSum W n E) (G.up n E) (weighted_digit_sum_mem D n (fun i => if i < j then windowIndicator η l else 0) E) := by
+    ∀ E, Uniform2 E → ControlledApprox (prefixPartitionSum W n E) (G.up n E) (weightedDigitConeSum D n (fun i => if i < j then windowIndicator η l else 0) E) := by
   have low := fun {E : SampleDomain → ZMod (p ^ n)} (hE : Uniform2 E) => hE.comp (balanced_reduce hn)
   refine ⟨symmetric_comp_balanced hG.symmetric2 (balanced_reduce hn), le_comp_balanced_additive hG.flat (balanced_reduce hn) (reduce_add hn), fun E E' hE => ?_,
     fun β E hE => ?_, fun E hE => ?_, fun E hE => ?_⟩
@@ -442,7 +442,7 @@ theorem prepend_and_up_controlled_approx {L} (hL : Uniform2 L) : ControlledAppro
   · have first : transitionWeights η l j 1 1 0 = 1 := by
       refine Eq.trans ?_ (window_add_complement η l)
       rcases j with _ | j <;> simp [transitionWeights, add_comm]
-    have hDownEq : weighted_digit_sum_mem D j (fun i => transitionWeights η l j 1 1 (i + 1)) (down3 p j ∘ L) = windowDigitSum D η l j (down3 p j ∘ L) := by
+    have hDownEq : weightedDigitConeSum D j (fun i => transitionWeights η l j 1 1 (i + 1)) (down3 p j ∘ L) = windowDigitSum D η l j (down3 p j ∘ L) := by
       refine finsetBoxSum_congr fun i hi => congrArg (D.fibre_interp_indicator_eq_box_add · _) ?_
       rcases (Nat.succ_le_of_lt (Finset.mem_range.1 hi)).lt_or_eq with hj | hj
       · simp [transitionWeights, hj, hj.ne]

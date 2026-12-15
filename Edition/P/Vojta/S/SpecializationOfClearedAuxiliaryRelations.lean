@@ -11,7 +11,7 @@ public import P.Vojta.I.IndependentSectionsFromPeriodBounds
 
 noncomputable section
 namespace ArithmeticCore.V.QuotientClosure.AuxiliaryPolynomials2
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.WittPolynomialInputs
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.SplitGadget
 
 section Substitution
 variable {γ α α' ι S T : Type} [CommRing S] [CommRing T]
@@ -88,16 +88,16 @@ theorem eval_cleared_monomial (den : MvPolynomial (γ ⊕ α) ℤ) (num : β →
     simp [specialize]
   have hsub : ∀ P Q : MvPolynomial (γ ⊕ AuxiliaryRelationVar α β μ) ℤ, specialize c (P - Q) = specialize c P - specialize c Q :=
     fun P Q => map_sub _ P Q
-  have hAdd2 : ∀ P Q : MvPolynomial (γ ⊕ AuxiliaryRelationVar α β μ) ℤ, specialize c (P + Q) = specialize c P + specialize c Q :=
+  have hSpecializeAdd : ∀ P Q : MvPolynomial (γ ⊕ AuxiliaryRelationVar α β μ) ℤ, specialize c (P + Q) = specialize c P + specialize c Q :=
     fun P Q => map_add _ P Q
   have hmul : ∀ P Q : MvPolynomial (γ ⊕ AuxiliaryRelationVar α β μ) ℤ, specialize c (P * Q) = specialize c P * specialize c Q :=
     fun P Q => map_mul _ P Q
-  have hPowBound8 : ∀ (P : MvPolynomial (γ ⊕ AuxiliaryRelationVar α β μ) ℤ) (m : ℕ), specialize c (P ^ m) = specialize c P ^ m :=
+  have hSpecializePow : ∀ (P : MvPolynomial (γ ⊕ AuxiliaryRelationVar α β μ) ℤ) (m : ℕ), specialize c (P ^ m) = specialize c P ^ m :=
     fun P m => map_pow _ P m
   rcases q with l | b | ⟨b, i⟩
   · simp only [clearedMonomial, clearedSubstitution, hsub, hmul, hX, specialize_rename]
-  · cases b <;> simp only [clearedMonomial, clearedSubstitution, hsub, hmul, hPowBound8, hX, specialize_rename]
-  · simp only [clearedMonomial, clearedSubstitution, hsub, hAdd2, hmul, hX]
+  · cases b <;> simp only [clearedMonomial, clearedSubstitution, hsub, hmul, hSpecializePow, hX, specialize_rename]
+  · simp only [clearedMonomial, clearedSubstitution, hsub, hSpecializeAdd, hmul, hX]
     rw [show (Sum.inr ∘ Sum.inl ∘ Sum.inl ∘ e : σ → γ ⊕ AuxiliaryRelationVar α β μ) = Sum.inr ∘ (Sum.inl ∘ Sum.inl ∘ e) from rfl,
       specialize_rename_inr]
     simp

@@ -25,7 +25,7 @@ open MetricCone
 variable {A : ArithmeticModel} {d : DegreeTheory A} {C : ℝ} {n C₀ : ℕ} (hA : DegreeEstimates d C) (h₀ : 10 ≤ C₀)
 include hA h₀
 theorem _root_.ArithmeticCore.canTransfer.approximable_levelStep_sub_inv (C₁ : ℝ) {κ : ℕ} (hκ : 3 ≤ κ)
-    [ArithmeticCore.canTransfer.Control (n : ℝ)] [ArithmeticCore.canTransfer.Control (C₀ : ℝ)] [ArithmeticCore.canTransfer.Control (C₁ : ℝ)] [ArithmeticCore.canTransfer.Control (C : ℝ)] (hCoeffAux3 : κ + 6 ≤ ArithmeticCore.canTransfer.logT.al) : ∃ C' : ℕ, C' = 219 ∧ (∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ (𝒮 : StructuralData A n C₀ s) (j : ℕ), j < n →
+    [ArithmeticCore.canTransfer.Control (n : ℝ)] [ArithmeticCore.canTransfer.Control (C₀ : ℝ)] [ArithmeticCore.canTransfer.Control (C₁ : ℝ)] [ArithmeticCore.canTransfer.Control (C : ℝ)] (hAlpha8 : κ + 6 ≤ ArithmeticCore.canTransfer.logT.al) : ∃ C' : ℕ, C' = 219 ∧ (∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ (𝒮 : StructuralData A n C₀ s) (j : ℕ), j < n →
     ∀ α z ε₁ ε₂ D₁ D₂ : ℝ, 30 * s.logSizeBound n C₀ ≤ z → z ≤ C₁ * s.J → 1 / 2 ≤ α → α ≤ 1 →
     HasBoxLawLifts d 𝒮 (fun p => (𝒮 p).T.interpolated j α) (z / 2 + s.logSizeBound n C₀) ε₁ D₁ →
     HasBoxLawLifts d 𝒮 (fun p => (𝒮 p).T.G j) (z - Real.log (halfExpFloor z)) ε₂ D₂ →
@@ -33,13 +33,13 @@ theorem _root_.ArithmeticCore.canTransfer.approximable_levelStep_sub_inv (C₁ :
     HasBoxLawLifts d 𝒮 (fun p => (𝒮 p).T.interpolated j (α - 1 / s.levelStepCount κ)) z
       (ε₁ + ε₂ + 2 * s.etaOfScale * √(dyadicScale s.etaOfScale) / s.levelStepCount κ + s.invLogPow (κ + 5))
       (D₁ + D₂ + s.residueRatio * Real.log (halfExpFloor z) + s.lam ^ C')) := by
-  obtain ⟨C', hConstPos, h⟩ := ArithmeticCore.canTransfer.approximable_level_step_sub_inv (n := n) hA h₀ C₁ κ (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
+  obtain ⟨C', hCPos6, h⟩ := ArithmeticCore.canTransfer.approximable_level_step_sub_inv (n := n) hA h₀ C₁ κ (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
   refine ⟨C', by omega, ?_⟩
   filter_upwards [h,
     ArithmeticCore.canTransfer.eventually_ceil_pow_bounds (κ := κ) (by omega)] with s h ⟨h₁, _, h₂⟩ 𝒮 j hj using h 𝒮 j (s.levelStepCount κ) hj h₁ h₂
 omit hA in
 theorem _root_.ArithmeticCore.canTransfer.approximable_G_near_startRadius {j a c : ℕ} (hj : j ≤ n) (h : ArithmeticCore.canTransfer.HasBoundedInputLifts d n C₀ j (a + 1) c) (hA : DegreeEstimates d C)
-    [ArithmeticCore.canTransfer.Control (n : ℝ)] [ArithmeticCore.canTransfer.Control (C₀ : ℝ)] (hCoeffAux3 : a + 2 ≤ ArithmeticCore.canTransfer.logT.al) : ∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter,
+    [ArithmeticCore.canTransfer.Control (n : ℝ)] [ArithmeticCore.canTransfer.Control (C₀ : ℝ)] (hAlpha8 : a + 2 ≤ ArithmeticCore.canTransfer.logT.al) : ∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter,
     ∀ (𝒮 : StructuralData A n C₀ s) (z : ℝ), s.logSizeBound n C₀ ≤ z → z ≤ 30 * s.logSizeBound n C₀ →
     HasBoxLawLifts d 𝒮 (fun p => (𝒮 p).T.G j) z (s.invLogPow a) (s.lam ^ c) := by
   filter_upwards [h,
@@ -52,7 +52,7 @@ theorem _root_.ArithmeticCore.canTransfer.approximable_G_near_startRadius {j a c
     ArithmeticCore.canTransfer.eventually_le_log 1 (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)),
     ArithmeticCore.canTransfer.eventually_le_J 1 (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num))]
     with s h hLim3 eventually_sizeParams_of_large_radius ⟨hΔ, _, hbase⟩ preliminary_input_proof hti ⟨pos, _⟩ ht hIndexJ 𝒮 z hz hz'
-  clear hCoeffAux3
+  clear hAlpha8
   have hL := centeredCoord_nearly_uniform (J := s.J) (z := z) (by linarith) (by linarith) 0
   have one : (1 : ℝ) ≤ s.base_proof n C₀ := le_trans (one_le_mul_of_one_le_of_one_le
     (one_le_pow₀ (by linarith [one_le_pow₀ (n := C₀) hIndexJ])) (one_le_pow₀ hIndexJ)) hbase
@@ -66,10 +66,10 @@ theorem _root_.ArithmeticCore.canTransfer.approximable_G_near_startRadius {j a c
   exact hLim3 𝒮 _ y _ z _ _ _ _ (fun p => ⟨((𝒮 p).T.up_symmetric j hj).eqv, (𝒮 p).T.generator_mono j hj⟩) hz hL hy hl
     (by linarith [pos (a + 1)]) (by linarith)
 theorem _root_.ArithmeticCore.canTransfer.graded_approximation_succ (C₁ : ℝ) {j : ℕ} (hj : j < n) (a' : ℕ)
-    [ArithmeticCore.canTransfer.Control (n : ℝ)] [ArithmeticCore.canTransfer.Control (C₀ : ℝ)] [ArithmeticCore.canTransfer.Control (C₁ : ℝ)] [ArithmeticCore.canTransfer.Control (C : ℝ)] (hCoeffAux3 : a' + 10 ≤ ArithmeticCore.canTransfer.logT.al) : ∃ a : ℕ, a = a' + 9 ∧ (∀ c : ℕ, c + 225 ≤ ArithmeticCore.canTransfer.logT.be → ∃ C' : ℕ, C' = c + 224 ∧ (
+    [ArithmeticCore.canTransfer.Control (n : ℝ)] [ArithmeticCore.canTransfer.Control (C₀ : ℝ)] [ArithmeticCore.canTransfer.Control (C₁ : ℝ)] [ArithmeticCore.canTransfer.Control (C : ℝ)] (hAlpha8 : a' + 10 ≤ ArithmeticCore.canTransfer.logT.al) : ∃ a : ℕ, a = a' + 9 ∧ (∀ c : ℕ, c + 225 ≤ ArithmeticCore.canTransfer.logT.be → ∃ C' : ℕ, C' = c + 224 ∧ (
     ArithmeticCore.canTransfer.HasBoundedInputLifts d n C₀ (j + 1) a c → ArithmeticCore.canTransfer.HasLinearBoxLiftBound d n C₀ C₁ j a c → ArithmeticCore.canTransfer.HasLinearBoxLiftBound d n C₀ C₁ (j + 1) a' C')) := by
   refine ⟨a' + 3 + 6, by omega, fun c hcBound => ?_⟩
-  obtain ⟨c', hConstPos, hDouble⟩ := ArithmeticCore.canTransfer.approximable_levelStep_sub_inv (n := n) hA h₀ C₁ (κ := a' + 3) (by omega) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
+  obtain ⟨c', hCPos6, hDouble⟩ := ArithmeticCore.canTransfer.approximable_levelStep_sub_inv (n := n) hA h₀ C₁ (κ := a' + 3) (by omega) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
   obtain ⟨M, hMBound, hM⟩ := ArithmeticCore.canTransfer.exists_iteration_degree_exponent n h₀ C₁ c c' (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
   refine ⟨M + 1, by omega, fun horizon hT => ?_⟩
   filter_upwards [hDouble,
@@ -86,7 +86,7 @@ theorem _root_.ArithmeticCore.canTransfer.graded_approximation_succ (C₁ : ℝ)
     ArithmeticCore.canTransfer.eventually_size_and_log_bounds n (C₀ := C₀) (by omega),
     ArithmeticCore.canTransfer.eventually_scale_pos]
     with s hDouble ⟨hB, hM⟩ hT hbase hPos20 ⟨_, hk, hk'⟩ hStepDistLe productConfig ⟨σ, _⟩ hw ⟨pos, _⟩ ⟨hΔ, _⟩ ⟨ht, hLe3, _⟩ 𝒮 z hz hzJ
-  clear hCoeffAux3 hcBound hConstPos hMBound
+  clear hAlpha8 hcBound hCPos6 hMBound
   change 0 ≤ s.residueRatio at σ
   change s.t ^ (a' + 3) ≤ s.levelStepCount (a' + 3) at hk
   change (s.levelStepCount (a' + 3) : ℝ) ≤ _ at hk'

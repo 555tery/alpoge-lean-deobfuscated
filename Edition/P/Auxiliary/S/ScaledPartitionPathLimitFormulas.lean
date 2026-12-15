@@ -14,11 +14,13 @@ open Finset Filter Topology MeasureTheory ProbabilityTheory
 noncomputable section
 namespace AuxiliaryTheory.PlanarValuation.PartitionPathLevels
 
-variable {F F' : Flat} {I : Finset BinaryIndex} {x : PartitionPath BinaryIndex} {r : TaggedMatrixRank (PartitionPath BinaryIndex) (PartitionPath BinaryIndex)}
+variable {F F' : Flat} {I : Finset BinaryIndex} {x : PartitionPath BinaryIndex} {r : TaggedMatrixRank
+    (PartitionPath BinaryIndex) (PartitionPath BinaryIndex)}
 
 theorem scaled_path_zero (x : PartitionPath BinaryIndex) : shift3 x 0 = PartitionPath.topPath := ite_eq_left le_rfl
 
-theorem path_norm_sq_eq_quantile_inner (I : Finset BinaryIndex) (x : PartitionPath BinaryIndex) : quantileNorm I x ^ 2 = PartitionPath.quantileInner I x x :=
+theorem path_norm_sq_eq_quantile_inner (I : Finset BinaryIndex) (x : PartitionPath BinaryIndex) : quantileNorm I x ^ 2 =
+    PartitionPath.quantileInner I x x :=
   Real.sq_sqrt (quantile_inner_self_nonneg I x)
 
 theorem path_limits_of_one_and_two_formulas (h : IsLimitRelation F r) (hx : IsAdmissible I x)
@@ -52,16 +54,20 @@ theorem scaled_path_pairing_laws (h0 : PartitionFiltrationModel r) (hx : IsAdmis
     IsGaussianRealizable r (fun _ : Bool => shift3 x) (fun _ : Bool => shift3 x) fun _ _ => PartitionPath.quantileInner I x x :=
   h0.chain I (fun _ => x) (fun _ => hx.1) hx.comparable_self
 
-theorem path_limits_of_matrix_laws (h : IsLimitRelation F r) (h0 : PartitionFiltrationModel r) (hx : IsAdmissible I x) : GaussianMomentLimits F I x := by
+theorem path_limits_of_matrix_laws (h : IsLimitRelation F r) (h0 : PartitionFiltrationModel r) (hx :
+    IsAdmissible I x) : GaussianMomentLimits F I x := by
   have hf := scaled_path_pairing_laws h0 hx
   refine path_limits_of_one_and_two_formulas h hx (fun y hy => ?_) fun y hy β => ?_
-  · rw [hf.one_eq_exp (fun _ => scaled_path_zero x) (fun _ => scaled_path_zero x) true hy, path_norm_sq_eq_quantile_inner, sub_zero, zero_add]
+  · rw [hf.one_eq_exp (fun _ => scaled_path_zero x) (fun _ => scaled_path_zero x) true hy, path_norm_sq_eq_quantile_inner,
+      sub_zero, zero_add]
   · exact hf.pairEval_col (fun _ => scaled_path_zero x) (fun _ => scaled_path_zero x) true hy β 0
 
-theorem mirror_path_limits (hm : IsVerticalReflection F F') (h : IsLimitRelation F r) (h0 : PartitionFiltrationModel r) (hx : IsAdmissible I x) : GaussianMomentLimits F' I x := by
+theorem mirror_path_limits (hm : IsVerticalReflection F F') (h : IsLimitRelation F r) (h0 : PartitionFiltrationModel r)
+    (hx : IsAdmissible I x) : GaussianMomentLimits F' I x := by
   have hf := scaled_path_pairing_laws h0 hx
   refine path_limits_of_one_and_two_formulas (h.reflect2 hm) hx (fun y hy => ?_) fun y hy β => ?_
-  · rw [reflected_one_zero_tags, hf.eval_row_base (fun _ => scaled_path_zero x) (fun _ => scaled_path_zero x) true hy, path_norm_sq_eq_quantile_inner, sub_zero, zero_add]
+  · rw [reflected_one_zero_tags, hf.eval_row_base (fun _ => scaled_path_zero x) (fun _ => scaled_path_zero x) true hy,
+      path_norm_sq_eq_quantile_inner, sub_zero, zero_add]
   · refine Eq.trans ?_ (hf.pairEval_row (fun _ => scaled_path_zero x) (fun _ => scaled_path_zero x) true hy β 0)
     refine congrArg NNReal.toReal ((r.dual_rank_apply _ _ _).trans ?_)
     congr 1

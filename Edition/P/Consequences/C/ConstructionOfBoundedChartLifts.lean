@@ -112,11 +112,11 @@ private theorem jacobian_det_ne_zero_of_regular_system2 {ι K : Type} [Fintype �
     {T : Finset ι} {ρ : ι → MvPolynomial ι ℤ} {w : ι → K} (h : IsRegularSystemAt T ρ w) :
     (Matrix.of fun i j : {l // l ∉ T} => aeval w (pderiv (j : ι) (ρ i))).det ≠ 0 := by
   intro hDetAux4
-  obtain ⟨v, hWitness, hMove⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr hDetAux4
+  obtain ⟨v, hWitness, hMulVecZero⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr hDetAux4
   let V : ι → K := fun l => if hl : l ∈ T then 0 else v ⟨l, hl⟩
   have hV : V = 0 := by
     refine h.2 V (fun l hl => by simp [V, hl]) fun i hi => ?_
-    have hi' := congrFun hMove ⟨i, hi⟩
+    have hi' := congrFun hMulVecZero ⟨i, hi⟩
     simp only [Matrix.mulVec, dotProduct, Matrix.of_apply, Pi.zero_apply] at hi'
     rw [← hi', ← Fintype.sum_subtype_add_sum_subtype (· ∈ T)]
     rw [Finset.sum_eq_zero (fun l _ => by simp [V, l.2]), zero_add]

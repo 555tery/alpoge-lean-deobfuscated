@@ -25,15 +25,15 @@ theorem exists_local_data_gram_lower_bound {Z : σ → IntegerProcess} {z} (h : 
       ∀ x, pairing2 x (W.K Z (blockLevelWeights o t)) - ε * norm2 x ≤ τ.auxiliary_structure_of_components x := by
   set M := norm2 (W.K Z (blockLevelWeights o t))
   have hM : 0 ≤ M := dist_nonneg
-  obtain ⟨v, hWitness, hv₁, hv₂⟩ := CoprimeBlockApproximation.exists_pos_mul_and_rpow_le M (5 * (M + 2 * (ε / 4))) (half_pos hε)
-  obtain ⟨τ, count, hIdealAux, auxiliary_structure_of_components⟩ := CoprimeBlockApproximation.exists_local_data_approx_blocks W h o ht (e := ε / 4) (by positivity) hWitness
+  obtain ⟨v, hVSpec, hv₁, hv₂⟩ := CoprimeBlockApproximation.exists_pos_mul_and_rpow_le M (5 * (M + 2 * (ε / 4))) (half_pos hε)
+  obtain ⟨τ, count, hTauSpec, auxiliary_structure_of_components⟩ := CoprimeBlockApproximation.exists_local_data_approx_blocks W h o ht (e := ε / 4) (by positivity) hVSpec
   refine ⟨τ, ?_, fun x => le_trans ?_ (auxiliary_structure_of_components x)⟩
   · calc τ.bound = 5 * (M + 2 * (ε / 4)) * ((τ.m : ℝ) ^ (3 / 4 : ℝ) * v) := by
-          rw [HeightModel.LocalPointData.bound, hIdealAux]
+          rw [HeightModel.LocalPointData.bound, hTauSpec]
           ring
       _ ≤ 5 * (M + 2 * (ε / 4)) * v ^ (1 / 4 : ℝ) := by
           gcongr 5 * _ * ?_
-          exact CoprimeBlockApproximation.rpow_three_quarters_mul_le τ.m.cast_nonneg hWitness count
+          exact CoprimeBlockApproximation.rpow_three_quarters_mul_le τ.m.cast_nonneg hVSpec count
       _ ≤ ε := by linarith
   · gcongr
     linarith

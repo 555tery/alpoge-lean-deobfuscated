@@ -82,7 +82,8 @@ theorem algebraMap_le_p_mul_of_norm_le (v : Valuation F Γ) (hr : ∀ g, seconda
     simp at h
     exact hx h
   have hpAux5 : (p : F) = algebraMap _ F ((p : ℕ) : PadicAlgCl p) := (map_natCast _ p).symm
-  rw [hpAux5, valuation_algebra_map_eq_mk v hr hn hx, valuation_algebra_map_eq_mk v hr hn hp0, valuation_algebra_map_eq_mk v hr hn ht, mk_mul_mk2, mk_le_mk_iff4]
+  rw [hpAux5, valuation_algebra_map_eq_mk v hr hn hx, valuation_algebra_map_eq_mk v hr hn hp0,
+      valuation_algebra_map_eq_mk v hr hn ht, mk_mul_mk2, mk_le_mk_iff4]
   have hxpos : 0 < ‖x‖ := norm_pos_iff.mpr hx
   have hle : Real.log ‖x‖ ≤ Real.log ‖((p : ℕ) : PadicAlgCl p)‖ + Real.log ‖t‖ := by
     rw [← Real.log_mul (norm_ne_zero_iff.mpr hp0) (norm_ne_zero_iff.mpr ht)]
@@ -147,7 +148,8 @@ theorem heightThreshold4.pow (h : heightThreshold4 K w π e) {z : F} (hz : w z �
       calc w z * w (e (z ^ n)) ≤ 1 * π := mul_le_mul' hz ih
         _ = π := one_mul π
 
-theorem heightThreshold4.map_aeval_le_mul_sup_coeff (h : heightThreshold4 K w π e) {z : F} (hz : w z ≤ 1) (hEvalOne : e z = 0) (P : K[X]) :
+theorem heightThreshold4.map_aeval_le_mul_sup_coeff (h : heightThreshold4 K w π e) {z : F} (hz : w z ≤ 1)
+    (hEvalOne : e z = 0) (P : K[X]) :
     w (e (aeval z P)) ≤ π * P.support.sup fun n => w (algebraMap K F (P.coeff n)) := by
   set r := P.support.sup fun n => w (algebraMap K F (P.coeff n)) with hr
   have hle : ∀ i ∈ P.support, w (algebraMap K F (P.coeff i)) ≤ r := fun i hi =>
@@ -234,14 +236,16 @@ def reciprocalCoordinateCorrection (l : PadicAlgCl p → PadicAlgCl p) (z : F) (
 def e2 (l : PadicAlgCl p → PadicAlgCl p) {D : Derivation (PadicAlgCl p) F F} {z : F}
     {c : PadicAlgCl p} (H : Hypotheses2 D z c) (η : F) (Φ : MvPolynomial (Fin 3) (PadicAlgCl p))
     (a : PadicAlgCl p) : F :=
-  (ev z c η (centeredCoefficientVariation l (point2 H η a) Φ) - ev z c η (centeredCoefficientVariation l (point2 H η a) (MvPolynomial.X 2)) +
+  (ev z c η (centeredCoefficientVariation l (point2 H η a) Φ) - ev z c η (centeredCoefficientVariation l (point2 H η a)
+      (MvPolynomial.X 2)) +
       ev z c η (MvPolynomial.pderiv 1 Φ) * reciprocalCoordinateCorrection l z c a) /
     (1 - ev z c η (MvPolynomial.pderiv 2 Φ))
 
 def evaluatedPolynomialVariation (l : PadicAlgCl p → PadicAlgCl p) {D : Derivation (PadicAlgCl p) F F} {z : F}
     {c : PadicAlgCl p} (H : Hypotheses2 D z c) (η : F) (Φ : MvPolynomial (Fin 3) (PadicAlgCl p))
     (a : PadicAlgCl p) (A : MvPolynomial (Fin 3) (PadicAlgCl p)) : F :=
-  ev z c η (centeredCoefficientVariation l (point2 H η a) A) + ev z c η (MvPolynomial.pderiv 1 A) * reciprocalCoordinateCorrection l z c a +
+  ev z c η (centeredCoefficientVariation l (point2 H η a) A) + ev z c η (MvPolynomial.pderiv 1 A) *
+      reciprocalCoordinateCorrection l z c a +
     ev z c η (MvPolynomial.pderiv 2 A) * e2 l H η Φ a
 
 end Defs
@@ -280,16 +284,20 @@ def representationPathMap (l : PadicAlgCl p → PadicAlgCl p) {D : Derivation (P
           aeval z (chooseRationalRepresentation z c η g).P * aeval z (taylorTwist l a (chooseRationalRepresentation z c η g).Q)) /
         aeval z (chooseRationalRepresentation z c η g).Q ^ 2 +
       aeval z (chooseRationalRepresentation z c η g).P / aeval z (chooseRationalRepresentation z c η g).Q *
-        (evaluatedPolynomialVariation l H η Φ a (chooseRationalRepresentation z c η g).A * ev z c η (chooseRationalRepresentation z c η g).B -
-          ev z c η (chooseRationalRepresentation z c η g).A * evaluatedPolynomialVariation l H η Φ a (chooseRationalRepresentation z c η g).B) /
+        (evaluatedPolynomialVariation l H η Φ a (chooseRationalRepresentation z c η g).A * ev z c η
+            (chooseRationalRepresentation z c η g).B -
+          ev z c η (chooseRationalRepresentation z c η g).A * evaluatedPolynomialVariation l H η Φ a
+              (chooseRationalRepresentation z c η g).B) /
         ev z c η (chooseRationalRepresentation z c η g).B ^ 2
 
-theorem exists_rational_representation {z : F} {c : PadicAlgCl p} {η : F} (hP : HasCoprimeRationalUnitFactorization z c η) {g : F} (hg : g ≠ 0) :
+theorem exists_rational_representation {z : F} {c : PadicAlgCl p} {η : F} (hP : HasCoprimeRationalUnitFactorization z c η)
+    {g : F} (hg : g ≠ 0) :
     ∃ R : RationalRepresentation p, R.Good z c η g := by
   obtain ⟨P, Q, hcop, hP0, hQNonneg, ⟨A, B, hA, hB, hB0, heq⟩, hinv⟩ := hP g hg
   exact ⟨⟨P, Q, A, B⟩, hcop, hP0, hQNonneg, hA, hB, hB0, heq, hinv⟩
 
-theorem representativeOrZero_spec {z : F} {c : PadicAlgCl p} {η : F} (hP : HasCoprimeRationalUnitFactorization z c η) {g : F} (hg : g ≠ 0) :
+theorem representativeOrZero_spec {z : F} {c : PadicAlgCl p} {η : F} (hP : HasCoprimeRationalUnitFactorization z c η)
+    {g : F} (hg : g ≠ 0) :
     (chooseRationalRepresentation z c η g).Good z c η g := by
   have h := exists_rational_representation hP hg
   unfold chooseRationalRepresentation
@@ -707,7 +715,8 @@ theorem taylorTwist_approx_eval {p : ℕ} [Fact p.Prime] {F : Type} [Field F] [A
     {D : Derivation (PadicAlgCl p) F F} {z η : F} {c : PadicAlgCl p}
     {Φ : MvPolynomial (Fin 3) (PadicAlgCl p)} (l : PadicAlgCl p → PadicAlgCl p) (hl : isApproxLog p l) (H : Hypotheses2 D z c)
     (a ρ : PadicAlgCl p) (ha : AdmissibleRadius c a ρ) (δ' : F → F) (hδ : IsApproximateDerivation2 p (H.v a ρ) δ')
-    (h0 : δ' (z - algebraMap (PadicAlgCl p) F a) = 0) (hc : ∀ t, δ' (algebraMap (PadicAlgCl p) F t) = algebraMap (PadicAlgCl p) F (t * l t))
+    (h0 : δ' (z - algebraMap (PadicAlgCl p) F a) = 0) (hc : ∀ t, δ' (algebraMap (PadicAlgCl p) F t) =
+        algebraMap (PadicAlgCl p) F (t * l t))
     (P : (PadicAlgCl p)[X]) :
     H.v a ρ (aeval z (taylorTwist l a P) - δ' (aeval z P)) ≤ H.v a ρ (p : F) * H.v a ρ (aeval z P) := by
   set y := z - algebraMap (PadicAlgCl p) F a with hy
@@ -1028,7 +1037,8 @@ theorem pathApprox_chain_rule_aeval {p : ℕ} [Fact p.Prime] {F : Type} [Field F
 theorem pathApprox_chain_rule_shifted {p : ℕ} [Fact p.Prime] {F : Type} [Field F] [Algebra (PadicAlgCl p) F]
     (l : PadicAlgCl p → PadicAlgCl p) (hl : isApproxLog p l) (w : Valuation F Γ)
     (hr : ∀ g, secondaryOrder (w g) = 0) (hn : ∀ t : PadicAlgCl p, size2 (w (algebraMap (PadicAlgCl p) F t)) = Real.log ‖t‖)
-    (δ' : F → F) (hδ : IsApproximateDerivation2 p w δ') (hc : ∀ t, δ' (algebraMap (PadicAlgCl p) F t) = algebraMap (PadicAlgCl p) F (t * l t))
+    (δ' : F → F) (hδ : IsApproximateDerivation2 p w δ') (hc : ∀ t, δ' (algebraMap (PadicAlgCl p) F t) =
+        algebraMap (PadicAlgCl p) F (t * l t))
     (x : Fin 3 → F) (q : Fin 3 → PadicAlgCl p) (hq : ∀ i, ‖q i‖ ≤ 1)
     (hx : ∀ i, w (x i - algebraMap (PadicAlgCl p) F (q i)) ≤ 1)
     (A : MvPolynomial (Fin 3) (PadicAlgCl p)) (hA : ∀ m, ‖A.coeff m‖ ≤ 1) :
@@ -1184,8 +1194,10 @@ theorem pathApprox_coords_close {p : ℕ} [Fact p.Prime] {F : Type} [Field F] [A
     {Φ : MvPolynomial (Fin 3) (PadicAlgCl p)} (l : PadicAlgCl p → PadicAlgCl p) (hl : isApproxLog p l)
     (hE : IsIntegralAnnulusPresentation z c η Φ) (H : Hypotheses2 D z c) (hF : H.IsAdapted3 η)
     (a ρ : PadicAlgCl p) (ha : AdmissibleRadius c a ρ) (δ' : F → F) (hδ : IsApproximateDerivation2 p (H.v a ρ) δ')
-    (h0 : δ' (z - algebraMap (PadicAlgCl p) F a) = 0) (hc : ∀ t, δ' (algebraMap (PadicAlgCl p) F t) = algebraMap (PadicAlgCl p) F (t * l t)) :
-    H.v a ρ (reciprocalCoordinateCorrection l z c a - δ' (algebraMap (PadicAlgCl p) F c / z - algebraMap (PadicAlgCl p) F (point2 H η a 1))) ≤ H.v a ρ (p : F) ∧
+    (h0 : δ' (z - algebraMap (PadicAlgCl p) F a) = 0) (hc : ∀ t, δ' (algebraMap (PadicAlgCl p) F t) =
+        algebraMap (PadicAlgCl p) F (t * l t)) :
+    H.v a ρ (reciprocalCoordinateCorrection l z c a - δ' (algebraMap (PadicAlgCl p) F c / z - algebraMap
+        (PadicAlgCl p) F (point2 H η a 1))) ≤ H.v a ρ (p : F) ∧
     H.v a ρ (e2 l H η Φ a - δ' (η - algebraMap (PadicAlgCl p) F (point2 H η a 2))) ≤ H.v a ρ (p : F) := by
   have h1 : H.v a ρ (reciprocalCoordinateCorrection l z c a - δ' (algebraMap _ F c / z - algebraMap _ F (point2 H η a 1))) ≤
       H.v a ρ (p : F) := pathApprox_quotient_coord_close l hl hE H hF a ρ ha δ' hδ h0 hc
@@ -1329,9 +1341,11 @@ theorem mvEvalTwist_close {p : ℕ} [Fact p.Prime] {F : Type} [Field F]
 theorem generatorPencil_approx {p : ℕ} [Fact p.Prime] {F : Type} [Field F] [Algebra (PadicAlgCl p) F]
     {D : Derivation (PadicAlgCl p) F F} {z η : F} {c : PadicAlgCl p}
     {Φ : MvPolynomial (Fin 3) (PadicAlgCl p)} (l : PadicAlgCl p → PadicAlgCl p) (hl : isApproxLog p l)
-    (hE : IsIntegralAnnulusPresentation z c η Φ) (H : Hypotheses2 D z c) (hF : H.IsAdapted3 η) (hP : HasCoprimeRationalUnitFactorization z c η)
+    (hE : IsIntegralAnnulusPresentation z c η Φ) (H : Hypotheses2 D z c) (hF : H.IsAdapted3 η) (hP :
+        HasCoprimeRationalUnitFactorization z c η)
     (a ρ : PadicAlgCl p) (ha : AdmissibleRadius c a ρ) (δ' : F → F) (hδ : IsApproximateDerivation2 p (H.v a ρ) δ')
-    (h0 : δ' (z - algebraMap (PadicAlgCl p) F a) = 0) (hc : ∀ t, δ' (algebraMap (PadicAlgCl p) F t) = algebraMap (PadicAlgCl p) F (t * l t)) (g : F) :
+    (h0 : δ' (z - algebraMap (PadicAlgCl p) F a) = 0) (hc : ∀ t, δ' (algebraMap (PadicAlgCl p) F t) =
+        algebraMap (PadicAlgCl p) F (t * l t)) (g : F) :
     H.v a ρ (representationPathMap l H η Φ a g - δ' g) ≤ H.v a ρ (p : F) * H.v a ρ g := by
   by_cases hg : ∃ t : PadicAlgCl p, g = algebraMap (PadicAlgCl p) F t
   · obtain ⟨t, rfl⟩ := hg
@@ -1530,7 +1544,8 @@ theorem approxDerivation_unit_mul {K F : Type} [NormedField K] [Field F] [Algebr
 
 theorem pathApprox_unique_up_to_derivation {p : ℕ} [Fact p.Prime] {F : Type} [Field F] [Algebra (PadicAlgCl p) F]
     {D : Derivation (PadicAlgCl p) F F} {z η : F} {c : PadicAlgCl p}
-    {Φ : MvPolynomial (Fin 3) (PadicAlgCl p)} (hE : IsIntegralAnnulusPresentation z c η Φ) (H : Hypotheses2 D z c) (hF : H.IsAdapted3 η) (hP : HasCoprimeRationalUnitFactorization z c η)
+    {Φ : MvPolynomial (Fin 3) (PadicAlgCl p)} (hE : IsIntegralAnnulusPresentation z c η Φ) (H : Hypotheses2 D z c)
+        (hF : H.IsAdapted3 η) (hP : HasCoprimeRationalUnitFactorization z c η)
     (hDz : D z ≠ 0) (a ρ : PadicAlgCl p) (ha : AdmissibleRadius c a ρ) (δ δ' : F → F)
     (hδ : IsApproximateDerivation2 p (H.v a ρ) δ) (hDeltaPos : IsApproximateDerivation2 p (H.v a ρ) δ')
     (hc : ∀ t : PadicAlgCl p, δ (algebraMap (PadicAlgCl p) F t) = δ' (algebraMap (PadicAlgCl p) F t)) :
@@ -1806,7 +1821,8 @@ theorem residue_place_facts {p : ℕ} [Fact p.Prime] {F : Type} [Field F] [Algeb
     (∀ t : PadicAlgCl p, t ≠ 0 → H.u b (algebraMap (PadicAlgCl p) F t) = 1) ∧
     (∀ (f g : F) (s r : PadicAlgCl p), H.u b (f - algebraMap (PadicAlgCl p) F s) < 1 → H.u b (g - algebraMap (PadicAlgCl p) F r) < 1 →
       H.u b (f + g - algebraMap (PadicAlgCl p) F (s + r)) < 1 ∧ H.u b (f * g - algebraMap (PadicAlgCl p) F (s * r)) < 1) ∧
-    (∀ (f : F) (s : PadicAlgCl p), s ≠ 0 → H.u b (f - algebraMap (PadicAlgCl p) F s) < 1 → H.u b (f⁻¹ - algebraMap (PadicAlgCl p) F s⁻¹) < 1) ∧
+    (∀ (f : F) (s : PadicAlgCl p), s ≠ 0 → H.u b (f - algebraMap (PadicAlgCl p) F s) < 1 →
+        H.u b (f⁻¹ - algebraMap (PadicAlgCl p) F s⁻¹) < 1) ∧
     (∀ (f : F) (s : PadicAlgCl p), H.u b (f - algebraMap (PadicAlgCl p) F s) < 1 → H.u b f ≤ 1) ∧
     (∀ s r : PadicAlgCl p, H.u b (algebraMap (PadicAlgCl p) F s - algebraMap (PadicAlgCl p) F r) < 1 → s = r) ∧
     (∀ i, ‖point2 H η b i‖ < 1) ∧
@@ -1956,7 +1972,8 @@ theorem one_sub_pderiv_eval_ne_zero {p : ℕ} [Fact p.Prime] (Φ : MvPolynomial 
 
 theorem generatorPencil_integral {p : ℕ} [Fact p.Prime] {F : Type} [Field F] [Algebra (PadicAlgCl p) F]
     {D : Derivation (PadicAlgCl p) F F} {z η : F} {c : PadicAlgCl p}
-    {Φ : MvPolynomial (Fin 3) (PadicAlgCl p)} (l : PadicAlgCl p → PadicAlgCl p) (hE : IsIntegralAnnulusPresentation z c η Φ) (H : Hypotheses2 D z c)
+    {Φ : MvPolynomial (Fin 3) (PadicAlgCl p)} (l : PadicAlgCl p → PadicAlgCl p) (hE :
+        IsIntegralAnnulusPresentation z c η Φ) (H : Hypotheses2 D z c)
     (hF : H.IsAdapted3 η) (hP : HasCoprimeRationalUnitFactorization z c η) (a b : PadicAlgCl p) (g : F) (hb : InOpenDiscOrAnnulus c b)
     (hg : H.u b g ≤ 1) :
     H.u b (representationPathMap l H η Φ a g) ≤ 1 := by
@@ -2030,7 +2047,8 @@ theorem generatorPencil_integral {p : ℕ} [Fact p.Prime] {F : Type} [Field F] [
         · rw [norm_zero] at h
           exact absurd h (not_lt.mpr (norm_nonneg c))
       have hControl5 : ∃ s : PadicAlgCl p, H.u b (z⁻¹ - algebraMap _ F s) < 1 := ⟨_, hWeightSet2 z b hNonneg6 hEvalNorm4⟩
-      exact instSub _ _ (mul_mem_graded_submodule _ _ (instDiv _ _ (rc _) hControl5) (instSub _ _ (rc _) (instDiv _ _ (rc _) hControl5))) (rc _)
+      exact instSub _ _ (mul_mem_graded_submodule _ _ (instDiv _ _ (rc _) hControl5) (instSub _ _ (rc _)
+          (instDiv _ _ (rc _) hControl5))) (rc _)
   have rden : ∃ s : PadicAlgCl p,
       H.u b ((1 - ev z c η (MvPolynomial.pderiv 2 Φ))⁻¹ - algebraMap _ F s) < 1 := by
     have h1 : H.u b ((1 : F) - algebraMap (PadicAlgCl p) F 1) < 1 := by simp
@@ -2042,7 +2060,8 @@ theorem generatorPencil_integral {p : ℕ} [Fact p.Prime] {F : Type} [Field F] [
   have hApproxIdx : ∀ A, ∃ s : PadicAlgCl p, H.u b (evaluatedPolynomialVariation l H η Φ a A - algebraMap _ F s) < 1 := by
     intro A
     unfold evaluatedPolynomialVariation
-    exact instAdd _ _ (instAdd _ _ (rev _) (mul_mem_graded_submodule _ _ (rev _) hEigenCoord)) (mul_mem_graded_submodule _ _ (rev _) hApproxE2)
+    exact instAdd _ _ (instAdd _ _ (rev _) (mul_mem_graded_submodule _ _ (rev _) hEigenCoord))
+        (mul_mem_graded_submodule _ _ (rev _) hApproxE2)
   suffices hs : ∃ s : PadicAlgCl p, H.u b (representationPathMap l H η Φ a g - algebraMap _ F s) < 1 by
     obtain ⟨s, hs⟩ := hs
     exact hIntegralEstimate3 _ s hs
@@ -2069,7 +2088,8 @@ theorem generatorPencil_integral {p : ℕ} [Fact p.Prime] {F : Type} [Field F] [
       simp [hP', hQ] at this
     have hQs : H.u b (aeval z (chooseRationalRepresentation z c η g).Q) < 1 := by
       simpa [hQ] using hLocalBound4 (chooseRationalRepresentation z c η g).Q
-    have hPi : H.u b (aeval z (chooseRationalRepresentation z c η g).P)⁻¹ ≤ 1 := hIntegralEstimate3 _ _ (hWeightSet2 _ _ hPb (hLocalBound4 _))
+    have hPi : H.u b (aeval z (chooseRationalRepresentation z c η g).P)⁻¹ ≤ 1 :=
+        hIntegralEstimate3 _ _ (hWeightSet2 _ _ hPb (hLocalBound4 _))
     have e : (1 : F) = aeval z (chooseRationalRepresentation z c η g).Q * ((aeval z (chooseRationalRepresentation z c η g).P)⁻¹ *
         (aeval z (chooseRationalRepresentation z c η g).P / aeval z (chooseRationalRepresentation z c η g).Q)) := by
       field_simp
@@ -2083,7 +2103,8 @@ theorem generatorPencil_integral {p : ℕ} [Fact p.Prime] {F : Type} [Field F] [
   have baseSet2 := hApproxMv _ hR.hIntegrableG hR.importedConstantZero
   exact instAdd _ _
     (hApproxMul _ _ (mul_mem_graded_submodule _ _ (instDiv _ _ (rev _) baseSet2)
-      (instSub _ _ (mul_mem_graded_submodule _ _ (hApproxPoly _) (hApproxPoly _)) (mul_mem_graded_submodule _ _ (hApproxPoly _) (hApproxPoly _)))) hApproxInv)
+      (instSub _ _ (mul_mem_graded_submodule _ _ (hApproxPoly _) (hApproxPoly _)) (mul_mem_graded_submodule _ _
+          (hApproxPoly _) (hApproxPoly _)))) hApproxInv)
     (hApproxMul _ _ (mul_mem_graded_submodule _ _ (instDiv _ _ (hApproxPoly _) hApproxInv)
       (instSub _ _ (mul_mem_graded_submodule _ _ (hApproxIdx _) (rev _)) (mul_mem_graded_submodule _ _ (rev _) (hApproxIdx _)))) baseSet2)
 
@@ -2196,7 +2217,8 @@ theorem valuation_div_le_one3 {F : Type} [Field F] (u : Valuation F Γ) {x y : F
 theorem taylorTwist_residue_le {p : ℕ} [Fact p.Prime] {F : Type} [Field F] [Algebra (PadicAlgCl p) F]
     {D : Derivation (PadicAlgCl p) F F} {z η : F} {c : PadicAlgCl p}
     {Φ : MvPolynomial (Fin 3) (PadicAlgCl p)} (l : PadicAlgCl p → PadicAlgCl p)
-    (hE : IsIntegralAnnulusPresentation z c η Φ) (H : Hypotheses2 D z c) (hF : H.IsAdapted3 η) (a : PadicAlgCl p) (ha : InOpenDiscOrAnnulus c a)
+    (hE : IsIntegralAnnulusPresentation z c η Φ) (H : Hypotheses2 D z c) (hF : H.IsAdapted3 η) (a : PadicAlgCl p)
+        (ha : InOpenDiscOrAnnulus c a)
     (P : (PadicAlgCl p)[X]) : H.u a (aeval z (taylorTwist l a P)) ≤ H.u a (aeval z P) := by
   obtain ⟨hI1, -, -, -, -, -, hEvalNorm4, -, hLocalBound4, -⟩ := residue_place_facts hE H hF a ha
   by_cases hP0 : P = 0
@@ -2225,7 +2247,8 @@ theorem taylorTwist_residue_le {p : ℕ} [Fact p.Prime] {F : Type} [Field F] [Al
 theorem mvEvalTwist_residue_le_one {p : ℕ} [Fact p.Prime] {F : Type} [Field F] [Algebra (PadicAlgCl p) F]
     {D : Derivation (PadicAlgCl p) F F} {z η : F} {c : PadicAlgCl p}
     {Φ : MvPolynomial (Fin 3) (PadicAlgCl p)} (l : PadicAlgCl p → PadicAlgCl p)
-    (hE : IsIntegralAnnulusPresentation z c η Φ) (H : Hypotheses2 D z c) (hF : H.IsAdapted3 η) (a : PadicAlgCl p) (ha : InOpenDiscOrAnnulus c a)
+    (hE : IsIntegralAnnulusPresentation z c η Φ) (H : Hypotheses2 D z c) (hF : H.IsAdapted3 η) (a : PadicAlgCl p)
+        (ha : InOpenDiscOrAnnulus c a)
     (A : MvPolynomial (Fin 3) (PadicAlgCl p)) : H.u a (evaluatedPolynomialVariation l H η Φ a A) ≤ 1 := by
   obtain ⟨hI1, -, hWeightSet2, hIntegralEstimate3, -, hISix, hEvalNorm4, hEvalEq38, -, -⟩ := residue_place_facts hE H hF a ha
   have hRealization : ∀ B, H.u a (ev z c η B) ≤ 1 := fun B => hIntegralEstimate3 _ _ (hEvalEq38 B)
@@ -2272,7 +2295,8 @@ theorem mvEvalTwist_residue_le_one {p : ℕ} [Fact p.Prime] {F : Type} [Field F]
 
 theorem generatorPencil_residue_le {p : ℕ} [Fact p.Prime] {F : Type} [Field F] [Algebra (PadicAlgCl p) F]
     {D : Derivation (PadicAlgCl p) F F} {z η : F} {c : PadicAlgCl p}
-    {Φ : MvPolynomial (Fin 3) (PadicAlgCl p)} (l : PadicAlgCl p → PadicAlgCl p) (hE : IsIntegralAnnulusPresentation z c η Φ) (H : Hypotheses2 D z c)
+    {Φ : MvPolynomial (Fin 3) (PadicAlgCl p)} (l : PadicAlgCl p → PadicAlgCl p) (hE :
+        IsIntegralAnnulusPresentation z c η Φ) (H : Hypotheses2 D z c)
     (hF : H.IsAdapted3 η) (hP : HasCoprimeRationalUnitFactorization z c η) (a : PadicAlgCl p) (ha : InOpenDiscOrAnnulus c a) (g : F) :
     H.u a (representationPathMap l H η Φ a g) ≤ H.u a g := by
   obtain ⟨hI1, -, -, hIntegralEstimate3, -, hISix, -, hEvalEq38, -, -⟩ := residue_place_facts hE H hF a ha
@@ -2330,7 +2354,8 @@ theorem generatorPencil_residue_le {p : ℕ} [Fact p.Prime] {F : Type} [Field F]
     rw [← heq]
     field_simp
   have hW : H.u a (g * (aeval z (taylorTwist l a R.P) / aeval z R.P - aeval z (taylorTwist l a R.Q) / aeval z R.Q
-      + evaluatedPolynomialVariation l H η Φ a R.A / ev z c η R.A - evaluatedPolynomialVariation l H η Φ a R.B / ev z c η R.B)) ≤ H.u a g := by
+      + evaluatedPolynomialVariation l H η Φ a R.A / ev z c η R.A - evaluatedPolynomialVariation l H η Φ a R.B /
+          ev z c η R.B)) ≤ H.u a g := by
     rw [(H.u a).map_mul]
     refine (mul_le_mul' le_rfl ?_).trans_eq (mul_one _)
     refine ((H.u a).map_sub _ _).trans (max_le (((H.u a).map_add _ _).trans (max_le
@@ -2349,8 +2374,10 @@ theorem norm_sub_le_max {p : ℕ} [Fact p.Prime] (x y : PadicAlgCl p) :
   rw [sub_eq_add_neg]
   simpa using IsUltrametricDist.norm_add_le_max x (-y)
 
-theorem norm_four_term_le {p : ℕ} [Fact p.Prime] (x1 scaled_C_zero_add_beta_le_C_zero_aux cubic_constant_bound_le_n Delta_le_v_zero_mul_two_pow_T : PadicAlgCl p) (C : ℝ)
-    (h1 : ‖x1‖ ≤ C) (h2 : ‖scaled_C_zero_add_beta_le_C_zero_aux‖ ≤ C) (h3 : ‖cubic_constant_bound_le_n‖ ≤ C) (h4 : ‖Delta_le_v_zero_mul_two_pow_T‖ ≤ C) :
+theorem norm_four_term_le {p : ℕ} [Fact p.Prime] (x1 scaled_C_zero_add_beta_le_C_zero_aux cubic_constant_bound_le_n
+    Delta_le_v_zero_mul_two_pow_T : PadicAlgCl p) (C : ℝ)
+    (h1 : ‖x1‖ ≤ C) (h2 : ‖scaled_C_zero_add_beta_le_C_zero_aux‖ ≤ C) (h3 : ‖cubic_constant_bound_le_n‖ ≤ C)
+        (h4 : ‖Delta_le_v_zero_mul_two_pow_T‖ ≤ C) :
     ‖x1 + scaled_C_zero_add_beta_le_C_zero_aux - cubic_constant_bound_le_n - Delta_le_v_zero_mul_two_pow_T‖ ≤ C :=
   (norm_sub_le_max _ _).trans (max_le ((norm_sub_le_max _ _).trans (max_le
     ((IsUltrametricDist.norm_add_le_max _ _).trans (max_le h1 h2)) h3)) h4)
@@ -2528,7 +2555,8 @@ theorem residue_quotient_coord_small {p : ℕ} [Fact p.Prime] {F : Type} [Field 
     (a : PadicAlgCl p) (ha : InOpenDiscOrAnnulus c a) :
     ∃ v : PadicAlgCl p, H.u a (reciprocalCoordinateCorrection l z c a - algebraMap (PadicAlgCl p) F v) < 1 ∧
       ‖v‖ ≤ ‖(p : PadicAlgCl p)‖ := by
-  obtain ⟨-, alpha_add_three_le_two_pow_I_two, one_le_second_constant, -, -, -, scaled_block_size_le_two_pow_l_two, -, -, -⟩ := residue_place_facts hE H hF a ha
+  obtain ⟨-, alpha_add_three_le_two_pow_I_two, one_le_second_constant, -, -, -, scaled_block_size_le_two_pow_l_two,
+      -, -, -⟩ := residue_place_facts hE H hF a ha
   by_cases hc : c = 0
   · refine ⟨0, ?_, by simp⟩
     have e : reciprocalCoordinateCorrection l z c a = 0 := by simp [reciprocalCoordinateCorrection, E, hc]
@@ -2578,7 +2606,8 @@ theorem residue_eta_coord_small {p : ℕ} [Fact p.Prime] {F : Type} [Field F] [A
     (a : PadicAlgCl p) (ha : InOpenDiscOrAnnulus c a) :
     ∃ v : PadicAlgCl p, H.u a (e2 l H η Φ a - algebraMap (PadicAlgCl p) F v) < 1 ∧
       ‖v‖ ≤ ‖(p : PadicAlgCl p)‖ := by
-  obtain ⟨-, alpha_add_three_le_two_pow_I_two, one_le_second_constant, -, -, second_block_size_dvd_two_pow_l_two, -, second_scaled_block_le_D_one, -, gamma_two_le_two_pow_I_two⟩ := residue_place_facts hE H hF a ha
+  obtain ⟨-, alpha_add_three_le_two_pow_I_two, one_le_second_constant, -, -, second_block_size_dvd_two_pow_l_two,
+      -, second_scaled_block_le_D_one, -, gamma_two_le_two_pow_I_two⟩ := residue_place_facts hE H hF a ha
   obtain ⟨v1, h1, hv1⟩ := residue_quotient_coord_small l hl hE H hF a ha
   have hT := second_scaled_block_le_D_one (centeredCoefficientVariation l (point2 H η a) Φ)
   rw [shiftTwist_eval] at hT
@@ -2626,7 +2655,8 @@ theorem residue_mvEvalTwist_close {p : ℕ} [Fact p.Prime] {F : Type} [Field F] 
     (hA : ∀ m, ‖A.coeff m‖ ≤ 1) :
     ∃ v : PadicAlgCl p, H.u a (evaluatedPolynomialVariation l H η Φ a A - algebraMap (PadicAlgCl p) F v) < 1 ∧
       ‖v - E l (MvPolynomial.eval (point2 H η a) A)‖ ≤ ‖(p : PadicAlgCl p)‖ := by
-  obtain ⟨-, alpha_add_three_le_two_pow_I_two, -, -, -, second_block_size_dvd_two_pow_l_two, -, second_scaled_block_le_D_one, -, -⟩ := residue_place_facts hE H hF a ha
+  obtain ⟨-, alpha_add_three_le_two_pow_I_two, -, -, -, second_block_size_dvd_two_pow_l_two, -,
+      second_scaled_block_le_D_one, -, -⟩ := residue_place_facts hE H hF a ha
   obtain ⟨v1, h1, hv1⟩ := residue_quotient_coord_small l hl hE H hF a ha
   obtain ⟨v2, h2, hVSpec3⟩ := residue_eta_coord_small l hl hE H hF a ha
   have hT := second_scaled_block_le_D_one (centeredCoefficientVariation l (point2 H η a) A)
@@ -2652,7 +2682,9 @@ theorem residue_representative_eval {p : ℕ} [Fact p.Prime] {F : Type} [Field F
     ‖MvPolynomial.eval (point2 H η a) R.A‖ = 1 ∧ ‖MvPolynomial.eval (point2 H η a) R.B‖ = 1 ∧
       R.Q.eval a ≠ 0 ∧ t = MvPolynomial.eval (point2 H η a) R.A /
         MvPolynomial.eval (point2 H η a) R.B * (R.P.eval a / R.Q.eval a) := by
-  obtain ⟨one_le_I_two, alpha_add_three_le_two_pow_I_two, one_le_second_constant, -, second_cubic_bound_le_block_size, second_block_size_dvd_two_pow_l_two, -, second_scaled_block_le_D_one, one_le_gamma_two, -⟩ := residue_place_facts hE H hF a ha
+  obtain ⟨one_le_I_two, alpha_add_three_le_two_pow_I_two, one_le_second_constant, -, second_cubic_bound_le_block_size,
+      second_block_size_dvd_two_pow_l_two, -, second_scaled_block_le_D_one, one_le_gamma_two, -⟩ :=
+      residue_place_facts hE H hF a ha
   have huniq : ∀ (f : F) (s r : PadicAlgCl p), H.u a (f - algebraMap (PadicAlgCl p) F s) < 1 →
       H.u a (f - algebraMap (PadicAlgCl p) F r) < 1 → s = r := by
     intro f s r hs hr
@@ -2667,7 +2699,8 @@ theorem residue_representative_eval {p : ℕ} [Fact p.Prime] {F : Type} [Field F
     intro h
     rw [h, norm_zero] at hβ
     exact zero_ne_one hβ
-  have hx := close_div _ alpha_add_three_le_two_pow_I_two one_le_second_constant hBeta (second_scaled_block_le_D_one R.A) (second_scaled_block_le_D_one R.B)
+  have hx := close_div _ alpha_add_three_le_two_pow_I_two one_le_second_constant hBeta (second_scaled_block_le_D_one R.A)
+      (second_scaled_block_le_D_one R.B)
   have hP0 : aeval z R.P ≠ 0 := fun h => hE.free ⟨R.P, hR.P0, h⟩
   have hQNonneg : aeval z R.Q ≠ 0 := fun h => hE.free ⟨R.Q, hR.hQZero2, h⟩
   have hg0 : g ≠ 0 := by
@@ -2686,7 +2719,8 @@ theorem residue_representative_eval {p : ℕ} [Fact p.Prime] {F : Type} [Field F
     intro h
     rw [h, norm_zero] at hβ'
     exact zero_ne_one hβ'
-  have hy' := close_div _ alpha_add_three_le_two_pow_I_two one_le_second_constant hEvalNe19 (second_scaled_block_le_D_one A') (second_scaled_block_le_D_one B')
+  have hy' := close_div _ alpha_add_three_le_two_pow_I_two one_le_second_constant hEvalNe19
+      (second_scaled_block_le_D_one A') (second_scaled_block_le_D_one B')
   have hy2 : ev z c η A' / ev z c η B' = aeval z R.P / (g * aeval z R.Q) := hy.symm
   have hxy : ev z c η R.A / ev z c η R.B * (ev z c η A' / ev z c η B') = 1 := by
     rw [hy2, ← hR.eq, div_mul_div_comm,
@@ -2727,7 +2761,8 @@ theorem quotient_rule_norm_estimate {p : ℕ} [Fact p.Prime] (l : PadicAlgCl p �
     (hl : isApproxLog p l) (α β HasAdaptedValuationBasis qBase dα hDet7 : PadicAlgCl p) (hα : ‖α‖ = 1) (hβ : ‖β‖ = 1)
     (hQ : qBase ≠ 0) (hDeltaAlpha : ‖dα - E l α‖ ≤ ‖(p : PadicAlgCl p)‖)
     (hBeta15 : ‖hDet7 - E l β‖ ≤ ‖(p : PadicAlgCl p)‖) :
-    ‖α / β * (E l HasAdaptedValuationBasis * qBase - HasAdaptedValuationBasis * E l qBase) / qBase ^ 2 + HasAdaptedValuationBasis / qBase * (dα * β - α * hDet7) / β ^ 2 -
+    ‖α / β * (E l HasAdaptedValuationBasis * qBase - HasAdaptedValuationBasis * E l qBase) / qBase ^ 2 +
+        HasAdaptedValuationBasis / qBase * (dα * β - α * hDet7) / β ^ 2 -
       α / β * (HasAdaptedValuationBasis / qBase) * l (α / β * (HasAdaptedValuationBasis / qBase))‖ ≤
       ‖(p : PadicAlgCl p)‖ * ‖α / β * (HasAdaptedValuationBasis / qBase)‖ := by
   obtain ⟨-, -, -, hm, hd, -, -⟩ := twist_approx_derivation_props l hl
@@ -2741,7 +2776,8 @@ theorem quotient_rule_norm_estimate {p : ℕ} [Fact p.Prime] (l : PadicAlgCl p �
   have hsn : ‖α / β‖ = 1 := by rw [norm_div, hα, hβ, div_one]
   set s := α / β with hs
   set r := HasAdaptedValuationBasis / qBase with hr
-  have e : s * (E l HasAdaptedValuationBasis * qBase - HasAdaptedValuationBasis * E l qBase) / qBase ^ 2 + r * (dα * β - α * hDet7) / β ^ 2 -
+  have e : s * (E l HasAdaptedValuationBasis * qBase - HasAdaptedValuationBasis * E l qBase) / qBase ^ 2 + r *
+      (dα * β - α * hDet7) / β ^ 2 -
       s * r * l (s * r) =
       s * ((E l HasAdaptedValuationBasis * qBase - HasAdaptedValuationBasis * E l qBase) / qBase ^ 2 - E l r) +
         r * (((dα - E l α) * β - α * (hDet7 - E l β)) / β ^ 2) -
@@ -2773,12 +2809,14 @@ theorem quotient_rule_norm_estimate {p : ℕ} [Fact p.Prime] (l : PadicAlgCl p �
 theorem generatorPencil_residue_close {p : ℕ} [Fact p.Prime] {F : Type} [Field F] [Algebra (PadicAlgCl p) F]
     {D : Derivation (PadicAlgCl p) F F} {z η : F} {c : PadicAlgCl p}
     {Φ : MvPolynomial (Fin 3) (PadicAlgCl p)} (l : PadicAlgCl p → PadicAlgCl p) (hl : isApproxLog p l)
-    (hE : IsIntegralAnnulusPresentation z c η Φ) (H : Hypotheses2 D z c) (hF : H.IsAdapted3 η) (hP : HasCoprimeRationalUnitFactorization z c η)
+    (hE : IsIntegralAnnulusPresentation z c η Φ) (H : Hypotheses2 D z c) (hF : H.IsAdapted3 η) (hP :
+        HasCoprimeRationalUnitFactorization z c η)
     (a : PadicAlgCl p) (ha : InOpenDiscOrAnnulus c a) (g : F) (t : PadicAlgCl p) (ht : t ≠ 0)
     (hg : H.u a (g - algebraMap (PadicAlgCl p) F t) < 1) :
     ∃ t' : PadicAlgCl p, H.u a (representationPathMap l H η Φ a g - algebraMap (PadicAlgCl p) F t') < 1 ∧
       ‖t' - t * l t‖ ≤ ‖(p : PadicAlgCl p)‖ * ‖t‖ := by
-  obtain ⟨-, alpha_add_three_le_two_pow_I_two, one_le_second_constant, -, second_cubic_bound_le_block_size, -, -, second_scaled_block_le_D_one, one_le_gamma_two, -⟩ := residue_place_facts hE H hF a ha
+  obtain ⟨-, alpha_add_three_le_two_pow_I_two, one_le_second_constant, -, second_cubic_bound_le_block_size,
+      -, -, second_scaled_block_le_D_one, one_le_gamma_two, -⟩ := residue_place_facts hE H hF a ha
   by_cases hcst : ∃ s : PadicAlgCl p, g = algebraMap (PadicAlgCl p) F s
   · obtain ⟨s, rfl⟩ := hcst
     have hs : s = t := second_cubic_bound_le_block_size _ _ hg
@@ -2802,15 +2840,19 @@ theorem generatorPencil_residue_close {p : ℕ} [Fact p.Prime] {F : Type} [Field
   have hGammaQ := one_le_gamma_two (taylorTwist l a (chooseRationalRepresentation z c η g).Q)
   rw [taylorTwist_eval] at hGammaP hGammaQ
   have x1 := close_div _ alpha_add_three_le_two_pow_I_two one_le_second_constant hBeta levelA baseSet2
-  have scaled_C_zero_add_beta_le_C_zero_aux := close_sub _ (alpha_add_three_le_two_pow_I_two _ _ _ _ hGammaP reduction_Q_sq_eq).2 (alpha_add_three_le_two_pow_I_two _ _ _ _ hLowerAux5 hGammaQ).2
+  have scaled_C_zero_add_beta_le_C_zero_aux := close_sub _ (alpha_add_three_le_two_pow_I_two _ _ _ _ hGammaP
+      reduction_Q_sq_eq).2 (alpha_add_three_le_two_pow_I_two _ _ _ _ hLowerAux5 hGammaQ).2
   have xQ := (alpha_add_three_le_two_pow_I_two _ _ _ _ reduction_Q_sq_eq reduction_Q_sq_eq).2
   rw [← pow_two, ← pow_two] at xQ
-  have Delta_le_v_zero_mul_two_pow_T := close_div _ alpha_add_three_le_two_pow_I_two one_le_second_constant (pow_ne_zero 2 hQa) (alpha_add_three_le_two_pow_I_two _ _ _ _ x1 scaled_C_zero_add_beta_le_C_zero_aux).2 xQ
+  have Delta_le_v_zero_mul_two_pow_T := close_div _ alpha_add_three_le_two_pow_I_two one_le_second_constant
+      (pow_ne_zero 2 hQa) (alpha_add_three_le_two_pow_I_two _ _ _ _ x1 scaled_C_zero_add_beta_le_C_zero_aux).2 xQ
   have one_le_y := close_div _ alpha_add_three_le_two_pow_I_two one_le_second_constant hQa hLowerAux5 reduction_Q_sq_eq
-  have y2 := close_sub _ (alpha_add_three_le_two_pow_I_two _ _ _ _ hDeltaAlpha baseSet2).2 (alpha_add_three_le_two_pow_I_two _ _ _ _ levelA hBeta15).2
+  have y2 := close_sub _ (alpha_add_three_le_two_pow_I_two _ _ _ _ hDeltaAlpha baseSet2).2
+      (alpha_add_three_le_two_pow_I_two _ _ _ _ levelA hBeta15).2
   have Y_eq_B_C := (alpha_add_three_le_two_pow_I_two _ _ _ _ baseSet2 baseSet2).2
   rw [← pow_two, ← pow_two] at Y_eq_B_C
-  have hTripleLeQuadruple := close_div _ alpha_add_three_le_two_pow_I_two one_le_second_constant (pow_ne_zero 2 hBeta) (alpha_add_three_le_two_pow_I_two _ _ _ _ one_le_y y2).2 Y_eq_B_C
+  have hTripleLeQuadruple := close_div _ alpha_add_three_le_two_pow_I_two one_le_second_constant (pow_ne_zero 2 hBeta)
+      (alpha_add_three_le_two_pow_I_two _ _ _ _ one_le_y y2).2 Y_eq_B_C
   unfold representationPathMap
   rw [dif_neg hcst]
   refine ⟨_, close_add _ Delta_le_v_zero_mul_two_pow_T hTripleLeQuadruple, ?_⟩
@@ -2823,13 +2865,15 @@ theorem chart_construction_of_path_approximation : ChartConstructionOfPathApprox
   intro hS hW hX p _ F _ _ D l z c η Φ hl hE hDz
   obtain ⟨H, hF⟩ := hS p F D z c η Φ hE
   have hP : HasCoprimeRationalUnitFactorization z c η := hW p F D z c η Φ hE H hF
-  have hap : ∀ a ρ, AdmissibleRadius c a ρ → IsApproximateDerivation2 p (H.v a ρ) (chart_construction_of_path_approximation.representationPathMap l H η Φ a) := by
+  have hap : ∀ a ρ, AdmissibleRadius c a ρ → IsApproximateDerivation2 p (H.v a ρ)
+      (chart_construction_of_path_approximation.representationPathMap l H η Φ a) := by
     intro a ρ ha
     obtain ⟨δ', hDeltaPos, h0, hc⟩ := hX p F D l z c η Φ hl hE H hF a ρ ha
     have hd := chart_construction_of_path_approximation.generatorPencil_approx l hl hE H hF hP a ρ ha δ' hDeltaPos h0 hc
     refine chart_construction_of_path_approximation.path_approximation_of_close (H.v a ρ) _ δ' hDeltaPos hd ?_
     have e : chart_construction_of_path_approximation.representationPathMap l H η Φ a (p : F) - (p : F) =
-        (chart_construction_of_path_approximation.representationPathMap l H η Φ a (p : F) - δ' (p : F)) + (δ' (p : F) - (p : F)) := by ring
+        (chart_construction_of_path_approximation.representationPathMap l H η Φ a (p : F) - δ' (p : F)) + (δ' (p :
+            F) - (p : F)) := by ring
     rw [e]
     exact (Valuation.map_add _ _ _).trans (max_le (hd _) hDeltaPos.prime)
   refine ⟨⟨H, chart_construction_of_path_approximation.representationPathMap l H η Φ, hap,
@@ -2842,6 +2886,7 @@ theorem chart_construction_of_path_approximation : ChartConstructionOfPathApprox
   have hb' := hap b ρ hb
   rw [← hAgreement] at hb'
   exact chart_construction_of_path_approximation.pathApprox_unique_up_to_derivation hE H hF hP hDz a ρ ha _ _ (hap a ρ ha) hb'
-    (fun t => by rw [chart_construction_of_path_approximation.generatorPencil_algebraMap, chart_construction_of_path_approximation.generatorPencil_algebraMap])
+    (fun t => by rw [chart_construction_of_path_approximation.generatorPencil_algebraMap,
+        chart_construction_of_path_approximation.generatorPencil_algebraMap])
 
 end ArithmeticCore.PadicCubicGrowth

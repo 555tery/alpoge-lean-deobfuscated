@@ -8,7 +8,7 @@ import P.Vojta.M.MinimalPolynomialLiftRelations
 noncomputable section
 namespace ArithmeticCore.V.AtlasAssembly.LiftAssemblyStatement
 open MvPolynomial ArithmeticCore.V.Vojta
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
+open ArithmeticCore.V.Main7.SubstMap (subst)
 open Fintype (card)
 
 private lemma aeval_subst {π ι K : Type} [Field K] (p : π → K) (w : ι → K) (F : MvPolynomial (π ⊕ ι) ℤ) :
@@ -62,7 +62,7 @@ theorem combined_equations_bounded (hB : PolynomialBoundProperties) {g : ℕ} (h
 
 theorem is_regular_system_at_of_simple_roots {K : Type} [Field K] (p : σ × Fin d → K) (w : σ ⊕ ν → K)
     (hBelowFind : ∀ s, aeval (Sum.elim p w) (truncatedMonicPoly d (n s) s (.inl s)) = 0)
-    (hMinAlong : ∀ s, aeval (Sum.elim p w) (pderiv (.inr (.inl s)) (truncatedMonicPoly d (n s) s (.inl s))) ≠ 0)
+    (hPDerivNe : ∀ s, aeval (Sum.elim p w) (pderiv (.inr (.inl s)) (truncatedMonicPoly d (n s) s (.inl s))) ≠ 0)
     (hR : ∀ u, aeval (fun o : Option σ => o.elim (w (.inr u)) (w ∘ .inl)) (R (f u)) = 0)
     (hR' : ∀ u, aeval (fun o : Option σ => o.elim (w (.inr u)) (w ∘ .inl)) (pderiv none (R (f u))) ≠ 0) :
     IsRegularSystemAt ∅ (fun i => subst p (jacobianMatrix d r R n f i)) w := by
@@ -88,7 +88,7 @@ theorem is_regular_system_at_of_simple_roots {K : Type} [Field K] (p : σ × Fin
       have h := hWitness (.inl s) (by simp)
       rw [Fintype.sum_eq_single (Sum.inl s)] at h
       · rw [key] at h
-        exact (mul_eq_zero.mp h).resolve_right (hMinAlong s)
+        exact (mul_eq_zero.mp h).resolve_right (hPDerivNe s)
       · intro l hl
         rw [key]
         simp only [jacobianMatrix]

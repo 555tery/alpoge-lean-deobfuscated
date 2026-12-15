@@ -16,7 +16,7 @@ theorem computable_powerFourBound (b : ℕ) : Computable (powerFourBound b) := b
 
 theorem computable_quadraticStep : Computable quadraticStep := computable_nat_mul (computable_nat_add Computable.id (computable_nat_const 1)) Computable.id
 
-theorem computable_basePowerFourBound : Computable basePowerFourBound := computable_powerFourBound baseOffset
+theorem computable_basePowerFourBound : Computable basePowerFourBound := computable_powerFourBound bounded_C_of_natAbs_le2
 
 theorem computable_auxiliaryDegreeBound : Computable auxiliaryDegreeBound := by
   have hm := computable_basePowerFourBound

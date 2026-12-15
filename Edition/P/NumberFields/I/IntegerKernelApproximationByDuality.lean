@@ -30,32 +30,32 @@ private lemma toLp_mem_int_span_of_mem_span {N n : ℕ} (b : Fin n → Fin N →
 
 private lemma kernel_dual_eq_zero_of_norm_lt (hD : integerKernelFunctionalExtension) (hR : kernelAnnihilatorRowSpanStatement)
     {d N n : ℕ} (M : Matrix (Fin d) (Fin N) ℤ) (b : Fin n → Fin N → ℤ)
-    (hb3 : ∀ i, M.mulVec (b i) = 0)
-    (hbAux11 : ∀ k : Fin N → ℤ, M.mulVec k = 0 → k ∈ span ℤ (Set.range b))
-    (hbAux2 : ∀ x : Fin N → ℝ, (∀ i, ∑ j, (M i j : ℝ) * x j = 0) →
+    (hKernel6 : ∀ i, M.mulVec (b i) = 0)
+    (hSpanInt : ∀ k : Fin N → ℤ, M.mulVec k = 0 → k ∈ span ℤ (Set.range b))
+    (hSpanReal : ∀ x : Fin N → ℝ, (∀ i, ∑ j, (M i j : ℝ) * x j = 0) →
       x ∈ span ℝ (Set.range fun i j => (b i j : ℝ)))
     (ε : ℝ)
     (H : ∀ (ξ : Fin N → ℤ) (y : Fin d → ℝ), (∀ j, |ξ j - ∑ i, y i * M i j| ≤ ε) →
       ∀ k : Fin N → ℤ, M.mulVec k = 0 → ξ ⬝ᵥ k = 0)
     (y : EuclideanSpace ℝ (Fin N))
     (hy : y ∈ span ℝ (Set.range fun i => WithLp.toLp 2 (fun j => (b i j : ℝ))))
-    (hDual : isTraceFreeDualVector (span ℤ (Set.range fun i => WithLp.toLp 2 (fun j => (b i j : ℝ)))) y)
-    (hUpper : ‖y‖ < ε) : y = 0 := by
+    (hInLattice2 : isTraceFreeDualVector (span ℤ (Set.range fun i => WithLp.toLp 2 (fun j => (b i j : ℝ)))) y)
+    (hNormLt3 : ‖y‖ < ε) : y = 0 := by
   have hint : ∀ k : Fin N → ℤ, M.mulVec k = 0 → ∃ m : ℤ, ∑ j, y j * k j = m := by
     intro k hk
-    obtain ⟨m, hm⟩ := hDual _ (toLp_mem_int_span_of_mem_span b k (hbAux11 k hk))
+    obtain ⟨m, hm⟩ := hInLattice2 _ (toLp_mem_int_span_of_mem_span b k (hSpanInt k hk))
     exact ⟨m, by rw [← hm, inner_toLp_eq_sum_mul]⟩
   obtain ⟨ξ, hξ⟩ := hD d N M (fun j => y j) hint
   have hb : ∀ i, ∑ j, ((ξ j : ℝ) - y j) * (b i j : ℝ) = 0 := by
     intro i
-    have h := hξ (b i) (hb3 i)
+    have h := hξ (b i) (hKernel6 i)
     simp only [sub_mul, Finset.sum_sub_distrib, h]
     push_cast
     ring
   have hKernelCondition : ∀ x : Fin N → ℝ, (∀ i, ∑ j, (M i j : ℝ) * x j = 0) →
       ∑ j, ((ξ j : ℝ) - y j) * x j = 0 := by
     intro x hx
-    obtain ⟨t, rfl⟩ := (mem_span_range_iff_exists_fun ℝ).1 (hbAux2 x hx)
+    obtain ⟨t, rfl⟩ := (mem_span_range_iff_exists_fun ℝ).1 (hSpanReal x hx)
     simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
     rw [Finset.sum_comm]
     refine Finset.sum_eq_zero fun i _ => ?_
@@ -66,11 +66,11 @@ private lemma kernel_dual_eq_zero_of_norm_lt (hD : integerKernelFunctionalExtens
   obtain ⟨c, hc⟩ := hR d N M _ hKernelCondition
   have hXiAux := H ξ c fun j => by
     rw [← hc j, sub_sub_cancel]
-    exact ((Real.norm_eq_abs _).symm.le.trans (PiLp.norm_apply_le y j)).trans hUpper.le
+    exact ((Real.norm_eq_abs _).symm.le.trans (PiLp.norm_apply_le y j)).trans hNormLt3.le
   have hyb : ∀ i, ⟪y, WithLp.toLp 2 (fun j => (b i j : ℝ))⟫_ℝ = 0 := by
     intro i
-    rw [inner_toLp_eq_sum_mul, hξ (b i) (hb3 i)]
-    have h := hXiAux (b i) (hb3 i)
+    rw [inner_toLp_eq_sum_mul, hξ (b i) (hKernel6 i)]
+    have h := hXiAux (b i) (hKernel6 i)
     simp only [dotProduct] at h
     exact_mod_cast h
   obtain ⟨s, hs⟩ := (mem_span_range_iff_exists_fun ℝ).1 hy
@@ -81,19 +81,19 @@ private lemma kernel_dual_eq_zero_of_norm_lt (hD : integerKernelFunctionalExtens
 
 theorem kernel_bound_of_basis_duality_rounding : integerKernelApproximationReduction := by
   intro hB hD hR d N M ε hε H x hx
-  obtain ⟨n, b, hli, hb3, hbAux11, hbAux2⟩ := hB d N M
+  obtain ⟨n, b, hli, hKernel6, hSpanInt, hSpanReal⟩ := hB d N M
   set euclideanRows : Fin n → EuclideanSpace ℝ (Fin N) := fun i => WithLp.toLp 2 (fun j => (b i j : ℝ))
     with hMul3
   have hRowsIndependent : LinearIndependent ℝ euclideanRows :=
     hli.map' (WithLp.linearEquiv 2 ℝ (Fin N → ℝ)).symm.toLinearMap (LinearEquiv.ker _)
   have hρ : ∀ y ∈ span ℝ (Set.range euclideanRows), y ≠ 0 →
       isTraceFreeDualVector (span ℤ (Set.range euclideanRows)) y → 1 ≤ (1 / ε) * ‖y‖ := by
-    intro y hy hy0 hDual
+    intro y hy hy0 hInLattice2
     rw [one_div, inv_mul_eq_div, one_le_div hε]
     by_contra hlt
-    exact hy0 (kernel_dual_eq_zero_of_norm_lt hD hR M b hb3 hbAux11 hbAux2 ε H y hy hDual (not_le.1 hlt))
+    exact hy0 (kernel_dual_eq_zero_of_norm_lt hD hR M b hKernel6 hSpanInt hSpanReal ε H y hy hInLattice2 (not_le.1 hlt))
   have hmem : WithLp.toLp 2 x ∈ span ℝ (Set.range euclideanRows) := by
-    obtain ⟨t, ht⟩ := (mem_span_range_iff_exists_fun ℝ).1 (hbAux2 x hx)
+    obtain ⟨t, ht⟩ := (mem_span_range_iff_exists_fun ℝ).1 (hSpanReal x hx)
     refine (mem_span_range_iff_exists_fun ℝ).2 ⟨t, ?_⟩
     rw [← ht]
     ext j
@@ -103,7 +103,7 @@ theorem kernel_bound_of_basis_duality_rounding : integerKernelApproximationReduc
   have hnN : n ≤ N := by simpa using hRowsIndependent.fintype_card_le_finrank
   refine ⟨∑ i, c i • b i, ?_, fun j => ?_⟩
   · rw [mulVec_sum]
-    exact Finset.sum_eq_zero fun i _ => by rw [mulVec_smul, hb3 i, smul_zero]
+    exact Finset.sum_eq_zero fun i _ => by rw [mulVec_smul, hKernel6 i, smul_zero]
   · have hj : x j - (((∑ i, c i • b i) j : ℤ) : ℝ) = (WithLp.toLp 2 x - u) j := by
       rw [← hc]
       simp [hMul3, Finset.sum_apply]

@@ -9,9 +9,9 @@ import P.AdditionalResults.C.ComplexThetaAdditionIdentity
 import P.AdditionalResults.C.ComputableFunctionAndPredicateRules
 import P.AdditionalResults.E.EtaleIdentityChartsAndDimension
 
-namespace BoundedRepresentation
+namespace Jacobian2
 
-open AbelianVarietyArithmetic flagWeightsSatisfy Transcendence.K Matrix TwistedTheta
+open AbelianVarietyArithmetic Torsion5 Transcendence.K Matrix TwistedTheta
 set_option linter.unusedSectionVars false
 section
 variable {n : Type} [Fintype n] [DecidableEq n] {k : Type} [Field k] {r l : ℕ} {E : ℚ → k} {θ : RatCharSpace n → k}
@@ -70,4 +70,4 @@ end
 theorem padic_norm_nat_eq_one_of_not_dvd {p D : ℕ} [Fact p.Prime] (h : ¬ p ∣ D) : ‖(D : PadicAlgCl p)‖ = 1 :=
   le_antisymm (IsUltrametricDist.norm_natCast_le_one _ D) (not_lt.1 fun l => h (ArithmeticAuxiliaries.norm_nat_cast_lt_one_iff_dvd.1 l))
 
-end BoundedRepresentation
+end Jacobian2

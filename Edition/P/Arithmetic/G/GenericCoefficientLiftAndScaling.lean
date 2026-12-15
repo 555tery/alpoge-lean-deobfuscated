@@ -12,7 +12,7 @@ section
 noncomputable section
 namespace ArithmeticCore.ExtendedVars.PrimeDefects.RelativeHeightBounds.MonicRelationTools
 open MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Vojta.PolynomialBoundProperties
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
+open ArithmeticCore.V.HeightBounds3.SubstMap (subst)
 
 def specializeParams2 {τ σ F : Type} [CommRing F] (w : τ → F) :
     MvPolynomial (τ ⊕ σ) ℤ →ₐ[ℤ] MvPolynomial σ F :=
@@ -211,12 +211,12 @@ theorem univariate_coefficient_bound_X_pow_add {σ : Type} {m d : ℕ} {p : Poly
 
 theorem is_minimal_at_root_of_scaled_minimality {γ' F K : Type} [Field F] [Field K] [Algebra F K] {s : ℕ} (c' : γ' → F)
     (t : Fin s → K)
-    (theta2 : K) (ℓ : MvPolynomial (γ' ⊕ Fin s) ℤ) (d : ℕ)
+    (scale28 : K) (ℓ : MvPolynomial (γ' ⊕ Fin s) ℤ) (d : ℕ)
     (W : Polynomial (MvPolynomial (γ' ⊕ Fin s) ℤ))
     (hW : W.degree = d) (hℓ : specializeParams2 c' ℓ ≠ 0)
     (hBelowFind : ∀ b : Polynomial (MvPolynomial (Fin s) F), b.natDegree < d →
-      b.eval₂ (aeval t).toRingHom theta2 = 0 → b = 0) :
-    IsMinimalForEvaluation (algebraMap F K ∘ c') t (evalParamsVars (algebraMap F K ∘ c') t ℓ * theta2) W := by
+      b.eval₂ (aeval t).toRingHom scale28 = 0 → b = 0) :
+    IsMinimalForEvaluation (algebraMap F K ∘ c') t (evalParamsVars (algebraMap F K ∘ c') t ℓ * scale28) W := by
   intro a ha hav k
   by_cases h0 : a = 0
   · simp [h0]
@@ -235,7 +235,7 @@ theorem is_minimal_at_root_of_scaled_minimality {γ' F K : Type} [Field F] [Fiel
       _ < d := by simpa using hNatDegLt
   have hEvalComp : ((a.map (specializeParams2 c').toRingHom).comp
       (Polynomial.C (specializeParams2 c' ℓ) * Polynomial.X)).eval₂
-      (aeval t).toRingHom theta2 = 0 := by
+      (aeval t).toRingHom scale28 = 0 := by
     rw [Polynomial.eval₂_comp, Polynomial.eval₂_map]
     simp only [Polynomial.eval₂_mul, Polynomial.eval₂_C, Polynomial.eval₂_X]
     have h1 : (aeval t).toRingHom (specializeParams2 c' ℓ) = evalParamsVars (algebraMap F K ∘ c') t ℓ := by

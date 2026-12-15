@@ -13,19 +13,19 @@ open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone A
 theorem supplement_of_coordinate_limit_laws : WittTransvectionReduction := by
   intro hV hW
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hVCondition, hVAux, -⟩ := hV
-  obtain ⟨-, -, -, -, -, -, -, hMono, hAnd, -, -, -, -, hDepth, -⟩ := hW
+  obtain ⟨-, -, -, -, -, -, -, hMono, hAnd, -, -, -, -, hProd9, -⟩ := hW
   intro A d n S σ _ _ Z a y e p m α γ β χ T hAlpha hβ hT hAux
-  have hND := hDepth S β T hβ (by simpa [Int.cast_abs] using hT)
+  have hBound39 := hProd9 S β T hβ (by simpa [Int.cast_abs] using hT)
   constructor
   · intro h
-    refine hMono S _ _ _ _ (hAnd S m (2 * T) _ _ h hND) le_rfl ?_
+    refine hMono S _ _ _ _ (hAnd S m (2 * T) _ _ h hBound39) le_rfl ?_
     rintro P hP ⟨h1, -, hu⟩ E' hRenamed
     obtain ⟨E, hE, rfl⟩ := hVAux ((P : ℕ) ^ n) Z E' p α γ β χ hAlpha hu hRenamed
     show dist (A.restrictValue P y) (S.ζ P _ a) ≤ e
     rw [(S.scheme_tensor_admissible P hP).shearMatrix E a α γ (β : ZMod ((P : ℕ) ^ n)) (χ : ZMod ((P : ℕ) ^ n)) hAlpha hu hE.1 hAux]
     exact h1 E hE
   · intro h
-    refine hMono S _ _ _ _ (hAnd S m (2 * T) _ _ h hND) le_rfl ?_
+    refine hMono S _ _ _ _ (hAnd S m (2 * T) _ _ h hBound39) le_rfl ?_
     rintro P hP ⟨h1, -, hu⟩ E hE
     have h2 : dist (A.restrictValue P y) (S.ζ P _ a) ≤ e := h1 _ (hVCondition ((P : ℕ) ^ n) Z E p α γ β χ hE hAlpha hu)
     rwa [(S.scheme_tensor_admissible P hP).shearMatrix E a α γ (β : ZMod ((P : ℕ) ^ n)) (χ : ZMod ((P : ℕ) ^ n)) hAlpha hu hE.1 hAux] at h2
@@ -33,10 +33,10 @@ theorem supplement_of_coordinate_limit_laws : WittTransvectionReduction := by
 theorem aux_estimate_of_coordinate_limit_laws : WittDiagonalScalingReduction := by
   intro hV hW
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hVSpec, -⟩ := hV
-  obtain ⟨-, -, -, -, -, -, -, hMono, hAnd, -, -, -, -, hDepth, -⟩ := hW
+  obtain ⟨-, -, -, -, -, -, -, hMono, hAnd, -, -, -, -, hProd9, -⟩ := hW
   intro A d n S σ _ _ Z a y e p m β T h hβ hT
-  have hND := hDepth S (∏ α, β α) T hβ (by simpa [Int.cast_abs] using hT)
-  refine hMono S _ _ _ _ (hAnd S m (2 * T) _ _ h hND) le_rfl ?_
+  have hBound39 := hProd9 S (∏ α, β α) T hβ (by simpa [Int.cast_abs] using hT)
+  refine hMono S _ _ _ _ (hAnd S m (2 * T) _ _ h hBound39) le_rfl ?_
   rintro P hP ⟨h1, -, hu⟩ E' hRenamed
   have hu' : ∀ α, IsUnit ((β α : ℤ) : ZMod ((P : ℕ) ^ n)) := fun α =>
     isUnit_of_dvd_unit (map_dvd (Int.castRingHom (ZMod ((P : ℕ) ^ n)))

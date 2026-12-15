@@ -87,7 +87,8 @@ theorem derive_point_relation : PointRelationConstruction := by
     exact this
   have hZPos : Z.Specialises2 S.E (0 : S.G.RationalPoint2 S.E) := hloc 0 G₀.zero_mem
   have he1 : e o = 1 := he.2.1
-  have hro : Z.1.rep o ≠ 0 := importedLogForms.RationalPoint2.Specialises2.ne_zero_of_ne_zero hZPos (importedLogForms.RationalPoint2.has_rep Z) h0
+  have hro : Z.1.rep o ≠ 0 := importedLogForms.RationalPoint2.Specialises2.ne_zero_of_ne_zero hZPos
+      (importedLogForms.RationalPoint2.has_rep Z) h0
     (by rw [he1]; exact one_ne_zero)
   set ζ : Fin (S.r + 1) → K₀ := fun l => Z.1.rep l / Z.1.rep o with hZetaDef2
   have hζ : Z.Has2 ζ := by
@@ -101,7 +102,8 @@ theorem derive_point_relation : PointRelationConstruction := by
   have hInv : ∀ s ∈ S₀, ∀ f : K₀ ≃ₐ[S.E] K₀,
       S.G.map S.homogeneous ((f : K₀ →ₐ[S.E] K₀).restrictScalars S.k) Z = Z + S.const K₀ s →
       S.G.map S.homogeneous ((f : K₀ →ₐ[S.E] K₀).restrictScalars S.k) Ψ = Ψ :=
-    fun s hs f hf => fixed_of_translation_and_annihilation S Y hY hBoxLeft S₀ hYSpec18 hSZero.2.2.1 Z hDataZ hSubStab Ψ hPsiFix hPsiSpec13 hDivisor hs f hf
+    fun s hs f hf => fixed_of_translation_and_annihilation S Y hY hBoxLeft S₀ hYSpec18 hSZero.2.2.1 Z hDataZ
+        hSubStab Ψ hPsiFix hPsiSpec13 hDivisor hs f hf
   obtain ⟨d, a, ha, hPsi8⟩ := exists_homogeneous_coords_of_generated S hgen hMkEq2 Ψ
   obtain ⟨l₀, hl0Mem, hl₀⟩ := importedLogForms.RationalPoint2.Has2.has_open_chart hPsi8
   obtain ⟨g₀, hg₀, x₀, hx₀, -, hXZeroSpec2⟩ := exists_specialisation_nonvanishing S hζ hMkEq2 (ha l₀) hl₀

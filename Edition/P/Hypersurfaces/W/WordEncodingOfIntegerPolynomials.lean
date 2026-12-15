@@ -17,7 +17,8 @@ lemma wordExponent_cons (o : Option ι) (w : Fin b → Option ι) :
     ex (Fin.cons o w : Fin (b + 1) → Option ι) = (o.elim 0 fun i => Finsupp.single i 1) + ex w := by
   simp [ex, Fin.sum_univ_succ]
 
-lemma const_mul_word_prod_eq_monomial (c : ℤ) (w : Fin b → Option ι) : (C c * ∏ j, (w j).elim 1 X : MvPolynomial ι ℤ) = monomial (ex w) c := by
+lemma const_mul_word_prod_eq_monomial (c : ℤ) (w : Fin b → Option ι) : (C c * ∏ j, (w j).elim 1 X : MvPolynomial ι ℤ) =
+    monomial (ex w) c := by
   rw [ex, monomial_sum_index]
   congr 1
   refine Finset.prod_congr rfl fun j _ => ?_

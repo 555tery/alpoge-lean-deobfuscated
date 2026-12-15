@@ -12,7 +12,7 @@ noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
 
-namespace CrossLevelTorusEstimates
+namespace AuxLemmas10
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K}
 
 theorem inverse_torus_approx_of_cancellation {p D : ℕ} (hp : p ≠ 0) {N₁ N₂ : GradingRep M}
@@ -38,11 +38,11 @@ theorem inverse_torus_approx_of_cancellation {p D : ℕ} (hp : p ≠ 0) {N₁ N�
     show C.level2 _ = C.level2 _ ⊞₂ C.level2 _
     rw [← C.filtration_add, ← neg_add]
     exact congrArg (fun f => C.level2 (-f)) eL
-  have eval_pairing_cancels : (ofL2Function (H₁.add H₂)).CancelsOnSteps y := by
+  have hCancelsOnSteps : (ofL2Function (H₁.add H₂)).CancelsOnSteps y := by
     show Filtration2.CancelsOnSteps _ _ y
     rw [up, down2]
     exact hk
-  have F₀ : (ofL2Function (H₁.add H₂)).PrimeFiltrationFamily p D 0 y := GradingRep.PrimeFiltrationFamily.of_cancels eval_pairing_cancels
+  have F₀ : (ofL2Function (H₁.add H₂)).PrimeFiltrationFamily p D 0 y := GradingRep.PrimeFiltrationFamily.of_cancels hCancelsOnSteps
   have F₁ : (ofL2Function H₁).PrimeFiltrationFamily p D c y := e₁ ▸ hF
   have F₂ : (ofL2Function H₂).PrimeFiltrationFamily p D c y := by
     intro f hf hper
@@ -58,12 +58,12 @@ theorem inverse_torus_approx_of_cancellation {p D : ℕ} (hp : p ≠ 0) {N₁ N�
     funext q
     simp
   have fix : unitAction2 ((ofL2Function (H₁.add H₂)).tor p D t) • y = y :=
-    smul_eq_self_of_stab fun a => by rw [GradingRep.tor_val]; exact GradingRep.stab_diagonal (eval_pairing_cancels a) _
-  have controlled_approx_of_same_point := tor_add_approx H₁ H₂ hp F₁ F₂ t
-  rw [fix, e₁, e₂, map_mul, mul_smul] at controlled_approx_of_same_point
-  have := controlled_approx_of_same_point.symm.smul (unitAction2 (N₁.tor p D t))⁻¹
+    smul_eq_self_of_stab fun a => by rw [GradingRep.tor_val]; exact GradingRep.stab_diagonal (hCancelsOnSteps a) _
+  have hMulEq := tor_add_approx H₁ H₂ hp F₁ F₂ t
+  rw [fix, e₁, e₂, map_mul, mul_smul] at hMulEq
+  have := hMulEq.symm.smul (unitAction2 (N₁.tor p D t))⁻¹
   rw [inv_smul_smul, ← map_inv, ← map_inv] at this
   exact this.symm
 
-end CrossLevelTorusEstimates
+end AuxLemmas10
 end ArithmeticCore.NumberFields.AuxiliaryEstimates

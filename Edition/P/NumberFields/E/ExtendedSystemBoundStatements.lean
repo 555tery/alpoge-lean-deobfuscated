@@ -23,7 +23,8 @@ def ExtendedRelationBounds2 : Prop :=
     (ρ : κ → MvPolynomial ι (𝓞 F)) (u : ℕ → ι) (U V m : Fin s → 𝓞 F), 1 ≤ k → Q' ≤ Q → 0 < J →
     (∀ i, hasDegreeAndHeightBound k Q J (ρ i) ∧ eval z (ρ i) = 0) →
     (∀ j : Fin s, m j * z (u j) = U j * V j ∧ (Q' : ℝ) * logHouse (m j) ≤ 2 * J) →
-    ∀ i, hasDegreeAndHeightBound (extendedDegreeBound2 k) Q' (2 * J) (extendedRelations4 ρ u m i) ∧ eval (extendedPoint4 z U V) (extendedRelations4 ρ u m i) = 0
+    ∀ i, hasDegreeAndHeightBound (extendedDegreeBound2 k) Q' (2 * J) (extendedRelations4 ρ u m i) ∧
+        eval (extendedPoint4 z U V) (extendedRelations4 ρ u m i) = 0
 
 def ExtendedStageAndNormBounds : Prop :=
   ∀ (F : Type) [Field F] [NumberField F] (ι : Type) (s k : ℕ) (J : ℝ) (z : ι → 𝓞 F) (u : ℕ → ι) (g : ℕ → ℕ)
@@ -36,7 +37,8 @@ def ExtendedStageAndNormBounds : Prop :=
     (∀ j < s, g j ≤ extendedDegreeBound2 k ∧
       (∀ φ : F →+* ℂ, house ((extendedPoint4 z U V (extendedStageVariable u s j) : 𝓞 F) : F) ≤
         3 * ‖φ ((extendedPoint4 z U V (extendedStageVariable u s j) : 𝓞 F) : F)‖) ∧
-      0 ≤ γ j / 2 ∧ γ j / 2 + 1 / (extendedDegreeBound2 k : ℝ) ≤ g j * (logNorm2 (extendedPoint4 z U V (extendedStageVariable u s j)) / (2 * J))) ∧
+      0 ≤ γ j / 2 ∧ γ j / 2 + 1 / (extendedDegreeBound2 k : ℝ) ≤ g j * (logNorm2 (extendedPoint4 z U V
+          (extendedStageVariable u s j)) / (2 * J))) ∧
     M * ∏ j, m j ≠ 0 ∧ logNorm2 (M * ∏ j, m j) ≤ (extendedDegreeBound2 k : ℝ) * (2 * J)
 
 end ArithmeticCore.NumberFields.PositivelyHomogeneous.FactorExtension

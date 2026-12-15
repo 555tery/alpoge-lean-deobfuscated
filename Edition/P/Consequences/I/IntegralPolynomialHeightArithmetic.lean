@@ -87,7 +87,8 @@ theorem IntegralPolynomialSize.mul_int_constant {P : ℚ[X]} {e H : ℕ} (hP : I
   rw [Nat.cast_natAbs, Int.cast_abs]
   exact mul_le_mul_of_nonneg_left (hb i) (abs_nonneg _)
 
-theorem IntegralPolynomialSize.mul {P Q : ℚ[X]} {e e' H H' : ℕ} (hP : IntegralPolynomialSize P e H) (hQ : IntegralPolynomialSize Q e' H') :
+theorem IntegralPolynomialSize.mul {P Q : ℚ[X]} {e e' H H' : ℕ} (hP : IntegralPolynomialSize P e H) (hQ :
+    IntegralPolynomialSize Q e' H') :
     IntegralPolynomialSize (P * Q) (e + e') ((e + 1) * H * H') := by
   obtain ⟨hd, ⟨f, hf⟩, hb⟩ := integral_height_iff_map_and_bound.1 hP
   obtain ⟨hd', ⟨g, hg⟩, hb'⟩ := integral_height_iff_map_and_bound.1 hQ
@@ -102,7 +103,8 @@ theorem IntegralPolynomialSize.pow {P : ℚ[X]} {e H : ℕ} (hP : IntegralPolyno
     rw [pow_succ']
     convert hP.mul ih using 2 <;> ring
 
-theorem IntegralPolynomialSize.comp {P Q : ℚ[X]} {e e' H H' : ℕ} (hP : IntegralPolynomialSize P e H) (hQ : IntegralPolynomialSize Q e' H') :
+theorem IntegralPolynomialSize.comp {P Q : ℚ[X]} {e e' H H' : ℕ} (hP : IntegralPolynomialSize P e H) (hQ :
+    IntegralPolynomialSize Q e' H') :
     IntegralPolynomialSize (P.comp Q) (e * e') ((e + 1) * H * ((e' + 1) * H' + 1) ^ e) := by
   obtain ⟨hd, ⟨f, hf⟩, hb⟩ := integral_height_iff_map_and_bound.1 hP
   obtain ⟨hd', ⟨g, hg⟩, -⟩ := integral_height_iff_map_and_bound.1 hQ

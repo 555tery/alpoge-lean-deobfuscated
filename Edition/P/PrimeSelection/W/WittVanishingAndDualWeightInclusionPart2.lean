@@ -30,30 +30,36 @@ private theorem eq_zero_of_total_weight_nonpos {I : WittMultiIndex dep} (h : ind
 
 private theorem translated_weight_pos_of_ev_zero {z : ι → ℤ} {F : CoordPolynomial (PrimeFieldClosure2 p) dep}
     (h : ev (PrimeFieldClosure2 p) dep (integerWittPoint p (PrimeFieldClosure2 p) z) F = 0) :
-    F ∈ translatedWeightAbove dep (PrimeFieldClosure2 p) (integerWittPoint p (PrimeFieldClosure2 p) z) (indicatorWeight2 Finset.univ) 0 := by
+    F ∈ translatedWeightAbove dep (PrimeFieldClosure2 p) (integerWittPoint p (PrimeFieldClosure2 p) z)
+        (indicatorWeight2 Finset.univ) 0 := by
   rw [mem_vanishing_iff_ev_diff_eq_zero]
   intro I hI
   rw [eq_zero_of_total_weight_nonpos hI, D_zero, Module.End.one_apply, h]
 
 theorem pointInTranslatedSpan : evalVanishingMembership := by
   intro p _ ι _ _ dep π E hD N x z ws T _ hT hz
-  set S := ⨆ w ∈ ws, (dualWeightLE p dep (PrimeFieldClosure2 p) (indicatorWeight2 T) x).map (LinearMap.mulLeft (PrimeFieldClosure2 p) (E w)) with hS
+  set S := ⨆ w ∈ ws, (dualWeightLE p dep (PrimeFieldClosure2 p) (indicatorWeight2 T) x).map (LinearMap.mulLeft
+      (PrimeFieldClosure2 p) (E w)) with hS
   suffices h : π N (E z) ∈ S.map (π N) by
     obtain ⟨s, hs, hs'⟩ := h
     have hk : E z - s ∈ dualWeightGE p dep (PrimeFieldClosure2 p) 1 N := by
       rw [← hD.ker N hT, LinearMap.mem_ker, map_sub, hs', sub_self]
     simpa using Submodule.add_mem_sup hs hk
   simp only [hS, Submodule.map_iSup, hD.projMap2 N hT]
-  set b := ⨆ w ∈ ws, truncatedAnnihilator p dep (PrimeFieldClosure2 p) N (translatedWeightAbove dep (PrimeFieldClosure2 p) (integerWittPoint p (PrimeFieldClosure2 p) w) (indicatorWeight2 T) x)
+  set b := ⨆ w ∈ ws, truncatedAnnihilator p dep (PrimeFieldClosure2 p) N (translatedWeightAbove dep (PrimeFieldClosure2 p)
+      (integerWittPoint p (PrimeFieldClosure2 p) w) (indicatorWeight2 T) x)
   rw [← Subspace.dualCoannihilator_dualAnnihilator_eq (W := b), Submodule.mem_dualAnnihilator]
   intro v hWitness
-  have hw : ∀ w ∈ ws, v.1 ∈ translatedWeightAbove dep (PrimeFieldClosure2 p) (integerWittPoint p (PrimeFieldClosure2 p) w) (indicatorWeight2 T) x := fun w hw => by
-    have hle : truncatedAnnihilator p dep (PrimeFieldClosure2 p) N (translatedWeightAbove dep (PrimeFieldClosure2 p) (integerWittPoint p (PrimeFieldClosure2 p) w) (indicatorWeight2 T) x) ≤ b :=
+  have hw : ∀ w ∈ ws, v.1 ∈ translatedWeightAbove dep (PrimeFieldClosure2 p) (integerWittPoint p (PrimeFieldClosure2 p) w)
+      (indicatorWeight2 T) x := fun w hw => by
+    have hle : truncatedAnnihilator p dep (PrimeFieldClosure2 p) N (translatedWeightAbove dep (PrimeFieldClosure2 p)
+        (integerWittPoint p (PrimeFieldClosure2 p) w) (indicatorWeight2 T) x) ≤ b :=
       le_iSup₂_of_le w hw le_rfl
     have := Submodule.dualCoannihilator_anti hle hWitness
     rwa [truncatedAnnihilator, Subspace.dualAnnihilator_dualCoannihilator_eq, Submodule.mem_comap] at this
   have hEzMemMap :
-      E z ∈ (dualWeightLE p dep (PrimeFieldClosure2 p) (indicatorWeight2 Finset.univ) 0).map (LinearMap.mulLeft (PrimeFieldClosure2 p) (E z)) := by
+      E z ∈ (dualWeightLE p dep (PrimeFieldClosure2 p) (indicatorWeight2 Finset.univ) 0).map (LinearMap.mulLeft
+          (PrimeFieldClosure2 p) (E z)) := by
     classical
     refine ⟨1, ?_, mul_one _⟩
     rw [SetLike.mem_coe, dualWeightLE, ← C_1, mem_restrictSupport_iff]

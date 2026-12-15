@@ -37,7 +37,8 @@ end lineFamilyEstimates
 section Split
 variable {k : Type} [Field k] {ι : Type}
 def SatisfiesJetConstraints (n : ι → ℕ) (N : Finset ι) (b l : ι → OnePoint k) (D : ℕ) (x y : k[X]) : Prop :=
-  x.natDegree ≤ D ∧ y.natDegree ≤ D ∧ ∀ v ∈ N, targetPolynomial (l v) x y = 0 ∨ 2 * n v ≤ projectiveVanishingOrder (b v) D (targetPolynomial (l v) x y)
+  x.natDegree ≤ D ∧ y.natDegree ≤ D ∧ ∀ v ∈ N, targetPolynomial (l v) x y = 0 ∨
+      2 * n v ≤ projectiveVanishingOrder (b v) D (targetPolynomial (l v) x y)
 def finiteVanishingProduct (n : ι → ℕ) (N : Finset ι) (b : ι → OnePoint k) : k[X] :=
   ∏ v ∈ N, (b v).elim 1 fun c => (X - C c) ^ (2 * n v)
 end Split

@@ -33,15 +33,15 @@ theorem SzpiroNumberFieldProof.sharpConstant_eq : @SzpiroConjecture.Arithmetic.E
   unfold SzpiroConjecture.Arithmetic.ExplicitConstantsForm.sharpConstant _root_.ArithmeticCore.ExplicitConstantsForm2.importedSharpConstant
   rw [SzpiroNumberFieldProof.tower_eq]
 
-theorem SzpiroNumberFieldProof.sum_term_eq_triple_form : @SzpiroConjecture.Corollaries.SzpiroFieldSharpWith = @_root_.ArithmeticResults.ImportedSzpiroFieldSharpWith := rfl
+theorem SzpiroNumberFieldProof.sharp_szpiro_field_predicate_eq : @SzpiroConjecture.Corollaries.SzpiroFieldSharpWith = @_root_.ArithmeticResults.ImportedSzpiroFieldSharpWith := rfl
 
-theorem SzpiroNumberFieldProof.valuation_algebraMap_eq_one7 : @SzpiroConjecture.Corollaries.szpiroFieldSharpConst = @_root_.ArithmeticResults.szpiroFieldSharpConst2 := rfl
+theorem SzpiroNumberFieldProof.szpiro_field_sharp_constant_eq : @SzpiroConjecture.Corollaries.szpiroFieldSharpConst = @_root_.ArithmeticResults.szpiroFieldSharpConst2 := rfl
 
 theorem SzpiroNumberFieldProof.target_matches :
     SzpiroConjecture.OverField = (type_of% (@ArithmeticCore.Effective.ImportedConstantSpecs.importedFieldBounds).1) ∧
     SzpiroConjecture.ConstantComputable = (type_of% @ArithmeticCore.Effective.PrimrecClosure.importedConstantComputable) := by
   unfold SzpiroConjecture.OverField SzpiroConjecture.ConstantComputable
-  rw [SzpiroNumberFieldProof.sharpConstant_eq, SzpiroNumberFieldProof.sum_term_eq_triple_form, SzpiroNumberFieldProof.valuation_algebraMap_eq_one7]
+  rw [SzpiroNumberFieldProof.sharpConstant_eq, SzpiroNumberFieldProof.sharp_szpiro_field_predicate_eq, SzpiroNumberFieldProof.szpiro_field_sharp_constant_eq]
   exact ⟨rfl, rfl⟩
 
 theorem SzpiroNumberFieldProof.published_result : SzpiroConjecture.OverField ∧ SzpiroConjecture.ConstantComputable :=

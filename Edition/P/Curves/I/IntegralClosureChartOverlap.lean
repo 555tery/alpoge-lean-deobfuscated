@@ -88,7 +88,8 @@ lemma mem_sup_closure_inv_iff_exists_pow_mul_mem (x : K) (hx0 : x ≠ 0) (f : K)
     f ∈ integralClosureAdjoin R x ⊔ integralClosureAdjoin R x⁻¹ ↔ ∃ n : ℕ, x ^ n * f ∈ integralClosureAdjoin R x := by
   constructor
   · intro hf
-    have hle : integralClosureAdjoin R x ⊔ integralClosureAdjoin R x⁻¹ ≤ compare_of_coordinate_dependence (integralClosureAdjoin R x) x (self_mem_closure3 x) :=
+    have hle : integralClosureAdjoin R x ⊔ integralClosureAdjoin R x⁻¹ ≤ compare_of_coordinate_dependence
+        (integralClosureAdjoin R x) x (self_mem_closure3 x) :=
       sup_le (fun g hg => ⟨0, by simpa using hg⟩) (fun g hg => exists_pow_mul_mem_of_mem_closure_inv x hx0 hg)
     exact hle hf
   · rintro ⟨n, hn⟩
@@ -126,14 +127,18 @@ theorem integral_closure_chart_overlap : IntegralClosureOverlap := by
   refine ⟨ArithmeticCore.SmoothCurveData.integral_closure_chart_overlap.mem_sup_closure_inv_iff_exists_pow_mul_mem (R := R) φ hφ, ?_, ?_⟩
   · exact ArithmeticCore.SmoothCurveData.integral_closure_chart_overlap.isOpenImmersion_of_clear_powers _ _ _ φ hφ
       (ArithmeticCore.SmoothCurveData.integral_closure_chart_overlap.self_mem_closure3 (R := R) φ)
-      (le_sup_right (a := integralClosureAdjoin R φ) (ArithmeticCore.SmoothCurveData.integral_closure_chart_overlap.self_mem_closure3 (R := R) φ⁻¹))
-      (fun f hf => (ArithmeticCore.SmoothCurveData.integral_closure_chart_overlap.mem_sup_closure_inv_iff_exists_pow_mul_mem (R := R) φ hφ f).1 hf)
+      (le_sup_right (a := integralClosureAdjoin R φ)
+          (ArithmeticCore.SmoothCurveData.integral_closure_chart_overlap.self_mem_closure3 (R := R) φ⁻¹))
+      (fun f hf => (ArithmeticCore.SmoothCurveData.integral_closure_chart_overlap.mem_sup_closure_inv_iff_exists_pow_mul_mem
+          (R := R) φ hφ f).1 hf)
   · refine ArithmeticCore.SmoothCurveData.integral_closure_chart_overlap.isOpenImmersion_of_clear_powers _ _ _ φ⁻¹ (inv_ne_zero hφ)
       (ArithmeticCore.SmoothCurveData.integral_closure_chart_overlap.self_mem_closure3 (R := R) φ⁻¹) ?_ ?_
     · rw [inv_inv]
-      exact le_sup_left (b := integralClosureAdjoin R φ⁻¹) (ArithmeticCore.SmoothCurveData.integral_closure_chart_overlap.self_mem_closure3 (R := R) φ)
+      exact le_sup_left (b := integralClosureAdjoin R φ⁻¹)
+          (ArithmeticCore.SmoothCurveData.integral_closure_chart_overlap.self_mem_closure3 (R := R) φ)
     · intro f hf
-      have key := (ArithmeticCore.SmoothCurveData.integral_closure_chart_overlap.mem_sup_closure_inv_iff_exists_pow_mul_mem (R := R) φ⁻¹ (inv_ne_zero hφ) f).1
+      have key := (ArithmeticCore.SmoothCurveData.integral_closure_chart_overlap.mem_sup_closure_inv_iff_exists_pow_mul_mem
+          (R := R) φ⁻¹ (inv_ne_zero hφ) f).1
       rw [inv_inv, sup_comm] at key
       exact key hf
 

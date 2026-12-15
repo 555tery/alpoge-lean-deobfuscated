@@ -23,7 +23,7 @@ private theorem product_height_linear_combination_le {m n : ℕ} {F K : Type} [F
       ((Real.log ((n : ℝ) ^ m) + (n : ℝ) ^ m * (m + 1)) * (B + 1)) := by
   have hl : 0 ≤ Real.log ((n : ℝ) ^ m) := by exact_mod_cast Real.log_natCast_nonneg (n ^ m)
   obtain ⟨M, b, hb, hT⟩ := h
-  choose T hTB hETBound using hT
+  choose T hTB hExpand27 using hT
   refine ⟨M, b, hb, fun τ => ⟨fun j => ∑ σ : Fin m → Fin n, (∏ i, P (τ i) (σ i)) * T σ j, fun j => ?_, ?_⟩⟩
   · refine (ht_sum_le7 _ _).trans ?_
     have hσ : ∀ σ : Fin m → Fin n, ht ((∏ i, P (τ i) (σ i)) * T σ j) ≤ (m + 1) * B := by
@@ -41,7 +41,7 @@ private theorem product_height_linear_combination_le {m n : ℕ} {F K : Type} [F
         ∏ i, P (τ i) (σ i) • f (σ i) = (∏ i, P (τ i) (σ i)) • ∏ i, f (σ i) := by
       intro σ
       simp only [Algebra.smul_def, Finset.prod_mul_distrib, map_prod]
-    simp only [Finset.prod_univ_sum, Fintype.piFinset_univ, hs, hETBound, Finset.smul_sum, smul_smul,
+    simp only [Finset.prod_univ_sum, Fintype.piFinset_univ, hs, hExpand27, Finset.smul_sum, smul_smul,
       Finset.sum_smul]
     exact Finset.sum_comm
 

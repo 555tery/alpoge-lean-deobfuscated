@@ -26,7 +26,8 @@ def normalizedStepDimension (v : Matrix ρ κ ℤ) (y : κ → M.F) (β : κ →
   FiniteRankModel.size2 (columnSpan v fun i => (y i).step (b - β i)) - if b < 0 then (Fintype.card ρ : ℝ) else 0
 def integratedStepDimension (v : Matrix ρ κ ℤ) (y : κ → M.F) (β : κ → ℝ) : ℝ := ∫ b, normalizedStepDimension v y β b
 
-theorem columnSpan_eq_span_cast (v : Matrix ρ κ ℤ) (U : κ → M.Sub Unit) : columnSpan v U = SubmoduleModel.Sub.span_bounded_elements_eq_top (intMatrixCast K v) U :=
+theorem columnSpan_eq_span_cast (v : Matrix ρ κ ℤ) (U : κ → M.Sub Unit) : columnSpan v U =
+    SubmoduleModel.Sub.span_bounded_elements_eq_top (intMatrixCast K v) U :=
   (FiniteRankModel.combine_eq_iSup (intMatrixCast K v) U).symm
 
 def scaledGaussianTail (d b : ℝ) : ℝ := (ProbabilityTheory.gaussianReal 0 1).real {z | b ≤ d * z}

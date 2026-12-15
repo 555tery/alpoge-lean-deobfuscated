@@ -28,7 +28,8 @@ structure Closed2 extends MeasuredLattice.{0} ℤ where
   tensorPow_mem : ∀ t {ι} [Fintype ι], ∀ S ∈ C ι, scale2 t S ∈ C ι
   tensorPowEqShift : ∀ t {ι} [Fintype ι] (A : L ι), scale2 t A.1 = (shift (-t) ι A).1
   pow_le_pow_of_le : ∀ t, 0 ≤ t → ∀ {ι} [Fintype ι], ∀ S ∈ C ι, scale2 t S ≤ S
-  tensorPow_limit_sup_shiftedBase : ∀ t φ {ι} [Fintype ι], ∀ S ∈ C ι, scale2 t S ⊔ scale2 φ (o.pow ι) = scale2 t (S ⊔ scale2 (φ - t) (o.pow ι))
+  tensorPow_limit_sup_shiftedBase : ∀ t φ {ι} [Fintype ι], ∀ S ∈ C ι, scale2 t S ⊔ scale2 φ (o.pow ι) =
+      scale2 t (S ⊔ scale2 (φ - t) (o.pow ι))
   supShiftedOriginMem : ∀ φ {ι} [Fintype ι], ∀ S ∈ C ι, S ⊔ scale2 φ (o.pow ι) ∈ L ι
   rel_span_sup_level_pow : ∀ {ι} [Fintype ι], ∀ S ∈ C ι, ∀ T ∈ C ι,
     rel S T = ⨆ φ : ℕ, rel (S ⊔ T ⊔ scale2 φ (o.pow ι)) (T ⊔ scale2 φ (o.pow ι))

@@ -71,7 +71,8 @@ theorem mem_closure_of_isLUB_below {x : T.X} {φ : ℝ} (hφ : x.pt.1 ≤ T.scal
   obtain ⟨ψ, hPsiPos, hψ, hPhiZeroLePsi⟩ : ∃ ψ, 0 < ψ ∧ φ ≤ ψ ∧ φ₀ ≤ ψ :=
     ⟨max (max φ φ₀) 1, lt_max_of_lt_right one_pos, by simp, by simp⟩
   have bdd : ∀ n, n₀ ≤ n → n ≤ x.pt.1 → T.Bounded2 n ψ := fun n h₁ h₂ =>
-    ⟨(shift_antitone hPhiZeroLePsi origin_mem_C).trans (hφ₀.1.trans h₁), (h₂.trans hφ).trans (shift_antitone (neg_le_neg hψ) origin_mem_C)⟩
+    ⟨(shift_antitone hPhiZeroLePsi origin_mem_C).trans (hφ₀.1.trans h₁), (h₂.trans hφ).trans (shift_antitone
+        (neg_le_neg hψ) origin_mem_C)⟩
   let D : Set (T.L Unit) := {n | n.1 ∈ P ∧ n₀ ≤ n.1 ∧ n.1 ≤ x.pt.1}
   have dir : DirectedOn (· ≤ ·) D := fun a ha b hb =>
     ⟨a ⊔ b, ⟨h.sup _ ha.1 _ hb.1, ha.2.1.trans (le_sup_left : a.1 ≤ a.1 ⊔ b.1), sup_le ha.2.2 hb.2.2⟩,

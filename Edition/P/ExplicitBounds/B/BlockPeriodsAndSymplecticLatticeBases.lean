@@ -6,7 +6,7 @@ integral alternating forms to normalize full lattices with positive Hermitian pa
 import P.ExplicitBounds.H.HolomorphicLiftsFromAdditionLaws
 import P.ExplicitBounds.T.ThetaProductReflectionIdentities
 
-namespace ArithBounds.CoordinateBoundParameters.ImportedEmbedding
+namespace ArithBounds.CoordinateBoundParameters.torsionInput
 
 open Matrix Complex ComplexConjugate
 variable {m n M M' κ κ' : ℕ} {σ : RingAut ℂ}
@@ -15,23 +15,23 @@ open Filter Topology
 
 theorem smul_mem_of_rescaled_limit2 {V : Type} [NormedAddCommGroup V] [NormedSpace ℝ V]
     {S : AddSubgroup V}
-    (hc : IsClosed (S : Set V)) {g : ℕ → V} (hg : ∀ n, g n ∈ S) {r : ℕ → ℝ} (hrZeroCond : ∀ n, 0 < r n)
+    (hc : IsClosed (S : Set V)) {g : ℕ → V} (hg : ∀ n, g n ∈ S) {r : ℕ → ℝ} (hDivNe : ∀ n, 0 < r n)
     (hr : Tendsto r atTop (𝓝 0)) {w : V} (hw : Tendsto (fun n => (r n)⁻¹ • g n) atTop (𝓝 w))
     (s : ℝ) : s • w ∈ S := by
   have t : Tendsto (fun n => (⌊s / r n⌋ : ℝ) * r n) atTop (𝓝 s) := by
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le (g := fun n => s - r n) (h := fun _ => s)
       (by simpa using hr.const_sub s) tendsto_const_nhds (fun n => ?_) fun n => ?_
-    · have := (div_lt_iff₀ (hrZeroCond n)).1 (Int.lt_floor_add_one (s / r n))
+    · have := (div_lt_iff₀ (hDivNe n)).1 (Int.lt_floor_add_one (s / r n))
       simp only
       linarith
-    · exact (le_div_iff₀ (hrZeroCond n)).1 (Int.floor_le _)
+    · exact (le_div_iff₀ (hDivNe n)).1 (Int.floor_le _)
   refine hc.mem_of_tendsto (t.smul hw) (Eventually.of_forall fun n => ?_)
-  rw [smul_smul, mul_inv_cancel_right₀ (hrZeroCond n).ne', Int.cast_smul_eq_zsmul]
+  rw [smul_smul, mul_inv_cancel_right₀ (hDivNe n).ne', Int.cast_smul_eq_zsmul]
   exact S.zsmul_mem (hg n) _
 
 end
 
-end ArithBounds.CoordinateBoundParameters.ImportedEmbedding
+end ArithBounds.CoordinateBoundParameters.torsionInput
 
 namespace ArithBounds.CoordinateBoundParameters
 
@@ -148,7 +148,7 @@ end ArithBounds.CoordinateBoundParameters
 
 section
 
-open ArithBounds.importedTwoVarietyStatement
+open ArithBounds.Embedding6
 namespace ArithBounds.CoordinateBoundParameters
 
 open Matrix
@@ -216,7 +216,7 @@ end
 theorem padic_norm_nat_eq_one_of_not_dvd2 {p D : ℕ} [Fact p.Prime] (h : ¬ p ∣ D) :
     ‖(D : PadicAlgCl p)‖ = 1 :=
   le_antisymm (IsUltrametricDist.norm_natCast_le_one _ D) (not_lt.1 fun l =>
-    h (ImportedEmbedding.norm_natCast_lt_one_iff_dvd.1 l))
+    h (torsionInput.norm_natCast_lt_one_iff_dvd.1 l))
 
 end ArithBounds.CoordinateBoundParameters
 
@@ -224,8 +224,8 @@ end
 
 section
 
-open ArithBounds.ThetaUniformization ArithBounds.importedTwoVarietyStatement
-namespace ArithBounds.CoordinateBoundParameters.QuadraticPackingNormalForm
+open ArithBounds.ThetaUniformization ArithBounds.Embedding6
+namespace ArithBounds.CoordinateBoundParameters.Torsion7
 
 open Matrix Filter Topology
 open scoped ComplexOrder
@@ -262,34 +262,34 @@ theorem PartialSymplecticBasis.exists_extension_of_nonzero_orthogonal (alt : ∀
     rcases Int.natAbs_eq (β w u) with c | c
     · exact ⟨w, u, hw, hu, c⟩
     · exact ⟨u, w, hu, hw, by rw [alt]; omega⟩
-  obtain ⟨n0, x, y, hx, hy, hxSpec2⟩ := Nat.find_spec ex
-  have combinedGeneratorSystem : ∀ x y, C x → C y → 0 ≤ β x y → β x y < Nat.find ex → β x y = 0 := fun x y a b c l =>
+  obtain ⟨n0, x, y, hx, hy, hPairing12⟩ := Nat.find_spec ex
+  have hVanishBelowMin : ∀ x y, C x → C y → 0 ≤ β x y → β x y < Nat.find ex → β x y = 0 := fun x y a b c l =>
     by_contra fun k => Nat.find_min ex (m := (β x y).toNat) (by omega)
       ⟨by omega, x, y, a, b, by omega⟩
   generalize Nat.find ex = n at *
   have z0 : ∀ u, β u u = 0 := fun u => by have := alt u u; omega
-  have swapLabel : ∀ {v}, C v → ∀ j, β (e j) v = 0 ∧ β (f j) v = 0 := fun h j => by
+  have hPairZero : ∀ {v}, C v → ∀ j, β (e j) v = 0 ∧ β (f j) v = 0 := fun h j => by
     rw [alt (e j), alt (f j)]; simp [h j]
-  have hbStep : ∀ {u v} (q : ℤ), C u → C v → C (u - q • v) := fun q a b j => by simp [a j, b j]
+  have hClosedSub : ∀ {u v} (q : ℤ), C u → C v → C (u - q • v) := fun q a b j => by simp [a j, b j]
   have n1 : (0 : ℤ) < n := by omega
   refine ⟨(·.elim x e), (·.elim y f), (·.elim n d), ?_, ?_, ?_, ?_, fun w => ?_⟩
   · rintro (_ | i)
     exacts [n0, G.pos i]
-  · rintro (_ | i) (_ | j) <;> simp [z0, hx _, swapLabel hx, G.hIdem4]
-  · rintro (_ | i) (_ | j) <;> simp [z0, hy _, swapLabel hy, G.thetaPowerProducts]
-  · rintro (_ | i) (_ | j) <;> simp [hxSpec2, hx _, swapLabel hy, G.hEq6]
+  · rintro (_ | i) (_ | j) <;> simp [z0, hx _, hPairZero hx, G.hIdem4]
+  · rintro (_ | i) (_ | j) <;> simp [z0, hy _, hPairZero hy, G.thetaPowerProducts]
+  · rintro (_ | i) (_ | j) <;> simp [hPairing12, hx _, hPairZero hy, G.hEq6]
   · obtain ⟨a, b, u, rfl, hu⟩ := G.dec w
-    have e1 : β (u - (β u y / n) • x) y = β u y % n := by simp [hxSpec2, Int.emod_def, mul_comm]
-    have e2 : β x (u - (β x u / n) • y) = β x u % n := by simp [hxSpec2, Int.emod_def, mul_comm]
-    have k1_2 := combinedGeneratorSystem _ _ (hbStep _ hu hx) hy (e1 ▸ Int.emod_nonneg _ n1.ne') (e1 ▸ Int.emod_lt_of_pos _ n1)
-    have k2 := combinedGeneratorSystem _ _ hx (hbStep _ hu hy) (e2 ▸ Int.emod_nonneg _ n1.ne') (e2 ▸ Int.emod_lt_of_pos _ n1)
+    have e1 : β (u - (β u y / n) • x) y = β u y % n := by simp [hPairing12, Int.emod_def, mul_comm]
+    have e2 : β x (u - (β x u / n) • y) = β x u % n := by simp [hPairing12, Int.emod_def, mul_comm]
+    have hSubFirst := hVanishBelowMin _ _ (hClosedSub _ hu hx) hy (e1 ▸ Int.emod_nonneg _ n1.ne') (e1 ▸ Int.emod_lt_of_pos _ n1)
+    have hSubSecond := hVanishBelowMin _ _ hx (hClosedSub _ hu hy) (e2 ▸ Int.emod_nonneg _ n1.ne') (e2 ▸ Int.emod_lt_of_pos _ n1)
     refine ⟨(·.elim (β u y / n) a), (·.elim (β x u / n) b), u - (β u y / n) • x - (β x u / n) • y,
       by simp only [Fintype.sum_option, Option.elim]; abel, ?_⟩
     rintro (_ | j)
     · constructor
-      · rw [alt, neg_eq_zero]; simpa [z0] using k2
-      · simpa [z0] using k1_2
-    · exact hbStep _ (hbStep _ hu hx) hy j
+      · rw [alt, neg_eq_zero]; simpa [z0] using hSubSecond
+      · simpa [z0] using hSubFirst
+    · exact hClosedSub _ (hClosedSub _ hu hx) hy j
 
 theorem PartialSymplecticBasis.linear_independent_sum_elim (hSkew : ∀ u v,
     β u v = -β v u) (G : PartialSymplecticBasis β e f d) :
@@ -391,30 +391,30 @@ theorem exists_normalized_period_matrix (k : IsFullLattice Λ) (h : H.PosDef) (h
   have d1 : ∀ i, (d i : ℝ) ≠ 0 := fun i => Nat.cast_ne_zero.2 (d0 i)
   let x : Fin g → Fin g → ℂ := fun i => e i
   let y : Fin g → Fin g → ℂ := fun i => (d i : ℝ)⁻¹ • (f i).1
-  have hGram : ∀ i j, E (x i) (x j) = 0 := fun i j => by simp [x, hB, hIdem4]
-  have coordFunction : ∀ i j, E (y i) (y j) = 0 := fun i j => by simp [y, hB, thetaPowerProducts]
-  have hxSpec2 : ∀ i j, E (x i) (y j) = if i = j then 1 else 0 := fun i j => by
+  have hXIsotropic : ∀ i j, E (x i) (x j) = 0 := fun i j => by simp [x, hB, hIdem4]
+  have hYIsotropic : ∀ i j, E (y i) (y j) = 0 := fun i j => by simp [y, hB, thetaPowerProducts]
+  have hPairing12 : ∀ i j, E (x i) (y j) = if i = j then 1 else 0 := fun i j => by
     simp only [x, y, map_smul, hB, hEq6]
     split_ifs with c <;> simp [c, d1]
   have yx : ∀ i j, E (y i) (x j) = if j = i then -1 else 0 := fun i j => by
-    rw [alt, hxSpec2]; split_ifs <;> simp
+    rw [alt, hPairing12]; split_ifs <;> simp
   have gram : ∀ (x y : Fin g → Fin g → ℂ) i j, (((of y)ᵀᴴ * H * (of x)ᵀ) i j).im = E (x j) (y i) :=
     fun x y i j => by
       rw [← hE, Matrix.mul_assoc]
       simp [hermitianPairing, mul_apply, dotProduct, mulVec]
   obtain ⟨n0, sg⟩ := det_ne_zero_and_period_matrix2 (N := (of y)ᵀ) (E := (of x)ᵀ) h one_pos
-    (fun i j => by rw [gram, coordFunction]) (fun i j => by rw [gram, hGram])
-    (fun i j => by rw [gram, hxSpec2]; simp only [eq_comm])
-  have IsNoetherNormal := mul_nonsing_inv_cancel_left _ (of x)ᵀ n0.isUnit
-  generalize (of y)ᵀ⁻¹ * (of x)ᵀ = Ω at sg IsNoetherNormal
+    (fun i j => by rw [gram, hYIsotropic]) (fun i j => by rw [gram, hXIsotropic])
+    (fun i j => by rw [gram, hPairing12]; simp only [eq_comm])
+  have hInvCancel := mul_nonsing_inv_cancel_left _ (of x)ᵀ n0.isUnit
+  generalize (of y)ᵀ⁻¹ * (of x)ᵀ = Ω at sg hInvCancel
   have col : ∀ (x : Fin g → Fin g → ℂ) (a : Fin g → ℝ), (of x)ᵀ *ᵥ complexifyVector a = ∑ i,
     a i • x i :=
     fun x a => by
       ext i
       simp [mulVec, dotProduct, complexifyVector, mul_comm]
   have pl : ∀ a, (of y)ᵀ *ᵥ periodMap Ω a = ∑ i, a.1 i • x i + ∑ i, a.2 i • y i := fun a => by
-    rw [periodMap, mulVec_add, mulVec_mulVec, IsNoetherNormal, col, col]
-  have conjugationProp : Function.Injective (of y)ᵀ.mulVec := mulVec_injective_iff_isUnit.2
+    rw [periodMap, mulVec_add, mulVec_mulVec, hInvCancel, col, col]
+  have hMulVecInj : Function.Injective (of y)ᵀ.mulVec := mulVec_injective_iff_isUnit.2
     ((isUnit_iff_isUnit_det _).2 n0.isUnit)
   refine ⟨Ω, (of y)ᵀ, ∏ i, d i, 1, sg, n0, Finset.prod_ne_zero_iff.2 fun i _ => d0 i,
     fun a ha => ?_, fun a ha => ?_, fun a b => ?_, fun u => ⟨Finset.prod_eq_one fun i _ => ?_, rfl⟩⟩
@@ -424,7 +424,7 @@ theorem exists_normalized_period_matrix (k : IsFullLattice Λ) (h : H.PosDef) (h
       refine (congrArg Subtype.val hWitness).trans ?_
       rw [pl]
       simp [integerToRealPair, x, y, smul_smul, d1, Int.cast_smul_eq_zsmul]
-    rw [period_map_injective2 sg (conjugationProp this)]
+    rw [period_map_injective2 sg (hMulVecInj this)]
     exact AddSubgroup.subset_closure ⟨_, rfl⟩
   · induction ha using AddSubgroup.closure_induction with
     | mem a ha =>
@@ -445,7 +445,7 @@ theorem exists_normalized_period_matrix (k : IsFullLattice Λ) (h : H.PosDef) (h
     | add a b _ _ ha hb => rw [smul_add, period_map_add, mulVec_add]; exact add_mem ha hb
     | neg a _ ha =>
       rw [smul_neg, period_map_neg, mulVec_neg]; exact neg_mem ha
-  · simp [pl, symplecticPairing3, LinearMap.sum_apply, hGram, coordFunction, hxSpec2, yx, dotProduct, mul_comm,
+  · simp [pl, symplecticPairing3, LinearMap.sum_apply, hXIsotropic, hYIsotropic, hPairing12, yx, dotProduct, mul_comm,
       sub_eq_add_neg]
   · by_contra c
     obtain ⟨p, hp, q, hq⟩ := Nat.exists_prime_and_dvd c
@@ -463,6 +463,6 @@ theorem exists_normalized_period_matrix (k : IsFullLattice Λ) (h : H.PosDef) (h
     exact hp.not_dvd_one (Int.natCast_dvd_natCast.1 ⟨s i, (sub_eq_zero.1 ((mul_eq_zero.1
       this).resolve_right (Nat.cast_ne_zero.2 (d0 i)))).symm⟩)
 
-end ArithBounds.CoordinateBoundParameters.QuadraticPackingNormalForm
+end ArithBounds.CoordinateBoundParameters.Torsion7
 
 end

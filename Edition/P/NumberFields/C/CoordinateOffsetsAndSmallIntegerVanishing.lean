@@ -17,13 +17,15 @@ theorem ValueContext.Admissible6.coordinate_offset_bounds (hN : K.Admissible6) (
   split_ifs
   exacts [⟨le_rfl, hN.xs2.2.2.2.2.2⟩, ⟨hN.xs2.2.2.2.2.2, le_rfl⟩]
 
-theorem ValueContext.Admissible6.log_scale_le_budget_sub_offset (hN : K.Admissible6) (t : ℝ) (I : K.C) : K.width_params_exist t I ≤ K.J / (K.Q : ℝ) ^ 12 - K.agreeOff I := by
+theorem ValueContext.Admissible6.log_scale_le_budget_sub_offset (hN : K.Admissible6) (t : ℝ) (I : K.C) :
+    K.width_params_exist t I ≤ K.J / (K.Q : ℝ) ^ 12 - K.agreeOff I := by
   unfold ValueContext.width_params_exist
   split_ifs
   · exact le_rfl
   · linarith [(hN.coordinate_offset_bounds I).2, hN.flat.2, hN.j_pos, div_pos hN.j_pos (hN.prime_pow_real_pos 12)]
 
-theorem ValueContext.Admissible6.int_eq_zero_of_small_exp_bound (hN : K.Admissible6) {t c : ℝ} {I : K.C} {z : ℤ} (ht : t < 3 * K.x) (hc : c ≤ 100)
+theorem ValueContext.Admissible6.int_eq_zero_of_small_exp_bound (hN : K.Admissible6) {t c : ℝ} {I : K.C} {z :
+    ℤ} (ht : t < 3 * K.x) (hc : c ≤ 100)
     (hz : |(z : ℝ)| ≤ c * (Real.exp t * Real.exp (K.width_params_exist t I))) : z = 0 := by
   have hIndexJ : 100 ≤ K.J := by
     have h := hN.hundred_mul_div_pow_le hN.j_pos.le (show 0 < 60 by norm_num)

@@ -79,7 +79,8 @@ theorem Core.chart_transition_evaluation {x : σ.ChartParameterIndex → R} (h :
   · have h1 := aeval_aeval_eq_of_dvd_sub (X₀ := u) (Y₀ := v) heq (h.unit c)
     simpa only [map_mul, map_pow] using h1
   · obtain ⟨κ, -, hκ⟩ := exists_transition_scale (G := equation2 x) (N := baseNumerator x) h0 hu hWitness hd hp
-    have ht := fun s => hκ (σ.wt s) (baseNumerator x s) (chartNumerator x c s) (totalDegreeLE_coordinateNumerator x c s) (h.transition c s)
+    have ht := fun s => hκ (σ.wt s) (baseNumerator x s) (chartNumerator x c s) (totalDegreeLE_coordinateNumerator x c s)
+        (h.transition c s)
     refine ⟨κ, ?_, ht⟩
     have h1 := ht (σ.s c 0)
     rw [h1, σ.sectionWeight c 0] at hd

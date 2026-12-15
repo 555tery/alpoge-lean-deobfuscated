@@ -44,14 +44,14 @@ def polynomialClosureProperties (K : Type) [Field K] : Prop := On2 K fun α β _
     ArithmeticCompatibleForms K (A 1 R) (fun a => ∑ i ∈ s, f i a) ∧ ArithmeticCompatibleForms K (A 1 R) fun a => ∏ i ∈ s, f i a) ∧
   ∀ (T : thetaChar K) (f : α → β) S, ArithmeticCompatibleForms K R f → isTypeInvariant T R S → isTypeInvariant T (A 1 R) fun w a => S w (f a)
 def BoundedResidueBasisDegree : Prop := ∀ (σ : Type) [Fintype σ] R (S : (σ → ℂ) → Prop), ContainsSpecialLinear2 R → Fintype.card σ ≤ R → coeffBound2 R S →
-  productIndex (A 1 R) S ∧ (valuedInvariant (A 1 R) fun _ => S) ∧ ∀ τ : ℂ ≃+* ℂ, (∀ z, flagWeightsSatisfy R z → τ z = z) → ∀ x, S x → S (τ ∘ x)
+  PointedDifferentialAlgebra (A 1 R) S ∧ (valuedInvariant (A 1 R) fun _ => S) ∧ ∀ τ : ℂ ≃+* ℂ, (∀ z, flagWeightsSatisfy R z → τ z = z) → ∀ x, S x → S (τ ∘ x)
 def boundedFiberWitnesses {K : Type} [Field K] (T : thetaChar K) : Prop := On2 K fun α β _ _ R => ∀ S : T.W → α × β → Prop, isTypeInvariant T R S → ∀ w a b, S w (a, b) →
   (∃ b', S w (a, b') ∧ firstRadius K (A 2 R) a b') ∧ ({b' | S w (a, b')}.Countable → firstRadius K (A 2 R) a b ∧ {b' | S w (a, b')}.ncard ≤ A 2 R)
 def complexFiberWitnesses : Prop := boundedFiberWitnesses complexEquality
 def realFiberWitnesses : Prop := boundedFiberWitnesses realOrder
-def effectiveRealTailBounds : Prop := ∀ R, ContainsSpecialLinear2 R → (∀ S : ℝ → Prop, productIndex R S → (∃ᶠ u in atTop, S u) → ∀ u ≥ (A 1 R : ℝ), S u) ∧
-  ∀ S : ℝ × ℝ → Prop, productIndex R S → ∀ t ≥ (A 1 R : ℝ), (∃ᶠ u in atTop, S (t, u)) → ∀ u ≥ t ^ A 1 R, S (t, u)
-def boundedRationalInteriorBall : Prop := ∀ (σ : Type) [Fintype σ] R (S : (σ → ℝ) → Prop), ContainsSpecialLinear2 R → Fintype.card σ ≤ R → productIndex R S →
+def effectiveRealTailBounds : Prop := ∀ R, ContainsSpecialLinear2 R → (∀ S : ℝ → Prop, PointedDifferentialAlgebra R S → (∃ᶠ u in atTop, S u) → ∀ u ≥ (A 1 R : ℝ), S u) ∧
+  ∀ S : ℝ × ℝ → Prop, PointedDifferentialAlgebra R S → ∀ t ≥ (A 1 R : ℝ), (∃ᶠ u in atTop, S (t, u)) → ∀ u ≥ t ^ A 1 R, S (t, u)
+def boundedRationalInteriorBall : Prop := ∀ (σ : Type) [Fintype σ] R (S : (σ → ℝ) → Prop), ContainsSpecialLinear2 R → Fintype.card σ ≤ R → PointedDifferentialAlgebra R S →
   (interior {x | S x}).Nonempty → ∃ q : σ → ℚ, (∀ i, flagWeightsSatisfy (A 5 R) (q i)) ∧
     ∀ x, dist x (fun i => (q i : ℝ)) ≤ 1 / A 5 R → S x
 def UniformBoundStatement : Prop := ∀ R (S : ValuationSubring ℂ → Unit → Prop), ContainsSpecialLinear2 R → valuedInvariant R S →

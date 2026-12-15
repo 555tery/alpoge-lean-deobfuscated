@@ -8,7 +8,7 @@ import P.Arithmetic.F.FixedDegreeStageInterpolationFramework
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex evalWittPolynomial)
+open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex evalWittPolynomial)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound)
 
 namespace RowInterpolationReduction
@@ -64,7 +64,7 @@ end RowInterpolationReduction
 open RowInterpolationReduction in
 theorem row_interpolation_reduction : RowInterpolationReduction := by
   intro hS hU hW hTop hCS hRefinement p _ m D W T θ B e t g Γ θ' k K S η _ _ _ _ s r φ P ρ Q z w 𝔄 j f hc hΓ hk hSetAux
-    hj₁ hLiesOver
+    hj₁ hRec2
   set R := differenceEquationSpan p m k ρ z
   set J := evalSpace p K (m + 1) w
   have hg : 1 ≤ g := by have := hc.degree_lt; have := hc.size; omega
@@ -79,7 +79,7 @@ theorem row_interpolation_reduction : RowInterpolationReduction := by
     intro I' hI' hn
     rcases Nat.lt_or_ge (j : ℕ) s with hjs | hjs
     · have h := hRefinement p m D W T θ B e t g Γ θ' k K S η s r φ P ρ Q z w 𝔄 j hc hΓ hk hj₁ hjs
-        (hLiesOver (j + 1) (by omega) (by omega)) I' hI' hn
+        (hRec2 (j + 1) (by omega) (by omega)) I' hI' hn
       exact submodule_mul_mono5 le_sup_left (hmono (by exact_mod_cast Nat.le_add_left _ _)) h
     · have hJScaled : (j : ℕ) = s := le_antisymm (Nat.lt_succ_iff.1 j.isLt) hjs
       simp only [hJScaled, Nat.add_sub_cancel_left] at hn
@@ -97,7 +97,7 @@ theorem row_interpolation_reduction : RowInterpolationReduction := by
     obtain ⟨i, hi⟩ := hcol
     have hQ : Q ∈ weightAtMost p _ K 1 (((s + r) * (D + 1) : ℕ) : ℝ) := hW p m K (Fin s ⊕ Fin r) Q _ fun b hb => by
       calc ∑ l, slotDegree p b l ≤ ∑ _l : Fin s ⊕ Fin r, (D + 1) * p ^ m :=
-            Finset.sum_le_sum fun l _ => hc.auxiliary_polynomial_existence.2.1 b hb l
+            Finset.sum_le_sum fun l _ => hc.modelData4.2.1 b hb l
         _ = (s + r) * (D + 1) * p ^ m := by
             simp [Finset.sum_const, Finset.card_univ, Fintype.card_sum, mul_assoc]
     have hframe : ∀ l a, WittWeightBound p K (m + 1) w (g : ℝ) (P.eventual_base_mem z j l a) := by
@@ -119,7 +119,7 @@ theorem row_interpolation_reduction : RowInterpolationReduction := by
       calc 2 * (s + r) * ((s + r) * (D + 1)) = 2 * (s + r) ^ 2 * (D + 1) := by ring
         _ < B := this
     have h := hU p m Γ θ' B (T - 1) ((s + r) * (D + 1)) (g + g) K S (Fin s ⊕ Fin r) (Fin (s + r)) η Q z.x
-      (P.auxiliary z j) w _ I i (by omega) (by have := hc.size; have := hc.degree_lt2; omega) hInitialBound hQ hc.directionalDerivative2
+      (P.auxiliary z j) w _ I i (by omega) (by have := hc.size; have := hc.hgLtP; omega) hInitialBound hQ hc.slotBound
       hcols hSetAux hI (by rwa [Nat.sub_add_cancel hT])
     refine Submodule.mem_sup_right ?_
     have h' := submodule_mul_mono5 (submodule_mul_mono5 (le_sup_left : 𝔄 ≤ 𝔄 ⊔ R) le_rfl) le_rfl h

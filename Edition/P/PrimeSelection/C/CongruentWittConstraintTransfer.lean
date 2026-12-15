@@ -25,7 +25,8 @@ theorem transferCongruentPoints : congruentPullback := by
       have h := ArithBounds.PrimeDefectBounds.translated_weight_congruence p dep (y z) (y' z) T T (θ * ((1 - e) * N)) (fun l _ => hy z l)
         le_rfl hF
       refine ⟨?_, F.2⟩
-      change F.1 ∈ translatedWeightAbove dep (PrimeFieldClosure2 p) (integerWittPoint p (PrimeFieldClosure2 p) (y' z)) (indicatorWeight2 T) (((1 - e) * θ - e + e) * N)
+      change F.1 ∈ translatedWeightAbove dep (PrimeFieldClosure2 p) (integerWittPoint p (PrimeFieldClosure2 p)
+          (y' z)) (indicatorWeight2 T) (((1 - e) * θ - e + e) * N)
       rw [show ((1 - e) * θ - e + e) * N = θ * ((1 - e) * N) by ring]
       exact h
     | c ω γ =>

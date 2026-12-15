@@ -9,7 +9,7 @@ open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials
 
 noncomputable section
 namespace ArithmeticCore.AuxiliaryPolynomials
-namespace ChartDivisibility
+namespace LangSupport
 
 section Lift
 variable (p m : ℕ)
@@ -143,8 +143,8 @@ theorem truncate_chartSubst_eq (e f : ℕ) :
   refine WittAuxiliary.truncate_eq_iff_coeff.2 fun i hi => ?_
   rcases Nat.eq_zero_or_pos i with rfl | hiBound3
   · simp [WittAuxiliary.oneUnitWitt, unitProduct_coeff_zero]
-  · have hMapAux4 : i < m + 1 := by omega
-    simp only [WittAuxiliary.oneUnitWitt, WittVector.coeff_mk, hiBound3.ne', ite_false, witt_variable_coeff_of_lt, hMapAux4, dite_true]
+  · have hiLt : i < m + 1 := by omega
+    simp only [WittAuxiliary.oneUnitWitt, WittVector.coeff_mk, hiBound3.ne', ite_false, witt_variable_coeff_of_lt, hiLt, dite_true]
     erw [aeval_X]
     simp [chartSubst, hiBound3.ne']
 
@@ -305,9 +305,9 @@ theorem chart_eval_mem_filtration (e f g : ℕ) (Q : CoordPolynomial K (constant
 
 end Weight
 
-end ChartDivisibility
+end LangSupport
 
-open ChartDivisibility in
+open LangSupport in
 theorem supportToDivisibility : chartOrderDivisibility := by
   intro p _ K _ _ m e g Q hpe hQ
   have hp : p.Prime := Fact.out
@@ -325,7 +325,7 @@ theorem supportToDivisibility : chartOrderDivisibility := by
     simp only [AlgHom.comp_apply] at h
     rw [h]
     exact chart_eval_mem_filtration p m K e _ g Q hQ
-  have hControl4 : ∀ a ∈ F.support, g ≤ a (parameterCoord m) := by
+  have hgLe : ∀ a ∈ F.support, g ≤ a (parameterCoord m) := by
     intro a ha
     have h1 : lift p m a ∈ (liftHom p m K F).support := by
       rw [mem_support_iff, coeff_liftHom_lift]
@@ -336,6 +336,6 @@ theorem supportToDivisibility : chartOrderDivisibility := by
   rw [as_sum F]
   refine Finset.dvd_sum fun a ha => ⟨monomial (a - Finsupp.single (parameterCoord m) g) (F.coeff a), ?_⟩
   rw [X_pow_eq_monomial, monomial_mul_monomial, one_mul,
-    add_tsub_cancel_of_le (Finsupp.single_le_iff.2 (hControl4 a ha))]
+    add_tsub_cancel_of_le (Finsupp.single_le_iff.2 (hgLe a ha))]
 
 end ArithmeticCore.AuxiliaryPolynomials

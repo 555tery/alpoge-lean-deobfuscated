@@ -78,7 +78,8 @@ theorem scaled_sixth_pow_add_le_two_pow_mul {E F a N t : ℕ} (hE : 25 + 6 * F �
     _ = 2 ^ (24 + 6 * E + 6 * F + 1) * t ^ 6 := by rw [pow_succ 2]; ring
     _ ≤ 2 ^ (7 * E) * t ^ 6 := Nat.mul_le_mul_right _ (Nat.pow_le_pow_right two_pos (by omega))
 
-theorem height_count_le_five_exponentials (d g : ℕ) : supportCountConstant (FieldCountReductions.recursiveCountingConstant FieldCountReductions.generatorHeightExponent
+theorem height_count_le_five_exponentials (d g : ℕ) : supportCountConstant
+    (FieldCountReductions.recursiveCountingConstant FieldCountReductions.generatorHeightExponent
     generatorCountThreshold) d g ≤
     fiveLevelFieldCountConstant d g := by
   have hd := degree_bound_add_self_pow_le_two_pow_sq d
@@ -134,6 +135,8 @@ theorem aggregate_le_five_exponentials (d l g : ℕ) : powerClassCountConstant f
 
 end FiveExponentialComparisons
 
-theorem five_exponential_comparisons : FiveExponentialComparisons := ⟨FiveExponentialComparisons.height_count_le_five_exponentials, FiveExponentialComparisons.aggregate_le_five_exponentials⟩
+theorem five_exponential_comparisons : FiveExponentialComparisons :=
+    ⟨FiveExponentialComparisons.height_count_le_five_exponentials,
+    FiveExponentialComparisons.aggregate_le_five_exponentials⟩
 
 end ArithBounds.CountingFieldsBounds2.TowerConstants2

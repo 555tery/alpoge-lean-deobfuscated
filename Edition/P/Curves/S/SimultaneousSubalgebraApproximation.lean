@@ -71,13 +71,13 @@ theorem scalarStableIdeal_coprime_of_sup_top (hB : Bounded2) (hO : IsAdicComplet
     intro D hD hUpperBound2 y hy
     have := (isIntegral_mod_scalarStableIdeal hB hO D hD y hy).map (Ideal.Quotient.factorₐ O hUpperBound2)
     exact (mem_integralClosure_iff O _).mpr (by simpa using this)
-  have imported_bound_spec := sup_le (key C hC (le_sup_left.trans hle)) (key C' hC' (le_sup_right.trans hle))
-  rw [h] at imported_bound_spec
+  have hAllMem5 := sup_le (key C hC (le_sup_left.trans hle)) (key C' hC' (le_sup_right.trans hle))
+  rw [h] at hAllMem5
   obtain ⟨ϖ, hϖ⟩ := IsDiscreteValuationRing.exists_irreducible O
   have hVarpiPos : algebraMap O F ϖ ≠ 0 := by
     intro h0; exact hϖ.ne_zero (IsFractionRing.injective O F (by rw [h0, map_zero]))
   have hx : IsIntegral O (algebraMap F (E ⧸ m) (algebraMap O F ϖ)⁻¹) := by
-    have := imported_bound_spec (Algebra.mem_top : algebraMap F E (algebraMap O F ϖ)⁻¹ ∈ ⊤)
+    have := hAllMem5 (Algebra.mem_top : algebraMap F E (algebraMap O F ϖ)⁻¹ ∈ ⊤)
     exact (mem_integralClosure_iff O _).mp (by simpa using this)
   have hx' : IsIntegral O (algebraMap O F ϖ)⁻¹ :=
     (isIntegral_algHom_iff (IsScalarTower.toAlgHom O F (E ⧸ m))
@@ -98,7 +98,7 @@ theorem importedComplete (hB : Bounded2) (hO : IsAdicComplete (IsLocalRing.maxim
 
 end complete
 
-section construction
+section AuxLemmas16
 
 open TensorProduct
 
@@ -197,14 +197,14 @@ theorem ext_sup_eq_top_of_sup_eq_top (C C' : Subalgebra O E) (h : C ⊔ C' = ⊤
     have := hle (Algebra.mem_top : e ∈ (⊤ : Subalgebra O E))
     simpa only [Subalgebra.mem_comap, Subalgebra.mem_restrictScalars,
       Algebra.TensorProduct.includeRight_apply] using this
-  have imported_bound_spec : ∀ z : O' ⊗[O] E, z ∈ S := by
+  have hAllMem5 : ∀ z : O' ⊗[O] E, z ∈ S := by
     intro z
     induction z using TensorProduct.inductionOn with
     | tmul y e =>
       have := S.smul_mem (key e) y
       rwa [smul_tmul', smul_eq_mul, mul_one] at this
     | add x z hx hz => exact add_mem hx hz
-  exact eq_top_iff.mpr fun z _ => imported_bound_spec z
+  exact eq_top_iff.mpr fun z _ => hAllMem5 z
 
 theorem inj (hmax : (IsLocalRing.maximalIdeal O).map (algebraMap O O') =
     IsLocalRing.maximalIdeal O') : Function.Injective (algebraMap O O') := by
@@ -341,7 +341,7 @@ theorem exists_simultaneous_tensor_approximation (hmax : (IsLocalRing.maximalIde
     rw [tmul_add]
     abel
 
-end construction
+end AuxLemmas16
 
 end chinese_remainder_holds
 

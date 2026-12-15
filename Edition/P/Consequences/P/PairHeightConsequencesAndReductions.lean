@@ -17,7 +17,7 @@ namespace ArithmeticResults
 
 open NumberField Height IsDedekindDomain Real Module MvPolynomial StatementData
 
-namespace LevelBounds
+namespace Heights7
 
 def NoVanishingSubsum3 {K : Type} [Field K] {n : ℕ} (x : Fin n → K) : Prop :=
   ∀ s : Finset (Fin n), s.Nonempty → ∑ i ∈ s, x i ≠ 0
@@ -37,9 +37,9 @@ def IsGenericLineFamily {q : ℕ} (l : Fin q → Fin 3 → ℤ) : Prop :=
   (∀ i j, i ≠ j → crossProduct (l i) (l j) ≠ 0) ∧
     ∀ s : Finset (Fin q), s.card = 4 → ∀ y : Fin 3 → ℤ, (∀ i ∈ s, l i ⬝ᵥ y = 0) → y = 0
 
-end LevelBounds
+end Heights7
 
-open LevelBounds
+open Heights7
 
 def UnitEquationHeightConjecture : Prop := ∀ n d : ℕ, ∃ κ A : ℝ, UnitEquationHeightBound2 n d κ A
 
@@ -65,7 +65,7 @@ def PairHeightImpliesCuboidDegenerate : Prop := PairHeightConjecture → Perfect
 
 def PairHeightImpliesSquareGrid : Prop := PairHeightConjecture → SquareGridValuesDegenerate
 
-namespace LevelBounds
+namespace Heights7
 
 def IsUnitEquationIdeal {n : ℕ} (P : Ideal (MvPolynomial (Fin n) ℚ)) : Prop :=
   P.IsPrime ∧ (∑ i, X i - 1) ∈ P ∧ ∀ s : Finset (Fin n), s.Nonempty → ∑ i ∈ s, X i ∉ P
@@ -224,6 +224,6 @@ def PowerfulImpliesCuboid : Prop := PowerfulLinearFormsDegenerate → PerfectCub
 
 def PowerfulImpliesSquareGrid : Prop := PowerfulLinearFormsDegenerate → SquareGridValuesDegenerate
 
-end LevelBounds
+end Heights7
 
 end ArithmeticResults

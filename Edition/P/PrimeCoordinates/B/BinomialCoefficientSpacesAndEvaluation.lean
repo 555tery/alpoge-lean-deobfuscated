@@ -55,7 +55,8 @@ theorem co_coordWeight_eq_succ {e : ℕ} (j : ℕ) (f : Fin (e + 1) → M.W) : c
   refine Finset.sum_congr rfl fun i _ => ?_
   split_ifs <;> simp
 
-theorem eq_zero_of_sum_and_coordWeight_eq_zero {e : ℕ} {f : Fin (e + 1) → M.W} (h₀ : ∑ i, f i = 0) (h : act2 M.W (coordWeight K e) f = 0) : f = 0 := by
+theorem eq_zero_of_sum_and_coordWeight_eq_zero {e : ℕ} {f : Fin (e + 1) → M.W} (h₀ : ∑ i, f i = 0) (h :
+    act2 M.W (coordWeight K e) f = 0) : f = 0 := by
   have tail : ∀ n : ℕ, ∑ k : Fin (e + 1), (if n ≤ k then f k else 0) = 0 := fun n => by
     cases n with
     | zero => simpa using h₀
@@ -107,7 +108,8 @@ theorem coefficientSpace_eq_bot_of_inf_eq_bot {e : ℕ} (h : ∀ i < e, A i ⊓ 
 variable (hA : Monotone A) (hA' : Monotone A')
 include hA hA'
 
-theorem coordWeight_mem_of_sum_eq_zero {e : ℕ} {l : ℤ} {f : Fin (e + 1) → M.W} (hf : f ∈ (coefficientSpace A A' P (e + 1) l).1) (h₀ : ∑ i, f i = 0) :
+theorem coordWeight_mem_of_sum_eq_zero {e : ℕ} {l : ℤ} {f : Fin (e + 1) → M.W} (hf : f ∈ (coefficientSpace A A' P (e +
+    1) l).1) (h₀ : ∑ i, f i = 0) :
     act2 M.W (coordWeight K e) f ∈ (coefficientSpace A A' P e (l - 1)).1 := by
   obtain ⟨h₁, h₂⟩ := mem_coefficientSpace_iff.1 hf
   refine mem_coefficientSpace_iff.2 ⟨fun i => ⟨?_, ?_⟩, fun j => ?_⟩
@@ -129,7 +131,8 @@ theorem dim_coefficientSpace_succ_le (e : ℕ) (l : ℤ) :
     size2 (coefficientSpace A A' P (e + 1) l) ≤ size2 (Val A A' P (e + 1) l) + size2 (coefficientSpace A A' P e (l - 1)) := by
   set Z : M.Sub (Fin (e + 1)) := coefficientSpace A A' P (e + 1) l ⊓ SubmoduleModel.Sub.comap2 (ev K (e + 1)) ⊥ with hDataZ
   have zero : ∀ f ∈ Z.1, ∑ i, f i = 0 := fun f hf => (ev_action_eq_sum f).symm.trans (congrFun hf.2 ())
-  have ker : Z ⊓ SubmoduleModel.Sub.comap2 (coordWeight K e) ⊥ = ⊥ := le_bot_iff.1 fun f hf => eq_zero_of_sum_and_coordWeight_eq_zero (zero f hf.1) hf.2
+  have ker : Z ⊓ SubmoduleModel.Sub.comap2 (coordWeight K e) ⊥ = ⊥ := le_bot_iff.1 fun f hf =>
+      eq_zero_of_sum_and_coordWeight_eq_zero (zero f hf.1) hf.2
   have im : Z.map (coordWeight K e) ≤ coefficientSpace A A' P e (l - 1) := by
     rintro _ ⟨f, hf, rfl⟩
     exact coordWeight_mem_of_sum_eq_zero hA hA' hf.1 (zero f hf)

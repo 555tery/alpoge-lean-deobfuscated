@@ -20,12 +20,12 @@ theorem isStable_nu (h : IntegralBasisChange2 (ω := ω) B) (ℓ : Nat.Primes) (
   set v := B.pl ℓ
   set t : Matrix Unit Unit (𝓞 F) := Matrix.of fun _ _ => a
   set P := h.pow ℓ
-  have hLubSpec := v.lubMapSpec y.center2 (Filtration2.finite_range_shift hy.1 _)
+  have hOpLe := v.lubMapSpec y.center2 (Filtration2.finite_range_shift hy.1 _)
   change B.op ℓ t (v.lubMap y.center2).pt.1 ≤ (v.lubMap y.center2).pt.1
   set N := (v.lubMap y.center2).pt.1
   have hS : ∀ S, B.op ℓ t (v.placeImage S) ≤ v.placeImage S := fun S => by
     rw [← B.embeddingEq ℓ S]
-    refine (B.opMatrixCompat ℓ t S).trans (B.placeImage ℓ |>.monotone ?_)
+    refine (B.op_sub ℓ t S).trans (B.placeImage ℓ |>.monotone ?_)
     have ht : toFieldMatrix t = (algebraMap (𝓞 F) F a) • (1 : Matrix Unit Unit F) := by
       ext i j; simp [t, toFieldMatrix]
     rw [ht]
@@ -35,9 +35,9 @@ theorem isStable_nu (h : IntegralBasisChange2 (ω := ω) B) (ℓ : Nat.Primes) (
     exact (A.pl ℓ).T.mapMem _ _ ((P.mem _).1 (v.pure S).1)
   have hX : ∀ β : ℝ, B.op ℓ t (v.T.scale2 (-β) (v.placeImage (y.center2.step β))) ≤ N := fun β => by
     rw [h.op_scaled_rel_le ℓ t (-β) (v.pure _).1]
-    exact ((v.T.shift_le_shift_iff (-β) (hC _) (v.pure _).1).2 (hS _)).trans (hLubSpec.1 ⟨β, rfl⟩)
+    exact ((v.T.shift_le_shift_iff (-β) (hC _) (v.pure _).1).2 (hS _)).trans (hOpLe.1 ⟨β, rfl⟩)
   rw [← (P.e Unit).le_iff_le, h.e_op]
-  have h1 := ((P.e Unit).isLUB_image' (s := Set.range _)).2 hLubSpec
+  have h1 := ((P.e Unit).isLUB_image' (s := Set.range _)).2 hOpLe
   have h2 := (SubmoduleModel.Sub.gc_map_comap2 (restrictScalarsMatrix ω t)).isLUB_l_image h1
   refine h2.2 ?_
   rintro _ ⟨_, ⟨_, ⟨β, rfl⟩, rfl⟩, rfl⟩

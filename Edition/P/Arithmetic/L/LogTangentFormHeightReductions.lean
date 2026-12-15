@@ -21,9 +21,9 @@ def IsCompatibleLogTangentFamily {F ι τ : Type} [Field F] [Fintype τ] {Λ : S
     (∀ a b c, x c ^ (s.W + s.k) * s.value2 a b x y = x b ^ (s.W + s.k) * s.value2 a c x y) ∧
       ∀ a b (t : AlgebraicClosure F), s.value2 a b x (y + t • x) = s.value2 a b x y
 
-def UniformCoordinateBounds (unitEdge : Prop) (𝒟 : Set ℕ) (A : ℕ → ℕ) (B C : ℕ → ℕ → ℕ) : Prop :=
+def UniformCoordinateBounds (baseProp : Prop) (𝒟 : Set ℕ) (A : ℕ → ℕ) (B C : ℕ → ℕ → ℕ) : Prop :=
   ∀ (n : ℕ) (ι τ F : Type) [Fintype ι] [Fintype τ] [Field F] [NumberField F] (Λ : Set τ) (ρ : ι → MvPolynomial τ F)
-    (s : LogTangentForms F Λ) (z : τ → F), finrank ℚ F ∈ 𝒟 → unitEdge ∨ Λ = ∅ → Fintype.card ι ≤ n → Fintype.card τ ≤ n →
+    (s : LogTangentForms F Λ) (z : τ → F), finrank ℚ F ∈ 𝒟 → baseProp ∨ Λ = ∅ → Fintype.card ι ≤ n → Fintype.card τ ≤ n →
     (∀ i, ∃ δ ≤ n, (ρ i).IsHomogeneous δ) → s.m ≤ n → s.W ≤ n → s.k ≤ n → IsCompatibleLogTangentFamily s ρ →
     (∀ l ∈ Λ, z l ≠ 0) → (∀ i, eval z (ρ i) = 0) → s.AdmissibleAt ρ z →
       (s.k / s.m - 1 / (n + 1) : ℝ) * logHeight z ≤ blockRadical (fun _ => ()) Λ z +
@@ -72,7 +72,7 @@ def BoundedLogTangentGenerators : Prop := ∀ (n : ℕ) (ι τ F : Type) [Fintyp
       ∀ a, ∃ c : Fin s'.N → F, ∀ b, s.σ (a, b) = ∑ a', c a' • s'.σ (a', b)
 def SeparationImpliesBoundedGenerators : Prop := BoundedSeparatingFunctional → BoundedLogTangentGenerators
 
-def CoordinateBoundsOfBoundedGenerators : Prop := BoundedLogTangentGenerators → ∀ unitEdge 𝒟 A B C, tangentFormHeightBound unitEdge 𝒟 A B C →
-  UniformCoordinateBounds unitEdge 𝒟 (fun n => A n * (logTangentHeightExponent n + 1)) B C
+def CoordinateBoundsOfBoundedGenerators : Prop := BoundedLogTangentGenerators → ∀ baseProp 𝒟 A B C, tangentFormHeightBound baseProp 𝒟 A B C →
+  UniformCoordinateBounds baseProp 𝒟 (fun n => A n * (logTangentHeightExponent n + 1)) B C
 
 end ArithmeticCore.LogTangentHeightBounds

@@ -14,7 +14,8 @@ noncomputable section
 
 namespace ArithmeticCore.HeightUnderFieldExtension
 
-theorem holomorphicAlgebra.exists_local_inverse_of_jacobian_ne_zero {ι : Type} [Fintype ι] [DecidableEq ι] {U : TopologicalSpace.Opens (ι → ℂ)}
+theorem holomorphicAlgebra.exists_local_inverse_of_jacobian_ne_zero {ι : Type} [Fintype ι] [DecidableEq ι] {U :
+    TopologicalSpace.Opens (ι → ℂ)}
     (f : ι → holomorphicAlgebra U) (x₀ : U) (h : (holomorphicAlgebra.jacobianDet6 f).1 x₀ ≠ 0) :
     ∃ (r : ℝ) (ψ : (ι → ℂ) → ι → ℂ), 0 < r ∧ DifferentiableOn ℂ ψ (Metric.ball (fun i => (f i).1 x₀) r) ∧
       ψ (fun i => (f i).1 x₀) = x₀.1 ∧ ∀ v ∈ Metric.ball (fun i => (f i).1 x₀) r,

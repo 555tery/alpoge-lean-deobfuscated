@@ -11,7 +11,7 @@ noncomputable section
 namespace ArithmeticCore.V.AtlasAssembly.AtlasFrameTransferAssembly
 open NumberField Module Height MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.Complete2 Variety2
 open StatementData (expTower)
-open ArithmeticCore.UniformSelection.HeightDescent (Small2)
+open ArithmeticCore.UniformSelection.PolyNorms (Small2)
 
 private theorem bounded_of_small_two {σ : Type} {b : ℕ} {P : MvPolynomial σ ℤ} (h : Small2 2 b P) : Bounded2 b P :=
   ⟨h.1, h.2⟩
@@ -54,22 +54,22 @@ private theorem place_condition_mono_of_subset {F : Type} [Field F] [NumberField
 
 def germOfAtlas {k : Type} [Field k] [NumberField k] {V : Variety2 k} {q s : ℕ} (𝒜 : V.Atlas2 q s)
     (shiftDerivation : Basis (Fin V.dim) V.K (Derivation ℚ V.K V.K))
-    (hDerivative : ∀ a b, shiftDerivation b (𝒜.τ a) = if a = b then 1 else 0) (hτ : IsTranscendenceBasis ℚ 𝒜.τ)
-    {F : Type} [Field F] (z : ArithmeticCore.V.RationalPoint2 V.K F) (hloc : ArithmeticCore.V.HeightBounds3.InvMemOfValNeZero z)
-    (hRatioBound : Subfield.closure (z.A : Set V.K) = ⊤) (hmem : ∀ i, 𝒜.τ i ∈ z.A) : Germ F where
+    (hDual10 : ∀ a b, shiftDerivation b (𝒜.τ a) = if a = b then 1 else 0) (hτ : IsTranscendenceBasis ℚ 𝒜.τ)
+    {F : Type} [Field F] (z : ArithmeticCore.V.RationalPoint2 V.K F) (hloc : ArithmeticCore.V.Main7.InvMemOfValNeZero z)
+    (hClosureTop2 : Subfield.closure (z.A : Set V.K) = ⊤) (hmem : ∀ i, 𝒜.τ i ∈ z.A) : Germ F where
   K := V.K
   s := V.dim
   T := 𝒜.τ
   basis := hτ
   D := ⇑shiftDerivation
   dual i j := by
-    rw [hDerivative j i]
+    rw [hDual10 j i]
     by_cases hij : i = j
     · simp [hij]
     · simp [hij, Ne.symm hij]
   z := z
   isLocal := hloc
-  rescaleUnit := hRatioBound
+  bound28 := hClosureTop2
   mem := hmem
 
 variable {F : Type} [Field F] [NumberField F]
@@ -141,9 +141,9 @@ private theorem place_jacobian_defect_support_and_finsum (hPL : ProductFormulaPr
   rw [hsB, hsC, hSqrtBound]
   ring
 
-private theorem weighted_sum_le_of_height_bound {sumWeight Frame2 H Y S B E d lambdaNNReal C1 ValuationMatrixBounds g : ℝ} (hsum : Frame2 = sumWeight) (hAux : Frame2 ≤ 1 / B * H + E + 2 * d * lambdaNNReal)
+private theorem weighted_sum_le_of_height_bound {sumWeight Frame2 H Y S B E d lambdaNNReal C1 totalConst g : ℝ} (hsum : Frame2 = sumWeight) (hFrameLe2 : Frame2 ≤ 1 / B * H + E + 2 * d * lambdaNNReal)
     (hH : H ≤ S * (Y + d * C1)) (hHNonneg : 0 ≤ H) (hS : 0 < S) (hSB : (g + 1) * S ≤ B) (hg : 0 ≤ g) (hd : 0 ≤ d)
-    (hC : 2 * lambdaNNReal + C1 ≤ ValuationMatrixBounds) (hOneLe2 : 0 ≤ C1) : sumWeight ≤ 1 / (g + 1) * Y + (E + d * ValuationMatrixBounds) := by
+    (hC : 2 * lambdaNNReal + C1 ≤ totalConst) (hLogNonneg61 : 0 ≤ C1) : sumWeight ≤ 1 / (g + 1) * Y + (E + d * totalConst) := by
   have hB : 0 < B := lt_of_lt_of_le (by positivity) hSB
   have hNonneg10 : 0 ≤ Y + d * C1 := by
     by_contra hneg
@@ -158,8 +158,8 @@ private theorem weighted_sum_le_of_height_bound {sumWeight Frame2 H Y S B E d la
         positivity
   have h2 : 1 / (g + 1) * (d * C1) ≤ d * C1 := by
     rw [div_mul_eq_mul_div, one_mul, div_le_iff₀ (by positivity)]
-    nlinarith [mul_nonneg hd hOneLe2]
-  have h3 : d * (2 * lambdaNNReal + C1) ≤ d * ValuationMatrixBounds := mul_le_mul_of_nonneg_left hC hd
+    nlinarith [mul_nonneg hd hLogNonneg61]
+  have h3 : d * (2 * lambdaNNReal + C1) ≤ d * totalConst := mul_le_mul_of_nonneg_left hC hd
   rw [← hsum]
   nlinarith
 
@@ -172,12 +172,12 @@ structure ChartTransferBounds (g j β Z C a L : ℕ) (N : ℕ+) : Prop where
   frame : 2 ^ (g + 1 + endpointCutWeight (g + 1) 4 + endpointCutWeight (g + 1) 2) ≤ β
   family : ∀ s n x, s ≤ g → n ≤ g → x ≤ (g + 2) ^ (2 * g + 3) → s + x ^ n ≤ a ∧ s + s ^ n ≤ a
   slope : (j + 1) * size (g + 1 + endpointCutWeight (g + 1) 3) ≤ 2 ^ β
-  log_two_le : ∀ n ≤ g, 2 * Real.log ((N ^ (n + 1) * transferCost N (size (L + endpointCutWeight a 5)) : ℕ+) : ℕ) +
+  logBound10 : ∀ n ≤ g, 2 * Real.log ((N ^ (n + 1) * transferCost N (size (L + endpointCutWeight a 5)) : ℕ+) : ℕ) +
     (1 + 2 * Real.log (transferCost N (size (g + 1 + endpointCutWeight (g + 1) 5)) : ℕ)) ≤ C
 
-theorem bound_of_cut_parameters (hPL : ProductFormulaProperties) (hHeightSum : DualBasisAndAlgebraicRelations) (hSizeAux : GermBasicProperties) (hLP : VarietyPointLocalRealization) (hAV : AtlasValuationProperties)
+theorem bound_of_cut_parameters (hPL : ProductFormulaProperties) (hTraceSelection2 : DualBasisAndAlgebraicRelations) (hGermBasic2 : GermBasicProperties) (hLP : VarietyPointLocalRealization) (hAtlasValuation : AtlasValuationProperties)
     (hSR : SizedMembershipOfGenerators) (hCe : BoundedAlgebraicElementCount) (hSpecH : CoordinateDerivativeSetBounds) (hBC : ValuationCoverPlaceTransfer) (hStageStep3 : LogJacobianWitnessTransfer)
-    (hEntropyB : ParameterHeightFromSections) {e : ℕ → ℕ → ℕ → ℕ} {err : ℕ → ℕ → ℕ → ℝ → ℝ} (hGBound2 : GermLogJacobianPlaceSumBound e err) (β : ℕ → ℕ → ℕ)
+    (hParamHeight : ParameterHeightFromSections) {e : ℕ → ℕ → ℕ → ℕ} {err : ℕ → ℕ → ℕ → ℝ → ℝ} (hLogJacobianBound : GermLogJacobianPlaceSumBound e err) (β : ℕ → ℕ → ℕ)
     (Z B : ℕ → ℕ) (hN : ∀ g j, ∃ a L N, ChartTransferBounds g j (β g j) (Z g) (B g) a L N) :
     ParameterizedAtlasPlaceBound (fun g j d => e g (β g j) d + Z g) fun g j d L => err g (β g j) d L + (d * B g : ℕ) := by
   intro g j₀ k _ _ V q s 𝒜 K A φ κ a m σ h𝒜 hK hφ hκ hA hm hσ ha F _ _ _ P hP
@@ -203,12 +203,12 @@ theorem bound_of_cut_parameters (hPL : ProductFormulaProperties) (hHeightSum : D
   have hRank5 := endpointCutWeight_mono_left 3 hrank
   have hL2 := hn.level
   have hSizeLe6 : g ≤ size (g + 1) := (Nat.le_succ g).trans (le_size _)
-  obtain ⟨hDegTau, shiftDerivation, hDerivative⟩ := hHeightSum k V 𝒜.τ 𝒜.independent
+  obtain ⟨hDegTau, shiftDerivation, hDual10⟩ := hTraceSelection2 k V 𝒜.τ 𝒜.independent
   have hτ := is_transcendence_basis_of_alg_of_size 𝒜.independent hDegTau
   obtain ⟨z, hValNe, hAnalyticAux, hAnalytic12, hPoint10⟩ := hLP k V F P
   have hTMem4 : ∀ i j, 𝒜.t i j ∈ z.A := fun i j =>
     (hAnalyticAux _).2 (((𝒜.embedCoordVars i) _).2 (Algebra.subset_adjoin ⟨j, rfl⟩) P.pt (hP i))
-  let 𝒢 : Germ F := germOfAtlas 𝒜 shiftDerivation hDerivative hτ z hAnalytic12 hPoint10 fun i => hTMem4 0 (𝒜.base i)
+  let 𝒢 : Germ F := germOfAtlas 𝒜 shiftDerivation hDual10 hτ z hAnalytic12 hPoint10 fun i => hTMem4 0 (𝒜.base i)
   have hVal2 : z.val ∘ 𝒢.T = P.value2 ∘ 𝒜.τ := by
     rw [hValNe]
     rfl
@@ -231,13 +231,13 @@ theorem bound_of_cut_parameters (hPL : ProductFormulaProperties) (hHeightSum : D
     exact ⟨H, hH, small_two_of_bounded2 hSizeLe6 hb, h0⟩
   have hTWeighted : ∀ i j, 𝒢.weightedSimplex 2 (g + 1) (𝒜.t i j) := fun i j => ⟨hTMem4 i j, hAtomCount2 _ (h𝒜.2 i j)⟩
   have hreg : ∀ f, AlgOfSize2 g 𝒜.τ f → 𝒢.weightedSimplex 2 (g + 1) f := fun f hf =>
-    hSR F (Fin s) 𝒢 (g + 1) 2 (g + 1) (𝒜.t 0) (hRBound 3 (by norm_num)) (hTWeighted 0) 𝒜.isUnit_ratio f (hAtomCount2 f hf)
-  have hPolyBound4 := fun L => (hSizeAux F 𝒢 (g + 1) 2 L).2.2.2.1
+    hSR F (Fin s) 𝒢 (g + 1) 2 (g + 1) (𝒜.t 0) (hRBound 3 (by norm_num)) (hTWeighted 0) 𝒜.adjoinTop f (hAtomCount2 f hf)
+  have hPolyBound4 := fun L => (hGermBasic2 F 𝒢 (g + 1) 2 L).2.2.2.1
   have hs1 : 𝒢.s ≤ g + 1 := show V.dim ≤ g + 1 by omega
   have hDivEq2 : ∀ x y : V.K, 𝒢.weightedSimplex 2 (g + 1) x → 𝒢.weightedSimplex 2 (g + 1) y → y ≠ 0 →
       𝒢.weightedSimplex 2 (g + 2 + endpointCutWeight (g + 1) 1) (x / y) ∧ z.val (x / y) = z.val x / z.val y ∧ z.val y ≠ 0 := by
     intro x y hx' hy hy0
-    obtain ⟨hNonzero, hyi⟩ := (hSizeAux F 𝒢 (g + 1) 2 (g + 1)).2.2.2.2.1 y (hRBound 0 (by norm_num)) hy
+    obtain ⟨hNonzero, hyi⟩ := (hGermBasic2 F 𝒢 (g + 1) 2 (g + 1)).2.2.2.2.1 y (hRBound 0 (by norm_num)) hy
     have hx2 : 𝒢.weightedSimplex 2 (g + 2) x := 𝒢.weightedSimplex_mono2 (by norm_num) le_rfl (by omega) hx'
     have hmul := weightedSimplex_mul 𝒢 (hPolyBound4 (g + 2)) (by omega) (by omega) (by omega) le_rfl hx2 hyi
     have e2 : (y * y⁻¹ : V.K) = 1 := mul_inv_cancel₀ hy0
@@ -256,14 +256,14 @@ theorem bound_of_cut_parameters (hPL : ProductFormulaProperties) (hHeightSum : D
     exact ⟨weightedSimplex_mul 𝒢 (hPolyBound4 _) (by omega) (by omega) (by omega) le_rfl hx' hy2, mem_and_val_mul z hx'.1 hy.1⟩
   have hBase4 : ∀ i j, 𝒢.weightedSimplex 2 L₁ (1 + 𝒜.t i j : V.K) := by
     intro i j
-    have hS := ArithmeticCore.UniformSelection.HeightDescent.small_poly_closure2
+    have hS := ArithmeticCore.UniformSelection.PolyNorms.small_poly_closure2
     have h1 := (hPolyBound4 (g + 1)) (Fin 1) ![𝒜.t i j] (C 1 + X 0) hs1 (by omega) le_rfl
       (by rw [Fintype.card_fin]; exact Nat.one_le_two_pow) (fun l => by fin_cases l; exact hTWeighted i j)
       (small_size_of_small_two (by norm_num) _ ((hS (Fin 1) 2 1 1 _ _ le_rfl).2.2.1
         (small_C le_rfl 1 (by norm_num)) (small_X2 (by norm_num) 0)))
     simp only [map_add, map_one, aeval_X] at h1
     exact 𝒢.weightedSimplex_mono2 (by norm_num) le_rfl (by omega) h1
-  have hDerivSpec := hAV k V q s 𝒜 shiftDerivation hDerivative
+  have hDerivSpec := hAtlasValuation k V q s 𝒜 shiftDerivation hDual10
   have hbc := hBC F 𝒢 (g + 1) (g + 1) (q + 1) s 𝒜.t (hRBound 1 (by norm_num)) (by omega)
     (fun i j => ⟨𝒜.ne_zero i j, hTWeighted i j⟩) hDerivSpec.1
   rw [hn.chart2] at hbc
@@ -279,7 +279,7 @@ theorem bound_of_cut_parameters (hPL : ProductFormulaProperties) (hHeightSum : D
     exact (hc w).2 i (hP i) _ (hb1 w _) hi' j
   have hAlgIndep3 : AlgebraicIndependent ℚ fun l : Fin V.dim => σ l.succ / σ 0 :=
     hA.2.2.2.restrictScalars (algebraMap ℚ k).injective
-  have hBoundAux5 := hEntropyB F 𝒢 (g + 1) (g + 1) (q + 1) s m 𝒜.t a σ (hRBound 3 (by norm_num)) (by omega) hA.1 (by omega)
+  have hBoundAux5 := hParamHeight F 𝒢 (g + 1) (g + 1) (q + 1) s m 𝒜.t a σ (hRBound 3 (by norm_num)) (by omega) hA.1 (by omega)
     (fun i j => hTWeighted i j) (fun i => ⟨ne_zero_of_is_equation_on_nonempty ⟨P.pt, hP i⟩ (ha i).1, hreg _ (ha i).2⟩)
     (fun l => hreg _ (hσ l)) hA.2.1 hAlgIndep3
     (fun i O hO l => (hDerivSpec.2 i ⟨P.pt, hP i⟩).2 A m (a i) (σ l) (ha i).1 (hA.2.2.1 l) O hO) c N₁ hLocal3
@@ -337,7 +337,7 @@ theorem bound_of_cut_parameters (hPL : ProductFormulaProperties) (hHeightSum : D
           exact Nat.mul_le_mul_right _ hInvariant3.2
     refine (Finset.sum_le_card_nsmul _ _ _ hSlice).trans ?_
     rw [Finset.card_univ, Fintype.card_fin, smul_eq_mul]
-  rcases hGBound2 F 𝒢 g (g + 1) L₁ β₀ Φ (show V.dim ≤ g by omega) hR1
+  rcases hLogJacobianBound F 𝒢 g (g + 1) L₁ β₀ Φ (show V.dim ≤ g by omega) hR1
       (by rw [hLBound2]; exact hn.frame) hCardLe24 hSimplex4 with hex | hgf
   · exact absurd hex hNotSpecial
   rw [← hValNe]
@@ -347,7 +347,7 @@ theorem bound_of_cut_parameters (hPL : ProductFormulaProperties) (hHeightSum : D
   have hKappaPos : ∀ i, κ i ≠ 0 := fun i => ne_zero_of_is_equation_on_nonempty ⟨P.pt, hP i⟩ (hκ i).1
   have hhNonneg2 : ∀ w : T, h w ≠ 0 := fun w => ne_zero_of_is_equation_on_nonempty ⟨P.pt, hP _⟩ (hD w).2.1
   have hEvalNeZero3 : ∀ f : V.K, AlgOfSize2 g 𝒜.τ f → f ≠ 0 → z.val f ≠ 0 := fun f hf hfNeZero2 =>
-    ((hSizeAux F 𝒢 (g + 1) 2 (g + 1)).2.2.2.2.1 f (hRBound 0 (by norm_num)) (hreg f hf)).1 hfNeZero2
+    ((hGermBasic2 F 𝒢 (g + 1) 2 (g + 1)).2.2.2.2.1 f (hRBound 0 (by norm_num)) (hreg f hf)).1 hfNeZero2
   obtain ⟨hfin, hSumAux14⟩ := place_jacobian_defect_support_and_finsum hPL (fun i => z.val (κ i)) (fun i => hEvalNeZero3 _ (hκ i).2 (hKappaPos i))
     (z.val φ) (hEvalNeZero3 _ hφ hPhiNonneg) c T (fun w => z.val (h w)) (fun w => hEvalNeZero3 _ (hD w).2.2 (hhNonneg2 w))
   have hFrameCond := fun (n' : ℕ) (hn' : n' ≤ (g + 2) ^ (2 * g + 3)) =>
@@ -361,7 +361,7 @@ theorem bound_of_cut_parameters (hPL : ProductFormulaProperties) (hHeightSum : D
         have hfr := ((hDerivSpec.2 (c w) ⟨P.pt, hP _⟩).1 K φ (κ (c w)) hK (hκ _).1).2 (D ⟨w, hw⟩) (h ⟨w, hw⟩)
           (hD ⟨w, hw⟩).1 (hD ⟨w, hw⟩).2.1
         have hF := hFrameEstimate (c w) (h ⟨w, hw⟩) (hD ⟨w, hw⟩).2.2
-        have hfa2 := (hStageStep3 F 𝒢 a₂ L₂ s (𝒜.t (c w)) (κ (c w) / φ * h ⟨w, hw⟩ : V.K) w
+        have hStage10 := (hStageStep3 F 𝒢 a₂ L₂ s (𝒜.t (c w)) (κ (c w) / φ * h ⟨w, hw⟩ : V.K) w
           N₁ hSqBound (fun j => 𝒢.weightedSimplex_mono2 (by norm_num) le_rfl (by omega) (hTWeighted _ j))
           (𝒢.weightedSimplex_mono2 (by norm_num) le_rfl (by omega) hb) (hLocal3 w)).1 _ hF.1 (hFrameCond _ hF.2.1).1
           (fun u hu => 𝒢.weightedSimplex_mono2 (by norm_num) le_rfl (by omega) (hF.2.2 u hu)) hfr
@@ -369,8 +369,8 @@ theorem bound_of_cut_parameters (hPL : ProductFormulaProperties) (hHeightSum : D
             -Real.log (w.norm (z.val (κ (c w) / φ * h ⟨w, hw⟩))) - w.logNorm2 := by
           simp only [placeJacobianDefect, hw, ↓reduceDIte, ↓reduceIte, hbv, hqv]
         rw [hValLe7]
-        exact place_condition_mono_of_subset (fun u hu => hClosed14 _ _ (hD ⟨w, hw⟩).2.2 u hu) hfa2
-      · have hfa2 := (hStageStep3 F 𝒢 a₂ L₂ s (𝒜.t (c w)) (κ (c w) / φ : V.K) w
+        exact place_condition_mono_of_subset (fun u hu => hClosed14 _ _ (hD ⟨w, hw⟩).2.2 u hu) hStage10
+      · have hStage10 := (hStageStep3 F 𝒢 a₂ L₂ s (𝒜.t (c w)) (κ (c w) / φ : V.K) w
           N₁ hSqBound (fun j => 𝒢.weightedSimplex_mono2 (by norm_num) le_rfl (by omega) (hTWeighted _ j))
           (𝒢.weightedSimplex_mono2 (by norm_num) le_rfl (by omega) hq) (hLocal3 w)).2 (hFrameCond 0 (Nat.zero_le _)).2
           ((hDerivSpec.2 (c w) ⟨P.pt, hP _⟩).1 K φ (κ (c w)) hK (hκ _).1).1
@@ -378,20 +378,20 @@ theorem bound_of_cut_parameters (hPL : ProductFormulaProperties) (hHeightSum : D
             -Real.log (w.norm (z.val (κ (c w) / φ))) := by
           simp only [placeJacobianDefect, hw, ↓reduceDIte, ↓reduceIte, hqv, mul_one, sub_zero]
         rw [hValLe7]
-        refine place_condition_mono_of_subset (fun u hu => ?_) hfa2
+        refine place_condition_mono_of_subset (fun u hu => ?_) hStage10
         rcases hu with ⟨j, rfl⟩ | ⟨j, rfl⟩
         · exact hMemPhi _ j
         · exact hMem17 _ j)
   have hHNonneg : 0 ≤ ∑ i, logHeight₁ (z.val (𝒢.T i)) := Finset.sum_nonneg fun i _ => zero_le_logHeight₁ _
-  have hC := hn.log_two_le 𝒢.s (show V.dim ≤ g by omega)
+  have hC := hn.logBound10 𝒢.s (show V.dim ≤ g by omega)
   have hS := size_pos (g + 1 + endpointCutWeight (g + 1) 3)
   have hSB := hn.slope
   generalize size (g + 1 + endpointCutWeight (g + 1) 3) = S at hBoundAux5 hS hSB
   generalize transferCost N₁ (size (g + 1 + endpointCutWeight (g + 1) 5)) = N₃ at hBoundAux5 hC
   generalize N₁ ^ (𝒢.s + 1) * transferCost N₁ (size (L₂ + endpointCutWeight a₂ 5)) = N₂ at key hC
-  have hOneLe2 : 0 ≤ 1 + 2 * Real.log ((N₃ : ℕ) : ℝ) := by positivity
+  have hLogNonneg61 : 0 ≤ 1 + 2 * Real.log ((N₃ : ℕ) : ℝ) := by positivity
   rw [Nat.cast_mul]
   exact weighted_sum_le_of_height_bound hSumAux14 key hBoundAux5 hHNonneg (by exact_mod_cast hS) (by exact_mod_cast hSB) (Nat.cast_nonneg _) (Nat.cast_nonneg _)
-    hC hOneLe2
+    hC hLogNonneg61
 
 end ArithmeticCore.V.AtlasAssembly.AtlasFrameTransferAssembly

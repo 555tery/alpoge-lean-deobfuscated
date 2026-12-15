@@ -32,8 +32,8 @@ theorem sizeBound_holds : auxiliaryLawsStatement := by
     calc m * m ≤ m * m * m := Nat.le_mul_of_pos_right _ hm
       _ ≤ 100 * (m * m * m) := Nat.le_mul_of_pos_left _ (by norm_num)
       _ = 100 * m ^ 3 := by ring
-  have hQBound2 : m ≤ K.Q := (Nat.le_mul_of_pos_right m hm).trans hmm
-  have hQAux4 : T.k ≤ K.Q := h.k.trans hQBound2
+  have hMLeQ : m ≤ K.Q := (Nat.le_mul_of_pos_right m hm).trans hmm
+  have hKLeQ : T.k ≤ K.Q := h.k.trans hMLeQ
   refine ⟨⟨h.wf.dep, h.tau, ?_⟩, ?_, fun r hr => ?_⟩
   ·
     calc Fintype.card (ArithmeticCore.G.SignedDigitExpansion T.dep) ≤ Fintype.card T.ι * T.n :=
@@ -44,28 +44,28 @@ theorem sizeBound_holds : auxiliaryLawsStatement := by
     calc T.rules.length ≤ (T.rules.map fun r => atomCount (r.K T.o)).sum :=
           length_le_sum_map _ _ fun r _ => one_le_atomCount _
       _ ≤ T.k := h.wf.size
-      _ ≤ K.Q := hQAux4
-  · have hPushforward := h.wf.rule r hr
-    have hK := hPushforward.2.1
+      _ ≤ K.Q := hKLeQ
+  · have hRule := h.wf.rule r hr
+    have hK := hRule.2.1
     unfold ArithmeticCore.Rule2.K at hK
     rw [LatticeExpression.everyAtom_supList] at hK
     have hc : (ArithmeticCore.Constraint.c r.ω r.γ : ArithmeticCore.Constraint T.ι T.V).withinBounds T.k := ((LatticeExpression.everyAtom_atom _ _).1 hK.1).1
     have hS : (ArithmeticCore.Constraint.t r.z r.T r.θ : ArithmeticCore.Constraint T.ι T.V).withinBounds T.k := by
-      have h1 := hPushforward.1
+      have h1 := hRule.1
       unfold ArithmeticCore.Rule2.S at h1
       exact (LatticeExpression.everyAtom_atom _ _).1 h1
     simp only [ArithmeticCore.Constraint.withinBounds] at hc hS
     refine ⟨hc.1, fun f hf => ?_⟩
-    have hKey2 := hPushforward.2.2 f hf
+    have hRuleAtF := hRule.2.2 f hf
     have ht : (ArithmeticCore.Constraint.t T.o {f.ϖ} (f.g + r.θ) : ArithmeticCore.Constraint T.ι T.V).withinBounds T.k :=
       (LiftedConstraints.rule_K_atomCount_and_piece_bounds2 T h.wf r hr).2 f hf |>.2
     simp only [ArithmeticCore.Constraint.withinBounds] at ht
     have hN : 0 < s.N := s.N_pos
     have hg : f.g ≤ (K.Q : ℝ) := by
-      have : (T.k : ℝ) ≤ K.Q := by exact_mod_cast hQAux4
+      have : (T.k : ℝ) ≤ K.Q := by exact_mod_cast hKLeQ
       linarith [hS.2.1, ht.2.2]
-    refine ⟨hKey2.1, mul_nonneg hKey2.2 hN.le, ?_⟩
-    calc f.g * s.N ≤ f.g * 1 := mul_le_mul_of_nonneg_left h.N hKey2.2
+    refine ⟨hRuleAtF.1, mul_nonneg hRuleAtF.2 hN.le, ?_⟩
+    calc f.g * s.N ≤ f.g * 1 := mul_le_mul_of_nonneg_left h.N hRuleAtF.2
       _ ≤ K.Q := by rw [mul_one]; exact hg
 
 end ArithmeticCore.E.InfiniteDepthScaling

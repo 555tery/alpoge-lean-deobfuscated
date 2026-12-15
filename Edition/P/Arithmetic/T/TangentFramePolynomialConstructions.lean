@@ -15,7 +15,7 @@ namespace ArithmeticCore.AmpleCotangent2.TangentHeightLowerBound
 
 open MvPolynomial
 
-section Approximation3
+section AuxLemmas8
 
 variable {F : Type} [Field F] {r : ℕ} {ι : Type} {ρ : ι → MvPolynomial (Fin (r + 1)) F}
 
@@ -40,7 +40,7 @@ def tangentIncidenceIdeal (s : LogTangentForms ρ) (n : ℕ) (b : Fin (r + 1)) :
     Set.range (fun a => aeval (Sum.elim (pointCoordinateVar (F := F) n) fun l =>
       ∑ j, parameterVar2 (F := F) r j * tangentCoordinateVar j l) (s.σ a b)))
 
-end Approximation3
+end AuxLemmas8
 
 section Algebra
 

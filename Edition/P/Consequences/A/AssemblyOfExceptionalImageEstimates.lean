@@ -26,7 +26,8 @@ theorem torsion_field_radical_of_pole_orders {C : ℕ} (ho : TorsionFieldPoleOrd
   hc F p _ hp (ho F W p L hΔ hp h3 hf hg hd hfix)
 
 theorem joint_estimate_of_number_field_abc (hs : UniformAbcImpliesJointEstimate) (hl : LocalRadicalOrderBound)
-    (hz : GlobalInvariantHeightComparisons) (hj : ExceptionalJDiscriminantBound) {A : ℕ → ℕ → ℕ} (hA : HeightConductorBoundFamily A) (d : ℕ) :
+    (hz : GlobalInvariantHeightComparisons) (hj : ExceptionalJDiscriminantBound) {A : ℕ → ℕ →
+        ℕ} (hA : HeightConductorBoundFamily A) (d : ℕ) :
     UniformJointHeightEstimate d (1 / 3600) (A d 3599) := by
   refine hs d _ _ (by norm_num) (by norm_num) ?_ hl hz hj
   have h := hA d 3599

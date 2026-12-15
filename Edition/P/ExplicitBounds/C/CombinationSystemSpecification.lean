@@ -8,7 +8,9 @@ import P.ExplicitBounds.E.ExplicitLargeScaleThreshold
 
 noncomputable section
 namespace ArithBounds
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly MetricCone AuxiliaryTheory.CoordinateModels.FrameApproximation
+open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm
+    AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly MetricCone
+    AuxiliaryTheory.CoordinateModels.FrameApproximation
 
 open Classical in
 def CombinationSpec {A : ArithmeticModel} (d : DegreeTheory A)

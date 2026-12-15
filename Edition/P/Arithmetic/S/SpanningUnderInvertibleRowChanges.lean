@@ -19,7 +19,7 @@ theorem spanning_of_invertible_row_change {ι F : Type} [Fintype ι] [Field F] {
   intro k hk T
   rcases h k (hk.trans hg) T with hE | hL
   · obtain ⟨H, hH, hb, hz⟩ := hE
-    exact Or.inl ⟨H, hH, HeightBounds3.Compatibility.ExceptionalOfLargePlaceLogJacobianSum.bounded_mono2 he hb, hz⟩
+    exact Or.inl ⟨H, hH, Main7.Compatibility.ExceptionalOfLargePlaceLogJacobianSum.bounded_mono2 he hb, hz⟩
   right
   let f : (Fin 0 ⊕ Fin n → F) →ₗ[F] (Fin n → F) := M.mulVecLin ∘ₗ LinearMap.funLeft F F Sum.inr
   have hinj : Function.Injective f := by

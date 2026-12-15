@@ -41,12 +41,14 @@ theorem product_embed_eq {D : Data2 M k} {D' : Data2 M k'} {e : Fin k ↪ Fin k'
   · exact le_top.trans (free w hw).ge
 
 theorem product_changeCoordinates {D D' : Data2 M k} (γ : GL (Fin 2) K) (hg : ∀ v, D'.g v = D.g v * γ) (hz : D'.z = D.z)
-    (hR : D'.R = D.R) (n : ℕ) : D'.product_le_sections n = (D.product_le_sections n).map (symPowMatrix (γ : Matrix (Fin 2) (Fin 2) K) n) := by
+    (hR : D'.R = D.R) (n : ℕ) : D'.product_le_sections n = (D.product_le_sections n).map (symPowMatrix (γ :
+        Matrix (Fin 2) (Fin 2) K) n) := by
   rw [GradedSaturation.map_symPow_eq_comap_inv2, Data2.product_le_sections, Data2.product_le_sections, FiniteRankModel.comap_iInf2]
   refine iInf_congr fun v => ?_
   rw [← GradedSaturation.map_symPow_eq_comap_inv2, Sub.map_map2, hg, hz, hR, symPowMatrix_mul]
 
-theorem saturatedFamily_hom_map {φ : M.toSubmoduleModel.Hom N.toSubmoduleModel} (hφ : FiniteRankModel.PreservesDim φ) {D : Data2 M k} {D' : Data2 N k} (hg : D'.g = D.g)
+theorem saturatedFamily_hom_map {φ : M.toSubmoduleModel.Hom N.toSubmoduleModel} (hφ : FiniteRankModel.PreservesDim φ)
+    {D : Data2 M k} {D' : Data2 N k} (hg : D'.g = D.g)
     (hz : ∀ v a, (D'.z v).step a = φ.app Unit ((D.z v).step a)) (hR : D'.R = D.R) (e e' : ℕ) :
     D'.product_le_saturatedFamily e e' = φ.app _ (D.product_le_saturatedFamily e e') := by
   have hProductSectionsMap : ∀ n, D'.product_le_sections n = φ.app _ (D.product_le_sections n) := fun n => by
@@ -58,11 +60,14 @@ theorem saturatedFamily_hom_map {φ : M.toSubmoduleModel.Hom N.toSubmoduleModel}
     rw [Data2.product_le_shiftSpan, Data2.product_le_shiftSpan, hφ.app_iSup]
     exact iSup_congr fun i => by rw [φ.mapComm, hProductSectionsMap]
   have range : D'.degree2 = D.degree2 := by rw [Data2.degree2, hR, Data2.degree2]
-  have productPolynomial_mul : D'.productPolynomial_mul = D.productPolynomial_mul := by rw [Data2.productPolynomial_mul, hg, hR, Data2.productPolynomial_mul]
-  rw [Data2.product_le_saturatedFamily, Data2.product_le_saturatedFamily, φ.comapComm, ← hProductShiftSpanMap, range, productPolynomial_mul]
+  have productPolynomial_mul : D'.productPolynomial_mul = D.productPolynomial_mul := by rw [Data2.productPolynomial_mul,
+      hg, hR, Data2.productPolynomial_mul]
+  rw [Data2.product_le_saturatedFamily, Data2.product_le_saturatedFamily, φ.comapComm, ← hProductShiftSpanMap,
+      range, productPolynomial_mul]
 
 theorem product_endo_le {f : M.toSubmoduleModel.endomorphismAlgebra} {D D' : Data2 M k} (hg : D'.g = D.g) (hR : D'.R = D.R)
-    (hz : ∀ v a, ((D.z v).step a).mapEnd f ≤ (D'.z v).step a) (n : ℕ) : (D.product_le_sections n).mapEnd f ≤ D'.product_le_sections n := by
+    (hz : ∀ v a, ((D.z v).step a).mapEnd f ≤ (D'.z v).step a) (n : ℕ) : (D.product_le_sections n).mapEnd f ≤
+        D'.product_le_sections n := by
   refine endoMap_le_iff.2 fun x hx => mem_iff_forall_shifted_step.2 fun v => ?_
   obtain ⟨y, hy, rfl⟩ := mem_iff_forall_shifted_step.1 hx v
   refine ⟨fun j => f.1 (y j), (mem_sigmaTensor_iff _ _).2 fun j => ?_, by rw [hg, arithmetic_action_map_end]⟩
@@ -73,12 +78,14 @@ def endoMap (f : M.toSubmoduleModel.endomorphismAlgebra) (𝔟 : SaturatedFamily
   ⟨fun e => (𝔟.b e).comapEnd f, fun α β e h => Sub.ext fun x => by
     rw [mem_comap2, mem_comapEnd, mem_comapEnd, ← 𝔟.sat α β e h, mem_comap2, arithmetic_action_map_end]⟩
 
-theorem genericFiber_endo_le {f : M.toSubmoduleModel.endomorphismAlgebra} {𝔟 otherFamily2 : SaturatedFamily M} (h : ∀ e, (𝔟.b e).mapEnd f ≤ otherFamily2.b e) (p : K × K) :
+theorem genericFiber_endo_le {f : M.toSubmoduleModel.endomorphismAlgebra} {𝔟 otherFamily2 : SaturatedFamily M} (h : ∀ e,
+    (𝔟.b e).mapEnd f ≤ otherFamily2.b e) (p : K × K) :
     (𝔟.eval2 p).mapEnd f ≤ otherFamily2.eval2 p := by
   rw [SaturatedFamily.eval2, FiniteRankModel.endoMap_iSup]
   exact iSup_mono fun e => (mapEnd_map f _ _).trans_le (Sub.map_mono2 _ (h e))
 
-theorem changeCoordinates_le_iff (γ : GL (Fin 2) K) {𝔟 otherFamily2 : SaturatedFamily M} : 𝔟.changeCoordinates γ ≤ otherFamily2 ↔ 𝔟 ≤ otherFamily2.changeCoordinates γ⁻¹ :=
+theorem changeCoordinates_le_iff (γ : GL (Fin 2) K) {𝔟 otherFamily2 : SaturatedFamily M} : 𝔟.changeCoordinates γ ≤
+    otherFamily2 ↔ 𝔟 ≤ otherFamily2.changeCoordinates γ⁻¹ :=
   forall_congr' fun e => map_le_iff_le_comap2.trans (by
     change _ ↔ _ ≤ (otherFamily2.b e).map _
     rw [GradedSaturation.map_symPow_eq_comap_inv2, inv_inv])
@@ -95,7 +102,8 @@ theorem supportFiltration_shift {D : Data2 M k} {D' : Data2 M k'} {q : ℤ} (hG 
 theorem generatedFamily_changeCoordinates {D D' : Data2 M k} (γ : GL (Fin 2) K) (hg : ∀ v, D'.g v = D.g v * γ) (hz : D'.z = D.z)
     (hR : D'.R = D.R) (e : ℕ) : D'.generatedFamily e = (D.generatedFamily e).changeCoordinates γ := by
   refine eq_of_forall_ge_iff fun 𝔟 => ?_
-  rw [changeCoordinates_le_iff, generated_le_iff_sub_le, generated_le_iff_sub_le, product_changeCoordinates γ hg hz hR, map_le_iff_le_comap2]
+  rw [changeCoordinates_le_iff, generated_le_iff_sub_le, generated_le_iff_sub_le, product_changeCoordinates γ hg hz hR,
+      map_le_iff_le_comap2]
   change _ ↔ _ ≤ (𝔟.b e).map _
   rw [GradedSaturation.map_symPow_eq_comap_inv2, inv_inv]
 

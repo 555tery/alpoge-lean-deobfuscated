@@ -78,7 +78,8 @@ private lemma norm_pow_succ_le {y : ℂ} {a b : ℝ} (n k : ℕ) (ha0 : 0 ≤ a)
 private lemma summable_double_q_series {u q : ℂ} (hu : ‖u‖ < 1) (hb : ‖u⁻¹ * q‖ < 1)
     (hu0 : u ≠ 0) :
     Summable (fun hExistsDirection : ℕ × ℕ => ((hExistsDirection.2 + 1 : ℕ) : ℂ) *
-      (u ^ (hExistsDirection.2 + 1) + u⁻¹ ^ (hExistsDirection.2 + 1) - 2) * q ^ ((hExistsDirection.1 + 1) * (hExistsDirection.2 + 1))) := by
+      (u ^ (hExistsDirection.2 + 1) + u⁻¹ ^ (hExistsDirection.2 + 1) - 2) * q ^ ((hExistsDirection.1 + 1) *
+          (hExistsDirection.2 + 1))) := by
   have ha0 : 0 ≤ ‖q‖ := norm_nonneg _
   have hNonneg6 : 0 ≤ ‖u⁻¹ * q‖ := norm_nonneg _
   have hab : ‖q‖ ≤ ‖u⁻¹ * q‖ := by

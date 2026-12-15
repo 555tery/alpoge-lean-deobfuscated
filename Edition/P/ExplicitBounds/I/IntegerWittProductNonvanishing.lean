@@ -15,7 +15,8 @@ open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomi
 theorem eval_witt_variable_zero_at_integer (p : ℕ) [Fact p.Prime] {ι : Type} (n : ℕ) (hn : 1 ≤ n) (z : ι → ℤ)
     (l : ι) :
     ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n) (integerWittPoint p (PrimeCoordinates.PrimeFieldClosure p) z)
-      ((wittVariables p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) l).coeff 0) = (z l : PrimeCoordinates.PrimeFieldClosure p) := by
+      ((wittVariables p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) l).coeff 0) =
+          (z l : PrimeCoordinates.PrimeFieldClosure p) := by
   have hu : (wittVariables p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) l).coeff 0 =
       X (⟨(l, 0), hn⟩ : CoordIndex (fun _ : ι => n)) := by
     simp only [wittVariables, WittVector.coeff_mk, dif_pos (show 0 < n from hn)]

@@ -18,7 +18,8 @@ open AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
 
 abbrev ExtendedWittCoordinatePolynomial2 (K : Type) [Field K] (m N : ℕ) : Type := CoordPolynomial K fun _ : Fin (N + 1) => m + 1
 
-abbrev NestedWittCoordinatePolynomial (K : Type) [Field K] (m N : ℕ) : Type := CoordPolynomial (ExtendedWittCoordinatePolynomial2 K m N) fun _ : Fin N => m + 1
+abbrev NestedWittCoordinatePolynomial (K : Type) [Field K] (m N : ℕ) : Type :=
+    CoordPolynomial (ExtendedWittCoordinatePolynomial2 K m N) fun _ : Fin N => m + 1
 
 def firstWittCoordinate (m N : ℕ) : CoordIndex fun _ : Fin (N + 1) => m + 1 := ⟨(0, 0), Nat.succ_pos m⟩
 
@@ -100,7 +101,8 @@ theorem derivative_vanishing_order_loss : DerivativeVanishingOrderLoss := by
   set R := (m + 1) * r₁ with hR
   set k := ⌈σ * (p : ℝ) ^ m⌉₊
   set t : ExtendedWittCoordinatePolynomial2 K m N := X (firstWittCoordinate m N) with ht
-  set Q : ExtendedWittCoordinatePolynomial2 K m N := ev K _ (weightedHomogenizedWittFamily p K m N e) (ev K _ (matrixWittFamily p K m N squareSite) P) with hQDef
+  set Q : ExtendedWittCoordinatePolynomial2 K m N := ev K _ (weightedHomogenizedWittFamily p K m N e)
+      (ev K _ (matrixWittFamily p K m N squareSite) P) with hQDef
   have hQa : Q ∈ Ideal.span ((fun s => monomial s (1 : K)) '' {Finsupp.single (firstWittCoordinate m N) k}) := by
     rw [mem_ideal_span_monomial_image]
     rw [firstCoordinateWeightAtLeast, mem_restrictSupport_iff] at hQ
@@ -111,32 +113,41 @@ theorem derivative_vanishing_order_loss : DerivativeVanishingOrderLoss := by
   set ι₀ : ExtendedWittCoordinatePolynomial2 K m N →ₐ[K] NestedWittCoordinatePolynomial K m N := IsScalarTower.toAlgHom K _ _
   have hIotaEqC : ∀ b, ι₀ b = C b := fun b => rfl
   set hENondegenerate2 : WittVector p (NestedWittCoordinatePolynomial K m N) :=
-    WittVector.map (ι₀ : ExtendedWittCoordinatePolynomial2 K m N →+* NestedWittCoordinatePolynomial K m N) (wittVariables p (fun _ : Fin (N + 1) => m + 1) K 0) with huMem
+    WittVector.map (ι₀ : ExtendedWittCoordinatePolynomial2 K m N →+* NestedWittCoordinatePolynomial K m N)
+        (wittVariables p (fun _ : Fin (N + 1) => m + 1) K 0) with huMem
   set wittVars : Fin N → WittVector p (NestedWittCoordinatePolynomial K m N) := fun j =>
-    WittVector.map (ι₀ : ExtendedWittCoordinatePolynomial2 K m N →+* NestedWittCoordinatePolynomial K m N) (wittVariables p (fun _ : Fin (N + 1) => m + 1) K j.succ)
+    WittVector.map (ι₀ : ExtendedWittCoordinatePolynomial2 K m N →+* NestedWittCoordinatePolynomial K m N)
+        (wittVariables p (fun _ : Fin (N + 1) => m + 1) K j.succ)
   set τ : WittVector p (NestedWittCoordinatePolynomial K m N) := WittVector.teichmuller p (ι₀ t) with hτ
   set wittMatrix : Matrix (Fin N) (Fin N) (WittVector p (NestedWittCoordinatePolynomial K m N)) :=
     squareSite.map (WittVector.map (algebraMap K (NestedWittCoordinatePolynomial K m N)))
-  set ε : CoordinateFamily p (Fin N) (NestedWittCoordinatePolynomial K m N) := wittVariables p (fun _ : Fin N => m + 1) (ExtendedWittCoordinatePolynomial2 K m N)
+  set ε : CoordinateFamily p (Fin N) (NestedWittCoordinatePolynomial K m N) := wittVariables p (fun _ : Fin N =>
+      m + 1) (ExtendedWittCoordinatePolynomial2 K m N)
   set ε' : Fin N → WittVector p (NestedWittCoordinatePolynomial K m N) := Matrix.mulVec wittMatrix⁻¹ ε with hε'
   set Y : Fin N → WittVector p (NestedWittCoordinatePolynomial K m N) := fun j =>
     wittVars j + τ ^ ((m + 1) * (r₁ - e j)) * teichmullerCofactor p (m + 1) hENondegenerate2 ^ e j * ε' j with hY
   set W : CoordinateFamily p (Fin (N + 1)) (NestedWittCoordinatePolynomial K m N) := Fin.cons hENondegenerate2 Y
   set η : CoordinateFamily p (Fin N) (NestedWittCoordinatePolynomial K m N) := fun l =>
-    WittVector.teichmuller p (C (t ^ R) : NestedWittCoordinatePolynomial K m N) * wittVariables p (fun _ : Fin N => m + 1) (ExtendedWittCoordinatePolynomial2 K m N) l with hη
+    WittVector.teichmuller p (C (t ^ R) : NestedWittCoordinatePolynomial K m N) * wittVariables p (fun _ : Fin N =>
+        m + 1) (ExtendedWittCoordinatePolynomial2 K m N) l with hη
   set extAux : CoordinateFamily p (Fin N) (NestedWittCoordinatePolynomial K m N) :=
-    CoordinateFamily.map (ev K (fun _ : Fin N => m + 1) (CoordinateFamily.map (ι₀ : ExtendedWittCoordinatePolynomial2 K m N →+* NestedWittCoordinatePolynomial K m N) (weightedHomogenizedWittFamily p K m N e)) :
-      (CoordPolynomial K fun _ : Fin N => m + 1) →+* NestedWittCoordinatePolynomial K m N) (matrixWittFamily p K m N squareSite) with hNormLe6
+    CoordinateFamily.map (ev K (fun _ : Fin N => m + 1) (CoordinateFamily.map (ι₀ :
+        ExtendedWittCoordinatePolynomial2 K m N →+* NestedWittCoordinatePolynomial K m N)
+        (weightedHomogenizedWittFamily p K m N e)) :
+      (CoordPolynomial K fun _ : Fin N => m + 1) →+* NestedWittCoordinatePolynomial K m N)
+          (matrixWittFamily p K m N squareSite) with hNormLe6
   have hParamCoeffZero : hENondegenerate2.coeff 0 = ι₀ t := by
     rw [huMem, WittVector.map_coeff, ht]
     exact congrArg _ (AdditionPullback.witt_variable_coeff_of_lt (p := p) (K := K) (firstWittCoordinate m N))
-  have hStarEq : WittVector.truncate (m + 1) hENondegenerate2 * WittVector.truncate (m + 1) (teichmullerCofactor p (m + 1) hENondegenerate2) =
+  have hStarEq : WittVector.truncate (m + 1) hENondegenerate2 * WittVector.truncate (m + 1) (teichmullerCofactor p (m +
+      1) hENondegenerate2) =
       WittVector.truncate (m + 1) τ ^ (m + 1) := by
     rw [← map_mul, ← map_pow, AdditionPullback.truncate_eq_iff_coeff]
     intro j hj
     rw [approx_inverse_spec p _ (m + 1) hENondegenerate2 j hj, hParamCoeffZero, hτ]
   have hunit : IsUnit wittMatrix.det := by
-    have h : wittMatrix.det = WittVector.map (algebraMap K (NestedWittCoordinatePolynomial K m N)) squareSite.det := (RingHom.map_det _ squareSite).symm
+    have h : wittMatrix.det = WittVector.map (algebraMap K (NestedWittCoordinatePolynomial K m N)) squareSite.det :=
+        (RingHom.map_det _ squareSite).symm
     rw [h]
     exact (WittVector.isUnit_of_coeff_zero_ne_zero _ hSigma).map _
   have hinv : ∀ i, ∑ j, wittMatrix i j * ε' j = ε i := by
@@ -151,7 +162,8 @@ theorem derivative_vanishing_order_loss : DerivativeVanishingOrderLoss := by
     have hRSplit : R = (m + 1) * e j + (m + 1) * (r₁ - e j) := by
       rw [hR, ← mul_add, Nat.add_sub_cancel' (he j)]
     have hTau1 : WittVector.truncate (m + 1) τ ^ R =
-        (WittVector.truncate (m + 1) hENondegenerate2 * WittVector.truncate (m + 1) (teichmullerCofactor p (m + 1) hENondegenerate2)) ^ e j *
+        (WittVector.truncate (m + 1) hENondegenerate2 * WittVector.truncate (m + 1) (teichmullerCofactor p (m +
+            1) hENondegenerate2)) ^ e j *
           WittVector.truncate (m + 1) τ ^ ((m + 1) * (r₁ - e j)) := by
       rw [hStarEq, ← pow_mul, ← pow_add, ← hRSplit]
     simp only [hY, mul_add, map_add, map_mul, map_pow]
@@ -162,7 +174,9 @@ theorem derivative_vanishing_order_loss : DerivativeVanishingOrderLoss := by
     rw [h, map_pow]
   have hTruncateEval : ∀ i, WittVector.truncate (m + 1)
       (CoordinateFamily.map (ev K (fun _ : Fin N => m + 1)
-        (CoordinateFamily.map (ev K (fun _ : Fin (N + 1) => m + 1) W : ExtendedWittCoordinatePolynomial2 K m N →+* NestedWittCoordinatePolynomial K m N) (weightedHomogenizedWittFamily p K m N e)) :
+        (CoordinateFamily.map (ev K (fun _ : Fin (N + 1) =>
+            m + 1) W : ExtendedWittCoordinatePolynomial2 K m N →+* NestedWittCoordinatePolynomial K m N)
+            (weightedHomogenizedWittFamily p K m N e)) :
           (CoordPolynomial K fun _ : Fin N => m + 1) →+* NestedWittCoordinatePolynomial K m N) (matrixWittFamily p K m N squareSite) i) =
       WittVector.truncate (m + 1) ((extAux + η) i) := by
     intro i
@@ -202,7 +216,8 @@ theorem derivative_vanishing_order_loss : DerivativeVanishingOrderLoss := by
     have hEvalQMemMap : ev K (fun _ : Fin (N + 1) => m + 1) W Q ∈
         Ideal.map (C : ExtendedWittCoordinatePolynomial2 K m N →+* NestedWittCoordinatePolynomial K m N)
           (Ideal.span ((fun s => monomial s (1 : K)) '' {Finsupp.single (firstWittCoordinate m N) k})) := by
-      have hQs : Q ∈ Ideal.span {(monomial (Finsupp.single (firstWittCoordinate m N) k) 1 : ExtendedWittCoordinatePolynomial2 K m N)} := by
+      have hQs : Q ∈ Ideal.span {(monomial (Finsupp.single (firstWittCoordinate m N) k) 1 :
+          ExtendedWittCoordinatePolynomial2 K m N)} := by
         rw [← Set.image_singleton (f := fun s => monomial s (1 : K))]
         exact hQa
       obtain ⟨f, hf⟩ := Ideal.mem_span_singleton'.1 hQs
@@ -219,7 +234,8 @@ theorem derivative_vanishing_order_loss : DerivativeVanishingOrderLoss := by
     intro J
     rw [hEvalDerivative, hη, eval_teichmuller_mul_variables_monomial, hIotaEqC, ← mul_assoc, ← map_mul, C_mul_monomial, mul_one]
   have hEvalAddCoeff : (ev K (fun _ : Fin N => m + 1) (extAux + η) P).coeff I =
-      ev K _ (weightedHomogenizedWittFamily p K m N e) (ev K _ (matrixWittFamily p K m N squareSite) (D p K I P)) * (t ^ R) ^ teichmullerWeight p I := by
+      ev K _ (weightedHomogenizedWittFamily p K m N e) (ev K _ (matrixWittFamily p K m N squareSite)
+          (D p K I P)) * (t ^ R) ^ teichmullerWeight p I := by
     rw [ev_add_taylor extAux η P (Finset.subset_insert I _), coeff_sum]
     simp only [hDerivativeTermEq, coeff_monomial, Finset.sum_ite_eq', Finset.mem_insert_self, if_true]
   have hCoeffMem := MvPolynomial.mem_map_C_iff.1 hEvalAddMem I

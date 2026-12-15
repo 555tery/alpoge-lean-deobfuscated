@@ -8,7 +8,7 @@ import P.AdditionalResults.P.ProjectiveCoversAndDensityDefs
 import P.AdditionalResults.C.ConeLinearProjectionIntegrality
 import P.AdditionalResults.P.PrimitiveElementsAndDerivativeMultipliers
 
-namespace flagWeightsSatisfy
+namespace Torsion5
 
 open MvPolynomial Transcendence.K Filter Topology
 variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E] {ι : Type}
@@ -56,16 +56,16 @@ theorem eventually_exists_nearby_cone_lift (h : Cone U g) (h₁ : IsLocallyOpenM
     have c0 : c ≠ 0 := by
       rintro rfl
       exact h.ne u₀ hu (e.trans (zero_smul _ _))
-    obtain ⟨w, hWidthBound, w', two_mul_dist_le_of_geodesics, hMul7⟩ := ((mem_closure_iff_frequently.1 hk).and_eventually
+    obtain ⟨w, hMem115, w', hNotMemRange, hNear9⟩ := ((mem_closure_iff_frequently.1 hk).and_eventually
       (h₁ u₀ hu k (KU (legendreConnectionMatrix hk)) (fun _ => ⟨c⁻¹, (eq_inv_smul_iff₀ c0).2 e.symm⟩) _ b)).exists
-    exact hWidthBound.2 ⟨w', two_mul_dist_le_of_geodesics, hMul7 ()⟩
-  filter_upwards [a, cl.isOpen_compl.mem_nhds n] with z hOneLeZ2 topGram
+    exact hMem115.2 ⟨w', hNotMemRange, hNear9 ()⟩
+  filter_upwards [a, cl.isOpen_compl.mem_nhds n] with z hzMem14 hMulVec8
   rintro ⟨u, hu, c, rfl⟩
   obtain ⟨k, hk, c', e₁⟩ := hc u hu
-  rw [e₁, smul_smul] at hOneLeZ2 topGram ⊢
-  obtain ⟨w, hWidthBound, c'', e₂⟩ := not_not.1 fun d => topGram ⟨k, subset_closure ⟨hk, d⟩, _, rfl⟩
-  rw [e₂, smul_smul] at hOneLeZ2 ⊢
-  obtain ⟨e3, hEstimate12⟩ := e hOneLeZ2 hWidthBound
+  rw [e₁, smul_smul] at hzMem14 hMulVec8 ⊢
+  obtain ⟨w, hMem115, c'', e₂⟩ := not_not.1 fun d => hMulVec8 ⟨k, subset_closure ⟨hk, d⟩, _, rfl⟩
+  rw [e₂, smul_smul] at hzMem14 ⊢
+  obtain ⟨e3, hEstimate12⟩ := e hzMem14 hMem115
   exact ⟨_, hEstimate12, by simp [mul_div_cancel_right₀ _ (show g w i ≠ 0 from e3)]⟩
 
 theorem derivative_ne_zero_of_root_separation {κ : Type} [Fintype κ] {Q : Polynomial (MvPolynomial κ ℂ)} (hQ : Q.Monic)
@@ -95,45 +95,45 @@ theorem derivative_ne_zero_of_root_separation {κ : Type} [Fintype κ] {Q : Poly
 
 theorem exists_uniform_fiber_value_gap (h : Cone U g) (h₁ : IsLocallyOpenModuloScalars U fun _ : Unit => g) {u₀ : E} (hu : u₀ ∈ U) {κ : Type}
     [Fintype κ] (L : (ι → ℂ) →L[ℂ] κ → ℂ) {Γ : (ℂ × E) ≃L[ℂ] κ → ℂ}
-    (hPsiStrictDeriv : HasStrictFDerivAt (fun w : ℂ × E => L (w.1 • g w.2)) (Γ : ℂ × E →L[ℂ] _) (1, u₀))
-    (k : MvPolynomial ι ℂ) {Q : ι → Polynomial (MvPolynomial κ ℂ)} (hPowLe14 : ∀ i, (Q i).Monic)
-    (mem_roots_map_of_eval_eq_zero : ∀ i, ∀ z ∈ coneImage U g, (Q i).eval₂ (eval (L z)) (z i) = 0)
+    (hStrictDeriv : HasStrictFDerivAt (fun w : ℂ × E => L (w.1 • g w.2)) (Γ : ℂ × E →L[ℂ] _) (1, u₀))
+    (k : MvPolynomial ι ℂ) {Q : ι → Polynomial (MvPolynomial κ ℂ)} (hMonic65 : ∀ i, (Q i).Monic)
+    (hEvalZero67 : ∀ i, ∀ z ∈ coneImage U g, (Q i).eval₂ (eval (L z)) (z i) = 0)
     (t2 : ∀ z ∈ coneImage U g, L z = L (g u₀) → z ≠ g u₀ → eval z k ≠ eval (g u₀) k) :
     ∃ δ > 0, ∀ᶠ w : ℂ × E in 𝓝 (1, u₀), ∀ z ∈ coneImage U g, L z = L (w.1 • g w.2) →
       eval z k ≠ eval (w.1 • g w.2) k → δ ≤ ‖eval (w.1 • g w.2) k - eval z k‖ := by
   have := FiniteDimensional.complete ℂ E
-  obtain ⟨W, hWLe3, hPowDiv2, hDivMulLe⟩ := eventually_nhds_iff.1 (eventually_exists_nearby_cone_lift h h₁ hu hPsiStrictDeriv.eventually_left_inverse)
+  obtain ⟨W, hWLe3, hPowDiv2, hDivMulLe⟩ := eventually_nhds_iff.1 (eventually_exists_nearby_cone_lift h h₁ hu hStrictDeriv.eventually_left_inverse)
   have c1_2 := L.continuous
   have cp : IsCompact ((coneImage U g ∩ L ⁻¹' Metric.closedBall (L (g u₀)) 1) \ W) := by
-    choose C hC using fun i => uniform_root_bound_on_closedBall (hPowLe14 i) (L (g u₀))
+    choose C hC using fun i => uniform_root_bound_on_closedBall (hMonic65 i) (L (g u₀))
     exact ((isCompact_univ_pi fun i => isCompact_closedBall (0 : ℂ) (C i)).of_isClosed_subset
       ((isClosed_coneImage h).inter (Metric.isClosed_closedBall.preimage c1_2)) fun z hz i _ =>
-        mem_closedBall_zero_iff.2 (hC i _ hz.2 _ (mem_roots_map_of_eval_eq_zero i z hz.1))).diff hPowDiv2
+        mem_closedBall_zero_iff.2 (hC i _ hz.2 _ (hEvalZero67 i z hz.1))).diff hPowDiv2
   obtain ⟨ε, ε0, hε⟩ := Metric.isOpen_iff.1
     (cp.image (c1_2.prodMk (MvPolynomial.continuous_eval k))).isClosed.isOpen_compl
     (L (g u₀), eval (g u₀) k) (by
       rintro ⟨z, hz, e⟩
       exact t2 z hz.1.1 (congrArg Prod.fst e) (fun c => hz.2 (c ▸ hDivMulLe)) (congrArg Prod.snd e))
-  have hTendstoF : Tendsto (fun w : ℂ × E => w.1 • g w.2) (𝓝 (1, u₀)) (𝓝 (g u₀)) := by
+  have hTendsto23 : Tendsto (fun w : ℂ × E => w.1 • g w.2) (𝓝 (1, u₀)) (𝓝 (g u₀)) := by
     simpa using (analyticAt_coneParam h (w := (1, u₀)) hu).continuousAt.tendsto
   refine ⟨_, half_pos ε0, ?_⟩
-  filter_upwards [hPsiStrictDeriv.eventually_left_inverse, ((c1_2.tendsto _).comp hTendstoF).eventually
+  filter_upwards [hStrictDeriv.eventually_left_inverse, ((c1_2.tendsto _).comp hTendsto23).eventually
     (Metric.ball_mem_nhds _ (lt_min ε0 one_pos)),
-    (((MvPolynomial.continuous_eval k).tendsto _).comp hTendstoF).eventually
-      (Metric.ball_mem_nhds _ (half_pos ε0))] with w hMul7 hScaleLe4 hAddBound z hOneLeZ2 topGram hr
+    (((MvPolynomial.continuous_eval k).tendsto _).comp hTendsto23).eventually
+      (Metric.ball_mem_nhds _ (half_pos ε0))] with w hNear9 hDist25 hDistSmall2 z hzMem14 hMulVec8 hr
   have derivativeFourthPowerValue : z ∉ W := fun c => by
-    obtain ⟨w', a1, a2⟩ := hWLe3 z c hOneLeZ2
-    have a3 : hPsiStrictDeriv.localInverse _ _ _ (L (w'.1 • g w'.2)) = w' := a1
-    rw [a2, topGram, hMul7] at a3
+    obtain ⟨w', a1, a2⟩ := hWLe3 z c hzMem14
+    have a3 : hStrictDeriv.localInverse _ _ _ (L (w'.1 • g w'.2)) = w' := a1
+    rw [a2, hMulVec8, hNear9] at a3
     exact hr (by rw [← a2, a3])
   by_contra c
-  replace hScaleLe4 : dist (L (w.1 • g w.2)) (L (g u₀)) < min ε 1 := hScaleLe4
-  rw [lt_min_iff, ← topGram] at hScaleLe4
-  refine hε (a := (L z, eval z k)) ?_ ⟨z, ⟨⟨hOneLeZ2, hScaleLe4.2.le⟩, derivativeFourthPowerValue⟩, rfl⟩
+  replace hDist25 : dist (L (w.1 • g w.2)) (L (g u₀)) < min ε 1 := hDist25
+  rw [lt_min_iff, ← hMulVec8] at hDist25
+  refine hε (a := (L z, eval z k)) ?_ ⟨z, ⟨⟨hzMem14, hDist25.2.le⟩, derivativeFourthPowerValue⟩, rfl⟩
   rw [Metric.mem_ball, Prod.dist_eq, max_lt_iff]
-  refine ⟨hScaleLe4.1, (dist_triangle_left _ _ (eval (w.1 • g w.2) k)).trans_lt ?_⟩
+  refine ⟨hDist25.1, (dist_triangle_left _ _ (eval (w.1 • g w.2) k)).trans_lt ?_⟩
   rw [← add_halves ε]
-  exact add_lt_add ((dist_eq_norm _ _).trans_lt (not_le.1 c)) hAddBound
+  exact add_lt_add ((dist_eq_norm _ _).trans_lt (not_le.1 c)) hDistSmall2
 
 set_option maxHeartbeats 600000 in
 theorem exists_cone_projection_derivative_data (h : Cone U g) (h₁ : IsLocallyOpenModuloScalars U fun _ : Unit => g) {u₀ : E} (hu : u₀ ∈ U) :
@@ -152,7 +152,7 @@ theorem exists_cone_projection_derivative_data (h : Cone U g) (h₁ : IsLocallyO
   classical
   have := FiniteDimensional.complete ℂ E
   obtain ⟨L, L1, L2⟩ := exists_tangent_injective_finite_projection h hu
-  choose Q hPowLe14 IsGoodPlace2 using L2
+  choose Q hMonic65 hEvalEq60 using L2
   let y : Fin (Module.finrank ℂ E + 1) → MvPolynomial ι ℂ := fun i => ∑ l, C (L i l) * X l
   have hScale8 : ∀ z P, eval z (aeval y P) = eval (L.mulVec z) P := fun z P => by
     rw [eval_aeval_eq_eval2]
@@ -175,25 +175,25 @@ theorem exists_cone_projection_derivative_data (h : Cone U g) (h₁ : IsLocallyO
   have A_le_next_scale := analyticAt_coneParam h (w := (1, u₀)) hu
   have hSplitBound := ((hasFDerivAt_fst (𝕜 := ℂ) (p := ((1 : ℂ), u₀))).smul
     ((h.hAnalytic2 u₀ hu).differentiableAt.hasFDerivAt.comp ((1 : ℂ), u₀) hasFDerivAt_snd)).fderiv
-  have hPsiStrictDeriv := paddedTensor.hasStrictFDerivAt.comp ((1 : ℂ), u₀) A_le_next_scale.hasStrictFDerivAt
+  have hStrictDeriv := paddedTensor.hasStrictFDerivAt.comp ((1 : ℂ), u₀) A_le_next_scale.hasStrictFDerivAt
   have ap : ∀ w : ℂ × E, paddedTensor.comp (fderiv ℂ (fun w : ℂ × E => w.1 • g w.2) (1, u₀)) w =
       L.mulVec (fderiv ℂ g u₀ w.2 + w.1 • g u₀) := fun w => by
     erw [hSplitBound]
     simp [paddedTensor, Matrix.mulVec_add, Matrix.mulVec_smul]
-  generalize paddedTensor.comp (fderiv ℂ (fun w : ℂ × E => w.1 • g w.2) (1, u₀)) = Γ at hPsiStrictDeriv ap
+  generalize paddedTensor.comp (fderiv ℂ (fun w : ℂ × E => w.1 • g w.2) (1, u₀)) = Γ at hStrictDeriv ap
   have inj : Function.Injective Γ.toLinearMap := (injective_iff_map_eq_zero _).2 fun w e =>
     Prod.ext (L1 _ _ ((ap w).symm.trans e)).2 (L1 _ _ ((ap w).symm.trans e)).1
   have sj := (LinearMap.injective_iff_surjective_of_finrank_eq_finrank
     (by simp [add_comm])).1 inj
   let Γ' := (LinearEquiv.ofBijective _ ⟨inj, sj⟩).toContinuousLinearEquiv
-  replace hPsiStrictDeriv : HasStrictFDerivAt (fun w : ℂ × E => L.mulVec (w.1 • g w.2))
-    (Γ' : ℂ × E →L[ℂ] _) (1, u₀) := hPsiStrictDeriv
+  replace hStrictDeriv : HasStrictFDerivAt (fun w : ℂ × E => L.mulVec (w.1 • g w.2))
+    (Γ' : ℂ × E →L[ℂ] _) (1, u₀) := hStrictDeriv
   have hUControl : ∀ᶠ w : ℂ × E in 𝓝 (1, u₀), w.2 ∈ U :=
     continuousAt_snd.eventually (h.isOpen.mem_nhds hu)
   have fr : ∀ D : MvPolynomial _ ℂ, D ≠ 0 →
       ∃ᶠ w : ℂ × E in 𝓝 (1, u₀), eval (L.mulVec (w.1 • g w.2)) D ≠ 0 := fun D hD => by
     have := frequently_eval_ne_zero hD (L.mulVec ((1 : ℂ) • g u₀))
-    rwa [← hPsiStrictDeriv.map_nhds_eq_of_equiv, frequently_map] at this
+    rwa [← hStrictDeriv.map_nhds_eq_of_equiv, frequently_map] at this
   obtain ⟨R, _, _, _, π, hπ, z0⟩ : ∃ (R : Type) (_ : CommRing R) (_ : IsDomain R) (_ : Algebra ℂ R)
       (π : MvPolynomial ι ℂ →ₐ[ℂ] R), Function.Surjective π ∧ ∀ P, π P = 0 ↔ P ∈ I :=
     ⟨_, _, inferInstance, _, Ideal.Quotient.mkₐ ℂ I, Ideal.Quotient.mkₐ_surjective ℂ I,
@@ -206,8 +206,8 @@ theorem exists_cone_projection_derivative_data (h : Cone U g) (h₁ : IsLocallyO
   have : FaithfulSMul (MvPolynomial (Fin (Module.finrank ℂ E + 1)) ℂ) R :=
     (faithfulSMul_iff_algebraMap_injective _ _).2 ((injective_iff_map_eq_zero _).2 fun P hP => by
       by_contra c
-      obtain ⟨w, hWidthBound, two_mul_dist_le_of_geodesics⟩ := ((fr P c).and_eventually hUControl).exists
-      exact hWidthBound (hScale8 _ P ▸ (hI _).1 ((z0 _).1 hP) _ ⟨_, two_mul_dist_le_of_geodesics, _, rfl⟩))
+      obtain ⟨w, hMem115, hNotMemRange⟩ := ((fr P c).and_eventually hUControl).exists
+      exact hMem115 (hScale8 _ P ▸ (hI _).1 ((z0 _).1 hP) _ ⟨_, hNotMemRange, _, rfl⟩))
   have : IsScalarTower ℂ (MvPolynomial (Fin (Module.finrank ℂ E + 1)) ℂ) R :=
     .of_algHom (π.comp (aeval y))
   have : Algebra.IsIntegral (MvPolynomial (Fin (Module.finrank ℂ E + 1)) ℂ)
@@ -220,22 +220,22 @@ theorem exists_cone_projection_derivative_data (h : Cone U g) (h₁ : IsLocallyO
       exact isIntegral_algebraMap
     | add p q hp hq => exact map_add π p q ▸ hp.add hq
     | mul_X p i hp =>
-      refine map_mul π p _ ▸ hp.mul ⟨Q i, hPowLe14 i, (normalize_permutation_endpoints _ _).symm.trans ((z0 _).2 ((hI _).2 ?_))⟩
+      refine map_mul π p _ ▸ hp.mul ⟨Q i, hMonic65 i, (normalize_permutation_endpoints _ _).symm.trans ((z0 _).2 ((hI _).2 ?_))⟩
       rintro _ ⟨u, hu, c, rfl⟩
       rw [ey', eval_X]
-      exact IsGoodPlace2 i u hu c⟩
+      exact hEvalEq60 i u hu c⟩
   have := Algebra.FiniteType.of_surjective π hπ
   have := Algebra.FiniteType.of_restrictScalars_finiteType ℂ
     (MvPolynomial (Fin (Module.finrank ℂ E + 1)) ℂ) R
   have : Module.Finite (MvPolynomial (Fin (Module.finrank ℂ E + 1)) ℂ) R :=
     Algebra.IsIntegral.finite
-  have mem_roots_map_of_eval_eq_zero : ∀ i, ∀ z ∈ coneImage U g, (Q i).eval₂ (eval (L.mulVec z)) (z i) = 0 := by
+  have hEvalZero67 : ∀ i, ∀ z ∈ coneImage U g, (Q i).eval₂ (eval (L.mulVec z)) (z i) = 0 := by
     rintro i _ ⟨u, hu, c, rfl⟩
-    exact IsGoodPlace2 i u hu c
+    exact hEvalEq60 i u hu c
   have fin : {z ∈ coneImage U g | L.mulVec z = L.mulVec (g u₀) ∧ z ≠ g u₀}.Finite :=
     (Set.Finite.pi' fun i => (((Q i).map (eval (L.mulVec (g u₀)))).roots.toFinset).finite_toSet).subset
-      fun z hz i => Multiset.mem_toFinset.2 ((Polynomial.mem_roots ((hPowLe14 _).map _).ne_zero).2
-        ((Polynomial.eval_map _ _).trans (hz.2.1 ▸ mem_roots_map_of_eval_eq_zero i z hz.1)))
+      fun z hz i => Multiset.mem_toFinset.2 ((Polynomial.mem_roots ((hMonic65 _).map _).ne_zero).2
+        ((Polynomial.eval_map _ _).trans (hz.2.1 ▸ hEvalZero67 i z hz.1)))
   choose i hi using fun z : fin.toFinset => Function.ne_iff.1 (fin.mem_toFinset.1 z.2).2.2.symm
   obtain ⟨s, s1, s2⟩ : ∃ s : MvPolynomial ι ℂ, eval (g u₀) s ≠ 0 ∧ ∀ z : fin.toFinset, eval z s = 0 :=
     ⟨∏ z : fin.toFinset, (X (i z) - C (z.1 (i z))), by
@@ -271,18 +271,18 @@ theorem exists_cone_projection_derivative_data (h : Cone U g) (h₁ : IsLocallyO
     refine ⟨G, (hI _).1 ((z0 _).1 ?_)⟩
     rw [map_sub, map_mul, map_mul, normalize_permutation_endpoints, normalize_permutation_endpoints, ← hG, mul_comm, sub_self]
   obtain ⟨D, D_one_pos, sp⟩ := exists_separable_specialization_bound (minpoly.monic int) (minpoly.irreducible int)
-  obtain ⟨δ, δ0, hδ⟩ := exists_uniform_fiber_value_gap h h₁ hu paddedTensor hPsiStrictDeriv k hPowLe14 mem_roots_map_of_eval_eq_zero fun z hOneLeZ2 topGram three_term_ratio_bound =>
-    t2 ⟨z, fin.mem_toFinset.2 ⟨hOneLeZ2, topGram, three_term_ratio_bound⟩⟩
-  have hTendstoF : Tendsto (fun w : ℂ × E => w.1 • g w.2) (𝓝 (1, u₀)) (𝓝 (g u₀)) := by
+  obtain ⟨δ, δ0, hδ⟩ := exists_uniform_fiber_value_gap h h₁ hu paddedTensor hStrictDeriv k hMonic65 hEvalZero67 fun z hzMem14 hMulVec8 three_term_ratio_bound =>
+    t2 ⟨z, fin.mem_toFinset.2 ⟨hzMem14, hMulVec8, three_term_ratio_bound⟩⟩
+  have hTendsto23 : Tendsto (fun w : ℂ × E => w.1 • g w.2) (𝓝 (1, u₀)) (𝓝 (g u₀)) := by
     simpa using A_le_next_scale.continuousAt.tendsto
   rw [ey']
   refine derivative_ne_zero_of_root_separation (η := fun w : ℂ × E => L.mulVec (w.1 • g w.2))
     (t := fun w => eval (w.1 • g w.2) k) (p := (L.mulVec (g u₀), eval (g u₀) k)) (minpoly.monic int)
-    (((paddedTensor.continuous.tendsto _).comp hTendstoF).prodMk_nhds
-      (((MvPolynomial.continuous_eval k).tendsto _).comp hTendstoF)) δ0
+    (((paddedTensor.continuous.tendsto _).comp hTendsto23).prodMk_nhds
+      (((MvPolynomial.continuous_eval k).tendsto _).comp hTendsto23)) δ0
     (((fr D D_one_pos).and_eventually (hUControl.and hδ)).mono ?_)
-  rintro w ⟨hWidthBound, two_mul_dist_le_of_geodesics, hMul7⟩
-  refine ⟨sp _ hWidthBound, (ey' _ _ _).symm.trans (P0 _ ⟨_, two_mul_dist_le_of_geodesics, _, rfl⟩), fun r hr e => ?_⟩
+  rintro w ⟨hMem115, hNotMemRange, hNear9⟩
+  refine ⟨sp _ hMem115, (ey' _ _ _).symm.trans (P0 _ ⟨_, hNotMemRange, _, rfl⟩), fun r hr e => ?_⟩
   obtain ⟨ψ, h1, h2⟩ := exists_extension_with_minpoly_root _ _ e
   have e' : ∀ P, eval (fun i => ψ (π (X i))) P = ψ (π P) := fun P => DFunLike.congr_fun
     (ringHom_ext (f := eval fun i => ψ (π (X i))) (g := ψ.comp π.toRingHom) (fun c => by
@@ -290,16 +290,16 @@ theorem exists_cone_projection_derivative_data (h : Cone U g) (h₁ : IsLocallyO
       rw [am, aeval_C, eval_C] at this
       exact (eval_C c).trans this.symm) fun i => by simp) P
   generalize (fun i => ψ (π (X i))) = z at e'
-  have hOneLeZ2 : z ∈ coneImage U g := by
+  have hzMem14 : z ∈ coneImage U g := by
     by_cases c : z = 0
     · exact ⟨u₀, hu, 0, c.trans (zero_smul _ _).symm⟩
     · exact h.exists_defining_polynomials c fun P hP => (e' P).trans (by
         rw [(z0 P).2 ((hI P).2 (by rintro _ ⟨u, hu, c, rfl⟩; exact hP u hu c)), map_zero])
-  have topGram : L.mulVec z = L.mulVec (w.1 • g w.2) := _root_.funext fun i => by
+  have hMulVec8 : L.mulVec z = L.mulVec (w.1 • g w.2) := _root_.funext fun i => by
     have := (hScale8 z (X i)).symm.trans ((e' _).trans (h1 (X i)))
     rwa [eval_X, eval_X] at this
   obtain rfl : eval z k = r := (e' k).trans h2
-  exact hMul7 z hOneLeZ2 topGram hr
+  exact hNear9 z hzMem14 hMulVec8 hr
 
 theorem exists_local_ratio_of_integral (h : Cone U g) (h₁ : IsLocallyOpenModuloScalars U fun _ : Unit => g) {u₀ : E} (hu : u₀ ∈ U)
     {a b : MvPolynomial ι ℂ} (hb : ∃ u ∈ U, ∃ c : ℂ, eval (c • g u) b ≠ 0)
@@ -321,4 +321,4 @@ theorem exists_local_ratio_of_integral (h : Cone U g) (h₁ : IsLocallyOpenModul
       rw [this, mul_zero])).resolve_left fun d => hc (d _ ⟨u, hu', c, rfl⟩))
   exact ⟨_, _, h3, fun u hu c => hG _ ⟨u, hu, c, rfl⟩⟩
 
-end flagWeightsSatisfy
+end Torsion5

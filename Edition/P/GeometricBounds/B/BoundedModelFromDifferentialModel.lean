@@ -134,7 +134,8 @@ private theorem alg_of_size_param_of_two_le {g : ℕ} (hg : 2 ≤ g) (l : Fin n)
   · have := congrArg (eval fun o : Option (Fin n) => o.elim (1 : ℤ) fun _ => 0) h
     simp at this
   · rw [sub_eq_add_neg]
-    exact bounded_mono207 hg ((polynomial_bound_properties2 (Option (Fin n)) (Option (Fin n)) 1 1 (MvPolynomial.X none) (-MvPolynomial.X (some l))).2.2.2.2.2.1
+    exact bounded_mono207 hg ((polynomial_bound_properties2 (Option (Fin n)) (Option (Fin n)) 1 1 (MvPolynomial.X none)
+        (-MvPolynomial.X (some l))).2.2.2.2.2.1
       (bounded_X _) ((polynomial_bound_properties2 _ (Option (Fin n)) 1 1 (MvPolynomial.X (some l)) 0).2.2.2.2.1 (bounded_X _)))
 
 private theorem aeval_eq_zero_of_val_aeval_eq_zero (hV : PlaceResidueProperties G) {E : Type} [Field E] (z : ScaledPoint X.K E) {S : ℕ}
@@ -143,7 +144,8 @@ private theorem aeval_eq_zero_of_val_aeval_eq_zero (hV : PlaceResidueProperties 
   (((hV S n X E z hnS hgen).2.2 ι w hw).1 P).2 hP h0
 
 private theorem can_transfer_of_le (hV : PlaceResidueProperties G) {E : Type} [Field E] (z : ScaledPoint X.K E) {σ S : ℕ} (hnS : n ≤ S)
-    (hLeS : σ ≤ S) (h2 : 2 ≤ S) (hgen : X.ContainsElementsOfSize z (G S)) (hL : X.SurjectsOnSmallElements z.val S) : X.SurjectsOnSmallElements z.val σ := by
+    (hLeS : σ ≤ S) (h2 : 2 ≤ S) (hgen : X.ContainsElementsOfSize z (G S)) (hL : X.SurjectsOnSmallElements z.val S) :
+        X.SurjectsOnSmallElements z.val σ := by
   intro L _ ρ y hy
   obtain ⟨a, ha, hRho7⟩ := hL L ρ y (algOfSize_mono54 hLeS hy)
   refine ⟨a, ?_, hRho7⟩
@@ -183,7 +185,8 @@ private theorem size_mono33 {s s' : ℕ} (h : s ≤ s') (hs : Q.Size2 s) : Q.Siz
 
 end System
 
-private theorem DifferentialField.forGenericSequence_antitone {n : ℕ} {X : DifferentialField n} {E : Type} [Field E] {z : ScaledPoint X.K E} {e e' : ℕ} (h : e' ≤ e)
+private theorem DifferentialField.forGenericSequence_antitone {n : ℕ} {X : DifferentialField n} {E : Type}
+    [Field E] {z : ScaledPoint X.K E} {e e' : ℕ} (h : e' ≤ e)
     (hz : X.ContainsElementsOfSize z e) : X.ContainsElementsOfSize z e' :=
   fun f hf => hz f (algOfSize_mono54 h hf)
 
@@ -269,7 +272,8 @@ theorem bounded_model_of_differential_model2 : FrameReductionImplication := by
   have hSpecialization7 : Q.IsPoint2 (z.val ∘ x') := Q.is_point_of_comp (algebraMap E E₁) _ (by rw [hLiftComp5]; exact hScaleProps)
   have product_le_saturatedFamily : X.StructuralData (G s) x' := ⟨by omega, hxSize⟩
   obtain ⟨hPAux, hFormsAux, hFormsBound, hcard, hfo, hFormsSpec⟩ := hForms n Q X E z x' (Q.size_mono33 (by omega) hQs) hQEq
-    (by omega) product_le_saturatedFamily (DifferentialField.forGenericSequence_antitone (iterate_le_iterate_of_le37 hG (i := 2) (j := 3) (by norm_num) hse) hRepr2) hExpansionAux6 hExpansion22 hSpecialization7
+    (by omega) product_le_saturatedFamily (DifferentialField.forGenericSequence_antitone (iterate_le_iterate_of_le37 hG (i :=
+        2) (j := 3) (by norm_num) hse) hRepr2) hExpansionAux6 hExpansion22 hSpecialization7
   have hwAux4 : ∀ p, AlgOfSize2 s₁ X.τ (x' p) := fun p => algOfSize_mono54 hs₁.le (hxSize p)
   have hLiftNormalized : x' p₀ = 1 := by
     have hWitness : z.val (x' p₀) = 1 := (algebraMap E E₁).injective (by rw [map_one]; exact (hLiftPointwise p₀).trans hNormalized5)
@@ -296,7 +300,8 @@ theorem bounded_model_of_differential_model2 : FrameReductionImplication := by
       · exact (polynomial_bound_properties2 (Fin Q.N ⊕ Fin n) (Fin Q.N ⊕ Fin n) s s 0 0).2.1
     have hPb : Bounded2 s₁ (A - MvPolynomial.X (Sum.inr l)) := by
       rw [sub_eq_add_neg]
-      refine bounded_mono207 (g := s + 1) (by omega) ((polynomial_bound_properties2 _ (Fin Q.N ⊕ Fin n) s s A (-MvPolynomial.X (Sum.inr l))).2.2.2.2.2.1 hA ?_)
+      refine bounded_mono207 (g := s + 1) (by omega) ((polynomial_bound_properties2 _ (Fin Q.N ⊕ Fin n) s s A
+          (-MvPolynomial.X (Sum.inr l))).2.2.2.2.2.1 hA ?_)
       exact (polynomial_bound_properties2 _ (Fin Q.N ⊕ Fin n) s s (MvPolynomial.X (Sum.inr l)) 0).2.2.2.2.1
         (bounded_mono207 (by omega) (bounded_X _))
     have h := X.aeval_eq_zero_of_val_aeval_eq_zero hV z (by omega) hGeneric3 w hGenerated10 _ hPb ?_
@@ -311,13 +316,15 @@ theorem bounded_model_of_differential_model2 : FrameReductionImplication := by
       rw [h1, hPowRatio]
       exact h2.symm
   refine ⟨X, E, inferInstance, inferInstance, inferInstance, z, x', hGalois, hrank.trans hGSizeLe, ?_,
-    DifferentialField.forGenericSequence_antitone (show e ≤ G^[3] e from iterate_le_iterate_of_le37 hG (i := 0) (by norm_num) le_rfl) hRepr2, ?_, ?_, hfo⟩
+    DifferentialField.forGenericSequence_antitone (show e ≤ G^[3] e from iterate_le_iterate_of_le37 hG (i :=
+        0) (by norm_num) le_rfl) hRepr2, ?_, ?_, hfo⟩
   · obtain ⟨h1, h2, r, w, ⟨hr, hw⟩, h3, h4⟩ := hOver5
     exact ⟨h1.trans hGSizeLe, h2, r, w, ⟨hr.trans hGSizeLe, fun i => algOfSize_mono54 hGSizeLe (hw i)⟩, h3, h4⟩
   · obtain ⟨-, -, r, w, ⟨hr, hw⟩, h3, -⟩ := hOver5
     refine ⟨Q.size_mono33 (le_lift_of_le_iterate3 hL (i := 0) le_rfl (by norm_num)) hQs,
       ⟨X.basis.1, by omega, r, hr.trans hGSizeLe, w, fun i => algOfSize_mono54 hGSizeLe (hw i), h3⟩,
-      ⟨hPAux, hFormsAux, hcard.trans (by exact_mod_cast (le_lift_of_le_iterate3 hL (i := 2) le_rfl (by norm_num))), ⟨p₀, hwt, hLiftNormalized⟩,
+      ⟨hPAux, hFormsAux, hcard.trans (by exact_mod_cast (le_lift_of_le_iterate3 hL (i := 2) le_rfl (by norm_num))),
+          ⟨p₀, hwt, hLiftNormalized⟩,
         fun l => ⟨T l, hPowLeT2 l⟩⟩, fun w hw => ?_⟩
     obtain ⟨⟨hr', hw'⟩, hd⟩ := hFormsSpec w hw
     refine ⟨⟨hr'.trans hSizeLe13, fun i => algOfSize_mono54 hSizeLe13 (hw' i)⟩, fun p hp => ?_⟩

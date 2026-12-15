@@ -9,7 +9,7 @@ public import P.AbelianHeights.A.AssociatedPrimesRegularPairs
 
 @[expose] public section
 
-namespace ArithmeticCore.AbelianHeights2.coefficientRing
+namespace ArithmeticCore.AbelianHeights2.Growth4
 
 variable {A : Type} [CommRing A] {a b : A}
 
@@ -49,4 +49,4 @@ theorem regular_pair_cancellation : RegularPairDivisibility := by
   simp only [smul_eq_mul]
   linear_combination -h
 
-end ArithmeticCore.AbelianHeights2.coefficientRing
+end ArithmeticCore.AbelianHeights2.Growth4

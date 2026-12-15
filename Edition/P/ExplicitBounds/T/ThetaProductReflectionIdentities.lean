@@ -98,7 +98,7 @@ theorem sum_theta_exponent_reflection {r : ℕ} (hr : r ≠ 0) (m y x : Fin (2 *
 theorem sum_residue_character {r : ℕ} (hr : r ≠ 0) (w : n → ℤ) :
     ∑ b : n → Fin r, expPiI (∑ j, 2 * (w j : ℂ) / r * (b j : ℕ)) =
       if ∀ j, (r : ℤ) ∣ w j then (r : ℂ) ^ Fintype.card n else 0 := by
-  have hrZeroCond : (r : ℂ) ≠ 0 := Nat.cast_ne_zero.2 hr
+  have hDivNe : (r : ℂ) ≠ 0 := Nat.cast_ne_zero.2 hr
   have scale2 : ∀ (t : ℂ) (k : ℕ), expPiI (t * k) = expPiI t ^ k := fun t k => by
     rw [expPiI, expPiI, ← Complex.exp_nat_mul]; congr 1; ring
   simp only [exp_pi_i_sum, scale2]
@@ -112,7 +112,7 @@ theorem sum_residue_character {r : ℕ} (hr : r ≠ 0) (w : n → ℤ) :
   · obtain ⟨j, hj⟩ := not_forall.1 H
     refine Finset.prod_eq_zero (Finset.mem_univ j) ?_
     rw [Fin.sum_univ_eq_sum_range (fun k => expPiI (2 * (w j : ℂ) / r) ^ k), geom_sum_eq, ← scale2,
-      div_mul_cancel₀ _ hrZeroCond, exp_pi_i_two_mul_int, sub_self, zero_div]
+      div_mul_cancel₀ _ hDivNe, exp_pi_i_two_mul_int, sub_self, zero_div]
     intro e
     obtain ⟨u, hu⟩ := Complex.exp_eq_one_iff.1 e
     refine hj ⟨u, Int.cast_injective (α := ℂ) ?_⟩
@@ -126,7 +126,7 @@ end
 theorem theta_satisfies_addition_law (h : IsPeriodMatrix Ω) {r : ℕ} (hr : r ≠ 0) :
     RationalThetaLaws r (fun t => expPiI t) fun a => theta7 Ω (rationalToRealPair a) := by
   have := NeZero.mk hr
-  have hrZeroCond : (r : ℂ) ≠ 0 := Nat.cast_ne_zero.2 hr
+  have hDivNe : (r : ℂ) ≠ 0 := Nat.cast_ne_zero.2 hr
   refine ⟨fun s t => by rw [Rat.cast_add, exp_pi_i_add], by simpa using exp_pi_i_int2 1,
     fun a => ?_, fun a l hl => ?_, 0, fun a => ?_⟩
   · rw [← theta_neg2]
@@ -260,13 +260,13 @@ theorem RationalThetaLaws.map_of_injective_and_smul {R k k' : Type} [CommRing R]
     (hf : Function.Injective f) (g : R →+* k') {r : ℕ} {e : ℚ → R} {θ : RationalCoordinatePair n → R} {c : k}
     (hc : c ≠ 0) (h : RationalThetaLaws r (fun t => f (e t)) fun a => c * f (θ a)) :
     RationalThetaLaws r (fun t => g (e t)) fun a => g (θ a) := by
-  refine ⟨fun s t => ?_, ?_, fun a => ?_, fun a l hl => ?_, h.exists_torsion_shift_prod_norm_le.imp fun d hd a => ?_⟩
+  refine ⟨fun s t => ?_, ?_, fun a => ?_, fun a l hl => ?_, h.hSixProd.imp fun d hd a => ?_⟩
   · rw [← map_mul]
     exact congrArg g (hf ((h.add s t).trans (map_mul f _ _).symm))
   · rw [show e 1 = -1 from hf (h.one.trans (by simp)), map_neg, map_one]
   · exact congrArg g (hf (mul_left_cancel₀ hc (h.even a)))
   · rw [← map_mul]
-    exact congrArg g (hf (mul_left_cancel₀ hc ((h.remaining_condition a l hl).trans (by rw [map_mul]; ring))))
+    exact congrArg g (hf (mul_left_cancel₀ hc ((h.hPeriodic18 a l hl).trans (by rw [map_mul]; ring))))
   · have : (r : R) ^ Fintype.card n * ∏ i, θ (a i - (r : ℚ)⁻¹ • ∑ j, a j) =
         ∑ b, e (d b + rationalSymplecticPairing (boundedToRationalPair b) (∑ j, a j)) * ∏ i,
           θ (a i + boundedToRationalPair b) :=
@@ -280,7 +280,7 @@ theorem RationalThetaLaws.map_of_injective_and_smul {R k k' : Type} [CommRing R]
 end ArithBounds.CoordinateBoundParameters
 
 section
-open ArithBounds.AbelianVariety2 ArithBounds.ThetaUniformization ArithBounds.importedTwoVarietyStatement
+open ArithBounds.AbelianVariety2 ArithBounds.ThetaUniformization ArithBounds.Embedding6
 namespace ArithBounds.CoordinateBoundParameters
 
 open CategoryTheory AlgebraicGeometry Matrix Filter Topology
@@ -342,24 +342,24 @@ theorem theta_matrix_reflection_identity (h : IsPeriodMatrix Ω) {r m : ℕ} (hr
       ∑ b : BoundedCoordinatePair (Fin g) r, expPiI (rationalSymplecticPairing (boundedToRationalPair b) (r • τ) : ℚ) * ∏ i,
         theta7 Ω (rationalToRealPair (a i + matrixTransposeAction (S i) (boundedToRationalPair b))) := by
   have := NeZero.mk hr
-  have hrZeroCond : (r : ℂ) ≠ 0 := Nat.cast_ne_zero.2 hr
+  have hDivNe : (r : ℂ) ≠ 0 := Nat.cast_ne_zero.2 hr
   let A : Fin m → Matrix (Fin g) (Fin g) ℂ := fun i => (S i).map (↑)
-  have FieldInequalityAt : ∀ i, (S i)ᵀ.map (↑) = (A i)ᵀ := fun _ => rfl
-  have hcLe3 : ∑ i, A i * A i = (2 * r : ℂ) • 1 := by
+  have hTransposeMap : ∀ i, (S i)ᵀ.map (↑) = (A i)ᵀ := fun _ => rfl
+  have hSumSq : ∑ i, A i * A i = (2 * r : ℂ) • 1 := by
     have := congrArg (Int.castRingHom ℂ).mapMatrix hS
     rw [map_sum, map_zsmul, map_one, ← Int.cast_smul_eq_zsmul ℂ] at this
     simp only [map_mul] at this
     exact_mod_cast this
   have s₁ : ∀ v, ∑ i, A i *ᵥ A i *ᵥ v = (2 * r : ℂ) • v := fun v => by
     simp only [mulVec_mulVec]
-    rw [← sum_mulVec, hcLe3, smul_mulVec, one_mulVec]
+    rw [← sum_mulVec, hSumSq, smul_mulVec, one_mulVec]
   have s₂ : ∀ v, ∑ i, (A i)ᵀ *ᵥ (A i)ᵀ *ᵥ v = (2 * r : ℂ) • v := fun v => by
     simp only [mulVec_mulVec, ← transpose_mul]
-    rw [← sum_mulVec, ← transpose_sum, hcLe3, transpose_smul, transpose_one, smul_mulVec, one_mulVec]
+    rw [← sum_mulVec, ← transpose_sum, hSumSq, transpose_smul, transpose_one, smul_mulVec, one_mulVec]
   have s₃ : ∀ v, ∑ i, S i *ᵥ S i *ᵥ v = (2 * r : ℤ) • v := fun v => by
     simp only [mulVec_mulVec]
     rw [← sum_mulVec, hS, smul_mulVec, one_mulVec]
-  have trace_zero_on_real_span : ∀ {u y x : Fin m → Fin g → ℂ} {μ η ξ : Fin g → ℂ}, (r : ℂ) • μ = ∑ i, A i *ᵥ u i →
+  have hSolve : ∀ {u y x : Fin m → Fin g → ℂ} {μ η ξ : Fin g → ℂ}, (r : ℂ) • μ = ∑ i, A i *ᵥ u i →
       (r : ℂ) • η = ∑ i, (A i)ᵀ *ᵥ y i → (r : ℂ) • ξ = ∑ i, A i *ᵥ x i →
       ∑ i, thetaExponent3 Ω (u i - A i *ᵥ μ) (y i - (A i)ᵀ *ᵥ η) (x i - A i *ᵥ ξ) =
         ∑ i, thetaExponent3 Ω (u i) (y i) (x i) := fun hu hy hx => by
@@ -393,7 +393,7 @@ theorem theta_matrix_reflection_identity (h : IsPeriodMatrix Ω) {r m : ℕ} (hr
       G fun i => intVectorToComplex (L i) - A i *ᵥ (r : ℂ)⁻¹ • intVectorToComplex (W L))
       (∏ i, theta7 Ω (rationalToRealPair (a i - matrixTransposeAction (S i) τ))) := by
     refine (pt fun i => a i - matrixTransposeAction (S i) τ).congr_fun fun L => congrArg expPiI ?_
-    rw [← trace_zero_on_real_span (μ := ratVectorToComplex τ.1 - (r : ℂ)⁻¹ • intVectorToComplex (W L)) ?_ hy hx]
+    rw [← hSolve (μ := ratVectorToComplex τ.1 - (r : ℂ)⁻¹ • intVectorToComplex (W L)) ?_ hy hx]
     · refine Finset.sum_congr rfl fun i _ => ?_
       simp only [Prod.fst_sub, Prod.snd_sub, map_sub, matrixTransposeAction, rat_vector_cast_int_mulVec,
         mulVec_sub]
@@ -402,7 +402,7 @@ theorem theta_matrix_reflection_identity (h : IsPeriodMatrix Ω) {r m : ℕ} (hr
       abel
     · simp only [mulVec_add, mulVec_sub, Finset.sum_add_distrib, Finset.sum_sub_distrib, s₁, ← hx,
         ← hW, smul_sub, smul_smul]
-      rw [mul_inv_cancel₀ hrZeroCond, mul_assoc, mul_inv_cancel₀ hrZeroCond]
+      rw [mul_inv_cancel₀ hDivNe, mul_assoc, mul_inv_cancel₀ hDivNe]
       module
   let β : (Fin g → Fin r) → Fin g → ℂ := fun b j => (b j : ℕ) / r
   have rhs : ∀ b : BoundedCoordinatePair (Fin g) r, HasSum (fun K : Fin m → Fin g → ℤ =>
@@ -446,7 +446,7 @@ theorem theta_matrix_reflection_identity (h : IsPeriodMatrix Ω) {r m : ℕ} (hr
       simp only [← mulVec_dotProduct_transpose]
       rw [← sum_dotProduct, ← hW]
     simp only [Prod.fst_add, Prod.snd_add, map_add, matrixTransposeAction, rat_vector_cast_int_mulVec, b₁, b₂, c₁,
-      c₂, FieldInequalityAt]
+      c₂, hTransposeMap]
     change _ = _ + ∑ i, thetaExponent3 Ω (intVectorToComplex (K i) + (x i + A i *ᵥ β b.1))
       (y i + (A i)ᵀ *ᵥ β b.2)
       (x i + A i *ᵥ β b.1)
@@ -463,13 +463,13 @@ theorem theta_matrix_reflection_identity (h : IsPeriodMatrix Ω) {r m : ℕ} (hr
       omega⟩
   have hw : ∀ L j, ((w L j : ℕ) : ℤ) = (-W L j) % r := fun L j =>
     Int.toNat_of_nonneg (Int.emod_nonneg _ (Int.natCast_ne_zero.2 hr))
-  have mappedCurve : ∀ L v j, W (fun i => L i + S i *ᵥ v) j = W L j + 2 * r * v j := fun L v j => by
+  have hWShift : ∀ L v j, W (fun i => L i + S i *ᵥ v) j = W L j + 2 * r * v j := fun L v j => by
     simp only [W, mulVec_add, Finset.sum_add_distrib, s₃]
     rfl
   let J : (Fin m → Fin g → ℤ) → (Fin g → Fin r) × (Fin m → Fin g → ℤ) := fun L =>
     (w L, fun i => L i + S i *ᵥ fun j => (-W L j) / r)
   have hWeightIdentity : ∀ L j, W (J L).2 j + (J L).1 j = r * ((-W L j) / r) := fun L j => by
-    simp only [J, hw, mappedCurve]
+    simp only [J, hw, hWShift]
     linear_combination Int.emod_add_mul_ediv (-W L j) r
   have inj : Function.Injective J := fun L L' e => funext fun i => by
     have a : (fun j => (-W L j) / r) = fun j => (-W L' j) / r := funext fun j => by
@@ -489,7 +489,7 @@ theorem theta_matrix_reflection_identity (h : IsPeriodMatrix Ω) {r m : ℕ} (hr
       rw [ite_eq_right fun H => ht ?_, zero_mul]
       choose u hu using H
       have s : ∀ j, -W (fun i => t.2 i + S i *ᵥ (-u)) j = t.1 j + r * u j := fun j => by
-        rw [mappedCurve, Pi.neg_apply]
+        rw [hWShift, Pi.neg_apply]
         linear_combination -hu j
       have lt : ∀ j, ((t.1 j : ℕ) : ℤ) < r := fun j => Int.ofNat_lt.2 (t.1 j).2
       refine ⟨fun i => t.2 i + S i *ᵥ (-u),

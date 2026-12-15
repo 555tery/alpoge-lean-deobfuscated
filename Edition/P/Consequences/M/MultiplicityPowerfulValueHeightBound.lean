@@ -144,7 +144,7 @@ theorem multiplicity_height_bound (F : Type) [Field F] [NumberField F] {C : ℕ 
   have hMapDegree2 : ∀ g : ℤ[X], (g.map φ).natDegree = g.natDegree := fun g ↦
     natDegree_map_eq_of_injective (RingHom.injective_int φ) g
   set d : ℝ := (finrank ℚ F : ℝ) with hdDef
-  have hBasicBound : (1 : ℝ) ≤ d := by rw [hdDef]; exact_mod_cast Module.finrank_pos
+  have hOneLeD : (1 : ℝ) ≤ d := by rw [hdDef]; exact_mod_cast Module.finrank_pos
   have hd : 0 < d := by linarith
   have hm0 : ∀ i, (0 : ℝ) < m i := fun i ↦ by exact_mod_cast hm i
   have hdeg : ∀ i, (f i).natDegree ≤ e := fun i ↦
@@ -291,7 +291,7 @@ theorem multiplicity_height_bound (F : Type) [Field F] [NumberField F] {C : ℕ 
     have h2 : ∑ v ∈ S, (s : ℝ) ≤ (s : ℝ) * s := by
       rw [Finset.sum_const, nsmul_eq_mul]
       exact mul_le_mul_of_nonneg_right (by exact_mod_cast hSc) (Nat.cast_nonneg _)
-    exact (div_le_self (Finset.sum_nonneg fun v _ ↦ hg0 v) hBasicBound).trans (h1.trans h2)
+    exact (div_le_self (Finset.sum_nonneg fun v _ ↦ hg0 v) hOneLeD).trans (h1.trans h2)
   have hDegreeHeightBound : relationLattice ≤ (e : ℝ) * (((e : ℝ) + 1) ^ 2 * ((H : ℝ) + 1)) := by
     have hCardJ : J.card ≤ e := by
       calc J.card = ∑ i ∈ J, 1 := Finset.card_eq_sum_ones J

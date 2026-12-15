@@ -18,7 +18,7 @@ theorem common_prime_transfer : CommonPrimeTransferReduction := by
   intro hLink hMetric hPAux A n S 𝒜 σ _ _ _ _ Z w a b y y' e e' p m m' hF hy hy' hR hR' hlt
   have L := hLink S
   obtain ⟨P, hP, ⟨h1, h2⟩, -, -, hd, hip⟩ :=
-    L.of_dense (L.and (L.and hR hR') (hMetric S y y' hy hy').2.2) hlt
+    L.exists_of_lt_card (L.and (L.and hR hR') (hMetric S y y' hy hy').2.2) hlt
   obtain ⟨E, hE⟩ := hF P hP
   have d1 : dist (A.restrictValue P y) (S.point2 w a P E) ≤ e := h1.2 E hE
   have d2 : dist (A.restrictValue P y') (S.point2 w b P E) ≤ e' := h2.2 E hE
@@ -60,12 +60,12 @@ theorem common_prime_transfer : CommonPrimeTransferReduction := by
       rw [mul_comm]; exact mul_le_mul_of_nonneg_right d1 hg
     have hMulLe : e' * norm2 y ≤ e' * (hRelation3 S a 0 + e) :=
       mul_le_mul_of_nonneg_left (by linarith [(abs_le.1 hNormSub).2]) hENonneg
-    have hProdBound : |y.mean2 * y'.mean2| ≤ e * e' := by
+    have hFirstMomentProdLe : |y.mean2 * y'.mean2| ≤ e * e' := by
       rw [abs_mul]
       exact mul_le_mul hIntegralA hIntegralB (abs_nonneg _) ((abs_nonneg _).trans hIntegralA)
     have hFirstAbsBounds := abs_le.1 hInnerYY
     have hAbsBound := abs_le.1 hInnerBA
-    have hAbsBoundY := abs_le.1 hProdBound
+    have hAbsBoundY := abs_le.1 hFirstMomentProdLe
     rw [abs_le]
     constructor <;> nlinarith [hFirstAbsBounds.1, hFirstAbsBounds.2, hAbsBound.1, hAbsBound.2, hAbsBoundY.1, hAbsBoundY.2]
   · have hc : A.restrictValue P y.center2 = (A.restrictValue P y).center2 := by

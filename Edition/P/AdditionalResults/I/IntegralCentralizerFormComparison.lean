@@ -6,7 +6,7 @@ a unimodular matrix commuting with every prescribed operator.
 import P.AdditionalResults.S.ShortLatticeBasesAndFormComparison
 
 open ArithBounds.EffectiveBounds
-namespace IntegralMatrixReduction
+namespace LatticeBasis2
 
 open Matrix
 
@@ -208,4 +208,4 @@ theorem exists_commuting_unit_with_value_bound (hκ : Fintype.card κ ≤ t) (h�
   rw [val, ← cast_mulVec_int]
   exact (h₂ i).trans (Nat.cast_le.2 (Nat.le_add_left _ _))
 
-end IntegralMatrixReduction
+end LatticeBasis2

@@ -10,7 +10,7 @@ import P.Vojta.E.EndpointWeightAndGermBasics
 noncomputable section
 namespace ArithmeticCore.V.AtlasAssembly
 open MvPolynomial NumberField Module Height ArithmeticCore.V.Vojta ArithmeticCore.Complete2
-open ArithmeticCore.UniformSelection.HeightDescent (Small2)
+open ArithmeticCore.UniformSelection.PolyNorms (Small2)
 
 namespace GermJacobianPlaceSumAssembly
 
@@ -96,7 +96,7 @@ theorem transfer_log_jacobian_estimates : GermJacobianPlaceSumAssembly := by
     refine (hSize5 F 𝒢 (Fin 𝒢.s) 𝒢.T).2 a 2 L u hSqBound 𝒢.basis.1 hSimplex (hreg u u.2) fun d hd => ?_
     rw [hSizeSpec3.2.2.1 d]
     simp [hd]
-  choose P hRBounds hPRel hEach3 using hPolyBound4
+  choose P hPBound15 hPRel hEach3 using hPolyBound4
   let x : Fin 𝒢.s ⊕ Φ → F := Sum.elim (fun i => 𝒢.z.val (𝒢.T i)) fun u => 𝒢.z.val (u : 𝒢.K)
   let v : Fin 𝒢.s → Fin 𝒢.s ⊕ Φ → F := fun s =>
     Sum.elim (fun t => if s = t then 1 else 0) fun u => 𝒢.z.val (𝒢.D s (u : 𝒢.K))
@@ -173,15 +173,15 @@ theorem transfer_log_jacobian_estimates : GermJacobianPlaceSumAssembly := by
       rw [hZeroTerm, mem_and_val_add 𝒢.z (mul_mem hA1 hDA) hA2, mem_and_val_mul 𝒢.z hA1 hDA] at this
       linear_combination -this
   rcases hDF n β (Fin 𝒢.s) Φ P (by simpa using hsn) (by simpa using hΦ)
-    (fun l => ⟨(hRBounds l).1.trans (le_trans (by rfl) (by
+    (fun l => ⟨(hPBound15 l).1.trans (le_trans (by rfl) (by
         have := Nat.pow_le_pow_right (show 0 < 2 by norm_num) hβ
         simpa [size] using this)),
-      (hRBounds l).2.trans (Nat.pow_le_pow_right (by norm_num) (by
+      (hPBound15 l).2.trans (Nat.pow_le_pow_right (by norm_num) (by
         have := Nat.pow_le_pow_right (show 0 < 2 by norm_num) hβ
-        simpa [size] using this))⟩) F x v htan with hE | hMainBound
+        simpa [size] using this))⟩) F x v htan with hE | hCase11
   · exact Or.inl hE
   refine Or.inr fun N ℓ hℓ hfr => ?_
-  choose U hUMem4 hSpanLe2 hUSpec9 using hfr
+  choose U hUMem4 hUNonzero2 hUSpec9 using hfr
   have hAux : ∀ (u : Fin 𝒢.s → 𝒢.K) (hu : ∀ i, u i ∈ Φ), logJacobianDet 𝒢.D u ≠ 0 →
       tangentLogMinor x v (fun t => .inr ⟨u t, hu t⟩) = 𝒢.z.val (logJacobianDet 𝒢.D u) ∧
         tangentLogMinor x v (fun t => .inr ⟨u t, hu t⟩) ≠ 0 := by
@@ -219,7 +219,7 @@ theorem transfer_log_jacobian_estimates : GermJacobianPlaceSumAssembly := by
     rw [val_inv_of_mem_of_ne_zero 𝒢.z (hUWeighted i).1 (hinv i).1 (hu0 i)]
     exact inv_ne_zero (hValZero i)
   let B := {I : Fin 𝒢.s → Fin 𝒢.s ⊕ Φ // tangentLogMinor x v I ≠ 0}
-  let c : IndexSet F → B := fun w => ⟨fun t => .inr ⟨U w t, hUMem4 w t⟩, (hAux (U w) (hUMem4 w) (hSpanLe2 w)).2⟩
+  let c : IndexSet F → B := fun w => ⟨fun t => .inr ⟨U w t, hUMem4 w t⟩, (hAux (U w) (hUMem4 w) (hUNonzero2 w)).2⟩
   have hxB : ∀ (I : B) t, x (I.1 t) ≠ 0 := by
     intro I t h0
     apply I.2
@@ -228,9 +228,9 @@ theorem transfer_log_jacobian_estimates : GermJacobianPlaceSumAssembly := by
   have key := PairInequalityTransfer.finsum_le_place_log_sum_add_error hPL (fun I : B => tangentLogMinor x v I.1)
     (fun (I : B) t => x (I.1 t)) (fun I => I.2) hxB c N ℓ hℓ fun w => by
       have h := hUSpec9 w
-      rw [← (hAux (U w) (hUMem4 w) (hSpanLe2 w)).1] at h
+      rw [← (hAux (U w) (hUMem4 w) (hUNonzero2 w)).1] at h
       exact h
-  have hF := hMainBound (fun w => (c (.inl w)).1) (fun w => (c (.inr w)).1) (fun w => (c _).2)
+  have hF := hCase11 (fun w => (c (.inl w)).1) (fun w => (c (.inr w)).1) (fun w => (c _).2)
     fun w => (c _).2
   change _ ≤ 1 / 2 ^ β * ∑ i, logHeight₁ (𝒢.z.val (𝒢.T i)) + _ at hF
   have hFrameEstimate : placeLogSum (fun I : B => tangentLogMinor x v I.1) (fun (I : B) t => x (I.1 t))

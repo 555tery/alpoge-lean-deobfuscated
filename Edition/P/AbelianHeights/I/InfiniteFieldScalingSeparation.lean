@@ -11,7 +11,7 @@ public import P.AbelianHeights.W.WeightedNormalizationStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.AbelianHeights2.coefficientRing
+namespace ArithmeticCore.AbelianHeights2.Growth4
 
 open Polynomial
 
@@ -50,4 +50,4 @@ theorem mem_submodule_of_forall_scaled_sum : ScaledSumComponentMembership := by
   have h := congrArg φ ((Submodule.Quotient.mk_eq_zero U).mpr (hx c hc))
   simpa [← Submodule.mkQ_apply, map_sum, map_smul] using h
 
-end ArithmeticCore.AbelianHeights2.coefficientRing
+end ArithmeticCore.AbelianHeights2.Growth4

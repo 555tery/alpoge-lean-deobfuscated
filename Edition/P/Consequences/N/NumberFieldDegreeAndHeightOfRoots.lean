@@ -34,7 +34,8 @@ theorem exists_annihilator_of_bounded_relation {F E : Type} [Field F] [Field E] 
 
 end AlgebraicDependenceBound2
 
-theorem exists_number_field_degree_height_le {G : ℕ → ℕ} (hBalance : Lang2.ImplicitDerivativeHeightBound G) {F E : Type} [Field F] [NumberField F] [Field E]
+theorem exists_number_field_degree_height_le {G : ℕ → ℕ} (hBalance : Lang2.ImplicitDerivativeHeightBound G)
+    {F E : Type} [Field F] [NumberField F] [Field E]
     [Algebra F E] (F₁ : IntermediateField F E) [NumberField F₁] {κ : Type} [Fintype κ] (t : κ → F₁) {r scaleMatReal : ℕ}
     (e : Fin (r + 1) → E) (R : Fin (r + 1) → Polynomial (MvPolynomial κ ℤ)) (hRb : ∀ l, UnivariateCoefficientBound scaleMatReal (R l))
     (hRBound2 : ∀ l, ∃ k, aeval t ((R l).coeff k) ≠ 0)

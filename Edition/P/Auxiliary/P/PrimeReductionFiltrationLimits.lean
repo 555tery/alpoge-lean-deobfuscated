@@ -38,8 +38,10 @@ private theorem val_red_sup_sub_le (P : Nat.Primes) {U U' : S.A.M.Sub Unit} (h :
     fun K _ => by ext i (j | j) <;> simp
   obtain ⟨le, index⟩ := S.A.red_shift_bounds P (Matrix.fromCols (1 : Matrix Unit Unit ℤ) 1) (ArithmeticModel.blockSum2 U U')
   have bound := ENNReal.toReal_mono fin index
-  rw [FiniteRankModel.rel_toReal_eq_dim_sub le, ← ArithmeticModel.localDefect_eq_toReal, ← ArithmeticModel.joinDefect_eq_localDefect] at bound
-  simpa only [ArithmeticModel.blockSum2, cast, S.A.red_add, SubmoduleModel.Sub.map_blockSum_fromCols, SubmoduleModel.Sub.map_one2, FiniteRankModel.val_eq_dim] using bound
+  rw [FiniteRankModel.rel_toReal_eq_dim_sub le, ← ArithmeticModel.localDefect_eq_toReal,
+      ← ArithmeticModel.joinDefect_eq_localDefect] at bound
+  simpa only [ArithmeticModel.blockSum2, cast, S.A.red_add, SubmoduleModel.Sub.map_blockSum_fromCols,
+      SubmoduleModel.Sub.map_one2, FiniteRankModel.val_eq_dim] using bound
 
 theorem dist_red_sup_inf_le (P : Nat.Primes) {U U' : S.A.M.Sub Unit} (h : S.A.Generated U) (h' : S.A.Generated U') :
     dist2 (S.A.red P (U ⊔ U')) (S.A.red P U ⊔ S.A.red P U') ≤ S.A.localJoinDefect P U U' ∧
@@ -52,10 +54,13 @@ theorem dist_red_sup_inf_le (P : Nat.Primes) {U U' : S.A.M.Sub Unit} (h : S.A.Ge
   simp only [val_red] at bound below ⊢
   linarith
 
-private theorem AdmissibleSubspaceSequence.sum_defect_mul_log_le (h : S.AdmissibleSubspaceSequence T) (h' : S.AdmissibleSubspaceSequence T') : ∀ᶠ i in (R.U : Filter ℕ),
+private theorem AdmissibleSubspaceSequence.sum_defect_mul_log_le (h : S.AdmissibleSubspaceSequence T) (h' :
+    S.AdmissibleSubspaceSequence T') : ∀ᶠ i in (R.U : Filter ℕ),
     ∀ s : Finset Nat.Primes, ∑ P ∈ s, S.A.localJoinDefect P (T i) (T' i) * Real.log P ≤ R.J i ^ 4 := by
-  filter_upwards [(h.tendsto_normalized_join_defect h').eventually_le_const (lt_add_one _), FiltrationApproximation.eventually_one_le_lam S, FiltrationApproximation.eventually_one_le_J R,
-    R.hU S.eventualGrowthBound, (R.hIndexJ.mono_left R.hU).eventually_ge_atTop (S.joinDefect T T' + 1)] with i hi one hIndexJ range hundred_le_lam s
+  filter_upwards [(h.tendsto_normalized_join_defect h').eventually_le_const (lt_add_one _),
+      FiltrationApproximation.eventually_one_le_lam S, FiltrationApproximation.eventually_one_le_J R,
+    R.hU S.eventualGrowthBound, (R.hIndexJ.mono_left R.hU).eventually_ge_atTop (S.joinDefect T T' +
+        1)] with i hi one hIndexJ range hundred_le_lam s
   have lam : (S.lam i : ℝ) ≤ R.J i :=
     le_trans range ((Real.rpow_le_rpow_of_exponent_le hIndexJ (by norm_num)).trans_eq (Real.rpow_one _))
   rw [div_le_iff₀ (by positivity)] at hi
@@ -66,7 +71,8 @@ private theorem AdmissibleSubspaceSequence.sum_defect_mul_log_le (h : S.Admissib
     _ = R.J i ^ 3 := by ring
     _ ≤ R.J i ^ 4 := pow_le_pow_right₀ hIndexJ (by norm_num)
 
-private theorem AdmissibleSubspaceSequence.tendsto_defect_zero (h : S.AdmissibleSubspaceSequence T) (h' : S.AdmissibleSubspaceSequence T') :
+private theorem AdmissibleSubspaceSequence.tendsto_defect_zero (h : S.AdmissibleSubspaceSequence T) (h' :
+    S.AdmissibleSubspaceSequence T') :
     Tendsto (fun p : ℕ × Nat.Primes => S.A.localJoinDefect p.2 (T p.1) (T' p.1)) R.indexedPrimeFilter (𝓝 0) := by
   have nonneg : ∀ i P, 0 ≤ S.A.localJoinDefect P (T i) (T' i) := fun _ _ => ENNReal.toReal_nonneg
   have top := (tendsto_pow_atTop two_ne_zero).comp ((R.hIndexJ.mono_left R.hU).comp R.tendsto_fst_primesFilter)
@@ -85,13 +91,15 @@ private theorem dist_inf_le_add {L : Type*} [Lattice L] [ValuedLattice L] (a a' 
   rw [inf_comm a', inf_comm b'] at right
   linarith [valDist_triangle (a ⊓ a') (b ⊓ a') (b ⊓ b'), valDist_inf_le a b a']
 
-theorem RepresentsReduction.sup2 (h : S.RepresentsReduction T V) (h' : S.RepresentsReduction T' V') : S.RepresentsReduction (T ⊔ T') (V ⊔ V') := by
+theorem RepresentsReduction.sup2 (h : S.RepresentsReduction T V) (h' : S.RepresentsReduction T' V') :
+    S.RepresentsReduction (T ⊔ T') (V ⊔ V') := by
   refine ⟨h.tm.sup2 h'.tm, squeeze_zero (fun _ => valDist_nonneg _ _) (fun p => ?_)
     (by simpa using (h.tm.tendsto_defect_zero h'.tm).add (h.controlled_approx_of_same_point.add h'.controlled_approx_of_same_point))⟩
   exact (valDist_triangle _ _ _).trans
     (add_le_add (dist_red_sup_inf_le p.2 (h.tm.word p.1) (h'.tm.word p.1)).1 (dist_sup_le_add _ _ _ _))
 
-theorem RepresentsReduction.inf2 (h : S.RepresentsReduction T V) (h' : S.RepresentsReduction T' V') : S.RepresentsReduction (T ⊓ T') (V ⊓ V') := by
+theorem RepresentsReduction.inf2 (h : S.RepresentsReduction T V) (h' : S.RepresentsReduction T' V') :
+    S.RepresentsReduction (T ⊓ T') (V ⊓ V') := by
   refine ⟨h.tm.inf2 h'.tm, squeeze_zero (fun _ => valDist_nonneg _ _) (fun p => ?_)
     (by simpa using (h.tm.tendsto_defect_zero h'.tm).add (h.controlled_approx_of_same_point.add h'.controlled_approx_of_same_point))⟩
   exact (valDist_triangle _ _ _).trans
@@ -101,8 +109,10 @@ private theorem tendsto_val_red (T : S.SubmoduleSequence) :
     Tendsto (fun p : ℕ × Nat.Primes => val (S.A.red p.2 (T p.1))) R.indexedPrimeFilter (𝓝 (val (S.weightLevelSet T))) :=
   ((S.latticeUltralimit.tendsto_val_of_dist_tendsto_zero T).comp R.tendsto_fst_primesFilter).congr fun p => (val_red p.2 _).symm
 
-private theorem RepresentsReduction.tendsto_val_of_dist_tendsto_zero (h : S.RepresentsReduction T V) : Tendsto (fun p => val (V p)) R.indexedPrimeFilter (𝓝 (val (S.weightLevelSet T))) :=
-  (tendsto_val_red T).congr_dist (squeeze_zero (fun _ => dist_nonneg) (fun _ => abs_val_sub_le_valDist _ _) h.controlled_approx_of_same_point)
+private theorem RepresentsReduction.tendsto_val_of_dist_tendsto_zero (h : S.RepresentsReduction T V) : Tendsto (fun p =>
+    val (V p)) R.indexedPrimeFilter (𝓝 (val (S.weightLevelSet T))) :=
+  (tendsto_val_red T).congr_dist (squeeze_zero (fun _ => dist_nonneg) (fun _ =>
+      abs_val_sub_le_valDist _ _) h.controlled_approx_of_same_point)
 
 theorem RepresentsReduction.tendsto_rel (h : S.RepresentsReduction T V) (h' : S.RepresentsReduction T' V') :
     Tendsto (fun p => rel (V p) (V' p)) R.indexedPrimeFilter (𝓝 (rel (S.weightLevelSet T) (S.weightLevelSet T'))) := by
@@ -116,7 +126,8 @@ private theorem tendsto_mul_lam_div_lam (c : ℝ) : Tendsto (fun i => c * S.lam 
   tendsto_const_nhds.congr' (((FiltrationApproximation.tendsto_lambda_atTop S).eventually_gt_atTop 0).mono fun _ pos =>
     (mul_div_cancel_right₀ c pos.ne').symm)
 
-private theorem ControlledApprox.tendsto_rel_zero {w' : S.PrimeFiltrationFamily} (e : S.ControlledApprox w w') {a b : ℕ × Nat.Primes → ℝ} {α β : ℝ}
+private theorem ControlledApprox.tendsto_rel_zero {w' : S.PrimeFiltrationFamily} (e : S.ControlledApprox w w')
+    {a b : ℕ × Nat.Primes → ℝ} {α β : ℝ}
     (ha : Tendsto (fun p : ℕ × Nat.Primes => a p / S.lam p.1) R.indexedPrimeFilter (𝓝 α))
     (hb : Tendsto (fun p : ℕ × Nat.Primes => b p / S.lam p.1) R.indexedPrimeFilter (𝓝 β)) (lt : β < α) :
     Tendsto (fun p => rel ((w p).step (a p)) ((w' p).step (b p))) R.indexedPrimeFilter (𝓝 0) := by
@@ -139,7 +150,8 @@ private theorem IntegralChangeOfBasis.tendsto_rel_red_step_zero (lt : β < γ) (
     Tendsto (fun p => rel (S.A.red p.2 (T p.1)) ((w p).step (b p))) R.indexedPrimeFilter (𝓝 0) := by
   obtain ⟨y, hy, e⟩ := h
   obtain ⟨c, low, high⟩ := exists_between lt
-  have first := (S.latticeUltralimit.class_le_iff_tendsto_rel_zero.1 (hT.trans (DegreeCompatible.copy_step_le_of_limit_lt hy (tendsto_mul_lam_div_lam c) high))).comp R.tendsto_fst_primesFilter
+  have first := (S.latticeUltralimit.class_le_iff_tendsto_rel_zero.1 (hT.trans
+      (DegreeCompatible.copy_step_le_of_limit_lt hy (tendsto_mul_lam_div_lam c) high))).comp R.tendsto_fst_primesFilter
   have second := ControlledApprox.tendsto_rel_zero e ((tendsto_mul_lam_div_lam c).comp R.tendsto_fst_primesFilter) hb low
   refine squeeze_zero (fun _ => rel_nonneg _ _) (fun p => ?_) (by simpa using first.add second)
   exact (rel_triangle _ _ _).trans (add_le_add (rel_map_le (S.A.red p.2).mono (val_red p.2) _ _) le_rfl)
@@ -147,8 +159,10 @@ private theorem IntegralChangeOfBasis.tendsto_rel_red_step_zero (lt : β < γ) (
 private theorem IntegralChangeOfBasis.tendsto_rel_step_red_zero (lt : γ < β) (hT : (S.copyIndex x).step γ ≤ S.weightLevelSet T) :
     Tendsto (fun p => rel ((w p).step (b p)) (S.A.red p.2 (T p.1))) R.indexedPrimeFilter (𝓝 0) := by
   obtain ⟨y, hy, e⟩ := h
-  have first := ControlledApprox.tendsto_rel_zero (ControlledApprox.symm e) hb ((tendsto_mul_lam_div_lam γ).comp R.tendsto_fst_primesFilter) lt
-  have second := (S.latticeUltralimit.class_le_iff_tendsto_rel_zero.1 ((DegreeCompatible.scaled_step_le_class_of_lt hy (tendsto_mul_lam_div_lam γ) le_rfl).trans hT)).comp R.tendsto_fst_primesFilter
+  have first := ControlledApprox.tendsto_rel_zero (ControlledApprox.symm e) hb ((tendsto_mul_lam_div_lam γ).comp
+      R.tendsto_fst_primesFilter) lt
+  have second := (S.latticeUltralimit.class_le_iff_tendsto_rel_zero.1 ((DegreeCompatible.scaled_step_le_class_of_lt hy
+      (tendsto_mul_lam_div_lam γ) le_rfl).trans hT)).comp R.tendsto_fst_primesFilter
   refine squeeze_zero (fun _ => rel_nonneg _ _) (fun p => ?_) (by simpa using first.add second)
   exact (rel_triangle _ _ _).trans (add_le_add le_rfl (rel_map_le (S.A.red p.2).mono (val_red p.2) _ _))
 
@@ -162,7 +176,8 @@ private theorem IntegralChangeOfBasis.val_step_le_of_tendsto2 (lt : β < γ) {G 
 
 private theorem IntegralChangeOfBasis.le_val_step_of_tendsto (lt : γ < β) {G : ℝ}
     (hG : Tendsto (fun p => val ((w p).step (b p))) R.indexedPrimeFilter (𝓝 G)) : G ≤ val ((S.copyIndex x).step γ) := by
-  have lim := (tendsto_val_red (S.outputMatrix ((S.copyIndex x).step γ))).add (h.tendsto_rel_step_red_zero hb lt (S.class_representative _).ge)
+  have lim := (tendsto_val_red (S.outputMatrix ((S.copyIndex x).step γ))).add (h.tendsto_rel_step_red_zero hb lt
+      (S.class_representative _).ge)
   rw [add_zero, S.class_representative] at lim
   refine le_of_tendsto_of_tendsto' hG lim fun p => ?_
   exact sub_le_iff_le_add'.1 ((val_sub_eq_rel_sub _ _).trans_le (sub_le_self _ (rel_nonneg _ _)))
@@ -177,7 +192,8 @@ private theorem eventually_rel_red_add_lt {ε : ℝ} (h : rel (S.weightLevelSet 
   exact (lim.eventually_lt_const h).mono fun p hp =>
     (add_le_add (rel_map_le (S.A.red p.2).mono (val_red p.2) _ _) le_rfl).trans_lt hp
 
-theorem IntegralChangeOfBasis.approx_step_of_continuousAt (h : S.IntegralChangeOfBasis x w) {β : ℝ} (hc : ContinuousAt (fun c => val ((S.copyIndex x).step c)) β) (hT : S.AdmissibleSubspaceSequence T)
+theorem IntegralChangeOfBasis.approx_step_of_continuousAt (h : S.IntegralChangeOfBasis x w) {β : ℝ} (hc :
+    ContinuousAt (fun c => val ((S.copyIndex x).step c)) β) (hT : S.AdmissibleSubspaceSequence T)
     (e : S.weightLevelSet T = (S.copyIndex x).step β) {b : ℕ × Nat.Primes → ℝ}
     (hb : Tendsto (fun p : ℕ × Nat.Primes => b p / S.lam p.1) R.indexedPrimeFilter (𝓝 β)) :
     S.RepresentsReduction T fun p => (w p).step (b p) := by
@@ -224,8 +240,10 @@ theorem IntegralChangeOfBasis.continuous_val_step_of_gaussian (h : S.IntegralCha
     (BinaryToPair.continuous_at_scaled_gaussian_tail ne c).comp (f := fun c => (norm2 x, c)) (by fun_prop)
   have level : ∀ c : ℝ, Tendsto (fun p : ℕ × Nat.Primes => c * S.lam p.1 / S.lam p.1) R.indexedPrimeFilter (𝓝 c) :=
     fun c => (tendsto_mul_lam_div_lam c).comp R.tendsto_fst_primesFilter
-  have lim : ∀ c, Tendsto (fun p => val ((w p).step (c * S.lam p.1))) R.indexedPrimeFilter (𝓝 (scaledGaussianTail (norm2 x) c)) := fun c => by
-    refine ((BinaryToPair.continuous_at_scaled_gaussian_tail ne c).tendsto.comp (h.tendsto_scaled_norm.prodMk_nhds tendsto_const_nhds)).congr' ?_
+  have lim : ∀ c, Tendsto (fun p => val ((w p).step (c * S.lam p.1))) R.indexedPrimeFilter (𝓝 (scaledGaussianTail
+      (norm2 x) c)) := fun c => by
+    refine ((BinaryToPair.continuous_at_scaled_gaussian_tail ne c).tendsto.comp (h.tendsto_scaled_norm.prodMk_nhds
+        tendsto_const_nhds)).congr' ?_
     filter_upwards [hw, eventually_lam_pos (S := S)] with p law pos
     exact (val_step_mul_of_gaussian pos law c).symm
   refine cont.congr fun γ => le_antisymm

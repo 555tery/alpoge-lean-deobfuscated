@@ -10,7 +10,7 @@ public import P.Arithmetic.A.AlgebraicModelAndDescentReductions
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.UniformSelection.HeightDescent
+namespace ArithmeticCore.UniformSelection.PolyNorms
 open MvPolynomial IntermediateField Equiv
 
 section Pivot
@@ -308,4 +308,4 @@ theorem exchange_tree_of_mixed_determinants : MinorRelationsOfNonzeroPartials :=
   rintro hC ⟨G₀, hG₀⟩
   exact ⟨G₀, fun G hG hle => elimination_tree_of_small_relations G hC (hG₀ G hG hle)⟩
 
-end ArithmeticCore.UniformSelection.HeightDescent
+end ArithmeticCore.UniformSelection.PolyNorms

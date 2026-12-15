@@ -13,7 +13,7 @@ public import P.Vojta.W.WeightedPerturbationIdealsAndEvaluation
 noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V.Vojta
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex evalWittPolynomial)
+open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex evalWittPolynomial)
 open ArithmeticCore.UniformSelection.Core (WittCoeffAgreement)
 open ArithmeticCore.V.FourPointHypotheses.GenericWittApproximation
 
@@ -239,7 +239,7 @@ omit [DecidableEq ι] in
 private theorem exists_multiplier_mem_witt_coord_ideal [CharP K p] [Fintype ι] (hWittEstimate : wittFamilyCoordinateStatement)
     (hRegularityEstimate : WittLiftStatement) (T : Finset ι)
     (ρ : ι → MvPolynomial ι (WittVector p K)) (x : CoordinateFamily p ι Ω)
-    (hExpandEq : ∀ i ∉ T, WittCoeffAgreement (m + 1) (evalWittPolynomial p K x (ρ i)) 0)
+    (hHighZero : ∀ i ∉ T, WittCoeffAgreement (m + 1) (evalWittPolynomial p K x (ρ i)) 0)
     (hRegularSystem2 : IsRegularSystemAt T (fun i => (ρ i).map WittVector.constantCoeff) (fun l => (x l).coeff 0))
     (hInj : Function.Injective (ev K (fun _ : T => m + 1) fun l => x l))
     (f : JetCoeffIndex K (m + 1) ι) (hf : ev K (fun _ : ι => m + 1) x f = 0) :
@@ -260,11 +260,11 @@ private theorem exists_multiplier_mem_witt_coord_ideal [CharP K p] [Fintype ι] 
       split_ifs with h
       · simp
       · rw [eval_partial_specialization, coordPoly, ev_coeff_evalWittPolynomial_wittVariables x (ρ v.1.1) v.2]
-        simpa using hExpandEq v.1.1 h v.1.2 v.2)
+        simpa using hHighZero v.1.1 h v.1.2 v.2)
     (specialized_coord_jacobian_det_ne_zero hWittEstimate T ρ x hRegularSystem2)
   set σ : MvPolynomial V Ω →ₐ[Ω] MvPolynomial V Ω :=
     aeval fun v => if v.1.1 ∈ T then C (wittCoord (m := m) x v) else X v
-  have hFixed3 : ∀ q : JetCoeffIndex K (m + 1) ι, σ (partialSpecialization T x q) = partialSpecialization T x q := by
+  have hSigmaFix : ∀ q : JetCoeffIndex K (m + 1) ι, σ (partialSpecialization T x q) = partialSpecialization T x q := by
     intro q
     induction q using MvPolynomial.induction_on with
     | C c => simp [partialSpecialization, MvPolynomial.algebraMap_apply, σ]
@@ -288,19 +288,19 @@ private theorem exists_multiplier_mem_witt_coord_ideal [CharP K p] [Fintype ι] 
   have h1 := hmul (partialSpecialization T x f) (by rw [eval_partial_specialization, hf])
   have h2 : σ (s₀ * partialSpecialization T x f) ∈ Ideal.map σ (Ideal.span (Set.range
       (specializedCoordEquation (m := m) T ρ x))) := Ideal.mem_map_of_mem _ h1
-  rw [map_mul, hFixed3, Ideal.map_span] at h2
+  rw [map_mul, hSigmaFix, Ideal.map_span] at h2
   refine (Ideal.span_le.2 ?_) h2
   rintro _ ⟨_, ⟨v, rfl⟩, rfl⟩
   unfold specializedCoordEquation
   split_ifs with h
   · simp [σ, h]
-  · rw [hFixed3]
+  · rw [hSigmaFix]
     exact Ideal.subset_span ⟨_, ⟨v.1.1, h, v.1.2, v.2, rfl⟩, rfl⟩
 
 end Key
 
 theorem generic_lifting_reduction_holds : GenericLiftingReduction := by
-  intro hWittEstimate hRegularityEstimate hG p _ m K Ω ι κ _ _ _ _ _ _ T ρ x J hExpandEq hRegularSystem2 hInj hAux t
+  intro hWittEstimate hRegularityEstimate hG p _ m K Ω ι κ _ _ _ _ _ _ T ρ x J hHighZero hRegularSystem2 hInj hAux t
   classical
   have : CharP Ω p := charP_of_injective_algebraMap (algebraMap K Ω).injective p
   set ρ' : ι → MvPolynomial ι (WittVector p Ω) :=
@@ -314,7 +314,7 @@ theorem generic_lifting_reduction_holds : GenericLiftingReduction := by
     intro i
     simp only [ρ', MvPolynomial.map_map, hcc]
   have h1 : ∀ i ∉ T, WittCoeffAgreement (m + 1) (eval x (ρ' i)) 0 := fun i hi => by
-    simpa [ρ', evalWittPolynomial, MvPolynomial.eval_map] using hExpandEq i hi
+    simpa [ρ', evalWittPolynomial, MvPolynomial.eval_map] using hHighZero i hi
   have h2 : IsRegularSystemAt T (fun i => (ρ' i).map WittVector.constantCoeff) (fun l => (x l).coeff 0) := by
     refine ⟨fun i hi => ?_, fun v hWitness hVanish => hRegularSystem2.2 v hWitness fun i hi => ?_⟩
     · dsimp only
@@ -326,7 +326,7 @@ theorem generic_lifting_reduction_holds : GenericLiftingReduction := by
     simpa [ρ', MvPolynomial.pderiv_map, MvPolynomial.eval_map, evalWittPolynomial] using hAux i hi k
   obtain ⟨x', hXPrime, hXPrimeSpec⟩ := hG p m t Ω ι κ T ρ' x J h1 h2 h3
   refine ⟨x', hXPrime, fun f hf => ?_⟩
-  obtain ⟨s, hs, hSSpec⟩ := exists_multiplier_mem_witt_coord_ideal hWittEstimate hRegularityEstimate T ρ x hExpandEq hRegularSystem2 hInj f hf
+  obtain ⟨s, hs, hSSpec⟩ := exists_multiplier_mem_witt_coord_ideal hWittEstimate hRegularityEstimate T ρ x hHighZero hRegularSystem2 hInj f hf
   have hle : Ideal.span {g | ∃ i ∉ T, ∃ j < m + 1,
       g = (evalWittPolynomial p K (wittVariables p (fun _ : ι => m + 1) K) (ρ i)).coeff j} ≤
       (perturbationWeightIdeal (p := p) (m := m) t).comap (ev K (fun _ : ι => m + 1) x').toRingHom := by

@@ -9,8 +9,8 @@ public import P.Vojta.R.RationalPlacesVolumeExcessReduction
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.AbcCriteria.PreliminaryHeightHypotheses
-open Module StatementData Filter ArithmeticCore.V.AbcCriteria.ArithmeticFoundations ArithmeticCore.V.AbcCriteria.RationalPlaces
+namespace ArithmeticCore.V.AbcCriteria.Main9
+open Module StatementData Filter ArithmeticCore.V.AbcCriteria.Assumptions2 ArithmeticCore.V.AbcCriteria.stages2
 
 section
 variable {K : Type} [Field K] [CharZero K]
@@ -88,4 +88,4 @@ theorem first_integrals_of_row_transforms (values : PlaceResidueProperties) (imp
   preliminary_hypotheses (commuting expansion) span wronskian (independent expansion) (small values importedMixedShimuraHeightsProof degree)
     (order values slot_optional_label_card_le limitData sum leading (stationary values slot_optional_label_card_le limitData sum) (unitEdge values slot_optional_label_card_le limitData))
 
-end ArithmeticCore.V.AbcCriteria.PreliminaryHeightHypotheses
+end ArithmeticCore.V.AbcCriteria.Main9

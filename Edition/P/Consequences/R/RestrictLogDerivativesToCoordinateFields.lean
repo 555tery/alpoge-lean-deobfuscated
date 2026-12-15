@@ -72,7 +72,7 @@ theorem log_derivative_mem_constant_span (hCK : StableDerivationsAndConstants) (
     (ho : S.ω.InChart2 o ξ) (hP : P.Has2 ξ) {q : ℕ} (e : Fin q → Fin S.ω.g → Ω) (σ : Fin q → Fin S.ω.g)
     (he : ∀ s, ∃ D : Derivation S.E Ω Ω, (∀ x ∈ IntermediateField.adjoin S.E (Set.range ξ),
       D x ∈ IntermediateField.adjoin S.E (Set.range ξ)) ∧ S.logDerivative D P = e s)
-    (hSpan : ∀ D : Derivation S.E Ω Ω, S.logDerivative D P = ∑ s, S.logDerivative D P (σ s) • e s) :
+    (hSpanExpansion : ∀ D : Derivation S.E Ω Ω, S.logDerivative D P = ∑ s, S.logDerivative D P (σ s) • e s) :
     ∃ (m : ℕ) (f : Fin m → Fin S.ω.g → S.E),
       (∀ j, ∃ D : Derivation S.E Ω Ω, S.logDerivative D P = fun a => algebraMap S.E Ω (f j a)) ∧
       ∀ D : Derivation S.E Ω Ω, (∀ x ∈ IntermediateField.adjoin S.E (Set.range ξ),
@@ -93,22 +93,22 @@ theorem log_derivative_mem_constant_span (hCK : StableDerivationsAndConstants) (
     rw [log_derivative_eq_chart_value S hP ho, ← coe_value_restrict_coordinates S D D' (fun x => (hD x).symm) a o]
     exact congrArg (fun v : Fin S.ω.g → K => (v a : Ω)) hD'
   · set D' := restrict2 S D hD
-    choose ThetaConjugation hDs using he
-    have hwe : ∀ s a, ((S.ω.value2 a o (adjoinCoords S ξ) (restrict2 S (ThetaConjugation s) (hDs s).1) : K) : Ω) = e s a :=
-      fun s a => (coe_value_restrict_coordinates S (ThetaConjugation s) _ (fun _ => rfl) a o).trans
-        ((log_derivative_eq_chart_value S hP ho (ThetaConjugation s) a).symm.trans (congrFun (hDs s).2 a))
+    choose basisDerivation hDs using he
+    have hwe : ∀ s a, ((S.ω.value2 a o (adjoinCoords S ξ) (restrict2 S (basisDerivation s) (hDs s).1) : K) : Ω) = e s a :=
+      fun s a => (coe_value_restrict_coordinates S (basisDerivation s) _ (fun _ => rfl) a o).trans
+        ((log_derivative_eq_chart_value S hP ho (basisDerivation s) a).symm.trans (congrFun (hDs s).2 a))
     have hRestrict10 : PreservesFormImage (fun (D : Derivation S.E K K) a => S.ω.value2 a o (adjoinCoords S ξ) D) D' := by
       intro U
       obtain ⟨U', hU'⟩ := FieldDerivations.exists_derivation_extension (K := Ω) U
       have hUProp : ∀ b, ((D' (S.ω.value2 b o (adjoinCoords S ξ) U) : K) : Ω) = D (S.logDerivative U' P b) := by
         intro b
         rw [coe_restrict_derivation_apply, coe_value_restrict_coordinates S U' U (fun x => (hU' x).symm) b o, log_derivative_eq_chart_value S hP ho]
-      refine ⟨∑ s, D' (S.ω.value2 (σ s) o (adjoinCoords S ξ) U) • restrict2 S (ThetaConjugation s) (hDs s).1, funext fun a => ?_⟩
+      refine ⟨∑ s, D' (S.ω.value2 (σ s) o (adjoinCoords S ξ) U) • restrict2 S (basisDerivation s) (hDs s).1, funext fun a => ?_⟩
       have hLin2 := congrFun (map_sum (ExactFormsToStableDerivations.logFormLinearMap (E := S.E) S.ω o (adjoinCoords S ξ))
-        (fun s => D' (S.ω.value2 (σ s) o (adjoinCoords S ξ) U) • restrict2 S (ThetaConjugation s) (hDs s).1) Finset.univ) a
+        (fun s => D' (S.ω.value2 (σ s) o (adjoinCoords S ξ) U) • restrict2 S (basisDerivation s) (hDs s).1) Finset.univ) a
       simp only [map_smul, ExactFormsToStableDerivations.log_form_linear_map_apply, Finset.sum_apply, Pi.smul_apply,
         smul_eq_mul] at hLin2
-      have homogeneous_eq_span_variable_pow := congrFun (hSpan U') a
+      have homogeneous_eq_span_variable_pow := congrFun (hSpanExpansion U') a
       simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul] at homogeneous_eq_span_variable_pow
       apply Subtype.ext
       calc ((D' (S.ω.value2 a o (adjoinCoords S ξ) U) : K) : Ω) = D (S.logDerivative U' P a) := hUProp a

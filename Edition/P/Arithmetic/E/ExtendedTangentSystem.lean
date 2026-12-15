@@ -12,7 +12,7 @@ import P.Arithmetic.P.PolynomialDirectionalDerivatives
 
 noncomputable section
 namespace ArithmeticCore.One
-open MvPolynomial ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.HeightDescent PolynomialDirectionalCalculus
+open MvPolynomial ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.PolyNorms PolynomialDirectionalCalculus
 
 private abbrev NonzeroEvalIndex {d N : ℕ} (a : Fin d → ℚ) (ξ : Fin N → MvPolynomial (Fin d) ℤ) : Type := {i // aeval a (ξ i) ≠ 0}
 
@@ -86,7 +86,7 @@ private theorem aeval_scaled_coordinate (l : Fin d) : aeval (extendedPoint3 S ξ
   congr 1 <;> refine Finset.sum_congr rfl fun _ _ => ?_ <;> ring
 
 private theorem aeval_shifted_equation_eq_zero (i : Fin r) : aeval (extendedPoint3 S ξ) (shiftedEquation S ξ i) = 0 := by
-  have h := (S.compat2 i).2.2
+  have h := (S.entries2 i).2.2
   rw [Polynomial.eval₂_eq_sum] at h
   simp only [shiftedEquation, Polynomial.sum_def, map_sum, map_mul, map_pow, aeval_rename_inl, aeval_shifted_variable]
   exact h
@@ -220,7 +220,7 @@ private theorem shifted_variable_bounds (i : Fin r) : (shiftedVariable2 S ξ i).
 
 private theorem shifted_equation_bounds (hY : 2 ≤ Y) (i : Fin r) :
     (shiftedEquation S ξ i).totalDegree ≤ 2 * b ∧ coeffNatAbsSum5 (shiftedEquation S ξ i) ≤ Y ^ (3 * b) := by
-  have homogeneous_eq_span_variable_pow := (S.compat2 i).2.1
+  have homogeneous_eq_span_variable_pow := (S.entries2 i).2.1
   have hk : ∀ k ∈ (S.eqn i).support, k ≤ b := fun k hk => (Polynomial.le_natDegree_of_mem_supp k hk).trans homogeneous_eq_span_variable_pow.1
   have hEquationAtXi := shifted_variable_bounds S ξ i
   rw [shiftedEquation, Polynomial.sum_def]
@@ -244,9 +244,9 @@ private theorem shifted_equation_bounds (hY : 2 ≤ Y) (i : Fin r) :
 
 private theorem scaled_coordinate_bounds (hY : 2 ≤ Y) (hd : s + r = d) (hb : d ≤ b) (l : Fin d) :
     (scaledCoordinate S ξ l).totalDegree ≤ 1 ∧ coeffNatAbsSum5 (scaledCoordinate S ξ l) ≤ Y ^ (3 * b + 1) := by
-  have hq := S.scaleBounds.2
+  have hq := S.leadingBound.2
   have hR := S.inv.2.2.2
-  have hTotalBound : 1 ≤ Y ^ b := Nat.one_le_pow _ _ (by omega)
+  have hOneLePow20 : 1 ≤ Y ^ b := Nat.one_le_pow _ _ (by omega)
   constructor
   · refine (totalDegree_add _ _).trans (max_le (total_degree_sum_le _ _ fun k _ => total_degree_C_mul_X_le_one _ _)
       (total_degree_sum_le _ _ fun i _ => (totalDegree_mul _ _).trans ?_))
@@ -266,18 +266,18 @@ private theorem scaled_coordinate_bounds (hY : 2 ≤ Y) (hd : s + r = d) (hb : d
       have h4 := hR l (.inr i)
       nlinarith [Nat.mul_le_mul h4 h3]
     refine (coeff_l1_norm_add_le _ _).trans ?_
-    have hYBound6 : d ≤ Y ^ b := hb.trans (le_pow_of_two_le hY b)
+    have hDLePow2 : d ≤ Y ^ b := hb.trans (le_pow_of_two_le hY b)
     calc _ ≤ s * (2 * (Y ^ b * Y ^ b)) + r * (2 * (Y ^ b * Y ^ b)) := add_le_add h1 h2
       _ = d * (2 * (Y ^ b * Y ^ b)) := by rw [← hd]; ring
-      _ ≤ Y ^ b * (Y * (Y ^ b * Y ^ b)) := Nat.mul_le_mul hYBound6 (Nat.mul_le_mul_right _ hY)
+      _ ≤ Y ^ b * (Y * (Y ^ b * Y ^ b)) := Nat.mul_le_mul hDLePow2 (Nat.mul_le_mul_right _ hY)
       _ = Y ^ (3 * b + 1) := by ring
 
 private theorem scaled_subst_degree_and_coeff_l1_norm_le (hY : 2 ≤ Y) (hd : s + r = d) (hb : d ≤ b) {c : ℕ} (P : MvPolynomial (Fin d) ℤ)
     (hP : Small2 2 c P) :
     (aeval (scaledCoordinate S ξ) (homogenizeAtScale S.scale c P)).totalDegree ≤ c ∧
       coeffNatAbsSum5 (aeval (scaledCoordinate S ξ) (homogenizeAtScale S.scale c P)) ≤ Y ^ (c + b * c + (3 * b + 1) * c) := by
-  have hq := S.scaleBounds.2
-  have hTotalBound : 1 ≤ Y ^ b := Nat.one_le_pow _ _ (by omega)
+  have hq := S.leadingBound.2
+  have hOneLePow20 : 1 ≤ Y ^ b := Nat.one_le_pow _ _ (by omega)
   have hL : ∀ l, Small2 (Y ^ (3 * b + 1)) 1 (scaledCoordinate S ξ l) := fun l => by
     have := scaled_coordinate_bounds S ξ hY hd hb l
     exact ⟨this.1, by simpa using this.2⟩
@@ -293,7 +293,7 @@ private theorem scaled_subst_degree_and_coeff_l1_norm_le (hY : 2 ≤ Y) (hd : s 
             refine Nat.mul_le_mul_left _ (Nat.mul_le_mul ?_ ?_)
             · calc S.scale.natAbs ^ (c - m.sum fun _ e => e) ≤ (Y ^ b) ^ (c - m.sum fun _ e => e) :=
                     Nat.pow_le_pow_left hq _
-                _ ≤ (Y ^ b) ^ c := Nat.pow_le_pow_right hTotalBound (Nat.sub_le _ _)
+                _ ≤ (Y ^ b) ^ c := Nat.pow_le_pow_right hOneLePow20 (Nat.sub_le _ _)
                 _ = Y ^ (b * c) := (pow_mul _ _ _).symm
             · rw [one_mul, ← pow_mul]
               exact Nat.pow_le_pow_right (by omega) (Nat.mul_le_mul_left _ (hm m hm'))
@@ -317,7 +317,7 @@ private theorem small_extended_equation (hY : 2 ≤ Y) (hd : s + r = d) (hb : d 
     rw [this]
     nlinarith
   · have h := scaled_subst_degree_and_coeff_l1_norm_le S ξ hY hd hb _ (hξ k.1)
-    have hq := S.scaleBounds.2
+    have hq := S.leadingBound.2
     refine ⟨(totalDegree_sub _ _).trans (max_le ((total_degree_C_mul_X_le_one _ _).trans (by nlinarith))
       (h.1.trans (by nlinarith))), (coeff_l1_norm_sub_le _ _).trans ?_⟩
     rw [coeff_l1_norm_C_mul_X, Int.natAbs_pow]
@@ -341,9 +341,9 @@ private theorem exists_bounded_poly_eval_eq_extended_coord (hY : 2 ≤ Y) (hb : 
     ∃ P : MvPolynomial (Fin d) ℤ, P.totalDegree ≤ c + 1 ∧ coeffNatAbsSum5 P ≤ Y ^ (c + 3 * b + 1) ∧
       extendedPoint3 S ξ l = aeval a P := by
   have hL := S.inv.2.2.1
-  have hq := S.scaleBounds.2
-  have hYBound6 : d ≤ Y ^ b := hb.trans (le_pow_of_two_le hY b)
-  have hTotalBound : 1 ≤ Y ^ b := Nat.one_le_pow _ _ (by omega)
+  have hq := S.leadingBound.2
+  have hDLePow2 : d ≤ Y ^ b := hb.trans (le_pow_of_two_le hY b)
+  have hOneLePow20 : 1 ≤ Y ^ b := Nat.one_le_pow _ _ (by omega)
   have hmono : ∀ {e : ℕ}, e ≤ c + 3 * b + 1 → Y ^ e ≤ Y ^ (c + 3 * b + 1) :=
     fun h => Nat.pow_le_pow_right (by omega) h
   rcases l with j | i | _ | k
@@ -351,7 +351,7 @@ private theorem exists_bounded_poly_eval_eq_extended_coord (hY : 2 ≤ Y) (hb : 
       total_degree_sum_le _ _ fun l _ => (total_degree_C_mul_X_le_one _ _).trans (by omega), ?_, ?_⟩
     · refine (coeff_l1_norm_sum_le_card_mul _ _ (B := Y ^ b) fun l _ => by rw [coeff_l1_norm_C_mul_X]; exact hL _ _).trans ?_
       simp only [Finset.card_univ, Fintype.card_fin]
-      calc d * Y ^ b ≤ Y ^ b * Y ^ b := Nat.mul_le_mul_right _ hYBound6
+      calc d * Y ^ b ≤ Y ^ b * Y ^ b := Nat.mul_le_mul_right _ hDLePow2
         _ = Y ^ (2 * b) := by ring
         _ ≤ _ := hmono (by omega)
     · simp [extendedPoint3, SumProductState.leftCoordinateMap]
@@ -366,7 +366,7 @@ private theorem exists_bounded_poly_eval_eq_extended_coord (hY : 2 ≤ Y) (hb : 
         rw [coeff_l1_norm_C_mul_X, Int.natAbs_mul]
         exact Nat.mul_le_mul hq (hL _ _)
       have h2 := nat_abs_shift_le_one3 S i
-      have h3 : d * (Y ^ b * Y ^ b) ≤ Y ^ b * (Y ^ b * Y ^ b) := Nat.mul_le_mul_right _ hYBound6
+      have h3 : d * (Y ^ b * Y ^ b) ≤ Y ^ b * (Y ^ b * Y ^ b) := Nat.mul_le_mul_right _ hDLePow2
       have h4 : 1 ≤ Y ^ b * (Y ^ b * Y ^ b) := Nat.one_le_iff_ne_zero.2 (by positivity)
       calc _ ≤ Y ^ b * (Y ^ b * Y ^ b) + Y ^ b * (Y ^ b * Y ^ b) := by omega
         _ ≤ Y * (Y ^ b * (Y ^ b * Y ^ b)) := by nlinarith
@@ -386,7 +386,7 @@ end System
 
 theorem exists_bounded_tangent_extension : BoundedTangentCoordinateExtension := by
   intro Y b c s r d N a S w ξ hY hd hb hS hξ hc
-  have hq := S.scaleBounds.1
+  have hq := S.leadingBound.1
   have hTotalDegreeLeC : ∀ i, (ξ i).totalDegree ≤ c := fun i => (hξ i).1
   let e : ExtendedDependentIndex r a ξ ≃ Fin (Fintype.card (ExtendedDependentIndex r a ξ)) := Fintype.equivFin _
   let σ : Fin s ⊕ ExtendedDependentIndex r a ξ ≃ Fin s ⊕ Fin (Fintype.card (ExtendedDependentIndex r a ξ)) := Equiv.sumCongr (Equiv.refl _) e

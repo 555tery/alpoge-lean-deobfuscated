@@ -9,7 +9,7 @@ public import P.Vojta.R.RationalPlacesVolumeExcessReduction
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.AbcCriteria.RationalPlaces
+namespace ArithmeticCore.V.AbcCriteria.stages2
 open Filter ArithmeticCore.V.AbcCriteria
 
 namespace LimitInequalityTransfer
@@ -114,4 +114,4 @@ theorem product_formula_sum : LimitInequalityStep := by
   have := le_of_tendsto_of_tendsto ha hlim key
   linarith
 
-end ArithmeticCore.V.AbcCriteria.RationalPlaces
+end ArithmeticCore.V.AbcCriteria.stages2

@@ -13,7 +13,7 @@ open NumberField IsDedekindDomain
 def RationalCurveLocalBoundWitness : Prop := ∃ (C : SmoothCurveData ℚ) (l : HeightOneSpectrum (𝓞 ℚ)), 3 ≤ C.genus2 ∧ nodeSupport2 C l ≠ 0 ∧
   localSpreadWeight C l ≤ 3 / 2 ∧ 3 ≤ cappedLocalBound C l
 
-theorem ZeroSumValuationExtrema.auxiliary_structure_of_components (h : LocalSpreadWeightBounds) : ExistsHalfMassBadReductionCurve → RationalCurveLocalBoundWitness := by
+theorem CurveData2.auxiliary_structure_of_components (h : LocalSpreadWeightBounds) : ExistsHalfMassBadReductionCurve → RationalCurveLocalBoundWitness := by
   rintro ⟨C, l, h3, h1, h0, -⟩
   have h4 : 1 ≤ nodeSupport2 C l := le_iInf₂ fun ν hν => by
     exact_mod_cast Nat.pos_of_ne_zero fun e => h0 (e ▸ hν)

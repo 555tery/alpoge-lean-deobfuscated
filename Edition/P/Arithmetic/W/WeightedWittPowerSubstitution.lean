@@ -11,7 +11,7 @@ public import Q.AdditionalResults.S.ShiftedTeichmullerExpansions
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.UniformSelection.AuxVar.WittPowerSubstitution
+namespace ArithmeticCore.UniformSelection.AuxVar.WeightedFiltration3
 open MvPolynomial WittAuxiliary
 
 section Weight
@@ -214,9 +214,9 @@ theorem eval_witt_power_substitution {s m : ℕ} {R : Type} [CommRing R] (e : Fi
   rw [← WittVector.map_coeff, map_substitutionFactor]
   simp
 
-end ArithmeticCore.UniformSelection.AuxVar.WittPowerSubstitution
+end ArithmeticCore.UniformSelection.AuxVar.WeightedFiltration3
 
-open ArithmeticCore.UniformSelection.AuxVar.WittPowerSubstitution in
+open ArithmeticCore.UniformSelection.AuxVar.WeightedFiltration3 in
 theorem ArithmeticCore.UniformSelection.AuxVar.chartPolynomial : ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p],
     ArithmeticCore.UniformSelection.AuxVar.PowerSubstitutionPreservesFiltration p K := by
   intro p _ K _ _ s m R _ _ e i₀ Q

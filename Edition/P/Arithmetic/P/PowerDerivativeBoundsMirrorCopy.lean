@@ -141,7 +141,8 @@ theorem eval_witt_coeff_zero_pow_mem_weight_at_most2 [CharP K p] (hn : 0 < n)
 
 variable [Fintype ι] [DecidableEq ι]
 
-theorem mul_mem_submodule_mul_weight_at_most6 {N : Submodule K (CoordPolynomial K fun _ : ι => n)} {x y : CoordPolynomial K fun _ : ι => n} {γ δ : ℝ}
+theorem mul_mem_submodule_mul_weight_at_most6 {N : Submodule K (CoordPolynomial K fun _ : ι =>
+    n)} {x y : CoordPolynomial K fun _ : ι => n} {γ δ : ℝ}
     (hx : x ∈ N * weightAtMost p (fun _ : ι => n) K 1 γ) (hy : y ∈ weightAtMost p (fun _ : ι => n) K 1 δ) :
     x * y ∈ N * weightAtMost p (fun _ : ι => n) K 1 (γ + δ) := by
   have h := Submodule.mul_mem_mul hx hy
@@ -195,7 +196,8 @@ theorem deriv_pow_mem_span_scaled (hg : g ∈ weightAtMost p (fun _ : ι => n) K
         rwa [← pow_succ', show N - k + 1 = N + 1 - k by omega] at h3
       · obtain rfl : k = N + 1 := by omega
         rw [Nat.sub_self, pow_zero]
-        refine mem_weightAtMost_one         (weight_at_most_mono32 ?_ (mul_mem_weightAtMost hg (deriv_mem_weightedDegLe I (pow_mem_weight_le hg N))))
+        refine mem_weightAtMost_one         (weight_at_most_mono32 ?_ (mul_mem_weightAtMost hg (deriv_mem_weightedDegLe I
+            (pow_mem_weight_le hg N))))
         have := unit_index_weight_nonneg        (p := p) I
         push_cast
         nlinarith

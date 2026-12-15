@@ -6,7 +6,7 @@ nonsingular integer matrices.
 
 import P.AdditionalResults.I.IntegralRingAndShortBasisStructures
 
-namespace ExplicitArithmeticBounds
+namespace Independence4
 
 variable {M V κ : Type} [AddCommGroup M] [NormedAddCommGroup V] [NormedSpace ℝ V] [Fintype κ] [DecidableEq κ]
 
@@ -36,7 +36,7 @@ theorem exists_simultaneous_approximation2 (a : κ → ℝ) {Q : ℕ} (Q₀ : Q 
   · exact key q p h (Finset.mem_range.1 hp) (congrFun e.symm)
 
 omit [DecidableEq κ] in
-theorem HasShortTangentBasis.exists_approx_energy {ι : M →+ V} {x : κ → M} {ρ K : ℕ} (h : HasShortTangentBasis ι x ρ)
+theorem ShortSpanningFamily.exists_simultaneous_approximation3 {ι : M →+ V} {x : κ → M} {ρ K : ℕ} (h : ShortSpanningFamily ι x ρ)
     (hK : (2 * Fintype.card κ * ρ + 1) ^ Fintype.card κ ≤ K) (a : κ → ℝ) :
     ∃ q : ℕ, q ≠ 0 ∧ q ≤ K ∧ ∃ z : κ → ℤ, (∀ k, |q * a k - z k| < 1) ∧
       ‖(q : ℝ) • ∑ k, a k • ι (x k) - ι (∑ k, z k • x k)‖ ≤ 1 / 2 := by
@@ -59,7 +59,7 @@ theorem HasShortTangentBasis.exists_approx_energy {ι : M →+ V} {x : κ → M}
       linarith
 
 omit [DecidableEq κ] in
-theorem HasShortTangentBasis.coeff_eq_of_sum_zsmul_eq {ι : M →+ V} {x : κ → M} {ρ : ℕ} (h : HasShortTangentBasis ι x ρ) {z z' : κ → ℤ}
+theorem ShortSpanningFamily.coeff_eq_of_sum_zsmul_eq {ι : M →+ V} {x : κ → M} {ρ : ℕ} (h : ShortSpanningFamily ι x ρ) {z z' : κ → ℤ}
     (e : ∑ k, z k • x k = ∑ k, z' k • x k) : z = z' := by
   have := congrArg ι e
   simp only [map_sum, map_zsmul, ← Int.cast_smul_eq_zsmul ℝ] at this
@@ -67,13 +67,13 @@ theorem HasShortTangentBasis.coeff_eq_of_sum_zsmul_eq {ι : M →+ V} {x : κ �
   exact_mod_cast Fintype.linearIndependent_iffₛ.1 h.independent _ _ this k
 
 omit [DecidableEq κ] in
-theorem HasShortTangentBasis.abs_apply_le {ι : M →+ V} {x : κ → M} {ρ K : ℕ} (h : HasShortTangentBasis ι x ρ) (hι : cutOutInDegree ι)
+theorem ShortSpanningFamily.abs_coeff_le_mul_norm_sum {ι : M →+ V} {x : κ → M} {ρ K : ℕ} (h : ShortSpanningFamily ι x ρ) (hι : IsSeparated3 ι)
     (hK : (2 * Fintype.card κ * ρ + 1) ^ Fintype.card κ ≤ K) (a : κ → ℝ) (k : κ) :
     |a k| ≤ 2 * K * ‖∑ j, a j • ι (x j)‖ := by
   rcases eq_or_ne (a k) 0 with h0 | h0
   · rw [h0, abs_zero]
     positivity
-  obtain ⟨q, q0, hq, z, hz, hn⟩ := h.exists_approx_energy hK fun j => (a k)⁻¹ * a j
+  obtain ⟨q, q0, hq, z, hz, hn⟩ := h.exists_simultaneous_approximation3 hK fun j => (a k)⁻¹ * a j
   have z0 : ∑ j, z j • x j ≠ 0 := fun e => by
     have h1 := hz k
     rw [h.coeff_eq_of_sum_zsmul_eq (z := z) (z' := 0) (by simpa using e), inv_mul_cancel₀ h0] at h1
@@ -88,13 +88,13 @@ theorem HasShortTangentBasis.abs_apply_le {ι : M →+ V} {x : κ → M} {ρ K :
   have h4 : (q : ℝ) ≤ K := by exact_mod_cast hq
   nlinarith [norm_nonneg (∑ j, a j • ι (x j))]
 
-theorem HasShortTangentBasis.exists_bounded_log_pairing_solution {ι : M →+ V} {x : κ → M} {ρ K : ℕ} (h : HasShortTangentBasis ι x ρ) (hι : cutOutInDegree ι)
+theorem ShortSpanningFamily.exists_factorial_coordinates {ι : M →+ V} {x : κ → M} {ρ K : ℕ} (h : ShortSpanningFamily ι x ρ) (hι : IsSeparated3 ι)
     (hK : (2 * Fintype.card κ * ρ + 1) ^ Fintype.card κ ≤ K) : ∃ c : M →+ κ → ℤ,
       (∀ m, K.factorial • m = ∑ k, c m k • x k) ∧ (∀ k, c (x k) = Pi.single k (K.factorial : ℤ)) ∧
         ∀ m k, |(c m k : ℝ)| ≤ (2 * K * K.factorial : ℕ) * ‖ι m‖ := by
   have ex : ∀ m, ∃ c : κ → ℤ, K.factorial • m = ∑ k, c k • x k := fun m => by
-    obtain ⟨a, ha⟩ := (Submodule.mem_span_range_iff_exists_fun ℝ).1 (h.coeffs_eq_zero m)
-    obtain ⟨q, q0, hq, z, -, hn⟩ := h.exists_approx_energy hK a
+    obtain ⟨a, ha⟩ := (Submodule.mem_span_range_iff_exists_fun ℝ).1 (h.hSpan35 m)
+    obtain ⟨q, q0, hq, z, -, hn⟩ := h.exists_simultaneous_approximation3 hK a
     rw [ha, Nat.cast_smul_eq_nsmul, ← map_nsmul, ← map_sub] at hn
     have e : q • m = ∑ k, z k • x k := sub_eq_zero.1 (by_contra fun hNonzero => by linarith [hι _ hNonzero])
     obtain ⟨r, hr⟩ := Nat.dvd_factorial (Nat.pos_of_ne_zero q0) hq
@@ -105,13 +105,13 @@ theorem HasShortTangentBasis.exists_bounded_log_pairing_solution {ι : M →+ V}
   refine ⟨AddMonoidHom.mk' c fun m m' => h.coeff_eq_of_sum_zsmul_eq ?_, hc, fun k => h.coeff_eq_of_sum_zsmul_eq ?_, fun m k => ?_⟩
   · simp [← hc, add_smul, Finset.sum_add_distrib]
   · simp [← hc, Pi.single_apply]
-  · have h1 := h.abs_apply_le hι hK (fun k => (c m k : ℝ)) k
+  · have h1 := h.abs_coeff_le_mul_norm_sum hι hK (fun k => (c m k : ℝ)) k
     have h2 := congrArg ι (hc m)
     simp only [map_sum, map_zsmul, map_nsmul, ← Int.cast_smul_eq_zsmul ℝ, ← Nat.cast_smul_eq_nsmul ℝ] at h2
     rw [← h2, norm_smul, Real.norm_natCast, ← mul_assoc] at h1
     exact_mod_cast h1
 
-theorem exists_left_inverse_mul_scalar {G : Matrix κ κ ℤ} (hG : G.det ≠ 0) {X t : ℕ} (hX : ∀ i j, |G i j| ≤ X)
+theorem exists_mul_eq_factorial_smul_one {G : Matrix κ κ ℤ} (hG : G.det ≠ 0) {X t : ℕ} (hX : ∀ i j, |G i j| ≤ X)
     (ht : Fintype.card κ ≤ t) : ∃ G' : Matrix κ κ ℤ, G' * G = (t.factorial * (X + 1) ^ t).factorial • 1 := by
   have h1 : |G.det| ≤ (Fintype.card κ).factorial • (X : ℤ) ^ Fintype.card κ :=
     Matrix.det_le (abv := AbsoluteValue.abs) hX
@@ -125,4 +125,4 @@ theorem exists_left_inverse_mul_scalar {G : Matrix κ κ ℤ} (hG : G.det ≠ 0)
   refine ⟨r • G.adjugate, ?_⟩
   rw [Matrix.smul_mul, Matrix.adjugate_mul, smul_smul, mul_comm, ← hr, natCast_zsmul]
 
-end ExplicitArithmeticBounds
+end Independence4

@@ -135,14 +135,19 @@ theorem comp_vecCons_four (δ : F → F) (b : Fin 4 → F) (i j k l : Fin 4) :
     δ ∘ ![b i, b j, b k, b l] = ![(δ ∘ b) i, (δ ∘ b) j, (δ ∘ b) k, (δ ∘ b) l] := by
   funext x; fin_cases x <;> rfl
 
-theorem crossTerm_permute_two (δ : F → F) (b : Fin 4 → F) : ExistsOcticWithUniqueSingularRoot.m768693 D δ (ExistsOcticWithUniqueSingularRoot.kleinFourPermute 2 b) 0 = ExistsOcticWithUniqueSingularRoot.m768693 D δ b 2 := by
+theorem crossTerm_permute_two (δ : F → F) (b : Fin 4 → F) : ExistsOcticWithUniqueSingularRoot.m768693 D δ
+    (ExistsOcticWithUniqueSingularRoot.kleinFourPermute 2 b) 0 = ExistsOcticWithUniqueSingularRoot.m768693 D δ b 2 := by
   show 4 * deletedRowDerivativeMinor D ![b 2, b 3, b 0, b 1] (δ ∘ ![b 2, b 3, b 0, b 1]) 0 = 4 * deletedRowDerivativeMinor D b (δ ∘ b) 2
   rw [comp_vecCons_four δ b 2 3 0 1, detMinor_swapHalves_zero]
-theorem crossTerm_permute_three (δ : F → F) (b : Fin 4 → F) : ExistsOcticWithUniqueSingularRoot.m768693 D δ (ExistsOcticWithUniqueSingularRoot.kleinFourPermute 3 b) 0 = -ExistsOcticWithUniqueSingularRoot.m768693 D δ b 3 := by
-  show 4 * deletedRowDerivativeMinor D ![b 3, b 2, b 1, b 0] (δ ∘ ![b 3, b 2, b 1, b 0]) 0 = -(4 * deletedRowDerivativeMinor D b (δ ∘ b) 3)
+theorem crossTerm_permute_three (δ : F → F) (b : Fin 4 → F) : ExistsOcticWithUniqueSingularRoot.m768693 D δ
+    (ExistsOcticWithUniqueSingularRoot.kleinFourPermute 3 b) 0 = -ExistsOcticWithUniqueSingularRoot.m768693 D δ b 3 := by
+  show 4 * deletedRowDerivativeMinor D ![b 3, b 2, b 1, b 0] (δ ∘ ![b 3, b 2, b 1, b 0]) 0 =
+      -(4 * deletedRowDerivativeMinor D b (δ ∘ b) 3)
   rw [comp_vecCons_four δ b 3 2 1 0, detMinor_reverse_zero]; ring
-theorem crossTerm_permute_one_two (δ : F → F) (b : Fin 4 → F) : ExistsOcticWithUniqueSingularRoot.m768693 D δ (ExistsOcticWithUniqueSingularRoot.kleinFourPermute 1 b) 2 = -ExistsOcticWithUniqueSingularRoot.m768693 D δ b 3 := by
-  show 4 * deletedRowDerivativeMinor D ![b 1, b 0, b 3, b 2] (δ ∘ ![b 1, b 0, b 3, b 2]) 2 = -(4 * deletedRowDerivativeMinor D b (δ ∘ b) 3)
+theorem crossTerm_permute_one_two (δ : F → F) (b : Fin 4 → F) : ExistsOcticWithUniqueSingularRoot.m768693 D δ
+    (ExistsOcticWithUniqueSingularRoot.kleinFourPermute 1 b) 2 = -ExistsOcticWithUniqueSingularRoot.m768693 D δ b 3 := by
+  show 4 * deletedRowDerivativeMinor D ![b 1, b 0, b 3, b 2] (δ ∘ ![b 1, b 0, b 3, b 2]) 2 =
+      -(4 * deletedRowDerivativeMinor D b (δ ∘ b) 3)
   rw [comp_vecCons_four δ b 1 0 3 2, detMinor_swapPairs_two]; ring
 
 theorem maxValuation_perm_invariant (w : Valuation F Γ) (x c : Fin 4 → F) (h1 : ∀ i, ∃ j, c i = x j)
@@ -162,10 +167,14 @@ open Classical ArithmeticCore.ValuationComplexes ArithmeticCore.PadicCubicGrowth
 section
 variable {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F}
 
-theorem combined_generator_bound [CharZero F] (w : Valuation F Γ) (δ : F → F) {b : Fin 4 → F} (s : ExistsOcticWithUniqueSingularRoot.NondegenerateSolution D b)
-    {X : Γ} (hem : ExistsOcticWithUniqueSingularRoot.e721402 w b < 1) (h1 : (ExistsOcticWithUniqueSingularRoot.e721402 w b * f670928 D w b) ^ 2 ≤ X)
-    (h2 : ExistsOcticWithUniqueSingularRoot.normalizedFirstMinor D w b * f670928 D w b ≤ X) (h3 : ExistsOcticWithUniqueSingularRoot.chartBoundSup D w δ b < X) :
-    ExistsOcticWithUniqueSingularRoot.normalizedCubicMinor D w δ b 2 ^ 2 < X ∧ ExistsOcticWithUniqueSingularRoot.normalizedFirstMinor D w b * f670928 D w b < X := by
+theorem combined_generator_bound [CharZero F] (w : Valuation F Γ) (δ : F → F) {b : Fin 4 →
+    F} (s : ExistsOcticWithUniqueSingularRoot.NondegenerateSolution D b)
+    {X : Γ} (hem : ExistsOcticWithUniqueSingularRoot.e721402 w b < 1) (h1 :
+        (ExistsOcticWithUniqueSingularRoot.e721402 w b * f670928 D w b) ^ 2 ≤ X)
+    (h2 : ExistsOcticWithUniqueSingularRoot.normalizedFirstMinor D w b * f670928 D w b ≤ X) (h3 :
+        ExistsOcticWithUniqueSingularRoot.chartBoundSup D w δ b < X) :
+    ExistsOcticWithUniqueSingularRoot.normalizedCubicMinor D w δ b 2 ^ 2 < X ∧
+        ExistsOcticWithUniqueSingularRoot.normalizedFirstMinor D w b * f670928 D w b < X := by
   have hb : ∀ i, w (b i) ≠ 0 := fun i => (Valuation.ne_zero_iff w).2 (s.ne i)
   obtain ⟨N, hNe⟩ : ∃ N, n746359 w b = N := ⟨_, rfl⟩
   obtain ⟨E, heEstimate⟩ : ∃ E, (Finset.univ.sup fun q : Fin 4 × Fin 4 => w (derivativeBracket D b q.1 q.2)) = E := ⟨_, rfl⟩
@@ -237,14 +246,16 @@ theorem combined_generator_bound [CharZero F] (w : Valuation F Γ) (δ : F → F
     apply Valuation.map_sub_le <;> rw [map_mul, map_pow]
     · exact mul_le_mul' (pow_le_pow_left₀ zero_le' hNonneg6 7) (hDetermined2 0 3)
     · exact mul_le_mul' (pow_le_pow_left₀ zero_le' hb1 7) (hDetermined2 1 3)
-  have hScaled03LeMax : N * w (derivativeBracket D b 0 3) ≤ max (N * w (derivativeBracket D b 0 2)) (M * w (derivativeBracket D b 2 3)) := by
+  have hScaled03LeMax : N * w (derivativeBracket D b 0 3) ≤ max (N * w (derivativeBracket D b 0 2)) (M *
+      w (derivativeBracket D b 2 3)) := by
     have h := congrArg w (wronskPair_cocycle D b 0 3 2)
     rw [map_mul, hWeightAux4] at h
     rw [h]
     refine (Valuation.map_sub w _ _).trans (max_le_max ?_ ?_) <;> rw [map_mul]
     · exact mul_le_mul' hPowBound.le le_rfl
     · exact mul_le_mul' hNonneg6 (swapLabel 2 3).le
-  have NoetherianSpecializationCovers : N * w (derivativeBracket D b 1 2) ≤ max (N * w (derivativeBracket D b 1 3)) (M * w (derivativeBracket D b 2 3)) := by
+  have NoetherianSpecializationCovers : N * w (derivativeBracket D b 1 2) ≤ max (N * w (derivativeBracket D b 1 3))
+      (M * w (derivativeBracket D b 2 3)) := by
     have h := congrArg w (wronskPair_cocycle D b 1 2 3)
     rw [map_mul, hPowBound] at h
     rw [h]
@@ -261,15 +272,20 @@ theorem combined_generator_bound [CharZero F] (w : Valuation F Γ) (δ : F → F
   have hCombo12LeMax : w (derivativeBracket D b 1 2) ≤ max (w (derivativeBracket D b 1 3)) (w (derivativeBracket D b 2 3)) :=
     le_of_mul_le_mul_left_ne_zero (NoetherianSpecializationCovers.trans (max_le (mul_le_mul' le_rfl (le_max_left _ _))
       (mul_le_mul' hMN.le (le_max_right _ _)))) hN
-  have hUnit : ∀ k, ExistsOcticWithUniqueSingularRoot.chartBound5 D w δ (ExistsOcticWithUniqueSingularRoot.kleinFourPermute k b) < X := fun k =>
-    lt_of_le_of_lt (Finset.le_sup (f := fun k => ExistsOcticWithUniqueSingularRoot.chartBound5 D w δ (ExistsOcticWithUniqueSingularRoot.kleinFourPermute k b)) (Finset.mem_univ k)) h3
+  have hUnit : ∀ k, ExistsOcticWithUniqueSingularRoot.chartBound5 D w δ
+      (ExistsOcticWithUniqueSingularRoot.kleinFourPermute k b) < X := fun k =>
+    lt_of_le_of_lt (Finset.le_sup (f := fun k => ExistsOcticWithUniqueSingularRoot.chartBound5 D w δ
+        (ExistsOcticWithUniqueSingularRoot.kleinFourPermute k b)) (Finset.mem_univ k)) h3
   have hHalfBound : w (ExistsOcticWithUniqueSingularRoot.m768693 D δ b 2) ^ 2 < X * N ^ 6 := by
     have h := hUnit 2
     have hA : n746359 w (ExistsOcticWithUniqueSingularRoot.kleinFourPermute 2 b) = N := by rw [← hNe]; exact coord_max_swap_pairs w b
-    have h0 : w (ExistsOcticWithUniqueSingularRoot.kleinFourPermute 2 b 0) = n746359 w (ExistsOcticWithUniqueSingularRoot.kleinFourPermute 2 b) := by rw [hA]; exact hWeightAux4
+    have h0 : w (ExistsOcticWithUniqueSingularRoot.kleinFourPermute 2 b 0) =
+        n746359 w (ExistsOcticWithUniqueSingularRoot.kleinFourPermute 2 b) := by rw [hA]; exact hWeightAux4
     unfold ExistsOcticWithUniqueSingularRoot.chartBound5 at h
     rw [if_pos h0, hA] at h
-    have e : ExistsOcticWithUniqueSingularRoot.firstChartExpression D δ (ExistsOcticWithUniqueSingularRoot.kleinFourPermute 2 b) = (ExistsOcticWithUniqueSingularRoot.m768693 D δ (ExistsOcticWithUniqueSingularRoot.kleinFourPermute 2 b) 0 ^ 2 +
+    have e : ExistsOcticWithUniqueSingularRoot.firstChartExpression D δ
+        (ExistsOcticWithUniqueSingularRoot.kleinFourPermute 2 b) = (ExistsOcticWithUniqueSingularRoot.m768693 D δ
+        (ExistsOcticWithUniqueSingularRoot.kleinFourPermute 2 b) 0 ^ 2 +
         b 3 * b 0 * derivativeBracket D b 3 1 * derivativeBracket D b 0 1) / b 2 ^ 7 := rfl
     rw [e, map_div₀, map_pow, hWeightAux4] at h
     have h' := lt_mul_pow_of_mul_div_pow_succ_lt hN 6 h
@@ -283,8 +299,10 @@ theorem combined_generator_bound [CharZero F] (w : Valuation F Γ) (δ : F → F
         _ < N * N * (X * N ^ 4) := mul_lt_mul_right_of_ne_zero2 (mul_lt_mul_left_of_ne_zero hMN hN) hXFourth
         _ = X * N ^ 6 := mul_mul_pow_four_eq X N
     rw [← crossTerm_permute_two D δ b, ← map_pow]
-    have e2 : ExistsOcticWithUniqueSingularRoot.m768693 D δ (ExistsOcticWithUniqueSingularRoot.kleinFourPermute 2 b) 0 ^ 2 = (ExistsOcticWithUniqueSingularRoot.m768693 D δ (ExistsOcticWithUniqueSingularRoot.kleinFourPermute 2 b) 0 ^ 2 +
-        b 3 * b 0 * derivativeBracket D b 3 1 * derivativeBracket D b 0 1) - b 3 * b 0 * derivativeBracket D b 3 1 * derivativeBracket D b 0 1 := by ring
+    have e2 : ExistsOcticWithUniqueSingularRoot.m768693 D δ (ExistsOcticWithUniqueSingularRoot.kleinFourPermute 2 b) 0 ^ 2 =
+        (ExistsOcticWithUniqueSingularRoot.m768693 D δ (ExistsOcticWithUniqueSingularRoot.kleinFourPermute 2 b) 0 ^ 2 +
+        b 3 * b 0 * derivativeBracket D b 3 1 * derivativeBracket D b 0 1) - b 3 * b 0 * derivativeBracket D b 3 1 *
+            derivativeBracket D b 0 1 := by ring
     rw [e2]
     exact lt_of_le_of_lt (Valuation.map_sub w _ _) (max_lt h' hT)
   have hCubeLe : w (ExistsOcticWithUniqueSingularRoot.m768693 D δ b 3) ^ 2 < X * N ^ 6 := by
@@ -296,10 +314,13 @@ theorem combined_generator_bound [CharZero F] (w : Valuation F Γ) (δ : F → F
         exacts [⟨3, rfl⟩, ⟨2, rfl⟩, ⟨1, rfl⟩, ⟨0, rfl⟩]
       · fin_cases j
         exacts [⟨3, rfl⟩, ⟨2, rfl⟩, ⟨1, rfl⟩, ⟨0, rfl⟩]
-    have h0 : w (ExistsOcticWithUniqueSingularRoot.kleinFourPermute 3 b 0) = n746359 w (ExistsOcticWithUniqueSingularRoot.kleinFourPermute 3 b) := by rw [hA]; exact hPowBound
+    have h0 : w (ExistsOcticWithUniqueSingularRoot.kleinFourPermute 3 b 0) =
+        n746359 w (ExistsOcticWithUniqueSingularRoot.kleinFourPermute 3 b) := by rw [hA]; exact hPowBound
     unfold ExistsOcticWithUniqueSingularRoot.chartBound5 at h
     rw [if_pos h0, hA] at h
-    have e : ExistsOcticWithUniqueSingularRoot.firstChartExpression D δ (ExistsOcticWithUniqueSingularRoot.kleinFourPermute 3 b) = (ExistsOcticWithUniqueSingularRoot.m768693 D δ (ExistsOcticWithUniqueSingularRoot.kleinFourPermute 3 b) 0 ^ 2 +
+    have e : ExistsOcticWithUniqueSingularRoot.firstChartExpression D δ
+        (ExistsOcticWithUniqueSingularRoot.kleinFourPermute 3 b) = (ExistsOcticWithUniqueSingularRoot.m768693 D δ
+        (ExistsOcticWithUniqueSingularRoot.kleinFourPermute 3 b) 0 ^ 2 +
         b 2 * b 1 * derivativeBracket D b 2 0 * derivativeBracket D b 1 0) / b 3 ^ 7 := rfl
     rw [e, map_div₀, map_pow, hPowBound] at h
     have h' := lt_mul_pow_of_mul_div_pow_succ_lt hN 6 h
@@ -312,27 +333,35 @@ theorem combined_generator_bound [CharZero F] (w : Valuation F Γ) (δ : F → F
         _ ≤ N * M * (X * N ^ 4) := mul_le_mul' le_rfl h2'
         _ < N * N * (X * N ^ 4) := mul_lt_mul_right_of_ne_zero2 (mul_lt_mul_left_of_ne_zero hMN hN) hXFourth
         _ = X * N ^ 6 := mul_mul_pow_four_eq X N
-    have e3 : ExistsOcticWithUniqueSingularRoot.m768693 D δ b 3 = -ExistsOcticWithUniqueSingularRoot.m768693 D δ (ExistsOcticWithUniqueSingularRoot.kleinFourPermute 3 b) 0 := by rw [crossTerm_permute_three D δ b]; ring
+    have e3 : ExistsOcticWithUniqueSingularRoot.m768693 D δ b 3 = -ExistsOcticWithUniqueSingularRoot.m768693 D δ
+        (ExistsOcticWithUniqueSingularRoot.kleinFourPermute 3 b) 0 := by rw [crossTerm_permute_three D δ b]; ring
     rw [e3, Valuation.map_neg, ← map_pow]
-    have e2 : ExistsOcticWithUniqueSingularRoot.m768693 D δ (ExistsOcticWithUniqueSingularRoot.kleinFourPermute 3 b) 0 ^ 2 = (ExistsOcticWithUniqueSingularRoot.m768693 D δ (ExistsOcticWithUniqueSingularRoot.kleinFourPermute 3 b) 0 ^ 2 +
-        b 2 * b 1 * derivativeBracket D b 2 0 * derivativeBracket D b 1 0) - b 2 * b 1 * derivativeBracket D b 2 0 * derivativeBracket D b 1 0 := by ring
+    have e2 : ExistsOcticWithUniqueSingularRoot.m768693 D δ (ExistsOcticWithUniqueSingularRoot.kleinFourPermute 3 b) 0 ^ 2 =
+        (ExistsOcticWithUniqueSingularRoot.m768693 D δ (ExistsOcticWithUniqueSingularRoot.kleinFourPermute 3 b) 0 ^ 2 +
+        b 2 * b 1 * derivativeBracket D b 2 0 * derivativeBracket D b 1 0) - b 2 * b 1 * derivativeBracket D b 2 0 *
+            derivativeBracket D b 1 0 := by ring
     rw [e2]
     exact lt_of_le_of_lt (Valuation.map_sub w _ _) (max_lt h' hT)
   have h13 : w (derivativeBracket D b 1 3) * w (derivativeBracket D b 0 1) < X * N ^ 4 := by
     have h := hUnit 0
     have hA : n746359 w (ExistsOcticWithUniqueSingularRoot.kleinFourPermute 0 b) = N := hNe
-    have hnNonneg : ¬ w (ExistsOcticWithUniqueSingularRoot.kleinFourPermute 0 b 0) = n746359 w (ExistsOcticWithUniqueSingularRoot.kleinFourPermute 0 b) := by
+    have hnNonneg : ¬ w (ExistsOcticWithUniqueSingularRoot.kleinFourPermute 0 b 0) =
+        n746359 w (ExistsOcticWithUniqueSingularRoot.kleinFourPermute 0 b) := by
       rw [hA]; exact ne_of_lt (lt_of_le_of_lt hNonneg6 hMN)
-    have hcBound3 : w (ExistsOcticWithUniqueSingularRoot.kleinFourPermute 0 b 2) = n746359 w (ExistsOcticWithUniqueSingularRoot.kleinFourPermute 0 b) := by rw [hA]; exact hWeightAux4
+    have hcBound3 : w (ExistsOcticWithUniqueSingularRoot.kleinFourPermute 0 b 2) =
+        n746359 w (ExistsOcticWithUniqueSingularRoot.kleinFourPermute 0 b) := by rw [hA]; exact hWeightAux4
     unfold ExistsOcticWithUniqueSingularRoot.chartBound5 at h
     rw [if_neg hnNonneg, if_pos hcBound3, hA] at h
-    have e : ExistsOcticWithUniqueSingularRoot.secondChartExpression D δ (ExistsOcticWithUniqueSingularRoot.kleinFourPermute 0 b) = (b 0 ^ 7 * ExistsOcticWithUniqueSingularRoot.m768693 D δ b 2 ^ 2 + derivativeBracket D b 1 3 *
+    have e : ExistsOcticWithUniqueSingularRoot.secondChartExpression D δ
+        (ExistsOcticWithUniqueSingularRoot.kleinFourPermute 0 b) =
+        (b 0 ^ 7 * ExistsOcticWithUniqueSingularRoot.m768693 D δ b 2 ^ 2 + derivativeBracket D b 1 3 *
         (b 2 ^ 8 * b 3 * derivativeBracket D b 0 1 + (b 0 ^ 8 - b 1 ^ 8) * b 0 * derivativeBracket D b 1 3)) / b 2 ^ 14 := rfl
     rw [e, map_div₀, map_pow, hWeightAux4] at h
     have h' := lt_mul_pow_of_mul_div_pow_succ_lt hN 13 h
     have hA1 : w (b 0 ^ 7 * ExistsOcticWithUniqueSingularRoot.m768693 D δ b 2 ^ 2) < X * N ^ 13 := by
       rw [map_mul, map_pow, map_pow]
-      calc w (b 0) ^ 7 * w (ExistsOcticWithUniqueSingularRoot.m768693 D δ b 2) ^ 2 ≤ N ^ 7 * w (ExistsOcticWithUniqueSingularRoot.m768693 D δ b 2) ^ 2 :=
+      calc w (b 0) ^ 7 * w (ExistsOcticWithUniqueSingularRoot.m768693 D δ b 2) ^ 2 ≤ N ^ 7 *
+          w (ExistsOcticWithUniqueSingularRoot.m768693 D δ b 2) ^ 2 :=
             mul_le_mul' (pow_le_pow_left₀ zero_le' (hle 0) 7) le_rfl
         _ < N ^ 7 * (X * N ^ 6) := mul_lt_mul_left_of_ne_zero hHalfBound (pow_ne_zero 7 hN)
         _ = X * N ^ 13 := pow_seven_mul_pow_six_eq X N
@@ -344,9 +373,11 @@ theorem combined_generator_bound [CharZero F] (w : Valuation F Γ) (δ : F → F
         _ ≤ M ^ 7 * (X * N ^ 6) := mul_le_mul' le_rfl hFirst
         _ < N ^ 7 * (X * N ^ 6) := mul_lt_mul_right_of_ne_zero2 hSeventhPower hPowSucc
         _ = X * N ^ 13 := pow_seven_mul_pow_six_eq X N
-    have e3 : derivativeBracket D b 1 3 * (b 2 ^ 8 * b 3 * derivativeBracket D b 0 1) = (b 0 ^ 7 * ExistsOcticWithUniqueSingularRoot.m768693 D δ b 2 ^ 2 + derivativeBracket D b 1 3 *
+    have e3 : derivativeBracket D b 1 3 * (b 2 ^ 8 * b 3 * derivativeBracket D b 0 1) =
+        (b 0 ^ 7 * ExistsOcticWithUniqueSingularRoot.m768693 D δ b 2 ^ 2 + derivativeBracket D b 1 3 *
         (b 2 ^ 8 * b 3 * derivativeBracket D b 0 1 + (b 0 ^ 8 - b 1 ^ 8) * b 0 * derivativeBracket D b 1 3)) -
-        b 0 ^ 7 * ExistsOcticWithUniqueSingularRoot.m768693 D δ b 2 ^ 2 - derivativeBracket D b 1 3 * ((b 0 ^ 8 - b 1 ^ 8) * b 0 * derivativeBracket D b 1 3) := by ring
+        b 0 ^ 7 * ExistsOcticWithUniqueSingularRoot.m768693 D δ b 2 ^ 2 - derivativeBracket D b 1 3 * ((b 0 ^ 8 -
+            b 1 ^ 8) * b 0 * derivativeBracket D b 1 3) := by ring
     have hMainBound : w (derivativeBracket D b 1 3 * (b 2 ^ 8 * b 3 * derivativeBracket D b 0 1)) < X * N ^ 13 := by
       rw [e3]
       exact lt_of_le_of_lt ((Valuation.map_sub w _ _).trans (max_le_max (Valuation.map_sub w _ _) le_rfl))
@@ -362,18 +393,24 @@ theorem combined_generator_bound [CharZero F] (w : Valuation F Γ) (δ : F → F
         exacts [⟨1, rfl⟩, ⟨0, rfl⟩, ⟨3, rfl⟩, ⟨2, rfl⟩]
       · fin_cases j
         exacts [⟨1, rfl⟩, ⟨0, rfl⟩, ⟨3, rfl⟩, ⟨2, rfl⟩]
-    have hnNonneg : ¬ w (ExistsOcticWithUniqueSingularRoot.kleinFourPermute 1 b 0) = n746359 w (ExistsOcticWithUniqueSingularRoot.kleinFourPermute 1 b) := by
+    have hnNonneg : ¬ w (ExistsOcticWithUniqueSingularRoot.kleinFourPermute 1 b 0) =
+        n746359 w (ExistsOcticWithUniqueSingularRoot.kleinFourPermute 1 b) := by
       rw [hA]; exact ne_of_lt (lt_of_le_of_lt hb1 hMN)
-    have hcBound3 : w (ExistsOcticWithUniqueSingularRoot.kleinFourPermute 1 b 2) = n746359 w (ExistsOcticWithUniqueSingularRoot.kleinFourPermute 1 b) := by rw [hA]; exact hPowBound
+    have hcBound3 : w (ExistsOcticWithUniqueSingularRoot.kleinFourPermute 1 b 2) =
+        n746359 w (ExistsOcticWithUniqueSingularRoot.kleinFourPermute 1 b) := by rw [hA]; exact hPowBound
     unfold ExistsOcticWithUniqueSingularRoot.chartBound5 at h
     rw [if_neg hnNonneg, if_pos hcBound3, hA] at h
-    have e : ExistsOcticWithUniqueSingularRoot.secondChartExpression D δ (ExistsOcticWithUniqueSingularRoot.kleinFourPermute 1 b) = (b 1 ^ 7 * ExistsOcticWithUniqueSingularRoot.m768693 D δ (ExistsOcticWithUniqueSingularRoot.kleinFourPermute 1 b) 2 ^ 2 + derivativeBracket D b 0 2 *
+    have e : ExistsOcticWithUniqueSingularRoot.secondChartExpression D δ
+        (ExistsOcticWithUniqueSingularRoot.kleinFourPermute 1 b) =
+        (b 1 ^ 7 * ExistsOcticWithUniqueSingularRoot.m768693 D δ (ExistsOcticWithUniqueSingularRoot.kleinFourPermute
+        1 b) 2 ^ 2 + derivativeBracket D b 0 2 *
         (b 3 ^ 8 * b 2 * derivativeBracket D b 1 0 + (b 1 ^ 8 - b 0 ^ 8) * b 1 * derivativeBracket D b 0 2)) / b 3 ^ 14 := rfl
     rw [e, crossTerm_permute_one_two D δ b, map_div₀, map_pow, hPowBound] at h
     have h' := lt_mul_pow_of_mul_div_pow_succ_lt hN 13 h
     have hA1 : w (b 1 ^ 7 * (-ExistsOcticWithUniqueSingularRoot.m768693 D δ b 3) ^ 2) < X * N ^ 13 := by
       rw [map_mul, map_pow, map_pow, Valuation.map_neg]
-      calc w (b 1) ^ 7 * w (ExistsOcticWithUniqueSingularRoot.m768693 D δ b 3) ^ 2 ≤ N ^ 7 * w (ExistsOcticWithUniqueSingularRoot.m768693 D δ b 3) ^ 2 :=
+      calc w (b 1) ^ 7 * w (ExistsOcticWithUniqueSingularRoot.m768693 D δ b 3) ^ 2 ≤ N ^ 7 *
+          w (ExistsOcticWithUniqueSingularRoot.m768693 D δ b 3) ^ 2 :=
             mul_le_mul' (pow_le_pow_left₀ zero_le' (hle 1) 7) le_rfl
         _ < N ^ 7 * (X * N ^ 6) := mul_lt_mul_left_of_ne_zero hCubeLe (pow_ne_zero 7 hN)
         _ = X * N ^ 13 := pow_seven_mul_pow_six_eq X N
@@ -385,21 +422,28 @@ theorem combined_generator_bound [CharZero F] (w : Valuation F Γ) (δ : F → F
         _ ≤ M ^ 7 * (X * N ^ 6) := mul_le_mul' le_rfl hFirst
         _ < N ^ 7 * (X * N ^ 6) := mul_lt_mul_right_of_ne_zero2 hSeventhPower hPowSucc
         _ = X * N ^ 13 := pow_seven_mul_pow_six_eq X N
-    have e3 : derivativeBracket D b 0 2 * (b 3 ^ 8 * b 2 * derivativeBracket D b 1 0) = (b 1 ^ 7 * (-ExistsOcticWithUniqueSingularRoot.m768693 D δ b 3) ^ 2 + derivativeBracket D b 0 2 *
+    have e3 : derivativeBracket D b 0 2 * (b 3 ^ 8 * b 2 * derivativeBracket D b 1 0) =
+        (b 1 ^ 7 * (-ExistsOcticWithUniqueSingularRoot.m768693 D δ b 3) ^ 2 + derivativeBracket D b 0 2 *
         (b 3 ^ 8 * b 2 * derivativeBracket D b 1 0 + (b 1 ^ 8 - b 0 ^ 8) * b 1 * derivativeBracket D b 0 2)) -
-        b 1 ^ 7 * (-ExistsOcticWithUniqueSingularRoot.m768693 D δ b 3) ^ 2 - derivativeBracket D b 0 2 * ((b 1 ^ 8 - b 0 ^ 8) * b 1 * derivativeBracket D b 0 2) := by ring
+        b 1 ^ 7 * (-ExistsOcticWithUniqueSingularRoot.m768693 D δ b 3) ^ 2 - derivativeBracket D b 0 2 *
+            ((b 1 ^ 8 - b 0 ^ 8) * b 1 * derivativeBracket D b 0 2) := by ring
     have hMainBound : w (derivativeBracket D b 0 2 * (b 3 ^ 8 * b 2 * derivativeBracket D b 1 0)) < X * N ^ 13 := by
       rw [e3]
       exact lt_of_le_of_lt ((Valuation.map_sub w _ _).trans (max_le_max (Valuation.map_sub w _ _) le_rfl))
         (max_lt (max_lt h' hA1) hA2)
-    rw [map_mul, map_mul, map_mul, map_pow, hPowBound, hWeightAux4, swapLabel 0 1, mul_pow_nine_rearrange, pow_thirteen_split] at hMainBound
+    rw [map_mul, map_mul, map_mul, map_pow, hPowBound, hWeightAux4, swapLabel 0 1, mul_pow_nine_rearrange,
+        pow_thirteen_split] at hMainBound
     exact lt_of_mul_lt_mul_right2 hMainBound
-  have hSquareBound5 : w (derivativeBracket D b 0 1) * w (derivativeBracket D b 0 1) < X * N ^ 4 := lt_of_lt_of_le (mul_lt_mul_left_of_ne_zero eq_zero_or_one hPair01) h2'
-  have SpreadingOutProperties : w (derivativeBracket D b 0 1) * w (derivativeBracket D b 2 3) < X * N ^ 4 := lt_of_lt_of_le (mul_lt_mul_left_of_ne_zero hCombo23LtE hPair01) h2'
+  have hSquareBound5 : w (derivativeBracket D b 0 1) * w (derivativeBracket D b 0 1) < X * N ^ 4 :=
+      lt_of_lt_of_le (mul_lt_mul_left_of_ne_zero eq_zero_or_one hPair01) h2'
+  have SpreadingOutProperties : w (derivativeBracket D b 0 1) * w (derivativeBracket D b 2 3) < X * N ^ 4 :=
+      lt_of_lt_of_le (mul_lt_mul_left_of_ne_zero hCombo23LtE hPair01) h2'
   have hCombo01Mul02Lt : w (derivativeBracket D b 0 1) * w (derivativeBracket D b 0 2) < X * N ^ 4 := by rw [mul_comm]; exact hNondeg9
-  have ProjectiveNullstellensatzAux : w (derivativeBracket D b 0 1) * w (derivativeBracket D b 1 3) < X * N ^ 4 := by rw [mul_comm]; exact h13
+  have ProjectiveNullstellensatzAux : w (derivativeBracket D b 0 1) * w (derivativeBracket D b 1 3) < X *
+      N ^ 4 := by rw [mul_comm]; exact h13
   have sf : ∀ i, w (derivativeBracket D b i i) = 0 := fun i => by rw [wronskPair_self D, map_zero]
-  have key : ∀ i j, w (derivativeBracket D b i j) ≤ w (derivativeBracket D b 0 2) ∨ w (derivativeBracket D b i j) ≤ w (derivativeBracket D b 1 3) ∨
+  have key : ∀ i j, w (derivativeBracket D b i j) ≤ w (derivativeBracket D b 0 2) ∨
+      w (derivativeBracket D b i j) ≤ w (derivativeBracket D b 1 3) ∨
       w (derivativeBracket D b i j) ≤ w (derivativeBracket D b 0 1) ∨ w (derivativeBracket D b i j) ≤ w (derivativeBracket D b 2 3) := by
     intro i j
     fin_cases i <;> fin_cases j

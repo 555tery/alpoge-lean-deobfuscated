@@ -9,8 +9,8 @@ public import P.Arithmetic.G.GenericModelSpecialisation
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.UniformSelection.HeightDescent
-open ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.UniformCountConsequences MvPolynomial
+namespace ArithmeticCore.UniformSelection.PolyNorms
+open ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.Height4 MvPolynomial
 namespace relativeGrowthStatement
 
 section Multivariate
@@ -163,7 +163,7 @@ structure RectangleRepresentation (Φ B : Type) (s b : ℕ) where
   rk : B → Fin (s + 1)
   degreeSum : Fin (b + 1)
   rank6 : Φ → Fin (b + 1)
-  rkRoot : (rk root : ℕ) = 0
+  base_eq : (rk root : ℕ) = 0
   step : ∀ β ≠ root, (rk (par β) : ℕ) < rk β ∧ ∀ i ≠ pos β, fr (par β) i = fr β i
 
 variable {Φ B : Type} {s b : ℕ}
@@ -195,8 +195,8 @@ def RectangleRepresentation.transportModel (σ : RectangleRepresentation Φ B s 
   u' := σ.u'
   twistedBlock := σ.twistedBlock
   monic := ⟨monic_X_pow_add_truncated_sum _ _, fun _ => monic_X_pow_add_truncated_sum _ _⟩
-  hRankLe3 β := Nat.lt_succ_iff.1 (σ.rk β).2
-  rkRoot := σ.rkRoot
+  rank_le_s β := Nat.lt_succ_iff.1 (σ.rk β).2
+  base_eq := σ.base_eq
   step := σ.step
 
 theorem RectangleRepresentation.transport_model_size (σ : RectangleRepresentation Φ B s b) : BoundedModel ((s + 1) * b + 1) σ.transportModel := by
@@ -253,10 +253,10 @@ def rectangleRepresentationOfSmallModel (h : SmallModel3 X b 𝓜) : RectangleRe
   u := 𝓜.u
   u' := 𝓜.u'
   twistedBlock := 𝓜.twistedBlock
-  rk β := ⟨𝓜.rk β, Nat.lt_succ_of_le (𝓜.hRankLe3 β)⟩
+  rk β := ⟨𝓜.rk β, Nat.lt_succ_of_le (𝓜.rank_le_s β)⟩
   degreeSum := ⟨𝓜.W.natDegree, Nat.lt_succ_of_le h.2.1.1⟩
   rank6 f := ⟨(𝓜.mp f).natDegree, Nat.lt_succ_of_le (h.2.2.1 f).2.1⟩
-  rkRoot := 𝓜.rkRoot
+  base_eq := 𝓜.base_eq
   step := 𝓜.step
 
 theorem generic_model_specialises (h : SmallModel3 X b 𝓜) : IsModelSpecialization (rectangleRepresentationOfSmallModel h).transportModel (modelCoefficient b 𝓜) 𝓜 where
@@ -283,4 +283,4 @@ theorem finite_generic_model_family : FiniteGenericModelCover := by
     · exact nat_abs_coeff_le_of_small (model_poly_coeff_small h q.1 q.2.1) _
     · exact nat_abs_coeff_le_of_small (h.2.2.2 q.1) _
 
-end ArithmeticCore.UniformSelection.HeightDescent
+end ArithmeticCore.UniformSelection.PolyNorms

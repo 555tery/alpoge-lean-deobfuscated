@@ -7,7 +7,7 @@ with explicit constants.
 import P.NumberFields.P.PeriodBoundStatementInterfaces
 
 noncomputable section
-namespace ArithmeticCore.NumberFields.PeriodBounds
+namespace ArithmeticCore.NumberFields.Constants2
 open NumberField Module HeightElimination
 
 namespace largeNormTranslateOfApprox
@@ -23,7 +23,7 @@ theorem log_three_mul_ideal_approximation_le (F : Type) [Field F] [NumberField F
   have hd : (1 : ℝ) ≤ finrank ℚ F := by exact_mod_cast Module.finrank_pos
   have hL := log_root_discriminant_nonneg F
   have hl : 0 ≤ Real.log (finrank ℚ F) := Real.log_nonneg hd
-  have h6 : Real.log 6 < 2 := by
+  have hLogSixLt : Real.log 6 < 2 := by
     rw [Real.log_lt_iff_lt_exp (by norm_num)]
     have e : Real.exp 2 = Real.exp 1 * Real.exp 1 := by rw [← Real.exp_add]; norm_num
     rw [e]; nlinarith [Real.exp_one_gt_d9]
@@ -75,11 +75,11 @@ theorem exists_approx_energy {F : Type} [Field F] [NumberField F] (hcov : fracti
   have hnorm : ((FractionalIdeal.absNorm I : ℚ) : ℝ) ≤ ∏ w : InfinitePlace F,
       w (g : F) ^ w.mult := by
     rw [hI, FractionalIdeal.absNorm_span_singleton, InfinitePlace.prod_eq_abs_norm]
-  obtain ⟨u, hu, hApprox2⟩ := hcov F I (fun w => w (g : F)) hI0 hN hnorm
+  obtain ⟨u, hu, huCover⟩ := hcov F I (fun w => w (g : F)) hI0 hN hnorm
     (fun v => t * v.1 (g : F), fun v => ((t * v.1 (g : F) : ℝ) : ℂ))
   obtain ⟨a, rfl⟩ := (FractionalIdeal.mem_spanSingleton (nonZeroDivisors (𝓞 F))).mp hu
   refine ⟨a, fun w => ?_⟩
-  have h := hApprox2 w
+  have h := huCover w
   rw [normAtPlace_diag_sub_eq (fun v => t * v (g : F))] at h
   simpa [Algebra.smul_def] using h
 
@@ -139,7 +139,7 @@ theorem large_norm_translate_holds : largeNormTranslateOfApprox := by
       rw [InfinitePlace.prod_eq_abs_norm, ← Algebra.coe_norm_int]
       push_cast; rfl
     have hK : 0 < Real.exp X / 2 := by positivity
-    have hProdBound : (Real.exp X / 2) ^ finrank ℚ F * |((Algebra.norm ℤ g : ℤ) : ℝ)| ≤
+    have hNormBound : (Real.exp X / 2) ^ finrank ℚ F * |((Algebra.norm ℤ g : ℤ) : ℝ)| ≤
         |((Algebra.norm ℤ (1 + a * g) : ℤ) : ℝ)| := by
       rw [← key, ← key, ← InfinitePlace.sum_mult_eq, ← Finset.prod_pow_eq_pow_sum,
           ← Finset.prod_mul_distrib]
@@ -148,11 +148,11 @@ theorem large_norm_translate_holds : largeNormTranslateOfApprox := by
       exact (hb w).1
     have hg1 : (1 : ℝ) ≤ |((Algebra.norm ℤ g : ℤ) : ℝ)| := by
       exact_mod_cast Int.one_le_abs (Algebra.norm_ne_zero_iff.mpr hg)
-    have hPowBound8 : 0 < (Real.exp X / 2) ^ finrank ℚ F := by positivity
+    have hPowPos : 0 < (Real.exp X / 2) ^ finrank ℚ F := by positivity
     have hle : (Real.exp X / 2) ^ finrank ℚ F ≤ max 1 |((Algebra.norm ℤ (1 + a * g) : ℤ) : ℝ)| :=
       le_max_of_le_right (by nlinarith)
     have hd : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
-    have hLogBound28 := Real.log_le_log hPowBound8 hle
+    have hLogBound28 := Real.log_le_log hPowPos hle
     rw [Real.log_pow, Real.log_div hE.ne' two_ne_zero, Real.log_exp] at hLogBound28
     show X - 1 ≤ Real.log (max 1 |((Algebra.norm ℤ (1 + a * g) : ℤ) : ℝ)|) / finrank ℚ F
     rw [le_div_iff₀ hd]
@@ -160,12 +160,12 @@ theorem large_norm_translate_holds : largeNormTranslateOfApprox := by
       nlinarith [Real.log_two_lt_d9]
     linarith
 
-end ArithmeticCore.NumberFields.PeriodBounds
+end ArithmeticCore.NumberFields.Constants2
 
 end
 
 noncomputable section
-namespace ArithmeticCore.NumberFields.PeriodBounds
+namespace ArithmeticCore.NumberFields.Constants2
 open NumberField Height Module
 open StatementData (ht)
 open scoped nonZeroDivisors
@@ -221,7 +221,7 @@ theorem archimedean_bound_holds : archimedeanBoundOfPlacement := by
   intro hB F _ _ n hn
   set d : ℝ := (finrank ℚ F : ℝ) with hdDef
   set M : ℝ := (∑ w : InfinitePlace F, w.mult * n w) / d with hMDef4
-  set μ : ℝ := idealApproximationConstant F with hMuDef2
+  set μ : ℝ := idealApproximationConstant F with hMu4
   have hOneLeD : 1 ≤ d := by
     have : 1 ≤ finrank ℚ F := Module.finrank_pos
     rw [hdDef]
@@ -236,12 +236,12 @@ theorem archimedean_bound_holds : archimedeanBoundOfPlacement := by
       exact_mod_cast h
     exact div_nonneg (Real.log_nonneg h1) (by positivity)
   have hLogMu : Real.log μ = Real.log 2 + 2 * Real.log d + logRootDiscriminant F := by
-    rw [hMuDef2, idealApproximationConstant, Real.log_mul (by positivity) (Real.exp_pos _).ne',
+    rw [hMu4, idealApproximationConstant, Real.log_mul (by positivity) (Real.exp_pos _).ne',
         Real.log_mul (by norm_num)
       (by positivity), Real.log_pow, Real.log_exp]
     push_cast
     ring
-  have hμ0 : 0 < μ := by rw [hMuDef2, idealApproximationConstant]; positivity
+  have hμ0 : 0 < μ := by rw [hMu4, idealApproximationConstant]; positivity
   have hμ1 : 1 ≤ μ := by
     have : 0 ≤ Real.log μ := by rw [hLogMu]; have :=
                                   Real.log_pos (by norm_num : (1 : ℝ) < 2); linarith
@@ -311,14 +311,14 @@ theorem archimedean_bound_holds : archimedeanBoundOfPlacement := by
     rw [map_div₀, InfinitePlace.map_natCast, Real.log_div hPlacePos.ne' hm0.ne']
     constructor <;> linarith
 
-end ArithmeticCore.NumberFields.PeriodBounds
+end ArithmeticCore.NumberFields.Constants2
 
 end
 
 noncomputable section
 namespace ArithmeticCore.ExtendedVars.ArithmeticHeightEstimates
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField Module ArithmeticCore.V ArithmeticCore.UniformSelection.WittPolynomialInputs HeightElimination
-  ArithmeticCore.NumberFields ArithmeticCore.NumberFields.PeriodBounds
+  ArithmeticCore.NumberFields ArithmeticCore.NumberFields.Constants2
 open StatementData (ht)
 open ArithmeticCore.V.QuotientAndDeterminantSizeBounds (IsLiftData)
 
@@ -362,7 +362,7 @@ end
 noncomputable section
 namespace ArithmeticCore.ExtendedVars.ArithmeticHeightEstimates
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField Module ArithmeticCore.V ArithmeticCore.UniformSelection.WittPolynomialInputs HeightElimination
-  ArithmeticCore.NumberFields ArithmeticCore.NumberFields.PeriodBounds
+  ArithmeticCore.NumberFields ArithmeticCore.NumberFields.Constants2
 open ArithmeticCore.V.QuotientAndDeterminantSizeBounds (IsLiftData)
 
 def wittDeterminantVanishing : Prop := ∀ (N n k a a' κ E : ℕ), 0 < n → ∀ G k' : ℕ,

@@ -7,7 +7,7 @@ criterion from certificates.
 import Mathlib
 
 set_option autoImplicit false
-namespace SmoothHypersurfaces2.Vojta.SupportingConditions
+namespace SmoothHypersurfaces2.Vojta.jacobian_encoding
 open MvPolynomial
 variable {σ A : Type} [CommRing A]
 
@@ -67,4 +67,4 @@ theorem coordinate_eq_zero_of_pow_eq_sum_mul [Fintype σ] {k : Type} [Field k] (
   simp only [map_pow, map_sum, map_mul, coe_eval₂Hom, eval₂_X, hx, mul_zero, Finset.sum_const_zero] at this
   exact eq_zero_of_pow_eq_zero this
 
-end SmoothHypersurfaces2.Vojta.SupportingConditions
+end SmoothHypersurfaces2.Vojta.jacobian_encoding

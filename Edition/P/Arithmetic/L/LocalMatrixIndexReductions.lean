@@ -87,8 +87,11 @@ def NonsingularMixedEmbeddingBound : Prop := ∀ (F : Type) [Field F] [NumberFie
 def MinimaProductFromNonsingularEmbedding : Prop := NonsingularMixedEmbeddingBound → LatticeMinimaProductBound
 def LocalIndexFormulaFromBlockReduction : Prop := ScalarLocalIndexFormula → LocalIndexUnimodularInvariance → LocalIndexBlockProduct →
   EliminationStatement → LocalIndexDeterminantFormula
-def GlobalIndexBoundFromApproximation : Prop := SinglePlaceIntegralApproximation → LocalIndexDeterminantFormula → SquareMatrixGlobalIndexLowerBound
-def SinglePlaceReductionFromMaximalMinor : Prop := InjectiveMatrixHasNonzeroMinor → MaximalMinorRowExpansion → SinglePlaceMaximalMinorReduction
-def SinglePlaceBoundFromSquareMatrix : Prop := SinglePlaceMaximalMinorReduction → SquareMatrixGlobalIndexLowerBound → SinglePlaceIndexLowerBound
+def GlobalIndexBoundFromApproximation : Prop := SinglePlaceIntegralApproximation → LocalIndexDeterminantFormula →
+    SquareMatrixGlobalIndexLowerBound
+def SinglePlaceReductionFromMaximalMinor : Prop := InjectiveMatrixHasNonzeroMinor → MaximalMinorRowExpansion →
+    SinglePlaceMaximalMinorReduction
+def SinglePlaceBoundFromSquareMatrix : Prop := SinglePlaceMaximalMinorReduction → SquareMatrixGlobalIndexLowerBound →
+    SinglePlaceIndexLowerBound
 
 end ArithmeticCore.FixedDegree2

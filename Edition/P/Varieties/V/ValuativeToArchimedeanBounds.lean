@@ -7,11 +7,11 @@ import Mathlib
 
 set_option autoImplicit false
 noncomputable section
-namespace ProjectiveVarieties2.B.AffineCoverSections
+namespace ProjectiveVarieties2.B.Elimination5
 open MvPolynomial
 variable {k L ι κ σ : Type} [Field k] [Field L] [Algebra k L]
 
-theorem scaleParameter [Fintype κ] (y : ι → L) (w : κ → L)
+theorem exists_unit_relation_of_valuation [Fintype κ] (y : ι → L) (w : κ → L)
     (H : ∀ O : ValuationSubring L, (∀ c, algebraMap k L c ∈ O) → (∀ i, y i ∈ O) → ∃ j, 1 ≤ O.valuation (w j)) :
     ∃ a : κ → MvPolynomial (ι ⊕ κ) k, aeval (Sum.elim y w) (∑ j, a j * X (.inr j) - 1) = 0 := by
   generalize hA : (aeval (Sum.elim y w) : MvPolynomial (ι ⊕ κ) k →ₐ[k] L).range = A
@@ -55,7 +55,7 @@ theorem clear (C : Subalgebra k L) (φ : C →ₐ[k] ℂ) (f : C) (x : σ → L)
     · simp only [map_mul, aeval_X, b, b']
       ring
 
-theorem rowSchedule (P : MvPolynomial σ k) : ∃ (B : ℝ) (c : ℕ), 0 ≤ B ∧ ∀ (z : σ → ℂ) (R : ℝ), 1 ≤ R → (∀ i, ‖z i‖ ≤ R) → ‖aeval z P‖ ≤ B * R ^ c := by
+theorem exists_polynomial_growth_bound3 (P : MvPolynomial σ k) : ∃ (B : ℝ) (c : ℕ), 0 ≤ B ∧ ∀ (z : σ → ℂ) (R : ℝ), 1 ≤ R → (∀ i, ‖z i‖ ≤ R) → ‖aeval z P‖ ≤ B * R ^ c := by
   induction P using MvPolynomial.induction_on with
   | C r => exact ⟨‖algebraMap k ℂ r‖, 0, norm_nonneg _, fun z R _ _ => by simp⟩
   | add p q hp hq =>
@@ -71,7 +71,7 @@ theorem rowSchedule (P : MvPolynomial σ k) : ∃ (B : ℝ) (c : ℕ), 0 ≤ B �
     rw [map_mul, aeval_X, norm_mul, pow_succ, ← mul_assoc]
     exact mul_le_mul (b z R r h) (h i) (norm_nonneg _) (by positivity)
 
-theorem reduction_main [Finite κ] (y : ι → L) (f : L) (g : κ → L)
+theorem archimedean_bound_of_valuative_domination [Finite κ] (y : ι → L) (f : L) (g : κ → L)
     (H : ∀ O : ValuationSubring L, (∀ c, algebraMap k L c ∈ O) → (∀ i, y i ∈ O) → ∃ j, O.valuation f ≤ O.valuation (g j)) :
     ∃ (B : ℝ) (c : ℕ), ∀ (C : Subalgebra k L) (φ : C →ₐ[k] ℂ) (y' : ι → C) (f' : C) (g' : κ → C) (R : ℝ),
       (∀ i, (y' i : L) = y i) → (f' : L) = f → (∀ j, (g' j : L) = g j) → 1 ≤ R → (∀ i, ‖φ (y' i)‖ ≤ R) →
@@ -79,42 +79,42 @@ theorem reduction_main [Finite κ] (y : ι → L) (f : L) (g : κ → L)
   have := Fintype.ofFinite κ
   obtain ⟨j₀, -⟩ := H ⊤ (fun _ => ValuationSubring.mem_top _) fun _ => ValuationSubring.mem_top _
   have : Nonempty κ := ⟨j₀⟩
-  by_cases hAtZero3 : f = 0
+  by_cases hfZero7 : f = 0
   · refine ⟨0, 0, fun C φ y' f' g' R _ e _ _ _ => ⟨j₀, ?_⟩⟩
-    rw [show f' = 0 from Subtype.ext (e.trans hAtZero3)]
+    rw [show f' = 0 from Subtype.ext (e.trans hfZero7)]
     simp
-  obtain ⟨a, ha⟩ := scaleParameter (k := k) y (fun j => g j / f) fun O p q => (H O p q).imp fun j e => by
-    rwa [map_div₀, one_le_div₀ (zero_lt_iff.2 ((map_ne_zero _).2 hAtZero3))]
-  choose B c importedConstantZero hB using fun j => rowSchedule (a j)
-  have S0 : 0 ≤ ∑ j, B j := Finset.sum_nonneg fun j _ => importedConstantZero j
+  obtain ⟨a, ha⟩ := exists_unit_relation_of_valuation (k := k) y (fun j => g j / f) fun O p q => (H O p q).imp fun j e => by
+    rwa [map_div₀, one_le_div₀ (zero_lt_iff.2 ((map_ne_zero _).2 hfZero7))]
+  choose B c hBNonneg26 hB using fun j => exists_polynomial_growth_bound3 (a j)
+  have S0 : 0 ≤ ∑ j, B j := Finset.sum_nonneg fun j _ => hBNonneg26 j
   refine ⟨∑ j, B j + 1, ∑ j, c j, ?_⟩
   rintro C φ y' f' g' R e1 rfl e2 r hy
-  have hrZeroCond : 1 ≤ R ^ ∑ j, c j := one_le_pow₀ r
+  have hOneLeR : 1 ≤ R ^ ∑ j, c j := one_le_pow₀ r
   by_cases z : φ f' = 0
   · exact ⟨j₀, by rw [z, norm_zero]; positivity⟩
   obtain ⟨j, hj⟩ := Finite.exists_max fun j => ‖φ (g' j) / φ f'‖
   have key : 1 ≤ (∑ j, B j + 1) * R ^ (∑ j, c j) * ‖φ (g' j) / φ f'‖ := by
     rcases le_total 1 ‖φ (g' j) / φ f'‖ with l | l
-    · exact one_le_mul_of_one_le_of_one_le (one_le_mul_of_one_le_of_one_le (by linarith) hrZeroCond) l
+    · exact one_le_mul_of_one_le_of_one_le (one_le_mul_of_one_le_of_one_le (by linarith) hOneLeR) l
     obtain ⟨m, t, t1, t2⟩ := clear C φ f' (Sum.elim y fun j => g j / f') (Sum.elim (fun i => φ (y' i)) fun j => φ (g' j) / φ f') (by
       rintro (i | j)
       · exact ⟨f' * y' i, congrArg ((f' : L) * ·) (e1 i), map_mul _ _ _⟩
-      · exact ⟨g' j, (e2 j).trans (mul_div_cancel₀ _ hAtZero3).symm, (mul_div_cancel₀ _ z).symm⟩) (∑ j, a j * X (.inr j) - 1)
+      · exact ⟨g' j, (e2 j).trans (mul_div_cancel₀ _ hfZero7).symm, (mul_div_cancel₀ _ z).symm⟩) (∑ j, a j * X (.inr j) - 1)
     rw [ha, mul_zero] at t1
     rw [show t = 0 from Subtype.ext t1, map_zero] at t2
-    have hEstimate13 := (mul_eq_zero.1 t2.symm).resolve_left (pow_ne_zero _ z)
-    rw [map_sub, map_one, sub_eq_zero, map_sum] at hEstimate13
-    have zilber_pink_of_orthogonal_to_both : (1 : ℝ) ≤ ∑ i, B i * (R ^ (∑ j, c j) * ‖φ (g' j) / φ f'‖) := by
-      rw [← norm_one (α := ℂ), ← hEstimate13]
+    have hFactorZero := (mul_eq_zero.1 t2.symm).resolve_left (pow_ne_zero _ z)
+    rw [map_sub, map_one, sub_eq_zero, map_sum] at hFactorZero
+    have hOneLeSum : (1 : ℝ) ≤ ∑ i, B i * (R ^ (∑ j, c j) * ‖φ (g' j) / φ f'‖) := by
+      rw [← norm_one (α := ℂ), ← hFactorZero]
       refine norm_sum_le_of_le _ fun i _ => ?_
       rw [map_mul, aeval_X, norm_mul, ← mul_assoc]
       refine mul_le_mul ((hB i _ R r ?_).trans (mul_le_mul_of_nonneg_left (pow_le_pow_right₀ r
-        (Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ i))) (importedConstantZero i))) (hj i) (norm_nonneg _) (mul_nonneg (importedConstantZero i) (by positivity))
+        (Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ i))) (hBNonneg26 i))) (hj i) (norm_nonneg _) (mul_nonneg (hBNonneg26 i) (by positivity))
       rintro (l' | l')
       exacts [hy l', (hj l').trans (l.trans r)]
-    rw [← Finset.sum_mul] at zilber_pink_of_orthogonal_to_both
+    rw [← Finset.sum_mul] at hOneLeSum
     rw [mul_assoc]
-    exact zilber_pink_of_orthogonal_to_both.trans (mul_le_mul_of_nonneg_right (by linarith) (by positivity))
+    exact hOneLeSum.trans (mul_le_mul_of_nonneg_right (by linarith) (by positivity))
   refine ⟨j, ?_⟩
   rwa [norm_div, ← mul_div_assoc, one_le_div₀ (norm_pos_iff.2 z)] at key
-end ProjectiveVarieties2.B.AffineCoverSections
+end ProjectiveVarieties2.B.Elimination5

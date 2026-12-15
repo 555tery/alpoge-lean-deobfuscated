@@ -13,10 +13,10 @@ public import P.Vojta.F.FirstIntegralsFromBoundedRowsAssembly
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3.PreliminaryHeightHypotheses
-open StatementData Module ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.AbcCriteria ArithmeticCore.V.AbcCriteria.ArithmeticFoundations ArithmeticCore.V.HeightBounds3.RationalPlaces ArithmeticCore.V.TensorValuationExtension
-open ArithmeticCore.V.AbcCriteria.RationalPlaces (ProductFormulaProperties)
-open ArithmeticCore.V.AbcCriteria.PreliminaryHeightHypotheses (generated_app power2 IndependentOverConstants WeightedLeadingTermExpansion WronskianCriterion2)
+namespace ArithmeticCore.V.Main7.Main9
+open StatementData Module ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.AbcCriteria ArithmeticCore.V.AbcCriteria.Assumptions2 ArithmeticCore.V.Main7.stages2 ArithmeticCore.V.TensorValuationExtension
+open ArithmeticCore.V.AbcCriteria.stages2 (ProductFormulaProperties)
+open ArithmeticCore.V.AbcCriteria.Main9 (generated_app power2 IndependentOverConstants WeightedLeadingTermExpansion WronskianCriterion2)
 open Fintype (card)
 variable (G : ℕ → ℕ)
 
@@ -126,10 +126,10 @@ def FirstIntegralsFromRowTransformsStep : Prop := GeneralizedWronskianCriterion 
 def DerivationDetCriterionStep : Prop := LogJacobianBounds.DualDerivationsExist2 → DerivationBasisExpansion → ∀ G G', Lift G G' → Size2.BoxEstimates G → DerivationDetCriterion G'
 def JacobianComparisonStep : Prop := DerivationBasisExpansion → ∀ G G', Lift G G' → Size2.BoxEstimates G → JacobianDeterminantComparison G'
 def JacobianDefectSumStep : Prop := AdmissibleSpecializationTransfer → DualDerivationsExist → DualDerivationEmbeddingCompatibility → RationalFinitePlacePrimeEquivalence → ∀ G G', Lift G G' → Size2.BoxEstimates G →
-  PlaceResidueProperties G → HeightTransfer2.BoundedAlgebraicElementCount G → RationalExtensions.AuxPolynomialForTranscendenceBasis G → ChartTransferStatement G → JacobianDefectSumBound G'
+  PlaceResidueProperties G → HeightTransfer2.BoundedAlgebraicElementCount G → SubstMap.AuxPolynomialForTranscendenceBasis G → ChartTransferStatement G → JacobianDefectSumBound G'
 def LocalVolumeComparisonStep : Prop := ∀ G G', Lift G G' → Size2.BoxEstimates G → PlaceResidueProperties G → BoundedDerivationFacts G → LocalVolumeFacts G →
   DerivationDetCriterion G → JacobianDeterminantComparison G → HeightTransfer2.LocalLogJacobianLowerBound G → LocalVolumeComparison G'
 def GlobalHeightBoundReduction : Prop := AdmissibleSpecializationTransfer → ProductFormulaProperties → ∀ G G', Lift G G' → PlaceResidueProperties G → LocalVolumeFacts G → DerivationDetCriterion G →
   JacobianDefectSumBound G → LocalVolumeComparison G → FirstIntegralHeightBound G'
 
-end ArithmeticCore.V.HeightBounds3.PreliminaryHeightHypotheses
+end ArithmeticCore.V.Main7.Main9

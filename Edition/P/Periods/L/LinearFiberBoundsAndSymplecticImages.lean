@@ -11,14 +11,14 @@ import P.Periods.C.ComplexStableSubspacesAndLatticeProjections
 section
 
 open ArithBounds.ThetaAlgebraization ArithBounds.CoordinateBoundParameters
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open MvPolynomial Matrix
 
 section
 variable {σ R : Type} [CommRing R] [Algebra ℂ R]
 
-private theorem integral_of_integral_over_adjoin {B : Type} [CommRing B] [Algebra ℂ B] [Algebra B R]
+private theorem isIntegral_trans_adjoin2 {B : Type} [CommRing B] [Algebra ℂ B] [Algebra B R]
     [IsScalarTower ℂ B R]
     {s : Set R} (hs : ∀ x ∈ s, IsIntegral B x) {t : R} (ht : IsIntegral (Algebra.adjoin ℂ s) t) :
     IsIntegral B t := by
@@ -40,7 +40,7 @@ private theorem exists_monic_relation_bounded [IsDomain R] {w : σ → R} (hw : 
     simp [eq]
   have : FaithfulSMul (MvPolynomial σ ℂ) R := (faithfulSMul_iff_algebraMap_injective _ _).2 hw
   have int : IsIntegral (MvPolynomial σ ℂ) t := by
-    refine integral_of_integral_over_adjoin ?_ ht
+    refine isIntegral_trans_adjoin2 ?_ ht
     rintro _ ⟨j, rfl⟩
     have := isIntegral_algebraMap (R := MvPolynomial σ ℂ) (A := R) (x := X j)
     rwa [eq, aeval_X] at this
@@ -153,10 +153,10 @@ theorem card_linear_fiber_values_le_degree {A ι τ : Type} [Fintype ι] [Fintyp
     fun u a => by simp [hx, dotProduct]
   obtain ⟨m, w, span, ind, int⟩ := noether_normalization_in_span n fun j => ∑ i, l j i • x i
   have all : ∀ y : R, IsIntegral (Algebra.adjoin ℂ (Set.range w)) y := fun y => by
-    refine integral_of_integral_over_adjoin (s := Set.range x) ?_
+    refine isIntegral_trans_adjoin2 (s := Set.range x) ?_
       (isIntegral_algebraMap (x := (⟨y, top.ge trivial⟩ : Algebra.adjoin ℂ (Set.range x))))
     rintro _ ⟨i, rfl⟩
-    exact integral_of_integral_over_adjoin (by
+    exact isIntegral_trans_adjoin2 (by
       rintro _ ⟨j, rfl⟩; exact int j) (is_integral_of_trivial_linear_kernel x l (fun y k k' =>
       finite y (fun Q d hQ z => k Q d hQ (ext _ fun a => by
         simpa only [value, hx] using z a)) (funext k')) i)
@@ -195,12 +195,12 @@ theorem card_linear_fiber_values_le_degree {A ι τ : Type} [Fintype ι] [Fintyp
 
 variable {g r : ℕ} {ι : Type} [Fintype ι] {f : (Fin g → ℂ) → ι → ℂ} {Λ : AddSubgroup (Fin g → ℂ)}
 
-private theorem IsProjectiveLatticeEmbedding.exists_homogeneous_separating_coordinates (h : IsProjectiveLatticeEmbedding f Λ) (hp : LocalPoleEquationProperties.HasSimultaneousNonvanishing f) :
+private theorem IsProjectiveLatticeEmbedding.exists_homogeneous_separating_coordinates (h : IsProjectiveLatticeEmbedding f Λ) (hp : BoxCounting.HasSimultaneousNonvanishing f) :
     ∃ e : Option (Fin g) → ι, ∀ (Q : MvPolynomial (Option (Fin g)) ℂ) n, Q.IsHomogeneous n →
       (∀ z, eval (f z ∘ e) Q = 0) → Q = 0 := by
-  refine LocalPoleEquationProperties.exists_gridBoundary (fun z => Matrix.of fun b j => j.elim (f z b) fun i =>
+  refine BoxCounting.exists_coordinates_algebraically_independent (fun z => Matrix.of fun b j => j.elim (f z b) fun i =>
     fderiv ℂ f z (Pi.single i 1) b) hp
-    (fun n Q hQ Q₀ z j => ?_) fun z => exists_nonzero_minor_of_row_indep fun v hWitness => ?_
+    (fun n Q hQ Q₀ z j => ?_) fun z => exists_submatrix_det_ne_zero_of_injective2 fun v hWitness => ?_
   · obtain _ | i := j
     · have e := hasDerivAt_eval_comp (x := fun s : ℝ => (1 + s : ℂ) • f z) (x' := f z) (t := 0)
         (fun b => by simpa using ((Complex.ofRealCLM.hasDerivAt (x := 0)).const_add 1).mul_const (f
@@ -222,14 +222,14 @@ private theorem IsProjectiveLatticeEmbedding.exists_homogeneous_separating_coord
       rw [← mul_one (v (some i)), ← smul_eq_mul, Pi.single_smul, map_smul, Pi.smul_apply,
         smul_eq_mul, smul_eq_mul,
         mul_one, mul_comm]
-    have h1 := h.projectiveImmersion z _ (-v none) (by rw [neg_smul]; exact eq_neg_of_add_eq_zero_right hb)
+    have h1 := h.hDerivNondeg z _ (-v none) (by rw [neg_smul]; exact eq_neg_of_add_eq_zero_right hb)
     rw [h1, map_zero, add_zero] at hb
     funext j
     obtain _ | i := j
     · exact (smul_eq_zero.1 hb).resolve_right (h.ne_zero z)
     · exact congrFun h1 i
 
-theorem IsProjectiveLatticeEmbedding.card_le_pow_two_of_fixed_squares (h : IsProjectiveLatticeEmbedding f Λ) (dependent : ∀ L : (ι → ℂ) →ₗ[ℂ] (Option (Option (Fin g)) →
+theorem IsProjectiveLatticeEmbedding.card_le_of_linearIndependent3 (h : IsProjectiveLatticeEmbedding f Λ) (dependent : ∀ L : (ι → ℂ) →ₗ[ℂ] (Option (Option (Fin g)) →
     ℂ),
       ∃ Q : MvPolynomial _ ℂ, Q ≠ 0 ∧ Q.IsHomogeneous r ∧ ∀ z,
         eval (L (f z)) Q = 0) {S : Set (ι → ℂ)}
@@ -237,7 +237,7 @@ theorem IsProjectiveLatticeEmbedding.card_le_pow_two_of_fixed_squares (h : IsPro
       Z.card ≤ r := by
   classical
   have T : ThetaParametrization (RingHom.id ℂ) Λ f :=
-    ⟨h.differentiable, h.ne_zero, h.fibre, h.projectiveImmersion, h.compact,
+    ⟨h.differentiable, h.ne_zero, h.fibre, h.hDerivNondeg, h.compact,
     fun z _ _ _ => ⟨1, f z, (one_smul _ _).symm⟩⟩
   obtain ⟨e, free⟩ := h.exists_homogeneous_separating_coordinates fun τ _ H hH => by
     have := Fintype.ofFinite τ
@@ -313,14 +313,14 @@ theorem IsProjectiveLatticeEmbedding.card_le_pow_two_of_fixed_squares (h : IsPro
     · exact (dotProduct_smul _ _ _).trans (smul_eq_zero_of_right _ ((hS _).1 ((hDataZ z.1.out).1 (by
         simp)) j))
 
-end PeriodLatticeRealization
+end Reduction24
 
 end
 
 section
 
 open ArithBounds.CoordinateBoundParameters
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix
 
@@ -332,10 +332,10 @@ private theorem complex_cast_mul_vec {α β : Type} [Fintype β] (X : Matrix α 
     X.map ((↑) : ℝ → ℂ) *ᵥ (fun i => (x i : ℂ)) = fun i => ((X *ᵥ x) i : ℂ) := by
   ext; simp [mulVec, dotProduct]
 
-private theorem exists_symplectic_factor_of_idempotent (hOmegaPos : IsPeriodMatrix Ω) (δ₀ : δ ≠ 0)
+private theorem exists_symplectic_factor_of_idempotent (hPeriod12 : IsPeriodMatrix Ω) (δ₀ : δ ≠ 0)
     {E : Matrix (Fin g ⊕ Fin g) (Fin g ⊕ Fin g) ℝ}
     {F : Matrix (Fin g ⊕ Fin g) (Fin g ⊕ Fin g) ℤ} {L : Matrix (Fin g) (Fin g) ℂ}
-    (hF : F.map ((↑) : ℤ → ℝ) = (δ : ℝ) • E) (symUnitMatrix : E * E = E)
+    (hF : F.map ((↑) : ℤ → ℝ) = (δ : ℝ) • E) (hIdem15 : E * E = E)
     (lin : periodMatrix Ω * E.map ((↑) : ℝ → ℂ) = L * periodMatrix Ω) :
     ∃ c ≤ g, ∃ (W : Matrix (Fin c) (Fin c) ℂ) (A : Matrix (Fin g) (Fin c) ℂ)
       (U : Matrix (Fin g ⊕ Fin g) (Fin c ⊕ Fin c) ℝ) (S : Matrix (Fin c ⊕ Fin c) (Fin g ⊕ Fin g) ℝ),
@@ -344,14 +344,14 @@ private theorem exists_symplectic_factor_of_idempotent (hOmegaPos : IsPeriodMatr
         Uᵀ * -J (Fin g) ℝ * U = -J (Fin c) ℝ ∧
       (∀ x (m : _ → ℤ), U *ᵥ x = (↑) ∘ m → ∃ m' : _ → ℤ, x = (↑) ∘ m') ∧ E * U = U ∧ U * S = E := by
   obtain ⟨c, hc, W, A, U, S, hW, hA, form, US, boundedAbelianFrameLift, int⟩ :=
-    exists_symplectic_period_factor Complex.ofRealHom hOmegaPos
+    exists_symplectic_basis_of_idempotent Complex.ofRealHom hPeriod12
     (Int.natCast_ne_zero.2 δ₀) (e := F) (N := L)
     (Matrix.map_injective (Int.cast_injective (α := ℝ)) (by
       have e : ((δ : ℤ) • F).map ((↑) : ℤ → ℝ) = (δ : ℝ) • F.map (↑) := by
         ext
         simp only [map_apply, Matrix.smul_apply, smul_eq_mul, Int.cast_mul, Int.cast_natCast]
       beta_reduce
-      rw [map_mul_zmod_SL2, e, hF, Matrix.smul_mul, Matrix.mul_smul, symUnitMatrix]))
+      rw [map_intCast_mul7, e, hF, Matrix.smul_mul, Matrix.mul_smul, hIdem15]))
     (by
       rw [← lin, ← Matrix.mul_smul, ← ofReal_map_intCast_matrix, hF]
       congr 1
@@ -370,10 +370,10 @@ private theorem symp_eq_dot_neg_j_mul_vec {n : ℕ} (a b : RealCoordinatePair (F
     symplecticPairing3 a b = Sum.elim a.1 a.2 ⬝ᵥ -J (Fin n) ℝ *ᵥ Sum.elim b.1 b.2 := by
   simp [symplecticPairing3, J, fromBlocks_neg, fromBlocks_mulVec, sub_eq_add_neg, neg_mulVec]
 
-theorem IsSymplecticProjection.exists_integral_embedding_same_range (hOmegaPos : IsPeriodMatrix Ω) (h : IsSymplecticProjection Ω e) (δ₀ : δ ≠ 0)
-    (independence : ∀ l, ∃ l', δ • e (integerToRealPair l) = integerToRealPair l') :
+theorem IsSymplecticProjection.exists_integral_embedding_same_range (hPeriod12 : IsPeriodMatrix Ω) (h : IsSymplecticProjection Ω e) (δ₀ : δ ≠ 0)
+    (hLattice15 : ∀ l, ∃ l', δ • e (integerToRealPair l) = integerToRealPair l') :
       ∃ c ≤ g, ∃ (Ω' : Matrix (Fin c) (Fin c) ℂ)
-      (T : RealCoordinatePair (Fin c) →ₗ[ℝ] RealCoordinatePair (Fin g)), IsIntegralSymplecticEmbedding Ω Ω' T ∧
+      (T : RealCoordinatePair (Fin c) →ₗ[ℝ] RealCoordinatePair (Fin g)), IsPrimitiveSymplecticEmbedding Ω Ω' T ∧
         LinearMap.range T = LinearMap.range e := by
   let s (n : ℕ) := LinearEquiv.sumArrowLequivProdArrow (Fin n) (Fin n) ℝ ℝ
   have elim {n} (x) : Sum.elim (s n x).1 (s n x).2 = x := Sum.elim_comp_inl_inr x
@@ -387,10 +387,10 @@ theorem IsSymplecticProjection.exists_integral_embedding_same_range (hOmegaPos :
   have hE (x) : e (s g x) = s g (E *ᵥ x) := by
     rw [LinearMap.toMatrix'_mulVec]
     exact ((s g).apply_symm_apply _).symm
-  choose f hf using fun i : Fin g ⊕ Fin g => independence (Pi.single i 1 ∘ .inl, Pi.single i 1 ∘ .inr)
+  choose f hf using fun i : Fin g ⊕ Fin g => hLattice15 (Pi.single i 1 ∘ .inl, Pi.single i 1 ∘ .inr)
   obtain ⟨L, hL⟩ := h.linear
   obtain ⟨c, hc, W, A, U, S, hW, hA, form, int, weightedDegree2, US⟩ :=
-    exists_symplectic_factor_of_idempotent hOmegaPos δ₀ (E := E) (L := L)
+    exists_symplectic_factor_of_idempotent hPeriod12 δ₀ (E := E) (L := L)
     (F := of fun k i => Sum.elim (f i).1 (f i).2 k)
     (by
       ext k i
@@ -422,6 +422,6 @@ theorem IsSymplecticProjection.exists_integral_embedding_same_range (hOmegaPos :
     obtain ⟨x, rfl⟩ := (s g).surjective a
     exact ⟨s c (S *ᵥ x), by rw [hE, hT, mulVec_mulVec, US]⟩
 
-end PeriodLatticeRealization
+end Reduction24
 
 end

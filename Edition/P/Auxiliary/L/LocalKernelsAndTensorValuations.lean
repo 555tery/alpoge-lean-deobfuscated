@@ -74,7 +74,8 @@ theorem Loc.congr (h : Loc y' y K) (e : ∀ a b, K' a b = K a b) : Loc y' y K' :
 
 theorem Loc.coordinate_product [Fintype V] {Y : V → Type} (y : V → P) (L : ∀ v, Y v → X v → ℚ) :
     Loc y y fun (a : ∀ v, Y v) (b : ∀ v, X v) => ∏ v, L v (a v) (b v) :=
-  Loc.abelianProd _ fun v _ => DependsOnlyOnLabel.compare_of_coordinate_dependence (p := y v) fun a a' b b' ha hb => by simp only [ha v rfl, hb v rfl]
+  Loc.abelianProd _ fun v _ => DependsOnlyOnLabel.compare_of_coordinate_dependence (p :=
+      y v) fun a a' b b' ha hb => by simp only [ha v rfl, hb v rfl]
 
 def IsLocalMap (y' : V' → P) (y : V → P) (g : (∀ v, X' v) → ∀ v, X v) : Prop :=
   ∀ v a a', (∀ u, y' u = y v → a u = a' u) → g a v = g a' v
@@ -83,7 +84,8 @@ open Classical in
 theorem Loc.subst [Fintype V] {g : (∀ v, X' v) → ∀ v, X v} (hg : IsLocalMap y' y g) :
     Loc y' y fun a b => if b = g a then (1 : ℚ) else 0 := by
   refine (Loc.abelianProd (univ : Finset V) (L := fun v a b => if b v = g a v then (1 : ℚ) else 0) fun v _ =>
-    DependsOnlyOnLabel.compare_of_coordinate_dependence (p := y v) fun a a' b b' ha hb => by simp only [hb v rfl, hg v a a' ha]).congr fun a b => ?_
+    DependsOnlyOnLabel.compare_of_coordinate_dependence (p := y v) fun a a' b b' ha hb => by simp only [hb v rfl,
+        hg v a a' ha]).congr fun a b => ?_
   simp only [prod_ite_zero, prod_const_one, mem_univ, forall_const, funext_iff]
 
 theorem IsLocalMap.of_coordinate_maps {h : V → V'} (hy : ∀ v, y' (h v) = y v) (r : ∀ v, X' (h v) → X v) :

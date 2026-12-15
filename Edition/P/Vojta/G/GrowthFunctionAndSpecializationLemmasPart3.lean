@@ -11,7 +11,7 @@ public import P.Vojta.E.EffectivePolynomialBoundClosure
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3.Compatibility.SimpleRootTowerLift
+namespace ArithmeticCore.V.Main7.Compatibility.SimpleRootTowerLift
 open MvPolynomial ArithmeticCore.V.Vojta
 
 theorem le_growth11 {G : ℕ → ℕ} (hG : Good G) (b : ℕ) : b ≤ G b :=
@@ -113,11 +113,11 @@ theorem aeval_aeval_specialize_single {σ μ F : Type} [Field F] (a : σ → F) 
   refine congrArg (fun t => aeval t Q) (funext fun j => ?_)
   rcases j with k | ⟨⟩ <;> simp
 
-end ArithmeticCore.V.HeightBounds3.Compatibility.SimpleRootTowerLift
+end ArithmeticCore.V.Main7.Compatibility.SimpleRootTowerLift
 
-namespace ArithmeticCore.V.HeightBounds3.Compatibility
-open MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.AbcCriteria.Compatibility ArithmeticCore.V.HeightBounds3.HeightTransfer2
-  ArithmeticCore.V.HeightBounds3.RationalExtensions ArithmeticCore.V.HeightBounds3.Compatibility.SimpleRootTowerLift
+namespace ArithmeticCore.V.Main7.Compatibility
+open MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.AbcCriteria.Compatibility ArithmeticCore.V.Main7.HeightTransfer2
+  ArithmeticCore.V.Main7.SubstMap ArithmeticCore.V.Main7.Compatibility.SimpleRootTowerLift
 open Fintype (card)
 
 theorem compatibility_statement_holds : SimpleRootTowerLiftReduction := by
@@ -267,7 +267,7 @@ theorem compatibility_statement_holds : SimpleRootTowerLiftReduction := by
     have := congrArg (fun d : Derivation ℚ X.K K₁ => d y) h0
     simpa [sub_eq_zero] using this
   let 𝒯 : TowerConstants2 X.K K₁ X.s :=
-    { κ := X.κ, T := X.T, basis := X.basis, hAlgebraic2 := hAlgebraAux2, D := D,
+    { κ := X.κ, T := X.T, basis := X.basis, logDeriv6 := hAlgebraAux2, D := D,
       vertical := fun a y hy => hDSpec a _ (hκ₁ y hy), dual := hDStep }
   have hgen : ∀ e ≥ g, Exceptional2 (G' e) (X.z.val ∘ X.y) ∨ ContainsAlgebraicElementsOfSize e (algebraMap X.K K₁ ∘ X.y) z := by
     intro e he
@@ -345,4 +345,4 @@ theorem compatibility_statement_holds : SimpleRootTowerLiftReduction := by
   exact alg_of_size_mono2 ((growth_iterate_mono_both hG (i := 2) (j := 99) (by norm_num) le_rfl).trans (hGG'.2 g))
     (hxSize l)
 
-end ArithmeticCore.V.HeightBounds3.Compatibility
+end ArithmeticCore.V.Main7.Compatibility

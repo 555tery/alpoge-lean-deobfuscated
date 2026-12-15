@@ -91,14 +91,17 @@ theorem witt_coeff_eq_coordinate_sum {F : Type} [Field F] [NumberField F] {d : �
       (eval₂ ((WittVector.map C).comp (σ q))
         (fun l => wittVariables p (fun _ : ι × Fin d => n) (PrimeCoordinates.PrimeFieldClosure p) (l, q)) (ρ i))).coeff j =
     (∑ b : Fin d,
-      WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι × Fin d => n))
+      WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p)
+          (fun _ : ι × Fin d => n))
         (Ring.inverse (Δ : WittVector p (PrimeCoordinates.PrimeFieldClosure p)) ^ (k + 1) * σ q (θ ^ (b : ℕ))) *
       aeval (wittVariables p (fun _ : ι × Fin d => n) (PrimeCoordinates.PrimeFieldClosure p)) (ρ' (i, b))).coeff j := by
   have hunit := ArithBounds.WittRootLifting.isUnit_intCast_of_not_dvd p (PrimeCoordinates.PrimeFieldClosure p) Δ hp
-  have hu : WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι × Fin d => n))
+  have hu : WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial
+      (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι × Fin d => n))
       (Ring.inverse (Δ : WittVector p (PrimeCoordinates.PrimeFieldClosure p))) * (Δ : WittVector p _) = 1 := by
     rw [← map_intCast (WittVector.map (p := p)
-      (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι × Fin d => n))) Δ, ← map_mul,
+      (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p)
+          (fun _ : ι × Fin d => n))) Δ, ← map_mul,
       Ring.inverse_mul_cancel _ hunit, map_one]
   have hE := eval_eq_coordinate_sum θ Δ (fun b => ρ' (i, b)) (ρ i) ((WittVector.map C).comp (σ q))
     (wittVariables p (fun _ : ι × Fin d => n) (PrimeCoordinates.PrimeFieldClosure p)) _ hu (hIndexWeightEq i) (hrel i)

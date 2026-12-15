@@ -10,8 +10,10 @@ set_option autoImplicit false
 namespace UniformPoints2.FieldEmbeddingTransfer2
 open MvPolynomial NumberField
 
-theorem aeval_word_sum_restrict_support {ι μ L : Type} [Fintype ι] [Fintype μ] [Field L] {b : ℕ} (s : ι ↪ μ) (z : μ → L) (h : ∀ m, m ∉ Set.range s → z m = 0)
-    (a : (Fin b → Option μ) → ℤ) : aeval (z ∘ s) (∑ w : Fin b → Option ι, C (a (Option.map s ∘ w)) * ∏ j, (w j).elim 1 X : MvPolynomial ι ℤ) =
+theorem aeval_word_sum_restrict_support {ι μ L : Type} [Fintype ι] [Fintype μ] [Field L] {b : ℕ} (s : ι ↪ μ) (z : μ →
+    L) (h : ∀ m, m ∉ Set.range s → z m = 0)
+    (a : (Fin b → Option μ) → ℤ) : aeval (z ∘ s) (∑ w : Fin b → Option ι, C (a (Option.map s ∘ w)) * ∏ j,
+        (w j).elim 1 X : MvPolynomial ι ℤ) =
       aeval z (∑ w : Fin b → Option μ, C (a w) * ∏ j, (w j).elim 1 X : MvPolynomial μ ℤ) := by
   simp only [map_sum, map_mul, map_prod, aeval_C]
   refine Fintype.sum_of_injective (Option.map s ∘ ·) (Option.map_injective s.injective).comp_left _ _ (fun w n => ?_) fun w => ?_
@@ -30,7 +32,8 @@ theorem aeval_word_sum_restrict_support {ι μ L : Type} [Fintype ι] [Fintype �
     simp only [Function.comp_apply]
     cases w j <;> simp
 
-theorem total_degree_and_coeff_bound_X {ι : Type} (i : ι) {b : ℕ} (h : 1 ≤ b) : (X i : MvPolynomial ι ℤ).totalDegree ≤ b ∧ ∀ α, ((X i : MvPolynomial ι ℤ).coeff α).natAbs ≤ b := by
+theorem total_degree_and_coeff_bound_X {ι : Type} (i : ι) {b : ℕ} (h : 1 ≤ b) : (X i : MvPolynomial ι ℤ).totalDegree ≤ b ∧
+    ∀ α, ((X i : MvPolynomial ι ℤ).coeff α).natAbs ≤ b := by
   classical
   refine ⟨(totalDegree_X i).trans_le h, fun α => ?_⟩
   rw [X, coeff_monomial]
@@ -51,7 +54,8 @@ theorem rel {ι : Type} (τ : ι → ℚ) (i : ι) {c b : ℕ}
     exact (Nat.cast_le.1 (h.trans (e.trans_le this))).trans l
   have n : Finsupp.single i 1 ≠ 0 := Finsupp.single_ne_zero.2 one_ne_zero
   have b1 : 1 ≤ b := (τ i).den_pos.trans_le ((le_max_right _ _).trans m)
-  refine ⟨monomial (Finsupp.single i 1) ((τ i).den : ℤ) - monomial 0 (τ i).num, (totalDegree_sub _ _).trans (max_le ?_ ?_), fun α => ?_, ?_, fun z => ?_⟩
+  refine ⟨monomial (Finsupp.single i 1) ((τ i).den : ℤ) - monomial 0 (τ i).num, (totalDegree_sub _ _).trans
+      (max_le ?_ ?_), fun α => ?_, ?_, fun z => ?_⟩
   · exact (totalDegree_monomial_le _ _).trans (by simpa using b1)
   · exact (totalDegree_monomial_le _ _).trans (by simp)
   · rw [coeff_sub, coeff_monomial, coeff_monomial]

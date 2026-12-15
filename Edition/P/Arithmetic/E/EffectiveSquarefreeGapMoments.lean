@@ -37,9 +37,12 @@ namespace ArithmeticCore.ExplicitTowerInstances.ExplicitInequalities2
 theorem gap_moment_limit_of_radical_bound {c : ℕ → ℕ → ℕ} (hc : ConsecutiveProductRadicalBound2 c) :
     GapMomentLimitExists c :=
   gap_moment_limit_of_aux_bounds hc run_structure_proof large_prime_square_count_in_run mul_radical_le_of_sq_dvd
-    exists_dense_interval_block exists_subset_prod_pow_four_le interval_bound_of_prime_sq_estimates nonsquarefree_run_length_lt_start2 ncard_prime_sq_shifts_le_real sum_inv_sq_tail_le_two_div
-    long_gap_count_of_interval_bound periodic_counting_estimate_proof truncated_pattern_factorial_sq_period sieve_approx_proof next_squarefree_gap_eq_iff
-    large_prime_sq_shift_count_le gap_density_cauchy_proof gap_bounds_of_squarefree_free_length squarefree_gap_moment_eq_sum gap_moment_split_proof gap_moment_tail_of_gap_count
+    exists_dense_interval_block exists_subset_prod_pow_four_le interval_bound_of_prime_sq_estimates
+        nonsquarefree_run_length_lt_start2 ncard_prime_sq_shifts_le_real sum_inv_sq_tail_le_two_div
+    long_gap_count_of_interval_bound periodic_counting_estimate_proof truncated_pattern_factorial_sq_period
+        sieve_approx_proof next_squarefree_gap_eq_iff
+    large_prime_sq_shift_count_le gap_density_cauchy_proof gap_bounds_of_squarefree_free_length
+        squarefree_gap_moment_eq_sum gap_moment_split_proof gap_moment_tail_of_gap_count
     gap_moment_cauchy_of_split_bounds exists_limit_of_cauchy_modulus
 
 theorem gap_moment_modulus_computable {c : ℕ → ℕ → ℕ} (hc : Computable₂ c) :

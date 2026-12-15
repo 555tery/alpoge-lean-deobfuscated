@@ -11,8 +11,8 @@ namespace ArithmeticCore.FixedDegree2
 
 theorem assemble_torsion_with_growth (hz : SmallTangentOfZeroCodimension) (hh : LargeCoordinateOfNoSmallTangent) (hb : ParameterBoundStatement) (hfc : NonsingularColumnChoicesExist) (hn : TorsionCutParameterBound) (hfi : TorsionScaleAdmissibility)
     (hu : TorsionNonvanishingCondition) (he : TorsionCoordinateHeightBound) (hrel : TorsionChartEquationsVanish) (hinf : InfinitePlaceChartBoundFromGrowth) (hfin : FinitePlaceChartBound)
-    (toHeightOne : IndexedBetaLogSumBoundFromGrowth) (hg : DiagonalLogSumBoundFromGrowth) (hm : SectionMassInequalityFromGrowth) (hx : FiniteScaleLogSumBound) (productConfig : UnindexedBetaLogSumLowerBound) (heO : CoordinatePowerLocalLogLowerBound) : StageConstructionFromScaling := fun hF =>
+    (hBetaLogSum : IndexedBetaLogSumBoundFromGrowth) (hg : DiagonalLogSumBoundFromGrowth) (hm : SectionMassInequalityFromGrowth) (hx : FiniteScaleLogSumBound) (productConfig : UnindexedBetaLogSumLowerBound) (hLocalLowerBound : CoordinatePowerLocalLogLowerBound) : StageConstructionFromScaling := fun hF =>
   assemble_torsion_evaluation hz hh hb hfc hn hfi hu he hrel
-    (hinf hF) hfin (toHeightOne hF) (hg hF) (hm hF) hx productConfig heO hF
+    (hinf hF) hfin (hBetaLogSum hF) (hg hF) (hm hF) hx productConfig hLocalLowerBound hF
 
 end ArithmeticCore.FixedDegree2

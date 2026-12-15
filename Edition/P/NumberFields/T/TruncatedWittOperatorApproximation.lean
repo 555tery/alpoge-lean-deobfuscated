@@ -14,18 +14,18 @@ theorem approximation_of_truncated_operators (h : CharacterGeneratorEvaluation) 
   obtain ⟨t, ht, hTruncation, hOperatorSpec⟩ := exists_truncated_operator_family (p := p) (dep := dep) (K := K) N
   obtain ⟨A, _, _, f, T, hf, hT, hRealization, hVal⟩ := ht.exists_universal_realization
   have hp1 : 1 ≤ p := (Fact.out : p.Prime).pos
-  have hZeroTerm : ∀ I l i, dep l ≤ i → p ^ i ≤ slotDegree p I l → T.coeff I = 0 := fun I l i hi hI => by
+  have hCoeffZero : ∀ I l i, dep l ≤ i → p ^ i ≤ slotDegree p I l → T.coeff I = 0 := fun I l i hi hI => by
     apply hf
     rw [hRealization, map_zero]
     refine LinearMap.ext fun Q => Subtype.ext ?_
     rw [hTruncation]
     exact deriv_eq_zero_of_weight_ge (hN.trans (prime_le_indexWeight_of_overflow ((Nat.pow_le_pow_right hp1 hi).trans hI))) Q
   have hM : ∀ l, dep l ≤ Finset.univ.sup dep := fun l => Finset.le_sup (Finset.mem_univ l)
-  obtain ⟨ν, hν, -, hNuSpec⟩ := hT.exists_restricted_action hc K (Finset.univ.sup dep) fun I l => hZeroTerm I l _ (hM l)
+  obtain ⟨ν, hν, -, hNuSpec⟩ := hT.exists_restricted_action hc K (Finset.univ.sup dep) fun I l => hCoeffZero I l _ (hM l)
   have hNuZero : ∀ l i, dep l ≤ i → ν l i = 0 := fun l i hi => by
     refine (Submodule.span_eq_bot.2 ?_).le (hν l i)
     rintro _ ⟨I, hI, rfl⟩
-    exact hZeroTerm I l i hi (by rw [hI, Pi.single_eq_same])
+    exact hCoeffZero I l i hi (by rw [hI, Pi.single_eq_same])
   have hp : (p : A) = 0 := by rw [← map_natCast (algebraMap K A), CharP.cast_eq_zero, map_zero]
   have hgr : weightedCoeffBound p K ν T := hNuSpec ▸ weightedCoeffBound_prod_branchSelector hp hNuZero _
   have hε : ∀ I, ((is_trivial_scaling p K N).comp f.toLinearMap) (T.coeff I) = conjugationEndomorphism p K N I := fun I => by

@@ -10,7 +10,7 @@ import P.Periods.E.ExplicitArithmeticAndThetaBoundFunctions
 import P.Periods.I.IntegralHermiteReductionBySchurComplements
 import P.Periods.H.HeightBoundsForThetaRelations
 
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Module Matrix NumberField NumberField.ComplexEmbedding Complex
 
@@ -18,16 +18,16 @@ section
 variable {L : Type} [Field L] [NumberField L] {d : ℕ}
 
 open Classical in
-private structure ModularConvolutionPair (δ ω : Fin d → L) : Prop where
+private structure IsDualIntegralBasis (δ ω : Fin d → L) : Prop where
   integral : ∀ j, IsIntegral ℤ (ω j)
   dual : ∀ j y, IsIntegral ℤ y → ∃ z : ℤ, Algebra.trace ℚ L (δ j * y) = z
   sum_eq : ∀ φ ψ : L →+* ℂ, ∑ j, φ (ω j) * ψ (δ j) = if φ = ψ then 1 else 0
 
-private theorem complex_trace_eq_sum_embeddings (x : L) : (Algebra.trace ℚ L x : ℂ) = ∑ φ : L →+* ℂ, φ x := by
+private theorem trace_eq_sum_complex_embeddings (x : L) : (Algebra.trace ℚ L x : ℂ) = ∑ φ : L →+* ℂ, φ x := by
   rw [← eq_ratCast (algebraMap ℚ ℂ), trace_eq_sum_embeddings]
   exact (Fintype.sum_equiv (RingHom.equivRatAlgHom L ℂ) _ _ fun _ => rfl).symm
 
-private theorem exists_modular_convolution_pair : ∃ δ ω : Fin (finrank ℚ L) → L, ModularConvolutionPair δ ω := by
+private theorem exists_dual_integral_basis : ∃ δ ω : Fin (finrank ℚ L) → L, IsDualIntegralBasis δ ω := by
   classical
   let e := (integralBasis L).indexEquiv (finBasis ℚ L)
   let b := (integralBasis L).reindex e
@@ -43,7 +43,7 @@ private theorem exists_modular_convolution_pair : ∃ δ ω : Fin (finrank ℚ L
   · have h : (of fun j (φ : L →+* ℂ) => φ (b.traceDual j)) * (of fun (φ : L →+* ℂ) j =>
       φ (b j)) = 1 := by
       ext i j
-      simp only [mul_apply, of_apply, ← map_mul, ← complex_trace_eq_sum_embeddings, Basis.trace_traceDual_mul,
+      simp only [mul_apply, of_apply, ← map_mul, ← trace_eq_sum_complex_embeddings, Basis.trace_traceDual_mul,
         one_apply, eq_comm (a := i)]
       split_ifs <;> simp
     rw [mul_eq_one_comm_of_card_eq _ _ _ (by simp [Embeddings.card])] at h
@@ -58,8 +58,8 @@ private theorem trace_integral_of_zsmul_sum {δ : Fin d → L} (h : ∀ j y, IsI
   simp only [Finset.sum_mul, smul_mul_assoc, map_sum, map_zsmul, hz]
   simp
 
-private theorem ModularConvolutionPair.change {δ ω : Fin d → L} (h : ModularConvolutionPair δ ω) (U : GL (Fin d) ℤ) :
-    ModularConvolutionPair (fun j => ∑ a, (U⁻¹).1 j a • δ a) fun j => ∑ a, U.1 a j • ω a := by
+private theorem IsDualIntegralBasis.change {δ ω : Fin d → L} (h : IsDualIntegralBasis δ ω) (U : GL (Fin d) ℤ) :
+    IsDualIntegralBasis (fun j => ∑ a, (U⁻¹).1 j a • δ a) fun j => ∑ a, U.1 a j • ω a := by
   classical
   refine ⟨fun j => IsIntegral.sum _ fun a _ => (h.integral a).zsmul _, fun j =>
     trace_integral_of_zsmul_sum h.dual _,
@@ -84,7 +84,7 @@ private theorem embedding_gram_eq_sum_norm_sq (ω : Fin d → L) (x : Fin d → 
   rw [← mulVec_mulVec, dotProduct_mulVec, vecMul_transpose]
   simp [dotProduct, mulVec, realEmbeddingMatrix, Complex.sq_norm, normSq_apply, Finset.sum_add_distrib]
 
-private theorem ModularConvolutionPair.embedding_gram_pos_def {δ ω : Fin d → L} (h : ModularConvolutionPair δ ω) (hd : d = finrank ℚ L) :
+private theorem IsDualIntegralBasis.embedding_gram_pos_def {δ ω : Fin d → L} (h : IsDualIntegralBasis δ ω) (hd : d = finrank ℚ L) :
     ((realEmbeddingMatrix ω)ᵀ * realEmbeddingMatrix ω).PosDef := by
   classical
   have h1 : (of fun (φ : L →+* ℂ) j => φ (ω j)) * (of fun j (φ : L →+* ℂ) => φ (δ j)) = 1 := by
@@ -111,7 +111,7 @@ private theorem embedding_gram_change_basis (ω : Fin d → L) (U : GL (Fin d) �
   rw [this, unimodularConj, transpose_mul]
   simp only [Matrix.mul_assoc]
 
-private theorem ModularConvolutionPair.succ_sq_le_twice_width_mul {δ ω : Fin d → L} (h : ModularConvolutionPair δ ω)
+private theorem IsDualIntegralBasis.sq_le_factorial {δ ω : Fin d → L} (h : IsDualIntegralBasis δ ω)
     (pos : ((realEmbeddingMatrix ω)ᵀ * realEmbeddingMatrix ω).PosDef) (red : IsHermiteReduced
       ((realEmbeddingMatrix ω)ᵀ * realEmbeddingMatrix ω))
     (ψ : L →+* ℂ) {x : Fin d → ℝ} {s : ℂ} (hs : ‖s‖ = 1 / 2)
@@ -151,17 +151,17 @@ private theorem ModularConvolutionPair.succ_sq_le_twice_width_mul {δ ω : Fin d
     _ ≤ _ := form
     _ ≤ _ := mul_le_of_le_one_right (Nat.cast_nonneg _) sum
 
-private theorem exists_restriction : ∃ δ ω : Fin (finrank ℚ L) → L, ModularConvolutionPair δ ω ∧
+private theorem exists_modularConvolutionPair : ∃ δ ω : Fin (finrank ℚ L) → L, IsDualIntegralBasis δ ω ∧
     ∀ (ψ : L →+* ℂ) j, ‖ψ (δ j)‖ ≤ (finrank ℚ L + 1).factorial := by
-  obtain ⟨δ, ω, h⟩ := exists_modular_convolution_pair (L := L)
+  obtain ⟨δ, ω, h⟩ := exists_dual_integral_basis (L := L)
   obtain ⟨U, hU⟩ := exists_reduced_conjugate (h.embedding_gram_pos_def rfl)
   rw [embedding_gram_change_basis] at hU
   have h' := h.change U
   generalize (fun j => ∑ a, (U⁻¹).1 j a • δ a) = δ' at h'
   refine ⟨δ', _, h', fun ψ j => ?_⟩
-  have re := h'.succ_sq_le_twice_width_mul (h'.embedding_gram_pos_def rfl) hU ψ (x := fun j => (ψ (δ' j)).re) (s := 1 / 2) (by simp)
+  have re := h'.sq_le_factorial (h'.embedding_gram_pos_def rfl) hU ψ (x := fun j => (ψ (δ' j)).re) (s := 1 / 2) (by simp)
     (fun j => by simp [re_eq_add_conj, map_ofNat]; ring) j
-  have im := h'.succ_sq_le_twice_width_mul (h'.embedding_gram_pos_def rfl) hU ψ (x := fun j => (ψ (δ' j)).im) (s := -I / 2) (by simp)
+  have im := h'.sq_le_factorial (h'.embedding_gram_pos_def rfl) hU ψ (x := fun j => (ψ (δ' j)).im) (s := -I / 2) (by simp)
     (fun j => by apply Complex.ext <;> simp [map_ofNat] <;> ring) j
   have two : (2 : ℝ) ≤ (finrank ℚ L + 1).factorial := by
     exact_mod_cast (Nat.succ_le_succ (finrank_pos (R := ℚ) (M := L))).trans
@@ -171,7 +171,7 @@ private theorem exists_restriction : ∃ δ ω : Fin (finrank ℚ L) → L, Modu
   nlinarith
 
 open Classical in
-private theorem ModularConvolutionPair.exists_approx_energy {δ ω : Fin d → L} (h : ModularConvolutionPair δ ω) {K : ℝ}
+private theorem IsDualIntegralBasis.exists_int_combination_near_conj_pair {δ ω : Fin d → L} (h : IsDualIntegralBasis δ ω) {K : ℝ}
     (hK : ∀ (ψ : L →+* ℂ) j, ‖ψ (δ j)‖ ≤ K) (s : ℂ) (χ : L →+* ℂ) : ∃ n : Fin d → ℤ, ∀ ψ : L →+* ℂ,
       ‖ψ (∑ j, n j • δ j) - (s * (if χ = ψ then 1 else 0) + (starRingEnd ℂ) s * if conjugate χ = ψ
         then 1 else 0)‖ ≤
@@ -193,7 +193,7 @@ private theorem ModularConvolutionPair.exists_approx_energy {δ ω : Fin d → L
 
 end
 
-private theorem exists_jacobian_solution {E : Type} [Fintype E] [DecidableEq E] {c : E →
+private theorem exists_bounded_vecMul_preimage {E : Type} [Fintype E] [DecidableEq E] {c : E →
     E} (hc : Function.Involutive c)
     {B : Matrix E E ℂ} {T r : ℝ} (hr : 0 ≤ r) (hT : 2 * (Fintype.card E * r) + 1 ≤ T)
     (controlled_approx_of_same_point : ∀ χ ψ, ‖B χ ψ - (T * ((1 + I) / 2) * (if χ = ψ then 1 else 0) +
@@ -214,7 +214,7 @@ private theorem exists_jacobian_solution {E : Type} [Fintype E] [DecidableEq E] 
       rw [norm_mul]
       exact mul_le_mul (norm_le_pi_norm _ _) (controlled_approx_of_same_point χ ψ) (norm_nonneg _) (norm_nonneg _)
     have hd : 0 ≤ Fintype.card E * r := by positivity
-    have ten_pow_eight_le_T : 0 < T := by linarith
+    have hTPos25 : 0 < T := by linarith
     have two : ‖γ‖ ≤ 2 * (‖γ ᵥ* B‖ + Fintype.card E * r * ‖γ‖) / T := by
       refine (pi_norm_le_iff_of_nonneg (by positivity)).2 fun ψ => ?_
       have e : T * γ ψ = (1 - I) / 2 * (T * ((1 + I) / 2) * γ ψ + T * ((1 - I) / 2) * γ (c ψ)) +
@@ -229,10 +229,10 @@ private theorem exists_jacobian_solution {E : Type} [Fintype E] [DecidableEq E] 
         exact (norm_sub_le _ _).trans (by norm_num)
       have := (congrArg norm e).trans_le
         (norm_add_le_of_le (norm_mul_le_of_le m (one ψ)) (norm_mul_le_of_le p (one (c ψ))))
-      rw [norm_mul, norm_real, Real.norm_of_nonneg ten_pow_eight_le_T.le] at this
-      rw [le_div_iff₀ ten_pow_eight_le_T]
+      rw [norm_mul, norm_real, Real.norm_of_nonneg hTPos25.le] at this
+      rw [le_div_iff₀ hTPos25]
       linarith
-    rw [le_div_iff₀ ten_pow_eight_le_T] at two
+    rw [le_div_iff₀ hTPos25] at two
     nlinarith [norm_nonneg γ]
   have inj : Function.Injective B.vecMulLinear := (injective_iff_map_eq_zero _).2 fun γ h => by
     simpa [show γ ᵥ* B = 0 from h] using bound γ
@@ -243,7 +243,7 @@ theorem exists_bounded_trace_dual_family (L : Type) [Field L] [NumberField L] :
     ∃ δ ω : Fin (finrank ℚ L) ⊕ Fin (finrank ℚ L) → L,
       BoundedTraceDualFamily (quadraticFactorialBound (finrank ℚ L)) δ ω := by
   classical
-  obtain ⟨δ, ω, h, hK⟩ := exists_restriction (L := L)
+  obtain ⟨δ, ω, h, hK⟩ := exists_modularConvolutionPair (L := L)
   have e : Fin (finrank ℚ L) ≃ (L →+* ℂ) := (Fintype.equivFinOfCardEq (Embeddings.card L ℂ)).symm
   have card : (Fintype.card (L →+* ℂ) : ℝ) = finrank ℚ L := by rw [Embeddings.card]
   have bound : (quadraticFactorialBound (finrank ℚ L) : ℝ) = 2 * (finrank ℚ L + 1) ^ 2 *
@@ -254,8 +254,8 @@ theorem exists_bounded_trace_dual_family (L : Type) [Field L] [NumberField L] :
   have d0 : (0 : ℝ) ≤ finrank ℚ L := Nat.cast_nonneg _
   have hDerivXi : 0 ≤ finrank ℚ L * K := by positivity
   set T : ℝ := finrank ℚ L * (finrank ℚ L * K) + 1 with hT
-  have ten_pow_eight_le_T : 0 ≤ T := by positivity
-  choose n hn using h.exists_approx_energy hK (T * ((1 + I) / 2))
+  have hTPos25 : 0 ≤ T := by positivity
+  choose n hn using h.exists_int_combination_near_conj_pair hK (T * ((1 + I) / 2))
   refine ⟨Sum.elim δ fun j => ∑ a, n (e j) a • δ a, Sum.elim ω 0, ?_, ?_, ?_, fun φ ψ => ?_,
     fun φ => ?_⟩
   · rintro (j | j)
@@ -265,8 +265,8 @@ theorem exists_bounded_trace_dual_family (L : Type) [Field L] [NumberField L] :
   · rintro φ (j | j)
     · exact (hK φ j).trans (by nlinarith)
     · have p : ‖T * ((1 + I) / 2)‖ ≤ T := by
-        rw [norm_mul, norm_real, Real.norm_of_nonneg ten_pow_eight_le_T, norm_div, Complex.norm_ofNat]
-        exact mul_le_of_le_one_right ten_pow_eight_le_T ((div_le_one two_pos).2 ((norm_add_le _ _).trans (by
+        rw [norm_mul, norm_real, Real.norm_of_nonneg hTPos25, norm_div, Complex.norm_ofNat]
+        exact mul_le_of_le_one_right hTPos25 ((div_le_one two_pos).2 ((norm_add_le _ _).trans (by
           norm_num)))
       have q (P : Prop) [Decidable P] : ‖(if P then 1 else 0 : ℂ)‖ ≤ 1 := by split_ifs <;> simp
       refine (norm_le_norm_sub_add _ _).trans ((add_le_add (hn (e j) φ) (norm_add_le_of_le
@@ -274,7 +274,7 @@ theorem exists_bounded_trace_dual_family (L : Type) [Field L] [NumberField L] :
       nlinarith
   · simpa using h.sum_eq φ ψ
   · obtain ⟨γ, hγ, hB⟩ :=
-      exists_jacobian_solution (involutive_conjugate L) (B := of fun χ ψ => ψ (∑ a, n χ a • δ a))
+      exists_bounded_vecMul_preimage (involutive_conjugate L) (B := of fun χ ψ => ψ (∑ a, n χ a • δ a))
       (T := T) (r := finrank ℚ L * K / 2) (by positivity) (by
         rw [card]; linarith) hn (Pi.single φ 1)
     refine ⟨Sum.elim 0 (γ ∘ e), ?_, fun ψ => ?_⟩
@@ -287,22 +287,22 @@ theorem exists_bounded_trace_dual_family (L : Type) [Field L] [NumberField L] :
       rw [Pi.single_apply, vecMul, dotProduct, ← e.sum_comp] at this
       simpa [eq_comm (a := φ)] using this
 
-end PeriodLatticeRealization
+end Reduction24
 
 section
 
 open ArithBounds.CoordinateBoundParameters
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open MvPolynomial Height Module
 
-variable {g k N q q' r : ℕ} {ι : Type} {X : ArithmeticThetaSystem g k ⊤} {ψ : ι → RealCoordinatePair (Fin g) →
+variable {g k N q q' r : ℕ} {ι : Type} {X : GaloisThetaSystem g k ⊤} {ψ : ι → RealCoordinatePair (Fin g) →
     ℂ} {E : RealCoordinatePair (Fin g) → ℂ}
   {Ω : Matrix (Fin g) (Fin g) ℂ}
 
-private theorem ArithmeticThetaSystem.is_section_of_lattice_section {F : RealCoordinatePair (Fin g) →
-    ℂ} (h : IsLatticeSection X.Ω X.lattice q F) :
-    IsSection2 (2 * k) X.Ω q F := by
+private theorem GaloisThetaSystem.is_section_of_lattice_section {F : RealCoordinatePair (Fin g) →
+    ℂ} (h : IsPeriodicThetaForm X.Ω X.lattice q F) :
+    PeriodicThetaForm (2 * k) X.Ω q F := by
   refine ⟨h.1, fun l => ?_⟩
   let m : RationalCoordinatePair (Fin g) := (fun i => l.1 i, fun i => l.2 i)
   have hm : m ∈ integerLattice2 (Fin g) :=
@@ -312,11 +312,11 @@ private theorem ArithmeticThetaSystem.is_section_of_lattice_section {F : RealCoo
   rw [e]
   exact h.2 _ (X.lattice.nsmul_mem (X.exponent m hm) 2)
 
-private theorem ArithmeticThetaSystem.lattice_section_eval_homogeneous (h : ∀ l, IsLatticeSection X.Ω X.lattice q (ψ l))
+private theorem GaloisThetaSystem.isLatticeSection_eval_homogeneous (h : ∀ l, IsPeriodicThetaForm X.Ω X.lattice q (ψ l))
     {Q : MvPolynomial ι ℂ} {n : ℕ}
-    (hQ : Q.IsHomogeneous n) : IsLatticeSection X.Ω X.lattice (n * q) fun a => eval (ψ · a) Q := by
-  refine ⟨(IsSection2.eval (w := fun _ => q) (x := fun a l => ψ l a) (fun l =>
-    is_section_of_lattice_section (h l)) fun d hd => ?_).holomorphic,
+    (hQ : Q.IsHomogeneous n) : IsPeriodicThetaForm X.Ω X.lattice (n * q) fun a => eval (ψ · a) Q := by
+  refine ⟨(PeriodicThetaForm.eval (w := fun _ => q) (x := fun a l => ψ l a) (fun l =>
+    is_section_of_lattice_section (h l)) fun d hd => ?_).hTranslate6,
     fun l hl => funext fun a => ?_⟩
   · rw [← hQ hd]
     simp [Finsupp.weight_apply, Finsupp.sum, Finset.sum_mul]
@@ -327,42 +327,42 @@ private theorem ArithmeticThetaSystem.lattice_section_eval_homogeneous (h : ∀ 
     push_cast
     rw [mul_assoc]
 
-theorem ArithmeticThetaSystem.eval_eq_zero_of_vanish_on_nonzero (h : ∀ l, IsLatticeSection X.Ω X.lattice q (ψ l))
-    (hE : IsLatticeSection X.Ω X.lattice q' E)
+theorem GaloisThetaSystem.eval_eq_zero_of_vanish_on_nonzero (h : ∀ l, IsPeriodicThetaForm X.Ω X.lattice q (ψ l))
+    (hE : IsPeriodicThetaForm X.Ω X.lattice q' E)
     (E₀ : E ≠ 0) {Q : MvPolynomial ι ℂ} {n : ℕ} (hQ : Q.IsHomogeneous n) (zero : ∀ a, E a ≠ 0 →
       eval (ψ · a) Q = 0) (a) :
     eval (ψ · a) Q = 0 := by
   by_contra ha
-  refine (lattice_section_eval_homogeneous h hQ).1.mul_ne_zero3 X.siegelProof hE.1 (Function.ne_iff.2 ⟨a, ha⟩) E₀
+  refine (isLatticeSection_eval_homogeneous h hQ).1.mul_ne_zero3 X.isPeriodMatrix hE.1 (Function.ne_iff.2 ⟨a, ha⟩) E₀
     (funext fun b => ?_)
   exact mul_eq_zero.2 (or_iff_not_imp_right.2 (zero b))
 
-theorem ArithmeticThetaSystem.theta_simultaneous_nonvanishing (h : ∀ l, IsLatticeSection X.Ω X.lattice q (ψ l))
-    (hE : IsLatticeSection X.Ω X.lattice q' E)
+theorem GaloisThetaSystem.hasSimultaneousNonvanishing_theta (h : ∀ l, IsPeriodicThetaForm X.Ω X.lattice q (ψ l))
+    (hE : IsPeriodicThetaForm X.Ω X.lattice q' E)
     (E₀ : E ≠ 0) {S : Set (RealCoordinatePair (Fin g))} (hS : ∀ a, E a ≠ 0 → a ∈ S) :
-      LocalPoleEquationProperties.HasSimultaneousNonvanishing fun (a : S) l => ψ l a := by
+      BoxCounting.HasSimultaneousNonvanishing fun (a : S) l => ψ l a := by
   intro τ _ H hH
   have := Fintype.ofFinite τ
   choose n hn using fun t => (hH t).1
-  have sec (t) := is_section_of_lattice_section (lattice_section_eval_homogeneous h (hn t))
+  have sec (t) := is_section_of_lattice_section (isLatticeSection_eval_homogeneous h (hn t))
   obtain ⟨a, ha⟩ :=
-    Function.ne_iff.1 ((IsSection2.abelianProd Finset.univ fun t _ => sec t).holomorphic.mul_ne_zero3 X.siegelProof hE.1
-    (IsSection2.linearFormProduct_ne_zero X.siegelProof Finset.univ (fun t _ => sec t)
+    Function.ne_iff.1 ((PeriodicThetaForm.abelianProd Finset.univ fun t _ => sec t).hTranslate6.mul_ne_zero3 X.isPeriodMatrix hE.1
+    (PeriodicThetaForm.prod_ne_zero3 X.isPeriodMatrix Finset.univ (fun t _ => sec t)
       fun t _ => (hH t).2.elim fun a ha => Function.ne_iff.2 ⟨a, ha⟩) E₀)
   rw [Pi.mul_apply, Finset.prod_apply] at ha
   exact ⟨⟨a, hS a (right_ne_zero_of_mul ha)⟩,
     fun t => Finset.prod_ne_zero_iff.1 (left_ne_zero_of_mul ha) t (Finset.mem_univ t)⟩
 
-theorem ArithmeticThetaSystem.exists_homogeneous_section_relation (h : ∀ l, IsLatticeSection X.Ω X.lattice q (ψ l)) (q₀ : q ≠ 0)
+theorem GaloisThetaSystem.exists_homogeneous_section_relation (h : ∀ l, IsPeriodicThetaForm X.Ω X.lattice q (ψ l)) (q₀ : q ≠ 0)
     (f : Option (Option (Fin g)) → ι) : ∃ Q : MvPolynomial _ ℂ, Q ≠ 0 ∧
       Q.IsHomogeneous (relationDegree2 g (2 * k * q)) ∧ ∀ a, eval ((ψ · a) ∘ f) Q = 0 := by
   have k₀ := X.ne_zero
   obtain ⟨P, hP, hi⟩ :=
-    LocalPoleEquationProperties.exists_independent_homogeneous_family (κ := Option (Fin g)) (((g + 1) * (2 * k * q) ^ 2) ^ g)
+    BoxCounting.exists_independent_homogeneous_family (κ := Option (Fin g)) (((g + 1) * (2 * k * q) ^ 2) ^ g)
   rw [Fintype.card_option, Fintype.card_fin] at hP
-  refine LocalPoleEquationProperties.exists_relation_of_dependent_evals _ hP hi fun hi => ?_
-  have e := IsSection2.card_le_pow_two_of_fixed_squares X.siegelProof (even_two_mul k) (by positivity) (by positivity)
-    (fun u => is_section_of_lattice_section (lattice_section_eval_homogeneous (ψ := ψ ∘ f) (fun l => h (f l)) (hP u))) hi
+  refine BoxCounting.exists_relation_of_dependent_evals _ hP hi fun hi => ?_
+  have e := PeriodicThetaForm.card_le_of_linearIndependent3 X.isPeriodMatrix (even_two_mul k) (by positivity) (by positivity)
+    (fun u => is_section_of_lattice_section (isLatticeSection_eval_homogeneous (ψ := ψ ∘ f) (fun l => h (f l)) (hP u))) hi
   rw [Fintype.card_fun, Fintype.card_option, Fintype.card_fin, Fintype.card_fin] at e
   refine e.not_gt (lt_of_le_of_lt ?_ (Nat.pow_lt_pow_left (Nat.lt_succ_self _) g.succ_ne_zero))
   rw [pow_succ' (_ ^ g), mul_comm (_ ^ g), ← mul_pow]
@@ -373,11 +373,11 @@ theorem ArithmeticThetaSystem.exists_homogeneous_section_relation (h : ∀ l, Is
         exact Nat.le_self_pow two_ne_zero q
     _ = _ := by ring
 
-theorem ArithmeticThetaSystem.SeparatesFibers.hEvalZero7 (s : X.SeparatesFibers r) (r₀ : r ≠ 0) (h : ∀ l,
-    IsLatticeSection X.Ω X.lattice q (ψ l))
+theorem GaloisThetaSystem.VanishingOnFixedImpliesZero2.eval_eq_zero (s : X.VanishingOnFixedImpliesZero2 r) (r₀ : r ≠ 0) (h : ∀ l,
+    IsPeriodicThetaForm X.Ω X.lattice q (ψ l))
     {Q : MvPolynomial ι ℂ} {n m : ℕ} (hQ : Q.IsHomogeneous n) (q₀ : q ≠ 0) (hn : n * q ≤ m)
       (hr : m.factorial ∣ r)
-    (zero : ∀ a : RationalCoordinatePair (Fin g), (a : RationalCoordinatePair (Fin g) ⧸ X.lattice) ∈ X.fix_target_keys →
+    (zero : ∀ a : RationalCoordinatePair (Fin g), (a : RationalCoordinatePair (Fin g) ⧸ X.lattice) ∈ X.fixedPoints2 →
       eval (ψ · (rationalToRealPair a)) Q = 0) (a) :
     eval (ψ · a) Q = 0 := by
   rcases eq_or_ne n 0 with rfl | n₀
@@ -388,23 +388,23 @@ theorem ArithmeticThetaSystem.SeparatesFibers.hEvalZero7 (s : X.SeparatesFibers 
   obtain ⟨t, ht⟩ :=
     ((Nat.dvd_factorial (by positivity) hn).trans hr).trans (dvd_pow_self r two_ne_zero)
   have t₀ : t ≠ 0 := right_ne_zero_of_mul (ht ▸ pow_ne_zero 2 r₀)
-  have form := lattice_section_eval_homogeneous h (hQ.pow t)
+  have form := isLatticeSection_eval_homogeneous h (hQ.pow t)
   rw [mul_right_comm, ← ht] at form
   simpa [t₀] using congrFun (s _ form fun b hb => by simp [zero b hb, t₀]) a
 
 theorem theta_log_height_le_constant_height (h : IsPeriodMatrix Ω) (N₀ : N ≠ 0) (hN : 8 ∣ N) {L : Type} [Field L]
     [NumberField L] {i : L →+* ℂ}
     {a : RealCoordinatePair (Fin g)} (ha : isTorsionPair a) {x y : BoundedCoordinatePair (Fin g) N →
-      L} (hx : matchesClassValue i x (trivialAbelianVariety N Ω a))
-    (hy : matchesClassValue i y (thetaNullValue N Ω)) :
+      L} (hx : RepresentsPoint3 i x (thetaCoordinate2 N Ω a))
+    (hy : RepresentsPoint3 i y (thetaNullValue N Ω)) :
       logHeight x ≤ logHeight y + ((4 ^ g + 1) * finrank ℚ L : ℕ) := by
   obtain ⟨m, l, m₀, hl⟩ := ha
   obtain ⟨κ, kappa, hκ⟩ := hx
   obtain ⟨μ, μ₀, hμ⟩ := hy
   have M₀ : N * m ≠ 0 := mul_ne_zero N₀ m₀
   have two : 2 ∣ N := Dvd.dvd.trans (by decide) hN
-  have e : a = torsion_of_smooth_case (N * m) ((N : ℤ) • l) := by
-    rw [torsion_of_smooth_case, lattice_cast_zsmul, ← hl, smul_smul, smul_smul, Int.cast_natCast, mul_assoc,
+  have e : a = scaledLatticePoint (N * m) ((N : ℤ) • l) := by
+    rw [scaledLatticePoint, lattice_cast_zsmul, ← hl, smul_smul, smul_smul, Int.cast_natCast, mul_assoc,
       ← Nat.cast_mul,
       inv_mul_cancel₀ (Nat.cast_ne_zero.2 M₀), one_smul]
   have root (M : ℕ) (n : ℤ) : IsOfFinOrder (expPiI (1 / M ^ 2) ^ n) := by
@@ -412,27 +412,27 @@ theorem theta_log_height_le_constant_height (h : IsPeriodMatrix Ω) (N₀ : N �
     simpa using is_of_fin_order_ex_rat (n * (1 / M ^ (2 : ℕ)))
   have null (c : BoundedCoordinatePair (Fin g) 8) :
     ∃ (u : ℂ) (b : _), IsOfFinOrder u ∧ thetaConstantsLevelEight Ω c = u * (μ * i (y b)) := by
-    obtain ⟨n, b, p⟩ := theta_division_eq_phase_mul_value h N₀ hN 0 c
+    obtain ⟨n, b, p⟩ := exists_theta_torsion_eq_thetaNull h N₀ hN 0 c
     have p' : thetaNullValue 8 Ω c = expPiI (1 / N ^ 2) ^ n * (μ * i (y b)) := by
-      rw [hμ, torsion_of_smooth_case, lattice_cast_zero, smul_zero, theta_coord_eq_translate h] at p
+      rw [hμ, scaledLatticePoint, lattice_cast_zero, smul_zero, theta_coord_eq_translate h] at p
       simpa [twisted_translate, real_symplectic_zero_right, exp_pi_i_zero, thetaNullValue] using p
     refine ⟨_, b, (is_of_fin_order_ex_rat ((∑ i, (c.1 i * c.2 i : ℕ)) / 64)).mul (root N n), ?_⟩
-    rw [mul_assoc, ← p', theta_level_eight_eq_phase_mul_constant h, ← mul_assoc, ← exp_pi_i_add]
+    rw [mul_assoc, ← p', thetaNull_eight_eq_phase_mul h, ← mul_assoc, ← exp_pi_i_add]
     simp [neg_div, exp_pi_i_zero]
   choose ζ t' hζ null using null
   have key := logHeight_ratio_bound_of_theta_relations (δ := BoundedCoordinatePair (Fin g) 2) (ε := Unit) i i (y := x)
     (w := y)
-    (fun p => theta_values_ne_zero_of_even h (even_iff_two_dvd.2 two) N₀ (by
+    (fun p => thetaNullValues_ne_zero h (even_iff_two_dvd.2 two) N₀ (by
       rw [hμ]; ext; simp [p])) (θ := μ⁻¹ • thetaNullValue (N * m) Ω)
-    (smul_ne_zero (inv_ne_zero μ₀) (theta_values_ne_zero_of_even h (even_iff_two_dvd.2 (two.mul_right m)) M₀))
+    (smul_ne_zero (inv_ne_zero μ₀) (thetaNullValues_ne_zero h (even_iff_two_dvd.2 (two.mul_right m)) M₀))
       (m := 2 ^ g) (n := 1)
     (by positivity) (c := μ⁻¹ * κ) (by positivity) (fun b => by
-      obtain ⟨u, s, t, hu, p⟩ := exists_quartic_theta_relation h M₀ (two.mul_right m) b
+      obtain ⟨u, s, t, hu, p⟩ := thetaNull_pow_four_eq_sum h M₀ (two.mul_right m) b
       refine ⟨fun d => u d * ζ (t d) ^ 3, s, t' ∘ t, fun d => (hu d).mul (hζ _).pow, ?_⟩
       simp only [Pi.smul_apply, smul_eq_mul, null, Function.comp_apply] at p ⊢
       rw [mul_pow, mul_left_comm, p, Finset.mul_sum]
       exact Finset.sum_congr rfl fun d _ => by field_simp) fun b => by
-      obtain ⟨n, c, p⟩ := theta_division_eq_phase_mul_value h M₀ (dvd_mul_right N m) ((N : ℤ) • l) b
+      obtain ⟨n, c, p⟩ := exists_theta_torsion_eq_thetaNull h M₀ (dvd_mul_right N m) ((N : ℤ) • l) b
       refine ⟨fun _ => _, fun _ _ => c, fun _ => root (N * m) n, ?_⟩
       rw [← e, hκ] at p
       simp only [Pi.smul_apply, smul_eq_mul, Function.comp_apply] at p ⊢
@@ -493,6 +493,6 @@ theorem encard_le_of_height_and_torsion [Fintype ι] {T : Type} [AddCommGroup T]
   · rw [Set.encard_prod, Set.encard_coe_eq_coe_finsetCard, card, Nat.cast_mul]
     gcongr
 
-end PeriodLatticeRealization
+end Reduction24
 
 end

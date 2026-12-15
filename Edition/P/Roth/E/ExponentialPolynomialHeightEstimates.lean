@@ -141,7 +141,8 @@ private theorem affine_height_lower_bound {c1_2 : ℕ → ℕ} (hL : NonTorsionH
 
 private theorem selected_terms_height_upper_bound {n e : ℕ} (α : Fin n → K) (P : Fin n → Polynomial K)
     (hP : ∀ i, (P i).natDegree ≤ e) (hα0 : α ≠ 0) (k m : ℕ) (ι : Fin m → Fin n) :
-    absoluteLogProjectiveHeight (selectedExponentialTerms α P ι k) ≤ k * absoluteLogProjectiveHeight α + m * polynomialEvalHeightBound e α P k := by
+    absoluteLogProjectiveHeight (selectedExponentialTerms α P ι k) ≤ k * absoluteLogProjectiveHeight α + m *
+        polynomialEvalHeightBound e α P k := by
   have hD : (0 : ℝ) < Module.finrank ℚ K := by exact_mod_cast Module.finrank_pos
   have hy : selectedExponentialTerms α P ι k = (fun l => (P (ι l)).eval (k : K)) * (α ∘ ι) ^ k := by
     funext l
@@ -189,7 +190,8 @@ private theorem exponent_le_selected_terms_height {c1_2 : ℕ → ℕ} (hL : Non
     {P : Fin n → Polynomial K} (hα : hasNondegenerateBases α) (hP : ∀ i, (P i).natDegree ≤ e)
     {k m : ℕ} {ι : Fin m → Fin n} (hι : Function.Injective ι)
     (hz : ∀ l, (P (ι l)).eval (k : K) ≠ 0) (hm : 2 ≤ m) :
-    (k : ℝ) ≤ c1_2 (Module.finrank ℚ K) * (absoluteLogProjectiveHeight (selectedExponentialTerms α P ι k) + 2 * polynomialEvalHeightBound e α P k) := by
+    (k : ℝ) ≤ c1_2 (Module.finrank ℚ K) * (absoluteLogProjectiveHeight (selectedExponentialTerms α P ι k) +
+        2 * polynomialEvalHeightBound e α P k) := by
   have hH := scalar_height_and_support_bounds K
   obtain ⟨l₀, l₁, hl⟩ : ∃ l₀ l₁ : Fin m, l₀ ≠ l₁ := ⟨⟨0, by omega⟩, ⟨1, by omega⟩, by simp⟩
   have hNonzero : ι l₀ ≠ ι l₁ := fun h => hl (hι h)

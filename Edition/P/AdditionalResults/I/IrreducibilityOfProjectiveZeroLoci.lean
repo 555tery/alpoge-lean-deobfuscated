@@ -17,7 +17,7 @@ variable {K : Ground2} {A : AbelianVariety2 K} {r n : ℕ} {c : A.importedCharts
 
 theorem exists_coordinates_iff_common_zero (hρ : Homogeneous2 ρ) (hΛ : ∀ b, ω.Λ b = ∅)
     (hf : ∀ P x, (f (.ofMul P)).Has2 x ↔ c.RepresentsPoint P x) (y : Fin (r + 1) → Algebraic2) :
-    (∃ P, c.RepresentsPoint P y) ↔ IsCommonZero ρ y := by
+    (∃ P, c.RepresentsPoint P y) ↔ IsNonzeroCommonZero ρ y := by
   constructor
   · rintro ⟨P, hP⟩
     have h := (hf P y).2 hP
@@ -30,7 +30,7 @@ theorem exists_coordinates_iff_common_zero (hρ : Homogeneous2 ρ) (hΛ : ∀ b,
     rw [e]
     exact hQ
 
-theorem exists_bounded_log_pairing_solution (hf : ∀ P x, (f (.ofMul P)).Has2 x ↔ c.RepresentsPoint P x)
+theorem exists_chart_coordinates3 (hf : ∀ P x, (f (.ofMul P)).Has2 x ↔ c.RepresentsPoint P x)
     (P : A.RationalPoint2 (algebraMap K Algebraic2)) : ∃ y, c.RepresentsPoint P y :=
   ⟨_, (hf P _).1 (importedLogForms.RationalPoint2.has_rep (f (.ofMul P)))⟩
 
@@ -49,13 +49,13 @@ theorem irreducible_zero_locus_of_closed_set (closed_locus_and_inclusion_propert
     push_neg at hno
     obtain ⟨x, hx⟩ := hYPos.nonempty
     have := hDense2 Y ∅ hY isClosed_empty fun P hP => by
-      obtain ⟨y, hy⟩ := exists_bounded_log_pairing_solution hf P
+      obtain ⟨y, hy⟩ := exists_chart_coordinates3 hf P
       exact absurd ⟨(exists_coordinates_iff_common_zero hρ hΛ hf y).1 ⟨P, hy⟩, (hYSpec18 P y hy).1 hP⟩ (hno y)
     exact this hx
   · obtain ⟨isDefinable, hZPow, hp'⟩ := hZeroTerm p a hp
     obtain ⟨FixedPointSamplingData, hLowerBound12, hq'⟩ := hZeroTerm q b hq
     have hsub : Y ⊆ isDefinable ∪ FixedPointSamplingData := hDense2 Y _ hY (hZPow.union hLowerBound12) fun P hP => by
-      obtain ⟨y, hy⟩ := exists_bounded_log_pairing_solution hf P
+      obtain ⟨y, hy⟩ := exists_chart_coordinates3 hf P
       have h0 := hpq y ⟨(exists_coordinates_iff_common_zero hρ hΛ hf y).1 ⟨P, hy⟩, (hYSpec18 P y hy).1 hP⟩
       rw [map_mul] at h0
       rcases mul_eq_zero.1 h0 with h | h

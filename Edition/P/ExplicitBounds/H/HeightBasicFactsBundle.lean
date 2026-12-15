@@ -34,7 +34,8 @@ def HeightBasicFacts : Prop :=
       (T : Finset (FinitePlace K)) (infiniteRowIndex : InfinitePlace K → Fin n → Fin R)
       (finiteRowIndex : FinitePlace K → Fin n → Fin R), PlacewiseLinearIndependent L T infiniteRowIndex finiteRowIndex →
       ∀ (a : FinitePlace K → Fin n → ℕ) (b : InfinitePlace K → Fin n → ℝ)
-        (x : Fin n → Fin n → K) (lam : Fin n → ℝ), IsSuccessiveMinimaFamily (LocalFormMatrices.ofLinearForms L T infiniteRowIndex finiteRowIndex) a b x lam →
+        (x : Fin n → Fin n → K) (lam : Fin n → ℝ), IsSuccessiveMinimaFamily (LocalFormMatrices.ofLinearForms
+            L T infiniteRowIndex finiteRowIndex) a b x lam →
         (∀ k, 0 < lam k) ∧ Monotone lam)
 
 end ArithBounds.SubspaceTheorem2

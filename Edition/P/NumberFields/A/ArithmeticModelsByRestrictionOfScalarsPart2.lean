@@ -50,7 +50,7 @@ structure EquivariantScalarExtension (A : EquivariantModel ℚ) (𝔽 : Type) [F
   st : RestrictionOfScalars b A.M B.M
   act : ∀ g ι [Fintype ι] (S : B.M.Sub ι), st.e ι ((B.act.hom g).app ι S) = (A.act.hom g).app _ (st.e ι S)
   ext : ∀ (ι : Type) [Fintype ι], A.M.Sub ι →o B.M.Sub ι
-  ext_of_split : ∀ ι [Fintype ι] (U : A.M.Sub ι), st.e ι (ext ι U) = SubmoduleModel.Sub.stack fun _ => U
+  st_ext : ∀ ι [Fintype ι] (U : A.M.Sub ι), st.e ι (ext ι U) = SubmoduleModel.Sub.stack fun _ => U
   step : ∀ x a, (B.F x).step a = ext Unit ((A.F x).step a)
 
 def EquivariantScalarExtensionExistence : Prop := ScalarExtensionExistence → ∀ (A : EquivariantModel ℚ) (𝔽 : Type) [Field 𝔽] [NumberField 𝔽]
@@ -127,7 +127,7 @@ structure ArithmeticRestrictionOfScalars {A : ArithmeticModel} {𝔽 : Type} [Fi
   st : RestrictionOfScalars b A.M B.M
   act : ∀ g ι [Fintype ι] (S : B.M.Sub ι), st.e ι ((B.act.hom g).app ι S) = (A.act.hom g).app _ (st.e ι S)
   word : ∀ ι [Fintype ι] (S : B.M.Sub ι), B.Generated S → A.Generated (st.e ι S)
-  ext_of_split : ∀ U, st.e Unit (B.ext U) = SubmoduleModel.Sub.stack fun _ => U
+  st_ext : ∀ U, st.e Unit (B.ext U) = SubmoduleModel.Sub.stack fun _ => U
   tau : ∀ ℓ ι κ [Fintype ι] [Fintype κ] (t : Matrix κ ι ℤ) (S : B.M.Sub ι),
     finrank ℚ 𝔽 * B.localMapDefect ℓ t S = A.localMapDefect ℓ (matrixTensorIdentity (Fin (finrank ℚ 𝔽)) t) (st.e ι S)
 

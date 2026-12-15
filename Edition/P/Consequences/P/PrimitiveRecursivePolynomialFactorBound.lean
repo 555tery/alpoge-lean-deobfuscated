@@ -19,7 +19,8 @@ open NumberField IsDedekindDomain Real Module Polynomial StatementData
 
 def polynomialFactorSizeBound (e H : ℕ) : ℕ := 2 ^ e * (e + 1) * H
 
-theorem polynomial_factor_size_bound_mono {e e' H H' : ℕ} (he : e ≤ e') (hH : H ≤ H') : polynomialFactorSizeBound e H ≤ polynomialFactorSizeBound e' H' :=
+theorem polynomial_factor_size_bound_mono {e e' H H' : ℕ} (he : e ≤ e') (hH : H ≤ H') : polynomialFactorSizeBound e H ≤
+    polynomialFactorSizeBound e' H' :=
   Nat.mul_le_mul (Nat.mul_le_mul (Nat.pow_le_pow_right (by norm_num) he) (by omega)) hH
 
 theorem primrec_polynomial_factor_size_bound : Primrec₂ polynomialFactorSizeBound := by

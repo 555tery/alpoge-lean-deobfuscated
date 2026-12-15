@@ -78,7 +78,8 @@ theorem expSum_lower_bound_of_term {A : ℕ → ℕ → ℕ → ℕ → ℕ} {C 
   have hDetNe6 : Module.finrank ℚ F ≤ k.factorial :=
     (LinearMap.finrank_le_finrank_of_injective (f := (F.val : F →ₐ[ℚ] K).toLinearMap)
       fun a b h => Subtype.ext h).trans hdAux2
-  have hAffineHeightMap : ∀ {N : ℕ} (v : Fin N → F), absoluteLogProjectiveHeight (fun j => algebraMap F K (v j)) = absoluteLogProjectiveHeight v :=
+  have hAffineHeightMap : ∀ {N : ℕ} (v : Fin N → F), absoluteLogProjectiveHeight (fun j => algebraMap F K (v j)) =
+      absoluteLogProjectiveHeight v :=
     fun v => affine_height_embedding_invariant2 F K (algebraMap F K) _ v
   have hFormHeightMap : ∀ {N : ℕ} (v : Fin N → F), formHeight2 (fun j => algebraMap F K (v j)) = formHeight2 v := by
     intro N v

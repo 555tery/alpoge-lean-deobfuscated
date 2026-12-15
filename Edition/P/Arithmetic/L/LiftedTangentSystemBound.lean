@@ -12,9 +12,9 @@ public import P.Vojta.E.ExplicitHeightBoundImplications
 
 noncomputable section
 namespace ArithmeticCore.ExtendedVars.ExplicitInequalities2.MatrixHeightBoundExists
-open WeightedHeightBounds NumberField Height MvPolynomial Module ArithmeticCore.V.CenteredGaussianCombinations ArithmeticCore.V.Vojta
+open HeightFunctions NumberField Height MvPolynomial Module ArithmeticCore.V.CenteredGaussianCombinations ArithmeticCore.V.Vojta
 
-def LiftedBoundFromTangentSystems : Prop := IsCenteredGaussian → ∀ G G' : ℕ → ℕ, Lift G G' → ArithmeticCore.V.HeightBounds3.Compatibility.RationalTangentPlaceSumBound G →
+def LiftedBoundFromTangentSystems : Prop := IsCenteredGaussian → ∀ G G' : ℕ → ℕ, Lift G G' → ArithmeticCore.V.Main7.Compatibility.RationalTangentPlaceSumBound G →
   ArithmeticCore.V.Vojta.ExplicitBoundsAndTwoVarietyInputs.SystemReduction G → ArithmeticCore.V.Vojta.ExplicitBoundsAndTwoVarietyInputs.ExceptionalOfGridBoundaryExceptional G → UniformLeadGrowthBound G'
 
 end ArithmeticCore.ExtendedVars.ExplicitInequalities2.MatrixHeightBoundExists

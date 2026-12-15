@@ -14,7 +14,8 @@ namespace AuxiliaryTheory.SignedSumProduct
 open Finset FiniteConstructions Classical
 open TensorRestrictions (BinaryVector)
 open W (F)
-open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow binaryEncode_injective binaryEncode_eq_sum)
+open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow
+    binaryEncode_injective binaryEncode_eq_sum)
 open Fintype (card)
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
@@ -23,7 +24,8 @@ noncomputable section
 abbrev BlockCoordinate (x w : ℕ) := Fin x × Fin w
 def sharedEdgeIndex (v : Fin 4) (b : Bool) : Fin 4 := cond b (![2, 3, 3, 2] v) (![0, 0, 1, 1] v)
 
-def fourVertexEvaluation {x w : ℕ} (A : Fin (x + 1) → Fin 4 → (Fin w ⊕ BlockCoordinate x w ⊕ Bool × BlockCoordinate (x + 1) w → F) → LaurentPoly)
+def fourVertexEvaluation {x w : ℕ} (A : Fin (x + 1) → Fin 4 → (Fin w ⊕ BlockCoordinate x w ⊕ Bool × BlockCoordinate (x +
+    1) w → F) → LaurentPoly)
     (G : Bool → (Fin 4 × BlockCoordinate x w → F) → LaurentPoly) (X : Fin 4 × BlockCoordinate x w → F) (s : TriState) : LaurentPoly :=
   s.elim (∑ c, ∑ θ : Fin w → F, ∑ u : Fin 4 → BlockCoordinate (x + 1) w → F,
     ∏ v, A c v (Sum.elim θ (Sum.elim (fun j => X (v, j)) fun p => u (sharedEdgeIndex v p.1) p.2))) fun b => G b X

@@ -10,7 +10,7 @@ import P.NumberFields.B.BinaryCubicRadicalComparison
 open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore.Flat.One
-open AuxiliaryTheory NumberField Module ArithmeticCore.NumberFields ArithmeticCore.SquarefreeHomogeneousForm ArithmeticCore.SquarefreeHomogeneousForm.LocalCertificateExistence
+open AuxiliaryTheory NumberField Module ArithmeticCore.NumberFields ArithmeticCore.Gadget ArithmeticCore.Gadget.LocalCertificateExistence
 
 namespace SlopeOneReduction
 

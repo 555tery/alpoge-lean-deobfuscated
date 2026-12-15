@@ -22,7 +22,8 @@ theorem projective_size_le_family_bound (g : ℕ) : projectiveSizeBound g ≤ ex
   rw [pow_succ]
   omega
 
-theorem level_with_weight_sq_le_size (g : ℕ) : (importedProjectiveLevelBound g + endpointCutWeight (g + 1) 2) ^ 2 ≤ projectiveSizeBound g := by
+theorem level_with_weight_sq_le_size (g : ℕ) : (importedProjectiveLevelBound g + endpointCutWeight (g +
+    1) 2) ^ 2 ≤ projectiveSizeBound g := by
   show _ ≤ 2 ^ 2 ^ (importedProjectiveLevelBound g + endpointCutWeight (g + 1) 2)
   generalize importedProjectiveLevelBound g + endpointCutWeight (g + 1) 2 = U
   have h1 : U ≤ 2 ^ U := Nat.lt_two_pow_self.le
@@ -30,8 +31,10 @@ theorem level_with_weight_sq_le_size (g : ℕ) : (importedProjectiveLevelBound g
     _ = 2 ^ (U * 2) := (pow_mul 2 U 2).symm
     _ ≤ 2 ^ 2 ^ U := Nat.pow_le_pow_right two_pos (by have := two_mul_le_two_pow4 U; omega)
 
-theorem endpoint_weight_level_bounds (g : ℕ) : g + 1 + endpointCutWeight (g + 1) 4 ≤ exists_basis_rank_le_card_sq g ∧ importedProjectiveLevelBound g + endpointCutWeight (g + 1) 3 ≤ exists_basis_rank_le_card_sq g ∧
-    g + 2 + endpointCutWeight (g + 1) 1 + endpointCutWeight (g + 1) 1 ≤ exists_basis_rank_le_card_sq g ∧ g + 1 + endpointCutWeight (g + 1) 1 ≤ importedProjectiveLevelBound g := by
+theorem endpoint_weight_level_bounds (g : ℕ) : g + 1 + endpointCutWeight (g + 1) 4 ≤ exists_basis_rank_le_card_sq g ∧
+    importedProjectiveLevelBound g + endpointCutWeight (g + 1) 3 ≤ exists_basis_rank_le_card_sq g ∧
+    g + 2 + endpointCutWeight (g + 1) 1 + endpointCutWeight (g + 1) 1 ≤ exists_basis_rank_le_card_sq g ∧
+        g + 1 + endpointCutWeight (g + 1) 1 ≤ importedProjectiveLevelBound g := by
   have hU := (level_with_weight_sq_le_size g).trans (projective_size_le_family_bound g)
   have hc : ∀ k, endpointCutWeight (g + 1) k = (1000 * (g + 2)) ^ k := fun k => rfl
   have hl : importedProjectiveLevelBound g = 10 ^ 10 * (g + 2) ^ 2 := rfl
@@ -87,8 +90,10 @@ theorem size_pow_le2 {g m : ℕ} (hm : m ≤ g) : (size (importedProjectiveLevel
 
 theorem projective_size_le_adjusted_level (g n : ℕ) : projectiveSizeBound g ≤ adjustedLevel g n := Nat.le_add_right _ _
 
-theorem two_pow_level_le_adjusted_level (g n : ℕ) : 2 ^ (importedProjectiveLevelBound g + endpointCutWeight (g + 1) 2) ≤ adjustedLevel g n := by
-  have h : 2 ^ (importedProjectiveLevelBound g + endpointCutWeight (g + 1) 2) < 2 ^ 2 ^ (importedProjectiveLevelBound g + endpointCutWeight (g + 1) 2) := Nat.lt_two_pow_self
+theorem two_pow_level_le_adjusted_level (g n : ℕ) : 2 ^ (importedProjectiveLevelBound g + endpointCutWeight (g +
+    1) 2) ≤ adjustedLevel g n := by
+  have h : 2 ^ (importedProjectiveLevelBound g + endpointCutWeight (g + 1) 2) < 2 ^ 2 ^ (importedProjectiveLevelBound g +
+      endpointCutWeight (g + 1) 2) := Nat.lt_two_pow_self
   exact h.le.trans (projective_size_le_adjusted_level g n)
 
 theorem self_le_imported_level_size (g : ℕ) : g ≤ size (importedProjectiveLevelBound g) := by

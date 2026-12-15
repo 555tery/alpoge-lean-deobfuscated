@@ -18,8 +18,10 @@ def areTruncatedInverses {R : Type} [CommRing R] {r : ℕ} (m : ℕ) (Φ G : Fin
   (∀ i, constantCoeff (Φ i) = 0 ∧ constantCoeff (G i) = 0) ∧
     ∀ η : MvPolynomial (Fin r) R, congrBelowDegree m (aeval Φ (aeval G η)) η ∧ congrBelowDegree m (aeval G (aeval Φ η)) η
 
-def WeightedPresentationOfTaylorLifts : Prop := ∀ (F : Type) [Field F] [NumberField F] (r m k : ℕ) (s : Fin r → 𝓞 F) (ℓ H T : ℝ), 0 < m → m ≤ k →
-  (∀ x : 𝓞 F, HasConstantTaylorJet m x → ∃ P, congrBelowDegree m (taylorExpansion s P) (C x) ∧ hasWeightedPolynomialBound ℓ k P (Real.exp T * house (x : F) + Real.exp H)) →
+def WeightedPresentationOfTaylorLifts : Prop := ∀ (F : Type) [Field F] [NumberField F] (r m k : ℕ) (s : Fin r →
+    𝓞 F) (ℓ H T : ℝ), 0 < m → m ≤ k →
+  (∀ x : 𝓞 F, HasConstantTaylorJet m x → ∃ P, congrBelowDegree m (taylorExpansion s P) (C x) ∧
+      hasWeightedPolynomialBound ℓ k P (Real.exp T * house (x : F) + Real.exp H)) →
   Nonempty (WeightedPresentationData (fun j : Fin (r * k) => s (finProdFinEquiv.symm j).1) m ℓ H T)
 def divisibleTraceDualFrameExistence : Prop := ∀ (F : Type) [Field F] [NumberField F] (Δ : 𝓞 F) (G : ℝ), Δ ≠ 0 →
   16 * finrank ℚ F * idealApproximationConstant F * house (Δ : F) ≤ G → ∃ b, hasBoundedTraceDualFrame b G ∧ ∀ i, Δ ∣ b i
@@ -28,16 +30,22 @@ def shiftedPresentationStatement : Prop := ∀ (F : Type) [Field F] [NumberField
     r ≤ 9 * dual_core_variant F ∧ i₁ ≠ i₂ ∧ s i₁ = θ + v ∧ (∀ i (u : ℤ), |u| ≤ K → s i ≠ u) ∧
     BoundedIntegralPresentationWithFrame s ℓ (2 * 10 ^ 6 * dual_core_variant F ^ 2 * (logApproximationScale F + Real.log (K + 1)))
 
-def shiftedPresentationReduction : Prop := boundedPresentationStatement → boundedTraceFrameStatement → translatedPresentationExtension → shiftedPresentationStatement
+def shiftedPresentationReduction : Prop := boundedPresentationStatement → boundedTraceFrameStatement →
+    translatedPresentationExtension → shiftedPresentationStatement
 def boundedKernelGeneratorsReduction : Prop := weightedPolynomialEstimates → weightedValueLiftStatement → boundedKernelGeneratorsStatement
 def differentLinearLiftReduction : Prop := weightedPolynomialEstimates → weightedValueLiftStatement → differentLinearLiftStatement
 def localKernelGeneratorsReduction : Prop := maximalIdealGeneratorsStatement → localKernelGeneratorsStatement
 def taylorVanishingReduction : Prop := localKernelGeneratorsStatement → taylorVanishingImpliesKernelPower
-def leadingJetLiftReduction : Prop := weightedPolynomialEstimates → weightedValueLiftStatement → boundedKernelGeneratorsStatement → differentLinearLiftStatement → taylorVanishingImpliesKernelPower → leadingJetLiftStatement
+def leadingJetLiftReduction : Prop := weightedPolynomialEstimates → weightedValueLiftStatement →
+    boundedKernelGeneratorsStatement → differentLinearLiftStatement → taylorVanishingImpliesKernelPower →
+    leadingJetLiftStatement
 def approximateJetLiftReduction : Prop := weightedPolynomialEstimates → approximateJetLiftStatement
-def exactJetLiftReduction : Prop := weightedPolynomialEstimates → leadingJetLiftStatement → approximateJetLiftStatement → exactJetLiftStatement
-def weightedPresentationReduction : Prop := shiftedPresentationStatement → weightedPolynomialEstimates → exactJetLiftStatement → WeightedPresentationOfTaylorLifts → weightedPresentationStatement
-def reductionWithScaledTaylorLifting : Prop := DifferentAnnihilatesDifferentials → TaylorLiftingOfLinearLifts → DifferentPowerGivesConstantJet
+def exactJetLiftReduction : Prop := weightedPolynomialEstimates → leadingJetLiftStatement → approximateJetLiftStatement →
+    exactJetLiftStatement
+def weightedPresentationReduction : Prop := shiftedPresentationStatement → weightedPolynomialEstimates →
+    exactJetLiftStatement → WeightedPresentationOfTaylorLifts → weightedPresentationStatement
+def reductionWithScaledTaylorLifting : Prop := DifferentAnnihilatesDifferentials → TaylorLiftingOfLinearLifts →
+    DifferentPowerGivesConstantJet
 def reductionFromSharedHypothesis : Prop := DifferentAnnihilatesDifferentials → LocalPowerCriterionForZeroDifferential
 
 end ArithmeticCore.NumberFields

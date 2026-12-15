@@ -38,7 +38,8 @@ theorem is_compl_supported (s : Set ℕ) : IsCompl (co p m s) (co p m sᶜ) :=
   ⟨Finsupp.disjoint_supported_supported disjoint_compl_right, by
     rw [codisjoint_iff, ← Finsupp.supported_union, Set.union_compl_self, Finsupp.supported_univ]⟩
 
-theorem is_compl_span_hyp_of_apply_eq_one {a : ℕ} {v : LevelVector p m} (h : v a = 1) : IsCompl (Submodule.span _ {v}) (hyp (1 : LinearGroup p m) a) := by
+theorem is_compl_span_hyp_of_apply_eq_one {a : ℕ} {v : LevelVector p m} (h : v a = 1) : IsCompl (Submodule.span _ {v})
+    (hyp (1 : LinearGroup p m) a) := by
   constructor
   · rw [Submodule.disjoint_def]
     intro w hw hw'
@@ -51,7 +52,8 @@ theorem is_compl_span_hyp_of_apply_eq_one {a : ℕ} {v : LevelVector p m} (h : v
     exact Submodule.add_mem_sup (Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self v))
       (mem_hyp_iff.2 (by simp [h]))
 
-theorem hyp_of_cofinite (a : ℕ) : isCofinite (hyp (1 : LinearGroup p m) a) := hyp_eq_supported_compl (p := p) (m := m) a ▸ supported_of_compl_finite (by simp)
+theorem hyp_of_cofinite (a : ℕ) : isCofinite (hyp (1 : LinearGroup p m) a) := hyp_eq_supported_compl (p :=
+    p) (m := m) a ▸ supported_of_compl_finite (by simp)
 
 def indicator2 (k : ℕ →₀ ℤ) (c : ℤ) : ℕ →₀ ℤ := k.mapRange (fun z => if z = c ∧ z ≠ 0 then 1 else 0) (by simp)
 

@@ -183,8 +183,8 @@ private theorem option_equiv_left_rename_some4 (r : MvPolynomial τ ℤ) :
 
 private theorem alg_of_size_of_scaled_eigenvalue {K : Type} [Field K] {y : τ → K} {ι : Type} [Fintype ι]
     {D : ℕ} (N : Matrix ι ι (MvPolynomial τ ℤ)) (s : MvPolynomial τ ℤ)
-    (hs : s ≠ 0) (hD3 : Bounded2 D s) (hN : ∀ i j, Bounded2 D (N i j)) {x : K} {v : ι → K}
-    (hWitness : v ≠ 0) (hAbsNLe : N.map (aeval y) *ᵥ v = (aeval y s * x) • v) :
+    (hs : s ≠ 0) (hsBounded : Bounded2 D s) (hN : ∀ i j, Bounded2 D (N i j)) {x : K} {v : ι → K}
+    (hWitness : v ≠ 0) (hEigen22 : N.map (aeval y) *ᵥ v = (aeval y s * x) • v) :
     AlgOfSize2 (Fintype.card ι * Fintype.card ι + (D + 2) * Fintype.card ι) y x := by
   classical
   set M : Matrix ι ι (MvPolynomial (Option τ) ℤ) :=
@@ -196,7 +196,7 @@ private theorem alg_of_size_of_scaled_eigenvalue {K : Type} [Field K] {y : τ �
       rw [Matrix.diagonal_apply]
       split_ifs
       · simpa [add_comm] using
-          bounded_mul22 (bounded_X none) (bounded_rename_of_injective13 (Option.some_injective τ) hD3)
+          bounded_mul22 (bounded_X none) (bounded_rename_of_injective13 (Option.some_injective τ) hsBounded)
       · exact bounded_zero _
     simpa [hM, sub_eq_add_neg] using bounded_add2 hdiag
       (bounded_mono79 (bounded_neg2 (bounded_rename_of_injective13 (Option.some_injective τ) (hN i j))) D.le_succ)
@@ -227,19 +227,19 @@ private theorem alg_of_size_of_scaled_eigenvalue {K : Type} [Field K] {y : τ �
         Matrix.diagonal (fun _ => x * aeval y s) - N.map (aeval y) := by
       ext i j
       by_cases hij : i = j <;> simp [hM, hij, aeval_rename, Function.comp_def]
-    rw [hMapEq12, Matrix.sub_mulVec, hAbsNLe]
+    rw [hMapEq12, Matrix.sub_mulVec, hEigen22]
     ext i
     simp [mul_comm]
 
 private theorem exists_univariate_relation_of_alg_of_size {K : Type} [CommRing K] {y : τ → K} {g : ℕ} {x : K}
     (hx : AlgOfSize2 g y x) : ∃ p : Polynomial (MvPolynomial τ ℤ), p ≠ 0 ∧ UnivariateCoefficientBound g p ∧
       p.eval₂ (aeval y).toRingHom x = 0 := by
-  obtain ⟨P, hP0, hgPower, hPx⟩ := hx
+  obtain ⟨P, hP0, hPBounded, hPx⟩ := hx
   refine ⟨optionEquivLeft ℤ τ P, by simpa using hP0, ⟨?_, fun k => ⟨?_, ?_⟩⟩, ?_⟩
   · rw [natDegree_optionEquivLeft]
-    exact (degreeOf_le_totalDegree P none).trans hgPower.1
-  · exact (totalDegree_coeff_optionEquivLeft_le ℤ τ P k).trans hgPower.1
-  · exact (coeff_abs_sum_option_coeff_le P k).trans hgPower.2
+    exact (degreeOf_le_totalDegree P none).trans hPBounded.1
+  · exact (totalDegree_coeff_optionEquivLeft_le ℤ τ P k).trans hPBounded.1
+  · exact (coeff_abs_sum_option_coeff_le P k).trans hPBounded.2
   · rwa [← aeval_option_eq_eval_two]
 
 private theorem exists_bounded_scaled_companion {K : Type} [Field K] {y : τ → K}
@@ -301,8 +301,8 @@ theorem algebraic_arithmetic_bound_of_lift : ArithmeticBoundsOfLift := by
   have hfin : ∀ {ι : Type} [Fintype ι] (D : ℕ) (x : E.K), Fintype.card ι ≤ G g → D + 2 ≤ G g →
       AlgOfSize2 (Fintype.card ι * Fintype.card ι + (D + 2) * Fintype.card ι) E.y x →
       AlgOfSize2 (G' g) E.y x := by
-    intro ι _ D x hn hD ⟨P, hP0, hgPower, hPx⟩
-    refine ⟨P, hP0, bounded_mono79 hgPower ((?_ : _ ≤ G (G g)).trans hGLePow), hPx⟩
+    intro ι _ D x hn hD ⟨P, hP0, hPBounded, hPx⟩
+    refine ⟨P, hP0, bounded_mono79 hPBounded ((?_ : _ ≤ G (G g)).trans hGLePow), hPx⟩
     have hGOne : 1 ≤ G g := le_trans (Nat.one_le_pow _ _ (by omega)) (hsq g)
     have := (Nat.pow_le_pow_right (by omega) (by omega : 3 ≤ G g + 2)).trans (hGG'.1.2 (G g))
     have := Nat.mul_le_mul hn hn
@@ -336,7 +336,7 @@ theorem algebraic_arithmetic_bound_of_lift : ArithmeticBoundsOfLift := by
   have hEqv : ∀ j, ∑ l, aeval E.y (B j l) * b ^ (l : ℕ) = aeval E.y c' * b * b ^ (j : ℕ) :=
       fun j => by
     simpa [Matrix.mulVec, dotProduct] using congrFun hB j
-  have hWitness : (fun ij : Fin d × Fin d' => a ^ (ij.1 : ℕ) * b ^ (ij.2 : ℕ)) ≠ 0 :=
+  have hWitness : (fun idx31 : Fin d × Fin d' => a ^ (idx31.1 : ℕ) * b ^ (idx31.2 : ℕ)) ≠ 0 :=
     Function.ne_iff.mpr ⟨(⟨0, hd⟩, ⟨0, hd'⟩), by simp⟩
   have hu : (fun k : Fin d => a ^ (k : ℕ)) ≠ 0 := Function.ne_iff.mpr ⟨⟨0, hd⟩, by simp⟩
   have hcard : Fintype.card (Fin d × Fin d') ≤ G g := by
@@ -346,12 +346,12 @@ theorem algebraic_arithmetic_bound_of_lift : ArithmeticBoundsOfLift := by
   refine ⟨?_, ?_, ?_, ?_, fun i => hconst 1 (X i) _ (bounded_X i) (by omega) (aeval_X _ _),
     fun m hm => hconst g (C m) _ (bounded_C_of_nat_abs_le2 hm) (by omega) (by simp)⟩
   · refine hfin (2 * g + 1) _ hcard (by omega) (alg_of_size_of_scaled_eigenvalue
-      (Matrix.of fun ij kl => (if ij.2 = kl.2 then c' * A ij.1 kl.1 else 0) +
-        if ij.1 = kl.1 then c * B ij.2 kl.2 else 0) (c * c') (mul_ne_zero hc0 hcLower2)
-      (bounded_mono79 (bounded_mul22 hcg hDivThree) (by omega)) (fun ij kl => ?_) hWitness ?_)
+      (Matrix.of fun idx31 kl => (if idx31.2 = kl.2 then c' * A idx31.1 kl.1 else 0) +
+        if idx31.1 = kl.1 then c * B idx31.2 kl.2 else 0) (c * c') (mul_ne_zero hc0 hcLower2)
+      (bounded_mono79 (bounded_mul22 hcg hDivThree) (by omega)) (fun idx31 kl => ?_) hWitness ?_)
     · simp only [Matrix.of_apply]
-      have hab : Bounded2 (g + g) (c' * A ij.1 kl.1) := bounded_mul22 hDivThree (hAg _ _)
-      have hba : Bounded2 (g + g) (c * B ij.2 kl.2) := bounded_mul22 hcg (hBg _ _)
+      have hab : Bounded2 (g + g) (c' * A idx31.1 kl.1) := bounded_mul22 hDivThree (hAg _ _)
+      have hba : Bounded2 (g + g) (c * B idx31.2 kl.2) := bounded_mul22 hcg (hBg _ _)
       have h0 : Bounded2 (g + g) (0 : MvPolynomial E.τ ℤ) := bounded_zero _
       have key : ∀ P Q : MvPolynomial E.τ ℤ, Bounded2 (g + g) P → Bounded2 (g + g) Q →
           Bounded2 (2 * g + 1) (P + Q) := fun P Q hP hQ => by simpa [two_mul] using bounded_add2 hP hQ
@@ -372,8 +372,8 @@ theorem algebraic_arithmetic_bound_of_lift : ArithmeticBoundsOfLift := by
             congr 1 <;> exact Finset.sum_congr rfl fun _ _ => by ring
         _ = _ := by rw [hCoeffAux4, hEqv]; ring
   · refine hfin (g + g) _ hcard (by omega) (alg_of_size_of_scaled_eigenvalue
-      (Matrix.of fun ij kl => A ij.1 kl.1 * B ij.2 kl.2) (c * c') (mul_ne_zero hc0 hcLower2)
-      (bounded_mul22 hcg hDivThree) (fun ij kl => bounded_mul22 (hAg _ _) (hBg _ _)) hWitness ?_)
+      (Matrix.of fun idx31 kl => A idx31.1 kl.1 * B idx31.2 kl.2) (c * c') (mul_ne_zero hc0 hcLower2)
+      (bounded_mul22 hcg hDivThree) (fun idx31 kl => bounded_mul22 (hAg _ _) (hBg _ _)) hWitness ?_)
     ext ⟨i, j⟩
     simp only [Matrix.mulVec, dotProduct, Matrix.map_apply, Matrix.of_apply, map_mul,
       Fintype.sum_prod_type, Pi.smul_apply, smul_eq_mul]

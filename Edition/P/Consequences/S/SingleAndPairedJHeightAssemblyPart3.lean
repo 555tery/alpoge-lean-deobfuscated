@@ -13,7 +13,8 @@ public import P.Consequences.P.PeriodMultipliersAndScalarGaloisActionPart3
 namespace ArithmeticResults
 
 theorem single_j_height_of_auxiliary_data (hInput21 : AuxiliaryFunctionExists) (hLift2 : PeriodCopiesToGoodApprox)
-    (hPowEq2 : AuxiliaryDataImpliesJointConclusions) (hInvariant : AuxiliaryDataImpliesJPrimeSumBound) (hBetaPowLe2 : JHeightFromTruncatedPrimeSum)
+    (hPowEq2 : AuxiliaryDataImpliesJointConclusions) (hInvariant : AuxiliaryDataImpliesJPrimeSumBound) (hBetaPowLe2 :
+        JHeightFromTruncatedPrimeSum)
     (hTop : CombineSingleJHeightEstimates) : LargeGaloisImageOfHeightRadicalBound :=
   have hL : LiftStatement := fun p _ t hp ht => by
     obtain ⟨N₀, m₀, c, F, h⟩ := hInput21 p t hp ht

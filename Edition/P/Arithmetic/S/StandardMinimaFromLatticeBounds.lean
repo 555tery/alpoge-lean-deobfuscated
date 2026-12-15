@@ -121,7 +121,7 @@ theorem standard_minima_bound_from_lattices : StandardMinimaBoundFromLattices :=
     by_contra hNonzero
     exact hTauHalf (Matrix.det_zero_of_row_eq hNonzero (by funext k; simp [h]))
   have hnm : n ≤ card ι := by simpa using Fintype.card_le_of_injective τ₀ hTauInj
-  choose τ hSubdetNe _ hTauAux using fun w : InfinitePlace F => hRowSelection F ι w.1 n M ⟨τ₀, hTauHalf⟩
+  choose τ hTauMem19 _ hTauSpec18 using fun w : InfinitePlace F => hRowSelection F ι w.1 n M ⟨τ₀, hTauHalf⟩
   set G : InfinitePlace F → Matrix (Fin n) (Fin n) F := fun w => M.submatrix (τ w) id
   have hnR : (0 : ℝ) < n := by exact_mod_cast hn
   have hpos : ∀ k : Fin n, 0 < archimedeanSize M (Pi.single k 1) := fun k =>
@@ -134,7 +134,7 @@ theorem standard_minima_bound_from_lattices : StandardMinimaBoundFromLattices :=
       z ∉ Submodule.span F ((fun k' => (Pi.single k' 1 : Fin n → F)) '' {i | i < k}) →
       lam k ≤ coordWeight3 G z := fun k z hz hns => by
     have h1 := (hU k).2 z hz hns
-    have h2 := archimedean_size_le_n_mul_weight M τ hTauAux z
+    have h2 := archimedean_size_le_n_mul_weight M τ hTauSpec18 z
     simp only [hLamLowerBound]
     rw [div_le_iff₀ hnR]
     linarith
@@ -143,7 +143,7 @@ theorem standard_minima_bound_from_lattices : StandardMinimaBoundFromLattices :=
     convert (Pi.basisFun F (Fin n)).linearIndependent using 1
     funext k
     exact (Pi.basisFun_apply F (Fin n) k).symm
-  have hProduct3 := hMainApp F n (integralLattice2 M Φ) G (fun k => Pi.single k 1) lam L hn hSubdetNe hLin2
+  have hProduct3 := hMainApp F n (integralLattice2 M Φ) G (fun k => Pi.single k 1) lam L hn hTauMem19 hLin2
     hmono hLamNonneg hExtendBound hL
   set c : ℝ := 2 * n * n * 2 ^ n with hc
   have hc0 : 0 < c := by positivity

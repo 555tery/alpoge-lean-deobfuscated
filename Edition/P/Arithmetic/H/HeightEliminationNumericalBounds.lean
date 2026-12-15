@@ -69,7 +69,7 @@ theorem first_order_le_successor_order {d : ℕ} (hd : 1 ≤ d) (κ j : ℕ) : 8
   rwa [degreeStepFactor, pow_one] at this
 
 theorem required_degree_lower_bounds {d r : ℕ} (s l m κ : ℕ) (hd : 1 ≤ d) (hr : 2 ≤ r) :
-    6 * r ^ 4 ≤ requiredDegree d r s l m κ ∧ 50 * d ≤ requiredDegree d r s l m κ ∧ ∀ j < d + 1, vanishingOrders d s l m κ j ≤ requiredDegree d r s l m κ := by
+    6 * r ^ 4 ≤ requiredDegree d r s l m κ ∧ 50 * d ≤ requiredDegree d r s l m κ ∧ ∀ j < d + 1, dyadicPairEntry d s l m κ j ≤ requiredDegree d r s l m κ := by
   have h0 : 0 < r ^ 4 := by positivity
   have h1 : 0 < baseMultiplicity m * (l + s + 1) + degreeStepFactor d κ (d + 1) := by unfold baseMultiplicity; positivity
   have h2 : 100 * d * r ^ 4 ≤ requiredDegree d r s l m κ := Nat.le_mul_of_pos_right _ h1

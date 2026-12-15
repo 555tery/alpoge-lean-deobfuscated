@@ -96,7 +96,7 @@ theorem membership_of_sheared_support : membershipOfShearedSupport := by
   have hSizeLeK : ((auxiliaryWeightBound r s l m : ℕ) : ℝ) ≤ k := by exact_mod_cast hk
   have hx : ((((r + 1) * (2 * baseMultiplicity m * (l + s)) : ℕ) : ℝ)) = ((r : ℝ) + 1) * D1 := by
     rw [hD1]; push_cast; ring
-  have hkBound5 : 1 ≤ k := by
+  have hOneLeK : 1 ≤ k := by
     refine le_trans ?_ hk
     unfold auxiliaryWeightBound
     exact Nat.mul_pos (Nat.mul_pos (by norm_num) (Nat.mul_pos (by norm_num) (pow_pos (by omega) 4)))
@@ -155,14 +155,14 @@ theorem membership_of_sheared_support : membershipOfShearedSupport := by
         simp only [Finset.mem_insert, Finset.mem_singleton] at hy
         show ((wittRelationValues2 p _ r m (embedCurvePolynomial w).1.1).coeff w.1.2) ^ A w = productShiftEnd p _ r m (X w) ^ A w
         rcases hy with hy | hy
-        · have hWeightAux4 : w = (⟨(AuxVar2.prodA, w.1.2), w.2⟩ : CoordIndex (auxVarDepth r m)) := Subtype.ext (Prod.ext hy rfl)
+        · have hwEq4 : w = (⟨(AuxVar2.prodA, w.1.2), w.2⟩ : CoordIndex (auxVarDepth r m)) := Subtype.ext (Prod.ext hy rfl)
           have e := (h2 w.1.2 w.2).1
-          rw [← hWeightAux4] at e
+          rw [← hwEq4] at e
           rw [e]
           simp only [embedCurvePolynomial, hy, if_neg hab]
-        · have hWeightAux4 : w = (⟨(AuxVar2.base_specialization, w.1.2), w.2⟩ : CoordIndex (auxVarDepth r m)) := Subtype.ext (Prod.ext hy rfl)
+        · have hwEq4 : w = (⟨(AuxVar2.base_specialization, w.1.2), w.2⟩ : CoordIndex (auxVarDepth r m)) := Subtype.ext (Prod.ext hy rfl)
           have e := (h2 w.1.2 w.2).2
-          rw [← hWeightAux4] at e
+          rw [← hwEq4] at e
           rw [e]
           simp only [embedCurvePolynomial, hy, if_true]
       · intro b; simp
@@ -229,7 +229,7 @@ theorem membership_of_sheared_support : membershipOfShearedSupport := by
         have hMulLe2 := mul_le_mul_of_nonneg_right e2 hWeightNonneg
         linarith
       have hrel : frobeniusLiftVar p (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) r m AuxVar2.energy - g ∈ auxRelationSpace p (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) r m k := by
-        have := hR p r m k 6 hkBound5
+        have := hR p r m k 6 hOneLeK
         have hRelSix : rel r 6 = X AuxVar2.energy - auxiliary_structure_of_components r := rfl
         rw [hRelSix] at this
         simp only [map_sub, map_X] at this

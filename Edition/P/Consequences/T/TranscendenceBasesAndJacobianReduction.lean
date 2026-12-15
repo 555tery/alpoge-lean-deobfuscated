@@ -125,7 +125,7 @@ private theorem exists_independent_coord_generators (P : Pair) :
     ∃ T : Fin P.n → Fin (P.M + 1), AlgebraicIndependent ℚ (P.x ∘ T) ∧
       ∀ y : P.K, IsAlgebraic (Algebra.adjoin ℚ (Set.range (P.x ∘ T))) y := by
   classical
-  have := algebraic_over_adjoin_of_field_top P.adjoin_eq_top
+  have := algebraic_over_adjoin_of_field_top P.auxProof
   obtain ⟨t, htSpec, hT⟩ := exists_isTranscendenceBasis_subset (R := ℚ) (Set.range P.x)
   have : Finite t := ((Set.finite_range P.x).subset htSpec).to_subtype
   have := Fintype.ofFinite t
@@ -134,7 +134,7 @@ private theorem exists_independent_coord_generators (P : Pair) :
     · let emb : Fin (P.n + 1) → t := fun i => (Finite.equivFin t).symm (Fin.castLE h i)
       have hEmbedding : Function.Injective emb := fun i j hij =>
         Fin.castLE_injective h ((Finite.equivFin t).symm.injective hij)
-      exact PairHeightApplications.not_alg_indep_of_derivation_basis P.shiftDerivation _ (hT.1.comp emb hEmbedding)
+      exact Northcott3.not_alg_indep_of_derivation_basis P.shiftDerivation _ (hT.1.comp emb hEmbedding)
     · let ev : Derivation ℚ P.K P.K →ₗ[P.K] t → P.K :=
         { toFun := fun D u => D u, map_add' := fun _ _ => rfl, map_smul' := fun _ _ => rfl }
       have hinj : Function.Injective ev := by
@@ -226,7 +226,7 @@ theorem jacobian_reduction_of_dual_basis (hDual : DualDerivationsExist) (hLimit4
     fun β => log_jacobian_change_basis P b (u β)
   have hJ' : ∀ β, P'.logJacobian2 (u β) ≠ 0 := fun β h => hIndexJ β (by rw [hWitness2 β, h, zero_mul])
   have hquot : ∀ w : P.K, ∀ᶠ g in atTop, QuotOfSize2 g P.x w := fun w => by
-    obtain ⟨a, a', ha', ha⟩ := exists_aeval_fraction_of_adjoin_eq_top P.adjoin_eq_top w
+    obtain ⟨a, a', ha', ha⟩ := exists_aeval_fraction_of_adjoin_eq_top P.auxProof w
     exact ((eventually_bounded_polynomial2 a).and (eventually_bounded_polynomial2 a')).mono
       fun g h => ⟨a, a', h.1, h.2, ha', ha⟩
   have hrel : ∀ l, ∀ᶠ g in atTop, AlgOfSize2 g (P.x ∘ T) (P.x l) := fun l => by

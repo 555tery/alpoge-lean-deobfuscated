@@ -14,13 +14,15 @@ namespace AuxiliaryTheory.SignedSumProduct.GroupTensor
 open Finset FiniteConstructions Classical
 open TensorRestrictions (BinaryVector)
 open W (F)
-open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow binaryEncode_injective binaryEncode_eq_sum)
+open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow
+    binaryEncode_injective binaryEncode_eq_sum)
 open Fintype (card)
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
 noncomputable section
 
-variable {H G StepIndex IsPlaneNorm L Y P : Type} [Fintype H] [Fintype G] [Fintype StepIndex] [Fintype IsPlaneNorm] [Fintype L] [Fintype Y]
+variable {H G StepIndex IsPlaneNorm L Y P : Type} [Fintype H] [Fintype G] [Fintype StepIndex] [Fintype IsPlaneNorm]
+    [Fintype L] [Fintype Y]
   [Fintype P] {κ : ℕ}
 
 def incidentEdge2 (fl : G → Equiv.Perm H) (v : H) (p : Bool × G) : H × G := (cond p.1 ((fl p.2)⁻¹ v) v, p.2)
@@ -42,7 +44,8 @@ def ControlTemplate.slotCompression (c : StepIndex → TriBits ⊕ IsPlaneNorm �
     ∀ i : Fin (2 * κ), sl i = valueAtRank (fun b => c b fail = 1) (fun b p => y (b, p)) i) *
       ∏ b, T.checkPoly (Sum.elim (c b) fun p => y (b, p))
 
-lemma ControlTemplate.slot_compression_eq {c : StepIndex → TriBits ⊕ IsPlaneNorm → F} (h : AdmissibleFlags κ none c) (X : StepIndex → H × L → F) :
+lemma ControlTemplate.slot_compression_eq {c : StepIndex → TriBits ⊕ IsPlaneNorm → F} (h : AdmissibleFlags κ none c)
+    (X : StepIndex → H × L → F) :
     T.slotCompression (κ := κ) c (fun i => valueAtRank (fun b => c b fail = 1) X i) = ∏ b, T.checkPoly (Sum.elim (c b) (X b)) := by
   let := Val.empty2
   let y₀ : StepIndex × H × L → F := fun q => if c q.1 fail = 1 then X q.1 q.2 else 0
@@ -84,7 +87,8 @@ lemma ControlTemplate.ring (X : StepIndex → H × L → F) :
   rw [sum_comm]
   let Φ : (StepIndex × (TriBits ⊕ IsPlaneNorm) ⊕ Fin (2 * κ) × H × L → F) → LaurentPoly := fun a =>
     indicator2 (∀ i : Fin (2 * κ), (fun p => a (.inr (i, p))) = valueAtRank (fun b => a (.inl (b, fail)) = 1) X i) *
-      (indicator2 (AdmissibleFlags κ none fun b k => a (.inl (b, k))) * T.slotCompression (fun b k => a (.inl (b, k))) (fun i p => a (.inr (i, p))) *
+      (indicator2 (AdmissibleFlags κ none fun b k => a (.inl (b, k))) * T.slotCompression (fun b k =>
+          a (.inl (b, k))) (fun i p => a (.inr (i, p))) *
         ∑ u : StepIndex → (H × G) × Y → F, ∏ b, ∏ v, T.stepPoly v (Sum.elim (fun k => a (.inl (b, k)))
           (Sum.elim (fun l => X b (v, l)) fun p => u b (incidentEdge2 fl v p.1, p.2))))
   have h1 : ∀ Θ : P → F, ∑ u : StepIndex → (H × G) × Y → F, T.exists_root_of_pow_eq e Θ *
@@ -104,7 +108,8 @@ lemma ControlTemplate.ring (X : StepIndex → H × L → F) :
   refine sum_congr rfl fun c _ => ?_
   simp only [Φ, Sum.elim_inl, Sum.elim_inr]
   rw [sum_uncurry fun sl : Fin (2 * κ) → H × L → F => indicator2 (∀ i : Fin (2 * κ), sl i =
-    valueAtRank (fun b => c (b, fail) = 1) X i) * (indicator2 (AdmissibleFlags κ none fun b k => c (b, k)) * T.slotCompression (fun b k => c (b, k)) sl * _)]
+    valueAtRank (fun b => c (b, fail) = 1) X i) * (indicator2 (AdmissibleFlags κ none fun b k => c (b,
+        k)) * T.slotCompression (fun b k => c (b, k)) sl * _)]
   simp only [← funext_iff (g := fun i : Fin (2 * κ) => valueAtRank (fun b => c (b, fail) = 1) X i), sum_indicator_eq_mul_right]
   by_cases hc : AdmissibleFlags κ none fun b k => c (b, k)
   · rw [T.slot_compression_eq hc, mul_assoc, sum_prod_pi fun b (u : (H × G) × Y → F) => ∏ v, T.stepPoly v
@@ -115,8 +120,10 @@ lemma ControlTemplate.ring (X : StepIndex → H × L → F) :
 
 def IsTransitive (fl : G → Equiv.Perm H) : Prop := ∀ Q : H → Prop, (∀ v i, Q (fl i v) ↔ Q v) → ∀ v v', Q v → Q v'
 
-lemma sum_orbit_constant_eq {Z : Type} [Fintype Z] [Nonempty H] {fl : G → Equiv.Perm H} (h : IsTransitive fl) (i₀ : G) (f : H → Z → LaurentPoly) :
-    ∑ θ : H × G → Z, ∏ v, (indicator2 (∀ p, θ (incidentEdge2 fl v p) = θ (incidentEdge2 fl v (false, i₀))) * f v (θ (incidentEdge2 fl v (false, i₀)))) =
+lemma sum_orbit_constant_eq {Z : Type} [Fintype Z] [Nonempty H] {fl : G → Equiv.Perm H} (h : IsTransitive fl)
+    (i₀ : G) (f : H → Z → LaurentPoly) :
+    ∑ θ : H × G → Z, ∏ v, (indicator2 (∀ p, θ (incidentEdge2 fl v p) = θ (incidentEdge2 fl v (false,
+        i₀))) * f v (θ (incidentEdge2 fl v (false, i₀)))) =
       ∑ y, ∏ v, f v y := by
   obtain ⟨v₀⟩ := ‹Nonempty H›
   refine (Fintype.sum_of_injective (fun (y : Z) (_ : H × G) => y) (fun a b e => congrFun e (v₀, i₀)) _ _

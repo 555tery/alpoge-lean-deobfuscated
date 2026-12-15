@@ -45,8 +45,8 @@ theorem lattice_unitDim_pi (κ : ℝ) :
   · simp [adjacentLevelWeights, Nat.eq_zero_of_not_pos h]
 theorem weighted_bound_adjacent_bounds {A : LocalExpansionData} (S : IntervalDimensionModel A n) :
     S.κ ≤ hRelation3 S (adjacentLevelWeights j) 0 ^ 2 ∧ hRelation3 S (adjacentLevelWeights j) 0 ^ 2 ≤ n * S.κ * (∑ q, (adjacentLevelWeights j q : ℝ)) ^ 2 := by
-  have hK6 := S.hKappaNonneg
-  have hStepAux5 : ∀ x y, 0 ≤ blockMinGram Bool n S.κ x y := fun x y => by unfold blockMinGram; split_ifs <;> positivity
+  have hK6 := S.kappa_nonneg3
+  have hGramNonneg : ∀ x y, 0 ≤ blockMinGram Bool n S.κ x y := fun x y => by unfold blockMinGram; split_ifs <;> positivity
   have g1 : ∀ x y, blockMinGram Bool n S.κ x y ≤ n * S.κ := fun x y => by
     unfold blockMinGram
     split_ifs
@@ -54,7 +54,7 @@ theorem weighted_bound_adjacent_bounds {A : LocalExpansionData} (S : IntervalDim
       exact_mod_cast (show min (x.2 : ℕ) y.2 + 1 ≤ n by have := x.2.2; omega)
     · positivity
   have t0 : ∀ x y, 0 ≤ (adjacentLevelWeights j x : ℝ) * blockMinGram Bool n S.κ x y * adjacentLevelWeights j y := fun x y =>
-    mul_nonneg (mul_nonneg (NNReal.coe_nonneg _) (hStepAux5 x y)) (NNReal.coe_nonneg _)
+    mul_nonneg (mul_nonneg (NNReal.coe_nonneg _) (hGramNonneg x y)) (NNReal.coe_nonneg _)
   simp only [hRelation3, product_le_sections, Pi.zero_apply, NNReal.coe_zero, sub_zero]
   rw [Real.sq_sqrt (Finset.sum_nonneg fun x _ => Finset.sum_nonneg fun y _ => t0 x y)]
   constructor
@@ -105,22 +105,22 @@ theorem averaged_midpoint_lower_bound (cellsFromWires : midpointContractionState
   · rw [sum_two_then_const]
     field_simp
     ring
-  · have degree_blockSum_ge := dist_triangle (u v) (exists_rounded_average v • y v) (z v)
+  · have hTriangle := dist_triangle (u v) (exists_rounded_average v • y v) (z v)
     have hu := hu v
-    unfold exists_rounded_average at degree_blockSum_ge hu
-    split_ifs at degree_blockSum_ge hu ⊢
+    unfold exists_rounded_average at hTriangle hu
+    split_ifs at hTriangle hu ⊢
     · have : ρ ≤ e + r := hy v ▸ (dist_triangle (y v) (z v) 0).trans (add_le_add (hd v) (hz v).le)
-      rw [one_smul] at degree_blockSum_ge hu
+      rw [one_smul] at hTriangle hu
       exact mul_le_mul_of_nonneg_left (by linarith [hd v]) hLowerPos.le
     · have := cellsFromWires (y v) (z v) r e (hz v) (hd v) hLowerPos he
       rw [hy v] at this
       exact mul_le_mul_of_nonneg_left (by linarith) hLowerPos.le
-theorem mul_sub_le_of_radius_bounds {h S k r e G lam κ₁ : ℝ} (h0 : 0 ≤ h) (hK6 : 0 ≤ k) (e0 : 0 ≤ e) (hLamNonneg2 : 0 < lam) (hr : lam / 2 ≤ r)
+theorem mul_sub_le_of_radius_bounds {h S k r e G lam κ₁ : ℝ} (h0 : 0 ≤ h) (hK6 : 0 ≤ k) (e0 : 0 ≤ e) (hLamPos13 : 0 < lam) (hr : lam / 2 ≤ r)
     (hh : h ≤ k * (r + e)) (hG : (S - h) * r ≤ G) (hGNonneg7 : 0 ≤ G) (hOneLe11 : G ≤ lam ^ 2 / 2) (hκ : G + e * lam ≤ κ₁) :
     h * (S - h) ≤ k * κ₁ := by
   rcases le_total (S - h) 0 with d | d
   · exact (mul_nonpos_of_nonneg_of_nonpos h0 d).trans (mul_nonneg hK6 (le_trans (by positivity) hκ))
-  · have h₁ : S - h ≤ lam := le_of_mul_le_mul_right (by nlinarith [mul_le_mul_of_nonneg_left hr d]) (half_pos hLamNonneg2)
+  · have h₁ : S - h ≤ lam := le_of_mul_le_mul_right (by nlinarith [mul_le_mul_of_nonneg_left hr d]) (half_pos hLamPos13)
     have h₂ := mul_le_mul_of_nonneg_left h₁ e0
     calc h * (S - h) ≤ k * (r + e) * (S - h) := mul_le_mul_of_nonneg_right hh d
       _ = k * ((S - h) * r + e * (S - h)) := by ring

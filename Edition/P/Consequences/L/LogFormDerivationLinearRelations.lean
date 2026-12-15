@@ -145,7 +145,7 @@ theorem exists_limit_of_approx (hρ : Homogeneous2 ρ) (G : ω.importedGroupLaw)
     {o : Fin (r + 1)} {β : Fin (r + 1) → K} (hβ : ω.InChart2 o β)
     (h1 : ∀ (D : Derivation E K K) i, ∑ a, lam i a • ω.value2 a o β D = 0)
     (h2 : ∀ j, ∃ D : Derivation E K K, ∀ a, ω.value2 a o β D = algebraMap E K (e j a))
-    {pt0 : Fin (r + 1)} {ζ : Fin (r + 1) → K₀} (hζ : ω.InChart2 pt0 ζ) :
+    {chartIndex4 : Fin (r + 1)} {ζ : Fin (r + 1) → K₀} (hζ : ω.InChart2 chartIndex4 ζ) :
     ∃ (K₂ : Type) (_ : Field K₂) (_ : Algebra k K₂) (_ : Algebra E K₂) (_ : IsScalarTower k E K₂)
       (i : K₀ →ₐ[E] K₂) (β₂ z' : Fin (r + 1) → K₂) (o' : Fin (r + 1)) (j₀ : Fin G.n) (m' : ℕ)
       (σ : Fin m' → Fin (r + 1)) (A : Fin (r + 1) → Fin p → K₂) (B : Fin (r + 1) → Fin m' → K₂),
@@ -163,7 +163,7 @@ theorem exists_limit_of_approx (hρ : Homogeneous2 ρ) (G : ω.importedGroupLaw)
   choose D' hDAuxiliary hDerivCompat3 using fun j => hLimit4 (levelExponent j)
   set ζ₂ : Fin (r + 1) → K₂ := fun l => i (ζ l)
   set β₂ : Fin (r + 1) → K₂ := fun l => i' (β l)
-  have hζ₂ : ω.InChart2 pt0 ζ₂ := in_chart_map2 (i.restrictScalars k) hζ
+  have hζ₂ : ω.InChart2 chartIndex4 ζ₂ := in_chart_map2 (i.restrictScalars k) hζ
   have hBetaTwo : ω.InChart2 o β₂ := in_chart_map2 (i'.restrictScalars k) hβ
   have hB : ∀ (D : Derivation E K₂ K₂) j, ∑ a, lam j a • ω.value2 a o β₂ D = 0 := fun D j =>
     sum_value_eq_zero_comp_algHom i' (lam j) (h1 · j) D
@@ -178,8 +178,8 @@ theorem exists_limit_of_approx (hρ : Homogeneous2 ρ) (G : ω.importedGroupLaw)
   set z' : Fin (r + 1) → K₂ := (lv o')⁻¹ • lv
   have hSubScaled : ((G.group K₂).sub normalForm3 PB).Has2 z' := hsub.smul (inv_ne_zero ho')
   have hInChart : ω.InChart2 o' z' := ⟨hChartOpen, by simp [z', ho'], hSubScaled.satisfies_equations hρ⟩
-  have hinv : ∀ (D : Derivation E K₂ K₂) a, ω.value2 a o' z' D = ω.value2 a pt0 ζ₂ D - ω.value2 a o β₂ D :=
-    fun D a => G.invariant K₂ normalForm3 PB ζ₂ β₂ z' pt0 o o' hPCast hBControl hSubScaled hζ₂ hBetaTwo hInChart a (D.restrictScalars k)
+  have hinv : ∀ (D : Derivation E K₂ K₂) a, ω.value2 a o' z' D = ω.value2 a chartIndex4 ζ₂ D - ω.value2 a o β₂ D :=
+    fun D a => G.invariant K₂ normalForm3 PB ζ₂ β₂ z' chartIndex4 o o' hPCast hBControl hSubScaled hζ₂ hBetaTwo hInChart a (D.restrictScalars k)
   have hCoordinateEstimate2 : ∀ j a, ω.value2 a o' z' (D' j) = -algebraMap E K₂ (e j a) := by
     intro j a
     have hWitness := value_comp_algHom (ω := ω) (i'.restrictScalars k) a o β (levelExponent j) (D' j) (fun l => hDerivCompat3 j (β l))

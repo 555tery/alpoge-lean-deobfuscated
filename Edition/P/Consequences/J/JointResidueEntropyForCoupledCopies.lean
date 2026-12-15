@@ -28,7 +28,8 @@ private lemma cond_entropy_pair_le_add (hE : EntropyBasics) {μ : FiniteDistribu
   have h2 := (hE μ X Y (fun ω => (Y ω, Z ω)) hμ).2.2.2.1 fun ω _ ω' _ h => congrArg Prod.fst h
   linarith
 
-private lemma cond_entropy_le_of_determined_by_pair3 (hE : EntropyBasics) {μ : FiniteDistribution Ω} (hμ : μ.IsProbability) (X : Ω → α) (Y : Ω → γ)
+private lemma cond_entropy_le_of_determined_by_pair3 (hE : EntropyBasics) {μ : FiniteDistribution Ω} (hμ :
+    μ.IsProbability) (X : Ω → α) (Y : Ω → γ)
     (W : Ω → β) (h : μ.IsDeterminedBy (fun ω => (W ω, Y ω)) X) : μ.condEntropy X W ≤ μ.condEntropy Y W := by
   have h1 := (hE μ Y W X hμ).2.2.2.2.2
   have h2 := (hE μ X W Y hμ).2.2.2.2.2
@@ -37,11 +38,13 @@ private lemma cond_entropy_le_of_determined_by_pair3 (hE : EntropyBasics) {μ : 
   have h5 := ConditionalEntropyDetermination.cond_entropy_pair_swap μ X Y W
   linarith
 
-private lemma cond_entropy_le_of_refinement2 (hE : EntropyBasics) {μ : FiniteDistribution Ω} (hμ : μ.IsProbability) (X : Ω → α) (Y : Ω → β)
+private lemma cond_entropy_le_of_refinement2 (hE : EntropyBasics) {μ : FiniteDistribution Ω} (hμ :
+    μ.IsProbability) (X : Ω → α) (Y : Ω → β)
     (Z : Ω → γ) (h : μ.IsDeterminedBy Z Y) : μ.condEntropy X Z ≤ μ.condEntropy X Y :=
   (hE μ X Y Z hμ).2.2.2.1 h
 
-private lemma pushforward_is_probability2 (μ : FiniteDistribution Ω) (hμ : μ.IsProbability) (W : Ω → γ) : (μ.copyFiltration W).IsProbability := by
+private lemma pushforward_is_probability2 (μ : FiniteDistribution Ω) (hμ : μ.IsProbability) (W : Ω →
+    γ) : (μ.copyFiltration W).IsProbability := by
   refine ⟨ResiduePredictionCopyBound.conditional_copy_weight_nonneg μ hμ W, ?_⟩
   have h := DistributionIdentities.coupling_fst_prob μ W hμ fun _ => True
   simp only [FiniteDistribution.hProb2, filter_true] at h
@@ -53,12 +56,15 @@ variable {K : Type} [Field K] [NumberField K]
 theorem coupled_residue_entropy_le (hE : EntropyBasics) {ε κ auxConst boundConst : ℝ} {R₀ : ℕ} {P : Finset (HeightOneSpectrum (𝓞 K))}
     {A B C : Finset K} {σ : SumProductState K} (hB : B.Nonempty) (hC : C.Nonempty) (hst : σ.IsStuck P A B C ε κ R₀)
     {q : HeightOneSpectrum (𝓞 K)} {Δ : ℕ} (m : K → ℤ)
-    (hy : (σ.extendedGroupLaw B C).condEntropy (fun ω => valuationResidueClass q (σ.n q + lift Δ) ω.2.1) (fun ω => localBallFamily P σ.n ω.2.1) ≤ auxConst)
+    (hy : (σ.extendedGroupLaw B C).condEntropy (fun ω => valuationResidueClass q (σ.n q + lift Δ) ω.2.1) (fun ω =>
+        localBallFamily P σ.n ω.2.1) ≤ auxConst)
     (hξ : (σ.extendedGroupLaw B C).condEntropy
-      (fun ω => (importedProjectiveLevelBound q m Δ ω.2.2, valuationResidueClass q (σ.n q + lift Δ + importedProjectiveLevelBound q m Δ ω.2.2) (ω.1 * ω.2.2)))
+      (fun ω => (importedProjectiveLevelBound q m Δ ω.2.2, valuationResidueClass q (σ.n q + lift Δ +
+          importedProjectiveLevelBound q m Δ ω.2.2) (ω.1 * ω.2.2)))
       (fun ω => Quotient.mk σ.F (ω.1, ω.2.2)) ≤ boundConst) :
     ((σ.extendedGroupLaw B C).copyFiltration fun ω => (ω.1 + ω.2.1, localBallFamily P σ.n ω.1)).condEntropy
-      (fun x => (importedProjectiveLevelBound q m Δ x.1.2.2, valuationResidueClass q (σ.n q + lift Δ + importedProjectiveLevelBound q m Δ x.1.2.2) (x.1.1 * x.1.2.2),
+      (fun x => (importedProjectiveLevelBound q m Δ x.1.2.2, valuationResidueClass q (σ.n q + lift Δ +
+          importedProjectiveLevelBound q m Δ x.1.2.2) (x.1.1 * x.1.2.2),
         valuationResidueClass q (σ.n q + lift Δ + importedProjectiveLevelBound q m Δ x.1.2.2) (x.2.1 * x.1.2.2),
         valuationResidueClass q (σ.n q + lift Δ) x.1.2.1, valuationResidueClass q (σ.n q + lift Δ) x.2.2.1))
       (fun x => (Quotient.mk σ.F (x.1.1, x.1.2.2), localBallFamily P σ.n x.1.2.1)) ≤ 2 * auxConst + 2 * boundConst := by
@@ -70,7 +76,8 @@ theorem coupled_residue_entropy_le (hE : EntropyBasics) {ε κ auxConst boundCon
   have hsupp : ∀ x ∈ ν.supp, (x.1.1 ∈ σ.A' ∧ x.1.2.1 ∈ B ∧ x.1.2.2 ∈ C) ∧ (x.2.1 ∈ σ.A' ∧ x.2.2.1 ∈ B ∧ x.2.2.2 ∈ C) ∧
       x.1.1 + x.1.2.1 = x.2.1 + x.2.2.1 ∧ localBallFamily P σ.n x.1.1 = localBallFamily P σ.n x.2.1 := by
     intro x hx
-    simp only [hNuDef, hMuDef, FiniteDistribution.copyFiltration, SumProductState.extendedGroupLaw, FiniteDistribution.uniform2, mem_filter, mem_product, Prod.mk.injEq] at hx
+    simp only [hNuDef, hMuDef, FiniteDistribution.copyFiltration, SumProductState.extendedGroupLaw,
+        FiniteDistribution.uniform2, mem_filter, mem_product, Prod.mk.injEq] at hx
     exact ⟨hx.1.1, hx.1.2, hx.2.1, hx.2.2⟩
   set e : K → ℤ := importedProjectiveLevelBound q m Δ
   set k : ℤ := σ.n q + lift Δ
@@ -97,7 +104,8 @@ theorem coupled_residue_entropy_le (hE : EntropyBasics) {ε κ auxConst boundCon
     have s2 : ν.condEntropy X₁ (fun x => RestIndex x.1) = μ.condEntropy
         (fun ω => (e ω.2.2, valuationResidueClass q (k + e ω.2.2) (ω.1 * ω.2.2))) RestIndex :=
       DistributionIdentities.cond_entropy_eq_of_same_joint_law ν μ _ _ _ _ fun E =>
-        DistributionIdentities.coupling_fst_prob μ _ hμ fun ω => E ((e ω.2.2, valuationResidueClass q (k + e ω.2.2) (ω.1 * ω.2.2)), RestIndex ω)
+        DistributionIdentities.coupling_fst_prob μ _ hμ fun ω => E ((e ω.2.2, valuationResidueClass q (k +
+            e ω.2.2) (ω.1 * ω.2.2)), RestIndex ω)
     linarith
   have h₂ : ν.condEntropy X₂ V ≤ boundConst := by
     have s0 := cond_entropy_le_of_determined_by_pair3 hE hν X₂
@@ -124,7 +132,8 @@ theorem coupled_residue_entropy_le (hE : EntropyBasics) {ε κ auxConst boundCon
       refine DistributionIdentities.cond_entropy_eq_of_same_joint_law ν μ _ _ _ _ fun E => ?_
       have hx := ConditionalTripleSwap.copy_prob_swap_tagged σ.A' B C (fun p => (p.1 + p.2, localBallFamily P σ.n p.1))
         fun x => E ((e x.1.2.2, valuationResidueClass q (k + e x.1.2.2) (x.1.1 * x.1.2.2)), RestIndex x.1)
-      rw [← DistributionIdentities.coupling_fst_prob μ _ hμ fun ω => E ((e ω.2.2, valuationResidueClass q (k + e ω.2.2) (ω.1 * ω.2.2)), RestIndex ω)]
+      rw [← DistributionIdentities.coupling_fst_prob μ _ hμ fun ω => E ((e ω.2.2, valuationResidueClass q (k +
+          e ω.2.2) (ω.1 * ω.2.2)), RestIndex ω)]
       exact hx
     linarith
   have h₃ : ν.condEntropy X₃ V ≤ auxConst := by

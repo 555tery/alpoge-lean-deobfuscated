@@ -33,7 +33,7 @@ private theorem complement_add_window {j : ℕ} {L : SampleDomain → ZMod (p ^ 
   obtain ⟨add, -, prod⟩ := weighted_digit_sum_linear_and_gram (D := D) (complement_admissible_const η l) (window_admissible_const η l) 0 hL
   refine ⟨add.symm.trans ?_, prod.trans (Finset.sum_eq_zero fun i _ => integral_eq_zero_of_ae (.of_forall fun μ => ?_))⟩
   · rw [← weighted_digit_sum_one (D := D) hL]
-    refine congrArg (weighted_digit_sum_mem D j · L) (funext fun _ => funext fun μ => ?_)
+    refine congrArg (weightedDigitConeSum D j · L) (funext fun _ => funext fun μ => ?_)
     rcases cases μ with e | e <;> simp [e]
   · rcases cases μ with e | e <;> simp [e]
 
@@ -76,8 +76,8 @@ private theorem exists_window_opposite {𝒦 : Set W.M.F} (hClosed16 : DigitFlat
     exact this
   have on : ∀ z ∈ 𝒦, InFixedPolar z ∧ B.On2 z := fun z hz => ⟨hClosed16.outputNode z hz, ((hClosed16.fix z hz).mono (Z' := pair2 E E')
     fun ω ω' e => funext (Fin.forall_fin_two.2 ⟨congrArg Prod.fst e, congrArg Prod.snd e⟩)).on hB.ge⟩
-  have hMem28 : windowDigitSum D η l _ E ∈ 𝒦 ∧ windowDigitSum D η l _ E' ∈ 𝒦 := ⟨hClosed16.weighted_digit_sum_mem (window_admissible_const η l) 0, hClosed16.weighted_digit_sum_mem (window_admissible_const η l) 1⟩
-  have hInCone : complementDigitSum D η l _ E ∈ 𝒦 ∧ complementDigitSum D η l _ E' ∈ 𝒦 := ⟨hClosed16.weighted_digit_sum_mem (complement_admissible_const η l) 0, hClosed16.weighted_digit_sum_mem (complement_admissible_const η l) 1⟩
+  have hMem28 : windowDigitSum D η l _ E ∈ 𝒦 ∧ windowDigitSum D η l _ E' ∈ 𝒦 := ⟨hClosed16.weightedDigitConeSum (window_admissible_const η l) 0, hClosed16.weightedDigitConeSum (window_admissible_const η l) 1⟩
+  have hInCone : complementDigitSum D η l _ E ∈ 𝒦 ∧ complementDigitSum D η l _ E' ∈ 𝒦 := ⟨hClosed16.weightedDigitConeSum (complement_admissible_const η l) 0, hClosed16.weightedDigitConeSum (complement_admissible_const η l) 1⟩
   have mF : partitionValue W E ∈ 𝒦 := (complement_add_window (D := D) (η := η) (l := l) h₁).1 ▸ hClosed16.flat.box _ hInCone.1 _ hMem28.1
   have hFlatBox2 := hClosed16.flat.box _ mF _ hInCone.2
   have sum : windowDigitSum D η l _ E' ⊞₂ (partitionValue W E ⊞₂ complementDigitSum D η l _ E') = B.top W := by
@@ -100,8 +100,8 @@ private theorem exists_window_opposite {𝒦 : Set W.M.F} (hClosed16 : DigitFlat
       rw [complementDigitSum, shearOne]
       exact digitSum_shear_box _ hE (complement_admissible_const η l)
     have e₁ : pairing2 (complementDigitSum D η l _ (shearOne E E')) (B.top W) = norm2 (complementDigitSum D η l _ (shearOne E E')) ^ 2 := by
-      have hComplementMemFlat : complementDigitSum D η l _ (shearOne E E') ∈ tangentSet := h'.weighted_digit_sum_mem (complement_admissible_const η l) 0
-      have mY' : windowDigitSum D η l _ (shearOne E E') ∈ tangentSet := h'.weighted_digit_sum_mem (window_admissible_const η l) 0
+      have hComplementMemFlat : complementDigitSum D η l _ (shearOne E E') ∈ tangentSet := h'.weightedDigitConeSum (complement_admissible_const η l) 0
+      have mY' : windowDigitSum D η l _ (shearOne E E') ∈ tangentSet := h'.weightedDigitConeSum (window_admissible_const η l) 0
       have top : B.top W = partitionValue W (pair2 (shearOne E E') E') :=
         hB.top.trans (partitionElement_eq_of_refines (fun ω ω' => (ker ω ω').2) fun ω ω' => (ker ω ω').1)
       rw [top, (gram_pair_of_indep_fixed h₃₂ (hSymm5.eqv.perm_apply_eq_of_fixes_torsion h₃)).1,
@@ -141,8 +141,8 @@ private theorem dist_sq_lower_bound (c ϱ t : ℝ≥0) {x : W.M.F} (hx : Invaria
     hScaledLiftNorm.inner_box_of_compatible of_equiv2 hScaledLiftFixed, trace_zero_on_real_span h₃₂ hSmulFixedRight, trace_zero_on_real_span h₁₂ hSmulFixedLeft, trace_zero_on_real_span h₁₂ hx, add_zero, sub_self, mul_zero, add_zero,
     add_le_add_iff_right]
   obtain ⟨tangentSet, h'⟩ := exists_digit_flat_subcone D (nondegenerate_fin_two_iff_pair.2 (nondegenerate_shearOne_pairs hE).2)
-  have hInCone : c • complementDigitSum D η l _ (shearOne E E') ∈ tangentSet := h'.flat.smul c _ (h'.weighted_digit_sum_mem (complement_admissible_const η l) 0)
-  have hMem28 : c • windowDigitSum D η l _ E ∈ tangentSet := h'.flat.smul c _ (h'.weighted_digit_sum_mem (window_admissible_const η l) 1)
+  have hInCone : c • complementDigitSum D η l _ (shearOne E E') ∈ tangentSet := h'.flat.smul c _ (h'.weightedDigitConeSum (complement_admissible_const η l) 0)
+  have hMem28 : c • windowDigitSum D η l _ E ∈ tangentSet := h'.flat.smul c _ (h'.weightedDigitConeSum (window_admissible_const η l) 1)
   have mQ : t • prefixPartitionSum W _ (shearOne E E') ∈ tangentSet := h'.flat.smul t _ (h'.residue_partition_sum_mem 0)
   have hSmulMemFlat : t • prefixPartitionSum W _ E ∈ tangentSet := h'.flat.smul t _ (h'.residue_partition_sum_mem 1)
   have hSmulPrefixFixedRight := (stabilizer_fixed_closed_subcone _).1.smul t _ (prefix_sum_fixed_polar_and_stabilized (W := W) h₃).2
@@ -169,9 +169,9 @@ private theorem controlled_shear_combination : ControlledApprox (familyPrefixPar
     simp [projectiveForm, ZMod.val_one]
   have hL : Uniform2 fun ω => E ω + E' ω := line ▸ (nondegenerate_pair_iff.1 (nondegenerate_shear (p := p) hE (1 : ZMod p)).1).1
   have one : ∀ _ : ℕ, isAdmissibleWeight p 1 := fun _ => isAdmissibleWeight.const 1
-  have hConstantDigitSum : ∀ L, Uniform2 L → weighted_digit_sum_mem D (n + 1) (c • fun _ => 1) L = c • partitionValue W L := fun L hL => by
+  have hConstantDigitSum : ∀ L, Uniform2 L → weightedDigitConeSum D (n + 1) (c • fun _ => 1) L = c • partitionValue W L := fun L hL => by
     rw [(weighted_digit_sum_linear_and_gram one one c hL).2.1, weighted_digit_sum_one hL]
-  have hScaledWindowDigitSum : weighted_digit_sum_mem D (n + 1) (ϱ • fun _ => windowIndicator η l) E' = ϱ • windowDigitSum D η l _ E' :=
+  have hScaledWindowDigitSum : weightedDigitConeSum D (n + 1) (ϱ • fun _ => windowIndicator η l) E' = ϱ • windowDigitSum D η l _ E' :=
     (weighted_digit_sum_linear_and_gram (window_admissible_const η l) (window_admissible_const η l) ϱ h₂).2.1
   have smul : ∀ (a : ℝ≥0) {γ}, isAdmissibleWeight p γ → ∀ i, isAdmissibleWeight p ((a • fun _ : ℕ => γ) i) := fun a _ hγ _ => hγ.smul a
   have hp : 3 ≤ p := le_trans (by norm_num) h.hScaledBound8

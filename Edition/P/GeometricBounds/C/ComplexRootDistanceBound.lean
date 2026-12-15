@@ -82,7 +82,7 @@ lemma bound {E : Type} [Field E] [NumberField E] (hDeg5 : DiscrRootFormula) (hPa
   have hCastInj2 : Function.Injective (algebraMap ℤ E) := RingHom.injective_int _
   have hInjAlg : Function.Injective (algebraMap ℚ E) := (algebraMap ℚ E).injective
   obtain ⟨-, hDBound3⟩ := hDeg5 ℤ E f f.natDegree α hfNeZero2 hα
-  set P := ∏ i, ∏ j ∈ Finset.Ioi i, (α i - α j) ^ 2 with hPEq
+  set P := ∏ i, ∏ j ∈ Finset.Ioi i, (α i - α j) ^ 2 with hMonic71
   have hP : P ≠ 0 := by
     intro h
     rw [h, mul_zero, map_eq_zero_iff _ hCastInj2] at hDBound3

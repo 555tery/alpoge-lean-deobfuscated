@@ -5,11 +5,11 @@ compatible positive definite form, recovering the prescribed adjoint and trace p
 
 import P.AdditionalResults.I.IntegralRingAndShortBasisStructures
 
-namespace ExplicitArithmeticBounds
+namespace Independence4
 
 open RealInnerProductSpace Matrix
 
-private theorem exists_differential_equiv_rat (n : Type) [Fintype n] : ∃ e : Matrix n n ℝ ≃ₗ[ℝ] EuclideanSpace ℝ (n × n),
+private theorem exists_matrix_frobenius_isometry (n : Type) [Fintype n] : ∃ e : Matrix n n ℝ ≃ₗ[ℝ] EuclideanSpace ℝ (n × n),
     (∀ A B, ⟪e A, e B⟫ = (A * Bᵀ).trace) ∧ ∀ A B, ‖e (A * B)‖ ≤ ‖e A‖ * ‖e B‖ := by
   let e : Matrix n n ℝ ≃ₗ[ℝ] EuclideanSpace ℝ (n × n) :=
     { toFun := fun A => WithLp.toLp 2 fun p => A p.1 p.2
@@ -27,12 +27,12 @@ private theorem exists_differential_equiv_rat (n : Type) [Fintype n] : ∃ e : M
     exact Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => Finset.sum_mul_sq_le_sq_mul_sq _ _ _
 
 open scoped MatrixOrder in
-theorem exists_uniform_root_filtration_bound {R n : Type} [Ring R] [Fintype n] [DecidableEq n] (r : R →+* Matrix n n ℤ)
+theorem exists_adjoint_embedding2 {R n : Type} [Ring R] [Fintype n] [DecidableEq n] (r : R →+* Matrix n n ℤ)
     (hr : Function.Injective r) {P : Matrix n n ℝ} (hP : P.PosDef) (adj : R → R)
     (h : ∀ a, P * (r (adj a)).map ((↑) : ℤ → ℝ) = ((r a).map ((↑) : ℤ → ℝ))ᵀ * P) :
-    ∃ F : weightedRootTraceStatement R (EuclideanSpace ℝ (n × n)), F.adjoint = adj ∧
+    ∃ F : AdjointEmbedding R (EuclideanSpace ℝ (n × n)), F.adjoint = adj ∧
       ∀ a b, ⟪F.embed a, F.embed b⟫ = (r a * r (adj b)).trace := by
-  obtain ⟨e, inner, norm⟩ := exists_differential_equiv_rat n
+  obtain ⟨e, inner, norm⟩ := exists_matrix_frobenius_isometry n
   obtain ⟨U, hU, rfl⟩ := CStarAlgebra.isStrictlyPositive_iff_eq_star_mul_self.1 hP.isStrictlyPositive
   rw [star_eq_conjTranspose, conjTranspose_eq_transpose_of_trivial] at h
   obtain ⟨V, hUV, hVU⟩ := isUnit_iff_exists.1 hU
@@ -68,4 +68,4 @@ theorem exists_uniform_root_filtration_bound {R n : Type} [Ring R] [Fintype n] [
     simpa using norm (ρ a) v
   · exact hU.mul_left_cancel ((IsUnit.of_mul_eq_one U hVU).mul_right_cancel hab)
 
-end ExplicitArithmeticBounds
+end Independence4

@@ -32,7 +32,8 @@ theorem eval_aeval_eq_eval_comp3 {K : Type*} [CommRing K] (x : Fin 2 → K) (T :
 theorem linear_aeval_comp_eq_id {K : Type*} [CommRing K] [IsDomain K] [Infinite K] (a b c d a' b' c' d' : K)
     (h : ∀ x y : K, a * (a' * x + b' * y) + b * (c' * x + d' * y) = x ∧
       c * (a' * x + b' * y) + d * (c' * x + d' * y) = y) :
-    (aeval (linearSubstitutionImages a' b' c' d')).comp (aeval (linearSubstitutionImages a b c d)) = AlgHom.id K (MvPolynomial (Fin 2) K) := by
+    (aeval (linearSubstitutionImages a' b' c' d')).comp (aeval (linearSubstitutionImages a b c d)) =
+        AlgHom.id K (MvPolynomial (Fin 2) K) := by
   refine MvPolynomial.algHom_ext (Fin.forall_fin_two.2 ⟨?_, ?_⟩) <;>
     refine MvPolynomial.funext fun x => ?_ <;>
     simp only [AlgHom.comp_apply, aeval_X, AlgHom.id_apply, eval_aeval_eq_eval_comp3, eval_linear_pair_first,
@@ -76,7 +77,8 @@ def inverseLatticeMap (p : UnimodularSectorPiece) (w : ℤ × ℤ) : ℤ × ℤ 
   ((p.a * p.d - p.b * p.c) * (p.d * w.1 - p.b * w.2), (p.a * p.d - p.b * p.c) * (p.a * w.2 - p.c * w.1))
 
 theorem forward_inverse_lattice_map (p : UnimodularSectorPiece) (w : ℤ × ℤ) :
-    p.a * (inverseLatticeMap p w).1 + p.b * (inverseLatticeMap p w).2 = w.1 ∧ p.c * (inverseLatticeMap p w).1 + p.d * (inverseLatticeMap p w).2 = w.2 :=
+    p.a * (inverseLatticeMap p w).1 + p.b * (inverseLatticeMap p w).2 = w.1 ∧ p.c * (inverseLatticeMap p w).1 +
+        p.d * (inverseLatticeMap p w).2 = w.2 :=
   ⟨by simp only [inverseLatticeMap]; linear_combination w.1 * det_mul_det_eq_one p,
     by simp only [inverseLatticeMap]; linear_combination w.2 * det_mul_det_eq_one p⟩
 
@@ -101,25 +103,29 @@ def inverseLinearPair (p : UnimodularSectorPiece) : Fin 2 → BinaryPolynomial2 
   linearSubstitutionImages (((p.a * p.d - p.b * p.c : ℤ) : ℚ) * p.d) (-(((p.a * p.d - p.b * p.c : ℤ) : ℚ) * p.b))
     (-(((p.a * p.d - p.b * p.c : ℤ) : ℚ) * p.c)) (((p.a * p.d - p.b * p.c : ℤ) : ℚ) * p.a)
 
-theorem inverse_aeval_comp_forward (p : UnimodularSectorPiece) : (aeval (inverseLinearPair p)).comp (aeval (forwardLinearPair p)) = AlgHom.id ℚ BinaryPolynomial2 :=
+theorem inverse_aeval_comp_forward (p : UnimodularSectorPiece) : (aeval (inverseLinearPair p)).comp (aeval
+    (forwardLinearPair p)) = AlgHom.id ℚ BinaryPolynomial2 :=
   linear_aeval_comp_eq_id _ _ _ _ _ _ _ _ fun x y => by
     push_cast
     exact ⟨by linear_combination x * cast_det_mul_det_eq_one (R := ℚ) p,
       by linear_combination y * cast_det_mul_det_eq_one (R := ℚ) p⟩
 
-theorem forward_aeval_comp_inverse (p : UnimodularSectorPiece) : (aeval (forwardLinearPair p)).comp (aeval (inverseLinearPair p)) = AlgHom.id ℚ BinaryPolynomial2 :=
+theorem forward_aeval_comp_inverse (p : UnimodularSectorPiece) : (aeval (forwardLinearPair p)).comp (aeval
+    (inverseLinearPair p)) = AlgHom.id ℚ BinaryPolynomial2 :=
   linear_aeval_comp_eq_id _ _ _ _ _ _ _ _ fun x y => by
     push_cast
     exact ⟨by linear_combination x * cast_det_mul_det_eq_one (R := ℚ) p,
       by linear_combination y * cast_det_mul_det_eq_one (R := ℚ) p⟩
 
 def subst (p : UnimodularSectorPiece) : BinaryPolynomial2 ≃ₐ[ℚ] BinaryPolynomial2 :=
-  AlgEquiv.ofAlgHom (aeval (inverseLinearPair p)) (aeval (forwardLinearPair p)) (inverse_aeval_comp_forward p) (forward_aeval_comp_inverse p)
+  AlgEquiv.ofAlgHom (aeval (inverseLinearPair p)) (aeval (forwardLinearPair p)) (inverse_aeval_comp_forward p)
+      (forward_aeval_comp_inverse p)
 
 theorem subst_point_formula (p : UnimodularSectorPiece) (z : ℚ × ℚ) : automorphismPointMap (subst p) z =
     ((((p.a * p.d - p.b * p.c : ℤ) : ℚ) * p.d) * z.1 + (-(((p.a * p.d - p.b * p.c : ℤ) : ℚ) * p.b)) * z.2,
       (-(((p.a * p.d - p.b * p.c : ℤ) : ℚ) * p.c)) * z.1 + (((p.a * p.d - p.b * p.c : ℤ) : ℚ) * p.a) * z.2) := by
-  simp only [automorphismPointMap, subst, AlgEquiv.ofAlgHom_apply, aeval_X, ev, inverseLinearPair, eval_linear_pair_first, eval_linear_pair_second]
+  simp only [automorphismPointMap, subst, AlgEquiv.ofAlgHom_apply, aeval_X, ev, inverseLinearPair,
+      eval_linear_pair_first, eval_linear_pair_second]
   simp
 
 theorem subst_point_int_cast (p : UnimodularSectorPiece) (w : ℤ × ℤ) :
@@ -131,7 +137,8 @@ theorem subst_total_degree (p : UnimodularSectorPiece) (f : BinaryPolynomial2) :
   refine le_antisymm (total_degree_aeval_le_of_degree_le_one8 _ (linear_pair_total_degree_le_one _ _ _ _) f) ?_
   have h : aeval (forwardLinearPair p) (subst p f) = f := AlgHom.congr_fun (forward_aeval_comp_inverse p) f
   calc f.totalDegree = (aeval (forwardLinearPair p) (subst p f)).totalDegree := by rw [h]
-    _ ≤ (subst p f).totalDegree := total_degree_aeval_le_of_degree_le_one8 _ (linear_pair_total_degree_le_one                     _ _ _ _) _
+    _ ≤ (subst p f).totalDegree := total_degree_aeval_le_of_degree_le_one8 _
+        (linear_pair_total_degree_le_one                     _ _ _ _) _
 
 theorem subst_point_zero (p : UnimodularSectorPiece) : automorphismPointMap (subst p) 0 = 0 := by
   rw [subst_point_formula]
@@ -170,7 +177,8 @@ theorem power_saving_on_rational_subsector (hR : RationalSectorDichotomy) (hC : 
   · exact absurd h hnt
   · exact absurd ⟨1, 0, one_pos, fun z hz _ _ => hnn z (hsub hz)⟩ hb
 
-theorem sparse_on_slope_sector (hL : PowerSavingClosure) (hR : RationalSectorDichotomy) (hY : IrrationalSlopeDichotomy) (hC : LineFamilyNotInjective)
+theorem sparse_on_slope_sector (hL : PowerSavingClosure) (hR : RationalSectorDichotomy) (hY : IrrationalSlopeDichotomy)
+    (hC : LineFamilyNotInjective)
     {g : BinaryPolynomial2} {α : ℝ} (hα : 0 < α)
     (hinj : Set.InjOn (val g) {z | ((z.1 : ℚ), (z.2 : ℚ)) ∈ slopeSector α})
     (hnn : ∀ z : ℤ × ℤ, ((z.1 : ℚ), (z.2 : ℚ)) ∈ slopeSector α → 0 ≤ val g z) (hnt : ¬ IsCompositeOrQuadraticNorm g)
@@ -211,7 +219,8 @@ theorem sparse_on_slope_sector (hL : PowerSavingClosure) (hR : RationalSectorDic
   · obtain ⟨q, rfl⟩ : ∃ q : ℚ, (q : ℝ) = α := Set.mem_range.1 (not_not.1 hirr)
     exact power_saving_on_rational_subsector hR hC hinj hnn hnt hd (by exact_mod_cast hα) le_rfl
 
-theorem sparse_on_unimodular_piece (hL : PowerSavingClosure) (hTRpow : CoordinateChangeTransport) (hR : RationalSectorDichotomy) (hY : IrrationalSlopeDichotomy)
+theorem sparse_on_unimodular_piece (hL : PowerSavingClosure) (hTRpow : CoordinateChangeTransport) (hR :
+    RationalSectorDichotomy) (hY : IrrationalSlopeDichotomy)
     (hC : LineFamilyNotInjective) {f : BinaryPolynomial2} {S : Set (ℚ × ℚ)} (hnt : ¬ IsCompositeOrQuadraticNorm f)
     (hinj : Set.InjOn (val f) {z | ((z.1 : ℚ), (z.2 : ℚ)) ∈ S})
     (hnn : ∀ z : ℤ × ℤ, ((z.1 : ℚ), (z.2 : ℚ)) ∈ S → 0 ≤ val f z) (hd : 3 ≤ f.totalDegree)

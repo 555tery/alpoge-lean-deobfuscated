@@ -118,17 +118,20 @@ theorem rel_stack {J : Type} [Fintype J] (A B : J → M.toSubmoduleModel.Sub ι)
   rw [← rel_stack_inf_on_finset, ← M.rel_refl, ← pi_inf]
   simp
 
-theorem rel_replicate (A B : M.toSubmoduleModel.Sub κ) : M.rel (A.rowProductSubmodule ι) (B.rowProductSubmodule ι) = Fintype.card ι * M.rel A B := by
+theorem rel_replicate (A B : M.toSubmoduleModel.Sub κ) : M.rel (A.rowProductSubmodule ι) (B.rowProductSubmodule ι) =
+    Fintype.card ι * M.rel A B := by
   refine (rel_comap_selectionMatrix_equiv M (Equiv.prodComm κ ι) _ _).trans ?_
   rw [rel_stack, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
 
 theorem rel_pow (ι : Type) [Fintype ι] (U V : M.toSubmoduleModel.Sub Unit) :
     M.rel (U.pow ι) (V.pow ι) = Fintype.card ι * M.rel U V := by
-  have pow : ∀ X : M.toSubmoduleModel.Sub Unit, X.pow ι = (Sub.stack fun _ : ι => X).comap2 (selectionMatrix R (Equiv.uniqueProd ι Unit)) :=
+  have pow : ∀ X : M.toSubmoduleModel.Sub Unit, X.pow ι = (Sub.stack fun _ : ι =>
+      X).comap2 (selectionMatrix R (Equiv.uniqueProd ι Unit)) :=
     fun X => Sub.ext fun x => by rw [mem_step_iff_fixed, mem_comap_reindex, mem_pi2]; rfl
   rw [pow, pow, rel_comap_selectionMatrix_equiv, rel_stack, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
 
-theorem rel_blockSum_bot (A : M.toSubmoduleModel.Sub ι) (B : M.toSubmoduleModel.Sub κ) : M.rel (A.blockSum B) ⊥ = M.rel A ⊥ + M.rel B ⊥ := by
+theorem rel_blockSum_bot (A : M.toSubmoduleModel.Sub ι) (B : M.toSubmoduleModel.Sub κ) : M.rel (A.blockSum B) ⊥ =
+    M.rel A ⊥ + M.rel B ⊥ := by
   have left : (A.blockSum B).map (selectionMatrix R Sum.inl) = A := Sub.ext fun y => mem_map_reindex.trans
     ⟨fun ⟨x, hx, e⟩ => e ▸ hx.1, fun hy => ⟨Sum.elim y 0, ⟨hy, B.1.zero_mem⟩, rfl⟩⟩
   have right : ((⊥ : M.toSubmoduleModel.Sub ι).blockSum B).map (selectionMatrix R Sum.inr) = B := Sub.ext fun y => mem_map_reindex.trans
@@ -161,7 +164,8 @@ theorem rel_map_eq_rel_comap_of_graph {g : (ι → M.W) →ₗ[R] (κ → M.W)} 
   refine mem_comap_reindex.trans (Iff.trans ?_ mem_comap_reindex.symm)
   rw [hB, ((hG x).1 hx).1, Submodule.mem_comap]
 
-theorem rel_endMatrixMap_eq_rel_endMatrixComap (t : Matrix κ ι M.toSubmoduleModel.endomorphismAlgebra) (A : M.toSubmoduleModel.Sub ι) (B : M.toSubmoduleModel.Sub κ) :
+theorem rel_endMatrixMap_eq_rel_endMatrixComap (t : Matrix κ ι M.toSubmoduleModel.endomorphismAlgebra) (A :
+    M.toSubmoduleModel.Sub ι) (B : M.toSubmoduleModel.Sub κ) :
     M.rel (A.mapEndMatrix t) B = M.rel A (B.comapEndMatrix t) := by
   obtain ⟨Γ, hΓ, mem⟩ := exists_endMatrixAction_graph t
   exact rel_map_eq_rel_comap_of_graph M (Γ := ⟨Γ, hΓ⟩) mem rfl rfl

@@ -85,9 +85,9 @@ theorem extend_dominating_valuation : ExtendDominatingValuation := by
   · ext x
     rw [ValuationSubring.mem_comap]
     refine ⟨fun hx ↦ ?_, fun hx ↦ ?_⟩
-    · by_contra hXIntegral
-      have hx0 : x ≠ 0 := fun h ↦ hXIntegral (h ▸ O.zero_mem)
-      have hinv : x⁻¹ ∈ O.nonunits := O.inv_mem_nonunits_iff.2 (Or.inr hXIntegral)
+    · by_contra hNotMem62
+      have hx0 : x ≠ 0 := fun h ↦ hNotMem62 (h ▸ O.zero_mem)
+      have hinv : x⁻¹ ∈ O.nonunits := O.inv_mem_nonunits_iff.2 (Or.inr hNotMem62)
       have hy : (⟨x⁻¹, O.nonunits_subset hinv⟩ : O) ∈ maximalIdeal O :=
         ValuationSubring.coe_mem_nonunits_iff.1 hinv
       have h1 : ι x⁻¹ ∈ B.nonunits := by

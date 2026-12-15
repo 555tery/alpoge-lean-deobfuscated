@@ -30,7 +30,8 @@ theorem sum_projective_image (f : M.F → ℝ) :
     ∑ v ∈ C.map (embed2 (K := PrimeFieldClosure p) p), f (z (Function.invFun (embed2 p) v)) = ∑ v ∈ C, f (z v) := by
   simp only [Finset.sum_map, Function.leftInverse_invFun (embed2 (K := PrimeFieldClosure p) p).injective _]
 
-theorem fiberInterp_ultralimit_of_flags {I : Type} {𝒰 : Ultrafilter I} (D : I → M.DescendingFlag) {N : FiniteRankModel.{0} (PrimeFieldClosure p)}
+theorem fiberInterp_ultralimit_of_flags {I : Type} {𝒰 : Ultrafilter I} (D : I → M.DescendingFlag) {N :
+    FiniteRankModel.{0} (PrimeFieldClosure p)}
     (U : FiniteRankModel.UltraLimit 𝒰 (fun i => (D i).inducedMap) N) {V : M.F}
     (hD : ∀ i j, (D i).c j = ⊤ ∨ (D i).c j = ⊥ ∨ ∃ t, (D i).c j = V.step t)
     (h : pairing2 V (fibreInterp p C z s) ≤ ∑ v ∈ C, pairing2 V (z v)) :
@@ -38,12 +39,14 @@ theorem fiberInterp_ultralimit_of_flags {I : Type} {𝒰 : Ultrafilter I} (D : I
       fibreInterp p C (fun v => (U.pushforward2 fun i => (D i).pushforward2).toFiltration3 (z v)) s :=
   flag_pushforward_support_fiber_limit p _ _ _ D U hD (h.trans_eq (sum_projective_image C z (pairing2 V)).symm)
 
-theorem fiberInterp_ultralimit_of_eventually {I : Type} {𝒰 : Ultrafilter I} {P : I → FiniteRankModel.{0} (PrimeFieldClosure p)} {N : FiniteRankModel.{0} (PrimeFieldClosure p)}
+theorem fiberInterp_ultralimit_of_eventually {I : Type} {𝒰 : Ultrafilter I} {P : I → FiniteRankModel.{0}
+    (PrimeFieldClosure p)} {N : FiniteRankModel.{0} (PrimeFieldClosure p)}
     (U : FiniteRankModel.UltraLimit 𝒰 P N) (d : ∀ i, FiniteRankModel.DimensionPreservingMap M (P i))
     (h : ∀ᶠ i in (𝒰 : Filter I), (d i).toFiltration3 (fibreInterp p C z s) = fibreInterp p C (fun v => (d i).toFiltration3 (z v)) s) :
     (U.pushforward2 d).toFiltration3 (fibreInterp p C z s) = fibreInterp p C (fun v => (U.pushforward2 d).toFiltration3 (z v)) s := by
   simp only [U.induced_eq_graded_filtration]
   refine ((U.latticeUltraproduct Unit).ultraproduct_congr h).trans (support_fiber_limit_ultralimit p _ _ U (fun i => (d i).mass2.le)
-    (fun v i => (d i).toFiltration3 (z (Function.invFun (embed2 p) v))) fun v _ => FiniteRankModel.UltraLimit.uniformlyApproximable_mapFiltration _ _).symm
+    (fun v i => (d i).toFiltration3 (z (Function.invFun (embed2 p) v))) fun v _ =>
+        FiniteRankModel.UltraLimit.uniformlyApproximable_mapFiltration _ _).symm
 
 end AuxiliaryTheory.PrimeCoordinates.AsymptoticFiltrationGeometry

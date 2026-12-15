@@ -66,7 +66,7 @@ private theorem eval_linear_triple_mk (idxMap la₁ la₂ : io → Fin (c + 1)) 
   fin_cases i <;> rfl
 
 theorem exists_separating_chart_on_finset {n₀ : ℕ} (hA : A.degree = n) (hg : 2 * genus2 k L + 1 ≤ n)
-    (hc : NonzeroNatCastsThrough k c) (hn₀ : 1 ≤ n₀) (hComparison5 : n₀ * n + n ≤ c)
+    (hc : NonzeroNatCastsThrough k c) (hn₀ : 1 ≤ n₀) (hSizeLe27 : n₀ * n + n ≤ c)
     (he : Submodule.span k (Set.range e) = combinedStageValue A) (T : Finset (Place2 k L)) (hcard : T.card ≤ n₀) :
     ∃ (la : Fin 3 → io → Fin (c + 1)) (G : k[X][Y]), IsSeparatingPlaneChart A (evalLinearTriple e la) G ∧
       ∀ P ∈ T, IsRegularChartAt (chartX (evalLinearTriple e la)) (chartY (evalLinearTriple e la)) G P := by
@@ -79,14 +79,14 @@ theorem exists_separating_chart_on_finset {n₀ : ℕ} (hA : A.degree = n) (hg :
     · exact ⟨T, hT, hcard, subset_rfl⟩
   have hnLower5 : n₀ ≤ c := by nlinarith
   obtain ⟨idxMap, hIndexMapSpec⟩ := exists_linear_form_attaining_bounds hA hg hc he T' (hCardCast.trans hnLower5)
-  obtain ⟨la₁, la₂, G, hG, hGood⟩ := exists_separating_chart_good_at_places hA hg hc hComparison5 he T' hT' hCardCast
+  obtain ⟨la₁, la₂, G, hG, hGood⟩ := exists_separating_chart_good_at_places hA hg hc hSizeLe27 he T' hT' hCardCast
     (he ▸ evalLinearForm_mem_span e idxMap) hIndexMapSpec
   refine ⟨![idxMap, la₁, la₂], G, by rw [eval_linear_triple_mk]; exact hG, fun P hP => ?_⟩
   rw [eval_linear_triple_mk]
   exact hGood P (hsub hP)
 
 theorem exists_chart_simple_zero_divisor (hA : A.degree = n) (hg : 2 * genus2 k L + 1 ≤ n)
-    (hc : NonzeroNatCastsThrough k c) (hComparison5 : 8 * n ^ 4 ≤ c) (he : Submodule.span k (Set.range e) = combinedStageValue A) :
+    (hc : NonzeroNatCastsThrough k c) (hSizeLe27 : 8 * n ^ 4 ≤ c) (he : Submodule.span k (Set.range e) = combinedStageValue A) :
     ∃ (la : Fin 3 → io → Fin (c + 1)) (G : k[X][Y]), IsSeparatingPlaneChart A (evalLinearTriple e la) G ∧
       ∀ P, P.ord2 (evalLinearTriple e la 0) + A P ≤ 1 := by
   classical
@@ -146,7 +146,7 @@ theorem exists_chart_simple_zero_divisor (hA : A.degree = n) (hg : 2 * genus2 k 
             rw [← homogeneousEvaluation, ← hDerivAux5.2]
             exact (P.ev_eq_zero_iff_lt_one hDerivAux5.1).2 hlt'
           have h1 := (hG.importedPlaneHeightTheorem.good_reduction_of_resultant_unit hx hMulX).ord_sub_ev_eq_one hG.importedPlaneHeightTheorem.monic
-            hG.importedPlaneHeightTheorem.aeval_eq_zero hG.importedPlaneHeightTheorem.adjoin_eq_top2
+            hG.importedPlaneHeightTheorem.aeval_eq_zero hG.importedPlaneHeightTheorem.heightBound22
           rw [homogeneousEvaluation, map_neg, sub_neg_eq_add] at h1
           exact h1.le
         · have h₁ : 0 ≤ P.ord2 (chartX s + algebraMap k L b) :=
@@ -176,7 +176,7 @@ theorem exists_chart_simple_zero_divisor (hA : A.degree = n) (hg : 2 * genus2 k 
   exact ⟨![idxMap, la₁, la₂], G', by rw [eval_linear_triple_mk]; exact hG', hbound⟩
 
 theorem IsSeparatingPlaneChart.exists_chart_covering_resultant_locus {s : Fin 3 → L} {G : k[X][Y]} (h : IsSeparatingPlaneChart A s G)
-    (hA : A.degree = n) (hg : 2 * genus2 k L + 1 ≤ n) (hc : NonzeroNatCastsThrough k c) (hComparison5 : 8 * n ^ 4 ≤ c)
+    (hA : A.degree = n) (hg : 2 * genus2 k L + 1 ≤ n) (hc : NonzeroNatCastsThrough k c) (hSizeLe27 : 8 * n ^ 4 ≤ c)
     (he : Submodule.span k (Set.range e) = combinedStageValue A) :
     ∃ (la : Fin 3 → io → Fin (c + 1)) (G' : k[X][Y]), IsSeparatingPlaneChart A (evalLinearTriple e la) G' ∧
       ∀ P : Place2 k L, (P.1 (chartX s) ≤ 1 ∧ P.1 (aeval (chartX s) (derivativeResultant2 n G)) = 1) ∨
@@ -232,7 +232,7 @@ theorem IsSeparatingPlaneChart.exists_chart_covering_resultant_locus {s : Fin 3 
       Multiset.mem_toFinset.2 ((mem_roots hNBound).2 hr), (hZRight _).2 P hx (P.valuation_sub_ev_lt_one hx)⟩)
 
 theorem exists_covering_separating_charts (hA : A.degree = n) (hg : 2 * genus2 k L + 1 ≤ n) (hc : NonzeroNatCastsThrough k c)
-    (hComparison5 : 8 * n ^ 4 ≤ c) (he : Submodule.span k (Set.range e) = combinedStageValue A) :
+    (hSizeLe27 : 8 * n ^ 4 ≤ c) (he : Submodule.span k (Set.range e) = combinedStageValue A) :
     ∃ (la la' : Fin 3 → io → Fin (c + 1)) (G G' : k[X][Y]), IsSeparatingPlaneChart A (evalLinearTriple e la) G ∧
       IsSeparatingPlaneChart A (evalLinearTriple e la') G' ∧ (∀ P, P.ord2 (evalLinearTriple e la 0) + A P ≤ 1) ∧
       (∀ P : Place2 k L, (P.1 (chartX (evalLinearTriple e la)) ≤ 1 ∧
@@ -240,8 +240,8 @@ theorem exists_covering_separating_charts (hA : A.degree = n) (hg : 2 * genus2 k
         IsRegularChartAt (chartX (evalLinearTriple e la')) (chartY (evalLinearTriple e la')) G' P) ∧
       ∀ P, IsRegularChartAt (chartX (evalLinearTriple e la)) (chartY (evalLinearTriple e la)) G P ∨
         IsRegularChartAt (chartX (evalLinearTriple e la')) (chartY (evalLinearTriple e la')) G' P := by
-  obtain ⟨la, G, hG, mem_closure_int⟩ := exists_chart_simple_zero_divisor hA hg hc hComparison5 he
-  obtain ⟨la', G', hG', hAgreeUpper⟩ := hG.exists_chart_covering_resultant_locus hA hg hc hComparison5 he
+  obtain ⟨la, G, hG, mem_closure_int⟩ := exists_chart_simple_zero_divisor hA hg hc hSizeLe27 he
+  obtain ⟨la', G', hG', hAgreeUpper⟩ := hG.exists_chart_covering_resultant_locus hA hg hc hSizeLe27 he
   have hGStep : G.natDegree = n := by have := hG.natDegree_eq3; omega
   refine ⟨la, la', G, G', hG, hG', mem_closure_int, hAgreeUpper, fun P => (hAgreeUpper P).imp_left fun hP => ?_⟩
   exact hG.importedPlaneHeightTheorem.good_reduction_of_resultant_unit hP.1 (by rw [hGStep]; exact hP.2)

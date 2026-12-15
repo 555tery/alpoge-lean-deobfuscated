@@ -123,13 +123,13 @@ theorem algebraic_height_reduction : AlgebraicHeightReduction := by
   classical
   have hint : IsIntegral (adjoin ℚ (Set.range y)) f := hf.isIntegral
   set p := minpoly (adjoin ℚ (Set.range y)) f with hp
-  have hMon : p.Monic := minpoly.monic hint
+  have hMonic : p.Monic := minpoly.monic hint
   have hn : 0 < p.natDegree := minpoly.natDegree_pos hint
   set n := p.natDegree
   let a : ℕ → K := fun i ↦ (p.coeff i : K)
   have hrel : f ^ n + ∑ i ∈ Finset.range n, a i * f ^ i = 0 := by
     have h0 := minpoly.aeval (adjoin ℚ (Set.range y)) f
-    rw [← hp, hMon.as_sum] at h0
+    rw [← hp, hMonic.as_sum] at h0
     simpa [a, Algebra.smul_def] using h0
   obtain ⟨G, C, hC, hG⟩ := independence K τ y ((Finset.range n).image a) fun g hg ↦ by
     obtain ⟨i, -, rfl⟩ := Finset.mem_image.1 hg

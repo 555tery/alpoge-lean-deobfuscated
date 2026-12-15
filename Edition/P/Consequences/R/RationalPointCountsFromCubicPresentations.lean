@@ -26,12 +26,12 @@ variable {F : Type} [Field F] [NumberField F]
 theorem logHeight_ratCast_le (q : ℚ) : logHeight₁ (q : F) ≤ 2 * finrank ℚ F * logHeight₁ q := by
   have hR : (1 : ℝ) ≤ (max q.num.natAbs q.den : ℕ) := by exact_mod_cast le_max_of_le_right q.den_pos
   have hnum : logHeight₁ (q.num : F) ≤ finrank ℚ F * log (max q.num.natAbs q.den : ℕ) := by
-    refine ArithmeticCore.ExceptionalCubicIntegralPointBound.CubicCrossRatioHeightBound.logHeight_intCast_le3 q.num hR ?_
+    refine ArithmeticCore.Heights6.CubicCrossRatioHeightBound.logHeight_intCast_le3 q.num hR ?_
     have h1 : |(q.num : ℝ)| = (q.num.natAbs : ℝ) := by rw [Nat.cast_natAbs, Int.cast_abs]
     rw [h1]
     exact_mod_cast le_max_left _ _
   have hden : logHeight₁ (q.den : F) ≤ finrank ℚ F * log (max q.num.natAbs q.den : ℕ) := by
-    refine (ArithmeticCore.ExceptionalCubicIntegralPointBound.CubicCrossRatioHeightBound.logHeight_natCast_le5 (F := F) q.den).trans ?_
+    refine (ArithmeticCore.Heights6.CubicCrossRatioHeightBound.logHeight_natCast_le5 (F := F) q.den).trans ?_
     gcongr
     exact_mod_cast le_max_right _ _
   rw [Rat.cast_def, div_eq_mul_inv, Rat.logHeight₁_eq_log_max]

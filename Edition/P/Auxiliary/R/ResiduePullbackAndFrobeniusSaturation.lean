@@ -71,12 +71,14 @@ theorem residue_count_succ_cases (hq : 0 < q) (r : Fin q) (e : ℕ) :
     have : q * j + r ≠ e := fun h => hr (Fin.ext (by simp [← h, Nat.mod_eq_of_lt]))
     omega
 
-theorem pull_eq_reindexed_stack (a : StructuralData M) (e : ℕ) : a.pull q e = blockProduct (stepIndex e) fun r : Fin q => a (residueCount q r e) := by
+theorem pull_eq_reindexed_stack (a : StructuralData M) (e : ℕ) : a.pull q e = blockProduct (stepIndex e) fun r : Fin q =>
+    a (residueCount q r e) := by
   refine iInf_congr fun r => congrArg (comap2 · _) ?_
   ext j i
   simp [representativeOrZero, selectionMatrix, stepIndex, Fin.ext_iff]
 
-theorem dimension_pull (hq : 0 < q) (a : StructuralData M) (e : ℕ) : size2 (a.pull q e) = ∑ r : Fin q, size2 (a (residueCount q r e)) := by
+theorem dimension_pull (hq : 0 < q) (a : StructuralData M) (e : ℕ) : size2 (a.pull q e) = ∑ r : Fin q,
+    size2 (a (residueCount q r e)) := by
   rw [pull_eq_reindexed_stack, dim_blockProduct_eq_sum (step_index_bijective hq e)]
 
 theorem map_pull_le_of_submatrix (hq : 0 < q) {a a' : StructuralData M} {e e' : ℕ} {t : Matrix (Fin e') (Fin e) K}
@@ -111,7 +113,8 @@ theorem coeff_matrix_mul_expand_submatrix {f u : ι → K[X]} {P : K[X]} (hP : P
 theorem mult_matrix_X_pow_submatrix (hq : 0 < q) (k e e' : ℕ) (r' r : Fin q) :
     (multMatrix (X ^ k : K[X]) e e').submatrix (stepIndex e' r') (stepIndex e r) =
       (X ^ ((k + r) % q) : K[X]).coeff r' • multMatrix (X ^ ((k + r) / q)) (residueCount q r e) (residueCount q r' e') := by
-  refine coeff_matrix_mul_expand_submatrix (f := fun j => X ^ k * X ^ (stepIndex e r j : ℕ)) (by simpa using Nat.mod_lt _ hq) (fun j => ?_) e' r'
+  refine coeff_matrix_mul_expand_submatrix (f := fun j => X ^ k * X ^ (stepIndex e r j : ℕ))
+      (by simpa using Nat.mod_lt _ hq) (fun j => ?_) e' r'
   simp only [stepIndex, _root_.map_pow, expand_X, ← pow_mul, ← pow_add]
   congr 1
   have := Nat.div_add_mod (k + r) q
@@ -181,7 +184,8 @@ theorem is_saturated_pull (Λ : FrobeniusData K) (h : a.IsSaturated2) : (a.pull 
   refine le_trans ?_ (comap_pull_expand_le Λ.q_pos (ExactPolynomialComap.ratio_scalar_descends h (frobenius_pair_ne_zero Λ h₀)) e)
   have hq := Λ.q_pos
   have hl := natDegree_linear_le_one α β
-  rw [← linear_pow_eq_expand_frobenius, ← pow_sub_one_mul hq.ne', ← mulMatrix_mul_mulMatrix _ (e' := e + 1) (by omega), ← comap_comap2, shiftMatrix_eq_multMatrix]
+  rw [← linear_pow_eq_expand_frobenius, ← pow_sub_one_mul hq.ne', ← mulMatrix_mul_mulMatrix _ (e' :=
+      e + 1) (by omega), ← comap_comap2, shiftMatrix_eq_multMatrix]
   refine comap_mono2 _ (map_le_iff_le_comap2.1 (map_poly_le_of_stable hmul fun j hj => ?_))
   have := natDegree_pow_le.trans (Nat.mul_le_mul_left (Λ.q - 1) hl)
   omega

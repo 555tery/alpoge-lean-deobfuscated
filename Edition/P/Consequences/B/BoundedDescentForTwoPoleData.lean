@@ -95,7 +95,8 @@ def denominatorEvalPoly (t : ℤ) : MvPolynomial (ParamVars3 d n) ℤ :=
 def pointRelation2 (z : Fin 2 → ℤ) : MvPolynomial (ParamVars3 d n) ℤ :=
   MvPolynomial.C (z 0) * (numeratorEvalPoly z - parameterVar (.inr (.inr 0)) * denominatorEvalPoly (z 0)) *
     (numeratorEvalPoly z - parameterVar (.inr (.inr 1)) * denominatorEvalPoly (z 0)) *
-      homogeneousEvalPoly 2 (numeratorEvalPoly z) (denominatorEvalPoly (z 0)) n - homogeneousEvalPoly 1 (numeratorEvalPoly z) (denominatorEvalPoly (z 0)) (n + 2)
+      homogeneousEvalPoly 2 (numeratorEvalPoly z) (denominatorEvalPoly (z 0)) n - homogeneousEvalPoly 1
+          (numeratorEvalPoly z) (denominatorEvalPoly (z 0)) (n + 2)
 
 def nonvanishingRelation (i₀ i₁ : Fin d) (j₀ e : Fin (n + 1)) : MvPolynomial (ParamVars3 d n) ℤ :=
   parameterVar (.inl (i₀, j₀)) * parameterVar (.inr (.inl (0, e))) -
@@ -304,7 +305,8 @@ theorem admissible_scale_const {s : ℕ} {m : ℤ} (h : m.natAbs ≤ 2 ^ s) : Ad
 theorem admissible_scale_one (e s : ℕ) : AdmissibleScale e s (1 : MvPolynomial σ ℤ) := by
   simpa using (admissible_scale_const (σ := σ) (s := s) (m := 1) (by simp [Nat.one_le_two_pow])).mono (Nat.zero_le e) le_rfl
 
-theorem AdmissibleScale.sub2 {e s : ℕ} {P Q : MvPolynomial σ ℤ} (hP : AdmissibleScale e s P) (hQ : AdmissibleScale e s Q) : AdmissibleScale e (s + 1) (P - Q) := by
+theorem AdmissibleScale.sub2 {e s : ℕ} {P Q : MvPolynomial σ ℤ} (hP : AdmissibleScale e s P) (hQ :
+    AdmissibleScale e s Q) : AdmissibleScale e (s + 1) (P - Q) := by
   refine ⟨(MvPolynomial.totalDegree_sub _ _).trans (max_le hP.1 hQ.1), ?_⟩
   rw [sub_eq_add_neg]
   exact (polynomial_bound_properties2 σ σ s s P (-Q)).2.2.2.2.2.1 hP.2 ((polynomial_bound_properties2 σ σ s s Q 0).2.2.2.2.1 hQ.2)
@@ -314,7 +316,8 @@ theorem AdmissibleScale.mul {e e' s s' : ℕ} {P Q : MvPolynomial σ ℤ} (hP : 
   ⟨(MvPolynomial.totalDegree_mul _ _).trans (add_le_add hP.1 hQ.1),
     (polynomial_bound_properties2 σ σ s s' P Q).2.2.2.2.2.2.1 hP.2 hQ.2⟩
 
-theorem AdmissibleScale.pow {e s : ℕ} {P : MvPolynomial σ ℤ} (hP : AdmissibleScale e s P) (m : ℕ) : AdmissibleScale (m * e) (m * s) (P ^ m) :=
+theorem AdmissibleScale.pow {e s : ℕ} {P : MvPolynomial σ ℤ} (hP : AdmissibleScale e s P) (m : ℕ) :
+    AdmissibleScale (m * e) (m * s) (P ^ m) :=
   ⟨(MvPolynomial.totalDegree_pow _ _).trans (Nat.mul_le_mul_left _ hP.1),
     (polynomial_bound_properties2 σ σ s 0 P 0).2.2.2.2.2.2.2.1 hP.2 m⟩
 
@@ -374,7 +377,8 @@ theorem admissible_denominator_eval_poly {t : ℤ} (ht : t.natAbs ≤ 2 ^ L) :
   simp only [Finset.card_univ, Fintype.card_fin] at this
   exact this.mono le_rfl (by nlinarith)
 
-theorem admissible_homogeneous_eval_poly {s e : ℕ} {a b : MvPolynomial (ParamVars3 d n) ℤ} (ha : AdmissibleScale 1 s a) (hb : AdmissibleScale 1 s b)
+theorem admissible_homogeneous_eval_poly {s e : ℕ} {a b : MvPolynomial (ParamVars3 d n) ℤ} (ha :
+    AdmissibleScale 1 s a) (hb : AdmissibleScale 1 s b)
     (hs : 1 ≤ s) (he : n ≤ e) (c : Fin 3) : AdmissibleScale (e + 1) ((e + 1) * s + (n + 1)) (homogeneousEvalPoly c a b e) := by
   have hValLe7 : ∀ j : Fin (n + 1), AdmissibleScale (e + 1) ((e + 1) * s)
       (parameterVar (.inr (.inl (c, j))) * a ^ (j : ℕ) * b ^ (e - j)) := by
@@ -442,7 +446,8 @@ theorem two_pole_cost_le_lift {G G' : ℕ → ℕ} (hG : Lift G G') (n : ℕ) : 
   have hSizeBound9 : (n + 12) * (n + 12) ≤ G^[13] n := hG.1.val_prod_le_add hComp11 hComp11
   have hGLe4 : (n + 12) * (n + 12) * (n + 12) ≤ G^[14] n := hG.1.val_prod_le_add hSizeBound9 (hG.1.up hComp11 (by norm_num))
   have hDoubleG : 2 * scaleParameter2 n ≤ G^[14] n := le_trans (by unfold scaleParameter2; nlinarith) hGLe4
-  have hDoubleBound : G ((n + 3) ^ 2) * (2 * scaleParameter2 n) ≤ G^[15] n := hG.1.val_prod_le_add (hG.1.up hComp10 (by norm_num)) hDoubleG
+  have hDoubleBound : G ((n + 3) ^ 2) * (2 * scaleParameter2 n) ≤ G^[15] n :=
+      hG.1.val_prod_le_add (hG.1.up hComp10 (by norm_num)) hDoubleG
   exact hG.le hDoubleBound (by norm_num)
 
 theorem le_twoPoleHeightFactor_mul (n K : ℕ) (hK : 1 ≤ K) :
@@ -458,7 +463,8 @@ end Bounds
 end TwoPoleDescent
 
 open Polynomial ArithmeticCore.V.Vojta NumberField Height Real TwoPoleDescent in
-theorem bounded_descent_two_pole_data : ∀ (G G' : ℕ → ℕ) (hG : Lift G G') (zero : BoundedNumberFieldZero G), NumberFieldDescendable G' TwoPoleData := by
+theorem bounded_descent_two_pole_data : ∀ (G G' : ℕ → ℕ) (hG : Lift G G') (zero : BoundedNumberFieldZero G),
+    NumberFieldDescendable G' TwoPoleData := by
   intro G G' hG zero d n J T hdn hIndexJ hT hD
   obtain ⟨A, B, p, r, α, β, E, ⟨hAConditions, hCoeffAux4, hB0, hB5, -, -⟩, hCeilBound3, hαβ, hpα, hpDvd3, hp, hr, -, -, -, hE, hTE⟩ := hD
   have hd : 0 < d := by omega

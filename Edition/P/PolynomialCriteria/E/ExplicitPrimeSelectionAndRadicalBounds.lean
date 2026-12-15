@@ -33,7 +33,8 @@ def rankParameter (j : ℕ) : ℕ := 600 * j
 def scaleParameter (j : ℕ) : ℕ := 40 * (depth j + 1) ^ 2
 def degreeParameter (j : ℕ) : ℕ := 10 * scaleParameter j * (2 * depthExponent j + 5)
 def ambientDegree (j : ℕ) : ℕ := 2 * degreeParameter j + 77 * scaleParameter j
-def size (j : ℕ) : ℕ := minimumSize (rankParameter j) (ambientDegree j) (PolynomialElimination.certificateDegreeBound 2 (depth j) (ambientDegree j))
+def size (j : ℕ) : ℕ := minimumSize (rankParameter j) (ambientDegree j) (PolynomialElimination.certificateDegreeBound 2
+    (depth j) (ambientDegree j))
 def cutoffAt (B : ℕ → ℕ → ℕ → ℕ → ℕ) (j : ℕ) : ℕ := B (3 * rankParameter j + 5) 2 (depth j + 1) (size j) + 2
 end ArithmeticCore.AbcCriteria
 
@@ -46,13 +47,17 @@ def UniformBound (C : ∀ (ι κ φ : Type) [Fintype ι] [Fintype κ] [Fintype �
   ∀ (ι κ φ : Type) [Fintype ι] [Fintype κ] [Fintype φ] (n s a k : ℕ), Fintype.card ι ≤ a → Fintype.card κ ≤ a →
     Fintype.card φ ≤ a → 0 < a → a ≤ k → 0 < n → n ≤ k → s ≤ k → C ι κ φ n s k (F a s n k) (F a s n k)
 
-def PrimeSelectionOfNullVanishing : Prop := ∀ F, UniformBound coordinateVanishingCriterion F → UniformBound PrimeSelectionBound (squareEnvelope F)
+def PrimeSelectionOfNullVanishing : Prop := ∀ F, UniformBound coordinateVanishingCriterion F →
+    UniformBound PrimeSelectionBound (squareEnvelope F)
 
 def DyadicBalance : Prop := ∀ h t : ℕ, 1000 ≤ t →
-  AuxiliaryPolynomials.HarmonicDegreeBound 3 (2 ^ h) (10 * t * (2 * h + 5)) (5 * t) (2 * (10 * t * (2 * h + 5)) + 77 * t) (20 * t / Real.log 2)
-def AdmissibleParameters : Prop := ∀ j : ℕ, 2 ≤ j → DegreeBalance j (rankParameter j) (depth j) (degreeParameter j) (ambientDegree j) ∧ 1000 ≤ scaleParameter j ∧
+  AuxiliaryPolynomials.HarmonicDegreeBound 3 (2 ^ h) (10 * t * (2 * h + 5)) (5 * t) (2 * (10 * t * (2 * h +
+      5)) + 77 * t) (20 * t / Real.log 2)
+def AdmissibleParameters : Prop := ∀ j : ℕ, 2 ≤ j → DegreeBalance j (rankParameter j) (depth j) (degreeParameter j)
+    (ambientDegree j) ∧ 1000 ≤ scaleParameter j ∧
   3 * rankParameter j + 5 ≤ size j ∧ depth j + 1 ≤ size j
-def RadicalBoundOfUniformSelection : Prop := DyadicBalance → AdmissibleParameters → CertificateFromBalance → LogRadicalBoundOfCertificateAndPrimeSelection →
+def RadicalBoundOfUniformSelection : Prop := DyadicBalance → AdmissibleParameters → CertificateFromBalance →
+    LogRadicalBoundOfCertificateAndPrimeSelection →
   ∀ B, UniformBound PrimeSelectionBound B → ∀ j, 2 ≤ j → LogRadicalLowerBoundAboveCutoff j (cutoffAt B j)
 def SizeBound : Prop := ∀ j : ℕ, 2 ≤ j → size j ≤ 2 ^ (48 * j * (depth j + 1))
 def ThresholdReduction : Prop := ∀ n B x : ℕ, B ≤ StatementData.expTower 2 x → LogRadicalLowerBoundAboveCutoff (n + 2) B →
@@ -60,7 +65,8 @@ def ThresholdReduction : Prop := ∀ n B x : ℕ, B ≤ StatementData.expTower 2
 def LogGap (A C : ℝ) : Prop := ∀ a b c : ℕ, 0 < a → 0 < b → a.Coprime b → a + b = c → 4 ≤ c →
   C < Real.logb 2 (Real.logb 2 (Real.logb 2 c)) → Real.log c - Real.log (StatementData.abcRadical (a * b * c)) ≤
     A * Real.log c / (Real.logb 2 (Real.logb 2 (Real.logb 2 c)) - C)
-def LogGapReduction : Prop := ∀ A C : ℕ, 0 < A → (∀ j, 2 ≤ j → ∃ B ≤ StatementData.expTower 2 (A * j + C), LogRadicalLowerBoundAboveCutoff j B) →
+def LogGapReduction : Prop := ∀ A C : ℕ, 0 < A → (∀ j, 2 ≤ j → ∃ B ≤ StatementData.expTower 2 (A * j + C),
+    LogRadicalLowerBoundAboveCutoff j B) →
   LogGap A (A + C + 1 : ℕ)
 
 end ArithmeticCore.AbcCriteria

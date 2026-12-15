@@ -35,22 +35,26 @@ theorem exists_bounded_sup {l : StageRepresentative A σ} (h : l.BoundedBelowByS
 theorem exists_bounded_inf {l l' : StageRepresentative A σ} (h : l.BoundedBelowByShift) (h' : l'.BoundedBelowByShift) :
     ∃ l'' : StageRepresentative A σ, l''.BoundedBelowByShift ∧ R.U l'' = R.U l ⊓ R.U l' :=
   ⟨meet2 l l', h.meet2 h', realize_meet R h h'⟩
-theorem BoundedBelowByShift.shift2 {l : StageRepresentative A σ} (h : l.BoundedBelowByShift) (ϑ : ℝ) : (shift2 ϑ l).BoundedBelowByShift := by
+theorem BoundedBelowByShift.shift2 {l : StageRepresentative A σ} (h : l.BoundedBelowByShift) (ϑ : ℝ) :
+    (shift2 ϑ l).BoundedBelowByShift := by
   obtain ⟨φ, hφ⟩ := h
   exact ⟨φ - ϑ, (shift_mono2 o (by linarith)).trans ((shift_shift_equiv_shift_add (-φ) ϑ o).2.trans (shift_monotone ϑ hφ))⟩
-theorem BoundedBelowByShift.modularAction {l : StageRepresentative A σ} (h : l.BoundedBelowByShift) (g : ℕ → finiteRenamingGroup CoordSlot) : (modularAction g l).BoundedBelowByShift := by
+theorem BoundedBelowByShift.modularAction {l : StageRepresentative A σ} (h : l.BoundedBelowByShift) (g : ℕ →
+    finiteRenamingGroup CoordSlot) : (modularAction g l).BoundedBelowByShift := by
   obtain ⟨φ, hφ⟩ := h
   exact ⟨φ, modularAction_unit (A := A) (σ := σ) g ▸ modularAction_mono g hφ⟩
 
 def points2 : Set R.C.X := {x | ∃ l : StageRepresentative A σ, l.BoundedBelowByShift ∧ x.pt.1 = R.U l}
-private theorem bounded_images_form_sublattice : R.C.BoundedTensorSublattice {n | ∃ l : StageRepresentative A σ, l.BoundedBelowByShift ∧ n = R.U l} where
+private theorem bounded_images_form_sublattice : R.C.BoundedTensorSublattice {n | ∃ l : StageRepresentative A σ,
+    l.BoundedBelowByShift ∧ n = R.U l} where
   mem := by rintro _ ⟨l, h, rfl⟩; exact (h.U R).1
   bdd := by rintro _ ⟨l, h, rfl⟩; exact (h.U R).2.1
   sup := by rintro _ ⟨l, h, rfl⟩ _ ⟨l', -, rfl⟩; exact (exists_bounded_sup R h l').imp fun _ e => ⟨e.1, e.2.symm⟩
   inf := by rintro _ ⟨l, h, rfl⟩ _ ⟨l', h', rfl⟩; exact (exists_bounded_inf R h h').imp fun _ e => ⟨e.1, e.2.symm⟩
   scale2 := by rintro _ ⟨l, h, rfl⟩ ϑ; exact ⟨_, h.shift2 (-ϑ), (neg_neg ϑ ▸ R.shift4 (-ϑ) l :).symm⟩
   ne := ⟨_, o, unit_boundedBelowByShift, rfl⟩
-theorem closure_points_property : ClosedConvexSet (closure (points2 R)) := (bounded_images_form_sublattice R).closure_closed_convex_nonempty
+theorem closure_points_property : ClosedConvexSet (closure (points2 R)) :=
+    (bounded_images_form_sublattice R).closure_closed_convex_nonempty
 theorem mem_closure_zero_degree_points {x : R.C.X} (hx : x ∈ closure (points2 R)) (h0 : R.C.toMeasuredLattice.volume3 x.pt.1 = 0) :
     x ∈ closure {x' ∈ points2 R | R.C.toMeasuredLattice.volume3 x'.pt.1 = 0} :=
   (bounded_images_form_sublattice R).mem_closure_zero_degree_points hx h0
@@ -66,20 +70,24 @@ theorem exists_generated_representative (S : 𝔏) : ∃ S' : ℕ → A.M.Sub Un
   refine ⟨S', word, (ValuedLattice.eq_of_valDist_eq_zero (tendsto_nhds_unique (𝔘.tendsto_dist S₀ S') ?_)).symm⟩
   exact squeeze_zero (fun _ => ValuedLattice.valDist_nonneg _ _) (fun J => (controlled_approx_of_same_point J).le)
     (tendsto_one_div_add_atTop_nhds_zero_nat.mono_left σ.le)
-theorem exists_val_preserving_lift : ∃ placeImage : 𝔏 →o R.C.Sub Unit, (∀ S, R.C.isIntegralSaturated (placeImage S)) ∧ (∀ S, R.C.growthRate (placeImage S) = val S) ∧
+theorem exists_val_preserving_lift : ∃ placeImage : 𝔏 →o R.C.Sub Unit, (∀ S, R.C.isIntegralSaturated (placeImage S)) ∧
+    (∀ S, R.C.growthRate (placeImage S) = val S) ∧
     ∀ S (h : ∀ J, A.Generated (S J)), placeImage (𝔘.cls S) = R.U (sub2 S h) := by
   choose rep word cls using exists_generated_representative 𝔘
   refine ⟨⟨fun S => R.U (sub2 (rep S) (word S)), fun S S' le => ?_⟩, fun S => (saturated_and_tendsto_val R _ _).1, fun S => ?_,
     fun S h => le_antisymm ?_ ?_⟩
   · exact image_le_of_rel_tendsto_zero R _ _ (𝔘.class_le_iff_tendsto_rel_zero.1 (by rwa [cls, cls]))
-  · exact (tendsto_nhds_unique (saturated_and_tendsto_val R _ (word S)).2 (𝔘.tendsto_val_of_dist_tendsto_zero (rep S))).trans (congrArg val (cls S))
+  · exact (tendsto_nhds_unique (saturated_and_tendsto_val R _ (word S)).2 (𝔘.tendsto_val_of_dist_tendsto_zero
+      (rep S))).trans (congrArg val (cls S))
   · exact image_le_of_rel_tendsto_zero R _ _ (𝔘.class_le_iff_tendsto_rel_zero.1 (cls _).le)
   · exact image_le_of_rel_tendsto_zero R _ _ (𝔘.class_le_iff_tendsto_rel_zero.1 (cls _).ge)
-def ambientPlace : IndexSet 𝔏 := IndexSet.mkUniv R.C (mass_eq_one3 𝔘) (exists_val_preserving_lift R 𝔘).choose (exists_val_preserving_lift R 𝔘).choose_spec.1
+def ambientPlace : IndexSet 𝔏 := IndexSet.mkUniv R.C (mass_eq_one3 𝔘) (exists_val_preserving_lift R 𝔘).choose
+    (exists_val_preserving_lift R 𝔘).choose_spec.1
   (exists_val_preserving_lift R 𝔘).choose_spec.2.1
 private theorem exists_shifted_lift_representative (β : ℝ) (S : 𝔏) : ∃ l, R.C.scale2 (-β) ((ambientPlace R 𝔘).placeImage S) = R.U l := by
   obtain ⟨S, h, rfl⟩ := exists_generated_representative 𝔘 S
-  exact ⟨shift2 β (sub2 S h), (congrArg (R.C.scale2 (-β)) ((exists_val_preserving_lift R 𝔘).choose_spec.2.2 S h)).trans (R.shift4 β _).symm⟩
+  exact ⟨shift2 β (sub2 S h), (congrArg (R.C.scale2 (-β)) ((exists_val_preserving_lift R 𝔘).choose_spec.2.2 S h)).trans
+      (R.shift4 β _).symm⟩
 private theorem finite_step_image_mem_closure {y : Filtration2 𝔏} (hy : (Set.range y.step).Finite) {r : ℝ} (hr : y.SupportedIn r) :
     (ambientPlace R 𝔘).lubMap y ∈ closure (points2 R) := by
   have lub := (ambientPlace R 𝔘).lubMapSpec y hy
@@ -87,7 +95,8 @@ private theorem finite_step_image_mem_closure {y : Filtration2 𝔏} (hy : (Set.
     refine le_of_eq_of_le ?_ (lub.1 ⟨-r, rfl⟩)
     simp only [hr.low _ le_rfl, IndexSet.lift_top2]
     exact (R.shift4 (-r) o).trans (congrArg _ R.origin2)
-  refine (bounded_images_form_sublattice R).mem_closure_of_isLUB_below (φ := r) (lub.2 ?_) ⟨_, ⟨_, unit_boundedBelowByShift.shift2 _, rfl⟩, low⟩ fun b hb => lub.2 ?_
+  refine (bounded_images_form_sublattice R).mem_closure_of_isLUB_below (φ := r) (lub.2 ?_) ⟨_, ⟨_,
+      unit_boundedBelowByShift.shift2 _, rfl⟩, low⟩ fun b hb => lub.2 ?_
   · rintro _ ⟨β, rfl⟩
     rcases le_or_gt β r with h | h
     · have pure := (ambientPlace R 𝔘).pure (y.step β)
@@ -108,8 +117,10 @@ theorem filtration_image_mem_closure (y : Filtration2 𝔏) : (ambientPlace R �
   exact (isClosed_closure.preimage (ambientPlace R 𝔘).lubContinuous).closure_subset dense
 def stageFactor : IndexSet 𝔏 :=
   { ambientPlace R 𝔘 with
-    B := closure (points2 R), closed_convex_nonempty := closure_points_property R, lifted_point_mem_C := filtration_image_mem_closure R 𝔘 }
-theorem stageFactor_lift_cls (S : ℕ → A.M.Sub Unit) (h : ∀ J, A.Generated (S J)) : (stageFactor R 𝔘).placeImage (𝔘.cls S) = R.U (sub2 S h) :=
+    B := closure (points2 R), closed_convex_nonempty := closure_points_property R, lifted_point_mem_C :=
+        filtration_image_mem_closure R 𝔘 }
+theorem stageFactor_lift_cls (S : ℕ → A.M.Sub Unit) (h : ∀ J, A.Generated (S J)) : (stageFactor R 𝔘).placeImage
+    (𝔘.cls S) = R.U (sub2 S h) :=
   (exists_val_preserving_lift R 𝔘).choose_spec.2.2 S h
 
 private theorem exists_renaming_orderHom (g : ℕ → finiteRenamingGroup CoordSlot) : ∃ γ₀ : 𝔏 →o 𝔏,
@@ -129,7 +140,8 @@ private theorem exists_renaming_orderHom (g : ℕ → finiteRenamingGroup CoordS
     rw [← InfHomClass.map_inf, cls, cls, cls, ← InfHomClass.map_inf]
     exact congrArg 𝔘.cls (funext fun J => (A.act.hom (g J)).app_inf _ _)
 
-theorem exists_equivariant_renaming_isometry (a : R.C.GroupAction2 (ℕ → finiteRenamingGroup CoordSlot)) (ha : ∀ g l, a.app g (R.U l) = R.U (modularAction g l)) (g : ℕ → finiteRenamingGroup CoordSlot) :
+theorem exists_equivariant_renaming_isometry (a : R.C.GroupAction2 (ℕ → finiteRenamingGroup CoordSlot)) (ha : ∀ g l,
+    a.app g (R.U l) = R.U (modularAction g l)) (g : ℕ → finiteRenamingGroup CoordSlot) :
     ∃ (γ₀ : 𝔏 → 𝔏) (γ : Filtration2 𝔏 → Filtration2 𝔏), (∀ S, γ₀ (𝔘.cls S) = 𝔘.cls fun J => (A.act.hom (g J)).app Unit (S J)) ∧
       (∀ y β, (γ y).step β = γ₀ (y.step β)) ∧ Isometry γ ∧
       ∀ y n, (stageFactor R 𝔘).nu2 (γ y) = a.actOnChains g ((stageFactor R 𝔘).nu2 y) ∧
@@ -147,10 +159,12 @@ theorem exists_equivariant_renaming_isometry (a : R.C.GroupAction2 (ℕ → fini
       ((hy.image γ₀).subset (Set.range_subset_iff.2 fun β => ⟨_, ⟨β, rfl⟩, rfl⟩))
     simp only [Filtration2.step_map, placeImage] at lub
     refine ImportedChain.ext (Subtype.ext (a.app_isLUB_eq g (fun β => R.C.tensorPow_mem _ _ ((stageFactor R 𝔘).pure _).1)
-      (R.C.closure3 _ ((stageFactor R 𝔘).lubMap y).pt.2) (R.C.closure3 _ ((stageFactor R 𝔘).lubMap _).pt.2) ((stageFactor R 𝔘).lubMapSpec y hy) ?_))
+      (R.C.closure3 _ ((stageFactor R 𝔘).lubMap y).pt.2) (R.C.closure3 _ ((stageFactor R 𝔘).lubMap _).pt.2)
+          ((stageFactor R 𝔘).lubMapSpec y hy) ?_))
     simp only [a.scale2 g _ _ ((stageFactor R 𝔘).pure _).1]
     exact lub
-theorem renaming_mem_closure_points (a : R.C.GroupAction2 (ℕ → finiteRenamingGroup CoordSlot)) (ha : ∀ g l, a.app g (R.U l) = R.U (modularAction g l)) (g : ℕ → finiteRenamingGroup CoordSlot)
+theorem renaming_mem_closure_points (a : R.C.GroupAction2 (ℕ → finiteRenamingGroup CoordSlot)) (ha : ∀ g l,
+    a.app g (R.U l) = R.U (modularAction g l)) (g : ℕ → finiteRenamingGroup CoordSlot)
     {x : R.C.X} (hx : x ∈ closure (points2 R)) : a.actOnChains g x ∈ closure (points2 R) :=
   map_mem_closure (a.isometry_actOnChains g).continuous hx fun _ ⟨l, h, e⟩ =>
     ⟨modularAction g l, h.modularAction g, (congrArg (a.app g) e).trans (ha g l)⟩

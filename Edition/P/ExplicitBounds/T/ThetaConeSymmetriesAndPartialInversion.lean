@@ -10,7 +10,7 @@ import P.ExplicitBounds.T.ThetaConeRelationsAndCompactness
 section
 open Module Matrix
 noncomputable section
-namespace ArithBounds.CoordinateBoundParameters.HasJacobianPowerIdentity.Cone
+namespace ArithBounds.CoordinateBoundParameters.oddChar.Cone
 
 variable {g r : ℕ} {Ω : Matrix (Fin g) (Fin g) ℂ}
 variable {M M' : End ℂ (BoundedCoordinatePair (Fin g) r → ℂ)}
@@ -83,7 +83,7 @@ theorem IsThetaConeSymmetry.exists_left_inverse (z : r ≠ 0) (h : IsThetaConeSy
 theorem bounded_eq_of_sub_mem_lattice (z : r ≠ 0) {b b' : BoundedCoordinatePair (Fin g) r}
     (h : boundedToRationalPair b' - boundedToRationalPair b ∈ integerLattice2 (Fin g)) : b = b' := by
   obtain ⟨l, hl⟩ := mem_lattice_iff_exists_int_pair.1 h
-  have hrZeroCond : (r : ℚ) ≠ 0 := Nat.cast_ne_zero.2 z
+  have hDivNe : (r : ℚ) ≠ 0 := Nat.cast_ne_zero.2 z
   have key : ∀ (x y : Fin r) (m : ℤ), (y : ℚ) / r - (x : ℚ) / r = m → x = y := fun x y m e => by
     have e1 : ((y : ℕ) : ℤ) - (x : ℕ) = r * m := by
       have : ((y : ℕ) : ℚ) - (x : ℕ) = r * m := by rw [← e]; field_simp
@@ -102,7 +102,7 @@ theorem bounded_eq_of_sub_mem_lattice (z : r ≠ 0) {b b' : BoundedCoordinatePai
 
 theorem level_smul_bounded_mem_lattice (b : BoundedCoordinatePair (Fin g) r) (z : r ≠ 0) :
     r • boundedToRationalPair b ∈ integerLattice2 (Fin g) := by
-  have hrZeroCond : (r : ℚ) ≠ 0 := Nat.cast_ne_zero.2 z
+  have hDivNe : (r : ℚ) ≠ 0 := Nat.cast_ne_zero.2 z
   refine mem_lattice_iff_exists_int_pair.2 ⟨(fun i => (b.1 i : ℕ), fun i => (b.2 i : ℕ)), ?_⟩
   ext i <;> simp [intPairToRat3, boundedToRationalPair] <;> field_simp
 
@@ -182,7 +182,7 @@ theorem exists_symmetry_of_theta_transform (d : 2 ∣ r) (z : r ≠ 0) (T : Rati
     refine ⟨Ω', c * c'⁻¹, s', mul_ne_zero c0 (inv_ne_zero c1), ?_⟩
     rw [e Ω Ω' c' s h, map_smul, smul_smul, inv_mul_cancel_right₀ c1]
 
-end ArithBounds.CoordinateBoundParameters.HasJacobianPowerIdentity.Cone
+end ArithBounds.CoordinateBoundParameters.oddChar.Cone
 
 end
 
@@ -191,7 +191,7 @@ end
 section
 open Module Matrix
 noncomputable section
-namespace ArithBounds.CoordinateBoundParameters.HasJacobianPowerIdentity.Cone
+namespace ArithBounds.CoordinateBoundParameters.oddChar.Cone
 
 variable {g r : ℕ} {Ω : Matrix (Fin g) (Fin g) ℂ}
 
@@ -355,7 +355,7 @@ theorem exists_partial_theta_inversion (s : IsPeriodMatrix Ω) (i : Fin g) :
   field_simp
   ring
 
-end ArithBounds.CoordinateBoundParameters.HasJacobianPowerIdentity.Cone
+end ArithBounds.CoordinateBoundParameters.oddChar.Cone
 
 end
 

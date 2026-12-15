@@ -13,7 +13,7 @@ public import P.Vojta.G.GrowthIterationAndJumpClosure
 
 noncomputable section
 namespace ArithmeticCore.ProofSteps
-open StatementData NumberField ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3 ArithmeticCore.Complete2 ArithmeticCore.EffectiveHeights.LiftedPairHeightBounds Real
+open StatementData NumberField ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticCore.Complete2 ArithmeticCore.EffectiveHeights.LiftedPairHeightBounds Real
 
 namespace PlacewiseRegularityBound
 
@@ -64,7 +64,7 @@ theorem placewise_regularity_bound : PlacewiseRegularityBound := by
       obtain ⟨v, hWitness, hv1, hAlternative⟩ := ih (by omega)
       have hNotMem3 : j + 1 ≤ g := hj.trans hL
       have hmono : G^[j] g ≤ G^[j + 1] g := hG.iterate_growth_le_tower (by omega) le_rfl
-      rcases hAlternative with hstop | hLinearGrowth
+      rcases hAlternative with hstop | hLeStep
       · exact ⟨v, small_unit_mono hmono hWitness, hv1, Or.inl hstop⟩
       · have hGammaPow : G (G^[j] g) = G^[j + 1] g := (Function.iterate_succ_apply' G j g).symm
         have hle : G (G^[j] g) ≤ G' g := hGammaPow ▸ hJump (j + 1) hNotMem3
@@ -84,7 +84,7 @@ theorem placewise_regularity_bound : PlacewiseRegularityBound := by
                 push_cast
                 ring
             _ ≤ exp (((1 : ℕ) : ℝ) * IndexSet.logNorm2 (.inr w)) * w (z.val (P.logJacobian2 v)) :=
-                mul_le_mul_of_nonneg_left hLinearGrowth (exp_pos _).le
+                mul_le_mul_of_nonneg_left hLeStep (exp_pos _).le
             _ ≤ w (z.val (P.logJacobian2 v')) := h
   obtain ⟨u', hu', hUnitAlg, hAlternative⟩ := key L le_rfl
   exact ⟨u', small_unit_mono (hJump L hL) hu', hUnitAlg, hAlternative⟩

@@ -81,7 +81,8 @@ theorem assemble_scaled_affine_line_estimate : EvenCaseAssembly := by
   set D₀ : ℝ := (c₂ * smallCols) ^ ε with hDAux
   have hDZero8 : 0 ≤ D₀ := by positivity
   set Γ : ℝ := (A₀ * c₂ * D₀) ^ (k - 2) with hΓ
-  obtain ⟨GateVarIndex, hCount⟩ := card_quadratic_irrational_strip_le F k a b a' b' κ smallCols Γ hk ha hdeg hDep2 hκ hκ₁ hKappaAux3 hsupp htop hMainApp hIrrApprox
+  obtain ⟨GateVarIndex, hCount⟩ := card_quadratic_irrational_strip_le F k a b a' b' κ smallCols Γ hk ha hdeg
+      hDep2 hκ hκ₁ hKappaAux3 hsupp htop hMainApp hIrrApprox
   have hsub : ∀ z : ℤ × ℤ, ((z.1 : ℚ), (z.2 : ℚ)) ∈ curveNeighborhood 1 a κ c →
       ((z.1 : ℚ), (z.2 : ℚ)) ∈ curveNeighborhood 1 a kappa c₀ := by
     intro z hz

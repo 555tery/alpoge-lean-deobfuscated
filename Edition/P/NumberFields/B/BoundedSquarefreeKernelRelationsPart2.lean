@@ -152,22 +152,22 @@ private theorem span_mul_relations_eq_eval_kernel [NumberField F] (s : Fin r →
       have := Ideal.span_le.2 (by rintro _ ⟨p, rfl⟩; exact mul_relation_mem_eval_kernel s σ hσ p) hQ
       rwa [evaluationIdeal, RingHom.mem_ker] at this
     have hP' : aeval s P = 0 := by rwa [evaluationIdeal, RingHom.mem_ker] at hP
-    have aut_preserves_and_inverse : aeval s (squarefreeSum c) = 0 := by
+    have hAevalZero : aeval s (squarefreeSum c) = 0 := by
       have := hrel _ hc
       rw [map_sub, hP', zero_sub, neg_eq_zero] at this
       exact this
-    have := add_mem hc (squarefreeSum_mem_span_of_aeval_zero s σ c aut_preserves_and_inverse)
+    have := add_mem hc (squarefreeSum_mem_span_of_aeval_zero s σ c hAevalZero)
     rwa [sub_add_cancel] at this
 
 private theorem mul_relation_degree_weight_bound {ℓ B : ℝ} (hℓ : 0 ≤ ℓ) (hB : 0 ≤ B) (J J' : Finset (Fin r))
     {c : Finset (Fin r) → ℤ} (hc : WeightedCoefficientBound ℓ c B) :
     hasWeightedPolynomialBound ℓ 2 (squarefreeMonomial J * squarefreeMonomial J' - squarefreeSum c) (Real.exp (2 * ℓ * r) + B) := by
-  have hProdBound : squarefreeMonomial J * squarefreeMonomial J' = monomial (squarefreeExponent J + squarefreeExponent J') 1 := by
+  have hMonomialMul : squarefreeMonomial J * squarefreeMonomial J' = monomial (squarefreeExponent J + squarefreeExponent J') 1 := by
     simp [squarefreeMonomial]
   refine ⟨fun i => ?_, fun μ => ?_⟩
   · rw [degreeOf_le_iff]
     intro μ hμ
-    rw [MvPolynomial.mem_support_iff, coeff_sub, hProdBound, coeff_monomial] at hμ
+    rw [MvPolynomial.mem_support_iff, coeff_sub, hMonomialMul, coeff_monomial] at hμ
     by_cases h : squarefreeExponent J + squarefreeExponent J' = μ
     · subst h
       simp only [Finsupp.add_apply, squarefreeExponent_apply2]
@@ -191,7 +191,7 @@ private theorem mul_relation_degree_weight_bound {ℓ B : ℝ} (hℓ : 0 ≤ ℓ
         push_cast
         nlinarith [hcard J, hcard J']
       · simp [Real.exp_pos, le_of_lt]
-    rw [coeff_sub, hProdBound, Int.cast_sub]
+    rw [coeff_sub, hMonomialMul, Int.cast_sub]
     calc _ ≤ (|(((monomial (squarefreeExponent J + squarefreeExponent J') (1 : ℤ)).coeff μ : ℤ) : ℝ)| +
           |(((squarefreeSum c).coeff μ : ℤ) : ℝ)|) * Real.exp (ℓ * μ.degree) := by
           gcongr
@@ -236,14 +236,14 @@ private theorem fieldConstant_nonneg [NumberField F] : 0 ≤ logRootDiscriminant
   exact div_nonneg (Real.log_nonneg h) (Nat.cast_nonneg _)
 
 private theorem combined_error_le_pow_eight {d S R E H X : ℝ} (hd : 1 ≤ d) (hS : 1 ≤ S) (hR : 1 ≤ R)
-    (hE : 6 * d ^ 2 * R ^ 2 * S ≤ E) (hH : H ≤ E ^ 2) (hXZero : 0 ≤ X) (hX : X ≤ E ^ 2) :
+    (hE : 6 * d ^ 2 * R ^ 2 * S ≤ E) (hH : H ≤ E ^ 2) (hXNonneg12 : 0 ≤ X) (hX : X ≤ E ^ 2) :
     H + d * (S * X) * (8 * d ^ 2 * (S * R) + E ^ 2) ≤ E ^ 8 := by
-  have hDistLe5 : d ≤ d ^ 2 := by nlinarith
-  have hSqBound : R ≤ R ^ 2 := by nlinarith
-  have hDLe4 : 0 ≤ d * S := by positivity
+  have hDLeSq : d ≤ d ^ 2 := by nlinarith
+  have hRLeSq : R ≤ R ^ 2 := by nlinarith
+  have hDSNonneg : 0 ≤ d * S := by positivity
   have hM : 1 ≤ d ^ 2 * R ^ 2 * S := one_le_mul_of_one_le_of_one_le
     (one_le_mul_of_one_le_of_one_le (by nlinarith) (by nlinarith)) hS
-  have hEBound16 : 6 ≤ E := by nlinarith
+  have hSixLeE : 6 ≤ E := by nlinarith
   have h1 : d * S ≤ E / 6 := by
     have : d * S ≤ d ^ 2 * R ^ 2 * S := by
       have : d ≤ d ^ 2 * R ^ 2 := by nlinarith
@@ -257,10 +257,10 @@ private theorem combined_error_le_pow_eight {d S R E H X : ℝ} (hd : 1 ≤ d) (
   have h3 : d * (S * X) * (8 * d ^ 2 * (S * R) + E ^ 2) ≤ E / 6 * E ^ 2 * (2 * E + E ^ 2) := by
     rw [← mul_assoc]
     gcongr
-  have hEBound : 1 ≤ E := by linarith
-  have hPow25 : E ^ 2 ≤ E ^ 5 := pow_le_pow_right₀ hEBound (by norm_num)
-  have hPowerEstimate5 : E ^ 4 ≤ E ^ 5 := pow_le_pow_right₀ hEBound (by norm_num)
-  have hPowFiveLe2 : 2 * E ^ 5 ≤ E ^ 8 := by
+  have hOneLeE : 1 ≤ E := by linarith
+  have hESqLeEFifth : E ^ 2 ≤ E ^ 5 := pow_le_pow_right₀ hOneLeE (by norm_num)
+  have hEFourthLeEFifth : E ^ 4 ≤ E ^ 5 := pow_le_pow_right₀ hOneLeE (by norm_num)
+  have hTwoMulEFifthLeEEighth : 2 * E ^ 5 ≤ E ^ 8 := by
     have : (2 : ℝ) ≤ E ^ 3 := by nlinarith
     calc 2 * E ^ 5 ≤ E ^ 3 * E ^ 5 := by gcongr
       _ = E ^ 8 := by ring
@@ -269,7 +269,7 @@ private theorem combined_error_le_pow_eight {d S R E H X : ℝ} (hd : 1 ≤ d) (
 theorem bounded_kernel_relations_of_lifts : boundedKernelGeneratorsReduction := by
   intro _ lift F _ _ r s ℓ Λ hP
   obtain ⟨ω, hω⟩ := number_field_house_bound F
-  choose L hvProp hMulLe24 using fun i => lift F r s ℓ Λ hP (ω i)
+  choose L hvProp hLiftBound10 using fun i => lift F r s ℓ Λ hP (ω i)
   let σ : 𝓞 F →ₗ[ℤ] (Finset (Fin r) → ℤ) := Finsupp.linearCombination ℤ L ∘ₗ ω.repr.toLinearMap
   have hσ : ∀ x, aeval s (squarefreeSum (σ x)) = x := by
     intro x
@@ -290,7 +290,7 @@ theorem bounded_kernel_relations_of_lifts : boundedKernelGeneratorsReduction := 
   refine ⟨squarefreeProductRelation s σ ∘ e.symm, ?_, fun j => ?_⟩
   · rw [e.symm.surjective.range_comp]
     exact span_mul_relations_eq_eval_kernel s σ hσ
-  obtain ⟨hℓ, hRLe9, hsize⟩ := hP.size
+  obtain ⟨hℓ, hSizeCondition, hsize⟩ := hP.size
   set d : ℝ := (finrank ℚ F : ℝ)
   set S := integralBasisConstant F
   set R := Real.exp (logRootDiscriminant F)
@@ -298,10 +298,10 @@ theorem bounded_kernel_relations_of_lifts : boundedKernelGeneratorsReduction := 
   have hd : 1 ≤ d := Nat.one_le_cast.2 Module.finrank_pos
   have hS : 1 ≤ S := Real.one_le_exp (by positivity)
   have hR : 1 ≤ R := Real.one_le_exp fieldConstant_nonneg
-  have hTwoLeE : Real.exp (2 * Λ) = E ^ 2 := by
+  have hExpTwoLambda : Real.exp (2 * Λ) = E ^ 2 := by
     rw [← Real.exp_nat_mul]
     norm_num
-  have hEBounds2 : Real.exp (8 * Λ) = E ^ 8 := by
+  have hExpEightLambda : Real.exp (8 * Λ) = E ^ 8 := by
     rw [← Real.exp_nat_mul]
     norm_num
   have hE : 6 * d ^ 2 * R ^ 2 * S ≤ E := by
@@ -319,7 +319,7 @@ theorem bounded_kernel_relations_of_lifts : boundedKernelGeneratorsReduction := 
   obtain ⟨J, J'⟩ := p
   set x : 𝓞 F := (∏ i ∈ J, s i) * ∏ i ∈ J', s i
   have hx : house ((x : 𝓞 F) : F) ≤ E ^ 2 := by
-    have hCardCast : ∀ K : Finset (Fin r), ℓ * K.card ≤ Λ := fun K => by
+    have hEllMulCardLeLambda : ∀ K : Finset (Fin r), ℓ * K.card ≤ Λ := fun K => by
       have : (K.card : ℝ) ≤ r := by exact_mod_cast K.card_le_univ.trans_eq (Fintype.card_fin r)
       nlinarith
     calc house ((x : 𝓞 F) : F) ≤ house (((∏ i ∈ J, s i : 𝓞 F)) : F) *
@@ -327,29 +327,29 @@ theorem bounded_kernel_relations_of_lifts : boundedKernelGeneratorsReduction := 
           simp only [x]
           push_cast
           exact house_mul_le _ _
-      _ ≤ E * E := mul_le_mul ((house_prod_le_exp_mul_card s hP.house_le_of_places J).trans (Real.exp_le_exp.2 (hCardCast J)))
-          ((house_prod_le_exp_mul_card s hP.house_le_of_places J').trans (Real.exp_le_exp.2 (hCardCast J')))
+      _ ≤ E * E := mul_le_mul ((house_prod_le_exp_mul_card s hP.house_le_of_places J).trans (Real.exp_le_exp.2 (hEllMulCardLeLambda J)))
+          ((house_prod_le_exp_mul_card s hP.house_le_of_places J').trans (Real.exp_le_exp.2 (hEllMulCardLeLambda J')))
           (house_nonneg _) (Real.exp_pos _).le
       _ = E ^ 2 := by ring
-  have hSigmaEq2 : σ x = ∑ i, ω.repr x i • L i := by
+  have hSigmaExpansion : σ x = ∑ i, ω.repr x i • L i := by
     simp [σ, Finsupp.linearCombination_apply, Finsupp.sum_fintype]
   have hw : WeightedCoefficientBound ℓ (σ x) (d *
       ((S * house ((x : 𝓞 F) : F)) * (8 * d ^ 2 * (S * R) + E ^ 2))) := by
-    rw [hSigmaEq2]
-    refine weighted_coeff_bound_sum_smul _ _ (fun i => hω.reprBound x i) (fun i K => (hMulLe24 i K).trans ?_)
+    rw [hSigmaExpansion]
+    refine weighted_coeff_bound_sum_smul _ _ (fun i => hω.repr_le_house x i) (fun i K => (hLiftBound10 i K).trans ?_)
       (mul_nonneg (by linarith) (house_nonneg _))
-    rw [hTwoLeE]
+    rw [hExpTwoLambda]
     gcongr
     exact hω.house_le_of_places i
   have hB0 : 0 ≤ 8 * d ^ 2 * (S * R) + E ^ 2 :=
     add_nonneg (mul_nonneg (by positivity) (mul_nonneg (by linarith) (by linarith))) (sq_nonneg _)
-  have hPolyBound4 := mul_relation_degree_weight_bound hℓ (mul_nonneg (Nat.cast_nonneg _)
+  have hMonomialEstimate := mul_relation_degree_weight_bound hℓ (mul_nonneg (Nat.cast_nonneg _)
     (mul_nonneg (mul_nonneg (by linarith) (house_nonneg _)) hB0)) J J' hw
   change hasWeightedPolynomialBound ℓ 2 (squarefreeMonomial J * squarefreeMonomial J' - squarefreeSum (σ x)) _
-  refine ⟨hPolyBound4.1, fun μ => (hPolyBound4.2 μ).trans ?_⟩
-  rw [hEBounds2]
+  refine ⟨hMonomialEstimate.1, fun μ => (hMonomialEstimate.2 μ).trans ?_⟩
+  rw [hExpEightLambda]
   have hH : Real.exp (2 * ℓ * r) ≤ E ^ 2 := by
-    rw [← hTwoLeE, Real.exp_le_exp]
+    rw [← hExpTwoLambda, Real.exp_le_exp]
     linarith
   have := combined_error_le_pow_eight hd hS hR hE hH (house_nonneg _) hx
   simpa [mul_assoc] using this

@@ -12,7 +12,8 @@ public import P.Vojta.G.GrowthIterationAndJumpClosure
 
 noncomputable section
 namespace ArithmeticResults.Integral
-open NumberField Height Module Polynomial StatementData ArithmeticCore.V.Vojta ArithmeticResults.RelativeHeightBounds ArithmeticResults.Curves2
+open NumberField Height Module Polynomial StatementData ArithmeticCore.V.Vojta ArithmeticResults.RelativeHeightBounds
+    ArithmeticResults.Curves2
 
 def discrBoundedIntegralPointCount (G : ℕ → ℕ) : Prop := ∀ (F : Type) [Field F] [NumberField F] (a b c : F) (H : ℕ), c ≠ 0 →
   ht c ≤ H → Real.log |(discr F : ℝ)| ≤ H → 4 * a ^ 3 + 27 * b ^ 2 ≠ 0 →
@@ -64,8 +65,10 @@ private lemma discr_count_bound_le_iterate {G : ℕ → ℕ} (hG : Good G) (d H 
   have tot := (hBounded2 16 b _ _ (up 16 hAddTwenty (by norm_num)) hOne6).1
   exact max_le (up 99 hAddTwentyFive (by norm_num)) (up 99 tot (by norm_num))
 
-private lemma discr_bounded_point_count_explicit (importedMixedShimuraHeightsProof : WeightedMassHeightProperties) (hExplicitMassBounds : ExplicitWeightedMassHeightBounds)
-    (sum : FibreImpliesExplicitSmallMass) {G : ℕ → ℕ} (facts : DiscriminantAndHeightCountBound G) (fibre : UnrestrictedDenseHeightBound G) {F : Type} [Field F]
+private lemma discr_bounded_point_count_explicit (importedMixedShimuraHeightsProof : WeightedMassHeightProperties)
+    (hExplicitMassBounds : ExplicitWeightedMassHeightBounds)
+    (sum : FibreImpliesExplicitSmallMass) {G : ℕ → ℕ} (facts : DiscriminantAndHeightCountBound G) (fibre :
+        UnrestrictedDenseHeightBound G) {F : Type} [Field F]
     [NumberField F] {a b c : F} {H : ℕ} (hc : c ≠ 0) (hcHAux : ht c ≤ H) (hDepK : Real.log |(discr F : ℝ)| ≤ H)
     (hΔ : 4 * a ^ 3 + 27 * b ^ 2 ≠ 0) {X B₀ B₁ heightsBoundedBy : ℕ} (hX : X = G (2 * 10 ^ 6 + finrank ℚ F))
     (hB₀ : B₀ = H + 2400 + 400 * X * (1 + H)) (hB₁ : B₁ = B₀ + H + 2 * X * (1 + H) + 10)
@@ -74,7 +77,8 @@ private lemma discr_bounded_point_count_explicit (importedMixedShimuraHeightsPro
       (G (finrank ℚ F + heightsBoundedBy) + G (finrank ℚ F + heightsBoundedBy))) : ℕ) := by
   by_cases hUpper : (integralPointsAwayFrom a b c).encard ≤ (2 * G (2 * 10 ^ 6) + 25 : ℕ)
   · exact hUpper.trans (by exact_mod_cast le_max_left _ _)
-  obtain ⟨u, hu, hab⟩ := scaled_height_le_of_many_points importedMixedShimuraHeightsProof hExplicitMassBounds sum fibre hc hΔ (not_le.1 hUpper)
+  obtain ⟨u, hu, hab⟩ := scaled_height_le_of_many_points importedMixedShimuraHeightsProof hExplicitMassBounds
+      sum fibre hc hΔ (not_le.1 hUpper)
   rw [← hX] at hab
   set L := Real.log |(discr F : ℝ)|
   have hLBound : 0 ≤ L := log_abs_discriminant_nonneg3 F
@@ -146,14 +150,17 @@ private lemma discr_bounded_point_count_explicit (importedMixedShimuraHeightsPro
         exact_mod_cast hlo
     _ ≤ _ := by exact_mod_cast le_max_right _ _
 
-theorem discr_bounded_point_count_of_lift (importedMixedShimuraHeightsProof : WeightedMassHeightProperties) (hExplicitMassBounds : ExplicitWeightedMassHeightBounds) (sum : FibreImpliesExplicitSmallMass)
-    (G G' : ℕ → ℕ) (hL : Lift G G') (facts : DiscriminantAndHeightCountBound G) (fibre : UnrestrictedDenseHeightBound G) : discrBoundedIntegralPointCount G' := by
+theorem discr_bounded_point_count_of_lift (importedMixedShimuraHeightsProof : WeightedMassHeightProperties)
+    (hExplicitMassBounds : ExplicitWeightedMassHeightBounds) (sum : FibreImpliesExplicitSmallMass)
+    (G G' : ℕ → ℕ) (hL : Lift G G') (facts : DiscriminantAndHeightCountBound G) (fibre : UnrestrictedDenseHeightBound G) :
+        discrBoundedIntegralPointCount G' := by
   intro F _ _ a b c H hc hcHAux hDepK hΔ
   obtain ⟨X, hX⟩ : ∃ X, X = G (2 * 10 ^ 6 + finrank ℚ F) := ⟨_, rfl⟩
   obtain ⟨B₀, hB₀⟩ : ∃ B₀, B₀ = H + 2400 + 400 * X * (1 + H) := ⟨_, rfl⟩
   obtain ⟨B₁, hB₁⟩ : ∃ B₁, B₁ = B₀ + H + 2 * X * (1 + H) + 10 := ⟨_, rfl⟩
   obtain ⟨heightsBoundedBy, hErrorBound⟩ : ∃ heightsBoundedBy, heightsBoundedBy = 100 * (1 + B₀ + B₁) := ⟨_, rfl⟩
-  refine (discr_bounded_point_count_explicit importedMixedShimuraHeightsProof hExplicitMassBounds sum facts fibre hc hcHAux hDepK hΔ hX hB₀ hB₁ hErrorBound).trans ?_
+  refine (discr_bounded_point_count_explicit importedMixedShimuraHeightsProof hExplicitMassBounds sum facts
+      fibre hc hcHAux hDepK hΔ hX hB₀ hB₁ hErrorBound).trans ?_
   exact_mod_cast (discr_count_bound_le_iterate hL.1 _ H X B₀ B₁ heightsBoundedBy hX hB₀ hB₁ hErrorBound).trans (hL.2 _)
 
 end ArithmeticResults.Integral

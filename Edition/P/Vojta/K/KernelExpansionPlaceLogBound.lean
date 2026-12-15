@@ -11,7 +11,7 @@ public import P.Vojta.G.GrowthIterationAndJumpClosure
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3.Compatibility
+namespace ArithmeticCore.V.Main7.Compatibility
 open NumberField Module Matrix ArithmeticCore.V.Vojta ArithmeticCore.V.AbcCriteria.Compatibility ArithmeticCore.V.AbcCriteria.Compatibility.TangentMinorPlaceSumAssembly
 
 namespace KernelSeriesPlaceSumBound
@@ -125,17 +125,17 @@ theorem kernel_place_sum_le_discr_add_log_terms (slot_optional_label_card_le : F
   · set S := hfin.toFinset
     have hpc := sum_log_places_eq_zero2 c hc S fun w hw => (hout w hw).1
     have hNotDvd := sum_log_places_eq_zero2 (N : F) hNBound S fun w hw => (hout w hw).2.1
-    have hMult : ∑ v : InfinitePlace F, (v.mult : ℝ) = finrank ℚ F := by
+    have hMultSum : ∑ v : InfinitePlace F, (v.mult : ℝ) = finrank ℚ F := by
       exact_mod_cast InfinitePlace.sum_mult_eq
     simp only [InfinitePlace.map_natCast] at hNotDvd
-    rw [← Finset.sum_mul, hMult] at hNotDvd
+    rw [← Finset.sum_mul, hMultSum] at hNotDvd
     have hD' := hD (S.filter fun w => hMapPow w ∉ E)
     rw [Finset.sum_filter] at hD'
     have h1 : ∑ v : InfinitePlace F, (v.mult : ℝ) *
         (Real.log n.factorial + n * Real.log ((M + 1) * N : ℕ) + n * Λ - Real.log (v c)) =
         finrank ℚ F * (Real.log n.factorial + n * Real.log ((M + 1) * N : ℕ) + n * Λ) -
           ∑ v : InfinitePlace F, (v.mult : ℝ) * Real.log (v c) := by
-      simp only [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, hMult]
+      simp only [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, hMultSum]
     have h2 : ∑ w ∈ S, (-Real.log (w c) - n * Real.log (w (N : F)) +
         (if hMapPow w ∉ E then hEvalSingle w * Real.log (hMapPow w : ℕ) - Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) else 0)) =
         -∑ w ∈ S, Real.log (w c) - n * ∑ w ∈ S, Real.log (w (N : F)) +
@@ -162,4 +162,4 @@ theorem place_log_bound_of_kernel_expansions : KernelSeriesPlaceSumReduction := 
   have hd : (0 : ℝ) ≤ finrank ℚ F := Nat.cast_nonneg _
   gcongr
 
-end ArithmeticCore.V.HeightBounds3.Compatibility
+end ArithmeticCore.V.Main7.Compatibility

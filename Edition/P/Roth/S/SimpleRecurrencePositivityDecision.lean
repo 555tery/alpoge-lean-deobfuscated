@@ -80,11 +80,11 @@ private theorem primrec_int_mul {f g : α → ℤ} (hf : Primrec f) (hg : Primre
     Primrec fun a => f a * g a := by
   have hpf := primrec_toNat hf
   have hpg := primrec_toNat hg
-  have hParamBound2 := Primrec.nat_sub.comp (primrec_natAbs hf) hpf
+  have hNfSub := Primrec.nat_sub.comp (primrec_natAbs hf) hpf
   have hng := Primrec.nat_sub.comp (primrec_natAbs hg) hpg
   refine (primrec_natCast_sub
-    (Primrec.nat_add.comp (Primrec.nat_mul.comp hpf hpg) (Primrec.nat_mul.comp hParamBound2 hng))
-    (Primrec.nat_add.comp (Primrec.nat_mul.comp hpf hng) (Primrec.nat_mul.comp hParamBound2 hpg))).of_eq
+    (Primrec.nat_add.comp (Primrec.nat_mul.comp hpf hpg) (Primrec.nat_mul.comp hNfSub hng))
+    (Primrec.nat_add.comp (Primrec.nat_mul.comp hpf hng) (Primrec.nat_mul.comp hNfSub hpg))).of_eq
     fun a => ?_
   conv_rhs => rw [eq_toNat_sub_natAbs_sub_toNat (f a), eq_toNat_sub_natAbs_sub_toNat (g a)]
   push_cast
@@ -122,7 +122,7 @@ private theorem primrec_sum_zip_with_mul :
     fun y => (sum_zip_with_mul_eq_sum_range_getI y.1 y.2).symm
 
 private theorem primrec_recurrence_step :
-    Primrec fun y : List ℤ × List ℤ => recurrenceStep2 y.1 y.2 :=
+    Primrec fun y : List ℤ × List ℤ => forwardDotRecurrenceStep y.1 y.2 :=
   (Primrec.list_append.comp (Primrec.list_tail.comp Primrec.snd)
     (Primrec.list_cons.comp primrec_sum_zip_with_mul (Primrec.const []))).of_eq fun _ => rfl
 
@@ -130,7 +130,7 @@ private theorem headI_eq_headD_zero (l : List ℤ) : l.headI = l.headD 0 := by
   cases l <;> rfl
 
 private theorem primrec_list_recurrence :
-    Primrec fun x : (List ℤ × List ℤ) × ℕ => listRecurrence2 x.1.1 x.1.2 x.2 :=
+    Primrec fun x : (List ℤ × List ℤ) × ℕ => forwardListRecurrenceTerm x.1.1 x.1.2 x.2 :=
   (Primrec.list_headI.comp (Primrec.nat_iterate Primrec.snd (Primrec.snd.comp Primrec.fst)
     (primrec_recurrence_step.comp
       ((Primrec.fst.comp (Primrec.fst.comp Primrec.fst)).pair Primrec.snd)).to₂)).of_eq
@@ -144,7 +144,7 @@ private theorem primrec_recurrence_input_max_abs :
     fun _ => rfl
 
 private def nonnegativeThrough (p : List ℤ × List ℤ) (n : ℕ) : Bool :=
-  (List.range (n + 1)).foldr (fun m b => decide (0 ≤ listRecurrence2 p.1 p.2 m) && b) true
+  (List.range (n + 1)).foldr (fun m b => decide (0 ≤ forwardListRecurrenceTerm p.1 p.2 m) && b) true
 
 private theorem primrec_nonnegative_through :
     Primrec fun x : (List ℤ × List ℤ) × ℕ => nonnegativeThrough x.1 x.2 :=
@@ -154,9 +154,9 @@ private theorem primrec_nonnegative_through :
       (Primrec.snd.comp Primrec.snd)).to₂).of_eq fun _ => rfl
 
 private theorem nonnegative_through_iff (p : List ℤ × List ℤ) (n : ℕ) :
-    nonnegativeThrough p n = true ↔ ∀ m ≤ n, 0 ≤ listRecurrence2 p.1 p.2 m := by
-  have key : ∀ l : List ℕ, l.foldr (fun m b => decide (0 ≤ listRecurrence2 p.1 p.2 m) && b) true =
-      true ↔ ∀ m ∈ l, 0 ≤ listRecurrence2 p.1 p.2 m := by
+    nonnegativeThrough p n = true ↔ ∀ m ≤ n, 0 ≤ forwardListRecurrenceTerm p.1 p.2 m := by
+  have key : ∀ l : List ℕ, l.foldr (fun m b => decide (0 ≤ forwardListRecurrenceTerm p.1 p.2 m) && b) true =
+      true ↔ ∀ m ∈ l, 0 ≤ forwardListRecurrenceTerm p.1 p.2 m := by
     intro l
     induction l <;> simp_all
   rw [nonnegativeThrough, key]
@@ -169,29 +169,29 @@ section Window
 variable (a init : List ℤ)
 
 private theorem length_iterate_recurrence_step (hk : 0 < init.length) (m : ℕ) :
-    ((recurrenceStep2 a)^[m] init).length = init.length := by
+    ((forwardDotRecurrenceStep a)^[m] init).length = init.length := by
   induction m with
   | zero => rfl
   | succ m ih =>
-    rw [Function.iterate_succ_apply', recurrenceStep2, List.length_append, List.length_tail, ih,
+    rw [Function.iterate_succ_apply', forwardDotRecurrenceStep, List.length_append, List.length_tail, ih,
       List.length_singleton]
     omega
 
 private theorem getI_iterate_recurrence_step (hk : 0 < init.length) :
     ∀ i m, i < init.length →
-      ((recurrenceStep2 a)^[m] init).getI i = listRecurrence2 a init (m + i) := by
+      ((forwardDotRecurrenceStep a)^[m] init).getI i = forwardListRecurrenceTerm a init (m + i) := by
   intro i
   induction i with
   | zero =>
     intro m _
-    rw [add_zero, listRecurrence2, ← headI_eq_headD_zero]
-    cases (recurrenceStep2 a)^[m] init <;> rfl
+    rw [add_zero, forwardListRecurrenceTerm, ← headI_eq_headD_zero]
+    cases (forwardDotRecurrenceStep a)^[m] init <;> rfl
   | succ i ih =>
     intro m hi
     have hlen := length_iterate_recurrence_step a init hk m
     rw [show m + (i + 1) = m + 1 + i by omega, ← ih (m + 1) (by omega),
-      Function.iterate_succ_apply', recurrenceStep2]
-    generalize (recurrenceStep2 a)^[m] init = w at hlen ⊢
+      Function.iterate_succ_apply', forwardDotRecurrenceStep]
+    generalize (forwardDotRecurrenceStep a)^[m] init = w at hlen ⊢
     cases w with
     | nil => simp at hlen; omega
     | cons x w =>
@@ -210,29 +210,29 @@ private theorem sum_map_range_eq_finset_sum (g : ℕ → ℤ) (n : ℕ) :
   | succ n ih => simp [List.range_succ, Finset.sum_range_succ, ih]
 
 private theorem is_linear_recurrence_list_recurrence (hlen : init.length = a.length) (hk : 0 < a.length) :
-    IsLinearRecurrence2 (fun i : Fin a.length => a.get i) (listRecurrence2 a init) := by
+    IsLinearRecurrence2 (fun i : Fin a.length => a.get i) (forwardListRecurrenceTerm a init) := by
   intro m
   have hk' : 0 < init.length := hlen ▸ hk
   have hw := length_iterate_recurrence_step a init hk' m
   rw [show m + a.length = m + 1 + (init.length - 1) by omega,
     ← getI_iterate_recurrence_step a init hk' _ _ (by omega), Function.iterate_succ_apply',
-    recurrenceStep2]
-  have ht : ((recurrenceStep2 a)^[m] init).tail.length = init.length - 1 := by
+    forwardDotRecurrenceStep]
+  have ht : ((forwardDotRecurrenceStep a)^[m] init).tail.length = init.length - 1 := by
     rw [List.length_tail, hw]
   rw [← ht, getI_append_singleton_length, sum_zip_with_mul_eq_sum_range_getI, sum_map_range_eq_finset_sum, ← Fin.sum_univ_eq_sum_range]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [List.getI_eq_getElem _ i.2, getI_iterate_recurrence_step a init hk' _ _ (by omega)]
   rfl
 
-private theorem list_recurrence_nil_nil (m : ℕ) : listRecurrence2 [] [] m = 0 := by
-  have key : ∀ m, (recurrenceStep2 [])^[m] [] = [] ∨ (recurrenceStep2 [])^[m] [] = [0] := by
+private theorem list_recurrence_nil_nil (m : ℕ) : forwardListRecurrenceTerm [] [] m = 0 := by
+  have key : ∀ m, (forwardDotRecurrenceStep [])^[m] [] = [] ∨ (forwardDotRecurrenceStep [])^[m] [] = [0] := by
     intro m
     induction m with
     | zero => exact Or.inl rfl
     | succ m ih =>
       rw [Function.iterate_succ_apply']
-      rcases ih with h | h <;> simp [h, recurrenceStep2]
-  rcases key m with h | h <;> simp [listRecurrence2, h]
+      rcases ih with h | h <;> simp [h, forwardDotRecurrenceStep]
+  rcases key m with h | h <;> simp [forwardListRecurrenceTerm, h]
 
 private theorem abs_le_recurrence_input_max_abs {z : ℤ} (hz : z ∈ a ++ init) :
     |z| ≤ (recurrenceInputMaxAbs a init : ℤ) := by
@@ -249,9 +249,9 @@ private theorem abs_le_recurrence_input_max_abs {z : ℤ} (hz : z ∈ a ++ init)
   rw [Int.abs_eq_natAbs]
   exact_mod_cast key _ _ (List.mem_map_of_mem hz)
 
-private theorem simple_recurrence_of_simple_list (hs : IsSimpleList2 a init) :
+private theorem simple_recurrence_of_simple_list (hs : SimpleRecurrenceListInput a init) :
     IsSimpleRecurrence2 a.length (recurrenceInputMaxAbs a init) (fun i : Fin a.length => a.get i)
-      (listRecurrence2 a init) := by
+      (forwardListRecurrenceTerm a init) := by
   refine ⟨?_, hs.2.1, hs.2.2, fun i => ?_, fun i hi => ?_⟩
   · rcases Nat.eq_zero_or_pos a.length with h | h
     · have ha : a = [] := List.length_eq_zero_iff.1 h

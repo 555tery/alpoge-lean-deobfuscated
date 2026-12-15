@@ -39,7 +39,8 @@ private theorem monomial_triple_has_bounded_expansion (hG : Good G) (hc : c ≤ 
 
 theorem homogenized_poly_has_bounded_expansion (hG : Good G) (hc : c ≤ G^[i] b) {n : ℕ} (hn : n ≤ G^[i] b) {q : X.F[X][Y]}
     (hq : (scaledHeightSize X.F J).importedPlaneHeightTheorem.size q ≤ G^[i] b) :
-    HasBoundedHomogeneousExpansion X.F J e n (G^[i + 10] b) (homogeneousEval4 n q (evalLinearTriple e la 0) (evalLinearTriple e la 1) (evalLinearTriple e la 2)) := by
+    HasBoundedHomogeneousExpansion X.F J e n (G^[i + 10] b) (homogeneousEval4 n q (evalLinearTriple e la 0)
+        (evalLinearTriple e la 1) (evalLinearTriple e la 2)) := by
   unfold homogeneousEval4
   have hPointwise : ∀ l ∈ Finset.range (n + 1), ∀ k ∈ Finset.range (n + 1 - l),
       HasBoundedHomogeneousExpansion X.F J e n (G^[i + 4] b) (algebraMap X.F X.K ((q.coeff l).coeff k) * evalLinearTriple e la 1 ^ k *
@@ -48,7 +49,8 @@ theorem homogenized_poly_has_bounded_expansion (hG : Good G) (hc : c ≤ G^[i] b
     rw [Finset.mem_range] at hl hk
     have hm := monomial_triple_has_bounded_expansion (X := X) (J := J) (e := e) (la := la) hG hc hn (show k + l ≤ n by omega)
     have hcf : (scaledHeightSize X.F J).size ((q.coeff l).coeff k) ≤ G^[i + 3] b :=
-      hG.up ((scaledHeightSize X.F J).size_coeff_le_iterate hG ((scaledHeightSize X.F J).doubleCoverPoly.size_coeff_le_iterate hG hq l) k) (by omega)
+      hG.up ((scaledHeightSize X.F J).size_coeff_le_iterate hG ((scaledHeightSize X.F
+          J).doubleCoverPoly.size_coeff_le_iterate hG hq l) k) (by omega)
     have h := (hm.smul hcf).mono (hG.val_add_le (i := i + 3) le_rfl le_rfl)
     convert h using 1
     rw [Algebra.smul_def]
@@ -59,7 +61,8 @@ theorem homogenized_poly_has_bounded_expansion (hG : Good G) (hc : c ≤ G^[i] b
     intro l hl
     refine (HasBoundedHomogeneousExpansion.sum2 (hPointwise l hl)).mono ?_
     rw [Finset.card_range]
-    exact hG.val_prod_le_add (hG.up ((Nat.sub_le _ _).trans (hG.add_one_le_iterate_succ hn)) (by omega)) (hG.add_one_le_iterate_succ le_rfl)
+    exact hG.val_prod_le_add (hG.up ((Nat.sub_le _ _).trans (hG.add_one_le_iterate_succ hn)) (by omega))
+        (hG.add_one_le_iterate_succ le_rfl)
   refine (HasBoundedHomogeneousExpansion.sum2 hinner).mono (hG.up ?_ (show i + 8 ≤ i + 10 by omega))
   rw [Finset.card_range]
   exact hG.val_prod_le_add (hG.up (hG.add_one_le_iterate_succ hn) (by omega)) (hG.add_one_le_iterate_succ le_rfl)
@@ -79,7 +82,8 @@ theorem IsFourCanonicalChart.size_le_of_bounded_expansion {q : X.F[X][Y]} (hq : 
     hG.scheme_sub_le_sum_pair (hG.val_prod_le_add (hG.le_iterate_add_two_of_le_thousand2 (by norm_num)) (hG.up hgb (by omega)))
   have hFrameCond : Nat.card (Fin (gridDimension g d)) ≤ G^[i + 6] b :=
     hG.natCard_fin_le_iterate (hG.up (hG.val_prod_le_add (hG.up (hG.add_one_le_iterate_succ hd) (show i + 1 ≤ i + 3 by omega))
-      (hG.val_prod_le_add (hG.le_iterate_add_two_of_le_thousand2 (by norm_num)) (hG.up (hG.scheme_sub_le_sum_pair hgb) (by omega)))) (by omega))
+      (hG.val_prod_le_add (hG.le_iterate_add_two_of_le_thousand2 (by norm_num)) (hG.up (hG.scheme_sub_le_sum_pair hgb)
+          (by omega)))) (by omega))
   have hcard : Nat.card (TriangularIndex (8 * g - 8)) ≤ G^[i + 6] b :=
     hG.natCard_subtype_le_iterate _ (hG.up (hG.card_prod_le_iterate_succ (hG.natCard_fin_le_iterate (hG.add_one_le_iterate_succ hnl))
       (hG.natCard_fin_le_iterate (hG.up hnl (by omega)))) (by omega))
@@ -88,7 +92,8 @@ theorem IsFourCanonicalChart.size_le_of_bounded_expansion {q : X.F[X][Y]} (hq : 
         evalLinearTriple e la 0 ^ (8 * g - 8 - p.1.1 - p.1.2)) := fun p =>
     (monomial_triple_has_bounded_expansion hG (hG.up hc (show i ≤ i + 3 by omega)) hnl p.2).mono (hG.up le_rfl (by omega))
   have hmem := homogeneous_eval_mem_monomial_span q (coeff_eq_zero_of_degree_lt hq) (evalLinearTriple e la)
-  obtain ⟨cf, hcf, hsum⟩ := HasBoundedProductCoordinates.exists_bounded_span_coeffs hG he.sizeBound7 hFrameCond (hG.up hnl (by omega)) hcard hmono
+  obtain ⟨cf, hcf, hsum⟩ := HasBoundedProductCoordinates.exists_bounded_span_coeffs hG he.sizeBound7 hFrameCond
+      (hG.up hnl (by omega)) hcard hmono
     (h.mono (hG.up le_rfl (by omega))) hmem
   have hAux := scaled_aeval_lower_terms cf (evalLinearTriple e la) hs0
   have hq' := hHeightLe2_2.homogeneous_eval_eq_pow_mul_aeval_aeval hs0 (evalLinearTriple e la 1) (evalLinearTriple e la 2)

@@ -30,12 +30,16 @@ set_option linter.unusedSectionVars false in
 theorem val_strictMono2 : StrictMono (growthRate : ApproximableFamily Λ M → ℝ) := FamilyApproximation.val_strictMono2
 set_option linter.unusedSectionVars false in
 set_option linter.unusedVariables false in
-theorem exists_ub_tendsto_val_of_monotone (a : ℕ → ApproximableFamily Λ M) (h : Monotone a) (hb : BddAbove (Set.range fun n => growthRate (a n))) :
-    ∃ b, (∀ n, a n ≤ b) ∧ Tendsto (fun n => growthRate (a n)) atTop (𝓝 (growthRate b)) := FamilyApproximation.exists_ub_tendsto_val_of_monotone a h
+theorem exists_ub_tendsto_val_of_monotone (a : ℕ → ApproximableFamily Λ M) (h : Monotone a) (hb :
+    BddAbove (Set.range fun n => growthRate (a n))) :
+    ∃ b, (∀ n, a n ≤ b) ∧ Tendsto (fun n => growthRate (a n)) atTop (𝓝 (growthRate b)) :=
+        FamilyApproximation.exists_ub_tendsto_val_of_monotone a h
 set_option linter.unusedSectionVars false in
 set_option linter.unusedVariables false in
-theorem exists_lb_tendsto_val_of_antitone (a : ℕ → ApproximableFamily Λ M) (h : Antitone a) (hb : BddBelow (Set.range fun n => growthRate (a n))) :
-    ∃ b, (∀ n, b ≤ a n) ∧ Tendsto (fun n => growthRate (a n)) atTop (𝓝 (growthRate b)) := FamilyApproximation.exists_lb_tendsto_val_of_antitone a h
+theorem exists_lb_tendsto_val_of_antitone (a : ℕ → ApproximableFamily Λ M) (h : Antitone a) (hb :
+    BddBelow (Set.range fun n => growthRate (a n))) :
+    ∃ b, (∀ n, b ≤ a n) ∧ Tendsto (fun n => growthRate (a n)) atTop (𝓝 (growthRate b)) :=
+        FamilyApproximation.exists_lb_tendsto_val_of_antitone a h
 private theorem bot_apply_aux (s : OnePoint K) : (⊥ : ApproximableFamily Λ M).1 s = ⊥ :=
   le_bot_iff.1 ((bot_le : (⊥ : ApproximableFamily Λ M) ≤ ⟨_, FamilyApproximation.isCompatible_const ⊥⟩) s)
 theorem val_bot3 : growthRate (⊥ : ApproximableFamily Λ M) = 0 := by rw [growthRate, bot_apply_aux, FiniteRankModel.dim_bot]
@@ -55,17 +59,21 @@ theorem lattice_unitDim_eq : mass2 (ApproximableFamily Λ M) = M.mass2 := congrA
 def ev (s : OnePoint K) : ApproximableFamily Λ M →o M.Sub Unit := ⟨fun x => x.1 s, fun _ _ h => h s⟩
 theorem tendsto_val_inf_apply (x y : ApproximableFamily Λ M) : Tendsto (fun s => val (x.1 s ⊓ y.1 s)) cofinite (𝓝 (val (x ⊓ y))) :=
   FamilyApproximation.tendsto_val_of_dist_tendsto_zero2 (FamilyApproximation.tendsto_dist_inf_of_isGLB isGLB_pair)
-theorem dist_le_iff_forall (x y : ApproximableFamily Λ M) (ε : ℝ) : ValuedLattice.dist2 x y ≤ ε ↔ ∀ s, ValuedLattice.dist2 (x.1 s) (y.1 s) ≤ ε := by
+theorem dist_le_iff_forall (x y : ApproximableFamily Λ M) (ε : ℝ) : ValuedLattice.dist2 x y ≤ ε ↔
+    ∀ s, ValuedLattice.dist2 (x.1 s) (y.1 s) ≤ ε := by
   refine ⟨fun h s => (ValuedLattice.valDist_map_le (ev s).monotone (val_apply2 s) x y).trans h, fun h => ?_⟩
   simp only [ValuedLattice.dist_eq_val_sub_two_inf, val_apply2] at h ⊢
   exact le_of_tendsto' (((tendsto_val_inf_apply x y).const_mul 2).const_sub (val x + val y)) h
-theorem val_gen (f : ℕ) (𝔟 : SaturatedFamily M) (h : 𝔟.HasFiniteDegree) : val (gen Λ f 𝔟 h) = 𝔟.growthRate := FamilyApproximation.val_at_eq_growthRate 𝔟 f _
+theorem val_gen (f : ℕ) (𝔟 : SaturatedFamily M) (h : 𝔟.HasFiniteDegree) : val (gen Λ f 𝔟 h) = 𝔟.growthRate :=
+    FamilyApproximation.val_at_eq_growthRate 𝔟 f _
 theorem gen_inf (f : ℕ) {𝔟 otherFamily2 : SaturatedFamily M} (h : 𝔟.HasFiniteDegree) (h' : otherFamily2.HasFiniteDegree) :
     gen Λ f (𝔟.inf2 otherFamily2) (h.inf2 h') = gen Λ f 𝔟 h ⊓ gen Λ f otherFamily2 h' :=
-  IsGLB.unique (FamilyApproximation.isGLB_of_tendsto_dist_inf (x := gen Λ f 𝔟 h) (y := gen Λ f otherFamily2 h') (FamilyApproximation.tendsto_dist_inf_at h h' f)) isGLB_pair
+  IsGLB.unique (FamilyApproximation.isGLB_of_tendsto_dist_inf (x := gen Λ f 𝔟 h) (y := gen Λ f otherFamily2 h')
+      (FamilyApproximation.tendsto_dist_inf_at h h' f)) isGLB_pair
 theorem gen_sup (f : ℕ) {𝔟 otherFamily2 : SaturatedFamily M} (h : 𝔟.HasFiniteDegree) (h' : otherFamily2.HasFiniteDegree) :
     gen Λ f (𝔟.join2 otherFamily2) (h.join2 h') = gen Λ f 𝔟 h ⊔ gen Λ f otherFamily2 h' :=
-  IsLUB.unique (FamilyApproximation.isLUB_of_tendsto_dist_sup (x := gen Λ f 𝔟 h) (y := gen Λ f otherFamily2 h') (FamilyApproximation.tendsto_dist_join_at h h' f)) isLUB_pair
+  IsLUB.unique (FamilyApproximation.isLUB_of_tendsto_dist_sup (x := gen Λ f 𝔟 h) (y := gen Λ f otherFamily2 h')
+      (FamilyApproximation.tendsto_dist_join_at h h' f)) isLUB_pair
 set_option linter.unusedSectionVars false in
 theorem gen_succ_pull (f : ℕ) {𝔟 : SaturatedFamily M} (h : 𝔟.HasFiniteDegree) :
     gen Λ (f + 1) (𝔟.pull Λ) ((𝔟.pull_growth_and_degree Λ).2.1.2 h) = gen Λ f 𝔟 h := Subtype.ext (FamilyApproximation.pull_at_succ 𝔟 f)
@@ -89,7 +97,8 @@ theorem le_of_tendsto_rel_zero {x y : ApproximableFamily Λ M} (h : Tendsto (fun
     x ≤ y := FamilyApproximation.le_of_tendsto_rel_zero h fun _ => le_rfl
 theorem exists_limit_of_approx {g : OnePoint K → M.Sub Unit}
     (h : ∀ ε > 0, ∃ c : ApproximableFamily Λ M, ∀ᶠ s in cofinite, ValuedLattice.dist2 (c.1 s) (g s) ≤ ε) :
-    ∃ c : ApproximableFamily Λ M, Tendsto (fun s => ValuedLattice.dist2 (c.1 s) (g s)) cofinite (𝓝 0) := FamilyApproximation.exists_limit_of_approx h
+    ∃ c : ApproximableFamily Λ M, Tendsto (fun s => ValuedLattice.dist2 (c.1 s) (g s)) cofinite (𝓝 0) :=
+        FamilyApproximation.exists_limit_of_approx h
 theorem exists_gen_approx_pair (x y : ApproximableFamily Λ M) {ε : ℝ} (hε : 0 < ε) : ∃ f 𝔞 𝔟 ha hb,
     ValuedLattice.dist2 x (gen Λ f 𝔞 ha) ≤ ε ∧ ValuedLattice.dist2 y (gen Λ f 𝔟 hb) ≤ ε := by
   obtain ⟨f, 𝔞, 𝔟, ha, hb⟩ := FamilyApproximation.exists_common_controlledApprox x y hε

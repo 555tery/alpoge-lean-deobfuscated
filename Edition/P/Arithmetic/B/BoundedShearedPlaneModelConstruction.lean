@@ -208,8 +208,8 @@ theorem normalize_with_positions (δ : ℕ) (K : Type) [Field K] [NumberField K]
   have hfin : FiniteDimensional AlgNumbers⟮x - κ * y⟯ Ω := by rw [heq]; exact C'.finite
   have : coordinateData.V.hasGraphSizeBound AlgNumbers Ω := ⟨⟨x - κ * y, hStepError, hfin⟩⟩
   have : CharZero Ω := charZero_of_injective_algebraMap (algebraMap AlgNumbers Ω).injective
-  have hsep : FunctionFields.isSeparatingParameter AlgNumbers (x - κ * y) := ⟨hStepError, inferInstance⟩
-  let C : SaturatedFiltration Ω := ⟨x - κ * y, hStepError, hfin, FunctionFields.derivWithRespectTo AlgNumbers (x - κ * y), FunctionFields.deriv_self_of_separating hsep⟩
+  have hsep : FunctionFields.IsSeparatingElement AlgNumbers (x - κ * y) := ⟨hStepError, inferInstance⟩
+  let C : SaturatedFiltration Ω := ⟨x - κ * y, hStepError, hfin, FunctionFields.derivativeWrt AlgNumbers (x - κ * y), FunctionFields.derivative_self hsep⟩
   have hDegreeAux5 : C.coveringDegree = N := by
     show finrank AlgNumbers⟮x - κ * y⟯ Ω = N
     rw [heq]

@@ -14,7 +14,8 @@ namespace AuxiliaryTheory.SignedSumProduct.ReductionCalculus
 open Finset FiniteConstructions Classical
 open TensorRestrictions (BinaryVector)
 open W (F)
-open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow binaryEncode_injective binaryEncode_eq_sum)
+open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow
+    binaryEncode_injective binaryEncode_eq_sum)
 open Fintype (card)
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
@@ -94,7 +95,8 @@ lemma sum2 [Fintype μ] {f : (ι ⊕ μ → F) → LaurentPoly} (H : Reduces s a
   rw [sum_sum_type_fun]
   simp only [e1, e]
 
-lemma abelianProd (Q : Type) [Fintype Q] (H : Reduces s a f g) : Reduces (card Q * s) (card Q * a) (productCopies Q f) (productCopies Q g) := by
+lemma abelianProd (Q : Type) [Fintype Q] (H : Reduces s a f g) : Reduces (card Q * s) (card Q * a) (productCopies Q f)
+    (productCopies Q g) := by
   obtain ⟨A, _, L, r, c, p, sg, l, e⟩ := H
   refine ⟨Q × A, inferInstance, _, fun x k => r (fun i => x (i.map (k.1, ·) (k.1, ·))) k.2,
     by rw [Fintype.card_prod]; gcongr, prod_uniform fun q : Q => reindex_vars p (Sum.map (q, ·) (q, ·)),
@@ -106,7 +108,8 @@ lemma abelianProd (Q : Type) [Fintype Q] (H : Reduces s a f g) : Reduces (card Q
 lemma lift_translation (T : ℕ) (H : Reduces s a f g) :
     ExactReduction s 0 a (fun x : BinaryVector T → ι → F => ∏ c, f (x c)) fun y => ∏ c, g (y c) := by
   obtain ⟨A, _, L, r, c, p, sg, l, e⟩ := H
-  refine ⟨A, _, _, r, c, hasFamilySizeWithAdvice.compare_of_coordinate_dependence p, fun _ => IsSign.abelianProd fun _ => sg _, l, fun x => ?_⟩
+  refine ⟨A, _, _, r, c, hasFamilySizeWithAdvice.compare_of_coordinate_dependence p, fun _ => IsSign.abelianProd fun _ =>
+      sg _, l, fun x => ?_⟩
   simp only [e, ← prod_mul_distrib, ← sum_prod_pi]
 
 lemma comp_extra_coord (H : Reduces s a f g) (ρ : (ι' ⊕ Unit → F) → ι → F) (hρ : ∀ i, DependsOnOneCoord (ρ · i)) :
@@ -123,12 +126,14 @@ lemma pair_assoc_left {ThirdIndex : Type} {g'' : (ThirdIndex → F) → LaurentP
     Reduces s a f (pair2 (pair2 g g') g'') :=
   H.target (fun y k => y (Equiv.sumAssoc _ _ _ k)) (fun _ => .coord3 _) fun _ => (mul_assoc ..).symm
 
-lemma product_copies_succ {r : ℕ} (H : Reduces s a f (pair2 g (productCopies (Fin r) g))) : Reduces s a f (productCopies (Fin (r + 1)) g) :=
+lemma product_copies_succ {r : ℕ} (H : Reduces s a f (pair2 g (productCopies (Fin r) g))) :
+    Reduces s a f (productCopies (Fin (r + 1)) g) :=
   H.target (fun y k => y (Fin.cases (.inl k.2) (fun q => .inr (q, k.2)) k.1)) (fun _ => .coord3 _) fun y => by
     simp only [pair2, productCopies, Fin.prod_univ_succ, Fin.cases_zero, Fin.cases_succ]
 end Reduces
 
-lemma GraphReduces.use [Fintype μ] {φ : (ι → F) → μ → F} {f : (μ → F) → LaurentPoly} {g : (κ → F) → LaurentPoly} {g' : (κ' → F) → LaurentPoly}
+lemma GraphReduces.use [Fintype μ] {φ : (ι → F) → μ → F} {f : (μ → F) → LaurentPoly} {g : (κ → F) →
+    LaurentPoly} {g' : (κ' → F) → LaurentPoly}
     (H : GraphReduces s a φ g) (H' : Reduces s' a' f g') :
     Reduces (s + s') (card μ + (a + a')) (fun x => f (φ x)) (pair2 g g') :=
   (Reduces.mul H (H'.comp (fun (x : ι ⊕ μ → F) k => x (.inr k)) fun _ => .coord3 _)).sum2.congr

@@ -46,12 +46,15 @@ theorem coneLimitData_nonempty (𝒰 : Ultrafilter ℕ) (h𝒰 : (𝒰 : Filter 
   obtain ⟨a, ha⟩ := StageRepresentative.exists_lifted_group_action R
   obtain ⟨mv, hMvSpec⟩ := a.exists_isometry_action_hom
   have hUniformBound : ∀ c y (g : ℕ → finiteRenamingGroup CoordSlot), A.UniformlyBounded lam c y → ∀ n,
-      (StageRepresentative.stageFactor R 𝔘).nu2 (StageRepresentative.weightLevelSet 𝔘 lam fun J => A.toEquivariantModel.modularAction (g J) (y J)) =
+      (StageRepresentative.stageFactor R 𝔘).nu2 (StageRepresentative.weightLevelSet 𝔘 lam fun J =>
+          A.toEquivariantModel.modularAction (g J) (y J)) =
         a.actOnChains g ((StageRepresentative.stageFactor R 𝔘).nu2 (StageRepresentative.weightLevelSet 𝔘 lam y)) ∧
-      (StageRepresentative.stageFactor R 𝔘).b (StageRepresentative.weightLevelSet 𝔘 lam fun J => A.toEquivariantModel.modularAction (g J) (y J)) (a.actOnChains g n) =
+      (StageRepresentative.stageFactor R 𝔘).b (StageRepresentative.weightLevelSet 𝔘 lam fun J =>
+          A.toEquivariantModel.modularAction (g J) (y J)) (a.actOnChains g n) =
         (StageRepresentative.stageFactor R 𝔘).b (StageRepresentative.weightLevelSet 𝔘 lam y) n := fun c y g hy n => by
     obtain ⟨γ₀, γ, h₀, h₁, -, h₂⟩ := StageRepresentative.exists_equivariant_renaming_isometry R 𝔘 a ha g
-    have : (StageRepresentative.weightLevelSet 𝔘 lam fun J => A.toEquivariantModel.modularAction (g J) (y J)) = γ (StageRepresentative.weightLevelSet 𝔘 lam y) :=
+    have : (StageRepresentative.weightLevelSet 𝔘 lam fun J => A.toEquivariantModel.modularAction (g J) (y J)) =
+        γ (StageRepresentative.weightLevelSet 𝔘 lam y) :=
       Filtration2.ext (funext fun β => by rw [h₁, StageRepresentative.scaled_ultralimit_action_step 𝔘 hl hy g h₀])
     rw [this]
     exact h₂ _ n
@@ -66,7 +69,8 @@ theorem coneLimitData_nonempty (𝒰 : Ultrafilter ℕ) (h𝒰 : (𝒰 : Filter 
             nu_action := fun c y g hy => (hUniformBound c y g hy ImportedChain.o).1.trans (hMvSpec g _).symm
             pairing_action_invariant := fun c y g n hy => (hMvSpec g n).symm ▸ (hUniformBound c y g hy n).2
             logLimit := fun c y z r' r x ξ h hx => ?_
-            kappaBound := fun c y z κ hy hz h => StageRepresentative.stageFactor_add_lower_bound_of_mem R 𝔘 hl hy hz (by simpa only [e] using h) }⟩
+            kappaBound := fun c y z κ hy hz h => StageRepresentative.stageFactor_add_lower_bound_of_mem R 𝔘 hl hy hz
+                (by simpa only [e] using h) }⟩
   simp only [e]
   refine StageRepresentative.tendsto_laurentVolumeCorrection R 𝔘 hl h (hx.congr' ?_)
   filter_upwards [hLamLowerBound.eventually_ge_atTop 1] with J h1

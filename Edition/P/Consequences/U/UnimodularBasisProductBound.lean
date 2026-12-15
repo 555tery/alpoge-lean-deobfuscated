@@ -263,10 +263,10 @@ private lemma finite_sublevel_set : ∀ (k : ℕ) (B : Matrix (Fin k) (Fin k) �
     have hSNe : S.Nonempty := ⟨_, Fin.cons 1 0, first_basis_ne_zero, rfl⟩
     have hBdd3 : BddBelow S := ⟨μ, by rintro q ⟨v, hWitness, rfl⟩; exact hμ v hWitness⟩
     have hinf : μ ≤ sInf S := le_csInf hSNe (by rintro q ⟨v, hWitness, rfl⟩; exact hμ v hWitness)
-    have hMin2 : IntegralMinAtLeast B (sInf S) := fun v hWitness => csInf_le hBdd3 ⟨v, hWitness, rfl⟩
+    have hIntegralMin : IntegralMinAtLeast B (sInf S) := fun v hWitness => csInf_le hBdd3 ⟨v, hWitness, rfl⟩
     obtain ⟨q, ⟨v, hWitness, rfl⟩, hq⟩ :=
       exists_lt_of_csInf_lt hSNe (show sInf S < 4 / 3 * sInf S by linarith)
-    obtain ⟨U, h1, h2, h3, h4⟩ := exists_unimodular_corner_le hB (by linarith) hMin2 v hWitness
+    obtain ⟨U, h1, h2, h3, h4⟩ := exists_unimodular_corner_le hB (by linarith) hIntegralMin v hWitness
     have hm1 : sInf S ≤ unimodularCongr U B 0 0 := by
       have := h3 _ first_basis_ne_zero
       rwa [eval_first_basis_vector] at this
@@ -321,11 +321,11 @@ private lemma exists_nonzero_int_vector_of_positive_bound {n : ℕ} {B : Matrix 
   let s := {v : Fin (n + 1) → ℤ | v ≠ 0 ∧ quadraticForm B (castIntVec v) ≤ quadraticForm B (castIntVec e)}
   have hs : s.Finite := (finite_sublevel_set _ B μ hB hμ0 hμ (quadraticForm B (castIntVec e))).subset
     fun v hWitness => hWitness.2
-  obtain ⟨v, hWitness, hMin2⟩ := Set.exists_min_image s (fun v => quadraticForm B (castIntVec v)) hs
+  obtain ⟨v, hWitness, hIntegralMin⟩ := Set.exists_min_image s (fun v => quadraticForm B (castIntVec v)) hs
     ⟨e, first_basis_ne_zero, le_rfl⟩
   refine ⟨v, hWitness.1, fun w hw => ?_⟩
   by_cases h : quadraticForm B (castIntVec w) ≤ quadraticForm B (castIntVec e)
-  · exact hMin2 w ⟨hw, h⟩
+  · exact hIntegralMin w ⟨hw, h⟩
   · linarith [hWitness.2]
 
 private lemma triangular_succ_eq (n : ℕ) : (n + 1) * (n + 1 - 1) / 2 = n * (n - 1) / 2 + n := by
@@ -409,10 +409,10 @@ private lemma exists_basis_product_bound_aux : ∀ (k : ℕ) (B : Matrix (Fin k)
 
 theorem reduced_basis_product_le_det : ReducedBasisProductBound := by
   intro k B μ hB hμ0 hμ
-  have hMin2 : IntegralMinAtLeast B μ := fun v hWitness => by
+  have hIntegralMin : IntegralMinAtLeast B μ := fun v hWitness => by
     rw [← double_sum_eq_eval_quadratic_form]
     exact hμ v hWitness
-  obtain ⟨U, hU⟩ := exists_basis_product_bound_aux k B μ hB hμ0 hMin2
+  obtain ⟨U, hU⟩ := exists_basis_product_bound_aux k B μ hB hμ0 hIntegralMin
   refine ⟨U, ?_⟩
   simpa only [double_sum_eq_eval_quadratic_form] using hU
 

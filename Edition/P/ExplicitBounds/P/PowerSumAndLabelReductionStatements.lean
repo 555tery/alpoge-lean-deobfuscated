@@ -178,7 +178,8 @@ def labelHeightAlgebraicity : Prop :=
         (∀ w, a w ∈ 𝒞 ∧ ∀ i, w ((a w).expTower 𝓜 v u i) ≤ 1) →
         (∀ w, b w ∈ 𝒞 ∧ ∀ i, w ((b w).expTower 𝓜 v u i) ≤ 1) →
         d * J ≤ ArithBounds.negativeLocalLogSum
-            (fun κ : TowerIndex Φ B s => κ.auxiliary_structure_of_components 𝓜 l D v u) a b → ArithBounds.hasSmallHeightRelation e (r * J) t
+            (fun κ : TowerIndex Φ B s => κ.auxiliary_structure_of_components 𝓜 l D v u) a b →
+                ArithBounds.hasSmallHeightRelation e (r * J) t
 
 def henselRoot_holds : Prop := ∀ G G', ArithmeticCore.V.Vojta.IteratedLift 1 G G' → henselRootWeightBound G'
 

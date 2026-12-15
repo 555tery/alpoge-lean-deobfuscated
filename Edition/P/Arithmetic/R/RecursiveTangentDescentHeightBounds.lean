@@ -7,7 +7,7 @@ import P.Arithmetic.E.ExplicitRelativeHeightSpecialization
 
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
-open NumberField Module ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Vojta ArithmeticCore.NumberFields ArithmeticCore.NumberFields.PeriodBounds
+open NumberField Module ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Vojta ArithmeticCore.NumberFields ArithmeticCore.NumberFields.Constants2
   ArithmeticCore.UniformExplicitBoundsForm
 open StatementData (ht logarithmicRadical2)
 
@@ -47,8 +47,8 @@ def ExtensionReductionStatement : Prop := ∀ (k F : Type) [Field k] [NumberFiel
   ht x₀ / (n + 2) ≤ symmetricTowerExcess x₀ →
   (2 ^ 2 ^ descentBound2 d n L : ℕ) * (height2 c + logDegreeDiscScale (2 ^ descentBound2 d n L) k) ≤
     ht x₀ →
-  ∃ (extendedSystem : RationalPolynomialData (Fin d) 0) (c' : extendedSystem.γ → k), extendedSystem.s = s ∧ extendedSystem.Size2 (2 ^ 2 ^ (L + descentLevelIncrement d)) ∧
-    isRegularAtPoint extendedSystem c' (lmulCharpolyCoeffs k d x₀) ∧ height2 c' ≤ ((descentProjectiveBound d L + 1) ^ (d + 1) : ℕ) *
+  ∃ (system2 : RationalPolynomialData (Fin d) 0) (c' : system2.γ → k), system2.s = s ∧ system2.Size2 (2 ^ 2 ^ (L + descentLevelIncrement d)) ∧
+    isRegularAtPoint system2 c' (lmulCharpolyCoeffs k d x₀) ∧ height2 c' ≤ ((descentProjectiveBound d L + 1) ^ (d + 1) : ℕ) *
       height2 c
 
 def TangentSystemDescentContradiction : Prop := ∀ (k F : Type) [Field k] [NumberField k] [Field F] [NumberField F]

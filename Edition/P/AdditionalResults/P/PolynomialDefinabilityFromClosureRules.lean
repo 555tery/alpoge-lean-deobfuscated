@@ -9,8 +9,8 @@ import P.AdditionalResults.B.BoundedPolynomialWordRepresentations
 set_option autoImplicit false
 set_option linter.unusedSectionVars false
 noncomputable section
-namespace FieldClosureComparison.PolynomialDefinability
-open MvPolynomial FieldClosureComparison.complementDigitSum Classical
+namespace Complexes.PolynomialDefinability
+open MvPolynomial Complexes.FirstOrder3 Classical
 structure DefinabilityRules : Prop where
   mor : MorphismClosure
   formula_closure_rules : FormulaClosure2
@@ -71,19 +71,19 @@ theorem ev {c : ∀ a, (Fin (N a) → Option (ι a)) → ℂ} (hc : Vec2 Γ c) {
     (k.mul hc (k.definable_word_monomial_eval (k.sort_comp (k.finiteIndex _) t) (k.index_comp (k.finiteIndex _) n) (k.index_snd _) (k.family_comp (k.finiteIndex _) h))))
 theorem scale2 {c : ∀ a, (Fin (N a) → Option (ι a)) → ℂ} (hc : Vec2 Γ c) : IsDefinablePolynomialFamily Γ fun a => polyOfCoeffs8 (c a) :=
   ⟨⟨N, n, fun a => (totalDegree_le_iff_word_expansion _).2 ⟨c a, rfl⟩⟩, k.ev (k.sort_comp (k.flattenMatrix ι) t) (k.index_comp (k.flattenMatrix ι) n) (k.family_comp (k.flattenMatrix ι) hc) (k.isVector_snd ι)⟩
-theorem definable_partial_word_prod {w : ∀ a, Fin (N a) → Option (ι a)} (d : Datum2 Γ w) {j : ∀ a, Fin (N a)} (disjoint_center : Datum2 Γ j) {i : ∀ a, ι a} (detInvWeight : Datum2 Γ i) {x : ∀ a, ι a → ℂ} (h : Vec2 Γ x) :
+theorem definable_partial_word_prod {w : ∀ a, Fin (N a) → Option (ι a)} (d : Datum2 Γ w) {j : ∀ a, Fin (N a)} (hjPrimrec : Datum2 Γ j) {i : ∀ a, ι a} (hiPrimrec : Datum2 Γ i) {x : ∀ a, ι a → ℂ} (h : Vec2 Γ x) :
     AdmissibleSubspaceSequence Γ fun a => ∏ l, if l = j a then (if w a l = some (i a) then 1 else 0) else (w a l).elim 1 (x a) :=
   k.definable_prod (k.sort_fin n) (x := fun a l => if l = j a then (if w a l = some (i a) then 1 else 0) else (w a l).elim 1 (x a))
-    (k.definable_ite (k.isFormula_index_eq2 (k.index_snd _) (k.index_comp (k.finiteIndex _) disjoint_center)) (k.definable_ite (k.isFormula_index_eq2 (k.index_apply (k.index_comp (k.finiteIndex _) d) (k.index_snd _)) (k.index_comp (k.finiteIndex _) (k.index_some detInvWeight))) (k.definable_one _) (k.definable_zero _)) (k.definable_word_eval t d h))
-theorem definable_word_pderiv {w : ∀ a, Fin (N a) → Option (ι a)} (d : Datum2 Γ w) {i : ∀ a, ι a} (detInvWeight : Datum2 Γ i) {x : ∀ a, ι a → ℂ} (h : Vec2 Γ x) :
+    (k.definable_ite (k.isFormula_index_eq2 (k.index_snd _) (k.index_comp (k.finiteIndex _) hjPrimrec)) (k.definable_ite (k.isFormula_index_eq2 (k.index_apply (k.index_comp (k.finiteIndex _) d) (k.index_snd _)) (k.index_comp (k.finiteIndex _) (k.index_some hiPrimrec))) (k.definable_one _) (k.definable_zero _)) (k.definable_word_eval t d h))
+theorem definable_word_pderiv {w : ∀ a, Fin (N a) → Option (ι a)} (d : Datum2 Γ w) {i : ∀ a, ι a} (hiPrimrec : Datum2 Γ i) {x : ∀ a, ι a → ℂ} (h : Vec2 Γ x) :
     AdmissibleSubspaceSequence Γ fun a => ∑ j, ∏ l, if l = j then (if w a l = some (i a) then 1 else 0) else (w a l).elim 1 (x a) :=
   k.definable_sum (k.sort_fin n) (x := fun a j => ∏ l, if l = j then (if w a l = some (i a) then 1 else 0) else (w a l).elim 1 (x a))
-    (k.definable_partial_word_prod (k.sort_comp (k.finiteIndex _) t) (k.index_comp (k.finiteIndex _) n) (k.index_comp (k.finiteIndex _) d) (k.index_snd _) (k.index_comp (k.finiteIndex _) detInvWeight) (k.family_comp (k.finiteIndex _) h))
-theorem definable_eval_pderiv_polyOfCoeffs {c : ∀ a, (Fin (N a) → Option (ι a)) → ℂ} (hc : Vec2 Γ c) {i : ∀ a, ι a} (detInvWeight : Datum2 Γ i) {x : ∀ a, ι a → ℂ} (h : Vec2 Γ x) :
+    (k.definable_partial_word_prod (k.sort_comp (k.finiteIndex _) t) (k.index_comp (k.finiteIndex _) n) (k.index_comp (k.finiteIndex _) d) (k.index_snd _) (k.index_comp (k.finiteIndex _) hiPrimrec) (k.family_comp (k.finiteIndex _) h))
+theorem definable_eval_pderiv_polyOfCoeffs {c : ∀ a, (Fin (N a) → Option (ι a)) → ℂ} (hc : Vec2 Γ c) {i : ∀ a, ι a} (hiPrimrec : Datum2 Γ i) {x : ∀ a, ι a → ℂ} (h : Vec2 Γ x) :
     AdmissibleSubspaceSequence Γ fun a => eval (x a) (pderiv (i a) (polyOfCoeffs8 (c a))) :=
   admissible_congr (fun a => eval_pderiv_word_expansion (c a) (i a) (x a)) (k.definable_sum (k.sort_word t n)
     (x := fun a w => c a w * ∑ j, ∏ l, if l = j then (if w l = some (i a) then 1 else 0) else (w l).elim 1 (x a))
-    (k.mul hc (k.definable_word_pderiv (k.sort_comp (k.finiteIndex _) t) (k.index_comp (k.finiteIndex _) n) (k.index_snd _) (k.index_comp (k.finiteIndex _) detInvWeight) (k.family_comp (k.finiteIndex _) h))))
+    (k.mul hc (k.definable_word_pderiv (k.sort_comp (k.finiteIndex _) t) (k.index_comp (k.finiteIndex _) n) (k.index_snd _) (k.index_comp (k.finiteIndex _) hiPrimrec) (k.family_comp (k.finiteIndex _) h))))
 theorem target_matches {M : Γ.α → ℕ} (m : bigN Γ M) {w : ∀ a, Fin (N a) → Option (ι a)} (d : Datum2 Γ w) {w' : ∀ a, Fin (M a) → Option (ι a)} (d' : Datum2 Γ w') :
     IsFormula Γ fun a => ∀ x : ι a → ℂ, ∏ j, (w a j).elim 1 x = ∏ j, (w' a j).elim 1 x :=
   k.isFormula_forall_point t (P := fun a x => ∏ j, (w a j).elim 1 x = ∏ j, (w' a j).elim 1 x) (k.eq (k.definable_word_monomial_eval (k.sort_comp (k.flattenMatrix ι) t) (k.index_comp (k.flattenMatrix ι) n) (k.index_comp (k.flattenMatrix ι) d) (k.isVector_snd ι))
@@ -109,10 +109,10 @@ theorem isFormula_not_nontrivial_factor {P Q : ∀ a, MvPolynomial (ι a) ℂ} (
   k.isFormula_forall_point (k.sort_word t n) (P := fun a c' => ¬ ((∀ x, eval x (P a) = eval x (Q a) * eval x (polyOfCoeffs8 c')) ∧ ¬ IsUnit (Q a) ∧ ¬ IsUnit (polyOfCoeffs8 c'))) (k.isFormula_not (k.isFormula_and
     (k.isFormula_forall_point t' (P := fun z x => eval x (P z.1) = eval x (Q z.1) * eval x (polyOfCoeffs8 z.2)) (k.eq (k.pp (k.flattenMatrix _) p).2 (k.mul (k.pp (k.flattenMatrix _) q).2 r.2)))
     (k.isFormula_and (k.isFormula_not (k.isFormula_isUnit t' (k.pp (k.flattenMatrix _) q))) (k.isFormula_not (k.isFormula_isUnit t' r)))))
-theorem isFormula_eq_eval_pderiv {P : ∀ a, MvPolynomial (ι a) ℂ} (p : IsDefinablePolynomialFamily Γ P) (d : ∀ a, (P a).totalDegree ≤ N a) {i : ∀ a, ι a} (detInvWeight : Datum2 Γ i) {x : ∀ a, ι a → ℂ} (h : Vec2 Γ x)
+theorem isFormula_eq_eval_pderiv {P : ∀ a, MvPolynomial (ι a) ℂ} (p : IsDefinablePolynomialFamily Γ P) (d : ∀ a, (P a).totalDegree ≤ N a) {i : ∀ a, ι a} (hiPrimrec : Datum2 Γ i) {x : ∀ a, ι a → ℂ} (h : Vec2 Γ x)
     {u : Γ.α → ℂ} (hu : AdmissibleSubspaceSequence Γ u) : IsFormula Γ fun a => u a = eval (x a) (pderiv (i a) (P a)) :=
   k.rep t n p d (Φ := fun a R => u a = eval (x a) (pderiv (i a) R))
-    (k.eq (k.point2 (k.flattenMatrix _) hu) (k.definable_eval_pderiv_polyOfCoeffs (k.sort_comp (k.flattenMatrix _) t) (k.index_comp (k.flattenMatrix _) n) (k.isVector_snd _) (k.index_comp (k.flattenMatrix _) detInvWeight) (k.family_comp (k.flattenMatrix _) h)))
+    (k.eq (k.point2 (k.flattenMatrix _) hu) (k.definable_eval_pderiv_polyOfCoeffs (k.sort_comp (k.flattenMatrix _) t) (k.index_comp (k.flattenMatrix _) n) (k.isVector_snd _) (k.index_comp (k.flattenMatrix _) hiPrimrec) (k.family_comp (k.flattenMatrix _) h)))
 theorem isFormula_exists_coeff_eq2 {P : ∀ a, MvPolynomial (ι a) ℂ} (p : IsDefinablePolynomialFamily Γ P) (d : ∀ a, (P a).totalDegree ≤ N a) {u : Γ.α → ℂ} (hu : AdmissibleSubspaceSequence Γ u) : IsFormula Γ fun a => ∃ m, (P a).coeff m = u a :=
   k.rep t n p d (Φ := fun a R => ∃ m, R.coeff m = u a) (k.co (k.sort_comp (k.flattenMatrix _) t) (k.index_comp (k.flattenMatrix _) n) (k.isVector_snd _) (k.point2 (k.flattenMatrix _) hu))
 end DefinabilityRules
@@ -124,11 +124,11 @@ theorem right_base_of_compatible_forms (mor : MorphismClosure) (formula_closure_
   obtain ⟨N, n, d⟩ := p.1
   have m := k.flattenMatrix (Γ := Γ.flattenMatrix ι) fun _ => Unit
   have m' := k.flattenMatrix (Γ := Γ) fun _ => Unit
-  refine ⟨fun i detInvWeight => ⟨⟨N, n, fun a => (degree_coordWeight _ _).trans (d a)⟩, ?_⟩, k.isFormula_exists_coeff_eq2 (k.sort_comp m' t) (k.index_comp m' n) (k.pp m' p) (fun z => d z.1) (k.definable_unit_coord Γ), ?_⟩
-  · exact k.isFormula_eq_eval_pderiv (k.sort_comp m (k.sort_comp (k.flattenMatrix ι) t)) (k.index_comp m (k.index_comp (k.flattenMatrix ι) n)) (k.pp m (k.pp (k.flattenMatrix ι) p)) (fun z => d z.1.1) (k.index_comp m (k.index_comp (k.flattenMatrix ι) detInvWeight))
+  refine ⟨fun i hiPrimrec => ⟨⟨N, n, fun a => (degree_coordWeight _ _).trans (d a)⟩, ?_⟩, k.isFormula_exists_coeff_eq2 (k.sort_comp m' t) (k.index_comp m' n) (k.pp m' p) (fun z => d z.1) (k.definable_unit_coord Γ), ?_⟩
+  · exact k.isFormula_eq_eval_pderiv (k.sort_comp m (k.sort_comp (k.flattenMatrix ι) t)) (k.index_comp m (k.index_comp (k.flattenMatrix ι) n)) (k.pp m (k.pp (k.flattenMatrix ι) p)) (fun z => d z.1.1) (k.index_comp m (k.index_comp (k.flattenMatrix ι) hiPrimrec))
       (k.family_comp m (k.isVector_snd ι)) (k.definable_unit_coord _)
   · exact isFormula_congr2 (fun a => irreducible_iff_no_word_factorization (d a)) (k.isFormula_and (k.isFormula_not (k.isFormula_isUnit t p)) (k.isFormula_forall_point (k.sort_word t n) (P := fun a c => ∀ c' : (Fin (N a) → Option (ι a)) → ℂ,
       ¬ ((∀ x, eval x (P a) = eval x (polyOfCoeffs8 c) * eval x (polyOfCoeffs8 c')) ∧ ¬ IsUnit (polyOfCoeffs8 c) ∧ ¬ IsUnit (polyOfCoeffs8 c')))
       (k.isFormula_not_nontrivial_factor (k.sort_comp (k.flattenMatrix _) t) (k.index_comp (k.flattenMatrix _) n) (k.pp (k.flattenMatrix _) p) (k.scale2 (k.sort_comp (k.flattenMatrix _) t) (k.index_comp (k.flattenMatrix _) n) (k.isVector_snd _)))))
 
-end FieldClosureComparison.PolynomialDefinability
+end Complexes.PolynomialDefinability

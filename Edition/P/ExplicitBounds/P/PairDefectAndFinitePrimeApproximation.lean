@@ -54,7 +54,8 @@ private theorem pair_bound_error_sum_le (h : K.NumericalBounds3) :
     mul_nonneg (sub_nonneg.2 hScaleAux) (zero_le_one.trans hIndexJ)]
 
 theorem pair_bound_of_filtration_step (h : K.NumericalBounds3) (hs : DepthWeightBounds K dep τ) (z : ι → ℤ) (ω : ι → ℝ≥0)
-    (γ : ℝ) (x x' : LatticeExpression (G.StageDatum dep (ι → ℤ))) (hz : a.IsBounded2 z) (hStableSupportingPoint : a.hasStableSupportingPoint ω)
+    (γ : ℝ) (x x' : LatticeExpression (G.StageDatum dep (ι → ℤ))) (hz : a.IsBounded2 z) (hStableSupportingPoint :
+        a.hasStableSupportingPoint ω)
     (hω : ∀ l, ω l ≤ 1) (hZeroOfWeightNe : ∀ l, ω l ≠ τ l → z l = 0) (hx : x.everyAtom a.admissibleStage)
     (hx' : x'.everyAtom a.admissibleStage) (hw : atomCount x + atomCount x' ≤ K.Q)
     (hEvalLeSingle : ∀ β, x.eval V.stageSubobject ≤ V.stageSubobject ⟨0, 0, Pi.single β 1, 0⟩)
@@ -75,7 +76,8 @@ theorem pair_bound_of_filtration_step (h : K.NumericalBounds3) (hs : DepthWeight
   set y := V.rep 0 c
   have hS : A.Generated S := (V.eval_stage_generated_and_bounds h hs x hx (le_of_add_le_left hw)).1
   have hT : A.Generated T := (V.eval_stage_generated_and_bounds h hs x' hx' (le_of_add_le_right hw)).1
-  have hAdjustedDegreeAux : ∀ U, LocalDegreeBounds.adjustedDegree3 d a.q a.Λ U + K.J * pairing2 (Filtration2.indicator2 U).center2 y.center2 - K.levelLambdaDivPow
+  have hAdjustedDegreeAux : ∀ U, LocalDegreeBounds.adjustedDegree3 d a.q a.Λ U + K.J * pairing2
+      (Filtration2.indicator2 U).center2 y.center2 - K.levelLambdaDivPow
       10 * K.J ≤
       LocalDegreeBounds.adjustedDegree3 d a.q p U := by
     intro U
@@ -88,7 +90,8 @@ theorem pair_bound_of_filtration_step (h : K.NumericalBounds3) (hs : DepthWeight
       (mul_nonneg (h.scaled_lambda_pos 10).le hIndexJ)
     linarith
   have hJoinMeetDegreeBound : ∀ U, U = S ⊔ T ∨ U = S ⊓ T →
-      LocalDegreeBounds.adjustedDegree3 d a.q p U ≤ K.J * pairing2 (Filtration2.indicator2 U).center2 y.center2 + K.levelLambdaDivPow 3 * K.J := by
+      LocalDegreeBounds.adjustedDegree3 d a.q p U ≤ K.J * pairing2 (Filtration2.indicator2 U).center2 y.center2 +
+          K.levelLambdaDivPow 3 * K.J := by
     rintro U (rfl | rfl)
     · exact V.eval_defect_le_gram_add_err h hs ω p (x ⊔ x') hω hPSpec hPrime5 ⟨hx, hx'⟩ hw
     · exact V.eval_defect_le_gram_add_err h hs ω p (x ⊓ x') hω hPSpec hPrime5 ⟨hx, hx'⟩ hw
@@ -114,7 +117,8 @@ theorem pair_bound_of_filtration_step (h : K.NumericalBounds3) (hs : DepthWeight
       exact A.act.one Unit _
     rw [← e]
     exact hInfLeRight
-  have hIB := ArithBounds.InfiniteDepthScaling.pair_bound_of_filtration_step d hS hT hPSpec hIndexJ hInfLe2 (hsub _ hEvalLeSingle) hJoinMeetDegreeBound hAdjustedDegreeAux
+  have hIB := ArithBounds.InfiniteDepthScaling.pair_bound_of_filtration_step d hS hT hPSpec hIndexJ hInfLe2
+      (hsub _ hEvalLeSingle) hJoinMeetDegreeBound hAdjustedDegreeAux
     (hSpec8 z hz hZeroOfWeightNe)
   obtain ⟨hr0, hr1⟩ := rel_nonneg_and_le_one A a.q S T
   have hDegreeZeroEq : a.adjustedDegree3 0 T = LocalDegreeBounds.adjustedDegree3 d a.q a.Λ T :=

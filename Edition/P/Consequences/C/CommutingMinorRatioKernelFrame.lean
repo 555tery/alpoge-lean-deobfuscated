@@ -58,7 +58,8 @@ theorem exists_commuting_ratio_kernel_frame (hGBound2 : InvolutiveKernelClosure)
   have hSpanEq : ∀ u : Fin Z.n → Z.K, (∀ a q, ∑ p, u p * δ p (Z.tripleForm ω a (δ q)) = 0) →
       u = ∑ s, u (σ s) • e s :=
     fun u hu => hSpan u ((hmem u).2 hu)
-  have hfin := NormalizedFunctionField.finrank_ratio_kernel_of_entry_basis δ hwAux7 hVal2 e σ (fun s => (hmem _).1 (heN s)) hKronecker hSpanEq
+  have hfin := NormalizedFunctionField.finrank_ratio_kernel_of_entry_basis δ hwAux7 hVal2 e σ (fun s =>
+      (hmem _).1 (heN s)) hKronecker hSpanEq
   obtain ⟨c, R, hRatioAux6, hRSpec9⟩ :=
     exists_independent_forms_same_kernel fun I => derivationEval2 (Z.ratio_const_of_sq_eq ω I₀ I)
   have hKer : (⨅ i, LinearMap.ker (derivationEval2 (Z.ratio_const_of_sq_eq ω I₀ (R i)))) =

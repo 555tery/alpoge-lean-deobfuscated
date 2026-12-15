@@ -218,7 +218,7 @@ theorem exists_two_chart_basis_of_normalized [CharZero k] (hK : IsOneVarFunction
       m := m
       ω := B
       d := fun l => (d l).toNat
-      s_zero := by rw [hB, h.one]
+      atZero := by rw [hB, h.one]
       d_zero := by simp [h.zero]
       d_pos := fun l hl => by have := h.pos l hl; omega
       trace_pow_eq := fun l hl => by rw [hB]; exact h.trace_zero l hl

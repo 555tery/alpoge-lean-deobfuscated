@@ -13,15 +13,15 @@ import P.Arithmetic.B.BinaryFormBezoutHeightReduction
 
 noncomputable section
 namespace ArithmeticCore.NumberFields.CoordDual
-open MvPolynomial NumberField ArithmeticCore.HeightElimination ArithmeticCore.SquarefreeHomogeneousForm
+open MvPolynomial NumberField ArithmeticCore.HeightElimination ArithmeticCore.Gadget
 
 theorem exists_bounded_shear_bezout : BoundedShearBezout := by
-  intro F _ _ q j G B hq hG hsq hPair2 hB hCoeffBound
+  intro F _ _ q j G B hq hG hsq hDegree hB hNonsing
   have hShearEq : shearPolynomial j G = shearMatrix (j : 𝓞 F) G := rfl
-  obtain ⟨hhom, -, -, hMapEq12, -⟩ := shear_identities (𝓞 F) (j : 𝓞 F) G
-  have hSqrtNonneg : Squarefree (map (algebraMap (𝓞 F) F) (shearPolynomial j G)) := by
-    rw [hShearEq, hMapEq12, map_natCast]
+  obtain ⟨hhom, -, -, hBinaryProp, -⟩ := shear_identities (𝓞 F) (j : 𝓞 F) G
+  have hSquarefree : Squarefree (map (algebraMap (𝓞 F) F) (shearPolynomial j G)) := by
+    rw [hShearEq, hBinaryProp, map_natCast]
     exact squarefree_shear_of_identities shear_identities F _ _ hsq
-  exact binary_bezout_from_univariate_bounds dehomogenize_coeff_and_map dehomogenize_degree_and_separable separable_bezout_height_bound F q (shearPolynomial j G) B hq (hhom q hG) hSqrtNonneg hPair2 hB hCoeffBound
+  exact binary_bezout_from_univariate_bounds dehomogenize_coeff_and_map dehomogenize_degree_and_separable separable_bezout_height_bound F q (shearPolynomial j G) B hq (hhom q hG) hSquarefree hDegree hB hNonsing
 
 end ArithmeticCore.NumberFields.CoordDual

@@ -19,7 +19,7 @@ theorem exists_bounded_deriv_at_prime {K : Type} [Field K] [CharZero K]
     (q : MvPolynomial (Fin s) κ) (hq : Prime q) (v : Valuation K (WithZero (Multiplicative ℤ)))
     (R B : Subalgebra ℚ K) (e : Finset K)
     (hR : ∀ x, x ∈ R ↔ ∃ a b : MvPolynomial (Fin s) κ, ¬ q ∣ b ∧ x * aeval T b = aeval T a)
-    (hRRestrict : R ≤ B) (hBe : ∀ x, x ∈ B ↔ x ∈ Submodule.span R (e : Set K))
+    (hRLeB2 : R ≤ B) (hBe : ∀ x, x ∈ B ↔ x ∈ Submodule.span R (e : Set K))
     (hBMem : ∀ b ∈ B, v b ≤ 1) :
     ∃ d : Derivation ℚ K K, (∀ r ∈ R, v (d r) ≤ 1) ∧ (∃ N, ∀ b ∈ B, v (d b) ≤ N) ∧
       v (d (aeval T q)) = 1 := by
@@ -27,14 +27,14 @@ theorem exists_bounded_deriv_at_prime {K : Type} [Field K] [CharZero K]
   obtain ⟨D, hAuxiliary2, hDT⟩ := ArithmeticCore.V.LogJacobianBounds.dual_derivations_exist K κ (Fin s) T hT
   have hinj : ∀ p : MvPolynomial (Fin s) κ, aeval T p = 0 → p = 0 := fun p h =>
     hT.1 (h.trans (map_zero _).symm)
-  have hNonzero : ∀ b : MvPolynomial (Fin s) κ, ¬ q ∣ b → aeval T b ≠ 0 := fun b hb h =>
+  have hNonDivNe : ∀ b : MvPolynomial (Fin s) κ, ¬ q ∣ b → aeval T b ≠ 0 := fun b hb h =>
     hb (by rw [hinj b h]; exact dvd_zero q)
-  have hEval14 : ∀ p : MvPolynomial (Fin s) κ, aeval T p ∈ R := fun p =>
+  have hAevalMem : ∀ p : MvPolynomial (Fin s) κ, aeval T p ∈ R := fun p =>
     (hR _).mpr ⟨p, 1, fun h => hq.not_isUnit (isUnit_of_dvd_one h), by rw [map_one, mul_one]⟩
-  have hInvAux4 : ∀ b : MvPolynomial (Fin s) κ, ¬ q ∣ b → (aeval T b)⁻¹ ∈ R := fun b hb =>
-    (hR _).mpr ⟨1, b, hb, by rw [map_one, inv_mul_cancel₀ (hNonzero b hb)]⟩
-  have hvAux3 : ∀ r ∈ R, v r ≤ 1 := fun r hr => hBMem r (hRRestrict hr)
-  have hDeriv10 : ∀ i (p : MvPolynomial (Fin s) κ), D i (aeval T p) = aeval T (pderiv i p) := by
+  have hInvMem : ∀ b : MvPolynomial (Fin s) κ, ¬ q ∣ b → (aeval T b)⁻¹ ∈ R := fun b hb =>
+    (hR _).mpr ⟨1, b, hb, by rw [map_one, inv_mul_cancel₀ (hNonDivNe b hb)]⟩
+  have hValLeOne : ∀ r ∈ R, v r ≤ 1 := fun r hr => hBMem r (hRLeB2 hr)
+  have hDerivPderiv : ∀ i (p : MvPolynomial (Fin s) κ), D i (aeval T p) = aeval T (pderiv i p) := by
     intro i p
     induction p using MvPolynomial.induction_on
     next a =>
@@ -53,11 +53,11 @@ theorem exists_bounded_deriv_at_prime {K : Type} [Field K] [CharZero K]
     have h1 := congrArg (fun x => D i x) hab
     simp only [Derivation.leibniz, smul_eq_mul] at h1
     have h2 : D i r = (D i (aeval T a) - r * D i (aeval T b)) * (aeval T b)⁻¹ := by
-      rw [eq_mul_inv_iff_mul_eq₀ (hNonzero b hb)]
+      rw [eq_mul_inv_iff_mul_eq₀ (hNonDivNe b hb)]
       linear_combination h1
-    rw [h2, hDeriv10, hDeriv10]
-    exact R.mul_mem (R.sub_mem (hEval14 _) (R.mul_mem hr (hEval14 _))) (hInvAux4 b hb)
-  refine ⟨D i, fun r hr => hvAux3 _ (hdR r hr), ?_, ?_⟩
+    rw [h2, hDerivPderiv, hDerivPderiv]
+    exact R.mul_mem (R.sub_mem (hAevalMem _) (R.mul_mem hr (hAevalMem _))) (hInvMem b hb)
+  refine ⟨D i, fun r hr => hValLeOne _ (hdR r hr), ?_, ?_⟩
   · refine ⟨max 1 (e.sup fun x => v (D i x)), fun b hb => ?_⟩
     refine Submodule.span_induction ?_ ?_ ?_ ?_ ((hBe b).mp hb)
     · intro x hx
@@ -71,18 +71,18 @@ theorem exists_bounded_deriv_at_prime {K : Type} [Field K] [CharZero K]
       refine v.map_add_le ?_ ?_
       · rw [map_mul]
         calc v (algebraMap R K r) * v (D i x) ≤ 1 * max 1 (e.sup fun x => v (D i x)) :=
-              mul_le_mul' (hvAux3 _ r.2) ih
+              mul_le_mul' (hValLeOne _ r.2) ih
           _ = _ := one_mul _
       · rw [map_mul]
         calc v x * v (D i (algebraMap R K r)) ≤ 1 * 1 :=
-              mul_le_mul' (hBMem x ((hBe x).mpr hx)) (hvAux3 _ (hdR _ r.2))
+              mul_le_mul' (hBMem x ((hBe x).mpr hx)) (hValLeOne _ (hdR _ r.2))
           _ = 1 := one_mul _
           _ ≤ _ := le_max_left _ _
-  · rw [hDeriv10]
-    have h1 : v (aeval T (pderiv i q)) ≤ 1 := hvAux3 _ (hEval14 _)
-    have h2 : v (aeval T (pderiv i q))⁻¹ ≤ 1 := hvAux3 _ (hInvAux4 _ hi)
+  · rw [hDerivPderiv]
+    have h1 : v (aeval T (pderiv i q)) ≤ 1 := hValLeOne _ (hAevalMem _)
+    have h2 : v (aeval T (pderiv i q))⁻¹ ≤ 1 := hValLeOne _ (hInvMem _ hi)
     rw [map_inv₀] at h2
-    have h0 : v (aeval T (pderiv i q)) ≠ 0 := v.ne_zero_iff.mpr (hNonzero _ hi)
+    have h0 : v (aeval T (pderiv i q)) ≠ 0 := v.ne_zero_iff.mpr (hNonDivNe _ hi)
     exact le_antisymm h1 ((inv_le_one₀ (pos_iff_ne_zero.mpr h0)).mp h2)
 
 end ArithmeticResults.GeneratedCotangent2

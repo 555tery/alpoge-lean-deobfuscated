@@ -256,7 +256,8 @@ private theorem reduced_chart_complexity_bound (𝒜 : MonicEquationData γ (σ 
   have hd : Bounded2 (6 * g) (WittChartReduction.chartDerivative 𝒜) := by
     rw [WittChartReduction.chartDerivative, ← Polynomial.hasseDeriv_one]
     exact hH _ hW 1
-  have hWBounded : Bounded2 (6 * g) (WittChartReduction.substituteChartVariable 𝒜.W) := bounded_mono10 (bounded_substitute_chart_variable hW)
+  have hWBounded : Bounded2 (6 * g) (WittChartReduction.substituteChartVariable 𝒜.W) :=
+      bounded_mono10 (bounded_substitute_chart_variable hW)
       (by omega)
   have hBoundedPow : ∀ {P : MvPolynomial (γ ⊕ (σ ⊕ Option ν)) ℤ} {k : ℕ}, Bounded2 (6 * g) P → k ≤ g →
       Bounded2 (6 * g * g) (P ^ k) := fun hP hk =>
@@ -292,7 +293,8 @@ private theorem reduced_chart_complexity_bound (𝒜 : MonicEquationData γ (σ 
     bounded_mono10 (bounded_pow hd k) (by nlinarith [Nat.mul_le_mul_right (6 * g) (hk.trans hK)])
   have hDPolyBounded : Bounded2 g (WittChartReduction.extendChartVariables γ σ ν 𝒜.D) := bounded_extend_chart_variables hD
   refine ⟨?_, univariateBound_X (by nlinarith), fun f w => univariateBound_C ?_, fun f => univariateBound_C ?_⟩
-  · exact bounded_mono10 (bounded_mul3 (bounded_mul3 (bounded_mul3 hDPolyBounded (hIndexedPolyBounded _ le_rfl)) hFullProdBounded) hTauPolyBounded)
+  · exact bounded_mono10 (bounded_mul3 (bounded_mul3 (bounded_mul3 hDPolyBounded (hIndexedPolyBounded _ le_rfl))
+      hFullProdBounded) hTauPolyBounded)
       (by nlinarith)
   · rcases w with j | ⟨_ | i, j⟩ | ⟨⟩ <;> simp only [WittChartReduction.reducedNumerator]
     · exact bounded_mono10 (bounded_mul3 (bounded_mul3 (bounded_mul3 (bounded_mul3 hDPolyBounded

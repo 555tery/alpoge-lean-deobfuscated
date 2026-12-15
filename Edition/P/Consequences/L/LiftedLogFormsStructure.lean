@@ -23,7 +23,7 @@ def liftedForms (ω : importedLogForms ρ) : importedLogForms (eqns (S := S) ρ)
   Λ := liftedLambda ω.Λ
   homogeneous := coeff_isHomogeneous ω
   unit := coord_ne_zero_of_mem_liftedLambda ω
-  radial2 := logValue_self_eq_zero ω
+  linearRelation2 := logValue_self_eq_zero ω
   glue := logValue_glue ω
 
 theorem aeval_smul_of_homogeneous {R A σ : Type} [CommSemiring R] [CommSemiring A] [Algebra R A]

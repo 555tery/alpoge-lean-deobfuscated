@@ -19,10 +19,10 @@ private lemma log_abs_discr_nonneg (F : Type) [Field F] [NumberField F] :
   exact_mod_cast h
 
 private lemma scaled_j_ne_zero_and_one {F : Type} [Field F] [NumberField F] (W : WeierstrassCurve F)
-    (hΔ : W.Δ ≠ 0) (h4 : W.c₄ ≠ 0) (h6 : W.c₆ ≠ 0) :
+    (hΔ : W.Δ ≠ 0) (h4 : W.c₄ ≠ 0) (hCSixNeZero2 : W.c₆ ≠ 0) :
     jInv2 W / 1728 ≠ 0 ∧ jInv2 W / 1728 ≠ 1 := by
   have h1728 : (1728 : F) ≠ 0 := by norm_num
-  refine ⟨div_ne_zero (div_ne_zero (pow_ne_zero 3 h4) hΔ) h1728, fun h => h6 ?_⟩
+  refine ⟨div_ne_zero (div_ne_zero (pow_ne_zero 3 h4) hΔ) h1728, fun h => hCSixNeZero2 ?_⟩
   rw [jInv2, div_div, div_eq_one_iff_eq (mul_ne_zero hΔ h1728)] at h
   have hr := W.c_relation
   have h2 : W.c₆ ^ 2 = 0 := by linear_combination h + hr
@@ -39,8 +39,8 @@ private lemma naive_height_bound_of_sharp_abc (hN : PointwiseAbcCurveHeightBound
   have hB : -(1 + ε) * log 2 ≤ (1 + ε) * (log |(discr F : ℝ)| / d) + K := by
     have h0 : 0 ≤ (1 + ε) * log 2 := mul_nonneg (by positivity) (Real.log_nonneg (by norm_num))
     linarith
-  refine hN F W ε _ hW hε0 hε hB fun h4 h6 => ?_
-  have h1 := hA F hd _ (scaled_j_ne_zero_and_one W hW h4 h6).1 (scaled_j_ne_zero_and_one W hW h4 h6).2
+  refine hN F W ε _ hW hε0 hε hB fun h4 hCSixNeZero2 => ?_
+  have h1 := hA F hd _ (scaled_j_ne_zero_and_one W hW h4 hCSixNeZero2).1 (scaled_j_ne_zero_and_one W hW h4 hCSixNeZero2).2
   rw [mul_add] at h1
   linarith
 

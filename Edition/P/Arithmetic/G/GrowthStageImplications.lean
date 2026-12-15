@@ -11,7 +11,7 @@ public import P.Arithmetic.A.AlgebraicModelAndDescentReductions
 
 noncomputable section
 namespace ArithmeticCore.UniformSelection.ExplicitInequalities2
-open ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.HeightDescent
+open ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.PolyNorms
 
 def TripleExpBaseStatement : Prop := RationalPairAbove expTower3 BoundedPrimitiveElement
 def FactorizationFromLemmas : Prop :=

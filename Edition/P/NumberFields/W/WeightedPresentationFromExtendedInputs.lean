@@ -50,7 +50,7 @@ namespace ArithmeticCore.NumberFields
 
 theorem encoding_and_denominator_properties : WeightedPresentationInputs where
   code := exists_bounded_squarefree_trace_duals
-  auxiliaryNumerator2 := assemble_approximation_count_bound house_count_lower_bound exists_bounded_trace_integral_cover ideal_box_count_upper_bound trace_approx_count_le_cover_mul (trace_multiplier_ideal_of_house_bound trace_integral_house_lower_bound)
+  numerator7 := assemble_approximation_count_bound house_count_lower_bound exists_bounded_trace_integral_cover ideal_box_count_upper_bound trace_approx_count_le_cover_mul (trace_multiplier_ideal_of_house_bound trace_integral_house_lower_bound)
   denominator := bounded_denominator_clearing
   finite := exists_bounded_residue_encoding
   infinite := exists_bounded_squarefree_remainder
@@ -60,15 +60,15 @@ theorem encoding_and_denominator_properties : WeightedPresentationInputs where
   extend := bounded_presentation_of_shift
   value := bounded_value_lift_of_presentation
   generators := bounded_kernel_relations
-  not_dvd_different_of_not_mem := weighted_relations_of_taylor_bounds exists_bounded_trace_dual_basis linear_taylor_relation polynomial_weight_bound_laws
+  result := weighted_relations_of_taylor_bounds exists_bounded_trace_dual_basis linear_taylor_relation polynomial_weight_bound_laws
   conductor := taylor_generation_cubic_scaling
   maximal := maximal_generators_over_prime
-  localGenerators := local_generators_of_surjective_aeval
+  base17 := local_generators_of_surjective_aeval
   power := taylor_vanishing_of_generator_property
   symbol := taylor_elimination_step_assembly
-  base4 := trace_interpolation_polynomial_exists
+  germs := trace_interpolation_polynomial_exists
   jets := bounded_taylor_lift_assembly
-  hSpan3 := bounded_linear_taylor_relations
+  integral3 := bounded_linear_taylor_relations
   normal := bounded_taylor_shear_data
   inverse := exists_truncated_shear_inverse
   parameter := bounded_implicit_approximation

@@ -128,9 +128,11 @@ theorem bigTensor_unweightedProductSum {ι : Type} [Fintype ι] [DecidableEq ι]
   exact sum_congr rfl fun _ _ => prod_comm
 
 omit [Fintype P] in
-theorem growth_subtype_eq_half_support_integral (F : Flat) (y : P → EuclideanPlane) (S : Finset P) : F.g (fun v : S => y v) = halfSupportIntegral2 (y '' S) := by
+theorem growth_subtype_eq_half_support_integral (F : Flat) (y : P → EuclideanPlane) (S : Finset P) : F.g (fun v : S =>
+    y v) = halfSupportIntegral2 (y '' S) := by
   rcases S.eq_empty_or_nonempty with rfl | hS
-  · have h0 : halfSupportIntegral2 ∅ = 0 := le_antisymm (halfPerimeter_singleton 0 ▸ halfPerimeter_mono (Set.empty_subset _) Bornology.isBounded_singleton)
+  · have h0 : halfSupportIntegral2 ∅ = 0 := le_antisymm (halfPerimeter_singleton 0 ▸ halfPerimeter_mono
+      (Set.empty_subset _) Bornology.isBounded_singleton)
       (halfPerimeter_nonneg Bornology.isBounded_empty)
     rw [TensorValuation.g, F.preservesRelation2 _ _ fun u => absurd u.2 (notMem_empty _)]
     simp [h0]

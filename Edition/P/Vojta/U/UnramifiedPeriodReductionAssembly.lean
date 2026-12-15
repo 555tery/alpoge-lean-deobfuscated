@@ -21,7 +21,7 @@ public import P.Vojta.D.DistinctResidueWittPolynomialSplitting
 
 namespace ArithmeticCore.V.PeriodRepresentation
 
-theorem period_representation_bounds : AtlasFinitenessInput :=
+theorem period_representation_bounds : MainTheorem :=
   unramified_reduction_of_components exists_root_derivative_power_sum exists_cleared_representation
     (auxiliary_chart_representation weighted_span_laws (weighted_root_trace_reduction weighted_span_laws simple_root_weight clearInverseWeight_holds root_sum_mem_evaluatedFiltration) periodRepresentation_holds witt_splitting_of_separable_reduction coord_dual_of_trivial_polynomial)
     auxiliary_chart_lifting

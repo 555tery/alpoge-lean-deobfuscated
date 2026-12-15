@@ -34,9 +34,9 @@ theorem scaled_det_error_le_one (hN : reductionConstant g ≤ N) :
     _ ≤ N ^ g * N / Real.exp ((g + 2) * N) := by gcongr
     _ ≤ 1 := by rwa [← pow_succ, div_le_one (Real.exp_pos _)]
 
-theorem LatticeBasisCoordinateBound.exists_shifted_wronskian_lower_bound (h : LatticeBasisCoordinateBound Ω) (hN : reductionConstant g ≤ N) (a : V (Fin g)) :
+theorem IsSiegelReduced3.jetDeterminant_lower_bound (h : IsSiegelReduced3 Ω) (hN : reductionConstant g ≤ N) (a : V (Fin g)) :
     ∃ I : Option (Fin g) → LayeredIndex (Fin g) N, Real.exp (-(4 * Real.pi * (g + 1) * g ^ 2 / N ^ 2 * imaginaryTrace2 Ω)) ≤
-      2 * N ^ g * ‖wronskian2 Ω fun i => a + point2 (I i)‖ := by
+      2 * N ^ g * ‖jetDeterminant Ω fun i => a + point2 (I i)‖ := by
   have N₂ : 2 ≤ N := le_trans (by
     have := (g + 2).factorial_pos
     have : 0 < 2 ^ g := by positivity
@@ -47,7 +47,7 @@ theorem LatticeBasisCoordinateBound.exists_shifted_wronskian_lower_bound (h : La
   have N₀ : (0 : ℝ) < N := by linarith
   let m : Option (Fin g) → Fin g → ℤ := fun k i => -round (N * a.1 i) + if k = some i then 1 else 0
   let v : Option (Fin g) → Fin g → ℝ := fun k i => a.1 i + m k i / N
-  have hWitness : ∀ k i, |v k i| ≤ 2 / N := fun k i => by
+  have hVBound : ∀ k i, |v k i| ≤ 2 / N := fun k i => by
     have e : v k i = (N * a.1 i - round (N * a.1 i) + if k = some i then 1 else 0) / N := by
       simp only [v, m]
       push_cast
@@ -57,7 +57,7 @@ theorem LatticeBasisCoordinateBound.exists_shifted_wronskian_lower_bound (h : La
     rw [e, abs_div, abs_of_pos N₀]
     gcongr
     split_ifs <;> exact abs_le.2 ⟨by linarith, by linarith⟩
-  choose c hc hc' using fun k => exists_coeffs_extract_theta_subseries (NeZero.ne N) a (m k)
+  choose c hc hc' using fun k => exists_coeffs_sum_weightedTheta_eq_latticeSum (NeZero.ne N) a (m k)
   let A : Matrix (LayeredIndex (Fin g) N) (Option (Fin g)) ℂ := of fun b j => jets Ω (a + point2 b) j
   obtain ⟨I, hI⟩ := Finite.exists_max fun I : Option (Fin g) → LayeredIndex (Fin g) N => ‖(A.submatrix I id).det‖
   let γ := fun k => gaussianPhase Ω a.2 (v k)
@@ -75,9 +75,9 @@ theorem LatticeBasisCoordinateBound.exists_shifted_wronskian_lower_bound (h : La
   have hB := norm_det_sub_det_le (A := S) (B := B) (δ := Real.exp (-((g + 2) * N))) (fun k j => by
       obtain _ | i := j
       · simp [S]
-      · simpa [S] using (hWitness k i).trans ((div_le_one N₀).2 N₃))
+      · simpa [S] using (hVBound k i).trans ((div_le_one N₀).2 N₃))
     (fun k j => by
-      have e := h.norm_weighted_theta_tail_le hN (hWitness k) (exp_bound_option_coord j) a.2
+      have e := h.norm_weighted_theta_tail_le hN (hVBound k) (exp_bound_option_coord j) a.2
       rw [← hc' k Ω _ _ h.four_point_height_bound (exp_bound_option_coord j)] at e
       simp only [B, S, A, of_apply, mul_apply, jets_eq_weightedTheta]
       rwa [div_sub' (γ₀ k), norm_div, div_le_iff₀ (norm_pos_iff.2 (γ₀ k)), mul_comm (γ k)])
@@ -93,7 +93,7 @@ theorem LatticeBasisCoordinateBound.exists_shifted_wronskian_lower_bound (h : La
   have hγ : Real.exp (-(4 * Real.pi * (g + 1) * g ^ 2 / N ^ 2 * imaginaryTrace2 Ω)) ≤ ‖∏ k, γ k‖ := by
     simp only [norm_prod, γ, norm_theta_kernel, ← Real.exp_sum, Real.exp_le_exp]
     refine le_trans (le_of_eq ?_) (Finset.sum_le_sum fun k _ =>
-      neg_le_neg (mul_le_mul_of_nonneg_left (h.quadratic_le_of_coord_bound (hWitness k)) Real.pi_pos.le))
+      neg_le_neg (mul_le_mul_of_nonneg_left (h.quadratic_le_of_coord_bound (hVBound k)) Real.pi_pos.le))
     simp only [Finset.sum_const, Finset.card_univ, Fintype.card_option, Fintype.card_fin, nsmul_eq_mul]
     push_cast
     ring

@@ -10,7 +10,7 @@ import P.Vojta.I.IntegerPolynomialBoundProperties
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.FourPointHypotheses ArithmeticCore.UniformExplicitBoundsForm
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
+open ArithmeticCore.V.Main7.SubstMap (subst)
 open Fintype (card)
 
 namespace TangentCramerBound
@@ -92,7 +92,7 @@ theorem unitRhs_bounded (g : ℕ) (i : σ) (a : σ ⊕ Fin r) :
 variable {𝓛} {c : 𝓛.γ → F} {x : σ ⊕ Fin r → F} {V : Matrix σ (σ ⊕ Fin r) F}
   {A : Matrix (Fin 𝓛.s) (σ ⊕ Fin r) F}
 
-theorem jacobian_kernel_trivial (hApprox : FieldInequalityAt 𝓛 c x V A) (u : σ ⊕ Fin r → F)
+theorem jacobian_kernel_trivial (hHeightBound53 : FieldInequalityAt 𝓛 c x V A) (u : σ ⊕ Fin r → F)
     (hu : ((evaluationHom2 c x).mapMatrix (jacobianMatrix 𝓛)).mulVec u = 0) : u = 0 := by
   have hσ : ∀ j, u (.inl j) = 0 := fun j => by
     have h := congrFun hu (.inl j)
@@ -100,7 +100,7 @@ theorem jacobian_kernel_trivial (hApprox : FieldInequalityAt 𝓛 c x V A) (u : 
   set J : Matrix (Fin r) (Fin r) F :=
     Matrix.of fun i m => evaluationHom2 c x (pderiv (.inr (.inr m)) (𝓛.ρ i)) with hIndexJ
   have hDetJNeZero : J.det ≠ 0 := by
-    have h := hApprox.hRoots
+    have h := hHeightBound53.isGood2
     rw [jacobian5, ← AlgHom.coe_toRingHom, RingHom.map_det] at h
     convert h using 2
     ext i m
@@ -120,24 +120,24 @@ theorem jacobian_kernel_trivial (hApprox : FieldInequalityAt 𝓛 c x V A) (u : 
   · exact hσ j
   · exact congrFun h0 m
 
-theorem jacobian_det_ne_zero (hApprox : FieldInequalityAt 𝓛 c x V A) : evaluationHom2 c x (jacobianMatrix 𝓛).det ≠ 0 := by
+theorem jacobian_det_ne_zero (hHeightBound53 : FieldInequalityAt 𝓛 c x V A) : evaluationHom2 c x (jacobianMatrix 𝓛).det ≠ 0 := by
   intro h0
   rw [RingHom.map_det] at h0
   obtain ⟨u, hu0, hu⟩ := Matrix.exists_mulVec_eq_zero_iff.2 h0
-  exact hu0 (jacobian_kernel_trivial hApprox u hu)
+  exact hu0 (jacobian_kernel_trivial hHeightBound53 u hu)
 
-theorem jacobian_mulVec_tangent (hApprox : FieldInequalityAt 𝓛 c x V A) (i : σ) :
+theorem jacobian_mulVec_tangent (hHeightBound53 : FieldInequalityAt 𝓛 c x V A) (i : σ) :
     ((evaluationHom2 c x).mapMatrix (jacobianMatrix 𝓛)).mulVec (V i) = evaluationHom2 c x ∘ unitRhs 𝓛 i := by
   funext a
   rcases a with j | i'
-  · simp [Matrix.mulVec, dotProduct, jacobianMatrix, unitRhs, apply_ite, hApprox.dual i j]
-  · simpa [Matrix.mulVec, dotProduct, jacobianMatrix, unitRhs] using hApprox.tangent i i'
+  · simp [Matrix.mulVec, dotProduct, jacobianMatrix, unitRhs, apply_ite, hHeightBound53.dual i j]
+  · simpa [Matrix.mulVec, dotProduct, jacobianMatrix, unitRhs] using hHeightBound53.tangent i i'
 
 end TangentCramerBound
 
 open TangentCramerBound in
 theorem tangent_cramer_bound_holds : TangentCramerBound := by
-  intro F _ _ s r g 𝓛 c x V A hS hg hApprox a l
+  intro F _ _ s r g 𝓛 c x V A hS hg hHeightBound53 a l
   have hsize : card (Fin s ⊕ Fin r) * (2 * g + card (Fin s ⊕ Fin r)) ≤ (g + 1) ^ 3 := by
     rw [Fintype.card_sum, Fintype.card_fin, Fintype.card_fin]
     have h1 : (s + r) * (2 * g + (s + r)) ≤ g * (3 * g) :=
@@ -153,8 +153,8 @@ theorem tangent_cramer_bound_holds : TangentCramerBound := by
   · exact PolynomialBoundProperties.polynomial_bound_mono hsize
       (PolynomialBoundProperties.bounded_det _ fun i j => jacobianMatrix_bounded 𝓛 hS i j)
   · rw [← evalSplit_eq_aeval]
-    exact jacobian_det_ne_zero hApprox
+    exact jacobian_det_ne_zero hHeightBound53
   · rw [← evalSplit_eq_aeval, ← evalSplit_eq_aeval]
-    exact map_det_mul_eq_updateCol_det _ _ _ _ (jacobian_mulVec_tangent hApprox a) l
+    exact map_det_mul_eq_updateCol_det _ _ _ _ (jacobian_mulVec_tangent hHeightBound53 a) l
 
 end ArithmeticCore.FixedDegree2

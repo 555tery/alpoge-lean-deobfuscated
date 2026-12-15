@@ -27,10 +27,10 @@ theorem integral_lt_of_support_lt (h : K' ⊆ K) (hNonzero : K'.Nonempty) (hK : 
   unfold halfSupportIntegral2
   linarith
 
-def AbcCriteria (K : Set EuclideanPlane) (p : EuclideanPlane) : Prop :=
+def IsQuadraticallyExposedPoint (K : Set EuclideanPlane) (p : EuclideanPlane) : Prop :=
   p ∈ K ∧ ∃ ρ θ η : ℝ, 0 ≤ ρ ∧ 0 < η ∧ ∀ q ∈ K, ρ * directionalProjection θ q + η * dist q p ^ 2 ≤ ρ * directionalProjection θ p
 
-theorem AbcCriteria.integral_diff_ball_lt (hp : AbcCriteria K p) (hK : IsBounded K) {r : ℝ} (hr : 0 < r)
+theorem IsQuadraticallyExposedPoint.integral_diff_ball_lt (hp : IsQuadraticallyExposedPoint K p) (hK : IsBounded K) {r : ℝ} (hr : 0 < r)
     (hNonzero : (K \ Metric.ball p r).Nonempty) : halfSupportIntegral2 (K \ Metric.ball p r) < halfSupportIntegral2 K := by
   obtain ⟨hPMemK, ρ, θ, η, hρ, hη, hmax⟩ := hp
   have hProjectionGap : ∀ q ∈ K \ Metric.ball p r, ρ * directionalProjection θ q + η * r ^ 2 ≤ ρ * directionalProjection θ p := fun q hq => by
@@ -58,7 +58,7 @@ private theorem exists_scaled_direction (a b : ℝ) : ∃ ρ θ : ℝ, 0 ≤ ρ 
   linear_combination q 0 * h1 + q 1 * h2
 
 private theorem exposed_of_quadratic_max (hp : p ∈ K) {θ η : ℝ} (hη : 0 < η)
-    (h : ∀ q ∈ K, directionalProjection θ q + η * ‖q‖ ^ 2 ≤ directionalProjection θ p + η * ‖p‖ ^ 2) : AbcCriteria K p := by
+    (h : ∀ q ∈ K, directionalProjection θ q + η * ‖q‖ ^ 2 ≤ directionalProjection θ p + η * ‖p‖ ^ 2) : IsQuadraticallyExposedPoint K p := by
   obtain ⟨ρ, φ, hρ, hφ⟩ := exists_scaled_direction (Real.cos θ + 2 * η * p 0) (Real.sin θ + 2 * η * p 1)
   refine ⟨hp, ρ, φ, η, hρ, hη, fun q hq => ?_⟩
   have hq' := h q hq
@@ -67,13 +67,13 @@ private theorem exposed_of_quadratic_max (hp : p ∈ K) {θ η : ℝ} (hη : 0 <
   linarith
 
 theorem exists_exposed_approximation (hK : IsCompact K) (hNonzero : K.Nonempty) {ε : ℝ} (hε : 0 < ε) :
-    ∃ P : Finset EuclideanPlane, P.Nonempty ∧ (∀ p ∈ P, AbcCriteria K p) ∧ halfSupportIntegral2 K - ε ≤ halfSupportIntegral2 P := by
+    ∃ P : Finset EuclideanPlane, P.Nonempty ∧ (∀ p ∈ P, IsQuadraticallyExposedPoint K p) ∧ halfSupportIntegral2 K - ε ≤ halfSupportIntegral2 P := by
   obtain ⟨R, hRPos, hR⟩ := hK.isBounded.exists_pos_norm_le
   have hπ := Real.pi_pos
   set δ := ε / 2 / Real.pi with hδ
   have hDeltaPos : 0 < δ := by positivity
   have hη : 0 < δ / R ^ 2 := by positivity
-  have hmax : ∀ θ, ∃ p, AbcCriteria K p ∧ supportFunction K θ ≤ directionalProjection θ p + δ := fun θ => by
+  have hmax : ∀ θ, ∃ p, IsQuadraticallyExposedPoint K p ∧ supportFunction K θ ≤ directionalProjection θ p + δ := fun θ => by
     have hc : Continuous fun q : EuclideanPlane => directionalProjection θ q + δ / R ^ 2 * ‖q‖ ^ 2 :=
       (PlanarSupport.continuous_projection_point θ).fun_add (by fun_prop)
     obtain ⟨p, hp, hMaxOn⟩ := hK.exists_isMaxOn hNonzero hc.continuousOn
@@ -83,8 +83,8 @@ theorem exists_exposed_approximation (hK : IsCompact K) (hNonzero : K.Nonempty) 
     have h3 : 0 ≤ δ / R ^ 2 * ‖q‖ ^ 2 := by positivity
     rw [div_mul_cancel₀ _ (by positivity)] at h2
     linarith
-  have hE : IsBounded {p | AbcCriteria K p} := hK.isBounded.subset fun p hp => hp.1
-  have hSupportIntegralLe : halfSupportIntegral2 K ≤ halfSupportIntegral2 {p | AbcCriteria K p} + Real.pi * δ := PlanarSupport.half_support_le_of_projection_error hK.isBounded hE 0 δ fun θ => by
+  have hE : IsBounded {p | IsQuadraticallyExposedPoint K p} := hK.isBounded.subset fun p hp => hp.1
+  have hSupportIntegralLe : halfSupportIntegral2 K ≤ halfSupportIntegral2 {p | IsQuadraticallyExposedPoint K p} + Real.pi * δ := PlanarSupport.half_support_le_of_projection_error hK.isBounded hE 0 δ fun θ => by
     obtain ⟨p, hp, hle⟩ := hmax θ
     rw [PlanarSupport.directional_projection_zero]
     linarith [PlanarSupport.projection_le_support hE hp θ]
@@ -114,7 +114,7 @@ theorem exists_separated_approximation (K : B → Set EuclideanPlane) (hK : ∀ 
   classical
   choose P₀ hNonzero hAdditionEstimate hSupportIntegralLe using fun b => exists_exposed_approximation (hK b).2 (hK b).1 hε
   let P : B → Finset EuclideanPlane := fun b => if (K b).Subsingleton then ∅ else P₀ b
-  have hP : ∀ b, ∀ p ∈ P b, ¬(K b).Subsingleton ∧ AbcCriteria (K b) p := fun b p hp => by
+  have hP : ∀ b, ∀ p ∈ P b, ¬(K b).Subsingleton ∧ IsQuadraticallyExposedPoint (K b) p := fun b p hp => by
     by_cases hb : (K b).Subsingleton
     · simp [P, hb] at hp
     · exact ⟨hb, hAdditionEstimate b p (by simpa [P, hb] using hp)⟩

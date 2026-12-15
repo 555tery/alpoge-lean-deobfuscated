@@ -6,7 +6,7 @@ generic fibres.
 
 import Mathlib
 
-namespace BoundedFourierSystems
+namespace HeightConstants
 
 open MvPolynomial
 
@@ -102,4 +102,4 @@ theorem finite_eval_none_eq_zero_of_coeff_ne_zero {τ : Type} [Fintype τ] {G : 
   simp only [← value]
   exact Polynomial.finite_setOfPred_isRoot (by rintro rfl; exact hn top.symm)
 
-end BoundedFourierSystems
+end HeightConstants

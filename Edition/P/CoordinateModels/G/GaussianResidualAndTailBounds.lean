@@ -76,7 +76,8 @@ theorem gaussian_prod_Ici_le (μ : Measure ((J → ℝ) × ℝ)) [IsProbabilityM
   have sub : A ×ˢ Set.Ici a ⊆ (fun q : (J → ℝ) × ℝ => (q.1, q.2 - ∑ i, r i * q.1 i)) ⁻¹' (A ×ˢ Set.Ici s) :=
     fun q hq => ⟨hq.1, le_sub_iff_add_le'.2 ((h _ hq.1).trans hq.2)⟩
   refine (measureReal_mono sub).trans ?_
-  rw [← map_measureReal_apply (by fun_prop) (hA.prod measurableSet_Ici), gaussian_residual_map_eq_prod μ hWitness hN law, measureReal_prod_prod,
+  rw [← map_measureReal_apply (by fun_prop) (hA.prod measurableSet_Ici), gaussian_residual_map_eq_prod μ hWitness hN law,
+      measureReal_prod_prod,
     mul_comm]
   exact mul_le_mul_of_nonneg_right (gaussianReal_Ici_le_exp hw ((Real.coe_toNNReal _ (sub_nonneg.2 hN)).trans_le hN') hs)
     measureReal_nonneg

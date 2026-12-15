@@ -14,7 +14,9 @@ namespace ArithBounds.EffectiveChain
 open ArithmeticCore ArithmeticCore.V
 open NumberField Module _root_.StatementData Height ArithmeticCore.V.QuotientAndDeterminantSizeBounds
 open Fintype (card)
-open ArithmeticCore.V.QuotientAndDeterminantSizeBounds.PeriodEstimates ArithmeticCore.V.QuotientAndDeterminantSizeBounds.SectionConstruction ArithmeticCore.V.QuotientAndDeterminantSizeBounds.SectionBounds
+open ArithmeticCore.V.QuotientAndDeterminantSizeBounds.PeriodEstimates
+    ArithmeticCore.V.QuotientAndDeterminantSizeBounds.SectionConstruction
+    ArithmeticCore.V.QuotientAndDeterminantSizeBounds.SectionBounds
   ArithmeticCore.V.QuotientAndDeterminantSizeBounds.IndependentSections
 open PeriodBounds.QuotientAndDeterminantSizeBounds (IdealLogApproximationStatement BoundedDenominatorClearingStatement)
 
@@ -67,7 +69,8 @@ set_option maxHeartbeats 400000 in
 theorem unit_adjustment_explicit (hP : IdealLogApproximationStatement) (hCD : BoundedDenominatorClearingStatement)
     {ζ φ : Type} [Fintype ζ] [Fintype φ] (d A N : ℕ) (C discrCoeff H : ℝ)
     (hIntegralApproximation : ∀ (F : Type) [Field F] [NumberField F], finrank ℚ F = d → ∀ (x : 𝓞 F) (m : ℤ),
-      m ≠ 0 → ∃ y : 𝓞 F, (m : 𝓞 F) ∣ x - y ∧ HeightElimination.logHouse y ≤ ArithmeticCore.integerLogHeight m + discrCoeff * HeightElimination.onePlusLogAbsDiscriminant F)
+      m ≠ 0 → ∃ y : 𝓞 F, (m : 𝓞 F) ∣ x - y ∧ HeightElimination.logHouse y ≤ ArithmeticCore.integerLogHeight m +
+          discrCoeff * HeightElimination.onePlusLogAbsDiscriminant F)
     (hOneLeH : 1 ≤ H) (hdLeH : (d : ℝ) ≤ H) (hCardZetaLe : (card ζ : ℝ) ≤ H) (hCardPhiLe : (card φ : ℝ) ≤ H)
     (hALeH : (A : ℝ) ≤ H) (hCLeH : C ≤ H) (hAbsCoeffLe : |discrCoeff| ≤ H) (hN : 1000 * H ^ 5 ≤ N) :
     ∀ (F : Type) [Field F] [NumberField F], finrank ℚ F = d →
@@ -79,11 +82,13 @@ theorem unit_adjustment_explicit (hP : IdealLogApproximationStatement) (hCD : Bo
       (∀ f s, n f s ≠ 0 ∧ HeightElimination.logHouse (n f s) ≤ ν ∧
         ∀ i, (w f s i : F) = n f s * z f i ∧ HeightElimination.logHouse (w f s i) ≤ ν) ∧
       (∀ f, HeightElimination.logHouse (y f) ≤ ν' ∧ HeightElimination.logHouse (g f) ≤ N * J) ∧ ν ≤ N * J ∧ ν' ≤ N * J ∧ U ≠ 0 ∧
-      HeightElimination.logHouse U ≤ N * J ∧ M ≠ 0 ∧ HeightElimination.logHouse M ≤ N * HeightElimination.onePlusLogAbsDiscriminant F ∧ HeightElimination.logHouse μ ≤ N * J ∧
+      HeightElimination.logHouse U ≤ N * J ∧ M ≠ 0 ∧ HeightElimination.logHouse M ≤ N *
+          HeightElimination.onePlusLogAbsDiscriminant F ∧ HeightElimination.logHouse μ ≤ N * J ∧
       ∑ f, (y f : F) * n f true ^ A / β f ≠ 0 ∧
       (M : F) * ∑ f, (y f : F) * n f true ^ A / β f =
         U * (∑ f, (g f : F) * n f false ^ A / β f + μ * ∑ f, (y f : F) * n f true ^ A / β f) ∧
-      d * (ν' + A * ν) + negativeLocalLogSum β a b ≤ ArithmeticCore.integerLogHeight (Algebra.norm ℤ U) + N * HeightElimination.onePlusLogAbsDiscriminant F := by
+      d * (ν' + A * ν) + negativeLocalLogSum β a b ≤ ArithmeticCore.integerLogHeight (Algebra.norm ℤ U) + N *
+          HeightElimination.onePlusLogAbsDiscriminant F := by
   classical
   obtain ⟨k, hk⟩ : ∃ x : ℝ, x = Fintype.card ζ := ⟨_, rfl⟩
   obtain ⟨p, hp⟩ : ∃ x : ℝ, x = Fintype.card φ := ⟨_, rfl⟩
@@ -327,7 +332,8 @@ theorem unit_adjustment_explicit (hP : IdealLogApproximationStatement) (hCD : Bo
     have h := infinite_place_le_exp_log_house2 v ((E : ℤ) : 𝓞 F)
     rw [logHouse_intCast, hNatHeightEqLog E hENonneg] at h
     simpa using h
-  have hLZeroHeightLe : HeightElimination.logHouse L₀ ≤ lZeroHeightBound := log_house_le_of_forall_infinite_place_le L₀ hLZeroHeightBoundNonneg fun v => by
+  have hLZeroHeightLe : HeightElimination.logHouse L₀ ≤ lZeroHeightBound :=
+      log_house_le_of_forall_infinite_place_le L₀ hLZeroHeightBoundNonneg fun v => by
     rw [hLZeroCast, map_mul, hLZeroHeightBoundDef, Real.exp_add]
     exact mul_le_mul (hEPlaceUpper v) (hThetaUpper v) (apply_nonneg _ _) (Real.exp_pos _).le
   have hLogLZeroAbsNormLe : Real.log (Ideal.absNorm (Ideal.span {L₀})) ≤ finrank ℚ F * lZeroHeightBound := by
@@ -455,14 +461,16 @@ theorem unit_adjustment_explicit (hP : IdealLogApproximationStatement) (hCD : Bo
     have h1 : (finrank ℚ F : ℝ) * Real.log 2 ≤ finrank ℚ F * HeightElimination.onePlusLogAbsDiscriminant F :=
       mul_le_mul_of_nonneg_left ((Real.log_le_sub_one_of_pos two_pos).trans (by linarith))
         hFinrankPos.le
-    have h2 : cF * HeightElimination.onePlusLogAbsDiscriminant F ≤ N * HeightElimination.onePlusLogAbsDiscriminant F := mul_le_mul_of_nonneg_right hNF (by linarith)
+    have h2 : cF * HeightElimination.onePlusLogAbsDiscriminant F ≤ N * HeightElimination.onePlusLogAbsDiscriminant F :=
+        mul_le_mul_of_nonneg_right hNF (by linarith)
     rw [hcF] at h2; rw [hδ]; linarith [h1, h2]
   refine ⟨fun f s => cond s (n f) (n' f), fun f s i => cond s (mt f (some i)) (m f (some i)),
     y, g', U,
     (M : 𝓞 F), μ', T + δ, Y + δ, ?_, ?_, hTAddDeltaLe.trans (mul_le_mul_of_nonneg_right hNuLe hJNonneg),
     hYAddDeltaLe.trans (mul_le_mul_of_nonneg_right hParamCond hJNonneg), hUNeZero,
     hUHeightLe.trans (mul_le_mul_of_nonneg_right hFStep hJNonneg),
-    ?_, ?_, (log_house_le_of_forall_infinite_place_le μ' hMuBoundMulJNonneg hMuPrimePlaceUpper).trans (mul_le_mul_of_nonneg_right hMuBound2 hJNonneg),
+    ?_, ?_, (log_house_le_of_forall_infinite_place_le μ' hMuBoundMulJNonneg hMuPrimePlaceUpper).trans
+        (mul_le_mul_of_nonneg_right hMuBound2 hJNonneg),
     ?_, ?_, ?_⟩
   · intro f s
     cases s <;> simp only [Bool.cond_false, Bool.cond_true]

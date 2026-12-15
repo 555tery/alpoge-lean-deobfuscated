@@ -20,11 +20,13 @@ section
 variable {Y X : Type} [Fintype Y]
 def weightPushforward (w : Y → LaurentPoly) (r : Y → X) (x : X) : LaurentPoly := ∑ y, indicator2 (x = r y) * w y
 
-lemma support_range_weight_pushforward {w : Y → LaurentPoly} (h : ∀ y, VarsInRange lo hi (w y)) (r : Y → X) (x : X) : VarsInRange lo hi (weightPushforward w r x) :=
+lemma support_range_weight_pushforward {w : Y → LaurentPoly} (h : ∀ y, VarsInRange lo hi (w y)) (r : Y →
+    X) (x : X) : VarsInRange lo hi (weightPushforward w r x) :=
   VarsInRange.sum2 fun y _ => (IsSign.indicator2 _).f670928.mul (h y)
 
 variable [Fintype X]
-lemma sum_weight_pushforward_mul (w : Y → LaurentPoly) (r : Y → X) (G : X → LaurentPoly) : ∑ x, weightPushforward w r x * G x = ∑ y, w y * G (r y) := by
+lemma sum_weight_pushforward_mul (w : Y → LaurentPoly) (r : Y → X) (G : X → LaurentPoly) : ∑ x,
+    weightPushforward w r x * G x = ∑ y, w y * G (r y) := by
   simp only [weightPushforward, sum_mul, mul_assoc]
   rw [sum_comm]
   exact sum_congr rfl fun y _ => sum_indicator_eq_mul_right (r y) fun x => w y * G x
@@ -33,7 +35,8 @@ lemma sum_norm_weight_pushforward_le (w : Y → LaurentPoly) (r : Y → X) : ∑
   refine (sum_le_sum fun x _ => norm_sum_le2 _ _).trans ?_
   rw [sum_comm]
   refine sum_le_sum fun y _ => le_of_eq ?_
-  rw [Fintype.sum_eq_single (r y) fun x hx => by rw [bool_indicator_of_false hx, zero_mul, norm_from_zero_zero], bool_indicator_of_true rfl, one_mul]
+  rw [Fintype.sum_eq_single (r y) fun x hx => by rw [bool_indicator_of_false hx, zero_mul, norm_from_zero_zero],
+      bool_indicator_of_true rfl, one_mul]
 end
 
 lemma sum_norm_mul_le_pow_add {A B : Type} [Fintype A] [Fintype B] {c m : ℕ} {L : A → LaurentPoly} {M : A → B → LaurentPoly}
@@ -86,7 +89,8 @@ variable {X Y Y' J : Type} {n : ℝ}
 lemma nonneg2 {T : X → Y → LaurentPoly} (h : HasRankAtMost n T) : 0 ≤ n :=
   let ⟨_, _, _, _, e, _⟩ := h; (Nat.cast_nonneg _).trans e
 
-lemma sum_right_coordinate [Fintype Y'] {T : X → Y × Y' → LaurentPoly} (h : HasRankAtMost n T) : HasRankAtMost n fun x y => ∑ b, T x (y, b) :=
+lemma sum_right_coordinate [Fintype Y'] {T : X → Y × Y' → LaurentPoly} (h : HasRankAtMost n T) :
+    HasRankAtMost n fun x y => ∑ b, T x (y, b) :=
   (HasRankAtMost.sum2 (X' := Unit) (h.comp Prod.fst id)).congr fun x y => by simp
 
 lemma mul_right2 {T : X → Y → LaurentPoly} (h : HasRankAtMost n T) (f : Y → LaurentPoly) : HasRankAtMost n fun x y => T x y * f y :=
@@ -109,7 +113,8 @@ lemma Frame.Flat.height_bounds {Frame2 : Frame} {i i' j h : ℕ} (hF : Frame2.Fl
     1 ≤ j ∧ Frame2.H (j - 1) ≤ h ∧ h ≤ Frame2.H j :=
   ⟨hF.1.trans e, (hF.sub2 e e'.le le_rfl).2.1, (hF.2.2 j e e').ge⟩
 
-lemma evaluation_eq_of_flat_interval {Frame2 : Frame} {i k h : ℕ} {w : LaurentPoly} (hF : Frame2.Flat i (i + k) h) (he : VarsInRange 0 i w) :
+lemma evaluation_eq_of_flat_interval {Frame2 : Frame} {i k h : ℕ} {w : LaurentPoly} (hF : Frame2.Flat i (i +
+    k) h) (he : VarsInRange 0 i w) :
     frameEval Frame2.H (i + k) w = frameEval Frame2.H i w := by
   have all j (hj : j ≤ k) : frameEval Frame2.H (i + j) w = frameEval Frame2.H i w := by
     induction j with

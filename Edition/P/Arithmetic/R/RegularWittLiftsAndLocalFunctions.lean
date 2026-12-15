@@ -37,7 +37,7 @@ def regularSubalgebra2 : Subalgebra (WittTwo p k) A where
     exact map_mem_coeffSubring (fun a => (Valuation.mem_integer_iff _ _).2 (valuation_constant_le_one P a)) l
 
 def HasLocalDifferentialWitness : Prop :=
-  ∃ z ∈ M.regularSubalgebra2 E P, P.1 (derivWithRespectTo k M.base_proof (M.red z)) = WithZero.exp (differentialDivisor k M.base_proof P)
+  ∃ z ∈ M.regularSubalgebra2 E P, P.1 (derivativeWrt k M.base_proof (M.red z)) = WithZero.exp (differentialDivisor k M.base_proof P)
 
 variable {M E P}
 

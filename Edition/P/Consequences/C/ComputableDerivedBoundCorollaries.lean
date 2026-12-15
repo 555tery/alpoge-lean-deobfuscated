@@ -108,23 +108,29 @@ private theorem first_derived_bounds (hC : NormalizedDiscriminantPolyBound C) :
     (MonicPowerfulValueObstruction (polynomialRigidityBound C) ∧ EventualConsecutiveSquares (polynomialRigidityBound C 2)) ∧
       MonicPowerValueRigidity (polynomialRigidityBound C) ∧
         SeparableSquareValueObstruction (polynomialRigidityBound C) ∧ CubicSquareProgressionObstruction (polynomialRigidityBound C 3) :=
-  polynomial_rigidity_of_discr_bound falling_factorial_height_bound small_root_avoidance_bound derive_mahler_bound_of_balance derive_primitive_value_bound
+  polynomial_rigidity_of_discr_bound falling_factorial_height_bound small_root_avoidance_bound
+      derive_mahler_bound_of_balance derive_primitive_value_bound
     derive_powerful_and_square_bounds derive_monic_power_rigidity derive_square_and_cubic_bounds hC
 
-theorem square_rigidity_of_normalized_bound (hC : NormalizedDiscriminantPolyBound C) : EventualConsecutiveSquares (polynomialRigidityBound C 2) := (first_derived_bounds hC).1.2
+theorem square_rigidity_of_normalized_bound (hC : NormalizedDiscriminantPolyBound C) : EventualConsecutiveSquares
+    (polynomialRigidityBound C 2) := (first_derived_bounds hC).1.2
 
-theorem powerful_values_of_normalized_bound (hC : NormalizedDiscriminantPolyBound C) : MonicPowerfulValueObstruction (polynomialRigidityBound C) := (first_derived_bounds hC).1.1
+theorem powerful_values_of_normalized_bound (hC : NormalizedDiscriminantPolyBound C) :
+    MonicPowerfulValueObstruction (polynomialRigidityBound C) := (first_derived_bounds hC).1.1
 
-theorem power_rigidity_of_normalized_bound (hC : NormalizedDiscriminantPolyBound C) : MonicPowerValueRigidity (polynomialRigidityBound C) :=
+theorem power_rigidity_of_normalized_bound (hC : NormalizedDiscriminantPolyBound C) : MonicPowerValueRigidity
+    (polynomialRigidityBound C) :=
   (first_derived_bounds hC).2.1
 
-theorem separable_squares_of_normalized_bound (hC : NormalizedDiscriminantPolyBound C) : SeparableSquareValueObstruction (polynomialRigidityBound C) := (first_derived_bounds hC).2.2.1
+theorem separable_squares_of_normalized_bound (hC : NormalizedDiscriminantPolyBound C) :
+    SeparableSquareValueObstruction (polynomialRigidityBound C) := (first_derived_bounds hC).2.2.1
 
 theorem nonsquare_values_of_normalized_bound (hC : NormalizedDiscriminantPolyBound C) :
     NonsquareValueObstruction fun r => (r + 1) * (polynomialRigidityBound C r + 1) :=
   nonsquare_bound_of_separable_bound ((envelope_is_growth_function C).1.iterate _) (separable_squares_of_normalized_bound hC)
 
-theorem cubic_progression_of_normalized_bound (hC : NormalizedDiscriminantPolyBound C) : CubicSquareProgressionObstruction (polynomialRigidityBound C 3) :=
+theorem cubic_progression_of_normalized_bound (hC : NormalizedDiscriminantPolyBound C) :
+    CubicSquareProgressionObstruction (polynomialRigidityBound C 3) :=
   (first_derived_bounds hC).2.2.2
 
 end Enumerates
@@ -152,7 +158,8 @@ theorem companion_bound_of_fixed_field_height {F : Type} [Field F] [NumberField 
 
 theorem uniform_field_bounds_of_linear_discr {A : ℕ → ℕ → ℕ → ℕ → ℕ} (h : LinearDiscriminantPolynomialBound A) :
     UniformOrbitPrimeBounds (orbitPrimeThreshold A) :=
-  fun _ _ _ _ hF => paired_field_bounds_of_degree_bound hF.1 (uniform_gap_of_linear_discr_bound h (envelope_le_iterated_double_jump A 2) hF)
+  fun _ _ _ _ hF => paired_field_bounds_of_degree_bound hF.1 (uniform_gap_of_linear_discr_bound h
+      (envelope_le_iterated_double_jump A 2) hF)
 
 theorem primitive_divisors_of_rat_height {C : ℕ → ℕ → ℕ → ℕ} (h : FixedFieldPolynomialHeightBound ℚ C) :
     IntegerOrbitPrimitivePrimeBound (orbitPrimeThreshold fun e H _ n => C e H n) :=
@@ -174,13 +181,15 @@ theorem primitive_divisors_of_linear_discr {A : ℕ → ℕ → ℕ → ℕ → 
     IntegerOrbitPrimitivePrimeBound (orbitPrimeThreshold fun e H _ n => A e H 1 n) :=
   primitive_divisors_of_rat_height (rat_bound_of_linear_discr h)
 
-private theorem complex_line_circle_bounds_of_radical {G : ℕ → ℕ} (hG : Good G) (hR : UniformHomogeneousRadicalBound (growthIterate G 0)) :
+private theorem complex_line_circle_bounds_of_radical {G : ℕ → ℕ} (hG : Good G) (hR : UniformHomogeneousRadicalBound
+    (growthIterate G 0)) :
     HoldsForAllHigherIterates G 4 fun G' => ComplexLineDistanceBound G' ∧ ComplexCircleDistanceBound G' :=
   radical_consequences_above_four rat_height_numden_comparison root_height_le_of_coeff_bound sextic_square_value_bound
     constructible_minpoly_bound constructible_point_bounded derive_complex_line_bound
     circle_case_via_inversion hG hR
 
-private theorem distance_reduction_of_linear_discr {A : ℕ → ℕ → ℕ → ℕ → ℕ} (h : LinearDiscriminantPolynomialBound A) {G : ℕ → ℕ} (hG : Good G)
+private theorem distance_reduction_of_linear_discr {A : ℕ → ℕ → ℕ → ℕ → ℕ} (h : LinearDiscriminantPolynomialBound A)
+    {G : ℕ → ℕ} (hG : Good G)
     (hA : ∀ b, uniformParameterBound A b ≤ G b) : HoldsForAllHigherIterates G 8 ComplexExceptionalDistanceBound :=
   geometric_reduction_above_eight eval_height_le_of_coeff_bound rat_height_numden_comparison root_height_le_of_coeff_bound
     exists_bounded_valuation_support small_height_solution_of_solvable coeff_height_linear_prod_le log_mulHeightBound_le

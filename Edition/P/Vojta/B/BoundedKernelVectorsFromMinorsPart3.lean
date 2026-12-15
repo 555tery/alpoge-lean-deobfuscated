@@ -11,7 +11,7 @@ public import P.Vojta.B.BoundedLinearSolutionsByMaximalMinors
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3.RationalExtensions
+namespace ArithmeticCore.V.Main7.SubstMap
 open StatementData MvPolynomial ArithmeticCore.V.Vojta
 open Fintype (card)
 
@@ -188,4 +188,4 @@ theorem bounded_kernel_vector_of_quotient_height : BoundedKernelVectorOfQuotient
     change M m l * φ (Q l) = _
     rw [heval]
 
-end ArithmeticCore.V.HeightBounds3.RationalExtensions
+end ArithmeticCore.V.Main7.SubstMap

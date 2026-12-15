@@ -8,7 +8,7 @@ import P.NumberFields.M.MatrixVolumeAndLocalDefectAxiomsPart2
 
 open scoped NNReal ENNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates.VolumeAxioms
+namespace ArithmeticCore.NumberFields.BoxEstimates.Lengths.ClosureAxioms
 open AuxiliaryTheory NumberField ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 namespace frobeniusLiftCompat
@@ -34,8 +34,8 @@ theorem univariateOver_intMatrixCast3 (t : Matrix κ ι ℤ) : toFieldMatrix (in
 
 theorem frobeniusLift_map_le (t : Matrix κ ι ℤ) (S : A.M.Sub ι) :
     (A.B.placeImage ℓ S).map t ≤ A.B.placeImage ℓ (S.map (intMatrixCast A.F t)) :=
-  calc (A.B.placeImage ℓ S).map t = A.B.op ℓ (intMatrixCast (𝓞 A.F) t) (A.B.placeImage ℓ S) := (A.B.opIntMatrixCast ℓ t _).symm
-    _ ≤ A.B.placeImage ℓ (S.map (toFieldMatrix (intMatrixCast (𝓞 A.F) t))) := A.B.opMatrixCompat ℓ _ S
+  calc (A.B.placeImage ℓ S).map t = A.B.op ℓ (intMatrixCast (𝓞 A.F) t) (A.B.placeImage ℓ S) := (A.B.op_intMatrix ℓ t _).symm
+    _ ≤ A.B.placeImage ℓ (S.map (toFieldMatrix (intMatrixCast (𝓞 A.F) t))) := A.B.op_sub ℓ _ S
     _ = A.B.placeImage ℓ (S.map (intMatrixCast A.F t)) := by rw [univariateOver_intMatrixCast3]
 
 end frobeniusLiftCompat
@@ -43,4 +43,4 @@ end frobeniusLiftCompat
 theorem frobeniusLift_compat : frobeniusLiftCompat := fun A ℓ _ _ _ _ t S =>
   ⟨frobeniusLiftCompat.lift_top2 A ℓ, frobeniusLiftCompat.lift_bot A ℓ, frobeniusLiftCompat.lift_kernel A ℓ t S, frobeniusLiftCompat.frobeniusLift_map_le A ℓ t S⟩
 
-end ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates.VolumeAxioms
+end ArithmeticCore.NumberFields.BoxEstimates.Lengths.ClosureAxioms

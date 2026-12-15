@@ -113,7 +113,7 @@ theorem exp_poly_progression_bound : ExpPolyNondegenSubseqSpec := by
           mul_le_mul_of_nonneg_right hcard (by positivity)
       _ = _ := by ring
   · intro m
-    unfold expPolySum2
+    unfold exponentialPolynomialValue
     rw [Equiv.sum_comp e (fun b : S => (G b).eval (m : K) * (b : K) ^ m),
       Finset.sum_coe_sort S (fun b => (G b).eval (m : K) * b ^ m),
       Finset.sum_filter_of_ne (p := fun b => G b ≠ 0) (fun b _ h h0 => h (by rw [h0]; simp)),

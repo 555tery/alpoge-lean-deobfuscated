@@ -20,7 +20,7 @@ structure IntegralBasisData (k K : Type) [Field k] [Field K] [Algebra k K] where
   m : ℕ
   ω : Basis (Fin (m + 1)) k⟮t⟯ K
   d : Fin (m + 1) → ℕ
-  s_zero : ω 0 = 1
+  atZero : ω 0 = 1
   d_zero : d 0 = 0
   d_pos : ∀ l, l ≠ 0 → 0 < d l
   trace_pow_eq : ∀ l, l ≠ 0 → Algebra.trace k⟮t⟯ K (ω l) = 0

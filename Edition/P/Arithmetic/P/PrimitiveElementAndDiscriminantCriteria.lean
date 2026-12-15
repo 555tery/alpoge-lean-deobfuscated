@@ -42,6 +42,7 @@ def PowerDiscriminantHeightBound : Prop :=
     log |((Algebra.discr ℚ (fun i : Fin (finrank ℚ F) => α ^ (i : ℕ)) : ℚ) : ℝ)| ≤
       2 * ((finrank ℚ F : ℝ) - 1) * logHeight₁ α + (finrank ℚ F : ℝ) ^ 2 * log 2
 
-def GeneratorDiscriminantReduction : Prop := BoundedGeneratingSubset → BoundedPrimitiveCombination → FieldDiscriminantLePowerDiscriminant → PowerDiscriminantHeightBound → DiscriminantBoundedByGeneratorHeight
+def GeneratorDiscriminantReduction : Prop := BoundedGeneratingSubset → BoundedPrimitiveCombination →
+    FieldDiscriminantLePowerDiscriminant → PowerDiscriminantHeightBound → DiscriminantBoundedByGeneratorHeight
 
 end ArithmeticCore.UniformDegreeBound2

@@ -18,14 +18,16 @@ private lemma slope_sector_mono {q α : ℝ} (hq : 0 < q) (hqAux15 : q ≤ α) :
   have hx : (0 : ℝ) ≤ z.1 := by nlinarith
   exact ⟨h0, h1.trans (mul_le_mul_of_nonneg_right hqAux15 hx)⟩
 
-private lemma packing_not_exceptional (hT : DegenerateFormsSparse) (hF : SparseMissesNatural) {f : BinaryPolynomial2} {α : ℝ} (hp : PacksSlopeSector f α) :
+private lemma packing_not_exceptional (hT : DegenerateFormsSparse) (hF : SparseMissesNatural) {f :
+    BinaryPolynomial2} {α : ℝ} (hp : PacksSlopeSector f α) :
     ¬ IsCompositeOrQuadraticNorm f := by
   intro ht
   obtain ⟨n, hn⟩ := hF f (hT f ht)
   obtain ⟨z, -, hz⟩ := hp.2.surjOn ⟨n, rfl⟩
   exact hn ⟨z, hz⟩
 
-private lemma sparse_on_rational_subsector (hR : RationalSectorDichotomy) (hC : LineFamilyNotInjective) (hT : DegenerateFormsSparse) (hF : SparseMissesNatural)
+private lemma sparse_on_rational_subsector (hR : RationalSectorDichotomy) (hC : LineFamilyNotInjective) (hT :
+    DegenerateFormsSparse) (hF : SparseMissesNatural)
     {f : BinaryPolynomial2} {α : ℝ} (hp : PacksSlopeSector f α) (hd : 3 ≤ f.totalDegree) {q : ℚ} (hq : 0 < q) (hqAux15 : (q : ℝ) ≤ α) :
     HasPowerSavingCount f (slopeSector q) := by
   have hsub := slope_sector_mono (by exact_mod_cast hq) hqAux15

@@ -232,7 +232,7 @@ private theorem polynomial_coordinates_unique (𝓑 : IntegralBasisData F K) {p 
 private theorem table_zero_left (𝓑 : IntegralBasisData F K) (b a : Fin (𝓑.m + 1)) :
     𝓑.table 0 b a = if b = a then 1 else 0 := by
   refine congrFun (polynomial_coordinates_unique 𝓑 (q := fun a => if b = a then 1 else 0) ?_) a
-  rw [← 𝓑.mul_eq, 𝓑.s_zero, one_mul]
+  rw [← 𝓑.mul_eq, 𝓑.atZero, one_mul]
   simp [apply_ite, ite_mul]
 
 private theorem table_comm (𝓑 : IntegralBasisData F K) (l l' a : Fin (𝓑.m + 1)) :
@@ -324,7 +324,7 @@ theorem derivation_vanishing_of_point_properties : TableRigidityFromResiduePrope
     refine Finset.sum_congr rfl fun a _ => ?_
     rw [hmul _ _ (hPolyBound4 _).1 (hω a), (hPolyBound4 _).2]
   have hx0 : residueValue O (𝓑.ω 0) = 1 := by
-    rw [𝓑.s_zero, ← map_one (algebraMap F K), hc]
+    rw [𝓑.atZero, ← map_one (algebraMap F K), hc]
   have hDetAux4 : (Matrix.of fun l l' => (𝓑.table l l' 0).eval (residueValue O 𝓑.t)).det ≠ 0 := by
     convert hO.2.1 using 1
     rw [← coe_evalRingHom, RingHom.map_det]

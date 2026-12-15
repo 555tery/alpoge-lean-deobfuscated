@@ -47,7 +47,8 @@ theorem slope_two_growth_le_explicit (t : ℕ) : slopeTwoGrowth t ≤ 2 ^ (4096 
       rw [pow_mul, pow_add]
       exact Nat.pow_le_pow_left (Nat.mul_le_mul_left _ t₂) _
 
-theorem source_slope_two_explicit_of_growth (h : sourceSlopeTwoWith slopeTwoGrowth (projectiveExponent 2)) : sourceSlopeTwoExplicit := fun t F _ _ x h₀ h₁ =>
+theorem source_slope_two_explicit_of_growth (h : sourceSlopeTwoWith slopeTwoGrowth (projectiveExponent 2)) :
+    sourceSlopeTwoExplicit := fun t F _ _ x h₀ h₁ =>
   have one : 1 ≤ 1 + Real.log (Module.finrank ℚ F) := le_add_of_nonneg_right (Real.log_natCast_nonneg _)
   (h t F x h₀ h₁).trans (add_le_add le_rfl (mul_le_mul (Nat.cast_le.2 (slope_two_growth_le_explicit t))
     (pow_le_pow_right₀ one (by decide)) (by positivity) (Nat.cast_nonneg _)))

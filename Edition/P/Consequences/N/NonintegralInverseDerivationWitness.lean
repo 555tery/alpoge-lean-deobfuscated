@@ -22,12 +22,12 @@ theorem exists_log_deriv_outside_of_not_int {K : Type} [Field K] [CharZero K]
       (∀ a ∈ A, a ∈ O) ∧ (∀ a ∈ A, δ a ∈ O) ∧ δ s / s ∉ O := by
   obtain ⟨n, T, q, v, R, B, e, hT, hq, hvs, hvAux, hR, hB, hBe, hBMem, hunit, hAB⟩ :=
     exists_valuation_of_not_integral A hA hK h
-  have hRRestrict : R ≤ B := fun r hr =>
+  have hRLeB : R ≤ B := fun r hr =>
     (hB r).mpr (isIntegral_algebraMap (R := R) (A := K) (x := ⟨r, hr⟩))
   obtain ⟨d, hdR, hDLe3, hqAux⟩ :=
-    exists_bounded_deriv_at_prime _ T hT q hq v R B e hR hRRestrict hBe hBMem
+    exists_bounded_deriv_at_prime _ T hT q hq v R B e hR hRLeB hBe hBMem
   obtain ⟨h1, h2⟩ :=
-    scaled_deriv_and_log_deriv_valuation v R B hRRestrict hBMem (fun b hb => (hB b).mp hb) hunit d hdR hDLe3
+    scaled_deriv_and_log_deriv_valuation v R B hRLeB hBMem (fun b hb => (hB b).mp hb) hunit d hdR hDLe3
       hvAux hqAux
   obtain ⟨δ, hDeltaAux14, hDeltaLe⟩ := exists_bounded_deriv_log_gt_one v (B : Set K) d _ h1 h2
   have hs0 : s ≠ 0 := by

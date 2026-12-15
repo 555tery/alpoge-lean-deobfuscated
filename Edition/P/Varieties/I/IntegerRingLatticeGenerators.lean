@@ -11,7 +11,7 @@ noncomputable section
 open MvPolynomial NumberField Module
 namespace ProjectiveVarieties2.B.NumberFieldLatticeTools
 variable {K : Type} [Field K] [NumberField K]
-theorem compare_of_coordinate_dependence (O : ValuationSubring K) : ∃ ψ : 𝓞 K →+* O, (∀ x, (ψ x : K) = x) ∧ ∀ a : O, ∃ s x, IsUnit (ψ s) ∧ ψ s * a = ψ x := by
+theorem exists_ringOfIntegers_localization (O : ValuationSubring K) : ∃ ψ : 𝓞 K →+* O, (∀ x, (ψ x : K) = x) ∧ ∀ a : O, ∃ s x, IsUnit (ψ s) ∧ ψ s * a = ψ x := by
   obtain ⟨ψ, h⟩ : ∃ ψ : 𝓞 K →+* O, ∀ x, (ψ x : K) = x := ⟨(algebraMap (𝓞 K) K).codRestrict O fun x =>
     ((IsIntegrallyClosed.isIntegral_iff (R := O)).1 x.isIntegral_coe.tower_top).elim fun y e => e ▸ y.2, fun _ => rfl⟩
   refine ⟨ψ, h, fun a => ?_⟩
@@ -29,11 +29,11 @@ theorem compare_of_coordinate_dependence (O : ValuationSubring K) : ∃ ψ : �
     rw [mul_one, mul_add, ← mul_assoc, ← q, ← map_mul, ← map_mul, ← map_add, d]))
   · exact ⟨i, (k i b').imp fun _ p => ⟨isUnit_of_mul_isUnit_right u, p⟩⟩
   · exact ⟨j, (k j c').imp fun _ p => ⟨u, p⟩⟩
-theorem coneGenerators {μ : Type} [Fintype μ] (Λ : AddSubgroup (μ → 𝓞 K)) : ∃ m ≤ Fintype.card μ * finrank ℚ K, ∃ b : Fin m → μ → 𝓞 K, (∀ i, b i ∈ Λ) ∧
+theorem exists_finite_lattice_generators {μ : Type} [Fintype μ] (Λ : AddSubgroup (μ → 𝓞 K)) : ∃ m ≤ Fintype.card μ * finrank ℚ K, ∃ b : Fin m → μ → 𝓞 K, (∀ i, b i ∈ Λ) ∧
     ∀ v ∈ Λ, ∃ a : Fin m → ℤ, v = ∑ i, a i • b i :=
   have b := finBasis ℤ Λ.toIntSubmodule
   ⟨_, Λ.toIntSubmodule.finrank_le.trans_eq (by simp [finrank_pi_fintype, RingOfIntegers.rank]), fun i => b i, fun i => (b i).2, fun v m =>
     ⟨b.repr ⟨v, m⟩, (congrArg Subtype.val (b.sum_repr ⟨v, m⟩).symm).trans (Submodule.coe_sum _ _ _)⟩⟩
-def bracket2 {σ μ A B : Type} [Fintype μ] [CommRing A] [CommRing B] (α : μ → σ →₀ ℕ) (ψ : A →+* B) : (μ → A) →+ MvPolynomial σ B :=
+def monomialCombination4 {σ μ A B : Type} [Fintype μ] [CommRing A] [CommRing B] (α : μ → σ →₀ ℕ) (ψ : A →+* B) : (μ → A) →+ MvPolynomial σ B :=
   .mk' (fun v => ∑ β, monomial (α β) (ψ (v β))) fun v w => by simp [Finset.sum_add_distrib]
 end ProjectiveVarieties2.B.NumberFieldLatticeTools

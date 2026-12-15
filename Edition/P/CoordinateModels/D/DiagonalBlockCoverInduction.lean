@@ -35,7 +35,8 @@ theorem exists_nat_cutoff_of_le_atTop {d : ℕ} (h : N ≤ low p m d) : ∃ (g :
   have chain := cover_chain_of_le_fg (low_fg d) h
   clear h
   induction chain using Relation.ReflTransGen.head_induction_on with
-  | refl => exact ⟨1, _, MixedLift.one_supported_in_range d, MixedLift.supportedOn_inv (MixedLift.one_supported_in_range d), fun _ => le_rfl, low_eq_diagonal_one d⟩
+  | refl => exact ⟨1, _, MixedLift.one_supported_in_range d, MixedLift.supportedOn_inv (MixedLift.one_supported_in_range d),
+      fun _ => le_rfl, low_eq_diagonal_one d⟩
   | head cast_val_of_dvd _ ih =>
     obtain ⟨g, j, hg, -, hj, rfl⟩ := ih
     obtain ⟨g', l, hg', -, -, eq⟩ := DiagonalBlocks.covBy_diagonal_change_basis hj cast_val_of_dvd
@@ -49,7 +50,8 @@ theorem isTame.exists_splitting_of_ker_le_range (h : isTame N) : ∃ g, Split2 g
     exact ⟨g, d, j, hj, .inl eq⟩
   · obtain ⟨d, hd⟩ := Filter.eventually_atTop.1 cof
     obtain ⟨g, j, hg, -, hj, eq⟩ := exists_nat_cutoff_of_le_atTop (N := N ⊓ low p m d) inf_le_right
-    have target_matches : eventually_low_gap_top g d = eventually_low_gap_top 1 d := congrArg (Submodule.span _) (Set.image_congr fun l hl => hg.1 l hl)
+    have target_matches : eventually_low_gap_top g d = eventually_low_gap_top 1 d := congrArg (Submodule.span _)
+        (Set.image_congr fun l hl => hg.1 l hl)
     exact ⟨g, d, j, hj, .inr (by rw [target_matches, ← eq]; exact eq_low_sup_tail hd)⟩
 
 theorem fg_diagonal_increment_induction (hN : N.FG) (le : N₀ ≤ N) {P : Condition p m → Prop} (h₀ : P N₀)

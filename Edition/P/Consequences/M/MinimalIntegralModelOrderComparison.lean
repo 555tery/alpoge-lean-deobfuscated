@@ -71,12 +71,12 @@ private lemma integralAt_invariants {W : WeierstrassCurve F} (h : IntegralAt2 v 
   exact ⟨W₀.c₄.2, W₀.c₆.2, W₀.Δ.2⟩
 
 private lemma order_1728_nonneg_and_le : 0 ≤ projectiveVanishingOrder v (1728 : F) ∧ projectiveVanishingOrder v (1728 : F) ≤ 6 * projectiveVanishingOrder v (6 : F) := by
-  have hPow27 := vanishingOrder_natCast_nonneg v 27 (by norm_num)
+  have hOrd27Nonneg := vanishingOrder_natCast_nonneg v 27 (by norm_num)
   have h1728 := vanishingOrder_natCast_nonneg v 1728 (by norm_num)
   have h : (1728 : F) * 27 = 6 ^ 6 := by norm_num
   have h' := congrArg (projectiveVanishingOrder v) h
   rw [projective_vanishing_order_mul2 v (by norm_num) (by norm_num), projective_vanishing_order_pow] at h'
-  push_cast at hPow27 h1728 h'
+  push_cast at hOrd27Nonneg h1728 h'
   constructor <;> omega
 
 private lemma exists_model_not_div_at_succ (W : WeierstrassCurve F) (hΔ : W.Δ ≠ 0) :
@@ -113,52 +113,52 @@ private lemma exists_model_not_div_at_succ (W : WeierstrassCurve F) (hΔ : W.Δ 
       simpa [WeierstrassCurve.variableChange_a₄, hCData, C] using this
     · have := key 6 W.a₆ (by norm_num) (by omega)
       simpa [WeierstrassCurve.variableChange_a₆, hCData, C] using this
-  · have hDeltaAux : (C • W).Δ ≠ 0 := by
+  · have hDeltaNe12 : (C • W).Δ ≠ 0 := by
       rw [WeierstrassCurve.variableChange_Δ]
       exact mul_ne_zero (pow_ne_zero _ (Units.ne_zero _)) hΔ
-    rw [divAt_iff_le_vanishingOrder v hDeltaAux]
+    rw [divAt_iff_le_vanishingOrder v hDeltaNe12]
     omega
 
 private lemma minimal_model_invariant_orders {W W' : WeierstrassCurve F} (hΔ : W.Δ ≠ 0) (hc₄ : W.c₄ ≠ 0)
-    (hC6 : W.c₆ ≠ 0) (hW' : IsModelAt2 v W W') (hMin2 : ¬ DivAt2 v W'.Δ (minDiscOrd2 v W + 1)) :
+    (hC6NeZero2 : W.c₆ ≠ 0) (hW' : IsModelAt2 v W W') (hNotDiv : ¬ DivAt2 v W'.Δ (minDiscOrd2 v W + 1)) :
     projectiveVanishingOrder v W.Δ = minDiscOrd2 v W + 12 * localScaleOrder v W ∧
       projectiveVanishingOrder v W'.c₄ = adjustedC4Order v W ∧ projectiveVanishingOrder v W'.c₆ = adjustedC6Order v W ∧
       0 ≤ adjustedC4Order v W ∧ 0 ≤ adjustedC6Order v W := by
   obtain ⟨⟨C, rfl⟩, hint⟩ := hW'
   have hu : ((C.u⁻¹ : Fˣ) : F) ≠ 0 := Units.ne_zero _
-  have hDeltaAux : (C • W).Δ ≠ 0 := by
+  have hDeltaNe12 : (C • W).Δ ≠ 0 := by
     rw [WeierstrassCurve.variableChange_Δ]
     exact mul_ne_zero (pow_ne_zero _ hu) hΔ
-  have hNormC4 : (C • W).c₄ ≠ 0 := by
+  have hC4Ne : (C • W).c₄ ≠ 0 := by
     rw [WeierstrassCurve.variableChange_c₄]
     exact mul_ne_zero (pow_ne_zero _ hu) hc₄
-  have hNormC6 : (C • W).c₆ ≠ 0 := by
+  have hC6Ne : (C • W).c₆ ≠ 0 := by
     rw [WeierstrassCurve.variableChange_c₆]
-    exact mul_ne_zero (pow_ne_zero _ hu) hC6
-  obtain ⟨i₄, i₆, hIntC4⟩ := integralAt_invariants v hint
-  have hCFourVal := vanishingOrder_nonneg_of_divAt_zero v hNormC4 i₄
-  have hCSixVal := vanishingOrder_nonneg_of_divAt_zero v hNormC6 i₆
-  have hDiscOrd := vanishingOrder_nonneg_of_divAt_zero v hDeltaAux hIntC4
+    exact mul_ne_zero (pow_ne_zero _ hu) hC6NeZero2
+  obtain ⟨i₄, i₆, hInts⟩ := integralAt_invariants v hint
+  have hOrdC4Nonneg := vanishingOrder_nonneg_of_divAt_zero v hC4Ne i₄
+  have hOrdC6Nonneg := vanishingOrder_nonneg_of_divAt_zero v hC6Ne i₆
+  have hLocalBound := vanishingOrder_nonneg_of_divAt_zero v hDeltaNe12 hInts
   have hle : projectiveVanishingOrder v (C • W).Δ ≤ minDiscOrd2 v W := by
-    rw [divAt_iff_le_vanishingOrder v hDeltaAux] at hMin2
-    push_cast at hMin2
+    rw [divAt_iff_le_vanishingOrder v hDeltaNe12] at hNotDiv
+    push_cast at hNotDiv
     omega
-  have hControl4 : (minDiscOrd2 v W : ℤ) ≤ projectiveVanishingOrder v (C • W).Δ := by
+  have hMinLe : (minDiscOrd2 v W : ℤ) ≤ projectiveVanishingOrder v (C • W).Δ := by
     have hmem : (projectiveVanishingOrder v (C • W).Δ).toNat ∈
         {n : ℕ | ∃ W', IsModelAt2 v W W' ∧ ¬ DivAt2 v W'.Δ (n + 1)} := by
       refine ⟨C • W, ⟨⟨C, rfl⟩, hint⟩, ?_⟩
-      rw [divAt_iff_le_vanishingOrder v hDeltaAux]
+      rw [divAt_iff_le_vanishingOrder v hDeltaNe12]
       omega
     have := Nat.sInf_le hmem
     rw [← minDiscOrd2] at this
     omega
-  have hDisc2 := congrArg (projectiveVanishingOrder v) (WeierstrassCurve.variableChange_Δ W C)
+  have hDeltaChange := congrArg (projectiveVanishingOrder v) (WeierstrassCurve.variableChange_Δ W C)
   have e₄ := congrArg (projectiveVanishingOrder v) (WeierstrassCurve.variableChange_c₄ W C)
   have e₆ := congrArg (projectiveVanishingOrder v) (WeierstrassCurve.variableChange_c₆ W C)
-  rw [projective_vanishing_order_mul2 v (pow_ne_zero _ hu) hΔ, projective_vanishing_order_pow] at hDisc2
+  rw [projective_vanishing_order_mul2 v (pow_ne_zero _ hu) hΔ, projective_vanishing_order_pow] at hDeltaChange
   rw [projective_vanishing_order_mul2 v (pow_ne_zero _ hu) hc₄, projective_vanishing_order_pow] at e₄
-  rw [projective_vanishing_order_mul2 v (pow_ne_zero _ hu) hC6, projective_vanishing_order_pow] at e₆
-  push_cast at hDisc2 e₄ e₆
+  rw [projective_vanishing_order_mul2 v (pow_ne_zero _ hu) hC6NeZero2, projective_vanishing_order_pow] at e₆
+  push_cast at hDeltaChange e₄ e₆
   have hs : localScaleOrder v W = -projectiveVanishingOrder v ((C.u : F))⁻¹ := by
     unfold localScaleOrder
     omega
@@ -168,17 +168,17 @@ private lemma minimal_model_invariant_orders {W W' : WeierstrassCurve F} (hΔ : 
 end Local
 
 theorem local_bound_of_minimal_model_bound : LocalScaleImpliesRadicalOrderBound := by
-  intro hScale9 F _ _ v W hΔ hc₄ hC6
-  obtain ⟨W₀, hWZero, hMin2⟩ : ∃ W', IsModelAt2 v W W' ∧ ¬ DivAt2 v W'.Δ (minDiscOrd2 v W + 1) :=
+  intro hScale9 F _ _ v W hΔ hc₄ hC6NeZero2
+  obtain ⟨W₀, hWEquiv, hNotDiv⟩ : ∃ W', IsModelAt2 v W W' ∧ ¬ DivAt2 v W'.Δ (minDiscOrd2 v W + 1) :=
     Nat.sInf_mem (exists_model_not_div_at_succ v W hΔ)
-  obtain ⟨hshift, ha, hb, ha0, hNonneg6⟩ := minimal_model_invariant_orders v hΔ hc₄ hC6 hWZero hMin2
+  obtain ⟨hshift, ha, hb, ha0, hNonneg6⟩ := minimal_model_invariant_orders v hΔ hc₄ hC6NeZero2 hWEquiv hNotDiv
   have h6 : (6 : F) ≠ 0 := by norm_num
   have no_dvd_two_pow_l_succ : 0 ≤ projectiveVanishingOrder v (6 : F) := by exact_mod_cast vanishingOrder_natCast_nonneg v 6 (by exact_mod_cast h6)
   obtain ⟨relativeMass, H_succ_le_two_pow_b⟩ := order_1728_nonneg_and_le v
   have hFourK : ∀ t : ℕ, 4 * (t : ℤ) ≤ adjustedC4Order v W → 6 * (t : ℤ) ≤ adjustedC6Order v W →
       (t : ℤ) ≤ projectiveVanishingOrder v (6 : F) := by
     intro t h₄ h₆
-    have := hScale9 F v W W₀ hΔ hWZero hMin2 t (divAt_of_le_order_of_ne_zero v _ fun _ => by push_cast; omega)
+    have := hScale9 F v W W₀ hΔ hWEquiv hNotDiv t (divAt_of_le_order_of_ne_zero v _ fun _ => by push_cast; omega)
       (divAt_of_le_order_of_ne_zero v _ fun _ => by push_cast; omega)
     exact (divAt_iff_le_vanishingOrder v h6 t).1 this
   have hf : (minDiscOrd2 v W = 0 ∧ condExp2 v W = 0) ∨ (condExp2 v W = 1 ∧ adjustedC4Order v W = 0) ∨
@@ -187,7 +187,7 @@ theorem local_bound_of_minimal_model_bound : LocalScaleImpliesRadicalOrderBound 
     split_ifs with h0 h1
     · exact Or.inl ⟨h0, rfl⟩
     · obtain ⟨W₁, hW₁, hm₁, hc⟩ := h1
-      obtain ⟨-, ha₁, -, haFirst2, -⟩ := minimal_model_invariant_orders v hΔ hc₄ hC6 hW₁ hm₁
+      obtain ⟨-, ha₁, -, haFirst2, -⟩ := minimal_model_invariant_orders v hΔ hc₄ hC6NeZero2 hW₁ hm₁
       have hC4NeZero : W₁.c₄ ≠ 0 := fun h => by simp [h, DivAt2] at hc
       rw [divAt_iff_le_vanishingOrder v hC4NeZero] at hc
       push_cast at hc
@@ -204,9 +204,9 @@ theorem local_bound_of_minimal_model_bound : LocalScaleImpliesRadicalOrderBound 
   have hNonzero5 : jInv2 W / 1728 ≠ 0 := by
     rw [hx]
     exact mul_ne_zero (mul_ne_zero (pow_ne_zero _ hc₄) (inv_ne_zero hΔ)) (inv_ne_zero h1728)
-  have hxOneNe : jInv2 W / 1728 - 1 ≠ 0 := by
+  have hJSubOneNe : jInv2 W / 1728 - 1 ≠ 0 := by
     rw [hx1]
-    exact mul_ne_zero (mul_ne_zero (pow_ne_zero _ hC6) (inv_ne_zero hΔ)) (inv_ne_zero h1728)
+    exact mul_ne_zero (mul_ne_zero (pow_ne_zero _ hC6NeZero2) (inv_ne_zero hΔ)) (inv_ne_zero h1728)
   have hMembership : projectiveVanishingOrder v (jInv2 W / 1728) = 3 * projectiveVanishingOrder v W.c₄ - projectiveVanishingOrder v W.Δ - projectiveVanishingOrder v (1728 : F) := by
     rw [hx, projective_vanishing_order_mul2 v (mul_ne_zero (pow_ne_zero _ hc₄) (inv_ne_zero hΔ)) (inv_ne_zero h1728),
       projective_vanishing_order_mul2 v (pow_ne_zero _ hc₄) (inv_ne_zero hΔ), projective_vanishing_order_pow, projectiveVanishingOrder_inv, projectiveVanishingOrder_inv]
@@ -214,8 +214,8 @@ theorem local_bound_of_minimal_model_bound : LocalScaleImpliesRadicalOrderBound 
     ring
   have hOrderJSubOne : projectiveVanishingOrder v (jInv2 W / 1728 - 1) =
       2 * projectiveVanishingOrder v W.c₆ - projectiveVanishingOrder v W.Δ - projectiveVanishingOrder v (1728 : F) := by
-    rw [hx1, projective_vanishing_order_mul2 v (mul_ne_zero (pow_ne_zero _ hC6) (inv_ne_zero hΔ)) (inv_ne_zero h1728),
-      projective_vanishing_order_mul2 v (pow_ne_zero _ hC6) (inv_ne_zero hΔ), projective_vanishing_order_pow, projectiveVanishingOrder_inv, projectiveVanishingOrder_inv]
+    rw [hx1, projective_vanishing_order_mul2 v (mul_ne_zero (pow_ne_zero _ hC6NeZero2) (inv_ne_zero hΔ)) (inv_ne_zero h1728),
+      projective_vanishing_order_mul2 v (pow_ne_zero _ hC6NeZero2) (inv_ne_zero hΔ), projective_vanishing_order_pow, projectiveVanishingOrder_inv, projectiveVanishingOrder_inv]
     push_cast
     ring
   obtain ⟨t, ht⟩ := Int.eq_ofNat_of_zero_le
@@ -224,9 +224,9 @@ theorem local_bound_of_minimal_model_bound : LocalScaleImpliesRadicalOrderBound 
   unfold localCommonOrder
   simp only [adjustedC4Order, adjustedC6Order] at ha0 hNonneg6 ht hf ⊢
   split_ifs with hCompare
-  · rw [ne_eq, ne_eq, valuation_eq_one_iff_order_eq_zero v hNonzero5, valuation_eq_one_iff_order_eq_zero v hxOneNe, hMembership, hOrderJSubOne] at hCompare
+  · rw [ne_eq, ne_eq, valuation_eq_one_iff_order_eq_zero v hNonzero5, valuation_eq_one_iff_order_eq_zero v hJSubOneNe, hMembership, hOrderJSubOne] at hCompare
     omega
-  · rw [not_or, not_not, not_not, valuation_eq_one_iff_order_eq_zero v hNonzero5, valuation_eq_one_iff_order_eq_zero v hxOneNe, hMembership,
+  · rw [not_or, not_not, not_not, valuation_eq_one_iff_order_eq_zero v hNonzero5, valuation_eq_one_iff_order_eq_zero v hJSubOneNe, hMembership,
       hOrderJSubOne] at hCompare
     omega
 

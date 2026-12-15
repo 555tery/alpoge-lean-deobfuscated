@@ -18,7 +18,7 @@ open MvPolynomial ArithmeticCore.V.QuotientClosure ArithmeticCore.V.QuotientClos
 open Size2.MonicRootAddMulBound (bounded_add2 bounded_mul26 bounded_mono92)
 open ExplicitBoundsAndTwoVarietyInputs.HomogeneousHypersurfaceHeightBound (bounded_rename22 bounded_neg2)
 
-namespace ClearedMonomialBounds
+namespace FixedDegree4
 
 abbrev HomogeneousExponent (σ : Type) (κ : ℕ) : Type := {b : σ →₀ ℕ // b.degree = κ}
 
@@ -52,7 +52,7 @@ theorem bounded_sub {τ : Type} {g : ℕ} {P Q : MvPolynomial τ ℤ} (hP : Boun
 
 theorem specialize_den_num_relation {γ α β σ μ : Type} (den : MvPolynomial (γ ⊕ α) ℤ) (num : β → MvPolynomial (γ ⊕ α) ℤ)
     (e : σ → α) (u : α) (a E g : ℕ) (mon : μ → σ →₀ ℕ) (hg : 1 ≤ g) (hden : Bounded2 g den)
-    (hnum : ∀ l, Bounded2 g (num l)) (ha : a ≤ g) (hE : E ≤ g) (hMon : ∀ i, (mon i).degree ≤ g)
+    (hnum : ∀ l, Bounded2 g (num l)) (ha : a ≤ g) (hE : E ≤ g) (hMonDeg : ∀ i, (mon i).degree ≤ g)
     (q : β ⊕ Bool ⊕ μ × μ) : Bounded2 (2 * g + 4) (clearedMonomial den num e u a E mon q) := by
   rcases q with l | b | ⟨b, i⟩
   · simp only [clearedMonomial]
@@ -74,7 +74,7 @@ theorem specialize_den_num_relation {γ α β σ μ : Type} (den : MvPolynomial 
       (bounded_rename22 (Sum.inr ∘ Sum.inl ∘ Sum.inl ∘ e) (bounded_monomial_one2 (mon i)))
     have h2 := bounded_mul26 (bounded_X (Sum.inr (Sum.inr (Sum.inl 3)) : γ ⊕ AuxiliaryRelationVar α β μ))
       (bounded_X (Sum.inr (Sum.inr (Sum.inr (Sum.inr (b, i, false)))) : γ ⊕ AuxiliaryRelationVar α β μ))
-    have h3 := bounded_add2 (bounded_mono92 (by have := hMon i; omega : 1 + (mon i).degree ≤ g + 1) h1)
+    have h3 := bounded_add2 (bounded_mono92 (by have := hMonDeg i; omega : 1 + (mon i).degree ≤ g + 1) h1)
       (bounded_mono92 (by omega : 1 + 1 ≤ g + 1) h2)
     exact bounded_mono92 (by omega) (bounded_sub (bounded_mono92 (by omega : 1 ≤ g + 1 + 1) (bounded_X _)) h3)
 
@@ -98,11 +98,11 @@ theorem geometric_sum_le_quarter_bound (A W r : ℝ) (d B Q : ℕ) (Γ : ℕ →
     (hB : A ≤ r / 4 * B) (hQ : W * d ≤ r / 4 * ((Q : ℝ) - 1)) (j : ℕ) :
     A + W * d * ∑ i ∈ Finset.range j, (Γ i : ℝ) ≤ r / 4 * Γ j := by
   simp only [hΓ]
-  have hGeom : (∑ i ∈ Finset.range j, (Q : ℝ) ^ i) * ((Q : ℝ) - 1) = (Q : ℝ) ^ j - 1 := geom_sum_mul _ _
+  have hGeomSum : (∑ i ∈ Finset.range j, (Q : ℝ) ^ i) * ((Q : ℝ) - 1) = (Q : ℝ) ^ j - 1 := geom_sum_mul _ _
   have hS : 0 ≤ ∑ i ∈ Finset.range j, (Q : ℝ) ^ i := Finset.sum_nonneg fun i _ => by positivity
   push_cast
   rw [← Finset.mul_sum]
-  have hLogBoundNonneg2 : (0 : ℝ) ≤ B := by positivity
+  have hBNonneg : (0 : ℝ) ≤ B := by positivity
   have hX : 0 ≤ (B : ℝ) * ∑ i ∈ Finset.range j, (Q : ℝ) ^ i := by positivity
   calc A + W * d * (B * ∑ i ∈ Finset.range j, (Q : ℝ) ^ i)
       ≤ r / 4 * B + r / 4 * ((Q : ℝ) - 1) * (B * ∑ i ∈ Finset.range j, (Q : ℝ) ^ i) := by
@@ -110,7 +110,7 @@ theorem geometric_sum_le_quarter_bound (A W r : ℝ) (d B Q : ℕ) (Γ : ℕ →
         linarith
     _ = r / 4 * (B * (Q : ℝ) ^ j) := by
         rw [show r / 4 * ((Q : ℝ) - 1) * (B * ∑ i ∈ Finset.range j, (Q : ℝ) ^ i) =
-          r / 4 * B * ((∑ i ∈ Finset.range j, (Q : ℝ) ^ i) * ((Q : ℝ) - 1)) by ring, hGeom]
+          r / 4 * B * ((∑ i ∈ Finset.range j, (Q : ℝ) ^ i) * ((Q : ℝ) - 1)) by ring, hGeomSum]
         ring
 
 theorem geometric_sum_le (B Q d : ℕ) (Γ : ℕ → ℕ) (hΓ : ∀ j, Γ j = B * Q ^ j) (hQ : 1 ≤ Q) :
@@ -124,8 +124,8 @@ theorem one_le_mul_min {c x y : ℝ} (hx : 1 ≤ c * x) (hy : 1 ≤ c * y) : 1 �
   rcases min_cases x y with ⟨h, _⟩ | ⟨h, _⟩ <;> rw [h] <;> assumption
 
 theorem one_le_mul_min_radius_bound {b g C E d N G : ℕ} {r ρ' : ℝ} (f1 : 1 ≤ b) (f2 : g * (4 * (C + 1)) ≤ b)
-    (hCombined3 : 8 * E * d ^ 2 + 1 ≤ b) (hConstraint : G * (N + 1) ≤ b) (hr : 1 ≤ g * r) (hr0 : 0 < r) (hRhoBound2 : 1 ≤ G * ρ')
-    (hRhoPrimePos : 0 < ρ') :
+    (hCombined3 : 8 * E * d ^ 2 + 1 ≤ b) (hGNLe2 : G * (N + 1) ≤ b) (hr : 1 ≤ g * r) (hr0 : 0 < r) (hOneLeGRho : 1 ≤ G * ρ')
+    (hRhoPos7 : 0 < ρ') :
     1 ≤ (b : ℝ) * min (min 1 (r / (4 * (C + 1)))) (min (1 / (8 * E * d ^ 2 + 1)) (ρ' / (N + 1))) := by
   refine one_le_mul_min (one_le_mul_min ?_ ?_) (one_le_mul_min ?_ ?_)
   · have : (1 : ℝ) ≤ b := by exact_mod_cast f1
@@ -137,12 +137,12 @@ theorem one_le_mul_min_radius_bound {b g C E d N G : ℕ} {r ρ' : ℝ} (f1 : 1 
     linarith
   · rw [mul_one_div, le_div_iff₀ (by positivity), one_mul]
     exact_mod_cast hCombined3
-  · have h2 : (G : ℝ) * (N + 1) ≤ b := by exact_mod_cast hConstraint
+  · have h2 : (G : ℝ) * (N + 1) ≤ b := by exact_mod_cast hGNLe2
     rw [mul_div_assoc', le_div_iff₀ (by positivity), one_mul]
-    have h5 := mul_le_mul_of_nonneg_right h2 hRhoPrimePos.le
-    have h6 := mul_le_mul_of_nonneg_left hRhoBound2 (by positivity : (0 : ℝ) ≤ N + 1)
+    have h5 := mul_le_mul_of_nonneg_right h2 hRhoPos7.le
+    have hMulBound := mul_le_mul_of_nonneg_left hOneLeGRho (by positivity : (0 : ℝ) ≤ N + 1)
     linarith
 
-end ClearedMonomialBounds
+end FixedDegree4
 
 end ArithmeticCore.V.Vojta.TransferCertificate

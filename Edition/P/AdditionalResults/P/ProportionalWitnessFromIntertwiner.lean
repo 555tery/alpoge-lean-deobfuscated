@@ -86,7 +86,8 @@ theorem exists_witness_proportional_mod_p {p : ℕ} (hp : p.Prime) {l : ℕ}
     have hd := (ZMod.intCast_zmod_eq_zero_iff_dvd _ p).mp h
     have := Int.le_of_dvd hYPos2 hd
     omega
-  have hYIntertwines : yCell * MultiplicityBound = SimultaneousGrowth * yCell := by rw [hTotalBound, hAOneModDef, hALePowTwo, ← hmul, ← hmul, hValLe12]
+  have hYIntertwines : yCell * MultiplicityBound = SimultaneousGrowth * yCell := by rw [hTotalBound, hAOneModDef,
+      hALePowTwo, ← hmul, ← hmul, hValLe12]
   obtain ⟨N, hN⟩ : ∃ N, N = yCell⁻¹ * ψ := ⟨_, rfl⟩
   have hTraceZero : yCell * N = ψ := by
     rw [hN, ← mul_assoc, Matrix.mul_nonsing_inv _ hYUnit, one_mul]

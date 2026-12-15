@@ -31,9 +31,9 @@ theorem copyIndex (s : K →+* M) {O : ValuationSubring K} {O' : ValuationSubrin
       (∀ a b, e (max a b) = max (e a) (e b)) ∧
       ∀ (ι : Type) (T : Finset ι) (f : ι → K), e (T.sup fun i => O.valuation (f i)) = T.sup fun i => O'.valuation (s (f i)) := by
   have le : ∀ x y, O'.valuation (s x) ≤ O'.valuation (s y) ↔ O.valuation x ≤ O.valuation y := fun x y => by
-    by_cases hyPos : y = 0
-    · simp [hyPos]
-    · rw [valuation_le_iff_div_mem O x hyPos, valuation_le_iff_div_mem O' _ ((map_ne_zero s).2 hyPos), ← map_div₀, h]
+    by_cases hy4 : y = 0
+    · simp [hy4]
+    · rw [valuation_le_iff_div_mem O x hy4, valuation_le_iff_div_mem O' _ ((map_ne_zero s).2 hy4), ← map_div₀, h]
   choose r hr using O.valuation_surjective
   have ev : ∀ x, O'.valuation (s (r (O.valuation x))) = O'.valuation (s x) := fun x =>
     le_antisymm ((le _ _).2 (hr _).le) ((le _ _).2 (hr _).ge)
@@ -64,10 +64,10 @@ theorem pow_comparison_of_mul_eq {a a' b H : Γ} {n n' m : ℕ} (h : a ≠ 0) (h
   · rw [div_mul_eq_mul_div, ← e', mul_div_cancel_left₀ _ h'']
 
 theorem prod_bound_and_factor_bound {ι : Type} [Fintype ι] {p f g : ι → Γ} {a a' b H : Γ} {n n' : ℕ} (h' : a' ≠ 0) (H0 : H ≠ 0)
-    (l : ∀ s, p s * f s ≤ g s) (f670928 : ∏ s, p s = b) (hEq6 : ∏ s, f s = a * H ^ n) (eg : ∏ s, g s = a' * H ^ n') :
+    (l : ∀ s, p s * f s ≤ g s) (f670928 : ∏ s, p s = b) (hProdF : ∏ s, f s = a * H ^ n) (eg : ∏ s, g s = a' * H ^ n') :
     b * a / a' * H ^ n ≤ H ^ n' ∧ (n ≤ n' → ∀ s, p s ≠ 0 → b * a / a' / p s * g s ≤ f s * H ^ (n' - n)) := by
   classical
-  have e : ∏ s, p s * f s = b * a * H ^ n := by rw [Finset.prod_mul_distrib, f670928, hEq6, mul_assoc]
+  have e : ∏ s, p s * f s = b * a * H ^ n := by rw [Finset.prod_mul_distrib, f670928, hProdF, mul_assoc]
   constructor
   · rw [div_mul_eq_mul_div, div_le_iff₀ (zero_lt_iff.2 h'), ← e, mul_comm, ← eg]
     exact Finset.prod_le_prod' fun s _ => l s

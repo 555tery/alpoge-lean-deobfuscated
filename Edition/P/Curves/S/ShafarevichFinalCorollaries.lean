@@ -13,6 +13,6 @@ theorem importedSmallModelProof : SmallModel2 fun b => ack 28 (b + 5) := shafare
 
 theorem shafarevich_companion_bound_holds : ShafarevichFiniteness := companion_bound_of_input effective_height_results finite_plane_model_list
 
-theorem importedPlaneGenusTheorem : importedPlaneGenus := large_height_characterization_holds effective_height_results
+theorem plane_genus_comparison : PlaneGenusModelEquivalence := plane_genus_of_curve_comparison effective_height_results
 
 end ArithmeticCore.SmoothCurveData

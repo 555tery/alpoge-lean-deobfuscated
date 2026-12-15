@@ -44,7 +44,7 @@ theorem slope_one_ingredients : AuxiliaryParameterEstimates where
 theorem source_slope_one_of_criterion (prime_selection_bound_holds : UniformProjectiveBound) (h : ExplicitAbcInputs) (hIndependent2 : ExplicitAbc.CongruencesFromIdealApproximation) :
     sourceSlopeOneExplicit :=
   explicit_slope_one_of_growth_bounds auxiliary_growth_le_two_pow (slope_one_abc_of_inputs h slope_one_ingredients hIndependent2 fractional_ideal_approximation small_ideal_element_of_approximation principal_ideal_approximation
-    (SquarefreeHomogeneousForm.LocalCertificateExistence.auxiliary_polynomial_family_exists 3) (fun n hn => le_trans (by omega) (Nat.le_mul_of_pos_right (12000 * n)
+    (Gadget.LocalCertificateExistence.auxiliary_polynomial_family_exists 3) (fun n hn => le_trans (by omega) (Nat.le_mul_of_pos_right (12000 * n)
       (pow_pos (by unfold E.PrimeLifting.levelParameter2; omega) 2))) prime_selection_bound_holds)
 
 end ArithmeticCore.Flat.One

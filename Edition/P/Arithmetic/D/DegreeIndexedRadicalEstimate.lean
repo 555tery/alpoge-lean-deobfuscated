@@ -11,7 +11,8 @@ public import P.Arithmetic.R.RadicalBoundReductionStatements
 namespace ArithmeticCore.PolynomialValues2.ExplicitInequalities2
 open Polynomial ArithmeticCore.ExplicitTowerInstances.ExplicitInequalities2
 
-theorem degree_radical_bound_of_estimates (hE : ExponentialRadicalBoundFromFormHeight) (hL : LowDegreeRadicalBound) (hM : ExponentialHeightPowerBound) :
+theorem degree_radical_bound_of_estimates (hE : ExponentialRadicalBoundFromFormHeight) (hL : LowDegreeRadicalBound)
+    (hM : ExponentialHeightPowerBound) :
     UniformRadicalFromFormHeight := by
   intro T hT q n f hsep hq H hEntropyLe hH a b hab hNonzero
   subst hq

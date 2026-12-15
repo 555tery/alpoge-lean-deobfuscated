@@ -17,13 +17,15 @@ private def wittAdditionModIdeal (q : Ideal (CoordPolynomial K (constantDepth r 
     CoordPolynomial K (constantDepth r n) →+* MvPolynomial (CoordIndex (constantDepth r n)) (CoordPolynomial K (constantDepth r n) ⧸ q) :=
   (MvPolynomial.map (Ideal.Quotient.mk q)).comp (wittAdditionPullback p (constantDepth r n) K).toRingHom
 
-private theorem mem_addition_support_iff_deriv_not_mem (q : Ideal (CoordPolynomial K (constantDepth r n))) (F : CoordPolynomial K (constantDepth r n)) (I : WittMultiIndex (constantDepth r n)) :
+private theorem mem_addition_support_iff_deriv_not_mem (q : Ideal (CoordPolynomial K (constantDepth r n))) (F :
+    CoordPolynomial K (constantDepth r n)) (I : WittMultiIndex (constantDepth r n)) :
     I ∈ (wittAdditionModIdeal p K q F).support ↔ D p K I F ∉ q := by
   rw [MvPolynomial.mem_support_iff, Ne, ← Ideal.Quotient.eq_zero_iff_mem]
   exact Iff.rfl
 
 variable (p K) in
-private def HasLowWeightDerivativeModIdeal (q : Ideal (CoordPolynomial K (constantDepth r n))) (F : CoordPolynomial K (constantDepth r n)) : Prop :=
+private def HasLowWeightDerivativeModIdeal (q : Ideal (CoordPolynomial K (constantDepth r n))) (F :
+    CoordPolynomial K (constantDepth r n)) : Prop :=
   ∃ I ∈ (wittAdditionModIdeal p K q F).support, ∃ a ∈ F.support, indexWeight p 1 I ≤ indexWeight p 1 a / p
 
 theorem extractIrreducibleFactor : FactorBoundOfProductExtrema := by

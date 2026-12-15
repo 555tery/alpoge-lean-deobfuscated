@@ -53,7 +53,8 @@ variable {p : ℕ} [Fact p.Prime] {F : Type} [Field F] [Algebra (PadicAlgCl p) F
 local notation "K" => PadicAlgCl p
 local notation "ι" => algebraMap (PadicAlgCl p) F
 
-theorem AdmissibleRadiusDirection.admissible_of_larger_radius {c σ : K} (h : AdmissibleRadiusDirection c a ρ true) (h1 : ‖ρ‖ < ‖σ‖) (h2 : ‖σ‖ < 1) : AdmissibleRadius c a σ := by
+theorem AdmissibleRadiusDirection.admissible_of_larger_radius {c σ : K} (h : AdmissibleRadiusDirection c a ρ true)
+    (h1 : ‖ρ‖ < ‖σ‖) (h2 : ‖σ‖ < 1) : AdmissibleRadius c a σ := by
   have s0 : 0 < ‖σ‖ := (norm_nonneg _).trans_lt h1
   refine ⟨h.1, norm_pos_iff.1 s0, h2, ?_⟩
   rcases h.1 with hi | rfl
@@ -62,9 +63,11 @@ theorem AdmissibleRadiusDirection.admissible_of_larger_radius {c σ : K} (h : Ad
     rw [if_pos rfl, norm_zero, max_eq_right (norm_nonneg _)] at this
     exact lt_max_of_lt_right (this.2.trans_lt h1)
 
-theorem IsDirectionalGermValuation.dim_and_order_of_affine_log_norm (hw : IsDirectionalGermValuation A j a ρ o w) (h0 : ρ ≠ 0) {g : F} (hg : g ≠ 0) {r x : ℝ} {n : ℤ} (hrZeroCond : 0 < r)
+theorem IsDirectionalGermValuation.dim_and_order_of_affine_log_norm (hw : IsDirectionalGermValuation A j a ρ o w)
+    (h0 : ρ ≠ 0) {g : F} (hg : g ≠ 0) {r x : ℝ} {n : ℤ} (hrZeroCond : 0 < r)
     (hr : if o then ‖ρ‖ < r else r < ‖ρ‖)
-    (hWitness : ∀ τ : K, min r ‖ρ‖ < ‖τ‖ → ‖τ‖ < max r ‖ρ‖ → AdmissibleRadius (A.c j) a τ ∧ size2 ((A.H j).v a τ g) = x + n * Real.log ‖τ‖) :
+    (hWitness : ∀ τ : K, min r ‖ρ‖ < ‖τ‖ → ‖τ‖ < max r ‖ρ‖ → AdmissibleRadius (A.c j) a τ ∧ size2 ((A.H j).v a τ g) =
+        x + n * Real.log ‖τ‖) :
     size2 (w g) = x + n * Real.log ‖ρ‖ ∧ secondaryOrder (w g) = if o then -n else n := by
   obtain ⟨ε, e, hs⟩ := hw g hg
   have p0 : 0 < ‖ρ‖ := norm_pos_iff.2 h0
@@ -153,12 +156,14 @@ theorem exists_lower_radius {R : Set K} (hR : R.Finite) {hyPos : ℝ} (h : 0 < h
     · exact ⟨min y ‖r‖, lt_min h1 (norm_pos_iff.2 hrZeroCond), (min_le_left _ _).trans h2, fun s hs s0 =>
         hs.elim (fun e => e ▸ min_le_right _ _) fun hs => (min_le_left _ _).trans (h3 s hs s0)⟩
 
-def PiecewiseAffineLogNorm {z : F} {c : K} (H : AdmissibleTransformation l D z c) (a : K) (g : F) : Prop := ∃ (R : Set K) (S : Set (K × ℤ)), R.Finite ∧
+def PiecewiseAffineLogNorm {z : F} {c : K} (H : AdmissibleTransformation l D z c) (a : K) (g : F) : Prop :=
+    ∃ (R : Set K) (S : Set (K × ℤ)), R.Finite ∧
   S.Finite ∧ ∀ x y : ℝ, (∀ r ∈ R, ¬ (x < ‖r‖ ∧ ‖r‖ < y)) → ∃ q ∈ S, q.1 ≠ 0 ∧
     (x = 0 → InOpenDiscOrAnnulus c a → secondaryOrder (H.u a g) = q.2) ∧ ∀ τ, AdmissibleRadius c a τ → x < ‖τ‖ → ‖τ‖ < y →
       size2 (H.v a τ g) = Real.log ‖q.1‖ + q.2 * Real.log ‖τ‖
 
-theorem scale2 {z : F} {c : K} (H : AdmissibleTransformation l D z c) {a ρ : K} (h : AdmissibleRadius c a ρ) (g : F) (hg : g ≠ 0) : PiecewiseAffineLogNorm H a g := by
+theorem scale2 {z : F} {c : K} (H : AdmissibleTransformation l D z c) {a ρ : K} (h : AdmissibleRadius c a ρ)
+    (g : F) (hg : g ≠ 0) : PiecewiseAffineLogNorm H a g := by
   have m1 : ∀ t : K, t ≠ 0 → PiecewiseAffineLogNorm H a (ι t) := fun t ht => ⟨∅, {(t, 0)}, Set.finite_empty, Set.finite_singleton _,
     fun x y _ => ⟨_, rfl, ht, fun _ hi => (H.place a hi).1.2 t, fun τ _ _ _ => by simp [H.norm]⟩⟩
   have rho_inv_mul_rho : ∀ α : K, PiecewiseAffineLogNorm H a (z - ι α) := fun α => by
@@ -173,15 +178,18 @@ theorem scale2 {z : F} {c : K} (H : AdmissibleTransformation l D z c) {a ρ : K}
       refine ⟨(α - a, 0), Or.inr rfl, h0, fun _ hi => ?_, fun τ s _ t => ?_⟩
       · rw [(order_at_center H.toHypotheses2 hi α).2, if_neg (sub_ne_zero.1 h0)]
       · rw [valuation_z_sub_const H s, if_neg fun h' => hr _ rfl ⟨hx.1, h'.trans_lt t⟩, H.norm]; simp
-  have hMul2 : ∀ x y, x ≠ 0 → y ≠ 0 → PiecewiseAffineLogNorm H a x → PiecewiseAffineLogNorm H a y → PiecewiseAffineLogNorm H a (x * y) := by
+  have hMul2 : ∀ x y, x ≠ 0 → y ≠ 0 → PiecewiseAffineLogNorm H a x → PiecewiseAffineLogNorm H a y →
+      PiecewiseAffineLogNorm H a (x * y) := by
     rintro f g hAtZero3 hStepAux5 ⟨R, S, r1, s1, h1⟩ ⟨R', S', r2, s2, h2⟩
     refine ⟨R ∪ R', Set.image2 (fun q q' => (q.1 * q'.1, q.2 + q'.2)) S S', r1.union r2, s1.image2 _ s2,
       fun x y hr => ?_⟩
     obtain ⟨q, a1, a2, a3, hMulLeftLe⟩ := h1 x y fun r h => hr r (Or.inl h)
     obtain ⟨q', b1, b2, first_index_card_le_two_pow_T, first_construction_cost_le_size⟩ := h2 x y fun r h => hr r (Or.inr h)
     refine ⟨_, Set.mem_image2_of_mem a1 b1, mul_ne_zero a2 b2, fun e hi => ?_, fun τ s t t' => ?_⟩
-    · rw [map_mul, (dim_order_mul (valuation_ne_zero2 _ hAtZero3) (valuation_ne_zero2 _ hStepAux5)).2, a3 e hi, first_index_card_le_two_pow_T e hi]
-    · rw [map_mul, (dim_order_mul (valuation_ne_zero2 _ hAtZero3) (valuation_ne_zero2 _ hStepAux5)).1, hMulLeftLe τ s t t', first_construction_cost_le_size τ s t t', norm_mul,
+    · rw [map_mul, (dim_order_mul (valuation_ne_zero2 _ hAtZero3) (valuation_ne_zero2 _ hStepAux5)).2, a3 e hi,
+        first_index_card_le_two_pow_T e hi]
+    · rw [map_mul, (dim_order_mul (valuation_ne_zero2 _ hAtZero3) (valuation_ne_zero2 _ hStepAux5)).1,
+        hMulLeftLe τ s t t', first_construction_cost_le_size τ s t t', norm_mul,
         Real.log_mul (norm_ne_zero_iff.2 a2) (norm_ne_zero_iff.2 b2)]
       push_cast; ring
   have hStep : ∀ x, x ≠ 0 → PiecewiseAffineLogNorm H a x → PiecewiseAffineLogNorm H a x⁻¹ := by
@@ -198,7 +206,8 @@ theorem scale2 {z : F} {c : K} (H : AdmissibleTransformation l D z c) {a ρ : K}
     | empty => simpa using m1 1 one_ne_zero
     | cons α s ih =>
       rw [Multiset.map_cons, Multiset.prod_cons]
-      exact ⟨mul_ne_zero (coordinate_sub_constant_ne_zero H h α) ih.1, hMul2 _ _ (coordinate_sub_constant_ne_zero H h α) ih.1 (rho_inv_mul_rho α) ih.2⟩
+      exact ⟨mul_ne_zero (coordinate_sub_constant_ne_zero H h α) ih.1,
+          hMul2 _ _ (coordinate_sub_constant_ne_zero H h α) ih.1 (rho_inv_mul_rho α) ih.2⟩
   have mp : ∀ P : Polynomial K, Polynomial.aeval z P ≠ 0 → PiecewiseAffineLogNorm H a (Polynomial.aeval z P) := fun P hP => by
     have hl : P.leadingCoeff ≠ 0 := Polynomial.leadingCoeff_ne_zero.2 fun e => hP (by simp [e])
     rw [aeval_eq_leadingCoeff_mul_roots]
@@ -222,7 +231,8 @@ theorem scale2 {z : F} {c : K} (H : AdmissibleTransformation l D z c) {a ρ : K}
   rwa [div_mul_cancel₀ _ hP, mul_inv_cancel_right₀ hQ] at this
 
 theorem exists_finite_break_radii (A : SquareStepRayCover l D) (j : A.I) (a : K) (T : Set F) (hT : T.Finite) : ∃ R : Set K, R.Finite ∧
-    ∀ σ w', AdmissibleRadiusDirection (A.c j) a σ false → IsDirectionalGermValuation A j a σ false w' → (∀ ρ w, AdmissibleRadiusDirection (A.c j) a ρ true → IsDirectionalGermValuation A j a ρ true w →
+    ∀ σ w', AdmissibleRadiusDirection (A.c j) a σ false → IsDirectionalGermValuation A j a σ false w' →
+        (∀ ρ w, AdmissibleRadiusDirection (A.c j) a ρ true → IsDirectionalGermValuation A j a ρ true w →
       ‖ρ‖ < ‖σ‖ → (∀ r ∈ R, ¬ (‖ρ‖ < ‖r‖ ∧ ‖r‖ < ‖σ‖)) → AffineValuationTransition T w w') ∧
     (InOpenDiscOrAnnulus (A.c j) a → (∀ r ∈ R, r ≠ 0 → ‖σ‖ ≤ ‖r‖) → A.agreesWithPlaceOn T (j, a) w') := by
   by_cases ha : InOpenDiscOrAnnulus (A.c j) a ∨ a = 0
@@ -234,7 +244,8 @@ theorem exists_finite_break_radii (A : SquareStepRayCover l D) (j : A.I) (a : K)
   choose! R S hR hS hP using scale2 (A.H j) (a := a)
     ⟨ha, norm_pos_iff.1 (one_half_pos.trans hFirstProduct.2), hSecondProduct, lt_max_of_lt_right hFirstProduct.1⟩
   choose mem_roots_map_of_eval_eq_zero hrNeTop using exists_log_norm_cancelling_slope (p := p)
-  refine ⟨⋃ g ∈ T \ {0}, R g ∪ mem_roots_map_of_eval_eq_zero '' S g, (hT.diff).biUnion fun g hg => (hR g hg.2).union ((hS g hg.2).image _),
+  refine ⟨⋃ g ∈ T \ {0}, R g ∪ mem_roots_map_of_eval_eq_zero '' S g, (hT.diff).biUnion fun g hg =>
+      (hR g hg.2).union ((hS g hg.2).image _),
     fun σ w' d s => ?_⟩
   have s0 : 0 < ‖σ‖ := norm_pos_iff.2 d.2.1
   have s1 : ‖σ‖ ≤ 1 := by have := d.2.2; rw [if_neg Bool.false_ne_true] at this; exact this.1
@@ -249,10 +260,12 @@ theorem exists_finite_break_radii (A : SquareStepRayCover l D) (j : A.I) (a : K)
         Real.log ‖q.1‖ + q.2 * Real.log ‖τ‖ := fun τ t t' =>
       ⟨d'.admissible_of_larger_radius t (t'.trans_le s1), hMulLeftLe τ (d'.admissible_of_larger_radius t (t'.trans_le s1)) t t'⟩
     obtain ⟨b1, b2⟩ := s'.dim_and_order_of_affine_log_norm d'.2.1 hStepAux5 s0 hlt (by rwa [min_eq_right hlt.le, max_eq_left hlt.le])
-    obtain ⟨c1, c2⟩ := s.dim_and_order_of_affine_log_norm d.2.1 hStepAux5 hrZeroCond hlt (by rwa [min_eq_left hlt.le, max_eq_right hlt.le])
+    obtain ⟨c1, c2⟩ := s.dim_and_order_of_affine_log_norm d.2.1 hStepAux5 hrZeroCond hlt (by rwa [min_eq_left hlt.le,
+        max_eq_right hlt.le])
     rw [if_pos rfl] at b2
     rw [if_neg Bool.false_ne_true] at c2
-    rw [le_iff_dim_order (valuation_ne_zero2 _ hStepAux5) one_ne_zero, le_iff_dim_order (valuation_ne_zero2 _ hStepAux5) one_ne_zero, b1, b2, c1, c2, dim_order_one.1, dim_order_one.2]
+    rw [le_iff_dim_order (valuation_ne_zero2 _ hStepAux5) one_ne_zero,
+        le_iff_dim_order (valuation_ne_zero2 _ hStepAux5) one_ne_zero, b1, b2, c1, c2, dim_order_one.1, dim_order_one.2]
     refine ⟨(neg_neg _).symm, by push_cast; ring, affine_endpoint_sign_iff _ hPowLeLam fun n0 => ⟨_, (hrNeTop q a2 n0).2, ?_⟩⟩
     have := hr _ (Set.mem_biUnion (x := g) ⟨hg, hStepAux5⟩ (Or.inr ⟨q, a1, rfl⟩))
     rw [not_and_or, not_lt, not_lt] at this
@@ -289,7 +302,8 @@ theorem exists_finite_break_radii (A : SquareStepRayCover l D) (j : A.I) (a : K)
     rw [← a3 rfl hi, Valuation.map_eq_of_sub_lt _ (e1 ▸ h), e1, dim_order_one.2]
   have hAtZero3 : g / ι t - 1 ≠ 0 := sub_ne_zero.2 fun e => gt ((div_eq_one_iff_eq t1).1 e)
   obtain ⟨y, hyPos, one_le_y, y2⟩ := exists_lower_radius ((hR _ hAtZero3).union ((hS _ hAtZero3).image mem_roots_map_of_eval_eq_zero)) s0
-  obtain ⟨q', b1, b2, first_index_card_le_two_pow_T, first_construction_cost_le_size⟩ := hP _ hAtZero3 0 y fun r h h' => absurd h'.2 (not_lt.2
+  obtain ⟨q', b1, b2, first_index_card_le_two_pow_T, first_construction_cost_le_size⟩ := hP _ hAtZero3 0 y fun r h h' =>
+      absurd h'.2 (not_lt.2
     (y2 r (Or.inl h) (norm_pos_iff.1 h'.1)))
   have n1 : 0 < q'.2 := by
     have hu : (A.H j).u a (g / ι t - 1) < 1 := by rw [div_sub_one t1, map_div₀, e1, div_one]; exact h
@@ -303,7 +317,9 @@ theorem exists_finite_break_radii (A : SquareStepRayCover l D) (j : A.I) (a : K)
   have l1 := Real.log_lt_log zilber_pink_of_orthogonal_to_both (hEstimate13.trans_le (y2 _ (Or.inr ⟨q', b1, rfl⟩) e0))
   have hFirstBound4 : (0 : ℝ) < q'.2 := by exact_mod_cast n1
   have v1 : (A.H j).v a τ (g / ι t) = 1 := valuation_eq_one_of_sub_one_lt _ (by
-    rw [← map_one ((A.H j).v a τ), adapted_lt_iff_dim_lt _ hAtZero3 one_ne_zero, map_one, dim_order_one.1, first_construction_cost_le_size τ all_statements_of_orthogonal_to_both zilber_pink_of_orthogonal_to_both hEstimate13]; nlinarith)
+    rw [← map_one ((A.H j).v a τ), adapted_lt_iff_dim_lt _ hAtZero3 one_ne_zero, map_one, dim_order_one.1,
+        first_construction_cost_le_size τ all_statements_of_orthogonal_to_both zilber_pink_of_orthogonal_to_both
+        hEstimate13]; nlinarith)
   rw [map_div₀, div_eq_one_iff_eq (valuation_ne_zero2 _ t1)] at v1
   have x1 := hMulLeftLe τ all_statements_of_orthogonal_to_both zilber_pink_of_orthogonal_to_both (hEstimate13.trans_le one_le_y)
   rw [v1, (A.H j).norm, n0] at x1

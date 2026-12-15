@@ -18,7 +18,8 @@ def LocalNormProductFormula : Prop := ∀ (E F : Type) [Field E] [NumberField E]
     (∀ w, (below w).maximalIdeal.asIdeal = w.maximalIdeal.asIdeal.comap (algebraMap (𝓞 E) (𝓞 F))) ∧
     ∀ v, ∃ S : Finset (FinitePlace F), (∀ w, w ∈ S ↔ below w = v) ∧ ∀ x : F, v (Algebra.norm E x) = ∏ w ∈ S, w x
 
-def CharpolySplittingSpecialization : Prop := ∀ (K L : Type) [Field K] [Field L] [Algebra K L] [FiniteDimensional K L] (θ : L) (H : Finset L),
+def CharpolySplittingSpecialization : Prop := ∀ (K L : Type) [Field K] [Field L] [Algebra K L] [FiniteDimensional K L]
+    (θ : L) (H : Finset L),
   IntermediateField.adjoin K {θ} = ⊤ → ∃ G : Finset K, ∀ (A : Subring K) (A' : Subring L) (hθ : θ ∈ A')
     (hA : ∀ y : A, algebraMap K L y ∈ A'), (∀ y ∈ G, y ∈ A) → ∀ w ∈ H, ∃ (hw : w ∈ A') (q : Polynomial A),
       q.map A.subtype = (Algebra.lmul K L w).charpoly ∧ ∀ (S : Type) [CommRing S] [IsDomain S] (χ : A →+* S)

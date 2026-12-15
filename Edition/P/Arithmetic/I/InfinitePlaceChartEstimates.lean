@@ -66,14 +66,14 @@ theorem le_ceil_div_mul {a ℓ : ℝ} (hℓ : 0 < ℓ) : a ≤ (⌈a / ℓ⌉₊
 
 theorem infinite_place_chart_matrix_le {φ : Type} (d : HeightSetup F s r) (ch : StageChoices s r φ)
     (w : InfinitePlace F) (hℓ : 0 < d.logScale5) (hν : ∀ l a, w (d.ν l a) ≤ Real.exp (d.L a))
-    {κ : RectangleRepresentation (Fin s ⊕ Fin r)} (hkBound5 : κ.kind ≠ 1) (hNormProd : κ.real = true) (rankIndex : ℕ)
+    {κ : RectangleRepresentation (Fin s ⊕ Fin r)} (hOneLeK18 : κ.kind ≠ 1) (hReal3 : κ.real = true) (stage3 : ℕ)
     (l : Fin s ⊕ Fin r) (k : Fin (s + r)) :
-    w (d.scaledStageMatrix ch κ rankIndex l k) ≤ ((2 : ℝ) ^ (s + r) ^ 2)⁻¹ := by
+    w (d.scaledStageMatrix ch κ stage3 l k) ≤ ((2 : ℝ) ^ (s + r) ^ 2)⁻¹ := by
   rw [HeightSetup.scaledStageMatrix, rectanglePlaceMatrix]
-  simp only [hkBound5, HeightSetup.inverseScale2, hNormProd, ↓reduceIte, Matrix.one_mul, Matrix.mul_diagonal]
+  simp only [hOneLeK18, HeightSetup.inverseScale2, hReal3, ↓reduceIte, Matrix.one_mul, Matrix.mul_diagonal]
   rw [map_mul, map_pow, map_inv₀, InfinitePlace.map_natCast]
   have hFourK : (0 : ℝ) < d.scale_transfer_props := by exact_mod_cast one_le_scale2 d
-  by_cases hk : (k : ℕ) < rankIndex ∧ (k : ℕ) < s
+  by_cases hk : (k : ℕ) < stage3 ∧ (k : ℕ) < s
   · refine mul_inv_pow_le_inv_two_pow (A := max (d.L ⟨k, hk.2⟩) 0) ?_ hFourK ?_
     · simp only [HeightSetup.eventual_base_mem, hk, and_self, ↓reduceDIte]
       exact (hν l _).trans (Real.exp_le_exp.2 (le_max_left _ _))
@@ -86,7 +86,7 @@ theorem infinite_place_chart_matrix_le {φ : Type} (d : HeightSetup F s r) (ch :
       exact le_ceil_div_mul hℓ
 
 omit [NumberField F] in
-theorem pivoted_factors_le_one (hAbsoluteValue : LeadingMinorPivotBounds) (hInput15 : TriangularFactorization) {w : AbsoluteValue F ℝ}
+theorem pivoted_factors_le_one (pivotedMinorBound2 : LeadingMinorPivotBounds) (pivotedFactorization : TriangularFactorization) {w : AbsoluteValue F ℝ}
     {M : Matrix (Fin s ⊕ Fin r) (Fin (s + r)) F}
     (hM : ∀ l k, w (M l k) ≤ ((2 : ℝ) ^ (s + r) ^ 2)⁻¹) :
     (∀ l i, w ((reductionPair M (choosePivotOrder w M)).1 l i) ≤ 1) ∧
@@ -95,11 +95,11 @@ theorem pivoted_factors_le_one (hAbsoluteValue : LeadingMinorPivotBounds) (hInpu
   unfold reductionPair
   split_ifs with h
   · set τ := choosePivotOrder w M
-    obtain ⟨Y, B, hYBound3⟩ := hInput15 F _ _ M τ h
+    obtain ⟨Y, B, hYBound3⟩ := pivotedFactorization F _ _ M τ h
     have hF := Classical.epsilon_spec (p := fun p : Matrix (Fin s ⊕ Fin r) (Fin (s + r)) F ×
       Matrix (Fin (s + r)) (Fin (s + r)) F => PivotedFactorizationConditions M τ p.1 p.2) ⟨(Y, B), hYBound3⟩
     have hτ : ∀ i l, w (One.exists_eval_det_ne_zero_of_indep M τ i l) ≤ w (lead M τ i.succ) := by
-      obtain ⟨τ', h', hp⟩ := hAbsoluteValue F _ w _ M τ (h (Fin.last _))
+      obtain ⟨τ', h', hp⟩ := pivotedMinorBound2 F _ w _ M τ (h (Fin.last _))
       exact (Classical.epsilon_spec (p := fun τ : Fin (s + r) ≃ Fin s ⊕ Fin r =>
         (∀ i, lead M τ i ≠ 0) ∧ ∀ i l, w (One.exists_eval_det_ne_zero_of_indep M τ i l) ≤ w (lead M τ i.succ))
         ⟨τ', h', fun i => (hp i).1⟩).2
@@ -115,10 +115,10 @@ end InfinitePlaceChartBoundFromGrowth
 open InfinitePlaceChartBoundFromGrowth
 
 theorem infinite_place_chart_bound_from_growth : InfinitePlaceChartBoundFromGrowth := by
-  intro additionLawsExistIff hAbsoluteValue hInput15 F _ _ s r φ _ d k θ g 𝓛 c V A S ch hP hC e j w i
+  intro additionLawsExistIff pivotedMinorBound2 pivotedFactorization F _ _ s r φ _ d k θ g 𝓛 c V A S ch hP hC e j w i
   obtain ⟨-, hs, -, hsK, hDT, -, hKW, -, -, hNatDeg2, -, -, hIndexJ, -, -, -, hK, hMin, -⟩ := hP
   obtain ⟨hu, hinf, -, -⟩ := hK
-  obtain ⟨hInitialWitness, hNormProd, hIntValues, huw, hExp⟩ := hinf w
+  obtain ⟨hInitialWitness, hReal3, hIntValues, huw, hExp⟩ := hinf w
   have hAux4 := (hu true).1
   obtain ⟨hKey6, horder⟩ := hC.2.1 (d.integerShift w) hInitialWitness
     fun j => choosePivotOrder w.1 (d.scaledStageMatrix ch (d.integerShift w) j)
@@ -132,7 +132,7 @@ theorem infinite_place_chart_bound_from_growth : InfinitePlaceChartBoundFromGrow
     have h2 := log_field_constant_nonneg F
     nlinarith
   have hℓ := log_scale_pos d hJPos (by omega) (by omega)
-  have hkBound5 : (d.integerShift w).kind ≠ 1 := by rw [hIntValues]; decide
+  have hOneLeK18 : (d.integerShift w).kind ≠ 1 := by rw [hIntValues]; decide
   have hfac : ∀ j₀ : Fin (s + 1),
       (∀ l i, w ((d.stageFactorization ch (d.infinitePlaceClass ch w) j₀).1 l i) ≤ 1) ∧
         ∀ i k', w ((d.stageFactorization ch (d.infinitePlaceClass ch w) j₀).2 i k') ≤ 1 := by
@@ -140,24 +140,24 @@ theorem infinite_place_chart_bound_from_growth : InfinitePlaceChartBoundFromGrow
     rw [HeightSetup.stageFactorization, hKey6, horder]
     dsimp only
     rw [Fin.ofNat_val_eq_self]
-    exact pivoted_factors_le_one hAbsoluteValue hInput15
-      (infinite_place_chart_matrix_le d ch w hℓ (fun l a => (hMin.2.2.1 l a).2 w) hkBound5 hNormProd j₀)
+    exact pivoted_factors_le_one pivotedMinorBound2 pivotedFactorization
+      (infinite_place_chart_matrix_le d ch w hℓ (fun l a => (hMin.2.2.1 l a).2 w) hOneLeK18 hReal3 j₀)
   have hfEq := hfac (j.getD 0)
   rcases i with (((_ | l) | l) | ⟨_ | l, i⟩) | _ | q
-  · simpa [Wiring.int_matrix_ext_of_mod_mul_vec, HeightSetup.exists_routing, HeightSetup.stageRepresentatives, hKey6, hNormProd] using huw
-  · simpa [Wiring.int_matrix_ext_of_mod_mul_vec, HeightSetup.exists_routing, HeightSetup.stageRepresentatives, hKey6, hNormProd] using (hExp l).1
-  · simp only [Wiring.int_matrix_ext_of_mod_mul_vec, HeightSetup.exists_routing, HeightSetup.stageRepresentatives, hKey6, hNormProd, hIntValues, Sum.elim_inl,
+  · simpa [Wiring.int_matrix_ext_of_mod_mul_vec, HeightSetup.exists_routing, HeightSetup.stageRepresentatives, hKey6, hReal3] using huw
+  · simpa [Wiring.int_matrix_ext_of_mod_mul_vec, HeightSetup.exists_routing, HeightSetup.stageRepresentatives, hKey6, hReal3] using (hExp l).1
+  · simp only [Wiring.int_matrix_ext_of_mod_mul_vec, HeightSetup.exists_routing, HeightSetup.stageRepresentatives, hKey6, hReal3, hIntValues, Sum.elim_inl,
       Sum.elim_inr, Option.getD, ↓reduceIte]
     convert (hExp l).2 using 2
     simp only [pow_one, zpow_add₀ hAux4, zpow_one, zpow_neg, div_eq_mul_inv, mul_inv, inv_inv]
     ring
-  · simp only [Wiring.int_matrix_ext_of_mod_mul_vec, HeightSetup.exists_routing, HeightSetup.stageRepresentatives, hKey6, hNormProd, Sum.elim_inl,
+  · simp only [Wiring.int_matrix_ext_of_mod_mul_vec, HeightSetup.exists_routing, HeightSetup.stageRepresentatives, hKey6, hReal3, Sum.elim_inl,
       Sum.elim_inr, Option.getD]
     split_ifs <;> first | exact hfEq.1 _ _ | simp
-  · simp only [Wiring.int_matrix_ext_of_mod_mul_vec, HeightSetup.exists_routing, HeightSetup.stageRepresentatives, hKey6, hNormProd, Sum.elim_inl,
+  · simp only [Wiring.int_matrix_ext_of_mod_mul_vec, HeightSetup.exists_routing, HeightSetup.stageRepresentatives, hKey6, hReal3, Sum.elim_inl,
       Sum.elim_inr, Option.getD]
     split_ifs <;> first | exact hfEq.1 _ _ | simp
-  · simp only [Wiring.int_matrix_ext_of_mod_mul_vec, HeightSetup.exists_routing, HeightSetup.stageRepresentatives, HeightSetup.inverseScale2, hKey6, hNormProd,
+  · simp only [Wiring.int_matrix_ext_of_mod_mul_vec, HeightSetup.exists_routing, HeightSetup.stageRepresentatives, HeightSetup.inverseScale2, hKey6, hReal3,
       Sum.elim_inr, Option.elim, ↓reduceIte]
     rw [map_inv₀, InfinitePlace.map_natCast]
     exact inv_le_one_of_one_le₀ (by exact_mod_cast one_le_scale2 d)

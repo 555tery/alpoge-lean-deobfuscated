@@ -7,7 +7,7 @@ import P.NumberFields.M.MatrixAndSectionDegreeEstimates
 
 open scoped NNReal ENNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates.VolumeAxioms
+namespace ArithmeticCore.NumberFields.BoxEstimates.Lengths.ClosureAxioms
 open AuxiliaryTheory NumberField ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 def mapDegreeDefect2 (A : LocalExpansionData) {ι κ : Type} [Fintype ι] [Fintype κ] (S : A.M.Sub ι) (t : Matrix κ ι ℤ) : ℝ :=
@@ -65,4 +65,4 @@ def VolumeCongr : Prop :=
   ∀ (A : LocalExpansionData) {ι κ : Type} [Fintype ι] [Fintype κ] (t t' : Matrix κ ι ℤ) (S : A.M.Sub ι),
     S ≤ SubmoduleModel.Sub.comap2 (intMatrixCast A.F t - intMatrixCast A.F t') (⊥ : A.M.Sub κ) → mapDegreeDefect2 A S t = mapDegreeDefect2 A S t'
 
-end ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates.VolumeAxioms
+end ArithmeticCore.NumberFields.BoxEstimates.Lengths.ClosureAxioms

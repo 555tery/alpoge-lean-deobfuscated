@@ -20,22 +20,27 @@ open MetricCone CompleteCATZeroSpace
 variable {K : Type} [Field K] {W : EquivariantModel K} {Γ Δ : Type}
 
 theorem agree_on_sdiff (A I : Finset CoordSlot) : agreeOn (A \ I) = agreeOn A ⊔ agreeOff I := by
-  refine le_antisymm (fun a b e => ?_) (sup_le (PartitionPathRenaming.agree_on_antitone Finset.sdiff_subset) PartitionPathRenaming.agree_off_le_agree_on_sdiff)
+  refine le_antisymm (fun a b e => ?_) (sup_le (PartitionPathRenaming.agree_on_antitone Finset.sdiff_subset)
+      PartitionPathRenaming.agree_off_le_agree_on_sdiff)
   refine (agreeOn A ⊔ agreeOff I).trans' (y := fun n => if n ∈ A then a n else b n)
     (le_sup_left (a := agreeOn A) (PartitionPathRenaming.agree_on_iff.2 fun n hn => (ite_eq_left hn).symm))
     (le_sup_right (b := agreeOff I) (PartitionPathRenaming.agree_off_iff.2 fun n hn => ?_))
   split_ifs with h
   exacts [PartitionPathRenaming.agree_on_iff.1 e n (Finset.mem_sdiff.2 ⟨h, hn⟩), rfl]
 theorem agree_off_sdiff (A I : Finset CoordSlot) : agreeOff (A \ I) = agreeOn I ⊓ agreeOff A := by
-  refine le_antisymm (le_inf (fun a b e => PartitionPathRenaming.agree_on_iff.2 fun n hn => PartitionPathRenaming.agree_off_iff.1 e n (by simp [hn]))
+  refine le_antisymm (le_inf (fun a b e => PartitionPathRenaming.agree_on_iff.2 fun n hn =>
+      PartitionPathRenaming.agree_off_iff.1 e n (by simp [hn]))
     (PartitionPathRenaming.agree_off_mono Finset.sdiff_subset)) fun a b e => PartitionPathRenaming.agree_off_iff.2 fun n hn => ?_
   by_cases hI : n ∈ I
-  exacts [PartitionPathRenaming.agree_on_iff.1 e.1 n hI, PartitionPathRenaming.agree_off_iff.1 e.2 n fun hA => hn (Finset.mem_sdiff.2 ⟨hA, hI⟩)]
+  exacts [PartitionPathRenaming.agree_on_iff.1 e.1 n hI, PartitionPathRenaming.agree_off_iff.1 e.2 n fun hA =>
+      hn (Finset.mem_sdiff.2 ⟨hA, hI⟩)]
 theorem agreeOn_union (I J : Finset CoordSlot) : agreeOn (I ∪ J) = agreeOn I ⊓ agreeOn J :=
-  Setoid.ext fun _ _ => PartitionPathRenaming.agree_on_iff.trans (Finset.forall_mem_union.trans (and_congr PartitionPathRenaming.agree_on_iff PartitionPathRenaming.agree_on_iff).symm)
+  Setoid.ext fun _ _ => PartitionPathRenaming.agree_on_iff.trans (Finset.forall_mem_union.trans
+      (and_congr PartitionPathRenaming.agree_on_iff PartitionPathRenaming.agree_on_iff).symm)
 theorem agree_off_union (I J : Finset CoordSlot) : agreeOff (I ∪ J) = agreeOff I ⊔ agreeOff J := by
   refine le_antisymm (fun a b e => ?_)
-    (sup_le (PartitionPathRenaming.agree_off_mono Finset.subset_union_left) (PartitionPathRenaming.agree_off_mono Finset.subset_union_right))
+    (sup_le (PartitionPathRenaming.agree_off_mono Finset.subset_union_left)
+        (PartitionPathRenaming.agree_off_mono Finset.subset_union_right))
   refine (agreeOff I ⊔ agreeOff J).trans' (y := fun n => if n ∈ I then b n else a n)
     (le_sup_left (a := agreeOff I) (PartitionPathRenaming.agree_off_iff.2 fun n hn => (ite_eq_right hn).symm))
     (le_sup_right (b := agreeOff J) (PartitionPathRenaming.agree_off_iff.2 fun n hn => ?_))
@@ -55,7 +60,8 @@ theorem move_mem_supported_steps {g : RenamingGroup} {J J' : Finset CoordSlot} (
   obtain ⟨x, a, hx, on, rfl⟩ := hU
   exact ⟨_, a, hx.move g.2, on.move h₁ h₂, W.act_filtration_step g x a hx⟩
 
-theorem supported_steps_mono {I J : Finset CoordSlot} (h : I ⊆ J) : supportedSteps PartitionPath.IsAdapted2 W.F I ⊆ supportedSteps PartitionPath.IsAdapted2 W.F J :=
+theorem supported_steps_mono {I J : Finset CoordSlot} (h : I ⊆ J) : supportedSteps PartitionPath.IsAdapted2
+    W.F I ⊆ supportedSteps PartitionPath.IsAdapted2 W.F J :=
   fun _ ⟨x, a, hx, on, e⟩ => ⟨x, a, hx, on.mono2 h, e⟩
 
 theorem move_supported_step_eq {g : RenamingGroup} {I J : Finset CoordSlot} (hg : Renaming g.1 I) (hd : Disjoint I J)
@@ -79,28 +85,35 @@ theorem StepsDisjointGenerated.move {g : RenamingGroup} {I I' : Finset CoordSlot
   fun t => (h t).move h₁ h₂
 
 theorem approx_closure_step_properties (𝒰 : Set (W.M.Sub Unit)) : IsClosedBoundedSublattice (W.M.approxClosure 𝒰 Unit) :=
-  ⟨FiniteRankModel.generated_mem_closure (.top _), FiniteRankModel.generated_mem_closure (.bot _), (FiniteRankModel.closed_generatedFamily 𝒰).sup, (FiniteRankModel.closed_generatedFamily 𝒰).inf,
+  ⟨FiniteRankModel.generated_mem_closure (.top _), FiniteRankModel.generated_mem_closure (.bot _),
+      (FiniteRankModel.closed_generatedFamily 𝒰).sup, (FiniteRankModel.closed_generatedFamily 𝒰).inf,
     fun _ => FiniteRankModel.mem_closure_of_approx⟩
 
-theorem steps_disjoint_generated_closed_cone (I : Finset CoordSlot) : IsBoxCone {y | StepsDisjointGenerated W I y} ∧ IsClosed {y | StepsDisjointGenerated W I y} :=
+theorem steps_disjoint_generated_closed_cone (I : Finset CoordSlot) : IsBoxCone {y | StepsDisjointGenerated W I y} ∧
+    IsClosed {y | StepsDisjointGenerated W I y} :=
   have h := approx_closure_step_properties (disjointGenerators W I)
   ⟨⟨h.zero_step, fun c _ => h.smul_step_of_ne_zero c, fun _ hx _ hy => h.box_step_eq_iSup_int hx hy⟩, h.exceptionalSet_isClosed⟩
-theorem StepsDisjointGenerated.mono {I J : Finset CoordSlot} {y : W.M.F} (h : StepsDisjointGenerated W I y) (hIndexJ : J ⊆ I) : StepsDisjointGenerated W J y :=
-  fun t => FiniteRankModel.generated_closure_mono (𝒰 := disjointGenerators W I) (fun _ hU => hU.imp fun _ hU => ⟨hU.1.mono_left hIndexJ, hU.2⟩) (h t)
-theorem StepsDisjointGenerated.g {I I' : Finset CoordSlot} {y : W.M.F} (h : StepsDisjointGenerated W I y) {g : RenamingGroup} (hg : Renaming g.1 I')
+theorem StepsDisjointGenerated.mono {I J : Finset CoordSlot} {y : W.M.F} (h : StepsDisjointGenerated W I y)
+    (hIndexJ : J ⊆ I) : StepsDisjointGenerated W J y :=
+  fun t => FiniteRankModel.generated_closure_mono (𝒰 := disjointGenerators W I) (fun _ hU => hU.imp fun _ hU =>
+      ⟨hU.1.mono_left hIndexJ, hU.2⟩) (h t)
+theorem StepsDisjointGenerated.g {I I' : Finset CoordSlot} {y : W.M.F} (h : StepsDisjointGenerated W I y) {g :
+    RenamingGroup} (hg : Renaming g.1 I')
     (hd : Disjoint I I') : StepsDisjointGenerated W I (g • y) :=
   h.move (hg.move_eq_of_disjoint_support hd.symm le_rfl) (move_agree_off_of_disjoint hg hd)
 theorem supported_of_steps_in_approx_closure {I : Finset CoordSlot} {y : W.M.F}
     (h : ∀ t, y.step t ∈ W.M.approxClosure (supportedSteps PartitionPath.IsAdapted2 W.F I) Unit) : SupportedOn I y := fun g _ hg hd =>
   Filtration2.ext (funext fun t =>
     FiniteRankModel.app_eq_of_fix_generators (W.hActDim g Unit) (fun _ hU => move_supported_step_eq hg hd.symm hU) (h t))
-theorem supported_of_adapted_path {I : Finset CoordSlot} {x : PartitionPath CoordSlot} (h : x.Adapted2 I) : SupportedOn I (W.F x) := fun g _ hg hd => by
+theorem supported_of_adapted_path {I : Finset CoordSlot} {x : PartitionPath CoordSlot} (h : x.Adapted2 I) :
+    SupportedOn I (W.F x) := fun g _ hg hd => by
   rw [smul_F_of_adapted g ⟨I, h⟩, h.move_eq_of_disjoint_support hg hd.symm]
 
 theorem exists_finite_support_generated {ι : Type} [Fintype ι] {S : W.M.Sub ι} (h : SubmoduleModel.Generated W.basicSubs ι S) :
     ∃ I, SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 W.F I) ι S := by
   have mono : ∀ {ι : Type} [Fintype ι] {S : W.M.Sub ι} {I J : Finset CoordSlot}, I ⊆ J →
-      SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 W.F I) ι S → SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 W.F J) ι S :=
+      SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 W.F I) ι S →
+          SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 W.F J) ι S :=
     fun hIJ => SubmoduleModel.Generated.mono fun _ hU => .gen (supported_steps_mono hIJ hU)
   induction h with
   | gen hU =>
@@ -122,7 +135,8 @@ theorem exists_generated_close {ι : Type} [Fintype ι] (S : W.M.Sub ι) {ε : �
   (EquivariantModel.IsDense.dense (W := W) ι).ge (Set.mem_univ S) ε hε
 theorem exists_finite_generated_step_approx (y : W.M.F) {ε : ℝ} (hε : 0 < ε) : ∃ (I : Finset CoordSlot) (y' : W.M.F), dist y y' ≤ ε ∧
     (Set.range y'.step).Finite ∧ ∀ t, SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 W.F I) Unit (y'.step t) := by
-  obtain ⟨z, hd, fin, hDenseWitness⟩ := Metric.dense_iff.1 (Filtration2.dense_finite_valued (𝒟 := {S | SubmoduleModel.Generated W.basicSubs Unit S})
+  obtain ⟨z, hd, fin, hDenseWitness⟩ := Metric.dense_iff.1 (Filtration2.dense_finite_valued (𝒟 :=
+      {S | SubmoduleModel.Generated W.basicSubs Unit S})
     (.top _) (.bot _) (fun _ a _ b => a.sup b) fun S _ => exists_generated_close S) y ε hε
   have on : ∀ S ∈ fin.toFinset, ∃ I, SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 W.F I) Unit S := fun S hS => by
     obtain ⟨t, rfl⟩ := fin.mem_toFinset.1 hS

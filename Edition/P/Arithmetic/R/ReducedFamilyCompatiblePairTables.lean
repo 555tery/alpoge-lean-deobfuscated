@@ -44,10 +44,10 @@ theorem ReducedBasisFamily.PolynomialSizeBound.exists_compatible_chart_pair_tabl
   let qInv : V.coefficientRing := ⟨fun o => ((F o).q : (V.X o).F)⁻¹, heightControlledRing.inv_mem_regularSubalgebra realMatrix.2⟩
   have hU : isJacobianMinorWitness * uInv = 1 := heightControlledRing.values_jointly_detect_zero.eq fun o => by
     rw [map_mul, map_one]
-    exact mul_inv_cancel₀ (Nat.cast_ne_zero.2 (by have := (F o).two_le_scale; omega))
+    exact mul_inv_cancel₀ (Nat.cast_ne_zero.2 (by have := (F o).hUGe3; omega))
   have hq : realMatrix * qInv = 1 := heightControlledRing.values_jointly_detect_zero.eq fun o => by
     rw [map_mul, map_one]
-    exact mul_inv_cancel₀ (Nat.cast_ne_zero.2 (by have := (F o).two_le_prime_pow_succ; omega))
+    exact mul_inv_cancel₀ (Nat.cast_ne_zero.2 (by have := (F o).hqGe3; omega))
   obtain ⟨e, hBasicOpenLe, hbAux10, hbq, hbLeX, he, exists_integer_log_deriv_relation⟩ := V.exists_bounded_chart_branch_data hG hs hb hU hq
   obtain ⟨cls, hFourK, hSmooth, hcan⟩ := V.exists_canonical_scaled_chart_tables he fun f => c.scale_transfer_props realMatrix qInv f
   have h1 : 1 ≤ b := by have := s.σ.two_le; have := hb.model.genus2; omega
@@ -99,7 +99,7 @@ theorem ReducedBasisFamily.PolynomialSizeBound.exists_compatible_chart_pair_tabl
     rw [hFourK, hbq]
     simp [ChartPairSelection.scale_transfer_props]
   · intro f i hi
-    show v (cls.scale f (.inl i)) = v e.quotOfSize_inv ^ _
+    show v (cls.scale f (.inl i)) = v e.scale33 ^ _
     have hNonzero : i ≠ c.pivotIndex2 := by
       rintro rfl
       simp [PluricanonicalIndex.fourfoldDegree] at hi
@@ -131,7 +131,7 @@ theorem ReducedBasisFamily.PolynomialSizeBound.exists_compatible_chart_pair_tabl
   · show v e.q = _
     rw [hbq]
     rfl
-  · show v e.quotOfSize_inv = _
+  · show v e.scale33 = _
     rw [hbLeX]
     rfl
   · intro f η

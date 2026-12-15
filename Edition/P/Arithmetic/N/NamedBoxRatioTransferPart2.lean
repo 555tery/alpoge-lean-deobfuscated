@@ -85,7 +85,7 @@ private theorem aeval_aeval_of_eval_eq {R : Type} [CommRing R] (θ : BoxRow → 
   exact congrArg (aeval · P) (funext h)
 
 private theorem transfer (hB : PolynomialBoundProperties) {b G : ℕ} (hG : 2 * b + 2 ≤ G) {θ : BoxRow → MvPolynomial (γ ⊕ Ξ) ℤ}
-    (hθ : ∀ k, Bounded2 1 (θ k)) {y : γ ⊕ Ξ → F} {w : γ ⊕ Ξ → S} (hBound : BoundedVanishingTransfer G y w) {evalValues : BoxRow → F}
+    (hθ : ∀ k, Bounded2 1 (θ k)) {y : γ ⊕ Ξ → F} {w : γ ⊕ Ξ → S} (hTransfer52 : BoundedVanishingTransfer G y w) {evalValues : BoxRow → F}
     {targetCoeffs : BoxRow → S} (hy : ∀ k, aeval y (θ k) = evalValues k) (hw : ∀ k, aeval w (θ k) = targetCoeffs k) {P Q : MvPolynomial BoxRow ℤ}
     (hP : Bounded2 b P) (hQ : Bounded2 b Q) (o : Option Ξ) (h : aeval evalValues Q * o.elim 1 (y ∘ .inr) = aeval evalValues P) :
     aeval targetCoeffs Q * o.elim 1 (w ∘ .inr) = aeval targetCoeffs P := by
@@ -105,12 +105,12 @@ private theorem transfer (hB : PolynomialBoundProperties) {b G : ℕ} (hG : 2 * 
     intro R _ u e he
     rw [map_add, map_neg, map_mul, aeval_aeval_of_eval_eq θ u e he, aeval_aeval_of_eval_eq θ u e he, ← sub_eq_add_neg]
     cases o <;> simp
-  have h0 := hBound _ hE (by rw [hEvalSpec y evalValues hy, h, sub_self])
+  have h0 := hTransfer52 _ hE (by rw [hEvalSpec y evalValues hy, h, sub_self])
   rwa [hEvalSpec w targetCoeffs hw, sub_eq_zero] at h0
 
 private theorem matchesClassValue_transfer (hB : PolynomialBoundProperties) {b G : ℕ} (hG : 2 * b + 2 ≤ G)
     {θ : BoxRow → MvPolynomial (γ ⊕ Ξ) ℤ} (hθ : ∀ k, Bounded2 1 (θ k)) {y : γ ⊕ Ξ → F} {w : γ ⊕ Ξ → S}
-    (hBound : BoundedVanishingTransfer G y w) {evalValues : BoxRow → F} {targetCoeffs : BoxRow → S} (hy : ∀ k, aeval y (θ k) = evalValues k)
+    (hTransfer52 : BoundedVanishingTransfer G y w) {evalValues : BoxRow → F} {targetCoeffs : BoxRow → S} (hy : ∀ k, aeval y (θ k) = evalValues k)
     (hw : ∀ k, aeval w (θ k) = targetCoeffs k) {Φ : Type} {q : Φ → F} {v : Φ → S} {nm : Ξ → Φ}
     (hq : ∀ p, y (.inr p) = q (nm p)) (hWitness : ∀ p, w (.inr p) = v (nm p)) (isReal2 : Bool)
     (μ : Option (Φ × (Bool × Bool → ℤ))) (hμ : ∀ m, μ = some m → m.1 ∈ Set.range nm)
@@ -120,14 +120,14 @@ private theorem matchesClassValue_transfer (hB : PolynomialBoundProperties) {b G
   cases μ with
   | none =>
     have h' : aeval evalValues Y.1 = 0 := h
-    have := transfer hB hG hθ hBound hy hw h₁ (bounded_zero hB b) none (by rw [map_zero, zero_mul, h'])
+    have := transfer hB hG hθ hTransfer52 hy hw h₁ (bounded_zero hB b) none (by rw [map_zero, zero_mul, h'])
     show aeval targetCoeffs Y.1 = 0
     rw [← this, map_zero, zero_mul]
   | some m =>
     obtain ⟨p, hp⟩ := hμ m rfl
     obtain ⟨hd, he⟩ := h
     refine ⟨?_, he⟩
-    have := transfer hB hG hθ hBound hy hw h₁ h₂ (some p)
+    have := transfer hB hG hθ hTransfer52 hy hw h₁ h₂ (some p)
       (by show aeval evalValues Y.2.1 * y (.inr p) = _; rw [hq, hp]; exact hd)
     change aeval targetCoeffs Y.2.1 * w (.inr p) = aeval targetCoeffs Y.1 at this
     rwa [hWitness, hp] at this
@@ -137,7 +137,7 @@ end ChartClassValueTransfer
 open ChartClassValueTransfer in
 theorem chart_class_value_transfer : ChartClassValueTransfer := by
   intro hB hN σ Φ ψ Ξ S _ _ _ s r r' δ g W D l' 𝓛 F _ c₀
-    𝒩 x V A ν q nm c v hConstantCase2 hBound hunit z f
+    𝒩 x V A ν q nm c v hConstantCase2 hTransfer52 hunit z f
   have hs : 𝓛.s ≤ card σ := by simpa using Fintype.card_le_of_embedding 𝓛.e
   have hl := hConstantCase2.chartCondition f
   obtain ⟨hKronecker, hbase, hEntryBound, hAux⟩ := certificate_size_bounds hB σ s 𝓛.s r r' D W l' (𝒩.chart2 f) hs hl
@@ -153,7 +153,7 @@ theorem chart_class_value_transfer : ChartClassValueTransfer := by
   have unit : ∀ P, Bounded2 (boxPolynomialSizeBound (card σ + r) W D l') P → ∀ p,
       q (nm p) = aeval (boxCoord (normalizedColumnExchange 𝒩.ε x V A ν)) P → IsUnit (aeval (boxCoord z) P) := by
     intro P hP p hp
-    have := transfer hB hG hθ hBound hy hw hP (bounded_one hB _) (some p) (by rw [map_one, one_mul]; exact hp)
+    have := transfer hB hG hθ hTransfer52 hy hw hP (bounded_one hB _) (some p) (by rw [map_one, one_mul]; exact hp)
     rw [map_one, one_mul] at this
     rw [← this]
     exact hunit _
@@ -167,12 +167,12 @@ theorem chart_class_value_transfer : ChartClassValueTransfer := by
   · have h := (hConstantCase2.chartRelations f).1
     rw [hSpec2] at h
     rw [hSpec]
-    exact matchesClassValue_transfer hB hG hθ hBound hy hw (q := q) (v := v) (nm := nm) (fun _ => rfl) (fun _ => rfl) _ _
+    exact matchesClassValue_transfer hB hG hθ hTransfer52 hy hw (q := q) (v := v) (nm := nm) (fun _ => rfl) (fun _ => rfl) _ _
       (fun m hm => by cases hm; exact (hConstantCase2.classes f).1) _ hAux.1 hAux.2 h
   · have h := (hConstantCase2.chartRelations f).2 i
     rw [hHt4] at h
     rw [hHt]
-    exact matchesClassValue_transfer hB hG hθ hBound hy hw (q := q) (v := v) (nm := nm) (fun _ => rfl) (fun _ => rfl) _ _
+    exact matchesClassValue_transfer hB hG hθ hTransfer52 hy hw (q := q) (v := v) (nm := nm) (fun _ => rfl) (fun _ => rfl) _ _
       ((hConstantCase2.classes f).2 i) _ (hEntryBound i).1 (hEntryBound i).2 h
 
 end ArithmeticCore.UniformExplicitBoundsForm.ImportedModel

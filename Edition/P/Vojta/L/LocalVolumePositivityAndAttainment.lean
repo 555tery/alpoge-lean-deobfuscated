@@ -10,7 +10,7 @@ public import P.Vojta.F.FirstIntegralVolumeExcessAssembly
 @[expose] public section
 
 namespace ArithmeticCore.V.AbcCriteria.FirstIntegralHeightBound.VolumeAxioms
-open NumberField Filter TensorValuationExtension ArithmeticFoundations Matrix
+open NumberField Filter TensorValuationExtension Assumptions2 Matrix
 
 theorem exists_nonsingular_column_minor_of_indep_rows {K : Type} [Field K] {r s : ℕ} (N : Matrix (Fin r) (Fin s) K)
     (hN : LinearIndependent K N) : ∃ J : Fin r → Fin s, (N.submatrix id J).det ≠ 0 := by
@@ -168,7 +168,7 @@ theorem localVolume_pos_and_attained {𝒮 : ProductCompatibility} (X : ScaledEm
 end ArithmeticCore.V.AbcCriteria.FirstIntegralHeightBound.VolumeAxioms
 
 namespace ArithmeticCore.V.AbcCriteria.FirstIntegralHeightBound
-open Filter TensorValuationExtension ArithmeticFoundations Matrix VolumeAxioms
+open Filter TensorValuationExtension Assumptions2 Matrix VolumeAxioms
 
 theorem local_volume_bound_of_product : LocalVolumePropertiesStep := by
   intro values expansion product 𝒮 X Φ r v hΦ hWitness

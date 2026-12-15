@@ -13,7 +13,7 @@ import P.ExplicitBounds.C.ComplexFieldAutomorphismExtensions
 
 section
 
-namespace ArithBounds.importedTwoVarietyStatement
+namespace ArithBounds.Embedding6
 
 open Matrix
 
@@ -37,9 +37,9 @@ theorem exists_quotient_action_of_compatible_lift {A G Γ : Type} [AddCommGroup 
   · exact e 1 a a (h1 _)
   · exact (e _ a _ (by rw [hm, r1, r1])).trans (e g _ _ (r1 g _)).symm
 
-end ArithBounds.importedTwoVarietyStatement
+end ArithBounds.Embedding6
 
-namespace ArithBounds.importedTwoVarietyStatement
+namespace ArithBounds.Embedding6
 
 open Matrix MvPolynomial
 section
@@ -61,7 +61,7 @@ theorem exists_coprime_mul_pow_dvd {r : ℕ} (A : ℕ) (hA : A ≠ 0) :
 
 end
 
-end ArithBounds.importedTwoVarietyStatement
+end ArithBounds.Embedding6
 
 end
 
@@ -69,7 +69,7 @@ section
 
 section
 open ArithBounds.AbelianVariety2
-namespace ArithBounds.importedTwoVarietyStatement
+namespace ArithBounds.Embedding6
 
 open CategoryTheory AlgebraicGeometry Matrix
 variable {p : Fin 6 → ℂ × ℂ} {M : AlgebraicIntermediateField} {e : RationalAlgebraicClosure →+* ℂ} {B : AbelianVariety4 M}
@@ -93,11 +93,11 @@ theorem complex_aut_comp_fixes_subfield_embedding (hσ : ∀ z ∈ M, σ (e z) =
     (σ : ℂ →+* ℂ).comp (e.comp (algebraMap M RationalAlgebraicClosure)) = e.comp (algebraMap M RationalAlgebraicClosure) :=
   RingHom.ext fun z => hσ z z.2
 
-end ArithBounds.importedTwoVarietyStatement
+end ArithBounds.Embedding6
 
 end
 
-namespace ArithBounds.importedTwoVarietyStatement
+namespace ArithBounds.Embedding6
 
 open NumberField IntermediateField
 section
@@ -145,11 +145,11 @@ theorem exists_galois_conj_of_primes_same_under (P Q : Ideal (𝓞 RationalAlgeb
 
 end
 
-end ArithBounds.importedTwoVarietyStatement
+end ArithBounds.Embedding6
 
 section
 open ArithBounds.AbelianVariety2
-namespace ArithBounds.importedTwoVarietyStatement
+namespace ArithBounds.Embedding6
 
 open CategoryTheory AlgebraicGeometry Matrix
 variable {p : Fin 6 → ℂ × ℂ} {M : AlgebraicIntermediateField} {e : RationalAlgebraicClosure →+* ℂ} {B : AbelianVariety4 M}
@@ -187,14 +187,14 @@ theorem exists_basic_open_subset_of_countable_cover {ι : Type} [Countable ι] (
     obtain ⟨S, hS⟩ := h₂ _ g g1 hComp10
     exact ⟨(⟨g, g1⟩, insert (z n).2 (x.2 ∪ S)), fun a ha => by simp [ha], by simp, g2,
       fun g' a b => hS g' a fun c hc => b c (by simp [hc])⟩
-  choose F f1 f2 hCombined3 hConstraint using st
+  choose F f1 f2 hInverse14 hConstraint using st
   let x : ℕ → {g : absoluteFixingGroup M // ∀ z ∈ S₀, g.1 z = z} × Finset RationalAlgebraicClosure :=
     Nat.rec (⟨1, fun _ _ => rfl⟩, ∅) F
   have mono : ∀ n, ∀ a ∈ (x n).2, ∀ m, n ≤ m → a ∈ (x m).2 ∧ (x m).1.1.1 a = (x n).1.1.1 a :=
     fun n a ha m l => by
       induction l with
       | refl => exact ⟨ha, rfl⟩
-      | step _ ih => exact ⟨f1 _ _ ih.1, (hCombined3 _ _ a ih.1).trans ih.2⟩
+      | step _ ih => exact ⟨f1 _ _ ih.1, (hInverse14 _ _ a ih.1).trans ih.2⟩
   choose G hG using fun a : RationalAlgebraicClosure => show ∃ b, ∀ᶠ m in Filter.atTop, (x m).1.1.1 a = b by
     obtain ⟨n, hn⟩ := hz (i₀, a)
     exact ⟨_, Filter.eventually_atTop.2 ⟨n + 1, fun m l =>
@@ -217,11 +217,11 @@ theorem exists_basic_open_subset_of_countable_cover {ι : Type} [Countable ι] (
   obtain ⟨m, k, l⟩ := ((hG a).and (Filter.eventually_ge_atTop (n + 1))).exists
   exact k.symm.trans (mono (n + 1) a ha m l).2
 
-end ArithBounds.importedTwoVarietyStatement
+end ArithBounds.Embedding6
 
 end
 
-namespace ArithBounds.importedTwoVarietyStatement
+namespace ArithBounds.Embedding6
 
 open Complex ComplexConjugate
 
@@ -239,9 +239,9 @@ theorem algebraic_complex_in_range_of_embedding (ι : RationalAlgebraicClosure �
 
 end
 
-end ArithBounds.importedTwoVarietyStatement
+end ArithBounds.Embedding6
 
-namespace ArithBounds.importedTwoVarietyStatement
+namespace ArithBounds.Embedding6
 
 open Complex ComplexConjugate
 
@@ -253,9 +253,9 @@ theorem exists_preimage_of_is_algebraic (e : RationalAlgebraicClosure →+* ℂ)
   exact minpoly.mem_range_of_degree_eq_one RationalAlgebraicClosure x
     (IsAlgClosed.degree_eq_one_of_irreducible RationalAlgebraicClosure (minpoly.irreducible h1))
 
-end ArithBounds.importedTwoVarietyStatement
+end ArithBounds.Embedding6
 
-namespace ArithBounds.importedTwoVarietyStatement
+namespace ArithBounds.Embedding6
 
 variable {p : ℕ} [Fact p.Prime] {Ω Ω' : Type} [Field Ω] [Field Ω'] {e : RationalAlgebraicClosure →+* Ω}
 variable [IsAlgClosed Ω]
@@ -278,9 +278,9 @@ theorem exists_aut_extending_closure_aut (e : RationalAlgebraicClosure →+* Ω)
   obtain ⟨ψ, h⟩ := exists_aut_of_mvPolynomial_equiv hs (MvPolynomial.mapEquiv s σ)
   exact ⟨ψ, fun a => by simpa using! h (MvPolynomial.C a)⟩
 
-end ArithBounds.importedTwoVarietyStatement
+end ArithBounds.Embedding6
 
-namespace ArithBounds.importedTwoVarietyStatement
+namespace ArithBounds.Embedding6
 
 variable {p : ℕ} [Fact p.Prime]
 
@@ -294,6 +294,6 @@ theorem exists_aut_relating_embeddings {Ω : Type} [Field Ω] [CharZero Ω]
   exact ⟨(e'.toRatAlgHom.restrictNormal' RationalAlgebraicClosure).toRingEquiv,
     fun z => e'.toRatAlgHom.restrictNormal_commutes RationalAlgebraicClosure z⟩
 
-end ArithBounds.importedTwoVarietyStatement
+end ArithBounds.Embedding6
 
 end

@@ -6,8 +6,8 @@ logarithmic discriminant using exceptional prime norms and the base field discri
 import P.ExplicitBounds.E.EtaleChartsAndSectionDifferentials
 import P.ExplicitBounds.P.PadicRootsOfUnityAndNormDescent
 
-open ArithBounds.IsArithmeticSubgroup ArithBounds.EffectiveBounds ArithBounds.importedTwoVarietyStatement
-namespace ArithBounds.FieldOfDefinitionBounds
+open ArithBounds.IsArithmeticSubgroup ArithBounds.EffectiveBounds ArithBounds.Embedding6
+namespace ArithBounds.TorsionTower
 
 open NumberField Module Real IntermediateField Finset
 
@@ -34,7 +34,7 @@ theorem discr_prime_power_le {k : Type} [Field k] [NumberField k] {n p : ℕ}
   have h4 : ‖(discr L : PadicAlgCl p)‖ ≤ ‖((discr k).natAbs : PadicAlgCl p)‖ := by
     rw [hc, Int.cast_mul, norm_mul, norm_natAbs]
     exact mul_le_of_le_one_right (norm_nonneg _) (IsUltrametricDist.norm_intCast_le_one _ _)
-  have h5 := ImportedEmbedding.norm_natCast_mul_ordProj_eq_one (p := p) (Int.natAbs_ne_zero.2 (discr_ne_zero k))
+  have h5 := torsionInput.norm_natCast_mul_ordProj_eq_one (p := p) (Int.natAbs_ne_zero.2 (discr_ne_zero k))
   have h6 : ((p ^ (discr k).natAbs.factorization p : ℕ) : ℝ) ≤
       ((finrank ℚ L * p : ℕ) : ℝ) ^ (2 * finrank ℚ L ^ 2) := by
     calc _ ≤ ((finrank ℚ L * p : ℕ) : ℝ) ^ (2 * finrank ℚ L ^ 2) *
@@ -83,7 +83,7 @@ theorem discr_not_dvd_of_inertia_fixes {p : ℕ} [Fact p.Prime] (hK : ¬ p ∣ (
     exact hz (by simpa using hy)
   have h2 := IndexSet.one_le_pow_mul_discr_norm le_rfl (IndexSet.exists_separating_integer_unramified hu)
   rw [one_pow, one_mul, ← norm_natAbs] at h2
-  exact absurd (ImportedEmbedding.norm_natCast_lt_one_iff_dvd.2 hd) (not_lt.2 h2)
+  exact absurd (torsionInput.norm_natCast_lt_one_iff_dvd.2 hd) (not_lt.2 h2)
 
 theorem computable_discr_exponent_bound : Computable discrExponentBound := by
   have h : Primrec fun n : ℕ => n ^ n := PrimitiveRecursiveBounds.primrec_nat_pow4.comp .id .id
@@ -128,4 +128,4 @@ theorem log_discr_tower_le {n : ℕ} (hn : finrank ℚ L ≤ n) (S : Finset (Pla
     Nat.cast_mul (∏ w ∈ S, _), log_mul (by positivity) (by positivity)]
   exact key (by positivity) (Nat.cast_nonneg _) (Nat.cast_le.2 le_self_add)
 
-end ArithBounds.FieldOfDefinitionBounds
+end ArithBounds.TorsionTower

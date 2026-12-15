@@ -6,7 +6,7 @@ generators and domination of selected coordinates when the decay rates satisfy e
 import P.AdditionalResults.B.BihomogeneousFourierSystem
 import P.AdditionalResults.F.FourierExpansionAlgebraAndAnalyticity
 
-namespace BoundedFourierSystems
+namespace HeightConstants
 
 variable {σ α β γ δ S : Type} [Fintype σ] [Fintype α] [Fintype β] [Fintype γ] [Fintype δ] [Fintype S] {k m : ℕ}
   (X : BihomogeneousSystem σ α β δ S k m) {χ : γ → α} {e n : ℕ} {r t : ℝ}
@@ -18,7 +18,7 @@ private theorem differentiable_at_zero_along_line2 {H : Set (σ → ℂ)} {F : (
   obtain ⟨B, a, ha, -⟩ := h
   exact DifferentiableAt.comp (g := F) 0 (by simpa using (ha.analytic_on_nhd hH ξ hξ).differentiableAt) (by fun_prop)
 
-private theorem has_deriv_at_of_mul_eq_scaled {G f : ℂ → ℂ} {c : ℂ} (hG : DifferentiableAt ℂ G 0) (hG7 : G 0 ≠ 0)
+private theorem has_deriv_at_of_mul_eq_scaled {G f : ℂ → ℂ} {c : ℂ} (hG : DifferentiableAt ℂ G 0) (hG0NeZero3 : G 0 ≠ 0)
     (hf : DifferentiableAt ℂ f 0) (h : HasDerivAt (fun t => G t * f t) (c * (G 0 * f 0)) 0) :
     HasDerivAt f ((c - deriv G 0 / G 0) * f 0) 0 := by
   have e := (hG.hasDerivAt.fun_mul hf.hasDerivAt).unique h
@@ -30,9 +30,9 @@ omit [Fintype S] in
 private theorem BihomogeneousSystem.form_block_norm_lower_bound (hl : X.HasExponentialLowerBound r) : ∃ c > (0 : ℝ), ∀ s, ∀ ξ ∈ X.reduced,
     ‖fourierMonomial X.denominator ξ‖ ^ (m * e + 1) * (c * Real.exp (-(e * r * X.size ξ))) ≤
       ‖X.abelian_unit_and_product_data χ e n s ξ ∘ Prod.map .inr id‖ := by
-  obtain ⟨c, hc, exists_cubic_dominant⟩ := hl
+  obtain ⟨c, hc, hLower37⟩ := hl
   refine ⟨c ^ e / 4, by positivity, fun s ξ hξ => ?_⟩
-  obtain ⟨j, hj⟩ := exists_cubic_dominant s ξ hξ
+  obtain ⟨j, hj⟩ := hLower37 s ξ hξ
   obtain ⟨⟨a, ha⟩, b, hb⟩ := X.lower s ξ hξ
   refine le_trans ?_ (norm_le_pi_norm _ (j, a, b))
   simp only [Function.comp, Prod.map, id, BihomogeneousSystem.abelian_unit_and_product_data, Sum.elim_inr, norm_mul, norm_pow]
@@ -73,10 +73,10 @@ theorem BihomogeneousSystem.form_block_is_adapted_generator (hl : X.HasExponenti
   intro s ξ hξ c v h
   rw [hr] at hξ
   rw [hWitness] at h
-  obtain ⟨c₀, hc₀, exists_cubic_dominant⟩ := hl
-  obtain ⟨j, hj⟩ := exists_cubic_dominant s ξ hξ
+  obtain ⟨c₀, hc₀, hLower37⟩ := hl
+  obtain ⟨j, hj⟩ := hLower37 s ξ hξ
   obtain ⟨⟨a₀, ha⟩, b₀, hb⟩ := X.lower s ξ hξ
-  have mem := X.siegel hξ
+  have mem := X.hSiegel4 hξ
   have a0 : X.base s ξ a₀ ≠ 0 := norm_pos_iff.1 (one_half_pos.trans_le ha)
   have prodB : X.fibre s ξ b₀ ≠ 0 := norm_pos_iff.1 (one_half_pos.trans_le hb)
   have hInvJNonneg : X.form s ξ j ≠ 0 := norm_pos_iff.1 (lt_of_lt_of_le (by positivity) hj)
@@ -85,13 +85,13 @@ theorem BihomogeneousSystem.form_block_is_adapted_generator (hl : X.HasExponenti
     unfold fourierMonomial
     fun_prop
   have dA (a) : DifferentiableAt ℂ (fun t : ℂ => X.base s (ξ + t • v) a) 0 :=
-    differentiable_at_zero_along_line2 (X.baseBound4 s a) X.isOpen mem v
+    differentiable_at_zero_along_line2 (X.leftFourier s a) X.isOpen mem v
   have hMAux (b) : DifferentiableAt ℂ (fun t : ℂ => X.fibre s (ξ + t • v) b) 0 := by
     simpa only [mul_div_cancel_left₀ _ (ne _)] using
-      (differentiable_at_zero_along_line2 (X.unitBound2 s b) X.isOpen mem v).fun_div standardPencil (ne _)
+      (differentiable_at_zero_along_line2 (X.rightFourier s b) X.isOpen mem v).fun_div standardPencil (ne _)
   have hSplitBound : DifferentiableAt ℂ (fun t : ℂ => X.form s (ξ + t • v) j) 0 := by
     simpa only [mul_div_cancel_left₀ _ (pow_ne_zero m (ne _))] using
-      (differentiable_at_zero_along_line2 (X.bounded_fourier_scaled_frame_form s j) X.isOpen mem v).fun_div (standardPencil.fun_pow m) (pow_ne_zero m (ne _))
+      (differentiable_at_zero_along_line2 (X.hasBoundedFourierExpansion_frame s j) X.isOpen mem v).fun_div (standardPencil.fun_pow m) (pow_ne_zero m (ne _))
   have hApprox12 := (standardPencil.fun_pow (m * e + 1)).fun_mul (hSplitBound.fun_pow e)
   have hA (a) := has_deriv_at_of_mul_eq_scaled (c := c) (hApprox12.fun_mul (hMAux b₀)) (by simp [ne, hInvJNonneg, prodB]) (dA a) (by
     convert h (j, a, b₀) using 2 <;>
@@ -102,7 +102,7 @@ theorem BihomogeneousSystem.form_block_is_adapted_generator (hl : X.HasExponenti
     · simp [BihomogeneousSystem.abelian_unit_and_product_data]
       ring)
   simp only [zero_smul, add_zero] at hA hB
-  exact X.coordBound s ξ hξ _ _ v hA hB
+  exact X.phaseBound s ξ hξ _ _ v hA hB
 
 theorem BihomogeneousSystem.form_block_dominates_selected_product (hχ : X.HasBaseDecay χ t) (hl : X.HasExponentialLowerBound r) (he : e * r < t) {B : ℕ}
     {Y : System σ _ S B} (hd : Y.domain = X.domain) (hr : Y.reduced = X.reduced) (hWitness : Y.value = X.abelian_unit_and_product_data χ e n)
@@ -138,4 +138,4 @@ theorem BihomogeneousSystem.form_block_dominates_selected_product (hχ : X.HasBa
     rw [le_div_iff₀ (sub_pos.2 he), le_div_iff₀ (mul_pos hε hc)]
     nlinarith [mul_pos hε hc]
 
-end BoundedFourierSystems
+end HeightConstants

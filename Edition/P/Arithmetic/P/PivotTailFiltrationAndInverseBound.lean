@@ -58,7 +58,8 @@ theorem pivotTailFiltration_monotone : Monotone (pivotTailFiltration (ι := ι) 
   exact ⟨(hz a ha).1.trans hxy, (hz a ha).2⟩
 
 theorem intCast_hasDegreeBound (m : ℕ) (c : ℤ) :
-    HasWittDegreeBound (pivotTailFiltration (ι := ι) (φ := φ) (s := s) p K n k τ) 0 m (c : WittVector p (CoordPolynomial K (fun _ : ExtendedIndex2 ι φ s => n))) := by
+    HasWittDegreeBound (pivotTailFiltration (ι := ι) (φ := φ) (s := s) p K n k τ) 0 m (c :
+        WittVector p (CoordPolynomial K (fun _ : ExtendedIndex2 ι φ s => n))) := by
   have e : (c : WittVector p (CoordPolynomial K (fun _ : ExtendedIndex2 ι φ s => n))) = constantLift p ℤ _ (c : WittVector p ℤ) := by
     rw [WittAuxiliary.constantLift, map_intCast]
   classical
@@ -75,7 +76,8 @@ theorem intCast_hasDegreeBound (m : ℕ) (c : ℤ) :
   subst h0
   exact ⟨by simp [scaledCoordWeight], fun v hWitness => absurd rfl hWitness⟩
 
-theorem pivotTail_hasDegreeBound (m : ℕ) : HasWittDegreeBound (pivotTailFiltration (ι := ι) (φ := φ) (s := s) p K n k τ) 1 m (pivotTailWitt p K n) := by
+theorem pivotTail_hasDegreeBound (m : ℕ) : HasWittDegreeBound (pivotTailFiltration (ι := ι) (φ := φ) (s :=
+    s) p K n k τ) 1 m (pivotTailWitt p K n) := by
   classical
   intro j _
   rw [pivotTailWitt, WittVector.coeff_mk]
@@ -97,7 +99,8 @@ theorem pivotTail_hasDegreeBound (m : ℕ) : HasWittDegreeBound (pivotTailFiltra
   · exact zero_mem _
 
 theorem truncatedInversePow_hasDegreeBound (m levelStepCount : ℕ) :
-    HasWittDegreeBound (pivotTailFiltration (ι := ι) (φ := φ) (s := s) p K n k τ) ((n - 1 : ℕ) : ℤ) m (truncatedInversePow p K n levelStepCount) := by
+    HasWittDegreeBound (pivotTailFiltration (ι := ι) (φ := φ) (s := s) p K n k τ) ((n - 1 : ℕ) :
+        ℤ) m (truncatedInversePow p K n levelStepCount) := by
   unfold truncatedInversePow
   refine HasWittDegreeBound.sum2 fun i hi => ?_
   have hi' : (i : ℤ) ≤ ((n - 1 : ℕ) : ℤ) := by
@@ -110,7 +113,8 @@ end
 
 theorem inverse_pow_coeff_bounds : InversePowCoeffBounds := by
   intro ι φ _ _ n s k τ p _ K _ levelStepCount j hj
-  have h := truncatedInversePow_hasDegreeBound (ι := ι) (φ := φ) (s := s) (p := p) (K := K) (n := n) (k := k) (τ := τ) j levelStepCount j le_rfl
+  have h := truncatedInversePow_hasDegreeBound (ι := ι) (φ := φ) (s := s) (p := p) (K := K) (n := n) (k :=
+      k) (τ := τ) j levelStepCount j le_rfl
   rw [mem_pivotTailFiltration_iff] at h
   refine Submodule.mem_inf.2 ⟨?_, ?_⟩
   · unfold scaledWeightAtMost

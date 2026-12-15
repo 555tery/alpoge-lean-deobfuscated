@@ -31,8 +31,10 @@ def ClearedCoordinateIntegralEquation : Prop := ∀ (F γ σ E : Type) [Field F]
     (∀ j, 𝒮.logDeriv4 (algebraMap F E ∘ c) (algebraMap F E ∘ t) (algebraMap F E ϑ) (Sum.elim (z b) u) (I j) = 0) →
     ∀ l, ∃ (e : Fin n → Fin N → E) (f : Fin n → Fin N → F),
       (∀ k j, IsIntegral ℤ (e k j) ∧ ∀ τ : E →+* ℂ, ‖τ (e k j)‖ ≤ 2 * Real.exp ((n - k : ℕ) * B)) ∧
-      (∀ k j (w : FinitePlace F), (∀ I', w (𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I') ≤ w (𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I)) → w (f k j) ≤ 1) ∧
-      (∀ k j (w : InfinitePlace F), (∀ I', w (𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I') ≤ w (𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I)) → w (f k j) ≤ 1) ∧
+      (∀ k j (w : FinitePlace F), (∀ I', w (𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I') ≤
+          w (𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I)) → w (f k j) ≤ 1) ∧
+      (∀ k j (w : InfinitePlace F), (∀ I', w (𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I') ≤
+          w (𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I)) → w (f k j) ≤ 1) ∧
       (algebraMap F E (D : F) *
           𝒮.logDeriv4 (algebraMap F E ∘ c) (algebraMap F E ∘ t) (algebraMap F E ϑ) (Sum.elim (z b) u) l) ^ n +
         ∑ k, (∑ j, e k j * algebraMap F E (f k j)) * (algebraMap F E (D : F) *
@@ -59,7 +61,8 @@ def ArchimedeanTraceCoordinateBound : Prop := ∀ (F γ σ E : Type) [Field F] [
         w (𝒮.logDeriv4 c t ϑ (Sum.elim (fun k => Algebra.trace F E (ω * (algebraMap F E (D : F) * z b k))) v) l) ≤
           finrank F E * (R * (2 * (2 * N * Real.exp B)))
 
-def ArchimedeanExpansionBound : Prop := LinearProjectionCompatibility → ClearedCoordinateIntegralEquation → TraceIntegralNonarchimedeanBound → InfinitePlaceTraceBound → ArchimedeanTraceCoordinateBound
+def ArchimedeanExpansionBound : Prop := LinearProjectionCompatibility → ClearedCoordinateIntegralEquation →
+    TraceIntegralNonarchimedeanBound → InfinitePlaceTraceBound → ArchimedeanTraceCoordinateBound
 
 def TraceSelectionPreservesSpanning : Prop := ∀ (F γ σ E : Type) [Field F] [CharZero F] [Fintype γ] [DecidableEq γ] [Fintype σ]
   [DecidableEq σ] [Field E] [Algebra F E] [FiniteDimensional F E] (s r : ℕ) (𝒮 : ScaledEmbedding γ s (σ ⊕ Fin r)) (c : γ → F)
@@ -72,7 +75,8 @@ def TraceSelectionPreservesSpanning : Prop := ∀ (F γ σ E : Type) [Field F] [
 
 def TraceSelectionOfTraceDual : Prop := TraceSpanReconstruction → TraceSelectionPreservesSpanning
 
-def linearPeriodBoundReduction : Prop := BoundedCommonDenominator3 → TraceHeightBound → AdjoinSpannedByGeneratorPowers → TraceSelectionPreservesSpanning → ArchimedeanTraceCoordinateBound →
+def linearPeriodBoundReduction : Prop := BoundedCommonDenominator3 → TraceHeightBound → AdjoinSpannedByGeneratorPowers →
+    TraceSelectionPreservesSpanning → ArchimedeanTraceCoordinateBound →
   ArithmeticCore.PointBounds2.SpecialisedGeneratorBounds
 
 end ArithmeticCore.ExtendedVars.PointBounds2.LinearPeriodBounds

@@ -79,7 +79,7 @@ theorem exists_derivation_spanning_differentials (k K : Type) [Field k] [CharZer
     conv_lhs => rw [‚Üê b.sum_repr (KaehlerDifferential.D k K u)]
     rw [Fintype.sum_unique, hBetaT2, b.coord_apply]
 
-section Bounds9
+section NumberFieldBounds5
 
 variable {B : Type*} [CommRing B] [IsDedekindDomain B]
 
@@ -191,7 +191,7 @@ theorem valuation_subring_top_or_contains_local (O : ValuationSubring L) (hB : ‚
     rw [this]
     exact mul_mem (hB z) (hinv y hy)
 
-end Bounds9
+end NumberFieldBounds5
 
 section Different
 

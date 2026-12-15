@@ -38,7 +38,7 @@ private lemma dvd_of_transcendental_common_zero {G H : k[X][X]} {t y : K} (ht : 
   simp at this
 
 theorem exists_valuation_at_specialized_factor : FactorPlaceExists := by
-  intro k K E _ _ _ _ _ _ _ G t y x h hCongr3 hG hh hdvd
+  intro k K E _ _ _ _ _ _ _ G t y x h hhCond hG hh hdvd
   set ev : k[X][X] →+* E :=
     (algebraMap K E).comp (eval₂RingHom (aeval t : k[X] →ₐ[k] K).toRingHom y) with homogeneousEvaluation
   have hT : ev (C (X - C x)) = algebraMap K E t - algebraMap k E x := by
@@ -60,33 +60,33 @@ theorem exists_valuation_at_specialized_factor : FactorPlaceExists := by
       have := congrArg Subtype.val hab
       simp only [Subring.coe_add, Subring.coe_mul, Subring.coe_one] at this
       rw [map_sub, map_add, map_mul, map_mul, hP, hQ, this, map_one, sub_self]
-    have hGEstimate2 : G ∣ P * C (X - C x) + Q * h.map C - 1 :=
-      dvd_of_transcendental_common_zero hCongr3.transcendental hG hCongr3.natDegree_pos hCongr3.root
+    have hDvd : G ∣ P * C (X - C x) + Q * h.map C - 1 :=
+      dvd_of_transcendental_common_zero hhCond.transcendental hG hhCond.natDegree_pos hhCond.root
         ((map_eq_zero_iff _ (algebraMap K E).injective).mp hD)
     set ψ : k[X][X] →+* AdjoinRoot h :=
       eval₂RingHom ((AdjoinRoot.of h).comp (evalRingHom x)) (AdjoinRoot.root h)
-    have hPsiC : ((AdjoinRoot.of h).comp (evalRingHom x)).comp C = AdjoinRoot.of h :=
+    have hCompEq : ((AdjoinRoot.of h).comp (evalRingHom x)).comp C = AdjoinRoot.of h :=
       RingHom.ext fun c => by simp
     have hPsiG : ψ G = 0 := by
       rw [coe_eval₂RingHom, ← eval₂_map, ← AdjoinRoot.algebraMap_eq, ← aeval_def,
         AdjoinRoot.aeval_eq, AdjoinRoot.mk_eq_zero]
       exact hdvd
-    have hPsiZero : ψ (h.map C) = 0 := by
-      rw [coe_eval₂RingHom, eval₂_map, hPsiC, AdjoinRoot.eval₂_root]
-    have hPsiAux : ψ (C (X - C x)) = 0 := by simp [ψ]
-    obtain ⟨R, hR⟩ := hGEstimate2
-    have hPsiRel := congrArg ψ hR
-    rw [map_mul, hPsiG, zero_mul, map_sub, map_add, map_mul, map_mul, hPsiAux, hPsiZero, map_one] at hPsiRel
+    have hPsiH : ψ (h.map C) = 0 := by
+      rw [coe_eval₂RingHom, eval₂_map, hCompEq, AdjoinRoot.eval₂_root]
+    have hPsiLin : ψ (C (X - C x)) = 0 := by simp [ψ]
+    obtain ⟨R, hR⟩ := hDvd
+    have hPsiR := congrArg ψ hR
+    rw [map_mul, hPsiG, zero_mul, map_sub, map_add, map_mul, map_mul, hPsiLin, hPsiH, map_one] at hPsiR
     have := AdjoinRoot.nontrivial h (natDegree_pos_iff_degree_pos.mp hh).ne'
-    simp at hPsiRel
-  obtain ⟨O, hInO, hValuationAux11⟩ := Ideal.image_subset_nonunits_valuationSubring _ hI
-  have hmem : ∀ p : k[X][X], ev p ∈ O := fun p => hInO ⟨p, rfl⟩
+    simp at hPsiR
+  obtain ⟨O, hValSub, hNonunits⟩ := Ideal.image_subset_nonunits_valuationSubring _ hI
+  have hmem : ∀ p : k[X][X], ev p ∈ O := fun p => hValSub ⟨p, rfl⟩
   refine ⟨O, fun c => ?_, ?_, ?_, ?_⟩
   · simpa [homogeneousEvaluation, ← IsScalarTower.algebraMap_apply] using hmem (C (C c))
   · simpa [homogeneousEvaluation] using hmem X
   · rw [← hT, ← ValuationSubring.mem_nonunits_iff]
-    exact hValuationAux11 ⟨_, Ideal.subset_span (Set.mem_insert _ _), rfl⟩
+    exact hNonunits ⟨_, Ideal.subset_span (Set.mem_insert _ _), rfl⟩
   · rw [← hH, ← ValuationSubring.mem_nonunits_iff]
-    exact hValuationAux11 ⟨_, Ideal.subset_span (Set.mem_insert_of_mem _ rfl), rfl⟩
+    exact hNonunits ⟨_, Ideal.subset_span (Set.mem_insert_of_mem _ rfl), rfl⟩
 
 end ArithmeticResults.HyperellipticHeights

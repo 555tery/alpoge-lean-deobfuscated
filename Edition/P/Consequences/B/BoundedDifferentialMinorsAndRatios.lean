@@ -217,6 +217,6 @@ theorem bounded_eval_dets_and_ratios {G : ℕ → ℕ} (hL : Size2.BoxEstimates 
   refine quot_of_size_mono (growth_iterate_mono5 hG m (i := 7) (by norm_num))
     (hQuot E _ _ (pairOfGenerators (coordinateGenerators θ lam y) shiftDerivation).x _ ⟨hτ _ (hTm.trans (hGAux2.trans hSixteenLe)),
       (Fintype.card_fin _).trans_le (hBControl.1.trans hSixteenLe), fun b => alg_of_size_mono2 hSixteenLe (hx b)⟩ hDivBound ?_)
-  exact (pairOfGenerators (coordinateGenerators θ lam y) shiftDerivation).adjoin_eq_top.ge IntermediateField.mem_top
+  exact (pairOfGenerators (coordinateGenerators θ lam y) shiftDerivation).auxProof.ge IntermediateField.mem_top
 
 end ArithmeticResults.LogCotangent2.CoordinateHeightReduction

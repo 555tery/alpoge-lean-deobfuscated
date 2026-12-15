@@ -8,7 +8,7 @@ import P.Arithmetic.F.FilteredWittCoordinateInverseStatements
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex evalWittPolynomial squareThickening)
+open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex evalWittPolynomial squareThickening)
 
 private lemma square_thickening_eq_bot_of_lt (p : ℕ) {K : Type} [Field K] (n : ℕ) {ι κ : Type}
     {t : ℝ} {k : ℕ} (r : CoordinateFamily p κ (JetCoeffIndex K n ι)) (hkBound7 : (k : ℝ) < t) :

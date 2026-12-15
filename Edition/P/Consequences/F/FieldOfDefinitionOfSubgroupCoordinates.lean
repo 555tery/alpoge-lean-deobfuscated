@@ -24,7 +24,8 @@ theorem fg_subgroup_field_of_definition : FinitelyGeneratedFieldOfDefinition := 
   have hrange : Γ ≤ (G.map hρ F.val).range := by
     rw [← hS, AddSubgroup.closure_le]
     intro P hP
-    have hrep : (P : ω.RationalPoint2 E).1.rep ≠ 0 := (importedLogForms.RationalPoint2.has_rep (P : ω.RationalPoint2 E)).ne_zero_of_ne_zero
+    have hrep : (P : ω.RationalPoint2 E).1.rep ≠ 0 := (importedLogForms.RationalPoint2.has_rep (P :
+        ω.RationalPoint2 E)).ne_zero_of_ne_zero
     obtain ⟨b, hb⟩ := Function.ne_iff.1 hrep
     replace hb : (P : ω.RationalPoint2 E).1.rep b ≠ 0 := hb
     have hx := (importedLogForms.RationalPoint2.has_rep (P : ω.RationalPoint2 E)).smul (inv_ne_zero hb)

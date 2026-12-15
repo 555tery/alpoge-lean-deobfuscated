@@ -23,11 +23,13 @@ theorem definable_predicate_congr2 {R S : α → (ℕ → ℂ) → Prop} (h : Is
     IsDecidableDiophantine S :=
   ⟨definability_congr2 h.1 e, definability_congr2 h.2 fun a x => not_congr (e a x)⟩
 
-theorem definable_zero_locus2 (T : AuxiliaryInputs) {φ : α → (ℕ → ℂ) → ℂ} (h : HasDefinableGraph φ) : IsDecidableDiophantine fun a x => φ a x = 0 :=
+theorem definable_zero_locus2 (T : AuxiliaryInputs) {φ : α → (ℕ → ℂ) → ℂ} (h : HasDefinableGraph φ) :
+    IsDecidableDiophantine fun a x => φ a x = 0 :=
   definable_predicate_congr2 (T.term.eq h (T.term.int (f := fun _ : α => (0 : ℤ)) (Computable.const 0)))
     fun a x => by simp
 
-theorem interp_tree_val_of_computable (T : AuxiliaryInputs) {c : α → SearchProcedure2} (hc : Computable c) : HasDefinableGraph fun a x => (c a).val x :=
+theorem interp_tree_val_of_computable (T : AuxiliaryInputs) {c : α → SearchProcedure2} (hc : Computable c) :
+    HasDefinableGraph fun a x => (c a).val x :=
   T.term.val (φ := fun p x => x p.2) hc (T.term.var Computable.snd)
 
 theorem interp_tree_val_tail_of_computable (T : AuxiliaryInputs) {c : α → SearchProcedure2} (hc : Computable c) :

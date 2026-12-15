@@ -17,7 +17,7 @@ open ArithmeticCore.ExtendedVars.PrimeDefects.RelativeHeightBounds (specialized_
 open ArithmeticCore.ExtendedVars.PrimeDefects.RelativeHeightBounds.CoordDualExistenceForTrivialPolynomial (aeval_subst subst_algebra_map_eq_map_subst is_regular_system_at_of_specialization)
 open ArithmeticCore.ExtendedVars.PrimeDefects.RelativeHeightBounds.AuxiliaryLemmas4 (specialization_height_bound2 specialize_relation
   has_small_aux_polynomial_mono9)
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
+open ArithmeticCore.V.HeightBounds3.SubstMap (subst)
 open StatementData (ht)
 open Height
 
@@ -107,13 +107,13 @@ theorem tangent_combination_annihilates {d : ℕ} {𝓛 : RationalPolynomialData
     _ = 0 := by rw [h, mul_zero]
 
 theorem relation_of_nonzero_series_eval {b : ℕ} {G G' : ℕ → ℕ} (hStepDistLe : FourPointHypotheses.ForwardStep b G G')
-    (hRegular5 : boundedAlgebraicRelation b G)
+    (hSmallPoly : boundedAlgebraicRelation b G)
     [NumberField k] {d g : ℕ} {𝓛 : RationalPolynomialData (Fin d) 0} {c : 𝓛.γ → k} {a : Fin d → k} (hdb : d ≤ b)
-    (hsize : 𝓛.Size2 g) (hCoeffCondition2 : isRegularAtPoint 𝓛 c a) (γ : Fin d → PowerSeries k)
+    (hsize : 𝓛.Size2 g) (hData15 : isRegularAtPoint 𝓛 c a) (γ : Fin d → PowerSeries k)
     (hγ : ∀ l, PowerSeries.coeff 0 (γ l) = a l)
     (hZeroTerm : ∀ i ∉ Finset.univ.map 𝓛.e, aeval γ (subst c (𝓛.R i)) = 0)
     {f : MvPolynomial (Fin d) ℤ}
-    (hf : Bounded2 g f) (hfa2 : aeval a f = 0) (hfGamma : aeval γ f ≠ 0) :
+    (hf : Bounded2 g f) (hEvalZero46 : aeval a f = 0) (hNe28 : aeval γ f ≠ 0) :
     HasBoundedRelation (G' g) (G' g * parameterHeight c) (a ∘ 𝓛.e) := by
   classical
   have : CharZero (LaurentSeries k) := charZero_of_injective_algebraMap (algebraMap k _).injective
@@ -142,9 +142,9 @@ theorem relation_of_nonzero_series_eval {b : ℕ} {G G' : ℕ → ℕ} (hStepDis
     exact h
   have het : IsRegularSystemAt (Finset.univ.map 𝓛.e) (fun i => subst c (𝓛.R i)) x' :=
     specialization_height_bound2 _ c 𝓛.R x'
-      (is_regular_system_at_of_specialization (laurentSpecialization k) c 𝓛.R a x' specialize_algebra_map hx' hzero' hCoeffCondition2)
+      (is_regular_system_at_of_specialization (laurentSpecialization k) c 𝓛.R a x' specialize_algebra_map hx' hzero' hData15)
   have hcard : Fintype.card (Fin d) ≤ 2 * b := by rw [Fintype.card_fin]; omega
-  obtain ⟨P, hPb, hP0, hPEval⟩ := hRegular5 g k (LaurentSeries k) 𝓛.γ (Fin d) c
+  obtain ⟨P, hPb, hP0, hPEval⟩ := hSmallPoly g k (LaurentSeries k) 𝓛.γ (Fin d) c
     (Finset.univ.map 𝓛.e) 𝓛.R (rename Sum.inr f) x' hcard hsize.2.1
     (PolynomialBoundProperties.bounded_rename20 hf Sum.inr) het
   have hy : aeval x' (subst c (rename Sum.inr f)) = ψ (aeval γ f) := by
@@ -157,9 +157,9 @@ theorem relation_of_nonzero_series_eval {b : ℕ} {G G' : ℕ → ℕ} (hStepDis
     have hca : PowerSeries.constantCoeff ∘ γ = a := funext fun l => by
       simp [← hγ l, PowerSeries.coeff_zero_eq_constantCoeff_apply]
     rw [hca]
-    exact hfa2
+    exact hEvalZero46
   have hy0 : ψ (aeval γ f) ≠ 0 := fun h0 =>
-    hfGamma (HahnSeries.ofPowerSeries_injective (h0.trans (map_zero ψ).symm))
+    hNe28 (HahnSeries.ofPowerSeries_injective (h0.trans (map_zero ψ).symm))
   have hrel := specialize_relation specialized_relation (laurentSpecialization k) specialize_algebra_map
     𝓛.e c P hPb hP0 x' a hx' hyA.1 hy0 hyv hPEval
   have hS : 0 ≤ ∑ j, ht (c j) := Finset.sum_nonneg fun j _ => by
@@ -176,16 +176,16 @@ end TangentRelation
 
 open TangentRelation in
 theorem tangent_relation : TangentRelation := by
-  intro hAux b G G' hStepDistLe _ hRegular5 k _ _ d g N 𝓛 c a v ξ hdb hsize hCoeffCondition2 htan hξ
+  intro hAux b G G' hStepDistLe _ hSmallPoly k _ _ d g N 𝓛 c a v ξ hdb hsize hData15 htan hξ
   classical
   by_cases hrel : HasBoundedRelation (G' g) (G' g * parameterHeight c) (a ∘ 𝓛.e)
   · exact Or.inl hrel
   refine Or.inr fun c' => ?_
   obtain ⟨γ, hγ, hZeroTerm⟩ := hAux k (Fin d) (Finset.univ.map 𝓛.e) (fun i => subst c (𝓛.R i)) a
-    (fun l => ∑ b, c' b * v b l) hCoeffCondition2 (tangent_combination_annihilates htan c')
+    (fun l => ∑ b, c' b * v b l) hData15 (tangent_combination_annihilates htan c')
   refine ⟨γ, hγ, fun i hi => ?_⟩
   by_contra hNonzero
-  exact hrel (relation_of_nonzero_series_eval hStepDistLe hRegular5 hdb hsize hCoeffCondition2 γ (fun l => (hγ l).1) hZeroTerm (hξ i)
+  exact hrel (relation_of_nonzero_series_eval hStepDistLe hSmallPoly hdb hsize hData15 γ (fun l => (hγ l).1) hZeroTerm (hξ i)
     hi hNonzero)
 
 end ArithmeticCore.UniformExplicitBoundsForm

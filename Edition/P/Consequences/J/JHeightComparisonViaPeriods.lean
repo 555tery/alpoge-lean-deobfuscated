@@ -97,14 +97,14 @@ private lemma log_j_area_bound (hL : ComplexPeriodLowerBound) {C : ℝ}
       _ ≤ S * (C ^ 6 * S⁻¹ * (1 + log (S / D)) ^ 6) := mul_le_mul_of_nonneg_left hPoly hS.le
       _ = (C * (1 + log (S / D))) ^ 6 := by field_simp
   have hpos : 0 < m * (D * A ^ 6) := by positivity
-  have hlog := log_le_log hpos hAux
-  rw [log_mul (by positivity) (by positivity), log_pow, log_mul hC.ne' (by positivity)] at hlog
+  have hLogLe59 := log_le_log hpos hAux
+  rw [log_mul (by positivity) (by positivity), log_pow, log_mul hC.ne' (by positivity)] at hLogLe59
   have hStrict : log (1 + log (S / D)) ≤ log (1 + log 1729 + log m) := by
     refine log_le_log (by linarith) ?_
     have : log (S / D) ≤ log (1729 * m) := log_le_log (by linarith) htm
     rw [log_mul (by norm_num) (by positivity)] at this
     linarith
-  push_cast at hlog
+  push_cast at hLogLe59
   linarith
 
 private lemma sum_log_max_le_height {F : Type} [Field F] [NumberField F] (x : F) :
@@ -178,7 +178,7 @@ theorem j_height_comparison_of_period_bounds : JHeightComparisonOfPeriodBounds :
     exact div_le_div_of_nonneg_right (sum_log_max_le_height (jInv2 W)) hd.le
   have hHtNonneg : 0 ≤ ht (jInv2 W) := div_nonneg (zero_le_logHeight₁ _) hd.le
   have hSumNonnegPrime : 0 ≤ IsCompatibleProjection := Finset.sum_nonneg fun σ _ ↦ hm0 σ
-  have hlog : log (K₀ + IsCompatibleProjection / d) ≤ log K₀ + log (1 + ht (jInv2 W)) := by
+  have hLogLe59 : log (K₀ + IsCompatibleProjection / d) ≤ log K₀ + log (1 + ht (jInv2 W)) := by
     rw [← log_mul (by linarith) (by linarith)]
     refine log_le_log (by positivity) ?_
     nlinarith

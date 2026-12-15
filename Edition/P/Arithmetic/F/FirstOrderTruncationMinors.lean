@@ -68,14 +68,14 @@ theorem coeff_variation_eq_root_sum {k L : Type} [Field k] [Field L] [Algebra k 
 theorem linear_independent_log_factors (hA : RootSeriesFactorization) {k F L : Type} [Field k] [NumberField k] [Field F] [NumberField F]
     [Algebra k F] [Field L] [CharZero L] [IsAlgClosed L] [Algebra k L] {d s : ℕ} (x₀ : F)
     (σ : Fin d ≃ (F →ₐ[k] L)) (v : Matrix (Fin s) (Fin d) k) (hd : Module.finrank k F = d)
-    (hWitness : LinearIndependent k v.row) (hAlong : ∀ b, ∃ γ, IsRootInvariantTangentLift (lmulCharpolyCoeffs k d x₀) (v b) γ) :
+    (hWitness : LinearIndependent k v.row) (hExistsGamma : ∀ b, ∃ γ, IsRootInvariantTangentLift (lmulCharpolyCoeffs k d x₀) (v b) γ) :
     LinearIndependent k (fun b => residueRatio x₀ (v b)) := by
-  have auxiliaryBlockCompatibility : ∀ b l, algebraMap k L (v b l) = -(∑ i, C (σ i (residueRatio x₀ (v b))) *
+  have hMapVEqNegSum : ∀ b l, algebraMap k L (v b l) = -(∑ i, C (σ i (residueRatio x₀ (v b))) *
       ∏ j ∈ Finset.univ.erase i, (X - C (σ j x₀))).coeff l := by
     intro b l
-    obtain ⟨γ, hγ⟩ := hAlong b
-    obtain ⟨η, hη, hHalf⟩ := hA k F L d x₀ σ (v b) γ hd hγ
-    exact coeff_variation_eq_root_sum (v b) γ (fun l => (hγ.1 l).2) η _ _ (fun i => (hHalf i).1) (fun i => (hHalf i).2) hη l
+    obtain ⟨γ, hγ⟩ := hExistsGamma b
+    obtain ⟨η, hη, hEtaSpec⟩ := hA k F L d x₀ σ (v b) γ hd hγ
+    exact coeff_variation_eq_root_sum (v b) γ (fun l => (hγ.1 l).2) η _ _ (fun i => (hEtaSpec i).1) (fun i => (hEtaSpec i).2) hη l
   rw [Fintype.linearIndependent_iff]
   intro g hg
   have hσ : ∀ i, ∑ b, algebraMap k L (g b) * σ i (residueRatio x₀ (v b)) = 0 := by
@@ -85,7 +85,7 @@ theorem linear_independent_log_factors (hA : RootSeriesFactorization) {k F L : T
   have hRowEq2 : ∑ b, g b • v.row b = 0 := by
     funext l
     have hl : algebraMap k L (∑ b, g b * v b l) = 0 := by
-      simp_rw [map_sum, map_mul, auxiliaryBlockCompatibility]
+      simp_rw [map_sum, map_mul, hMapVEqNegSum]
       calc ∑ b, algebraMap k L (g b) * -(∑ i, C (σ i (residueRatio x₀ (v b))) *
             ∏ j ∈ Finset.univ.erase i, (X - C (σ j x₀))).coeff l
           = -∑ i, (∑ b, algebraMap k L (g b) * σ i (residueRatio x₀ (v b))) *
@@ -109,10 +109,10 @@ theorem basis_embedding_rows_independent {k F L : Type} [Field k] [Field F] [Alg
     rw [Fintype.linearIndependent_iff]
     intro c hc
     refine Fintype.linearIndependent_iff.mp hD c ?_
-    have hLin2 : (∑ i, c i • (σ i).toLinearMap : F →ₗ[k] L) = 0 := B.ext fun t => by
+    have hSumLinearMapsZero : (∑ i, c i • (σ i).toLinearMap : F →ₗ[k] L) = 0 := B.ext fun t => by
       simpa [N, Matrix.col] using congrFun hc t
     funext x
-    simpa using LinearMap.congr_fun hLin2 x
+    simpa using LinearMap.congr_fun hSumLinearMapsZero x
   have hrank : N.rank = d := by
     rw [Matrix.rank_eq_finrank_span_cols, finrank_span_eq_card hcols, Fintype.card_fin]
   rw [linearIndependent_iff_card_eq_finrank_span, (Module.finrank_eq_card_basis B).symm.trans hd]
@@ -187,19 +187,19 @@ end LogFactorMinor
 
 open LogFactorMinor in
 theorem exists_log_factor_minor : LogFactorMinor := by
-  intro hA k F _ _ _ _ _ d s x₀ v hd hWitness hAlong
+  intro hA k F _ _ _ _ _ d s x₀ v hd hWitness hExistsGamma
   have : FiniteDimensional k F := Module.Finite.of_restrictScalars_finite ℚ k F
   let σ : Fin d ≃ (F →ₐ[k] AlgebraicClosure F) :=
     (Fintype.equivFinOfCardEq ((AlgHom.card k F (AlgebraicClosure F)).trans hd)).symm
-  have hy := linear_independent_log_factors hA x₀ σ v hd hWitness hAlong
-  obtain ⟨A, hNonneg⟩ := exists_nonzero_maximal_minor _ (embedding_rows_independent σ hd _ hy)
+  have hy := linear_independent_log_factors hA x₀ σ v hd hWitness hExistsGamma
+  obtain ⟨A, hASpec⟩ := exists_nonzero_maximal_minor _ (embedding_rows_independent σ hd _ hy)
   let E := IntermediateField.normalClosure k F (AlgebraicClosure F)
   have : NumberField E := NumberField.of_module_finite k E
   let ψ : Fin s → F →ₐ[k] E := fun a =>
     (σ (A a)).codRestrict E.toSubalgebra fun x => AlgHom.fieldRange_le_normalClosure _ ⟨x, rfl⟩
   refine ⟨E, inferInstance, inferInstance, inferInstance, ψ, ?_, fun C => ?_⟩
   · intro h0
-    apply hNonneg
+    apply hASpec
     have := congrArg (algebraMap E (AlgebraicClosure F)) h0
     rw [RingHom.map_det, map_zero] at this
     convert this using 2

@@ -110,7 +110,8 @@ theorem abs_coeff_prod_normalized_factors_le_one (hw : IsNonarchimedean w) (s : 
     have hb := hs b (Multiset.mem_cons_self b s)
     have ih' := ih fun x hx => hs x (Multiset.mem_cons_of_mem hx)
     rw [Multiset.map_cons, Multiset.prod_cons]
-    exact abs_coeff_linear_mul_le_of_nonarchimedean w hw ih' (abs_div_sub_one_le_one_of_nonarchimedean w hw hb) (abs_neg_inv_sub_one_le_one w hb) i
+    exact abs_coeff_linear_mul_le_of_nonarchimedean w hw ih' (abs_div_sub_one_le_one_of_nonarchimedean w hw hb)
+        (abs_neg_inv_sub_one_le_one w hb) i
 
 theorem X_sub_C_eq_C_mul_normalized_linear_factor {b : L} (hb : b - 1 ≠ 0) : X - C b = C (1 - b) * normalizedLinearFactor b := by
   have h1 : (1 - b) * (b / (b - 1)) = -b := by field_simp; ring
@@ -248,7 +249,8 @@ theorem coeff_bound_of_critical_points_away_from_one : CoeffBoundOfCriticalPoint
     by_cases hj : j + 1 ≤ n
     · rw [coeff_succ_eq_derivative_coeff_mul_inv, map_mul, map_inv₀]
       have hNatCastLeOne : ∀ m : ℕ, w (m : L) ≤ 1 := fun m => hw.apply_natCast_le_one (by simp) (by simp)
-      exact mul_le_mul (hNonarchDerivBound hw j) (inv_abs_nat_le_inv_abs_factorial w hNatCastLeOne (by omega) hj) (inv_nonneg.mpr (w.nonneg _)) hc0
+      exact mul_le_mul (hNonarchDerivBound hw j) (inv_abs_nat_le_inv_abs_factorial w hNatCastLeOne (by omega) hj)
+          (inv_nonneg.mpr (w.nonneg _)) hc0
     · rw [coeff_eq_zero_of_natDegree_lt (by omega), map_zero]
       positivity
   constructor

@@ -10,7 +10,7 @@ public import P.Arithmetic.B.BoundedSizePairPackage
 
 noncomputable section
 namespace ArithmeticCore.EffectiveHeights.GaussianChartsFromTransfer
-open StatementData NumberField MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3 ArithmeticCore.V.AbcCriteria
+open StatementData NumberField MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticCore.V.AbcCriteria
 
 variable {P : Pair} {m k t N : ℕ} {u : Fin t → P.K} {f : Fin N → P.K}
 

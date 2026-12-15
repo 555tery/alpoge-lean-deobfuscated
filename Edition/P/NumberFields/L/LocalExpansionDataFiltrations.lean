@@ -55,7 +55,7 @@ theorem map_renaming_eq_action (P : A.pairConsistencyIndicator) (g : finiteRenam
 theorem deg_top : A.indexWeight ⊤ = 0 := by
   rw [indexWeight, ← A.B.ext_top, A.dg.hDegExt _ ArithmeticModel.generated_top, A.d₀.deg_top]
 theorem deg_bot : A.indexWeight ⊥ = 0 := by
-  rw [indexWeight, ← Filtration2.map_bot_of_val_eq (L' := A.M.Sub Unit) A.B.ext A.B.hExtDim,
+  rw [indexWeight, ← Filtration2.map_bot_of_val_eq (L' := A.M.Sub Unit) A.B.ext A.B.dim_ext2,
       A.dg.hDegExt _ ArithmeticModel.generated_bot, A.d₀.deg_bot]
 theorem score_nonpos_of_limit_norm_zero {S : A.M.Sub Unit} (h : A.Generated S) : A.indexWeight S ≤ 0 := A.dg.nonpos S h
 theorem deg_action_of_generated (g : finiteRenamingGroup) {S : A.M.Sub Unit} (h : A.Generated S) : A.indexWeight (A.actOnSub g S) = A.indexWeight S :=

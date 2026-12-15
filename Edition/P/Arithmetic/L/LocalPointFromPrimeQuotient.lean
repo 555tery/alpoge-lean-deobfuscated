@@ -12,7 +12,7 @@ public import P.Arithmetic.R.RegularSystemPrimeLiftingCriteria
 
 noncomputable section
 namespace ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.RegularSystemPrimeLifting
-open MvPolynomial ArithmeticCore.V ArithmeticCore.V.HeightBounds3
+open MvPolynomial ArithmeticCore.V ArithmeticCore.V.Main7
 
 namespace PrimePointSpecialization
 

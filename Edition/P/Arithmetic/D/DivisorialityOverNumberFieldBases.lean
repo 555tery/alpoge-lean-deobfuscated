@@ -18,7 +18,8 @@ open ArithmeticCore.V.SchemeSetting2 IsLocalRing
 
 variable {k K : Type} [Field k] [Field K] [Algebra k K]
 
-theorem algebraMap_mem_of_ratCast_mem2 [NumberField k] [CharZero K] (O : ValuationSubring K) (hO : ∀ q : ℚ, algebraMap ℚ K q ∈ O) (c : k) :
+theorem algebraMap_mem_of_ratCast_mem2 [NumberField k] [CharZero K] (O : ValuationSubring K) (hO : ∀ q : ℚ,
+    algebraMap ℚ K q ∈ O) (c : k) :
     algebraMap k K c ∈ O := by
   let ρ : ℚ →+* O := ((algebraMap k K).comp (algebraMap ℚ k)).codRestrict O fun q => by
     simpa using hO q

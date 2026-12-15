@@ -62,14 +62,14 @@ theorem smul_log_pair_eq {l : L → ℚ} {a : L} (ha0 : a ≠ 0) :
   · simp
 
 theorem d_pair_mem_of_integral {O : ValuationSubring L} {l : L → ℚ} {E : Set L} (hk : ∀ a : k, algebraMap k L a ∈ O)
-    (hl : IsValuationCharacter O l) {a : L} (ha : a ∈ E) (haMemO : a ∈ O) :
+    (hl : IsValuationCharacter O l) {a : L} (ha : a ∈ E) (haO : a ∈ O) :
     (KaehlerDifferential.D k L a, (0 : L)) ∈ augmentedLogLattice k O l E := by
   by_cases ha0 : a = 0
   · subst ha0; simp only [map_zero]; exact zero_pair_mem_augmented_lattice
-  have h1 := smul_mem_log_pair_span haMemO (log_pair_mem_of_mem (k := k) (l := l) (O := O) ha ha0)
+  have h1 := smul_mem_log_pair_span haO (log_pair_mem_of_mem (k := k) (l := l) (O := O) ha ha0)
   rw [smul_log_pair_eq ha0] at h1
   have h2 : ((0 : Ω[L⁄k]), a * (l a : L)) ∈ augmentedLogLattice k O l E := by
-    rcases (O.valuation_le_one_iff a).2 haMemO |>.lt_or_eq with hlt | heq
+    rcases (O.valuation_le_one_iff a).2 haO |>.lt_or_eq with hlt | heq
     · apply vertical_mem_of_valuation_lt_one
       rw [map_mul]
       exact (mul_le_of_le_one_right zero_le ((O.valuation_le_one_iff _).2 (rat_cast_mem_valuation_subring hk _))).trans_lt hlt

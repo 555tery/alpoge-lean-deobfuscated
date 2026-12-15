@@ -11,7 +11,8 @@ public import P.Consequences.W.WeightedMonomialHeightEstimates
 
 noncomputable section
 namespace ArithmeticResults.Integral
-open NumberField Height Module Polynomial StatementData ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticResults.RelativeHeightBounds ArithmeticResults.Curves2
+open NumberField Height Module Polynomial StatementData ArithmeticCore.V ArithmeticCore.V.Vojta
+    ArithmeticResults.RelativeHeightBounds ArithmeticResults.Curves2
 
 private lemma sum_div_coord_log_height_le {K : Type*} [Field K] [AdmissibleAbsValues K] {ι : Type*} [Finite ι]
     {n : ℕ} (v : ι → K) (g : Fin n → ι) (k : Fin n) :

@@ -146,7 +146,8 @@ theorem map_std_add_char_eq_std_add_char_mul {s : ZMod p} (hσ : σ (rootOfUnity
 theorem GaloisPairedQExpansions.std_add_char {s : ZMod p} (hσ : σ (rootOfUnity p) = rootOfUnity p ^ s.val)
     (a : ZMod p) :
     GaloisPairedQExpansions p σ (fun _ => (ZMod.stdAddChar a : ℂ)) (fun _ => ZMod.stdAddChar (s * a)) :=
-  GaloisPairedQExpansions.const one_pos (by simpa using std_add_char_mem_cyclotomic_integers a) (map_std_add_char_eq_std_add_char_mul hσ a)
+  GaloisPairedQExpansions.const one_pos (by simpa using std_add_char_mem_cyclotomic_integers a)
+      (map_std_add_char_eq_std_add_char_mul hσ a)
 
 theorem fricke_galois_paired_expansions (hE : frickeIntegralExpansion) (hG : frickeGaloisAction) {s : ZMod p} (hs : s ≠ 0)
     (hσ : σ (rootOfUnity p) = rootOfUnity p ^ s.val) (k : Fin 3) {u : Fin 2 → ZMod p}

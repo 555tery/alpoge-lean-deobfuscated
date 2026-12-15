@@ -27,13 +27,13 @@ def ReductionOrSmallHeightStatement (c1 : ℕ → ℕ → ℕ → ℕ) : Prop :=
   ∀ s t : F, G.eval₂ (MvPolynomial.eval ![1, t]) s = 0 →
     1 ≤ d ∧ 1 ≤ curveComplexity G α β lam ∧ 1 + Real.log |(discr F : ℝ)| ≤ curveComplexity G α β lam ∧
     (StatementData.ht t ≤ c1 a N d * curveComplexity G α β lam ∨
-     ∃ (ParameterInputIndex : (MvPolynomial (Fin 2) (𝓞 F))[X]) (α₁ β₁ : 𝓞 F) (lamInt : MvPolynomial (Fin 2) (𝓞 F)) (m0 : 𝓞 F)
+     ∃ (ParameterInputIndex : (MvPolynomial (Fin 2) (𝓞 F))[X]) (α₁ β₁ : 𝓞 F) (auxPoly4 : MvPolynomial (Fin 2) (𝓞 F)) (m0 : 𝓞 F)
        (z : Fin 5 → 𝓞 F),
-      HomogeneousMonicForm a N ParameterInputIndex ∧ WeightedCurveData a N (chartTransform ParameterInputIndex) (α₁ : F) (β₁ : F) (lamInt.map (algebraMap (𝓞 F) F)) ∧
+      HomogeneousMonicForm a N ParameterInputIndex ∧ WeightedCurveData a N (chartTransform ParameterInputIndex) (α₁ : F) (β₁ : F) (auxPoly4.map (algebraMap (𝓞 F) F)) ∧
       (∀ i m, Real.log (max 1 (house (((ParameterInputIndex.coeff i).coeff m : 𝓞 F) : F))) ≤ c1 a N d * curveComplexity G α β lam) ∧
       Real.log (max 1 (house ((α₁ : 𝓞 F) : F))) ≤ c1 a N d * curveComplexity G α β lam ∧
       Real.log (max 1 (house ((β₁ : 𝓞 F) : F))) ≤ c1 a N d * curveComplexity G α β lam ∧
-      (∀ m, Real.log (max 1 (house ((lamInt.coeff m : 𝓞 F) : F))) ≤ c1 a N d * curveComplexity G α β lam) ∧
+      (∀ m, Real.log (max 1 (house ((auxPoly4.coeff m : 𝓞 F) : F))) ≤ c1 a N d * curveComplexity G α β lam) ∧
       Real.log (max 1 (house ((m0 : 𝓞 F) : F))) ≤ c1 a N d * curveComplexity G α β lam ∧
       (∀ i, (rho2 ParameterInputIndex m0 i).totalDegree ≤ scaledPrimeThreshold a N d ∧
         (∀ m, Real.log (max 1 (house (((rho2 ParameterInputIndex m0 i).coeff m : 𝓞 F) : F))) ≤ c1 a N d * curveComplexity G α β lam) ∧
@@ -55,15 +55,15 @@ def RankPreservingDenominatorStatement : Prop :=
 
 def FullDataModPStatement (finiteness_branch_of_auxiliary_results : ℕ → ℕ → ℕ → ℕ) : Prop :=
   ∀ (a N d : ℕ) (F : Type) [Field F] [NumberField F], Module.finrank ℚ F = d →
-  ∀ (ParameterInputIndex : (MvPolynomial (Fin 2) (𝓞 F))[X]) (α₁ β₁ : 𝓞 F) (lamInt : MvPolynomial (Fin 2) (𝓞 F)) (Λ : ℝ), 0 ≤ Λ →
-    HomogeneousMonicForm a N ParameterInputIndex → WeightedCurveData a N (chartTransform ParameterInputIndex) (α₁ : F) (β₁ : F) (lamInt.map (algebraMap (𝓞 F) F)) →
+  ∀ (ParameterInputIndex : (MvPolynomial (Fin 2) (𝓞 F))[X]) (α₁ β₁ : 𝓞 F) (auxPoly4 : MvPolynomial (Fin 2) (𝓞 F)) (Λ : ℝ), 0 ≤ Λ →
+    HomogeneousMonicForm a N ParameterInputIndex → WeightedCurveData a N (chartTransform ParameterInputIndex) (α₁ : F) (β₁ : F) (auxPoly4.map (algebraMap (𝓞 F) F)) →
     MvPolynomial.eval ![0, 1] (normInAdjoinRoot (chartTransform ParameterInputIndex) (derivative (chartTransform ParameterInputIndex))) ≠ 0 →
     (∀ i m, Real.log (max 1 (house (((ParameterInputIndex.coeff i).coeff m : 𝓞 F) : F))) ≤ Λ) →
     Real.log (max 1 (house ((α₁ : 𝓞 F) : F))) ≤ Λ → Real.log (max 1 (house ((β₁ : 𝓞 F) : F))) ≤ Λ →
-    (∀ m, Real.log (max 1 (house ((lamInt.coeff m : 𝓞 F) : F))) ≤ Λ) →
+    (∀ m, Real.log (max 1 (house ((auxPoly4.coeff m : 𝓞 F) : F))) ≤ Λ) →
     ∃ E : ℤ, E ≠ 0 ∧ integerLogHeight E ≤ finiteness_branch_of_auxiliary_results a N d * (1 + Λ) ∧
       ∀ (p : ℕ) [Fact p.Prime] (σ : 𝓞 F →+* WittVector p (PrimeFieldClosure p)), ¬ (p : ℤ) ∣ E → scaledPrimeThreshold a N d < p →
-        NondegenerateCurveData a N (reduceForm σ ParameterInputIndex) (wittConstCoeff (σ α₁)) (wittConstCoeff (σ β₁)) (lamInt.map (wittConstCoeff.comp σ))
+        NondegenerateCurveData a N (reduceForm σ ParameterInputIndex) (wittConstCoeff (σ α₁)) (wittConstCoeff (σ β₁)) (auxPoly4.map (wittConstCoeff.comp σ))
 
 def AuxiliaryNonvanishingModPStatement (widthFactor : ℕ → ℕ → ℕ → ℕ) : Prop :=
   ∀ (a N d : ℕ) (F : Type) [Field F] [NumberField F], Module.finrank ℚ F = d →
@@ -109,8 +109,8 @@ def IrreducibleDerivativeDivisionStatement : Prop :=
 
 def IrreducibleModPStatement (ci : ℕ → ℕ → ℕ → ℕ) : Prop :=
   ∀ (a N d : ℕ) (F : Type) [Field F] [NumberField F], Module.finrank ℚ F = d →
-  ∀ (ParameterInputIndex : (MvPolynomial (Fin 2) (𝓞 F))[X]) (α₁ β₁ : 𝓞 F) (lamInt : MvPolynomial (Fin 2) (𝓞 F)) (Λ : ℝ), 0 ≤ Λ →
-    HomogeneousMonicForm a N ParameterInputIndex → WeightedCurveData a N (chartTransform ParameterInputIndex) (α₁ : F) (β₁ : F) (lamInt.map (algebraMap (𝓞 F) F)) →
+  ∀ (ParameterInputIndex : (MvPolynomial (Fin 2) (𝓞 F))[X]) (α₁ β₁ : 𝓞 F) (auxPoly4 : MvPolynomial (Fin 2) (𝓞 F)) (Λ : ℝ), 0 ≤ Λ →
+    HomogeneousMonicForm a N ParameterInputIndex → WeightedCurveData a N (chartTransform ParameterInputIndex) (α₁ : F) (β₁ : F) (auxPoly4.map (algebraMap (𝓞 F) F)) →
     MvPolynomial.eval ![0, 1] (normInAdjoinRoot (chartTransform ParameterInputIndex) (derivative (chartTransform ParameterInputIndex))) ≠ 0 →
     (∀ i m, Real.log (max 1 (house (((ParameterInputIndex.coeff i).coeff m : 𝓞 F) : F))) ≤ Λ) →
     ∃ E : ℤ, E ≠ 0 ∧ integerLogHeight E ≤ ci a N d * (1 + Λ) ∧
@@ -119,16 +119,16 @@ def IrreducibleModPStatement (ci : ℕ → ℕ → ℕ → ℕ) : Prop :=
 
 def DivisorDegreeModPStatement (cg : ℕ → ℕ → ℕ → ℕ) : Prop :=
   ∀ (a N d : ℕ) (F : Type) [Field F] [NumberField F], Module.finrank ℚ F = d →
-  ∀ (ParameterInputIndex : (MvPolynomial (Fin 2) (𝓞 F))[X]) (α₁ β₁ : 𝓞 F) (lamInt : MvPolynomial (Fin 2) (𝓞 F)) (Λ : ℝ), 0 ≤ Λ →
-    HomogeneousMonicForm a N ParameterInputIndex → WeightedCurveData a N (chartTransform ParameterInputIndex) (α₁ : F) (β₁ : F) (lamInt.map (algebraMap (𝓞 F) F)) →
+  ∀ (ParameterInputIndex : (MvPolynomial (Fin 2) (𝓞 F))[X]) (α₁ β₁ : 𝓞 F) (auxPoly4 : MvPolynomial (Fin 2) (𝓞 F)) (Λ : ℝ), 0 ≤ Λ →
+    HomogeneousMonicForm a N ParameterInputIndex → WeightedCurveData a N (chartTransform ParameterInputIndex) (α₁ : F) (β₁ : F) (auxPoly4.map (algebraMap (𝓞 F) F)) →
     MvPolynomial.eval ![0, 1] (normInAdjoinRoot (chartTransform ParameterInputIndex) (derivative (chartTransform ParameterInputIndex))) ≠ 0 →
     (∀ i m, Real.log (max 1 (house (((ParameterInputIndex.coeff i).coeff m : 𝓞 F) : F))) ≤ Λ) →
     Real.log (max 1 (house ((α₁ : 𝓞 F) : F))) ≤ Λ → Real.log (max 1 (house ((β₁ : 𝓞 F) : F))) ≤ Λ →
-    (∀ m, Real.log (max 1 (house ((lamInt.coeff m : 𝓞 F) : F))) ≤ Λ) →
+    (∀ m, Real.log (max 1 (house ((auxPoly4.coeff m : 𝓞 F) : F))) ≤ Λ) →
     ∃ E : ℤ, E ≠ 0 ∧ integerLogHeight E ≤ cg a N d * (1 + Λ) ∧
       ∀ (p : ℕ) [Fact p.Prime] (σ : 𝓞 F →+* WittVector p (PrimeFieldClosure p)), ¬ (p : ℤ) ∣ E → scaledPrimeThreshold a N d < p →
         ∀ h : BinaryPolynomial (PrimeFieldClosure p), h ∣ normInAdjoinRoot (reduceForm σ ParameterInputIndex) (derivative (reduceForm σ ParameterInputIndex)) →
-          h ∣ normInAdjoinRoot (reduceForm σ ParameterInputIndex) (weightedDirectionalDerivative (reduceForm σ ParameterInputIndex) (wittConstCoeff (σ α₁)) (wittConstCoeff (σ β₁)) (lamInt.map (wittConstCoeff.comp σ))) →
+          h ∣ normInAdjoinRoot (reduceForm σ ParameterInputIndex) (weightedDirectionalDerivative (reduceForm σ ParameterInputIndex) (wittConstCoeff (σ α₁)) (wittConstCoeff (σ β₁)) (auxPoly4.map (wittConstCoeff.comp σ))) →
           h.totalDegree + 2 * N < a * N * (N - 1)
 
 def IntegralModelReductionStatement (cm : ℕ → ℕ → ℕ → ℕ) : Prop :=
@@ -136,12 +136,12 @@ def IntegralModelReductionStatement (cm : ℕ → ℕ → ℕ → ℕ) : Prop :=
   ∀ (G : (BinaryPolynomial F)[X]) (α β : F) (lam : BinaryPolynomial F), WeightedCurveData a N G α β lam →
   ∀ s t : F, G.eval₂ (MvPolynomial.eval ![1, t]) s = 0 →
     StatementData.ht t ≤ cm a N d * curveComplexity G α β lam ∨
-    ∃ (ParameterInputIndex : (MvPolynomial (Fin 2) (𝓞 F))[X]) (α₁ β₁ : 𝓞 F) (lamInt : MvPolynomial (Fin 2) (𝓞 F)) (s' t' : F),
-      HomogeneousMonicForm a N ParameterInputIndex ∧ WeightedCurveData a N (chartTransform ParameterInputIndex) (α₁ : F) (β₁ : F) (lamInt.map (algebraMap (𝓞 F) F)) ∧
+    ∃ (ParameterInputIndex : (MvPolynomial (Fin 2) (𝓞 F))[X]) (α₁ β₁ : 𝓞 F) (auxPoly4 : MvPolynomial (Fin 2) (𝓞 F)) (s' t' : F),
+      HomogeneousMonicForm a N ParameterInputIndex ∧ WeightedCurveData a N (chartTransform ParameterInputIndex) (α₁ : F) (β₁ : F) (auxPoly4.map (algebraMap (𝓞 F) F)) ∧
       (∀ i m, Real.log (max 1 (house (((ParameterInputIndex.coeff i).coeff m : 𝓞 F) : F))) ≤ cm a N d * curveComplexity G α β lam) ∧
       Real.log (max 1 (house ((α₁ : 𝓞 F) : F))) ≤ cm a N d * curveComplexity G α β lam ∧
       Real.log (max 1 (house ((β₁ : 𝓞 F) : F))) ≤ cm a N d * curveComplexity G α β lam ∧
-      (∀ m, Real.log (max 1 (house ((lamInt.coeff m : 𝓞 F) : F))) ≤ cm a N d * curveComplexity G α β lam) ∧
+      (∀ m, Real.log (max 1 (house ((auxPoly4.coeff m : 𝓞 F) : F))) ≤ cm a N d * curveComplexity G α β lam) ∧
       MvPolynomial.eval ![0, 1] (normInAdjoinRoot (chartTransform ParameterInputIndex) (derivative (chartTransform ParameterInputIndex))) ≠ 0 ∧
       MvPolynomial.eval ![1, t'] (normInAdjoinRoot (chartTransform ParameterInputIndex) (derivative (chartTransform ParameterInputIndex))) ≠ 0 ∧
       (chartTransform ParameterInputIndex).eval₂ (MvPolynomial.eval ![1, t']) s' = 0 ∧
@@ -194,38 +194,38 @@ theorem height_bound_of_components {cm countable_algebraicClosure_rat cr cg ci c
     (hDistConeLe : IntegralModelReductionStatement cm → IntegralPointConstructionStatement countable_algebraicClosure_rat → ReductionOrSmallHeightStatement c1) (h2 : RankPreservingDenominatorStatement) (hk : IrreducibleDerivativeDivisionStatement)
     (hg : RankPreservingDenominatorStatement → NormMapCommutesStatement → NormCoeffBoundStatement cr → DivisorDegreeModPStatement cg) (hw : FactorizationDegreeBound)
     (hi : RankPreservingDenominatorStatement → NormMapCommutesStatement → NormCoeffBoundStatement cr → IrreducibleDerivativeDivisionStatement → FactorizationDegreeBound → IrreducibleModPStatement ci)
-    (hTLe : DivisorDegreeModPStatement cg → IrreducibleModPStatement ci → FullDataModPStatement finiteness_branch_of_auxiliary_results) (h4 : ParameterArithmeticStatement c1 finiteness_branch_of_auxiliary_results widthFactor)
-    (hFiveBound : NormMapCommutesStatement → NormCoeffBoundStatement cr → AuxiliaryNonvanishingModPStatement widthFactor) :
+    (hCompose4 : DivisorDegreeModPStatement cg → IrreducibleModPStatement ci → FullDataModPStatement finiteness_branch_of_auxiliary_results) (h4 : ParameterArithmeticStatement c1 finiteness_branch_of_auxiliary_results widthFactor)
+    (hClose4 : NormMapCommutesStatement → NormCoeffBoundStatement cr → AuxiliaryNonvanishingModPStatement widthFactor) :
     HeightBoundStatement (combinedFactorBound c1 finiteness_branch_of_auxiliary_results widthFactor) := by
   have h1 := hDistConeLe hm hq
-  have h3 := hTLe (hg h2 hr hs) (hi h2 hr hs hk hw)
-  have h5 := hFiveBound hr hs
-  intro a N d J₀ Q F _ _ hd G α β lam hD s t hst hPowLe
-  obtain ⟨hBasicBound, hX1, hXD, hOff2⟩ := h1 a N d F hd G α β lam hD s t hst
-  have hGeomLe : ((combinedFactorBound c1 finiteness_branch_of_auxiliary_results widthFactor a N d * (J₀ + Q + 1) : ℕ) : ℝ) * curveComplexity G α β lam < StatementData.ht t := hPowLe
-  have hLeading : c1 a N d ≤ combinedFactorBound c1 finiteness_branch_of_auxiliary_results widthFactor a N d * (J₀ + Q + 1) := by
+  have h3 := hCompose4 (hg h2 hr hs) (hi h2 hr hs hk hw)
+  have h5 := hClose4 hr hs
+  intro a N d J₀ Q F _ _ hd G α β lam hD s t hst hHeightLower
+  obtain ⟨auxX, hX1, hXD, hCases⟩ := h1 a N d F hd G α β lam hD s t hst
+  have hScaledComplexityLtHt : ((combinedFactorBound c1 finiteness_branch_of_auxiliary_results widthFactor a N d * (J₀ + Q + 1) : ℕ) : ℝ) * curveComplexity G α β lam < StatementData.ht t := hHeightLower
+  have hConstLeScaled : c1 a N d ≤ combinedFactorBound c1 finiteness_branch_of_auxiliary_results widthFactor a N d * (J₀ + Q + 1) := by
     unfold combinedFactorBound
     calc c1 a N d ≤ c1 a N d + 1 := Nat.le_succ _
       _ ≤ (c1 a N d + 1) * ((finiteness_branch_of_auxiliary_results a N d + widthFactor a N d + 1) * (4 * degreeBound17 a N + 4) * (J₀ + Q + 1)) :=
           Nat.le_mul_of_pos_right _ (by positivity)
       _ = _ := by ring
   have hcR : (c1 a N d : ℝ) * curveComplexity G α β lam ≤ ((combinedFactorBound c1 finiteness_branch_of_auxiliary_results widthFactor a N d * (J₀ + Q + 1) : ℕ) : ℝ) * curveComplexity G α β lam :=
-    mul_le_mul_of_nonneg_right (by exact_mod_cast hLeading) (by linarith)
-  rcases hOff2 with hUpper | ⟨ParameterInputIndex, α₁, β₁, lamInt, m0, z, hFBound, hData5, hMonoEq, hAlphaAux2, hBetaStep2, hClosed4, hExpFactor, hDimDiff, hz, hlo, affine_height_linear_forms_le_add_const, hm0, hZNonneg3,
+    mul_le_mul_of_nonneg_right (by exact_mod_cast hConstLeScaled) (by linarith)
+  rcases hCases with hFirstCase | ⟨ParameterInputIndex, α₁, β₁, auxPoly4, m0, z, hRootSpec8, hDegBound20, hCoeffLogHouse, hAlphaLog, hLogBound45, hClosed4, hLowBound5, hRangeSpec, hz, hlo, affine_height_linear_forms_le_add_const, hm0, hZNonneg3,
     hPairZeroOne, hxz⟩
   · exfalso
     linarith
   have hΛ : 0 ≤ (c1 a N d : ℝ) * curveComplexity G α β lam := mul_nonneg (Nat.cast_nonneg _) (by linarith)
   have hL : 0 ≤ StatementData.ht t + c1 a N d * curveComplexity G α β lam := by linarith
-  obtain ⟨E₃, hEThree, hEThreeBound, hEThreeSpec⟩ := h3 a N d F hd ParameterInputIndex α₁ β₁ lamInt _ hΛ hFBound hData5 hPairZeroOne hMonoEq hAlphaAux2 hBetaStep2 hClosed4
-  have hzAux5 : Real.log (max 1 (house ((z 0 : 𝓞 F) : F))) ≤ StatementData.ht t + c1 a N d * curveComplexity G α β lam := by
+  obtain ⟨E₃, hEThree, hEThreeBound, hEThreeAux⟩ := h3 a N d F hd ParameterInputIndex α₁ β₁ auxPoly4 _ hΛ hRootSpec8 hDegBound20 hPairZeroOne hCoeffLogHouse hAlphaLog hLogBound45 hClosed4
+  have hLogHouseZeroLe : Real.log (max 1 (house ((z 0 : 𝓞 F) : F))) ≤ StatementData.ht t + c1 a N d * curveComplexity G α β lam := by
     simpa [wt] using hz 0
-  have hzLower : Real.log (max 1 (house ((z 2 : 𝓞 F) : F))) ≤ StatementData.ht t + c1 a N d * curveComplexity G α β lam := by
+  have hLogHouseTwoLe : Real.log (max 1 (house ((z 2 : 𝓞 F) : F))) ≤ StatementData.ht t + c1 a N d * curveComplexity G α β lam := by
     simpa [wt] using hz 2
-  obtain ⟨E, hENonneg, hEBound5, hlAux2, hPair⟩ := h5 a N d F hd ParameterInputIndex m0 z E₃ _ _ hΛ hL hEThree hFBound hMonoEq hExpFactor hzAux5 hzLower hm0 hZNonneg3 hPairZeroOne hxz
-    (fun q => (hDimDiff q).2.2)
+  obtain ⟨E, hENonneg, hEBound, hLAux, hPair⟩ := h5 a N d F hd ParameterInputIndex m0 z E₃ _ _ hΛ hL hEThree hRootSpec8 hCoeffLogHouse hLowBound5 hLogHouseZeroLe hLogHouseTwoLe hm0 hZNonneg3 hPairZeroOne hxz
+    (fun q => (hRangeSpec q).2.2)
   obtain ⟨hJPos, hJNonneg, hQLe, hQAux, hTauNonneg, hTauEstimate, hTauUpper, hTauZero, hLogX, hPrelimBound, hParameterBound⟩ :=
-    h4 a N d J₀ Q hD.a1 hD.N2 hBasicBound (curveComplexity G α β lam) (StatementData.ht t) (integerLogHeight (Algebra.norm ℤ (z 0))) (integerLogHeight E) hX1 hGeomLe hlo affine_height_linear_forms_le_add_const
+    h4 a N d J₀ Q hD.a1 hD.N2 auxX (curveComplexity G α β lam) (StatementData.ht t) (integerLogHeight (Algebra.norm ℤ (z 0))) (integerLogHeight E) hX1 hScaledComplexityLtHt hlo affine_height_linear_forms_le_add_const
       (by linarith)
   generalize ((10 * max a d : ℕ) : ℝ) * StatementData.ht t = J at *
   generalize (StatementData.ht t + c1 a N d * curveComplexity G α β lam) / J = τ at *
@@ -237,11 +237,11 @@ theorem height_bound_of_components {cm countable_algebraicClosure_rat cr cg ci c
         _ = _ := by linear_combination (-(wt a l)) * hTauEstimate
     · fin_cases l <;> simp [wt] <;> linarith
   · intro i
-    refine ⟨(hDimDiff i).1, fun m => ?_, (hDimDiff i).2.2⟩
-    exact le_trans (mul_le_mul_of_nonneg_left ((hDimDiff i).2.1 m) (Nat.cast_nonneg Q)) hQAux
-  · intro p _ σ hpM hkp
-    obtain ⟨hFirstMoment2, hValRatio, hxSubNe, hx', hm', hSumZero3⟩ := hPair p σ hpM
-    have hp3 : ¬ (p : ℤ) ∣ E₃ := fun h => hpM (dvd_trans h hEBound5)
-    exact ⟨_, _, _, hFirstMoment2, hEThreeSpec p σ hp3 hkp, hValRatio, hxSubNe, hx', hm', hSumZero3⟩
+    refine ⟨(hRangeSpec i).1, fun m => ?_, (hRangeSpec i).2.2⟩
+    exact le_trans (mul_le_mul_of_nonneg_left ((hRangeSpec i).2.1 m) (Nat.cast_nonneg Q)) hQAux
+  · intro p _ σ hPM hkp
+    obtain ⟨hFirstMoment, hValRatio, hXSubNe, hx', hm', hSumZero⟩ := hPair p σ hPM
+    have hp3 : ¬ (p : ℤ) ∣ E₃ := fun h => hPM (dvd_trans h hEBound)
+    exact ⟨_, _, _, hFirstMoment, hEThreeAux p σ hp3 hkp, hValRatio, hXSubNe, hx', hm', hSumZero⟩
 
 end ArithmeticCore.D

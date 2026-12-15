@@ -80,7 +80,7 @@ private lemma exact_pow_dvd_unit_mul_pow {b c : ℤ_[p]} {j : ℕ} (hc : IsUnit 
     valuation_eq_of_exact_pow_dvd2 hb hb']
   omega
 
-section Estimates15
+section MainSection
 
 variable {W : WeierstrassCurve ℤ_[p]} {i₁ i₂ i₃ i₄ i₆ n : ℕ}
 
@@ -129,7 +129,7 @@ private lemma HasCuspAtOrigin2.coefficient_orders (h : HasCuspAtOrigin2 W) :
   simp only [HasCoefficientOrders2, pow_zero, one_dvd, pow_one, true_and]
   exact ⟨h₃, h₄, h₆⟩
 
-end Estimates15
+end MainSection
 
 section Discriminant
 

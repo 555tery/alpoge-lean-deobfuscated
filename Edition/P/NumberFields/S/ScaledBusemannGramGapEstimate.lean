@@ -11,14 +11,14 @@ noncomputable section
 namespace ArithmeticCore.NumberFields.BoxEstimates
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates ArithmeticCore.E.IsAdmissibleZeta
 
-theorem scaled_gram_gap_le_of_busemann_bound (line_family_not_injective : LiftedConvolution.ZeroVolumeConvolutionBound) : ScaledBusemannGramGapBound := by
-  intro A q w Θ R N m encodedMonomial hThetaColumns hw hΘ hN
+theorem scaled_gram_gap_le_of_busemann_bound (hVolumeBound3 : BoxBounds.ZeroVolumeConvolutionBound) : ScaledBusemannGramGapBound := by
+  intro A q w Θ R N m hAdmissible hAuxiliary hw hΘ hN
   have hN' : (0 : ℝ) < N := by exact_mod_cast hN
   have hvol : (A.bracket2 q).volume3 ((A.bracket2 q).nu2 (m • w)) = 0 := ((A.bracket2 q).center_properties (m • w) (m • w)).2.1
   have hScaledBound : GridBounded ((N : ℝ≥0) • w) 1 ((N * R : ℕ) : ℝ) := grid_bounded_one_iff_integer_step.2 (by simpa using hw.smul N)
   have mΘ : GridBounded Θ 1 ((N * R : ℕ) : ℝ) :=
     (grid_bounded_one_iff_integer_step.2 hΘ).mono_radius (by exact_mod_cast Nat.le_mul_of_pos_left R hN)
-  have hcol := line_family_not_injective A one_pos (encodedMonomial.smul _) hThetaColumns hScaledBound mΘ q _ hvol
+  have hcol := hVolumeBound3 A one_pos (hAdmissible.smul _) hAuxiliary hScaledBound mΘ q _ hvol
   have h1 := ((A.bracket2 q).inner_le_busemann ((N : ℝ≥0) • w) (m • w)).1
   rw [Filtration2.truncation_smul, Filtration2.truncation_smul, inner_smul_smul, inner_self] at h1
   have h2 := (abs_le.1 ((A.bracket2 q).abs_busemann_le ((N : ℝ≥0) • w ⊞₂ Θ) ((A.bracket2 q).nu2 (m • w)))).2

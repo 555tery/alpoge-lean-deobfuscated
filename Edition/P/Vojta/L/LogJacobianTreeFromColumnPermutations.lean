@@ -10,7 +10,7 @@ public import P.Vojta.L.LogarithmicFrameExchangeTree
 @[expose] public section
 
 namespace ArithmeticCore.V.Vojta.Field
-open ArithmeticCore.V.FrameSpecialization
+open ArithmeticCore.V.Derivations2
 open Fintype (card)
 
 private theorem card_exchange_tree_nodes_le (B : Type) [Fintype B] (s : ℕ) :

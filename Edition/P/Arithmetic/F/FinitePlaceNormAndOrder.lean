@@ -48,6 +48,7 @@ theorem place_lt_imp_mul_absNorm_le (P : FinitePlace F) {y z : F} (hz : z ≠ 0)
 end PlaceNormFacts
 
 theorem place_norm_facts_hold : PlaceNormFacts :=
-  fun _ _ _ P => ⟨fun _ hz => PlaceNormFacts.place_eq_absNorm_zpow_neg_order P hz, fun _ _ hz h => PlaceNormFacts.place_lt_imp_mul_absNorm_le P hz h⟩
+  fun _ _ _ P => ⟨fun _ hz => PlaceNormFacts.place_eq_absNorm_zpow_neg_order P hz, fun _ _ hz h =>
+      PlaceNormFacts.place_lt_imp_mul_absNorm_le P hz h⟩
 
 end ArithmeticCore.UniformExplicitBoundsForm

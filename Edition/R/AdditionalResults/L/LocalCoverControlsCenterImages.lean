@@ -40,19 +40,19 @@ theorem centers_map_into_closed_locus (d : LocalSequenceCover k f s) :
       (d.cover.f i₀).base u = (s.structureMap2 i).base x := by
     obtain ⟨u, hu⟩ := d.cover.covers ((s.structureMap2 i).base x)
     exact ⟨d.cover.idx ((s.structureMap2 i).base x), u, hu⟩
-  obtain ⟨w, hw1, hWeightAux4⟩ := Scheme.Pullback.exists_preimage_pullback u x hu
-  have hYw : (pullback.fst (d.cover.f i₀) (s.structureMap2 i)).base w = u := hw1
-  have hTwoLeOne : (pullback.snd (d.cover.f i₀) (s.structureMap2 i)).base w = x := hWeightAux4
+  obtain ⟨w, hw1, hwSnd⟩ := Scheme.Pullback.exists_preimage_pullback u x hu
+  have hFstEq : (pullback.fst (d.cover.f i₀) (s.structureMap2 i)).base w = u := hw1
+  have hSndEq : (pullback.snd (d.cover.f i₀) (s.structureMap2 i)).base w = x := hwSnd
   have hws : w ∈ ((s.center i).comap (pullback.snd (d.cover.f i₀) (s.structureMap2 i))).support := by
     refine mem_support_comap_iff _ _ _ ?_
-    rw [hTwoLeOne]
+    rw [hSndEq]
     exact hx
   obtain ⟨l, hl, hr⟩ := (d.reindex_hits_iff_support_nonempty i₀ i hi).2 ⟨w, hws⟩
   subst hr
   have ht : ((d.stageIso2 i₀ l hl.le).inv.base w) ∈ ((d.seq i₀).center l).support := by
     rw [d.center_eq_comap i₀ l hl]
     refine mem_support_comap_iff _ _ _ ?_
-    rw [comp_base_apply, iso_hom_base_inv_base, hTwoLeOne]
+    rw [comp_base_apply, iso_hom_base_inv_base, hSndEq]
     exact hx
   have key : ((d.seq i₀).structureMap2 l).base ((d.stageIso2 i₀ l hl.le).inv.base w)
       = (pullback.fst (d.cover.f i₀) (s.structureMap2 (d.reindex3 i₀ l))).base w := by
@@ -60,16 +60,16 @@ theorem centers_map_into_closed_locus (d : LocalSequenceCover k f s) :
   have hres := d.hCoverSpec2 i₀
   unfold SchemeGeometry.IsResolutionSequence at hres
   obtain ⟨-, -, -, -, hC, -⟩ := hres
-  have hkSqMul : ((d.seq i₀).structureMap2 l).base ((d.stageIso2 i₀ l hl.le).inv.base w) ∈
+  have hMemImage : ((d.seq i₀).structureMap2 l).base ((d.stageIso2 i₀ l hl.le).inv.base w) ∈
       ((nonSmoothLocus (d.cover.f i₀ ≫ f) : TopologicalSpace.Closeds ↥(d.cover.X i₀)) :
         Set ↥(d.cover.X i₀)) := hC l hl _ ht
-  rw [← d.preimage_nonSmoothLocus i₀] at hkSqMul
+  rw [← d.preimage_nonSmoothLocus i₀] at hMemImage
   have hfin : (d.cover.f i₀).base
       (((d.seq i₀).structureMap2 l).base ((d.stageIso2 i₀ l hl.le).inv.base w)) ∈
-      ((nonSmoothLocus f : TopologicalSpace.Closeds ↥X) : Set ↥X) := hkSqMul
+      ((nonSmoothLocus f : TopologicalSpace.Closeds ↥X) : Set ↥X) := hMemImage
   show (s.structureMap2 (d.reindex3 i₀ l)).base x ∈
     ((nonSmoothLocus f : TopologicalSpace.Closeds ↥X) : Set ↥X)
-  rw [← hu, ← hYw, ← key]
+  rw [← hu, ← hFstEq, ← key]
   exact hfin
 
 end LocalSequenceCover

@@ -238,10 +238,14 @@ private theorem dichotomy_of_case_data {D : ∀ {k : Type} [Field k], (k → Pro
   push_cast
   nlinarith
 
-private theorem irreducible_dichotomy (branch : LaurentBranchExistence) (poleSubmodule : SinglePoleDimensionBound) (genus_le_one_dichotomy : RationalOrCubicModel)
-    (fraction : BoundedFractionRepresentation) (rationalReduction : RationalModelReduction) (cubicReduction : CubicModelReduction) (common : CommonZeroBound)
-    {G : ℕ → ℕ} (hG : Good G) (high : UniformAffineZeroCountBound G) (bounded_descent_two_pole_data : NumberFieldDescendable G TwoPoleData)
-    (bounded_descent_split_cubic_data : NumberFieldDescendable G SplitCubicData) (polynomial : ParametrizedPlaneDichotomy G) (unitCount : PlaneDataCountingBound G TwoPoleData)
+private theorem irreducible_dichotomy (branch : LaurentBranchExistence) (poleSubmodule : SinglePoleDimensionBound)
+    (genus_le_one_dichotomy : RationalOrCubicModel)
+    (fraction : BoundedFractionRepresentation) (rationalReduction : RationalModelReduction) (cubicReduction :
+        CubicModelReduction) (common : CommonZeroBound)
+    {G : ℕ → ℕ} (hG : Good G) (high : UniformAffineZeroCountBound G) (bounded_descent_two_pole_data :
+        NumberFieldDescendable G TwoPoleData)
+    (bounded_descent_split_cubic_data : NumberFieldDescendable G SplitCubicData) (polynomial :
+        ParametrizedPlaneDichotomy G) (unitCount : PlaneDataCountingBound G TwoPoleData)
     (splitCubicCount : PlaneDataCountingBound G SplitCubicData) {n : ℕ} {J : ℝ} (hIndexJ : 1 ≤ J) {Q : ℚ[X][X]} {T : Finset (Fin 2 → ℤ)}
     (hm : Q.Monic) (hi : Irreducible Q) (hd : DegreeLe2 Q n) (hz : PlanePointsInBox Q J T) :
     SmallOrParametrized (fun _ => combinedBound G n) n J T := by
@@ -289,19 +293,26 @@ private theorem irreducible_dichotomy (branch : LaurentBranchExistence) (poleSub
     (rationalReduction fraction K Q t y (z 0 : ℚ) (z 1 : ℚ) ι n J T hm hCongr3 hReduction hd hι hz)
     (cubicReduction fraction K Q t y (z 0 : ℚ) (z 1 : ℚ) ι n J T hm hCongr3 hReduction hd hι hz)
   rcases hModelAux8 with hp | hu | hc
-  · exact dichotomy_weaken hJNonneg (polynomial _ J Q T hIndexJ hm (degreeLe_mono hd (le_add_two_pow_four2 n)) hz hp) (le_add_two_pow_four2 n)
+  · exact dichotomy_weaken hJNonneg (polynomial _ J Q T hIndexJ hm (degreeLe_mono hd (le_add_two_pow_four2 n)) hz hp)
+      (le_add_two_pow_four2 n)
       (G_pow_four_le_combined hG n)
-  · exact Or.inl (dichotomy_of_case_data (D := TwoPoleData) twoPoleData_mono hG bounded_descent_two_pole_data unitCount hIndexJ hm hi hd hz hu)
-  · exact Or.inl (dichotomy_of_case_data (D := SplitCubicData) ellipticData_mono hG bounded_descent_split_cubic_data splitCubicCount hIndexJ hm hi hd hz hc)
+  · exact Or.inl (dichotomy_of_case_data (D := TwoPoleData) twoPoleData_mono hG bounded_descent_two_pole_data
+      unitCount hIndexJ hm hi hd hz hu)
+  · exact Or.inl (dichotomy_of_case_data (D := SplitCubicData) ellipticData_mono hG bounded_descent_split_cubic_data
+      splitCubicCount hIndexJ hm hi hd hz hc)
 
 end PlanePointDichotomy
 
 open PlanePointDichotomy in
-theorem integer_points_dichotomy (branch : LaurentBranchExistence) (poleSubmodule : SinglePoleDimensionBound) (genus_le_one_dichotomy : RationalOrCubicModel)
-    (fraction : BoundedFractionRepresentation) (rationalReduction : RationalModelReduction) (cubicReduction : CubicModelReduction) (common : CommonZeroBound)
+theorem integer_points_dichotomy (branch : LaurentBranchExistence) (poleSubmodule : SinglePoleDimensionBound)
+    (genus_le_one_dichotomy : RationalOrCubicModel)
+    (fraction : BoundedFractionRepresentation) (rationalReduction : RationalModelReduction) (cubicReduction :
+        CubicModelReduction) (common : CommonZeroBound)
     (G G' : ℕ → ℕ) (hG : ArithmeticCore.V.Vojta.Lift G G') (high : ArithmeticResults.Curves2.UniformAffineZeroCountBound G)
-    (bounded_descent_two_pole_data : NumberFieldDescendable G TwoPoleData) (bounded_descent_split_cubic_data : NumberFieldDescendable G SplitCubicData) (polynomial : ParametrizedPlaneDichotomy G)
-    (unitCount : PlaneDataCountingBound G TwoPoleData) (splitCubicCount : PlaneDataCountingBound G SplitCubicData) : PlanePointDichotomy G' := by
+    (bounded_descent_two_pole_data : NumberFieldDescendable G TwoPoleData) (bounded_descent_split_cubic_data :
+        NumberFieldDescendable G SplitCubicData) (polynomial : ParametrizedPlaneDichotomy G)
+    (unitCount : PlaneDataCountingBound G TwoPoleData) (splitCubicCount : PlaneDataCountingBound G SplitCubicData) :
+        PlanePointDichotomy G' := by
   intro n J P T hIndexJ hP hd hz
   have hJNonneg : (0 : ℝ) ≤ J := by linarith
   rcases T.eq_empty_or_nonempty with rfl | hT
@@ -314,8 +325,10 @@ theorem integer_points_dichotomy (branch : LaurentBranchExistence) (poleSubmodul
   have hZero2 : PlanePointsInBox Q J (T.filter fun z => Q.evalEval (z 0 : ℚ) (z 1 : ℚ) = 0) := fun z hzBound3 => by
     rw [Finset.mem_filter] at hzBound3
     exact ⟨(hz z hzBound3.1).1, hzBound3.2⟩
-  exact dichotomy_lift_subset hJNonneg (irreducible_dichotomy branch poleSubmodule genus_le_one_dichotomy fraction rationalReduction cubicReduction common hG.1 high
-    bounded_descent_two_pole_data bounded_descent_split_cubic_data polynomial unitCount splitCubicCount hIndexJ hQ2 hQi hQAux hZero2) (Finset.filter_subset _ _)
+  exact dichotomy_lift_subset hJNonneg (irreducible_dichotomy branch poleSubmodule genus_le_one_dichotomy
+      fraction rationalReduction cubicReduction common hG.1 high
+    bounded_descent_two_pole_data bounded_descent_split_cubic_data polynomial unitCount splitCubicCount hIndexJ
+        hQ2 hQi hQAux hZero2) (Finset.filter_subset _ _)
     (hcard.trans (Nat.mul_le_mul_right _ hd.1)) (hG.le (mul_combined_le_iterate_seven hG.1 n) (by norm_num))
     (hG.le (combined_le_iterate_six hG.1 n) (by norm_num))
 

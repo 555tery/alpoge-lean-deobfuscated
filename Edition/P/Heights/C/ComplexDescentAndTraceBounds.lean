@@ -33,10 +33,10 @@ theorem normalize_to_quadric {Q b M : Matrix ι ι ℝ} (hQ : Q.PosDef) (e : b�
   rw [key, key, t1, ← t2]
   generalize S * b * S' = T
   generalize S *ᵥ x = z
-  have hEstimate13 : (Tᵀ * T).trace = ∑ i, ∑ k, T i k ^ 2 := by
+  have hTraceEq : (Tᵀ * T).trace = ∑ i, ∑ k, T i k ^ 2 := by
     simp only [trace, diag, mul_apply, transpose_apply, pow_two]
     exact Finset.sum_comm
-  rw [hEstimate13, Finset.sum_mul]
+  rw [hTraceEq, Finset.sum_mul]
   refine Finset.sum_le_sum fun i _ => ?_
   simpa [mulVec, dotProduct, pow_two] using Finset.sum_mul_sq_le_sq_mul_sq Finset.univ (T i) z
 
@@ -53,7 +53,7 @@ theorem exists_complex_matrix_of_commute {P : Matrix n ι ℂ} {j b : Matrix ι 
   have add : ∀ x y : ι → ℝ, (fun i => ((x + y) i : ℂ)) = (fun i => (x i : ℂ)) + fun i => (y i : ℂ) := fun x y => by
     ext i
     simp
-  have hLabel : ∀ x : ι → ℝ, (P *ᵥ fun i => ((j *ᵥ x) i : ℂ)) = Complex.I • P *ᵥ fun i => (x i : ℂ) := fun x => by
+  have hComplexStruct : ∀ x : ι → ℝ, (P *ᵥ fun i => ((j *ᵥ x) i : ℂ)) = Complex.I • P *ᵥ fun i => (x i : ℂ) := fun x => by
     rw [splitting_map, mulVec_mulVec, l, smul_mulVec]
   refine ⟨P * b.map Complex.ofReal * S.map Complex.ofReal, fun x => ?_⟩
   obtain ⟨u, v, hz⟩ : ∃ u v : n → ℝ, (P *ᵥ fun i => (x i : ℂ)) = (fun i => (u i : ℂ)) + Complex.I • fun i => (v i : ℂ) :=
@@ -61,10 +61,10 @@ theorem exists_complex_matrix_of_commute {P : Matrix n ι ℂ} {j b : Matrix ι 
       rw [Pi.add_apply, Pi.smul_apply, smul_eq_mul, mul_comm, Complex.re_add_im]⟩
   have hx : x = S *ᵥ u + j *ᵥ S *ᵥ v := inj (by
     show (P *ᵥ fun i => (x i : ℂ)) = P *ᵥ fun i => ((S *ᵥ u + j *ᵥ S *ᵥ v) i : ℂ)
-    rw [add, mulVec_add, hLabel, splitting_map, splitting_map, mulVec_mulVec, mulVec_mulVec, hS, one_mulVec, one_mulVec, hz])
+    rw [add, mulVec_add, hComplexStruct, splitting_map, splitting_map, mulVec_mulVec, mulVec_mulVec, hS, one_mulVec, one_mulVec, hz])
   have hb : b *ᵥ x = b *ᵥ S *ᵥ u + j *ᵥ b *ᵥ S *ᵥ v := by
     rw [hx, mulVec_add, mulVec_mulVec _ b j, c, ← mulVec_mulVec]
-  rw [hz, hb, add, mulVec_add, hLabel, splitting_map, splitting_map, splitting_map, splitting_map, mulVec_add, mulVec_smul]
+  rw [hz, hb, add, mulVec_add, hComplexStruct, splitting_map, splitting_map, splitting_map, splitting_map, mulVec_add, mulVec_smul]
   simp only [mulVec_mulVec, Matrix.mul_assoc]
 
 theorem discriminant_estimates_le_bound (m n d : ℕ) (hm : 3 ≤ m) (hd : 0 < d) :

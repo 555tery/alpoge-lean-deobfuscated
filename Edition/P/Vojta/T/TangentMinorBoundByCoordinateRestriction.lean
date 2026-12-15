@@ -104,14 +104,14 @@ theorem assemble_final_tangent_minor_bound : FinalBoundAssembly := by
   have hRoot5 : 0 < baseBudget m β := by unfold baseBudget; positivity
   have hE : 2 ^ size (heightThreshold6 m β) ≤ tangentMinorTowerBound m β :=
     (Nat.le_add_left _ 1).trans ((Nat.le_mul_of_pos_left _ hRoot5).trans (hAdm3 m β))
-  by_cases hVanish : ∃ i, x (.inl i) = 0
+  by_cases hSomeZero : ∃ i, x (.inl i) = 0
   · left
-    obtain ⟨i, hi⟩ := hVanish
+    obtain ⟨i, hi⟩ := hSomeZero
     refine ⟨X i, X_ne_zero i, ⟨?_, ?_⟩, by simp [hi]⟩
     · rw [totalDegree_X]
       exact Nat.one_le_two_pow.trans hE
     · simp [support_X, Nat.one_le_two_pow]
-  simp only [not_exists] at hVanish
+  simp only [not_exists] at hSomeZero
   have : DecidablePred fun l : ν => x (.inr l) ≠ 0 := Classical.decPred _
   set e := (Fintype.equivFin {l : ν // x (.inr l) ≠ 0}).symm
   set k : Fin (card {l : ν // x (.inr l) ≠ 0}) → ν := fun j => (e j).val
@@ -121,13 +121,13 @@ theorem assemble_final_tangent_minor_bound : FinalBoundAssembly := by
     refine ⟨Nat.add_le_add_right hσ _, (Fintype.card_subtype_le _).trans hν, fun l => hR (k l), ?_,
       tangent_restrict_aux_coords R hk x v hT⟩
     rintro (i | j)
-    · exact hVanish i
+    · exact hSomeZero i
     · exact (e j).2
   have hN : (baseBudget m β : ℝ) * (1 + ((2 ^ size (heightThreshold6 m β) : ℕ) : ℝ)) ≤ tangentMinorTowerBound m β := by
     exact_mod_cast hAdm3 m β
   have hScale9 : 0 ≤ (1 / 2 ^ β : ℝ) * J := by positivity
-  by_cases hPowLe : ((2 ^ size (heightThreshold6 m β) : ℕ) : ℝ) ≤ J
-  · rcases hPrimeBound8 F σ m β _ (R ∘ k) _ _ hP hPowLe with hex | hfb
+  by_cases hPowLeJ : ((2 ^ size (heightThreshold6 m β) : ℕ) : ℝ) ≤ J
+  · rcases hPrimeBound8 F σ m β _ (R ∘ k) _ _ hP hPowLeJ with hex | hfb
     · left
       obtain ⟨H, hH, ⟨hd, hc⟩, h0⟩ := hex
       exact ⟨H, hH, ⟨hd.trans hE, hc.trans (Nat.pow_le_pow_right two_pos hE)⟩, h0⟩

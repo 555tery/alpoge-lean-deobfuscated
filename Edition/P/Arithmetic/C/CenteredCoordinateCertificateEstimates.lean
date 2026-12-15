@@ -14,19 +14,19 @@ open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryThe
 
 theorem centeredCoordinateCertificates_holds : CenteredCoordApproxCertificateExistence := by
   intro A d n W j z hz hz'
-  have hB := W.hGrowth3
+  have hB := W.special_linear
   have e : W.t = Real.log W.J := rfl
   rw [e] at hz
-  have hPow20 : (20 : ℝ) ≤ Real.log W.J := by
+  have hLogJ : (20 : ℝ) ≤ Real.log W.J := by
     have := hB.t_lower_bound.2.1
     have : (0 : ℝ) ≤ n := Nat.cast_nonneg n
     linarith
   have hsq : Real.log W.J ^ 2 = Real.log W.J * Real.log W.J := sq _
-  have hkSqMul := mul_le_mul_of_nonneg_right hB.t_lower_bound.1 (by linarith : (0 : ℝ) ≤ Real.log W.J)
+  have hMulLog := mul_le_mul_of_nonneg_right hB.t_lower_bound.1 (by linarith : (0 : ℝ) ≤ Real.log W.J)
   have hC : (W.C : ℝ) * Real.log W.J ≤ z := by linarith
   have hJNonneg : (0 : ℝ) ≤ W.J := by linarith [hB.powerBound3]
   have hZNonneg3 : 0 ≤ z := by nlinarith
-  exact W.hValid4.exists_certificate W.hA j hC hz' (PrimeCoordinates.centeredCoord_nearly_uniform hJNonneg hZNonneg3 0)
+  exact W.hScheme2.exists_certificate W.hA j hC hz' (PrimeCoordinates.centeredCoord_nearly_uniform hJNonneg hZNonneg3 0)
 
 theorem sixteen_mul_pow_le_of_exponent_gap {t J : ℝ} {b : ℕ} (ht : 20 ≤ t) (hpb : t ^ (10 * (b + 30)) ≤ J) (k : ℕ)
     (hk : k + 4 ≤ 10 * (b + 30)) : 16 * t ^ k ≤ J := by
@@ -55,7 +55,7 @@ theorem ackermann_bound_nonneg_and_le {J t : ℝ} {b : ℕ} {Λ : Finset ℝ} (h
     have hpos : 0 < 1 - etaOfScale J / 4 := by linarith
     have hr1 : 1 ≤ (1 + etaOfScale J / 2) / (1 - etaOfScale J / 4) := by
       rw [one_le_div hpos]; linarith
-    have hR5 : (1 + etaOfScale J / 2) / (1 - etaOfScale J / 4) ≤ 2 := by
+    have hRatioLe : (1 + etaOfScale J / 2) / (1 - etaOfScale J / 4) ≤ 2 := by
       rw [div_le_iff₀ hpos]; linarith
     refine ⟨Real.log_nonneg hr1, ?_⟩
     have := Real.log_le_sub_one_of_pos (by linarith : (0 : ℝ) < (1 + etaOfScale J / 2) / (1 - etaOfScale J / 4))
@@ -68,7 +68,7 @@ theorem ackermann_bound_nonneg_and_le {J t : ℝ} {b : ℕ} {Λ : Finset ℝ} (h
     _ = 2 * t ^ 2 * t ^ (2 * b) := by ring
 
 theorem aggregate_error_le_sq {t J κ z c₀ x : ℝ} {b C : ℕ} (ht : 20 ≤ t) (hb : 20 ≤ b) (hIndexJ : 20 ≤ J) (hZNonneg3 : 0 ≤ z)
-    (hz : z ≤ 2 * J) (hKappaPos : 0 ≤ κ) (hκ : κ ≤ 2 * t ^ 2 * t ^ (2 * b)) (hx0 : 0 ≤ x) (hx : x + 1 ≤ t)
+    (hz : z ≤ 2 * J) (hKappaNonneg8 : 0 ≤ κ) (hκ : κ ≤ 2 * t ^ 2 * t ^ (2 * b)) (hx0 : 0 ≤ x) (hx : x + 1 ≤ t)
     (hc0 : c₀ ≤ t ^ 2) (hPowCLe : t ^ C ≤ J) (hpb : t ^ (10 * (b + 30)) ≤ J) :
     (1 + 3 / √t) * (x + 1) * κ * z + 2 * t ^ 2 * (t ^ b * t ^ C + 2 * c₀ * (t ^ (b + 5)) ^ 2) ≤ J ^ 2 := by
   have hThreeLeSqrtT : (3 : ℝ) ≤ √t := by
@@ -78,7 +78,7 @@ theorem aggregate_error_le_sq {t J κ z c₀ x : ℝ} {b C : ℕ} (ht : 20 ≤ t
     rw [div_le_one (by linarith)]; exact hThreeLeSqrtT
   have e1 : (1 + 3 / √t) * (x + 1) ≤ 2 * t :=
     mul_le_mul (by linarith) hx (by positivity) (by norm_num)
-  have e2 := mul_le_mul e1 hκ hKappaPos (by positivity)
+  have e2 := mul_le_mul e1 hκ hKappaNonneg8 (by positivity)
   have hProductBound := mul_le_mul e2 hz hZNonneg3 (by positivity)
   have hTPowMulLeTPowJ : t ^ b * t ^ C ≤ t ^ b * J := mul_le_mul_of_nonneg_left hPowCLe (by positivity)
   have hReplaceCZeroByTSq : 2 * c₀ * (t ^ (b + 5)) ^ 2 ≤ 2 * t ^ 2 * (t ^ (b + 5)) ^ 2 :=
@@ -90,9 +90,9 @@ theorem aggregate_error_le_sq {t J κ z c₀ x : ℝ} {b C : ℕ} (ht : 20 ≤ t
   have hScaledSumEq : 2 * t ^ 2 * (t ^ b * J + 2 * t ^ 2 * (t ^ (b + 5)) ^ 2) =
       2 * t ^ (b + 2) * J + 4 * t ^ (2 * b + 14) := by ring
   have hJNonneg : (0 : ℝ) ≤ J := by linarith
-  have k1_2 := mul_le_mul_of_nonneg_right (sixteen_mul_pow_le_of_exponent_gap ht hpb (2 * b + 3) (by omega)) hJNonneg
-  have k2 := mul_le_mul_of_nonneg_right (sixteen_mul_pow_le_of_exponent_gap ht hpb (b + 2) (by omega)) hJNonneg
-  have hLower8 := sixteen_mul_pow_le_of_exponent_gap ht hpb (2 * b + 14) (by omega)
+  have hPowTwoBound := mul_le_mul_of_nonneg_right (sixteen_mul_pow_le_of_exponent_gap ht hpb (2 * b + 3) (by omega)) hJNonneg
+  have hPowBound := mul_le_mul_of_nonneg_right (sixteen_mul_pow_le_of_exponent_gap ht hpb (b + 2) (by omega)) hJNonneg
+  have hSixteenBound := sixteen_mul_pow_le_of_exponent_gap ht hpb (2 * b + 14) (by omega)
   have hJLeSq : 4 * J ≤ J ^ 2 := by nlinarith
   have hsq : J ^ 2 = J * J := sq J
   linarith
@@ -143,7 +143,7 @@ theorem scaled_sqrt_error_le_pow_bound {t J e : ℝ} {b : ℕ} (ht : 20 ≤ t) (
     have : t ^ b = t ^ (b - 5) * t ^ 5 := by rw [← pow_add, Nat.sub_add_cancel (by omega)]
     rw [this]
     field_simp
-  have hFirstTerm := sixteen_mul_pow_le_of_exponent_gap ht hpb (b + 5) (by omega)
+  have hSixteenB5 := sixteen_mul_pow_le_of_exponent_gap ht hpb (b + 5) (by omega)
   have hp1 : (1 : ℝ) ≤ t ^ (b + 5) := one_le_pow₀ (by linarith)
   have hIndexJ : 1 ≤ J := by linarith
   have hJLeSq : J ≤ J ^ 2 := by nlinarith
@@ -160,20 +160,20 @@ open Classical in
 theorem coordinateApprox_of_certificate : CoordApproximationOfCertificate := by
   intro sqrtSlack A d n W j z hz hz'
   obtain ⟨y, badLocus, err, ⟨fin, shiftedStep⟩, sl⟩ := sqrtSlack W j z hz hz'
-  have hB := W.hGrowth3
+  have hB := W.special_linear
   have e : W.t = Real.log W.J := rfl
   simp only [Setup2.sqrtSlack, Setup2.certificateErrorBound, Setup2.approxErrorBound, Setup2.integerStepBound, e] at hz hz' ⊢
   have hnNonneg : (0 : ℝ) ≤ n := Nat.cast_nonneg n
-  have hTwentyLeT : (20 : ℝ) ≤ Real.log W.J := by linarith [hB.t_lower_bound.2.1]
+  have hLogJTwenty : (20 : ℝ) ≤ Real.log W.J := by linarith [hB.t_lower_bound.2.1]
   have hJNonneg : 0 < W.J := by linarith [hB.powerBound3]
   have hZNonneg3 : 0 ≤ z := by nlinarith
   have hκ : 0 ≤ ackermannBound2 W.J W.Λ ∧ ackermannBound2 W.J W.Λ ≤ 2 * Real.log W.J ^ 2 * Real.log W.J ^ (2 * W.b) :=
-    ackermann_bound_nonneg_and_le (by linarith) (eta_of_scale_bounds W.hValid4.hLogLarge) W.hValid4.mem W.hValid4.card
+    ackermann_bound_nonneg_and_le (by linarith) (eta_of_scale_bounds W.hScheme2.hLogLarge) W.hScheme2.mem W.hScheme2.card
   have hj : ((j : ℕ) : ℝ) + 1 ≤ Real.log W.J := by
     have : ((j : ℕ) : ℝ) + 1 ≤ n := by exact_mod_cast Nat.succ_le_of_lt j.isLt
     linarith [hB.t_lower_bound.2.1]
-  have hH := aggregate_error_le_sq hTwentyLeT hB.hTwentyLeB hB.powerBound3 hZNonneg3 hz' hκ.1 hκ.2 (Nat.cast_nonneg _) hj hB.t_lower_bound.2.2
-    hB.hTPowCLeJ hB.hTPowLargeLeJ
+  have hH := aggregate_error_le_sq hLogJTwenty hB.twenty_le_b hB.powerBound3 hZNonneg3 hz' hκ.1 hκ.2 (Nat.cast_nonneg _) hj hB.t_lower_bound.2.2
+    hB.t_pow_c_le hB.t_pow_le_j
   have hD := d.D_nonneg fin
   have hsum : ∑ P ∈ primeInterval W.J, err P * Real.log ((P : ℕ) : ℝ) ≤ W.J ^ 2 := by
     linarith [sl.height (primeInterval W.J)]
@@ -188,9 +188,9 @@ theorem coordinateApprox_of_certificate : CoordApproximationOfCertificate := by
   refine ⟨y, (primeInterval W.J).filter fun P => P.1 ∈ badLocus ∨ W.J⁻¹ ^ 2 < err P, fin, shiftedStep, ?_, ?_, ?_⟩
   · have h0 := sl.height ∅
     rw [Finset.sum_empty, add_zero] at h0
-    have hFirstProduct : Real.log W.J ^ W.b * Real.log W.J ^ W.C = Real.log W.J ^ (W.b + W.C) := by ring
-    have hSecondProduct : (Real.log W.J ^ (W.b + 5)) ^ 2 = Real.log W.J ^ (2 * W.b + 10) := by ring
-    rw [hFirstProduct, hSecondProduct] at h0
+    have hPowAdd : Real.log W.J ^ W.b * Real.log W.J ^ W.C = Real.log W.J ^ (W.b + W.C) := by ring
+    have hPowSq : (Real.log W.J ^ (W.b + 5)) ^ 2 = Real.log W.J ^ (2 * W.b + 10) := by ring
+    rw [hPowAdd, hPowSq] at h0
     exact h0
   · have hsub : ((primeInterval W.J).filter fun P => P.1 ∈ badLocus ∨ W.J⁻¹ ^ 2 < err P) ⊆
         ((primeInterval W.J).filter fun P : Nat.Primes => P.1 ∈ badLocus) ∪ ((primeInterval W.J).filter fun P => W.J⁻¹ ^ 2 < err P) := by
@@ -210,10 +210,10 @@ theorem coordinateApprox_of_certificate : CoordApproximationOfCertificate := by
     push_neg at hnot
     obtain ⟨-, h1, h2⟩ := primeInterval_mem_bounds hJNonneg.le hP
     haveI : NeZero ((P : ℕ) ^ n) := ⟨pow_ne_zero _ P.2.ne_zero⟩
-    obtain ⟨E, hENondeg, hPair⟩ := exists_nondegenerate_approx z ((P : ℕ) ^ n)
-    have hRes := (hPair hZNonneg3).trans (two_mul_pow_div_exp_le_inv_pow hB.powerBound3 hB.t_lower_bound.2.1 hz h2)
-    refine ⟨E, by unfold ModApprox; exact ⟨hENondeg, hRes⟩, ?_⟩
-    exact (sl.red P h1 h2 hnot.1 E hENondeg hRes).trans
-      (scaled_sqrt_error_le_pow_bound hTwentyLeT hB.hTwentyLeB hB.hTPowLargeLeJ (sl.low_digit_sum_nonneg P) hnot.2)
+    obtain ⟨E, hEBound, hPair⟩ := exists_nondegenerate_approx z ((P : ℕ) ^ n)
+    have hErrorLe := (hPair hZNonneg3).trans (two_mul_pow_div_exp_le_inv_pow hB.powerBound3 hB.t_lower_bound.2.1 hz h2)
+    refine ⟨E, by unfold ModApprox; exact ⟨hEBound, hErrorLe⟩, ?_⟩
+    exact (sl.red P h1 h2 hnot.1 E hEBound hErrorLe).trans
+      (scaled_sqrt_error_le_pow_bound hLogJTwenty hB.twenty_le_b hB.t_pow_le_j (sl.low_digit_sum_nonneg P) hnot.2)
 
 end ArithmeticCore.E.Setup2

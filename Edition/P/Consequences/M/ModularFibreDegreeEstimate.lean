@@ -57,7 +57,8 @@ private theorem log_two_mul_le_one_add_log (M : ℕ) (hM : 1 ≤ M) :
     linarith
   linarith
 
-theorem modular_fibre_degree_bound2 (hPeriodMultiplier : PeriodMultiplierBound) (hCuspFormSize : CuspFormSizeBound) : ModularFibreDegreeBound := by
+theorem modular_fibre_degree_bound2 (hPeriodMultiplier : PeriodMultiplierBound) (hCuspFormSize : CuspFormSizeBound) :
+    ModularFibreDegreeBound := by
   intro W L M f ⟨hΔ, hMin2, hL, hM, hf⟩
   set a := (W.baseChange ℚ).LFunction
   have ha : satisfiesWeierstrassRecurrence W a := weierstrass_lfunction_formula W hΔ hMin2

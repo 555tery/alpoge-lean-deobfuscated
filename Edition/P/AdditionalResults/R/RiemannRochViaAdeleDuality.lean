@@ -29,7 +29,8 @@ def adeleSpace : Submodule F (Place2 k F → F) where
         simpa [P.v_eq_sum_V h, principal_divisor_apply, sub_eq_neg_add] using mul_le_mul_right (a P) (P.1 f)⟩
 
 omit [IsAlgClosed k] [hasGraphSizeBound k F] in
-theorem smul_mem_bounded_adeles_add {D E : Divisor3 k F} {f : F} {α} (hf : f ∈ combinedStageValue D) (h : α ∈ boundedAdeleSpace E) : f • α ∈ boundedAdeleSpace (D + E) :=
+theorem smul_mem_bounded_adeles_add {D E : Divisor3 k F} {f : F} {α} (hf : f ∈ combinedStageValue D) (h :
+    α ∈ boundedAdeleSpace E) : f • α ∈ boundedAdeleSpace (D + E) :=
   fun P => by simpa using mul_le_mul' (hf P) (h P)
 
 omit [IsAlgClosed k] [hasGraphSizeBound k F] in
@@ -43,13 +44,15 @@ def boundedAdelesPlusConstants (D : Divisor3 k F) : Submodule k (adeleSpace k F)
   (boundedAdeleSpace D ⊔ LinearMap.range (LinearMap.pi fun _ => LinearMap.id)).comap
     ((adeleSpace k F).subtype.restrictScalars k)
 
-theorem mem_bounded_adeles_plus_constants_iff {D : Divisor3 k F} {α : adeleSpace k F} : α ∈ boundedAdelesPlusConstants D ↔ ∃ f : F, (α.1 - fun _ => f) ∈ boundedAdeleSpace D :=
+theorem mem_bounded_adeles_plus_constants_iff {D : Divisor3 k F} {α : adeleSpace k F} : α ∈ boundedAdelesPlusConstants D ↔
+    ∃ f : F, (α.1 - fun _ => f) ∈ boundedAdeleSpace D :=
   Submodule.mem_sup.trans ⟨fun ⟨_, a, _, ⟨f, b⟩, e⟩ => ⟨f, by
     rwa [show α.1 - (fun _ => f) = _ from sub_eq_of_eq_add (b ▸ e.symm)]⟩,
     fun ⟨f, h⟩ => ⟨_, h, _, ⟨f, rfl⟩, sub_add_cancel _ _⟩⟩
 
 open Classical in
-theorem add_place_span_and_dimension (D : Divisor3 k F) (P : Place2 k F) : ∃ e, boundedAdelesPlusConstants (D + point2 P) = boundedAdelesPlusConstants D ⊔ k ∙ e ∧
+theorem add_place_span_and_dimension (D : Divisor3 k F) (P : Place2 k F) : ∃ e, boundedAdelesPlusConstants (D +
+    point2 P) = boundedAdelesPlusConstants D ⊔ k ∙ e ∧
     divisorSpaceDimension (D + point2 P) = divisorSpaceDimension D + (if e ∈ boundedAdelesPlusConstants D then 1 else 0) := by
   classical
   have hValPow : P.1 (P.u ^ (-(D P + 1))) = WithZero.exp (D P + 1) := by
@@ -60,7 +63,8 @@ theorem add_place_span_and_dimension (D : Divisor3 k F) (P : Place2 k F) : ∃ e
     · simp only [Pi.single_eq_same, hValPow]
       simp
     · simp [c]
-  have sp : ∀ α ∈ boundedAdeleSpace (D + point2 P), ∃ a : k, α - a • (Pi.single P (P.u ^ (-(D P + 1))) : Place2 k F → F) ∈ boundedAdeleSpace D :=
+  have sp : ∀ α ∈ boundedAdeleSpace (D + point2 P), ∃ a : k, α - a • (Pi.single P (P.u ^ (-(D P + 1))) : Place2 k F →
+      F) ∈ boundedAdeleSpace D :=
     fun α h => ⟨P.ev (α P / P.u ^ (-(D P + 1))), fun Q => by
       rcases eq_or_ne Q P with rfl | c
       · have n : Q.u ^ (-(D Q + 1)) ≠ 0 := zpow_ne_zero _ Q.uniformizer_spec.2.2
@@ -85,7 +89,8 @@ theorem add_place_span_and_dimension (D : Divisor3 k F) (P : Place2 k F) : ∃ e
   split_ifs with c
   · obtain ⟨f, hf⟩ := mem_bounded_adeles_plus_constants_iff.1 c
     refine b.2.antisymm (Submodule.finrank_lt_finrank_of_lt (lt_of_le_of_ne (divisor_space_mono le) fun e => ?_))
-    have : (fun _ => f) ∈ boundedAdeleSpace D := e.ge (by simpa using sub_mem he (bounded_adeles_mono le hf) : (fun _ => f) ∈ boundedAdeleSpace (D + point2 P))
+    have : (fun _ => f) ∈ boundedAdeleSpace D := e.ge (by simpa using sub_mem he (bounded_adeles_mono le hf) : (fun _ =>
+        f) ∈ boundedAdeleSpace (D + point2 P))
     have := (by simpa using add_mem hf this : Pi.single P (P.u ^ (-(D P + 1))) ∈ boundedAdeleSpace D) P
     rw [Pi.single_eq_same, hValPow, WithZero.exp_le_exp] at this
     omega
@@ -96,8 +101,10 @@ theorem add_place_span_and_dimension (D : Divisor3 k F) (P : Place2 k F) : ∃ e
     · refine (c ((Submodule.smul_mem_iff _ a0).1 (mem_bounded_adeles_plus_constants_iff.2 ⟨f, ?_⟩))).elim
       simpa using neg_mem ha
 
-theorem bounded_plus_constants_eq_top_of_rr {D : Divisor3 k F} (h : (divisorSpaceDimension D : ℤ) + genus2 k F = D.degree + 1) : boundedAdelesPlusConstants D = ⊤ := by
-  have a : ∀ (l : Multiset (Place2 k F)), 0 ≤ (l.map point2).sum ∧ boundedAdelesPlusConstants (D + (l.map point2).sum) = boundedAdelesPlusConstants D := fun l => by
+theorem bounded_plus_constants_eq_top_of_rr {D : Divisor3 k F} (h : (divisorSpaceDimension D : ℤ) + genus2 k F =
+    D.degree + 1) : boundedAdelesPlusConstants D = ⊤ := by
+  have a : ∀ (l : Multiset (Place2 k F)), 0 ≤ (l.map point2).sum ∧ boundedAdelesPlusConstants (D + (l.map point2).sum) =
+      boundedAdelesPlusConstants D := fun l => by
     induction l using Multiset.induction_on with
     | empty => simp
     | cons P l ih =>
@@ -169,7 +176,8 @@ theorem mem_adele_annihilator_iff {ω : Dual k (adeleSpace k F)} {D : Divisor3 k
   obtain ⟨f, hf⟩ := mem_bounded_adeles_plus_constants_iff.1 a
   simpa [h.1] using h.2 (α - ⟨_, constant_mem_adeles f⟩) hf
 
-theorem dualScalarMap_mem_annihilator_sub {ω : Dual k (adeleSpace k F)} {D B : Divisor3 k F} (h : ω ∈ (boundedAdelesPlusConstants D).dualAnnihilator) {f : F}
+theorem dualScalarMap_mem_annihilator_sub {ω : Dual k (adeleSpace k F)} {D B : Divisor3 k F} (h :
+    ω ∈ (boundedAdelesPlusConstants D).dualAnnihilator) {f : F}
     (hf : f ∈ combinedStageValue B) : dualScalarAction ω f ∈ (boundedAdelesPlusConstants (D - B)).dualAnnihilator :=
   mem_adele_annihilator_iff.2 ⟨fun g => (mem_adele_annihilator_iff.1 h).1 (f * g), fun α a => (mem_adele_annihilator_iff.1 h).2 _
     (by simpa using smul_mem_bounded_adeles_add hf a)⟩
@@ -178,13 +186,16 @@ theorem dualScalarMap_injective_of_ne_zero {ω : Dual k (adeleSpace k F)} (h : �
   (injective_iff_map_eq_zero _).2 fun f e => by_contra fun c => h (LinearMap.ext fun α => by
     simpa [dualScalarMap_apply, c] using LinearMap.congr_fun e (f⁻¹ • α))
 
-theorem exists_scalar_of_mem_annihilator {ω ω' : Dual k (adeleSpace k F)} {D : Divisor3 k F} (h : ω ∈ (boundedAdelesPlusConstants D).dualAnnihilator)
+theorem exists_scalar_of_mem_annihilator {ω ω' : Dual k (adeleSpace k F)} {D : Divisor3 k F} (h :
+    ω ∈ (boundedAdelesPlusConstants D).dualAnnihilator)
     (h' : ω' ∈ (boundedAdelesPlusConstants D).dualAnnihilator) (h₀ : ω ≠ 0) : ∃ f, dualScalarAction ω f = ω' := by
   obtain ⟨P⟩ : Nonempty (Place2 k F) := inferInstance
   obtain ⟨n, hn⟩ : ∃ n : ℤ, n = |D.degree| + 3 * genus2 k F + 1 := ⟨_, rfl⟩
   let B := Finsupp.single P n
-  let L := ((dualScalarAction ω ∘ₗ (combinedStageValue B).subtype).coprod (dualScalarAction ω' ∘ₗ (combinedStageValue B).subtype)).codRestrict
-    (boundedAdelesPlusConstants (D - B)).dualAnnihilator fun x => add_mem (dualScalarMap_mem_annihilator_sub h x.1.2) (dualScalarMap_mem_annihilator_sub h' x.2.2)
+  let L := ((dualScalarAction ω ∘ₗ (combinedStageValue B).subtype).coprod (dualScalarAction ω' ∘ₗ
+      (combinedStageValue B).subtype)).codRestrict
+    (boundedAdelesPlusConstants (D - B)).dualAnnihilator fun x => add_mem (dualScalarMap_mem_annihilator_sub h x.1.2)
+        (dualScalarMap_mem_annihilator_sub h' x.2.2)
   obtain ⟨_, a⟩ := finite_annihilator_and_dimension (D - B)
   have b := degree_add_one_le_dimension_add_genus B
   have d := le_abs_self D.degree
@@ -223,7 +234,8 @@ theorem exists_differential_with_divisor : ∃ (ω : (Place2 k F → F) →ₗ[k
   have e' : ∀ α : adeleSpace k F, ω' α = ω α := LinearMap.congr_fun e
   refine ⟨ω', W, fun f => (e' ⟨_, constant_mem_adeles f⟩).trans ((mem_adele_annihilator_iff.1 hW).1 f), fun D => ⟨fun h => ?_,
     fun h α a => (e' ⟨α, _, a⟩).trans ((mem_adele_annihilator_iff.1 hW).2 _ (bounded_adeles_mono h a))⟩⟩
-  refine le_sup_left.trans (divisor_eq_of_le_of_degree_ge le_sup_right (hGreatest _ ⟨_, mem_adele_annihilator_iff.2 ⟨(mem_adele_annihilator_iff.1 hW).1,
+  refine le_sup_left.trans (divisor_eq_of_le_of_degree_ge le_sup_right (hGreatest _ ⟨_,
+      mem_adele_annihilator_iff.2 ⟨(mem_adele_annihilator_iff.1 hW).1,
     fun α a => ?_⟩, rfl⟩)).ge
   have b : (fun Q => if W Q ≤ D Q then α.1 Q else 0) ∈ boundedAdeleSpace D := fun Q => by
     by_cases c : W Q ≤ D Q
@@ -235,13 +247,15 @@ theorem exists_differential_with_divisor : ∃ (ω : (Place2 k F → F) →ₗ[k
     · simpa [c, (not_le.1 c).le] using a Q
   rwa [map_sub, ← e' ⟨_, _, b⟩, h _ b, sub_zero] at this
 
-theorem IsDifferentialWithDivisor.is_canonical_divisor {ω : (Place2 k F → F) →ₗ[k] k} {W : Divisor3 k F} (h : IsDifferentialWithDivisor ω W) : IsCanonicalDivisor W := fun D => by
+theorem IsDifferentialWithDivisor.is_canonical_divisor {ω : (Place2 k F → F) →ₗ[k] k} {W : Divisor3 k F} (h :
+    IsDifferentialWithDivisor ω W) : IsCanonicalDivisor W := fun D => by
   let ω' : Dual k (adeleSpace k F) := ω ∘ₗ (adeleSpace k F).subtype.restrictScalars k
   have m : ∀ E, ω' ∈ (boundedAdelesPlusConstants E).dualAnnihilator ↔ E ≤ W := fun E => mem_adele_annihilator_iff.trans
     ((and_iff_right h.const).trans (Iff.trans ⟨fun a α b => a ⟨α, _, b⟩ b, fun a α => a α⟩ (h.kill E)))
   obtain ⟨P⟩ : Nonempty (Place2 k F) := inferInstance
   have n : ω' ≠ 0 := fun z => by simpa using (m (W + point2 P)).1 (z ▸ zero_mem _) P
-  rw [(finite_annihilator_and_dimension D).2, divisorSpaceDimension, (Submodule.equivMapOfInjective _ (dualScalarMap_injective_of_ne_zero n) _).finrank_eq]
+  rw [(finite_annihilator_and_dimension D).2, divisorSpaceDimension, (Submodule.equivMapOfInjective _
+      (dualScalarMap_injective_of_ne_zero n) _).finrank_eq]
   refine congrArg (fun U : Submodule k _ => D.degree + 1 + (finrank k U : ℤ))
     (le_antisymm (fun η a => ?_) ?_)
   · obtain ⟨f, rfl⟩ := exists_scalar_of_mem_annihilator ((m _).2 inf_le_right) (Submodule.dualAnnihilator_anti
@@ -249,9 +263,12 @@ theorem IsDifferentialWithDivisor.is_canonical_divisor {ω : (Place2 k F → F) 
     refine Submodule.mem_map_of_mem ?_
     rcases eq_or_ne f 0 with rfl | hfNeZero3
     · exact zero_mem _
-    have := dualScalarMap_mem_annihilator_sub a ((mem_riemann_roch_iff_effective (D := principalDivisorOfFunction k f) (inv_ne_zero hfNeZero3)).2 (by
-      rw [← principal_divisor_mul (inv_ne_zero hfNeZero3) hfNeZero3, inv_mul_cancel₀ hfNeZero3, principal_divisor_eq_zero_iff.2 ⟨1, map_one _⟩]))
-    rw [show dualScalarAction (dualScalarAction ω' f) f⁻¹ = ω' from LinearMap.ext fun α => by simp [dualScalarMap_apply, hfNeZero3], m] at this
+    have := dualScalarMap_mem_annihilator_sub a ((mem_riemann_roch_iff_effective (D :=
+        principalDivisorOfFunction k f) (inv_ne_zero hfNeZero3)).2 (by
+      rw [← principal_divisor_mul (inv_ne_zero hfNeZero3) hfNeZero3, inv_mul_cancel₀ hfNeZero3,
+          principal_divisor_eq_zero_iff.2 ⟨1, map_one _⟩]))
+    rw [show dualScalarAction (dualScalarAction ω' f) f⁻¹ = ω' from LinearMap.ext fun α => by simp [dualScalarMap_apply,
+        hfNeZero3], m] at this
     rw [mem_riemann_roch_iff_effective hfNeZero3, ← add_sub_assoc, sub_nonneg, add_comm]
     exact sub_le_iff_le_add.1 this
   · rintro _ ⟨f, hf, rfl⟩

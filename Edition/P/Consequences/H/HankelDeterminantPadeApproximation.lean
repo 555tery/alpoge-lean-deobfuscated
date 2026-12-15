@@ -119,7 +119,8 @@ private theorem orthogonal_extends_through_singular_range {b : ℕ → k} {m N :
     (hm : ∀ r : k[X], r.degree < m → (∀ j < m, hankelFunctional b (r * X ^ j) = 0) → r = 0)
     (hSingle4 : ∀ D, m < D → D ≤ N →
       ∃ v : k[X], v ≠ 0 ∧ v.degree < D ∧ ∀ j < D, hankelFunctional b (v * X ^ j) = 0)
-    (affine_height_le_projection_add_const : ∀ j < m, hankelFunctional b (g * X ^ j) = 0) : ∀ j < N, hankelFunctional b (g * X ^ j) = 0 := by
+    (affine_height_le_projection_add_const : ∀ j < m, hankelFunctional b (g * X ^ j) = 0) : ∀ j < N,
+        hankelFunctional b (g * X ^ j) = 0 := by
   classical
   by_contra hne'
   have hNonzero : ∃ j, j < N ∧ hankelFunctional b (g * X ^ j) ≠ 0 := by
@@ -205,7 +206,8 @@ theorem pade_approx_of_vanishing_hankel_dets : VanishingHankelPadeExistence := b
     · exact not_not.mp (Nat.findGreatest_is_greatest hD' h)
     · exact hDetAux4 D (by omega) hDBound
   obtain ⟨g, hg, hgm, affine_height_le_projection_add_const⟩ := exists_monic_orthogonal_of_det_ne_zero hm
-  have imported_bound_spec := orthogonal_extends_through_singular_range hg hgm (fun r hr hz => eq_zero_of_det_ne_zero_of_orthogonal hm hr hz)
+  have imported_bound_spec := orthogonal_extends_through_singular_range hg hgm (fun r hr hz =>
+      eq_zero_of_det_ne_zero_of_orthogonal hm hr hz)
     (fun D hD' hDBound => exists_kernel_poly_of_det_eq_zero (hSingle4 D hD' hDBound)) affine_height_le_projection_add_const
   set B := PowerSeries.mk b
   set Q := g.reverse

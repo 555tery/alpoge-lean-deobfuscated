@@ -47,7 +47,8 @@ theorem coeff_extractResidue {r : ℕ} (hr : r < q) (f : K[X]) (j : ℕ) : (extr
     split_ifs with h <;> simp_all [coeff_X_pow]
   exact LinearMap.congr_fun this f
 
-theorem residueMatrix_eq_coeffMatrix {r : ℕ} (hr : r < q) (e : ℕ) : representativeOrZero K q r e = coeffMatrix (extractResidue K q r) e _ := by
+theorem residueMatrix_eq_coeffMatrix {r : ℕ} (hr : r < q) (e : ℕ) : representativeOrZero K q r e =
+    coeffMatrix (extractResidue K q r) e _ := by
   ext j i
   simp [representativeOrZero, coeffMatrix, coeff_extractResidue hr, coeff_X_pow, eq_comm]
 
@@ -61,7 +62,8 @@ theorem degree_extractResidue_lt {r : ℕ} (hr : r < q) {f : K[X]} {e e' : ℕ} 
     rw [coeff_extractResidue hr]
     exact (degree_lt_iff_coeff_zero _ _).1 hf _ (not_lt.1 fun h' => (h j h').not_ge hj)
 
-theorem extractResidue_expand_mul (hq : 0 < q) (r : ℕ) (a f : K[X]) : extractResidue K q r (expand K q a * f) = a * extractResidue K q r f := by
+theorem extractResidue_expand_mul (hq : 0 < q) (r : ℕ) (a f : K[X]) : extractResidue K q r (expand K q a * f) =
+    a * extractResidue K q r f := by
   induction a using Polynomial.induction_on' with
   | add a b ha hb => simp only [map_add, add_mul, ha, hb]
   | monomial n c =>
@@ -93,7 +95,8 @@ theorem coeffMatrix_eq_sum_residues (hq : 0 < q) (T : K[X] →ₗ[K] K[X]) (e e'
     rw [LinearMap.sum_apply]; rfl
   conv_lhs => rw [this, coeff_matrix_sum]
   refine Finset.sum_congr rfl fun r _ => ?_
-  rw [residueMatrix_eq_coeffMatrix r.2, coeff_matrix_mul_eq_comp _ _ _ fun i hi => degree_extractResidue_lt r.2 (degree_X_pow_lt hi) fun j => (lt_residue_count_iff2 r.2 e j).2]
+  rw [residueMatrix_eq_coeffMatrix r.2, coeff_matrix_mul_eq_comp _ _ _ fun i hi =>
+      degree_extractResidue_lt r.2 (degree_X_pow_lt hi) fun j => (lt_residue_count_iff2 r.2 e j).2]
 
 theorem pull_map_le (hq : 0 < q) {a : StructuralData M} (T : K[X] →ₗ[K] K[X]) {e e' : ℕ} {B : M.Sub (Fin e')}
     (h : ∀ r < q, (a ((e + q - 1 - r) / q)).map (coeffMatrix (T ∘ₗ insertResidue K q r) _ e') ≤ B) :
@@ -111,7 +114,8 @@ theorem le_pull_of_map_extractResidue_le {a : StructuralData M} {e : ℕ} {B : M
 theorem pull_mono_at_degree {a b : StructuralData M} {e : ℕ} (h : ∀ r < q, a ((e + q - 1 - r) / q) ≤ b _) : a.pull q e ≤ b.pull q e :=
   iInf_mono fun r => SubmoduleModel.Sub.comap_mono2 _ (h r r.2)
 
-theorem map_multMatrix_pull_le (hq : 0 < q) {a : StructuralData M} (h : a.IsShiftStable) {u : K[X]} {e e' : ℕ} (he : e + u.natDegree ≤ e') :
+theorem map_multMatrix_pull_le (hq : 0 < q) {a : StructuralData M} (h : a.IsShiftStable) {u : K[X]} {e e' :
+    ℕ} (he : e + u.natDegree ≤ e') :
     (a.pull q e).map (multMatrix u e e') ≤ a.pull q e' := by
   refine le_pull_of_map_extractResidue_le fun r hr => ?_
   rw [mul_matrix_eq_coeff_matrix, map_coeff_matrix_comp _ _ _ fun i hi => degree_mul_lt_of_natDegree_le le_rfl (degree_X_pow_lt hi) he]
@@ -143,7 +147,8 @@ theorem map_multMatrix_pull_le (hq : 0 < q) {a : StructuralData M} (h : a.IsShif
 def IsFrobeniusExponent (K : Type) [Field K] (q : ℕ) : Prop :=
   0 < q ∧ ∀ α β : K, (C α * X + C β) ^ q = expand K q (C (α ^ q) * X + C (β ^ q))
 
-theorem is_saturated_pull (hq : IsFrobeniusExponent K q) {a : StructuralData M} (h : a.IsSaturated2) (hm : a.IsShiftStable) : (a.pull q).IsSaturated2 := by
+theorem is_saturated_pull (hq : IsFrobeniusExponent K q) {a : StructuralData M} (h : a.IsSaturated2) (hm :
+    a.IsShiftStable) : (a.pull q).IsSaturated2 := by
   intro α β e hE
   rw [shiftMatrix_eq_multMatrix]
   refine le_antisymm (le_pull_of_map_extractResidue_le fun r hr => ?_)
@@ -154,7 +159,8 @@ theorem is_saturated_pull (hq : IsFrobeniusExponent K q) {a : StructuralData M} 
   have idx : (e + q - 1 - r) / q + 1 = (e + q + q - 1 - r) / q := by
     rw [show e + q + q - 1 - r = e + q - 1 - r + q by omega, Nat.add_div_right _ hq.1]
   have lin : (C α * X + C β).natDegree ≤ 1 := natDegree_linear_le
-  rw [← h _ _ _ hne', ← SubmoduleModel.Sub.map_le_iff_le_comap2, shiftMatrix_eq_multMatrix, mul_matrix_eq_coeff_matrix (C (α ^ q) * X + C (β ^ q)), idx,
+  rw [← h _ _ _ hne', ← SubmoduleModel.Sub.map_le_iff_le_comap2, shiftMatrix_eq_multMatrix,
+      mul_matrix_eq_coeff_matrix (C (α ^ q) * X + C (β ^ q)), idx,
     map_coeff_matrix_comp _ _ _ fun i hi => degree_extractResidue_lt hr (degree_X_pow_lt hi) fun j => (lt_residue_count_iff2 hr e j).2]
   have op : LinearMap.mulLeft K (C (α ^ q) * X + C (β ^ q)) ∘ₗ extractResidue K q r =
       extractResidue K q r ∘ₗ LinearMap.mulLeft K ((C α * X + C β) ^ (q - 1) * (C α * X + C β)) := LinearMap.ext fun f => by
@@ -162,10 +168,12 @@ theorem is_saturated_pull (hq : IsFrobeniusExponent K q) {a : StructuralData M} 
     rw [← pow_succ, Nat.sub_add_cancel hq.1, hq.2, extractResidue_expand_mul hq.1]
   have deg : ((C α * X + C β) ^ (q - 1)).natDegree ≤ q - 1 := by simpa using natDegree_pow_le_of_le (q - 1) lin
   have hLinearPowMulDegree := natDegree_mul_le (p := (C α * X + C β) ^ (q - 1)) (q := C α * X + C β)
-  rw [op, ← map_coeff_matrix_comp _ _ _ fun i hi => degree_mul_lt_of_natDegree_le le_rfl (degree_X_pow_lt hi) (show _ ≤ e + q by omega), ← mul_matrix_eq_coeff_matrix,
+  rw [op, ← map_coeff_matrix_comp _ _ _ fun i hi => degree_mul_lt_of_natDegree_le le_rfl (degree_X_pow_lt hi)
+      (show _ ≤ e + q by omega), ← mul_matrix_eq_coeff_matrix,
     ← map_mul_matrix_comp _ _ (e' := e + 1) _ (by omega), ← residueMatrix_eq_coeffMatrix hr, SubmoduleModel.Sub.map_le_iff_le_comap2]
   refine le_trans ?_ (iInf_le (fun r : Fin q => (a _).comap2 (representativeOrZero K q r (e + q))) ⟨r, hr⟩)
-  exact (SubmoduleModel.Sub.map_mono2 _ (SubmoduleModel.Sub.map_le_iff_le_comap2.2 le_rfl)).trans (map_multMatrix_pull_le hq.1 hm (by omega))
+  exact (SubmoduleModel.Sub.map_mono2 _ (SubmoduleModel.Sub.map_le_iff_le_comap2.2 le_rfl)).trans
+      (map_multMatrix_pull_le hq.1 hm (by omega))
 
 theorem map_evalRow_pull_le (hq : 0 < q) {a : StructuralData M} (p : K × K) (e : ℕ) {S : M.Sub Unit}
     (h : ∀ n, (a n).map (evalRow (p.1 ^ q, p.2 ^ q) n) ≤ S) : (a.pull q e).map (evalRow p e) ≤ S := by
@@ -201,7 +209,8 @@ theorem transformedFamily_eq_pull (hq : 0 < q) {g g' : Matrix (Fin 2) (Fin 2) K}
   · refine map_transformed_family_le_of_factor g' hg _ (· / q) (fun i s h => hA h) fun i hi => ?_
     have hi' := Nat.div_add_mod i q
     refine ⟨extractResidue K q r (linearForm g' 0 ^ (i % q) * linearForm g' 1 ^ (e - 1 - i)),
-      degree_extractResidue_lt hr (degree_mul_lt_of_natDegree_le (natDegree_linear_form_pow_le g' 0 _) (degree_second_form_pow_lt g' hi) le_rfl) fun j hj => ?_, ?_⟩
+      degree_extractResidue_lt hr (degree_mul_lt_of_natDegree_le (natDegree_linear_form_pow_le g' 0 _)
+          (degree_second_form_pow_lt g' hi) le_rfl) fun j hj => ?_, ?_⟩
     · have := (lt_residue_count_iff2 hr e (j + i / q)).2 (by rw [mul_add]; omega)
       omega
     · rw [← extractResidue_expand_mul hq, map_pow, ← hl, ← pow_mul, ← mul_assoc, ← pow_add, hi', right_independent_of_basis_change]

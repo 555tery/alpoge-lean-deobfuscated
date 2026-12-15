@@ -61,10 +61,10 @@ theorem growth_product_le_quartic (g : ℕ) :
         Nat.mul_le_mul (Nat.mul_le_mul_left _ h1) (by omega)
     _ = 20000 * (g + 1) ^ 4 := by ring
 
-theorem scaled_iterate_le_growth_and_four_le (hEstimates : GrowthIterationProperties) (a g : ℕ) (hga : g ≤ a) :
+theorem scaled_iterate_le_growth_and_four_le (growthProps : GrowthIterationProperties) (a g : ℕ) (hga : g ≤ a) :
     (g + 1) ^ g * (baseGrowth a)^[9] ((baseGrowth a)^[9] (2 ^ 2 ^ g)) ≤ ((baseGrowth a)^[9 ^ 9])^[3 * (g + 1) + 3] (2 * 2 ^ 2 ^ g) ∧
       4 ≤ ((baseGrowth a)^[9 ^ 9])^[3 * (g + 1) + 3] (2 * 2 ^ 2 ^ g) := by
-  obtain ⟨hF, -, hG⟩ := hEstimates a
+  obtain ⟨hF, -, hG⟩ := growthProps a
   obtain ⟨hmono, hGrowth, hGrowthTwo, -⟩ := hG _ hF
   have hg2 : g < 2 ^ g := Nat.lt_two_pow_self
   have hg0 : 2 ^ g ≤ 2 ^ 2 ^ g := Nat.pow_le_pow_right two_pos hg2.le
@@ -107,14 +107,14 @@ end rationalHeightGapBound
 
 open rationalHeightGapBound in
 theorem rational_height_gap_bound_of_estimates : rationalHeightGapBound := by
-  intro hEstimates hSumAux hQuot hWittDegree hAnalytic hReductionInput hSumMul hParameterBound g σ ν _ _ _ _ ρ hcard hρ x v hx
+  intro growthProps hSumAux hQuot hWittDegree hAnalytic hReductionInput hSumMul hParameterBound g σ ν _ _ _ _ ρ hcard hρ x v hx
   beta_reduce
   have hE : 2 ^ (((baseGrowth (2 ^ (20000 * (g + 1) ^ 4 + 1)))^[9 ^ 9])^[3 * (g + 1) + 3] (2 * 2 ^ 2 ^ g)) ^ (2 * g + 5) ≤
       expTower 3 (10 ^ 15 * (g + 1) ^ 5) := hSumMul g
   have hga : g ≤ 2 ^ (20000 * (g + 1) ^ 4 + 1) := by
     have : g + 1 ≤ (g + 1) ^ 4 := Nat.le_self_pow (by norm_num) _
     exact Nat.lt_two_pow_self.le.trans (Nat.pow_le_pow_right two_pos (by omega))
-  obtain ⟨hEBound, hESpec⟩ := scaled_iterate_le_growth_and_four_le hEstimates _ g hga
+  obtain ⟨hEBound, hESpec⟩ := scaled_iterate_le_growth_and_four_le growthProps _ g hga
   generalize hDataZ : ((baseGrowth (2 ^ (20000 * (g + 1) ^ 4 + 1)))^[9 ^ 9])^[3 * (g + 1) + 3] (2 * 2 ^ 2 ^ g) = Z at hE hEBound hESpec
   have hScaleLe : 10 ^ 15 * (g + 1) ^ 5 ≤ expTower 3 (10 ^ 15 * (g + 1) ^ 5) := le_tower _ _
   have hcs : card σ + card ν ≤ g := by rw [Fintype.card_sum] at hcard; exact hcard
@@ -158,7 +158,7 @@ theorem rational_height_gap_bound_of_estimates : rationalHeightGapBound := by
     intro a b ha hb
     push Not at hEventually17
     have hIter : ForwardStep (2 ^ (20000 * (g + 1) ^ 4 + 1)) (baseGrowth (2 ^ (20000 * (g + 1) ^ 4 + 1)))
-        (baseGrowth (2 ^ (20000 * (g + 1) ^ 4 + 1)))^[9] := ⟨(hEstimates _).1, fun _ => le_rfl⟩
+        (baseGrowth (2 ^ (20000 * (g + 1) ^ 4 + 1)))^[9] := ⟨(growthProps _).1, fun _ => le_rfl⟩
     have hWitt := hWittDegree _ _ _ hIter (2 ^ 2 ^ g) σ ν ℚ ρ x v (hcard.trans hg0) hρ hx
     have hLogHeightLe : ∀ β : σ → σ ⊕ ν, logHeight₁ (tangentLogMinor x v β) ≤
         (((baseGrowth (2 ^ (20000 * (g + 1) ^ 4 + 1)))^[9] ((baseGrowth (2 ^ (20000 * (g + 1) ^ 4 + 1)))^[9] (2 ^ 2 ^ g)) : ℕ) :

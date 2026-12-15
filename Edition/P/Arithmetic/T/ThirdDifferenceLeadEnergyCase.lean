@@ -97,7 +97,8 @@ private lemma add_sub_add_eq_neg_sub (p r s : Fin 4 → ℤ) : r + s - (p + r) =
   simp only [Pi.add_apply, Pi.sub_apply, Pi.neg_apply]
   ring
 
-theorem third_diff_lead_energy_holds (hS : QuadrupleSumBoundOfFiberBounds) (hO : equalSum_orthogonality) (hL : PrimitivePartFacts) (hQ : quadrupleSumMonotoneFacts) : secondDominantCaseBound := by
+theorem third_diff_lead_energy_holds (hS : QuadrupleSumBoundOfFiberBounds) (hO : equalSum_orthogonality) (hL :
+    PrimitivePartFacts) (hQ : quadrupleSumMonotoneFacts) : secondDominantCaseBound := by
   intro C hP ε hε n a hn
   have hK : C ε * 4 ^ ε * (n : ℝ) ^ ε = C ε * ((4 * n : ℕ) : ℝ) ^ ε := by
     push_cast

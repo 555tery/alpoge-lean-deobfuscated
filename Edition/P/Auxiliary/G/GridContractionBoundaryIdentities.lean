@@ -49,7 +49,8 @@ theorem edge_constant_iff (e : GridEdge g → Q) :
 
 variable [Fintype Q] [DecidableEq Q]
 
-theorem gridContraction_oppositeSideDelta : gridContraction2 (fun _ : ImportedHeightTransferSite g => oppositeSideDelta Q) = line_estimates g Q := by
+theorem gridContraction_oppositeSideDelta : gridContraction2 (fun _ : ImportedHeightTransferSite g =>
+    oppositeSideDelta Q) = line_estimates g Q := by
   funext x
   have hAssignmentWeightEq : ∀ e : GridEdge g → Q,
       (if ∀ p, e (boundaryEdge p) = x p then ∏ s : ImportedHeightTransferSite g, oppositeSideDelta Q (fun l => e (cellEdge s l)) else 0) =
@@ -76,19 +77,22 @@ theorem gridContraction_sum {ι : Type} [Fintype ι] [DecidableEq ι] (B : Impor
   refine sum_congr rfl fun e _ => ?_
   split_ifs <;> simp
 
-theorem gridContraction_eq_zero_of_factor {B : ImportedHeightTransferSite g → (CellSide → Q) → ℚ} {s : ImportedHeightTransferSite g} (h : B s = 0) : gridContraction2 B = 0 := by
+theorem gridContraction_eq_zero_of_factor {B : ImportedHeightTransferSite g → (CellSide → Q) →
+    ℚ} {s : ImportedHeightTransferSite g} (h : B s = 0) : gridContraction2 B = 0 := by
   funext x
   refine sum_eq_zero fun e _ => ?_
   rw [prod_eq_zero (mem_univ s) (by rw [h]; rfl), ite_self]
 
-theorem gridContraction_ite (c : ImportedHeightTransferSite g → Prop) [DecidablePred c] (B : ImportedHeightTransferSite g → (CellSide → Q) → ℚ) :
+theorem gridContraction_ite (c : ImportedHeightTransferSite g → Prop) [DecidablePred c] (B :
+    ImportedHeightTransferSite g → (CellSide → Q) → ℚ) :
     gridContraction2 (fun s => if c s then B s else 0) = if ∀ s, c s then gridContraction2 B else 0 := by
   split_ifs with h
   · simp only [h, ite_true]
   · obtain ⟨s, hs⟩ := not_forall.1 h
     exact gridContraction_eq_zero_of_factor (s := s) (by simp [hs])
 
-theorem abs_gridContraction_le (B : ImportedHeightTransferSite g → (CellSide → Q) → ℚ) (x) : |(gridContraction2 B x : ℝ)| ≤ ∏ s, ∑ z, |(B s z : ℝ)| := by
+theorem abs_gridContraction_le (B : ImportedHeightTransferSite g → (CellSide → Q) → ℚ) (x) : |(gridContraction2 B x :
+    ℝ)| ≤ ∏ s, ∑ z, |(B s z : ℝ)| := by
   have hinj : Function.Injective fun (e : GridEdge g → Q) (s : ImportedHeightTransferSite g) (l : CellSide) => e (cellEdge s l) := by
     intro e e' h
     funext v
@@ -120,7 +124,8 @@ theorem intRestricts_push_boundary (B : ImportedHeightTransferSite g → (CellSi
   rw [Fintype.prod_boole, ite_mul, one_mul, zero_mul]
   refine if_congr ⟨fun h v p hp => hp ▸ h p, fun h p => h _ p rfl⟩ rfl rfl
 
-theorem val_gridContraction_le {P : Type} (F : TensorValuation P) (B : ImportedHeightTransferSite g → (CellSide → Q) → ℚ) (Φ : GridEdge g → P) :
+theorem val_gridContraction_le {P : Type} (F : TensorValuation P) (B : ImportedHeightTransferSite g → (CellSide →
+    Q) → ℚ) (Φ : GridEdge g → P) :
     F.val (mkLabeled (gridContraction2 B) (Φ ∘ boundaryEdge)) ≤ ∑ s, F.val (mkLabeled (B s) (Φ ∘ cellEdge s)) := by
   by_cases h : ∀ s, B s ≠ 0
   · rw [← F.push']

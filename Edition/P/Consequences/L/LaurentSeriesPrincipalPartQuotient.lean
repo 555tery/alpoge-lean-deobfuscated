@@ -349,8 +349,10 @@ private theorem exists_nonsingular_j_power_matrix (hW : frickeInvariance) (hE : 
   choose w hw hVal2 using hV
   exact ⟨Matrix.of w, det_ne_zero_of_complex_values (pow_ne_zero _ hT) hVal2 hDetAux4, hw⟩
 
-theorem finite_dimensional_principal_part_quotient (hW : frickeInvariance) (hE : frickeIntegralExpansion) (hG : frickeGaloisAction) (hS : wpDifferenceUnits)
-    (hIndexJ : latticeJEqJ) (hGen4 : jSurjectiveOrbits) {a : ℕ → ℤ} (ha : HasShiftedQExpansion2 1 1 modularJ (fun k => (a k : ℂ))) (ha0 : a 0 = 1) : FiniteDimensional ℚ (MatrixPrincipalPartQuotient p) := by
+theorem finite_dimensional_principal_part_quotient (hW : frickeInvariance) (hE : frickeIntegralExpansion) (hG :
+    frickeGaloisAction) (hS : wpDifferenceUnits)
+    (hIndexJ : latticeJEqJ) (hGen4 : jSurjectiveOrbits) {a : ℕ → ℤ} (ha : HasShiftedQExpansion2 1 1 modularJ (fun k =>
+        (a k : ℂ))) (ha0 : a 0 = 1) : FiniteDimensional ℚ (MatrixPrincipalPartQuotient p) := by
   classical
   have hp : (0 : ℤ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
   obtain ⟨Φ, hΦ, hN⟩ := exists_nonsingular_j_power_matrix (p := p) hW hE hG hS hIndexJ hGen4 ha

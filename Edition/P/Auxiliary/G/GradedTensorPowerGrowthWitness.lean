@@ -17,16 +17,19 @@ namespace AuxiliaryTheory.PlanarValuation
 variable {B Z W V A : Type} {X : V → Type} [Fintype B] [DecidableEq B] [Fintype Z] [Fintype W] [Fintype V]
   [DecidableEq V] [∀ v, Fintype (X v)] [Fintype A] [DecidableEq A]
 
-theorem exists_tensor_power_growth_witness (F : Flat) {T : StructuralData B Z W V X} {y : V → EuclideanPlane} (h0 : T ≠ 0) (hy : 0 < Flat.halfSupportIntegral y)
+theorem exists_tensor_power_growth_witness (F : Flat) {T : StructuralData B Z W V X} {y : V →
+    EuclideanPlane} (h0 : T ≠ 0) (hy : 0 < Flat.halfSupportIntegral y)
     {D : PlanarGrowthData B} {ε γ₀ : ℝ} (hD : D.Good ε γ₀) (hγ : 0 < γ₀) (hR : ∀ b, D.nodePoints b ⊆ labelHull y) {κ e₀ : ℝ}
     (hκ : 0 ≤ κ) (h : ∀ t : D.J → ℝ, (∀ j, t j ∈ Set.Icc (0 : ℝ) 1) →
-      e₀ + κ * ∑ b, (halfSupportIntegral2 (D.nodePoints b) - halfSupportIntegral2 (D.interpolatedPoints t b)) ≤ constrainedValue F T y fun b => convexHull ℝ (D.interpolatedPoints t b))
+      e₀ + κ * ∑ b, (halfSupportIntegral2 (D.nodePoints b) - halfSupportIntegral2 (D.interpolatedPoints t b)) ≤
+          constrainedValue F T y fun b => convexHull ℝ (D.interpolatedPoints t b))
     {ε' : ℝ} (hε' : 0 < ε') (q : ℕ) (hq : 0 < q) :
     ∃ N > 0, q ∣ N ∧ ∃ t : Decoration D (Fin N → Z) (Fin N → W), t.weightedLabelSum (T.scale2 N) ≠ 0 ∧
       (∀ i, κ * N * D.clusterWeight i ≤ t.componentEntropy i) ∧
       ∑ b, t.nodeEntropy b + N * (e₀ - ε') ≤ F.val (mkLabeled (t.weightedLabelSum (T.scale2 N)) (D.extendedPositions y)) := by
   have hq' : (0 : ℝ) < q := by exact_mod_cast hq
-  obtain ⟨n, hn, t, hT, hs, hGrowthBound⟩ := PlanarGrowth.exists_tensor_pow_growth_contraction F (PlanarGrowth.graded_tensor_pow_ne_zero h0 q) hy hD hγ hR
+  obtain ⟨n, hn, t, hT, hs, hGrowthBound⟩ := PlanarGrowth.exists_tensor_pow_growth_contraction F
+      (PlanarGrowth.graded_tensor_pow_ne_zero h0 q) hy hD hγ hR
     (κ := q * κ) (e₀ := q * e₀) (by positivity) (fun t ψ hψ => by
       rw [ψ.pow, mul_assoc, ← mul_add]
       exact mul_le_mul_of_nonneg_left ((h _ fun j => (t j).2).trans (constrained_value_le_val F hψ)) hq'.le) (mul_pos hq' hε')

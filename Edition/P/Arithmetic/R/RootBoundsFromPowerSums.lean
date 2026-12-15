@@ -16,7 +16,7 @@ open scoped Polynomial.Bivariate
 namespace ArithmeticCore.FrobeniusProjectiveFiltration
 
 private theorem coeff_prod_roots_le_of_power_sums {ι : Type*} [Fintype ι] (z : ι → ℂ) {M δ : ℝ}
-    (hMBound : 0 ≤ M) (hM : ∀ a, ‖z a‖ ≤ M)
+    (hMNonneg33 : 0 ≤ M) (hM : ∀ a, ‖z a‖ ≤ M)
     (hp : ∀ j, j < Fintype.card ι → ‖∑ a, z a ^ (j + 1)‖ ≤ δ * M ^ j) {j : ℕ} (hj1 : 1 ≤ j)
     (hjn : j ≤ Fintype.card ι) :
     ‖(∏ a, (X - C (z a))).coeff (Fintype.card ι - j)‖ ≤
@@ -34,7 +34,7 @@ private theorem coeff_prod_roots_le_of_power_sums {ι : Type*} [Fintype ι] (z :
           apply Finset.sum_le_sum
           intro i hi
           rw [Finset.mem_range] at hi
-          have h1 := norm_coeff_prod_X_sub_C_le z hMBound hM (n - i)
+          have h1 := norm_coeff_prod_X_sub_C_le z hMNonneg33 hM (n - i)
           rw [Nat.sub_sub_self (by omega)] at h1
           have h2 := hp (j - i - 1) (by omega)
           rw [show j - i - 1 + 1 = j - i by omega] at h2

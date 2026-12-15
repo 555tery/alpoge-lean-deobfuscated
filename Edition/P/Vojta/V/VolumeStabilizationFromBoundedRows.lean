@@ -9,8 +9,8 @@ public import P.Vojta.F.FirstIntegralsFromBoundedRowsAssembly
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.AbcCriteria.PreliminaryHeightHypotheses.VolumeStabilizationOfBoundedRowTransforms
-open Filter Matrix ArithmeticCore.V.AbcCriteria ArithmeticCore.V.AbcCriteria.ArithmeticFoundations ArithmeticCore.V.AbcCriteria.RationalPlaces
+namespace ArithmeticCore.V.AbcCriteria.Main9.VolumeStabilizationOfBoundedRowTransforms
+open Filter Matrix ArithmeticCore.V.AbcCriteria ArithmeticCore.V.AbcCriteria.Assumptions2 ArithmeticCore.V.AbcCriteria.stages2
 
 theorem det_le_component_entropy_factorial_mul_pow {r : ℕ} (w : AbsoluteValue ℚ ℝ) (N : Matrix (Fin r) (Fin r) ℚ) {B : ℝ}
     (hB : ∀ b c, w (N b c) ≤ B) : w N.det ≤ archimedeanFactor2 w (r.factorial : ℝ) * B ^ r := by
@@ -45,7 +45,7 @@ theorem place_norm_det_mul_local_volume_le (slot_optional_label_card_le : Produc
     (hDetAux4 : 𝒮.𝔸.val i e.det = (e.map (𝒮.𝔸.val i)).det)
     (hmul : ∀ f ∈ Φ, ∀ c, 𝒮.𝔸.val i ((e *ᵥ X.logDerivVector v f) c) =
       ∑ a, 𝒮.𝔸.val i (e c a) * 𝒮.𝔸.val i (X.logDerivVector v f a))
-    (hLatticeNorm : ∀ f ∈ Φ, X.admissibleTermAssignment i w f → ∀ c, placeNorm w (𝒮.𝔸.val i ((e *ᵥ X.logDerivVector v f) c)) ≤ bound 𝒮 (-μ) i w) :
+    (hRowBound5 : ∀ f ∈ Φ, X.admissibleTermAssignment i w f → ∀ c, placeNorm w (𝒮.𝔸.val i ((e *ᵥ X.logDerivVector v f) c)) ≤ bound 𝒮 (-μ) i w) :
     placeNorm w (𝒮.𝔸.val i e.det) * determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X Φ (logDerivFamily X v) i w) ≤
       archimedeanFactor2 (stageFactor w) (r.factorial : ℝ) * bound 𝒮 (-μ) i w ^ r * 1 := by
   have hw : ∀ x, placeNorm w x = stageFactor w x := fun x => (slot_optional_label_card_le.1 w x).symm
@@ -67,7 +67,7 @@ theorem place_norm_det_mul_local_volume_le (slot_optional_label_card_le : Produc
       rw [Matrix.det_mul, Matrix.det_transpose, mul_comm], hM]
     refine det_le_component_entropy_factorial_mul_pow (stageFactor w) _ fun b c => ?_
     rw [Matrix.of_apply, ← hw]
-    exact hLatticeNorm _ (f b).2 (imported_bound_spec b) c
+    exact hRowBound5 _ (f b).2 (imported_bound_spec b) c
   · obtain ⟨b, hb⟩ := not_forall.1 imported_bound_spec
     have hz : (Matrix.of fun b a => importedIteratedJumpAckermannBound X Φ (logDerivFamily X v) i w (f b) a).det = 0 :=
       Matrix.det_eq_zero_of_row_eq_zero b fun a => by simp [importedIteratedJumpAckermannBound, hb]
@@ -77,7 +77,7 @@ theorem place_norm_det_mul_local_volume_le (slot_optional_label_card_le : Produc
 theorem volume_le_image_dim_log_add_cost (values : PlaceResidueProperties) (slot_optional_label_card_le : ProductFormulaProperties) (limitData : VolumeLimitIdentification) (sum : LimitInequalityTransfer) {𝒮 : ProductCompatibility}
     (X : ScaledEmbedding 𝒮) (Φ : Finset X.K) {r : ℕ} (v : Fin r → Derivation ℚ X.K X.K) (μ : ℝ) (hΦ : X.RepresentsWithOpposite Φ)
     (hWitness : X.IndependentVerticalDerivations v) (hs : X.HasBoundedRowTransform Φ v μ) : X.volume3 Φ (X.logDerivVector v) ≤ r * μ := by
-  obtain ⟨e, he, hLatticeNorm⟩ := hs
+  obtain ⟨e, he, hRowBound5⟩ := hs
   obtain ⟨-, -, -, -, -, hsum, -, hDetAux4⟩ := values 𝒮.U 𝒮.J (fun _ => ℚ) 𝒮.𝔸
   obtain ⟨hGood, hlim⟩ := limitData 𝒮 X Φ (Fin r) v r v hΦ hWitness hWitness rfl
   have hmul : ∀ᶠ i in 𝒮.U, ∀ f ∈ Φ, ∀ c, 𝒮.𝔸.val i ((e *ᵥ X.logDerivVector v f) c) =
@@ -87,7 +87,7 @@ theorem volume_le_image_dim_log_add_cost (values : PlaceResidueProperties) (slot
       Filter.eventually_all.2 fun a => 𝒮.𝔸.val_mul (e c a) (X.logDerivVector v f a)] with i h1 h2
     rw [show (e *ᵥ X.logDerivVector v f) c = ∑ a ∈ Finset.univ, e c a * X.logDerivVector v f a from rfl, h1.1]
     exact Finset.sum_congr rfl fun a _ => h2 a
-  have hFormula := Filter.eventually_all.2 hLatticeNorm
+  have hFormula := Filter.eventually_all.2 hRowBound5
   have key : X.volume3 Φ (X.logDerivVector v) + (r : ℝ) * (-μ) ≤ 0 := by
     refine sum 𝒮 (fun i w => determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X Φ (logDerivFamily X v) i w)) (fun _ _ => 1)
       (X.volume3 Φ (X.logDerivVector v)) 0 (-μ) (r.factorial : ℝ) r e.det he ?_ hlim ?_
@@ -101,20 +101,20 @@ theorem volume_le_image_dim_log_add_cost (values : PlaceResidueProperties) (slot
     · simp
   linarith
 
-end ArithmeticCore.V.AbcCriteria.PreliminaryHeightHypotheses.VolumeStabilizationOfBoundedRowTransforms
+end ArithmeticCore.V.AbcCriteria.Main9.VolumeStabilizationOfBoundedRowTransforms
 
-namespace ArithmeticCore.V.AbcCriteria.PreliminaryHeightHypotheses
+namespace ArithmeticCore.V.AbcCriteria.Main9
 
 theorem volume_stabilization_step : VolumeStabilizationStep := by
-  intro values slot_optional_label_card_le limitData sum 𝒮 X Φ r v μ hΦ hWitness hLatticeNorm η hη
+  intro values slot_optional_label_card_le limitData sum 𝒮 X Φ r v μ hΦ hWitness hRowBound5 η hη
   let V : Set ℝ := {x | ∃ Φ', X.RepresentsWithOpposite Φ' ∧ Φ ⊆ Φ' ∧ X.volume3 Φ' (X.logDerivVector v) = x}
   have hNonzero : V.Nonempty := ⟨_, Φ, hΦ, subset_rfl, rfl⟩
   have hbdd : BddAbove V := ⟨r * μ, by
     rintro _ ⟨Φ', h1, h2, rfl⟩
-    exact VolumeStabilizationOfBoundedRowTransforms.volume_le_image_dim_log_add_cost values slot_optional_label_card_le limitData sum X Φ' v μ h1 hWitness (hLatticeNorm Φ' h1 h2)⟩
+    exact VolumeStabilizationOfBoundedRowTransforms.volume_le_image_dim_log_add_cost values slot_optional_label_card_le limitData sum X Φ' v μ h1 hWitness (hRowBound5 Φ' h1 h2)⟩
   obtain ⟨_, ⟨Φ₁, h1, h2, rfl⟩, hlt⟩ := exists_lt_of_lt_csSup hNonzero (sub_lt_self (sSup V) hη)
   refine ⟨Φ₁, h1, h2, fun Φ' hFirst h2' => ?_⟩
   have : X.volume3 Φ' (X.logDerivVector v) ≤ sSup V := le_csSup hbdd ⟨Φ', hFirst, h2.trans h2', rfl⟩
   linarith
 
-end ArithmeticCore.V.AbcCriteria.PreliminaryHeightHypotheses
+end ArithmeticCore.V.AbcCriteria.Main9

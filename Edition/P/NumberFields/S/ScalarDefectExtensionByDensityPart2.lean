@@ -80,26 +80,26 @@ private theorem frobenius_lift_eq_inf_scalar_comap {q : ℤ} (hq : q ≠ 0) (S :
 private theorem local_defect_eq_rel_of_stable {t s : Matrix κ κ ℤ} {q : ℤ} (hq : q ≠ 0) (hst : s * t = q • 1) (S : A.M.Sub κ)
     (ht : S.map (intMatrixCast ℚ t) = S) (hs : S.map (intMatrixCast ℚ s) = S) :
     A.localMapDefect ℓ t S = (A.pl ℓ).T.rel (A.placeImage ℓ S) (((A.pl ℓ).T.o.pow κ).map t) := by
-  have hXAux6 : (A.placeImage ℓ S).map t ≤ A.placeImage ℓ S := (A.map_frobenius_lift2 ℓ t S).trans_eq (by rw [ht])
+  have hMapLe : (A.placeImage ℓ S).map t ≤ A.placeImage ℓ S := (A.map_frobenius_lift2 ℓ t S).trans_eq (by rw [ht])
   have hXs : (A.placeImage ℓ S).map s ≤ A.placeImage ℓ S := (A.map_frobenius_lift2 ℓ s S).trans_eq (by rw [hs])
-  have hXAux2 : A.placeImage ℓ S ≤ (A.pl ℓ).T.o.pow κ := ((A.pure2 ℓ S).1).2.1
-  have hInf : (A.placeImage ℓ S).map t = A.placeImage ℓ S ⊓ ((A.pl ℓ).T.o.pow κ).map t := by
-    refine le_antisymm (le_inf hXAux6 (SubmoduleModel.Sub.map_mono2 t hXAux2)) ?_
+  have hLePow : A.placeImage ℓ S ≤ (A.pl ℓ).T.o.pow κ := ((A.pure2 ℓ S).1).2.1
+  have hMapEq : (A.placeImage ℓ S).map t = A.placeImage ℓ S ⊓ ((A.pl ℓ).T.o.pow κ).map t := by
+    refine le_antisymm (le_inf hMapLe (SubmoduleModel.Sub.map_mono2 t hLePow)) ?_
     have hc : (A.placeImage ℓ S).comap2 t ≤ (A.placeImage ℓ S).comap2 (q • (1 : Matrix κ κ ℤ)) := by
       rw [← hst, ← SubmoduleModel.Sub.comap_comap2]
       exact SubmoduleModel.Sub.comap_mono2 t (SubmoduleModel.Sub.map_le_iff_le_comap2.1 hXs)
-    have hBounds2 : (A.pl ℓ).T.o.pow κ ⊓ (A.placeImage ℓ S).comap2 t ≤ A.placeImage ℓ S :=
+    have hInfLe : (A.pl ℓ).T.o.pow κ ⊓ (A.placeImage ℓ S).comap2 t ≤ A.placeImage ℓ S :=
       (inf_le_inf_left _ hc).trans (frobenius_lift_eq_inf_scalar_comap ℓ hq S).ge
     rw [inf_comm, ← SubmoduleModel.Sub.map_inf_comap]
-    exact SubmoduleModel.Sub.map_mono2 t hBounds2
+    exact SubmoduleModel.Sub.map_mono2 t hInfLe
   rw [AuxiliaryTheory.ArithmeticModel.localMapDefect, ht]
   refine MeasuredSystem2.rel_eq_of_inf_eq (A.pl ℓ).T.toMeasuredSystem ?_
-  rw [inf_eq_right.2 hXAux6, hInf]
+  rw [inf_eq_right.2 hMapLe, hMapEq]
 
 private theorem local_defect_sum_of_scalar_products {t s : Matrix κ κ ℤ} {q : ℤ} (hq : q ≠ 0) (hst : s * t = q • 1)
     (htSpec : t * s = q • 1) (S : A.M.Sub κ) (ht : S.map (intMatrixCast ℚ t) = S) :
     A.localMapDefect ℓ s S + A.localMapDefect ℓ t S = ENNReal.ofReal (padicValInt ℓ q * FiniteRankModel.size2 S) := by
-  have hKer : SubmoduleModel.Sub.comap2 (intMatrixCast ℚ s) (⊥ : A.M.Sub κ) = ⊥ := by
+  have hComapBot : SubmoduleModel.Sub.comap2 (intMatrixCast ℚ s) (⊥ : A.M.Sub κ) = ⊥ := by
     refine le_antisymm ?_ bot_le
     calc SubmoduleModel.Sub.comap2 (intMatrixCast ℚ s) ⊥ ≤ SubmoduleModel.Sub.comap2 (intMatrixCast ℚ s) (SubmoduleModel.Sub.comap2 (intMatrixCast ℚ t) ⊥) :=
           SubmoduleModel.Sub.comap_mono2 _ bot_le
@@ -111,16 +111,16 @@ private theorem local_defect_sum_of_scalar_products {t s : Matrix κ κ ℤ} {q 
       _ = ⊥ := by
         rw [htSpec, cast_int_scalar_matrix, SubmoduleModel.Sub.comap_smul_of_isUnit (Int.cast_ne_zero.2 hq).isUnit, SubmoduleModel.Sub.comap_one]
   have h := AuxiliaryTheory.ArithmeticModel.extendedLocalDefect_mul_add_rel ℓ s t S
-  have hCompat : AuxiliaryTheory.ArithmeticModel.commutant_bound_of_pow_sub t S = S := ht
-  have hBase4 : A.localMapDefect ℓ (1 : Matrix κ κ ℤ) S = 0 := AuxiliaryTheory.ArithmeticModel.extendedLocalDefect_of_left_inverse ℓ (Matrix.mul_one 1) S
-  have hActionEq : AuxiliaryTheory.ArithmeticModel.commutant_bound_of_pow_sub (1 : Matrix κ κ ℤ) S = S := by
+  have hFix : AuxiliaryTheory.ArithmeticModel.commutant_bound_of_pow_sub t S = S := ht
+  have hDefectZero : A.localMapDefect ℓ (1 : Matrix κ κ ℤ) S = 0 := AuxiliaryTheory.ArithmeticModel.extendedLocalDefect_of_left_inverse ℓ (Matrix.mul_one 1) S
+  have hOneFix : AuxiliaryTheory.ArithmeticModel.commutant_bound_of_pow_sub (1 : Matrix κ κ ℤ) S = S := by
     show S.map (intMatrixCast ℚ 1) = S
     rw [intMatrixCast, Matrix.map_one _ Int.cast_zero Int.cast_one, SubmoduleModel.Sub.map_one2]
   have hk : AuxiliaryTheory.ArithmeticModel.nsmul_eq_zero_of_mem_kernel s S = ⊥ := by
     show S ⊓ _ = ⊥
-    rw [hKer, inf_bot_eq]
-  rw [hCompat, hk, AuxiliaryTheory.ArithmeticModel.lift_bot, (A.pl ℓ).T.rel_eq_zero_of_le bot_le, add_zero, hst,
-    AuxiliaryTheory.ArithmeticModel.extendedLocalDefect_smul ℓ hq, hBase4, zero_add, hActionEq] at h
+    rw [hComapBot, inf_bot_eq]
+  rw [hFix, hk, AuxiliaryTheory.ArithmeticModel.lift_bot, (A.pl ℓ).T.rel_eq_zero_of_le bot_le, add_zero, hst,
+    AuxiliaryTheory.ArithmeticModel.extendedLocalDefect_smul ℓ hq, hDefectZero, zero_add, hOneFix] at h
   exact h.symm
 
 end Index
@@ -169,7 +169,7 @@ private theorem eq_mul_val_of_lipschitz_of_dense {F : L → ℝ} {c v : ℝ} (hc
 end Lipschitz
 
 theorem extend_scalar_defect_by_density : ScalarDefectExtensionByDensity := by
-  intro cmFieldPropertiesProof hw A 𝔽 _ _ ω E ℓ ι _ _ S a _ ha
+  intro hS2 hw A 𝔽 _ _ ω E ℓ ι _ _ S a _ ha
   set q : ℤ := ((Algebra.norm ℤ a).natAbs : ℤ) with hqDef
   have hN : Algebra.norm ℤ a ≠ 0 := Algebra.norm_ne_zero_iff.2 ha
   have hq : q ≠ 0 := by simpa [hqDef] using hN
@@ -178,7 +178,7 @@ theorem extend_scalar_defect_by_density : ScalarDefectExtensionByDensity := by
     rw [Ideal.absNorm_span_singleton, Ideal.mem_span_singleton] at h
     simpa [hqDef] using h
   obtain ⟨a', ha'⟩ := hdvd
-  have haPrime : a' ≠ 0 := by
+  have hAPrimeNeZero : a' ≠ 0 := by
     rintro rfl
     rw [mul_zero] at ha'
     exact hq (Int.cast_eq_zero.1 ha')
@@ -190,7 +190,7 @@ theorem extend_scalar_defect_by_density : ScalarDefectExtensionByDensity := by
     rw [hsDef2, htDef, expand_scalar_matrix_mul, mul_comm, ← ha', hqc, restrict_scalars_algebra_map_smul_one]
   have htSpec : t * s = q • 1 := by
     rw [hsDef2, htDef, expand_scalar_matrix_mul, ← ha', hqc, restrict_scalars_algebra_map_smul_one]
-  have hCancels : ∀ c : 𝓞 𝔽, c ≠ 0 → ∀ S : E.B.M.Sub ι,
+  have hForallC : ∀ c : 𝓞 𝔽, c ≠ 0 → ∀ S : E.B.M.Sub ι,
       (E.st.e ι S).map (intMatrixCast ℚ (restrictScalarsMatrix ω (c • (1 : Matrix ι ι (𝓞 𝔽))))) = E.st.e ι S := by
     intro c hc S
     have hc' : (c : 𝔽) ≠ 0 := RingOfIntegers.coe_ne_zero_iff.2 hc
@@ -200,12 +200,12 @@ theorem extend_scalar_defect_by_density : ScalarDefectExtensionByDensity := by
   have hsum : ∀ S : E.B.M.Sub ι, A.localMapDefect ℓ s (E.st.e ι S) + A.localMapDefect ℓ t (E.st.e ι S) =
       ENNReal.ofReal (padicValInt ℓ q * finrank ℚ 𝔽 * FiniteRankModel.size2 S) := by
     intro S
-    rw [local_defect_sum_of_scalar_products ℓ hq hst htSpec _ (hCancels a ha S), E.st.size2, hd, mul_assoc]
-  have hDefectTFinite : ∀ S : E.B.M.Sub ι, A.localMapDefect ℓ t (E.st.e ι S) ≠ ∞ := fun S h => by
+    rw [local_defect_sum_of_scalar_products ℓ hq hst htSpec _ (hForallC a ha S), E.st.size2, hd, mul_assoc]
+  have hTFinite : ∀ S : E.B.M.Sub ι, A.localMapDefect ℓ t (E.st.e ι S) ≠ ∞ := fun S h => by
     have := hsum S
     rw [h, add_top] at this
     exact ENNReal.ofReal_ne_top this.symm
-  have hDefectSFinite : ∀ S : E.B.M.Sub ι, A.localMapDefect ℓ s (E.st.e ι S) ≠ ∞ := fun S h => by
+  have hSFinite : ∀ S : E.B.M.Sub ι, A.localMapDefect ℓ s (E.st.e ι S) ≠ ∞ := fun S h => by
     have := hsum S
     rw [h, top_add] at this
     exact ENNReal.ofReal_ne_top this.symm
@@ -218,28 +218,28 @@ theorem extend_scalar_defect_by_density : ScalarDefectExtensionByDensity := by
     simp only
     rw [local_defect_eq_rel_of_stable ℓ hq hwu _ (hu S) (hw' S), local_defect_eq_rel_of_stable ℓ hq hwu _ (hu S') (hw' S')]
     exact MeasuredSystem2.rel_mono_left _ ((A.placeImage ℓ).monotone (OrderHomClass.mono (E.st.e ι) h)) _
-  have hMonoForward := hmono hst (hCancels a ha) (hCancels a' haPrime)
-  have hMonoReverse := hmono htSpec (hCancels a' haPrime) (hCancels a ha)
+  have hMonoST := hmono hst (hForallC a ha) (hForallC a' hAPrimeNeZero)
+  have hMonoTS := hmono htSpec (hForallC a' hAPrimeNeZero) (hForallC a ha)
   set F : E.B.M.Sub ι → ℝ := fun S => (A.localMapDefect ℓ t (E.st.e ι S)).toReal with hF
   set G : E.B.M.Sub ι → ℝ := fun S => (A.localMapDefect ℓ s (E.st.e ι S)).toReal with hG
-  have hFAux2 : Monotone F := fun S S' h => ENNReal.toReal_mono (hDefectTFinite S') (hMonoForward h)
-  have hGAux2 : Monotone G := fun S S' h => ENNReal.toReal_mono (hDefectSFinite S') (hMonoReverse h)
+  have hFMono : Monotone F := fun S S' h => ENNReal.toReal_mono (hTFinite S') (hMonoST h)
+  have hGMono : Monotone G := fun S S' h => ENNReal.toReal_mono (hSFinite S') (hMonoTS h)
   have hc : 0 ≤ (padicValInt ℓ q : ℝ) * finrank ℚ 𝔽 := by positivity
   have hFG : ∀ S, F S + G S = (padicValInt ℓ q * finrank ℚ 𝔽) * val S := by
     intro S
     have h := congrArg ENNReal.toReal (hsum S)
-    rw [ENNReal.toReal_add (hDefectSFinite S) (hDefectTFinite S), ENNReal.toReal_ofReal (mul_nonneg hc (FiniteRankModel.dim_nonneg S))] at h
+    rw [ENNReal.toReal_add (hSFinite S) (hTFinite S), ENNReal.toReal_ofReal (mul_nonneg hc (FiniteRankModel.dim_nonneg S))] at h
     rw [FiniteRankModel.val_eq_dim, ← h, hF, hG]
     ring
-  have hlip := abs_sub_le_dist_of_monotone_sum hFAux2 hGAux2 hFG
-  have hGenerated2 : ∀ S', E.B.Generated S' → F S' = (padicValInt ℓ (Algebra.norm ℤ a) : ℝ) * val S' := by
+  have hlip := abs_sub_le_dist_of_monotone_sum hFMono hGMono hFG
+  have hFEq : ∀ S', E.B.Generated S' → F S' = (padicValInt ℓ (Algebra.norm ℤ a) : ℝ) * val S' := by
     intro S' hS'
     rw [hF]
     simp only
     rw [hw A 𝔽 ω E ℓ ι S' a hS' ha, ENNReal.toReal_ofReal (mul_nonneg (Nat.cast_nonneg _) (FiniteRankModel.dim_nonneg S')),
       FiniteRankModel.val_eq_dim]
-  have key := eq_mul_val_of_lipschitz_of_dense hc (Nat.cast_nonneg _) hlip _ hGenerated2 (fun S ε hε => (cmFieldPropertiesProof A 𝔽 ω E).2.2 ι S ε hε) S
-  rw [← ENNReal.ofReal_toReal (hDefectTFinite S)]
+  have key := eq_mul_val_of_lipschitz_of_dense hc (Nat.cast_nonneg _) hlip _ hFEq (fun S ε hε => (hS2 A 𝔽 ω E).2.2 ι S ε hε) S
+  rw [← ENNReal.ofReal_toReal (hTFinite S)]
   change ENNReal.ofReal (F S) = _
   rw [key, FiniteRankModel.val_eq_dim]
 

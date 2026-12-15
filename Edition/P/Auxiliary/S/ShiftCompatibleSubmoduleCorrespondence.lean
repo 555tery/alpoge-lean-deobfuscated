@@ -43,7 +43,7 @@ theorem limit_eval_mem_lattice (hU : ∀ a, U a ∈ T.L Unit) {e : ℕ → Block
     (h : Tendsto (fun n => (e n).eval U) atTop (𝓝 S)) : S ∈ T.L ι :=
   T.closed _ S (fun n => T.toMeasuredLattice.eval_mem2 hU (e n)) (SubmoduleMetric.tendsto_iff_rel_add_rel.1 h)
 
-theorem mem_generated_closure (gen : T.toMeasuredLattice.GeneralPosition2 U) (hS : S ∈ T.L ι) : S ∈ valClosure (M := T.toStrictMeasuredSystem) U ι := by
+theorem mem_generated_closure (gen : T.toMeasuredLattice.GeneratesByApproximation U) (hS : S ∈ T.L ι) : S ∈ valClosure (M := T.toStrictMeasuredSystem) U ι := by
   choose e he using fun n : ℕ => gen.2 ι S hS (n : ℝ≥0∞)⁻¹ (ENNReal.inv_pos.2 (ENNReal.natCast_ne_top n))
   refine mem_generated_iff_tendsto.2 ⟨e, SubmoduleMetric.tendsto_iff_rel_add_rel.2 ?_⟩
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds ENNReal.tendsto_inv_nat_nhds_zero
@@ -69,7 +69,7 @@ theorem tendsto_eval_shift (hU : ∀ a, U a ∈ T.L Unit) (t : ℝ) {e : ℕ →
 
 variable (U V) in
 structure ShiftCompatibleCorrespondence : Prop where
-  gen : T.toMeasuredLattice.GeneralPosition2 U
+  gen : T.toMeasuredLattice.GeneratesByApproximation U
   mem : ∀ a, V a ∈ T.L Unit
   isom : PreservesEvalRelations (M := T.toStrictMeasuredSystem) U V
   base : ∃ a, U a = T.o ∧ V a = T.o
@@ -108,7 +108,7 @@ structure Corresponds2 (S S' : T.Sub ι) : Prop where
 
 namespace Corresponds2
 
-theorem refl2 (gen : T.toMeasuredLattice.GeneralPosition2 U) (hS : S ∈ T.C ι) : Corresponds2 U U S S :=
+theorem refl2 (gen : T.toMeasuredLattice.GeneratesByApproximation U) (hS : S ∈ T.C ι) : Corresponds2 U U S S :=
   ⟨hS, hS, fun φ => mem_generated_closure gen (joinShiftedUnit_mem_lattice φ hS)⟩
 
 theorem sup2 (h : Corresponds2 U V S S') (h' : Corresponds2 U V X X') : Corresponds2 U V (S ⊔ X) (S' ⊔ X') :=

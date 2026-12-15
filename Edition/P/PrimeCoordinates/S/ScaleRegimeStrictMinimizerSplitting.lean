@@ -19,12 +19,12 @@ variable [ArithmeticCore.Scales.logT]
 open MetricCone
 variable {K : Type} [Field K] [Infinite K] {W : EquivariantModel K}
 private theorem _root_.ArithmeticCore.Scales.eventually_exists_nat_scale_bounds (c : ℕ)
-    (hOffNe : 14 * c + 7 ≤ ArithmeticCore.Scales.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, 20 ≤ s.lam ∧ 0 < s.J ∧ ∃ N : ℕ, 0 < N ∧
+    (hBeLower2 : 14 * c + 7 ≤ ArithmeticCore.Scales.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, 20 ≤ s.lam ∧ 0 < s.J ∧ ∃ N : ℕ, 0 < N ∧
     (s.lam ^ c) ^ 2 ≤ N * s.invLambdaPow (c + 1) ^ 2 ∧ 16 * s.J⁻¹ * N ^ 2 * (s.lam ^ c) ^ 4 ≤ s.invLambdaPow (c + 1) ^ 2 := by
   filter_upwards [ArithmeticCore.Scales.eventually_le_lambda 20 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
     ArithmeticCore.Scales.eventually_le_J 1 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
     ArithmeticCore.Scales.eventually_mul_lambda_pow_le_J 64 (14 * c + 6) (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))] with s hl hJ₁ hIndexJ
-  clear hOffNe
+  clear hBeLower2
   have pos : 0 < s.lam := by linarith
   have one : 1 ≤ s.lam ^ (4 * c + 2) := one_le_pow₀ (by linarith)
   have low := Nat.le_ceil (s.lam ^ (4 * c + 2))
@@ -38,7 +38,7 @@ private theorem _root_.ArithmeticCore.Scales.eventually_exists_nat_scale_bounds 
   · calc _ ≤ 16 * (64 * s.lam ^ (14 * c + 6))⁻¹ * (2 * s.lam ^ (4 * c + 2)) ^ 2 * (s.lam ^ c) ^ 4 := by gcongr
       _ = s.invLambdaPow (c + 1) ^ 2 := by rw [Sc.invLambdaPow, inv_pow]; field_simp; ring
 theorem _root_.ArithmeticCore.Scales.split (c : ℕ)
-    (hOffNe : 14 * c + 7 ≤ ArithmeticCore.Scales.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ {K : Type} [Field K] [Infinite K] (W : EquivariantModel K) [W.IsDense]
+    (hBeLower2 : 14 * c + 7 ≤ ArithmeticCore.Scales.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ {K : Type} [Field K] [Infinite K] (W : EquivariantModel K) [W.IsDense]
     (L : EvaluationTransfer W.M W.mass) {ι Γ Δ : Type} [Fintype ι] [Nonempty ι] [Fintype Γ] (ν : ι → K) (ϑ R m : ℝ)
     (E : SampleDomain → Γ) (Z : SampleDomain → Δ) (x indexedWittVariables z : ι → W.M.F) (x₀ : W.M.F) (c₀ : K) (χ psi5 ξ : Filtration2 L.S),
     HasBoundedFibers ν s.J⁻¹ → s.invLambdaPow c ≤ ϑ → R ≤ s.lam ^ c → 0 ≤ m → Uniform2 E → Indep E Z →
@@ -50,7 +50,7 @@ theorem _root_.ArithmeticCore.Scales.split (c : ℕ)
     dist (L.evalAt c₀ ξ) (x₀ ⊞₂ L.evalAt c₀ psi5) ^ 2 ≤ 100 * (m + 1) := by
   filter_upwards [ArithmeticCore.Scales.eventually_exists_nat_scale_bounds c (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))] with s ⟨hl, hIndexJ, N, hN, hκ, hε⟩ K _ _ W _ L ι Γ Δ _ _ _ ν ϑ R m E Z x indexedWittVariables z x₀ c₀ χ psi5 ξ
     hν hTheta13 hR _ hE hi hx n₀ f₀ hz hχ fin hLe1 controlled_approx_of_same_point dist_le_of_le h₀ r₀ h r
-  clear hOffNe
+  clear hBeLower2
   have pos : 0 < s.lam := by linarith
   have hThetaNonneg : 0 ≤ ϑ := le_trans (by unfold Sc.invLambdaPow; positivity) hTheta13
   have hOneLeThetaMulPow : 1 ≤ ϑ * s.lam ^ c := by

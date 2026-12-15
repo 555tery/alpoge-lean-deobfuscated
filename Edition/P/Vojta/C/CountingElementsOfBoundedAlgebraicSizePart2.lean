@@ -11,7 +11,7 @@ public import P.Vojta.P.PolynomialNormAndCoefficientBounds
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3.HeightTransfer2
+namespace ArithmeticCore.V.Main7.HeightTransfer2
 open MvPolynomial ArithmeticCore.V.Vojta
 open Fintype (card)
 
@@ -143,4 +143,4 @@ private theorem tower_bound_le_iterate_six {G : ℕ → ℕ} (hG : Good G) (g : 
 theorem alg_of_size_count_of_lift : AlgebraicSizeCountReduction := fun _ _ hL E g hτ =>
   ⟨(alg_of_size_finite_card_le E g hτ).1, (alg_of_size_finite_card_le E g hτ).2.trans (hL.le (tower_bound_le_iterate_six hL.1 g) (by norm_num))⟩
 
-end ArithmeticCore.V.HeightBounds3.HeightTransfer2
+end ArithmeticCore.V.Main7.HeightTransfer2

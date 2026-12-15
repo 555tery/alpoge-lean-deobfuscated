@@ -38,7 +38,8 @@ theorem norm_inv_branch_space_sub_le {D j k : ℕ} (hj : j ≤ D) (hk : k ≤ D)
   have hTauNonneg : (0 : ℝ) < τ := by linarith
   have hj1 : (0 : ℝ) < (j : ℝ) + 1 := by positivity
   have hkBound5 : (0 : ℝ) < (k : ℝ) + 1 := by positivity
-  have hsub : scaledLiouvilleFraction j - scaledLiouvilleFraction k = ((τ * ((k : ℝ) - j) / (((j : ℝ) + 1) * ((k : ℝ) + 1)) : ℝ) : ℂ) := by
+  have hsub : scaledLiouvilleFraction j - scaledLiouvilleFraction k = ((τ * ((k : ℝ) - j) / (((j : ℝ) + 1) * ((k :
+      ℝ) + 1)) : ℝ) : ℂ) := by
     simp only [scaledLiouvilleFraction, ← hτ, ← Complex.ofReal_sub]
     congr 1
     field_simp

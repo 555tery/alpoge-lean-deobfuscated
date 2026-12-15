@@ -24,7 +24,7 @@ structure Scheme2 (D : WeightedSupportSystem W) where
   unit : ∀ γ j (β : (ZMod (p ^ j))ˣ) E, isWindowWeight p γ → Uniform2 E → Z γ j (fun ω => β * E ω) = Z γ j E
   sh : ∀ γ (n j j' : ℕ) (i : Fin 2), isWindowWeight p γ → j ≤ n → j' ≤ n → j ≤ j' + i →
     DigitCombination.TaggedSlotIndex ((p : ZMod (p ^ n)) ^ (i : ℕ)) ((Z γ j).up n) ((Z γ j').up n)
-  controlled_approx_of_same_point : ∀ γ j E, isWindowWeight p γ → Uniform2 E → ControlledApprox (prefixPartitionSum W j E) (Z γ j E) (weighted_digit_sum_mem D j (fun _ => γ) E)
+  controlled_approx_of_same_point : ∀ γ j E, isWindowWeight p γ → Uniform2 E → ControlledApprox (prefixPartitionSum W j E) (Z γ j E) (weightedDigitConeSum D j (fun _ => γ) E)
   gram : ∀ γ γ' (n j j' : ℕ) E, isWindowWeight p γ → isWindowWeight p γ' → j ≤ n → j' ≤ n → Uniform2 E →
     pairing2 ((Z γ j).up n E) ((Z γ' j').up n E) = (min j j' : ℕ) * logInner p γ γ'
   mass : ∀ γ j E, isWindowWeight p γ → Uniform2 E → pairing2 (partitionValue W E) (Z γ j E) = j * logIntegral p γ

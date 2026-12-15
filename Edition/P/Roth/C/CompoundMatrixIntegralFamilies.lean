@@ -53,7 +53,8 @@ theorem compound_matrix_family_det_ne_zero {R : ℕ} (L : Fin R → Fin n → K)
 theorem eval_matrix_row_eq_compound_mul_vec (hCB : CompoundMatrixIdentities) {R : ℕ} (L : Fin R → Fin n → K)
     (hL : ∀ r j, IsIntegral ℤ (L r j)) (s : ℕ) (φ : Fin n → Fin R) (hφ : (selectedFormsMatrix L φ).det ≠ 0)
     (i : Fin (n.choose s)) (z : Fin (n.choose s) → K) :
-    blockMatrixRow (integralCompoundMatrixFamily L hL s) (finFunctionFinEquiv φ) i z = (exteriorPowerMatrix s (selectedFormsMatrix L φ) *ᵥ z) i := by
+    blockMatrixRow (integralCompoundMatrixFamily L hL s) (finFunctionFinEquiv φ) i z =
+        (exteriorPowerMatrix s (selectedFormsMatrix L φ) *ᵥ z) i := by
   have hd : (exteriorPowerMatrix s (selectedFormsMatrix L φ)).det ≠ 0 := det_compound_matrix_ne_zero hCB s _ hφ
   have hf : (exteriorPowerMatrix s (selectedFormsMatrix L (finFunctionFinEquiv.symm (finFunctionFinEquiv φ)))).det ≠ 0 := by
     rw [Equiv.symm_apply_apply]

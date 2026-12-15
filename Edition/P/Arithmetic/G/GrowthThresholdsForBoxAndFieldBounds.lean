@@ -9,7 +9,7 @@ public import P.Arithmetic.I.IteratedJumpEstimateThreshold
 @[expose] public section
 
 namespace ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.ExplicitGrowthBounds
-open ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.ExplicitBoundsAndTwoVarietyInputs ArithmeticCore.V.HeightBounds3
+open ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.ExplicitBoundsAndTwoVarietyInputs ArithmeticCore.V.Main7
 
 def ThreeJumpBoxEstimates : Prop := HoldsAboveIteratedJump 3 Size2.BoxEstimates
 

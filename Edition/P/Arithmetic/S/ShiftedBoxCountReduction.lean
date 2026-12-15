@@ -38,7 +38,8 @@ end ShiftedBoxBoundReduction
 
 open ShiftedBoxBoundReduction in
 theorem shifted_box_reduction_holds : ShiftedBoxBoundReduction := by
-  intro V bound shift_evalEval_formula shift_preserves_degree_bound hGTransfer shift_preserves_genus bivariate_eval_compat_holds total_degree_bound_holds pow_mem_sup_span_of_approx hPairEstimate8 r g hLogEq
+  intro V bound shift_evalEval_formula shift_preserves_degree_bound hGTransfer shift_preserves_genus
+      bivariate_eval_compat_holds total_degree_bound_holds pow_mem_sup_span_of_approx hPairEstimate8 r g hLogEq
     hg G a b N hG hIndexWeightEq ⟨e, he, hGenusAux⟩ hN
   have hrhs : (0 : ℝ) ≤ V g * N ^ (1 / (g + 1) : ℝ) :=
     mul_nonneg (Nat.cast_nonneg _) (Real.rpow_nonneg (by linarith) _)

@@ -7,8 +7,8 @@ supporting place norms.
 import P.Arithmetic.M.MinorBoundQuotientStatements
 
 noncomputable section
-namespace ArithmeticCore.PointBounds2.PrimitiveSumRadicalBound
-open NumberField Height MvPolynomial Module ArithmeticCore.V ArithmeticCore.NumberFields ArithmeticCore.NumberFields.PeriodBounds
+namespace ArithmeticCore.PointBounds2.hClosure24
+open NumberField Height MvPolynomial Module ArithmeticCore.V ArithmeticCore.NumberFields ArithmeticCore.NumberFields.Constants2
 open ArithmeticCore.V.Vojta (Bounded2 Exceptional2 IsTangentData tangentLogMinor)
 open Fintype (card)
 
@@ -187,4 +187,4 @@ theorem log_height_coord_le_log_height_cons_one2 {F : Type} [Field F] [NumberFie
   rw [logHeight₁_eq_logHeight, h]
   exact logHeight_comp_le _ _
 
-end ArithmeticCore.PointBounds2.PrimitiveSumRadicalBound
+end ArithmeticCore.PointBounds2.hClosure24

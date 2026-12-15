@@ -58,6 +58,7 @@ def DescendedMapIsMatched : Prop :=
 def DescendedMatchedReduction : Prop := PreperiodicUnderDescent → ConjugateExists → LogHeightBaseChange → DescendedMapIsMatched
 
 def ReductionStepsImplyUniform : Prop :=
-  CountInvariantUnderConjugation → ExistsMinimalConjugate → CoefficientsDescendToSubfield → DescendedMapExists → BoundTransfersFromSubfield → DescendedMapIsMatched → PreperiodicBoundImpliesUniform
+  CountInvariantUnderConjugation → ExistsMinimalConjugate → CoefficientsDescendToSubfield → DescendedMapExists →
+      BoundTransfersFromSubfield → DescendedMapIsMatched → PreperiodicBoundImpliesUniform
 
 end ArithmeticCore.UniformDegreeBound2

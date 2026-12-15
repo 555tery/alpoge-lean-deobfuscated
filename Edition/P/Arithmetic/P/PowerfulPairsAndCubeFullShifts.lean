@@ -37,7 +37,7 @@ def AbcCubeBaseProductBound : Prop :=
     n + 1 = c ^ 2 * d ^ 3 → ((b * d : ℕ) : ℝ) ^ ((1 + ε) / 2) ≤ K * ((n + 1 : ℕ) : ℝ) ^ ε
 
 def AbcToConsecutivePowerfulCount : Prop :=
-  PowerfulSquareCubeDecomposition → CubicCoeffPellCountBound → AbcCubeBaseProductBound → AbcConjecture → ConsecutivePowerfulCountBound
+  PowerfulSquareCubeDecomposition → CubicCoeffPellCountBound → AbcCubeBaseProductBound → ExplicitEstimateStatements → ConsecutivePowerfulCountBound
 
 def FullNumberBoundToCubeFullFiniteness : Prop := (∃ K, WeightedFullTripleInequalityAt (1 / 10) K) → CubeFullPairsGapTwoFinite
 

@@ -43,7 +43,7 @@ private theorem integral_embedding_bound_det {K : Type} [Field K] {ι : Type} [F
 
 private theorem exp_poly_zero_of_degree_bounds (hV : ExpPolySumUniquenessSpec) {F : Type} [Field F] [CharZero F] (N n : ℕ) (α : Fin n → F)
     (m : Fin n → ℕ) (P : Fin n → F[X]) (hinj : Function.Injective α) (hNonzero : ∀ i, α i ≠ 0)
-    (hm : ∑ i, m i = N) (hP : ∀ i, (P i).degree < m i) (h0 : ∀ k < N, expPolySum2 α P k = 0) :
+    (hm : ∑ i, m i = N) (hP : ∀ i, (P i).degree < m i) (h0 : ∀ k < N, exponentialPolynomialValue α P k = 0) :
     ∀ i, P i = 0 := by
   classical
   let S : Finset (Fin n) := Finset.univ.filter fun i => P i ≠ 0
@@ -62,7 +62,7 @@ private theorem exp_poly_zero_of_degree_bounds (hV : ExpPolySumUniquenessSpec) {
     exact (natDegree_lt_iff_degree_lt (Finset.mem_filter.1 hi).2).2 (hP i)
   · intro k hk
     rw [← h0 k hk]
-    unfold expPolySum2
+    unfold exponentialPolynomialValue
     rw [Equiv.sum_comp e (fun b : S => (P b).eval (k : F) * α b ^ k),
       Finset.sum_coe_sort S (fun b => (P b).eval (k : F) * α b ^ k),
       Finset.sum_filter_of_ne (p := fun b => P b ≠ 0) (fun b _ h h0 => h (by rw [h0]; simp))]
@@ -76,9 +76,9 @@ theorem interpolation_bound_of_uniqueness : ExpPolyInterpolationFromUnique := by
   let V : Matrix ι ι K := fun k p => ((e k : ℕ) : K) ^ (p.2 : ℕ) * α p.1 ^ (e k : ℕ)
   let poly : (ι → K) → Fin n → K[X] := fun v i => ∑ j : Fin (m i), C (v ⟨i, j⟩) * X ^ (j : ℕ)
   have hdeg : ∀ v i, (poly v i).degree < m i := fun v i => degree_sum_fin_lt _
-  have hRealization : ∀ v k, expPolySum2 α (poly v) (e k) = V.mulVec v k := by
+  have hRealization : ∀ v k, exponentialPolynomialValue α (poly v) (e k) = V.mulVec v k := by
     intro v k
-    simp only [expPolySum2, poly, Matrix.mulVec, dotProduct, V, eval_finsetSum, Finset.sum_mul]
+    simp only [exponentialPolynomialValue, poly, Matrix.mulVec, dotProduct, V, eval_finsetSum, Finset.sum_mul]
     rw [Fintype.sum_sigma]
     refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
     simp; ring
@@ -89,21 +89,21 @@ theorem interpolation_bound_of_uniqueness : ExpPolyInterpolationFromUnique := by
     simp
   have hD : V.det ≠ 0 := by
     intro h
-    obtain ⟨v, hWitness, hNz2⟩ := Matrix.exists_mulVec_eq_zero_iff.2 h
+    obtain ⟨v, hvNe, hNz2⟩ := Matrix.exists_mulVec_eq_zero_iff.2 h
     have := exp_poly_zero_of_degree_bounds hV N n α m (poly v) hinj hNonzero hm (hdeg v) (fun k hk => by
       have := hRealization v (e.symm ⟨k, hk⟩)
       rw [hNz2] at this
       simpa using this)
-    exact hWitness (funext fun p => by rw [← hSelection v p.1 p.2, this]; simp)
+    exact hvNe (funext fun p => by rw [← hSelection v p.1 p.2, this]; simp)
   have hM : (1 : ℝ) ≤ M + 1 := le_add_of_nonneg_left (Nat.cast_nonneg M)
-  have hVSpec : ∀ k p, IsIntegralWithHouseBound ((N : ℝ) ^ N * (M + 1) ^ N) (V k p) := by
+  have hVIntegral : ∀ k p, IsIntegralWithHouseBound ((N : ℝ) ^ N * (M + 1) ^ N) (V k p) := by
     intro k p
     have hk := (e k).2
     have hj : (p.2 : ℕ) ≤ N := p.2.2.le.trans (hm ▸ Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ _))
     refine is_integral_with_house_bound_mul (by positivity) (is_integral_with_house_bound_mono (is_integral_with_house_bound_pow (integral_embedding_bound_nat_cast _) _) ?_)
       (is_integral_with_house_bound_mono (is_integral_with_house_bound_pow (hα _) _) (pow_le_pow_right₀ hM hk.le))
     exact_mod_cast (Nat.pow_le_pow_left hk.le _).trans (Nat.pow_le_pow_right (by omega) hj)
-  have hbSq : ∀ k, IsIntegralWithHouseBound ((N : ℝ) ^ N * (M + 1) ^ N) ((b k : ℤ) : K) := by
+  have hbIntegral : ∀ k, IsIntegralWithHouseBound ((N : ℝ) ^ N * (M + 1) ^ N) ((b k : ℤ) : K) := by
     intro k
     have hk := k.2
     refine ⟨isIntegral_algebraMap (R := ℤ), fun σ => ?_⟩
@@ -115,14 +115,14 @@ theorem interpolation_bound_of_uniqueness : ExpPolyInterpolationFromUnique := by
   have hcast : (polyCoeffBound N M : ℝ) =
       (Fintype.card ι).factorial * ((N : ℝ) ^ N * (M + 1) ^ N) ^ Fintype.card ι := by
     rw [hcard]; unfold polyCoeffBound; push_cast; ring
-  refine ⟨V.det, poly (V.cramer fun k => (b (e k) : K)), hD, hcast ▸ integral_embedding_bound_det hVSpec, hdeg _, ?_, ?_⟩
+  refine ⟨V.det, poly (V.cramer fun k => (b (e k) : K)), hD, hcast ▸ integral_embedding_bound_det hVIntegral, hdeg _, ?_, ?_⟩
   · intro i j
     by_cases hj : j < m i
     · rw [hSelection _ i ⟨j, hj⟩, Matrix.cramer_apply, hcast]
       refine integral_embedding_bound_det fun k p => ?_
       rw [Matrix.updateCol_apply]
       split_ifs
-      exacts [hbSq _, hVSpec _ _]
+      exacts [hbIntegral _, hVIntegral _ _]
     · rw [coeff_eq_zero_of_degree_lt ((hdeg _ i).trans_le (by exact_mod_cast not_lt.1 hj))]
       exact ⟨isIntegral_zero, fun σ => by simp⟩
   · intro k

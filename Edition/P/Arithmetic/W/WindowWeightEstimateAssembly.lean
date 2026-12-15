@@ -30,6 +30,7 @@ theorem window_weight_estimates : CoreTransvectionFiberLaws :=
     isWindowWeight.ThreeTermComparison.three_term_comparison_of_estimates
 
 theorem window_weight_conclusion : TransvectionTransferStatement :=
-  window_conclusion_of_estimates witt_coordinate_laws limit_estimate_laws degree_compatibility_transfer_laws window_weight_estimates isWindowWeight.FinalReduction2.conclusion_of_window_estimates
+  window_conclusion_of_estimates witt_coordinate_laws limit_estimate_laws degree_compatibility_transfer_laws
+      window_weight_estimates isWindowWeight.FinalReduction2.conclusion_of_window_estimates
 
 end ArithmeticCore.E.WindowWeightTheory

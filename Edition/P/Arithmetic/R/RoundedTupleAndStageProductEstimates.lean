@@ -25,9 +25,9 @@ theorem integer_log_height_nat_cast_le (k : ℕ) {a B : ℕ} (h : a ≤ B) :
     integerLogHeight (a : ℤ) ≤ (k + 1 : ℝ) * Real.log ((B + 2) * (k + 1)) := by
   have hk : (0:ℝ) ≤ k := Nat.cast_nonneg k
   have hB : (0:ℝ) ≤ B := Nat.cast_nonneg B
-  have haLe2 : (a:ℝ) ≤ B := by exact_mod_cast h
+  have hALeB : (a:ℝ) ≤ B := by exact_mod_cast h
   have h1 : (1:ℝ) ≤ ((B:ℝ) + 2) * (k + 1) := by nlinarith
-  have hlog : 0 ≤ Real.log (((B:ℝ) + 2) * (k + 1)) := Real.log_nonneg h1
+  have hLogProductNonneg : 0 ≤ Real.log (((B:ℝ) + 2) * (k + 1)) := Real.log_nonneg h1
   have hmax : max 1 |((a : ℤ) : ℝ)| ≤ ((B:ℝ) + 2) * (k + 1) := by
     refine max_le h1 ?_
     rw [Int.cast_natCast, abs_of_nonneg (Nat.cast_nonneg a)]
@@ -42,7 +42,7 @@ theorem size_and_grid_log_bounds2 {ι κ φ : Type} [Fintype ι] [Fintype κ] [F
     (k + 1 : ℝ) * Real.log ((hRename2 (Fintype.card ι) n k s + 2) * (k + 1)) + 2 ≤
         hEvalAux7 k / k * Size2.sz k := by
   have hk' : (1:ℝ) ≤ k := by exact_mod_cast hk
-  have hKCube : (1:ℝ) ≤ (k:ℝ) ^ 3 := one_le_pow₀ hk'
+  have hOneLeKCube : (1:ℝ) ≤ (k:ℝ) ^ 3 := one_le_pow₀ hk'
   have he : hEvalAux7 k / k = 1 / (12 * (k:ℝ) ^ 3) := by unfold hEvalAux7; ring
   have hpos : (0:ℝ) < 12 * (k:ℝ) ^ 3 := by positivity
   have hCubeLeSize : 24 * (k:ℝ) ^ 3 ≤ Size2.sz k := by
@@ -81,9 +81,9 @@ theorem ad_period_on_grade_two {a L Q Q' R J e : ℝ} (hQ : 0 ≤ Q) (ha : a ≤
     (hL : L + 2 ≤ e * R) (he : e ≤ 1 / 12) (hIndexJ : (Q + 1) * R ≤ J) : Q * a ≤ J := by
   have hPos2 : 0 < R := by linarith
   have hJNonneg : 0 ≤ J := by nlinarith
-  have hQPrimePos2 : 0 < Q' := by nlinarith
-  have h1 : Q / Q' ≤ 1 / R := by rw [div_le_div_iff₀ hQPrimePos2 hPos2]; nlinarith
-  have hFirst : Q * (J / Q') ≤ J / R := by
+  have hQPrimePos : 0 < Q' := by nlinarith
+  have h1 : Q / Q' ≤ 1 / R := by rw [div_le_div_iff₀ hQPrimePos hPos2]; nlinarith
+  have hQMulDivLe : Q * (J / Q') ≤ J / R := by
     have := mul_le_mul_of_nonneg_right h1 hJNonneg
     calc Q * (J / Q') = Q / Q' * J := by ring
       _ ≤ 1 / R * J := this
@@ -92,7 +92,7 @@ theorem ad_period_on_grade_two {a L Q Q' R J e : ℝ} (hQ : 0 ≤ Q) (ha : a ≤
   have h3 : L ≤ R / 12 := by nlinarith
   have h4 := mul_le_mul_of_nonneg_left h3 hQ
   have h5 := mul_le_mul_of_nonneg_left ha hQ
-  have h6 : Q * R ≤ J := by nlinarith
+  have hQMulRLeJ : Q * R ≤ J := by nlinarith
   nlinarith
 
 end HeightEstimates4
@@ -315,23 +315,23 @@ theorem auxiliary_offset_step_bounds (k s j : ℕ) (hk : 1 ≤ k) (hj1 : 1 ≤ j
         rw [this]; unfold growthScale; simp
       rw [h0]
       exact ⟨le_refl 0, mul_nonneg hcpos.le hr0.le⟩
-  have hProd : errorThreshold2 k s = growthScale k s 1 * (1 / (12 * (k : ℝ) ^ 4)) / 20 := by
+  have hRateLe3 : errorThreshold2 k s = growthScale k s 1 * (1 / (12 * (k : ℝ) ^ 4)) / 20 := by
     unfold errorThreshold2; rw [← hr]; ring
   have hOffsetMono : growthScale k s 1 ≤ growthScale k s j := by
     rw [hc1, hcj]
     exact mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one hr0.le hr1 (by omega)) hq.le
   refine ⟨hcpos, hOffsetStep.1, hOffsetStep.2, ?_, ?_⟩
-  · rw [hProd]; exact div_nonneg (mul_nonneg hOffsetPos.le hr0.le) (by norm_num)
-  · rw [hProd]
+  · rw [hRateLe3]; exact div_nonneg (mul_nonneg hOffsetPos.le hr0.le) (by norm_num)
+  · rw [hRateLe3]
     have := mul_le_mul_of_nonneg_right hOffsetMono hr0.le
     linarith
 
-theorem adjusted_threshold_add_margin_le (K R w c e c1 margin2 mu ga gaErr S : ℝ) (hK : 1 ≤ K) (hR : 100 * K ^ 3 ≤ R) (hw : 0 ≤ w)
+theorem adjusted_threshold_add_margin_le (K R w c e c1 margin2 mu ga gaBound S : ℝ) (hK : 1 ≤ K) (hR : 100 * K ^ 3 ≤ R) (hw : 0 ≤ w)
     (hc : c = 12 * K ^ 4 * w) (he : e = 1 / (12 * K ^ 2)) (hCoeffNonneg5 : 0 ≤ c1) (hc1 : c1 ≤ w)
-    (hMarginNonneg : 0 ≤ margin2) (hProd : margin2 ≤ w / 20) (hmAux : mu ≤ (1 + 2 * K) * margin2) (hGaNonneg : 0 ≤ ga)
-    (hga : ga ≤ K ^ 2 / 4) (hGcdDvd : gaErr ≤ ga + 2 * e + 1 / R)
+    (hMarginNonneg : 0 ≤ margin2) (hRateLe3 : margin2 ≤ w / 20) (hMuLe7 : mu ≤ (1 + 2 * K) * margin2) (hGaNonneg : 0 ≤ ga)
+    (hga : ga ≤ K ^ 2 / 4) (hGaLe : gaBound ≤ ga + 2 * e + 1 / R)
     (hS : (c - 2 * c1 - 4 * margin2) * (ga + 1 / K - K ^ 2 * (1 / R)) - K * margin2 ≤ S) :
-    c * gaErr + mu + margin2 + c * e ≤ S := by
+    c * gaBound + mu + margin2 + c * e ≤ S := by
   subst hc he
   have hK0 : 0 < K := by linarith
   have hOneLeCube : 1 ≤ K ^ 3 := one_le_pow₀ hK
@@ -357,11 +357,11 @@ theorem adjusted_threshold_add_margin_le (K R w c e c1 margin2 mu ga gaErr S : �
   have hCoeffScaleNonneg : 0 ≤ c1 * (K ^ 2 * (1 / R)) := mul_nonneg hCoeffNonneg5 (mul_nonneg (by positivity) hInvRNonneg)
   have hRateScaleNonneg : 0 ≤ margin2 * (K ^ 2 * (1 / R)) := mul_nonneg hMarginNonneg (mul_nonneg (by positivity) hInvRNonneg)
   have hCoeffGaBound : c1 * ga ≤ w * (K ^ 2 / 4) := mul_le_mul hc1 hga hGaNonneg hw
-  have hRateGaBound : margin2 * ga ≤ w / 20 * (K ^ 2 / 4) := mul_le_mul hProd hga hGaNonneg (by linarith)
-  have hKRateBound : K * margin2 ≤ K * (w / 20) := mul_le_mul_of_nonneg_left hProd hK0.le
+  have hRateGaBound : margin2 * ga ≤ w / 20 * (K ^ 2 / 4) := mul_le_mul hRateLe3 hga hGaNonneg (by linarith)
+  have hKRateBound : K * margin2 ≤ K * (w / 20) := mul_le_mul_of_nonneg_left hRateLe3 hK0.le
   have hRateLeKRate : margin2 ≤ K * margin2 := le_mul_of_one_le_left hMarginNonneg hK
-  have hScaledErrorBound : 12 * K ^ 4 * w * gaErr ≤ 12 * K ^ 4 * w * (ga + 2 * (1 / (12 * K ^ 2)) + 1 / R) :=
-    mul_le_mul_of_nonneg_left hGcdDvd (mul_nonneg (by positivity) hw)
+  have hScaledErrorBound : 12 * K ^ 4 * w * gaBound ≤ 12 * K ^ 4 * w * (ga + 2 * (1 / (12 * K ^ 2)) + 1 / R) :=
+    mul_le_mul_of_nonneg_left hGaLe (mul_nonneg (by positivity) hw)
   have M0 : K ≤ K ^ 2 := by nlinarith
   have hKSqLeCube : K ^ 2 ≤ K ^ 3 := by nlinarith
   have M2 : K ^ 2 * w ≤ K ^ 3 * w := mul_le_mul_of_nonneg_right hKSqLeCube hw
@@ -537,11 +537,11 @@ theorem weight_selection_statement_holds : BalancedTupleSelection := by
         apply one_div_le_one_div_of_le (by norm_num)
         have : (1 : ℝ) ≤ (k : ℝ) ^ 4 := one_le_pow₀ hK
         linarith
-      have hmAux : stageError k s (↑i + 1) ≤ (1 + 2 * (k : ℝ)) * errorThreshold2 k s := by
+      have hMuLe7 : stageError k s (↑i + 1) ≤ (1 + 2 * (k : ℝ)) * errorThreshold2 k s := by
         unfold stageError
         have : ((s - (↑i + 1) : ℕ) : ℝ) ≤ k := by exact_mod_cast (by omega : s - (↑i + 1) ≤ k)
         exact mul_le_mul_of_nonneg_right (by linarith) hRatioBound9
-      have hGcdDvd : (⌈(γ ↑i + 2 * hEvalAux7 k) * (Size2.sz k : ℝ)⌉₊ : ℝ) / (Size2.sz k : ℝ) ≤
+      have hGaLe : (⌈(γ ↑i + 2 * hEvalAux7 k) * (Size2.sz k : ℝ)⌉₊ : ℝ) / (Size2.sz k : ℝ) ≤
           γ ↑i + 2 * hEvalAux7 k + 1 / (Size2.sz k : ℝ) := by
         have h5 : (γ ↑i + 2 * hEvalAux7 k + 1 / (Size2.sz k : ℝ)) * (Size2.sz k : ℝ) =
             (γ ↑i + 2 * hEvalAux7 k) * (Size2.sz k : ℝ) + 1 := by
@@ -550,8 +550,8 @@ theorem weight_selection_statement_holds : BalancedTupleSelection := by
         exact (Nat.ceil_lt_add_one (mul_nonneg (by linarith [hi.2.1]) hSizePos2.le)).le
       refine adjusted_threshold_add_margin_le (k : ℝ) (Size2.sz k : ℝ) (growthScale k s (↑i + 1) * (1 / (12 * (k : ℝ) ^ 4))) _ _
         (growthScale k s (↑i + 1 - 1)) _ _ (γ ↑i) _ _ hK hR hw
-        (by linear_combination (-growthScale k s (↑i + 1)) * h12) heC hCoeffBound16 hCoeffAux2 hRatioBound9 hParamBound hmAux hi.2.1
-        (hGammaBound i i.isLt) hGcdDvd ?_
+        (by linear_combination (-growthScale k s (↑i + 1)) * h12) heC hCoeffBound16 hCoeffAux2 hRatioBound9 hParamBound hMuLe7 hi.2.1
+        (hGammaBound i i.isLt) hGaLe ?_
       refine le_sum_weighted_offset_gaps _ (k : ℝ) (Size2.sz k : ℝ) _ (errorThreshold2 k s) (γ ↑i) (fun f => g ↑i f)
         (fun f => hg2 ↑i f) hK0.le hSizePos2 (by linarith) hRatioBound9 hCardPhiLeK (fun f => ⟨(hi.1 f).2.1, (hi.1 f).2.2⟩)
         (fun f => by exact_mod_cast (hi.1 f).1) (fun f hf => ?_) hi.2.2

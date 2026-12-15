@@ -76,10 +76,10 @@ theorem multipoint_weight_le_lift {G G' : ℕ → ℕ} (hGG' : Lift G G') (d N n
       ≤ (S + 2) * ((S + 2) + (S + 2) * (S + 2) + (S + 2) * (S + 2)) := by gcongr
     _ ≤ 12 * (S + 2) ^ 3 + 4 * (S + 2) ^ 2 + 8 * (S + 2) + 1 := by ring_nf; omega
 
-theorem multipoint_complexity_le_lift {G G' : ℕ → ℕ} (hGG' : Lift G G') (d N n k a a' κ E s complexityBound : ℕ)
-    (hFactorD : complexityBound ≤ G (d + a' + (d * (E + E * N) + κ + 1) + s)) :
+theorem multipoint_complexity_le_lift {G G' : ℕ → ℕ} (hGG' : Lift G G') (d N n k a a' κ E s kBound3 : ℕ)
+    (hkLe17 : kBound3 ≤ G (d + a' + (d * (E + E * N) + κ + 1) + s)) :
     1 + d * (E + k) + (2 * E * (N + 1) + a + k + E + d * (E + k + 1)) +
-      d * (k + (E * N + κ * a' + k) + E) + complexityBound ≤ G' (d + N + n + k + a + a' + κ + E + s) := by
+      d * (k + (E * N + κ * a' + k) + E) + kBound3 ≤ G' (d + N + n + k + a + a' + κ + E + s) := by
   obtain ⟨hG, hlift⟩ := hGG'
   set S := d + N + n + k + a + a' + κ + E
   set T := S + s
@@ -99,9 +99,9 @@ theorem multipoint_complexity_le_lift {G G' : ℕ → ℕ} (hGG' : Lift G G') (d
         ≤ (T + 2) + (T + 2) + ((T + 2) * ((T + 2) + (T + 2) * (T + 2)) + (T + 2) + 1) +
           (T + 2) := by gcongr <;> omega
       _ ≤ 12 * (T + 2) ^ 3 + 4 * (T + 2) ^ 2 + 8 * (T + 2) + 1 := by ring_nf; omega
-  have hUpperBound6 : complexityBound ≤ G^[3] T := by
+  have hUpperBound6 : kBound3 ≤ G^[3] T := by
     rw [Function.iterate_succ_apply']
-    exact hFactorD.trans (hG.1 hx)
+    exact hkLe17.trans (hG.1 hx)
   have hTotalBound : 1 + d * (E + k) + (2 * E * (N + 1) + a + k + E + d * (E + k + 1)) +
       d * (k + (E * N + κ * a' + k) + E) ≤ G^[3] T := by
     refine (le_growth_iterate_twice_of_cubic_bound hG S _ ?_).trans (((hG.1.iterate 2) (by omega : S ≤ T)).trans

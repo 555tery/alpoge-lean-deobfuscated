@@ -24,7 +24,8 @@ theorem tail_sub_of_quadratic_pos_integrals (hν : Integrable (fun a => a) ν) (
   have lim : Tendsto (fun ξ : ℝ => α * ξ⁻¹ - (2 * α * b + β)) atTop (𝓝 (α * 0 - (2 * α * b + β))) :=
     (tendsto_inv_atTop_zero.const_mul α).sub_const _
   rw [mul_zero, zero_sub] at lim
-  refine tendsto_nhds_unique ((PositivePartMoments.tendsto_scaled_positivePart_diff hν b).sub (PositivePartMoments.tendsto_scaled_positivePart_diff hν' b)) (lim.congr' ?_)
+  refine tendsto_nhds_unique ((PositivePartMoments.tendsto_scaled_positivePart_diff hν b).sub
+      (PositivePartMoments.tendsto_scaled_positivePart_diff hν' b)) (lim.congr' ?_)
   filter_upwards [eventually_gt_atTop 0, tendsto_inv_atTop_zero.eventually (gt_mem_nhds (sub_pos.2 hb.1))] with ξ hξ h
   have h₁ := e b ⟨hb.1.le, hb.2⟩
   have h₂ := e (b - ξ⁻¹) ⟨by linarith, by linarith [hb.2, inv_pos.2 hξ]⟩
@@ -126,7 +127,8 @@ theorem wt_tail_eq_of_const_tests {b : ℝ} (hb : b ∈ Icc (1 : ℝ) p) : (wt m
   have := isFiniteMeasure_wt h
   have := isFiniteMeasure_wt h'
   have hp : (0 : ℝ) < p - 1 := sub_pos.2 one_lt_prime_cast2
-  have key := fun b hb => tail_sub_of_quadratic_pos_integrals (q := p) (b := b) (integrable_id_of_Ico_support (wt_compl_Ico_eq_zero h)) (integrable_id_of_Ico_support (wt_compl_Ico_eq_zero h'))
+  have key := fun b hb => tail_sub_of_quadratic_pos_integrals (q := p) (b := b) (integrable_id_of_Ico_support
+      (wt_compl_Ico_eq_zero h)) (integrable_id_of_Ico_support (wt_compl_Ico_eq_zero h'))
     (α := (p + 1) * (m.real univ - m'.real univ) / (4 * (p - 1)))
     (β := -(p * ((wt m).real univ - (wt m').real univ) / (p - 1)))
     (γ := p ^ 2 * (∫ a, a ∂wt m - ∫ a, a ∂wt m') / ((p + 1) * (p - 1))) (fun l hl => by
@@ -142,7 +144,8 @@ theorem wt_tail_eq_of_const_tests {b : ℝ} (hb : b ∈ Icc (1 : ℝ) p) : (wt m
     field_simp at h₁
     exact mul_left_cancel₀ hp₀ (by linear_combination -h₁ / 4)
   rcases hb.1.eq_or_lt with rfl | hb₁
-  · rw [tail_eq_univ_of_le_one (wt_compl_Ico_eq_zero h) le_rfl, tail_eq_univ_of_le_one (wt_compl_Ico_eq_zero h') le_rfl, div_mul_eq_mul_div,
+  · rw [tail_eq_univ_of_le_one (wt_compl_Ico_eq_zero h) le_rfl, tail_eq_univ_of_le_one (wt_compl_Ico_eq_zero h') le_rfl,
+      div_mul_eq_mul_div,
       mul_div_mul_right _ _ hp.ne', ← h₂, add_sub_cancel]
   · have h₃ := key b ⟨hb₁, hb.2⟩
     rw [h₂] at h₃
@@ -155,7 +158,8 @@ theorem measure_eq_of_tests_of_mass_le (hle : m'.real univ ≤ m.real univ) : m 
   have hp : (0 : ℝ) < p - 1 := sub_pos.2 one_lt_prime_cast2
   obtain ⟨c, hc⟩ : ∃ c : ℝ≥0, (c : ℝ) = (p + 1) * (m.real univ - m'.real univ) / (2 * (p - 1)) :=
     ⟨⟨_, div_nonneg (mul_nonneg (by positivity) (sub_nonneg.2 hle)) (by positivity)⟩, rfl⟩
-  have hν := measure_eq_add_volume_of_tail_eq (one_lt_prime_cast2 (p := p)).le (wt_compl_Ico_eq_zero h) (wt_compl_Ico_eq_zero h') c fun b hb => hc ▸ wt_tail_eq_of_const_tests h h' e hb
+  have hν := measure_eq_add_volume_of_tail_eq (one_lt_prime_cast2 (p := p)).le (wt_compl_Ico_eq_zero h)
+      (wt_compl_Ico_eq_zero h') c fun b hb => hc ▸ wt_tail_eq_of_const_tests h h' e hb
   have hL : volume.restrict (Ico (1 : ℝ) p) (Ico 1 (p : ℝ))ᶜ = 0 := by
     rw [Measure.restrict_apply measurableSet_Ico.compl, compl_inter_self, measure_empty]
   have hIntegralInvEqLog : ∫ a in Ico (1 : ℝ) p, a⁻¹ = Real.log p := by
@@ -164,7 +168,8 @@ theorem measure_eq_of_tests_of_mass_le (hle : m'.real univ ≤ m.real univ) : m 
     exact fun h₀ => zero_lt_one.not_ge h₀.1
   have hΔ : m.real univ = m'.real univ + c * Real.log p := by
     rw [← integral_inv_wt h, hν,
-      integral_add_measure (integrable_inv_of_Ico_support (wt_compl_Ico_eq_zero h')) (integrable_inv_of_Ico_support hL).smul_measure_nnreal, integral_inv_wt h',
+      integral_add_measure (integrable_inv_of_Ico_support (wt_compl_Ico_eq_zero h'))
+          (integrable_inv_of_Ico_support hL).smul_measure_nnreal, integral_inv_wt h',
       integral_smul_nnreal_measure, hIntegralInvEqLog, NNReal.smul_def, smul_eq_mul]
   have hlt := Real.lt_log_one_add_of_pos hp
   rw [add_sub_cancel, div_lt_iff₀ (by linarith)] at hlt

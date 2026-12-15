@@ -19,7 +19,8 @@ theorem polynomial_size_le_of_bounded {g : ℕ} {p : MvPolynomial σ ℤ} (h : V
 theorem bounded_size_self (p : MvPolynomial σ ℤ) : V.Vojta.Bounded2 (polynomialSize3 p) p :=
   ⟨Nat.le_add_right _ _, (Nat.le_add_left _ _).trans Nat.lt_two_pow_self.le⟩
 
-theorem shiftChain_size_of_bounded {P : Type} [HasSize P] {W : P → Type} {p : ∀ π, MvPolynomial (W π) ℤ} {g : P → ℕ} (hg : ShiftChainCondition g)
+theorem shiftChain_size_of_bounded {P : Type} [HasSize P] {W : P → Type} {p : ∀ π, MvPolynomial (W π) ℤ} {g : P →
+    ℕ} (hg : ShiftChainCondition g)
     (h : ∀ π, V.Vojta.Bounded2 (g π) (p π)) : ShiftChainCondition fun π => polynomialSize3 (p π) :=
   (hg.add ((ShiftChainCondition.const 2).pow hg)).of_le2 fun π => polynomial_size_le_of_bounded (h π)
 
@@ -49,7 +50,8 @@ theorem bounded_det7 {τ : Type} [Fintype τ] [DecidableEq τ] {g : ℕ} (M : Ma
 
 end Bounds
 
-theorem boundedDiophantine_mono {V : Type} {b b' : ℕ} {R : (V → ℂ) → Prop} (h : IsBoundedDiophantine b R) (le : b ≤ b') : IsBoundedDiophantine b' R := by
+theorem boundedDiophantine_mono {V : Type} {b b' : ℕ} {R : (V → ℂ) → Prop} (h : IsBoundedDiophantine b R) (le :
+    b ≤ b') : IsBoundedDiophantine b' R := by
   obtain ⟨E, v, hE, h⟩ := h
   exact ⟨E, v, hE.trans le, h⟩
 
@@ -82,23 +84,29 @@ theorem definableValue_var : IsDefinableValue (Γ.discriminant_estimates_le_boun
   (D.var (Γ := Γ) fun _ => Unit).pullback4 (Hom.identity4 _) fun _ => ()
 
 include D in
-theorem definable_eq_values {φ ψ : ∀ π, Γ.X π → ℂ} (h : IsDefinableValue Γ φ) (h' : IsDefinableValue Γ ψ) : UniformlyDefinable Γ fun π x => φ π x = ψ π x :=
+theorem definable_eq_values {φ ψ : ∀ π, Γ.X π → ℂ} (h : IsDefinableValue Γ φ) (h' : IsDefinableValue Γ ψ) :
+    UniformlyDefinable Γ fun π x => φ π x = ψ π x :=
   D.subst (W := fun _ => Unit) (R := fun π x w => w () = ψ π x) (a := fun π x _ => φ π x) h' (definableFamily_unit h)
 
 include D in
-theorem definableValue_of_graph {φ : ∀ π, Γ.X π → ℂ} (h : ∀ (Γ' : GaussianRayAgreement) (ρ : Hom Γ' Γ) (a : ∀ π, Γ'.X π → ℂ), IsDefinableValue Γ' a →
+theorem definableValue_of_graph {φ : ∀ π, Γ.X π → ℂ} (h : ∀ (Γ' : GaussianRayAgreement) (ρ : Hom Γ' Γ) (a : ∀ π,
+    Γ'.X π → ℂ), IsDefinableValue Γ' a →
     UniformlyDefinable Γ' fun π x => a π x = φ (ρ.par π) (ρ.pt x)) : IsDefinableValue Γ φ :=
   h _ (Hom.adjoinProj Γ fun _ => Unit) (fun _ x => x.2 ()) (definableValue_var D)
 
 include holdsAtLocal D in
 theorem definableValue_aeval {W : Γ.P → Type} {a : ∀ π, Γ.X π → W π → ℂ} (p : ∀ π, MvPolynomial (W π) ℤ)
-    (hp : ShiftChainCondition fun π => polynomialSize3 (p π)) (ha : IsDefinableFamily Γ W a) : IsDefinableValue Γ fun π x => aeval (a π x) (p π) := by
+    (hp : ShiftChainCondition fun π => polynomialSize3 (p π)) (ha : IsDefinableFamily Γ W a) :
+        IsDefinableValue Γ fun π x => aeval (a π x) (p π) := by
   have hq : ShiftChainCondition fun π => polynomialSize3 (X (Sum.inl ()) - rename Sum.inr (p π) : MvPolynomial (Unit ⊕ W π) ℤ) :=
-    shiftChain_size_of_bounded (g := fun π => max 1 (polynomialSize3 (p π)) + 1) (((ShiftChainCondition.const 1).max hp).add (.const 1)) fun π => by
+    shiftChain_size_of_bounded (g := fun π => max 1 (polynomialSize3 (p π)) + 1)
+        (((ShiftChainCondition.const 1).max hp).add (.const 1)) fun π => by
       rw [sub_eq_add_neg]
       exact bounded_add9 holdsAtLocal (bounded_mono233 holdsAtLocal (le_max_left _ _) (bounded_X7 holdsAtLocal _))
-        (bounded_neg8 holdsAtLocal (bounded_rename59 holdsAtLocal (bounded_mono233 holdsAtLocal (le_max_right _ _) (bounded_size_self _)) _))
-  have hz : UniformlyDefinable ((Γ.discriminant_estimates_le_bound fun _ => Unit).discriminant_estimates_le_bound fun π => Unit ⊕ W π) fun π x =>
+        (bounded_neg8 holdsAtLocal (bounded_rename59 holdsAtLocal (bounded_mono233 holdsAtLocal (le_max_right _ _)
+            (bounded_size_self _)) _))
+  have hz : UniformlyDefinable ((Γ.discriminant_estimates_le_bound fun _ => Unit).discriminant_estimates_le_bound fun π =>
+      Unit ⊕ W π) fun π x =>
       aeval x.2 (X (Sum.inl ()) - rename Sum.inr (p π) : MvPolynomial (Unit ⊕ W π) ℤ) = 0 := D.zero _ hq
   have he : IsDefinableFamily (Γ.discriminant_estimates_le_bound fun _ => Unit) (fun π => Unit ⊕ W π) fun π x => Sum.elim x.2 (a π x.1) :=
     definableFamily_sum_elim (D.var fun _ => Unit) (ha.pull (Hom.adjoinProj Γ fun _ => Unit))
@@ -113,10 +121,12 @@ theorem definableValue_aeval {W : Γ.P → Type} {a : ∀ π, Γ.X π → W π �
 include holdsAtLocal D in
 theorem definableValue_intCast_aux {m : Γ.P → ℤ} (hm : ShiftChainCondition m) : IsDefinableValue Γ fun π _ => (m π : ℂ) :=
   (D.zero (Γ := Γ) (W := fun _ => Unit) (fun π => X () - C (m π))
-    (shiftChain_size_of_bounded (g := fun π => max 1 (m π).natAbs + 1) (((ShiftChainCondition.const 1).max hm.nat_abs).add (.const 1)) fun π => by
+    (shiftChain_size_of_bounded (g := fun π => max 1 (m π).natAbs + 1) (((ShiftChainCondition.const 1).max hm.nat_abs).add
+        (.const 1)) fun π => by
       rw [sub_eq_add_neg]
       exact bounded_add9 holdsAtLocal (bounded_mono233 holdsAtLocal (le_max_left _ _) (bounded_X7 holdsAtLocal _))
-        (bounded_neg8 holdsAtLocal (bounded_C_of_nat_abs_le7 holdsAtLocal _ ((le_max_right _ _).trans Nat.lt_two_pow_self.le))))).congr fun π x => by
+        (bounded_neg8 holdsAtLocal (bounded_C_of_nat_abs_le7 holdsAtLocal _ ((le_max_right _ _).trans
+            Nat.lt_two_pow_self.le))))).congr fun π x => by
     simp [sub_eq_zero]
 
 end ArithmeticCore.Vojta.DefinableAlgebraOps

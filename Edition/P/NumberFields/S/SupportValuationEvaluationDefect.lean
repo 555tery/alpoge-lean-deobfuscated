@@ -10,7 +10,8 @@ import P.Auxiliary.I.IntegralEvaluationAndFiltrationNorms
 open scoped NNReal ENNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.BoxEstimates.TowerAuxiliary
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
+open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+    ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 namespace LocalEvalDefectLowerBound
 open SubmoduleModel SubmoduleModel.Sub Closed2 LocalModels AuxiliaryTheory.IntegralEvaluation
@@ -35,7 +36,8 @@ theorem lift_map_eq_map_of_left_inverse [DecidableEq ι] [DecidableEq κ] {t : M
     rw [← mul,
       ← show intMatrixCast A.F (1 : Matrix κ κ ℤ) = 1 from Matrix.map_one _ Int.cast_zero Int.cast_one]
     exact (Matrix.map_sub _ Int.cast_sub _ _).symm
-  rw [map_eq_inf_comap_of_leftInverse h', map_eq_inf_comap_of_leftInverse h, A.B.frobeniusLift_comap, e, ← top_inf_eq (SubmoduleModel.Sub.comap2 _ ⊥), A.B.frobeniusLift_comap,
+  rw [map_eq_inf_comap_of_leftInverse h', map_eq_inf_comap_of_leftInverse h, A.B.frobeniusLift_comap, e,
+      ← top_inf_eq (SubmoduleModel.Sub.comap2 _ ⊥), A.B.frobeniusLift_comap,
       lift_bot]
   exact inf_le_inf_right _ inf_le_right
 
@@ -59,7 +61,8 @@ theorem frobeniusLift_sigmaTensor_map_le {z : A.M.F} (hz : A.isFiniteBasic z) {u
       (A.bracket2 ℓ).T.scale2 (R * padicValInt ℓ u) ((A.bracket2 ℓ).lubMap ((padicValInt ℓ u : ℝ≥0) • z)).pt.1 := by
   have : Fact (ℓ : ℕ).Prime := ⟨ℓ.2⟩
   rintro _ ⟨x, hx, rfl⟩
-  refine arithmeticAction_mem_of_terms (i := ()) fun j => mul_smul_mem_of_smul_mem (a := u ^ (j : ℕ)) (frobeniusLift_step_le_tensorPow A ℓ hz _ R j ?_) _
+  refine arithmeticAction_mem_of_terms (i := ()) fun j => mul_smul_mem_of_smul_mem (a :=
+      u ^ (j : ℕ)) (frobeniusLift_step_le_tensorPow A ℓ hz _ R j ?_) _
   rw [SectionEvalLocalHeightLowerBound.lift_sigmaTensor] at hx
   have coord : (fun _ : Unit => x j) ∈ (A.B.placeImage ℓ (z.step (R - j))).1 :=
     mem_comap_coordinateMatrix.1 (mem_finset_inf.1 hx j (Finset.mem_univ j))
@@ -78,7 +81,8 @@ theorem support_linear_form_ne_zero (hp : E.IsAdapted ((p.1 : A.F), (p.2 : A.F))
     rw [← cast, h, Int.cast_zero])
 
 theorem frobeniusLift_product_map_le (hp : E.IsAdapted ((p.1 : A.F), (p.2 : A.F))) (v : Fin k) (e : ℕ) :
-    (A.B.placeImage ℓ (E.product_le_sections e)).map (evalRow p e) ≤ (A.bracket2 ℓ).T.scale2 (E.R v * padicValInt ℓ (supportLinearForm E v p))
+    (A.B.placeImage ℓ (E.product_le_sections e)).map (evalRow p e) ≤ (A.bracket2 ℓ).T.scale2 (E.R v *
+        padicValInt ℓ (supportLinearForm E v p))
       ((A.bracket2 ℓ).lubMap ((padicValInt ℓ (supportLinearForm E v p) : ℝ≥0) • E.z v)).pt.1 := by
   classical
   have le : E.product_le_sections e ≤
@@ -103,7 +107,8 @@ theorem local_defect_lower_bound {t : Matrix Unit ι ℤ} {S : A.M.Sub ι} (hS :
     (SectionEvalLocalHeightLowerBound.extendedLocalDefect_ne_top A ℓ (A.dg.summable t S hS))
   have shift := heightAt_shift pure n.pt.2 (-ϑ)
   rw [neg_neg, rk] at shift
-  rw [shift, stepIndex, (A.bracket2 ℓ).T.rel_eq_zero_of_le (SectionEvalLocalHeightLowerBound.map_frobenius_lift2 A ℓ t S), ENNReal.toReal_zero] at low
+  rw [shift, stepIndex, (A.bracket2 ℓ).T.rel_eq_zero_of_le (SectionEvalLocalHeightLowerBound.map_frobenius_lift2 A ℓ t S),
+      ENNReal.toReal_zero] at low
   rw [ArithmeticModel2.localHeight, ArithmeticModel2.localMapDefect]
   linarith
 
@@ -112,7 +117,8 @@ end LocalEvalDefectLowerBound
 open SubmoduleModel SubmoduleModel.Sub Closed2 LocalEvalDefectLowerBound in
 theorem local_eval_defect_lower_bound : LocalEvalDefectLowerBound := by
   intro A k E ℓ p v e hp
-  refine local_defect_lower_bound A ℓ (SectionEvalLocalHeightLowerBound.generated_sections_of_finite_basic E e) ((frobeniusLift_product_map_le ℓ E hp v e).trans_eq ?_)
+  refine local_defect_lower_bound A ℓ (SectionEvalLocalHeightLowerBound.generated_sections_of_finite_basic E e)
+      ((frobeniusLift_product_map_le ℓ E hp v e).trans_eq ?_)
   rw [IndexSet.center_pt, ← shift_add5 _ _ ((A.bracket2 ℓ).T.closure3 _ ((A.bracket2 ℓ).lubMap _).pt.2), Filtration2.degree_smul,
       NNReal.coe_natCast]
   congr 1

@@ -21,16 +21,16 @@ private theorem coeff_zero_pow_mem_relation_space3 {σ ι : Type} (p : ℕ) [Fac
     classical
     rw [X_pow_eq_monomial]
     simp [support_monomial]
-  have hdeg := indexWeight_single_eq_one (σ := σ) p m v rfl
+  have hMem := indexWeight_single_eq_one (σ := σ) p m v rfl
   refine Submodule.mem_map.2 ⟨X v ^ p ^ m, Submodule.mem_inf.2 ⟨?_, ?_⟩, ?_⟩
   · refine (mem_weightedDegGeOne (p := p)).2 fun a ha => ?_
     rw [hsupp, Finset.mem_singleton] at ha
     subst ha
-    exact hdeg.ge
+    exact hMem.ge
   · refine (mem_weightAtMost_iff (p := p)).2 fun a ha => ?_
     rw [hsupp, Finset.mem_singleton] at ha
     subst ha
-    rw [hdeg]
+    rw [hMem]
     exact_mod_cast hk
   · simp only [AlgHom.toLinearMap_apply, map_pow, ev_X]
     rfl
@@ -44,13 +44,13 @@ private theorem auxiliary_relation_witt_eq {ι κ : Type} (n s k : ℕ) (τ : ι
 theorem auxiliary_relation_power_decomposition : BoundedSlotBezoutIdentity := by
   intro ι κ _ _ n s k hn hk τ u p _ ρ E j
   refine ⟨?_, fun a G => ?_⟩
-  · have hkAux : 1 ≤ hSecondCoord k := by
-      have hAuxBound := Nat.one_le_pow 8 k hk
+  · have hOneLe : 1 ≤ hSecondCoord k := by
+      have hOneLePow := Nat.one_le_pow 8 k hk
       unfold hSecondCoord
       omega
     obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
     simpa only [Nat.add_sub_cancel] using
-      coeff_zero_pow_mem_relation_space3 p (PrimeCoordinates.PrimeFieldClosure p) m (hSecondCoord k) hkAux (wittRelationFamily4 p (m + 1) (extendedRelationPolys (m + 1) k τ E ρ u))
+      coeff_zero_pow_mem_relation_space3 p (PrimeCoordinates.PrimeFieldClosure p) m (hSecondCoord k) hOneLe (wittRelationFamily4 p (m + 1) (extendedRelationPolys (m + 1) k τ E ρ u))
         (Sum.inr ((j, ()), 1))
   · rw [auxiliary_relation_witt_eq]
     exact slot_bezout_identity ι Empty Unit n s k hn τ Empty.elim (selectedVariableFamily u) p j () a G

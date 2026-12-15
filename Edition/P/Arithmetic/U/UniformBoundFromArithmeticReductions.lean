@@ -14,6 +14,7 @@ import P.Arithmetic.H.HeightEliminationNullMembership
 namespace ArithmeticCore
 
 theorem importedStrengthenedLargeImageExplicitBound : StatementData.Uniform3 :=
-  uniform_of_explicit_tower_bounds hRule ConstantTuple2.integer_vanishing_reduction number_field_vanishing_reduction F.factorization_statement2 A.null_membership_statement HeightElimination.exists_pow_eval_lower_bound
+  uniform_of_explicit_tower_bounds hRule ConstantTuple2.integer_vanishing_reduction number_field_vanishing_reduction
+      F.factorization_statement2 A.null_membership_statement HeightElimination.exists_pow_eval_lower_bound
 
 end ArithmeticCore

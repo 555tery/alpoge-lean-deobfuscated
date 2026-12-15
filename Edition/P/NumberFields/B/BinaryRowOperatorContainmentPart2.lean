@@ -43,7 +43,7 @@ private theorem op_mono {ι κ : Type} [Fintype ι] [Fintype κ] (t : Matrix κ 
 
 private theorem op_frobeniusLift_le {ι : Type} [Fintype ι] (t : Matrix Unit ι A.CoordPolynomial) (S : A.M.Sub ι) :
     A.B.op ℓ t (A.B.placeImage ℓ S) ≤ (A.bracket2 ℓ).T.o := by
-  refine (A.B.opMatrixCompat ℓ t S).trans ?_
+  refine (A.B.op_sub ℓ t S).trans ?_
   rw [← (A.bracket2 ℓ).lift_top2, ← A.B.embeddingEq]
   exact (A.B.placeImage ℓ).mono le_top
 
@@ -57,7 +57,7 @@ private theorem map_scalar_le (c : A.CoordPolynomial) (V : A.M.Sub Unit) : V.map
 
 private theorem scalar_op_frobenius_lift_le (c : A.CoordPolynomial) (V : A.M.Sub Unit) :
     A.B.op ℓ (Matrix.of fun _ _ : Unit => c) (A.B.placeImage ℓ V) ≤ A.B.placeImage ℓ V :=
-  (A.B.opMatrixCompat ℓ _ _).trans ((A.B.placeImage ℓ).mono (map_scalar_le A _ _))
+  (A.B.op_sub ℓ _ _).trans ((A.B.placeImage ℓ).mono (map_scalar_le A _ _))
 
 private theorem nat_scalar_op_eq_of_not_dvd {m : ℕ} (hm : ¬ (ℓ : ℕ) ∣ m) (V : A.M.Sub Unit) :
     A.B.op ℓ (Matrix.of fun _ _ : Unit => (m : A.CoordPolynomial)) (A.B.placeImage ℓ V) = A.B.placeImage ℓ V := by
@@ -69,10 +69,10 @@ private theorem nat_scalar_op_eq_of_not_dvd {m : ℕ} (hm : ¬ (ℓ : ℕ) ∣ m
     simp only [intMatrixCast, Matrix.map_apply, Matrix.smul_apply, Matrix.one_apply_eq, smul_eq_mul, mul_one, Matrix.of_apply]
     push_cast
     rfl
-  have hWitness : padicValInt ℓ (m : ℤ) = 0 := by
+  have hValZero : padicValInt ℓ (m : ℤ) = 0 := by
     rw [padicValInt.of_nat]
     exact padicValNat.eq_zero_of_not_dvd hm
-  rw [hc, A.B.opIntMatrixCast, A.B.shiftOverlap ℓ _ (A.B.pure2 ℓ V).1.1 _ hm0, hWitness, Nat.cast_zero,
+  rw [hc, A.B.op_intMatrix, A.B.shiftOverlap ℓ _ (A.B.pure2 ℓ V).1.1 _ hm0, hValZero, Nat.cast_zero,
     Closed2.shift_zero (A.B.pure2 ℓ V).1.1]
 
 private theorem scalar_op_eq_of_unit_multiple (c d : A.CoordPolynomial) {m : ℕ} (hm : ¬ (ℓ : ℕ) ∣ m) (h : (m : A.CoordPolynomial) * c = d)
@@ -91,27 +91,27 @@ theorem eval_lift_le_weighted_sup : EvalLiftLeWeightedSup := by
   set u : A.CoordPolynomial := s - N v * Q with hu
   set Z : ℕ → A.M.Sub Unit := fun i => (z v).step ((R : ℝ) - i) with hDataZ
   set g : Matrix (Fin 2) (Fin 2) A.CoordPolynomial := !![1, (N v : A.CoordPolynomial); 0, 1] with hg
-  set squareSite : Fin e → Matrix Unit (Fin e) A.CoordPolynomial := fun i => LocalModels.coord2 A.CoordPolynomial e i * LocalModels.symPowMatrix g e with hCf
+  set coeffRow : Fin e → Matrix Unit (Fin e) A.CoordPolynomial := fun i => LocalModels.coord2 A.CoordPolynomial e i * LocalModels.symPowMatrix g e with hCf
   have hG : C.E.product_le_sections e ≤ (LocalModels.productSub fun j : Fin e => Z j).map (LocalModels.symPowMatrix (intMatrixCast A.F (ClassWordReduction.branchSpace (N v))) e) := by
     have h0 : C.E.product_le_sections e ≤ (LocalModels.productSub fun j : Fin e => (C.E.z v).step (C.E.R v - j)).map (LocalModels.symPowMatrix (C.E.g v) e) :=
       iInf_le (fun w => (LocalModels.productSub fun j : Fin e => (C.E.z w).step (C.E.R w - j)).map (LocalModels.symPowMatrix (C.E.g w) e)) v
     rwa [C.E.cast v, C.mappedLift v, C.component2 v, C.range v] at h0
-  have coef : ∀ i, A.B.op ℓ (squareSite i) (A.B.placeImage ℓ (C.E.product_le_sections e)) ≤ A.B.placeImage ℓ (Z i) := by
+  have coef : ∀ i, A.B.op ℓ (coeffRow i) (A.B.placeImage ℓ (C.E.product_le_sections e)) ≤ A.B.placeImage ℓ (Z i) := by
     intro i
-    refine (A.B.opMatrixCompat ℓ _ _).trans ((A.B.placeImage ℓ).mono ((SubmoduleModel.Sub.map_mono2 _ hG).trans ?_))
+    refine (A.B.op_sub ℓ _ _).trans ((A.B.placeImage ℓ).mono ((SubmoduleModel.Sub.map_mono2 _ hG).trans ?_))
     have hgn : intMatrixCast A.F (ClassWordReduction.branchSpace (N v)) * g.map (algebraMap A.CoordPolynomial A.F) = 1 := by
       ext x y
       fin_cases x <;> fin_cases y <;> simp [g, intMatrixCast, ClassWordReduction.branchSpace, Matrix.mul_apply, Fin.sum_univ_two]
     have hc : (LocalModels.coord2 A.CoordPolynomial e i).map (algebraMap A.CoordPolynomial A.F) = LocalModels.coord2 A.F e i := by
       ext x c
       simp [LocalModels.coord2, apply_ite (algebraMap A.CoordPolynomial A.F)]
-    have ht : toFieldMatrix (squareSite i) * LocalModels.symPowMatrix (intMatrixCast A.F (ClassWordReduction.branchSpace (N v))) e = LocalModels.coord2 A.F e i := by
+    have ht : toFieldMatrix (coeffRow i) * LocalModels.symPowMatrix (intMatrixCast A.F (ClassWordReduction.branchSpace (N v))) e = LocalModels.coord2 A.F e i := by
       rw [toFieldMatrix, Matrix.map_mul, hc, LocalModels.map_symPowMatrix, Matrix.mul_assoc, ← LocalModels.symPowMatrix_mul, hgn, LocalModels.symPowMatrix_one,
         Matrix.mul_one]
     rw [SubmoduleModel.Sub.map_map2, ht]
     exact sigmaTensor_map_coord_le _ i
-  have hRealization : LocalModels.evalRow (s, (Q : A.CoordPolynomial)) e =
-      ∑ i : Fin e, (Matrix.of fun _ _ : Unit => u ^ (i : ℕ) * (Q : A.CoordPolynomial) ^ (e - 1 - i)) * squareSite i := by
+  have hExpand : LocalModels.evalRow (s, (Q : A.CoordPolynomial)) e =
+      ∑ i : Fin e, (Matrix.of fun _ _ : Unit => u ^ (i : ℕ) * (Q : A.CoordPolynomial) ^ (e - 1 - i)) * coeffRow i := by
     have h1 : LocalModels.symPowMatrix !![1, -(N v : A.CoordPolynomial); 0, 1] e * LocalModels.symPowMatrix g e = 1 := by
       rw [← LocalModels.symPowMatrix_mul]
       have : g * !![1, -(N v : A.CoordPolynomial); 0, 1] = 1 := by
@@ -129,10 +129,10 @@ theorem eval_lift_le_weighted_sup : EvalLiftLeWeightedSup := by
           refine Finset.sum_congr rfl fun i _ => ?_
           rw [Matrix.smul_mul, const_unit_matrix_mul]
   have hm' : ∀ i : ℕ, ¬ (ℓ : ℕ) ∣ m ^ i := fun i h => hm (ℓ.2.dvd_of_dvd_pow h)
-  have hExpFactor : ∀ i : ℕ, ((m ^ i : ℕ) : A.CoordPolynomial) * (u ^ i * (Q : A.CoordPolynomial) ^ (e - 1 - i)) = a ^ i * (b ^ i * (Q : A.CoordPolynomial) ^ (e - 1 - i)) := by
+  have hScaleTerm : ∀ i : ℕ, ((m ^ i : ℕ) : A.CoordPolynomial) * (u ^ i * (Q : A.CoordPolynomial) ^ (e - 1 - i)) = a ^ i * (b ^ i * (Q : A.CoordPolynomial) ^ (e - 1 - i)) := by
     intro i
     rw [Nat.cast_pow, ← mul_assoc, ← mul_pow, hb, mul_pow, mul_assoc]
-  rw [hRealization]
+  rw [hExpand]
   refine Finset.sum_induction _ (fun t => A.B.op ℓ t (A.B.placeImage ℓ (C.E.product_le_sections e)) ≤ _)
     (fun t t' ht ht' => (A.B.op_add ℓ t t' _).trans (sup_le ht ht')) ?_ fun i _ => ?_
   · rw [← Matrix.mul_zero (M := (Matrix.of fun _ _ : Unit => a ^ (2 * R) : Matrix Unit Unit A.CoordPolynomial)) (o := Fin e),
@@ -140,7 +140,7 @@ theorem eval_lift_le_weighted_sup : EvalLiftLeWeightedSup := by
     exact le_sup_of_le_right (op_mono A ℓ _ (op_frobeniusLift_le A ℓ _ _))
   rw [A.B.op_mul]
   refine (op_mono A ℓ _ (coef i)).trans ?_
-  rw [scalar_op_eq_of_unit_multiple A ℓ _ _ (hm' i) (hExpFactor i)]
+  rw [scalar_op_eq_of_unit_multiple A ℓ _ _ (hm' i) (hScaleTerm i)]
   rcases lt_or_ge (i : ℕ) (2 * R) with hi | hi
   · rw [const_unit_matrix_mul_const, A.B.op_mul]
     refine le_sup_of_le_left ((op_mono A ℓ _ (scalar_op_frobenius_lift_le A ℓ _ _)).trans ?_)

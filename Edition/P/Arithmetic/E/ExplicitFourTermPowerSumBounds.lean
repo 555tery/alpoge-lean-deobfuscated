@@ -85,7 +85,7 @@ theorem integer_power_solutions_finite : Field.BasicProperties := number_field_p
 theorem height_bound_twisted_powers (F : Type) [Field F] [NumberField F] (N : ℕ) (hN : 7 ≤ N) (c x : Fin 4 → F)
     (h : NondegenerateZeroSum fun i => c i * x i ^ N) :
     (GaussNorm.OctavicParametrization fun i => algebraMap F (AlgebraicClosure F) (c i * x i ^ N)) ∨ logHeight (fun i => c i * x i ^ N) ≤
-      ack 13 28 * (count2 fun v : HeightOneSpectrum (𝓞 F) => ∃ i, v.valuation F (c i) ≠ 1) +
+      ack 13 28 * (primeLogNormSum fun v : HeightOneSpectrum (𝓞 F) => ∃ i, v.valuation F (c i) ≠ 1) +
         ack 13 (finrank ℚ F + 28) * (1 + Real.log |(discr F : ℝ)|) :=
   (height_bound_number_field F _ h).imp_right fun a => a.trans (add_le_add (mul_le_mul_of_nonneg_left (by
     simpa only [div_one] using count_le_bad_coefficient_places (t := 1) hN fun i => (div_one _).trans_ne (h.2.1 i))

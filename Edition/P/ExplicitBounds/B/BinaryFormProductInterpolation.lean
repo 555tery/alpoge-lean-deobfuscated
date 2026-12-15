@@ -311,7 +311,8 @@ theorem exists_interpolation_step_identity (a cc s₀ t₀ : ι) {h : Fin d → 
       (fun i => (X (cc, i) : MvPolynomial (ι × Fin d) K)) (Finset.mem_univ i0))
   have hM : rename (pairVariableMap a cc) (replacementMonomial (K := K) δ G i0) = X (cc, i0) ^ δ i0 * C' :=
     rename_replacement_monomial a cc δ G i0
-  have hRecursion2 : C (M ^ G (j + 2)) * renamedInterpolatedProduct a cc h δ G (j + 1) = renamedInterpolatedProduct a cc h δ G j * (C' * Q₁) +
+  have hRecursion2 : C (M ^ G (j + 2)) * renamedInterpolatedProduct a cc h δ G (j + 1) =
+      renamedInterpolatedProduct a cc h δ G j * (C' * Q₁) +
       (∏ i, X (cc, i)) ^ G (j + 2) * (rename (pairVariableMap a cc) R * Q₂) +
       (X (s₀, i0) * X (a, i0) + X (t₀, i0) * X (cc, i0) - C M) * (rename (pairVariableMap a cc) R * C'
           * Q₃) := by
@@ -374,8 +375,10 @@ theorem exists_monomial_in_product_null_space {p : ℕ} [Fact p.Prime] {K : Type
     · first | exact le_max_left _ _ | simp [pairVariableMap]
     · first | exact le_max_right _ _ | simp [pairVariableMap]
   have hFrobeniusWeight : ∀ n, 1 ≤ n → n ≤ d →
-      Y * wittFrobeniusSubstitution p _ K (renamedInterpolatedProduct a cc h δ G n) ∈ weightAtMost p (fun _ : ι × Fin d => m + 1) K 1 (k : ℝ) ∧
-      Y * wittFrobeniusSubstitution p _ K (renamedInterpolatedProduct a cc h δ G n) ∈ weightAtMost p (fun _ : ι × Fin d => m + 1) K (fun x => τ
+      Y * wittFrobeniusSubstitution p _ K (renamedInterpolatedProduct a cc h δ G n) ∈ weightAtMost p (fun _ : ι × Fin d =>
+          m + 1) K 1 (k : ℝ) ∧
+      Y * wittFrobeniusSubstitution p _ K (renamedInterpolatedProduct a cc h δ G n) ∈ weightAtMost p (fun _ : ι × Fin d =>
+          m + 1) K (fun x => τ
           x.1) (γ n) := by
     intro n h1 hn
     have hdn := interpolated_product_total_degree_le G (fun i => (hh i).2.1) (fun i => (hh i).2.2) hn
@@ -407,7 +410,8 @@ theorem exists_monomial_in_product_null_space {p : ℕ} [Fact p.Prime] {K : Type
       omega
     have hA : (d - 1) * G (j + 2) ≤ levelExponent2 d integerShift G (d + 1) :=
       hA1.trans (level_exponent_succ_mono d integerShift G (show j + 1 ≤ d by omega))
-    have hDegreeBoundMono : levelExponent2 d integerShift G (j + 1) ≤ levelExponent2 d integerShift G (d + 1) := level_exponent_succ_mono d integerShift G hj.le
+    have hDegreeBoundMono : levelExponent2 d integerShift G (j + 1) ≤ levelExponent2 d integerShift G (d + 1) :=
+        level_exponent_succ_mono d integerShift G hj.le
     have hG : G (j + 2) ≤ levelExponent2 d integerShift G (d + 1) + G (d + 1) := by
       by_cases h1 : d = 1
       · have : j + 2 = d + 1 := by omega
@@ -421,12 +425,14 @@ theorem exists_monomial_in_product_null_space {p : ℕ} [Fact p.Prime] {K : Type
     have hDegreeToWeight : ∀ f : MvPolynomial (ι × Fin d) K, ∀ N : ℕ, f.totalDegree ≤ N → kY + N ≤ halfK →
         Y * wittFrobeniusSubstitution p (fun _ : ι × Fin d => m + 1) K f ∈ weightAtMost p (fun _ : ι × Fin d => m + 1) K 1 (halfK :
             ℝ) :=
-      fun f N hf hN => mem_weight_at_most_of_le3 (mul_mem_weightAtMost hYMem10 (frobenius_weight_le_of_degree_le f hf)) (by exact_mod_cast hN)
+      fun f N hf hN => mem_weight_at_most_of_le3 (mul_mem_weightAtMost hYMem10 (frobenius_weight_le_of_degree_le f hf))
+          (by exact_mod_cast hN)
     have hc : M₀ ^ G (j + 2) ≠ 0 := pow_ne_zero _ hM
     show Y * wittFrobeniusSubstitution p _ K (renamedInterpolatedProduct a cc h δ G (j + 1)) ∈ (Submodule.span K
         {(∏ i, wittFrobeniusSubstitution p (fun _ : ι × Fin d => m + 1) K (X (seqIndex (j + 1), i))) ^ g (j +
             1)} ⊔ relationSpace p K (m + 1) k r ⊔
-        Submodule.span K {Y * wittFrobeniusSubstitution p _ K (renamedInterpolatedProduct a cc h δ G j)}) * weightAtMost p (fun _ : ι × Fin d => m
+        Submodule.span K {Y * wittFrobeniusSubstitution p _ K (renamedInterpolatedProduct a cc h δ G j)}) *
+            weightAtMost p (fun _ : ι × Fin d => m
             + 1) K 1 (halfK : ℝ)
     rw [hWeightAtSucc, hg']
     refine (Submodule.smul_mem_iff _ hc).1 ?_
@@ -434,7 +440,8 @@ theorem exists_monomial_in_product_null_space {p : ℕ} [Fact p.Prime] {K : Type
     simp only [map_add, map_mul, map_pow, map_prod, frobenius_lift_constant_eq_algebra_map] at hFrobeniusCompatibility
     have key : (M₀ ^ G (j + 2)) • (Y * wittFrobeniusSubstitution p _ K (renamedInterpolatedProduct a cc h δ G (j + 1))) =
         Y * wittFrobeniusSubstitution p _ K (renamedInterpolatedProduct a cc h δ G j) * wittFrobeniusSubstitution p _ K A +
-        (∏ i, wittFrobeniusSubstitution p (fun _ : ι × Fin d => m + 1) K (X (cc, i))) ^ G (j + 2) * (Y * wittFrobeniusSubstitution p _ K B) +
+        (∏ i, wittFrobeniusSubstitution p (fun _ : ι × Fin d => m + 1) K (X (cc, i))) ^ G (j + 2) * (Y *
+            wittFrobeniusSubstitution p _ K B) +
         wittFrobeniusSubstitution p _ K (X (s₀, ⟨j, hj⟩) * X (a, ⟨j, hj⟩) + X (t₀, ⟨j, hj⟩) * X (cc, ⟨j, hj⟩) - C M₀) *
           (Y * wittFrobeniusSubstitution p _ K hBMem4) := by
       rw [Algebra.smul_def, map_pow]

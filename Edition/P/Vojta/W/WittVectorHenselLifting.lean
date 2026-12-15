@@ -69,9 +69,9 @@ def exists_power_series_correction (g : Polynomial (WittVector p A)) (j : ℕ) (
 theorem henselStep_spec [CharP A p] (g : Polynomial (WittVector p A)) {j : ℕ} (hj : 0 < j) {θ : WittVector p A}
     (h0 : WittCoeffAgreement j (g.eval θ) 0) (hu : IsUnit (((Polynomial.derivative g).eval θ).coeff 0)) :
     WittCoeffAgreement (j + 1) (g.eval (exists_power_series_correction g j θ)) 0 ∧ WittCoeffAgreement j (exists_power_series_correction g j θ) θ := by
-  have hAtZero : ∀ i < j, (g.eval θ).coeff i = 0 := fun i hi => (h0 i hi).trans (by simp)
+  have hCoeffZero : ∀ i < j, (g.eval θ).coeff i = 0 := fun i hi => (h0 i hi).trans (by simp)
   obtain ⟨k, hk⟩ := exists_eval_shift_correction g j θ (WittVector.teichmuller p
-    (-(g.eval θ).coeff j * Ring.inverse (((Polynomial.derivative g).eval θ).coeff 0) ^ p ^ j)) hAtZero
+    (-(g.eval θ).coeff j * Ring.inverse (((Polynomial.derivative g).eval θ).coeff 0) ^ p ^ j)) hCoeffZero
   refine ⟨fun i hi => ?_, ?_⟩
   · rw [exists_power_series_correction, hk, WittVector.zero_coeff]
     rcases Nat.lt_or_ge i j with hij | hij

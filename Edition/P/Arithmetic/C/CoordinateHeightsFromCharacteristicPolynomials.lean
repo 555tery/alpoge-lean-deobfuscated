@@ -9,7 +9,7 @@ public import P.Arithmetic.A.AlgebraicModelAndDescentReductions
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.UniformSelection.HeightDescent
+namespace ArithmeticCore.UniformSelection.PolyNorms
 open Polynomial NumberField
 namespace HeightBounds8
 
@@ -137,4 +137,4 @@ theorem restricted_coordinate_height_bound (hC : EmbeddingHeightEstimate) {G : â
 
 end HeightBounds8
 
-end ArithmeticCore.UniformSelection.HeightDescent
+end ArithmeticCore.UniformSelection.PolyNorms

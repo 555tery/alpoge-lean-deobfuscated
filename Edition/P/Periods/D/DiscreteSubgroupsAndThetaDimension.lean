@@ -8,7 +8,7 @@ import P.Periods.C.ComplexStableSubspacesAndLatticeProjections
 section
 
 open ArithBounds.CoordinateBoundParameters
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix
 
@@ -87,14 +87,14 @@ theorem rel_index_ne_zero_of_lattice_multiple {g n : ℕ} (n₀ : n ≠ 0) {H Λ
       simpa using lattice l
   exact AddSubgroup.index_ne_zero_of_finite
 
-end PeriodLatticeRealization
+end Reduction24
 
 end
 
 section
 
 open ArithBounds.CoordinateBoundParameters
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix
 
@@ -102,7 +102,7 @@ variable {g c N q δ : ℕ} {Ω : Matrix (Fin g) (Fin g) ℂ} {Ω' : Matrix (Fin
   {e : RealCoordinatePair (Fin g) →ₗ[ℝ] RealCoordinatePair (Fin g)} {T : RealCoordinatePair (Fin c) →ₗ[ℝ] RealCoordinatePair
     (Fin g)} {Λ : AddSubgroup (RealCoordinatePair (Fin g))}
 
-private theorem linearIndependent_symplectic_chars {ι : Type} (y : ι → RealCoordinatePair (Fin g))
+private theorem linearIndependent_characters {ι : Type} (y : ι → RealCoordinatePair (Fin g))
     (hy : ∀ i j, y i - y j ∈ symplecticDual Λ → i = j) :
     LinearIndependent ℂ fun i (l : Λ) => expPiI (2 * symplecticPairing3 (y i) l.1) := by
   let χ : ι → Multiplicative Λ →* ℂ := fun i =>
@@ -124,32 +124,32 @@ private theorem linearIndependent_symplectic_chars {ι : Type} (y : ι → RealC
   exact mul_right_cancel₀ (exp_pi_i_ne_zero _) ((exp_pi_i_add _ _).symm.trans
     ((congrArg expPiI sum).trans (e'.trans (one_mul _).symm)))
 
-private noncomputable def scaledPoly (g δ : ℕ) : (Fin g → ℤ) × (Fin g → ℤ) →+ RealCoordinatePair (Fin g) :=
+private noncomputable def scaledIntegerToReal (g δ : ℕ) : (Fin g → ℤ) × (Fin g → ℤ) →+ RealCoordinatePair (Fin g) :=
   .mk' (fun l => (δ : ℝ)⁻¹ • integerToRealPair l) fun l l' => by rw [lattice_cast_add, smul_add]
 
 private theorem index_nsmul_range_eq_pow (g δ : ℕ) :
     (nsmulAddMonoidHom (α := (Fin g → ℤ) × (Fin g → ℤ)) δ).range.index = δ ^ (2 * g) := by
   simp [AddSubgroup.index_range_nsmul, two_mul]
 
-private theorem standard_lattice_le_symplectic_dual (le : Λ ≤ integralLattice2 g) :
-    integralLattice2 g ≤ symplecticDual Λ := by
+private theorem standard_lattice_le_symplectic_dual (le : Λ ≤ integerLattice3 g) :
+    integerLattice3 g ≤ symplecticDual Λ := by
   rintro _ ⟨l, rfl⟩ y hy
   obtain ⟨l', rfl⟩ := le hy
   exact ⟨_, symplectic_lattice_pair l l'⟩
 
-private theorem dual_index_mul_comap_index (δ₀ : δ ≠ 0) (le : Λ ≤ integralLattice2 g)
+private theorem relIndex_mul_index_eq_pow (δ₀ : δ ≠ 0) (le : Λ ≤ integerLattice3 g)
     (exponent : ∀ l, δ • integerToRealPair l ∈ Λ) :
-    (integralLattice2 g).relIndex (symplecticDual Λ) * ((symplecticDual Λ).comap (scaledPoly g δ)).index =
+    (integerLattice3 g).relIndex (symplecticDual Λ) * ((symplecticDual Λ).comap (scaledIntegerToReal g δ)).index =
       δ ^ (2 * g) := by
   have δ₁ : (δ : ℝ) ≠ 0 := Nat.cast_ne_zero.2 δ₀
-  have h₁ : symplecticDual Λ ≤ (scaledPoly g δ).range := fun y hy => by
+  have h₁ : symplecticDual Λ ≤ (scaledIntegerToReal g δ).range := fun y hy => by
     obtain ⟨l, hl⟩ :=
       exists_int_pair_of_integral_symp2 (x := (δ : ℝ) • y) fun l =>
       (hy _ (exponent l)).elim fun n e => ⟨-n, by
       rw [symplectic_smul_right, ← symplectic_smul_left, symplectic_skew,
         Nat.cast_smul_eq_nsmul, e, Int.cast_neg]⟩
     exact ⟨l, ((eq_inv_smul_iff₀ δ₁).2 hl).symm⟩
-  have h₂ : (integralLattice2 g).comap (scaledPoly g δ) = (nsmulAddMonoidHom δ).range := by
+  have h₂ : (integerLattice3 g).comap (scaledIntegerToReal g δ) = (nsmulAddMonoidHom δ).range := by
     refine AddSubgroup.ext fun m => exists_congr fun l => ((eq_inv_smul_iff₀ δ₁).trans ?_)
     simp only [AddMonoidHom.mk'_apply, nsmulAddMonoidHom_apply, integerToRealPair, Prod.ext_iff,
       funext_iff, Prod.smul_fst,
@@ -159,22 +159,22 @@ private theorem dual_index_mul_comap_index (δ₀ : δ ≠ 0) (le : Λ ≤ integ
     ← AddSubgroup.relIndex_mul_index (AddSubgroup.comap_mono (standard_lattice_le_symplectic_dual le)),
     AddSubgroup.relIndex_comap, AddSubgroup.map_comap_eq_self h₁]
 
-theorem card_le_of_independent_periodic_family (h : IsPeriodMatrix Ω) (hN : Even N) (N₀ : N ≠ 0) (q₀ : q ≠ 0) (δ₀ : δ ≠ 0)
-    (le : Λ ≤ integralLattice2 g)
+theorem card_le_of_linearIndependent_thetaForms (h : IsPeriodMatrix Ω) (hN : Even N) (N₀ : N ≠ 0) (q₀ : q ≠ 0) (δ₀ : δ ≠ 0)
+    (le : Λ ≤ integerLattice3 g)
     (exponent : ∀ l, δ • integerToRealPair l ∈ Λ) {α : Type} [Fintype α] {F : α → RealCoordinatePair (Fin g) →
-      ℂ} (holomorphic : ∀ i, IsThetaForm Ω q (F i))
+      ℂ} (hTranslate6 : ∀ i, IsThetaForm Ω q (F i))
     (period : ∀ i, ∀ l ∈ Λ, twisted_translate q ((N : ℝ) • l) (F i) = F i)
       (hi : LinearIndependent ℂ F) :
-    Fintype.card α ≤ (q * N ^ 2) ^ g * (integralLattice2 g).relIndex (symplecticDual Λ) := by
+    Fintype.card α ≤ (q * N ^ 2) ^ g * (integerLattice3 g).relIndex (symplecticDual Λ) := by
   classical
   have q₁ : (q : ℂ) ≠ 0 := Nat.cast_ne_zero.2 q₀
   have N₁ : (N : ℂ) ≠ 0 := Nat.cast_ne_zero.2 N₀
   have δ₁ : (δ : ℝ) ≠ 0 := Nat.cast_ne_zero.2 δ₀
-  have index := dual_index_mul_comap_index δ₀ le exponent
-  set D := (symplecticDual Λ).comap (scaledPoly g δ)
+  have index := relIndex_mul_index_eq_pow δ₀ le exponent
+  set D := (symplecticDual Λ).comap (scaledIntegerToReal g δ)
   have D₀ : D.index ≠ 0 := right_ne_zero_of_mul (index ▸ pow_ne_zero _ δ₀)
   let := AddSubgroup.fintypeOfIndexNeZero D₀
-  let y : _ ⧸ D → RealCoordinatePair (Fin g) := fun x => scaledPoly g δ x.out
+  let y : _ ⧸ D → RealCoordinatePair (Fin g) := fun x => scaledIntegerToReal g δ x.out
   let G : (_ ⧸ D) × α → RealCoordinatePair (Fin g) → ℂ :=
     fun p => twisted_translate q ((q * N : ℝ)⁻¹ • y p.1) (F p.2)
   have basic_orbit_sum_eigenidentity : ∀ p, ∀ l ∈ Λ, twisted_translate q ((N : ℝ) • l) (G p) = expPiI
@@ -188,7 +188,7 @@ theorem card_le_of_independent_periodic_family (h : IsPeriodMatrix Ω) (hN : Eve
     push_cast
     field_simp
     ring
-  have sec : ∀ p, IsSection2 (N * δ) Ω q (G p) := fun p => ⟨(holomorphic p.2).twisted_translate h _, fun l => by
+  have sec : ∀ p, PeriodicThetaForm (N * δ) Ω q (G p) := fun p => ⟨(hTranslate6 p.2).twisted_translate h _, fun l => by
     rw [Nat.cast_mul, mul_smul, Nat.cast_smul_eq_nsmul ℝ δ, basic_orbit_sum_eigenidentity p _ (exponent l),
       ← Nat.cast_smul_eq_nsmul ℝ δ,
       show y p.1 = (δ : ℝ)⁻¹ • integerToRealPair p.1.out from rfl, symplectic_smul_left,
@@ -196,7 +196,7 @@ theorem card_le_of_independent_periodic_family (h : IsPeriodMatrix Ω) (hN : Eve
       symplectic_lattice_pair, Complex.ofReal_intCast, exp_pi_i_two_mul_int,
         one_smul]⟩
   have indep : LinearIndependent ℂ G := Fintype.linearIndependent_iff.2 fun c hc => by
-    have χ := linearIndependent_symplectic_chars (Λ := Λ) y fun x x' e => by
+    have χ := linearIndependent_characters (Λ := Λ) y fun x x' e => by
       rw [← x.out_eq, ← x'.out_eq]
       exact (QuotientAddGroup.eq.2 (by rwa [AddSubgroup.mem_comap, neg_add_eq_sub, map_sub])).symm
     have zero : ∀ a x, ∑ i, c (x, i) * G (x, i) a = 0 :=
@@ -217,20 +217,20 @@ theorem card_le_of_independent_periodic_family (h : IsPeriodMatrix Ω) (hN : Eve
     have e := zero (a - (q * N : ℝ)⁻¹ • y x) x
     simp only [G, twisted_translate, sub_add_cancel, mul_left_comm (c _), ← Finset.mul_sum] at e
     simpa using (mul_eq_zero.1 e).resolve_left (exp_pi_i_ne_zero _)
-  have count := IsSection2.card_le_pow_two_of_fixed_squares h (hN.mul_right δ) (mul_ne_zero N₀ δ₀) q₀ sec indep
+  have count := PeriodicThetaForm.card_le_of_linearIndependent3 h (hN.mul_right δ) (mul_ne_zero N₀ δ₀) q₀ sec indep
   rw [Fintype.card_prod, ← Nat.card_eq_fintype_card, ← AddSubgroup.index, Fintype.card_fin,
     mul_pow N, ← mul_assoc,
     mul_pow, ← pow_mul, ← index, ← mul_assoc, mul_comm D.index] at count
   exact Nat.le_of_mul_le_mul_right count D₀.bot_lt
 
-theorem dual_relIndex_ne_zero_and_sq_le (δ₀ : δ ≠ 0) (le : Λ ≤ integralLattice2 g) (exponent : ∀ l,
+theorem relIndex_dual_sq_le (δ₀ : δ ≠ 0) (le : Λ ≤ integerLattice3 g) (exponent : ∀ l,
     δ • integerToRealPair l ∈ Λ) :
-    (integralLattice2 g).relIndex (symplecticDual Λ) ≠ 0 ∧
-      (integralLattice2 g).relIndex (symplecticDual Λ) ^ 2 ≤ Λ.relIndex (symplecticDual Λ) := by
-  have h₁ := left_ne_zero_of_mul ((dual_index_mul_comap_index δ₀ le exponent).trans_ne
+    (integerLattice3 g).relIndex (symplecticDual Λ) ≠ 0 ∧
+      (integerLattice3 g).relIndex (symplecticDual Λ) ^ 2 ≤ Λ.relIndex (symplecticDual Λ) := by
+  have h₁ := left_ne_zero_of_mul ((relIndex_mul_index_eq_pow δ₀ le exponent).trans_ne
     (pow_ne_zero _ δ₀))
-  have h₂ : Λ.relIndex (integralLattice2 g) ≠ 0 := by
-    rw [integralLattice2, ← AddSubgroup.index_comap]
+  have h₂ : Λ.relIndex (integerLattice3 g) ≠ 0 := by
+    rw [integerLattice3, ← AddSubgroup.index_comap]
     refine ne_zero_of_dvd_ne_zero ((index_nsmul_range_eq_pow g δ).trans_ne (pow_ne_zero _ δ₀))
       (AddSubgroup.index_dvd_of_le ?_)
     rintro _ ⟨l, rfl⟩
@@ -241,8 +241,8 @@ theorem dual_relIndex_ne_zero_and_sq_le (δ₀ : δ ≠ 0) (le : Λ ≤ integral
   refine Nat.mul_le_mul_right _ ?_
   let := AddSubgroup.fintypeOfIndexNeZero h₁
   let := AddSubgroup.fintypeOfIndexNeZero h₂
-  let L := integralLattice2 g
-  have χ := linearIndependent_symplectic_chars (Λ := L) (fun x : symplecticDual Λ ⧸ L.addSubgroupOf _ =>
+  let L := integerLattice3 g
+  have χ := linearIndependent_characters (Λ := L) (fun x : symplecticDual Λ ⧸ L.addSubgroupOf _ =>
     x.out.1) fun x x' e => by
     rw [← x.out_eq, ← x'.out_eq]
     obtain ⟨l, hl⟩ := exists_int_pair_of_integral_symp2 fun l => (e _ ⟨l, rfl⟩).elim fun n e =>
@@ -268,6 +268,6 @@ theorem dual_relIndex_ne_zero_and_sq_le (δ₀ : δ ≠ 0) (le : Λ ≤ integral
     AddSubgroup.index]
     using indep.fintype_card_le_finrank
 
-end PeriodLatticeRealization
+end Reduction24
 
 end

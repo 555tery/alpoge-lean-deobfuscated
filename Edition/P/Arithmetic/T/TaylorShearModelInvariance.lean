@@ -34,7 +34,8 @@ end Quotient
 section PointDifferenceCriterion
 variable {K : Type} [Field K]
 
-theorem inner_derivative_mul4 (u v : K[X][X]) : D.coeffwiseDerivative2 (u * v) = D.coeffwiseDerivative2 u * v + u * D.coeffwiseDerivative2 v :=
+theorem inner_derivative_mul4 (u v : K[X][X]) : D.coeffwiseDerivative2 (u * v) = D.coeffwiseDerivative2 u *
+    v + u * D.coeffwiseDerivative2 v :=
   Polynomial.ext fun n => by
     simp only [coeff_add, D.coeff_inner_derivative, coeff_mul, derivative_sum, derivative_mul, Finset.sum_add_distrib]
 
@@ -44,7 +45,8 @@ theorem coeff_deriv_X2 : D.coeffwiseDerivative2 (X : K[X][X]) = 0 := by
 
 theorem coeff_deriv_taylor (u : K[X]) (G : K[X][X]) :
     D.coeffwiseDerivative2 (taylor u G) = taylor u (D.coeffwiseDerivative2 G) + C (derivative u) * taylor u (derivative G) := by
-  have hY : D.coeffwiseDerivative2 (X + C u : K[X][X]) = C (derivative u) := by rw [D.coeffDeriv_add, coeff_deriv_X2, D.coeffDeriv_C, zero_add]
+  have hY : D.coeffwiseDerivative2 (X + C u : K[X][X]) = C (derivative u) := by rw [D.coeffDeriv_add,
+      coeff_deriv_X2, D.coeffDeriv_C, zero_add]
   refine Polynomial.induction_on G (fun b => ?_) (fun p q hp hq => ?_) (fun n b h => ?_)
   · rw [taylor_C, D.coeffDeriv_C, taylor_C, derivative_C, map_zero, mul_zero, add_zero]
   · rw [map_add, D.coeffDeriv_add, hp, hq, D.coeffDeriv_add, map_add, derivative_add, map_add]
@@ -102,14 +104,17 @@ theorem shear_coeff_nat_degree_le {a N : ℕ} (ha : 1 ≤ a) {G : K[X][X]} (hS :
   · rw [coeff_eq_zero_of_natDegree_lt (by rw [hS.deg]; omega), mul_zero, zero_mul, natDegree_zero]
     exact Nat.zero_le _
 
-theorem rectangle_representation_shear {a N : ℕ} (ha : 1 ≤ a) {G : K[X][X]} (hS : RectangleRepresentation a N G) (l : K) : RectangleRepresentation a N (shearMatrix l G) :=
+theorem rectangle_representation_shear {a N : ℕ} (ha : 1 ≤ a) {G : K[X][X]} (hS : RectangleRepresentation a N G)
+    (l : K) : RectangleRepresentation a N (shearMatrix l G) :=
   ⟨by rw [Monic, shearMatrix, leadingCoeff_taylor]; exact hS.monic, by rw [shearMatrix, natDegree_taylor]; exact hS.deg,
     shear_coeff_nat_degree_le ha hS l⟩
 
-theorem data_shear_zero {a N l : ℕ} {G : K[X][X]} (hD : MonicRelationDegreeConditions a N l G) : MonicRelationDegreeConditions a N 0 (shearMatrix (l : K) G) := by
+theorem data_shear_zero {a N l : ℕ} {G : K[X][X]} (hD : MonicRelationDegreeConditions a N l G) :
+    MonicRelationDegreeConditions a N 0 (shearMatrix (l : K) G) := by
   have e1 : norm2 (shearMatrix (l : K) G) (derivative (shearMatrix (l : K) G)) = norm2 G (derivative G) := by
     rw [derivative_shear, norm_from_zero_shear]
-  have e2 : norm2 (shearMatrix (l : K) G) (((0 : ℕ) : K[X][X]) * derivative (shearMatrix (l : K) G) - D.coeffwiseDerivative2 (shearMatrix (l : K) G)) =
+  have e2 : norm2 (shearMatrix (l : K) G) (((0 : ℕ) : K[X][X]) * derivative (shearMatrix (l : K) G) -
+      D.coeffwiseDerivative2 (shearMatrix (l : K) G)) =
       norm2 G ((l : K[X][X]) * derivative G - D.coeffwiseDerivative2 G) := by
     rw [← norm_from_zero_shear (l : K) G ((l : K[X][X]) * derivative G - D.coeffwiseDerivative2 G)]
     congr 1

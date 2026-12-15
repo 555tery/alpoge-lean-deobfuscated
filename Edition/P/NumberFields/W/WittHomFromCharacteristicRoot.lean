@@ -38,7 +38,8 @@ private lemma mul_charpoly_eq_minpoly_of_degree (θ : 𝓞 𝔽) (hθ : (minpoly
   · rw [hχ.natDegree_map, LinearMap.charpoly_natDegree, RingOfIntegers.rank, hθ]
 
 theorem exists_witt_hom_of_charpoly_root (P : Nat.Primes) (θ : 𝓞 𝔽) (hθ : (minpoly ℚ (θ : 𝔽)).natDegree = finrank ℚ 𝔽)
-    (β : ResidueClosureWittVectors P) (hβ : aeval β (LinearMap.mul ℤ (𝓞 𝔽) θ).charpoly = 0) : ∃ τ : 𝓞 𝔽 →+* ResidueClosureWittVectors P, τ θ = β := by
+    (β : ResidueClosureWittVectors P) (hβ : aeval β (LinearMap.mul ℤ (𝓞 𝔽) θ).charpoly = 0) : ∃ τ :
+        𝓞 𝔽 →+* ResidueClosureWittVectors P, τ θ = β := by
   have := witt_charZero P
   let L := FractionRing (ResidueClosureWittVectors P)
   have hint : IsIntegral ℚ (θ : 𝔽) := Algebra.IsIntegral.isIntegral _

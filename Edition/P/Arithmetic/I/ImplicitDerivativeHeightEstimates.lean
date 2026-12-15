@@ -109,11 +109,11 @@ theorem two_mul_succ_sq_add_one_le_forward_growth {a : ℕ} {G G' : ℕ → ℕ}
     rwa [baseGrowth] at this
   have hCubeLeG : (g + 2) ^ 3 ≤ G g :=
     ((Nat.pow_le_pow_left (by omega) 3).trans (Nat.pow_le_pow_right (by omega) he)).trans (hf g)
-  have auxiliaryBlockCompatibility : id ≤ G := fun b =>
+  have hIdLe : id ≤ G := fun b =>
     (Nat.le_add_left b (a + 2)).trans ((Nat.le_self_pow (by positivity) _).trans (by simpa [add_assoc, add_comm, add_left_comm] using hf b))
   have hG : G g ≤ G^[9] g := by
     rw [Function.iterate_succ_apply]
-    exact Function.id_le_iterate_of_id_le auxiliaryBlockCompatibility 8 (G g)
+    exact Function.id_le_iterate_of_id_le hIdLe 8 (G g)
   have hc : 2 * (g + 1) ^ 2 + 1 ≤ (g + 2) ^ 3 := by
     rw [show (g + 2) ^ 3 = g ^ 3 + 6 * g ^ 2 + 12 * g + 8 by ring, show (g + 1) ^ 2 = g ^ 2 + 2 * g + 1 by ring]
     omega
@@ -167,8 +167,8 @@ theorem implicit_derivative_height_bound_forward : ImplicitDerivativeHeightBound
       _ = (p.natDegree + 1) * (2 * B) := by simp
       _ ≤ (g + 1) * (2 * B) := by
           gcongr
-  have hRoot5 := ArithmeticCore.V.Bounded2.root_height_bound2 F p x hp hpx
-  have hSelection := ArithmeticCore.V.Bounded2.ExplicitInequalities2.ImplicitDerivativeHeightFromQuotient.log_height_coeff_le_sum_normalized p hp
+  have hBoundedV := ArithmeticCore.V.Bounded2.root_height_bound2 F p x hp hpx
+  have hFormulaV := ArithmeticCore.V.Bounded2.ExplicitInequalities2.ImplicitDerivativeHeightFromQuotient.log_height_coeff_le_sum_normalized p hp
   have hc : (2 * ((g : ℝ) + 1) ^ 2 + 1) ≤ G' g := by exact_mod_cast two_mul_succ_sq_add_one_le_forward_growth hGrowth g
   show logHeight₁ x / d ≤ _
   rw [div_le_iff₀ hd]

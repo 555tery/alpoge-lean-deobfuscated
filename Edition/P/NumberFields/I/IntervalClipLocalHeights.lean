@@ -67,13 +67,13 @@ end IntervalClipEstimate
 
 open IntervalClipEstimate in
 theorem interval_clip_estimate_holds (split : JoinMeetEstimates.IntervalRemovalIntegralIdentity) : IntervalFiltrationValueBound := by
-  intro A q n y R L a hn hfin hPointEq hL
-  have finite_parameters_for_polynomials : A.isFiniteBasic (EffectiveMixedShimuraModelForm.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) y) := hfin.of_step_range_subset EffectiveMixedShimuraModelForm.UnitIntervalModel.steps_from_outer
-  have hDegreeSplit := split A y R hPointEq a L (fun S => A.indexWeight S) A.deg_bot A.deg_top
-  have hSplit6 := split A y R hPointEq a L (fun S => A.B.localHeight q S n) (localHeight_bot A q n) (localHeight_top_of_volume_zero A q hn)
-  have hSumNonpos : ∑ i ∈ Finset.Ioc a (a + L), A.indexWeight (y.step (i : ℝ)) ≤ 0 :=
+  intro A q n y R L a hn hfin hR hL
+  have hStepFinite : A.isFiniteBasic (EffectiveMixedShimuraModelForm.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) y) := hfin.of_step_range_subset EffectiveMixedShimuraModelForm.UnitIntervalModel.steps_from_outer
+  have hSplitSum := split A y R hR a L (fun S => A.indexWeight S) A.deg_bot A.deg_top
+  have hSplitQSum := split A y R hR a L (fun S => A.B.localHeight q S n) (localHeight_bot A q n) (localHeight_top_of_volume_zero A q hn)
+  have hStepSumNonpos : ∑ i ∈ Finset.Ioc a (a + L), A.indexWeight (y.step (i : ℝ)) ≤ 0 :=
     Finset.sum_nonpos fun i _ => A.score_nonpos_of_limit_norm_zero (hfin.2 _)
-  refine ⟨⟨finite_parameters_for_polynomials, EffectiveMixedShimuraModelForm.UnitIntervalModel.isIntegerStep_combined a L hPointEq, ?_⟩, centered_norm_interval_clip_le A _ _ y, ?_, ?_⟩
+  refine ⟨⟨hStepFinite, EffectiveMixedShimuraModelForm.UnitIntervalModel.isIntegerStep_combined a L hR, ?_⟩, centered_norm_interval_clip_le A _ _ y, ?_, ?_⟩
   · simp only [LocalExpansionData.D]
     linarith
   · intro P
@@ -81,11 +81,11 @@ theorem interval_clip_estimate_holds (split : JoinMeetEstimates.IntervalRemovalI
     funext c
     rw [LocalExpansionData.step_reduce, EffectiveMixedShimuraModelForm.UnitIntervalModel.step_outer, EffectiveMixedShimuraModelForm.UnitIntervalModel.step_outer]
     split_ifs <;> rfl
-  · obtain ⟨l, hl, hWeighted3⟩ := (Finset.Ioc a (a + L)).exists_max_image (fun j : ℤ => A.constrainedValue q n (y.step (j : ℝ)))
+  · obtain ⟨l, hl, hMaxAtL⟩ := (Finset.Ioc a (a + L)).exists_max_image (fun j : ℤ => A.constrainedValue q n (y.step (j : ℝ)))
       ⟨a + L, Finset.mem_Ioc.2 ⟨by omega, le_rfl⟩⟩
     refine ⟨l, (Finset.mem_Ioc.1 hl).1, (Finset.mem_Ioc.1 hl).2, ?_⟩
-    have hIntervalSumLe := Finset.sum_le_card_nsmul (Finset.Ioc a (a + L)) (fun j : ℤ => A.constrainedValue q n (y.step (j : ℝ))) _ hWeighted3
-    rw [Int.card_Ioc, add_sub_cancel_left, Int.toNat_natCast, nsmul_eq_mul] at hIntervalSumLe
+    have hSumLeCardMulMax := Finset.sum_le_card_nsmul (Finset.Ioc a (a + L)) (fun j : ℤ => A.constrainedValue q n (y.step (j : ℝ))) _ hMaxAtL
+    rw [Int.card_Ioc, add_sub_cancel_left, Int.toNat_natCast, nsmul_eq_mul] at hSumLeCardMulMax
     have expand : ∑ i ∈ Finset.Ioc a (a + L), A.constrainedValue q n (y.step (i : ℝ)) =
         ∑ i ∈ Finset.Ioc a (a + L), A.indexWeight (y.step (i : ℝ)) +
           Real.log q * ∑ i ∈ Finset.Ioc a (a + L), A.B.localHeight q (y.step (i : ℝ)) n := by
@@ -93,9 +93,9 @@ theorem interval_clip_estimate_holds (split : JoinMeetEstimates.IntervalRemovalI
     have hb : Real.log q * (∫ c, A.B.localHeight q (y.step c) n) =
         Real.log q * (∫ c, A.B.localHeight q ((EffectiveMixedShimuraModelForm.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) y).step c) n) +
           Real.log q * ∑ i ∈ Finset.Ioc a (a + L), A.B.localHeight q (y.step (i : ℝ)) n := by
-      rw [hSplit6, mul_add]
+      rw [hSplitQSum, mul_add]
     simp only [LocalExpansionData.localFiltrationValue, LocalExpansionData.D]
-    rw [b_eq_integral_localHeight A q finite_parameters_for_polynomials.1 hn, b_eq_integral_localHeight A q hfin.1 hn]
+    rw [b_eq_integral_localHeight A q hStepFinite.1 hn, b_eq_integral_localHeight A q hfin.1 hn]
     linarith
 
 end ArithmeticCore.NumberFields.BoxEstimates

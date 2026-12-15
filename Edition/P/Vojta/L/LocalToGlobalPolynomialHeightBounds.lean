@@ -9,7 +9,7 @@ public import P.AdditionalResults.G.GeneralizedAbcAndLogarithmicPairBounds
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.PairHeightApplications
+namespace ArithmeticCore.V.Northcott3
 open Height AdmissibleAbsValues
 
 variable {K : Type} [Field K] [AdmissibleAbsValues K]
@@ -72,7 +72,7 @@ theorem multiset_prod_weighted_factors {α J : Type} [Fintype J] (s : Multiset �
 theorem mulHeight_le_of_local_bounds2 {ι μ J κ : Type} [Fintype ι] [Fintype μ] [Fintype J] [Fintype κ]
     (x : ι → K) (u : μ → K) (hu : u ≠ 0) (y : J → κ → K) (hy : ∀ j, y j ≠ 0) (e : J → ℕ) {c : ℝ}
     (hc : 1 ≤ c)
-    (hSup4 : ∀ v ∈ archAbsVal (K := K),
+    (hArchBound6 : ∀ v ∈ archAbsVal (K := K),
       (⨆ i, v (x i)) ≤ c * ((⨆ k, v (u k)) * ∏ j, (⨆ k, v (y j k)) ^ e j))
     (hnon : ∀ v ∈ nonarchAbsVal (K := K),
       (⨆ i, v (x i)) ≤ (⨆ k, v (u k)) * ∏ j, (⨆ k, v (y j k)) ^ e j) :
@@ -90,7 +90,7 @@ theorem mulHeight_le_of_local_bounds2 {ι μ J κ : Type} [Fintype ι] [Fintype 
       c ^ Multiset.card (archAbsVal (K := K)) * ((archAbsVal.map fun v => ⨆ k, v (u k)).prod *
         ∏ j, (archAbsVal.map fun v => ⨆ k, v (y j k)).prod ^ e j) := by
     rw [← multiset_prod_weighted_factors]
-    exact Multiset.prod_map_le_prod_map₀ _ _ (fun v _ => iSup_absVal_nonneg v x) hSup4
+    exact Multiset.prod_map_le_prod_map₀ _ _ (fun v _ => iSup_absVal_nonneg v x) hArchBound6
   have hScaledFixed := finite_mulSupport_nonarch_sup hx
   have fU := finite_mulSupport_nonarch_sup hu
   have hFixQ := fun j => finite_mulSupport_nonarch_sup (hy j)
@@ -133,13 +133,13 @@ theorem mulHeight_le_of_local_bounds2 {ι μ J κ : Type} [Fintype ι] [Fintype 
 theorem logHeight_le_of_local_bounds3 {ι μ J κ : Type} [Fintype ι] [Fintype μ] [Fintype J] [Fintype κ]
     (x : ι → K) (u : μ → K) (hu : u ≠ 0) (y : J → κ → K) (hy : ∀ j, y j ≠ 0) (e : J → ℕ) {c : ℝ}
     (hc : 1 ≤ c)
-    (hSup4 : ∀ v ∈ archAbsVal (K := K),
+    (hArchBound6 : ∀ v ∈ archAbsVal (K := K),
       (⨆ i, v (x i)) ≤ c * ((⨆ k, v (u k)) * ∏ j, (⨆ k, v (y j k)) ^ e j))
     (hnon : ∀ v ∈ nonarchAbsVal (K := K),
       (⨆ i, v (x i)) ≤ (⨆ k, v (u k)) * ∏ j, (⨆ k, v (y j k)) ^ e j) :
     logHeight x ≤ Multiset.card (archAbsVal (K := K)) * Real.log c +
       (logHeight u + ∑ j, e j * logHeight (y j)) := by
-  have h := mulHeight_le_of_local_bounds2 x u hu y hy e hc hSup4 hnon
+  have h := mulHeight_le_of_local_bounds2 x u hu y hy e hc hArchBound6 hnon
   have hc0 : 0 < c := zero_lt_one.trans_le hc
   have hpos : ∀ j, 0 < mulHeight (y j) ^ e j := fun j => pow_pos (zero_lt_one.trans_le (one_le_mulHeight _)) _
   have hu0 : 0 < mulHeight u := zero_lt_one.trans_le (one_le_mulHeight _)
@@ -335,4 +335,4 @@ theorem exists_logHeight_aeval_linear_bound [CharZero K] {n L : ℕ} (Q : Fin (L
   simp only [Finset.univ_unique, Finset.sum_singleton] at this
   linarith
 
-end ArithmeticCore.V.PairHeightApplications
+end ArithmeticCore.V.Northcott3

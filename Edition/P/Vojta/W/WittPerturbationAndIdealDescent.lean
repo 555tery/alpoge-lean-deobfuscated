@@ -198,7 +198,8 @@ theorem perturbation_initial_form_formula : LeadingComponentPullback := by
     · change RationalPairAbove p m (wittLevelWeight p m v.1.2 + 1) (φ (X v) - ratio_scalar_descends p m J (X v))
       simpa [φ, aeval_X] using hShift v
   rw [hEvShift]
-  exact weight_and_component_map_of_initial_forms (fun v : CoordIndex (fun _ : ι => m + 1) => wittLevelWeight p m v.1.2) _ φ (ratio_scalar_descends p m J)
+  exact weight_and_component_map_of_initial_forms (fun v : CoordIndex (fun _ : ι => m + 1) =>
+      wittLevelWeight p m v.1.2) _ φ (ratio_scalar_descends p m J)
     hX hQ
 
 end ArithmeticCore.V.FourPointHypotheses

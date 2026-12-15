@@ -52,7 +52,8 @@ theorem truncated_witt_normalization : ∀ (p : ℕ) [Fact p.Prime], TruncatedWi
   rw [coeff_eq_iff_truncate_succ_eq] at h ⊢
   simp only [map_mul, map_pow] at h ⊢
   refine mul_eq_pow_mul_of_unit_power_eq (w := WittVector.truncate (m + 1) v ^ (p ^ m - 1)) h ?_ ?_ ?_
-  · rw [← map_pow, ← map_pow, WittAuxiliary.WittChartRepresentation.truncate_pow_eq_pow_mod hTeichMulConstCoeff e.toNat, WittAuxiliary.WittChartRepresentation.truncate_pow_eq_pow_mod hTeichMulConstCoeff (_ + _),
+  · rw [← map_pow, ← map_pow, WittAuxiliary.WittChartRepresentation.truncate_pow_eq_pow_mod hTeichMulConstCoeff e.toNat,
+      WittAuxiliary.WittChartRepresentation.truncate_pow_eq_pow_mod hTeichMulConstCoeff (_ + _),
       to_nat_mod_pow_eq_residue_add_neg e hp m]
   · rw [← map_mul, ← map_mul, hu, map_one, map_one]
   · rw [← pow_succ', Nat.sub_add_cancel (pow_pos hp m), ← map_pow, WittAuxiliary.truncate_pow_p_pow_eq_one hTeichMulConstCoeff]

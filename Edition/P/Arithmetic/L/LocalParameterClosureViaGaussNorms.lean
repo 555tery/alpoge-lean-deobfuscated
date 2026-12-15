@@ -28,7 +28,7 @@ structure IntegralPlaneModel (W : ValuationSubring K) (y : K) (G : F[X][Y]) : Pr
   importedPlaneHeightTheorem : IsPlaneModel η.T y G
   algebra_map_mem : ∀ c : F, l.valuation F c ≤ 1 → algebraMap F K c ∈ W
   algHom_mem_tiltedFiltration : η.T ∈ W
-  y_mem_point_ring : y ∈ W
+  yMem : y ∈ W
   hCoeffsMem4 : ∀ A : F[X][Y], A.natDegree < η.degree3 → aevalAeval η.T y A ∈ W →
     ∀ j, HasIntegralCoeffs l (A.coeff j)
   hInvDerivativeMem : (aevalAeval η.T y (derivative G))⁻¹ ∈ W
@@ -185,7 +185,7 @@ private theorem IntegralPlaneModel.y_integral_of_plane_equation (h : η.Integral
       · exact hlt
       · rw [h0, natDegree_zero]
         exact h.importedPlaneHeightTheorem.nat_degree_pos
-    have := h.hCoeffsMem4 _ hdeg (by rw [hVal2]; exact neg_mem (pow_mem h.y_mem_point_ring _)) j
+    have := h.hCoeffsMem4 _ hdeg (by rw [hVal2]; exact neg_mem (pow_mem h.yMem _)) j
     rwa [eraseLead_coeff_of_ne _ hj] at this
 
 theorem IntegralPlaneModel.mem_local_integral_closure (h : η.IntegralPlaneModel l W y G) {u : K} (hu : η.IsIntegralOverParameter u) (hW : u ∈ W) :
@@ -200,7 +200,7 @@ theorem IntegralPlaneModel.mem_local_integral_closure (h : η.IntegralPlaneModel
   exact integral_coeffs_of_pow_mul hD hi _ this
 
 theorem IntegralPlaneModel.y_mem_parameterClosure (h : η.IntegralPlaneModel l W y G) : y ∈ η.localIntegralClosure l :=
-  h.mem_local_integral_closure (integral_iff_exists_monic_equation.2 ⟨G, h.importedPlaneHeightTheorem.monic, h.importedPlaneHeightTheorem.aeval_eq_zero⟩) h.y_mem_point_ring
+  h.mem_local_integral_closure (integral_iff_exists_monic_equation.2 ⟨G, h.importedPlaneHeightTheorem.monic, h.importedPlaneHeightTheorem.aeval_eq_zero⟩) h.yMem
 
 end Frame
 

@@ -10,7 +10,7 @@ import P.Arithmetic.T.TangentSystemHeightReductions
 noncomputable section
 namespace ArithmeticCore.UniformExplicitBoundsForm
 open MvPolynomial NumberField AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Vojta ArithmeticCore.One
-open ArithmeticCore.NumberFields ArithmeticCore.NumberFields.PeriodBounds
+open ArithmeticCore.NumberFields ArithmeticCore.NumberFields.Constants2
 
 section
 variable {F : Type} [Field F] [NumberField F]
@@ -36,19 +36,19 @@ end
 
 theorem tangent_height_auxiliary_reduction : TangentHeightAuxiliaryReduction := by
   classical
-  rintro transferCost additionLawsExistIff hCBound hSections a G G' ⟨baseGrowth, up⟩ hM hF F _ _ σ _ _ r 𝓛 c₀ K k δ l y g Q x V A J Λ hr hs hk hK hδ hy hl ha hg hApprox
-    ⟨γ', _, c', r', ν, hComm2, hc', hr', hq, hN⟩ hIndexJ hH hTrace4
-  obtain ⟨mono, hGrowth, add, -⟩ := (additionLawsExistIff a).2.2 G baseGrowth
+  rintro transferCost hAdditionLaws hCBound hSections a G G' ⟨baseGrowth, up⟩ hM hF F _ _ σ _ _ r 𝓛 c₀ K k δ l y g Q x V A J Λ hr hs hk hK hδ hy hl ha hg hApprox
+    ⟨γ', _, c', r', ν, hDegBound24, hc', hr', hq, hN⟩ hIndexJ hH hTrace4
+  obtain ⟨mono, hGrowth, add, -⟩ := (hAdditionLaws a).2.2 G baseGrowth
   obtain ⟨l', e₁, e₂, e₃, e₄⟩ := exists_adjusted_length_with_bounds hr (by omega : r ≤ K) hk hl
   have lt : l < 2 ^ l := Nat.lt_two_pow_self
   rw [pow_succ] at ha
   have sec := fun γ Φ ψ 𝓜 𝒩 j I => hSections σ γ Φ ψ (Fintype.card σ) r r' K δ l y l' 𝓛 𝓜 𝒩 j I hr hK hy e₁
-  have hLeMul2 : l + 10 * K + 10 ≤ K * 2 ^ l * (l + 10 * K + 10) := Nat.le_mul_of_pos_left _ (Nat.mul_pos (by omega) (by omega))
+  have hSumLeScaledSum : l + 10 * K + 10 ≤ K * 2 ^ l * (l + 10 * K + 10) := Nat.le_mul_of_pos_left _ (Nat.mul_pos (by omega) (by omega))
   have hLeCube : K * 2 ^ l * (l + 10 * K + 10) ≤ a ^ 3 := by
     rw [pow_succ, sq]
     exact Nat.mul_le_mul (Nat.mul_le_mul (by omega) (by omega)) (by omega)
-  generalize K * 2 ^ l * (l + 10 * K + 10) = W at sec hLeMul2 hLeCube
-  generalize l + 10 * K + 10 = D at sec hLeMul2 e₂ e₃
+  generalize K * 2 ^ l * (l + 10 * K + 10) = W at sec hSumLeScaledSum hLeCube
+  generalize l + 10 * K + 10 = D at sec hSumLeScaledSum e₂ e₃
   have pa : ∀ e ≤ 100, a ^ e ≤ G^[1] g := fun e he => hGrowth 0 g a e (by omega) (he.trans (Nat.pow_le_pow_left (by omega : 10 ≤ a + 10) 2))
   have K1 : K ≤ G^[1] g := le_trans (by rw [pow_one]; omega) (pa 1 (by norm_num))
   have hWLe : W ≤ G^[1] g := hLeCube.trans (pa 3 (by norm_num))
@@ -63,7 +63,7 @@ theorem tangent_height_auxiliary_reduction : TangentHeightAuxiliaryReduction := 
   clear mono hGrowth add pa up
   generalize G^[2] g = g₂ at *
   generalize G^[3] g = g₃ at *
-  have hLambdaNonneg2 : 0 ≤ Λ := by
+  have hLambdaNonneg : 0 ≤ Λ := by
     obtain ⟨-, -, m, -, h, -⟩ := hN
     exact (HeightElimination.logHouse_nonneg2 m).trans h
   have H1 : 1 + Λ ≤ height2 c₀ + Λ := add_le_add (le_add_of_nonneg_right (Finset.sum_nonneg fun _ _ =>
@@ -71,29 +71,29 @@ theorem tangent_height_auxiliary_reduction : TangentHeightAuxiliaryReduction := 
   have E₁ : fieldConstant2 F ≤ logDegreeDiscScale (G' g) F := (transferCost F).1 ▸ ((transferCost F).2 1).2.2 _ (by omega)
   have E₃ : logDegreeDiscScale g₃ F ≤ logDegreeDiscScale (G' g) F := ((transferCost F).2 g₃).2.2 _ (by omega)
   have E₀ := ((transferCost F).2 (G' g)).1
-  have hCardT : ∀ t : ℕ, t ≤ (Q + 2) ^ g₃ * g₃ → t * (height2 c₀ + Λ + logDegreeDiscScale (G' g) F) ≤ J := fun t h => by
+  have hTBound : ∀ t : ℕ, t ≤ (Q + 2) ^ g₃ * g₃ → t * (height2 c₀ + Λ + logDegreeDiscScale (G' g) F) ≤ J := fun t h => by
     refine le_trans (mul_le_mul_of_nonneg_right ?_ (by linarith)) hIndexJ
     exact_mod_cast h.trans ((Nat.mul_le_mul_left _ (Nat.lt_pow_self (by omega : 1 < Q + 2)).le).trans
       ((pow_add _ _ _).ge.trans (Nat.pow_le_pow_right (by omega) (by omega))))
-  have hundred_le_lam : ∀ t : ℕ, t ≤ (Q + 2) ^ g₃ * g₃ → t * (height2 c₀ + Λ) ≤ J := fun t h =>
-    (mul_le_mul_of_nonneg_left (by linarith) t.cast_nonneg).trans (hCardT t h)
+  have hTBoundNoScale : ∀ t : ℕ, t ≤ (Q + 2) ^ g₃ * g₃ → t * (height2 c₀ + Λ) ≤ J := fun t h =>
+    (mul_le_mul_of_nonneg_left (by linarith) t.cast_nonneg).trans (hTBound t h)
   have hQLePow : Q + 2 ≤ (Q + 2) ^ g₃ := Nat.le_self_pow (by omega) _
-  have HJ : height2 c₀ + Λ ≤ J := by simpa using hundred_le_lam 1 (Nat.mul_pos (by omega) (by omega))
-  have hJ8 : 0 ≤ J := by linarith
-  obtain ⟨u, kappa, κ₁, u₁, secondVolume, u₃, u₄, u₅⟩ := hCBound F σ r r' _ K k D W l' 𝓛 c₀ (Fintype.equivFin σ).symm x V A ν J Λ hr hK hk e₂
-    hLeMul2 e₃ hApprox hN ((mul_le_mul_of_nonneg_left (by linarith) (Nat.cast_nonneg _)).trans
-      (hCardT _ (le_trans (by rw [mul_assoc, mul_comm (K + 1)]; omega) (Nat.le_mul_of_pos_left _ (by omega))))) hH hTrace4
-  rcases hM F σ γ' _ r r' δ g D W l' 𝓛 c₀ (Fintype.equivFin σ).symm c' x V A ν Λ hs (by omega) hr' e₂ hLeMul2 hLeCube hg hComm2 hc' hδ hApprox
+  have HJ : height2 c₀ + Λ ≤ J := by simpa using hTBoundNoScale 1 (Nat.mul_pos (by omega) (by omega))
+  have hJNonneg : 0 ≤ J := by linarith
+  obtain ⟨u, hUSpec, κ₁, u₁, hKappaSpec, u₃, u₄, u₅⟩ := hCBound F σ r r' _ K k D W l' 𝓛 c₀ (Fintype.equivFin σ).symm x V A ν J Λ hr hK hk e₂
+    hSumLeScaledSum e₃ hApprox hN ((mul_le_mul_of_nonneg_left (by linarith) (Nat.cast_nonneg _)).trans
+      (hTBound _ (le_trans (by rw [mul_assoc, mul_comm (K + 1)]; omega) (Nat.le_mul_of_pos_left _ (by omega))))) hH hTrace4
+  rcases hM F σ γ' _ r r' δ g D W l' 𝓛 c₀ (Fintype.equivFin σ).symm c' x V A ν Λ hs (by omega) hr' e₂ hSumLeScaledSum hLeCube hg hDegBound24 hc' hδ hApprox
     hN hq with h | ⟨γ, Φ, ψ, _, _, _, 𝓜, I, c, j, 𝒩, ϑ, v, val, size, sat, hc, eventually_sizeParams_of_large_radius, pt, hWitness, hz, all⟩
   · refine has_small_aux_polynomial_mono10 h (by omega) ((le_div_iff₀' (by positivity)).2 ?_)
-    have := hundred_le_lam ((Q + 1) * G g) (Nat.mul_le_mul (by omega) (by omega))
+    have := hTBoundNoScale ((Q + 1) * G g) (Nat.mul_le_mul (by omega) (by omega))
     push_cast at this
     linarith
-  choose f₀ hf₀ using fun w => all _ (secondVolume _ (.inl ⟨w, rfl⟩))
-  choose f₁ hf₁ using fun w => all _ (secondVolume _ (.inr ⟨w, rfl⟩))
+  choose f₀ hf₀ using fun w => all _ (hKappaSpec _ (.inl ⟨w, rfl⟩))
+  choose f₁ hf₁ using fun w => all _ (hKappaSpec _ (.inr ⟨w, rfl⟩))
   obtain ⟨-, -, rep⟩ := eventually_sizeParams_of_large_radius F c _ ϑ v sat pt
   rw [hz] at rep
-  have partitionEntropy := fun f i => option_eval_eq_of_representation ((rep f).2.2 i) u (regular_denominator_ne_zero (rep f).1 hApprox.ne_zero i)
+  have hRepVal := fun f i => option_eval_eq_of_representation ((rep f).2.2 i) u (regular_denominator_ne_zero (rep f).1 hApprox.ne_zero i)
   have auxiliary_structure_of_components := fun f => option_eval_eq_of_representation (rep f).2.1 u (pow_ne_zero _ ((rep f).1.2.2 _).ne_zero)
   have le : G g ≤ g₂ := by omega
   have hBoundedMono : ∀ {ι : Type} {P : MvPolynomial ι ℤ}, Bounded2 (G g) P → Bounded2 g₂ P := fun h =>
@@ -107,26 +107,26 @@ theorem tangent_height_auxiliary_reduction : TangentHeightAuxiliaryReduction := 
     ⟨hValueBounds.1.trans le, fun i => hBoundedMono (hValueBounds.2 i)⟩, fun f => ⟨(hFamilyValueBounds f).1.trans le, fun i => hBoundedMono ((hFamilyValueBounds f).2 i)⟩, fun b => hBoundedMono (hValueMem b)⟩
     ⟨size.1.trans le, fun f i => ⟨(size.2 f i).1.trans le, fun b μ h => ((size.2 f i).2 b μ h).trans le⟩⟩ hs (Nat.succ_pos _)
     (by omega) (fun p _ hp c hc Ω _ _ T Θ v h₁ h₂ => ?_) F J c _ ϑ v u f₀ f₁ ?_ (fun i => ?_) sat pt
-    (fun f => (hWitness f).trans ?_) (fun b => (u₁ b).trans (mul_le_mul_of_nonneg_right ?_ hJ8)) (fun w i => ?_) (fun w i => ?_) ?_)
+    (fun f => (hWitness f).trans ?_) (fun b => (u₁ b).trans (mul_le_mul_of_nonneg_right ?_ hJNonneg)) (fun w i => ?_) (fun w i => ?_) ?_)
     (by omega) le_rfl
   · obtain ⟨P, P₁, P₂, P₃⟩ := sec γ Φ ψ 𝓜 𝒩 j I eventually_sizeParams_of_large_radius p (by omega) c hc Ω T Θ v h₁ h₂
     exact ⟨P, deg P₁, P₂, fun f => let ⟨R, R₁, R₂⟩ := P₃ f; ⟨R, deg R₁, R₂⟩⟩
-  · have := hCardT ((Q + 2) ^ g₃) (Nat.le_mul_of_pos_right _ (by omega))
+  · have := hTBound ((Q + 2) ^ g₃) (Nat.le_mul_of_pos_right _ (by omega))
     rw [hIter3]
     push_cast at this
     exact (mul_le_mul_of_nonneg_left (by linarith) (by positivity)).trans this
-  · have := hundred_le_lam ((Q + 2) ^ g₃ * G g) (Nat.mul_le_mul_left _ (by omega))
+  · have := hTBoundNoScale ((Q + 2) ^ g₃ * G g) (Nat.mul_le_mul_left _ (by omega))
     rw [hIter3]
     push_cast at this
     exact (mul_le_mul_of_nonneg_left (hc i) (by positivity)).trans (by rwa [← mul_assoc])
   · have h₂ : (G g * (K + 1) : ℝ) ≤ g₂ := by exact_mod_cast (by linarith : G g * (K + 1) ≤ g₂)
-    linarith [mul_le_mul_of_nonneg_left (add_le_add HJ hH) (Nat.cast_nonneg (α := ℝ) (G g)), mul_le_mul_of_nonneg_right h₂ hJ8]
+    linarith [mul_le_mul_of_nonneg_left (add_le_add HJ hH) (Nat.cast_nonneg (α := ℝ) (G g)), mul_le_mul_of_nonneg_right h₂ hJNonneg]
   · exact_mod_cast (by omega : 6 * K + 1 ≤ g₂)
-  · exact (congrArg w (partitionEntropy _ i)).trans_le (hf₀ w ▸ u₃ w i)
-  · exact (congrArg w (partitionEntropy _ i)).trans_le (hf₁ w ▸ u₄ w i)
+  · exact (congrArg w (hRepVal _ i)).trans_le (hf₀ w ▸ u₃ w i)
+  · exact (congrArg w (hRepVal _ i)).trans_le (hf₁ w ▸ u₄ w i)
   · have e : ∀ f, 𝒩.classes.auxiliary_structure_of_components v u f = _ := auxiliary_structure_of_components
     have h : Module.finrank ℚ F * J ≤ negativeLocalLogSum (𝒩.classes.auxiliary_structure_of_components v u) f₀ f₁ := by
       simpa only [negativeLocalLogSum, e, hf₀, hf₁] using u₅
-    exact h.trans (le_mul_of_one_le_left ((mul_nonneg (Nat.cast_nonneg _) hJ8).trans h) (Nat.one_le_cast.2 (by omega)))
+    exact h.trans (le_mul_of_one_le_left ((mul_nonneg (Nat.cast_nonneg _) hJNonneg).trans h) (Nat.one_le_cast.2 (by omega)))
 
 end ArithmeticCore.UniformExplicitBoundsForm

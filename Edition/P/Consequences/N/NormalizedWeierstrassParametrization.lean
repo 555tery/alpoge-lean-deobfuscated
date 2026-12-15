@@ -101,7 +101,8 @@ private lemma addition_formula_sign_product {z w s t : ℂ} (hz : z ∉ L.lattic
   rw [map_sub, sub_eq_add_neg, hs, ht, Point.neg_some, Point.add_of_X_ne hNonzero] at e2
   simp only [Point.xRep, Matrix.cons_val_zero, slope_of_X_ne hNonzero, addX] at e1 e2
   have hd : shiftedWeierstrassX2 W L z - shiftedWeierstrassX2 W L w ≠ 0 := sub_ne_zero.2 hNonzero
-  generalize hl₁ : (signedWeierstrassY W L s z - signedWeierstrassY W L t w) / (shiftedWeierstrassX2 W L z - shiftedWeierstrassX2 W L w) = l₁
+  generalize hl₁ : (signedWeierstrassY W L s z - signedWeierstrassY W L t w) / (shiftedWeierstrassX2 W L z -
+      shiftedWeierstrassX2 W L w) = l₁
     at e1
   generalize hl₂ : (signedWeierstrassY W L s z - W.toAffine.negY (shiftedWeierstrassX2 W L w) (signedWeierstrassY W L t w)) /
     (shiftedWeierstrassX2 W L z - shiftedWeierstrassX2 W L w) = l₂ at e2

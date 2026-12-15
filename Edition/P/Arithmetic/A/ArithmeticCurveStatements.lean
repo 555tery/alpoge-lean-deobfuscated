@@ -67,7 +67,7 @@ def Birational2 : Prop := ∀ (F : Type) [Field F] (C C' : SmoothCurveData F),
 
 open NumberField IsDedekindDomain
 
-def ImportedUniformPoints (G : ℕ → ℕ) : Prop := ∀ (F : Type) [Field F] [NumberField F] (C : SmoothCurveData F), 2 ≤ C.genus2 →
+def RationalPointBoundByGenusAndDegree (G : ℕ → ℕ) : Prop := ∀ (F : Type) [Field F] [NumberField F] (C : SmoothCurveData F), 2 ≤ C.genus2 →
   ENat.card C.RationalPoint2 ≤ G (C.genus2 + finrank ℚ F)
 
 def IsGoodOutside2 {F : Type} [Field F] [NumberField F] (C : SmoothCurveData F) (S : Finset (HeightOneSpectrum (𝓞 F))) :

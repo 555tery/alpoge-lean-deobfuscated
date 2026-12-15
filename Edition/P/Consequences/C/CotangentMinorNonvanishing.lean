@@ -95,7 +95,8 @@ private theorem derivation_minor_val_lt_one {K : Type} [Field K] [Algebra k K] {
   rw [e, map_mul]
   exact lt_of_le_of_lt (mul_le_of_le_one_right' ((O.valuation_le_one_iff _).mpr hmem)) hu'
 
-private theorem algOfSize_div_and_one_add {G : ℕ → ℕ} (hR : Size2.QuotientClosure G) (E : IndependentParameterField) {m : ℕ} (hm : 1 ≤ m) {a b : E.K}
+private theorem algOfSize_div_and_one_add {G : ℕ → ℕ} (hR : Size2.QuotientClosure G) (E : IndependentParameterField)
+    {m : ℕ} (hm : 1 ≤ m) {a b : E.K}
     (ha : AlgOfSize2 m E.y a) (hb : AlgOfSize2 m E.y b) (hNonneg6 : b ≠ 0) :
     AlgOfSize2 (G m) E.y (a / b) ∧ AlgOfSize2 (G m) E.y (1 + a / b) := by
   have hw : ∀ l, AlgOfSize2 m E.y (![a, b] l) := fun l => by fin_cases l <;> simpa
@@ -121,15 +122,18 @@ private theorem algOfSize_div_and_one_add {G : ℕ → ℕ} (hR : Size2.Quotient
 
 end DeriveUnitDerivativeEscape
 
-open MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.TransferCertificate.MonomialConstruction GenericFrameRigidity DeriveUnitDerivativeEscape in
+open MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.TransferCertificate.MonomialConstruction
+    GenericFrameRigidity DeriveUnitDerivativeEscape in
 theorem cotangent_minor_bound : DeriveUnitDerivativeEscape := by
-  intro G G' G'' hIndexJ hJ' hT hC hL g γ k _ _ _ c r ι ρ hρ ω K _ _ _ o ξ Φ U T hΦ b hΛ hb ι' _ τ hTauAux hTauLe5 hStepError O hk hx hValuation
+  intro G G' G'' hIndexJ hJ' hT hC hL g γ k _ _ _ c r ι ρ hρ ω K _ _ _ o ξ Φ U T hΦ b hΛ hb ι' _ τ hTauAux
+      hTauLe5 hStepError O hk hx hValuation
   obtain ⟨d, hd⟩ := exists_polynomial_derivations_of_empty_chart Φ hΛ
   have hgLe : g ≤ G' g := by
     have := hJ'.1.2 g
     have := Nat.le_self_pow (by omega : g + 2 ≠ 0) (g + 2)
     omega
-  obtain ⟨L, _, _, z, N, R, hspec, hm, hImTauSub, hR, htan, hF⟩ := orthogonalCore.specialise_differential_polynomial_relations G G' G'' hIndexJ hJ' hT hC hL Φ hΦ
+  obtain ⟨L, _, _, z, N, R, hspec, hm, hImTauSub, hR, htan, hF⟩ :=
+      orthogonalCore.specialise_differential_polynomial_relations G G' G'' hIndexJ hJ' hT hC hL Φ hΦ
     hb d hd O hk hx τ hTauAux (fun i => orthogonalCore.alg_of_size_mono2 hgLe (hTauLe5 i)) hValuation
   by_contra hcon
   push_neg at hcon

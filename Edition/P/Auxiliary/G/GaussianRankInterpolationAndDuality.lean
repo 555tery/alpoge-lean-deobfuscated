@@ -67,12 +67,14 @@ theorem U_interpolate_le_sup (ξ compositeMap : E) (c c' : ℝ) {θ : ℝ} (hθ 
   have hN : r.onesRank b (fun o : Option (Fin 2) => o.elim _ a) ≤
       r.onesRank b (fun o : Option (Fin 2) => o.elim (a 0) a) ^ (1 - θ) *
         r.onesRank b (fun o : Option (Fin 2) => o.elim (a 1) a) ^ θ := h.extra_column b a (fun _ _ => 1) ξ compositeMap c c' θ hθ
-  rw [LatticeInterpolation.rank_repeat_column ρ, LatticeInterpolation.rank_repeat_column ρ, ← Real.rpow_add' (LatticeInterpolation.rank_nonneg3 r b a) (by simp), sub_add_cancel,
+  rw [LatticeInterpolation.rank_repeat_column ρ, LatticeInterpolation.rank_repeat_column ρ,
+      ← Real.rpow_add' (LatticeInterpolation.rank_nonneg3 r b a) (by simp), sub_add_cancel,
     Real.rpow_one] at hN
   have hrel := ENNReal.ofReal_le_ofReal hN
   rw [← ρ.rel_high_low_eq_ofReal, ← ρ.rel_high_low_eq_ofReal, LatticeInterpolation.high_option] at hrel
   rw [← LatticeInterpolation.high_pair]
-  exact (LatticeInterpolation.unitRelativeMeasure ρ.M).le_sup_of_rel_sup_le hrel ((ρ.rel_high_low_eq_ofReal _ _).trans_ne ENNReal.ofReal_ne_top)
+  exact (LatticeInterpolation.unitRelativeMeasure ρ.M).le_sup_of_rel_sup_le hrel ((ρ.rel_high_low_eq_ofReal _
+      _).trans_ne ENNReal.ofReal_ne_top)
 
 theorem inf_le_K_interpolate (ζ ζ' : E) (d d' : ℝ) {θ : ℝ} (hθ : θ ∈ Set.Icc (0 : ℝ) 1) (a : ι → Tag E) :
     ρ.K ⟨ζ, d⟩ ⊓ ρ.K ⟨ζ', d'⟩ ⊓ ρ.high a ≤ ρ.K ⟨(1 - θ) • ζ + θ • ζ', (1 - θ) * d + θ * d'⟩ := by
@@ -80,12 +82,14 @@ theorem inf_le_K_interpolate (ζ ζ' : E) (d d' : ℝ) {θ : ℝ} (hθ : θ ∈ 
   have hN : r.onesRank (fun o : Option (Fin 2) => o.elim _ b) a ≤
       r.onesRank (fun o : Option (Fin 2) => o.elim (b 0) b) a ^ (1 - θ) *
         r.onesRank (fun o : Option (Fin 2) => o.elim (b 1) b) a ^ θ := h.extra_row b a (fun _ _ => 1) ζ ζ' d d' θ hθ
-  rw [LatticeInterpolation.rank_repeat_row ρ, LatticeInterpolation.rank_repeat_row ρ, ← Real.rpow_add' (LatticeInterpolation.rank_nonneg3 r b a) (by simp), sub_add_cancel,
+  rw [LatticeInterpolation.rank_repeat_row ρ, LatticeInterpolation.rank_repeat_row ρ,
+      ← Real.rpow_add' (LatticeInterpolation.rank_nonneg3 r b a) (by simp), sub_add_cancel,
     Real.rpow_one] at hN
   have hrel := ENNReal.ofReal_le_ofReal hN
   rw [← ρ.rel_high_low_eq_ofReal, ← ρ.rel_high_low_eq_ofReal, LatticeInterpolation.low_option] at hrel
   rw [← LatticeInterpolation.low_pair]
-  exact (LatticeInterpolation.unitRelativeMeasure ρ.M).dualValuation.le_sup_of_rel_sup_le (A := OrderDual.toDual _) (B := OrderDual.toDual (ρ.low b))
+  exact (LatticeInterpolation.unitRelativeMeasure ρ.M).dualValuation.le_sup_of_rel_sup_le (A := OrderDual.toDual _) (B :=
+      OrderDual.toDual (ρ.low b))
     (C := OrderDual.toDual (ρ.high a)) hrel ((ρ.rel_high_low_eq_ofReal a b).trans_ne ENNReal.ofReal_ne_top)
 
 private def gaussianLattice : LatticeInterpolation.TaggedLatticeModel E (ρ.Sub Unit) where
@@ -107,7 +111,8 @@ private def gaussianLattice : LatticeInterpolation.TaggedLatticeModel E (ρ.Sub 
     simp only [RankRealization.high, univ_unique, sup_singleton, Function.comp_apply] at this
     exact this
   shift u₀ u₁ u k _ _ b i hi c :=
-    LatticeInterpolation.rel_inf_sup_eq_of_row_le (LatticeInterpolation.pull_shift_both_N h.symmetry2 c) ρ (ρ.pull (LatticeInterpolation.tagShiftOrderHom E c) (LatticeInterpolation.tagShiftOrderHom E c)) u₀ u₁ u k b i hi
+    LatticeInterpolation.rel_inf_sup_eq_of_row_le (LatticeInterpolation.pull_shift_both_N h.symmetry2 c) ρ
+        (ρ.pull (LatticeInterpolation.tagShiftOrderHom E c) (LatticeInterpolation.tagShiftOrderHom E c)) u₀ u₁ u k b i hi
 
 private def dualGaussianLattice : LatticeInterpolation.TaggedLatticeModel E (ρ.Sub Unit)ᵒᵈ where
   __ := (LatticeInterpolation.unitRelativeMeasure ρ.M).dualValuation
@@ -118,7 +123,8 @@ private def dualGaussianLattice : LatticeInterpolation.TaggedLatticeModel E (ρ.
   pair ξ ζ c d := (ρ.rel_U_K_eq_one _ _).trans (by rw [Tag.neg2, Tag.neg2, h.one_eq_exp, norm_sub_rev]; congr 2; ring)
   U_interpolate_le_sup ξ compositeMap c c' θ hθ := by
     rintro _ ⟨κ, _, b, rfl⟩
-    exact (h.inf_le_K_interpolate ρ ξ compositeMap (-c) (-c') hθ (Tag.neg2 ∘ b)).trans (ρ.monoRight ⟨rfl, by simp only [Tag.neg2]; linarith⟩)
+    exact (h.inf_le_K_interpolate ρ ξ compositeMap (-c) (-c') hθ (Tag.neg2 ∘ b)).trans (ρ.monoRight
+        ⟨rfl, by simp only [Tag.neg2]; linarith⟩)
   inf_le_K_interpolate ζ ζ' d d' θ hθ := by
     rintro _ ⟨ι, _, a, rfl⟩
     have := h.U_interpolate_le_sup ρ ζ ζ' (-d) (-d') hθ (Tag.neg2 ∘ a)
@@ -127,10 +133,12 @@ private def dualGaussianLattice : LatticeInterpolation.TaggedLatticeModel E (ρ.
   scale u c := by
     rintro _ ⟨κ, _, b, rfl⟩
     have := LatticeInterpolation.rel_low_shift h.symmetry2 ρ (-c) (Tag.neg2 ∘ b) (fun _ : Unit => u.neg2)
-    simp only [RankRealization.low, univ_unique, inf_singleton, Function.comp_apply, neg_neg, ← LatticeInterpolation.neg_up_eq_up_neg] at this
+    simp only [RankRealization.low, univ_unique, inf_singleton, Function.comp_apply, neg_neg,
+        ← LatticeInterpolation.neg_up_eq_up_neg] at this
     exact this
   shift u₀ u₁ u k _ _ b i hi c := by
-    have := LatticeInterpolation.rel_sup_inf_eq_of_column_le (LatticeInterpolation.pull_shift_both_N h.symmetry2 (-c)) ρ (ρ.pull (LatticeInterpolation.tagShiftOrderHom E (-c)) (LatticeInterpolation.tagShiftOrderHom E (-c)))
+    have := LatticeInterpolation.rel_sup_inf_eq_of_column_le (LatticeInterpolation.pull_shift_both_N h.symmetry2
+        (-c)) ρ (ρ.pull (LatticeInterpolation.tagShiftOrderHom E (-c)) (LatticeInterpolation.tagShiftOrderHom E (-c)))
       u₀.neg2 u₁.neg2 u.neg2 k.neg2 (Tag.neg2 ∘ b) i ⟨hi.1.symm, neg_le_neg hi.2⟩
     simp only [Function.comp_def, LatticeInterpolation.neg_up_eq_up_neg]
     exact this

@@ -35,10 +35,10 @@ theorem bounded_polys_finite (σ : Type) [Finite σ] (e : ℕ) : {H : MvPolynomi
     refine abs_le.1 ?_
     rw [← Int.natCast_natAbs]
     exact_mod_cast small hH _
-  · intro H hH H' hHReal target_matches
+  · intro H hH H' hHReal hHEq
     ext s
     by_cases hs : s ∈ H.support ∨ s ∈ H'.support
-    · have h := congrFun target_matches fun i => ⟨s i, hs.elim (low hH · i) (low hHReal · i)⟩
+    · have h := congrFun hHEq fun i => ⟨s i, hs.elim (low hH · i) (low hHReal · i)⟩
       simpa only [Fin.val_mk, Finsupp.equivFunOnFinite_symm_coe] using h
     · rw [not_or, MvPolynomial.mem_support_iff, MvPolynomial.mem_support_iff, not_not, not_not] at hs
       rw [hs.1, hs.2]
@@ -81,7 +81,7 @@ theorem generic_point_isUnit {f : V.K} (h : f ≠ 0) : IsUnitAt2 (genericPoint V
 variable [NumberField k] {K D A : V.Divisor2} {g : ℕ}
 
 theorem setup_exists (atlas : FiniteAtlasExistence) (hundred_le_lam : BigDivisorIsBigBy) (dual : DualBasisAndAlgebraicRelations) (rank : KaehlerRankEqDim)
-    (form : DetPairingExists) (hK : K.IsCanonical2) (hA : A.IsBig2) : ∃ g, Nonempty (Data2 K D A g) := by
+    (form : DetPairingExists) (hK : K.IsCanonical2) (hA : A.IsBig2) : ∃ g, Nonempty (VojtaTowerData K D A g) := by
   classical
   obtain ⟨m, σ, hσ⟩ := hundred_le_lam k V A hA
   obtain ⟨q, s, 𝒜, nonempty, eqn⟩ := atlas k V (Fin 3) ![K, D, A]
@@ -127,10 +127,10 @@ theorem exists_modulus_for_places (S : Finset (IndexSet k)) : ∃ R : ℕ+, (∀
     | inl _ => simp [p, IndexSet.logNorm2]
     | inr _ => rfl
 
-namespace Data2
-variable (Δ : Data2 K D A g)
+namespace VojtaTowerData
+variable (Δ : VojtaTowerData K D A g)
 
-theorem exceptionalSet_isClosed (e : ℕ) : IsClosed (Δ.exceptional2 e) := by
+theorem exceptionalSet_isClosed (e : ℕ) : IsClosed (Δ.vojtaExceptionalSet e) := by
   refine (((support_isClosed K).union (support_isClosed D)).union (support_isClosed A)).union
     ((IsClosed.union ?_ (isOpen_unit_locus _).isClosed_compl).union ?_)
   · rw [Set.setOf_exists]
@@ -140,8 +140,8 @@ theorem exceptionalSet_isClosed (e : ℕ) : IsClosed (Δ.exceptional2 e) := by
     ext x
     simp [and_assoc]
 
-theorem exceptionalSet_ne_univ (e : ℕ) : Δ.exceptional2 e ≠ Set.univ := fun all => by
-  have mem : genericPoint V.X ∈ Δ.exceptional2 e := all ▸ Set.mem_univ _
+theorem exceptionalSet_ne_univ (e : ℕ) : Δ.vojtaExceptionalSet e ≠ Set.univ := fun all => by
+  have mem : genericPoint V.X ∈ Δ.vojtaExceptionalSet e := all ▸ Set.mem_univ _
   rcases mem with ((h | h) | h) | (⟨i, h⟩ | h) | ⟨H, ne, -, h⟩
   · exact h (generic_point_isUnit (K.eqn_ne_zero _))
   · exact h (generic_point_isUnit (D.eqn_ne_zero _))
@@ -154,11 +154,11 @@ theorem exceptionalSet_ne_univ (e : ℕ) : Δ.exceptional2 e ≠ Set.univ := fun
     exact MvPolynomial.map_injective _ (algebraMap ℤ ℚ).injective_int
       ((algebraicIndependent_iff.1 Δ.atlas.independent _ zero').trans (map_zero _).symm)
 
-theorem mono {e e' : ℕ} (le : e ≤ e') : Δ.exceptional2 e ⊆ Δ.exceptional2 e' :=
+theorem mono {e e' : ℕ} (le : e ≤ e') : Δ.vojtaExceptionalSet e ⊆ Δ.vojtaExceptionalSet e' :=
   Set.union_subset_union_right _ (Set.union_subset_union_right _ fun _ ⟨H, ne, size, h⟩ =>
     ⟨H, ne, bounded_mono2 le size, h⟩)
 
-theorem off_exceptional_props {F : Type} [Field F] [Algebra k F] {P : V.RationalPoint2 F} {e : ℕ} (off : P.pt ∉ Δ.exceptional2 e) :
+theorem off_exceptional_props {F : Type} [Field F] [Algebra k F] {P : V.RationalPoint2 F} {e : ℕ} (off : P.pt ∉ Δ.vojtaExceptionalSet e) :
     (∀ i, P.pt ∈ (Δ.atlas.U i).1) ∧ P.pt ∉ K.support2 ∧ P.pt ∉ D.support2 ∧ P.pt ∉ A.support2 ∧
       IsUnitAt2 P.pt (Δ.σ 0) ∧ ∀ e' ≤ e, ¬ Exceptional2 e' (P.value2 ∘ Δ.atlas.τ) := by
   have all (i) : P.pt ∈ (Δ.atlas.U i).1 := by_contra fun h => off (.inr (.inl (.inl ⟨i, h⟩)))
@@ -168,12 +168,12 @@ theorem off_exceptional_props {F : Type} [Field F] [Algebra k F] {P : V.Rational
   exact (regular_aeval_value P Δ.atlas.τ (fun l => (Δ.atlas.embedCoordVars 0 _).2
     (Algebra.subset_adjoin (R := k) (Set.mem_range_self (Δ.atlas.base l))) P.pt (all 0)) H).2.trans zero
 
-theorem exists_calibration {G : ℕ → ℕ} (hWeightRelation2 : AtlasCoordinateBound G) (ε : ℝ) {lK2 onePlusLogAbsDiscriminant lA2 : V.LocalHeight2}
-    (hK : K.IsWeilFunction2 lK2) (hD : D.IsWeilFunction2 onePlusLogAbsDiscriminant) (hA : A.IsWeilFunction2 lA2) :
-    ∃ N, Δ.IsModulus2 (G g) ε lK2 onePlusLogAbsDiscriminant lA2 N := by
+theorem exists_calibration {G : ℕ → ℕ} (hWeightRelation2 : AtlasCoordinateBound G) (ε : ℝ) {lK2 onePlusLogAbsDiscriminant hLocPair8 : V.LocalHeight2}
+    (hK : K.IsWeilFunction2 lK2) (hD : D.IsWeilFunction2 onePlusLogAbsDiscriminant) (hA : A.IsWeilFunction2 hLocPair8) :
+    ∃ N, Δ.IsVojtaModulus (G g) ε lK2 onePlusLogAbsDiscriminant hLocPair8 N := by
   obtain ⟨AlgebraicAnalyticRingCondition, legendrePointEmbedding⟩ := bounded_fundamental_domain_modulus2 k V _ _ Δ.atlas K Δ.κ lK2 (factorialPNat (G g)) hK fun i => (Δ.equations i).1.1
   obtain ⟨IsGenericPair, wittOrder⟩ := bounded_fundamental_domain_modulus2 k V _ _ Δ.atlas D Δ.h onePlusLogAbsDiscriminant (factorialPNat (G g)) hD fun i => (Δ.equations i).2.1.1
-  obtain ⟨levelCount, iter_le_of_le_nine⟩ := bounded_fundamental_domain_modulus2 k V _ _ Δ.atlas A Δ.a lA2 (factorialPNat (G g)) hA fun i => (Δ.equations i).2.2.1
+  obtain ⟨levelCount, iter_le_of_le_nine⟩ := bounded_fundamental_domain_modulus2 k V _ _ Δ.atlas A Δ.a hLocPair8 (factorialPNat (G g)) hA fun i => (Δ.equations i).2.2.1
   obtain ⟨M, hM⟩ := AtlasMainInequalityReduction.local_equation_sum_lower_bound rational_places_facts_hold (adjoin_bounded_values_proof rational_places_facts_hold) Δ.atlas A
     Δ.a (fun i => (Δ.equations i).2.2.1) Δ.m (Δ.σ 0) (Δ.sections.1.2.2.1 0) (factorialPNat (G g))
   refine ⟨AlgebraicAnalyticRingCondition * (IsGenericPair * (levelCount * (levelCount * (M * M)))), legendrePointEmbedding _, mul_left_comm IsGenericPair AlgebraicAnalyticRingCondition _ ▸ wittOrder _, ?_, fun _ F _ _ _ P off => ?_⟩
@@ -183,7 +183,7 @@ theorem exists_calibration {G : ℕ → ℕ} (hWeightRelation2 : AtlasCoordinate
   have small := (hWeightRelation2 g k V _ _ Δ.atlas Δ.size F P all).resolve_left (generic2 _ le_rfl)
   choose c hc using AtlasMainInequalityReduction.exists_isMaximizingPair2 Δ.atlas P ⟨0, all 0⟩
   obtain ⟨finite, low⟩ := hM F P c (fun w => all _) hOffRange unit fun w => small w _ (hc w)
-  have controlled_approx_of_same_point := (abs_le.1 (AtlasMainInequalityReduction.finite_support_and_finsum_error rational_places_facts_hold levelCount (lA2 F P) _ finite fun w => by
+  have controlled_approx_of_same_point := (abs_le.1 (AtlasMainInequalityReduction.finite_support_and_finsum_error rational_places_facts_hold levelCount (hLocPair8 F P) _ finite fun w => by
     rw [sub_neg_eq_add]
     simpa only [mul_one] using iter_le_of_le_nine 1 F P w (c w) (all _) hOffRange (small w _ (hc w))).2).1
   have nonneg (N : ℕ+) : 0 ≤ Real.log (N : ℕ) := Real.log_natCast_nonneg _
@@ -201,18 +201,18 @@ theorem exists_calibration {G : ℕ → ℕ} (hWeightRelation2 : AtlasCoordinate
   nlinarith [mul_nonneg (nonneg AlgebraicAnalyticRingCondition) pos.le, mul_nonneg (nonneg IsGenericPair) pos.le]
 
 theorem height_inequality_of_bound {G : ℕ → ℕ} {e : ℕ → ℕ → ℕ → ℕ} {err : ℕ → ℕ → ℕ → ℝ → ℝ} (bound : GlobalTruncatedHeightBound G e err)
-    (hD : D.IsNormalCrossings2) {ε : ℝ} (pos : 0 < ε) {lK2 onePlusLogAbsDiscriminant lA2 : V.LocalHeight2} {N : ℕ+}
-    (hN : Δ.IsModulus2 (G g) ε lK2 onePlusLogAbsDiscriminant lA2 N) (S : Finset (IndexSet k)) {F : Type} [Field F] [NumberField F] [Algebra k F]
-    {P : V.RationalPoint2 F} {B : ℕ} (off : P.pt ∉ Δ.exceptional2 (max (G g) B)) {X Y : ℝ} (last : X + weilTerm2 S ε N ≤ Y)
+    (hD : D.IsNormalCrossings2) {ε : ℝ} (pos : 0 < ε) {lK2 onePlusLogAbsDiscriminant hLocPair8 : V.LocalHeight2} {N : ℕ+}
+    (hN : Δ.IsVojtaModulus (G g) ε lK2 onePlusLogAbsDiscriminant hLocPair8 N) (S : Finset (IndexSet k)) {F : Type} [Field F] [NumberField F] [Algebra k F]
+    {P : V.RationalPoint2 F} {B : ℕ} (off : P.pt ∉ Δ.vojtaExceptionalSet (max (G g) B)) {X Y : ℝ} (last : X + vojtaWeilErrorTerm S ε N ≤ Y)
     (le : ∀ j ≤ ⌊ε⁻¹⌋₊, e g j (finrank ℚ F) ≤ B ∧
-      err g j (finrank ℚ F) (Real.log |(discr F : ℝ)|) ≤ finrank ℚ F * X) : Inequality2 lK2 onePlusLogAbsDiscriminant lA2 S ε P Y := by
+      err g j (finrank ℚ F) (Real.log |(discr F : ℝ)|) ≤ finrank ℚ F * X) : VojtaHeightInequality lK2 onePlusLogAbsDiscriminant hLocPair8 S ε P Y := by
   obtain ⟨all, hAdaptedP, hValOne6, hOffRange, -, generic2⟩ := Δ.off_exceptional_props off
   obtain ⟨R, unit, hR⟩ := exists_modulus_for_places S
   have nonneg : 0 ≤ Real.log (N : ℕ) := Real.log_natCast_nonneg _
-  obtain ⟨j, hj, spreadPenalty⟩ : ∃ j ≤ ⌊ε⁻¹⌋₊, 1 / ((j : ℝ) + 1) * (lA2.height2 P / finrank ℚ k) ≤
-      ε * (lA2.height2 P / finrank ℚ k) + ε * Real.log (N : ℕ) := by
+  obtain ⟨j, hj, spreadPenalty⟩ : ∃ j ≤ ⌊ε⁻¹⌋₊, 1 / ((j : ℝ) + 1) * (hLocPair8.height2 P / finrank ℚ k) ≤
+      ε * (hLocPair8.height2 P / finrank ℚ k) + ε * Real.log (N : ℕ) := by
     have low := fun h => hN.2.2.2 h F P fun mem => off (Δ.mono (le_max_left _ _) mem)
-    generalize lA2.height2 P / finrank ℚ k = x at low ⊢
+    generalize hLocPair8.height2 P / finrank ℚ k = x at low ⊢
     rcases le_total 0 x with h | h
     · refine ⟨_, le_rfl, (mul_le_mul_of_nonneg_right ?_ h).trans (le_add_of_nonneg_right (by positivity))⟩
       rw [one_div]
@@ -226,7 +226,7 @@ theorem height_inequality_of_bound {G : ℕ → ℕ} {e : ℕ → ℕ → ℕ �
     (fun i => (Δ.equations i).1) hD (fun i => (Δ.equations i).2.1) Δ.sections.1 Δ.sections.2.1 Δ.sections.2.2
     (fun i => (Δ.equations i).2.2) F P all hAdaptedP hValOne6 hOffRange).resolve_left
       (generic2 _ (le_max_left _ _))).resolve_left (generic2 _ ((le j hj).1.trans (le_max_right _ _)))
-    lK2 onePlusLogAbsDiscriminant lA2 S N R hN.1 hN.2.1 hN.2.2.1 unit
+    lK2 onePlusLogAbsDiscriminant hLocPair8 S N R hN.1 hN.2.1 hN.2.2.1 unit
   have n : (0 : ℝ) < finrank ℚ k := Nat.cast_pos.2 finrank_pos
   have f : (0 : ℝ) < finrank k F := Nat.cast_pos.2 finrank_pos
   have small : err g j (finrank ℚ F) (Real.log |(discr F : ℝ)|) / finrank k F / finrank ℚ k ≤ X := by
@@ -235,12 +235,12 @@ theorem height_inequality_of_bound {G : ℕ → ℕ} {e : ℕ → ℕ → ℕ �
     exact (le j hj).2
   have main' := div_le_div_of_nonneg_right main n.le
   rw [add_div, add_div, add_div, add_div, mul_div_assoc, mul_div_cancel_left₀ _ n.ne', hR] at main'
-  unfold weilTerm2 at last
-  unfold Inequality2
+  unfold vojtaWeilErrorTerm at last
+  unfold VojtaHeightInequality
   linarith
-end Data2
+end VojtaTowerData
 
-theorem placeErrorTerm_nonneg (S : Finset (IndexSet k)) {ε : ℝ} (pos : 0 < ε) (N : ℕ+) : 0 ≤ weilTerm2 S ε N :=
+theorem placeErrorTerm_nonneg (S : Finset (IndexSet k)) {ε : ℝ} (pos : 0 < ε) (N : ℕ+) : 0 ≤ vojtaWeilErrorTerm S ε N :=
   add_nonneg (mul_nonneg (by positivity) (Real.log_natCast_nonneg _)) (mul_nonneg two_pos.le
     (add_nonneg (Real.log_nonneg one_le_two) (Finset.sum_nonneg fun v _ => ((rational_places_facts_hold k).2.1 v 1 1).2.2.1)))
 end
@@ -268,7 +268,7 @@ theorem effective_statement_of_bounds (atlas : FiniteAtlasExistence) (hundred_le
     effectiveHeightStatement G T := by
   intro k _ _ V K D A hK hD hA
   refine ⟨setup_exists atlas hundred_le_lam dual rank form hK hA, fun g Δ => ⟨fun e => ⟨Δ.exceptionalSet_isClosed e, Δ.exceptionalSet_ne_univ e⟩,
-    fun ε pos lK2 onePlusLogAbsDiscriminant lA2 => ⟨Δ.exists_calibration hWeightRelation2 ε, fun N hN S F _ _ _ P B off => ?_⟩⟩⟩
+    fun ε pos lK2 onePlusLogAbsDiscriminant hLocPair8 => ⟨Δ.exists_calibration hWeightRelation2 ε, fun N hN S F _ _ _ P B off => ?_⟩⟩⟩
   have one : (1 : ℝ) ≤ finrank ℚ F := Nat.one_le_cast.2 finrank_pos
   have L : 0 ≤ Real.log |(discr F : ℝ)| := by
     rw [Real.log_abs]
@@ -296,11 +296,11 @@ theorem uniform_of_effective {G : ℕ → ℕ} {T : ℕ → ℕ → ℕ} (h : ef
   obtain ⟨closed, h⟩ := h g Δ
   have ne (e) : (⟨_, (closed e).1⟩ : Closeds V.X) ≠ ⊤ := fun top => (closed e).2 (congrArg Closeds.carrier top)
   refine ⟨fun r => ⟨_, ne (max (G g) (T (g + r * finrank ℚ k) ⌊ε⁻¹⌋₊)), Set.subset_union_left,
-    fun S lK2 onePlusLogAbsDiscriminant lA2 wK hHeightLe8 wLift2 => ?_⟩, _, T g ⌊ε⁻¹⌋₊, ne (max (G g) (T g ⌊ε⁻¹⌋₊)), Set.subset_union_left,
-    fun S lK2 onePlusLogAbsDiscriminant lA2 wK hHeightLe8 wLift2 => ?_⟩
-  all_goals obtain ⟨N, hN⟩ := (h ε pos lK2 onePlusLogAbsDiscriminant lA2).1 wK hHeightLe8 wLift2
-  · exact ⟨_, fun F _ _ _ hr P off => ((h ε pos lK2 onePlusLogAbsDiscriminant lA2).2 N hN S F P _ off).1 r hr rfl⟩
-  · exact ⟨_, fun F _ _ _ P off => ((h ε pos lK2 onePlusLogAbsDiscriminant lA2).2 N hN S F P _ off).2 rfl⟩
+    fun S lK2 onePlusLogAbsDiscriminant hLocPair8 wK hHeightLe8 wLift2 => ?_⟩, _, T g ⌊ε⁻¹⌋₊, ne (max (G g) (T g ⌊ε⁻¹⌋₊)), Set.subset_union_left,
+    fun S lK2 onePlusLogAbsDiscriminant hLocPair8 wK hHeightLe8 wLift2 => ?_⟩
+  all_goals obtain ⟨N, hN⟩ := (h ε pos lK2 onePlusLogAbsDiscriminant hLocPair8).1 wK hHeightLe8 wLift2
+  · exact ⟨_, fun F _ _ _ hr P off => ((h ε pos lK2 onePlusLogAbsDiscriminant hLocPair8).2 N hN S F P _ off).1 r hr rfl⟩
+  · exact ⟨_, fun F _ _ _ P off => ((h ε pos lK2 onePlusLogAbsDiscriminant hLocPair8).2 N hN S F P _ off).2 rfl⟩
 
 open ArithmeticCore.V.AtlasAssembly
 
@@ -318,7 +318,7 @@ theorem importedVojtaExplicitProof : effectiveHeightStatement atlasSmallPointTow
     (local_diff_basis_of_fractions regular_fraction_on_affine)
   effective_statement_of_bounds atlas (big_by_reduction (rank_bound_of_denominator_and_aux exists_common_valuation_denominator trace_is_bounded_polynomial) atlas
     absolute_value_and_basis_data.dual valuative_center_exists) absolute_value_and_basis_data.dual rank_differentials_eq_dim det_pairing_exists towerBound_mono
-    explicit_atlas_and_small_point_bounds.2 main_bound_genus_shift main_bound_log_power
+    explicit_atlas_and_small_point_bounds.2 main_bound_at_data_size_add_degree main_bound_log_power
 
 theorem importedVojtaBothDegreesProof : uniformHeightStatement := uniform_of_effective importedVojtaExplicitProof
 

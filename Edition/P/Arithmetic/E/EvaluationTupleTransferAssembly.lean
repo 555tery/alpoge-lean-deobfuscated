@@ -11,7 +11,7 @@ public import P.Arithmetic.A.AdmissibleNamedPointTransfer
 noncomputable section
 namespace ArithmeticCore.ExtendedVars.PrimeDefects.TransferCertificate
 open MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.FourPointHypotheses ArithmeticCore.One ArithmeticCore.V.WittConstruction
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
+open ArithmeticCore.V.Main7.SubstMap (subst)
 open ArithmeticCore.UniformSelection.Core (ImportedModel)
 open Fintype (card)
 
@@ -53,7 +53,7 @@ def LiftedEquationsBoundedAndRegular : Prop := ∀ (σ γ' : Type) [Fintype σ] 
 
 def ModelTransferOfBoundedVanishing : Prop := ∀ (σ γ' γ Φ ψ Ψ : Type) [Fintype σ] [DecidableEq σ] [Fintype Ψ]
   (s r r' δ g e W D l' : ℕ) (𝓛 : RationalPolynomialData σ r) (𝒩 : EncodesPermutation σ s 𝓛.s r r' Φ ψ) (𝓜 : ImportedModel γ 𝓛.s Φ Unit)
-  (I : Ideal (MvPolynomial γ ℤ)) (c' : γ' → ℚ) (cVar : 𝓛.γ ⊕ γ' → γ) (x : σ ⊕ Fin r → ℚ) V A
+  (I : Ideal (MvPolynomial γ ℤ)) (c' : γ' → ℚ) (varEmbed : 𝓛.γ ⊕ γ' → γ) (x : σ ⊕ Fin r → ℚ) V A
   (ν : Matrix (Fin r') (σ ⊕ Fin r) ℚ) (q : Φ → ℚ) (num den : Ψ → MvPolynomial ((𝓛.γ ⊕ γ') ⊕ (σ ⊕ Fin r)) ℤ)
   (co : σ ⊕ Fin r → Φ) (sym : Ψ → Φ), ModelRelationsHold 𝓜 I → q ∘ co = x →
   CoordinateTransferData 𝓛 𝒩 δ g W D l' x V A ν q (Sum.elim co sym) →
@@ -61,11 +61,11 @@ def ModelTransferOfBoundedVanishing : Prop := ∀ (σ γ' γ Φ ψ Ψ : Type) [F
     evaluationHom2 (Sum.elim 𝓛.c c') x (den f) * q (sym f) = evaluationHom2 (Sum.elim 𝓛.c c') x (num f)) →
   ∀ (S : Type) [CommRing S] (c : γ → S) (T : Fin 𝓛.s → S) (Θ : S) (v : Φ → S), VanishesOnIdeal I c → IsPoint2 𝓜 c T Θ v →
     (∀ i, v (co (.inl (𝓛.e i))) = T i) →
-    (∀ f, IsUnit (evaluationHom2 (c ∘ cVar) (v ∘ co) (den f)) ∧
-      v (sym f) * evaluationHom2 (c ∘ cVar) (v ∘ co) (den f) = evaluationHom2 (c ∘ cVar) (v ∘ co) (num f)) →
+    (∀ f, IsUnit (evaluationHom2 (c ∘ varEmbed) (v ∘ co) (den f)) ∧
+      v (sym f) * evaluationHom2 (c ∘ varEmbed) (v ∘ co) (den f) = evaluationHom2 (c ∘ varEmbed) (v ∘ co) (num f)) →
     (∀ h, Bounded2 (2 * (transferPolynomialSizeBound (card σ + r) g W D l' + 1) * (card Ψ * e + 1)) h →
-      evaluationHom2 (Sum.elim 𝓛.c c') x h = 0 → evaluationHom2 (c ∘ cVar) (v ∘ co) h = 0) →
-    𝒩.SizeParams 𝓛 δ D W l' (c ∘ cVar ∘ Sum.inl) T v
+      evaluationHom2 (Sum.elim 𝓛.c c') x h = 0 → evaluationHom2 (c ∘ varEmbed) (v ∘ co) h = 0) →
+    𝒩.SizeParams 𝓛 δ D W l' (c ∘ varEmbed ∘ Sum.inl) T v
 
 def ReducedTransferComplexityGrowth : Prop := ∀ a g N s' W D l' : ℕ, N ≤ a → s' ≤ a → W ≤ a ^ 3 → D ≤ W → l' ≤ D →
   2 * g + agreementSizeBound N s' W ≤ reducedMasterBound a g ∧ certificateHeightBound N g W D l' ≤ reducedMasterBound a g ∧

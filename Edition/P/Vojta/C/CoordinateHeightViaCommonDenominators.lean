@@ -143,7 +143,7 @@ theorem coordinate_height_reduction : CoordinateHeightReduction2 := by
     · rintro (_ | i)
       exacts [alg_of_size_mono2 (hxs l) hg1, hRhoAux5 i]
     · intro hi
-      refine ArithmeticCore.V.PairHeightApplications.not_alg_indep_of_derivation_basis P.shiftDerivation (Fin.cons (P.x l) ρ) ?_
+      refine ArithmeticCore.V.Northcott3.not_alg_indep_of_derivation_basis P.shiftDerivation (Fin.cons (P.x l) ρ) ?_
       have e : (Fin.cons (P.x l) ρ : Fin (P.n + 1) → P.K) =
           (fun o : Option (Fin P.n) => o.elim (P.x l) ρ) ∘ finSuccEquiv P.n := by
         ext k
@@ -185,7 +185,7 @@ theorem coordinate_height_reduction : CoordinateHeightReduction2 := by
   obtain ⟨h, hBoundAux5, hhx, hPoint4⟩ := hPAux E (G^[5] g) (Fin (P.M + 1)) P.x 𝒢
     ⟨(Fintype.card_fin _).trans_le (hgGrowth.up hnNonneg (by norm_num)),
       (Fintype.card_fin _).trans_le (hgGrowth.up hM1 (by norm_num)),
-      fun l => alg_of_size_mono2 (hxs l) (hgGrowth.le_growth_iterate 5 g)⟩ P.adjoin_eq_top hFewOpt
+      fun l => alg_of_size_mono2 (hxs l) (hgGrowth.le_growth_iterate 5 g)⟩ P.auxProof hFewOpt
   obtain ⟨H, hHNonneg, hErrorBound, hEstimate11⟩ := hGSize E (G^[6] g) (Fin (P.M + 1)) P.x T h rfl
     (fun l => alg_of_size_mono2 (hxs l) (hgGrowth.le_growth_iterate 6 g)) hBoundAux5 hhx
   refine ⟨p, q, fun i => ⟨bounded_mono121 (hpb i) (hG.le le_rfl (by norm_num)), hqf i⟩, ?_⟩
@@ -265,7 +265,7 @@ theorem coordinate_height_reduction : CoordinateHeightReduction2 := by
     have h3 : G (G^[2] g) ≤ G^[4] g :=
       hgGrowth.up (Function.iterate_succ_apply' G 2 g).ge (by norm_num : 3 ≤ 4)
     exact hG.le (hgGrowth.val_prod_le_add h4 h3) (by norm_num : 5 ≤ 99)
-  calc logHeight y ≤ ∑ l, logHeight₁ (y l) := ArithmeticCore.V.PairHeightApplications.log_height_le_sum_log_height_one3 y
+  calc logHeight y ≤ ∑ l, logHeight₁ (y l) := ArithmeticCore.V.Northcott3.log_height_le_sum_log_height_one3 y
     _ ≤ ∑ _l : Fin (P.M + 1), FieldEmbeddingTransfer * (finrank ℚ F + P.n * logHeight projectiveDenominator) :=
       Finset.sum_le_sum fun l _ => hCoord l
     _ = (P.M + 1) * FieldEmbeddingTransfer * (finrank ℚ F + P.n * logHeight projectiveDenominator) := by simp; ring

@@ -8,7 +8,7 @@ import P.Arithmetic.F.FilteredWittCoordinateInverseStatements
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound)
 open Fintype (card)
 
@@ -82,15 +82,15 @@ private theorem weightedCoeffBound2.eval₂ (hΦ : Monotone Φ) (h1 : (1 : S) �
     (hAddRelation : ∀ γ a b, weightedCoeffBound2 p m Φ ω γ a → weightedCoeffBound2 p m Φ ω γ b →
       weightedCoeffBound2 p m Φ ω γ (a + b) ∧ weightedCoeffBound2 p m Φ ω γ (-a))
     (hmul : ∀ γ γ' a b, weightedCoeffBound2 p m Φ ω γ a → weightedCoeffBound2 p m Φ ω γ' b → weightedCoeffBound2 p m Φ ω (γ + γ') (a * b))
-    {γ heightScale4 : ℤ} (q : MvPolynomial κ (WittVector p S))
-    (hε : ∀ l, weightedCoeffBound2 p m Φ ω heightScale4 (wittVariables p (fun _ : κ => m + 1) S l))
-    (hq : ∀ a ∈ q.support, weightedCoeffBound2 p m Φ ω (γ - a.degree * heightScale4)
+    {γ scale29 : ℤ} (q : MvPolynomial κ (WittVector p S))
+    (hε : ∀ l, weightedCoeffBound2 p m Φ ω scale29 (wittVariables p (fun _ : κ => m + 1) S l))
+    (hq : ∀ a ∈ q.support, weightedCoeffBound2 p m Φ ω (γ - a.degree * scale29)
       (WittVector.map (C : S →+* CoordPolynomial S fun _ : κ => m + 1) (q.coeff a))) :
     weightedCoeffBound2 p m Φ ω γ (eval₂Hom (WittVector.map (C : S →+* CoordPolynomial S fun _ : κ => m + 1))
       (wittVariables p (fun _ : κ => m + 1) S) q) := by
   rw [coe_eval₂Hom, eval₂_eq]
   refine weightedCoeffBound2.sum2 hAddRelation _ _ _ fun a ha => ?_
-  have hp := weightedCoeffBound2.prod11 h1 hmul a.support (fun i => (a i : ℤ) * heightScale4) _ fun i _ =>
+  have hp := weightedCoeffBound2.prod11 h1 hmul a.support (fun i => (a i : ℤ) * scale29) _ fun i _ =>
     weightedCoeffBound2.pow h1 hmul (hε i) (a i)
   refine (hmul _ _ _ _ (hq a ha) hp).antitone2 hΦ (le_of_eq ?_)
   rw [← Finset.sum_mul]
@@ -236,10 +236,10 @@ private theorem subst_coeff_zero_of_index_lt (hSub : WittFiltrationCriterion) {�
   have key := hSub p m K S (σ ⊕ ν) Φ ω hΦ h1 hSuperMul
   dsimp only at key
   obtain ⟨hAddRelation, hmul, hsub⟩ := key
-  have hCompare : ∀ l, weightedCoeffBound2 p m Φ ω Γ
+  have hCoeffBound45 : ∀ l, weightedCoeffBound2 p m Φ ω Γ
       (eval₂Hom (WittVector.map C) (wittVariables p (fun _ : σ ⊕ ν => m + 1) S) (g l)) := by
     intro l
-    refine weightedCoeffBound2.eval₂ (heightScale4 := Γ) hΦ h1 hAddRelation hmul (g l) (fun l' j hj J => ?_) (fun a ha j hj J => ?_)
+    refine weightedCoeffBound2.eval₂ (scale29 := Γ) hΦ h1 hAddRelation hmul (g l) (fun l' j hj J => ?_) (fun a ha j hj J => ?_)
     · rw [witt_variables_coeff_of_lt3 l' (Nat.lt_succ_of_le hj)]
       erw [MvPolynomial.coeff_X']
       split_ifs with hIndexJ
@@ -263,13 +263,13 @@ private theorem subst_coeff_zero_of_index_lt (hSub : WittFiltrationCriterion) {�
         rw [map_zero, zero_sub, neg_nonneg]
         exact mul_nonpos_of_nonneg_of_nonpos hp (by linarith)
       · exact zero_mem _
-  have hmem := hsub (σ ⊕ ν) (fun _ => (Γ : ℤ)) _ hCompare I' I
+  have hmem := hsub (σ ⊕ ν) (fun _ => (Γ : ℤ)) _ hCoeffBound45 I' I
   have hWeightEq5 : Finsupp.weight ω I = (index p m Γ I : ℤ) := by
     rw [index, int_cast_weight]
   rw [hWeightEq5, weight_eq_index_cast hΓ I'] at hmem
   simpa [Φ, show (index p m Γ I : ℤ) - index p m Γ I' < 0 by omega] using hmem
 
-private theorem subst_coeff_mem_evaluated_filtration (hSpan4 : PeriodRepresentation.weightedSpanLawsStatement) (hSub : WittFiltrationCriterion) {d : ℕ} {η : Type}
+private theorem subst_coeff_mem_evaluated_filtration (hWittBound2 : PeriodRepresentation.weightedSpanLawsStatement) (hSub : WittFiltrationCriterion) {d : ℕ} {η : Type}
     (w : η → WittVector p S) (g : σ ⊕ ν → MvPolynomial (σ ⊕ ν) (WittVector p S))
     (hgs : ∀ l a, WittWeightBound p K (m + 1) w (d * a.degree : ℕ) ((g l).coeff a)) (I I' : WittMultiIndex fun _ : σ ⊕ ν => m + 1) :
     (ev K (fun _ : σ ⊕ ν => m + 1) (fun l => eval₂Hom (WittVector.map C)
@@ -278,7 +278,7 @@ private theorem subst_coeff_mem_evaluated_filtration (hSpan4 : PeriodRepresentat
         (Finsupp.weight (fun v : CoordIndex fun _ : σ ⊕ ν => m + 1 => p ^ v.1.2) I +
           2 * Finsupp.weight (fun v : CoordIndex fun _ : σ ⊕ ν => m + 1 => v.1.2 * p ^ v.1.2) I' : ℕ)) := by
   classical
-  obtain ⟨hmono, h0, hIntTwo, -⟩ := hSpan4 p K (m + 1) η S w
+  obtain ⟨hmono, h0, hIntTwo, -⟩ := hWittBound2 p K (m + 1) η S w
   have hp : (0 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
   set D : ℝ := (d : ℝ) / p ^ m with hD
   have hD0 : 0 ≤ D := by positivity
@@ -308,22 +308,22 @@ private theorem subst_coeff_mem_evaluated_filtration (hSpan4 : PeriodRepresentat
   have key := hSub p m K S (σ ⊕ ν) Φ ω hΦ h1 hSuperMul
   dsimp only at key
   obtain ⟨hAddRelation, hmul, hsub⟩ := key
-  have hCompare : ∀ l, weightedCoeffBound2 p m Φ ω 0
+  have hCoeffBound45 : ∀ l, weightedCoeffBound2 p m Φ ω 0
       (eval₂Hom (WittVector.map C) (wittVariables p (fun _ : σ ⊕ ν => m + 1) S) (g l)) := by
     intro l
-    refine weightedCoeffBound2.eval₂ (heightScale4 := 1) hΦ h1 hAddRelation hmul (g l) (fun l' j hj J => ?_) (fun a _ j hj J => ?_)
+    refine weightedCoeffBound2.eval₂ (scale29 := 1) hΦ h1 hAddRelation hmul (g l) (fun l' j hj J => ?_) (fun a _ j hj J => ?_)
     · rw [witt_variables_coeff_of_lt3 l' (Nat.lt_succ_of_le hj)]
       erw [MvPolynomial.coeff_X']
       split_ifs with hIndexJ
       · subst hIndexJ
-        have hRatioBound2 : (0 : ℤ) ≤ Finsupp.weight ω (Finsupp.single ⟨(l', j), Nat.lt_succ_of_le hj⟩ 1) -
+        have hWeightNonneg16 : (0 : ℤ) ≤ Finsupp.weight ω (Finsupp.single ⟨(l', j), Nat.lt_succ_of_le hj⟩ 1) -
             (p : ℤ) ^ j * (1 - 2 * j) := by
           erw [weight_single_one3]
           simp only [ω]
           have := pow_nonneg (Int.natCast_nonneg p) j
           push_cast
           nlinarith
-        exact hpos h0 (mul_nonneg hD0 (by exact_mod_cast hRatioBound2)) hRatioBound2
+        exact hpos h0 (mul_nonneg hD0 (by exact_mod_cast hWeightNonneg16)) hWeightNonneg16
       · exact zero_mem _
     · rw [WittVector.map_coeff, coeff_C]
       split_ifs with hIndexJ
@@ -348,8 +348,8 @@ private theorem subst_coeff_mem_evaluated_filtration (hSpan4 : PeriodRepresentat
           rw [← e1] at this
           exact_mod_cast this
       · exact zero_mem _
-  have hmem := hsub (σ ⊕ ν) (fun _ => (0 : ℤ)) _ hCompare I' I
-  have hRatioBound2 : Finsupp.weight ω I -
+  have hmem := hsub (σ ⊕ ν) (fun _ => (0 : ℤ)) _ hCoeffBound45 I' I
+  have hWeightNonneg16 : Finsupp.weight ω I -
       Finsupp.weight (fun v : CoordIndex fun _ : σ ⊕ ν => m + 1 => (p : ℤ) ^ v.1.2 * ((0 : ℤ) - 2 * v.1.2)) I' =
       ((Finsupp.weight (fun v : CoordIndex fun _ : σ ⊕ ν => m + 1 => p ^ v.1.2) I +
         2 * Finsupp.weight (fun v : CoordIndex fun _ : σ ⊕ ν => m + 1 => v.1.2 * p ^ v.1.2) I' : ℕ) : ℤ) := by
@@ -366,7 +366,7 @@ private theorem subst_coeff_mem_evaluated_filtration (hSpan4 : PeriodRepresentat
     rw [e1, e2]
     push_cast
     ring
-  rw [hRatioBound2] at hmem
+  rw [hWeightNonneg16] at hmem
   dsimp only [Φ] at hmem
   rw [if_neg (not_lt.2 (Int.natCast_nonneg _)), Int.cast_natCast] at hmem
   exact hmem
@@ -377,15 +377,15 @@ end PolynomialSubstitutionBound
 
 open PolynomialSubstitutionBound in
 theorem polynomial_substitution_bound : PolynomialSubstitutionBound := by
-  intro hSpan4 hSub p _ m Γ θ c k T K S σ ν η _ _ _ _ _ _ _ _ ρ Q x g w 𝔅 I hΓ hk _ _ hRecover hSetAux hI
+  intro hWittBound2 hSub p _ m Γ θ c k T K S σ ν η _ _ _ _ _ _ _ _ ρ Q x g w 𝔅 I hΓ hk _ _ hRecover hSetAux hI
   have hg0 : ∀ l, (g l).coeff 0 = 0 := fun l => (hRecover l).1
   have hgs : ∀ l a, WittWeightBound p K (m + 1) w (((c + k + 2) ^ 4 * a.degree : ℕ)) ((g l).coeff a) :=
     fun l a => (hRecover l).2.1 a
-  obtain ⟨hmono, -⟩ := hSpan4 p K (m + 1) η S w
+  obtain ⟨hmono, -⟩ := hWittBound2 p K (m + 1) η S w
   rw [substitution_eq_eval_shift, coeff_ev_eq_sum_support (K := K)]
   refine Submodule.sum_mem _ fun I' _ => ?_
   by_cases h : index p m Γ I' ≤ index p m Γ I
-  · refine Submodule.mul_mem_mul (hSetAux I' (lt_of_le_of_lt h hI)) (hmono ?_ (subst_coeff_mem_evaluated_filtration hSpan4 hSub w g hgs I I'))
+  · refine Submodule.mul_mem_mul (hSetAux I' (lt_of_le_of_lt h hI)) (hmono ?_ (subst_coeff_mem_evaluated_filtration hWittBound2 hSub w g hgs I I'))
     have hW := twice_weight_le_index (p := p) hΓ I
     have hW' := twice_weight_le_index (p := p) hΓ I'
     have hComp2 := level_weight_le_mul_weight (p := p) I'

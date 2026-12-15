@@ -37,12 +37,14 @@ def UniquePairAtSimpleDiscriminant : Prop :=
     (v : HeightOneSpectrum (𝓞 F)), y ^ 2 = x ^ 3 + a * x + b → ArithmeticResults.IsQuarticRootSystem (a : F) x y t →
     p.Prime → 5 ≤ p → v.valuation F (p : F) < 1 → (p : ℤ) ∣ 4 * a ^ 3 + 27 * b ^ 2 →
     ¬ (p : ℤ) ^ 2 ∣ 4 * a ^ 3 + 27 * b ^ 2 →
-      ∃ j k : Fin 4, j ≠ k ∧ 2 * ArithmeticResults.projectiveVanishingOrder v (t j - t k) = ArithmeticResults.projectiveVanishingOrder v (p : F) ∧
+      ∃ j k : Fin 4, j ≠ k ∧ 2 * ArithmeticResults.projectiveVanishingOrder v (t j - t k) =
+          ArithmeticResults.projectiveVanishingOrder v (p : F) ∧
         ∀ j' k' : Fin 4, j' ≠ k' → ¬ (j' = j ∧ k' = k) → ¬ (j' = k ∧ k' = j) →
           ArithmeticResults.projectiveVanishingOrder v (t j' - t k') = 0
 
 def UniquePairOfCollisionDivisibility : Prop :=
-  ArithmeticResults.RootDifferenceIdentities → QuarticRootInjectivity → RootCollisionDivisibility → DiscriminantSquareDivisibility → IntegerOrderViaPadicValuation →
+  ArithmeticResults.RootDifferenceIdentities → QuarticRootInjectivity → RootCollisionDivisibility →
+      DiscriminantSquareDivisibility → IntegerOrderViaPadicValuation →
     UniquePairAtSimpleDiscriminant
 
 def PrimeOrderRamificationIndex : Prop :=
@@ -70,6 +72,7 @@ def SinglePairBoundOfInertia : Prop :=
   ArithmeticResults.RootDifferenceIdentities → PrimeOrderRamificationIndex → RamificationIndexLeInertiaCard → PrimeOrderBoundOfSinglePair
 
 def LocalBoundOfUniquePairAndOrder : Prop :=
-  ArithmeticResults.RootDifferenceIdentities → QuarticRootInjectivity → UniquePairAtSimpleDiscriminant → PrimeOrderBoundOfSinglePair → ArithmeticResults.QuarticSimpleDiscriminantPrimeData
+  ArithmeticResults.RootDifferenceIdentities → QuarticRootInjectivity → UniquePairAtSimpleDiscriminant →
+      PrimeOrderBoundOfSinglePair → ArithmeticResults.QuarticSimpleDiscriminantPrimeData
 
 end ArithmeticCore.IntegralPointXBound.ArithmeticHeightEstimates

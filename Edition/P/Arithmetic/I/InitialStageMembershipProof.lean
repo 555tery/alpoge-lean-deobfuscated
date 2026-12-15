@@ -13,7 +13,7 @@ public import P.CoordinateModels.M.MonomialPowerSubstitution
 
 noncomputable section
 namespace ArithmeticCore.Variants2.PeriodBounds.wittDeterminantVanishingCriterion
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.WittPolynomialInputs ArithmeticCore.V.QuotientClosure ArithmeticCore.UniformSelection.HasSmallRelation3
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.SplitGadget ArithmeticCore.V.QuotientClosure ArithmeticCore.UniformSelection.HasSmallRelation3
 
 namespace InitialStageMembership
 
@@ -244,7 +244,7 @@ theorem initial_stage_from_basic_relations_holds : InitialStageFromBasicRelation
   intro jump_iterate_property placeEmbedding d N n k a a' κ E hn
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   refine ⟨d * (2 * E * (N + 1) + a + 2 * E + 2 * k + 1 + E * N + a' * κ) + k + 1, fun k' hk' p _ K α β σ μ _ _ _ _ _ _
-    den num e u mon τ γ' t γ G hden hτ hVanish2 hGamma => ?_⟩
+    den num e u mon τ γ' t γ G hden hτ hVanish2 hGammaBound22 => ?_⟩
   have hc : ((d * (2 * E * (N + 1) + a + 2 * E + 2 * k + 1 + E * N + a' * κ) + k + 1 : ℕ) : ℝ) ≤ k' :=
     Nat.cast_le.2 hk'
   push_cast at hc
@@ -264,7 +264,7 @@ theorem initial_stage_from_basic_relations_holds : InitialStageFromBasicRelation
   have hb := placeEmbedding p K α β σ μ (m + 1) d k' a E den num e u mon (Nat.succ_pos m) hkBound5
   have pf := fun i : Fin d => (jump_iterate_property p K (m + 1)).2.2.2.1 (fun l : α ⊕ β => ((.inl l : AuxiliaryRelationVar α β μ), i))
     fun x y hxy => Sum.inl_injective (Prod.ext_iff.1 hxy).1
-  choose 𝒳 hXsAux hActionMem hLoc11 h hhNonneg2 hhom hImage8 using hVanish2
+  choose 𝒳 hQMem20 hActionMem hLoc11 h hHMem7 hhom hImage8 using hVanish2
   have hMapLe3 : ∀ i : Fin d, ∀ x ∈ relationSpace p K (m + 1) k (rel p K (m + 1) (den i) (num i)) * weightAtMost p _ K 1 k,
       pull p K (m + 1) (fun l : α ⊕ β => ((.inl l : AuxiliaryRelationVar α β μ), i)) x ∈
         relationSpace p K (m + 1) k' (stackedRelationFamily p K (m + 1) den num e u a E mon) * weightAtMost p _ K 1 k := by
@@ -333,7 +333,7 @@ theorem initial_stage_from_basic_relations_holds : InitialStageFromBasicRelation
     obtain ⟨B, hB, hQRelation⟩ := hLoc11 i Q hQ
     have hQBound15 := hMapLe3 i _ hQRelation
     rw [map_mul, map_pow, map_sub, map_mul, map_pow, hPullLeft, hPullRight] at hQBound15
-    have hq' := (pf i).1 1 k Q (hXsAux i hQ)
+    have hq' := (pf i).1 1 k Q (hQMem20 i hQ)
     have hB' := (pf i).1 1 k B hB
     have hg : auxVariableFrobenius (β := β) (μ := μ) p K (m + 1) 1 i ∈ weightAtMost p _ K 1 (N + 1 : ℝ) :=
       weight_at_most_mono9 (by linarith) (hFrobeniusX _)
@@ -380,7 +380,7 @@ theorem initial_stage_from_basic_relations_holds : InitialStageFromBasicRelation
     have hFilter : ∀ i, q i ∈ weightAtMost p _ K 1 k := fun i => by
       obtain ⟨Q, hQ, hQq⟩ := Submodule.mem_map.1 (hq i)
       rw [← hQq]
-      exact (pf i).1 1 k Q (hXsAux i hQ)
+      exact (pf i).1 1 k Q (hQMem20 i hQ)
     have hQParamEq : ∀ i, q i ∈ weightAtMost p _ K (fun l : AuxiliaryRelationVar α β μ × Fin d => τ l.1) γ' := fun i => by
       obtain ⟨Q, hQ, hQq⟩ := Submodule.mem_map.1 (hq i)
       rw [← hQq]
@@ -397,7 +397,7 @@ theorem initial_stage_from_basic_relations_holds : InitialStageFromBasicRelation
           (fun l : AuxiliaryRelationVar α β μ × Fin d => τ l.1) ((.inr (.inl 1) : AuxiliaryRelationVar α β μ), i) (hτ _).1) E) (hQParamEq i)
       rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at this
       refine weight_at_most_mono9 ?_ this
-      linarith [hGamma, show (d : ℝ) * (E * τ (.inr (.inl 1)) + γ') = d * (γ' + E * τ (.inr (.inl 1))) by ring]
+      linarith [hGammaBound22, show (d : ℝ) * (E * τ (.inr (.inl 1)) + γ') = d * (γ' + E * τ (.inr (.inl 1))) by ring]
     have hZ' : ∀ q' : Fin d → JetCoeffIndex K (m + 1) (AuxiliaryRelationVar α β μ × Fin d),
         (∀ i, q' i ∈ Submodule.span K {auxVariableFrobenius (β := β) (μ := μ) p K (m + 1) 2 i}) →
         ∏ i, (fun _ => (1 : JetCoeffIndex K (m + 1) (AuxiliaryRelationVar α β μ × Fin d))) i * q' i ∈
@@ -430,13 +430,13 @@ theorem initial_stage_from_basic_relations_holds : InitialStageFromBasicRelation
     (c := k) (c₁ := E * N + a' * κ + k) (c₂ := E) hkNonneg (by positivity) hENonneg
     (fun i => by
       rintro _ ⟨Q, hQ, rfl⟩
-      exact weight_at_most_mono9 (by linarith) ((pf i).1 1 k Q (hXsAux i hQ)))
+      exact weight_at_most_mono9 (by linarith) ((pf i).1 1 k Q (hQMem20 i hQ)))
     (fun i => weight_at_most_mono9 (le_of_eq (mul_one _)) (pow_mem_weight_le (hFrobeniusX _) E)) hDataZ
     (fun i => by
       have := hImageAux3 i _ (hImage8 i)
       rwa [map_mul, map_pow, map_pow, hPullLeft, hermForm_pullback] at this)
     (fun i => weight_at_most_mono9 (by linarith) (mul_mem_weightAtMost (pow_mem_weight_le (hδ i) E) (pow_mem_weight_le (hf i) a')))
-  refine ⟨h, fun i => ⟨hhNonneg2 i, hhom i⟩, ?_⟩
+  refine ⟨h, fun i => ⟨hHMem7 i, hhom i⟩, ?_⟩
   have heq : denominatorProductPower (β := β) (μ := μ) p K (m + 1) den E *
       ∏ i, copyFormFrobenius (β := β) (μ := μ) p K (m + 1) e (h i) i ^ a' =
       ∏ i, auxVariableFrobenius (β := β) (μ := μ) p K (m + 1) 1 i ^ E * (copyDenominatorFrobenius (β := β) (μ := μ) p K (m + 1) den i ^ E *

@@ -11,7 +11,7 @@ public import P.Arithmetic.H.HeightConductorEliminationFramework
 
 open scoped BigOperators
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Gadget
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField ArithmeticCore.HeightElimination IsDedekindDomain
 open AuxiliaryTheory.CoordinateModels.PrimeFactorGroups (ex)
 
@@ -91,7 +91,7 @@ def stageThreshold (d q r s l m κ : ℕ) (τ : Constraint r → ℝ) : ℕ → 
 def annihilatingPolynomialDegreeBound (d q r s l m κ : ℕ) : ℕ :=
   100 * d * q * r ^ 4 * (numeratorPower q m + depthScaledWeightBound s l m + initialNumeratorDegree q s l m + stageVanishingOrder d q s l m κ (d + 1))
 
-section HasCertificate
+section WittSection2
 variable (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (m : ℕ)
 
 def wittShear (θ : WittVector p K) (e : ℕ) : CoordinateFamily p (Fin 2) (CoordPolynomial K (constantDepth 3 (m + 1))) :=
@@ -110,7 +110,7 @@ def rootConstraintSpace {q : ℕ} (θ : Fin q → WittVector p K) (r : ℕ) (l T
 def rootAuxiliaryProductSpace {q : ℕ} (θ : Fin q → WittVector p K) (r : ℕ) (l T s δ : ℝ) : Submodule K (CoordPolynomial K (constantDepth 2 (m + 1))) :=
   Submodule.span K {x | ∃ P ∈ rootConstraintSpace p K m θ r l T s, ∃ A ∈ weightAtMost p _ K 1 δ, x = P * A}
 
-end HasCertificate
+end WittSection2
 
 def rootAuxiliaryPolynomialExists (q s l m κ : ℕ) : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [Infinite K] [CharP K p] (θ : Fin q → WittVector p K) (r : ℕ),
@@ -140,9 +140,9 @@ structure WittSplittingData (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (d q :
   lead : Fin d → WittVector p K
   root : Fin d → Fin q → WittVector p K
   coeffs3 : Fin d → Fin 3 → WittVector p K
-  isUnit_lead : ∀ i, IsUnit (lead i)
+  lead_isUnit : ∀ i, IsUnit (lead i)
   rootCoeffZeroInjective : ∀ i, Function.Injective fun v => (root i v).coeff 0
-  valuation_algebraMap_eq_one8 : ∀ i c, IsUnit (coeffs3 i c)
+  coeff_isUnit : ∀ i c, IsUnit (coeffs3 i c)
 
 def WittSplittingData.tripleForm {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {d q : ℕ} (L : WittSplittingData p K d q) (i : Fin d) :
     MvPolynomial (Fin 2) (WittVector p K) :=
@@ -152,4 +152,4 @@ def WittSplittingData.differenceChartEquations {p : ℕ} [Fact p.Prime] {K : Typ
     (i : Fin d) : Fin 5 → MvPolynomial (Constraint r) (WittVector p K) :=
   constraintPolynomial (WittVector p K) r K' (L.tripleForm i) (L.coeffs3 i 0) (L.coeffs3 i 1) (L.coeffs3 i 2)
 
-end ArithmeticCore.SquarefreeHomogeneousForm
+end ArithmeticCore.Gadget

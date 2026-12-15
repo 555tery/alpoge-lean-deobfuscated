@@ -19,13 +19,16 @@ def logNorm2 {F : Type} [Field F] [NumberField F] (x : 𝓞 F) : ℝ := integerL
 def hasDegreeAndHeightBound {F : Type} [Field F] [NumberField F] {ι : Type} (k Q : ℕ) (J : ℝ) (ρ : MvPolynomial ι (𝓞 F)) : Prop :=
   ρ.totalDegree ≤ k ∧ ∀ a, Q * logHouse (ρ.coeff a) ≤ J
 
-def wittNullSpace (p : ℕ) [Fact p.Prime] {ι κ : Type} (n k : ℕ) (ρ : κ → MvPolynomial ι (ResidueClosureWittVectors p)) (u : ℕ → ι) (g : ℕ → ℕ)
-    (τ : ι → ℝ) (γ : ℕ → ℝ) : ℕ → Submodule (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => n) :=
+def wittNullSpace (p : ℕ) [Fact p.Prime] {ι κ : Type} (n k : ℕ) (ρ : κ → MvPolynomial ι (ResidueClosureWittVectors p))
+    (u : ℕ → ι) (g : ℕ → ℕ)
+    (τ : ι → ℝ) (γ : ℕ → ℝ) : ℕ → Submodule (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial
+        (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => n) :=
   null (φ := Unit) p (PrimeCoordinates.PrimeFieldClosure p) n k
     (fun i => eval₂ (WittVector.map C) (wittVariables p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p)) (ρ i)) τ γ
     fun j _ => wittFrobeniusSubstitution p _ _ (X (u j)) ^ g j
 
-def vanishesOnWittNullSpace (p : ℕ) [Fact p.Prime] {ι κ : Type} (n s k : ℕ) (z : ι → ResidueClosureWittVectors p) (ρ : κ → MvPolynomial ι (ResidueClosureWittVectors p))
+def vanishesOnWittNullSpace (p : ℕ) [Fact p.Prime] {ι κ : Type} (n s k : ℕ) (z : ι → ResidueClosureWittVectors p) (ρ : κ →
+    MvPolynomial ι (ResidueClosureWittVectors p))
     (u : ℕ → ι) (g : ℕ → ℕ) (τ : ι → ℝ) (γ : ℕ → ℝ) : Prop :=
   ∀ G ∈ wittNullSpace p n k ρ u g τ γ s, ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n) z G = 0
 
@@ -68,7 +71,8 @@ def scaledVanishingBound (B : ℕ → ℕ) : Prop := uniformVanishingBound (fun 
 
 section Mirror
 variable {ι V : Type} [Fintype ι] [DecidableEq ι] (p : ℕ) [Fact p.Prime] (dep : ι → ℕ) (N : ℝ) (y : V → ι → ResidueClosureWittVectors p)
-def constraintAnnihilator : Constraint ι V → Submodule (PrimeCoordinates.PrimeFieldClosure p) (TruncatedDual p dep (PrimeCoordinates.PrimeFieldClosure p) N)
+def constraintAnnihilator : Constraint ι V → Submodule (PrimeCoordinates.PrimeFieldClosure p)
+    (TruncatedDual p dep (PrimeCoordinates.PrimeFieldClosure p) N)
   | .t z T θ => truncatedAnnihilator p dep _ N (translatedWeightAbove dep _ (y z) (indicatorWeight2 T) (θ * N))
   | .c ω γ => truncatedAnnihilator p dep _ N (weightBelow p dep _ (fun l => (ω l : ℝ)) (γ * N))
 def normalizedDimensionGain (x x' : LatticeExpression (Constraint ι V)) : ℝ :=
@@ -110,6 +114,7 @@ namespace ArithmeticCore.NumberFields
 def rescaledRuleBound (B : ℕ → ℕ) (k : ℕ) : ℕ := 100 * k ^ 2 * (B (8 * k ^ 2) + 1)
 def balancedToNonzeroVanishingReduction : Prop := ∀ B : ℕ → ℕ, balancedVanishingBound B → nonzeroVanishingBound (rescaledRuleBound B)
 
-theorem nonzero_vanishing_bound_of_rule_bound {B : ℕ → ℕ} (hM : UniformGradeExposure B) (h₁ : ruleToScaledVanishingReduction) (h₂ : scaledToBalancedVanishingReduction) (h₃ : balancedToNonzeroVanishingReduction) :
+theorem nonzero_vanishing_bound_of_rule_bound {B : ℕ → ℕ} (hM : UniformGradeExposure B) (h₁ :
+    ruleToScaledVanishingReduction) (h₂ : scaledToBalancedVanishingReduction) (h₃ : balancedToNonzeroVanishingReduction) :
     nonzeroVanishingBound (rescaledRuleBound (E.constantH2 (E.importedConstantC B))) := h₃ _ (h₂ _ (h₁ _ hM))
 end ArithmeticCore.NumberFields

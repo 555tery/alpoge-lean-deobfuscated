@@ -30,20 +30,26 @@ theorem tensor_power_product_estimate (hR : ∀ b, D.nodePoints b ⊆ labelHull 
   rw [ψ.mul _ (tensorPow_ne_zero h0 N) (tensorPow_ne_zero h0 n), ψ.pow, ψ.pow, hValEq14, ← add_mul] at h
   simpa only [halfPerimeter_convexHull (node_positions_finite D _).isBounded] using! h
 
-theorem deformed_hull_infimum_lower_bound (hγ : 0 < γ₀) {K : B → Set EuclideanPlane} (hK : IsConvexBodyFamily (labelHull y) K) (hSubsetK : ∀ b, D.nodePoints b ⊆ K b)
+theorem deformed_hull_infimum_lower_bound (hγ : 0 < γ₀) {K : B → Set EuclideanPlane} (hK : IsConvexBodyFamily
+    (labelHull y) K) (hSubsetK : ∀ b, D.nodePoints b ⊆ K b)
     {δ θ κ : ℝ} (hδ : 0 ≤ δ) (hκ : 0 ≤ κ) (hMassBound3 : κ * ∑ b, halfSupportIntegral2 (K b) ≤ θ)
-    (hθ : ∀ K' : B → Set EuclideanPlane, IsConvexBodyFamily (labelHull y) K' → (∀ b, K' b ⊆ K b) → δ ≤ ∑ b, (halfSupportIntegral2 (K b) - halfSupportIntegral2 (K' b)) →
+    (hθ : ∀ K' : B → Set EuclideanPlane, IsConvexBodyFamily (labelHull y) K' → (∀ b, K' b ⊆ K b) → δ ≤ ∑ b,
+        (halfSupportIntegral2 (K b) - halfSupportIntegral2 (K' b)) →
       constrainedValue F T y K + θ ≤ constrainedValue F T y K') (t : D.J → ℝ) (ht : ∀ j, t j ∈ Set.Icc (0 : ℝ) 1) :
-    constrainedValue F T y K - κ * δ + κ * ∑ b, (halfSupportIntegral2 (D.nodePoints b) - halfSupportIntegral2 (D.interpolatedPoints t b)) ≤
+    constrainedValue F T y K - κ * δ + κ * ∑ b, (halfSupportIntegral2 (D.nodePoints b) - halfSupportIntegral2
+        (D.interpolatedPoints t b)) ≤
       constrainedValue F T y fun b => convexHull ℝ (D.interpolatedPoints t b) := by
-  obtain ⟨hX, hApproxBound⟩ := admissible_hulls_of_finite_subsets hK (deformed_positions_finite D t) (deformed_positions_nonempty hD hγ t) fun b =>
+  obtain ⟨hX, hApproxBound⟩ := admissible_hulls_of_finite_subsets hK (deformed_positions_finite D t)
+      (deformed_positions_nonempty hD hγ t) fun b =>
     (deformed_positions_subset_hull hD ht b).trans (convexHull_min (hSubsetK b) (hK b).2.2.1)
-  have hSupportGapSumLe : ∑ b, (halfSupportIntegral2 (D.nodePoints b) - halfSupportIntegral2 (D.interpolatedPoints t b)) ≤ ∑ b, (halfSupportIntegral2 (K b) - halfSupportIntegral2 (convexHull ℝ (D.interpolatedPoints t b))) :=
+  have hSupportGapSumLe : ∑ b, (halfSupportIntegral2 (D.nodePoints b) - halfSupportIntegral2 (D.interpolatedPoints t b)) ≤
+      ∑ b, (halfSupportIntegral2 (K b) - halfSupportIntegral2 (convexHull ℝ (D.interpolatedPoints t b))) :=
     sum_le_sum fun b _ => by
       rw [halfPerimeter_convexHull (deformed_positions_finite D t b).isBounded]
       linarith [halfPerimeter_mono (hSubsetK b) (hK b).2.1.isBounded]
   rcases le_total δ (∑ b, (halfSupportIntegral2 (K b) - halfSupportIntegral2 (convexHull ℝ (D.interpolatedPoints t b)))) with hle | hle
-  · have hGapSumLeSupportSum : ∑ b, (halfSupportIntegral2 (K b) - halfSupportIntegral2 (convexHull ℝ (D.interpolatedPoints t b))) ≤ ∑ b, halfSupportIntegral2 (K b) :=
+  · have hGapSumLeSupportSum : ∑ b, (halfSupportIntegral2 (K b) - halfSupportIntegral2 (convexHull ℝ
+      (D.interpolatedPoints t b))) ≤ ∑ b, halfSupportIntegral2 (K b) :=
       sum_le_sum fun b _ => sub_le_self _ (halfPerimeter_nonneg (hX b).2.1.isBounded)
     linarith [hθ _ hX hApproxBound hle, mul_le_mul_of_nonneg_left (hSupportGapSumLe.trans hGapSumLeSupportSum) hκ, mul_nonneg hκ hδ]
   · linarith [constrained_value_antitone F h0 hy hX hK hApproxBound, mul_le_mul_of_nonneg_left (hSupportGapSumLe.trans hle) hκ]
@@ -53,7 +59,8 @@ theorem growth_infimum_comparison [Nonempty V] (hγ : 0 < γ₀) (hR : ∀ b, D.
     (hs : s + (∑ b, halfSupportIntegral2 (D.nodePoints b)) * Real.log (Fintype.card W) ≤
       F.val (mkLabeled (T.exposeGrades D.node) (Sum.elim y D.pos)))
     (he : ∀ t : D.J → ℝ, (∀ j, t j ∈ Set.Icc (0 : ℝ) 1) →
-      e₀ + κ * ∑ b, (halfSupportIntegral2 (D.nodePoints b) - halfSupportIntegral2 (D.interpolatedPoints t b)) ≤ constrainedValue F T y fun b => convexHull ℝ (D.interpolatedPoints t b))
+      e₀ + κ * ∑ b, (halfSupportIntegral2 (D.nodePoints b) - halfSupportIntegral2 (D.interpolatedPoints t b)) ≤
+          constrainedValue F T y fun b => convexHull ℝ (D.interpolatedPoints t b))
     {ε' : ℝ} (hε' : 0 < ε') :
     s + q * (e₀ - ε') ≤ (q + 1) * (constrainedValue F T y fun b => convexHull ℝ (D.nodePoints b)) +
       (1 + Fintype.card B) * ε * Real.log (Fintype.card Z) := by
@@ -67,7 +74,8 @@ theorem growth_infimum_comparison [Nonempty V] (hγ : 0 < γ₀) (hR : ∀ b, D.
   have hNPos : (0 : ℝ) < n := ((le_max_left _ _).trans_lt hr).trans_le hrn
   have hLogCardFun : ∀ (L : Type) [Fintype L], Real.log (Fintype.card (Fin n → L)) = n * Real.log (Fintype.card L) :=
     fun L _ => by rw [Fintype.card_fun, Fintype.card_fin, Nat.cast_pow, Real.log_pow]
-  have hBound15 := graded_action_add_val_le F hD (T.scale2 (q * r * m)) (T.scale2 n) (tensorPow_ne_zero h0 n) y (extended_half_support_le hD hR) t hact
+  have hBound15 := graded_action_add_val_le F hD (T.scale2 (q * r * m)) (T.scale2 n) (tensorPow_ne_zero h0 n) y
+      (extended_half_support_le hD hR) t hact
     (tensor_power_product_estimate F h0 hy hD hR _ n) fun i => le_trans (by
       rw [hLogCardFun, hCastQRM]
       have h1 := mul_le_mul_of_nonneg_left hTailBound2 hNPos.le
@@ -111,7 +119,8 @@ theorem le_infimum_of_all_node_bounds [Nonempty V] {s : ℝ}
     fun b => convexHull_mono (hGammaEstimate b).1).trans hSupportApprox
   have hBound15 := growth_infimum_comparison F h0 hy hD hγ (fun b => (hGammaEstimate b).2.trans (hK b).2.2.2) (Nat.cast_pos.1 hQPos)
     (div_pos hc hQPos).le (by rw [div_mul_cancel₀ c hQPos.ne', hCMulGamma]; linarith) (h D.A D.node D.pos hD.jet_block_map_eq_top)
-    (deformed_hull_infimum_lower_bound F h0 hy hD hγ hK (fun b => (hGammaEstimate b).2) (div_pos hε hc).le (div_pos hc hQPos).le hMassBound3 hθ) hε'
+    (deformed_hull_infimum_lower_bound F h0 hy hD hγ hK (fun b => (hGammaEstimate b).2) (div_pos hε hc).le
+        (div_pos hc hQPos).le hMassBound3 hθ) hε'
   have h1 : q * (c / q * (ε / c)) = ε := by field_simp
   have h2 := mul_div_cancel₀ ε (by positivity : (2 * q + 1 : ℝ) ≠ 0)
   linarith [mul_le_mul_of_nonneg_left hΦ (by positivity : (0 : ℝ) ≤ q + 1)]

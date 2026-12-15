@@ -36,16 +36,16 @@ theorem den [Algebra F L] [Fintype ι] (ρ : P → L) (h1 : (1 : L) ∈ range ρ
     by_cases z : s = 0
     · exact ⟨1, one_mem _, one_ne_zero, by rw [e, z, div_zero, mul_zero]; exact zero_mem _⟩
     · exact ⟨s, hs, z, by rw [e, mul_div_cancel₀ _ z]; exact hr⟩
-  choose s hs s0 swapLabel using down2
+  choose s hs s0 hsNonzero2 using down2
   obtain ⟨C₀, h₀⟩ := ev _ (prod_mem fun i (_ : i ∈ Finset.univ) => hs i)
   have e2 : ∀ i, ∃ C, (∏ j, s j) * w i ∈ Submodule.span F (range ρ) ^ C := fun i => ev _ (by
     rw [← Finset.prod_erase_mul _ _ (Finset.mem_univ i), mul_assoc]
-    exact mul_mem (prod_mem fun j _ => hs j) (swapLabel i))
+    exact mul_mem (prod_mem fun j _ => hs j) (hsNonzero2 i))
   choose C hC using e2
   exact ⟨max C₀ (Finset.univ.sup C), _, Finset.prod_ne_zero_iff.2 fun i _ => s0 i, mono (le_max_left _ _) h₀,
     fun i => mono (le_max_of_le_right (Finset.le_sup (Finset.mem_univ i))) (hC i)⟩
 
-theorem matrixBlock [Algebra F L] [Algebra F B] [Fintype ι] (α : ι → B →ₐ[F] L) (ρ : P → B) (G : L) (U : Submodule F L)
+theorem pow_mul_prod_mem_pow [Algebra F L] [Algebra F B] [Fintype ι] (α : ι → B →ₐ[F] L) (ρ : P → B) (G : L) (U : Submodule F L)
     (h : ∀ π : ι → P, G * ∏ l, α l (ρ (π l)) ∈ U) (C : ℕ) (f : ι → B) (hf : ∀ l, f l ∈ Submodule.span F (range ρ) ^ C) :
     G ^ C * ∏ l, α l (f l) ∈ U ^ C := by
   have a : Submodule.span F {G} * ∏ l, Submodule.span F (range (α l ∘ ρ)) ≤ U := by
@@ -65,7 +65,7 @@ theorem matrixBlock [Algebra F L] [Algebra F B] [Fintype ι] (α : ι → B →�
   have := Submodule.mem_map_of_mem (f := (α l).toLinearMap) (hf l)
   rwa [Submodule.map_pow, Submodule.map_span] at this
 
-theorem exists_root_of_pow_eq {Γ : Type} [LinearOrderedCommGroupWithZero Γ] [Algebra K L] (v : Valuation L Γ) {p : K[X]} (m : p.Monic) {x : L} (e : aeval x p = 0)
+theorem valuation_le_of_monic_root {Γ : Type} [LinearOrderedCommGroupWithZero Γ] [Algebra K L] (v : Valuation L Γ) {p : K[X]} (m : p.Monic) {x : L} (e : aeval x p = 0)
     {γ : Γ} (h1 : 1 ≤ γ) (h : ∀ n, v (algebraMap K L (p.coeff n)) ≤ γ) : v x ≤ γ := by
   by_contra! lt
   have x1 : 1 < v x := h1.trans_lt lt
@@ -80,7 +80,7 @@ theorem exists_root_of_pow_eq {Γ : Type} [LinearOrderedCommGroupWithZero Γ] [A
   rw [e, v.map_neg, map_pow] at this
   exact lt_irrefl _ this
 
-theorem frameEquations [CharZero K] [Algebra K B] [FiniteDimensional K B] [Fintype ι] (b : ι → B) :
+theorem exists_uniform_primitive_element [CharZero K] [Algebra K B] [FiniteDimensional K B] [Fintype ι] (b : ι → B) :
     ∃ (θ : B) (χ : K[X]) (T : Finset K), ∀ (K' L : Type) [Field K'] [Field L] [Algebra K' L] (β : K →+* K') (α : B →+* L),
       (∀ a, algebraMap K' L (β a) = α (algebraMap K B a)) → (∀ x, α x ∈ adjoin K' {α θ}) ∧ (χ.map β).Monic ∧ aeval (α θ) (χ.map β) = 0 ∧
       ∀ O : ValuationSubring L, (∀ γ, 1 ≤ γ → (∀ a : T, O.valuation (algebraMap K' L (β a)) ≤ γ) → ∀ i, O.valuation (α (b i)) ≤ γ) ∧
@@ -107,7 +107,7 @@ theorem frameEquations [CharZero K] [Algebra K B] [FiniteDimensional K B] [Finty
     · exact hγ ⟨_, Finset.mem_biUnion.2 ⟨j, Finset.mem_univ _, coeff_mem_coeffs z⟩⟩
   have mem_roots_map_of_eval_eq_zero : ∀ γ, 1 ≤ γ → (∀ a : (Finset.univ.biUnion fun j => (minpoly K (u j)).coeffs : Finset K), O.valuation (algebraMap K' L (β a)) ≤ γ) →
       ∀ j, O.valuation (α (u j)) ≤ γ := fun γ h1 hγ j =>
-    exists_root_of_pow_eq O.valuation ((normExponent (u j)).map β) (by rw [← ev, minpoly.aeval, map_zero]) h1 (cf γ hγ j)
+    valuation_le_of_monic_root O.valuation ((normExponent (u j)).map β) (by rw [← ev, minpoly.aeval, map_zero]) h1 (cf γ hγ j)
   refine ⟨fun γ h1 hγ i => mem_roots_map_of_eval_eq_zero γ h1 hγ (some (some i)), fun hT => ?_⟩
   have hT' := fun a => (O.valuation_le_one_iff _).2 (hT a)
   have c0 : ∀ n, algebraMap K' L (((minpoly K θ).map β).coeff n) ∈ O := fun n => (O.valuation_le_one_iff _).1 (cf 1 hT' none n)
@@ -134,7 +134,7 @@ theorem isAlgebraic_image_of_algebraic_over_adjoin [Algebra K L] [Algebra F B] (
   let f : adjoin F S →+* algebraicClosure K L := (φ.comp (algebraMap (adjoin F S) B)).codRestrict _ fun a => mem_algebraicClosure_iff.2 (al a a.2)
   exact (IsAlgebraic.ringHom_of_comp_eq f φ hx f.injective (RingHom.ext fun _ => rfl)).restrictScalars K
 
-theorem hMemFamily [Algebra F L] {E : IntermediateField F L} {x : L} (h : x ∈ E) : IsAlgebraic E x := isAlgebraic_algebraMap (⟨x, h⟩ : E)
+theorem isAlgebraic_of_mem [Algebra F L] {E : IntermediateField F L} {x : L} (h : x ∈ E) : IsAlgebraic E x := isAlgebraic_algebraMap (⟨x, h⟩ : E)
 
 theorem adjoin_range_lift_eq_top [Algebra F L] {S : Set L} {E : IntermediateField F L} (hE : E = adjoin F S) (x : P → E) (h : S ⊆ range fun i => (x i : L)) : adjoin F (range x) = ⊤ := by
   subst hE
@@ -154,26 +154,26 @@ theorem fg_top_of_eq_adjoin_finite_range [Algebra F L] [Finite P] {ρ : P → L}
   rw [← adjoin_range_lift_eq_top rfl (fun i => (⟨ρ i, subset_adjoin F _ ⟨i, rfl⟩⟩ : adjoin F (range ρ))) subset_rfl]
   exact fg_adjoin_of_finite (finite_range _)
 
-theorem conditional_isogeny_order_bound [Algebra F L] {S : Set L} (h : adjoin F S = ⊤) : Algebra.IsAlgebraic (adjoin F S) L := ⟨fun _ => hMemFamily (h ▸ trivial)⟩
+theorem isAlgebraic_adjoin_of_eq_top [Algebra F L] {S : Set L} (h : adjoin F S = ⊤) : Algebra.IsAlgebraic (adjoin F S) L := ⟨fun _ => isAlgebraic_of_mem (h ▸ trivial)⟩
 
-theorem totalDegree_aeval_linear_le2 {W : Type} [Field W] [Algebra k F] [Algebra k W] [Algebra k K] [Algebra F K] [Algebra W K] [IsScalarTower k F K] [IsScalarTower k W K] {n : ℕ} {s : Fin n → F}
-    (tb : IsTranscendenceBasis k s) (hActive : AlgebraicIndependent W (algebraMap F K ∘ s)) (top : adjoin F (range (algebraMap W K)) = ⊤) : Algebra.trdeg F K = Algebra.trdeg k W := by
-  have a1 : ∀ d : k, IsAlgebraic (adjoin W (range (algebraMap F K ∘ s))) (algebraMap F K (algebraMap k F d)) := fun d => hMemFamily (by
+theorem trdeg_eq_of_adjoin_top {W : Type} [Field W] [Algebra k F] [Algebra k W] [Algebra k K] [Algebra F K] [Algebra W K] [IsScalarTower k F K] [IsScalarTower k W K] {n : ℕ} {s : Fin n → F}
+    (tb : IsTranscendenceBasis k s) (hIndep73 : AlgebraicIndependent W (algebraMap F K ∘ s)) (top : adjoin F (range (algebraMap W K)) = ⊤) : Algebra.trdeg F K = Algebra.trdeg k W := by
+  have a1 : ∀ d : k, IsAlgebraic (adjoin W (range (algebraMap F K ∘ s))) (algebraMap F K (algebraMap k F d)) := fun d => isAlgebraic_of_mem (by
     rw [← IsScalarTower.algebraMap_apply, IsScalarTower.algebraMap_apply k W K]; exact IntermediateField.algebraMap_mem _ _)
   have a2 : ∀ y ∈ range s, IsAlgebraic (adjoin W (range (algebraMap F K ∘ s))) (algebraMap F K y) :=
-    forall_mem_range.2 fun i => hMemFamily (subset_adjoin W (range (algebraMap F K ∘ s)) ⟨i, rfl⟩)
+    forall_mem_range.2 fun i => isAlgebraic_of_mem (subset_adjoin W (range (algebraMap F K ∘ s)) ⟨i, rfl⟩)
   have a3 : ∀ c : F, IsAlgebraic (adjoin W (range (algebraMap F K ∘ s))) (RingHom.id K (algebraMap F K c)) := fun c =>
     isAlgebraic_image_of_algebraic_over_adjoin (algebraMap F K) a1 a2 (tb.isAlgebraic_field.isAlgebraic c)
   have hMulLeftLe : ∀ y ∈ range (algebraMap W K), IsAlgebraic (adjoin W (range (algebraMap F K ∘ s))) (RingHom.id K y) :=
-    forall_mem_range.2 fun c => hMemFamily (IntermediateField.algebraMap_mem _ c)
-  have al : Algebra.IsAlgebraic (adjoin W (range (algebraMap F K ∘ s))) K := ⟨fun x => isAlgebraic_image_of_algebraic_over_adjoin (RingHom.id K) a3 hMulLeftLe ((conditional_isogeny_order_bound top).isAlgebraic x)⟩
-  have hTranscendenceBasis : IsTranscendenceBasis W (algebraMap F K ∘ s) := hActive.isTranscendenceBasis_iff_isAlgebraic.2 (isAlgebraic_adjoin_iff_top.1 al)
+    forall_mem_range.2 fun c => isAlgebraic_of_mem (IntermediateField.algebraMap_mem _ c)
+  have al : Algebra.IsAlgebraic (adjoin W (range (algebraMap F K ∘ s))) K := ⟨fun x => isAlgebraic_image_of_algebraic_over_adjoin (RingHom.id K) a3 hMulLeftLe ((isAlgebraic_adjoin_of_eq_top top).isAlgebraic x)⟩
+  have hTranscendenceBasis : IsTranscendenceBasis W (algebraMap F K ∘ s) := hIndep73.isTranscendenceBasis_iff_isAlgebraic.2 (isAlgebraic_adjoin_iff_top.1 al)
   have e := (trdeg_add_eq k F (A := K)).trans (trdeg_add_eq k W (A := K)).symm
   rw [← tb.cardinalMk_eq_trdeg, ← hTranscendenceBasis.cardinalMk_eq_trdeg, Cardinal.mk_fin, add_comm] at e
   exact (Cardinal.add_nat_inj n).1 e
 
-theorem linear_combination_not_torsion [Algebra k F] [Algebra F L] [Algebra k L] [IsScalarTower k F L] {S : Set L} {W : IntermediateField k L} {E : IntermediateField F L}
-    (hW : W = adjoin k S) (hE : E = adjoin F S) {n : ℕ} {s : Fin n → F} (tb : IsTranscendenceBasis k s) (hActive : AlgebraicIndependent W (algebraMap F L ∘ s)) :
+theorem exists_algHom_adjoin_top_trdeg_eq [Algebra k F] [Algebra F L] [Algebra k L] [IsScalarTower k F L] {S : Set L} {W : IntermediateField k L} {E : IntermediateField F L}
+    (hW : W = adjoin k S) (hE : E = adjoin F S) {n : ℕ} {s : Fin n → F} (tb : IsTranscendenceBasis k s) (hIndep73 : AlgebraicIndependent W (algebraMap F L ∘ s)) :
     ∃ j : W →ₐ[k] E, adjoin F (range j) = ⊤ ∧ Algebra.trdeg F E = Algebra.trdeg k W := by
   subst hW hE
   have le : adjoin k S ≤ (adjoin F S).restrictScalars k := adjoin_le_iff.2 (subset_adjoin F S)
@@ -182,7 +182,7 @@ theorem linear_combination_not_torsion [Algebra k F] [Algebra F L] [Algebra k L]
   have top : adjoin F (range j) = ⊤ := adjoin_range_lift_eq_top rfl j fun y hy => ⟨⟨y, subset_adjoin k S hy⟩, rfl⟩
   let _i := j₀.toAlgebra
   have _i : IsScalarTower k (adjoin k S) (adjoin F S) := .of_algebraMap_eq fun _ => rfl
-  exact ⟨j, top, totalDegree_aeval_linear_le2 tb (AlgebraicIndependent.of_ringHom_of_comp_eq (RingHom.id _) (algebraMap (adjoin F S) L) hActive Function.injective_id (RingHom.ext fun _ => rfl)) top⟩
+  exact ⟨j, top, trdeg_eq_of_adjoin_top tb (AlgebraicIndependent.of_ringHom_of_comp_eq (RingHom.id _) (algebraMap (adjoin F S) L) hIndep73 Function.injective_id (RingHom.ext fun _ => rfl)) top⟩
 
 theorem cut2 [Algebra k K] [Fintype ι] {t : ι → K} (tb : IsTranscendenceBasis k t) (A : Set ι) : ∃ (E : IntermediateField k K) (n : ℕ) (s : Fin n → E) (e : Fin n ≃ A),
     (∀ i, (s i : K) = t (e i)) ∧ adjoin k (range s) = ⊤ ∧ IsTranscendenceBasis k s ∧ IsTranscendenceBasis E fun i : ↥Aᶜ => t i := by
@@ -191,10 +191,10 @@ theorem cut2 [Algebra k K] [Fintype ι] {t : ι → K} (tb : IsTranscendenceBasi
   have top : adjoin k (range s) = ⊤ := adjoin_range_lift_eq_top rfl s (by
     rintro _ ⟨i, hi, rfl⟩
     exact ⟨e ⟨i, hi⟩, by simp [s]⟩)
-  have hActive : AlgebraicIndependent k s := .of_comp (adjoin k (t '' A)).val (tb.1.comp (fun i => (e.symm i : ι)) (Subtype.val_injective.comp e.symm.injective))
+  have hIndep73 : AlgebraicIndependent k s := .of_comp (adjoin k (t '' A)).val (tb.1.comp (fun i => (e.symm i : ι)) (Subtype.val_injective.comp e.symm.injective))
   have hAlgIndep : AlgebraicIndependent (adjoin k (t '' A)) fun i : ↥Aᶜ => t i := algebraicIndependent_adjoin_iff.2 (tb.1.adjoin_of_disjoint disjoint_compl_right)
-  refine ⟨_, n, s, e.symm, fun _ => rfl, top, hActive.isTranscendenceBasis_iff_isAlgebraic.2 (isAlgebraic_adjoin_iff_top.1 (conditional_isogeny_order_bound top)),
-    hAlgIndep.isTranscendenceBasis_iff_isAlgebraic.2 (isAlgebraic_adjoin_iff_top.1 ⟨fun x => isAlgebraic_image_of_algebraic_over_adjoin (.id K) (fun c => hMemFamily ?_) (forall_mem_range.2 fun i => hMemFamily ?_) (tb.isAlgebraic_field.isAlgebraic x)⟩)⟩
+  refine ⟨_, n, s, e.symm, fun _ => rfl, top, hIndep73.isTranscendenceBasis_iff_isAlgebraic.2 (isAlgebraic_adjoin_iff_top.1 (isAlgebraic_adjoin_of_eq_top top)),
+    hAlgIndep.isTranscendenceBasis_iff_isAlgebraic.2 (isAlgebraic_adjoin_iff_top.1 ⟨fun x => isAlgebraic_image_of_algebraic_over_adjoin (.id K) (fun c => isAlgebraic_of_mem ?_) (forall_mem_range.2 fun i => isAlgebraic_of_mem ?_) (tb.isAlgebraic_field.isAlgebraic x)⟩)⟩
   · exact IntermediateField.algebraMap_mem _ (algebraMap k (adjoin k (t '' A)) c)
   · by_cases h : i ∈ A
     · exact IntermediateField.algebraMap_mem _ (⟨t i, subset_adjoin _ _ ⟨i, h, rfl⟩⟩ : adjoin k (t '' A))
@@ -212,10 +212,10 @@ theorem point2 [Algebra F K] [Algebra F L] {r : ℕ} {ψ : Fin r → K} (top : a
   · simp [z]
   · rw [mul_div_mul_left _ _ z]; exact div_mem (u i) (u i')
 
-theorem valuation_le_of_comap_le {Γ : Type} [LinearOrderedCommGroupWithZero Γ] {a p q h : Γ} (l : h ≤ q) (q0 : q ≠ 0) : (a * (p * q))⁻¹ * h ≤ (a * p)⁻¹ :=
+theorem inv_mul_le_inv_of_le {Γ : Type} [LinearOrderedCommGroupWithZero Γ] {a p q h : Γ} (l : h ≤ q) (q0 : q ≠ 0) : (a * (p * q))⁻¹ * h ≤ (a * p)⁻¹ :=
   (mul_le_mul' le_rfl l).trans_eq (by rw [← mul_assoc, mul_inv, inv_mul_cancel_right₀ q0])
 
-theorem totalDegree_map_le5 [Fintype ι] {r : ℕ} (α : B →+* L) (f : ι → Fin r → Fin r → B) (f' : ι → Fin r → Fin r → L) (h : ∀ l a b, α (f l a b) = f' l a b) :
+theorem map_prod_det [Fintype ι] {r : ℕ} (α : B →+* L) (f : ι → Fin r → Fin r → B) (f' : ι → Fin r → Fin r → L) (h : ∀ l a b, α (f l a b) = f' l a b) :
     α (∏ l, (Matrix.of fun a b => f l a b).det) = ∏ l, (Matrix.of fun a b => f' l a b).det := by
   rw [map_prod]
   exact Finset.prod_congr rfl fun l _ => (α.map_det _).trans (congrArg _ (Matrix.ext fun a b => h l a b))
@@ -229,8 +229,8 @@ theorem inv_mul_prod_cancel [Fintype ι] (X G : L) {u : L} (a : ι → L) {v : �
   rw [Finset.prod_mul_distrib]
   field_simp
 
-def unitB {Λ S T : Type} (l : Λ) : S × T ↪ (Λ × S) × T := ⟨fun p => ((l, p.1), p.2), fun _ _ h => Prod.ext (congrArg (·.1.2) h) (congrArg (·.2) h)⟩
-def expansion_bound {Λ S T : Type} (π : Λ → Equiv.Perm (S × T)) : Equiv.Perm ((Λ × S) × T) :=
+def slotEmbedding2 {Λ S T : Type} (l : Λ) : S × T ↪ (Λ × S) × T := ⟨fun p => ((l, p.1), p.2), fun _ _ h => Prod.ext (congrArg (·.1.2) h) (congrArg (·.2) h)⟩
+def liftPermFamily {Λ S T : Type} (π : Λ → Equiv.Perm (S × T)) : Equiv.Perm ((Λ × S) × T) :=
   (Equiv.prodAssoc _ _ _).trans ((Equiv.prodCongrRight π).trans (Equiv.prodAssoc _ _ _).symm)
-theorem comp_blockPerm_comp_slice {Λ S T X : Type} (π : Λ → Equiv.Perm (S × T)) (f : (Λ × S) × T → X) (l : Λ) : (f ∘ expansion_bound π) ∘ unitB l = (f ∘ unitB l) ∘ π l := rfl
+theorem comp_blockPerm_comp_slice {Λ S T X : Type} (π : Λ → Equiv.Perm (S × T)) (f : (Λ × S) × T → X) (l : Λ) : (f ∘ liftPermFamily π) ∘ slotEmbedding2 l = (f ∘ slotEmbedding2 l) ∘ π l := rfl
 end UniformBounds2.ProductEmbeddingReduction

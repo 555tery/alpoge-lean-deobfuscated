@@ -29,7 +29,7 @@ theorem coeff_norm_sum_eq_of_support_subset (P : Polynomial TenVarPoly) (S : Fin
   intro i _ hi
   rw [Polynomial.notMem_support_iff.1 hi, coeffNorm_zero]
 
-theorem mv_coeff_norm_add_le (a b : TenVarPoly) : mvPolynomialCoeffNorm (a + b) ≤ mvPolynomialCoeffNorm a + mvPolynomialCoeffNorm b := by
+theorem coeffNorm_add_le9 (a b : TenVarPoly) : mvPolynomialCoeffNorm (a + b) ≤ mvPolynomialCoeffNorm a + mvPolynomialCoeffNorm b := by
   have := (polynomial_sum_bounds (Fin 10) (Fin 2) Finset.univ ![a, b]).1
   simpa [Fin.sum_univ_two] using this
 
@@ -40,7 +40,7 @@ theorem poly_coeff_norm_add_le (P Q : Polynomial TenVarPoly) : dominanceTransfer
   rw [coeff_norm_sum_eq_of_support_subset (P + Q) (P.support ∪ Q.support) Polynomial.support_add,
     coeff_norm_sum_eq_of_support_subset P (P.support ∪ Q.support) Finset.subset_union_left,
     coeff_norm_sum_eq_of_support_subset Q _ Finset.subset_union_right, ← Finset.sum_add_distrib]
-  exact Finset.sum_le_sum fun i _ => by rw [Polynomial.coeff_add]; exact mv_coeff_norm_add_le _ _
+  exact Finset.sum_le_sum fun i _ => by rw [Polynomial.coeff_add]; exact coeffNorm_add_le9 _ _
 
 theorem poly_coeff_norm_sum_le {ι : Type*} (s : Finset ι) (f : ι → Polynomial TenVarPoly) :
     dominanceTransferBound (∑ i ∈ s, f i) ≤ ∑ i ∈ s, dominanceTransferBound (f i) := by
@@ -153,7 +153,7 @@ theorem coeff_degree_bound_map (f : TenVarPoly →+* TenVarPoly) {P : Polynomial
     (hf : ∀ p : TenVarPoly, (f p).totalDegree ≤ p.totalDegree) (h : LatticeExpression P a b) : LatticeExpression (P.map f) a b :=
   fun n => by rw [Polynomial.coeff_map]; exact (hf _).trans (h n)
 
-theorem mv_coeff_norm_C_le (a : ℤ) : mvPolynomialCoeffNorm (C a : TenVarPoly) ≤ a.natAbs := by
+theorem coeffNorm_C_le (a : ℤ) : mvPolynomialCoeffNorm (C a : TenVarPoly) ≤ a.natAbs := by
   classical
   by_cases ha : a = 0
   · simp [ha, mvPolynomialCoeffNorm]
@@ -165,9 +165,9 @@ theorem coeffNorm_X (i : Fin 10) : mvPolynomialCoeffNorm (X i : TenVarPoly) = 1 
   simp [mvPolynomialCoeffNorm, MvPolynomial.support_X]
 
 theorem lift_first_coordinates_bounds (b : Y) : (liftFirstCoordinates b).totalDegree ≤ b.totalDegree ∧ mvPolynomialCoeffNorm (liftFirstCoordinates b) ≤ mvPolynomialCoeffNorm b := by
-  have h := polynomial_substitution_bounds (Fin 5) (Fin 10) b coordinateVariable
-  refine ⟨h.2 fun i => by simp [coordinateVariable], ?_⟩
-  have := h.1 1 le_rfl fun i => by simp [coordinateVariable, coeffNorm_X]
+  have h := polynomial_substitution_bounds (Fin 5) (Fin 10) b firstBlockVariable
+  refine ⟨h.2 fun i => by simp [firstBlockVariable], ?_⟩
+  have := h.1 1 le_rfl fun i => by simp [firstBlockVariable, coeffNorm_X]
   simpa [liftFirstCoordinates] using this
 
 theorem lift_iterated_derivative_bounds (j : ℕ) (i : Fin 5) : (liftFirstCoordinates ((D ℤ)^[j] (X i))).totalDegree ≤ 1 + 2 * j ∧
@@ -201,33 +201,33 @@ theorem poly_coeff_norm_C_mul_X_pow_le (p : TenVarPoly) (m : ℕ) : dominanceTra
 theorem scaled_tail_coeff_norm_le (μ T c : ℕ) :
     dominanceTransferBound (scaledTaylorTail μ T c) ≤ (3 * T + 1) * ((c + 1) ^ 3 * μ.factorial * T.factorial * (100 * T) ^ T) := by
   unfold scaledTaylorTail
-  set Control := (c + 1) ^ 3 * μ.factorial * T.factorial * (100 * T) ^ T
+  set bigConst := (c + 1) ^ 3 * μ.factorial * T.factorial * (100 * T) ^ T
   have hT : 1 ≤ (100 * T) ^ T := by
     rcases Nat.eq_zero_or_pos T with h | h
     · simp [h]
     · exact Nat.one_le_pow _ _ (by omega)
-  have hc0 : mvPolynomialCoeffNorm (C ((μ.factorial * T.factorial : ℕ) : ℤ) : TenVarPoly) ≤ Control := by
-    refine (mv_coeff_norm_C_le _).trans ?_
-    simp only [Int.natAbs_natCast, Control]
+  have hc0 : mvPolynomialCoeffNorm (C ((μ.factorial * T.factorial : ℕ) : ℤ) : TenVarPoly) ≤ bigConst := by
+    refine (coeffNorm_C_le _).trans ?_
+    simp only [Int.natAbs_natCast, bigConst]
     have : 1 ≤ (c + 1) ^ 3 := Nat.one_le_pow _ _ (by omega)
     calc μ.factorial * T.factorial = 1 * μ.factorial * T.factorial * 1 := by ring
       _ ≤ _ := Nat.mul_le_mul (Nat.mul_le_mul (Nat.mul_le_mul this le_rfl) le_rfl) hT
-  have hPointwise : ∀ i : Fin 3, ∀ j ∈ Finset.Ioo μ T,
+  have hCoeffDiv : ∀ i : Fin 3, ∀ j ∈ Finset.Ioo μ T,
       dominanceTransferBound (Polynomial.C (C ((c ^ (i.val + 1) * μ.factorial * (T.factorial / j.factorial) : ℕ) : ℤ) *
-        liftFirstCoordinates ((D ℤ)^[j] (X (CyclicIsogenyBounds.M.parameterIndex3 i)))) * Polynomial.X ^ (j - μ - 1)) ≤ Control := by
+        liftFirstCoordinates ((D ℤ)^[j] (X (CyclicIsogenyBounds.M.parameterIndex3 i)))) * Polynomial.X ^ (j - μ - 1)) ≤ bigConst := by
     intro i j hj
-    have hjT : j < T := (Finset.mem_Ioo.1 hj).2
+    have hjLtT : j < T := (Finset.mem_Ioo.1 hj).2
     refine (poly_coeff_norm_C_mul_X_pow_le _ _).trans ((coeff_norm_mul_le4 _ _).trans ?_)
-    refine Nat.mul_le_mul ((mv_coeff_norm_C_le _).trans ?_) ((lift_iterated_derivative_bounds j _).2.trans ?_)
+    refine Nat.mul_le_mul ((coeffNorm_C_le _).trans ?_) ((lift_iterated_derivative_bounds j _).2.trans ?_)
     · simp only [Int.natAbs_natCast]
       refine Nat.mul_le_mul (Nat.mul_le_mul ?_ le_rfl) (Nat.div_le_self _ _)
       calc c ^ (i.val + 1) ≤ (c + 1) ^ (i.val + 1) := Nat.pow_le_pow_left (by omega) _
         _ ≤ (c + 1) ^ 3 := Nat.pow_le_pow_right (by omega) (by omega)
     · calc (100 * (j + 1)) ^ j ≤ (100 * T) ^ j := Nat.pow_le_pow_left (by omega) _
-        _ ≤ (100 * T) ^ T := Nat.pow_le_pow_right (by omega) hjT.le
+        _ ≤ (100 * T) ^ T := Nat.pow_le_pow_right (by omega) hjLtT.le
   refine (poly_coeff_norm_add_le _ _).trans ?_
   refine (Nat.add_le_add ((poly_coeff_norm_C_le _).trans hc0) ((poly_coeff_norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ =>
-    (poly_coeff_norm_sum_le _ _).trans (Finset.sum_le_sum (hPointwise i))))).trans ?_
+    (poly_coeff_norm_sum_le _ _).trans (Finset.sum_le_sum (hCoeffDiv i))))).trans ?_
   simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, Nat.card_Ioo, smul_eq_mul]
   have : T - μ - 1 ≤ T := by omega
   nlinarith
@@ -237,22 +237,22 @@ theorem total_degree_mul_nat_cast_le (p : TenVarPoly) (n : ℕ) : (p * C ((n : �
   rw [totalDegree_C, add_zero]
 
 theorem coeff_norm_mul_nat_cast_le (p : TenVarPoly) (n : ℕ) : mvPolynomialCoeffNorm (p * C ((n : ℕ) : ℤ)) ≤ mvPolynomialCoeffNorm p * n :=
-  (coeff_norm_mul_le4 _ _).trans (Nat.mul_le_mul le_rfl ((mv_coeff_norm_C_le _).trans (by simp)))
+  (coeff_norm_mul_le4 _ _).trans (Nat.mul_le_mul le_rfl ((coeffNorm_C_le _).trans (by simp)))
 
 theorem coeff_norm_nat_cast_mul_le (p : TenVarPoly) (n : ℕ) : mvPolynomialCoeffNorm (C ((n : ℕ) : ℤ) * p) ≤ n * mvPolynomialCoeffNorm p :=
-  (coeff_norm_mul_le4 _ _).trans (Nat.mul_le_mul ((mv_coeff_norm_C_le _).trans (by simp)) le_rfl)
+  (coeff_norm_mul_le4 _ _).trans (Nat.mul_le_mul ((coeffNorm_C_le _).trans (by simp)) le_rfl)
 
 theorem elimination_coeff_degree_bound (lam : Fin 10 → TenVarPoly) (μ T' c : ℕ) (N weightAt : Polynomial TenVarPoly) (α β' : TenVarPoly)
-    (a1 b dα hDet7 diagScale hCofWeight : ℕ)
+    (a1 b dα degDen diagScale hCofWeight : ℕ)
     (hX : LatticeExpression (Polynomial.X * (scaledTaylorTail μ (T' + μ) c).map (bind₁ lam)) a1 b)
-    (hα : α.totalDegree ≤ dα) (hβ : β'.totalDegree ≤ hDet7) (hN : LatticeExpression N diagScale 0)
+    (hα : α.totalDegree ≤ dα) (hβ : β'.totalDegree ≤ degDen) (hN : LatticeExpression N diagScale 0)
     (hP : ∀ n, (weightAt.coeff n).totalDegree ≤ hCofWeight) :
-    LatticeExpression (combinedEliminationPolynomial lam μ T' c N weightAt α β') (dα + diagScale + (hDet7 + (hCofWeight + weightAt.natDegree * a1))) b := by
+    LatticeExpression (combinedEliminationPolynomial lam μ T' c N weightAt α β') (dα + diagScale + (degDen + (hCofWeight + weightAt.natDegree * a1))) b := by
   unfold combinedEliminationPolynomial
-  refine coeff_degree_bound_add (coeff_degree_bound_mono (a' := dα + diagScale + (hDet7 + (hCofWeight + weightAt.natDegree * a1)))
+  refine coeff_degree_bound_add (coeff_degree_bound_mono (a' := dα + diagScale + (degDen + (hCofWeight + weightAt.natDegree * a1)))
     (coeff_degree_bound_mul2 (coeff_degree_bound_C _ dα b ((total_degree_nat_cast_mul_le _ _).trans hα)) (coeff_degree_bound_mono hN le_rfl (Nat.zero_le b)))
-    (by omega) le_rfl) (coeff_degree_bound_mono (a' := dα + diagScale + (hDet7 + (hCofWeight + weightAt.natDegree * a1)))
-    (coeff_degree_bound_mul2 (coeff_degree_bound_C _ hDet7 b hβ) (coeff_degree_bound_sum (a := hCofWeight + weightAt.natDegree * a1) _ _ fun i hi => ?_)) (by omega) le_rfl)
+    (by omega) le_rfl) (coeff_degree_bound_mono (a' := dα + diagScale + (degDen + (hCofWeight + weightAt.natDegree * a1)))
+    (coeff_degree_bound_mul2 (coeff_degree_bound_C _ degDen b hβ) (coeff_degree_bound_sum (a := hCofWeight + weightAt.natDegree * a1) _ _ fun i hi => ?_)) (by omega) le_rfl)
   have hi : i ≤ weightAt.natDegree := by simpa [Nat.lt_succ_iff] using hi
   exact coeff_degree_bound_mono (coeff_degree_bound_mul2 (coeff_degree_bound_C _ hCofWeight b ((total_degree_mul_nat_cast_le _ _).trans (hP _))) (coeff_degree_bound_pow hX i))
     (Nat.add_le_add_left (Nat.mul_le_mul_right _ hi) _) le_rfl
@@ -264,32 +264,32 @@ theorem elimination_coeff_norm_le (lam : Fin 10 → TenVarPoly) (μ T' c : ℕ) 
         (T' + μ).factorial ^ weightAt.natDegree * P ^ weightAt.natDegree) := by
   unfold combinedEliminationPolynomial
   set k := weightAt.natDegree
-  set AuxIndex2 := (T' + μ).factorial
+  set factTMu := (T' + μ).factorial
   refine (poly_coeff_norm_add_le _ _).trans (Nat.add_le_add ((poly_coeff_norm_mul_le _ _).trans (Nat.mul_le_mul
-    ((poly_coeff_norm_C_le _).trans ((coeff_norm_mul_le4 _ _).trans (Nat.mul_le_mul ((mv_coeff_norm_C_le _).trans (by simp)) le_rfl)))
+    ((poly_coeff_norm_C_le _).trans ((coeff_norm_mul_le4 _ _).trans (Nat.mul_le_mul ((coeffNorm_C_le _).trans (by simp)) le_rfl)))
     le_rfl)) ((poly_coeff_norm_mul_le _ _).trans (Nat.mul_le_mul (poly_coeff_norm_C_le _) ?_)))
   refine (poly_coeff_norm_sum_le _ _).trans ?_
-  have hAuxEstimate5 : ∀ i ∈ Finset.range (k + 1), AuxIndex2 ^ (k - i) ≤ AuxIndex2 ^ k := fun i _ =>
+  have hPowLe : ∀ i ∈ Finset.range (k + 1), factTMu ^ (k - i) ≤ factTMu ^ k := fun i _ =>
     Nat.pow_le_pow_right (Nat.factorial_pos _) (Nat.sub_le _ _)
-  calc _ ≤ ∑ i ∈ Finset.range (k + 1), mvPolynomialCoeffNorm (weightAt.coeff (k - i)) * AuxIndex2 ^ k * P ^ k :=
+  calc _ ≤ ∑ i ∈ Finset.range (k + 1), mvPolynomialCoeffNorm (weightAt.coeff (k - i)) * factTMu ^ k * P ^ k :=
         Finset.sum_le_sum fun i hi => by
           have hi' : i ≤ k := by simpa [Nat.lt_succ_iff] using hi
           refine (poly_coeff_norm_mul_le _ _).trans (Nat.mul_le_mul ((poly_coeff_norm_C_le _).trans ((coeff_norm_mul_nat_cast_le _ _).trans
-            (Nat.mul_le_mul le_rfl (hAuxEstimate5 i hi)))) ((poly_coeff_norm_pow_le _ _).trans ?_))
+            (Nat.mul_le_mul le_rfl (hPowLe i hi)))) ((poly_coeff_norm_pow_le _ _).trans ?_))
           exact (Nat.pow_le_pow_left hSMemP i).trans (Nat.pow_le_pow_right hP1 hi')
     _ = _ := by
       rw [← Finset.sum_mul, ← Finset.sum_mul]
       congr 2
       exact Finset.sum_range_reflect (fun n => mvPolynomialCoeffNorm (weightAt.coeff n)) (k + 1)
 
-theorem shifted_mapped_tail_norm_le (lam : Fin 10 → TenVarPoly) (M : ℕ) (hM : 1 ≤ M) (hLamBound : ∀ i, mvPolynomialCoeffNorm (lam i) ≤ M)
+theorem shifted_mapped_tail_norm_le (lam : Fin 10 → TenVarPoly) (M : ℕ) (hM : 1 ≤ M) (hLamLe6 : ∀ i, mvPolynomialCoeffNorm (lam i) ≤ M)
     (μ T c : ℕ) :
     dominanceTransferBound (Polynomial.X * (scaledTaylorTail μ T c).map (bind₁ lam)) ≤ dominanceTransferBound (scaledTaylorTail μ T c) * M ^ (2 * T) := by
   refine (poly_coeff_norm_mul_le _ _).trans ?_
   refine (Nat.mul_le_mul poly_coeff_norm_X_le le_rfl).trans ?_
   rw [one_mul]
   refine poly_coeff_norm_map_le _ _ (2 * T) _ (fun a ha => ?_) (fun n => by simpa using scaled_tail_uniform_degree_bound μ T c n)
-  refine ((polynomial_substitution_bounds (Fin 10) (Fin 10) a lam).1 M hM hLamBound).trans (Nat.mul_le_mul le_rfl ?_)
+  refine ((polynomial_substitution_bounds (Fin 10) (Fin 10) a lam).1 M hM hLamLe6).trans (Nat.mul_le_mul le_rfl ?_)
   exact Nat.pow_le_pow_right hM ha
 
 end

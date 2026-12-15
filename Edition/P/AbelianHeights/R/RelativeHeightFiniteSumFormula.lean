@@ -47,16 +47,16 @@ private lemma tsum_pos_sub_neg_eq_finsum {ι : Type*} (t : ι → ℝ) (ht : (Fu
   simp only [max_zero_sub_eq_self]
 
 public theorem rel_height_formula_holds : relHeightFormula := by
-  intro g L K _ _ _ _ m hreg hfin hVal2
+  intro g L K _ _ _ _ m hreg hfin hMCond
   set t : HeightOneSpectrum (𝓞 L) → ℝ := fun w => (m.finLogNorm2 w).toReal with htDef2
   have hF : ∀ w, m.finLogNorm2 w = (t w : EReal) :=
-    fun w => (EReal.coe_toReal (hVal2 w).1 (hVal2 w).2).symm
+    fun w => (EReal.coe_toReal (hMCond w).1 (hMCond w).2).symm
   have ht : (Function.support t).Finite :=
     hfin.subset fun w hw => by
       simp only [Function.mem_support, htDef2] at hw ⊢
       intro h
       exact hw (by rw [h, EReal.toReal_zero])
-  have hFinSumEq : m.finLogNormSum2 = ((∑ᶠ w, t w : ℝ) : EReal) := by
+  have hDegEq : m.finLogNormSum2 = ((∑ᶠ w, t w : ℝ) : EReal) := by
     unfold ImportedTopFormModel.finLogNormSum2
     simp only [hF]
     exact tsum_pos_sub_neg_eq_finsum t ht
@@ -64,7 +64,7 @@ public theorem rel_height_formula_holds : relHeightFormula := by
       (((1 / 2 : ℝ) * Real.log (m.archSqNorm2 s).toReal : ℝ) : EReal) := fun s => by
     rw [ENNReal.log_pos_real (hreg s).1.ne' (hreg s).2.ne, ← EReal.coe_mul]
   unfold ImportedTopFormModel.relFaltingsHeight2
-  rw [hFinSumEq, Finset.sum_congr rfl fun s _ => hSup4 s, ← ereal_coe_finset_sum3, ← EReal.coe_add,
+  rw [hDegEq, Finset.sum_congr rfl fun s _ => hSup4 s, ← ereal_coe_finset_sum3, ← EReal.coe_add,
     ← EReal.coe_neg]
 
 end ArithmeticCore.AbelianHeights2

@@ -14,7 +14,8 @@ open Finset
 
 namespace AuxiliaryTheory.FourPointObstruction.ExpansionBounds
 
-theorem four_point_condition {O : GrowthClass} (h : ¬ FourPointViolation O) {V : Type} {F : TensorValuation V} (hF : F.AsympMonotone O) (a b c e : V) :
+theorem four_point_condition {O : GrowthClass} (h : ¬ FourPointViolation O) {V : Type} {F : TensorValuation V}
+    (hF : F.AsympMonotone O) (a b c e : V) :
     F.d a c + F.d b e ≤ max (F.d a b + F.d c e) (F.d a e + F.d b c) := by
   by_contra hlt
   refine h ⟨F.comap2 ![a, b, c, e], TensorValuation.AsympMonotone.comap2 hF _, ?_⟩
@@ -28,7 +29,8 @@ def weightedDistanceDifference {V E E' : Type} [Fintype E] [Fintype E'] (en : E 
     ring
   map_smul' c D := by simp [mul_sub, mul_sum, mul_left_comm c]
 
-private theorem sum_cut_indicator_eq_sum_filter {V E : Type} [Fintype E] (en : E → Bool → V) (a : E → ℝ) (S : V → Prop) [DecidablePred S] :
+private theorem sum_cut_indicator_eq_sum_filter {V E : Type} [Fintype E] (en : E → Bool → V) (a : E → ℝ) (S : V →
+    Prop) [DecidablePred S] :
     ∑ e, a e * (if S (en e false) ↔ S (en e true) then 0 else 1) =
       ∑ e with ¬ (S (en e false) ↔ S (en e true)), a e := by
   rw [sum_filter]
@@ -50,7 +52,8 @@ theorem weighted_distance_le_of_cut_le {O : GrowthClass} (h : ¬ FourPointViolat
     funext u v
     simp only [G, F.d_self]
     ring
-  have key := TensorRestrictions.nonneg_of_cut_nonneg_min_transitive (weightedDistanceDifference en en' a a') (fun S => ?_) _ G rfl (fun u v => ?_) (fun u v => ?_)
+  have key := TensorRestrictions.nonneg_of_cut_nonneg_min_transitive (weightedDistanceDifference en en' a a') (fun S =>
+      ?_) _ G rfl (fun u v => ?_) (fun u v => ?_)
     fun u v w => ?_
   · rw [hG] at key
     exact sub_nonneg.1 key

@@ -12,7 +12,7 @@ namespace ArithmeticCore.ExtendedVars.PrimeDefects.TransferCertificate
 open ArithmeticCore.V.Vojta ArithmeticCore.One
 
 structure TransferComponents : Prop where
-  quotientBound : QuotientOfSizeTransfer
+  local_bound2 : QuotientOfSizeTransfer
   inherit : BoundedVanishingExtension
   cramer : BoundedLinearSystemSolution
   tangent : ImplicitDerivativeBoundReduction
@@ -22,15 +22,15 @@ structure TransferComponents : Prop where
   span : ExistsNonzeroMinorOfSpanningRows
   equations : EquationsAndJacobianTransfer
   auxiliary : TangentAndSpanTransfer
-  toImportedCharts : ChartClassValueTransfer
+  toChartAtlas : ChartClassValueTransfer
   values : RequiredCoordinateBoundsReduction
   etale : LiftedEquationsBoundedAndRegular
   model : ModelTransferReduction
   gate : ExplicitBoundGate
-  combine4 : ColumnExchangeModelConstructionReduction
+  diagonalStep : ColumnExchangeModelConstructionReduction
 
 theorem encoding_reduction_of_transfers (t : TransferComponents) (bounded : PolynomialBoundProperties) : ColumnExchangeModelReduction :=
-  t.combine4 t.etale (t.values (t.tangent bounded t.cramer) t.quotientBound t.natural t.sizes t.chartCondition) t.span t.chartCondition
-    (t.model bounded t.inherit t.equations t.auxiliary t.toImportedCharts t.natural) t.gate
+  t.diagonalStep t.etale (t.values (t.tangent bounded t.cramer) t.local_bound2 t.natural t.sizes t.chartCondition) t.span t.chartCondition
+    (t.model bounded t.inherit t.equations t.auxiliary t.toChartAtlas t.natural) t.gate
 
 end ArithmeticCore.ExtendedVars.PrimeDefects.TransferCertificate

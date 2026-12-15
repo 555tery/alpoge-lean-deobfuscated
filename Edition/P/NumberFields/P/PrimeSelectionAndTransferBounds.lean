@@ -54,21 +54,21 @@ theorem parameter_estimates2 (h : L.ParameterConditions) : (2 * L.U + 2) * L.μ�
       (L.U : ℝ) ^ 13 * ((L.U : ℝ) ^ 13 * L.top + boxErrorTerm L.S.c₀ (L.U ^ 13) L.ρ (L.U ^ 13))) ≤ L.μ₁ ∧
     0 ≤ boxErrorTerm L.S.c₀ (L.U ^ 13) L.ρ (L.U ^ 13) := by
   have un := CutParameterBounds.parameter_estimates2 h
-  obtain ⟨hFlatRep, -, hMuBound6, -⟩ := LiftParameterBounds.parameter_estimates2 h
+  obtain ⟨hFlatRep, -, hDegree18, -⟩ := LiftParameterBounds.parameter_estimates2 h
   obtain ⟨h0, -, hT, -⟩ := un.height
-  obtain ⟨-, -, -, x1, hXJ⟩ := un.range
-  have hSpaceAux := un.levelBounds3.2.2.1
-  obtain ⟨⟨u, -, -⟩, ⟨lam, -⟩, -, sizeLogCost, ⟨-, -, -, l₄⟩, -, -, ⟨-, -, Db, hEta2⟩, -⟩ := h
+  obtain ⟨-, -, -, x1, hRange23⟩ := un.range
+  have hExcept := un.levelBounds3.2.2.1
+  obtain ⟨⟨u, -, -⟩, ⟨lam, -⟩, -, sizeLogCost, ⟨-, -, -, l₄⟩, -, -, ⟨-, -, Db, hHeightCondition⟩, -⟩ := h
   have U : (100 : ℝ) ≤ L.U := by exact_mod_cast u
-  have hNeg : (1 : ℝ) ≤ L.U := by linarith
+  have hOneLeU : (1 : ℝ) ≤ L.U := by linarith
   have w : ∀ {i j : ℕ} {t : ℝ}, 0 ≤ t → i < j → 100 * ((L.U : ℝ) ^ i * t) ≤ (L.U : ℝ) ^ j * t := fun t0 hij =>
     (mul_assoc _ _ _).symm.trans_le (mul_le_mul_of_nonneg_right ((mul_le_mul_of_nonneg_right U (by positivity)).trans
-      ((pow_succ' _ _).symm.trans_le (pow_le_pow_right₀ hNeg hij))) t0)
-  have one : ∀ i : ℕ, (1 : ℝ) ≤ (L.U : ℝ) ^ i := fun i => one_le_pow₀ hNeg
-  have lam_fst : (1 : ℝ) ≤ L.S.lam := (one 30).trans lam
-  have hundred_le_lam : (1 : ℝ) ≤ (L.U : ℝ) ^ 9 * L.S.lam := one_le_mul_of_one_le_of_one_le (one 9) lam_fst
-  have rho4 : (1 : ℝ) ≤ L.ρ := hundred_le_lam.trans (Nat.le_ceil _)
-  have hRhoMulLe2 : (L.ρ : ℝ) ≤ 2 * ((L.U : ℝ) ^ 9 * L.S.lam) := (Nat.ceil_lt_add_one (by linarith)).le.trans (by linarith)
+      ((pow_succ' _ _).symm.trans_le (pow_le_pow_right₀ hOneLeU hij))) t0)
+  have one : ∀ i : ℕ, (1 : ℝ) ≤ (L.U : ℝ) ^ i := fun i => one_le_pow₀ hOneLeU
+  have hOneLeLam : (1 : ℝ) ≤ L.S.lam := (one 30).trans lam
+  have hundred_le_lam : (1 : ℝ) ≤ (L.U : ℝ) ^ 9 * L.S.lam := one_le_mul_of_one_le_of_one_le (one 9) hOneLeLam
+  have hOneLeRho : (1 : ℝ) ≤ L.ρ := hundred_le_lam.trans (Nat.le_ceil _)
+  have hRhoLeTwicePowMulLam : (L.ρ : ℝ) ≤ 2 * ((L.U : ℝ) ^ 9 * L.S.lam) := (Nat.ceil_lt_add_one (by linarith)).le.trans (by linarith)
   have c0 := L.S.additionLawsExistIff.nonneg
   have ten_pow_eight_le_T := h0.trans hT
   have sq : (L.U : ℝ) ^ 30 * L.S.lam ≤ (L.S.lam : ℝ) ^ 2 := (mul_le_mul_of_nonneg_right lam (by positivity)).trans_eq (sq _).symm
@@ -76,62 +76,62 @@ theorem parameter_estimates2 (h : L.ParameterConditions) : (2 * L.U + 2) * L.μ�
   · rw [LiftParameters.ε, div_pow, le_div_iff₀ (by positivity)]
     have := mul_le_mul_of_nonneg_right (show 12 * (L.ρ : ℝ) + 8 ≤ 40 * ((L.U : ℝ) ^ 9 * L.S.lam) by linarith)
       (show 0 ≤ ((L.U : ℝ) ^ 5) ^ 2 by positivity)
-    linarith [w (zero_le_one.trans lam_fst) (show 19 < 30 by norm_num), mul_nonneg (zero_le_one.trans (one 19)) (zero_le_one.trans lam_fst)]
+    linarith [w (zero_le_one.trans hOneLeLam) (show 19 < 30 by norm_num), mul_nonneg (zero_le_one.trans (one 19)) (zero_le_one.trans hOneLeLam)]
   · rw [le_div_iff₀ two_pos, le_div_iff₀ (by positivity)]
-    linarith [w zero_le_one (show 3 < 30 by norm_num), le_mul_of_one_le_right (zero_le_one.trans (one 30)) lam_fst, one 3]
-  · have hRegularPow : (L.U : ℝ) ^ 13 * L.ρ ≤ L.S.depth5 := by exact_mod_cast hFlatRep
-    have hUSixRhoLe : (L.U : ℝ) ^ 6 * L.ρ ≤ L.S.depth5 :=
-      (mul_le_mul_of_nonneg_right (pow_le_pow_right₀         hNeg (by norm_num)) (by positivity)).trans hRegularPow
-    have hSizeBound8 : (1 : ℝ) ≤ L.S.depth5 := by exact_mod_cast L.S.one_le
-    have hNonneg7 : 0 ≤ L.S.c₀ * (L.S.depth5 : ℝ) ^ 3 := by positivity
-    have GrowthStatement : L.J ≤ L.top := by
+    linarith [w zero_le_one (show 3 < 30 by norm_num), le_mul_of_one_le_right (zero_le_one.trans (one 30)) hOneLeLam, one 3]
+  · have hPowThirteenRhoLe : (L.U : ℝ) ^ 13 * L.ρ ≤ L.S.depth5 := by exact_mod_cast hFlatRep
+    have hPowSixRhoLe : (L.U : ℝ) ^ 6 * L.ρ ≤ L.S.depth5 :=
+      (mul_le_mul_of_nonneg_right (pow_le_pow_right₀         hOneLeU (by norm_num)) (by positivity)).trans hPowThirteenRhoLe
+    have hOneLeWidth : (1 : ℝ) ≤ L.S.depth5 := by exact_mod_cast L.S.one_le
+    have hCoeffMulWidthCubeNonneg : 0 ≤ L.S.c₀ * (L.S.depth5 : ℝ) ^ 3 := by positivity
+    have hJLeTop : L.J ≤ L.top := by
       rw [LiftParameters.top]
-      exact le_mul_of_one_le_left (by linarith) (one_le_mul_of_one_le_of_one_le hNeg (one_le_pow₀ lam_fst))
+      exact le_mul_of_one_le_left (by linarith) (one_le_mul_of_one_le_of_one_le hOneLeU (one_le_pow₀ hOneLeLam))
     have t₁ : L.S.c₀ * ((L.U : ℝ) ^ 6 * L.ρ) * Real.log      (2 * ((L.U : ℝ) ^ 6 * L.ρ)) ≤ 2 * (L.S.c₀ * (L.S.depth5 : ℝ) ^ 3) :=
       ((mul_le_mul_of_nonneg_left ((Real.log_le_self         (by positivity)).trans (show _ ≤ 2 * (L.S.depth5 : ℝ) ^ 2 by
-        linarith [le_self_pow₀ hSizeBound8 two_ne_zero])) (by    positivity)).trans (mul_le_mul_of_nonneg_right
-        (mul_le_mul_of_nonneg_left hUSixRhoLe c0) (by positivity))).trans_eq (by ring)
+        linarith [le_self_pow₀ hOneLeWidth two_ne_zero])) (by    positivity)).trans (mul_le_mul_of_nonneg_right
+        (mul_le_mul_of_nonneg_left hPowSixRhoLe c0) (by positivity))).trans_eq (by ring)
     have t₂ : boxErrorTerm L.S.c₀ (L.U ^ 13) L.ρ (L.U             ^ 13) ≤ 2 * ((L.U : ℝ) ^ 13 * (L.S.c₀ * (L.S.depth5 : ℝ) ^ 3)) := by
       rw [boxErrorTerm]
       push_cast
-      exact ((mul_le_mul_of_nonneg_left ((Real.log_le_self   (by positivity)).trans (mul_le_mul_of_nonneg_left hRegularPow
+      exact ((mul_le_mul_of_nonneg_left ((Real.log_le_self   (by positivity)).trans (mul_le_mul_of_nonneg_left hPowThirteenRhoLe
         (by positivity))) (by positivity)).trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left
-        (pow_le_pow_left₀ (by positivity) hRegularPow 2) c0)     (by positivity))).trans_eq (by ring)
+        (pow_le_pow_left₀ (by positivity) hPowThirteenRhoLe 2) c0)     (by positivity))).trans_eq (by ring)
     have t₃ := mul_le_mul_of_nonneg_left t₂ (zero_le_one.trans (one 13))
     have levelBounds3 : 12 * L.S.Db ≤ L.S.levelBounds3 := by
-      have D_one_pos : 0 ≤ L.S.Db := le_trans (by positivity) Db
-      rw [IntervalDimensionModel.levelBounds3, le_div_iff₀ L.S.etaPos, IntervalDimensionModel.sizeLogCost]
-      linarith [mul_le_of_le_one_right D_one_pos hEta2, show 0 ≤ L.S.c₀ * (L.S.depth5 : ℝ) ^ 2 by positivity]
+      have hHeightNonneg : 0 ≤ L.S.Db := le_trans (by positivity) Db
+      rw [IntervalDimensionModel.levelBounds3, le_div_iff₀ L.S.inv_sq_pos, IntervalDimensionModel.sizeLogCost]
+      linarith [mul_le_of_le_one_right hHeightNonneg hHeightCondition, show 0 ≤ L.S.c₀ * (L.S.depth5 : ℝ) ^ 2 by positivity]
     push_cast
-    linarith [w hNonneg7 (show 0 < 60 by norm_num), w hNonneg7 (show 26 < 60 by norm_num), w ten_pow_eight_le_T (show 0 < 50 by norm_num),
+    linarith [w hCoeffMulWidthCubeNonneg (show 0 < 60 by norm_num), w hCoeffMulWidthCubeNonneg (show 26 < 60 by norm_num), w ten_pow_eight_le_T (show 0 < 50 by norm_num),
       w ten_pow_eight_le_T (show 6 < 50 by norm_num), w ten_pow_eight_le_T (show 26 < 50 by norm_num), w ten_pow_eight_le_T (show 32 < 50 by norm_num)]
   · rw [boxErrorTerm]
     push_cast
     exact mul_nonneg (by positivity) (Real.log_nonneg (one_le_mul_of_one_le_of_one_le (by linarith [one 13])
-      (one_le_mul_of_one_le_of_one_le (one 13) rho4)))
+      (one_le_mul_of_one_le_of_one_le (one 13) hOneLeRho)))
 end TransferBound
 open TransferBound
 
 theorem transfer_bound_step : transferBoundStep := by
-  intro primeDensityFilter house move box_of_final_interval_bounds metric gram swap full A n L hN 𝒜 σ _ _ _ _ B ι _ _ Z z w o top bot y y' g t s Y c hCoordFamily width_params_exist cLift
+  intro hPrimeDensity house move hBoxBound metric gram swap full A n L hN 𝒜 σ _ _ _ _ B ι _ _ Z z w o top bot y y' g t s Y c hCoordFamily hWidthParams hCLeU
     hLocalNames obj rep of_affine_compatible hY hCardLeUPow ht obj' norm sne hs
   classical
   obtain ⟨K, k, un⟩ : ∃ K k, CutParameterBounds.CutParameters L K k := ⟨_, _, CutParameterBounds.parameter_estimates2 hN⟩
-  obtain ⟨hFlatRep, Db, hMuBound6, -⟩ := LiftParameterBounds.parameter_estimates2 hN
-  obtain ⟨space, root, one, total, exponent_le_vanishing_bound⟩ := parameter_estimates2 hN
-  obtain ⟨𝒬, relation3, many⟩ := hN.aux
-  have M := primeDensityFilter L.S
-  obtain ⟨h0, -, hT, -, -, -, -, ValuationMatrixBounds⟩ := un.height
-  obtain ⟨-, -, -, x1, hXJ⟩ := un.range
-  have hSpaceAux := un.levelBounds3.2.2.1
-  have hNCond := hN.hProb2.1
-  have hAvgFirst := un.hPointwiseEstimate4.1
-  have U : (100 : ℝ) ≤ L.U := by exact_mod_cast hN.hundred_le_scale.1
-  have hScaleAux17 : c * L.ε ≤ L.U * L.ε := mul_le_mul_of_nonneg_right (Nat.cast_le.2 cLift) (by linarith)
-  have hMuAux : c * L.μ₁ ≤ L.U * L.μ₁ := mul_le_mul_of_nonneg_right (Nat.cast_le.2 cLift) (by linarith)
-  have weightedColumnBlocks : L.S.StructuralData Z (95 * L.π) := fun P hP => ((box_of_final_interval_bounds Z _ L.x hCoordFamily).1 L.S width_params_exist.hundred_le_lam P hP).imp fun E h =>
-    ⟨h.1, h.2.trans (((mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (Nat.cast_le.2 (le_of_add_le_left width_params_exist.card))
-      zero_le_two) (Real.exp_pos _).le).trans un.hProb2).trans (by linarith))⟩
+  obtain ⟨hFlatRep, Db, hDegree18, -⟩ := LiftParameterBounds.parameter_estimates2 hN
+  obtain ⟨space, root, one, total, hSpaceProperty⟩ := parameter_estimates2 hN
+  obtain ⟨𝒬, hQProperty, many⟩ := hN.aux
+  have M := hPrimeDensity L.S
+  obtain ⟨h0, -, hT, -, -, -, -, hHeightBound⟩ := un.height
+  obtain ⟨-, -, -, x1, hRange23⟩ := un.range
+  have hExcept := un.levelBounds3.2.2.1
+  have hNCond := hN.piBound2.1
+  have hRangeProperty := un.hPointwiseEstimate4.1
+  have U : (100 : ℝ) ≤ L.U := by exact_mod_cast hN.sizes2.1
+  have hCEpsLe : c * L.ε ≤ L.U * L.ε := mul_le_mul_of_nonneg_right (Nat.cast_le.2 hCLeU) (by linarith)
+  have hCMuLe : c * L.μ₁ ≤ L.U * L.μ₁ := mul_le_mul_of_nonneg_right (Nat.cast_le.2 hCLeU) (by linarith)
+  have hBoxEstimate : L.S.StructuralData Z (95 * L.π) := fun P hP => ((hBoxBound Z _ L.x hCoordFamily).1 L.S hWidthParams.hundred_le_lam P hP).imp fun E h =>
+    ⟨h.1, h.2.trans (((mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (Nat.cast_le.2 (le_of_add_le_left hWidthParams.card))
+      zero_le_two) (Real.exp_pos _).le).trans un.piBound2).trans (by linarith))⟩
   have hm : AuxiliaryTheory.mass2 (A.M.Sub Unit) = 1 := A.mass2
   have K2 : 2 ≤ L.U ^ 13 := le_trans (by omega) un.weight.2.2.1
   have K1 : (1 : ℝ) ≤ (L.U ^ 13 : ℕ) := by exact_mod_cast one_le_two.trans K2
@@ -139,7 +139,7 @@ theorem transfer_bound_step : transferBoundStep := by
   have int := (house (0 : A.CoordPolynomial) 0).2.2.2.2.2.2.1
   have scale : ∀ (N : ℕ) (x : A.M.F), A.D ((N : ℝ≥0) • x) = N * A.D x := fun N x => by
     rw [← A.defect_translate _ 0, A.D_smul_translate, NNReal.coe_natCast]
-  have maskedPushforward : ∀ a : finiteRenamingGroup, A.D (a • y) = A.D y := fun a => A.D_modularAction a obj.1
+  have hDSmul : ∀ a : finiteRenamingGroup, A.D (a • y) = A.D y := fun a => A.D_modularAction a obj.1
   have steps : ∀ i, ∃ f : Nat.Primes → ℝ, logWeightedSumBound f ((L.U : ℝ) ^ 13 * L.top + boxErrorTerm L.S.c₀ (L.U ^ 13) L.ρ (L.U ^ 13)) ∧
       ∀ (q : Nat.Primes) (m : ℕ), 0 < m → f q ≤ 1 → |(t i : ℝ)| * ((q : ℕ) : ℝ) ^ m ≤ Real.exp Y → dist
         ((A.bracket2 q).nu2 ((m : ℝ≥0) • y)) ((A.bracket2 q).nu2 ((m : ℝ≥0) • g (t i * (q : ℕ) ^ m) • y)) ≤ m * (5 * (L.U * L.ε)) := fun i => by
@@ -157,15 +157,15 @@ theorem transfer_bound_step : transferBoundStep := by
         simp only
         split_ifs
         exacts [unit, map_one P.2 ▸ isUnit_one]
-      refine ⟨((swap L.S P Z w o y _ _ hP width_params_exist.order).1 u units).2
+      refine ⟨((swap L.S P Z w o y _ _ hP hWidthParams.order).1 u units).2
         ⟨h.1, fun E hE => h.2 E ⟨hE.1, hE.2.trans (by linarith)⟩⟩, fun N hN' => ?_⟩
       obtain ⟨φ, o₁, o₂⟩ := of_affine_compatible (t i * N) (by rwa [Int.cast_mul, abs_mul])
       have := (move L.S P Z _ _ y _ _ hP h).carry Z _ _ (g (t i * N)) _ hCoordFamily.1 o₁ o₂
       rw [hu, ← scale_rows_comm_combine hLocalNames.1, ← hu, ← Int.cast_mul]
-      exact ((swap L.S P Z _ o _ _ _ hP width_params_exist.order).1 u units).2
+      exact ((swap L.S P Z _ o _ _ _ hP hWidthParams.order).1 u units).2
         ⟨this.1, fun E hE => this.2 E ⟨hE.1, hE.2.trans (by linarith)⟩⟩
-    obtain ⟨C, hC⟩ := full L hN Z (scaleRows u w) o top bot y (fun v => g (t i * -((v : ℕ) + 1))) c _ width_params_exist.order
-      (le_of_add_le_left width_params_exist.sum) hLocalNames obj (M.mono good le_rfl fun P _ h => ⟨h.1.1, fun v => h.2 _
+    obtain ⟨C, hC⟩ := full L hN Z (scaleRows u w) o top bot y (fun v => g (t i * -((v : ℕ) + 1))) c _ hWidthParams.order
+      (le_of_add_le_left hWidthParams.sum) hLocalNames obj (M.mono good le_rfl fun P _ h => ⟨h.1.1, fun v => h.2 _
         ((mul_le_mul_of_nonneg_left (by
           rw [← Int.cast_abs, abs_neg, abs_of_nonneg (by omega)]
           exact_mod_cast v.2) (abs_nonneg _)).trans (ht i).2)⟩)
@@ -173,28 +173,28 @@ theorem transfer_bound_step : transferBoundStep := by
         (orderIndicator o) (a • y) (c * L.ε) (95 * L.π) (c * L.μ₁ + 2 * (2 * L.J)) → ∀ (q : Nat.Primes) (m : ℕ),
         dist ((A.bracket2 q).nu2 ((m : ℝ≥0) • ((L.U ^ 13 : ℕ) : ℝ≥0)⁻¹ • C.eval2 N)) ((A.bracket2 q).nu2 ((m : ℝ≥0) • a • y)) ≤
           m * (2 * (L.U * L.ε) + 2 * L.ε) := fun N a hN' r q m => by
-      obtain ⟨hCInitial, hCConclusion⟩ := hC N (by simpa using int N _ (by linarith) (by
+      obtain ⟨hNCondition, hNBound⟩ := hC N (by simpa using int N _ (by linarith) (by
         simpa using hN'.trans (Real.exp_le_exp.2 hY))) fun v _ h => by
           have : (N : ℤ) = -((v : ℤ) + 1) := by exact_mod_cast h
           omega
-      have pairwise_first_rows_independent := (abs_le.1 (metric L.S Z _ _ _ _ (((L.U ^ 13 : ℕ) : ℝ≥0) • a • y) _ _ _ _ _ weightedColumnBlocks
-        ⟨hCInitial.1, hCInitial.2.1.mono hFlatRep, hCInitial.2.2.trans Db⟩
+      have hMetricBound := (abs_le.1 (metric L.S Z _ _ _ _ (((L.U ^ 13 : ℕ) : ℝ≥0) • a • y) _ _ _ _ _ hBoxEstimate
+        ⟨hNCondition.1, hNCondition.2.1.mono hFlatRep, hNCondition.2.2.trans Db⟩
         ⟨(obj.1.modularAction a).smul _, ((FiltrationApproximation.isIntegerStep_modularAction obj.2.1 a).smul _).mono hFlatRep, by
-          rw [scale, maskedPushforward]
+          rw [scale, hDSmul]
           refine ((mul_le_mul_of_nonneg_left (obj.2.2.trans (show _ ≤ (L.U : ℝ) ^ 32 * L.top by linarith))
-            (Nat.cast_nonneg _)).trans_eq (by push_cast; ring)).trans Db⟩ hCConclusion
+            (Nat.cast_nonneg _)).trans_eq (by push_cast; ring)).trans Db⟩ hNBound
         (M.mono r le_rfl fun P hP h => (move L.S P Z _ _ _ _ _ hP h).smul _) (by linarith)).1).2
-      rw [(gram L.S _ 0).2.2, sub_zero, NNReal.coe_natCast, ← Nat.cast_pow] at pairwise_first_rows_independent
+      rw [(gram L.S _ 0).2.2, sub_zero, NNReal.coe_natCast, ← Nat.cast_pow] at hMetricBound
       refine ((A.bracket2 q).center_properties _ _).1.trans ((Filtration2.dist_truncation_le hm _ _).trans ?_)
       rw [MetricCone.dist_smul_smul, NNReal.coe_natCast]
       refine mul_le_mul_of_nonneg_left (le_of_mul_le_mul_left ?_ (one_pos.trans_le K1)) (Nat.cast_nonneg _)
       rw [← NNReal.coe_natCast, ← MetricCone.dist_smul_smul, ← mul_smul, mul_inv_cancel₀ Kne, one_smul, NNReal.coe_natCast]
-      refine pairwise_first_rows_independent.trans ?_
+      refine hMetricBound.trans ?_
       linarith [hN.low.2.2.1, mul_le_mul_of_nonneg_left (show c * L.ε + L.ε / 2 + c * L.ε + 1 ≤ 2 * (L.U * L.ε) + 2 * L.ε by
         linarith) (zero_le_one.trans K1)]
     obtain ⟨f, sum, step⟩ := L.S.additionLawsExistIff.saturated_of_lift_base.step C K2 fun v => by omega
-    refine ⟨f, ⟨sum.1, fun 𝒮 => (sum.2 𝒮).trans (add_le_add ?_ le_rfl)⟩, fun q m m0 small eventually_sizeParams_of_large_radius => ?_⟩
-    · rw [Finset.sum_congr rfl (g := fun _ => A.D y) fun v _ => maskedPushforward _, Finset.sum_const, Finset.card_fin, nsmul_eq_mul, Nat.cast_pow]
+    refine ⟨f, ⟨sum.1, fun 𝒮 => (sum.2 𝒮).trans (add_le_add ?_ le_rfl)⟩, fun q m m0 small hQCondition => ?_⟩
+    · rw [Finset.sum_congr rfl (g := fun _ => A.D y) fun v _ => hDSmul _, Finset.sum_const, Finset.card_fin, nsmul_eq_mul, Nat.cast_pow]
       exact mul_le_mul_of_nonneg_left obj.2.2 (by positivity)
     · have d₀ := close 0 1 (by simpa using (Real.exp_pos Y).le) (M.mono good le_rfl fun P _ h => by
         rw [one_smul, show addRowsWithCoefficients top bot (fun _ => ((0 : ℕ) : A.CoordPolynomial)) (scaleRows u w) = scaleRows u w by
@@ -202,7 +202,7 @@ theorem transfer_bound_step : transferBoundStep := by
         exact h.1) q m
       have d₁ := close ((q : ℕ) ^ m) (g (t i * (q : ℕ) ^ m)) (by
         rw [Nat.cast_pow]
-        exact (le_mul_of_one_le_left (by positivity) t1).trans eventually_sizeParams_of_large_radius) (M.mono good le_rfl fun P _ h => by
+        exact (le_mul_of_one_le_left (by positivity) t1).trans hQCondition) (M.mono good le_rfl fun P _ h => by
           have := h.2 ((q : ℕ) ^ m) (by rwa [Int.cast_pow, Int.cast_natCast, abs_of_nonneg (a := _ ^ _) (by positivity)])
           rwa [Int.cast_pow, Int.cast_natCast, ← Nat.cast_pow (q : ℕ) m (α := A.CoordPolynomial)] at this) q m
       have m1 : (1 : ℝ) ≤ m := by exact_mod_cast m0
@@ -215,22 +215,22 @@ theorem transfer_bound_step : transferBoundStep := by
       rw [Nat.cast_pow (q : ℕ) m] at d₁
       refine (dist_triangle4 _ _ _ _).trans ((add_le_add (add_le_add d₀ d₂) d₁).trans ?_)
       linarith [mul_le_mul_of_nonneg_left (show 2 + 5 * L.ε ≤ L.U * L.ε by nlinarith) (zero_le_one.trans m1)]
-  choose f sums2 controlled_approx_of_same_point using steps
-  have LogTensorExpansion : 0 < L.U ^ 6 := pow_pos (by have := hN.hundred_le_scale.1; omega) 6
-  have hScaledObj := obj.1.smul ((L.U ^ 6 : ℕ) : ℝ≥0)
-  have col := (L.S.additionLawsExistIff.box.box _ y' (L.U ^ 6 * L.ρ) (Nat.mul_pos LogTensorExpansion (by have := un.weight.2.2.2; omega)) hScaledObj obj'.1
-    (obj.2.1.smul _) (obj'.2.1.mono (Nat.le_mul_of_pos_left _ LogTensorExpansion))).1
+  choose f hBounds19 controlled_approx_of_same_point using steps
+  have hUSixPos : 0 < L.U ^ 6 := pow_pos (by have := hN.sizes2.1; omega) 6
+  have hSmulObj := obj.1.smul ((L.U ^ 6 : ℕ) : ℝ≥0)
+  have col := (L.S.additionLawsExistIff.box.box _ y' (L.U ^ 6 * L.ρ) (Nat.mul_pos hUSixPos (by have := un.weight.2.2.2; omega)) hSmulObj obj'.1
+    (obj.2.1.smul _) (obj'.2.1.mono (Nat.le_mul_of_pos_left _ hUSixPos))).1
   have d1 := A.one_le_dim2
   obtain ⟨q, hq, small⟩ := exists_prime_small_weight (𝒬 := 𝒬) (X := L.μ₁ / 12 + A.dim * (2 * L.J)) (g := fun q =>
     A.B.mapVector q (((L.U ^ 6 : ℕ) : ℝ≥0) • y) y' + ∑ i, f i q + padicValInt q (Algebra.norm ℤ s)) (by
       simp only [add_mul, Finset.sum_add_distrib, Finset.sum_mul]
       refine add_le_add ?_ ?_
       · have a := col.2 𝒬
-        have b := Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) => (sums2 i).2 𝒬
+        have b := Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) => (hBounds19 i).2 𝒬
         rw [scale, Nat.cast_pow (α := ℝ)] at a
         rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, Finset.sum_comm] at b
         have ten_pow_eight_le_T := h0.trans hT
-        linarith [A.D_nonneg (hScaledObj.box obj'.1), obj'.2.2, mul_le_mul_of_nonneg_left obj.2.2 (show 0 ≤ (L.U : ℝ) ^ 6 by positivity),
+        linarith [A.D_nonneg (hSmulObj.box obj'.1), obj'.2.2, mul_le_mul_of_nonneg_left obj.2.2 (show 0 ≤ (L.U : ℝ) ^ 6 by positivity),
           mul_le_mul_of_nonneg_right (show (Fintype.card ι : ℝ) ≤ (L.U : ℝ) ^ 13 by exact_mod_cast hCardLeUPow)
             (show 0 ≤ (L.U : ℝ) ^ 13 * L.top + boxErrorTerm L.S.c₀ (L.U ^ 13) L.ρ (L.U ^ 13) by positivity)]
       · have a := sum_le_hasSum 𝒬 (fun q _ => mul_nonneg (Real.log_natCast_nonneg _) (Nat.cast_nonneg _))
@@ -239,16 +239,16 @@ theorem transfer_bound_step : transferBoundStep := by
         simp only [mul_comm (Real.log _)] at a
         exact a.trans ((Real.log_le_log (abs_pos.2 (by exact_mod_cast Algebra.norm_ne_zero_iff.2 sne))
           (le_max_right 1 _)).trans b)) (lt_of_le_of_lt (by
-      linarith [mul_le_mul_of_nonneg_left hMuBound6 (zero_le_one.trans d1),
+      linarith [mul_le_mul_of_nonneg_left hDegree18 (zero_le_one.trans d1),
         le_mul_of_one_le_left (show 0 ≤ L.μ₁ by linarith) d1]) many)
   have s₁ := col.1 q
-  have s₂ := Finset.sum_nonneg fun i (_ : i ∈ Finset.univ) => (sums2 i).1 q
+  have s₂ := Finset.sum_nonneg fun i (_ : i ∈ Finset.univ) => (hBounds19 i).1 q
   have s₃ := Nat.cast_nonneg (α := ℝ) (padicValInt q (Algebra.norm ℤ s))
-  refine ⟨q, (relation3 q hq).1, (relation3 q hq).2, is_coprime_of_padic_val_norm_lt_one sne (by linarith), fun m m0 => ⟨?_, fun i =>
-    controlled_approx_of_same_point i q m m0 (by linarith [Finset.single_le_sum (fun i _ => (sums2 i).1 q) (Finset.mem_univ i)])⟩⟩
+  refine ⟨q, (hQProperty q hq).1, (hQProperty q hq).2, is_coprime_of_padic_val_norm_lt_one sne (by linarith), fun m m0 => ⟨?_, fun i =>
+    controlled_approx_of_same_point i q m m0 (by linarith [Finset.single_le_sum (fun i _ => (hBounds19 i).1 q) (Finset.mem_univ i)])⟩⟩
   have m1 : (1 : ℝ) ≤ m := by exact_mod_cast m0
   have cross : (A.bracket2 q).b ((m : ℝ≥0) • y') ((A.bracket2 q).nu2 ((m : ℝ≥0) • y)) - pairing2 ((m : ℝ≥0) • y).center2 ((m : ℝ≥0) • y').center2 ≤ _ :=
-    L.S.additionLawsExistIff.twist.cross q y y' L.ρ (L.U ^ 6) m obj.1 obj'.1 obj.2.1 obj'.2.1 LogTensorExpansion
+    L.S.additionLawsExistIff.twist.cross q y y' L.ρ (L.U ^ 6) m obj.1 obj'.1 obj.2.1 obj'.2.1 hUSixPos
   rw [← Filtration2.translate_zero ((m : ℝ≥0) • y'), (A.bracket2 q).busemann_smul_shift, Filtration2.translate_zero, Filtration2.truncation_smul, Filtration2.truncation_smul, inner_smul_smul, mul_assoc,
     ← mul_sub, NNReal.coe_natCast, mul_div_assoc] at cross
   have bound : norm2 y'.center2 ^ 2 / (2 * (L.U ^ 6 : ℕ)) ≤ (L.S.lam : ℝ) ^ 2 / (L.U : ℝ) ^ 3 / 2 := by

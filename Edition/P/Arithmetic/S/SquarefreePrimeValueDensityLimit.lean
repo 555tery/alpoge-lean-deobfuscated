@@ -209,7 +209,8 @@ theorem tendsto_rpow_one_sub_div_zero {θ : ℝ} (hθ : 0 < θ) : Tendsto (fun X
 end SquarefreePrimeDensityLimit
 
 open SquarefreePrimeDensityLimit in
-theorem squarefree_prime_density_limit (hS : SieveDensityProductFormula) (hA : SievedPrimeDensityLimit) (hB : LargePrimeSquareLogSumBound) :
+theorem squarefree_prime_density_limit (hS : SieveDensityProductFormula) (hA : SievedPrimeDensityLimit) (hB :
+    LargePrimeSquareLogSumBound) :
     SquarefreePrimeDensityLimit := by
   intro hP f η hsep hdeg hη hEightEq hBadCard
   obtain ⟨z₀, K, hK⟩ := hB f η hsep hdeg hη hEightEq hBadCard

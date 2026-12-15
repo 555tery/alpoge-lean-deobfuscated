@@ -21,7 +21,7 @@ theorem abelian_finite_coset_transfer : AbelianFiniteCosetTransfer := by
     (fun i => map (algebraMap K Algebraic2) (σ i)) (fun i => (hSigmaHalf i).imp fun _ h => h.map _)
     (Γ.toAddSubgroup.map e.toAddMonoidHom) (fg_map_to_add_subgroup e hΓ)
   classical
-  refine ⟨s.image fun a => ((e.symm a.1).toMul, renameWittVariables e a.2), fun P => ?_⟩
+  refine ⟨s.image fun a => ((e.symm a.1).toMul, comapAdditiveEquiv e a.2), fun P => ?_⟩
   have on : (e (.ofMul P)).On2 (fun i => map (algebraMap K Algebraic2) (σ i)) ↔ Set.range P.left ⊆ X := by
     rw [hσ P]
     simp only [importedLogForms.RationalPoint2.On2, aeval_map_algebraMap]

@@ -49,7 +49,7 @@ theorem prod_pow_mem_weightAtMost {κ : Type} {c : ℕ} (s : Finset κ) (f : κ 
 end ArithmeticCore.V.QuotientClosure.QuantitativeMatrixDescent
 
 namespace ArithmeticCore.V.QuotientClosure
-open AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial Finset ArithmeticCore.UniformSelection.WittPolynomialInputs ArithmeticCore.V.QuotientClosure.QuantitativeMatrixDescent
+open AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial Finset ArithmeticCore.UniformSelection.SplitGadget ArithmeticCore.V.QuotientClosure.QuantitativeMatrixDescent
 
 theorem exists_uniform_bound2 : IsGrowthBound := by
   intro d a c G

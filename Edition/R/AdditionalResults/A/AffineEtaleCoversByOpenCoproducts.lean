@@ -59,8 +59,8 @@ instance instIsReducedOpenCoproduct (Y : Scheme.{u}) [IsReduced Y] {ι : Type u}
   is_reduced_open_coproduct Y U
 
 theorem etale_zariski_local_at_source : IsZariskiLocalAtSource (@Etale.{u}) := by
-  have hRingAux : HasRingHomProperty (@Etale.{u}) RingHom.Etale := inferInstance
-  exact @HasRingHomProperty.instIsZariskiLocalAtSource (@Etale.{u}) _ hRingAux
+  have hProp15 : HasRingHomProperty (@Etale.{u}) RingHom.Etale := inferInstance
+  exact @HasRingHomProperty.instIsZariskiLocalAtSource (@Etale.{u}) _ hProp15
 
 theorem etale_sigma_desc {ι : Type u} {X : ι → Scheme.{u}} {Z : Scheme.{u}}
     (f : ∀ i, X i ⟶ Z) (hf : ∀ i, Etale (f i)) : Etale (Sigma.desc f) := by
@@ -141,8 +141,8 @@ theorem exists_reduced_affine_etale_cover {k : Type u} [Field k] (Y : Scheme.{u}
   · exact quasi_compact_of_compact_subsingleton _
 
 theorem smooth_zariski_local_at_source2 : IsZariskiLocalAtSource (@Smooth.{u}) := by
-  have hRingAux : HasRingHomProperty (@Smooth.{u}) RingHom.Smooth := inferInstance
-  exact @HasRingHomProperty.instIsZariskiLocalAtSource (@Smooth.{u}) _ hRingAux
+  have hProp15 : HasRingHomProperty (@Smooth.{u}) RingHom.Smooth := inferInstance
+  exact @HasRingHomProperty.instIsZariskiLocalAtSource (@Smooth.{u}) _ hProp15
 
 instance instSmoothZariskiLocalAtSource : IsZariskiLocalAtSource (@Smooth.{u}) :=
   smooth_zariski_local_at_source2

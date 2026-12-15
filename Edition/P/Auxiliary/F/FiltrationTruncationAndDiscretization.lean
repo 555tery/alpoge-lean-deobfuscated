@@ -68,7 +68,8 @@ theorem lipschitz_comp {φ : ℝ → ℝ} (h : FrobeniusData φ) {K : ℝ≥0} (
   have m := h.mono.measurable
   refine LipschitzWith.of_dist_le_mul fun x y => ?_
   refine (sq_le_sq₀ dist_nonneg (by positivity)).1 ?_
-  rw [mul_pow, dist_sq_eq_integral_shiftOverlap, dist_sq_eq_integral_shiftOverlap, jointMeasure_comp, integral_map (by fun_prop) (by fun_prop), ← integral_const_mul]
+  rw [mul_pow, dist_sq_eq_integral_shiftOverlap, dist_sq_eq_integral_shiftOverlap, jointMeasure_comp,
+      integral_map (by fun_prop) (by fun_prop), ← integral_const_mul]
   refine integral_mono_of_nonneg (.of_forall fun p => sq_nonneg _)
     (((memLp_fst_jointMeasure x y).sub (memLp_snd_jointMeasure x y)).integrable_sq.const_mul _) (.of_forall fun p => ?_)
   have := pow_le_pow_left₀ dist_nonneg (hK.dist_le_mul p.1 p.2) 2

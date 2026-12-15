@@ -11,7 +11,7 @@ public import P.Arithmetic.B.BoundedSizePairPackage
 
 noncomputable section
 namespace ArithmeticCore.EffectiveHeights.GaussianChartsFromTransfer
-open StatementData NumberField MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3 ArithmeticCore.V.AbcCriteria
+open StatementData NumberField MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticCore.V.AbcCriteria
 
 section Value
 variable {G : ℕ → ℕ} {g₁ : ℕ} {τ K F : Type} [Field K] [Field F] {y : τ → K} (z : RationalPoint2 K F)
@@ -34,14 +34,14 @@ private theorem val_inv_and_ne_zero4 {a : K} (ha : a ∈ z.A) (ha' : a⁻¹ ∈ 
 
 private theorem val_aeval_of_mem {σ : Type} (ξ : σ → K) (hξ : ∀ i, ξ i ∈ z.A) (p : MvPolynomial σ ℤ) :
     z.val (aeval ξ p) = aeval (fun i => z.val (ξ i)) p := by
-  let xiSubalgebra : σ → z.A := fun i => ⟨ξ i, hξ i⟩
-  have h1 : aeval ξ p = z.A.subtype (aeval xiSubalgebra p) := by
+  let xiSub : σ → z.A := fun i => ⟨ξ i, hξ i⟩
+  have h1 : aeval ξ p = z.A.subtype (aeval xiSub p) := by
     simp only [aeval_def]
     rw [eval₂_comp_left, RingHom.ext_int (z.A.subtype.comp (algebraMap ℤ z.A)) (algebraMap ℤ K)]
     rfl
-  have hmem : aeval ξ p ∈ z.A := by rw [h1]; exact (aeval xiSubalgebra p).2
-  have h2 : (⟨aeval ξ p, hmem⟩ : z.A) = aeval xiSubalgebra p := Subtype.ext h1
-  have h3 : (⇑z.φ ∘ xiSubalgebra) = fun i => z.val (ξ i) := funext fun i => (val_eq_phi_of_mem21 z (hξ i)).symm
+  have hmem : aeval ξ p ∈ z.A := by rw [h1]; exact (aeval xiSub p).2
+  have h2 : (⟨aeval ξ p, hmem⟩ : z.A) = aeval xiSub p := Subtype.ext h1
+  have h3 : (⇑z.φ ∘ xiSub) = fun i => z.val (ξ i) := funext fun i => (val_eq_phi_of_mem21 z (hξ i)).symm
   rw [val_eq_phi_of_mem21 z hmem, h2]
   simp only [aeval_def]
   rw [eval₂_comp_left, RingHom.ext_int (z.φ.comp (algebraMap ℤ z.A)) (algebraMap ℤ F), h3]
@@ -138,7 +138,7 @@ private theorem aeval_smul_homogeneous5 {σ L : Type} [CommRing L] {g : MvPolyno
   simp only [mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, hd]
   ring
 theorem exists_good_equation_at_place {G : ℕ → ℕ} (hG : Good G) {P : Pair} {T : Fin P.n → Fin (P.M + 1)}
-    {g₁ m k t N : ℕ} {u : Fin t → P.K} {f : Fin N → P.K} (hAtomCount2 : Sized2 P T g₁ m k u f) {F : Type}
+    {g₁ m k t N : ℕ} {u : Fin t → P.K} {f : Fin N → P.K} (hSystem10 : Sized2 P T g₁ m k u f) {F : Type}
     [Field F] [NumberField F] (z : RationalPoint2 P.K F) (hz : ContainsAlgebraicElementsOfSize (G g₁) (P.x ∘ T) z)
     (w : FinitePlace F) (hD : ¬ importedCharts.IsBadFinitePlace P (fun b => z.val (P.x b)) w) (b : Fin (P.M + 1))
     (hb : ∀ b', w (z.val (P.x b')) ≤ w (z.val (P.x b))) :
@@ -157,12 +157,12 @@ theorem exists_good_equation_at_place {G : ℕ → ℕ} (hG : Good G) {P : Pair}
     rw [h, map_zero] at hyb
     norm_num at hyb
   have hinv : z.val (P.x b)⁻¹ = (y b)⁻¹ :=
-    (val_inv_and_ne_zero4 z (hmem (hAtomCount2.coord b).1) (hmem (hAtomCount2.coord b).2) (P.x_ne b)).1
+    (val_inv_and_ne_zero4 z (hmem (hSystem10.coord b).1) (hmem (hSystem10.coord b).2) (P.x_ne b)).1
   have hDivBound : ∀ i, z.val (P.x i / P.x b) = (y b)⁻¹ * y i := fun i => by
-    rw [div_eq_mul_inv, val_mul_of_mem z (hmem (hAtomCount2.coord i).1) (hmem (hAtomCount2.coord b).2), hinv, mul_comm]
+    rw [div_eq_mul_inv, val_mul_of_mem z (hmem (hSystem10.coord i).1) (hmem (hSystem10.coord b).2), hinv, mul_comm]
   have hVal2 :
       z.val (aeval (fun i => P.x i / P.x b) (P.g j)) = (y b)⁻¹ ^ P.deg j * aeval y (P.g j) := by
-    rw [val_aeval_of_mem z _ (fun i => hmem (hAtomCount2.ratio i b)) (P.g j)]
+    rw [val_aeval_of_mem z _ (fun i => hmem (hSystem10.ratio i b)) (P.g j)]
     simp only [hDivBound]
     exact aeval_smul_homogeneous5 (P.homogeneous j) _ y
   have hBase4 : 1 ≤ w (z.val (aeval (fun i => P.x i / P.x b) (P.g j))) := by
@@ -175,7 +175,7 @@ theorem exists_good_equation_at_place {G : ℕ → ℕ} (hG : Good G) {P : Pair}
     rw [h, val_zero4, map_zero] at hBase4
     norm_num at hBase4
   refine ⟨j, hNonzero, ?_⟩
-  rw [(val_inv_of_bounded z hG hz (hAtomCount2.form j b).1 (hAtomCount2.form j b).2 hNonzero).1, map_inv₀]
+  rw [(val_inv_of_bounded z hG hz (hSystem10.form j b).1 (hSystem10.form j b).2 hNonzero).1, map_inv₀]
   exact inv_le_one_of_one_le₀ hBase4
 
 end ArithmeticCore.EffectiveHeights.GaussianChartsFromTransfer

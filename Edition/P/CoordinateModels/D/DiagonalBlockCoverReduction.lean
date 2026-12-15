@@ -78,7 +78,8 @@ omit [Fact p.Prime]
 theorem exists_sub_smul_mem_of_covBy (cast_val_of_dvd : N₁ ⋖ N) (hWitness : v ∈ N) (hv₁ : v ∉ N₁) {x : LevelVector p m} (hx : x ∈ N) :
     ∃ c : ZMod (p ^ (m + 1)), x - c • v ∈ N₁ := by
   have lt : N₁ < N₁ ⊔ .span _ {v} := left_lt_sup.2 fun h => hv₁ (h (Submodule.mem_span_singleton_self v))
-  have eq := (cast_val_of_dvd.eq_or_eq lt.le (sup_le cast_val_of_dvd.le ((Submodule.span_singleton_le_iff_mem _ _).2 hWitness))).resolve_left lt.ne'
+  have eq := (cast_val_of_dvd.eq_or_eq lt.le (sup_le cast_val_of_dvd.le ((Submodule.span_singleton_le_iff_mem
+      _ _).2 hWitness))).resolve_left lt.ne'
   obtain ⟨y, hy, z, hz, rfl⟩ := Submodule.mem_sup.1 (eq.ge hx)
   obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.1 hz
   exact ⟨c, by simpa using hy⟩
@@ -93,7 +94,8 @@ theorem prime_smul_mem_of_covBy (cast_val_of_dvd : N₁ ⋖ N) (hWitness : v ∈
   exact hp (N₁.smul_mem _ hc)
 end Cover
 
-theorem covBy_diagonal_of_unique_missing_gen {g : LinearGroup p m} {j : Fin d → ℕ} (hj : ∀ l, j l ≤ m + 1) {N₁ : Condition p m} (cast_val_of_dvd : N₁ ⋖ diagonal2 g j)
+theorem covBy_diagonal_of_unique_missing_gen {g : LinearGroup p m} {j : Fin d → ℕ} (hj : ∀ l, j l ≤ m + 1) {N₁ :
+    Condition p m} (cast_val_of_dvd : N₁ ⋖ diagonal2 g j)
     {l₀ : Fin d} (h₀ : gen g j l₀ ∉ N₁) (h : ∀ l, l ≠ l₀ → gen g j l ∈ N₁) :
     0 < j l₀ ∧ N₁ = diagonal2 g (Function.update j l₀ (j l₀ - 1)) := by
   have pos : 0 < j l₀ := Nat.pos_of_ne_zero fun e => h₀ (by simp [gen, e, prime_pow_succ_eq_zero])
@@ -119,7 +121,8 @@ theorem covBy_diagonal_of_unique_missing_gen {g : LinearGroup p m} {j : Fin d �
   · rw [mul_comm, mul_smul, ← lower]
     exact add_mem hy (Submodule.smul_mem _ _ (gen_mem_diagonal g j' l₀))
 
-theorem covBy_diagonal_change_basis {g : LinearGroup p m} {j : Fin d → ℕ} (hj : ∀ l, j l ≤ m + 1) {N₁ : Condition p m} (cast_val_of_dvd : N₁ ⋖ diagonal2 g j) :
+theorem covBy_diagonal_change_basis {g : LinearGroup p m} {j : Fin d → ℕ} (hj : ∀ l, j l ≤ m + 1) {N₁ :
+    Condition p m} (cast_val_of_dvd : N₁ ⋖ diagonal2 g j) :
     ∃ (h : LinearGroup p m) (l₀ : Fin d), finitaryLinearGroup.Support2 h d ∧ 0 < j l₀ ∧ diagonal2 g j = diagonal2 (g * h) j ∧
       N₁ = diagonal2 (g * h) (Function.update j l₀ (j l₀ - 1)) := by
   classical
@@ -142,7 +145,8 @@ theorem covBy_diagonal_change_basis {g : LinearGroup p m} {j : Fin d → ℕ} (h
       rw [← sub_add_cancel (gen g j l) (χ l • gen g j l₀), ← hgen, ← fixed]
       exact add_mem (gen_mem_diagonal _ j l) (Submodule.smul_mem _ _ (gen_mem_diagonal _ j l₀)))
     (diagonal_le_iff_gen_mem.2 fun l => hgen l ▸ sub_mem (gen_mem_diagonal g j l) (Submodule.smul_mem _ _ (gen_mem_diagonal g j l₀)))
-  obtain ⟨pos, eq⟩ := covBy_diagonal_of_unique_missing_gen hj (target_matches ▸ cast_val_of_dvd) (fixed ▸ h₀) fun l hl => hgen l ▸ hFixed5 l hl
+  obtain ⟨pos, eq⟩ := covBy_diagonal_of_unique_missing_gen hj (target_matches ▸ cast_val_of_dvd) (fixed ▸ h₀) fun l hl =>
+      hgen l ▸ hFixed5 l hl
   exact ⟨h, l₀, hBounds2, pos, target_matches, eq⟩
 
 end AuxiliaryTheory.CoordinateModels.DiagonalBlocks

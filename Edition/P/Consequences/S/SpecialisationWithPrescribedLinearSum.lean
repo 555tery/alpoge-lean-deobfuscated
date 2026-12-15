@@ -60,7 +60,8 @@ theorem exists_specialisation_with_linear_sum {K L : Type} [Field K] [CharZero K
       refine S1.mul_mem hp ?_
       cases o with
       | none => rw [show chart_reciprocal_coord (X none) = u by simp [chart_reciprocal_coord]]; exact huMemExtension
-      | some k => rw [show chart_reciprocal_coord (X (some k)) = y k by simp [chart_reciprocal_coord]]; exact Algebra.subset_adjoin ⟨Sum.inl k, rfl⟩
+      | some k => rw [show chart_reciprocal_coord (X (some k)) =
+          y k by simp [chart_reciprocal_coord]]; exact Algebra.subset_adjoin ⟨Sum.inl k, rfl⟩
   letI : Algebra S0 S1 := (Subalgebra.inclusion hBaseLe8).toRingHom.toAlgebra
   let χ : S1 →ₐ[S0] K := { toRingHom := S1.val.toRingHom, commutes' := fun _ => rfl }
   have hAdjoinLeBase : Algebra.adjoin ℚ (Set.range y) ≤ S0 := Algebra.adjoin_le (by rintro _ ⟨k, rfl⟩; exact hyMemBase k)
@@ -81,7 +82,8 @@ theorem exists_specialisation_with_linear_sum {K L : Type} [Field K] [CharZero K
   let coneGenerators : Fin r ⊕ ι → S1 := fun j => ⟨Sum.elim y w j, Algebra.subset_adjoin ⟨j, rfl⟩⟩
   let v : ι → L := fun i => ψ (coneGenerators (Sum.inr i))
   have hgy : ∀ k, ψ (coneGenerators (Sum.inl k)) = y' k := fun k => by
-    have : coneGenerators (Sum.inl k) = Subalgebra.inclusion hBaseLe8 (f (X (some k))) := Subtype.ext (by simp [coneGenerators, f, chart_reciprocal_coord])
+    have : coneGenerators (Sum.inl k) = Subalgebra.inclusion hBaseLe8 (f (X (some k))) :=
+        Subtype.ext (by simp [coneGenerators, f, chart_reciprocal_coord])
     rw [this, hRestrictEq10, hEvalAux19]
     simp [evalHom7]
   have hgu : ψ ⟨u, huMemExtension⟩ = α := by

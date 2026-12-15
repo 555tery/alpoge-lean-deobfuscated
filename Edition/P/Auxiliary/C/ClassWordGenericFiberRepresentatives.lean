@@ -37,7 +37,8 @@ theorem lambda_isBigO_J : (fun i => (S.lam i : ℝ)) =O[(R.U : Filter ℕ)] R.J 
   rw [Real.norm_natCast]
   exact hi.trans ((Real.rpow_le_self_of_one_le hIndexJ (by norm_num)).trans (le_abs_self _))
 
-theorem lambda_cubed_mul_J_isLittleO_J_pow : (fun i => S.lam i * ((S.lam i : ℝ) ^ 2 * R.J i)) =o[(R.U : Filter ℕ)] fun i => R.J i ^ 4 := by
+theorem lambda_cubed_mul_J_isLittleO_J_pow : (fun i => S.lam i * ((S.lam i : ℝ) ^ 2 * R.J i)) =o[(R.U :
+    Filter ℕ)] fun i => R.J i ^ 4 := by
   have sq : (fun i => (S.lam i : ℝ) ^ 2) =O[(R.U : Filter ℕ)] R.J := by
     refine .of_bound' ?_
     filter_upwards [R.hU S.eventualGrowthBound, eventually_one_le_J R] with i hi hIndexJ
@@ -118,8 +119,10 @@ end AdmissibleFamily
 
 abbrev residueRatio (s₁ s₂ : IntegerSequence) (p : ℕ × Nat.Primes) : ZMod p.2 := (s₁ p.1 : ZMod p.2) / (s₂ p.1 : ZMod p.2)
 
-abbrev twice_score_sub_norm_sq_le (N : Fin k → ℤ) (u : Fin k → S.PrimeFiltrationFamily) (s₁ s₂ : IntegerSequence) : S.PrimeFiltrationFamily := fun p =>
-  perfectFieldFiltration (K := AlgebraicClosure (ZMod p.2)) p.2 (fun v => residueProjectivePoint (N v : ZMod p.2)) (fun v => u v p) (residueProjectivePoint (residueRatio s₁ s₂ p))
+abbrev twice_score_sub_norm_sq_le (N : Fin k → ℤ) (u : Fin k → S.PrimeFiltrationFamily) (s₁ s₂ : IntegerSequence) :
+    S.PrimeFiltrationFamily := fun p =>
+  perfectFieldFiltration (K := AlgebraicClosure (ZMod p.2)) p.2 (fun v => residueProjectivePoint (N v :
+      ZMod p.2)) (fun v => u v p) (residueProjectivePoint (residueRatio s₁ s₂ p))
 
 theorem cast_coprime_pair_ne_zero {u : IntegerSequence} (hu : R.ExpBounded u) (h0 : ∀ᶠ i in (R.U : Filter ℕ), u i ≠ 0) :
     ∀ᶠ p in R.indexedPrimeFilter, (u p.1 : ZMod p.2) ≠ 0 :=
@@ -130,17 +133,20 @@ theorem eventually_injective_int_cast (R : GrowthScale) (hN : Function.Injective
   have hEventuallyDiffNeZero : ∀ v w, ∀ᶠ p in R.indexedPrimeFilter, v ≠ w → ((N v - N w : ℤ) : ZMod p.2) ≠ 0 := fun v w => by
     by_cases e : v = w
     · exact .of_forall fun _ h => absurd e h
-    · exact (cast_coprime_pair_ne_zero (GrowthScale.exponential_bound_const _) (.of_forall fun _ => sub_ne_zero.2 (hN.ne e))).mono fun _ h _ => h
+    · exact (cast_coprime_pair_ne_zero (GrowthScale.exponential_bound_const _) (.of_forall fun _ =>
+        sub_ne_zero.2 (hN.ne e))).mono fun _ h _ => h
   filter_upwards [eventually_all.2 fun v => eventually_all.2 (hEventuallyDiffNeZero v)] with p hp v w e
   by_contra hNonzero
   exact hp v w hNonzero (by rw [Int.cast_sub, sub_eq_zero]; exact e)
 
-theorem AdmissibleFamily.reduce2 (h : AdmissibleFamily S E N H c) (hN : Function.Injective N) (h₁ : R.ExpBounded s₁) (h₂ : R.ExpBounded s₂)
+theorem AdmissibleFamily.reduce2 (h : AdmissibleFamily S E N H c) (hN : Function.Injective N) (h₁ :
+    R.ExpBounded s₁) (h₂ : R.ExpBounded s₂)
     (hs : ∀ᶠ i in (R.U : Filter ℕ), s₂ i ≠ 0 ∧ ∀ v, s₁ i ≠ N v * s₂ i) {x : S.X} {y} (rep : S.DegreeCompatible y x.1)
     (target_matches : ∀ᶠ i in (R.U : Filter ℕ), y i = (E i).eval2 (intPairToRat (s₁ i, s₂ i))) :
     S.IntegralChangeOfBasis x (twice_score_sub_norm_sq_le N (fun v p => S.A.restrictValue p.2 ((E p.1).z v)) s₁ s₂) := by
   choose reductionDefect nonneg sum importedHeightGapProof using fun i => S.hA.goodReduction (E i)
-  have total := ((h.total_radius_isBigO_lambda.const_mul_left 2).mul (h.height_isBigO_J_sq S.c₀)).trans_isLittleO (lambda_cubed_mul_J_isLittleO_J_pow S)
+  have total := ((h.total_radius_isBigO_lambda.const_mul_left 2).mul (h.height_isBigO_J_sq S.c₀)).trans_isLittleO
+      (lambda_cubed_mul_J_isLittleO_J_pow S)
   have small := R.eventually_primes_le_inv_sq reductionDefect (.of_forall nonneg) (total.eventuallyLE.mono fun i hi s =>
     (sum i s).trans ((le_abs_self _).trans (hi.trans_eq (Real.norm_of_nonneg (by positivity)))))
   have off : ∀ v, ∀ᶠ p in R.indexedPrimeFilter, ((s₁ p.1 - N v * s₂ p.1 : ℤ) : ZMod p.2) ≠ 0 := fun v =>
@@ -152,9 +158,12 @@ theorem AdmissibleFamily.reduce2 (h : AdmissibleFamily S E N H c) (hN : Function
       ((isLittleO_pow_pow_atTop_of_lt one_lt_two).comp_tendsto (tendsto_lambda_atTop S) |>.congr_left fun i => pow_one _)
   refine (FinitePlace2.reduction_rep_of_representative rep).congr (IsLittleO.of_pow (n := 2) (IsBigO.trans_isLittleO (.of_bound' ?_)
     (linear.comp_tendsto R.tendsto_fst_primesFilter)) two_ne_zero)
-  filter_upwards [small, eventually_all.2 off, eventually_injective_int_cast R hN, cast_coprime_pair_ne_zero h₂ (hs.mono fun _ hi => hi.1),
-    R.tendsto_fst_primesFilter.eventually target_matches, R.tendsto_fst_primesFilter.eventually (eventually_one_le_J R)] with p small off inj unit target_matches hIndexJ
-  have hReductionSpec := dist_reduced_fiber_eval_sq_le (E p.1) (h.mappedLift p.1) p.2 (fun E' red => (importedHeightGapProof p.1 p.2 E' red).2 (s₁ p.1, s₂ p.1)) inj unit off
+  filter_upwards [small, eventually_all.2 off, eventually_injective_int_cast R hN, cast_coprime_pair_ne_zero h₂
+      (hs.mono fun _ hi => hi.1),
+    R.tendsto_fst_primesFilter.eventually target_matches, R.tendsto_fst_primesFilter.eventually
+        (eventually_one_le_J R)] with p small off inj unit target_matches hIndexJ
+  have hReductionSpec := dist_reduced_fiber_eval_sq_le (E p.1) (h.mappedLift p.1) p.2 (fun E' red =>
+      (importedHeightGapProof p.1 p.2 E' red).2 (s₁ p.1, s₂ p.1)) inj unit off
   have le_one : reductionDefect p.1 p.2 ≤ 1 := small.trans ((div_le_one (by positivity)).2 (one_le_pow₀ hIndexJ))
   rw [Pi.pow_apply, Real.norm_of_nonneg (sq_nonneg _), target_matches]
   exact hReductionSpec.trans ((mul_le_of_le_one_right (by positivity) le_one).trans (le_abs_self _))

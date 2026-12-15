@@ -107,9 +107,9 @@ theorem exists_coeff_of_mem_lower_scalar_coeffs {W : Polynomial (MvPolynomial ι
 theorem abs_val_root_le_of_monic {F : Type} [Field F] {y : ι → K} {ρ : K}
     {W : Polynomial (MvPolynomial ι κ)} (hW : W.Monic)
     (hρ : W.eval₂ (aeval y).toRingHom ρ = 0) (z : ArithmeticCore.V.RationalPoint2 K F)
-    (hSA : ∀ a ∈ lowerScalarCoeffs W, a ∈ z.A) (hy : ∀ i, y i ∈ z.A) (hLiftMap2 : ρ ∈ z.A)
+    (hSA : ∀ a ∈ lowerScalarCoeffs W, a ∈ z.A) (hy : ∀ i, y i ∈ z.A) (hRhoMem16 : ρ ∈ z.A)
     (w : AbsoluteValue F ℝ) {μ ν : ℝ} {D : ℕ} (hμ : 1 ≤ μ) (hν : 1 ≤ ν) (hD : ∀ k, (W.coeff k).totalDegree ≤ D)
-    (hwAux4 : ∀ a ∈ lowerScalarCoeffs W, w (z.val a) ≤ ν) (hwy : ∀ i, w (z.val (y i)) ≤ μ) :
+    (hCoeffLe22 : ∀ a ∈ lowerScalarCoeffs W, w (z.val a) ≤ ν) (hwy : ∀ i, w (z.val (y i)) ≤ μ) :
     w (z.val ρ) ≤ ((∑ k ∈ range W.natDegree, (W.coeff k).support.card + 1 : ℕ) : ℝ) * (ν * μ ^ D) ∧
       (IsNonarchimedean w → w (z.val ρ) ≤ ν * μ ^ D) := by
   classical
@@ -144,7 +144,7 @@ theorem abs_val_root_le_of_monic {F : Type} [Field F] {y : ι → K} {ρ : K}
       w (z.φ ((⟨_, hMemA k d⟩ : z.A) * ∏ i ∈ d.support, (⟨y i, hy i⟩ : z.A) ^ d i)) ≤ ν * μ ^ D := by
     intro k hk d hd
     rw [map_mul, w.map_mul, map_prod, ← hVal2]
-    exact mul_le_mul (hwAux4 _ (mem_lower_scalar_coeffs hk hd)) (hProdBound k d hd) (w.nonneg _) (by linarith)
+    exact mul_le_mul (hCoeffLe22 _ (mem_lower_scalar_coeffs hk hd)) (hProdBound k d hd) (w.nonneg _) (by linarith)
   let b : ℕ → z.A := fun k => ∑ d ∈ (W.coeff k).support,
     (⟨_, hMemA k d⟩ : z.A) * ∏ i ∈ d.support, (⟨y i, hy i⟩ : z.A) ^ d i
   have hb : ∀ k, (b k : K) = aeval y (W.coeff k) := by
@@ -161,13 +161,13 @@ theorem abs_val_root_le_of_monic {F : Type} [Field F] {y : ι → K} {ρ : K}
     rw [Polynomial.eval₂_eq_sum_range, sum_range_succ, hW.coeff_natDegree, map_one, one_mul,
       add_comm] at hρ
     exact hρ
-  have hRelationZero : (⟨ρ, hLiftMap2⟩ : z.A) ^ n + ∑ k ∈ range n, b k * (⟨ρ, hLiftMap2⟩ : z.A) ^ k = 0 := by
+  have hRelationZero : (⟨ρ, hRhoMem16⟩ : z.A) ^ n + ∑ k ∈ range n, b k * (⟨ρ, hRhoMem16⟩ : z.A) ^ k = 0 := by
     apply Subtype.val_injective
     push_cast
     rw [← hMinPolyEval]
     simp only [hb]
   have hRootEq : z.val ρ ^ n + ∑ k ∈ range n, z.φ (b k) * z.val ρ ^ k = 0 := by
-    rw [hVal2 ρ hLiftMap2]
+    rw [hVal2 ρ hRhoMem16]
     simpa only [map_add, map_pow, map_sum, map_mul, map_zero] using congrArg z.φ hRelationZero
   have hs : (0 : ℝ) ≤ ∑ k ∈ range n, ((W.coeff k).support.card : ℝ) := sum_nonneg fun _ _ => Nat.cast_nonneg _
   refine ⟨(ArithmeticCore.V.LogJacobianBounds.abs_root_le_max_one_sum_coeff w n _ _ hRootEq).trans (max_le ?_ ?_), fun hw =>
@@ -213,14 +213,14 @@ theorem specialized_root_bound_holds : SpecializedRootBound := by
     intro a ha
     obtain ⟨k, -, d, rfl⟩ := exists_coeff_of_mem_lower_scalar_coeffs ha
     exact hAlgMem _ (alg_of_size_mono2 ((hcoeff k).2 d) hg1)
-  have hwAux4 : ∀ a ∈ lowerScalarCoeffs W, w (z.val a) ≤ ν := by
+  have hCoeffLe22 : ∀ a ∈ lowerScalarCoeffs W, w (z.val a) ≤ ν := by
     intro a ha
     obtain ⟨k, -, d, rfl⟩ := exists_coeff_of_mem_lower_scalar_coeffs ha
     exact hwc _ (quot_of_size_mono (hGrowthAux3.2.2.2.2.1 E (G g) γ c _ hMonoEq ((hcoeff k).2 d) ((W.coeff k).coeff d).2) hg2)
       (hAlgMem _ (alg_of_size_mono2 ((hcoeff k).2 d) hg1))
   have hyA : ∀ i, y i ∈ z.A := fun i => hAlgMem _ (alg_of_size_mono2 (hy.2.2 i) hg0)
   have hfA : f ∈ z.A := hAlgMem _ (alg_of_size_mono2 hf hg0)
-  obtain ⟨h1, h2⟩ := abs_val_root_le_of_monic hW hWAux8 z hSA hyA hfA w hμ hν (fun k => (hcoeff k).1) hwAux4 hwy
+  obtain ⟨h1, h2⟩ := abs_val_root_le_of_monic hW hWAux8 z hSA hyA hfA w hμ hν (fun k => (hcoeff k).1) hCoeffLe22 hwy
   have hSumBound4 : ∑ k ∈ range W.natDegree, (W.coeff k).support.card + 1 ≤ G' g := by
     refine le_trans ?_ ((support_factor_le_second_growth hG hIndexWeightEq le_rfl hy.2.1).trans hg2)
     gcongr

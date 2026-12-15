@@ -15,7 +15,8 @@ namespace AuxiliaryTheory.SignedSumProduct.ReductionCalculus
 open Finset FiniteConstructions Classical
 open TensorRestrictions (BinaryVector)
 open W (F)
-open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow binaryEncode_injective binaryEncode_eq_sum)
+open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow
+    binaryEncode_injective binaryEncode_eq_sum)
 open Fintype (card)
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
@@ -24,7 +25,8 @@ noncomputable section
 lemma toLex_lt_toLex_iff {α β : Type} [LT α] [LT β] (a a' : α) (b b' : β) :
     toLex (a, b) < toLex (a', b') ↔ a < a' ∨ a = a' ∧ b < b' := Prod.Lex.toLex_lt_toLex
 
-lemma eq_last_of_sorted_block {n β : ℕ} {f : Fin n ×ₗ Fin (β + 1) → ℕ} {σ : Equiv.Perm _} (H : HasLocalProductExpansion f σ) (b i) (c : Fin n)
+lemma eq_last_of_sorted_block {n β : ℕ} {f : Fin n ×ₗ Fin (β + 1) → ℕ} {σ : Equiv.Perm _} (H :
+    HasLocalProductExpansion f σ) (b i) (c : Fin n)
     (h1 : ∀ j, σ (toLex (b, i)) < toLex (c, j)) (h2 : ∀ j, f (toLex (c, j)) = f (σ (toLex (b, i)))) :
     f (σ (toLex (b, i))) = f (σ (toLex (b, .last β))) := by
   obtain rfl | l := i.le_last.eq_or_lt
@@ -56,7 +58,8 @@ def decodeEntry (r : Fin L) (v : KeyPayloadIndex L h Kv → F) : ℕ := binaryEn
 section
 variable {I I' : Type} {X : I → KeyPayloadIndex L h Kv → F} {Y : I' → KeyPayloadIndex L h Kv → F} {src : I' → I}
 
-lemma consistency_iff_of_cover (h1 : ∀ p, Y p (.inr none) = 1 → Y p = X (src p)) (h2 : ∀ p, ∃ q, X p = Y q) : IsKeyConsistent Y ↔ IsKeyConsistent X := by
+lemma consistency_iff_of_cover (h1 : ∀ p, Y p (.inr none) = 1 → Y p = X (src p)) (h2 : ∀ p, ∃ q, X p =
+    Y q) : IsKeyConsistent Y ↔ IsKeyConsistent X := by
   refine ⟨fun H p q => ?_, fun H p q a b => ?_⟩
   · obtain ⟨p', e⟩ := h2 p
     obtain ⟨q', e'⟩ := h2 q
@@ -97,7 +100,8 @@ lemma extended_apply_low (x : LayeredIndex G B β × KeyPayloadIndex L h Kv → 
 lemma extended_apply_high (x : LayeredIndex G B β × KeyPayloadIndex L h Kv → F) (g b i t) (o : B < b.1) :
     ext x g (toLex (b, i), t) = t.elim (fun t => binaryDecode h (b.1 - (B + 1)) t.2) 0 := dite_eq_right (not_lt.2 o)
 
-structure SlotIndex2 (r : Fin L) (x : LayeredIndex G B β × KeyPayloadIndex L h Kv → F) (σ : Fin (G + 1) → Equiv.Perm (Place2 (2 ^ h + B) β))
+structure SlotIndex2 (r : Fin L) (x : LayeredIndex G B β × KeyPayloadIndex L h Kv → F) (σ : Fin (G + 1) →
+    Equiv.Perm (Place2 (2 ^ h + B) β))
     (a : Control G (2 ^ h + B) → Fin (β + 1) → KeyPayloadIndex L h Kv → F) (ρ : Equiv.Perm (Control G (2 ^ h + B))) : Prop where
   hσ : ∀ g, HasLocalProductExpansion (fun p => decodeEntry r ((ext x g).curry p)) (σ g)
   ha : ∀ g b i, a (toLex (g, b)) i = (ext x g).curry (σ g (toLex (b, i)))
@@ -123,7 +127,8 @@ lemma rank_eq_last_of_active {u i} (o : a u i (.inr none) = 1) : decodeEntry r (
   refine eq_last_of_sorted_block (P.hσ g) b i ⟨decodeEntry r (a (toLex (g, b)) i) + (B + 1), by omega⟩
     (fun k => e.trans_lt ((toLex_lt_toLex_iff ..).2 (.inl (Nat.lt_add_left _ c.2)))) fun k => ?_
   rw [← P.ha]
-  refine (congrArg binaryEncode (funext fun t => (extended_apply_high _ _ _ _ _ (by simp; omega)).trans ?_)).trans (binaryEncode_binaryDecode lt)
+  refine (congrArg binaryEncode (funext fun t => (extended_apply_high _ _ _ _ _ (by simp; omega)).trans ?_)).trans
+      (binaryEncode_binaryDecode lt)
   simp only [Sum.elim_inl, Nat.add_sub_cancel]
 
 lemma order {p q : LayeredIndex G (2 ^ h + B) β} (l : p < q) (a1 : a (ρ p.1) p.2 (.inr none) = 1)
@@ -160,7 +165,8 @@ lemma jet_block_map_eq_top (p : LayeredIndex G B β) : ∃ u : LayeredIndex G (2
 theorem spec : (IsKeyConsistent (fun p : LayeredIndex G (2 ^ h + B) β => a (ρ p.1) p.2) ↔ IsKeyConsistent x.curry) ∧
     (IncidenceData (r.1 + 1 ≤ ·.1.1) x.curry → IncidenceData (r.1 ≤ ·.1.1) fun p : LayeredIndex G (2 ^ h + B) β => a (ρ p.1) p.2) := by
   obtain ⟨src, s1, s2⟩ := P.lineDiagonalTensor
-  refine ⟨consistency_iff_of_cover (fun p => s1 _ _) P.jet_block_map_eq_top, interval_property_of_sorted r (fun p => s1 _ _) fun p q l a1 a2 => ?_⟩
+  refine ⟨consistency_iff_of_cover (fun p => s1 _ _) P.jet_block_map_eq_top, interval_property_of_sorted r (fun p =>
+      s1 _ _) fun p q l a1 a2 => ?_⟩
   have o := P.order l a1 a2
   exact ⟨o.elim (·.le) (·.1.le), fun e => s2 _ _ _ _ a1 a2 e (o.resolve_left e.not_lt).2⟩
 end SlotIndex2

@@ -23,7 +23,8 @@ theorem product_restricts_tensorPow_add (T : StructuralData B Z W V X) (y : V �
   (outerProduct_restricts_tensor ..).trans <| LocallyRestricts.reindex_pullback (Fin.appendEquiv n m) (fun w => Fin.append w.1 w.2)
     (IsLocalMap.of_coordinate_maps (h := id) (fun _ => rfl) fun v (a : (Fin n → X v) × (Fin m → X v)) => Fin.append a.1 a.2)
     fun z w x => by
-      simp only [StructuralData.tensor2, tensor2, StructuralData.scale2, Fin.prod_univ_add, Fin.appendEquiv_apply, Fin.append_left, Fin.append_right, id]
+      simp only [StructuralData.tensor2, tensor2, StructuralData.scale2, Fin.prod_univ_add, Fin.appendEquiv_apply,
+          Fin.append_left, Fin.append_right, id]
 
 theorem restricts_tensorPow_one (T : StructuralData B Z W V X) (y : V → P) : LocallyRestricts T y (T.scale2 1) y :=
   LocallyRestricts.reindex_pullback (Equiv.funUnique (Fin 1) Z).symm (fun w _ => w)
@@ -36,7 +37,8 @@ variable {P₀ : Type} {F : TensorValuation P₀} (hGPos3 : 0 < G)
   (hG : ∀ (V : Type) [Fintype V] [DecidableEq V] (y : V → P₀), F.g y ≤ G)
 include hGPos3 hG
 
-theorem exists_functional_of_marginal_bound {J : Type} [Fintype J] (p₀ : P₀) {T : StructuralData B Z W V X} (h0 : T ≠ 0) (y : V → P₀ ⊕ J) (s : ℝ)
+theorem exists_functional_of_marginal_bound {J : Type} [Fintype J] (p₀ : P₀) {T : StructuralData B Z W V X} (h0 :
+    T ≠ 0) (y : V → P₀ ⊕ J) (s : ℝ)
     (h : ∀ (n : ℕ) u θ φ, 0 < n → DependsOnFibers y φ → contractFibers y φ ((T.scale2 n).weightedContraction u θ) ≠ 0 →
       F.val (mkLabeled (contractFibers y φ ((T.scale2 n).weightedContraction u θ)) (to_combined_input p₀ y)) ≤ n * s) :
     ∃ ψ : GradedValuation (P₀ ⊕ J) B G, ψ.ExtendsTensorValuation F id Sum.inl ∧ ψ.val T y ≤ s := by
@@ -68,9 +70,11 @@ theorem contractFibers_empty (y : V → P₀) (φ : Empty → (∀ v, X v) → �
 omit hGPos3 hG in
 theorem labeled_product_restricts_pow_add {M' : Type} [Fintype M] [Fintype M'] (T : StructuralData B Z W V X) (y : V → P) (node : A → B)
     (pos : A → P) (n m : ℕ) (choices : B → Finset M) (targetChoices : B → Finset M') :
-    LocallyRestricts (gradedOuterProduct ((T.scale2 n).attachLabels node choices) ((T.scale2 m).attachLabels node targetChoices)) (Sum.elim (Sum.elim y pos) (Sum.elim y pos))
+    LocallyRestricts (gradedOuterProduct ((T.scale2 n).attachLabels node choices)
+        ((T.scale2 m).attachLabels node targetChoices)) (Sum.elim (Sum.elim y pos) (Sum.elim y pos))
       ((T.scale2 (n + m)).attachLabels node fun b => choices b ×ˢ targetChoices b) (Sum.elim y pos) := by
-  refine ((attachLabels_le_outerProduct ..).outerProduct_right.trans (attachLabels_le_outerProduct ..).outerProduct_left).trans (LocallyRestricts.trans ?_ (outerProduct_le_attachLabels ..))
+  refine ((attachLabels_le_outerProduct ..).outerProduct_right.trans (attachLabels_le_outerProduct
+      ..).outerProduct_left).trans (LocallyRestricts.trans ?_ (outerProduct_le_attachLabels ..))
   refine LocallyRestricts.trans ?_ ((product_restricts_tensorPow_add T y n m).outerProduct_right.trans
     ((outerProduct_restricts_tensor ..).trans (labelCopy_prod_tensor_equiv node pos choices targetChoices).2).outerProduct_left)
   refine LocallyRestricts.reindex_pullback (Equiv.prodProdProdComm ..) (Equiv.prodProdProdComm ..)
@@ -91,7 +95,8 @@ theorem exists_functional_of_pow_bound [Nonempty V] {T : StructuralData B Z W V 
     (⟨_, _, _, _, (T.scale2 n).attachLabels node choices, y'⟩, n * s + ∑ b, r b * Real.log (choices b).card)
   have ne : ∀ (n : ℕ) {M : Type} [Fintype M] {choices : B → Finset M}, (∀ b, (choices b).Nonempty) →
       (T.scale2 n).attachLabels node choices ≠ 0 := fun n M _ choices hM =>
-    (outerProduct_le_attachLabels _ node choices y').ne_zero_of_ne_zero (gradedOuterProduct_ne_zero (tensorPow_ne_zero h0 n) (labelCopy_ne_zero node hM))
+    (outerProduct_le_attachLabels _ node choices y').ne_zero_of_ne_zero (gradedOuterProduct_ne_zero
+        (tensorPow_ne_zero h0 n) (labelCopy_ne_zero node hM))
   have b : AdmissibleBounds F {w | ∃ (n : ℕ) (M : Type) (_ : Fintype M) (choices : B → Finset M),
       (∀ b, (choices b).Nonempty) ∧ w = o n M choices} := by
     refine ⟨⟨_, ⟨0, Unit, inferInstance, fun _ => univ, fun _ => univ_nonempty, rfl⟩, ne 0 fun _ => univ_nonempty,
@@ -100,7 +105,8 @@ theorem exists_functional_of_pow_bound [Nonempty V] {T : StructuralData B Z W V 
       refine ⟨_, ⟨n + m, M × M', inferInstance, fun b => choices b ×ˢ targetChoices b,
         fun b => (hM b).product (hM' b), rfl⟩,
         labeled_product_restricts_pow_add T _ node _ n m choices targetChoices, le_of_eq ?_⟩
-      have e : ∀ b, Real.log (choices b ×ˢ targetChoices b).card = Real.log (choices b).card + Real.log (targetChoices b).card := fun b => by
+      have e : ∀ b, Real.log (choices b ×ˢ targetChoices b).card = Real.log (choices b).card + Real.log
+          (targetChoices b).card := fun b => by
         rw [card_product, Nat.cast_mul, Real.log_mul (Nat.cast_ne_zero.2 (hM b).card_pos.ne')
           (Nat.cast_ne_zero.2 (hM' b).card_pos.ne')]
       simp only [o, e, mul_add, sum_add_distrib, Nat.cast_add]

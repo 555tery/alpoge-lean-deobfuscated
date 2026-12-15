@@ -11,9 +11,9 @@ public import P.Arithmetic.L.LocalPointEvaluationArithmetic
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3.PreliminaryHeightHypotheses
-open StatementData Module ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.AbcCriteria ArithmeticCore.V.HeightBounds3 ArithmeticCore.V.HeightBounds3.RationalPlaces
-open ArithmeticCore.V.AbcCriteria.PreliminaryHeightHypotheses (generated_app power2 IndependentOverConstants)
+namespace ArithmeticCore.V.Main7.Main9
+open StatementData Module ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.AbcCriteria ArithmeticCore.V.Main7 ArithmeticCore.V.Main7.stages2
+open ArithmeticCore.V.AbcCriteria.Main9 (generated_app power2 IndependentOverConstants)
 open Fintype (card)
 
 private theorem bounded_mono57 {g g' : ℕ} {σ : Type} {P : MvPolynomial σ ℤ} (h : Bounded2 g P) (hg : g ≤ g') :
@@ -303,4 +303,4 @@ theorem first_integral_bound_of_monomials : FirstIntegralsFromRowTransformsStep 
       _ = (G ell + 1) * J := by rw [hTwoM]
   linarith
 
-end ArithmeticCore.V.HeightBounds3.PreliminaryHeightHypotheses
+end ArithmeticCore.V.Main7.Main9

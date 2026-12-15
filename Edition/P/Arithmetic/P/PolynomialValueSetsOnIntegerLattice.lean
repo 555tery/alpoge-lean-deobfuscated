@@ -1,7 +1,7 @@
 /- Reading edition
-Assembles many intermediate estimates to show no rational polynomial in two variables
-takes exactly the naturals on ℤ², bounded-below ones have sparse values, none is a
-bijection ℤ²→ℤ, and ℕ²→ℕ polynomial bijections are the Cantor pairings.
+Shows how a Jacobian estimate, an integral point count and a collection of reductions
+imply four results about binary polynomial values and pairing. Sparsity counts distinct
+rational values on ℤ² and requires a lower bound.
 -/
 
 module
@@ -20,7 +20,7 @@ def ev (f : BinaryPolynomial2) (z : ℚ × ℚ) : ℚ := eval ![z.1, z.2] f
 
 def val (f : BinaryPolynomial2) (z : ℤ × ℤ) : ℚ := ev f ((z.1 : ℚ), (z.2 : ℚ))
 
-def NotOntoNat2 : Prop := ∀ f : BinaryPolynomial2, Set.range (val f) ≠ Set.range (Nat.cast : ℕ → ℚ)
+def BinaryRangeNeNaturals : Prop := ∀ f : BinaryPolynomial2, Set.range (val f) ≠ Set.range (Nat.cast : ℕ → ℚ)
 
 def sourceLandauFew (f : BinaryPolynomial2) : Prop := ∃ C : ℝ, ∀ N : ℝ, 2 ≤ N → ∀ T : Finset ℚ,
   (∀ r ∈ T, r ∈ Set.range (val f) ∧ |(r : ℝ)| ≤ N) → (T.card : ℝ) ≤ C * N / Real.sqrt (Real.log N)
@@ -35,7 +35,7 @@ def NoIntPairing2 : Prop := ∀ f : BinaryPolynomial2, ¬ Set.BijOn (val f) Set.
 
 def budget (z : ℤ × ℤ) : ℝ := 1 + |(z.1 : ℝ)| + |(z.2 : ℝ)|
 
-def jacobianMatrix2 : Prop := ∀ (g₁ g₂ : BinaryPolynomial2) (ε : ℝ), 0 < ε → ∃ (H : BinaryPolynomial2) (C : ℝ), H ≠ 0 ∧ ∀ z, val H z ≠ 0 →
+def BinaryJacobianDeterminantBound : Prop := ∀ (g₁ g₂ : BinaryPolynomial2) (ε : ℝ), 0 < ε → ∃ (H : BinaryPolynomial2) (C : ℝ), H ≠ 0 ∧ ∀ z, val H z ≠ 0 →
   |(val (pderiv 0 g₁ * pderiv 1 g₂ - pderiv 1 g₁ * pderiv 0 g₂) z : ℝ)| ≤ C * budget z ^ ε * |(val (g₁ * g₂) z : ℝ)|
 
 def IntegralPointBoundOffPolynomialCurves : Prop := ∀ (H : BinaryPolynomial2) (ε : ℝ), H ≠ 0 → 0 < ε → ∃ C : ℝ, ∀ Y : ℝ, 1 ≤ Y → ∀ T : Finset (ℤ × ℤ),
@@ -92,7 +92,7 @@ def MixedPartialDerivativeBounds : Prop := ∀ (f : BinaryPolynomial2) (ε : ℝ
   |(val ((pderiv 0)^[i] ((pderiv 1)^[j] f)) z : ℝ)| ≤
     (C * budget z ^ ε) ^ (i + j) * (1 + |(z.2 : ℝ)|) ^ i * (1 + |(z.1 : ℝ)|) ^ j * |(val f z : ℝ)|
 
-def JacobianImpliesDerivBounds : Prop := jacobianMatrix2 → MixedPartialDerivativeBounds
+def JacobianImpliesDerivBounds : Prop := BinaryJacobianDeterminantBound → MixedPartialDerivativeBounds
 
 def PowerSavingClosure : Prop := ∀ f : BinaryPolynomial2, (∀ S S', S ⊆ S' → HasPowerSavingCount f S' → HasPowerSavingCount f S) ∧
   (∀ S S', HasPowerSavingCount f S → HasPowerSavingCount f S' → HasPowerSavingCount f (S ∪ S')) ∧
@@ -318,7 +318,7 @@ def SparseMissesNatural : Prop := ∀ f : BinaryPolynomial2, sourceLandauFew f �
 
 def BoundedBelowAssembly : Prop := LineFamilyBoundedBelow → WholePlaneDichotomy → CurveValueSqrtCount → DegenerateFormsSparse → sourceFewIfBelow
 
-def NaturalRangeAssembly : Prop := sourceFewIfBelow → SparseMissesNatural → NotOntoNat2
+def NaturalRangeAssembly : Prop := sourceFewIfBelow → SparseMissesNatural → BinaryRangeNeNaturals
 
 def PolynomialSectionCover : Prop := ∀ (f : BinaryPolynomial2) (S : Set (ℚ × ℚ)), S = firstQuadrant ∨ S = Set.univ → HasPowerSavingCount f S →
   (∀ n : ℕ, ∃ z : ℤ × ℤ, ((z.1 : ℚ), (z.2 : ℚ)) ∈ S ∧ val f z = n) → ∃ (L : Finset (ℚ[X] × ℚ[X])) (n₀ : ℕ),
@@ -349,7 +349,7 @@ def PairingCoefficientValues : Prop := ∀ (f : BinaryPolynomial2) (d e g : ℚ)
 
 def CantorPairingAssembly : Prop := PairingDegreeAtMostTwo → PairingQuadraticShape → PairingCoefficientValues → PairingUnique2
 
-structure AuxiliaryParameterEstimates : Prop where
+structure PackingReductionLemmas : Prop where
   jacobian_implies_deriv_bounds : JacobianImpliesDerivBounds
   powerSaving_closure : PowerSavingClosure
   power_saving_of_dyadic_bounds : DyadicPowerSavingCriterion
@@ -403,8 +403,8 @@ structure AuxiliaryParameterEstimates : Prop where
   quadratic_bijection_coefficients : PairingCoefficientValues
   real_case_of_rational_case : CantorPairingAssembly
 
-theorem AuxiliaryParameterEstimates.effective_height_results (h : AuxiliaryParameterEstimates) (J : jacobianMatrix2) (K : IntegralPointBoundOffPolynomialCurves) :
-    NotOntoNat2 ∧ sourceFewIfBelow ∧ PairingUnique2 ∧ NoIntPairing2 := by
+theorem PackingReductionLemmas.binary_values_and_pairings_from_estimates (h : PackingReductionLemmas) (J : BinaryJacobianDeterminantBound) (K : IntegralPointBoundOffPolynomialCurves) :
+    BinaryRangeNeNaturals ∧ sourceFewIfBelow ∧ PairingUnique2 ∧ NoIntPairing2 := by
   have c := h.jacobian_implies_deriv_bounds J
   have d := h.root_deriv_lower_bound h.uniform_weighted_edge_approx
   have a := h.away_root_bound_of_edge_approx h.uniform_weighted_edge_approx

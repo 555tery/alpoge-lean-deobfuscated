@@ -38,7 +38,7 @@ theorem ScaledChartTables.PolynomialSizeBound.selectiveStack_size_le {t : Scaled
   intro z hz
   simp only [ScaledChartTables.selectiveStack, EquationTraceTable.constraintCoeffs, Set.mem_insert_iff, Set.mem_union, Set.mem_iUnion] at hz
   rcases hz with rfl | ⟨η, -, ⟨c', hz⟩ | ⟨γ, hz⟩⟩
-  · exact hG.up (size_pow_le_of_le_one hG hu.quotOfSize_inv (c.epsilon_le_one_hundredth f)) (by omega)
+  · exact hG.up (size_pow_le_of_le_one hG hu.scale33 (c.epsilon_le_one_hundredth f)) (by omega)
   · exact hG.up (RingSize2.size_bivariate_coeff_le hG ((ht.table f η).eqn c') hz) (by omega)
   · exact hG.up (RingSize2.size_coeff_le hG ((ht.table f η).trace γ) hz) (by omega)
 
@@ -73,7 +73,7 @@ theorem LineClassChart.PolynomialSizeBound.selectiveStack_size_le {t : LineClass
 
 theorem LineClassChart.PolynomialSizeBound.size_convolve_matrix_le {t : LineClassChart s φ R} (ht : t.PolynomialSizeBound ν (G^[i] b)) (c : LineClassSelection s φ) (f : φ) :
     ν.size (t.convolveMatrix c f) ≤ G^[i + 3] b :=
-  ν.val_prod_le_add hG (i := i + 2) (hG.up ht.base.invU (by omega)) (size_pow_le_of_le_one hG ht.base.quotOfSize_inv (c.epsilon_le_one_hundredth f))
+  ν.val_prod_le_add hG (i := i + 2) (hG.up ht.base.invU (by omega)) (size_pow_le_of_le_one hG ht.base.scale33 (c.epsilon_le_one_hundredth f))
 
 theorem ChartPairTables.PolynomialSizeBound.size_small_le {t : ChartPairTables s ψ φ R} (ht : t.PolynomialSizeBound ν (G^[i] b)) (c : ChartPairSelection s ψ φ) (f : φ) :
     ν.size (t.small c f) ≤ G^[i] b :=
@@ -97,6 +97,6 @@ theorem ChartPairTables.PolynomialSizeBound.size_convolve_matrix_le {t : ChartPa
   rcases f with f | f
   · exact hG.up ht.base.invU (by omega)
   · have h₁ : ν.size (t.large c f) ≤ G^[i + 2] b := hG.up (ν.size_ite_le hG ht.base.invU ht.base.U) (by omega)
-    exact ν.val_prod_le_add hG (i := i + 2) h₁ (size_pow_le_of_le_one hG ht.base.quotOfSize_inv (c.epsilon_le_one_hundredth f))
+    exact ν.val_prod_le_add hG (i := i + 2) h₁ (size_pow_le_of_le_one hG ht.base.scale33 (c.epsilon_le_one_hundredth f))
 
 end ArithmeticCore.FrobeniusProjectiveFiltration

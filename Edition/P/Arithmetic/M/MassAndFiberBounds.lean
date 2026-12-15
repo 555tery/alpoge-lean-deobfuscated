@@ -11,7 +11,8 @@ import P.Auxiliary.S.SupportDegreeAndReductionDefectBounds
 open scoped NNReal BigOperators
 
 namespace ArithmeticCore.E.WindowWeightTheory.isWindowWeight.MassAndFiberBounds
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.WindowWeightTheory
+open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E
+    ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.WindowWeightTheory
 
 theorem sum_tails_eq_weighted_sum (n : ℕ) (a : Fin n → ℝ≥0) :
     ∑ l ∈ Finset.range n, level2 a l = ∑ j, a j * ((j : ℕ) + 1) := by

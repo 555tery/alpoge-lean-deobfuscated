@@ -22,7 +22,8 @@ def WedgeHeightBound (G : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) : Prop :=
     ∀ (T : Finset (FinitePlace K)) (matrixIndex2 : InfinitePlace K → Fin n → Fin R)
       (hSmulFixed5 : FinitePlace K → Fin n → Fin R), PlacewiseLinearIndependent L T matrixIndex2 hSmulFixed5 →
     ∀ (a : FinitePlace K → Fin n → ℕ) (b : InfinitePlace K → Fin n → ℝ)
-      (x : Fin n → Fin n → K) (lam : Fin n → ℝ), IsSuccessiveMinimaFamily (LocalFormMatrices.ofLinearForms L T matrixIndex2 hSmulFixed5) a b x lam →
+      (x : Fin n → Fin n → K) (lam : Fin n → ℝ), IsSuccessiveMinimaFamily (LocalFormMatrices.ofLinearForms L
+          T matrixIndex2 hSmulFixed5) a b x lam →
     ∀ (h S₀ : ℝ), 0 ≤ S₀ → (∀ w i, b w i ≤ h + S₀) →
       -logVolume (LocalFormMatrices.ofLinearForms L T matrixIndex2 hSmulFixed5) a b ≤ (d : ℝ) * ((R : ℝ) * h + S₀) →
     ∀ (k : ℕ) (hk : k < n), 1 ≤ k →

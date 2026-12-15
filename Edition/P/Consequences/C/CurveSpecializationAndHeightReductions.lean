@@ -62,7 +62,8 @@ def normalizedEvaluation (a : 𝓑.Index2) (i : M) : P.L := ∑ b, inverseEvalua
 def ratio_const_of_sq_eq (o : M) (a₀ a : 𝓑.Index2) (i : M) : P.L :=
   normalizedEvaluation P j a i / normalizedEvaluation P j a o / (normalizedEvaluation P j a₀ i / normalizedEvaluation P j a₀ o)
 
-def normalizedFactor2 (o : M) (a₀ a₁ : 𝓑.Index2) (i : M) : P.L := P.pd (.inr i) (ratio_const_of_sq_eq P j o a₀ a₁ i) / normalizedEvaluation P j a₀ i
+def normalizedFactor2 (o : M) (a₀ a₁ : 𝓑.Index2) (i : M) : P.L := P.pd (.inr i) (ratio_const_of_sq_eq P j o a₀ a₁ i) /
+    normalizedEvaluation P j a₀ i
 end Defs
 
 def HasBoundedFibers : Prop := ∀ (σ : Type) [Finite σ] (Γ : (X : Base σ) → Finset X.k), ∃ (n : ℕ) (X : Fin n → Base σ),
@@ -72,7 +73,8 @@ def HasBoundedFibers : Prop := ∀ (σ : Type) [Finite σ] (Γ : (X : Base σ) �
 def ForwardStep : Prop := ∀ (k K : Type) [Field k] [CharZero k] [Field K] [Algebra k K] (G : k[X][X]) (t y : K)
   (D : Derivation k K K), importedIsModel G t y → ∀ Γ : Finset K, ∃ (Γ₀ : Finset k) (B : k[X]), B.Monic ∧
     (∀ i, B.coeff i ∈ Γ₀) ∧ ∀ (F : Type) [Field F] (z₀ : RationalPoint2 k F), HasFiniteFieldModel z₀ Γ₀ → ∀ t' y' : F,
-      (spec z₀ G).evalEval t' y' = 0 → (specializePolynomial z₀ B).eval t' ≠ 0 → ∃ z : RationalPoint2 K F, HasFiniteFieldModel z Γ ∧ Over z z₀ ∧
+      (spec z₀ G).evalEval t' y' = 0 → (specializePolynomial z₀ B).eval t' ≠ 0 → ∃ z : RationalPoint2 K F,
+          HasFiniteFieldModel z Γ ∧ Over z z₀ ∧
         z.val t = t' ∧ z.val y = y' ∧ ∀ D' : Derivation ℤ F F, D t = 1 → (∀ c, D' (z₀.val c) = 0) →
           ∀ g ∈ Γ, D' (z.val g) = z.val (D g) * D' t'
 
@@ -88,7 +90,8 @@ def CurveModelSpecializationDichotomy : Prop := ∀ (k : Type) [Field k] [CharZe
       ∀ (K : Type) [Field K] [Algebra F K] (t y : K), IsCurveFunctionField F K → ¬ importedIsModel (spec z G) t y
 
 def GenusPreservedBySpecialization : Prop := ∀ (k K : Type) [Field k] [CharZero k] [Field K] [Algebra k K] (G : k[X][X]) (t y : K),
-  IsCurveFunctionField k K → importedIsModel G t y → ∃ Γ : Finset k, ∀ (F : Type) [Field F] [CharZero F] (z : RationalPoint2 k F), HasFiniteFieldModel z Γ →
+  IsCurveFunctionField k K → importedIsModel G t y → ∃ Γ : Finset k, ∀ (F : Type) [Field F] [CharZero F] (z :
+      RationalPoint2 k F), HasFiniteFieldModel z Γ →
     ∀ (K' : Type) [Field K'] [Algebra F K'] (t' y' : K'), importedIsModel (spec z G) t' y' → genus2 F K' = genus2 k K
 
 def BirationalModelSpecialization : Prop := ∀ (k : Type) [Field k] [CharZero k] (G G' : k[X][X]), Birational2 G G' → ∃ Γ : Finset k,
@@ -97,7 +100,8 @@ def BirationalModelSpecialization : Prop := ∀ (k : Type) [Field k] [CharZero k
 
 def AlgebraicSpecializationHeightBound : Prop := ∀ (K : Type) [Field K] [CharZero K] (τ : Type) [Fintype τ] (y : τ → K) (f : K),
   IsAlgebraic (adjoin ℚ (Set.range y)) f → ∃ (Γ : Finset K) (C : ℝ), 0 ≤ C ∧
-    ∀ (F : Type) [Field F] [NumberField F] (z : RationalPoint2 K F), HasFiniteFieldModel z Γ → ht (z.val f) ≤ C * (1 + ∑ i, ht (z.val (y i)))
+    ∀ (F : Type) [Field F] [NumberField F] (z : RationalPoint2 K F), HasFiniteFieldModel z Γ →
+        ht (z.val f) ≤ C * (1 + ∑ i, ht (z.val (y i)))
 
 def CoefficientDescentFromPoints : Prop := ∀ (k K : Type) [Field k] [Field K] [Algebra k K] (G : k[X][X]) (t y : K) (n : ℕ),
   importedIsModel G t y → G.IsPrimitive → DegreeLe2 G n → ∀ (k₀ : Subfield k) (p : Fin (2 * n ^ 2 + 1) → k × k),
@@ -109,7 +113,8 @@ def PlanePointAndGenusBounds : Prop := ∀ n, ∃ c : ℕ, ∀ (k K : Type) [Fie
     (points2 k K).encard ≤ c * ((Prod.fst '' {p : k × k | G.evalEval p.1 p.2 = 0}).encard + 1) ∧
       (G.IsPrimitive → {p : k × k | G.evalEval p.1 p.2 = 0}.encard ≤ (points2 k K).encard + c) ∧ genus2 k K ≤ c
 
-def HasGaussianFiltrationModel (n : ℕ → ℕ) : Prop := ∀ (k K : Type) [Field k] [CharZero k] [Field K] [Algebra k K], IsCurveFunctionField k K →
+def HasGaussianFiltrationModel (n : ℕ → ℕ) : Prop := ∀ (k K : Type) [Field k] [CharZero k] [Field K] [Algebra k K],
+    IsCurveFunctionField k K →
   2 ≤ genus2 k K → ∃ (G : k[X][X]) (t y : K), importedIsModel G t y ∧ DegreeLe2 G (n (genus2 k K))
 
 def TowerConstants2 (𝒟 : Set ℕ) (err : ℝ → ℝ → ℝ) : Prop := ∀ (σ : Type) [Fintype σ] (X : Base σ), ∃ T : Finset X.k, 0 ∉ T ∧
@@ -128,7 +133,8 @@ def PointHeightBound : Prop := ∀ (σ : Type) [Fintype σ] (X : Base σ) (K : T
         (∀ c ∈ S, algebraMap X.k K c ∈ S') → Small2 (fun _ : Unit => 𝓑.D) z S' (fun _ => Ξ) E →
           ht (z.val 𝓑.t) + ht (z.val y) ≤ C * (1 + ∑ s, ht (z.val (algebraMap X.k K (X.b s))) + E)
 
-def EvaluationRatioDerivativeProperties : Prop := ∀ (k K : Type) [Field k] [CharZero k] [Field K] [Algebra k K], IsCurveFunctionField k K →
+def EvaluationRatioDerivativeProperties : Prop := ∀ (k K : Type) [Field k] [CharZero k] [Field K] [Algebra k K],
+    IsCurveFunctionField k K →
   ∀ (𝓑 : IntegralBasisData k K) (M : Type) [DecidableEq M] (P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ M)) (j : 𝓑.Index2 ↪ M),
     (∀ a, ∀ i ∉ Set.range j, normalizedEvaluation P j a i ≠ 0) ∧ ∀ o ∉ Set.range j, ∀ a₀ a₁, a₀ ≠ a₁ →
       ∀ i ∉ insert o (Set.range j), normalizedFactor2 P j o a₀ a₁ i ≠ 0 ∧
@@ -155,7 +161,8 @@ def LocalEvaluationPowerBounds : Prop := ∀ (k K : Type) [Field k] [CharZero k]
 def EvaluationRatioHeightBounds : Prop := ∀ (k K : Type) [Field k] [CharZero k] [Field K] [Algebra k K], IsCurveFunctionField k K →
   ∀ 𝓑 : IntegralBasisData k K, 𝓑.Smooth2 → ∀ (M : Type) [Fintype M] [DecidableEq M] (P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ M))
     (j : 𝓑.Index2 ↪ M) (o : M) (a₀ a₁ : 𝓑.Index2), o ∉ Set.range j → a₀ ≠ a₁ → ∃ (Γ₁ : Finset P.L) (C₁ : ℝ), 0 ≤ C₁ ∧
-      ∀ η > (0 : ℝ), ∀ candidates : Finset K, (∀ u ∈ candidates, 𝓑.D u ≠ 0) → ∃ (S₀ Γ : Finset P.L) (Ξ targetFiltration : M → Finset P.L) (C : ℝ),
+      ∀ η > (0 : ℝ), ∀ candidates : Finset K, (∀ u ∈ candidates, 𝓑.D u ≠ 0) → ∃ (S₀ Γ : Finset P.L) (Ξ targetFiltration :
+          M → Finset P.L) (C : ℝ),
         0 ∉ S₀ ∧ (∀ g ∈ S₀, g ∈ P.sub2 (Set.range Sum.inl)) ∧ Basic2 (P.pd ∘ Sum.inr) Ξ ∧
         Basic2 (P.pd ∘ Sum.inr) targetFiltration ∧ ∀ (F : Type) [Field F] [NumberField F] (z : RationalPoint2 P.L F) (S : Finset P.L)
           (E H : ℝ), HasFiniteFieldModel z Γ → S₀ ⊆ S → 0 ≤ E → 0 ≤ H → (∀ g ∈ Γ₁, ht (z.val g) ≤ H) →
@@ -166,13 +173,15 @@ def EvaluationRatioHeightBounds : Prop := ∀ (k K : Type) [Field k] [CharZero k
               (∀ a, ht (z.val (ratio_const_of_sq_eq P j o a₀ a i)) ≤ C₁ * (E + η * H) + C) ∧
                 ht (z.val (normalizedFactor2 P j o a₀ a₁ i / normalizedFactor2 P j o a₀ a₁ i')) ≤ C₁ * (E + η * H) + C
 
-def BoundedModelOverRatioField (n : ℕ → ℕ) : Prop := ∀ (k K : Type) [Field k] [CharZero k] [Field K] [Algebra k K], IsCurveFunctionField k K →
+def BoundedModelOverRatioField (n : ℕ → ℕ) : Prop := ∀ (k K : Type) [Field k] [CharZero k] [Field K] [Algebra k K],
+    IsCurveFunctionField k K →
   ∀ (𝓑 : IntegralBasisData k K) (G : k[X][X]) (y : K), 𝓑.Smooth2 → importedIsModel G 𝓑.t y → ∀ (M : Type) [Fintype M] [DecidableEq M]
     (P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ M)) (j : 𝓑.Index2 ↪ M) (o : M) (a₀ a₁ : 𝓑.Index2), o ∉ Set.range j → a₀ ≠ a₁ →
     genus2 k K + 2 * n (genus2 k K) ^ 2 + 2 ≤ Fintype.card M →
       ∃ G' : P.L[X][X], Birational2 (G.map (mapRingHom (algebraMap k P.L))) G' ∧ DegreeLe2 G' (n (genus2 k K)) ∧
         ∀ l l', (G'.coeff l).coeff l' ∈ adjoin ℚ {g | ∃ i i' a, i ∉ insert o (Set.range j) ∧
-          i' ∉ insert o (Set.range j) ∧ (g = ratio_const_of_sq_eq P j o a₀ a i ∨ g = normalizedFactor2 P j o a₀ a₁ i / normalizedFactor2 P j o a₀ a₁ i')}
+          i' ∉ insert o (Set.range j) ∧ (g = ratio_const_of_sq_eq P j o a₀ a i ∨
+              g = normalizedFactor2 P j o a₀ a₁ i / normalizedFactor2 P j o a₀ a₁ i')}
 
 def LargeHeightPointFiniteness (𝒟 : Set ℕ) (err : ℝ → ℝ → ℝ) : Prop := ∀ n, ∃ (N : ℕ) (C₁ : ℝ), ∀ d ∈ 𝒟, ∃ C : ℝ,
   ∀ (F₀ F K : Type) [Field F₀] [NumberField F₀] [Field F] [Algebra F₀ F] [Field K] [Algebra F K] (G : F₀[X][X])
@@ -199,45 +208,63 @@ def NumberFieldHeightFacts : Prop :=
 def FiniteBaseCoverReduction : Prop := SmallHeight.OpenLocusPointLifting → HasBoundedFibers
 def SimultaneousSpecializationReduction : Prop := ForwardStep → SimultaneousPointSpecialization
 def ModelDichotomyOfBaseChange : Prop := CurveBaseChangeWithDerivations → CurveModelSpecializationDichotomy
-def GenusSpecializationReduction : Prop := RegularDualBasisExistence → DifferentialBasisProperties → PeriodRepresentation → ForwardStep → GenusPreservedBySpecialization
+def GenusSpecializationReduction : Prop := RegularDualBasisExistence → DifferentialBasisProperties →
+    PeriodRepresentation → ForwardStep → GenusPreservedBySpecialization
 def BirationalSpecializationReduction : Prop := ForwardStep → BirationalModelSpecialization
 def AlgebraicHeightReduction : Prop := SmallHeight.GeneratedFieldHeightBound → AlgebraicSpecializationHeightBound
 def PlanePointBoundsOfTraceCriterion : Prop := TraceDualCriterion → PlanePointAndGenusBounds
-def BoundedModelOfDifferentialModel : Prop := RegularDualBasisExistence → DifferentialBasisProperties → ∀ n, Constructions3 n → HasGaussianFiltrationModel n
+def BoundedModelOfDifferentialModel : Prop := RegularDualBasisExistence → DifferentialBasisProperties →
+    ∀ n, Constructions3 n → HasGaussianFiltrationModel n
 def TowerEstimateReduction : Prop := DualDerivationsExist → ∀ 𝒟 err, LogJacobianHeightBound3 𝒟 err → TowerConstants2 𝒟 err
-def PointHeightBoundReduction : Prop := DifferentialBasisProperties → PeriodRepresentation → AlgebraicSpecializationHeightBound → PointHeightBound
+def PointHeightBoundReduction : Prop := DifferentialBasisProperties → PeriodRepresentation →
+    AlgebraicSpecializationHeightBound → PointHeightBound
 def RatioDerivativeReduction : Prop := DifferentialBasisProperties → IndependentEvaluationDetNonzero → EvaluationRatioDerivativeProperties
-def LocalEvaluationPowerReduction : Prop := DifferentialBasisProperties → IndependentEvaluationDetNonzero → TaylorHomAndHankelProperties → HankelCommonZeroRigidity → RestrictedHankelGrowthBound → WeightedFiltrationPolynomialExtension →
+def LocalEvaluationPowerReduction : Prop := DifferentialBasisProperties → IndependentEvaluationDetNonzero →
+    TaylorHomAndHankelProperties → HankelCommonZeroRigidity → RestrictedHankelGrowthBound →
+    WeightedFiltrationPolynomialExtension →
   FiniteCommonDegreeSystem → BoundedShearElimination → FiniteSpecializationBound → LocalEvaluationPowerBounds
-def EvaluationRatioHeightReduction : Prop := EvaluationRatioDerivativeProperties → PeriodRepresentation → LocalEvaluationPowerBounds → EvaluationRatioHeightBounds
-def RatioFieldModelReduction : Prop := CurveBaseChangeWithDerivations → DifferentialBasisProperties → IndependentEvaluationDetNonzero → EvaluationRatioDerivativeProperties → GenusPreservedBySpecialization → CoefficientDescentFromPoints →
+def EvaluationRatioHeightReduction : Prop := EvaluationRatioDerivativeProperties → PeriodRepresentation →
+    LocalEvaluationPowerBounds → EvaluationRatioHeightBounds
+def RatioFieldModelReduction : Prop := CurveBaseChangeWithDerivations → DifferentialBasisProperties →
+    IndependentEvaluationDetNonzero → EvaluationRatioDerivativeProperties → GenusPreservedBySpecialization →
+    CoefficientDescentFromPoints →
   ∀ n, Constructions3 n → BoundedModelOverRatioField n
-def LargePointBoundReduction : Prop := HasBoundedFibers → CurveModelSpecializationDichotomy → GenusPreservedBySpecialization → RegularDualBasisExistence → ForwardStep → PointHeightBound → SmallHeight.GeneratedFieldHeightBound →
+def LargePointBoundReduction : Prop := HasBoundedFibers → CurveModelSpecializationDichotomy →
+    GenusPreservedBySpecialization → RegularDualBasisExistence → ForwardStep → PointHeightBound →
+    SmallHeight.GeneratedFieldHeightBound →
   ∀ 𝒟 err, (∀ L, 0 ≤ L → Monotone fun C => err C L) → TowerConstants2 𝒟 err → LargeHeightPointFiniteness 𝒟 err
-def SmallModelAndPointReduction : Prop := HasBoundedFibers → CurveModelSpecializationDichotomy → GenusPreservedBySpecialization → RegularDualBasisExistence → DifferentialBasisProperties → IndependentCurveCopiesExistence → CurveCopiesEmbedding →
-  SimultaneousPointSpecialization → BirationalModelSpecialization → PointHeightBound → EvaluationRatioHeightBounds → SmallHeight.GeneratedFieldHeightBound → ∀ n, BoundedModelOverRatioField n →
+def SmallModelAndPointReduction : Prop := HasBoundedFibers → CurveModelSpecializationDichotomy →
+    GenusPreservedBySpecialization → RegularDualBasisExistence → DifferentialBasisProperties →
+    IndependentCurveCopiesExistence → CurveCopiesEmbedding →
+  SimultaneousPointSpecialization → BirationalModelSpecialization → PointHeightBound → EvaluationRatioHeightBounds →
+      SmallHeight.GeneratedFieldHeightBound → ∀ n, BoundedModelOverRatioField n →
     ∀ 𝒟 err, (∀ L, 0 ≤ L → Monotone fun C => err C L) → TowerConstants2 𝒟 err → ErrorBoundedPointCount n 𝒟 err
 def FixedFieldCorollaryReduction : Prop := PlanePointAndGenusBounds → NumberFieldHeightFacts → ∀ n, HasGaussianFiltrationModel n →
-  (∀ d, LargeHeightPointFiniteness {d} fun C L => C * (1 + L)) → (∀ d, ErrorBoundedPointCount n {d} fun C L => C * (1 + L)) → UniformPlaceCountBound
+  (∀ d, LargeHeightPointFiniteness {d} fun C L => C * (1 + L)) → (∀ d, ErrorBoundedPointCount n {d} fun C L =>
+      C * (1 + L)) → UniformPlaceCountBound
 def DiscriminantModelBoundReduction : Prop := PlanePointAndGenusBounds → ∀ n, HasGaussianFiltrationModel n →
-  (LargeHeightPointFiniteness Set.univ fun C L => C * (1 + L)) → (ErrorBoundedPointCount n Set.univ fun C L => C * (1 + L)) → SmallHeightModelExists
+  (LargeHeightPointFiniteness Set.univ fun C L => C * (1 + L)) → (ErrorBoundedPointCount n Set.univ fun C L =>
+      C * (1 + L)) → SmallHeightModelExists
 def DiscriminantModelCorollaryReduction : Prop := NumberFieldHeightFacts → SmallHeightModelExists → LargeCurvesFinitelyMany
 def FixedDegreePointBoundReduction : Prop := PlanePointAndGenusBounds → NumberFieldHeightFacts → ∀ n, HasGaussianFiltrationModel n →
   (∀ d, LargeHeightPointFiniteness {d} fun C L => L + C) → (∀ d, ErrorBoundedPointCount n {d} fun C L => L + C) → DegreeUniformPlaceBound
 def PlaneCorollaryOfDegreePointBound : Prop := PlanePointAndGenusBounds → DegreeUniformPlaceBound → PlaneModelZeroCountBound
 
-theorem assemble_integral_and_thue_corollaries {n : ℕ → ℕ} (compare : PlanePointAndGenusBounds) (facts : NumberFieldHeightFacts) (model : HasGaussianFiltrationModel n)
+theorem assemble_integral_and_thue_corollaries {n : ℕ → ℕ} (compare : PlanePointAndGenusBounds) (facts :
+    NumberFieldHeightFacts) (model : HasGaussianFiltrationModel n)
     (expTower : ∀ 𝒟 err, LogJacobianHeightBound3 𝒟 err → TowerConstants2 𝒟 err)
     (exists_cubic_dominant : ∀ 𝒟 err, (∀ L, 0 ≤ L → Monotone fun C => err C L) → TowerConstants2 𝒟 err → LargeHeightPointFiniteness 𝒟 err)
     (key : ∀ 𝒟 err, (∀ L, 0 ≤ L → Monotone fun C => err C L) → TowerConstants2 𝒟 err → ErrorBoundedPointCount n 𝒟 err)
-    (field : FixedFieldCorollaryReduction) (twice_score_sub_norm_sq_le : DiscriminantModelBoundReduction) (patternTail : DiscriminantModelCorollaryReduction) (degree : FixedDegreePointBoundReduction)
+    (field : FixedFieldCorollaryReduction) (twice_score_sub_norm_sq_le : DiscriminantModelBoundReduction)
+        (patternTail : DiscriminantModelCorollaryReduction) (degree : FixedDegreePointBoundReduction)
     (importedPlaneHeightTheorem : PlaneCorollaryOfDegreePointBound) : IntegralAndThueCorollaries := by
   have weak : ∀ L : ℝ, 0 ≤ L → Monotone fun C : ℝ => C * (1 + L) := fun L hL _ _ h =>
     mul_le_mul_of_nonneg_right h (by linarith)
   have sharp_inequalities_and_all_degrees : ∀ L : ℝ, 0 ≤ L → Monotone fun C : ℝ => L + C := fun L _ _ _ h => by simpa using h
   refine ⟨fun h => field compare facts n model (fun d => exists_cubic_dominant _ _ weak (expTower _ _ (h d)))
     fun d => key _ _ weak (expTower _ _ (h d)), fun h => ?_, fun h => ?_⟩
-  · have hs := twice_score_sub_norm_sq_le compare n model (exists_cubic_dominant _ _ weak (expTower _ _ h)) (key _ _ weak (expTower _ _ h))
+  · have hs := twice_score_sub_norm_sq_le compare n model (exists_cubic_dominant _ _ weak (expTower _ _ h))
+      (key _ _ weak (expTower _ _ h))
     exact ⟨hs, patternTail facts hs⟩
   · have hd := degree compare facts n model (fun d => exists_cubic_dominant _ _ sharp_inequalities_and_all_degrees (expTower _ _ (h d)))
       fun d => key _ _ sharp_inequalities_and_all_degrees (expTower _ _ (h d))

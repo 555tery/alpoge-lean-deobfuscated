@@ -36,7 +36,8 @@ theorem top_mem2 (ι : Type) [Fintype ι] : ⊤ ∈ M.D ι := by
   ext x; simp [act2, funext_iff]
 theorem blockSum_mem {ι κ : Type} [Fintype ι] [Fintype κ] {A B} (hA : A ∈ M.D ι) (hB : B ∈ M.D κ) :
     blockSum A B ∈ M.D (ι ⊕ κ) := by
-  simpa [blockSum] using M.inf_mem (M.closedUnderReindexing (selectionMatrix R Sum.inl) hA) (M.closedUnderReindexing (selectionMatrix R Sum.inr) hB)
+  simpa [blockSum] using M.inf_mem (M.closedUnderReindexing (selectionMatrix R Sum.inl) hA)
+      (M.closedUnderReindexing (selectionMatrix R Sum.inr) hB)
 theorem iInf_mem {ι J : Type} [Fintype ι] [Finite J] {A : J → Submodule R (ι → M.W)} (h : ∀ j, A j ∈ M.D ι) :
     ⨅ j, A j ∈ M.D ι := by
   have := Fintype.ofFinite J

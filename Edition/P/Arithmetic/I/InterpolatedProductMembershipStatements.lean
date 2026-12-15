@@ -51,7 +51,7 @@ def MainMembershipStatement : Prop := requiredDegreeBounds → frobeniusRelation
   wittFrobeniusSubstitution p _ (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) h ∈ auxiliaryProductSpace p (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) m (r ^ 2) l (8 * (m + 1) ^ 2 : ℕ) s δ →
   ∀ τ : AuxVar2 r → ℝ, (∀ x, 0 ≤ τ x) →
   wittFrobeniusSubstitution p (copiedAuxVarDepth d r m) _ (stageProduct2 (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) d r h κ δ 0) ∈
-    (relationNullSubmodule p (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) d r m k τ (indicatorWeight d r s l m κ τ) (vanishingOrders d s l m κ) 1 ⊔
+    (relationNullSubmodule p (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) d r m k τ (indicatorWeight d r s l m κ τ) (dyadicPairEntry d s l m κ) 1 ⊔
       copiedRelationSpace p (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) d r m k) * weightAtMost p (copiedAuxVarDepth d r m) _ 1 ((requiredDegree d r s l m κ / 2 : ℕ) : ℝ)
 
 def boundedMonomialDecomposition : Prop := ∀ (K : Type) [Field K] (d r : ℕ) (h : MvPolynomial (Fin 2) K) (δ G : ℕ) (i : Fin d),

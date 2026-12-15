@@ -10,7 +10,7 @@ import P.Auxiliary.S.SupportFiltrationScores
 
 open scoped NNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates
+namespace ArithmeticCore.NumberFields.BoxEstimates.Lengths
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates AuxiliaryTheory.LocalModels
 
 namespace PerfectFiltrationReducedFiberIdentity
@@ -31,4 +31,4 @@ theorem perfect_filtration_eq_reduced_fiber : PerfectFiltrationReducedFiberIdent
   · simp [LocalModels.Data2.ratio_scalar_descends, hSize.1 v, C.mappedLift v, intMatrixCast, residueProjectivePoint, point2]
   · rw [inj.extend_apply, hSize.2.1 v, C.component2 v]
 
-end ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates
+end ArithmeticCore.NumberFields.BoxEstimates.Lengths

@@ -8,7 +8,7 @@ public import P.AbelianHeights.D.DeterminantMinorAndFrameStatements
 
 public section
 
-namespace ArithmeticCore.AbelianHeights2.isDetControlled
+namespace ArithmeticCore.AbelianHeights2.SlotRelation
 
 private lemma det_eq_zero_of_minors_fin {A η : Type} [CommRing A] [Fintype η]
     [DecidableEq η] :
@@ -25,8 +25,8 @@ private lemma det_eq_zero_of_minors_fin {A η : Type} [CommRing A] [Fintype η]
     by_cases hs : Function.Surjective j
     · exact (Matrix.det_submatrix_equiv_self (.ofBijective j ⟨hj, hs⟩) M).symm.trans (hM j)
     obtain ⟨c, hc⟩ := not_forall.mp hs
-    have hNonzero (e : η) : j e ≠ c := fun h => hc ⟨e, h⟩
-    choose j' hj' using fun e => Fin.exists_succAbove_eq (hNonzero e)
+    have hjNe (e : η) : j e ≠ c := fun h => hc ⟨e, h⟩
+    choose j' hj' using fun e => Fin.exists_succAbove_eq (hjNe e)
     have hinj : Function.Injective j' := fun e e' h => hj (by rw [← hj' e, ← hj' e', h])
     rw [Matrix.det_succ_column M c]
     refine Finset.sum_eq_zero fun i _ => ?_
@@ -40,4 +40,4 @@ theorem laplace_minor_vanishing : laplaceMinorVanishing := by
   refine det_eq_zero_of_minors_fin _ _ (e ∘ j) (e.injective.comp j.injective) fun ρ => ?_
   simpa [Matrix.submatrix_submatrix, Function.comp_def] using hM (e.symm ∘ ρ)
 
-end ArithmeticCore.AbelianHeights2.isDetControlled
+end ArithmeticCore.AbelianHeights2.SlotRelation

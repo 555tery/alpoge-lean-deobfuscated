@@ -15,25 +15,25 @@ open CyclicIsogenyBounds.PeriodMethod CyclicIsogenyBounds.PeriodMethod.Z Module
 
 noncomputable section
 
-theorem proj_mem_coordinate_subspace {J : Finset (Fin 4)} {V : Submodule ℂ (Fin 4 → ℂ)} (h : IsCompl (levelLiftExponent J) V)
-    (x : Fin 4 → ℂ) : proj h x ∈ levelLiftExponent J :=
-  (Submodule.projectionOnto (levelLiftExponent J) V h x).2
+theorem proj_mem_coordinate_subspace {J : Finset (Fin 4)} {V : Submodule ℂ (Fin 4 → ℂ)} (h : IsCompl (coordinateSubspace J) V)
+    (x : Fin 4 → ℂ) : proj h x ∈ coordinateSubspace J :=
+  (Submodule.projectionOnto (coordinateSubspace J) V h x).2
 
-theorem proj_eq_zero_iff_mem {J : Finset (Fin 4)} {V : Submodule ℂ (Fin 4 → ℂ)} (h : IsCompl (levelLiftExponent J) V)
+theorem proj_eq_zero_iff_mem {J : Finset (Fin 4)} {V : Submodule ℂ (Fin 4 → ℂ)} (h : IsCompl (coordinateSubspace J) V)
     (x : Fin 4 → ℂ) : proj h x = 0 ↔ x ∈ V :=
   Submodule.projection_apply_eq_zero_iff h
 
-theorem proj_eq_self_of_mem {J : Finset (Fin 4)} {V : Submodule ℂ (Fin 4 → ℂ)} (h : IsCompl (levelLiftExponent J) V)
-    {x : Fin 4 → ℂ} (hx : x ∈ levelLiftExponent J) : proj h x = x :=
+theorem proj_eq_self_of_mem {J : Finset (Fin 4)} {V : Submodule ℂ (Fin 4 → ℂ)} (h : IsCompl (coordinateSubspace J) V)
+    {x : Fin 4 → ℂ} (hx : x ∈ coordinateSubspace J) : proj h x = x :=
   Submodule.projection_apply_of_mem_left h hx
 
-theorem sub_proj_mem_complement {J : Finset (Fin 4)} {V : Submodule ℂ (Fin 4 → ℂ)} (h : IsCompl (levelLiftExponent J) V)
+theorem sub_proj_mem_complement {J : Finset (Fin 4)} {V : Submodule ℂ (Fin 4 → ℂ)} (h : IsCompl (coordinateSubspace J) V)
     (x : Fin 4 → ℂ) : x - proj h x ∈ V := by
   rw [← proj_eq_zero_iff_mem h, map_sub, proj_eq_self_of_mem h (proj_mem_coordinate_subspace h x), sub_self]
 
-theorem proj_eq_of_mem_and_sub_mem {J : Finset (Fin 4)} {V : Submodule ℂ (Fin 4 → ℂ)} (h : IsCompl (levelLiftExponent J) V)
-    {x y : Fin 4 → ℂ} (hy : y ∈ levelLiftExponent J) (hxy : x - y ∈ V) : proj h x = y := by
-  have h1 : proj h x - y ∈ levelLiftExponent J := (levelLiftExponent J).sub_mem (proj_mem_coordinate_subspace h x) hy
+theorem proj_eq_of_mem_and_sub_mem {J : Finset (Fin 4)} {V : Submodule ℂ (Fin 4 → ℂ)} (h : IsCompl (coordinateSubspace J) V)
+    {x y : Fin 4 → ℂ} (hy : y ∈ coordinateSubspace J) (hxy : x - y ∈ V) : proj h x = y := by
+  have h1 : proj h x - y ∈ coordinateSubspace J := (coordinateSubspace J).sub_mem (proj_mem_coordinate_subspace h x) hy
   have h2 : proj h x - y ∈ V := by
     have := V.sub_mem hxy (sub_proj_mem_complement h x)
     rwa [show x - y - (x - proj h x) = proj h x - y by abel] at this
@@ -43,9 +43,9 @@ theorem proj_eq_of_mem_and_sub_mem {J : Finset (Fin 4)} {V : Submodule ℂ (Fin 
     exact hd _ h1 h2
   exact sub_eq_zero.mp h3
 
-theorem coordinate_subspace_finrank (J : Finset (Fin 4)) : finrank ℂ (levelLiftExponent J) = J.card := by
+theorem finrank_coordSubspace_eq_card (J : Finset (Fin 4)) : finrank ℂ (coordinateSubspace J) = J.card := by
   classical
-  let f : levelLiftExponent J →ₗ[ℂ] (J → ℂ) :=
+  let f : coordinateSubspace J →ₗ[ℂ] (J → ℂ) :=
     { toFun := fun v i => (v : Fin 4 → ℂ) i
       map_add' := fun _ _ => rfl
       map_smul' := fun _ _ => rfl }
@@ -64,7 +64,7 @@ theorem coordinate_subspace_finrank (J : Finset (Fin 4)) : finrank ℂ (levelLif
   rw [(LinearEquiv.ofBijective f hf).finrank_eq, Module.finrank_fintype_fun_eq_card,
     Fintype.card_coe]
 
-theorem coordinate_subspace_empty : levelLiftExponent (∅ : Finset (Fin 4)) = ⊥ := by
+theorem coordinate_subspace_empty : coordinateSubspace (∅ : Finset (Fin 4)) = ⊥ := by
   ext v
   simp only [Submodule.mem_bot]
   constructor
@@ -75,47 +75,47 @@ theorem coordinate_subspace_empty : levelLiftExponent (∅ : Finset (Fin 4)) = �
     rfl
 
 theorem exists_embedding_complement (V : Submodule ℂ (Fin 4 → ℂ)) :
-    ∃ J : Finset (Fin 4), IsCompl (levelLiftExponent J) V := by
+    ∃ J : Finset (Fin 4), IsCompl (coordinateSubspace J) V := by
   classical
-  let S := (Finset.univ : Finset (Finset (Fin 4))).filter fun J => Disjoint (levelLiftExponent J) V
+  let S := (Finset.univ : Finset (Finset (Fin 4))).filter fun J => Disjoint (coordinateSubspace J) V
   have hS : S.Nonempty := ⟨∅, by simp [S, coordinate_subspace_empty]⟩
   obtain ⟨J, hJMem, hJMax⟩ := Finset.exists_max_image S Finset.card hS
-  have hDisjoint : Disjoint (levelLiftExponent J) V := (Finset.mem_filter.mp hJMem).2
+  have hDisjoint : Disjoint (coordinateSubspace J) V := (Finset.mem_filter.mp hJMem).2
   refine ⟨J, hDisjoint, ?_⟩
   rw [codisjoint_iff]
   by_contra hNonzero
-  have : ∃ i : Fin 4, Pi.single i (1 : ℂ) ∉ levelLiftExponent J ⊔ V := by
-    by_contra imported_bound_spec
-    simp only [not_exists, not_not] at imported_bound_spec
+  have : ∃ i : Fin 4, Pi.single i (1 : ℂ) ∉ coordinateSubspace J ⊔ V := by
+    by_contra hEvalZero34
+    simp only [not_exists, not_not] at hEvalZero34
     apply hNonzero
     rw [eq_top_iff]
     intro x _
     rw [pi_eq_sum_univ x]
     refine Submodule.sum_mem _ fun i _ => ?_
-    have := Submodule.smul_mem _ (x i) (imported_bound_spec i)
+    have := Submodule.smul_mem _ (x i) (hEvalZero34 i)
     convert this using 1
     funext k
     by_cases hk : i = k
     · subst hk; simp
     · simp [Ne.symm hk, hk]
   obtain ⟨i, hi⟩ := this
-  have hiNotMem : i ∉ J := by
-    intro hiNotMem
+  have hNotMem30 : i ∉ J := by
+    intro hNotMem30
     apply hi
     refine Submodule.mem_sup_left fun k hk => ?_
-    have : k ≠ i := fun e => hk (e ▸ hiNotMem)
+    have : k ≠ i := fun e => hk (e ▸ hNotMem30)
     simp [this]
-  have hdis : Disjoint (levelLiftExponent (insert i J)) V := by
+  have hdis : Disjoint (coordinateSubspace (insert i J)) V := by
     rw [Submodule.disjoint_def]
     intro x hx hxV
-    have hy : x - x i • Pi.single i (1 : ℂ) ∈ levelLiftExponent J := by
+    have hy : x - x i • Pi.single i (1 : ℂ) ∈ coordinateSubspace J := by
       intro k hk
       by_cases hki : k = i
       · subst hki; simp
       · have : k ∉ insert i J := by simp [hki, hk]
         simp [hx k this, hki]
     by_cases hxi : x i = 0
-    · have : x ∈ levelLiftExponent J := by
+    · have : x ∈ coordinateSubspace J := by
         have := hy
         rwa [hxi, zero_smul, sub_zero] at this
       exact (Submodule.disjoint_def.mp hDisjoint) x this hxV
@@ -125,30 +125,30 @@ theorem exists_embedding_complement (V : Submodule ℂ (Fin 4 → ℂ)) :
         rw [neg_sub, sub_add_cancel, smul_smul, inv_mul_cancel₀ hxi, one_smul]
       rw [this]
       refine Submodule.smul_mem _ _ (Submodule.add_mem _ ?_ (Submodule.mem_sup_right hxV))
-      exact Submodule.mem_sup_left ((levelLiftExponent J).neg_mem hy)
+      exact Submodule.mem_sup_left ((coordinateSubspace J).neg_mem hy)
   have hmem : insert i J ∈ S := by simp [S, hdis]
   have := hJMax _ hmem
-  rw [Finset.card_insert_of_notMem hiNotMem] at this
+  rw [Finset.card_insert_of_notMem hNotMem30] at this
   omega
 
-theorem period_graph_map_injective {l : ℂ} (Λ : UnitSubobject l) : Function.Injective (Matrix.toLin' Λ.periodGraphMatrix) := by
+theorem period_graph_map_injective {l : ℂ} (Λ : PeriodData l) : Function.Injective (Matrix.toLin' Λ.periodGraphMatrix) := by
   rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
   intro u hu
   have h2 := congrFun hu 2
   have h3 := congrFun hu 3
-  simp [Matrix.toLin'_apply, Matrix.mulVec, dotProduct, UnitSubobject.periodGraphMatrix, Fin.sum_univ_two] at h2 h3
+  simp [Matrix.toLin'_apply, Matrix.mulVec, dotProduct, PeriodData.periodGraphMatrix, Fin.sum_univ_two] at h2 h3
   funext k
   fin_cases k
   · exact h2
   · exact h3
 
-theorem period_graph_plane_finrank {l : ℂ} (Λ : UnitSubobject l) : finrank ℂ Λ.periodGraphPlane = 2 := by
-  unfold UnitSubobject.periodGraphPlane
+theorem period_graph_plane_finrank {l : ℂ} (Λ : PeriodData l) : finrank ℂ Λ.periodGraphPlane = 2 := by
+  unfold PeriodData.periodGraphPlane
   rw [LinearMap.finrank_range_of_inj (period_graph_map_injective Λ)]
   simp
 
-theorem sig_eq_zero_of_graph_le {l : ℂ} (Λ : UnitSubobject l) {J : Finset (Fin 4)} {V : Submodule ℂ (Fin 4 → ℂ)}
-    (h : IsCompl (levelLiftExponent J) V) (hWV : Λ.periodGraphPlane ≤ V) : sig Λ h = 0 := by
+theorem sig_eq_zero_of_graph_le {l : ℂ} (Λ : PeriodData l) {J : Finset (Fin 4)} {V : Submodule ℂ (Fin 4 → ℂ)}
+    (h : IsCompl (coordinateSubspace J) V) (hWV : Λ.periodGraphPlane ≤ V) : sig Λ h = 0 := by
   unfold sig
   have : Λ.periodGraphPlane.map (proj h) = ⊥ := by
     rw [eq_bot_iff]
@@ -156,8 +156,8 @@ theorem sig_eq_zero_of_graph_le {l : ℂ} (Λ : UnitSubobject l) {J : Finset (Fi
     exact (proj_eq_zero_iff_mem h w).mpr (hWV hw)
   rw [this, finrank_bot]
 
-theorem sig_pos {l : ℂ} (Λ : UnitSubobject l) {J : Finset (Fin 4)} {V : Submodule ℂ (Fin 4 → ℂ)}
-    (h : IsCompl (levelLiftExponent J) V) (hWV : ¬ Λ.periodGraphPlane ≤ V) : 1 ≤ sig Λ h := by
+theorem one_le_sig_of_not_le {l : ℂ} (Λ : PeriodData l) {J : Finset (Fin 4)} {V : Submodule ℂ (Fin 4 → ℂ)}
+    (h : IsCompl (coordinateSubspace J) V) (hWV : ¬ Λ.periodGraphPlane ≤ V) : 1 ≤ sig Λ h := by
   unfold sig
   rw [Nat.one_le_iff_ne_zero, Ne, Submodule.finrank_eq_zero]
   intro hb
@@ -168,8 +168,8 @@ theorem sig_pos {l : ℂ} (Λ : UnitSubobject l) {J : Finset (Fin 4)} {V : Submo
   rw [hb] at this
   exact this
 
-theorem sig_eq_two_of_graph_inf_eq_bot {l : ℂ} (Λ : UnitSubobject l) {J : Finset (Fin 4)} {V : Submodule ℂ (Fin 4 → ℂ)}
-    (h : IsCompl (levelLiftExponent J) V) (hWV : Λ.periodGraphPlane ⊓ V = ⊥) : sig Λ h = 2 := by
+theorem sig_eq_two_of_graph_inf_eq_bot {l : ℂ} (Λ : PeriodData l) {J : Finset (Fin 4)} {V : Submodule ℂ (Fin 4 → ℂ)}
+    (h : IsCompl (coordinateSubspace J) V) (hWV : Λ.periodGraphPlane ⊓ V = ⊥) : sig Λ h = 2 := by
   unfold sig
   have hr : Λ.periodGraphPlane.map (proj h) = LinearMap.range (proj h ∘ₗ Λ.periodGraphPlane.subtype) := by
     rw [LinearMap.range_comp, Submodule.range_subtype]
@@ -182,13 +182,13 @@ theorem sig_eq_two_of_graph_inf_eq_bot {l : ℂ} (Λ : UnitSubobject l) {J : Fin
     exact Subtype.ext h2
   rw [hr, LinearMap.finrank_range_of_inj hi, period_graph_plane_finrank]
 
-theorem to_exp_poly {l : ℂ} (Λ : UnitSubobject l) {J : Finset (Fin 4)} {V : Submodule ℂ (Fin 4 → ℂ)}
-    (h : IsCompl (levelLiftExponent J) V) (c R : ℕ) (hCLe2 : 1 ≤ c)
-    (H : ∀ Γ : Finset (Fin 4 → ℂ), (∀ γ ∈ Γ, ∃ la ∈ Λ.logBalancedWordCount, proj h la = γ) →
+theorem exists_multiple_proj_mem_lattice {l : ℂ} (Λ : PeriodData l) {J : Finset (Fin 4)} {V : Submodule ℂ (Fin 4 → ℂ)}
+    (h : IsCompl (coordinateSubspace J) V) (c R : ℕ) (hcPos2 : 1 ≤ c)
+    (H : ∀ Γ : Finset (Fin 4 → ℂ), (∀ γ ∈ Γ, ∃ la ∈ Λ.productPeriodLattice, proj h la = γ) →
       (∀ γ ∈ Γ, ∀ γ' ∈ Γ, γ - γ' ∈ coordinateLattice Λ J → γ = γ') → Γ.card * c ≤ R) :
-    ∃ m : ℕ, 1 ≤ m ∧ m * c ≤ R ∧ ∀ la ∈ Λ.logBalancedWordCount, (m : ℂ) • proj h la ∈ coordinateLattice Λ J := by
+    ∃ m : ℕ, 1 ≤ m ∧ m * c ≤ R ∧ ∀ la ∈ Λ.productPeriodLattice, (m : ℂ) • proj h la ∈ coordinateLattice Λ J := by
   classical
-  let P : AddSubgroup (Fin 4 → ℂ) := Λ.logBalancedWordCount.map (proj h).toAddMonoidHom
+  let P : AddSubgroup (Fin 4 → ℂ) := Λ.productPeriodLattice.map (proj h).toAddMonoidHom
   let Q : AddSubgroup P := (coordinateLattice Λ J).addSubgroupOf P
   have hcard : ∀ s : Finset (P ⧸ Q), s.card * c ≤ R := by
     intro s
@@ -224,7 +224,7 @@ theorem to_exp_poly {l : ℂ} (Λ : UnitSubobject l) {J : Finset (Fin 4)} {V : S
       exact (coordinateLattice Λ J).neg_mem hd
   have h0 : (0 : Fin 4 → ℂ) ∈ coordinateLattice Λ J := (coordinateLattice Λ J).zero_mem
   have hc1 : c ≤ R := by
-    have := H {0} (fun γ hγ => ⟨0, Λ.logBalancedWordCount.zero_mem, by rw [Finset.mem_singleton.mp hγ, map_zero]⟩)
+    have := H {0} (fun γ hγ => ⟨0, Λ.productPeriodLattice.zero_mem, by rw [Finset.mem_singleton.mp hγ, map_zero]⟩)
       (fun γ hγ γ' hγ' _ => by rw [Finset.mem_singleton.mp hγ, Finset.mem_singleton.mp hγ'])
     simpa using this
   have hc : c ≠ 0 := by omega

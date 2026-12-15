@@ -13,32 +13,32 @@ open Transcendence.K Matrix Complex
 
 variable {ν : Type} [Fintype ν] [DecidableEq ν] {Ω W : Matrix ν ν ℂ}
 
-theorem exists_change_of_surjective_transform (T : ShiftCompatibleCorrespondence ν) {f : Matrix ν ν ℂ → Matrix ν ν ℂ} (h₁ : ∀ Z, CellAssignment Z → CellAssignment (f Z))
+theorem exists_compatible_of_bijective_transformation (T : ShiftCompatibleCorrespondence ν) {f : Matrix ν ν ℂ → Matrix ν ν ℂ} (h₁ : ∀ Z, CellAssignment Z → CellAssignment (f Z))
     (h₂ : ∀ Z, CellAssignment Z → ∃ Y, CellAssignment Y ∧ f Y = Z) (h₃ : ∀ Z, CellAssignment Z → ∃ κ, T.IsThetaTransformation Z (f Z) κ) (h : CellAssignment Ω) :
-    ∃ γ : Reduction5 ν, γ.IsBiTotal ∧ γ.AffineCompatible Ω (f Ω) := by
-  obtain ⟨γ, hγ⟩ := T.exists_move_weighted_copies
+    ∃ γ : ThetaCharTransformation ν, γ.IsBiTotal ∧ γ.AffineCompatible Ω (f Ω) := by
+  obtain ⟨γ, hγ⟩ := T.exists_affineCompatible_transformation
   have k : ∀ Z, CellAssignment Z → γ.AffineCompatible Z (f Z) := fun Z hDataZ => (h₃ Z hDataZ).elim fun κ => hγ _ _ κ hDataZ (h₁ Z hDataZ)
   refine ⟨γ, ⟨fun Z hDataZ => ⟨_, h₁ Z hDataZ, k Z hDataZ⟩, fun Z hDataZ => ?_⟩, k Ω h⟩
   obtain ⟨Y, hY, rfl⟩ := h₂ Z hDataZ
   exact ⟨Y, hY, k Y hY⟩
 
-theorem ForwardStep.exists_move_weighted_copies (s : ForwardStep Ω W) (h : CellAssignment Ω) : ∃ γ : Reduction5 ν, γ.IsBiTotal ∧ γ.AffineCompatible Ω W := by
+theorem ForwardStep.exists_affineCompatible_transformation (s : ForwardStep Ω W) (h : CellAssignment Ω) : ∃ γ : ThetaCharTransformation ν, γ.IsBiTotal ∧ γ.AffineCompatible Ω W := by
   cases s with
   | translate S hS =>
-    obtain ⟨T, hT⟩ := exists_theta_transform_translation hS
-    have := exists_change_of_surjective_transform T (f := fun Z => Z + S.map (Int.cast : ℤ → ℂ)) (fun _ k => siegel_add_symmetric_int k hS)
-      (fun _ k => exists_siegel_add_symmetric_int_eq k hS) (fun Z k => ⟨_, hT Z k⟩) h
+    obtain ⟨T, hT⟩ := exists_thetaTransformation_translate hS
+    have := exists_compatible_of_bijective_transformation T (f := fun Z => Z + S.map (Int.cast : ℤ → ℂ)) (fun _ k => siegel_add_intSymm k hS)
+      (fun _ k => exists_siegel_add_intSymm_eq k hS) (fun Z k => ⟨_, hT Z k⟩) h
     exact this
   | rotate U hU =>
-    obtain ⟨T, hT⟩ := exists_theta_transform_unimodular hU
-    have := exists_change_of_surjective_transform T (f := fun Z => (U.map (Int.cast : ℤ → ℂ))ᵀ * Z * U.map (Int.cast : ℤ → ℂ))
-      (fun _ k => siegel_unimodular_congruence k hU) (fun _ k => exists_siegel_unimodular_congr_eq k hU) (fun Z k => ⟨_, hT Z k⟩) h
+    obtain ⟨T, hT⟩ := exists_thetaTransformation_congr hU
+    have := exists_compatible_of_bijective_transformation T (f := fun Z => (U.map (Int.cast : ℤ → ℂ))ᵀ * Z * U.map (Int.cast : ℤ → ℂ))
+      (fun _ k => siegel_congr k hU) (fun _ k => exists_siegel_congr_eq k hU) (fun Z k => ⟨_, hT Z k⟩) h
     exact this
   | invert i =>
-    exact exists_change_of_surjective_transform _ (fun _ k => partialInversion_mem k i)
-      (fun _ k => exists_partial_inversion_preimage k i) (fun Z k => ⟨_, partial_inversion_theta_compatible k i⟩) h
+    exact exists_compatible_of_bijective_transformation _ (fun _ k => siegel_partialInversion k i)
+      (fun _ k => partialInversion_surjective k i) (fun Z k => ⟨_, isThetaTransformation_partialInversion k i⟩) h
 
-theorem siegel_of_forward_steps (c : Relation.ReflTransGen ForwardStep Ω W) (h : CellAssignment Ω) : CellAssignment W := by
+theorem siegel_of_reflTransGen (c : Relation.ReflTransGen ForwardStep Ω W) (h : CellAssignment Ω) : CellAssignment W := by
   induction c with
   | refl => exact h
   | tail _ s ih => exact s.siegelProof ih
@@ -47,11 +47,11 @@ theorem exists_change_of_forward_steps : ThetaTransformationAlongForwardSteps :=
   intro g Ω W h c
   induction c with
   | refl =>
-    obtain ⟨γ, hγ⟩ := Reduction5.exists_identity_change (ν := Fin g)
+    obtain ⟨γ, hγ⟩ := ThetaCharTransformation.exists_identity_change (ν := Fin g)
     exact ⟨γ, ⟨fun Z k => ⟨Z, k, hγ Z⟩, fun Z k => ⟨Z, k, hγ Z⟩⟩, hγ Ω⟩
   | tail c s ih =>
     obtain ⟨γ, γ₁, γ₂⟩ := ih
-    obtain ⟨δ, δ₁, δ₂⟩ := s.exists_move_weighted_copies (siegel_of_forward_steps c h)
+    obtain ⟨δ, δ₁, δ₂⟩ := s.exists_affineCompatible_transformation (siegel_of_reflTransGen c h)
     obtain ⟨ε, hε⟩ := γ.exists_composite_change δ
     refine ⟨ε, ⟨fun X hX => ?_, fun Z hDataZ => ?_⟩, hε _ _ _ γ₂ δ₂⟩
     · obtain ⟨Y, hY, k⟩ := γ₁.1 X hX

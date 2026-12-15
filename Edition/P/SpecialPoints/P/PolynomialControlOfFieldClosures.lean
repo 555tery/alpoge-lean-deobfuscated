@@ -55,7 +55,7 @@ theorem exists_extension_within_bounds (c : Core r r') (f : S.Finite) {ι : Type
     rw [Finset.card_insert_of_notMem n, mul_add, Function.iterate_add_apply] at h
     obtain ⟨b', h⟩ := t _ h
     obtain ⟨x, h⟩ := exists_power_series_correction ρ ρ' c (f.union (s.finite_toSet.image _)) h (b i)
-    refine ⟨Function.update b' i x, h.mono (generated_closure_mono ?_)⟩
+    refine ⟨Function.update b' i x, h.mono (mono26 ?_)⟩
     rintro _ (a | ⟨j, a, rfl⟩)
     · exact .inr (.inl a)
     obtain rfl | a := Finset.mem_insert.1 a

@@ -73,8 +73,10 @@ theorem admissible_of_sandwich {w w' y : ℕ → ℝ} (hw : R.AdmissibleLogWidth
 theorem nondeg_transvect (hDataZ : R.JointBoxLaw Z z) (hNonzero : α ≠ γ) {χ : IntegerSequence}
     (hχ : ∀ᶠ i in (R.U : Filter ℕ), R.J i * |(χ i : ℝ)| * Real.exp (z γ i) ≤ Real.exp (z α i)) :
     R.JointBoxLaw (Function.update Z α (Z α + χ • Z γ)) z := by
-  refine (GrowthScale.box_update_add_small_shift hDataZ α (fun i x => χ i * x γ) (fun i x y h => congrArg _ (h γ hNonzero.symm)) ⟨1, ?_⟩).1
-  refine GrowthScale.IsInverseScaleError.mono' (hDataZ.coordinate2 γ).le_ack_five_factorial_add (Eventually.of_forall fun _ => measureReal_nonneg) ?_
+  refine (GrowthScale.box_update_add_small_shift hDataZ α (fun i x => χ i * x γ) (fun i x y h =>
+      congrArg _ (h γ hNonzero.symm)) ⟨1, ?_⟩).1
+  refine GrowthScale.IsInverseScaleError.mono' (hDataZ.coordinate2 γ).le_ack_five_factorial_add (Eventually.of_forall fun _ =>
+      measureReal_nonneg) ?_
   filter_upwards [hχ, ModularEquidistribution.eventually_J_pos] with i hi hIndexJ
   refine measureReal_mono fun ω hω => ?_
   by_contra small

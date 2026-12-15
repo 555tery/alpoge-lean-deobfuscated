@@ -63,16 +63,19 @@ theorem eval_le_supportFiberLimit_step (N : Finset (OnePoint K)) (Λ : OnePoint 
     have : D.degree2 = N.card := by simp [D, Data2.degree2, chartSupportData]
     rw [Data2.stepIndex, this, Int.ceil_sub_one, Int.ceil_natCast]
     omega
-  rw [supportFiberLimit_eq_truncated p N _ s fun v _ => isIntegerStep_indicator (Λ v), truncatedSupportFiber, Data2.supportFiltration_eval_step, idx, D.eval_generatedFamily_eq_diagonal 2 (pointToModel_ne_zero s)]
+  rw [supportFiberLimit_eq_truncated p N _ s fun v _ => isIntegerStep_indicator (Λ v), truncatedSupportFiber,
+      Data2.supportFiltration_eval_step, idx, D.eval_generatedFamily_eq_diagonal 2 (pointToModel_ne_zero s)]
   refine Sub.map_mono2 _ (le_trans (le_iInf fun v => ?_) (D.sections_le_saturatedFamily le_rfl))
-  simpa only [D, chartSupportData, (isIntegerStep_indicator _).normalizeTrunc] using le_chart_tensor_of_eval_le (h _ (N.equivFin.symm v).2)
+  simpa only [D, chartSupportData, (isIntegerStep_indicator _).normalizeTrunc] using le_chart_tensor_of_eval_le
+      (h _ (N.equivFin.symm v).2)
 
 omit [Infinite K] [PerfectRing K p] [CharP K p] [Fact p.Prime]
 
 def diagonalPlane (M : FiniteRankModel.{0} K) : (importedPlaneHeightTheorem M).Sub (Fin 2) :=
   (flat (M := M.toSubmoduleModel)).symm (Sub.mapVector (fun q : Fin 2 × Fin 2 => if q.1 = q.2 then 1 else 0) ⊤)
 
-def joinedRays (M : FiniteRankModel.{0} K) (s : OnePoint K) : (importedPlaneHeightTheorem M).Sub Unit := (diagonalPlane M).map (evalRow (point2 s) 2)
+def joinedRays (M : FiniteRankModel.{0} K) (s : OnePoint K) : (importedPlaneHeightTheorem M).Sub Unit :=
+    (diagonalPlane M).map (evalRow (point2 s) 2)
 
 def mul_vec_eq_of_cm_fixed_torsion (s : OnePoint K) : Fin 2 → K := ![(point2 s).2, (point2 s).1]
 
@@ -92,20 +95,24 @@ theorem mem_lineFamily_iff {s : OnePoint K} {x : Unit → Fin 2 → M.W} :
     exact ⟨fun i k => (if i = k then (1 : K) else 0) • w, mem_flat_symm.2 (Sub.mem_vectorImage.2 ⟨w, trivial, rfl⟩),
       ev _ w rfl⟩
 
-theorem line_coordinate_det_ne_zero {s s' : OnePoint K} (h : s ≠ s') : mul_vec_eq_of_cm_fixed_torsion s 0 * mul_vec_eq_of_cm_fixed_torsion s' 1 - mul_vec_eq_of_cm_fixed_torsion s 1 * mul_vec_eq_of_cm_fixed_torsion s' 0 ≠ 0 := by
+theorem line_coordinate_det_ne_zero {s s' : OnePoint K} (h : s ≠ s') : mul_vec_eq_of_cm_fixed_torsion s 0 *
+    mul_vec_eq_of_cm_fixed_torsion s' 1 - mul_vec_eq_of_cm_fixed_torsion s 1 *
+    mul_vec_eq_of_cm_fixed_torsion s' 0 ≠ 0 := by
   cases s <;> cases s' <;> simp_all [mul_vec_eq_of_cm_fixed_torsion, point2, sub_eq_zero, eq_comm]
 
 theorem lineFamily_inf_eq_bot {s s' : OnePoint K} (h : s ≠ s') : joinedRays M s ⊓ joinedRays M s' = ⊥ := bot_unique fun x hx => by
   obtain ⟨w, rfl⟩ := mem_lineFamily_iff.1 hx.1
   obtain ⟨w', e⟩ := mem_lineFamily_iff.1 hx.2
-  have : (mul_vec_eq_of_cm_fixed_torsion s 0 * mul_vec_eq_of_cm_fixed_torsion s' 1 - mul_vec_eq_of_cm_fixed_torsion s 1 * mul_vec_eq_of_cm_fixed_torsion s' 0) • w = 0 := by
+  have : (mul_vec_eq_of_cm_fixed_torsion s 0 * mul_vec_eq_of_cm_fixed_torsion s' 1 - mul_vec_eq_of_cm_fixed_torsion s 1 *
+      mul_vec_eq_of_cm_fixed_torsion s' 0) • w = 0 := by
     rw [sub_smul, mul_comm, mul_comm (mul_vec_eq_of_cm_fixed_torsion s 1), mul_smul, mul_smul, congrFun₂ e () 0, congrFun₂ e () 1,
       smul_comm, sub_self]
   obtain rfl := (smul_eq_zero_iff_right (line_coordinate_det_ne_zero h)).1 this
   exact Sub.mem_bot2.2 (funext fun _ => funext fun _ => smul_zero _)
 
 theorem dim_lineFamily (hM : M.mass2 = 1) (s : OnePoint K) : size2 (joinedRays M s) = 1 / 2 := by
-  have e : flat (M := M.toSubmoduleModel) (κ := Fin 2) (joinedRays M s) = Sub.mapVector (fun q => mul_vec_eq_of_cm_fixed_torsion s q.2) ⊤ := Sub.ext fun x => by
+  have e : flat (M := M.toSubmoduleModel) (κ := Fin 2) (joinedRays M s) = Sub.mapVector (fun q =>
+      mul_vec_eq_of_cm_fixed_torsion s q.2) ⊤ := Sub.ext fun x => by
     refine mem_flat.trans (mem_lineFamily_iff.trans (Iff.trans ?_ Sub.mem_vectorImage.symm))
     exact exists_congr fun w => ⟨fun h => ⟨trivial, funext fun q => congrFun₂ h q.1 q.2⟩, fun h => by rw [h.2]⟩
   refine (dim_doubled_eq_half_flat (joinedRays M s)).trans ?_
@@ -117,7 +124,8 @@ theorem dim_lineFamily (hM : M.mass2 = 1) (s : OnePoint K) : size2 (joinedRays M
 theorem mass_doubled (hM : M.mass2 = 1) : (importedPlaneHeightTheorem M).mass2 = 1 := by
   rw [FiniteRankModel.mass2, ← (doublingHom M).app_top, dim_doublingHom, ← FiniteRankModel.mass2, hM]
 
-theorem lineFamily_invariant_compLeft (f : Module.End K M.W) (s : OnePoint K) : (joinedRays M s).BoundedTensorSublattice (f.compLeft (Fin 2)) := by
+theorem lineFamily_invariant_compLeft (f : Module.End K M.W) (s : OnePoint K) : (joinedRays M s).BoundedTensorSublattice
+    (f.compLeft (Fin 2)) := by
   intro x hx
   obtain ⟨w, rfl⟩ := mem_lineFamily_iff.1 hx
   exact mem_lineFamily_iff.2 ⟨f w, funext fun _ => funext fun k => f.map_smul _ _⟩

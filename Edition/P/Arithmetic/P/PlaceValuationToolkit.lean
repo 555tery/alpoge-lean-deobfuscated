@@ -10,12 +10,12 @@ public import P.Arithmetic.L.LocalAndGlobalDeterminantHypotheses
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.UniformSelection.HeightDescent
+namespace ArithmeticCore.UniformSelection.PolyNorms
 open ArithmeticCore.UniformSelection.Core NumberField IsDedekindDomain
 
-namespace LocalOrbitDeterminants
+namespace Unramified3
 
-section KernelLocalData
+section NumberFieldCase
 variable {L : Type} [Field L] [NumberField L]
 
 theorem valuation_nat_cast_le_one (w : pairConsistencyIndicator L) (n : ℕ) : w.valuation L (n : L) ≤ 1 := by
@@ -373,13 +373,13 @@ theorem orbit_base_ne_zero_of_det_ne_zero {d s : ℕ} {ζ : L} {x : Fin d → L}
   unfold jacobian5
   exact Matrix.det_eq_zero_of_row_eq_zero a fun j => by simp [h]
 
-end KernelLocalData
+end NumberFieldCase
 
-theorem local_orbit_determinant_inequality (hRestriction : InertiaGeneratorForLargePrimes) (hFI : Approximation3.InertiaFixedValuationInteger) (hIP : InertiaPowerFixesEmbedding) (hRpowLe : LocalOrbitDeterminantBound)
-    (hL4 : ArchimedeanOrbitDeterminantBound) {L F : Type} [Field L] [NumberField L] [IsGalois ℚ L] [Field F] [NumberField F] {d s : ℕ}
+theorem local_orbit_determinant_inequality (frobeniusGen : InertiaGeneratorForLargePrimes) (hFI : Approximation3.InertiaFixedValuationInteger) (hIP : InertiaPowerFixesEmbedding) (localDetBound : LocalOrbitDeterminantBound)
+    (archBound2 : ArchimedeanOrbitDeterminantBound) {L F : Type} [Field L] [NumberField L] [IsGalois ℚ L] [Field F] [NumberField F] {d s : ℕ}
     (σ : Fin d ≃ (F →ₐ[ℚ] L)) (x₀ : F) (ζ : L) (inducedMap : Fin d → Fin s → L) (A : Fin s → Fin d)
-    (hgen : ForGenericSequence ζ (fun i => σ i x₀) inducedMap) (hDetAux4 : (Matrix.of fun a => inducedMap (A a)).det ≠ 0)
-    (hDLeG : d ≤ Nat.card (L ≃ₐ[ℚ] L)) {W : pairConsistencyIndicator L} {q : ℕ} (hW : Over W q) (P : Fin d → pairConsistencyIndicator F)
+    (hgen : ForGenericSequence ζ (fun i => σ i x₀) inducedMap) (hDetNeZero19 : (Matrix.of fun a => inducedMap (A a)).det ≠ 0)
+    (hDLeCard2 : d ≤ Nat.card (L ≃ₐ[ℚ] L)) {W : pairConsistencyIndicator L} {q : ℕ} (hW : Over W q) (P : Fin d → pairConsistencyIndicator F)
     (hP : ∀ i y, (P i).valuation F y < 1 ↔ W.valuation L (σ i y) < 1) :
     ∃ H : Fin s → OrbitIndex d, (jacobian5 ζ (fun i => σ i x₀) inducedMap H ≠ 0 ∧ (∀ a, (H a).IsAdmissible12) ∧
       (q ≤ Nat.card (L ≃ₐ[ℚ] L) → ∀ a, (H a).perm = 1) ∧
@@ -389,7 +389,7 @@ theorem local_orbit_determinant_inequality (hRestriction : InertiaGeneratorForLa
         normalizedValue2 W q (Matrix.of fun a => inducedMap (A a)).det ≤
       -normalizedValue2 W q (jacobian5 ζ (fun i => σ i x₀) inducedMap H) - nonunitBaseIndicator ζ (fun i => σ i x₀) W H := by
   by_cases hq : q ≤ Nat.card (L ≃ₐ[ℚ] L)
-  · obtain ⟨H, hH, hIndexJ, hineq⟩ := hL4 L ζ (fun i => σ i x₀) inducedMap A (W.adicAbv (one_lt_adic_base2 hW)) hgen.ne hDetAux4
+  · obtain ⟨H, hH, hIndexJ, hineq⟩ := archBound2 L ζ (fun i => σ i x₀) inducedMap A (W.adicAbv (one_lt_adic_base2 hW)) hgen.ne hDetNeZero19
     refine ⟨H, ⟨hIndexJ, fun a => (hH a).2, fun _ a => (hH a).1, fun h => absurd h (not_lt.2 hq)⟩, ?_⟩
     simp only [hq, ↓reduceIte]
     have hWeightLeFour : ∑ a, localContribution (fun y => -Real.log (W.adicAbv (one_lt_adic_base2 hW) y)) (σ (A a) x₀) =
@@ -401,7 +401,7 @@ theorem local_orbit_determinant_inequality (hRestriction : InertiaGeneratorForLa
       rw [← neg_log_adic_abv_eq_normalized_ord hW (Nat.cast_ne_zero.2 d.factorial_ne_zero)]
       ring
     have hD : -Real.log (W.adicAbv (one_lt_adic_base2 hW) (Matrix.of fun a => inducedMap (A a)).det) =
-        normalizedValue2 W q (Matrix.of fun a => inducedMap (A a)).det := neg_log_adic_abv_eq_normalized_ord hW hDetAux4
+        normalizedValue2 W q (Matrix.of fun a => inducedMap (A a)).det := neg_log_adic_abv_eq_normalized_ord hW hDetNeZero19
     have hJ' : Real.log (W.adicAbv (one_lt_adic_base2 hW) (jacobian5 ζ (fun i => σ i x₀) inducedMap H)) =
         -normalizedValue2 W q (jacobian5 ζ (fun i => σ i x₀) inducedMap H) := by
       rw [← neg_log_adic_abv_eq_normalized_ord hW hIndexJ]
@@ -412,7 +412,7 @@ theorem local_orbit_determinant_inequality (hRestriction : InertiaGeneratorForLa
       Finset.sum_le_sum fun a _ => by linarith [local_ramification_weight_nonneg W (σ (A a) x₀) (ord2 (P (A a)) (q : F)).toNat]
     linarith [nonunit_base_indicator_le_one ζ (fun i => σ i x₀) W H]
   · have hCardLt : Nat.card (L ≃ₐ[ℚ] L) < q := not_le.1 hq
-    obtain ⟨γ, hγ⟩ := hRestriction L W q hW hCardLt
+    obtain ⟨γ, hγ⟩ := frobeniusGen L W q hW hCardLt
     have hcop : Nat.Coprime q d.factorial :=
       (Nat.Prime.coprime_iff_not_dvd hW.1).2 fun h => by
         have := (Nat.Prime.dvd_factorial hW.1).1 h
@@ -424,22 +424,22 @@ theorem local_orbit_determinant_inequality (hRestriction : InertiaGeneratorForLa
       exact (valuation_nat_cast_lt_one_iff_mem2 W q).2 hW.2))⟩
     have he : ∀ i, 0 < (ord2 (P i) (q : F)).toNat ∧ (γ ^ (ord2 (P i) (q : F)).toNat) (σ i x₀) = σ i x₀ := fun i =>
       ⟨by have := ord_pos_of_over3 (hPrimeBound i); omega, hIP L F (σ i) W (P i) q γ hW hγ (hP i) x₀⟩
-    obtain ⟨H, hH, hIndexJ, hineq⟩ := hRpowLe hFI L ζ (fun i => σ i x₀) inducedMap A W q γ (embeddingPerm σ γ)
-      (fun i => (ord2 (P i) (q : F)).toNat) hgen hW (lt_of_le_of_lt hDLeG hCardLt) hγ hSigmaSpec2 he hDetAux4
+    obtain ⟨H, hH, hIndexJ, hineq⟩ := localDetBound hFI L ζ (fun i => σ i x₀) inducedMap A W q γ (embeddingPerm σ γ)
+      (fun i => (ord2 (P i) (q : F)).toNat) hgen hW (lt_of_le_of_lt hDLeCard2 hCardLt) hγ hSigmaSpec2 he hDetNeZero19
     refine ⟨H, ⟨hIndexJ, fun a => (hH a).2, fun h => absurd h hq, fun _ => ⟨γ, embeddingPerm σ γ, hγ, hSigmaSpec2, fun a => (hH a).1⟩⟩, ?_⟩
     simp only [hq, ↓reduceIte, localRamificationWeight2]
     linarith
 
-theorem exists_orbit_det_log_norm_lower_bound (hL4 : ArchimedeanOrbitDeterminantBound) {L : Type} [Field L] [NumberField L] {d s : ℕ} (ζ : L) (x : Fin d → L)
+theorem exists_orbit_det_log_norm_lower_bound (archBound2 : ArchimedeanOrbitDeterminantBound) {L : Type} [Field L] [NumberField L] {d s : ℕ} (ζ : L) (x : Fin d → L)
     (inducedMap : Fin d → Fin s → L) (A : Fin s → Fin d) (hx : ∀ i, x i ≠ 0 ∧ x i ≠ 1)
-    (hDetAux4 : (Matrix.of fun a => inducedMap (A a)).det ≠ 0) (φ : L →+* ℂ) :
+    (hDetNeZero19 : (Matrix.of fun a => inducedMap (A a)).det ≠ 0) (φ : L →+* ℂ) :
     ∃ H : Fin s → OrbitIndex d, (jacobian5 ζ x inducedMap H ≠ 0 ∧ ∀ a, (H a).perm = 1 ∧ (H a).IsAdmissible12) ∧
       ∑ a, localContribution (fun y => -Real.log ‖φ y‖) (x (A a)) - s * (Real.log 2 - Real.log (d.factorial : ℝ)) +
         Real.log ‖φ (Matrix.of fun a => inducedMap (A a)).det‖ ≤ Real.log ‖φ (jacobian5 ζ x inducedMap H)‖ := by
-  obtain ⟨H, hH, hIndexJ, hineq⟩ := hL4 L ζ x inducedMap A (NumberField.place φ) hx hDetAux4
+  obtain ⟨H, hH, hIndexJ, hineq⟩ := archBound2 L ζ x inducedMap A (NumberField.place φ) hx hDetNeZero19
   refine ⟨H, ⟨hIndexJ, hH⟩, ?_⟩
   simp only [NumberField.place_apply, map_natCast, Complex.norm_natCast] at hineq
   linarith
 
-end LocalOrbitDeterminants
-end ArithmeticCore.UniformSelection.HeightDescent
+end Unramified3
+end ArithmeticCore.UniformSelection.PolyNorms

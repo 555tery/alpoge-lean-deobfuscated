@@ -93,7 +93,8 @@ theorem smul (c : ℚ) (h : PadicDecompBound F ℓ G y S r) : PadicDecompBound F
   simpa [sub_eq_add_neg] using h.map hGPos3 (c • ·) (fun _ _ => smul_sum) (c := 0) (fun m t h => h.smul c)
     fun t => by simp [F.smul hc]
 
-protected theorem tensor2 (hS : PadicDecompBound F ℓ G y S r) (hT : PadicDecompBound F ℓ G y T s) : PadicDecompBound F ℓ G y (tensor2 S T) (r + s) := by
+protected theorem tensor2 (hS : PadicDecompBound F ℓ G y S r) (hT : PadicDecompBound F ℓ G y T s) :
+    PadicDecompBound F ℓ G y (tensor2 S T) (r + s) := by
   obtain ⟨J, t, m, hm, rfl, hw⟩ := hS
   rw [tensor_sum_left]
   refine sum2 (w := fun j => s + (F.val (mkLabeled (t j) y) - m j)) (fun j => ?_) ?_

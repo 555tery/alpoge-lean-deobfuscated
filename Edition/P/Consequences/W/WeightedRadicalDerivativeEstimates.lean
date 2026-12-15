@@ -256,7 +256,8 @@ private theorem iterated_deriv_eq_of_half_plane_eq {L G : ℂ → ℂ} {σ : ℝ
     filter_upwards [hU.mem_nhds h1] with s hs using hGProperty2 hs
   exact hRealization.iteratedDeriv_eq r
 
-private theorem exists_continuation_and_level_bound (hFAux3 : MinimalLevelOfFrickeEigenform) (hLocalAux2 : MinimalLevelDividesWeightedRadicalMul)
+private theorem exists_continuation_and_level_bound (hFAux3 : MinimalLevelOfFrickeEigenform) (hLocalAux2 :
+    MinimalLevelDividesWeightedRadicalMul)
     (hMFBound : CuspFormMellinContinuation) (hLE : WeierstrassLFunction) (hCB : WeierstrassCoefficientBound)
     {W : WeierstrassCurve ℤ} {M : ℕ} {f : CuspForm (Gamma0 M) 2} {w : ℤ} {σ : ℝ} {L : ℂ → ℂ}
     (hΔ : W.Δ ≠ 0) (hMin2 : ImportedIsGloballyMinimal W) (hM : 1 ≤ M)

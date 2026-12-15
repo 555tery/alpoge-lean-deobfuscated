@@ -10,7 +10,7 @@ public import P.Arithmetic.L.LatticeConvolutionArithmeticReduction
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.ExtendedVars.PeriodBounds.LatticeConvolution
+namespace ArithmeticCore.ExtendedVars.Constants2.LatticeConvolution
 open ArithmeticCore.V.QuotientClosure NumberField Module StatementData
 open ArithmeticCore.HeightElimination (logHouse onePlusLogAbsDiscriminant)
 
@@ -115,4 +115,4 @@ theorem quotient_bound_of_approximation : IdealQuotientReduction := by
   · rw [hHeightM]; nlinarith
   · rw [hsplit]; nlinarith
 
-end ArithmeticCore.ExtendedVars.PeriodBounds.LatticeConvolution
+end ArithmeticCore.ExtendedVars.Constants2.LatticeConvolution

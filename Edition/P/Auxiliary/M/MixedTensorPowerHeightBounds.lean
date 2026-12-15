@@ -57,19 +57,22 @@ variable [Nonempty V]
 
 theorem heightRestricts_tensorPow_of_le {T : (∀ v, X v) → ℚ} (hT : Integral T ∧ T ≠ 0) {m n : ℕ} (h : m ≤ n) :
     HeightRestricts (Real.exp (coeffAbsSum2 T * n)) (scale2 m T) (scale2 n T) := by
-  refine (HeightRestricts.power_le_power hT.1 hT.2 (abs_coeff_le_coeffAbsSum T) h).mono ((pow_le_exp_mul (coeffAbsSum_nonneg T) _).trans ?_)
+  refine (HeightRestricts.power_le_power hT.1 hT.2 (abs_coeff_le_coeffAbsSum T) h).mono ((pow_le_exp_mul
+      (coeffAbsSum_nonneg T) _).trans ?_)
   gcongr
   exacts [coeffAbsSum_nonneg T, Nat.sub_le _ _]
 
 theorem SumHeightRestricts.fixedMultiplicityTensor {B : ι → (∀ v, X v) → ℚ} {S : (∀ v, Y v) → ℚ} {T : (∀ v, Z v) → ℚ}
     (hS : Integral S ∧ S ≠ 0) (hT : Integral T ∧ T ≠ 0) {a c : ι → ℕ} {K : ι → ℝ} {η H : ℝ}
-    (h : ∀ i (n : ℕ), SumHeightRestricts (K i * Real.exp (η * n)) (H ^ n) (scale2 n (B i)) (scale2 n (tensor2 (scale2 (a i) S) (scale2 (c i) T))))
+    (h : ∀ i (n : ℕ), SumHeightRestricts (K i * Real.exp (η * n)) (H ^ n) (scale2 n (B i)) (scale2 n (tensor2
+        (scale2 (a i) S) (scale2 (c i) T))))
     {j : ℕ} (ω : Fin j → ι) {α β : ℕ} (hα : ∑ l, a (ω l) ≤ α) (hβ : ∑ l, c (ω l) ≤ β) :
     SumHeightRestricts ((∏ i, K i) * Real.exp (η * j)) (H ^ j * (Real.exp (coeffAbsSum2 S * α) * Real.exp (coeffAbsSum2 T * β)))
       (bigTensor (X := fun _ => X) fun l => B (ω l)) (tensor2 (scale2 α S) (scale2 β T)) := by
   obtain ⟨g, hg⟩ := exists_fiber_reindex_bigTensor ω B
   rw [← sum_count_mul] at hα hβ
-  have key := (((SumHeightRestricts.bigTensor fun i => h i (count2 ω i)).trans_intRestricts (intRestricts_bigTensor_pow_pair S T _ a c)).intRestricts_trans
+  have key := (((SumHeightRestricts.bigTensor fun i => h i (count2 ω i)).trans_intRestricts
+      (intRestricts_bigTensor_pow_pair S T _ a c)).intRestricts_trans
     ((heightRestricts_tensorPow_of_le hS hα).tensor2 (heightRestricts_tensorPow_of_le hT hβ))).sub2 g hg
   rwa [prod_mul_distrib, ← Real.exp_sum, ← mul_sum, ← Nat.cast_sum, prod_pow_eq_pow_sum, sum_count] at key
 

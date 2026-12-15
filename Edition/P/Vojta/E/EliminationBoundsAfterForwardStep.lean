@@ -114,27 +114,27 @@ theorem elimination_reduction : FrobeniusRepresentationFromElimination := by
     fun p _ hp K _ _ _ Q hQNeZero hQCondition => ?_⟩
   classical
   obtain ⟨Qs, hQsBound, hQsEval⟩ := clear p K (Fin s) (m + 1) k Q hn hQCondition
-  have hEvalQ : ev K _ (affineChart p K s (m + 1)) Qs = Q := by
+  have hEvalEq : ev K _ (affineChart p K s (m + 1)) Qs = Q := by
     have h1 := hQsEval (JetCoeffIndex K (m + 1) (Fin s)) 1 (wittVariables p _ K)
     simp only [mul_one, WittVector.one_coeff_zero, one_pow, one_mul, ev_witt_variables] at h1
     exact h1
-  have hQsNeZero : Qs ≠ 0 := fun h => hQNeZero (by rw [← hEvalQ, h, map_zero])
+  have hQsNeZero : Qs ≠ 0 := fun h => hQNeZero (by rw [← hEvalEq, h, map_zero])
   have he : Function.Injective (finSuccEquiv s).symm := (finSuccEquiv s).symm.injective
   have hFinSuccInjective : Function.Injective (finSuccEquiv s) := (finSuccEquiv s).injective
-  have hInvSmul :
+  have hPullInverse :
       pull p K (m + 1) (finSuccEquiv s) (pull p K (m + 1) (finSuccEquiv s).symm Qs) = Qs := by
     rw [ArithmeticCore.UniformSelection.IsSplitGadget.pull_eq_rename, ArithmeticCore.UniformSelection.IsSplitGadget.pull_eq_rename, rename_rename]
     convert rename_id_apply Qs
     funext v
     exact Subtype.ext (Prod.ext (by simp [coordMap6]) rfl)
-  have hQPrimePos : pull p K (m + 1) (finSuccEquiv s).symm Qs ≠ 0 := fun h0 =>
-    hQsNeZero (by rw [← hInvSmul, h0, map_zero])
-  have hPullMem2 : pull p K (m + 1) (finSuccEquiv s).symm Qs ∈ exactWeight p _ K 1 (((m + 1) * k : ℕ) : ℝ) := by
+  have hPullNeZero : pull p K (m + 1) (finSuccEquiv s).symm Qs ≠ 0 := fun h0 =>
+    hQsNeZero (by rw [← hPullInverse, h0, map_zero])
+  have hPullMem : pull p K (m + 1) (finSuccEquiv s).symm Qs ∈ exactWeight p _ K 1 (((m + 1) * k : ℕ) : ℝ) := by
     rw [ArithmeticCore.UniformSelection.IsSplitGadget.pull_eq_rename]
     exact rename_mem_exactWeight he hQsBound
   obtain ⟨h', δ, hAuxNeZero, hTwistAux, hDeltaLeKappa, hElimBound⟩ := elim p K (s + 1) m ((m + 1) * k + 1)
     (pull p K (m + 1) (finSuccEquiv s).symm Qs) (((m + 1) * k : ℕ) : ℝ) (by omega)
-    (lt_of_le_of_lt (Nat.le_add_right _ _) hp) hQPrimePos hPullMem2 (by push_cast; linarith)
+    (lt_of_le_of_lt (Nat.le_add_right _ _) hp) hPullNeZero hPullMem (by push_cast; linarith)
   set h := rename (finSuccEquiv s) h' with hDef2
   have hHNeZero : h ≠ 0 := fun h0 =>
     hAuxNeZero ((rename_injective _ hFinSuccInjective).eq_iff.1 (h0.trans (map_zero _).symm))
@@ -142,12 +142,12 @@ theorem elimination_reduction : FrobeniusRepresentationFromElimination := by
   have hTransformedHMem : wittFrobeniusSubstitution p (fun _ : Option (Fin s) => m + 1) K h ∈
       derivativeIdeal p (((2 * ((s + 1) * m) + 1 + (s + 1) : ℕ) : ℝ)) Qs := by
     have h1 := pull_mem_derivativeIdeal (p := p) (K := K) (n := m + 1) hFinSuccInjective hElimBound
-    rw [hInvSmul, ArithmeticCore.UniformSelection.IsSplitGadget.pull_frobeniusLift] at h1
+    rw [hPullInverse, ArithmeticCore.UniformSelection.IsSplitGadget.pull_frobeniusLift] at h1
     convert h1 using 2
     push_cast
     ring
   have hHomFamilyBound := mem_span_derivative_products hQsBound (homogeneous_lift_exactWeight (fun _ => hn) hhom) hTransformedHMem
-  obtain ⟨hasMonomialDominance, hG⟩ : ∃ hasMonomialDominance : Set (JetCoeffIndex K (m + 1) (Fin s)), hasMonomialDominance = {x | ∃ J : WittMultiIndex fun _ : Fin s => m + 1,
+  obtain ⟨gridSet, hG⟩ : ∃ gridSet : Set (JetCoeffIndex K (m + 1) (Fin s)), gridSet = {x | ∃ J : WittMultiIndex fun _ : Fin s => m + 1,
       indexWeight p 1 J ≤ ((2 * (s + 1) * (m + 1) : ℕ) : ℝ) ∧
       ∃ A ∈ weightAtMost p (fun _ : Fin s => m + 1) K 1 ((κ + 2 * (s + 1) * (m + 1) : ℕ) : ℝ),
         x = A * D p K J Q} :=
@@ -156,7 +156,7 @@ theorem elimination_reduction : FrobeniusRepresentationFromElimination := by
   have hc0 : c ≤ 2 * (s + 1) * (m + 1) := by rw [hc]; nlinarith
   have key : ∀ I : WittMultiIndex fun _ : Option (Fin s) => m + 1, indexWeight p 1 I ≤ ((c : ℕ) : ℝ) →
       ∀ A ∈ weightAtMost p (fun _ : Option (Fin s) => m + 1) K 1 (δ : ℝ),
-      ev K _ (affineChart p K s (m + 1)) (D p K I Qs * A) ∈ Submodule.span K hasMonomialDominance := by
+      ev K _ (affineChart p K s (m + 1)) (D p K I Qs * A) ∈ Submodule.span K gridSet := by
     intro I hI A hA
     have hw := weight_le_of_indexWeight_le (p := p) hn hI
     obtain ⟨t, cf, hEdgeExpansion, hcf⟩ := affine_coeff_weight_bound (k := k) (N := c * p ^ (m + 1 - 1) + 1)
@@ -179,9 +179,9 @@ theorem elimination_reduction : FrobeniusRepresentationFromElimination := by
     have : c + κ ≤ κ + 2 * (s + 1) * (m + 1) := by omega
     exact_mod_cast this
   have hσ : ev K _ (affineChart p K s (m + 1)) (wittFrobeniusSubstitution p (fun _ : Option (Fin s) => m + 1) K h) ∈
-      Submodule.span K hasMonomialDominance := by
+      Submodule.span K gridSet := by
     refine (Submodule.span_le
-      (p := (Submodule.span K hasMonomialDominance).comap (ev K _ (affineChart p K s (m + 1))).toLinearMap)).2 ?_ hHomFamilyBound
+      (p := (Submodule.span K gridSet).comap (ev K _ (affineChart p K s (m + 1))).toLinearMap)).2 ?_ hHomFamilyBound
     rintro _ ⟨I, hI, A, hA, rfl⟩
     exact key I hI A hA
   rw [ev_affineChart_frobeniusLift hn] at hσ

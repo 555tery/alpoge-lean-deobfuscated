@@ -14,7 +14,7 @@ import P.Arithmetic.F.FinalBoundStageAssembly
 import P.Arithmetic.W.WeightedMatrixHeightMonotonicity
 
 namespace ArithmeticCore.Effective.ShiftedDimensionEstimates
-open ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3 ArithmeticCore.Effective.TranscendenceBasisAlgSize
+open ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticCore.Effective.TranscendenceBasisAlgSize
 
 theorem tangentPlaceSumBound_mono {e e' : ℕ → ℕ} (h : DegreeBoundStatement e e) (le : ∀ g, e g ≤ e' g) : DegreeBoundStatement e' e' :=
   fun g σ ν _ _ _ _ ρ h₁ h₂ F _ _ h₃ x v h₄ => (h g σ ν ρ h₁ h₂ F h₃ x v h₄).imp

@@ -51,7 +51,7 @@ theorem theta_division_eq_phase_mul_value {ν : Type} [Fintype ν] [DecidableEq 
 theorem theta_height_at_division_points : TorsionValueHeightBound := by
   intro g N M L _ _ z M₀ hM l
   obtain ⟨ζ, hζ⟩ := z.root
-  obtain ⟨κ, hKappa, hκ⟩ := z.hChartBounds
+  obtain ⟨κ, hKappa, hκ⟩ := z.hMatchesClass
   choose n r hr using theta_division_eq_phase_mul_value z.siegelProof M₀ hM l
   have ζ₁ : ζ ^ (2 * M ^ 2) = 1 := z.i.injective (by
     have M₁ : (M : ℂ) ≠ 0 := Nat.cast_ne_zero.2 M₀

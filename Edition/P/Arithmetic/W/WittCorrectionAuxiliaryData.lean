@@ -122,10 +122,10 @@ theorem auxiliary_data_from_witt_correction : auxiliaryDataFromWittCorrection :=
     D.dvd_norm_derivative_sub G hm, ?_, ?_, ?_, ?_⟩
   · have := auxiliaryDataFromWittCorrection.wt_dehomogenizeAtOne (e := p * a * N) (by omega) hC.hom (by ring)
     exact_mod_cast this
-  · rw [auxiliaryDataFromWittCorrection.derivative_dehomogenizeAtOne, hC.hBSize 1]
+  · rw [auxiliaryDataFromWittCorrection.derivative_dehomogenizeAtOne, hC.hPderivC 1]
     simp only [dehomogenizeAtOne] at h1 h2 hX1 ⊢
     simp only [map_sub, map_mul, map_pow, h1, h2, hX1]
-  · rw [auxiliaryDataFromWittCorrection.coeffDeriv_dehomogenizeAtOne, hC.hBSize 0]
+  · rw [auxiliaryDataFromWittCorrection.coeffDeriv_dehomogenizeAtOne, hC.hPderivC 0]
     simp only [dehomogenizeAtOne] at h0 h2 hXZero ⊢
     simp only [map_sub, map_mul, map_pow, h0, h2, hXZero, D.htPos2]
   · refine ⟨(l : K[X][X]), -1, fun h hΔ hn => hD.R h hΔ ?_⟩

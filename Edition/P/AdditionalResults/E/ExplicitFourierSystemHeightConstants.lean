@@ -6,7 +6,7 @@ over number fields.
 
 import Mathlib
 
-namespace BoundedFourierSystems
+namespace HeightConstants
 
 open Complex MvPolynomial Height Module
 
@@ -28,12 +28,12 @@ structure System (σ ι S : Type) [Fintype σ] [Fintype ι] [Fintype S] (B : ℕ
   reduced : Set (σ → ℂ)
   value : S → (σ → ℂ) → ι → ℂ
   pos : 0 < B
-  card_sym2_le : Fintype.card σ ≤ B
-  hCardFinite : Fintype.card S ≤ B
+  hCard19 : Fintype.card σ ≤ B
+  cardBound3 : Fintype.card S ≤ B
   isOpen : IsOpen domain
   isPreconnected : IsPreconnected domain
-  siegel : reduced ⊆ domain
-  floor_scaled_dim_mem_Icc : ∀ ξ ∈ domain, ∀ t : ℂ, 0 ≤ t.im → (fun j => ξ j + t) ∈ domain
+  hSiegel4 : reduced ⊆ domain
+  hPeriodShift : ∀ ξ ∈ domain, ∀ t : ℂ, 0 ≤ t.im → (fun j => ξ j + t) ∈ domain
   exists_bound_comp_null_form : ∀ s i, HasBoundedFourierExpansion domain B fun ξ => value s ξ i
   conjugate : ∀ s s', ∀ ξ ∈ domain, ∃ compositeMap ∈ domain, ∃ c : ℂ, c ≠ 0 ∧ value s ξ = c • value s' compositeMap
   reduce : ∀ s, ∀ ξ ∈ domain, ∃ s', ∃ compositeMap ∈ reduced, ∃ c : ℂ, c ≠ 0 ∧ value s ξ = c • value s' compositeMap
@@ -78,4 +78,4 @@ def CoordinateLogHeightComparison : Prop := ∀ (σ ι S κ J : Type) [Fintype �
     ∀ p ∈ X.cone2, ∀ α β : ℂ, α ≠ 0 → p ∘ f = α • (i ∘ u) → p ∘ y = β • (i ∘ w) →
       logHeight u ≤ logHeight w + logHeightComparisonConstant B * finrank ℚ L
 
-end BoundedFourierSystems
+end HeightConstants

@@ -76,7 +76,8 @@ private theorem iterated_growth_add_two_le_lift {G G' : ℕ → ℕ} (hL : Lift 
     _ ≤ G' (g + D₀) := hL.2 _
 
 public theorem assemble_lifted_curve_bounds : EvaluationVanishingChain := by
-  intro hPeriod5 hHeightEstimates exists_polynomial_data hDerivLemma derive_series_approximation supportFiberLimit exists_pair_of_bounds hAlg _ hTLe4 hVLoc G G' hLift2 _ hApproximation11 F K
+  intro hPeriod5 hHeightEstimates exists_polynomial_data hDerivLemma derive_series_approximation supportFiberLimit
+      exists_pair_of_bounds hAlg _ hTLe4 hVLoc G G' hLift2 _ hApproximation11 F K
     _ _ _ _ 𝓑 P₀ y g D₀ H q P z hSized2 hPlain hPBound9 hESpec3 v hHankelBound
   classical
   have : CharZero (AlgebraicClosure F) :=

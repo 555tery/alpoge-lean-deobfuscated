@@ -26,7 +26,7 @@ theorem IsLocallyRealPartHolomorphic.add {f f' : (Fin g → ℂ) → ℝ} {x} (h
   obtain ⟨G, k⟩ := k
   exact ⟨F + G, (h.and k).mono fun _ a => ⟨a.1.1.add a.2.1, by simp [a.1.2, a.2.2]⟩⟩
 
-theorem laurentDegreeBound (k : IsFullLattice2 Λ) : ∃ D : ℝ, ∀ x, ∃ l ∈ Λ, ‖x - l‖ ≤ D := by
+theorem isBounded3 (k : IsFullLattice2 Λ) : ∃ D : ℝ, ∀ x, ∃ l ∈ Λ, ‖x - l‖ ≤ D := by
   let L := AddSubgroup.toIntSubmodule Λ
   have : DiscreteTopology L := k.1
   have : IsZLattice ℝ L := ⟨k.2⟩
@@ -99,11 +99,11 @@ theorem normalize_with_positions {r D : ℝ} (hr : 0 < r) (hD : ∀ x, ∃ l ∈
         (ball_subset_ball' (by linarith [mem_ball.1 hy]) hz)
         (by rw [mem_ball, dist_add_right]; linarith [mem_ball.1 hz])
       have e2 := h.add (f := fun z => Ψ (y + l) (z + l) - Ψ x z) (by have := hc; fun_prop) (hc x) y
-      have e3 : mollify ρ (Ψ (y + l)) (y + l) = _ := (h.congr fun t _ => by
+      have hPrincipalEq : mollify ρ (Ψ (y + l)) (y + l) = _ := (h.congr fun t _ => by
         rw [sub_add_cancel, sub_add_eq_add_sub]).trans e2
       simp only [G]
       linarith
-  obtain ⟨u, m, u1, hLeMul3, hLeU⟩ := s1 G (continuous_iff_continuousAt.2 fun x =>
+  obtain ⟨u, m, u1, huMem14, hContBound⟩ := s1 G (continuous_iff_continuousAt.2 fun x =>
     ((h.contDiff_mollify (hc x)).continuous.sub (hc x)).continuousAt.congr ((nb x (a := 8) (by norm_num)).mono
       fun y hy => by simpa using (g1 x 0 Λ.zero_mem y hy).symm))
     fun l hl x => g1 x l hl x (mem_ball_self (by positivity))
@@ -112,7 +112,7 @@ theorem normalize_with_positions {r D : ℝ} (hr : 0 < r) (hD : ∀ x, ∃ l ∈
   have p1 : ∀ x, ∀ y ∈ ball x (8 * r), mollify ρ (P x) y = P x y + m := fun x y hy => by
     have := g1 x 0 Λ.zero_mem y hy
     rw [add_zero] at this
-    rw [h.add (hc x) u1, hLeU, this]
+    rw [h.add (hc x) u1, hContBound, this]
     ring
   have p2 : ∀ x, ∀ y ∈ ball x (8 * r), ContDiffAt ℝ (⊤ : ℕ∞) (P x) y := fun x y hy =>
     ((h.contDiff_mollify (pc x)).sub (contDiff_const (c := m))).contDiffAt.congr_of_eventuallyEq
@@ -121,32 +121,32 @@ theorem normalize_with_positions {r D : ℝ} (hr : 0 < r) (hD : ∀ x, ∃ l ∈
       level2 (P (y + l)) (y + l) v w = level2 (P x) y v w := fun v w x l hl y hy => by
     have a := rel x (y + l) l hl y (ball_subset_ball (by linarith) hy) (mem_ball_self (by positivity))
     rw [leviForm_translate_congr (f' := fun z => P x z + (Ψ (y + l) (z + l) - Ψ x z)) (.of_forall fun z => by
-      simp only [P, hLeMul3 l hl]; ring), secondDerivative_add (p2 x y hy) a.toMatrix3, a.level2, add_zero]
+      simp only [P, huMem14 l hl]; ring), secondDerivative_add (p2 x y hy) a.toMatrix3, a.level2, add_zero]
   have routing_lower_bound : ∀ v w x, level2 (P x) x v w = level2 (P 0) 0 v w := fun v w => by
-    choose Q hFirstProduct hSecondProduct hDeltaLe4 using fun x => extend_local_condition le_rfl (by positivity : 0 < 4 * r) (by linarith) (p2 x)
-    have fourCoordinateTensor : ∀ x, ∀ y ∈ ball x (4 * r), level2 (P y) y v w = level2 (Q x) y v w := fun x y hy => by
+    choose Q hHomogeneous15 hUnitNe2 hSymm17 using fun x => extend_local_condition le_rfl (by positivity : 0 < 4 * r) (by linarith) (p2 x)
+    have hLocalEq : ∀ x, ∀ y ∈ ball x (4 * r), level2 (P y) y v w = level2 (Q x) y v w := fun x y hy => by
       have a := l1 v w x 0 Λ.zero_mem y (ball_subset_ball (by linarith) hy)
       have b := leviForm_translate_congr (f := P x) (f' := Q x) (x := y) (l := 0)
-        (Filter.mem_of_superset (isOpen_ball.mem_nhds hy) fun z hz => by simpa using (hDeltaLe4 x z hz).symm) v w
+        (Filter.mem_of_superset (isOpen_ball.mem_nhds hy) fun z hz => by simpa using (hSymm17 x z hz).symm) v w
       rw [add_zero] at a b
       exact a.trans b
     refine s2 (fun x => level2 (P x) x v w) (continuous_iff_continuousAt.2 fun x =>
-      (continuous_leviForm (hFirstProduct x) v w).continuousAt.congr ((nb x (by norm_num)).mono
-        fun y hy => (fourCoordinateTensor x y hy).symm)) (fun l hl x => l1 v w x l hl x (mem_ball_self (by positivity)))
+      (continuous_leviForm (hHomogeneous15 x) v w).continuousAt.congr ((nb x (by norm_num)).mono
+        fun y hy => (hLocalEq x y hy).symm)) (fun l hl x => l1 v w x l hl x (mem_ball_self (by positivity)))
       fun x => ?_
     have a : IsLocallyRealPartHolomorphic (fun _ => m) x := ⟨fun _ => m, .of_forall fun _ => ⟨differentiableAt_const _, rfl⟩⟩
     have b := leviForm_translate_congr (f := mollify ρ (Q x)) (f' := fun z => P x z + m) (x := x) (l := 0)
       ((nb x one_pos).mono fun z hz => by
         rw [add_zero, ← p1 x z (ball_subset_ball (by linarith) hz)]
-        refine h.congr fun t ht => hDeltaLe4 x _ ?_
+        refine h.congr fun t ht => hSymm17 x _ ?_
         have := dist_triangle (z - t) z x
         rw [dist_eq_norm (z - t) z, sub_sub_cancel_left, norm_neg] at this
         rw [mem_ball] at hz ⊢
         linarith) v w
-    rw [add_zero, h.leviForm_mollify_comm (hFirstProduct x) (hSecondProduct x), secondDerivative_add (p2 x x (mem_ball_self (by positivity))) a.toMatrix3,
+    rw [add_zero, h.leviForm_mollify_comm (hHomogeneous15 x) (hUnitNe2 x), secondDerivative_add (p2 x x (mem_ball_self (by positivity))) a.toMatrix3,
       a.level2, add_zero] at b
     rw [← b]
-    refine h.congr fun t ht => fourCoordinateTensor x _ ?_
+    refine h.congr fun t ht => hLocalEq x _ ?_
     rw [mem_ball, dist_eq_norm, sub_sub_cancel_left, norm_neg]
     linarith
   have p0 := p2 0 0 (mem_ball_self (by positivity))
@@ -155,7 +155,7 @@ theorem normalize_with_positions {r D : ℝ} (hr : 0 < r) (hD : ∀ x, ∃ l ∈
   obtain ⟨H, h1, h2, h3⟩ := normalize_to_quadric (B + B.bilinearComp J J)
     (fun v w => by simp [B, J, symm p0 v, symm p0 (Complex.I • v)])
     fun v w => by simp [J, smul_smul, add_comm]
-  refine ⟨u, H, u1, hLeMul3, h1, fun x => isLocallyRealPart_of_leviForm_eq_zero (by positivity : 0 < 8 * r)
+  refine ⟨u, H, u1, huMem14, h1, fun x => isLocallyRealPart_of_leviForm_eq_zero (by positivity : 0 < 8 * r)
     (fun y hy => (p2 x y hy).add h2.contDiffAt) fun y hy v w => ?_⟩
   have a := l1 v w x 0 Λ.zero_mem y hy
   rw [add_zero, routing_lower_bound] at a
@@ -169,7 +169,7 @@ theorem IsLocalThetaSystem.flat (h : IsLocalThetaSystem Λ R) (k : IsFullLattice
     IsCompatibleThetaWeight Λ R φ ∧ H.IsHermitian ∧ ∀ W q, R W q → ∀ x ∈ W, ∃ f : (Fin g → ℂ) → ℂ, ∀ᶠ z in 𝓝 x,
       DifferentiableAt ℂ f z ∧ φ W q z = Real.pi / 2 * (hermitianForm H z z).re + (f z).re := by
   obtain ⟨φ, m⟩ := h.exists_compatible_weight k
-  obtain ⟨D, hD⟩ := laurentDegreeBound k
+  obtain ⟨D, hD⟩ := isBounded3 k
   obtain ⟨δ, δ0, hδ⟩ : ∃ δ > 0, ∀ x, ∃ W q, R W q ∧ ball x δ ⊆ W := by
     choose W q a b using h.ex
     obtain ⟨δ, δ0, hδ⟩ := lebesgue_number_lemma_of_metric (isCompact_closedBall 0 D)
@@ -183,14 +183,14 @@ theorem IsLocalThetaSystem.flat (h : IsLocalThetaSystem Λ R) (k : IsFullLattice
   have lt : 10 * (δ / 20) < δ := by linarith
   choose Ψ p1 _ hStep16 using fun x => exists_compactSupport_extension_of_continuousOn (by positivity) lt ((m.cont _ _ (a x)).mono (b x))
   have b' := fun x => (ball_subset_ball lt.le).trans (b x)
-  obtain ⟨u, H, u1, hLeMul3, h1, h2⟩ := normalize_with_positions (r := δ / 20) (by positivity) hD Ψ p1 fun x x' l hl y hy hy' => by
+  obtain ⟨u, H, u1, huMem14, h1, h2⟩ := normalize_with_positions (r := δ / 20) (by positivity) hD Ψ p1 fun x x' l hl y hy hy' => by
     refine (trans h m (a x) (a x') hl (b' x hy) (b' x' hy')).congr ?_
     filter_upwards [isOpen_ball.mem_nhds hy, (continuous_add_const l).continuousAt.eventually
       (isOpen_ball.mem_nhds hy')] with z c d
     rw [hStep16 _ _ c, hStep16 _ _ d]
   refine ⟨fun W q z => φ W q z + u z, H, ⟨fun W q c => (m.cont W q c).add u1.continuousOn,
     fun W q W' q' c c' l hl z hz hz' => ?_⟩, h1, fun W' q' c x hx => ?_⟩
-  · rw [hLeMul3 l hl, Real.exp_add, Real.exp_add, mul_right_comm, m.rel _ _ _ _ c c' l hl z hz hz',
+  · rw [huMem14 l hl, Real.exp_add, Real.exp_add, mul_right_comm, m.rel _ _ _ _ c c' l hl z hz hz',
       mul_right_comm]
   · obtain ⟨f, hf⟩ := (h2 x).add (trans h m (a x) c Λ.zero_mem (b x (mem_ball_self δ0))
       (by rwa [add_zero]))

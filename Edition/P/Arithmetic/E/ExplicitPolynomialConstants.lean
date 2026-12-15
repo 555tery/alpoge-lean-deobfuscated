@@ -6,7 +6,7 @@ argument.
 
 import P.NumberFields.C.CurveHeightAndGoodReductionStatements
 
-namespace ArithmeticCore.ExtendedVars.IntegralScaling
+namespace ArithmeticCore.ExtendedVars.Construction15
 
 def factorialScalingBound (a N : ℕ) : ℕ :=
   N.factorial * ((N + 1) * (N + 2) * (a * N + 1) ^ 2) ^ (N * (N + 1)) + N * (N + 1)
@@ -33,4 +33,4 @@ def auxiliaryBound5 (B : ℕ → ℕ) (a N : ℕ) : ℕ := 9 * explicitMainBound
 
 def derivedMainBound (B : ℕ → ℕ) (δ : ℕ) : ℕ := NumberFields.planeHeightParameter (explicitMainBound B) δ
 
-end ArithmeticCore.ExtendedVars.IntegralScaling
+end ArithmeticCore.ExtendedVars.Construction15

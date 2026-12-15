@@ -25,10 +25,10 @@ variable {s : WeightedBasisSetup} {d : ℕ} {la : s.σ.Γ → ExtendedGridPoint 
   {e : Fin (gridDimension s.σ.g d) → X.K} {C : ChartFrameData la X e} {J : ℝ} {G : ℕ → ℕ} {b : ℕ}
 
 private theorem equation_monic_of_degree (c : s.σ.Γ) : MonicOfDegree s.σ.chartDegree2 (C.G c) := by
-  have e : (C.G c).natDegree = s.σ.chartDegree2 := (C.isChart_ev_range c).natDegree_eq3 s.σ.two_le
+  have e : (C.G c).natDegree = s.σ.chartDegree2 := (C.localCharts c).natDegree_eq3 s.σ.two_le
   refine ⟨?_, e.le⟩
   rw [← e]
-  exact (C.isChart_ev_range c).plane_model.monic.coeff_natDegree
+  exact (C.localCharts c).plane_model.monic.coeff_natDegree
 
 variable (hG : Good G) (hs : s.PolynomialSizeBound b) (h : C.ChartExpressionBounds J b)
 include hG hs h
@@ -42,7 +42,7 @@ private theorem ChartExpressionBounds.exists_bounded_projective_generator_change
   · refine ⟨⟨C.G c, Polynomial.X, 0, 1, 1, 1, Empty.elim, Empty.elim⟩, ⟨hG.of_le2 2 (h.equation2 c),
       (scaledHeightSize X.F J).polySize_X_le_iterate hG (i := 1), (scaledHeightSize X.F J).size_zero_le_iterate hG, (scaledHeightSize X.F J).one_le_bound3 hG,
       (scaledHeightSize X.F J).one_le_bound3 hG, (scaledHeightSize X.F J).doubleCoverPoly.one_le_bound3 hG, fun c => c.elim, fun c => c.elim⟩,
-      ⟨equation_monic_of_degree c, ⟨coeff_X_one, natDegree_X_le⟩, mul_one 1⟩, (C.isChart_ev_range c).plane_model, ?_⟩
+      ⟨equation_monic_of_degree c, ⟨coeff_X_one, natDegree_X_le⟩, mul_one 1⟩, (C.localCharts c).plane_model, ?_⟩
     simp [PlaneCoordinateData.coord2, PlaneCoordinateData.coordPoly3, ChartFrameData.eventual_base_mem, ChartFrameData.lineParameter2, WeightedBasisSetup.lineChart]
   · have hNonzero : C.a v.1.2.2 - C.a v.1.2.1 ≠ 0 := sub_ne_zero.2 (C.injective.ne (Ne.symm v.2.1))
     have hWitness : ∀ a, (scaledHeightSize X.F J).size (C.a a) ≤ G^[0] b := h.value
@@ -51,7 +51,7 @@ private theorem ChartExpressionBounds.exists_bounded_projective_generator_change
     refine ⟨⟨C.G s.σ.baseChart, C.π, C.a v.1.2.1, C.a v.1.2.2 - C.a v.1.2.1, (C.a v.1.2.2 - C.a v.1.2.1)⁻¹, 1,
       Empty.elim, Empty.elim⟩, ⟨hG.of_le2 2 (h.equation2 _), hG.of_le2 2 h.poly, hG.of_le2 2 (h.value _),
       hG.up hr (by norm_num), ?_, (scaledHeightSize X.F J).doubleCoverPoly.one_le_bound3 hG, fun c => c.elim, fun c => c.elim⟩,
-      ⟨equation_monic_of_degree _, C.monic, mul_inv_cancel₀ hNonzero⟩, (C.isChart_ev_range _).plane_model, ?_⟩
+      ⟨equation_monic_of_degree _, C.monic, mul_inv_cancel₀ hNonzero⟩, (C.localCharts _).plane_model, ?_⟩
     · show (scaledHeightSize X.F J).size (C.a v.1.2.2 - C.a v.1.2.1)⁻¹ ≤ _
       rw [scaled_height_size_inv]
       exact hG.up hr (by norm_num)

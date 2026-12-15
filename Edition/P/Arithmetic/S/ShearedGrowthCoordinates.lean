@@ -116,7 +116,7 @@ theorem gram_opposite_weights_eq_zero (s t : SignedDigitExpansion dep → ℝ≥
   refine Finset.sum_eq_zero fun ⟨β, b⟩ _ => ?_
   cases b <;> simp [wt]
 
-theorem witt_filtration_top {𝔭 : Place2} (hWithinBounds3 : 𝔭.withinBounds R) (hDeg5 : 𝔭.depth R = 1) : W.toHeightModel.Top 𝔭 (movingGrowthVector dep W τ Z y) := by
+theorem witt_filtration_top {𝔭 : Place2} (hWithinBounds3 : 𝔭.withinBounds R) (hDimPos : 𝔭.depth R = 1) : W.toHeightModel.Top 𝔭 (movingGrowthVector dep W τ Z y) := by
   let e : SignedDigitExpansion dep ↪ IsPlaneNorm dep := ⟨fun β => (β, false), fun _ _ e => congrArg Prod.fst e⟩
   have hBound := HeightModel.StructuralData.of_joint_box_law (joint_box_law_shear h hy)
   have off : ∀ p : IsPlaneNorm dep × Fin R.n, p.1 ∉ Set.range e → wt dep (fun β => τ (SignedDigitExpansion.slot β)) 0 p = 0 := by
@@ -124,14 +124,14 @@ theorem witt_filtration_top {𝔭 : Place2} (hWithinBounds3 : 𝔭.withinBounds 
     · exact absurd ⟨β, rfl⟩ hp
     · simp [wt]
   rw [movingGrowthVector, survivingWeightValue, W.combination_comp_embedding _ e _ hBound.1 hBound.2 off, wt_eq_block_level_weights hd]
-  exact W.top_of_blockLevelWeights hn hWithinBounds3 hDeg5 ((joint_box_law_shear h hy).comp e) (depthIndex hd) (t := fun β => τ (SignedDigitExpansion.slot β))
+  exact W.top_of_blockLevelWeights hn hWithinBounds3 hDimPos ((joint_box_law_shear h hy).comp e) (depthIndex hd) (t := fun β => τ (SignedDigitExpansion.slot β))
     fun β => ⟨(hτ (SignedDigitExpansion.slot β)).1, (admissible_log_width_and_budget_eq hτ (β, false)).2.symm⟩
 
 omit hτ in
-theorem weighted_points_pairing_box_lower {𝔭 : Place2} (hWithinBounds3 : 𝔭.withinBounds R) (hDeg5 : 0 < 𝔭.depth R) (s s' t t' : SignedDigitExpansion dep → ℝ≥0) :
+theorem weighted_points_pairing_box_lower {𝔭 : Place2} (hWithinBounds3 : 𝔭.withinBounds R) (hDimPos : 0 < 𝔭.depth R) (s s' t t' : SignedDigitExpansion dep → ℝ≥0) :
     W.toHeightModel.PairingBoxLowerBound 𝔭 (survivingWeightValue dep W Z y s t) (survivingWeightValue dep W Z y s' t') :=
   W.toHeightModel.ray_compatible_of_defect_vanishes hWithinBounds3 (.of_joint_box_law (joint_box_law_shear h hy))
-    (W.flat_univ_of_depth_pos hn hWithinBounds3 hDeg5 _ _ (joint_box_law_shear h hy) fun _ => trivial) _ _
+    (W.flat_univ_of_depth_pos hn hWithinBounds3 hDimPos _ _ (joint_box_law_shear h hy) fun _ => trivial) _ _
 
 theorem finite_valuation_slot_six_eq_zero_family {ϖ : ι} (h1 : dep ϖ = 1) {u : ℕ → ℕ} (hu : (Place2.fin u).withinBounds R) (hdu : 0 < (Place2.fin u).depth R)
     (h2 : 2 * (Place2.fin u).depth R < τ ϖ) (e : y ϖ = constantLift u) {s : SignedDigitExpansion dep → ℝ≥0}

@@ -87,7 +87,8 @@ def RamifiedPrimeSumBound : Prop :=
         StatementData.logarithmicRadical2 x + Real.log |(discr F : ℝ)| / Module.finrank ℚ F
 
 def DeterminantInputsImply : Prop :=
-  inertiaGeneratorExistsAboveGroupOrder → ExponentStages.invariantValuationIntegral → inertiaGeneratorPowFixesSubfield → LocalDeterminantBound → ArchimedeanDeterminantBound →
+  inertiaGeneratorExistsAboveGroupOrder → ExponentStages.invariantValuationIntegral → inertiaGeneratorPowFixesSubfield →
+      LocalDeterminantBound → ArchimedeanDeterminantBound →
     ProductFormula2 → OrbitCountFormula → HeightLeAveragedPositivePart → RamifiedPrimeSumBound → FrameProductFormulaBound
 
 def basicIndex {d : ℕ} (π : Equiv.Perm (Fin d)) (u : Fin 3) (i : Fin d)

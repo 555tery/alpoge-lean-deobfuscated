@@ -116,7 +116,7 @@ theorem general_step : RootLogDerivBoundStepOfAuxiliaryBounds := by
   intro hCB hContainment hTAux hConeValue hCP hStep L _ _ _ w d n hnd ih g hg hWeight hsym x hx hx0
   set M := max 1 (w (d.factorial : L))⁻¹ with hMDef
   set c := 4 * (d : ℝ) * 4 ^ d * M with hcEq
-  set B := c ^ n with hBDef
+  set B := c ^ n with hB11
   have hM : 1 ≤ M := le_max_left _ _
   have hOneLeD8 : (1 : ℝ) ≤ 4 * d := by
     have : (1 : ℝ) ≤ d := by exact_mod_cast (by omega : 1 ≤ d)

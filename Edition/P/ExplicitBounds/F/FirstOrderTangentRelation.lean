@@ -256,7 +256,8 @@ theorem small_mono2 {σ : Type} {Y b b' : ℕ} (hY : 1 ≤ Y) (h : b ≤ b') {P 
     Construction6.Small2 Y b' P :=
   ⟨hP.1.trans h, hP.2.trans (Nat.pow_le_pow_right hY h)⟩
 
-theorem coeff_one_root_eq_tangent_sum (S : Construction6.SumProductState X b s r a) (w : Fin s → Fin r → ℚ) (hWeights2 : isTangentSolution S w)
+theorem coeff_one_root_eq_tangent_sum (S : Construction6.SumProductState X b s r a) (w : Fin s → Fin r →
+    ℚ) (hWeights2 : isTangentSolution S w)
     (e : Fin s → ℚ)
     (i : Fin r) {η : PowerSeries ℚ} (hη : (S.eqn i).eval₂ (aeval (joinedRays S e)).toRingHom η = 0)
     (hConstCoeff2 : PowerSeries.constantCoeff η = scaledLeftCoordinate S i) :

@@ -201,7 +201,7 @@ theorem truncated_solution_transfer {γ σ ν ζ φ : Type} (ℬ : PeriodReprese
   let x₀ : CoordinateFamily p (σ ⊕ ν) (Localization.Away witnessD) :=
     CoordinateFamily.map (i₀ : _ →+* _) (wittVariables p (fun _ : σ ⊕ ν => n) (PrimeCoordinates.PrimeFieldClosure p))
   let c₀ := fun g => WittVector.map (algebraMap (PrimeCoordinates.PrimeFieldClosure p) (Localization.Away witnessD)) (c g)
-  have hCoeffD : (evalParamsVars c₀ x₀ ℬ.D).coeff 0 = i₀ witnessD := by
+  have hCoeffZero2 : (evalParamsVars c₀ x₀ ℬ.D).coeff 0 = i₀ witnessD := by
     have e := congrArg (fun w => WittVector.coeff w 0)
       (map_evalParamsVars_algebraMap i₀ c (wittVariables p (fun _ : σ ⊕ ν => n) (PrimeCoordinates.PrimeFieldClosure p)) ℬ.D)
     simp only [WittVector.map_coeff] at e
@@ -209,14 +209,14 @@ theorem truncated_solution_transfer {γ σ ν ζ φ : Type} (ℬ : PeriodReprese
     exact e.symm
   have hu : IsUnit (i₀ witnessD) := IsLocalization.Away.algebraMap_isUnit (S := Localization.Away witnessD) witnessD
   let u := WittVector.mkUnit (a := hu.unit) (A := evalParamsVars c₀ x₀ ℬ.D)
-    (by rw [hCoeffD, IsUnit.unit_spec])
+    (by rw [hCoeffZero2, IsUnit.unit_spec])
   have hu' : (u : WittVector p (Localization.Away witnessD)) = evalParamsVars c₀ x₀ ℬ.D :=
     WittVector.coe_mkUnit _
   let Z₀ : φ → CoordinateFamily p ζ (Localization.Away witnessD) := fun f i =>
     ↑u⁻¹ * evalParamsVars c₀ x₀ ((ℬ.z f i).coeff 0)
   let β₀ : φ → WittVector p (Localization.Away witnessD) := fun f =>
     ↑u⁻¹ * evalParamsVars c₀ x₀ ((ℬ.β f).coeff 0)
-  have hCoeffZero : ∀ f i, evalParamsVars c₀ x₀ ℬ.D * Z₀ f i = evalParamsVars c₀ x₀ ((ℬ.z f i).coeff 0) := fun f i => by
+  have hEvalMul : ∀ f i, evalParamsVars c₀ x₀ ℬ.D * Z₀ f i = evalParamsVars c₀ x₀ ((ℬ.z f i).coeff 0) := fun f i => by
     rw [← hu', Units.mul_inv_cancel_left]
   have hβ₀ : ∀ f, evalParamsVars c₀ x₀ ℬ.D * β₀ f = evalParamsVars c₀ x₀ ((ℬ.β f).coeff 0) := fun f => by
     rw [← hu', Units.mul_inv_cancel_left]
@@ -243,11 +243,11 @@ theorem truncated_solution_transfer {γ σ ν ζ φ : Type} (ℬ : PeriodReprese
     fun f => CoordinateFamily.map (j₀ : _ →+* Ω₀) (Z₀ f), fun f => WittVector.map (j₀ : _ →+* Ω₀) (β₀ f),
     ?_, ?_, ?_, ?_, ?_⟩
   · exact fun a b hab => hi₀ (hJInj ((hEvalMap a).symm.trans (hab.trans (hEvalMap b))))
-  · rw [hEvalMap2, WittVector.map_coeff, hCoeffD]
+  · rw [hEvalMap2, WittVector.map_coeff, hCoeffZero2]
     intro h
     exact hu.ne_zero (hJInj (h.trans (map_zero j₀).symm))
   · intro f i
-    rw [evalCoeffPoly_zero, hEvalMap2, hEvalMap2, ← hCoeffZero f i, map_mul]
+    rw [evalCoeffPoly_zero, hEvalMap2, hEvalMap2, ← hEvalMul f i, map_mul]
     rfl
   · intro f
     rw [evalCoeffPoly_zero, hEvalMap2, hEvalMap2, ← hβ₀ f, map_mul]
@@ -258,7 +258,7 @@ theorem truncated_solution_transfer {γ σ ν ζ φ : Type} (ℬ : PeriodReprese
     exact hG
   intro S _ _ _ x Θ Z β
   dsimp only
-  intro hD hRootsSpec hDataZ hβ
+  intro hD hRootsSpec hAuxRoot hβ
   have hΘ : Θ = 0 := by rwa [hW, evalCoeffPoly, Polynomial.eval₂_X] at hRootsSpec
   subst hΘ
   have : CharP S p := charP_of_injective_algebraMap (algebraMap (PrimeCoordinates.PrimeFieldClosure p) S).injective p
@@ -305,8 +305,8 @@ theorem truncated_solution_transfer {γ σ ν ζ φ : Type} (ℬ : PeriodReprese
     have h' : WittVector.map (localizationMap : _ →+* S) (evalParamsVars c₀ x₀ ℬ.D) *
         WittVector.map (localizationMap : _ →+* S) (Z₀ f i) =
         WittVector.map (localizationMap : _ →+* S) (evalParamsVars c₀ x₀ ((ℬ.z f i).coeff 0)) := by
-      rw [← map_mul, hCoeffZero f i]
-    exact truncate_eq_of_mul_eq n hD (hTruncEval ℬ.D) (hTruncEval _) ((hDataZ f i).trans (evalCoeffPoly_zero _ _ _)) h'
+      rw [← map_mul, hEvalMul f i]
+    exact truncate_eq_of_mul_eq n hD (hTruncEval ℬ.D) (hTruncEval _) ((hAuxRoot f i).trans (evalCoeffPoly_zero _ _ _)) h'
   have hTruncateBeta : ∀ f, WittVector.truncate n (β f) =
       WittVector.truncate n (WittVector.map (localizationMap : _ →+* S) (β₀ f)) := by
     intro f

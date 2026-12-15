@@ -13,29 +13,29 @@ open ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.SpanningSpecializ
 open Fintype (card)
 
 theorem embedding_bound_of_third_iterate : SpanningAlternativeOfSpecialization := by
-  intro hgEq a G hG hnorm F γ σ _ _ _ _ _ s r g 𝒮 ρ c t ϑ H K _ _ T Θ hcard hsize hH hc hreg hT hRoot5 hMin2 E _ _ z
+  intro hGen a G hG hnorm F γ σ _ _ _ _ _ s r g 𝒮 ρ c t ϑ H K _ _ T Θ hcard hsize hH hc hreg hT hAux hThetaSpec E _ _ z
     t₀ hRatePos h hz hRegular10 hSpanEq7
   set d : Fin (card σ) × γ → F := fun p => z p.1 p.2
   set cF : γ ⊕ (Fin (card σ) × γ) → F := Sum.elim c d with hcF
-  have hMapEq12 : ∀ (S : Type) [CommRing S] [Algebra F S], algebraMap F S ∘ cF =
+  have hAlgMapComp : ∀ (S : Type) [CommRing S] [Algebra F S], algebraMap F S ∘ cF =
       Sum.elim (algebraMap F S ∘ c) fun p : Fin (card σ) × γ => algebraMap F S (z p.1 p.2) := by
     intro S _ _
     rw [hcF, Sum.comp_elim]
     rfl
-  obtain ⟨J, hIndexJ⟩ := (spanning_iff_exists_nonzero_minor 𝒮 hRegular10 _).1 hSpanEq7
+  obtain ⟨J, hJSpec⟩ := (spanning_iff_exists_nonzero_minor 𝒮 hRegular10 _).1 hSpanEq7
   have hE : evalCoeffPoly (algebraMap F E ∘ cF) t₀ hRatePos (logDerivMinorPolynomial 𝒮 J) ≠ 0 := by
-    rw [hMapEq12 E]
-    exact (eval_minor_poly_eq_det 𝒮 _ (fun b k => algebraMap F E (z b k)) t₀ hRatePos J).trans_ne hIndexJ
+    rw [hAlgMapComp E]
+    exact (eval_minor_poly_eq_det 𝒮 _ (fun b k => algebraMap F E (z b k)) t₀ hRatePos J).trans_ne hJSpec
   set W' := 𝒮.W.map (rename (Sum.map Sum.inl id : γ ⊕ Fin s → (γ ⊕ (Fin (card σ) × γ)) ⊕ Fin s)).toRingHom
-  have hEvalBound4 : evalCoeffPoly (algebraMap F K ∘ cF) T Θ W' = 0 := by
-    rw [hMapEq12 K, eval_coeff_poly_rename_extra_params]
-    exact hRoot5
-  have hMapTheta2 : FrameSpecialization.IsMinimalForEvaluation (algebraMap F K ∘ cF) T Θ W' := hMin2 _ d
-  have hWBound : evalCoeffPoly (algebraMap F E ∘ cF) t₀ hRatePos W' = 0 := by
-    rw [hMapEq12 E, eval_coeff_poly_rename_extra_params]
+  have hEvalK : evalCoeffPoly (algebraMap F K ∘ cF) T Θ W' = 0 := by
+    rw [hAlgMapComp K, eval_coeff_poly_rename_extra_params]
+    exact hAux
+  have hVanish : Derivations2.IsMinimalForEvaluation (algebraMap F K ∘ cF) T Θ W' := hThetaSpec _ d
+  have hEvalE : evalCoeffPoly (algebraMap F E ∘ cF) t₀ hRatePos W' = 0 := by
+    rw [hAlgMapComp E, eval_coeff_poly_rename_extra_params]
     exact hRegular10.1
   have hK : evalCoeffPoly (algebraMap F K ∘ cF) T Θ (logDerivMinorPolynomial 𝒮 J) ≠ 0 := fun h0 =>
-    hE (hgEq F _ (Fin s) K E cF T Θ W' (logDerivMinorPolynomial 𝒮 J) hT (𝒮.monic.map _) hMapTheta2 hEvalBound4 h0 t₀ hRatePos hWBound)
+    hE (hGen F _ (Fin s) K E cF T Θ W' (logDerivMinorPolynomial 𝒮 J) hT (𝒮.monic.map _) hVanish hEvalK h0 t₀ hRatePos hEvalE)
   have hCardBound := minor_degree_bound_le_base_growth (g := g) (show card σ ≤ a by omega)
   have hGg := hG.2 g
   have hγ := hsize.1
@@ -45,16 +45,16 @@ theorem embedding_bound_of_third_iterate : SpanningAlternativeOfSpecialization :
     omega
   have hWBound2 : UnivariateCoefficientBound (G g) W' := univariate_coefficient_bound_mono (by nlinarith) (univariate_coefficient_bound_map_rename _ hsize.2.1)
   have hfb : UnivariateCoefficientBound (G g) (logDerivMinorPolynomial 𝒮 J) := univariate_coefficient_bound_mono (by omega) (univariate_bound_minor_poly 𝒮 hsize J)
-  have hHReal : 1 ≤ H + |h| := by linarith [abs_nonneg h]
+  have hOneLeH : 1 ≤ H + |h| := by linarith [abs_nonneg h]
   have hc' : ∀ k, ht (cF k) ≤ H + |h| := by
     rintro (k | p)
     · exact (hc k).trans (by linarith [abs_nonneg h])
     · exact (hz p.1 p.2).trans (by linarith [le_abs_self h])
-  have hW3 : evalCoeffPoly cF t ϑ W' = 0 := by
+  have hEvalZero : evalCoeffPoly cF t ϑ W' = 0 := by
     rw [hcF, eval_coeff_poly_rename_extra_params]
     exact hreg.1
-  rcases hnorm F _ s (G g) W' (logDerivMinorPolynomial 𝒮 J) cF (H + |h|) K T Θ t ϑ hCardLe (𝒮.monic.map _) hWBound2 hfb hHReal hc' hT hEvalBound4
-    hMapTheta2 hK hW3 with hrel | hNonzero
+  rcases hnorm F _ s (G g) W' (logDerivMinorPolynomial 𝒮 J) cF (H + |h|) K T Θ t ϑ hCardLe (𝒮.monic.map _) hWBound2 hfb hOneLeH hc' hT hEvalK
+    hVanish hK hEvalZero with hrel | hNonzero
   · left
     rwa [← Function.iterate_succ_apply G 3 g] at hrel
   · right

@@ -12,8 +12,8 @@ public import P.Arithmetic.R.RelativeHeightReductionStatements
 noncomputable section
 namespace ArithmeticCore.ExtendedVars.PrimeDefects.RelativeHeightBounds
 open MvPolynomial Matrix ArithmeticCore.V ArithmeticCore.V.Vojta
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst RegularSystemExtension)
-open ArithmeticCore.V.HeightBounds3 (InvMemOfValNeZero)
+open ArithmeticCore.V.Main7.SubstMap (subst RegularSystemExtension)
+open ArithmeticCore.V.Main7 (InvMemOfValNeZero)
 
 namespace CoordinateExistence
 
@@ -69,7 +69,7 @@ theorem aeval_mem_and_val_eq3 {F K ι : Type} [Field F] [Field K] [Algebra F K] 
     (hc : ∀ f : F, algebraMap F K f ∈ z.A ∧ z.val (algebraMap F K f) = f)
     (hx' : ∀ l, x' l ∈ z.A ∧ z.val (x' l) = x l) (P : MvPolynomial ι F) :
     aeval x' P ∈ z.A ∧ z.val (aeval x' P) = aeval x P := by
-  have hVal2 : ∀ a : z.A, z.val a = z.φ a := fun a => by simp [RationalPoint2.val]
+  have hValEqPhi : ∀ a : z.A, z.val a = z.φ a := fun a => by simp [RationalPoint2.val]
   let ev : MvPolynomial ι F →+* z.A :=
     eval₂Hom ((algebraMap F K).codRestrict z.A fun f => (hc f).1) fun l => ⟨x' l, (hx' l).1⟩
   have h1 : z.A.subtype.comp ev = (aeval x').toRingHom := by
@@ -77,14 +77,14 @@ theorem aeval_mem_and_val_eq3 {F K ι : Type} [Field F] [Field K] [Algebra F K] 
   have h2 : z.φ.comp ev = (aeval x).toRingHom := by
     apply MvPolynomial.ringHom_ext
     · intro f
-      rw [RingHom.comp_apply, ← hVal2]
+      rw [RingHom.comp_apply, ← hValEqPhi]
       simpa [ev] using (hc f).2
     · intro l
-      rw [RingHom.comp_apply, ← hVal2]
+      rw [RingHom.comp_apply, ← hValEqPhi]
       simpa [ev] using (hx' l).2
   have e1 : (ev P : K) = aeval x' P := DFunLike.congr_fun h1 P
   have e2 : z.φ (ev P) = aeval x P := DFunLike.congr_fun h2 P
-  rw [← e1, hVal2, e2]
+  rw [← e1, hValEqPhi, e2]
   exact ⟨(ev P).2, rfl⟩
 
 def identityPoint (F : Type) [Field F] : RationalPoint2 F F := ⟨⊤, (⊤ : Subring F).subtype⟩
@@ -112,11 +112,11 @@ theorem is_regular_system_at_of_specialization {F K γ ι : Type} [Fintype ι] [
   have hJ' : restrictedJacobian3 T (fun i => subst (algebraMap F K ∘ c) (ρ i)) x' = (aeval x').mapMatrix Q := by
     ext i j
     simp [restrictedJacobian3, Q, subst_algebra_map_eq_map_subst, pderiv_map, aeval_map_algebraMap]
-  have hIndexJ : restrictedJacobian3 T (fun i => subst c (ρ i)) x = (aeval x).mapMatrix Q := by
+  have hSubstEvalEq : restrictedJacobian3 T (fun i => subst c (ρ i)) x = (aeval x).mapMatrix Q := by
     ext i j
     simp [restrictedJacobian3, Q]
   rw [hJ', ← AlgHom.map_det] at h
-  rw [hIndexJ, ← AlgHom.map_det, ← (aeval_mem_and_val_eq3 z x x' hc hx' Q.det).2, h]
+  rw [hSubstEvalEq, ← AlgHom.map_det, ← (aeval_mem_and_val_eq3 z x x' hc hx' Q.det).2, h]
   simp only [RationalPoint2.val, zero_mem, dite_true]
   exact z.φ.map_zero
 

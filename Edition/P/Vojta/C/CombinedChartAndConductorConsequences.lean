@@ -17,9 +17,11 @@ public import P.Vojta.H.HypersurfaceNonDensityViaLogForms
 
 namespace ArithmeticCore.V.importedCharts
 
-theorem combined_consequences : CombinedConsequences := radical_reduction_of_pair exists_radical_height_reduction combined_of_radical_height_reduction
+theorem combined_consequences : CombinedConsequences :=
+    radical_reduction_of_pair exists_radical_height_reduction combined_of_radical_height_reduction
 
 theorem conductor_consequence : ConductorConsequence :=
-  non_density_of_hypersurface_inputs extension_of_homogeneous_points prime_of_smooth_homogeneous exists_prime_hypersurface_model coordinate_div_last_partial_is_log_form non_density_from_hypersurface_model
+  non_density_of_hypersurface_inputs extension_of_homogeneous_points prime_of_smooth_homogeneous
+      exists_prime_hypersurface_model coordinate_div_last_partial_is_log_form non_density_from_hypersurface_model
 
 end ArithmeticCore.V.importedCharts

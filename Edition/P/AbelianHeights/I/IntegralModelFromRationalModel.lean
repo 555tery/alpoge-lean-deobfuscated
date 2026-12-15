@@ -12,7 +12,7 @@ public import P.AbelianHeights.F.FrameModelExistenceReductions
 
 noncomputable section
 
-namespace ArithmeticCore.AbelianHeights2.coefficientRing
+namespace ArithmeticCore.AbelianHeights2.Growth4
 
 open MvPolynomial
 
@@ -143,4 +143,4 @@ theorem integralModel_of_rational : IntegralModelOfRational := by
     exact IsIntegrallyClosed.of_equiv (Ideal.quotientEquiv (J.comap σ) J σ.toRingEquiv
       (Ideal.map_comap_of_surjective _ σ.surjective J).symm).symm
 
-end ArithmeticCore.AbelianHeights2.coefficientRing
+end ArithmeticCore.AbelianHeights2.Growth4

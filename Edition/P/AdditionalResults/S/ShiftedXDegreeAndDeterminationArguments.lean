@@ -20,7 +20,7 @@ variable {K : Type*} [Field K]
 
 def degLeCoeff (p : K[X]) (d : ℕ) (c : K) : Prop := p.natDegree ≤ d ∧ p.coeff d = c
 
-theorem bound_mul_le {p q : K[X]} {a b : ℕ} {α β : K} (hp : degLeCoeff p a α) (hq : degLeCoeff q b β) :
+theorem degLeCoeff_mul {p q : K[X]} {a b : ℕ} {α β : K} (hp : degLeCoeff p a α) (hq : degLeCoeff q b β) :
     degLeCoeff (p * q) (a + b) (α * β) :=
   ⟨natDegree_mul_le_of_le hp.1 hq.1, by rw [coeff_mul_add_eq_of_natDegree_le hp.1 hq.1, hp.2, hq.2]⟩
 
@@ -61,7 +61,7 @@ theorem degLeCoeff_derivative_mul {p q : K[X]} {a b D : ℕ} {α β : K} (hp : d
       rw [coeff_derivative, Nat.sub_add_cancel ha, hp.2]
       rw [show ((a - 1 : ℕ) : K) + 1 = a by rw [Nat.cast_sub ha]; simp]
       ring
-    exact degLeCoeff_congr (bound_mul_le hd hq) (by omega) (by ring)
+    exact degLeCoeff_congr (degLeCoeff_mul hd hq) (by omega) (by ring)
 
 theorem degLeCoeff_wronskian {p q : K[X]} {a b D : ℕ} {α β : K} (hp : degLeCoeff p a α) (hq : degLeCoeff q b β)
     (hD : D + 1 = a + b) :
@@ -119,14 +119,14 @@ theorem sum_proper_fractions_proper {ι : Type*} (s : Finset ι) (h : ι → Rat
   induction s using Finset.induction_on with
   | empty => exact ⟨0, 1, monic_one, by simp, by simp⟩
   | insert a s ha ih =>
-    obtain ⟨U, B, hB, hJointNondeg, hs⟩ := ih (fun i hi => hh i (Finset.mem_insert_of_mem hi))
+    obtain ⟨U, B, hB, hSpan24, hs⟩ := ih (fun i hi => hh i (Finset.mem_insert_of_mem hi))
     obtain ⟨u, v, hWitness, huv, hi⟩ := hh a (Finset.mem_insert_self a s)
     refine ⟨u * B + U * v, v * B, hWitness.mul hB, ?_, ?_⟩
     · have hB0 : B.degree ≠ ⊥ := degree_ne_bot.2 hB.ne_zero
       have hVDegreeNeBot : v.degree ≠ ⊥ := degree_ne_bot.2 hWitness.ne_zero
       refine (degree_add_le _ _).trans_lt (max_lt ?_ ?_)
       · rw [degree_mul, degree_mul]; exact WithBot.add_lt_add_right hB0 huv
-      · rw [degree_mul, degree_mul, add_comm v.degree]; exact WithBot.add_lt_add_right hVDegreeNeBot hJointNondeg
+      · rw [degree_mul, degree_mul, add_comm v.degree]; exact WithBot.add_lt_add_right hVDegreeNeBot hSpan24
     · rw [Finset.sum_insert ha, hs, hi, div_add_div _ _ (RatFunc.algebraMap_ne_zero hWitness.ne_zero)
         (RatFunc.algebraMap_ne_zero hB.ne_zero)]
       simp only [map_mul, map_add]
@@ -166,9 +166,9 @@ section AlgebraicCurveData
 
 variable {SampleDomain : Type} [Field SampleDomain] [CharZero SampleDomain] [DecidableEq SampleDomain]
 
-theorem nonzeroPoints_finite (l : SampleDomain) (C : AddSubgroup (CellSide l).toAffine.Point) [Finite C] :
+theorem nonzeroPoints_finite (l : SampleDomain) (C : AddSubgroup (legendreCurveAt l).toAffine.Point) [Finite C] :
     (nonzeroSubgroupPoints l C).Finite :=
-  Set.Finite.subset (@Set.toFinite _ (C : Set (CellSide l).toAffine.Point) (inferInstanceAs (Finite C)))
+  Set.Finite.subset (@Set.toFinite _ (C : Set (legendreCurveAt l).toAffine.Point) (inferInstanceAs (Finite C)))
     Set.sdiff_subset
 
 theorem term_is_proper_fraction (a b c : SampleDomain) : ∃ u v : SampleDomain[X], v.Monic ∧ u.degree < v.degree ∧
@@ -187,25 +187,25 @@ theorem term_is_proper_fraction (a b c : SampleDomain) : ∃ u v : SampleDomain[
       ← RatFunc.algebraMap_eq_C, map_ofNat]
     field_simp
 
-theorem shiftedX_eq_proper_form (l : SampleDomain) (C : AddSubgroup (CellSide l).toAffine.Point) [Finite C] :
+theorem shiftedX_eq_proper_form (l : SampleDomain) (C : AddSubgroup (legendreCurveAt l).toAffine.Point) [Finite C] :
     ∃ U B : SampleDomain[X], B.Monic ∧ U.degree < B.degree ∧
-      shiftedX l C = algebraMap SampleDomain[X] (RatFunc SampleDomain) (X * B + U) / algebraMap SampleDomain[X] (RatFunc SampleDomain) B := by
-  obtain ⟨U, B, hB, hJointNondeg, hs⟩ := sum_proper_fractions_proper (nonzeroPoints_finite l C).toFinset
-    (fun T => algebraMap SampleDomain (RatFunc SampleDomain) ((derivative (f l)).eval (xc T)) /
-        (RatFunc.X - algebraMap SampleDomain (RatFunc SampleDomain) (xc T)) +
-      2 * algebraMap SampleDomain (RatFunc SampleDomain) ((f l).eval (xc T)) /
-        (RatFunc.X - algebraMap SampleDomain (RatFunc SampleDomain) (xc T)) ^ 2) (fun T _ => term_is_proper_fraction _ _ _)
-  refine ⟨U, B, hB, hJointNondeg, ?_⟩
-  rw [shiftedX, finsum_mem_eq_finite_toFinset_sum _ (nonzeroPoints_finite l C), hs, map_add, map_mul,
+      translationSum l C = algebraMap SampleDomain[X] (RatFunc SampleDomain) (X * B + U) / algebraMap SampleDomain[X] (RatFunc SampleDomain) B := by
+  obtain ⟨U, B, hB, hSpan24, hs⟩ := sum_proper_fractions_proper (nonzeroPoints_finite l C).toFinset
+    (fun T => algebraMap SampleDomain (RatFunc SampleDomain) ((derivative (f l)).eval (pointX2 T)) /
+        (RatFunc.X - algebraMap SampleDomain (RatFunc SampleDomain) (pointX2 T)) +
+      2 * algebraMap SampleDomain (RatFunc SampleDomain) ((f l).eval (pointX2 T)) /
+        (RatFunc.X - algebraMap SampleDomain (RatFunc SampleDomain) (pointX2 T)) ^ 2) (fun T _ => term_is_proper_fraction _ _ _)
+  refine ⟨U, B, hB, hSpan24, ?_⟩
+  rw [translationSum, finsum_mem_eq_finite_toFinset_sum _ (nonzeroPoints_finite l C), hs, map_add, map_mul,
     RatFunc.algebraMap_X, add_div, mul_div_cancel_right₀ _ (RatFunc.algebraMap_ne_zero hB.ne_zero)]
 
-theorem subgroup_poly_monic_natDegree (l : SampleDomain) (C : AddSubgroup (CellSide l).toAffine.Point) [Finite C] : (Lower2 l C).Monic := by
-  rw [Lower2, finprod_mem_eq_finite_toFinset_prod _ (nonzeroPoints_finite l C)]
+theorem monic4 (l : SampleDomain) (C : AddSubgroup (legendreCurveAt l).toAffine.Point) [Finite C] : (subgroupXProduct l C).Monic := by
+  rw [subgroupXProduct, finprod_mem_eq_finite_toFinset_prod _ (nonzeroPoints_finite l C)]
   exact monic_prod_of_monic _ _ (fun T _ => monic_X_sub_C _)
 
-theorem eval_subgroup_poly_eq_prod (l : SampleDomain) (C : AddSubgroup (CellSide l).toAffine.Point) [Finite C] (t : SampleDomain) :
-    (Lower2 l C).eval t = 0 ↔ ∃ T ∈ nonzeroSubgroupPoints l C, t = xc T := by
-  rw [Lower2, finprod_mem_eq_finite_toFinset_prod _ (nonzeroPoints_finite l C), eval_prod,
+theorem eval_eq_zero_iff_exists_xCoord (l : SampleDomain) (C : AddSubgroup (legendreCurveAt l).toAffine.Point) [Finite C] (t : SampleDomain) :
+    (subgroupXProduct l C).eval t = 0 ↔ ∃ T ∈ nonzeroSubgroupPoints l C, t = pointX2 T := by
+  rw [subgroupXProduct, finprod_mem_eq_finite_toFinset_prod _ (nonzeroPoints_finite l C), eval_prod,
     Finset.prod_eq_zero_iff]
   simp [sub_eq_zero]
 
@@ -213,19 +213,19 @@ theorem degLeCoeff_legendre_cubic (l : SampleDomain) : degLeCoeff (f l) 3 1 := b
   have h1 : degLeCoeff (X - 1 : SampleDomain[X]) 1 1 :=
     degLeCoeff_congr (degLeCoeff_sub degLeCoeff_X (degLeCoeff_zero_of_lt (p := (1 : SampleDomain[X])) (by simp))) rfl (by ring)
   have h2 : degLeCoeff (X - C l) 1 1 := degLeCoeff_congr (degLeCoeff_sub degLeCoeff_X (degLeCoeff_zero_of_lt (by simp))) rfl (by ring)
-  exact degLeCoeff_congr (bound_mul_le (bound_mul_le degLeCoeff_X h1) h2) rfl (by ring)
+  exact degLeCoeff_congr (degLeCoeff_mul (degLeCoeff_mul degLeCoeff_X h1) h2) rfl (by ring)
 
-theorem legendre_cubic_squarefree {l : SampleDomain} (hLowerBound : l ≠ 0) (hLamBound2 : l ≠ 1) : Squarefree (f l) := by
+theorem legendre_cubic_squarefree {l : SampleDomain} (hNe19 : l ≠ 0) (hNeZero33 : l ≠ 1) : Squarefree (f l) := by
   have e : f l = (X - C 0) * (X - C 1) * (X - C l) := by simp [f]
   rw [e]
   refine Separable.squarefree ((separable_X_sub_C.mul separable_X_sub_C ?_).mul separable_X_sub_C ?_)
   · exact isCoprime_X_sub_C_of_isUnit_sub (by norm_num : (0 : SampleDomain) - 1 ≠ 0).isUnit
   · exact IsCoprime.mul_left
-      (isCoprime_X_sub_C_of_isUnit_sub (sub_ne_zero.2 (Ne.symm hLowerBound)).isUnit)
-      (isCoprime_X_sub_C_of_isUnit_sub (sub_ne_zero.2 (Ne.symm hLamBound2)).isUnit)
+      (isCoprime_X_sub_C_of_isUnit_sub (sub_ne_zero.2 (Ne.symm hNe19)).isUnit)
+      (isCoprime_X_sub_C_of_isUnit_sub (sub_ne_zero.2 (Ne.symm hNeZero33)).isUnit)
 
-theorem order_q_ne_zero (l : SampleDomain) (C : AddSubgroup (CellSide l).toAffine.Point) [Finite C] :
-    (ord2 l C : SampleDomain) ≠ 0 :=
+theorem card_cast_ne_zero4 (l : SampleDomain) (C : AddSubgroup (legendreCurveAt l).toAffine.Point) [Finite C] :
+    (legendreSubgroupCard l C : SampleDomain) ≠ 0 :=
   Nat.cast_ne_zero.2 (Nat.card_pos (α := C)).ne'
 
 end AlgebraicCurveData
@@ -233,11 +233,11 @@ end AlgebraicCurveData
 theorem hDvdFactor [CharZero K] {f A B : K[X]} (c : K) (hf : Squarefree f) (hcop : IsCoprime A B)
     (hA : 0 < A.natDegree)
     (h : f * (derivative A * B - A * derivative B) ^ 2 = A ^ 2 * (A + C c * B) * B) : False := by
-  have hNonneg : A ≠ 0 := by rintro rfl; simp at hA
+  have hANe4 : A ≠ 0 := by rintro rfl; simp at hA
   have hANotUnit : ¬ IsUnit A := fun hu => by
     rw [natDegree_eq_zero_of_isUnit hu] at hA; exact lt_irrefl 0 hA
-  obtain ⟨π, hπ, hPiDvdA⟩ := WfDvdMonoid.exists_irreducible_factor hANotUnit hNonneg
-  obtain ⟨k, u, hu, hAFactor⟩ := WfDvdMonoid.max_power_factor hNonneg hπ
+  obtain ⟨π, hπ, hPiDvdA⟩ := WfDvdMonoid.exists_irreducible_factor hANotUnit hANe4
+  obtain ⟨k, u, hu, hAFactor⟩ := WfDvdMonoid.max_power_factor hANe4 hπ
   have hPiNotDvdB : ¬ π ∣ B := fun hB => hπ.not_isUnit (hcop.isUnit_of_dvd' hPiDvdA hB)
   have hp : Prime π := hπ.prime
   obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := by
@@ -276,12 +276,12 @@ theorem hDvdFactor [CharZero K] {f A B : K[X]} (c : K) (hf : Squarefree f) (hcop
   have hf2 : π ^ 2 ∣ f := hSquaresCoprime.dvd_of_dvd_mul_right ⟨_, h2⟩
   exact hπ.not_isUnit (hf π (by rw [← sq]; exact hf2))
 
-theorem nonvanishing_of_cubic_identity (hIntermediate2 : ShiftedXCubicIdentity) : JacobianDropOnSurfaces := by
-  intro SampleDomain _ _ _ l hLowerBound hLamBound2 C _ hD
+theorem nonvanishing_of_cubic_identity (hIntermediate2 : ShiftedXCubicIdentity) : MainBoundStatement := by
+  intro SampleDomain _ _ _ l hNe19 hNeZero33 C _ hD
   have hQR : Q l C ^ 3 = R l C ^ 2 := by
-    simp [HasSecondDerivAtZero, qVar, rVar, isVector_sum_elim] at hD
+    simp [qCubeSubRSquare, qVar, rVar, legendreFiveTuple] at hD
     linear_combination hD
-  have hn := order_q_ne_zero l C
+  have hn := card_cast_ne_zero4 l C
   obtain ⟨r, hQ, hR⟩ : ∃ r : SampleDomain, Q l C = r ^ 2 ∧ R l C = r ^ 3 := by
     by_cases hq : Q l C = 0
     · refine ⟨0, by simp [hq], ?_⟩
@@ -292,26 +292,26 @@ theorem nonvanishing_of_cubic_identity (hIntermediate2 : ShiftedXCubicIdentity) 
         linear_combination hQR
       · field_simp
         linear_combination R l C * hQR
-  obtain ⟨e, he⟩ : ∃ e : SampleDomain, e = (ord2 l C : SampleDomain) * r - alpha_vanishes_on_grade_two l / 3 := ⟨_, rfl⟩
-  obtain ⟨e2, hETwoEq⟩ : ∃ e2 : SampleDomain, e2 = -(alpha_vanishes_on_grade_two l / 3) - 2 * (ord2 l C : SampleDomain) * r := ⟨_, rfl⟩
-  have hScaledQEq : 9 * (ord2 l C : SampleDomain) ^ 2 * Q l C = alpha_vanishes_on_grade_two l ^ 2 - 3 * (l - 5 * zilber_pink_main l C) := by
+  obtain ⟨e, he⟩ : ∃ e : SampleDomain, e = (legendreSubgroupCard l C : SampleDomain) * r - legendreA2Coeff l / 3 := ⟨_, rfl⟩
+  obtain ⟨e2, hETwoEq⟩ : ∃ e2 : SampleDomain, e2 = -(legendreA2Coeff l / 3) - 2 * (legendreSubgroupCard l C : SampleDomain) * r := ⟨_, rfl⟩
+  have hScaledQEq : 9 * (legendreSubgroupCard l C : SampleDomain) ^ 2 * Q l C = legendreA2Coeff l ^ 2 - 3 * (l - 5 * subgroupDerivativeSum l C) := by
     unfold Q; field_simp
-  have hScaledREq : 2 * (ord2 l C : SampleDomain) ^ 3 * R l C =
-      2 * alpha_vanishes_on_grade_two l ^ 3 / 27 - alpha_vanishes_on_grade_two l * (l - 5 * zilber_pink_main l C) / 3 + (-4 * alpha_vanishes_on_grade_two l * zilber_pink_main l C - 7 * special_closure_of_analytic_curve l C) := by
+  have hScaledREq : 2 * (legendreSubgroupCard l C : SampleDomain) ^ 3 * R l C =
+      2 * legendreA2Coeff l ^ 3 / 27 - legendreA2Coeff l * (l - 5 * subgroupDerivativeSum l C) / 3 + (-4 * legendreA2Coeff l * subgroupDerivativeSum l C - 7 * subgroupCubicMoment l C) := by
     unfold R; field_simp
-  have c1 : l - 5 * zilber_pink_main l C = e ^ 2 + 2 * e * e2 := by
-    rw [he, hETwoEq]; linear_combination (1 / 3 : SampleDomain) * hScaledQEq - 3 * (ord2 l C : SampleDomain) ^ 2 * hQ
-  have c0 : -4 * alpha_vanishes_on_grade_two l * zilber_pink_main l C - 7 * special_closure_of_analytic_curve l C = -(e ^ 2 * e2) := by
+  have c1 : l - 5 * subgroupDerivativeSum l C = e ^ 2 + 2 * e * e2 := by
+    rw [he, hETwoEq]; linear_combination (1 / 3 : SampleDomain) * hScaledQEq - 3 * (legendreSubgroupCard l C : SampleDomain) ^ 2 * hQ
+  have c0 : -4 * legendreA2Coeff l * subgroupDerivativeSum l C - 7 * subgroupCubicMoment l C = -(e ^ 2 * e2) := by
     have := c1
     rw [he, hETwoEq] at this ⊢
-    linear_combination -hScaledREq + 2 * (ord2 l C : SampleDomain) ^ 3 * hR + (alpha_vanishes_on_grade_two l / 3) * this
-  have c2 : alpha_vanishes_on_grade_two l = -(2 * e + e2) := by rw [he, hETwoEq]; ring
+    linear_combination -hScaledREq + 2 * (legendreSubgroupCard l C : SampleDomain) ^ 3 * hR + (legendreA2Coeff l / 3) * this
+  have c2 : legendreA2Coeff l = -(2 * e + e2) := by rw [he, hETwoEq]; ring
   have hg : g l C = (X - Polynomial.C e) ^ 2 * (X - Polynomial.C e2) := by
     rw [g, c0, c1, c2]
     simp only [map_neg, map_add, map_mul, map_pow, map_ofNat]
     ring
-  obtain ⟨U, B, hB, hJointNondeg, hX⟩ := shiftedX_eq_proper_form l C
-  have h2 := hIntermediate2 SampleDomain l hLowerBound hLamBound2 C
+  obtain ⟨U, B, hB, hSpan24, hX⟩ := shiftedX_eq_proper_form l C
+  have h2 := hIntermediate2 SampleDomain l hNe19 hNeZero33 C
   rw [hg] at h2
   simp only [map_mul, map_pow, map_sub, aeval_X, aeval_C] at h2
   set A := X * B + U - Polynomial.C e * B with hA
@@ -321,13 +321,13 @@ theorem nonvanishing_of_cubic_identity (hIntermediate2 : ShiftedXCubicIdentity) 
       exact natDegree_X_mul hB0
     have hSubNatDegreeLt : (U - Polynomial.C e * B).natDegree < (X * B).natDegree := by
       rw [hXB]
-      have := natDegree_le_natDegree hJointNondeg.le
+      have := natDegree_le_natDegree hSpan24.le
       have := natDegree_C_mul_le e B
       have := natDegree_sub_le U (Polynomial.C e * B)
       omega
     rw [show A = X * B + (U - Polynomial.C e * B) by rw [hA]; ring,
       natDegree_add_eq_left_of_natDegree_lt hSubNatDegreeLt, hXB]
-  have hNonneg : A ≠ 0 := by intro h0; rw [h0] at hNatDegreeA; simp at hNatDegreeA
+  have hANe4 : A ≠ 0 := by intro h0; rw [h0] at hNatDegreeA; simp at hNatDegreeA
   obtain ⟨A1, hA1⟩ := gcd_dvd_left A B
   obtain ⟨bQuotient, hB1⟩ := gcd_dvd_right A B
   have hQuotientsCoprime := isCoprime_div_gcd_div_gcd (p := A) hB0
@@ -336,20 +336,20 @@ theorem nonvanishing_of_cubic_identity (hIntermediate2 : ShiftedXCubicIdentity) 
   have hcop : IsCoprime A1 bQuotient := by
     rw [hA1, hB1, mul_div_cancel_left₀ _ hGcdNeZero, mul_div_cancel_left₀ _ hGcdNeZero] at hQuotientsCoprime
     exact hQuotientsCoprime
-  have hAOneNeZero : A1 ≠ 0 := by rintro rfl; rw [mul_zero] at hA1; exact hNonneg hA1
+  have hAOneNeZero : A1 ≠ 0 := by rintro rfl; rw [mul_zero] at hA1; exact hANe4 hA1
   have hBOneNeZero : bQuotient ≠ 0 := by rintro rfl; rw [mul_zero] at hB1; exact hB0 hB1
   have hNatDegreeAOne : A1.natDegree = bQuotient.natDegree + 1 := by
     rw [hA1, natDegree_mul hGcdNeZero hAOneNeZero] at hNatDegreeA
     rw [hB1, natDegree_mul hGcdNeZero hBOneNeZero] at hNatDegreeA
     omega
-  have hShiftedXEq2 : shiftedX l C = algebraMap SampleDomain[X] (RatFunc SampleDomain) (A1 + Polynomial.C e * bQuotient) /
+  have hShiftedXEq2 : translationSum l C = algebraMap SampleDomain[X] (RatFunc SampleDomain) (A1 + Polynomial.C e * bQuotient) /
       algebraMap SampleDomain[X] (RatFunc SampleDomain) bQuotient := by
     rw [hX, show X * B + U = G * (A1 + Polynomial.C e * bQuotient) by
         linear_combination hA1 - hA + Polynomial.C e * hB1,
       hB1, map_mul, map_mul, mul_div_mul_left _ _ (RatFunc.algebraMap_ne_zero hGcdNeZero)]
   rw [hShiftedXEq2, ratFuncDerivative_div _ _ hBOneNeZero] at h2
   have hMappedDenomNeZero := RatFunc.algebraMap_ne_zero hBOneNeZero
-  refine hDvdFactor (e - e2) (legendre_cubic_squarefree hLowerBound hLamBound2) hcop (by omega) ?_
+  refine hDvdFactor (e - e2) (legendre_cubic_squarefree hNe19 hNeZero33) hcop (by omega) ?_
   apply RatFunc.algebraMap_injective SampleDomain
   simp only [derivative_add, derivative_mul, derivative_C, zero_mul, zero_add] at h2
   simp only [map_mul, map_pow, map_add, map_sub, RatFunc.algebraMap_C,
@@ -358,7 +358,7 @@ theorem nonvanishing_of_cubic_identity (hIntermediate2 : ShiftedXCubicIdentity) 
   linear_combination h2
 
 theorem degLeCoeff_sq {p : K[X]} {a : ℕ} {α : K} (h : degLeCoeff p a α) : degLeCoeff (p ^ 2) (a + a) (α * α) := by
-  rw [sq]; exact bound_mul_le h h
+  rw [sq]; exact degLeCoeff_mul h h
 
 theorem wronskian_difference_identity (f N B N' B' : K[X]) (a c1 c0 : K)
     (hKPow : f * (derivative N * B - N * derivative B) ^ 2 =
@@ -377,14 +377,14 @@ section SubgroupDeterminedByData
 
 variable {SampleDomain : Type} [Field SampleDomain] [CharZero SampleDomain] [DecidableEq SampleDomain]
 
-theorem numerator_differential_equation (hIntermediate2 : ShiftedXCubicIdentity) (l : SampleDomain) (hLowerBound : l ≠ 0) (hLamBound2 : l ≠ 1)
-    (C : AddSubgroup (CellSide l).toAffine.Point) [Finite C] {U B : SampleDomain[X]} (hB : B.Monic)
-    (hX : shiftedX l C = algebraMap SampleDomain[X] (RatFunc SampleDomain) (X * B + U) / algebraMap SampleDomain[X] (RatFunc SampleDomain) B) :
+theorem numerator_differential_equation (hIntermediate2 : ShiftedXCubicIdentity) (l : SampleDomain) (hNe19 : l ≠ 0) (hNeZero33 : l ≠ 1)
+    (C : AddSubgroup (legendreCurveAt l).toAffine.Point) [Finite C] {U B : SampleDomain[X]} (hB : B.Monic)
+    (hX : translationSum l C = algebraMap SampleDomain[X] (RatFunc SampleDomain) (X * B + U) / algebraMap SampleDomain[X] (RatFunc SampleDomain) B) :
     f l * (derivative (X * B + U) * B - (X * B + U) * derivative B) ^ 2 =
-      ((X * B + U) ^ 3 + Polynomial.C (alpha_vanishes_on_grade_two l) * (X * B + U) ^ 2 * B +
-        Polynomial.C (l - 5 * zilber_pink_main l C) * (X * B + U) * B ^ 2 +
-        Polynomial.C (-4 * alpha_vanishes_on_grade_two l * zilber_pink_main l C - 7 * special_closure_of_analytic_curve l C) * B ^ 3) * B := by
-  have h := hIntermediate2 SampleDomain l hLowerBound hLamBound2 C
+      ((X * B + U) ^ 3 + Polynomial.C (legendreA2Coeff l) * (X * B + U) ^ 2 * B +
+        Polynomial.C (l - 5 * subgroupDerivativeSum l C) * (X * B + U) * B ^ 2 +
+        Polynomial.C (-4 * legendreA2Coeff l * subgroupDerivativeSum l C - 7 * subgroupCubicMoment l C) * B ^ 3) * B := by
+  have h := hIntermediate2 SampleDomain l hNe19 hNeZero33 C
   rw [hX, ratFuncDerivative_div _ _ hB.ne_zero, g] at h
   have hB' := RatFunc.algebraMap_ne_zero hB.ne_zero
   apply RatFunc.algebraMap_injective SampleDomain
@@ -394,20 +394,20 @@ theorem numerator_differential_equation (hIntermediate2 : ShiftedXCubicIdentity)
   field_simp at h
   linear_combination h
 
-theorem le_of_kernelPoly_eq {l : SampleDomain} (C C' : AddSubgroup (CellSide l).toAffine.Point) [Finite C] [Finite C']
-    (h : Lower2 l C = Lower2 l C') : C ≤ C' := by
+theorem le_of_kernelPoly_eq {l : SampleDomain} (C C' : AddSubgroup (legendreCurveAt l).toAffine.Point) [Finite C] [Finite C']
+    (h : subgroupXProduct l C = subgroupXProduct l C') : C ≤ C' := by
   intro T hT
   by_cases h0 : T = 0
   · rw [h0]; exact C'.zero_mem
-  obtain ⟨T', ⟨hTPrimeMem, hTPrimeNeZero⟩, hx⟩ := (eval_subgroup_poly_eq_prod l C' (xc T)).1
-    (by rw [← h]; exact (eval_subgroup_poly_eq_prod l C (xc T)).2 ⟨T, ⟨hT, h0⟩, rfl⟩)
+  obtain ⟨T', ⟨hTPrimeMem, hTPrimeNeZero⟩, hx⟩ := (eval_eq_zero_iff_exists_xCoord l C' (pointX2 T)).1
+    (by rw [← h]; exact (eval_eq_zero_iff_exists_xCoord l C (pointX2 T)).2 ⟨T, ⟨hT, h0⟩, rfl⟩)
   cases T with
   | zero => exact absurd rfl h0
   | some x y hxy =>
     cases T' with
     | zero => exact absurd (Set.mem_singleton_iff.2 rfl) hTPrimeNeZero
     | some x' y' hxy' =>
-      simp only [xc] at hx
+      simp only [pointX2] at hx
       subst hx
       rcases WeierstrassCurve.Affine.Y_eq_of_X_eq hxy.1 hxy'.1 rfl with hy | hy
       · subst hy; exact hTPrimeMem
@@ -416,30 +416,30 @@ theorem le_of_kernelPoly_eq {l : SampleDomain} (C C' : AddSubgroup (CellSide l).
         rwa [WeierstrassCurve.Affine.Point.neg_some] at this
 
 theorem subgroup_determined_of_identities (hInitial10 : NormalizedShiftedXDecomposition) (hIntermediate2 : ShiftedXCubicIdentity) (hConclusionAux3 : AffineLinearImageRigidity) : SubgroupDeterminedByData := by
-  intro SampleDomain _ _ _ l hLowerBound hLamBound2 C C' _ _ hn hWitness
-  have hP : P l C = P l C' := by simpa [isVector_sum_elim] using congrFun hWitness 2
-  have hQ : Q l C = Q l C' := by simpa [isVector_sum_elim] using congrFun hWitness 3
-  have hR : R l C = R l C' := by simpa [isVector_sum_elim] using congrFun hWitness 4
-  have hOrderQNeZero := order_q_ne_zero l C
-  have hOrderQPrimeNeZero := order_q_ne_zero l C'
-  have hQParamEq : zilber_pink_main l C = zilber_pink_main l C' := by
+  intro SampleDomain _ _ _ l hNe19 hNeZero33 C C' _ _ hn hWitness
+  have hP : P l C = P l C' := by simpa [legendreFiveTuple] using congrFun hWitness 2
+  have hQ : Q l C = Q l C' := by simpa [legendreFiveTuple] using congrFun hWitness 3
+  have hR : R l C = R l C' := by simpa [legendreFiveTuple] using congrFun hWitness 4
+  have hOrderQNeZero := card_cast_ne_zero4 l C
+  have hOrderQPrimeNeZero := card_cast_ne_zero4 l C'
+  have hQParamEq : subgroupDerivativeSum l C = subgroupDerivativeSum l C' := by
     unfold Q at hQ; rw [hn] at hQ
     have := (div_left_inj' (mul_ne_zero (by norm_num) (pow_ne_zero _ hOrderQPrimeNeZero))).1 hQ
     linear_combination this / 15
-  have hRParamEq : special_closure_of_analytic_curve l C = special_closure_of_analytic_curve l C' := by
+  have hRParamEq : subgroupCubicMoment l C = subgroupCubicMoment l C' := by
     unfold R at hR; rw [hn, hQParamEq] at hR
     have := (div_left_inj' (mul_ne_zero (by norm_num) (pow_ne_zero _ hOrderQPrimeNeZero))).1 hR
     linear_combination -this / 7
   have hp : p l C = p l C' := by unfold P at hP; linear_combination hP
-  obtain ⟨U, B, hB, hJointNondeg, hX⟩ := shiftedX_eq_proper_form l C
+  obtain ⟨U, B, hB, hSpan24, hX⟩ := shiftedX_eq_proper_form l C
   obtain ⟨U', B', hB', hUPrimeSpec, hX'⟩ := shiftedX_eq_proper_form l C'
-  have hKPow := numerator_differential_equation hIntermediate2 l hLowerBound hLamBound2 C hB hX
-  have E2 := numerator_differential_equation hIntermediate2 l hLowerBound hLamBound2 C' hB' hX'
+  have hKPow := numerator_differential_equation hIntermediate2 l hNe19 hNeZero33 C hB hX
+  have E2 := numerator_differential_equation hIntermediate2 l hNe19 hNeZero33 C' hB' hX'
   rw [← hQParamEq, ← hRParamEq] at E2
   have hComparison := wronskian_difference_identity _ _ _ _ _ _ _ _ hKPow E2
-  have hShiftedXEq : shiftedX l C = shiftedX l C' := by
+  have hShiftedXEq : translationSum l C = translationSum l C' := by
     by_contra hNonzero
-    set W := (X * B + U) * B' - (X * B' + U') * B with hCast2
+    set W := (X * B + U) * B' - (X * B' + U') * B with hW17
     have hWNeZero : W ≠ 0 := by
       intro h0; apply hNonzero
       rw [hX, hX', div_eq_div_iff (RatFunc.algebraMap_ne_zero hB.ne_zero)
@@ -449,39 +449,39 @@ theorem subgroup_determined_of_identities (hInitial10 : NormalizedShiftedXDecomp
     have hj : W.natDegree < B.natDegree + B'.natDegree := by
       rw [← hProdNatDegree]
       refine natDegree_lt_natDegree hWNeZero ?_
-      have hW : W = U * B' - U' * B := by rw [hCast2]; ring
+      have hW : W = U * B' - U' * B := by rw [hW17]; ring
       rw [hW]
       have hB0 : B.degree ≠ ⊥ := degree_ne_bot.2 hB.ne_zero
       have hBPrimeDegreeNeBot : B'.degree ≠ ⊥ := degree_ne_bot.2 hB'.ne_zero
       refine (degree_sub_le _ _).trans_lt (max_lt ?_ ?_)
-      · rw [degree_mul, degree_mul]; exact WithBot.add_lt_add_right hBPrimeDegreeNeBot hJointNondeg
+      · rw [degree_mul, degree_mul]; exact WithBot.add_lt_add_right hBPrimeDegreeNeBot hSpan24
       · rw [degree_mul, degree_mul, add_comm B.degree]; exact WithBot.add_lt_add_right hB0 hUPrimeSpec
     have hN : degLeCoeff (X * B + U) (B.natDegree + 1) 1 := by
-      have := natDegree_le_natDegree hJointNondeg.le
-      exact degLeCoeff_congr (degLeCoeff_add (bound_mul_le degLeCoeff_X (degLeCoeff_of_monic hB)) (degLeCoeff_zero_of_lt (by omega))) (by omega)
+      have := natDegree_le_natDegree hSpan24.le
+      exact degLeCoeff_congr (degLeCoeff_add (degLeCoeff_mul degLeCoeff_X (degLeCoeff_of_monic hB)) (degLeCoeff_zero_of_lt (by omega))) (by omega)
         (by ring)
     have hN' : degLeCoeff (X * B' + U') (B'.natDegree + 1) 1 := by
       have := natDegree_le_natDegree hUPrimeSpec.le
-      exact degLeCoeff_congr (degLeCoeff_add (bound_mul_le degLeCoeff_X (degLeCoeff_of_monic hB')) (degLeCoeff_zero_of_lt (by omega))) (by omega)
+      exact degLeCoeff_congr (degLeCoeff_add (degLeCoeff_mul degLeCoeff_X (degLeCoeff_of_monic hB')) (degLeCoeff_zero_of_lt (by omega))) (by omega)
         (by ring)
     have hNBound := degLeCoeff_wronskian hN (degLeCoeff_of_monic hB) (D := B.natDegree + B.natDegree) (by omega)
     have hNPrimeBound := degLeCoeff_wronskian hN' (degLeCoeff_of_monic hB') (D := B'.natDegree + B'.natDegree) (by omega)
-    have hS := degLeCoeff_add (bound_mul_le hNBound (degLeCoeff_sq (degLeCoeff_of_monic hB')))
-      (degLeCoeff_congr (bound_mul_le hNPrimeBound (degLeCoeff_sq (degLeCoeff_of_monic hB))) (add_comm _ _) rfl)
-    have hProdLeadingCoeff := bound_mul_le (degLeCoeff_of_monic hB) (degLeCoeff_of_monic hB')
+    have hS := degLeCoeff_add (degLeCoeff_mul hNBound (degLeCoeff_sq (degLeCoeff_of_monic hB')))
+      (degLeCoeff_congr (degLeCoeff_mul hNPrimeBound (degLeCoeff_sq (degLeCoeff_of_monic hB))) (add_comm _ _) rfl)
+    have hProdLeadingCoeff := degLeCoeff_mul (degLeCoeff_of_monic hB) (degLeCoeff_of_monic hB')
     have hWLeadingCoeff : degLeCoeff W W.natDegree W.leadingCoeff := ⟨le_rfl, rfl⟩
     have hWBound := degLeCoeff_wronskian hWLeadingCoeff hProdLeadingCoeff (D := W.natDegree + (B.natDegree + B'.natDegree) - 1) (by omega)
-    have hL := bound_mul_le (bound_mul_le (degLeCoeff_legendre_cubic l) hWBound) hS
-    have hS1 := bound_mul_le (degLeCoeff_sq hN) (degLeCoeff_sq (degLeCoeff_of_monic hB'))
-    have hS2 := bound_mul_le (bound_mul_le hN hN') hProdLeadingCoeff
-    have hSquaredProd := bound_mul_le (degLeCoeff_sq hN') (degLeCoeff_sq (degLeCoeff_of_monic hB))
-    have hScaledProdSum := degLeCoeff_succ_zero (bound_mul_le (bound_mul_le (degLeCoeff_C (alpha_vanishes_on_grade_two l))
-      (degLeCoeff_add (bound_mul_le hN (degLeCoeff_of_monic hB')) (degLeCoeff_congr (bound_mul_le hN' (degLeCoeff_of_monic hB)) (by omega) rfl)))
+    have hL := degLeCoeff_mul (degLeCoeff_mul (degLeCoeff_legendre_cubic l) hWBound) hS
+    have hS1 := degLeCoeff_mul (degLeCoeff_sq hN) (degLeCoeff_sq (degLeCoeff_of_monic hB'))
+    have hS2 := degLeCoeff_mul (degLeCoeff_mul hN hN') hProdLeadingCoeff
+    have hSquaredProd := degLeCoeff_mul (degLeCoeff_sq hN') (degLeCoeff_sq (degLeCoeff_of_monic hB))
+    have hScaledProdSum := degLeCoeff_succ_zero (degLeCoeff_mul (degLeCoeff_mul (degLeCoeff_C (legendreA2Coeff l))
+      (degLeCoeff_add (degLeCoeff_mul hN (degLeCoeff_of_monic hB')) (degLeCoeff_congr (degLeCoeff_mul hN' (degLeCoeff_of_monic hB)) (by omega) rfl)))
       hProdLeadingCoeff)
-    have hWeightedSum := degLeCoeff_succ_zero (degLeCoeff_succ_zero (bound_mul_le (degLeCoeff_C (l - 5 * zilber_pink_main l C)) (degLeCoeff_sq hProdLeadingCoeff)))
+    have hWeightedSum := degLeCoeff_succ_zero (degLeCoeff_succ_zero (degLeCoeff_mul (degLeCoeff_C (l - 5 * subgroupDerivativeSum l C)) (degLeCoeff_sq hProdLeadingCoeff)))
     have hSig := degLeCoeff_add (degLeCoeff_add (degLeCoeff_add (degLeCoeff_add hS1 (degLeCoeff_congr hS2 (by omega) rfl))
       (degLeCoeff_congr hSquaredProd (by omega) rfl)) (degLeCoeff_congr hScaledProdSum (by omega) rfl)) (degLeCoeff_congr hWeightedSum (by omega) rfl)
-    have hWProd := bound_mul_le (bound_mul_le hWLeadingCoeff hSig) hProdLeadingCoeff
+    have hWProd := degLeCoeff_mul (degLeCoeff_mul hWLeadingCoeff hSig) hProdLeadingCoeff
     rw [← hComparison] at hWProd
     have hc := hWProd.2.symm.trans (degLeCoeff_congr hL (by omega) rfl).2
     have hlc : W.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.2 hWNeZero
@@ -491,7 +491,7 @@ theorem subgroup_determined_of_identities (hInitial10 : NormalizedShiftedXDecomp
       linear_combination -hc
     have := Nat.cast_injective hcast
     omega
-  have hM : M l (logBalancedWordCount l C - logBalancedWordCount l C') = 0 := by
+  have hM : M l (subgroupLogDerivative l C - subgroupLogDerivative l C') = 0 := by
     have h1 := hInitial10 SampleDomain l C
     have h2 := hInitial10 SampleDomain l C'
     have hNormalizedShiftedXEq : weightedPointHeight l C = weightedPointHeight l C' := by unfold weightedPointHeight; rw [hShiftedXEq, hn]
@@ -499,30 +499,30 @@ theorem subgroup_determined_of_identities (hInitial10 : NormalizedShiftedXDecomp
     unfold M at h1 ⊢
     rw [ratFuncDerivative_sub]
     linear_combination h1
-  have hL := (hConclusionAux3 SampleDomain l hLowerBound hLamBound2 (logBalancedWordCount l C - logBalancedWordCount l C') 0 0 (by simp [hM])).1
+  have hL := (hConclusionAux3 SampleDomain l hNe19 hNeZero33 (subgroupLogDerivative l C - subgroupLogDerivative l C') 0 0 (by simp [hM])).1
   rw [sub_eq_zero] at hL
-  have hnR : ((ord2 l C' : ℕ) : RatFunc SampleDomain) ≠ 0 := by
+  have hnR : ((legendreSubgroupCard l C' : ℕ) : RatFunc SampleDomain) ≠ 0 := by
     rw [← map_natCast (algebraMap SampleDomain (RatFunc SampleDomain))]
     exact (_root_.map_ne_zero _).2 hOrderQPrimeNeZero
-  have hD0 := RatFunc.algebraMap_ne_zero (subgroup_poly_monic_natDegree l C).ne_zero
-  have hMappedPolyNeZero := RatFunc.algebraMap_ne_zero (subgroup_poly_monic_natDegree l C').ne_zero
-  unfold logBalancedWordCount at hL
+  have hD0 := RatFunc.algebraMap_ne_zero (monic4 l C).ne_zero
+  have hMappedPolyNeZero := RatFunc.algebraMap_ne_zero (monic4 l C').ne_zero
+  unfold subgroupLogDerivative at hL
   rw [hn, div_eq_div_iff (mul_ne_zero hnR hD0) (mul_ne_zero hnR hMappedPolyNeZero)] at hL
-  have hDerivativeCrossEq : derivative (Lower2 l C) * Lower2 l C' = Lower2 l C * derivative (Lower2 l C') := by
+  have hDerivativeCrossEq : derivative (subgroupXProduct l C) * subgroupXProduct l C' = subgroupXProduct l C * derivative (subgroupXProduct l C') := by
     apply RatFunc.algebraMap_injective SampleDomain
     rw [map_mul, map_mul]
     apply mul_left_cancel₀ hnR
     linear_combination hL
-  have hSubgroupPolyEq := monic_eq_of_wronskian_zero (subgroup_poly_monic_natDegree l C) (subgroup_poly_monic_natDegree l C') hDerivativeCrossEq
+  have hSubgroupPolyEq := monic_eq_of_wronskian_zero (monic4 l C) (monic4 l C') hDerivativeCrossEq
   exact le_antisymm (le_of_kernelPoly_eq C C' hSubgroupPolyEq) (le_of_kernelPoly_eq C' C hSubgroupPolyEq.symm)
 
 end SubgroupDeterminedByData
 
 theorem coordinate_growth_of_cubic_identity (hIntermediate2 : ShiftedXCubicIdentity) : SubgroupCoordinateGrowth := by
-  intro SampleDomain _ _ _ l hLowerBound hLamBound2 C _
-  refine ⟨?_, nonvanishing_of_cubic_identity hIntermediate2 SampleDomain l hLowerBound hLamBound2 C⟩
-  have h1 : l - 1 ≠ 0 := sub_ne_zero.2 hLamBound2
-  simp [hrZeroCond, lambdaVar, aVar, isVector_sum_elim, a]
+  intro SampleDomain _ _ _ l hNe19 hNeZero33 C _
+  refine ⟨?_, nonvanishing_of_cubic_identity hIntermediate2 SampleDomain l hNe19 hNeZero33 C⟩
+  have h1 : l - 1 ≠ 0 := sub_ne_zero.2 hNeZero33
+  simp [inverseScaleRelation, lambdaVar, aVar, legendreFiveTuple, a]
   field_simp
   ring
 

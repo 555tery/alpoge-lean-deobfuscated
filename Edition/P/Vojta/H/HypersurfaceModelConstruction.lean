@@ -174,7 +174,7 @@ theorem adjoin_eq_top_of_subfield_closure {E : Type} [Field E] {_ : Algebra ℚ 
   eq_top_iff.2 fun y _ => (Subfield.closure_le (t := (IntermediateField.adjoin ℚ s).toSubfield)).2
     (IntermediateField.subset_adjoin ℚ s) (h ▸ Subfield.mem_top y)
 
-section DerivationExtension2
+section Lemmas8
 
 variable (F : MvPolynomial (Fin (n + 2)) K) [(Ideal.span {F}).IsPrime]
 
@@ -313,7 +313,7 @@ def pair2 (shiftDerivation : Basis (Fin n) (ModelField F) (Derivation ℚ (Model
   x := modelGenerator F
   x_zero := generator_zero_eq_one F hc
   x_ne := generator_ne_zero F hc
-  adjoin_eq_top := adjoin_eq_top_of_subfield_closure (model_generators_closure_eq_top F)
+  auxProof := adjoin_eq_top_of_subfield_closure (model_generators_closure_eq_top F)
   n := n
   shiftDerivation := shiftDerivation
   r := 1
@@ -323,22 +323,22 @@ def pair2 (shiftDerivation : Basis (Fin n) (ModelField F) (Derivation ℚ (Model
   proper := ⟨0, by simp⟩
 
 def transportModel (shiftDerivation : Basis (Fin n) (ModelField F) (Derivation ℚ (ModelField F) (ModelField F)))
-    (hDerivative : ∀ i j : Fin n, shiftDerivation j (modelCoordinate F (mid i)) = if i = j then 1 else 0) : ImportedModel (pair2 F hc shiftDerivation) F where
+    (hDelta29 : ∀ i j : Fin n, shiftDerivation j (modelCoordinate F (mid i)) = if i = j then 1 else 0) : ImportedModel (pair2 F hc shiftDerivation) F where
   ι := modelEmbedding F hc
   z := modelCoordinate F
   z_zero := model_coord_zero_eq_one F hc
   e := fun b => mapVector n b
   γ := fun b => scalar_descends K (b / (n + 2))
   aeval_sum_eq_zero_iff_coeffs_eq_zero := Fin.ext (by simp [mapVector])
-  hCoordOrOne := model_generator_eq_scalar_mul_coord F hc
+  hXOneOrVar := model_generator_eq_scalar_mul_coord F hc
   jet_block_map_eq_top := fun i => ⟨⟨i, (by simpa using generator_index_lt_top_add_one (K := K) (n := n) (Nat.zero_le _) i : (i : ℕ) < top K n + 1)⟩,
     Fin.ext (Nat.mod_eq_of_lt i.isLt)⟩
   algebra_map_mem_gen_of_primitive_element := fun b c => constant_mem_adjoin_ratios F hc b c
   empty := fun _ => rfl
   generic2 := fun _ _ hp => eval_normalized_eq_zero_iff_dvd F hc hp
-  dual := hDerivative
+  dual := hDelta29
 
-end DerivationExtension2
+end Lemmas8
 
 end ArithmeticCore.V.importedCharts.HypersurfaceModel
 
@@ -349,13 +349,13 @@ theorem exists_prime_hypersurface_model : HypersurfaceModelExistence := by
   intro K _ _ n N F hN hF hP hl
   haveI : (Ideal.span {F}).IsPrime := (Ideal.span_singleton_prime hP.ne_zero).2 hP
   have hc : ∀ i, weightLevelSet F i ≠ 0 := quotient_coord_ne_zero F hN hF hP.ne_zero
-  obtain ⟨shiftDerivation, hDerivative⟩ := exists_derivation_basis_dual_to_middle F hc hF hP.ne_zero hl
+  obtain ⟨shiftDerivation, hDelta29⟩ := exists_derivation_basis_dual_to_middle F hc hF hP.ne_zero hl
   refine ⟨pair2 F hc shiftDerivation, rfl, ?_⟩
   have hcast : ∀ h : n + 2 = n + 2, rename (Fin.cast h) F = F := fun h => by
     rw [show (Fin.cast h : Fin (n + 2) → Fin (n + 2)) = id from funext fun i => Fin.ext rfl, rename_id]
     rfl
   show Nonempty (ImportedModel (pair2 F hc shiftDerivation) (rename (Fin.cast (rfl : n + 2 = n + 2)) F))
   rw [hcast]
-  exact ⟨transportModel F hc shiftDerivation hDerivative⟩
+  exact ⟨transportModel F hc shiftDerivation hDelta29⟩
 
 end ArithmeticCore.V.importedCharts

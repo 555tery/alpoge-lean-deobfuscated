@@ -7,7 +7,7 @@ import P.Arithmetic.E.ExplicitTransferCostAndSize
 import P.Arithmetic.F.FromIntegerVanishingToAbcBounds
 import P.Arithmetic.C.ComputableRecursiveAbcBounds
 
-namespace ArithmeticCore.UniformSelection.UniformCountConsequences
+namespace ArithmeticCore.UniformSelection.Height4
 open ArithmeticCore.E.LocalCertificateExistence ArithmeticCore.V.PeriodRepresentation Loc Loc.SizeFiltration Loc.Sized2 Loc.QuantitativeLocalizedForms IsSplitGadget HasSmallRelation3 HasSmallRelation3.SmallDeterminantLatticeExists Approximation3 Applications6
 
 section
@@ -136,10 +136,10 @@ theorem computable_comp_nat {f g : ℕ → ℕ} (hf : Computable f) (hg : Comput
 theorem computable_scaled_unary_bound {B : ℕ → ℕ} {size : ℕ → ℕ → ℕ} (hB : Computable B) (hs : Computable₂ size) :
     Computable₂ fun g m => (B (size g m) + 1) * size g m := Computable₂.mk (computable_nat_mul (computable_nat_add (hB.comp hs) (computable_nat_const 1)) hs)
 
-end ArithmeticCore.UniformSelection.UniformCountConsequences
+end ArithmeticCore.UniformSelection.Height4
 
 namespace ArithmeticCore.UniformSelection
-open UniformCountConsequences
+open Height4
 
 def explicitAbcBound : ℕ → ℕ → ℕ := transferredAbcBound E.importedConstantZero explicitTransferCost explicitTransferSize
 

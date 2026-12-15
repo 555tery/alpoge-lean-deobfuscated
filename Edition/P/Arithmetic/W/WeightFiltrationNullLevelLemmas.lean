@@ -57,15 +57,15 @@ theorem mem_sup_of_mem {ω : ι → ℝ} (S S' : Submodule K (CoordPolynomial K 
 
 theorem mem_span_sup_mul_of_product_bound {N M : Submodule K (CoordPolynomial K dep)} (hNM : N ≤ M) {v a g Y : CoordPolynomial K dep}
     {k q s b : ℝ} (hWitness : v - (1 + a * g) ∈ N * weightAtMost p dep K 1 k) (ha : a ∈ weightAtMost p dep K 1 1)
-    (hY : Y ∈ weightAtMost p dep K 1 q) (hYBound4 : g * Y ∈ M * weightAtMost p dep K 1 s) (hq : q ≤ b) (hs : s + 1 ≤ b)
-    (hkEq : k + q ≤ b) : Y ∈ (Submodule.span K {v} ⊔ M) * weightAtMost p dep K 1 b := by
+    (hY : Y ∈ weightAtMost p dep K 1 q) (hMulMem16 : g * Y ∈ M * weightAtMost p dep K 1 s) (hq : q ≤ b) (hs : s + 1 ≤ b)
+    (hKQLe : k + q ≤ b) : Y ∈ (Submodule.span K {v} ⊔ M) * weightAtMost p dep K 1 b := by
   have e : Y = v * Y - (g * Y) * a - (v - (1 + a * g)) * Y := by ring
   rw [e]
   refine sub_mem (sub_mem ?_ ?_) ?_
   · exact mem_mul_of_le le_sup_left (weight_at_most_mono9 hq)
       (Submodule.mul_mem_mul (Submodule.mem_span_singleton_self v) hY)
-  · exact mem_mul_weightAtMost_mono le_sup_right hs (mul_mem_submodule_mul_weight_at_most6 hYBound4 ha)
-  · exact mem_mul_weightAtMost_mono (hNM.trans le_sup_right) hkEq (mul_mem_submodule_mul_weight_at_most6 hWitness hY)
+  · exact mem_mul_weightAtMost_mono le_sup_right hs (mul_mem_submodule_mul_weight_at_most6 hMulMem16 ha)
+  · exact mem_mul_weightAtMost_mono (hNM.trans le_sup_right) hKQLe (mul_mem_submodule_mul_weight_at_most6 hWitness hY)
 end
 
 section slot_optional_label_card_le
@@ -93,27 +93,27 @@ theorem relationSpace_mono8 {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {ι κ
 theorem null_level_three_membership : WittFamilyDegreeEstimate := by
   intro p _ K _ ι κ φ n k k' r τ γ v a g h t w ℓ u 𝒳 hk _ hWitness ha hg ht hw _ hℓ hEllMem hCurve hXSpec hX hgh hFMem
   have hk' : (2 * k + 2 : ℝ) ≤ k' := by exact_mod_cast hk
-  have hkReal : (0 : ℝ) ≤ k := Nat.cast_nonneg k
+  have hKNonneg : (0 : ℝ) ≤ k := Nat.cast_nonneg k
   have hN := relationSpace_mono8 (K := K) (ι := ι) (n := n) (show k ≤ k' by omega) r
-  have hMemStep : ∀ f, ∀ X ∈ 𝒳, ∀ B ∈ weightAtMost p _ K 1 k, X - u f * B ∈ weightAtMost p _ K 1 k →
+  have hShift : ∀ f, ∀ X ∈ 𝒳, ∀ B ∈ weightAtMost p _ K 1 k, X - u f * B ∈ weightAtMost p _ K 1 k →
       X - u f * B ∈ weightAtMost p _ K τ (γ 0) → g * (X - u f * B) ∈ relationSpace p K n k r * weightAtMost p _ K 1 k →
       X - u f * B ∈ null p K n k' r τ γ (slot_optional_label_card_le v u) 1 := by
-    intro f X _ B _ hY hMapY hYBound4
-    refine mem_null_succ4 (j := 0) (weight_at_most_mono9 (by linarith) hY) hMapY ?_
+    intro f X _ B _ hY hMem73 hMulMem16
+    refine mem_null_succ4 (j := 0) (weight_at_most_mono9 (by linarith) hY) hMem73 ?_
     rintro (_ | f')
     · rw [slot_label_zero_none]
-      have := mem_span_sup_mul_of_product_bound (b := k') le_rfl hWitness ha hY hYBound4 (by linarith) (by linarith) (by linarith)
+      have := mem_span_sup_mul_of_product_bound (b := k') le_rfl hWitness ha hY hMulMem16 (by linarith) (by linarith) (by linarith)
       exact mem_mul_weightAtMost_mono (sup_le (le_sup_left.trans le_sup_left) (hN.trans (le_sup_right.trans le_sup_left)))
         le_rfl this
     · rw [slot_label_zero_some]
       exact mem_sup_of_mem _ _ (weight_at_most_mono9 (by linarith) hY)
-  have hXLeNull : 𝒳 ≤ null p K n k' r τ γ (slot_optional_label_card_le v u) 2 := by
-    intro X hXAux3
-    refine mem_null_succ4 (j := 1) (weight_at_most_mono9 (by linarith) (hCurve hXAux3)) (hXSpec hXAux3) ?_
+  have hXLe : 𝒳 ≤ null p K n k' r τ γ (slot_optional_label_card_le v u) 2 := by
+    intro X hXMem
+    refine mem_null_succ4 (j := 1) (weight_at_most_mono9 (by linarith) (hCurve hXMem)) (hXSpec hXMem) ?_
     rintro (_ | f)
     · rw [slot_label_one_none]
-      exact mem_sup_of_mem _ _ (weight_at_most_mono9 (by linarith) (hCurve hXAux3))
-    · obtain ⟨B, hB, hY, hMapY, hYBound4⟩ := hX f X hXAux3
+      exact mem_sup_of_mem _ _ (weight_at_most_mono9 (by linarith) (hCurve hXMem))
+    · obtain ⟨B, hB, hY, hMem73, hMulMem16⟩ := hX f X hXMem
       rw [slot_label_one_some]
       have e : X = u f * B + (X - u f * B) := by ring
       rw [e]
@@ -121,11 +121,11 @@ theorem null_level_three_membership : WittFamilyDegreeEstimate := by
       · exact mem_mul_of_le (le_sup_left.trans le_sup_left) (weight_at_most_mono9 (by linarith))
           (Submodule.mul_mem_mul (Submodule.mem_span_singleton_self (u f)) hB)
       · exact mem_mul_weightAtMost_mono le_sup_right le_rfl
-          (mem_mul_weightAtMost_of_mem3 (by linarith) (hMemStep f X hXAux3 B hB hY hMapY hYBound4))
+          (mem_mul_weightAtMost_of_mem3 (by linarith) (hShift f X hXMem B hB hY hMem73 hMulMem16))
   refine mem_null_succ4 (j := 2) (weight_at_most_mono9 (by linarith) hℓ) hEllMem ?_
   rintro (_ | f)
   · rw [slot_label_two_none]
-    have hgEll : g * ℓ ∈ (𝒳 ⊔ relationSpace p K n k r ⊔ Submodule.span K {v}) * weightAtMost p _ K 1 (k + 1) := by
+    have hProdMem : g * ℓ ∈ (𝒳 ⊔ relationSpace p K n k r ⊔ Submodule.span K {v}) * weightAtMost p _ K 1 (k + 1) := by
       have e : g * ℓ = (g * h) * t + v * (g * w) + (ℓ - (t * h + v * w)) * g := by ring
       rw [e]
       refine add_mem (add_mem ?_ ?_) ?_
@@ -134,11 +134,11 @@ theorem null_level_three_membership : WittFamilyDegreeEstimate := by
           (Submodule.mul_mem_mul (Submodule.mem_span_singleton_self v) (mul_mem_weightAtMost hg hw))
       · exact mem_mul_weightAtMost_mono ((le_sup_right).trans le_sup_left) (by linarith)
           (Submodule.mul_mem_mul hFMem hg)
-    have := mem_span_sup_mul_of_product_bound (b := k') (le_sup_right.trans le_sup_left) hWitness ha hℓ hgEll
+    have := mem_span_sup_mul_of_product_bound (b := k') (le_sup_right.trans le_sup_left) hWitness ha hℓ hProdMem
       (by linarith) (by linarith) (by linarith)
     refine mem_mul_weightAtMost_mono ?_ le_rfl this
     refine sup_le (le_sup_left.trans le_sup_left) (sup_le (sup_le ?_ ?_) (le_sup_left.trans le_sup_left))
-    · exact hXLeNull.trans le_sup_right
+    · exact hXLe.trans le_sup_right
     · exact hN.trans (le_sup_right.trans le_sup_left)
   · rw [slot_label_two_some]
     exact mem_sup_of_mem _ _ (weight_at_most_mono9 (by linarith) hℓ)

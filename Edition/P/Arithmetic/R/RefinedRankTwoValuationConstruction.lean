@@ -203,7 +203,8 @@ theorem multiplicative_induction_of_ray_units (M : F → Prop) (m1 : ∀ t : K, 
     | empty => simpa using m1 1 one_ne_zero
     | cons α s ih =>
       rw [Multiset.map_cons, Multiset.prod_cons]
-      exact ⟨mul_ne_zero (coordinate_sub_constant_ne_zero H h α) ih.1, hMul2 _ _ (coordinate_sub_constant_ne_zero H h α) ih.1 (rho_inv_mul_rho α) ih.2⟩
+      exact ⟨mul_ne_zero (coordinate_sub_constant_ne_zero H h α) ih.1,
+          hMul2 _ _ (coordinate_sub_constant_ne_zero H h α) ih.1 (rho_inv_mul_rho α) ih.2⟩
   have mp : ∀ P : Polynomial K, Polynomial.aeval z P ≠ 0 → M (Polynomial.aeval z P) := fun P hP => by
     have hl : P.leadingCoeff ≠ 0 := Polynomial.leadingCoeff_ne_zero.2 fun e => hP (by simp [e])
     rw [aeval_eq_leadingCoeff_mul_roots]
@@ -221,7 +222,8 @@ def EventuallyAlongRadius (c a ρ : K) (o : Bool) (P : K → Prop) : Prop := ∃
   (if o then ‖ρ‖ < ‖σ‖ else ‖σ‖ < ‖ρ‖) → |Real.log ‖σ‖ - Real.log ‖ρ‖| < ε → P σ
 
 variable {o} in
-theorem EventuallyAlongRadius.eventually_within_and {P P' : K → Prop} (h1 : EventuallyAlongRadius c a ρ o P) (h2 : EventuallyAlongRadius c a ρ o P') : EventuallyAlongRadius c a ρ o fun σ => P σ ∧ P' σ := by
+theorem EventuallyAlongRadius.eventually_within_and {P P' : K → Prop} (h1 : EventuallyAlongRadius c a ρ o P)
+    (h2 : EventuallyAlongRadius c a ρ o P') : EventuallyAlongRadius c a ρ o fun σ => P σ ∧ P' σ := by
   obtain ⟨ε, e, h1⟩ := h1
   obtain ⟨ε', e', h2⟩ := h2
   exact ⟨min ε ε', lt_min e e', fun σ x y t =>
@@ -262,15 +264,18 @@ variable (a ρ) in
 def HasDirectionalOrder (g : F) (n : ℤ) : Prop := EventuallyAlongRadius c a ρ o fun σ =>
   size2 (H.v a σ g) = size2 (H.v a ρ g) - n * |Real.log ‖σ‖ - Real.log ‖ρ‖|
 
-theorem directional_order_mul {x y : F} {m n : ℤ} (hx : x ≠ 0) (hy : y ≠ 0) (h1 : HasDirectionalOrder H a ρ o x m) (h2 : HasDirectionalOrder H a ρ o y n) :
+theorem directional_order_mul {x y : F} {m n : ℤ} (hx : x ≠ 0) (hy : y ≠ 0) (h1 : HasDirectionalOrder H a ρ o x m)
+    (h2 : HasDirectionalOrder H a ρ o y n) :
     HasDirectionalOrder H a ρ o (x * y) (m + n) := by
   obtain ⟨ε, e, h3⟩ := h1.eventually_within_and h2
   refine ⟨ε, e, fun σ s1 s2 hSumEstimate3 => ?_⟩
   obtain ⟨e1, e2⟩ := h3 σ s1 s2 hSumEstimate3
-  rw [map_mul, map_mul, (dim_order_mul (valuation_ne_zero2 _ hx) (valuation_ne_zero2 _ hy)).1, (dim_order_mul (valuation_ne_zero2 _ hx) (valuation_ne_zero2 _ hy)).1, e1, e2]
+  rw [map_mul, map_mul, (dim_order_mul (valuation_ne_zero2 _ hx) (valuation_ne_zero2 _ hy)).1,
+      (dim_order_mul (valuation_ne_zero2 _ hx) (valuation_ne_zero2 _ hy)).1, e1, e2]
   push_cast; ring
 
-theorem dim_order_inv (v : Valuation F Γ) {x : F} (hx : x ≠ 0) : size2 (v x⁻¹) = -size2 (v x) ∧ secondaryOrder (v x⁻¹) = -secondaryOrder (v x) := by
+theorem dim_order_inv (v : Valuation F Γ) {x : F} (hx : x ≠ 0) : size2 (v x⁻¹) = -size2 (v x) ∧
+    secondaryOrder (v x⁻¹) = -secondaryOrder (v x) := by
   have := dim_order_mul (valuation_ne_zero2 v hx) (valuation_ne_zero2 v (inv_ne_zero hx))
   rw [← map_mul, mul_inv_cancel₀ hx, map_one, dim_order_one.1, dim_order_one.2] at this
   exact ⟨by linarith [this.1], by linarith [this.2]⟩
@@ -321,7 +326,8 @@ theorem rowSlope_linear (α : K) : HasDirectionalOrder H a ρ o (z - ι α)
 
 include h in
 theorem exists_rowSlope (g : F) (hg : g ≠ 0) : ∃ n, HasDirectionalOrder H a ρ o g n := by
-  refine multiplicative_induction_of_ray_units H h (fun g => ∃ n, HasDirectionalOrder H a ρ o g n) (fun t _ => ⟨_, rowSlope_const H o t⟩) (fun α => ⟨_, rowSlope_linear H h o α⟩)
+  refine multiplicative_induction_of_ray_units H h (fun g => ∃ n, HasDirectionalOrder H a ρ o g n) (fun t _ =>
+      ⟨_, rowSlope_const H o t⟩) (fun α => ⟨_, rowSlope_linear H h o α⟩)
     (fun x hx => ⟨_, rowSlope_near_one H h o hx⟩) (fun x y hx hy ⟨_, h1⟩ ⟨_, h2⟩ => ⟨_, directional_order_mul H o hx hy h1 h2⟩) ?_ g hg
   rintro x hx ⟨n, ε, e, h1⟩
   refine ⟨-n, ε, e, fun σ s1 s2 hSumEstimate3 => ?_⟩
@@ -333,14 +339,16 @@ def directionalValue (g : F) : Γ := if hg : g = 0 then 0 else
   ((Multiplicative.ofAdd (toLex (size2 (H.v a ρ g), -(exists_rowSlope H h o g hg).choose)) : Multiplicative (ℝ ×ₗ ℤ)) : Γ)
 
 theorem refinedValuation_spec {g : F} (hg : g ≠ 0) : directionalValue H h o g ≠ 0 ∧ size2 (directionalValue H h o g) = size2 (H.v a ρ g) ∧
-    HasDirectionalOrder H a ρ o g (secondaryOrder (directionalValue H h o g)) ∧ ∀ n, HasDirectionalOrder H a ρ o g n → secondaryOrder (directionalValue H h o g) = n := by
+    HasDirectionalOrder H a ρ o g (secondaryOrder (directionalValue H h o g)) ∧ ∀ n, HasDirectionalOrder H a ρ o g n →
+        secondaryOrder (directionalValue H h o g) = n := by
   have s := (exists_rowSlope H h o g hg).choose_spec
   rw [directionalValue, dif_neg hg, dim_ofAdd, valuationOrder_ofAdd, neg_neg]
   refine ⟨WithZero.coe_ne_zero, rfl, s, fun n hn => ?_⟩
   obtain ⟨σ, -, t, e1, e2⟩ := (s.eventually_within_and hn).exists_admissible_of_eventually_within h
   exact_mod_cast mul_right_cancel₀ t.ne' (sub_right_injective (e1.symm.trans e2))
 
-theorem refined_lt_eventually {g k : F} (hlt : directionalValue H h o k < directionalValue H h o g) : EventuallyAlongRadius c a ρ o fun σ =>
+theorem refined_lt_eventually {g k : F} (hlt : directionalValue H h o k < directionalValue H h o g) :
+    EventuallyAlongRadius c a ρ o fun σ =>
     0 < |Real.log ‖σ‖ - Real.log ‖ρ‖| → H.v a σ k < H.v a σ g := by
   have hg : g ≠ 0 := fun e => by simp [e, directionalValue] at hlt
   by_cases hk : k = 0
@@ -367,13 +375,15 @@ theorem refined_le_max {x y k : F} (hWitness : ∀ σ, AdmissibleRadius c a σ �
     directionalValue H h o k ≤ max (directionalValue H h o x) (directionalValue H h o y) := by
   by_contra hn
   rw [not_le, max_lt_iff] at hn
-  obtain ⟨σ, s, t, e1, e2⟩ := ((refined_lt_eventually H h o hn.1).eventually_within_and (refined_lt_eventually H h o hn.2)).exists_admissible_of_eventually_within h
+  obtain ⟨σ, s, t, e1, e2⟩ := ((refined_lt_eventually H h o hn.1).eventually_within_and
+      (refined_lt_eventually H h o hn.2)).exists_admissible_of_eventually_within h
   exact absurd (hWitness σ s) (not_le.2 (max_lt (e1 t) (e2 t)))
 
 def directionalValuation : Valuation F Γ where
   toFun := directionalValue H h o
   map_zero' := dif_pos rfl
-  map_one' := eq_one_of_dim_order_zero2 (refinedValuation_spec H h o one_ne_zero).1 (by rw [(refinedValuation_spec H h o one_ne_zero).2.1, map_one, dim_order_one.1])
+  map_one' := eq_one_of_dim_order_zero2 (refinedValuation_spec H h o one_ne_zero).1
+      (by rw [(refinedValuation_spec H h o one_ne_zero).2.1, map_one, dim_order_one.1])
     ((refinedValuation_spec H h o one_ne_zero).2.2.2 0 (by simpa using rowSlope_const (a := a) (ρ := ρ) H o 1))
   map_mul' x y := by
     by_cases hx : x = 0
@@ -383,8 +393,10 @@ def directionalValuation : Valuation F Γ where
     obtain ⟨x0, x1, scaled_C_zero_add_beta_le_C_zero_aux, -⟩ := refinedValuation_spec H h o hx
     obtain ⟨hyPos, one_le_y, y2, -⟩ := refinedValuation_spec H h o hy
     obtain ⟨hK6, k1_2, -, k2⟩ := refinedValuation_spec H h o (mul_ne_zero hx hy)
-    rw [eq_ofAdd_of_ne_zero _ hK6, eq_ofAdd_of_ne_zero _ (mul_ne_zero x0 hyPos), (dim_order_mul x0 hyPos).1, (dim_order_mul x0 hyPos).2, k1_2,
-      k2 _ (directional_order_mul H o hx hy scaled_C_zero_add_beta_le_C_zero_aux y2), x1, one_le_y, map_mul, (dim_order_mul (valuation_ne_zero2 _ hx) (valuation_ne_zero2 _ hy)).1]
+    rw [eq_ofAdd_of_ne_zero _ hK6, eq_ofAdd_of_ne_zero _ (mul_ne_zero x0 hyPos), (dim_order_mul x0 hyPos).1,
+        (dim_order_mul x0 hyPos).2, k1_2,
+      k2 _ (directional_order_mul H o hx hy scaled_C_zero_add_beta_le_C_zero_aux y2), x1, one_le_y, map_mul,
+          (dim_order_mul (valuation_ne_zero2 _ hx) (valuation_ne_zero2 _ hy)).1]
   map_add_le_max' x y := refined_le_max H h o fun σ _ => Valuation.map_add _ _ _
 
 theorem refined_pathApprox : IsApproximateDerivation2 p (directionalValuation H h o) (H.δ a) := by

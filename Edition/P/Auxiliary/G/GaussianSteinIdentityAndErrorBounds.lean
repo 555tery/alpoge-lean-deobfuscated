@@ -77,7 +77,8 @@ end Test
 section Sum
 variable {Ω : Type*} [MeasurableSpace Ω] {ν : Measure Ω} [IsFiniteMeasure ν] {f f' : ℝ → ℝ} {L : ℝ}
 
-theorem SteinTest.stein_error_single (h : SteinTest f f' L) {X V : Ω → ℝ} (hX : HasAllMoments ν X) (hV : Measurable V) {c : ℝ} (hc : 0 ≤ c)
+theorem SteinTest.stein_error_single (h : SteinTest f f' L) {X V : Ω → ℝ} (hX : HasAllMoments ν X) (hV :
+    Measurable V) {c : ℝ} (hc : 0 ≤ c)
     (hMixedMeanZero : ∫ ω, X ω * f (V ω) ∂ν = 0) (var : ∫ ω, X ω ^ 2 * f' (V ω) ∂ν = c * ∫ ω, f' (V ω) ∂ν) :
     |∫ ω, X ω * f (V ω + X ω) ∂ν - c * ∫ ω, f' (V ω + X ω) ∂ν| ≤ L * (∫ ω, |X ω| ^ 3 ∂ν + c * ∫ ω, |X ω| ∂ν) := by
   have hU : Measurable fun ω => V ω + X ω := hV.add hX.measurable_coe_real

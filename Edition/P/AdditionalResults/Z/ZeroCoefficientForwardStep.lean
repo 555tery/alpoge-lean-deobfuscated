@@ -12,6 +12,6 @@ set_option maxSynthPendingDepth 3
 
 namespace CyclicIsogenyBounds.M
 
-theorem conjugation_compat_of_assumptions : CyclicIsogenyBounds.M.hwLe := CyclicIsogenyBounds.M.forward_step_of_auxiliary_polynomial CyclicIsogenyBounds.E.rational_auxiliary_polynomial_holds
+theorem main_M : CyclicIsogenyBounds.M.hwLe := CyclicIsogenyBounds.M.forward_step_of_auxiliary_polynomial CyclicIsogenyBounds.E.rational_auxiliary_polynomial_holds
 
 end CyclicIsogenyBounds.M

@@ -309,7 +309,7 @@ theorem exists_low_rank_identity_split (K : Type) [Field K] (n m l n' m' l' : 鈩
     路 simp [hst]
     simp only [hst, if_false]
     rcases p with a | b <;> rcases q with a' | b'
-    路 by_cases haLe : a = a' <;> simp [blockMatrix, haLe, eq_comm (a := a')]
+    路 by_cases hEq31 : a = a' <;> simp [blockMatrix, hEq31, eq_comm (a := a')]
     路 simp [blockMatrix]
     路 simp [blockMatrix]
     路 simpa only [blockMatrix, Sum.elim_inr, sum_range, Fin.ext_iff] using X_pow_dvd_diag_sub_H_sum (n + (j + 1)) b b'

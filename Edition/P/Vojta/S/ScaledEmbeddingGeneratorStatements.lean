@@ -85,7 +85,7 @@ def generatorDataDefinable : Prop := ∀ (γ σ : Type) [Fintype γ] [Fintype σ
   (𝒮 : ScaledEmbedding γ s (σ ⊕ Fin r)) ρ, s ≤ card σ → (card σ + r + 1) ^ (card σ + 1) ≤ a → n ≤ g → 𝒮.Size2 ρ g →
   ∃ (ι κ : Type) (_ : Fintype ι) (_ : Fintype κ) (Y : κ → MvPolynomial (γ ⊕ ι) ℤ), card ι ≤ G g ∧ (∀ i, Bounded2 (G g) (Y i)) ∧
     ∀ (S : Type) [Field S] [CharZero S] (c : γ → S),
-      (∀ (z : Fin (card σ) → γ → S) q t₀ hRatePos, 𝒮.HasIntegralTangentRelations ρ c n z q t₀ hRatePos → Nullstellensatz2.HasCommonZeroAt Y c) ∧
+      (∀ (z : Fin (card σ) → γ → S) q t₀ hRatePos, 𝒮.HasIntegralTangentRelations ρ c n z q t₀ hRatePos → HeightGrowth.HasCommonZeroAt Y c) ∧
       ∀ y : ι → S, (∀ i, aeval (Sum.elim c y) (Y i) = 0) → ∃ (z : Fin (card σ) → γ → S), ∃ q t₀ hRatePos,
         𝒮.HasIntegralTangentRelations ρ c n z q t₀ hRatePos ∧ (∀ b k, z b k ∈ Set.range y) ∧ ∀ b I l k α, (q b I l k).coeff α ∈ insert 0 (Set.range y)
 
@@ -117,14 +117,14 @@ def KernelGeneratorAlternative : Prop := ∀ (σ : Type) [Fintype σ] [Decidable
       𝒮.TangentDirectionsSpan (algebraMap ℚ E ∘ c) t₀ hRatePos (fun b k => (z b k : E)) →
         HasBoundedRelation (G g) (G g * (𝓛.height2 + |h|)) t ∨ 𝒮.TangentDirectionsSpan c t ϑ fun b k => (z b k : ℚ)
 
-def integralEquationFromNormalization : Prop := Nullstellensatz2.NoetherNormalization2 → Size2.MonicRelationDegreeBound →
+def integralEquationFromNormalization : Prop := HeightGrowth.NoetherNormalization2 → Size2.MonicRelationDegreeBound →
   ∀ a G G', ForwardStep a G G' → RationalExpressionDegreeBound a G'
 def genericGeneratorsFromIntegralEquation : Prop := LogJacobianBounds.SeparatingLogValuation → LogJacobianBounds.DualDerivationsExist2 → LogJacobianBounds.DerivationBasisExtensionality →
   ∀ a G G', ForwardStep a G G' → RationalExpressionDegreeBound a G → genericTangentGeneratorExistence a G'
 def definabilityFromForwardStep : Prop := ∀ a G G', ForwardStep a G G' → generatorDataDefinable a G' ∧ standardRegularLocusDefinable a G'
-def PointBoundReduction : Prop := HeightBounds3.RationalExtensions.RegularSystemExtension → ∀ a G G', ForwardStep a G G' → QuotientHeightBound G →
+def PointBoundReduction : Prop := Main7.SubstMap.RegularSystemExtension → ∀ a G G', ForwardStep a G G' → QuotientHeightBound G →
   boundedAlgebraicRelation a G → EffectiveMonicGeneratorExists a G → BoundedInverseAtRoot G → KernelGeneratorAlternative a G'
-def ScaledPointBound : Prop := Nullstellensatz2.HeightTransfer2 → Nullstellensatz2.SmallHeightSolutionExists → integralGeneratorDenominatorBound → ∀ a G G', ForwardStep a G G' →
+def ScaledPointBound : Prop := HeightGrowth.HeightTransfer2 → HeightGrowth.SmallHeightSolutionExists → integralGeneratorDenominatorBound → ∀ a G G', ForwardStep a G G' →
   KernelGeneratorAlternative a G → genericTangentGeneratorExistence a G → generatorDataDefinable a G → standardRegularLocusDefinable a G →
   AuxiliaryOrTangentAlternative a G' fun g => 2 ^ G' g
 

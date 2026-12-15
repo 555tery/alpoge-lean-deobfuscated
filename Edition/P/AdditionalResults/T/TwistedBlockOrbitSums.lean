@@ -9,7 +9,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
 noncomputable section
-namespace TwoEmbeddingInterpolation.HasLocalProductExpansion
+namespace TwoEmbeddingInterpolation.Resultant3
 open Polynomial NumberField Finset Module Height
 open Polynomial.Bivariate (swap)
 open scoped Classical
@@ -27,7 +27,7 @@ theorem sum_fiber_discrepancy_eq_zero : BoxPolynomialBasics → CurveFiberRootFa
     intro v hWitness y hy
     ext x'
     exact ⟨fun h' => (mem_filter.1 h').2, fun h' => mem_filter.2 ⟨(h v hWitness).2 x' ⟨y, hy, h'⟩, h'⟩⟩
-  have total : ∑ x' ∈ approxClosure, c x' = ∑ point3 ∈ approxClosure, n := by
+  have total : ∑ x' ∈ approxClosure, c x' = ∑ elem3 ∈ approxClosure, n := by
     rw [sum_comm]
     refine sum_congr rfl fun v hWitness => ?_
     rw [sum_comm, hn, ← (h v hWitness).1.1, ← smul_eq_mul, ← sum_const]
@@ -90,4 +90,4 @@ theorem hSix2 : ExistsNonzeroFiberDiscrepancy := by
   rw [z, mul_zero] at this
   exact hne' (φ.injective (sub_eq_zero.1 (Complex.normSq_eq_zero.1 (le_antisymm this (Complex.normSq_nonneg _))))).symm
 
-end TwoEmbeddingInterpolation.HasLocalProductExpansion
+end TwoEmbeddingInterpolation.Resultant3

@@ -12,9 +12,9 @@ public import P.Vojta.G.GrowthIterationAndJumpClosure
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3.RationalPlaces
-open StatementData Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.AbcCriteria ArithmeticCore.V.HeightBounds3
-open ArithmeticCore.V.AbcCriteria.RationalPlaces (stageFactor ProductFormulaProperties)
+namespace ArithmeticCore.V.Main7.stages2
+open StatementData Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.AbcCriteria ArithmeticCore.V.Main7
+open ArithmeticCore.V.AbcCriteria.stages2 (stageFactor ProductFormulaProperties)
 open Matrix
 
 private theorem bounded_mono49 {σ : Type} {g g' : ℕ} {P : MvPolynomial σ ℤ} (h : Bounded2 g P)
@@ -77,9 +77,9 @@ theorem small_combination_or_row_transform : SmallCombinationOrRowTransformReduc
     by_cases h : X.admissibleTermAssignment E w f
     · left; simp only [hR, hx, h, ↓reduceIte]
     · right; simp only [hR, h, ↓reduceIte]
-  have key := RationalPlaces.SmallCombinationOrRowTransform.bounded_row_or_matrix_transform slot_optional_label_card_le short x R hRescale hPos2 (Real.exp_pos (-Λ))
+  have key := stages2.SmallCombinationOrRowTransform.bounded_row_or_matrix_transform slot_optional_label_card_le short x R hRescale hPos2 (Real.exp_pos (-Λ))
     (Finset.prod_pos fun p _ => (x p.1 p.2).den_pos)
-    (fun f a => RationalPlaces.RationalHeightGrowth.den_nat_mul_eq_one_of_dvd (Finset.dvd_prod_of_mem
+    (fun f a => stages2.RationalHeightGrowth.den_nat_mul_eq_one_of_dvd (Finset.dvd_prod_of_mem
       (fun p : Φ × Fin r => (x p.1 p.2).den) (Finset.mem_univ (f, a))))
     (le_add_of_nonneg_right (Finset.sum_nonneg fun _ _ => abs_nonneg _))
     (fun f a => le_add_of_nonneg_of_le zero_le_one (Finset.single_le_sum
@@ -130,4 +130,4 @@ theorem small_combination_or_row_transform : SmallCombinationOrRowTransformReduc
       exact mul_le_mul_of_nonneg_right (rank_mul_three_pow_le_exp_lift hGG' hr) (Real.exp_pos _).le
     · simp [bound]
 
-end ArithmeticCore.V.HeightBounds3.RationalPlaces
+end ArithmeticCore.V.Main7.stages2

@@ -52,13 +52,13 @@ end weights
 section lift
 variable {K : Type} [Field K] {R G τ : Type} [CommRing R] [Algebra K R]
 
-theorem exists_lift_with_separate_bounds (gen : G → R) (D κ : ℕ) (w : τ → ℕ) (liftedSum : MvPolynomial τ R)
-    (hc : ∀ a, liftedSum.coeff a ∈ (restrictTotalDegree G K D).map (aeval gen).toLinearMap) (hw : WeightedDegeneration w κ liftedSum) :
+theorem exists_lift_with_separate_bounds (gen : G → R) (D κ : ℕ) (w : τ → ℕ) (poly10 : MvPolynomial τ R)
+    (hc : ∀ a, poly10.coeff a ∈ (restrictTotalDegree G K D).map (aeval gen).toLinearMap) (hw : WeightedDegeneration w κ poly10) :
     ∃ R' : MvPolynomial (G ⊕ τ) K, WeightedDegeneration (Sum.elim 1 0) D R' ∧ WeightedDegeneration (Sum.elim 0 w) κ R' ∧
       ∀ (A : Type) [CommRing A] [Algebra K A] (f : R →ₐ[K] A) (y : τ → A),
-        aeval (Sum.elim (fun x => f (gen x)) y) R' = eval₂ f.toRingHom y liftedSum := by
+        aeval (Sum.elim (fun x => f (gen x)) y) R' = eval₂ f.toRingHom y poly10 := by
   choose L hL hMain3 using fun a => Submodule.mem_map.1 (hc a)
-  refine ⟨∑ a ∈ liftedSum.support, rename Sum.inl (L a) * rename Sum.inr (monomial a 1), ?_, ?_, ?_⟩
+  refine ⟨∑ a ∈ poly10.support, rename Sum.inl (L a) * rename Sum.inr (monomial a 1), ?_, ?_, ?_⟩
   · refine WeightedDegeneration.sum2 fun a _ => ?_
     have h1 : WeightedDegeneration (Sum.elim (1 : G → ℕ) (0 : τ → ℕ) ∘ Sum.inl) D (L a) := by
       rw [Sum.elim_comp_inl]
@@ -155,8 +155,8 @@ def baseChangedChartTree (M : ChartTree Λ 𝒜 s g ρ G B) (σ : Λ →+* WittV
   root := M.root
   par := M.par
   rk := M.rk
-  hRankLe3 := M.hRankLe3
-  rkRoot := M.rkRoot
+  rank_le_s := M.rank_le_s
+  base_eq := M.base_eq
   pos := M.pos
   E β h :=
     { i₀ := M.pos β
@@ -239,8 +239,8 @@ theorem weighted_reduction_of_witt_reduction (M : ChartTree Λ 𝒜 s g ρ G B) 
           eval₂ z.f.toRingHom (fun v => (z.x β v.1).coeff (v.2 + 1) *
             z.f ((baseChangedChartTree M σ hσ Φ hgen).compositeMap β v.1) ^ p ^ (v.2 + 1 : ℕ)) q)
     (hCF : HasWittReduction p K (Φ.F D) κ q e ε N) (hκ : κ ≤ κ') : M.HasWeightedReduction p K σ l m D κ' Q β e ε N := by
-  obtain ⟨liftedSum, hWeighted2, hRAux5, hCF4⟩ := hCF
-  obtain ⟨R', hRMem5, hRBound13, hRSpec2⟩ := exists_lift_with_separate_bounds (fun x => baseChangeInclusion2 K (M.gen x)) D κ (wittReductionWeight p) liftedSum
+  obtain ⟨poly10, hWeighted2, hRAux5, hCF4⟩ := hCF
+  obtain ⟨R', hRMem5, hRBound13, hRSpec2⟩ := exists_lift_with_separate_bounds (fun x => baseChangeInclusion2 K (M.gen x)) D κ (wittReductionWeight p) poly10
     (fun a => hΦ D ▸ hWeighted2 a) hRAux5
   refine ⟨R', hRMem5, hRBound13.mono hκ, ?_⟩
   intro S _ _ χ u u' t hχ hu ht hx
@@ -282,9 +282,9 @@ theorem _root_.ArithmeticCore.UniformSelection.Approximation3.auxiliary_from_red
   have hσ : ∀ c, algebraMap Λ K c = (σ c).coeff 0 := fun _ => rfl
   have hg : 0 < g := Nat.lt_of_le_of_lt (Nat.zero_le _) (M.deg M.root)
   obtain ⟨Φ, hΦ⟩ := hExistsPhi2 s g ρ (K ⊗[Λ] 𝒜) G (fun i => baseChangeInclusion2 K (M.gen (M.fr M.root i))) (fun x => baseChangeInclusion2 K (M.gen x))
-    (M.δ.map (algebraMap Λ K)) (fun a => baseChangeInclusion2 K (M.ω a)) (by rw [M.s_zero, map_one])
-    (by rw [aeval_map_eq_include_right_aeval]; exact M.scaleBounds2.1.map _)
-    ((total_degree_map_le19 _ _).trans M.scaleBounds2.2) hg (fun x a => by
+    (M.δ.map (algebraMap Λ K)) (fun a => baseChangeInclusion2 K (M.ω a)) (by rw [M.atZero, map_one])
+    (by rw [aeval_map_eq_include_right_aeval]; exact M.bounds8.1.map _)
+    ((total_degree_map_le19 _ _).trans M.bounds8.2) hg (fun x a => by
       obtain ⟨μ, hμ, heq⟩ := M.table x a
       refine ⟨fun b => (μ b).map (algebraMap Λ K),
         fun b => (total_degree_map_le19 _ _).trans (hμ b), ?_⟩

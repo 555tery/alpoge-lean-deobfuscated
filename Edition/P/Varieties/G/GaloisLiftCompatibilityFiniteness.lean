@@ -12,17 +12,17 @@ noncomputable section
 
 open Set TensorProduct IntermediateField
 
-namespace ProjectiveVarieties2.B.HeightSizeComparisons
+namespace ProjectiveVarieties2.B.Descent7
 variable {K Ω R ι : Type} [Field K] [Field Ω] [Field R] [Algebra K Ω] [Algebra Ω R] [Algebra K R] [IsScalarTower K Ω R] {W : IntermediateField K R} {σ : Ω ≃ₐ[K] Ω} {α : R ≃+* R}
-def HasCompatibleGaloisLift (W : IntermediateField K R) (σ : Ω ≃ₐ[K] Ω) (α : R ≃+* R) : Prop := (∀ c, α (algebraMap Ω R c) = algebraMap Ω R (σ c)) ∧ ∀ w ∈ W, α w = w
+def ExtendsAndFixes (W : IntermediateField K R) (σ : Ω ≃ₐ[K] Ω) (α : R ≃+* R) : Prop := (∀ c, α (algebraMap Ω R c) = algebraMap Ω R (σ c)) ∧ ∀ w ∈ W, α w = w
 omit [IsScalarTower K Ω R] in
-theorem co (B : Module.Basis ι Ω R) (m : ∀ i, B i ∈ W) (h : HasCompatibleGaloisLift W σ α) (x : R) (i : ι) : B.repr (α x) i = σ (B.repr x i) := by
+theorem co (B : Module.Basis ι Ω R) (m : ∀ i, B i ∈ W) (h : ExtendsAndFixes W σ α) (x : R) (i : ι) : B.repr (α x) i = σ (B.repr x i) := by
   have : α x = Finsupp.linearCombination Ω B ((B.repr x).mapRange σ (map_zero σ)) := by
     rw [Finsupp.linearCombination_apply, Finsupp.sum_mapRange_index (h := fun i (a : Ω) => a • B i) fun _ => zero_smul _ _]
     conv_lhs => rw [← B.linearCombination_repr x, Finsupp.linearCombination_apply, map_finsuppSum]
     exact Finset.sum_congr rfl fun j _ => by beta_reduce; rw [Algebra.smul_def, map_mul, h.1, h.2 _ (m j), Algebra.smul_def]
   rw [this, B.repr_linearCombination, Finsupp.mapRange_apply]
-theorem linear_independent_adjoin_trans [CharZero K] [Algebra.IsAlgebraic K Ω] (g : ∀ a : W, IsAlgebraic K a → a ∈ (⊥ : IntermediateField K W)) {b : ι → W} (h : LinearIndependent K b) :
+theorem linearIndependent_baseChange [CharZero K] [Algebra.IsAlgebraic K Ω] (g : ∀ a : W, IsAlgebraic K a → a ∈ (⊥ : IntermediateField K W)) {b : ι → W} (h : LinearIndependent K b) :
     LinearIndependent Ω fun i => (b i : R) := by
   refine linearIndependent_iff'.2 fun s c z i m => ?_
   obtain ⟨θ, t⟩ : ∃ θ : Ω, ∀ j ∈ s, c j ∈ K⟮θ⟯ := by
@@ -53,9 +53,9 @@ theorem linear_independent_adjoin_trans [CharZero K] [Algebra.IsAlgebraic K Ω] 
   rw [e i m]
   exact Finset.sum_eq_zero fun n _ => by rw [linearIndependent_iff'.1 h s (r · n) (q n) i m, zero_smul]
 theorem ex [CharZero K] [Algebra.IsAlgebraic K Ω] (g : ∀ a : W, IsAlgebraic K a → a ∈ (⊥ : IntermediateField K W)) (t : adjoin Ω (W : Set R) = ⊤) :
-    (∃ (ι : Type) (B : Module.Basis ι Ω R), ∀ i, B i ∈ W) ∧ ∀ σ : Ω ≃ₐ[K] Ω, ∃ α, HasCompatibleGaloisLift W σ α := by
+    (∃ (ι : Type) (B : Module.Basis ι Ω R), ∀ i, B i ∈ W) ∧ ∀ σ : Ω ≃ₐ[K] Ω, ∃ α, ExtendsAndFixes W σ α := by
   let b := Module.Basis.ofVectorSpace K W
-  have l := linear_independent_adjoin_trans (Ω := Ω) g b.linearIndependent
+  have l := linearIndependent_baseChange (Ω := Ω) g b.linearIndependent
   let μ : W ⊗[K] Ω →ₐ[W] R := Algebra.TensorProduct.lift (Algebra.ofId W R) (IsScalarTower.toAlgHom K Ω R) fun _ _ => .all _ _
   have e : ∀ (w : W) (c : Ω), μ (w ⊗ₜ c) = c • (w : R) := fun w c => (mul_comm _ _).trans (Algebra.smul_def c _).symm
   have e1 : ∀ c, μ (1 ⊗ₜ c) = algebraMap Ω R c := fun c => one_mul _
@@ -78,12 +78,12 @@ theorem ex [CharZero K] [Algebra.IsAlgebraic K Ω] (g : ∀ a : W, IsAlgebraic K
   · rw [RingEquiv.trans_apply, (ν.symm_apply_eq (x := w) (y := ⟨w, m⟩ ⊗ₜ 1)).2 (e2 ⟨w, m⟩).symm]
     exact (e ⟨w, m⟩ (σ 1)).trans (by rw [map_one, one_smul])
 omit [IsScalarTower K Ω R] in
-theorem logDetDefect {W' : IntermediateField K R} {β : R ≃+* R} (h : HasCompatibleGaloisLift W σ α) (h' : HasCompatibleGaloisLift W' σ β) : ∃ a : R ≃ₐ[Ω] R, β = α.trans a :=
+theorem exists_algEquiv_trans_of_compatible {W' : IntermediateField K R} {β : R ≃+* R} (h : ExtendsAndFixes W σ α) (h' : ExtendsAndFixes W' σ β) : ∃ a : R ≃ₐ[Ω] R, β = α.trans a :=
   ⟨⟨α.symm.trans β, map_mul (α.symm.trans β), map_add (α.symm.trans β), fun c => by
     obtain ⟨c, rfl⟩ := σ.surjective c
     exact (congrArg β (α.symm_apply_eq.2 (h.1 c).symm)).trans (h'.1 c)⟩, RingEquiv.ext fun x => congrArg β (α.symm_apply_apply x).symm⟩
-theorem left_independent_input_proof [IsGalois K Ω] [Finite (R ≃ₐ[Ω] R)] {𝓕 : Set (IntermediateField K R)} (h : ∀ W ∈ 𝓕, (∃ (ι : Type) (B : Module.Basis ι Ω R), ∀ i, B i ∈ W) ∧ ∀ σ : Ω ≃ₐ[K] Ω, ∃ α, HasCompatibleGaloisLift W σ α)
-    {I : (Ω ≃ₐ[K] Ω) → Prop} (u : ∀ W ∈ 𝓕, ∀ W' ∈ 𝓕, ∀ σ α β, I σ → HasCompatibleGaloisLift W σ α → HasCompatibleGaloisLift W' σ β → α = β) (M : IntermediateField K Ω) [FiniteDimensional K M]
+theorem finite_of_galois_compatible_lifts [IsGalois K Ω] [Finite (R ≃ₐ[Ω] R)] {𝓕 : Set (IntermediateField K R)} (h : ∀ W ∈ 𝓕, (∃ (ι : Type) (B : Module.Basis ι Ω R), ∀ i, B i ∈ W) ∧ ∀ σ : Ω ≃ₐ[K] Ω, ∃ α, ExtendsAndFixes W σ α)
+    {I : (Ω ≃ₐ[K] Ω) → Prop} (u : ∀ W ∈ 𝓕, ∀ W' ∈ 𝓕, ∀ σ α β, I σ → ExtendsAndFixes W σ α → ExtendsAndFixes W' σ β → α = β) (M : IntermediateField K Ω) [FiniteDimensional K M]
     (hM : ∀ y : Ω, (minpoly K y).natDegree ≤ Nat.card (R ≃ₐ[Ω] R) → (∀ σ, I σ → σ y = y) → y ∈ M) : 𝓕.Finite := by
   rcases 𝓕.eq_empty_or_nonempty with rfl | ⟨W₀, m₀⟩
   · exact finite_empty
@@ -93,7 +93,7 @@ theorem left_independent_input_proof [IsGalois K Ω] [Finite (R ≃ₐ[Ω] R)] {
     rw [← Polynomial.card_rootSet_eq_natDegree (Algebra.IsSeparable.isSeparable K _) (Normal.splits inferInstance (B.repr w i)), ← Nat.card_eq_fintype_card]
     refine (Nat.card_mono (finite_range fun a : R ≃ₐ[Ω] R => B.repr (a w) i) fun y m' => ?_).trans (Finite.card_range_le _)
     obtain ⟨τ, rfl⟩ := minpoly.exists_algEquiv_of_root' (Algebra.IsAlgebraic.isAlgebraic (B.repr w i)) (Polynomial.aeval_eq_zero_of_mem_rootSet m')
-    obtain ⟨a, e⟩ := logDetDefect (l W m τ) (l W₀ m₀ τ)
+    obtain ⟨a, e⟩ := exists_algEquiv_trans_of_compatible (l W m τ) (l W₀ m₀ τ)
     exact ⟨a, by rw [← co B b (l W₀ m₀ τ), e, RingEquiv.trans_apply, (l W m τ).2 w q]; rfl⟩) fun τ t => by
       rw [← co B b (l W₀ m₀ τ), u W₀ m₀ W m τ _ _ t (l W₀ m₀ τ) (l W m τ), (l W m τ).2 w q]))
   obtain ⟨r, hr⟩ : ∃ r : (M →ₐ[K] Ω) → Ω ≃ₐ[K] Ω, ∀ σ : Ω ≃ₐ[K] Ω, ∃ φ, ∀ y ∈ M, r φ y = σ y :=
@@ -115,5 +115,5 @@ theorem left_independent_input_proof [IsGalois K Ω] [Finite (R ≃ₐ[Ω] R)] {
   refine Finite.of_finite_image (f := fun W φ => α W (r φ)) ((Finite.pi' fun φ => finite_range fun a : R ≃ₐ[Ω] R => (α W₀ (r φ)).trans (a : R ≃+* R)).subset ?_)
     fun W m W' m' e => (le W m W' m' (congrFun e)).antisymm (le W' m' W m (congrFun e.symm))
   rintro _ ⟨W, m, rfl⟩ φ
-  exact (logDetDefect (l W₀ m₀ _) (l W m _)).imp fun _ => Eq.symm
-end ProjectiveVarieties2.B.HeightSizeComparisons
+  exact (exists_algEquiv_trans_of_compatible (l W₀ m₀ _) (l W m _)).imp fun _ => Eq.symm
+end ProjectiveVarieties2.B.Descent7

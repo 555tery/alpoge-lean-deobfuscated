@@ -46,7 +46,7 @@ def LDerivativeTorsionPeriodBound : Prop :=
         C * (curveWeightedRadical W : ℝ) ^ (1 / 2 + θ + δ) * realPeriod (W.map (Int.castRingHom ℝ)) *
           heightPairingDet2 (W.baseChange ℚ) P
 
-def AbcModularityToPeriodBounds : Prop := AbcConjecture → WeierstrassFrickeModularity → ModularPeriodDegreeBound ∧ LDerivativeTorsionPeriodBound
+def AbcModularityToPeriodBounds : Prop := ExplicitEstimateStatements → WeierstrassFrickeModularity → ModularPeriodDegreeBound ∧ LDerivativeTorsionPeriodBound
 
 def LevelDescentOfGammaZeroInvariance : Prop :=
   ∀ (M N : ℕ) (f : CuspForm (Gamma0 M) 2) (a : ℕ → ℤ), 1 ≤ M → 1 ≤ N → hasIntegralQCoefficients f a →

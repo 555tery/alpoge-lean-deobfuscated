@@ -37,10 +37,10 @@ lemma inner_self {X : Type*} [MetricSpace X] [MetricCone X] (x : X) : MetricCone
 
 theorem combination_gram_identities : CombinationGramIdentities := by
   intro A d n S σ _ _ P E a b hP hU
-  have hDataZ := S.scheme_tensor_admissible P hP
+  have hSProp := S.scheme_tensor_admissible P hP
   have hip : ∀ u v : σ × Fin n → ℝ≥0,
       MetricCone.pairing2 (S.ζ P E u) (S.ζ P E v) = product_le_sections S (fun x => (u x : ℝ)) fun x => (v x : ℝ) :=
-    fun u v => hDataZ.gram E u v hU
+    fun u v => hSProp.gram E u v hU
   have hn : ∀ u : σ × Fin n → ℝ≥0,
       MetricCone.norm2 (S.ζ P E u) ^ 2 = product_le_sections S (fun x => (u x : ℝ)) fun x => (u x : ℝ) := by
     intro u; rw [← hip u u, inner_self]
@@ -68,7 +68,7 @@ lemma row (S : FrobeniusData d n) (c : σ × Fin n → ℝ) (x : σ × Fin n) :
 
 lemma gram_self_le_sum_sq_block_norms (S : FrobeniusData d n) (c : σ × Fin n → ℝ) :
     product_le_sections S c c ≤ n * S.κ * ∑ α, (∑ j, |c (α, j)|) ^ 2 := by
-  have hκ := S.hKappaNonneg
+  have hκ := S.kappa_nonneg3
   have step : product_le_sections S c c ≤ ∑ x, ∑ y, (if x.1 = y.1 then (n : ℝ) * S.κ * (|c x| * |c y|) else 0) := by
     unfold product_le_sections
     refine Finset.sum_le_sum fun x _ => Finset.sum_le_sum fun y _ => ?_
@@ -77,12 +77,12 @@ lemma gram_self_le_sum_sq_block_norms (S : FrobeniusData d n) (c : σ × Fin n �
     · have hm : ((min (x.2 : ℕ) (y.2 : ℕ) : ℕ) : ℝ) + 1 ≤ n := by
         exact_mod_cast Nat.lt_of_le_of_lt (min_le_left _ _) x.2.isLt
       have hg0 : 0 ≤ (((min (x.2 : ℕ) (y.2 : ℕ) : ℕ) : ℝ) + 1) * S.κ := by positivity
-      have hPointwiseLe : (((min (x.2 : ℕ) (y.2 : ℕ) : ℕ) : ℝ) + 1) * S.κ ≤ n * S.κ :=
+      have hMinLe : (((min (x.2 : ℕ) (y.2 : ℕ) : ℕ) : ℝ) + 1) * S.κ ≤ n * S.κ :=
           mul_le_mul_of_nonneg_right hm hκ
       have hcc : c x * c y ≤ |c x| * |c y| := by rw [← abs_mul]; exact le_abs_self _
       have hab : 0 ≤ |c x| * |c y| := by positivity
-      push_cast at hg0 hPointwiseLe ⊢
-      nlinarith [mul_le_mul_of_nonneg_left hcc hg0, mul_le_mul_of_nonneg_right hPointwiseLe hab]
+      push_cast at hg0 hMinLe ⊢
+      nlinarith [mul_le_mul_of_nonneg_left hcc hg0, mul_le_mul_of_nonneg_right hMinLe hab]
     · simp
   refine step.trans (le_of_eq ?_)
   rw [Finset.sum_congr rfl fun x _ => row S c x, Fintype.sum_prod_type, Finset.mul_sum]
@@ -95,7 +95,7 @@ theorem gram_dist_sq_le_block_sum : GramDistanceBlockBound := by
   intro A d n S σ _ _ a b
   have key := gram_self_le_sum_sq_block_norms S (fun x => (a x : ℝ) - b x)
   have hR : 0 ≤ (n : ℝ) * S.κ * ∑ α, (∑ j, |(a (α, j) : ℝ) - b (α, j)|) ^ 2 := by
-    have := S.hKappaNonneg; positivity
+    have := S.kappa_nonneg3; positivity
   unfold weightDist
   by_cases h0 : 0 ≤ product_le_sections S (fun x => (a x : ℝ) - b x) fun x => (a x : ℝ) - b x
   · rw [Real.sq_sqrt h0]; exact key

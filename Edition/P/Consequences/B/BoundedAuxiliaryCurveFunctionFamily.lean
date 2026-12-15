@@ -103,7 +103,8 @@ private theorem degreeCompatible_sum_div_linear {G : ℕ → ℕ} (hG : Arithmet
   classical
   have hgGrowth : (g + 2) ^ (g + 2) ≤ G g := hG.2 g
   have hGrowthReal : ((g : ℝ) + 2) ^ (g + 2) ≤ G g := by exact_mod_cast hgGrowth
-  refine degree_compatible_mono (degree_compatible_poly_sum_div_linear hStepError (by omega) hH hHeightNonneg16 f hf P hP hPSpec E hENonneg hE hApprox3) ?_ ?_
+  refine degree_compatible_mono (degree_compatible_poly_sum_div_linear hStepError (by omega) hH hHeightNonneg16
+      f hf P hP hPSpec E hENonneg hE hApprox3) ?_ ?_
   · calc (Fintype.card ι + 2) * g + 1 ≤ (g + 2) * g + 1 := by gcongr
       _ ≤ (g + 2) ^ 2 := by nlinarith
       _ ≤ (g + 2) ^ (g + 2) := Nat.pow_le_pow_right (by omega) (by omega)
@@ -120,7 +121,8 @@ private theorem height_le_coefficient_bound (hg : 1 ≤ g) (hH : 0 ≤ H) :
   have hLBound : 0 ≤ Real.log ((g : ℝ) + 1) := Real.log_nonneg (by linarith)
   nlinarith [pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 1) this 3]
 
-private theorem degreeCompatible_differential_coeff (hG : ArithmeticCore.V.Vojta.Good G) (hS : BoundedSmoothModel 𝓑 P₀ y g H) (hg2 : 2 ≤ g)
+private theorem degreeCompatible_differential_coeff (hG : ArithmeticCore.V.Vojta.Good G) (hS :
+    BoundedSmoothModel 𝓑 P₀ y g H) (hg2 : 2 ≤ g)
     (a : 𝓑.Index2) :
     DegreeCompatible F 𝓑.t y (G g) (G g * (1 + H)) (𝓑.s a) := by
   have hH : 0 ≤ H := height_bound_nonneg_of_sized hS
@@ -178,7 +180,8 @@ private theorem degreeCompatible_kernel_entry_one (hG : ArithmeticCore.V.Vojta.G
   have hGPowerBound : (27 : ℝ) ≤ G 1 := by exact_mod_cast hGOne
   nlinarith
 
-private theorem degreeCompatible_kernel_entry (hG : ArithmeticCore.V.Vojta.Good G) (hS : BoundedSmoothModel 𝓑 P₀ y g H) (hg2 : 2 ≤ g) {e : ℕ}
+private theorem degreeCompatible_kernel_entry (hG : ArithmeticCore.V.Vojta.Good G) (hS : BoundedSmoothModel 𝓑 P₀ y g H)
+    (hg2 : 2 ≤ g) {e : ℕ}
     (he : e ≤ Fintype.card 𝓑.Index2) (a b : Fin (𝓑.m + 1)) :
     DegreeCompatible F 𝓑.t y (G g) (G g * (1 + H)) (residueKernelEntry 𝓑 e a b) := by
   have hH : 0 ≤ H := height_bound_nonneg_of_sized hS
@@ -405,7 +408,8 @@ theorem exists_bounded_auxiliary_family : AdmissibleSetExistence := by
   refine ⟨Γ, ?_, ?_, ?_, by omega⟩
   ·
     have c1 : Γ.card ≤ (fs ∪ dualEvaluations ∪ polarBasisElements).card + (cs.image (algebraMap F K)).card := card_union_le _ _
-    have c2 : (fs ∪ dualEvaluations ∪ polarBasisElements).card ≤ (fs ∪ dualEvaluations).card + polarBasisElements.card := card_union_le _ _
+    have c2 : (fs ∪ dualEvaluations ∪ polarBasisElements).card ≤ (fs ∪ dualEvaluations).card + polarBasisElements.card :=
+        card_union_le _ _
     have finiteness_branch_of_auxiliary_results : (fs ∪ dualEvaluations).card ≤ fs.card + dualEvaluations.card := card_union_le _ _
     have slotLabels : fs.card ≤ (tSet ∪ omegaSet ∪ dualSet ∪ sSet).card + matrixValues.card := card_union_le _ _
     have widthFactor : (tSet ∪ omegaSet ∪ dualSet ∪ sSet).card ≤ (tSet ∪ omegaSet ∪ dualSet).card + sSet.card := card_union_le _ _
@@ -420,11 +424,15 @@ theorem exists_bounded_auxiliary_family : AdmissibleSetExistence := by
     have hDiffOneThreeBound : dualEvaluations.card ≤ n := card_image_le.trans (by simp [hnDef])
     have hFourteen : polarBasisElements.card ≤ n := card_image_le.trans (by simp [hnDef])
     have hImageBound8 : (cs.image (algebraMap F K)).card ≤ cs.card := card_image_le
-    have hSmallConst : cs.card ≤ (extensionCandidates ∪ conj_near_involution ∪ diffs ∪ prods).card + inverseProducts.card := card_union_le _ _
-    have hProdUnionBound : (extensionCandidates ∪ conj_near_involution ∪ diffs ∪ prods).card ≤ (extensionCandidates ∪ conj_near_involution ∪ diffs).card + prods.card :=
+    have hSmallConst : cs.card ≤ (extensionCandidates ∪ conj_near_involution ∪ diffs ∪ prods).card +
+        inverseProducts.card := card_union_le _ _
+    have hProdUnionBound : (extensionCandidates ∪ conj_near_involution ∪ diffs ∪ prods).card ≤ (extensionCandidates ∪
+        conj_near_involution ∪ diffs).card + prods.card :=
       card_union_le _ _
-    have hDiffUnionBound : (extensionCandidates ∪ conj_near_involution ∪ diffs).card ≤ (extensionCandidates ∪ conj_near_involution).card + diffs.card := card_union_le _ _
-    have hPairUnionBound : (extensionCandidates ∪ conj_near_involution).card ≤ extensionCandidates.card + conj_near_involution.card := card_union_le _ _
+    have hDiffUnionBound : (extensionCandidates ∪ conj_near_involution ∪ diffs).card ≤ (extensionCandidates ∪
+        conj_near_involution).card + diffs.card := card_union_le _ _
+    have hPairUnionBound : (extensionCandidates ∪ conj_near_involution).card ≤ extensionCandidates.card +
+        conj_near_involution.card := card_union_le _ _
     have hBlockZeroEstimate : extensionCandidates.card ≤ n * fs.card := card_image_le.trans (by simp [card_product, hnDef])
     have hBlockOneEstimate : conj_near_involution.card ≤ n * n := card_image_le.trans (by simp [hnDef])
     have hDiffsCard : diffs.card ≤ (n + 1) * n := card_image_le.trans (by simp [card_product, hnDef])

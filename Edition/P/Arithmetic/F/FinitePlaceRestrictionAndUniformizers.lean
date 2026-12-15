@@ -32,17 +32,17 @@ private lemma exists_pow_comap_finitePlace (Q : HeightOneSpectrum (𝓞 B)) :
   have : Q.asIdeal.LiesOver (comapHeightOneSpectrum (A := A) Q).asIdeal := ⟨rfl⟩
   have hf := Ideal.absNorm_pow_inertiaDeg (comapHeightOneSpectrum (A := A) Q).asIdeal Q.asIdeal
   set f := Q.asIdeal.inertiaDeg (𝓞 A)
-  have hfNeZero2 : f ≠ 0 := by
+  have hFNeZero : f ≠ 0 := by
     rintro h0
     have := HeightOneSpectrum.one_lt_absNorm Q
     rw [← hf, h0, pow_zero] at this
     exact lt_irrefl _ this
   refine ⟨(comapHeightOneSpectrum (A := A) Q).asIdeal.ramificationIdx' Q.asIdeal * f,
     Nat.mul_pos (Nat.pos_of_ne_zero (Ideal.IsDedekindDomain.ramificationIdx'_ne_zero_of_liesOver Q.asIdeal
-      (comapHeightOneSpectrum (A := A) Q).ne_bot)) (Nat.pos_of_ne_zero hfNeZero2), fun z => ?_⟩
+      (comapHeightOneSpectrum (A := A) Q).ne_bot)) (Nat.pos_of_ne_zero hFNeZero), fun z => ?_⟩
   rw [FinitePlace.mk_apply, FinitePlace.mk_apply, FinitePlace.norm_embedding', FinitePlace.norm_embedding',
     ← HeightOneSpectrum.valuation_liesOver (K := A) B (comapHeightOneSpectrum (A := A) Q) Q z, map_pow,
-    toNNReal_eq_pow_of_base_pow (HeightOneSpectrum.absNorm_ne_zero (comapHeightOneSpectrum (A := A) Q)) _ hfNeZero2 (by exact_mod_cast hf.symm)]
+    toNNReal_eq_pow_of_base_pow (HeightOneSpectrum.absNorm_ne_zero (comapHeightOneSpectrum (A := A) Q)) _ hFNeZero (by exact_mod_cast hf.symm)]
   push_cast
   ring
 

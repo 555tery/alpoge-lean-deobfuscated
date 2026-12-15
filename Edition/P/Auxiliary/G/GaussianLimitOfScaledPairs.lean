@@ -44,7 +44,8 @@ def scaledCoord (j : ℕ) (ξ : EuclideanSpace ℝ (Fin q)) (r : Fin q) : ℝ :=
 def ratio_scalar_descends (j : ℕ) (ξ : EuclideanSpace ℝ (Fin q)) : ℝ := dyadicScale j / 2 * ∑ r, ξ r / √(e r) * Real.log (n j r)
 
 def gaussianSequence (ξ : EuclideanSpace ℝ (Fin q)) (j : ℕ) : Compatibility (CoordinateIndex (n j)) :=
-  tupleCompatibility (n j) (integerLogHeight (agreeOff j)) (horizontalPoints (scaledCoord e j ξ)) (-ratio_scalar_descends n e j ξ - agreeOff j / 2 * Real.log (Fintype.card (CoordinateIndex (n j))))
+  tupleCompatibility (n j) (integerLogHeight (agreeOff j)) (horizontalPoints (scaledCoord e j ξ))
+      (-ratio_scalar_descends n e j ξ - agreeOff j / 2 * Real.log (Fintype.card (CoordinateIndex (n j))))
 
 theorem gaussianSequence_up (ξ : EuclideanSpace ℝ (Fin q)) (j : ℕ) (h : ℝ) : (gaussianSequence n e ξ j).up h =
     tupleCompatibility (n j) (integerLogHeight (agreeOff j)) (horizontalPoints (scaledCoord e j ξ))
@@ -71,7 +72,8 @@ theorem gaussianSequence_radius_tendsto : VanishingRadius atTop (gaussianSequenc
     linarith [sqrtVariance_pos j]
 
 theorem points_scaledCoord_affine (j : ℕ) (ξ compositeMap : EuclideanSpace ℝ (Fin q)) (θ : ℝ) :
-    horizontalPoints (scaledCoord e j ((1 - θ) • ξ + θ • compositeMap)) = (1 - θ) • horizontalPoints (scaledCoord e j ξ) + θ • horizontalPoints (scaledCoord e j compositeMap) := by
+    horizontalPoints (scaledCoord e j ((1 - θ) • ξ + θ • compositeMap)) = (1 - θ) • horizontalPoints (scaledCoord e j ξ) +
+        θ • horizontalPoints (scaledCoord e j compositeMap) := by
   funext r
   ext i
   fin_cases i
@@ -80,13 +82,15 @@ theorem points_scaledCoord_affine (j : ℕ) (ξ compositeMap : EuclideanSpace �
   · simp [horizontalPoints]
 
 theorem ratioScalar_affine (j : ℕ) (ξ compositeMap : EuclideanSpace ℝ (Fin q)) (θ : ℝ) :
-    ratio_scalar_descends n e j ((1 - θ) • ξ + θ • compositeMap) = (1 - θ) * ratio_scalar_descends n e j ξ + θ * ratio_scalar_descends n e j compositeMap := by
+    ratio_scalar_descends n e j ((1 - θ) • ξ + θ • compositeMap) = (1 - θ) * ratio_scalar_descends n e j ξ +
+        θ * ratio_scalar_descends n e j compositeMap := by
   simp only [ratio_scalar_descends, mul_sum, ← sum_add_distrib, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
   exact sum_congr rfl fun r _ => by ring
 
 theorem gaussianSequence_affine_up (j : ℕ) (ξ compositeMap : EuclideanSpace ℝ (Fin q)) (h h' θ : ℝ) :
     (gaussianSequence n e ((1 - θ) • ξ + θ • compositeMap) j).up ((1 - θ) * h + θ * h') =
-      tupleCompatibility (n j) (integerLogHeight (agreeOff j)) ((1 - θ) • horizontalPoints (scaledCoord e j ξ) + θ • horizontalPoints (scaledCoord e j compositeMap))
+      tupleCompatibility (n j) (integerLogHeight (agreeOff j)) ((1 - θ) • horizontalPoints (scaledCoord e j ξ) +
+          θ • horizontalPoints (scaledCoord e j compositeMap))
         ((1 - θ) * ((gaussianSequence n e ξ j).up h).w0 + θ * ((gaussianSequence n e compositeMap j).up h').w0) := by
   rw [gaussianSequence_up, gaussianSequence_up, gaussianSequence_up, points_scaledCoord_affine, ratioScalar_affine]
   congr 1
@@ -99,7 +103,8 @@ def isConvexCombo (θ : ℝ) (a a' c : Tag (EuclideanSpace ℝ (Fin q))) : Prop 
 theorem isConvexCombo_self (θ : ℝ) (a : Tag (EuclideanSpace ℝ (Fin q))) : isConvexCombo θ a a a :=
   Tag.ext (by module) (by ring)
 
-theorem norm_log_convex {𝒰 : Filter ℕ} [𝒰.NeBot] {r : TaggedMatrixRank _ _} (hr : ConvergesToForm F 𝒰 1 (gaussianSequence n e) (gaussianSequence n e) r)
+theorem norm_log_convex {𝒰 : Filter ℕ} [𝒰.NeBot] {r : TaggedMatrixRank _ _} (hr : ConvergesToForm F 𝒰 1
+    (gaussianSequence n e) (gaussianSequence n e) r)
     {ι κ : Type} [Fintype ι] [Fintype κ] (m : Matrix κ ι ℚ) {θ : ℝ} (hθ : θ ∈ Set.Icc (0 : ℝ) 1)
     {b b' hThetaBound2 : κ → Tag _} {a a' aTheta : ι → Tag _} (hb : ∀ k, isConvexCombo θ (b k) (b' k) (hThetaBound2 k))
     (ha : ∀ i, isConvexCombo θ (a i) (a' i) (aTheta i)) :
@@ -152,17 +157,21 @@ theorem tendsto_pair_ex_gaussian (ξ ζ : EuclideanSpace ℝ (Fin q)) :
   have hVecAdd : ∀ x : ℝ, (!₂[x, 0] : EuclideanPlane) + !₂[0, 1] = !₂[x, 1] := fun x => by
     ext i
     fin_cases i <;> simp
-  have hIntegralEq : ∀ r, halfSupportIntegral ![integerLogHeight (agreeOff j), horizontalPoints (scaledCoord e j ξ) r, integerLogHeight (agreeOff j) + !₂[0, 1], horizontalPoints (scaledCoord e j ζ) r + !₂[0, 1]] =
+  have hIntegralEq : ∀ r, halfSupportIntegral ![integerLogHeight (agreeOff j), horizontalPoints (scaledCoord e j ξ) r,
+      integerLogHeight (agreeOff j) + !₂[0, 1], horizontalPoints (scaledCoord e j ζ) r + !₂[0, 1]] =
       (scaledCoord e j ξ r + scaledCoord e j ζ r + 2 * agreeOff j + 1 +
         √(1 ^ 2 + ((ξ r / √(e r) - ζ r / √(e r)) * dyadicScale j) ^ 2)) / 2 := fun r => by
-    rw [integerLogHeight, horizontalPoints, horizontalPoints, hVecAdd, hVecAdd, scaledCoord, scaledCoord, halfSupport_trapezoid (hξ r) (hζ r) zero_le_one, sub_mul]
+    rw [integerLogHeight, horizontalPoints, horizontalPoints, hVecAdd, hVecAdd, scaledCoord, scaledCoord,
+        halfSupport_trapezoid (hξ r) (hζ r) zero_le_one, sub_mul]
     norm_num
     ring
-  rw [gaussianSequence, gaussianSequence, ex_pair_tuple_compatibility F hpos _ _ _ _ _ _ _ one_pos, Function.comp_apply, div_one, log_card_tuple_eq_sum hpos]
+  rw [gaussianSequence, gaussianSequence, ex_pair_tuple_compatibility F hpos _ _ _ _ _ _ _ one_pos,
+      Function.comp_apply, div_one, log_card_tuple_eq_sum hpos]
   simp only [hIntegralEq, ratio_scalar_descends, scaledCoord, mul_sum, ← sum_neg_distrib, ← sum_sub_distrib, ← sum_add_distrib]
   exact congrArg _ (sum_congr rfl fun r _ => by ring)
 
-theorem tendsto_ex_to_norm {𝒰 : Filter ℕ} (h𝒰 : 𝒰 ≤ atTop) {r : TaggedMatrixRank _ _} (hr : ConvergesToForm F 𝒰 1 (gaussianSequence n e) (gaussianSequence n e) r)
+theorem tendsto_ex_to_norm {𝒰 : Filter ℕ} (h𝒰 : 𝒰 ≤ atTop) {r : TaggedMatrixRank _ _} (hr :
+    ConvergesToForm F 𝒰 1 (gaussianSequence n e) (gaussianSequence n e) r)
     {ι κ : Type} [Fintype ι] [Fintype κ] (b : κ → Tag (Fin q → ℝ)) (a : ι → Tag (Fin q → ℝ)) (m : Matrix κ ι ℚ)
     (hb : ∀ k i, 0 ≤ (b k).c i) (ha : ∀ k i, 0 ≤ (a k).c i) :
     Tendsto (fun j => (matrixPair 1 (fun k => (productConfig (n j) j (b k).c).up (-(b k).h))
@@ -172,7 +181,8 @@ theorem tendsto_ex_to_norm {𝒰 : Filter ℕ} (h𝒰 : 𝒰 ≤ atTop) {r : Tag
   have hL := hr (Tag.map (fun ξ => WithLp.toLp 2 fun i => ξ i * √(e i)) ∘ b)
     (Tag.map (fun ξ => WithLp.toLp 2 fun i => ξ i * √(e i)) ∘ a) m
   have productConfig : ∀ (ξ : Fin q → ℝ) j h, (gaussianSequence n e (WithLp.toLp 2 fun i => ξ i * √(e i)) j).up h =
-      tupleCompatibility (n j) (integerLogHeight (agreeOff j)) (horizontalPoints fun i => ξ i * dyadicScale j) (-(dyadicScale j / 2 * ∑ i, ξ i * Real.log (n j i)) + h -
+      tupleCompatibility (n j) (integerLogHeight (agreeOff j)) (horizontalPoints fun i =>
+          ξ i * dyadicScale j) (-(dyadicScale j / 2 * ∑ i, ξ i * Real.log (n j i)) + h -
         agreeOff j / 2 * Real.log (Fintype.card (CoordinateIndex (n j)))) := fun ξ j h => by
     have hMulDivCancel : ∀ i, ξ i * √(e i) / √(e i) = ξ i := fun i => mul_div_cancel_right₀ _ (Real.sqrt_pos.2 (he i)).ne'
     rw [gaussianSequence_up]

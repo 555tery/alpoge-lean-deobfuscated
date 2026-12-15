@@ -74,7 +74,7 @@ theorem small_add (hs : SecondWittCoordinateFormulas) (hp : p ≠ 2) {x y : Witt
     (hy : Small2 y) : Small2 (x + y) := by
   have hp0 : (p : ℝ) ≠ 0 := by exact_mod_cast (Fact.out : p.Prime).ne_zero
   have hc : ∀ ω : Constraint r → ℝ, x.coeff 0 ∈ weightAtMost p _ (PrimeFieldClosure p) ω (1 / p) → y.coeff 0 ∈ weightAtMost p _ (PrimeFieldClosure p) ω (1 / p) →
-      aeval ![x.coeff 0, y.coeff 0] (floorMismatchSet p) ∈ weightAtMost p _ (PrimeFieldClosure p) ω 1 := fun ω h₁ h₂ => by
+      aeval ![x.coeff 0, y.coeff 0] (teichmullerSumCoeffOne p) ∈ weightAtMost p _ (PrimeFieldClosure p) ω 1 := fun ω h₁ h₂ => by
     have := aeval_pair_mem_weight_at_most_of_homogeneous (hs p hp).1 h₁ h₂
     rwa [mul_one_div_cancel hp0] at this
   refine ⟨?_, ?_⟩

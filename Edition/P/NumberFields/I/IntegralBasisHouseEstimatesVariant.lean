@@ -8,7 +8,8 @@ import P.NumberFields.N.NumberFieldApproximationAndGrowthBounds
 
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open NumberField Module ArithmeticCore.HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates.Bounded2.monomialBasisExists
+open NumberField Module ArithmeticCore.HeightElimination ArithmeticCore.NumberFields
+    ArithmeticCore.NumberFields.SlopeEstimates.Bounded2.monomialBasisExists
 
 variable {F : Type} [Field F] [NumberField F]
 
@@ -56,7 +57,8 @@ theorem integral_basis_consequence : monomialBasisReduction := by
   set Δ : 𝓞 F := δ ^ n ^ 3 with hDeltaDef2
   have hDiscNeZero : Δ ≠ 0 := pow_ne_zero _ hDeltaNonneg
   have hDeltaMul4 : ∀ t : 𝓞 F, HasConstantTaylorJet n (Δ * t) := fun t => hRefinement F n δ t hKey9
-  obtain ⟨k, β, projHeight_factorial, hBetaSpec7, hBetaScaleLeH, hBetaLe2⟩ := exists_bounded_constant_jet_generators hR reduced n hDiscNeZero hDeltaMul4
+  obtain ⟨k, β, projHeight_factorial, hBetaSpec7, hBetaScaleLeH, hBetaLe2⟩ :=
+      exists_bounded_constant_jet_generators hR reduced n hDiscNeZero hDeltaMul4
   set d := finrank ℚ F with hDegreeLe
   set l := logRootDiscriminant F with hl
   have hLowerBound : 0 ≤ l := log_root_discriminant_nonneg3

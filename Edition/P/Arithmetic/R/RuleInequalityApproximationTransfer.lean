@@ -71,13 +71,13 @@ theorem nat_le_list_sum_of_mem {α : Type} (l : List α) (F : α → ℕ) (a : �
     · omega
     · have := ih h; omega
 
-theorem weighted_rule_perturbation_bound {α : Type} (l : List α) (a a' g poly_X2 coord9 JetPolyRing TruncatedDual : α → ℝ) (γ curveX subgroupXPolynomial k ε η : ℝ)
+theorem weighted_rule_perturbation_bound {α : Type} (l : List α) (a a' g primalApprox dualApprox truncatedPrimal TruncatedDual : α → ℝ) (γ kernelApprox2 kernelValue k ε η : ℝ)
     (hg : ∀ f ∈ l, 0 ≤ g f ∧ g f ≤ k) (ha : ∀ f ∈ l, 0 ≤ a f ∧ a f ≤ 2) (ha' : ∀ f ∈ l, |a' f - a f| ≤ ε)
-    (hP : ∀ f ∈ l, |JetPolyRing f - poly_X2 f| ≤ η) (hT : ∀ f ∈ l, |TruncatedDual f - coord9 f| ≤ η)
-    (hP1 : ∀ f ∈ l, |JetPolyRing f| ≤ 1) (hT1 : ∀ f ∈ l, |TruncatedDual f| ≤ 1) (hK1 : |subgroupXPolynomial| ≤ 1) (hK : |subgroupXPolynomial - curveX| ≤ η)
+    (hP : ∀ f ∈ l, |truncatedPrimal f - primalApprox f| ≤ η) (hT : ∀ f ∈ l, |TruncatedDual f - dualApprox f| ≤ η)
+    (hP1 : ∀ f ∈ l, |truncatedPrimal f| ≤ 1) (hDualBound2 : ∀ f ∈ l, |TruncatedDual f| ≤ 1) (hK1 : |kernelValue| ≤ 1) (hK : |kernelValue - kernelApprox2| ≤ η)
     (hγ : 0 ≤ γ ∧ γ ≤ k) (hε : 0 ≤ ε) (hη : 0 ≤ η)
-    (h : ((l.map fun f => a f * g f).sum - γ) * curveX ≤ (l.map fun f => a f * g f * (poly_X2 f + coord9 f)).sum) :
-    ((l.map fun f => a' f * g f).sum - γ) * subgroupXPolynomial ≤ (l.map fun f => a' f * g f * (JetPolyRing f + TruncatedDual f)).sum +
+    (h : ((l.map fun f => a f * g f).sum - γ) * kernelApprox2 ≤ (l.map fun f => a f * g f * (primalApprox f + dualApprox f)).sum) :
+    ((l.map fun f => a' f * g f).sum - γ) * kernelValue ≤ (l.map fun f => a' f * g f * (truncatedPrimal f + TruncatedDual f)).sum +
       ((l.length : ℝ) * (ε * k) + ((l.length : ℝ) * (2 * k) + k) * η +
         (l.length : ℝ) * (ε * k * 2 + 2 * k * (η + η))) := by
   have hk : 0 ≤ k := hγ.1.trans hγ.2
@@ -89,26 +89,26 @@ theorem weighted_rule_perturbation_bound {α : Type} (l : List α) (a a' g poly_
     abs_list_sum_le_length_mul l _ _ fun f hf => by
       rw [abs_of_nonneg (mul_nonneg (ha f hf).1 (hg f hf).1)]
       exact mul_le_mul (ha f hf).2 (hg f hf).2 (hg f hf).1 (by norm_num)
-  have hEstimate12 := abs_sub_list_sum_le_length_mul l (fun f => a' f * g f * (JetPolyRing f + TruncatedDual f)) (fun f => a f * g f * (poly_X2 f + coord9 f))
+  have hSumDiff := abs_sub_list_sum_le_length_mul l (fun f => a' f * g f * (truncatedPrimal f + TruncatedDual f)) (fun f => a f * g f * (primalApprox f + dualApprox f))
     (ε * k * 2 + 2 * k * (η + η)) fun f hf => by
-      have hIdem4 : a' f * g f * (JetPolyRing f + TruncatedDual f) - a f * g f * (poly_X2 f + coord9 f) =
-          (a' f - a f) * g f * (JetPolyRing f + TruncatedDual f) + a f * g f * ((JetPolyRing f - poly_X2 f) + (TruncatedDual f - coord9 f)) := by ring
+      have hDiffEq : a' f * g f * (truncatedPrimal f + TruncatedDual f) - a f * g f * (primalApprox f + dualApprox f) =
+          (a' f - a f) * g f * (truncatedPrimal f + TruncatedDual f) + a f * g f * ((truncatedPrimal f - primalApprox f) + (TruncatedDual f - dualApprox f)) := by ring
       have hg' : |g f| ≤ k := by rw [abs_of_nonneg (hg f hf).1]; exact (hg f hf).2
-      have haAux6 : |a f| ≤ 2 := by rw [abs_of_nonneg (ha f hf).1]; exact (ha f hf).2
-      have hs : |JetPolyRing f + TruncatedDual f| ≤ 2 := (abs_add_le _ _).trans (by linarith [hP1 f hf, hT1 f hf])
-      have hd : |(JetPolyRing f - poly_X2 f) + (TruncatedDual f - coord9 f)| ≤ η + η := (abs_add_le _ _).trans (add_le_add (hP f hf) (hT f hf))
-      rw [hIdem4]
-      exact (abs_add_le _ _).trans (add_le_add (abs_mul_three_le_of_bounds (ha' f hf) hg' hs) (abs_mul_three_le_of_bounds haAux6 hg' hd))
-  have embed_inl_inl : |((l.map fun f => a' f * g f).sum - (l.map fun f => a f * g f).sum) * subgroupXPolynomial| ≤ l.length * (ε * k) * 1 :=
+      have hAbsLeTwo : |a f| ≤ 2 := by rw [abs_of_nonneg (ha f hf).1]; exact (ha f hf).2
+      have hs : |truncatedPrimal f + TruncatedDual f| ≤ 2 := (abs_add_le _ _).trans (by linarith [hP1 f hf, hDualBound2 f hf])
+      have hd : |(truncatedPrimal f - primalApprox f) + (TruncatedDual f - dualApprox f)| ≤ η + η := (abs_add_le _ _).trans (add_le_add (hP f hf) (hT f hf))
+      rw [hDiffEq]
+      exact (abs_add_le _ _).trans (add_le_add (abs_mul_three_le_of_bounds (ha' f hf) hg' hs) (abs_mul_three_le_of_bounds hAbsLeTwo hg' hd))
+  have embed_inl_inl : |((l.map fun f => a' f * g f).sum - (l.map fun f => a f * g f).sum) * kernelValue| ≤ l.length * (ε * k) * 1 :=
     abs_mul_le_of_bounds e1 hK1
-  have hApprox19 : |(l.map fun f => a f * g f).sum - γ| ≤ l.length * (2 * k) + k := by
+  have hSumApprox : |(l.map fun f => a f * g f).sum - γ| ≤ l.length * (2 * k) + k := by
     rw [abs_le] at e2 ⊢; constructor <;> linarith [hγ.1, hγ.2]
-  have embed_inl_inr := abs_mul_le_of_bounds hApprox19 hK
-  have hDiffEq4 : ((l.map fun f => a' f * g f).sum - γ) * subgroupXPolynomial - ((l.map fun f => a f * g f).sum - γ) * curveX =
-      ((l.map fun f => a' f * g f).sum - (l.map fun f => a f * g f).sum) * subgroupXPolynomial +
-        ((l.map fun f => a f * g f).sum - γ) * (subgroupXPolynomial - curveX) := by ring
-  rw [abs_le] at embed_inl_inl embed_inl_inr hEstimate12
-  nlinarith [embed_inl_inl.1, embed_inl_inl.2, embed_inl_inr.1, embed_inl_inr.2, hEstimate12.1, hEstimate12.2]
+  have embed_inl_inr := abs_mul_le_of_bounds hSumApprox hK
+  have hDiffEq4 : ((l.map fun f => a' f * g f).sum - γ) * kernelValue - ((l.map fun f => a f * g f).sum - γ) * kernelApprox2 =
+      ((l.map fun f => a' f * g f).sum - (l.map fun f => a f * g f).sum) * kernelValue +
+        ((l.map fun f => a f * g f).sum - γ) * (kernelValue - kernelApprox2) := by ring
+  rw [abs_le] at embed_inl_inl embed_inl_inr hSumDiff
+  nlinarith [embed_inl_inl.1, embed_inl_inl.2, embed_inl_inr.1, embed_inl_inr.2, hSumDiff.1, hSumDiff.2]
 
 def growthScaleOfTendsto (J : ℕ → ℝ) (hIndexJ : Tendsto J atTop atTop) (n : ℕ) : GrowthScale :=
   ⟨hyperfilter ℕ, by rw [← Nat.cofinite_eq_atTop]; exact hyperfilter_le_cofinite, J, hIndexJ, n⟩
@@ -129,11 +129,11 @@ theorem budget_zero_of_index_mul_le {R : GrowthScale} {z : ℕ → ℝ} (h0 : �
     (hIndexJ : ∀ i : ℕ, (i : ℝ) ≤ R.J i) : R.budget z = 0 := by
   unfold GrowthScale.budget
   refine GrowthScale.ultralimit_eq_of_tendsto ?_
-  have hStepLe2 : ∀ᶠ i in (R.U : Filter ℕ), 1 ≤ i := (eventually_ge_atTop 1).filter_mono R.hU
+  have hEventuallyOne : ∀ᶠ i in (R.U : Filter ℕ), 1 ≤ i := (eventually_ge_atTop 1).filter_mono R.hU
   refine squeeze_zero' ?_ ?_ (tendsto_one_div_atTop_nhds_zero_nat.mono_left R.hU)
-  · filter_upwards [hStepLe2] with i hi
+  · filter_upwards [hEventuallyOne] with i hi
     exact div_nonneg (h0 i) ((Nat.cast_nonneg i).trans (hIndexJ i))
-  · filter_upwards [hStepLe2] with i hi
+  · filter_upwards [hEventuallyOne] with i hi
     have hi' : (1 : ℝ) ≤ i := by exact_mod_cast hi
     have hJ' : 0 < R.J i := lt_of_lt_of_le (by linarith) (hIndexJ i)
     rw [div_le_div_iff₀ hJ' (by linarith)]
@@ -222,7 +222,7 @@ theorem pair_atoms_within_bounds {T : RuleSystem} (hT : T.WellFormed) :
       subst hq
       exact ⟨hS, ⟨Finset.singleton_nonempty _, hS.2⟩⟩
 
-section AffineChartFieldMaps
+section AsymptoticGrowth
 variable {T : RuleSystem} (hT : T.WellFormed) {J : ℕ → ℝ} (hIndexJ : Tendsto J atTop atTop) {y : ℕ → T.V → T.ι → ℤ}
   (hV : ∀ i : ℕ, (i : ℝ) ≤ J i ∧ T.Val i (J i) (y i))
 include hT hV
@@ -231,13 +231,13 @@ theorem integer_log_height_y_le (i : ℕ) (v : T.V) (l : T.ι) : integerLogHeigh
   have hkReal : (0 : ℝ) < T.k := by exact_mod_cast hT.card.2.2
   have hJNonneg : 0 ≤ J i := (Nat.cast_nonneg i).trans (hV i).1
   have ht := (hT.tau l).2
-  have hkBound5 : (0 : ℝ) < 1 / T.k := one_div_pos.2 hkReal
+  have hOneLeK18 : (0 : ℝ) < 1 / T.k := one_div_pos.2 hkReal
   exact ((hV i).2.adm v l).trans (mul_le_mul_of_nonneg_right (by linarith) hJNonneg)
 
 theorem coordinate_sequences_bounded (v : T.V) : Admissible3 (growthScaleOfTendsto J hIndexJ T.n) T.τ (coordinateSequences y v) := by
   intro l
   have hkReal : (0 : ℝ) < T.k := by exact_mod_cast hT.card.2.2
-  have hkBound5 : (0 : ℝ) < 1 / T.k := one_div_pos.2 hkReal
+  have hOneLeK18 : (0 : ℝ) < 1 / T.k := one_div_pos.2 hkReal
   refine ⟨growth_bound_of_log_height_le _ 2 fun i => integer_log_height_y_le hT hV i v l, ?_⟩
   have := (tendsto_budget_and_bounds (R := growthScaleOfTendsto J hIndexJ T.n) (z := fun i => integerLogHeight (y i v l)) (b := 0) (c := T.τ l - 1 / T.k)
     (Eventually.of_forall fun i => ⟨by rw [zero_mul]; exact Real.log_nonneg (le_max_left _ _),
@@ -310,8 +310,8 @@ theorem piece_rank_distance_within_bounds {r : Rule2 T.ι T.V} (hr : r ∈ T.rul
 
 theorem piece_rank_distances_pairwise_coprime {r : Rule2 T.ι T.V} (hr : r ∈ T.rules) :
     r.pl.Pairwise (fun f f' => (Place2.fin (naturalCoordinateSequence (coordinateSequences y) r.z f.ϖ)).IsCoprime2 (growthScaleOfTendsto J hIndexJ T.n) (.fin (naturalCoordinateSequence (coordinateSequences y) r.z f'.ϖ))) := by
-  have hAux3 := pairwise_forall_of_forall_pairwise (fun i => ((hV i).2.sum_product_of_injective_placement r hr).2)
-  refine hAux3.imp_of_mem @fun f f' hf hf' h => ?_
+  have hEventuallyRule := pairwise_forall_of_forall_pairwise (fun i => ((hV i).2.sum_product_of_injective_placement r hr).2)
+  refine hEventuallyRule.imp_of_mem @fun f f' hf hf' h => ?_
   show ∀ᶠ i in ((growthScaleOfTendsto J hIndexJ T.n).U : Filter ℕ), Nat.Coprime (naturalCoordinateSequence (coordinateSequences y) r.z f.ϖ i) (naturalCoordinateSequence (coordinateSequences y) r.z f'.ϖ i)
   refine Eventually.of_forall fun i => ?_
   show Nat.Coprime (y i r.z f.ϖ).toNat (y i r.z f'.ϖ).toNat
@@ -319,13 +319,13 @@ theorem piece_rank_distances_pairwise_coprime {r : Rule2 T.ι T.V} (hr : r ∈ T
     Int.toNat_of_nonneg (piece_coordinate_pos hT hV hr hf' i).le]
   exact h i
 
-end AffineChartFieldMaps
+end AsymptoticGrowth
 
 theorem approximate_rule_with_error {T : RuleSystem} (hT : T.WellFormed) {r : Rule2 T.ι T.V} (hr : r ∈ T.rules) {𝔏 : Type} [CompleteValuedLattice 𝔏]
     (ev : LatticeExpression (Constraint T.ι T.V) → 𝔏) (D : LatticeExpression (Constraint T.ι T.V) → LatticeExpression (Constraint T.ι T.V) → ℝ)
     (hD : ∀ x x', |D x x'| ≤ 1) (a a' : RulePiece T.ι T.V → ℝ) {ℓ δ : ℝ} {m : ℕ} (hℓ : 0 < ℓ)
     (hp : ∀ q ∈ input_bound_double_exp T, |ValuedLattice.rel (ev q.1) (ev q.2) - ℓ * D q.1 q.2| ≤ δ * ℓ)
-    (hPushforward : ((r.pl.map fun f => a f * f.g).sum - r.γ) * ValuedLattice.rel (ev r.S) (ev (r.K T.o)) ≤
+    (hRuleBound : ((r.pl.map fun f => a f * f.g).sum - r.γ) * ValuedLattice.rel (ev r.S) (ev (r.K T.o)) ≤
       (r.pl.map fun f => a f * f.g *
         (ValuedLattice.rel (ev r.S) (ev f.P) + ValuedLattice.rel (ev r.S) (ev (.atom (.t r.z {f.ϖ} r.θ))))).sum)
     (hd : ∀ f ∈ r.pl, |a' f - a f| ≤ δ)
@@ -334,10 +334,10 @@ theorem approximate_rule_with_error {T : RuleSystem} (hT : T.WellFormed) {r : Ru
     ((r.pl.map fun f => a' f * f.g).sum - r.γ) * D r.S (r.K T.o) ≤
       (r.pl.map fun f => a' f * f.g * (D r.S f.P + D r.S (.atom (.t r.z {f.ϖ} r.θ)))).sum + 1 / T.k := by
   have hkReal : (0 : ℝ) < T.k := by exact_mod_cast hT.card.2.2
-  have hkBound5 : (0 : ℝ) < 1 / T.k := one_div_pos.2 hkReal
+  have hOneLeK18 : (0 : ℝ) < 1 / T.k := one_div_pos.2 hkReal
   have hδ : 0 < δ := by rw [hDeltaDef]; positivity
   have hlen : (r.pl.length : ℝ) ≤ m := by rw [hm]; exact_mod_cast nat_le_list_sum_of_mem T.rules (fun r => r.pl.length) r hr
-  have hIndexLeZ := rule_bounds_of_well_formed hT hr
+  have hRuleAux := rule_bounds_of_well_formed hT hr
   have hθ := (hT.rule r hr).1.2
   have ap : ∀ q ∈ input_bound_double_exp T, |D q.1 q.2 - ValuedLattice.rel (ev q.1) (ev q.2) / ℓ| ≤ δ := fun q hq => abs_sub_div_le_of_scaled_error hℓ (hp q hq)
   have hτ2 : ∀ l, (T.τ l : ℝ) < 2 := fun l => lt_of_le_of_lt (hT.tau l).2 (by linarith)
@@ -345,12 +345,12 @@ theorem approximate_rule_with_error {T : RuleSystem} (hT : T.WellFormed) {r : Ru
     (fun f => ValuedLattice.rel (ev r.S) (ev (.atom (.t r.z {f.ϖ} r.θ))) / ℓ)
     (fun f => D r.S f.P) (fun f => D r.S (.atom (.t r.z {f.ϖ} r.θ)))
     r.γ (ValuedLattice.rel (ev r.S) (ev (r.K T.o)) / ℓ) (D r.S (r.K T.o)) T.k δ δ
-    (fun f hf => ⟨((hT.rule r hr).2.2 f hf).2, by linarith [((hIndexLeZ.2 f hf).2.2), hθ.1]⟩)
-    (fun f hf => ⟨hkBound5.le.trans (ha f hf).1, by linarith [(ha f hf).2, hτ2 f.ϖ]⟩)
+    (fun f hf => ⟨((hT.rule r hr).2.2 f hf).2, by linarith [((hRuleAux.2 f hf).2.2), hθ.1]⟩)
+    (fun f hf => ⟨hOneLeK18.le.trans (ha f hf).1, by linarith [(ha f hf).2, hτ2 f.ϖ]⟩)
     hd (fun f hf => ap _ (piece_expression_mem_pairs hr hf)) (fun f hf => ap _ (piece_constraint_mem_pairs hr hf))
     (fun f hf => hD _ _) (fun f hf => hD _ _) (hD _ _)
-    (ap _ (rule_target_mem_pairs hr)) hIndexLeZ.1 hδ.le hδ.le
-    (div_weighted_sum_inequality r.pl (fun f => a f * f.g) _ _ _ _ ℓ hℓ hPushforward)
+    (ap _ (rule_target_mem_pairs hr)) hRuleAux.1 hδ.le hδ.le
+    (div_weighted_sum_inequality r.pl (fun f => a f * f.g) _ _ _ _ ℓ hℓ hRuleBound)
   refine key.trans (add_le_add le_rfl ?_)
   have e1 : (r.pl.length : ℝ) * (δ * T.k) + ((r.pl.length : ℝ) * (2 * T.k) + T.k) * δ +
       (r.pl.length : ℝ) * (δ * T.k * 2 + 2 * T.k * (δ + δ)) = δ * (T.k * (9 * r.pl.length + 1)) := by ring
@@ -362,7 +362,7 @@ theorem approximate_rule_with_error {T : RuleSystem} (hT : T.WellFormed) {r : Ru
 theorem rule_system_approximation_transfer (X : ExponentVector) : RuleTransferOfLatticeEstimates X := by
   intro hL hA hR T hT J y M hV
   have hkReal : (0 : ℝ) < T.k := by exact_mod_cast hT.card.2.2
-  have hkBound5 : (0 : ℝ) < 1 / T.k := one_div_pos.2 hkReal
+  have hOneLeK18 : (0 : ℝ) < 1 / T.k := one_div_pos.2 hkReal
   have hV' : ∀ i : ℕ, (i : ℝ) ≤ J i ∧ T.Val i (J i) (y i) := fun i => ⟨(hV i).1, (hV i).2.1⟩
   have hIndexJ : Tendsto J atTop atTop := tendsto_atTop_mono (fun i => (hV i).1) tendsto_natCast_atTop_atTop
   have hτ2 : ∀ l, (T.τ l : ℝ) < 2 := fun l => lt_of_le_of_lt (hT.tau l).2 (by linarith)
@@ -374,11 +374,11 @@ theorem rule_system_approximation_transfer (X : ExponentVector) : RuleTransferOf
   have hδ : 0 < δ := by rw [hDeltaDef]; positivity
   obtain ⟨s, hs⟩ := hA (growthScaleOfTendsto J hIndexJ T.n) T.dep T.τ W T.k (coordinateSequences y) (input_bound_double_exp T) δ hT.ne (fun l => hT.dep l)
     (fun l => (hτ' l).1) (coordinate_sequences_bounded hT hIndexJ hV') (pair_atoms_within_bounds hT) hδ
-  have hrAux := fun r (hr : r ∈ T.rules) => hR (growthScaleOfTendsto J hIndexJ T.n) T.dep T.τ W s T.k (coordinateSequences y) T.o T.small r hT.ne
+  have hRuleBound2 := fun r (hr : r ∈ T.rules) => hR (growthScaleOfTendsto J hIndexJ T.n) T.dep T.τ W s T.k (coordinateSequences y) T.o T.small r hT.ne
     (fun l => hT.dep l) hτ' (coordinate_sequences_bounded hT hIndexJ hV') (coordinate_sequences_origin hT hV') (coordinate_sequences_small hT hIndexJ hV') (hT.rule r hr).1
     (hT.rule r hr).2.1 (rule_weight_eq_or_coordinate_zero hT hV' hr)
     (fun f hf => ⟨((hT.rule r hr).2.2 f hf).1, ((hT.rule r hr).2.2 f hf).2, piece_coordinate_pos hT hV' hr hf,
-      piece_rank_distance_within_bounds hT hIndexJ hV' hr hf, lt_of_lt_of_le hkBound5 (piece_depth_limit_and_bounds hT hIndexJ hV' hr hf).2.1,
+      piece_rank_distance_within_bounds hT hIndexJ hV' hr hf, lt_of_lt_of_le hOneLeK18 (piece_depth_limit_and_bounds hT hIndexJ hV' hr hf).2.1,
       by linarith [(piece_depth_limit_and_bounds hT hIndexJ hV' hr hf).2.2]⟩) (piece_rank_distances_pairwise_coprime hT hIndexJ hV' hr)
   have hU : ∀ᶠ i in ((growthScaleOfTendsto J hIndexJ T.n).U : Filter ℕ), ∀ r ∈ T.rules, ∀ f ∈ r.pl,
       |integerLogHeight (y i r.z f.ϖ) / J i - (Place2.fin (naturalCoordinateSequence (coordinateSequences y) r.z f.ϖ)).depth (growthScaleOfTendsto J hIndexJ T.n)| ≤ δ := by
@@ -388,19 +388,19 @@ theorem rule_system_approximation_transfer (X : ExponentVector) : RuleTransferOf
       |integerLogHeight (y i r.z f.ϖ) / J i - (Place2.fin (naturalCoordinateSequence (coordinateSequences y) r.z f.ϖ)).depth (growthScaleOfTendsto J hIndexJ T.n)| ≤ δ) fun f hf => ?_
     exact (Metric.tendsto_nhds.1 (piece_depth_limit_and_bounds hT hIndexJ hV' hr hf).1 δ hδ).mono fun i hi => by
       rw [Real.dist_eq] at hi; exact hi.le
-  have hEvalD2 := (growthScaleOfTendsto J hIndexJ T.n).tendsto_fst_primesFilter.eventually hU
+  have hScaleEventually := (growthScaleOfTendsto J hIndexJ T.n).tendsto_fst_primesFilter.eventually hU
   have hnd := (growthScaleOfTendsto J hIndexJ T.n).eventually_primes_not_dvd M (growth_bound_of_log_height_le M T.k fun i => (hV i).2.2.2)
     (Eventually.of_forall fun i => (hV i).2.2.1)
-  have hPowLe := (W.hundred_le_lam.const_mul_atTop s.N_pos).eventually_ge_atTop ((T.k : ℝ) + 1)
-  obtain ⟨p, ⟨ℓ, hℓ, hp⟩, hd, hNdNe, hOff2, hbg⟩ := (hs.and (hEvalD2.and (hnd.and ((W.small s.N).and hPowLe)))).exists
+  have hEventuallyGe := (W.hundred_le_lam.const_mul_atTop s.N_pos).eventually_ge_atTop ((T.k : ℝ) + 1)
+  obtain ⟨p, ⟨ℓ, hℓ, hp⟩, hd, hNondeg, hSmall, hbg⟩ := (hs.and (hScaleEventually.and (hnd.and ((W.small s.N).and hEventuallyGe)))).exists
   have hN1 : (1 : ℝ) ≤ s.N * W.σ p := by linarith
-  have hpk : (T.k : ℝ) + 1 ≤ ((p.2 : ℕ) : ℝ) := hbg.trans ((le_self_pow₀ hN1 three_ne_zero).trans hOff2)
-  refine ⟨p.1, (p.2 : ℕ), ⟨p.2.2⟩, s.N * W.σ p, hNdNe, ?_, by linarith, hOff2, ?_⟩
+  have hpk : (T.k : ℝ) + 1 ≤ ((p.2 : ℕ) : ℝ) := hbg.trans ((le_self_pow₀ hN1 three_ne_zero).trans hSmall)
+  refine ⟨p.1, (p.2 : ℕ), ⟨p.2.2⟩, s.N * W.σ p, hNondeg, ?_, by linarith, hSmall, ?_⟩
   · have : (T.k : ℝ) < ((p.2 : ℕ) : ℝ) := by linarith
     exact_mod_cast this
   intro r hr
   exact approximate_rule_with_error hT hr (W.eval s (coordinateSequences y)) (relativeDimensionGain (p.2 : ℕ) T.dep (s.N * W.σ p) (y p.1)) (fun x x' => abs_relative_dimension_gain_le_one _ _ _ _ _ _)
     (fun f => (Place2.fin (naturalCoordinateSequence (coordinateSequences y) r.z f.ϖ)).depth (growthScaleOfTendsto J hIndexJ T.n)) (fun f => integerLogHeight (y p.1 r.z f.ϖ) / J p.1) hℓ hp
-    (hrAux r hr) (fun f hf => hd r hr f hf) (fun f hf => (piece_depth_limit_and_bounds hT hIndexJ hV' hr hf).2) hDeltaDef hm
+    (hRuleBound2 r hr) (fun f hf => hd r hr f hf) (fun f hf => (piece_depth_limit_and_bounds hT hIndexJ hV' hr hf).2) hDeltaDef hm
 
 end ArithmeticCore.B

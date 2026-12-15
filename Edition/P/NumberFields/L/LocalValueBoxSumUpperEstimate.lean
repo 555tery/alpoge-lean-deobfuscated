@@ -10,13 +10,13 @@ noncomputable section
 namespace ArithmeticCore.NumberFields.BoxEstimates
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
-theorem local_value_box_sum_le_of_bounds (box : BoxDefectLowerBound) (line_family_not_injective : LiftedConvolution.ZeroVolumeConvolutionBound) : LocalValueBoxSumUpperBound := by
-  intro A q n y z R hn hR hFixE hFixedPair hy hz
-  have hlog : 0 ≤ Real.log q := Real.log_natCast_nonneg _
+theorem local_value_box_sum_le_of_bounds (box : BoxDefectLowerBound) (hColumnBound : BoxBounds.ZeroVolumeConvolutionBound) : LocalValueBoxSumUpperBound := by
+  intro A q n y z R hn hR hq hAux hy hz
+  have hLogQNonneg : 0 ≤ Real.log q := Real.log_natCast_nonneg _
   have hy' : GridBounded y 1 R := grid_bounded_one_iff_integer_step.2 hy
   have hz' : GridBounded z 1 R := grid_bounded_one_iff_integer_step.2 hz
-  have col := mul_le_mul_of_nonneg_left (line_family_not_injective A one_pos hFixE hFixedPair hy' hz' q n hn) hlog
-  have part := (box A y z R hR hFixE hFixedPair hy hz).1.2 {q}
+  have col := mul_le_mul_of_nonneg_left (hColumnBound A one_pos hq hAux hy' hz' q n hn) hLogQNonneg
+  have part := (box A y z R hR hq hAux hy hz).1.2 {q}
   rw [Finset.sum_singleton] at part
   simp only [mul_add, mul_sub] at col
   simp only [LocalExpansionData.localFiltrationValue]

@@ -146,14 +146,14 @@ theorem scaled_coordinate_bound [DecidableEq ι] {c : ι → K} {k : ι} (h : Co
   rcases (Nat.lt_succ_iff.1 (e k).2).lt_or_eq with l | l
   · simpa using ((u _ l).int_mul3 R !).mono (by simpa using factorial_le_tensorPow R)
   obtain ⟨P, p0, dg, co, ev⟩ := h
-  have coeffLift : ∀ i, (P.coeff i).natAbs ≤ R := fun i => by have := co i; rwa [← Int.natCast_natAbs, Nat.cast_le] at this
+  have hCoeffBound : ∀ i, (P.coeff i).natAbs ≤ R := fun i => by have := co i; rwa [← Int.natCast_natAbs, Nat.cast_le] at this
   obtain ⟨q, hq⟩ : P.leadingCoeff ∣ R ! :=
-    Int.dvd_natCast.2 (Nat.dvd_factorial (Int.natAbs_pos.2 (leadingCoeff_ne_zero.2 p0)) (coeffLift _))
-  have hFirstProduct : q.natAbs ≤ R ^ R :=
+    Int.dvd_natCast.2 (Nat.dvd_factorial (Int.natAbs_pos.2 (leadingCoeff_ne_zero.2 p0)) (hCoeffBound _))
+  have hDenomBound : q.natAbs ≤ R ^ R :=
     (Nat.le_of_dvd R.factorial_pos (Int.dvd_natCast.1 (Dvd.intro_left _ hq.symm))).trans (Nat.factorial_le_pow R)
   have := (L.sum2 fun i (m : i ∈ range P.natDegree) => (u (i + (R + 1 - P.natDegree)) (by rw [mem_range] at m; omega)).int_mul3
     (-q * P.coeff i)).mono (B' := scale2 R) ((sum_le_card_nsmul _ _ (R ^ R * R) fun i _ => by
-      simpa [Int.natAbs_mul] using Nat.mul_le_mul hFirstProduct (coeffLift i)).trans (by
+      simpa [Int.natAbs_mul] using Nat.mul_le_mul hDenomBound (hCoeffBound i)).trans (by
         rw [card_range, smul_eq_mul, ← pow_succ]
         exact (Nat.mul_le_mul_right _ dg).trans ((pow_succ' _ _).ge.trans (twice_pow_le (by omega) le_rfl))))
   convert this using 1

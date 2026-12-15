@@ -93,8 +93,10 @@ theorem sum_abs_compl_fixedMultiplicity_le (n : ℕ) (R : (∀ v, X v) → ℚ) 
 def DisjointSupport (T R : (∀ v, X v) → ℚ) : Prop :=
   ∃ μ : ∀ v, X v → Prop, (∀ x, T x ≠ 0 → ∀ v, μ v (x v)) ∧ ∀ x, R x ≠ 0 → ∀ v, ¬μ v (x v)
 
-theorem DisjointSupport.intRestricts_sum_tensorPow_add {T R : (∀ v, X v) → ℚ} (h : DisjointSupport T R) {n : ℕ} {Q : Finset (Fin n) → (∀ v, Y v) → ℚ}
-    (hQ : ∀ s, IntRestricts (Q s) fun x => fixedMultiplicityTensor s T x * fixedMultiplicityTensor sᶜ R x) : IntRestricts (∑ s, Q s) (scale2 n (T + R)) := by
+theorem DisjointSupport.intRestricts_sum_tensorPow_add {T R : (∀ v, X v) → ℚ} (h : DisjointSupport T R) {n :
+    ℕ} {Q : Finset (Fin n) → (∀ v, Y v) → ℚ}
+    (hQ : ∀ s, IntRestricts (Q s) fun x => fixedMultiplicityTensor s T x * fixedMultiplicityTensor sᶜ R x) :
+        IntRestricts (∑ s, Q s) (scale2 n (T + R)) := by
   classical
   obtain ⟨μ, hT, hR⟩ := h
   rw [tensorPow_add2]
@@ -112,7 +114,8 @@ theorem intRestricts_mul_compl_tensor {k n : ℕ} (a : Fin k ↪ Fin n) {T : (�
     {Q : (∀ v, Fin k → X v) → ℚ} (hQ : IntRestricts Q (scale2 k T)) :
     IntRestricts (fun x : ∀ v, Fin n → X v => Q (fun v j => x v (a j)) * fixedMultiplicityTensor (univ.map a)ᶜ R x)
       fun x => fixedMultiplicityTensor (univ.map a) T x * fixedMultiplicityTensor (univ.map a)ᶜ R x := by
-  refine (IntRestricts.sub' (T := tensor2 Q (fixedMultiplicityTensor (univ.map a)ᶜ R)) (fun v x => (fun j => x (a j), x)) fun _ => rfl).trans
+  refine (IntRestricts.sub' (T := tensor2 Q (fixedMultiplicityTensor (univ.map a)ᶜ R)) (fun v x => (fun j =>
+      x (a j), x)) fun _ => rfl).trans
     ((hQ.tensor2 (IntRestricts.refl2 _)).trans (IntRestricts.sub' (fun v z => Function.extend a z.1 z.2) fun z => ?_))
   rw [fixedMultiplicityTensor_map_emb, tensor2]
   simp only [a.injective.extend_apply]
@@ -132,9 +135,11 @@ theorem tensorPow_add_eq_sum_binomTerm (n : ℕ) (S R : (∀ v, X v) → ℚ) (x
   rw [Fintype.sum_eq_single ⟨s.card, hs⟩ fun k hk => ?_, ite_eq_left rfl]
   rw [ite_eq_right fun e => hk (Fin.ext e.symm), mul_zero]
 
-theorem DisjointSupport.boundedExpansion_binomTerm [Nonempty V] {S T R : (∀ v, X v) → ℚ} (h : DisjointSupport T R) (hR : Integral R) {n k : ℕ}
+theorem DisjointSupport.boundedExpansion_binomTerm [Nonempty V] {S T R : (∀ v, X v) →
+    ℚ} (h : DisjointSupport T R) (hR : Integral R) {n k : ℕ}
     (hk : k ≤ n) {θ acc J H : ℝ} (hA : BoundedExpansion θ acc J H (scale2 k S) (scale2 k T)) :
-    BoundedExpansion θ (acc * Real.exp (coeffAbsSum2 R * n)) J (H * Real.exp (coeffAbsSum2 R * n)) (tensorPowBinomTerm n k S R) (scale2 n (T + R)) := by
+    BoundedExpansion θ (acc * Real.exp (coeffAbsSum2 R * n)) J (H * Real.exp (coeffAbsSum2 R * n))
+        (tensorPowBinomTerm n k S R) (scale2 n (T + R)) := by
   have ha : ∀ s : Finset (Fin n), ∃ a : Fin k ↪ Fin n, s.card = k → univ.map a = s := fun s => by
     by_cases hs : s.card = k
     · exact ⟨(s.orderEmbOfFin hs).toEmbedding, fun _ => s.map_orderEmbOfFin_univ hs⟩
@@ -143,7 +148,8 @@ theorem DisjointSupport.boundedExpansion_binomTerm [Nonempty V] {S T R : (∀ v,
   have key := boundedExpansion_sum_mul (T' := scale2 n (T + R)) hA (fun s (x : ∀ v, Fin n → X v) v j => x v (a s j))
     (fun s x => if s.card = k then fixedMultiplicityTensor sᶜ R x else 0) (fun s x => ?_)
     (Real.one_le_exp (mul_nonneg (coeffAbsSum_nonneg R) n.cast_nonneg))
-    (fun x => le_trans (sum_le_sum fun s _ => ?_) (sum_abs_compl_fixedMultiplicity_le n R x)) fun Q hQ => h.intRestricts_sum_tensorPow_add fun s => ?_
+    (fun x => le_trans (sum_le_sum fun s _ => ?_) (sum_abs_compl_fixedMultiplicity_le n R x)) fun Q hQ =>
+        h.intRestricts_sum_tensorPow_add fun s => ?_
   · convert key using 1
     refine sum_congr rfl fun s _ => funext fun x => ?_
     split_ifs with hs
@@ -160,7 +166,8 @@ theorem DisjointSupport.boundedExpansion_binomTerm [Nonempty V] {S T R : (∀ v,
 theorem boundedExpansion_zero_acc_tensorPow [Nonempty V] (S : (∀ v, X v) → ℚ) {T : (∀ v, Y v) → ℚ} (hT : Integral T) (h0 : T ≠ 0)
     (k : ℕ) (θ : ℝ) : BoundedExpansion θ 0 (Fintype.card (∀ v, X v)) (coeffAbsSum2 T ^ k) S (scale2 k T) := by
   classical
-  have hHeightRestricts : HeightRestricts (coeffAbsSum2 T ^ k) (scale2 0 T) (scale2 k T) := HeightRestricts.power_le_power hT h0 (abs_coeff_le_coeffAbsSum T) k.zero_le
+  have hHeightRestricts : HeightRestricts (coeffAbsSum2 T ^ k) (scale2 0 T) (scale2 k T) :=
+      HeightRestricts.power_le_power hT h0 (abs_coeff_le_coeffAbsSum T) k.zero_le
   refine ⟨∀ v, X v, inferInstance, fun x₀ x => if x = x₀ then 1 else 0, fun x₀ => θ * S x₀, 0, le_rfl,
     fun x₀ => ⟨IntRestricts.intRestricts_trans ?_ hHeightRestricts, fun x => ?_⟩, fun x => ?_⟩
   · refine IntRestricts.sub2 (fun v x => if x = x₀ v then 1 else 0) (fun _ _ => Fin.elim0) fun x => ?_

@@ -74,7 +74,7 @@ theorem aeval_mul_mem_bounded_span (T : Fin s → R) (ω : Fin (ρ + 1) → R) {
 
 theorem scaled_gen_mul_mem_bounded_span {G : Type} (T : Fin s → R) (gen : G → R) (δ : MvPolynomial (Fin s) K)
     (ω : Fin (ρ + 1) → R) {g : ℕ}
-    (hEvalEq4 : ∀ x a, ∃ μ : Fin (ρ + 1) → MvPolynomial (Fin s) K, (∀ b, (μ b).totalDegree ≤ g) ∧
+    (hDecomp39 : ∀ x a, ∃ μ : Fin (ρ + 1) → MvPolynomial (Fin s) K, (∀ b, (μ b).totalDegree ≤ g) ∧
       aeval T δ * gen x * ω a = ∑ b, aeval T (μ b) * ω b) (x : G) {N : ℕ} {w : R}
     (hw : w ∈ boundedMonomialSpan2 (K := K) T ω N) : aeval T δ * gen x * w ∈ boundedMonomialSpan2 (K := K) T ω (N + g) := by
   have h : boundedMonomialSpan2 (K := K) T ω N ≤
@@ -82,7 +82,7 @@ theorem scaled_gen_mul_mem_bounded_span {G : Type} (T : Fin s → R) (gen : G �
     rw [boundedMonomialSpan2, Submodule.span_le]
     rintro _ ⟨⟨n, b⟩, rfl⟩
     simp only [SetLike.mem_coe, Submodule.mem_comap, LinearMap.mulLeft_apply]
-    obtain ⟨μ, hμ, heq⟩ := hEvalEq4 x b
+    obtain ⟨μ, hμ, heq⟩ := hDecomp39 x b
     rw [mul_left_comm, heq, Finset.mul_sum]
     refine Submodule.sum_mem _ fun c _ => ?_
     rw [mul_left_comm]
@@ -91,7 +91,7 @@ theorem scaled_gen_mul_mem_bounded_span {G : Type} (T : Fin s → R) (gen : G �
 
 theorem scaled_monomial_mem_bounded_span {G : Type} (T : Fin s → R) (gen : G → R)
     (δ : MvPolynomial (Fin s) K) (ω : Fin (ρ + 1) → R) (hω : ω 0 = 1) {g : ℕ}
-    (hEvalEq4 : ∀ x a, ∃ μ : Fin (ρ + 1) → MvPolynomial (Fin s) K, (∀ b, (μ b).totalDegree ≤ g) ∧
+    (hDecomp39 : ∀ x a, ∃ μ : Fin (ρ + 1) → MvPolynomial (Fin s) K, (∀ b, (μ b).totalDegree ≤ g) ∧
       aeval T δ * gen x * ω a = ∑ b, aeval T (μ b) * ω b) :
     ∀ (n : ℕ) (e : G →₀ ℕ), e.degree = n →
       aeval T δ ^ n * aeval gen (monomial e (1 : K)) ∈ boundedMonomialSpan2 (K := K) T ω (g * n) := by
@@ -115,14 +115,14 @@ theorem scaled_monomial_mem_bounded_span {G : Type} (T : Fin s → R) (gen : G �
       have h := congrArg Finsupp.degree hsplit
       rw [map_add, Finsupp.degree_single, he] at h
       omega
-    have h := scaled_gen_mul_mem_bounded_span T gen δ ω hEvalEq4 x (ih _ hdeg)
+    have h := scaled_gen_mul_mem_bounded_span T gen δ ω hDecomp39 x (ih _ hdeg)
     rw [← hsplit, monomial_add_single, pow_one, map_mul, aeval_X, Nat.mul_succ]
     convert h using 1
     ring
 
 theorem denominator_pow_mul_aeval_mem_monomial_span {G : Type} (T : Fin s → R) (gen : G → R) (δ : MvPolynomial (Fin s) K)
     (ω : Fin (ρ + 1) → R) (hω : ω 0 = 1) {g : ℕ} (hδ : δ.totalDegree ≤ g)
-    (hEvalEq4 : ∀ x a, ∃ μ : Fin (ρ + 1) → MvPolynomial (Fin s) K, (∀ b, (μ b).totalDegree ≤ g) ∧
+    (hDecomp39 : ∀ x a, ∃ μ : Fin (ρ + 1) → MvPolynomial (Fin s) K, (∀ b, (μ b).totalDegree ≤ g) ∧
       aeval T δ * gen x * ω a = ∑ b, aeval T (μ b) * ω b)
     {D : ℕ} {P : MvPolynomial G K} (hP : P.totalDegree ≤ D) :
     aeval T δ ^ D * aeval gen P ∈ boundedMonomialSpan2 (K := K) T ω (g * D) := by
@@ -133,7 +133,7 @@ theorem denominator_pow_mul_aeval_mem_monomial_span {G : Type} (T : Fin s → R)
   rw [show monomial e (P.coeff e) = P.coeff e • monomial e (1 : K) by
       rw [smul_monomial, smul_eq_mul, mul_one], map_smul, mul_smul_comm]
   refine Submodule.smul_mem _ _ ?_
-  have h1 := scaled_monomial_mem_bounded_span T gen δ ω hω hEvalEq4 _ e rfl
+  have h1 := scaled_monomial_mem_bounded_span T gen δ ω hω hDecomp39 _ e rfl
   have hQ : (δ ^ (D - e.degree)).totalDegree ≤ g * (D - e.degree) :=
     (totalDegree_pow δ _).trans (by rw [mul_comm]; exact Nat.mul_le_mul_right _ hδ)
   have h2 := aeval_mul_mem_bounded_span (K := K) T ω hQ h1
@@ -142,7 +142,7 @@ theorem denominator_pow_mul_aeval_mem_monomial_span {G : Type} (T : Fin s → R)
   exact h2
 
 theorem filtered_space_exists : ∀ (K : Type) [Field K], GeneratorFiltrationBound K := by
-  intro K _ s g ρ R G _ _ T gen δ ω hω hunit hδ hg hEvalEq4
+  intro K _ s g ρ R G _ _ T gen δ ω hω hunit hδ hg hDecomp39
   refine ⟨⟨fun D => (restrictTotalDegree G K D).map (aeval gen).toLinearMap, ?_, ?_, ?_, ?_⟩,
     fun D => rfl⟩
   · intro D D' hDLeftInv
@@ -159,7 +159,7 @@ theorem filtered_space_exists : ∀ (K : Type) [Field K], GeneratorFiltrationBou
     have hmem : ∀ r ∈ F, aeval T δ ^ D * r ∈ boundedMonomialSpan2 (K := K) T ω (g * D) := by
       rintro _ ⟨P, hP, rfl⟩
       rw [SetLike.mem_coe, mem_restrictTotalDegree] at hP
-      exact denominator_pow_mul_aeval_mem_monomial_span T gen δ ω hω hδ hEvalEq4 hP
+      exact denominator_pow_mul_aeval_mem_monomial_span T gen δ ω hω hδ hDecomp39 hP
     let f : F →ₗ[K] boundedMonomialSpan2 (K := K) T ω (g * D) :=
       ((LinearMap.mulLeft K (aeval T δ ^ D)).domRestrict F).codRestrict _ fun r => hmem r r.2
     have hf : Function.Injective f := by

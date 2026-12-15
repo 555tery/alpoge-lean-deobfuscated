@@ -10,7 +10,8 @@ section
 
 noncomputable section
 namespace ArithBounds.ProjectiveEstimates.WittBounds
-open ArithmeticCore MvPolynomial NumberField _root_.StatementData ArithmeticCore.V ArithmeticCore.V.Vojta ProjectiveEstimates.OrderedLevels
+open ArithmeticCore MvPolynomial NumberField _root_.StatementData ArithmeticCore.V ArithmeticCore.V.Vojta
+    ProjectiveEstimates.OrderedLevels
   ArithBounds.FrameSpecialization
 open Fintype (card)
 
@@ -65,7 +66,8 @@ def BoundedRelationPreservingSpecialization (G : ℕ → ℕ) : Prop := ∀ (g s
                 f)) ∧
           ∀ h, evalParamsAndVars (algebraMap F K ∘ c) x h = 0 → evalParamsAndVars c'' (v' ∘ co) h = 0
 
-def SpecializationBoundReduction : Prop := ArithBounds.FrameSpecialization.IndependentVariableSpecialization → ArithBounds.FrameSpecialization.RootRelationSpecialization → ∀ a
+def SpecializationBoundReduction : Prop := ArithBounds.FrameSpecialization.IndependentVariableSpecialization →
+    ArithBounds.FrameSpecialization.RootRelationSpecialization → ∀ a
     G, AdmissibleGrowth a G →
     BoundedInverseAtRoot G → BoundedRelationPreservingSpecialization G
 

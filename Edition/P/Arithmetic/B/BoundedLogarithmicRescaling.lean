@@ -8,7 +8,7 @@ public import P.Arithmetic.F.FilteredChartTreeStatements
 
 public section
 
-namespace ArithmeticCore.FrobeniusProjectiveFiltration.FilteredChartTree
+namespace ArithmeticCore.FrobeniusProjectiveFiltration.Difference
 
 theorem exists_bounded_rescaling_exponent : boundedIntegerRescaling := by
   intro s x R hs hs1 hx hR
@@ -36,4 +36,4 @@ theorem exists_bounded_rescaling_exponent : boundedIntegerRescaling := by
   · rw [← Real.log_nonpos_iff (mul_pos hx hPowBound8).le, hlog, hxy]
     nlinarith
 
-end ArithmeticCore.FrobeniusProjectiveFiltration.FilteredChartTree
+end ArithmeticCore.FrobeniusProjectiveFiltration.Difference

@@ -36,9 +36,9 @@ theorem uniform_prob_inter_subset (s t : Finset Ω) (htSpec : t ⊆ s) (Z : Ω �
 theorem sum_uniform_prob_eq_one (t : Finset Ω) (ht : t.Nonempty) (Z : Ω → α) {S : Finset α} (hS : t.image Z ⊆ S) :
     ∑ z ∈ S, (FiniteDistribution.uniform2 t).hProb2 (fun ω => Z ω = z) = 1 := by
   simp only [DistributionIdentities.uniform_prob_eq_card_filter_div_card, ← sum_div]
-  have hMapEq12 : ∀ ω ∈ t, Z ω ∈ S := fun ω hω => hS (mem_image_of_mem Z hω)
+  have hZMemS : ∀ ω ∈ t, Z ω ∈ S := fun ω hω => hS (mem_image_of_mem Z hω)
   have hcard : ∑ z ∈ S, (#(t.filter fun ω => Z ω = z) : ℝ) = #t := by
-    exact_mod_cast (card_eq_sum_card_fiberwise hMapEq12).symm
+    exact_mod_cast (card_eq_sum_card_fiberwise hZMemS).symm
   rw [hcard, div_self (by exact_mod_cast ht.card_pos.ne')]
 
 theorem uniform_entropy_pair_membership (s t : Finset Ω) (htSpec : t ⊆ s) (Z : Ω → α) :
@@ -70,7 +70,7 @@ theorem uniform_entropy_pair_membership (s t : Finset Ω) (htSpec : t ⊆ s) (Z 
     ext ω
     simp only [mem_filter, mem_sdiff, FiniteDistribution.uniform2, Prod.mk.injEq, decide_eq_false_iff_not]
     tauto
-  have hIdealLe3 : ((FiniteDistribution.uniform2 s).hProb2 fun ω => decide (ω ∈ t) = true) = #t / #s := by
+  have hProbMemT : ((FiniteDistribution.uniform2 s).hProb2 fun ω => decide (ω ∈ t) = true) = #t / #s := by
     rw [DistributionIdentities.uniform_prob_eq_card_filter_div_card]
     simp only [decide_eq_true_eq]
     have hComparison3 : (s.filter fun ω => ω ∈ t) = t := by
@@ -78,14 +78,14 @@ theorem uniform_entropy_pair_membership (s t : Finset Ω) (htSpec : t ⊆ s) (Z 
       simp only [mem_filter]
       exact ⟨fun h => h.2, fun h => ⟨htSpec h, h⟩⟩
     rw [hComparison3]
-  have hProb : ((FiniteDistribution.uniform2 s).hProb2 fun ω => decide (ω ∈ t) = false) = #(s \ t) / #s := by
+  have hProbNotMemT : ((FiniteDistribution.uniform2 s).hProb2 fun ω => decide (ω ∈ t) = false) = #(s \ t) / #s := by
     rw [DistributionIdentities.uniform_prob_eq_card_filter_div_card]
     simp only [decide_eq_false_iff_not]
     have hComparison3 : (s.filter fun ω => ω ∉ t) = s \ t := by
       ext ω
       simp [mem_sdiff]
     rw [hComparison3]
-  have hSlice : ∀ (u : Finset Ω), u ⊆ s → ∑ z ∈ S, negMulLog ((#u / #s : ℝ) * (FiniteDistribution.uniform2 u).hProb2 fun ω => Z ω = z) =
+  have hNegMulLogSum : ∀ (u : Finset Ω), u ⊆ s → ∑ z ∈ S, negMulLog ((#u / #s : ℝ) * (FiniteDistribution.uniform2 u).hProb2 fun ω => Z ω = z) =
       (#u / #s : ℝ) * (FiniteDistribution.uniform2 u).partitionEntropy Z + negMulLog (#u / #s : ℝ) := by
     intro u hus
     have hImageSubset2 : (FiniteDistribution.uniform2 u).supp.image Z ⊆ S := image_subset_image hus
@@ -96,8 +96,8 @@ theorem uniform_entropy_pair_membership (s t : Finset Ω) (htSpec : t ⊆ s) (Z 
     rcases u.eq_empty_or_nonempty with hu | hu
     · simp [hu]
     · rw [sum_uniform_prob_eq_one u hu Z hImageSubset2, one_mul]
-  simp only [sum_insert (show true ∉ ({false} : Finset Bool) by simp), sum_singleton, hT, hF, hIdealLe3, hProb]
-  rw [sum_add_distrib, hSlice t htSpec, hSlice (s \ t) hdiff]
+  simp only [sum_insert (show true ∉ ({false} : Finset Bool) by simp), sum_singleton, hT, hF, hProbMemT, hProbNotMemT]
+  rw [sum_add_distrib, hNegMulLogSum t htSpec, hNegMulLogSum (s \ t) hdiff]
   ring
 
 theorem partition_entropy_comp_injective3 {β : Type} (μ : FiniteDistribution Ω) (X : Ω → α) {f : α → β} (hf : Function.Injective f) :
@@ -119,7 +119,7 @@ theorem uniform_condEntropy_membership {β : Type} (s t : Finset Ω) (htSpec : t
     (FiniteDistribution.uniform2 s).condEntropy X (fun ω => (Y ω, decide (ω ∈ t))) =
       (#t / #s : ℝ) * (FiniteDistribution.uniform2 t).condEntropy X Y + (#(s \ t) / #s : ℝ) * (FiniteDistribution.uniform2 (s \ t)).condEntropy X Y := by
   unfold FiniteDistribution.condEntropy
-  have hRes2 : (FiniteDistribution.uniform2 s).partitionEntropy (fun ω => (X ω, (Y ω, decide (ω ∈ t)))) =
+  have hJointDist : (FiniteDistribution.uniform2 s).partitionEntropy (fun ω => (X ω, (Y ω, decide (ω ∈ t)))) =
       (FiniteDistribution.uniform2 s).partitionEntropy (fun ω => ((X ω, Y ω), decide (ω ∈ t))) := by
     have h := partition_entropy_comp_injective3 (FiniteDistribution.uniform2 s) (fun ω => ((X ω, Y ω), decide (ω ∈ t)))
       (f := fun p : (α × β) × Bool => (p.1.1, (p.1.2, p.2)))
@@ -127,7 +127,7 @@ theorem uniform_condEntropy_membership {β : Type} (s t : Finset Ω) (htSpec : t
         simp only [Prod.mk.injEq] at h
         exact Prod.ext (Prod.ext h.1 h.2.1) h.2.2)
     exact h
-  rw [hRes2, uniform_entropy_pair_membership s t htSpec (fun ω => (X ω, Y ω)), uniform_entropy_pair_membership s t htSpec Y]
+  rw [hJointDist, uniform_entropy_pair_membership s t htSpec (fun ω => (X ω, Y ω)), uniform_entropy_pair_membership s t htSpec Y]
   ring
 
 end ArithmeticResults.SumProduct2.UniformSubsetEntropy

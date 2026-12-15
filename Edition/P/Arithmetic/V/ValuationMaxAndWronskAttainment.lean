@@ -27,7 +27,8 @@ theorem maxValuation_eq_max_four (c : Fin 4 → F) : n746359 v c = max (max (v (
   · obtain ⟨i, hi⟩ := exists_coord_valuation_eq_max v c
     rw [← hi]
     fin_cases i <;> simp
-  · exact max_le (max_le (coord_valuation_le_max v c 0) (coord_valuation_le_max v c 1)) (max_le (coord_valuation_le_max v c 2) (coord_valuation_le_max v c 3))
+  · exact max_le (max_le (coord_valuation_le_max v c 0) (coord_valuation_le_max v c 1))
+      (max_le (coord_valuation_le_max v c 2) (coord_valuation_le_max v c 3))
 
 theorem le_val_left_of_add {x y : F} {T : Γ} (h : T ≤ v (x + y)) (hy : v y < T) : T ≤ v x := by
   rcases le_max_iff.1 (h.trans (v.map_add x y)) with h1 | h1
@@ -47,7 +48,8 @@ theorem lt_of_mul_lt_mul_left_val {a b c : Γ} (h : a * b < a * c) : b < c :=
   not_le.1 fun h' => absurd h (not_lt.2 (mul_le_mul_left_val h'))
 
 theorem wronsk_val_eq_max_of_maximal [CharZero F] {c : Fin 4 → F} (hNonzero : ∀ i, c i ≠ 0) (e : c 0 ^ 8 + c 3 ^ 8 = c 1 ^ 8 + c 2 ^ 8)
-    (hMapEq : ∀ i j, i ≠ j → derivativeBracket D c i j ≠ 0) (hR : ExistsOcticWithUniqueSingularRoot.IsAdmissibleBlock D v δ c) {i j : Fin 4} (hi : i = 0 ∨ i = 1)
+    (hMapEq : ∀ i j, i ≠ j → derivativeBracket D c i j ≠ 0) (hR : ExistsOcticWithUniqueSingularRoot.IsAdmissibleBlock D v δ c)
+        {i j : Fin 4} (hi : i = 0 ∨ i = 1)
     (hj : j = 2 ∨ j = 3) (hmi : v (c i) = max (v (c 0)) (v (c 1))) (hMJ : v (c j) = max (v (c 2)) (v (c 3))) :
     v (derivativeBracket D c i j) = maxMinorValuation D v c := by
   set E := maxMinorValuation D v c with hEEq
@@ -76,7 +78,8 @@ theorem wronsk_val_eq_max_of_maximal [CharZero F] {c : Fin 4 → F} (hNonzero : 
           exact pow_lt_pow_left₀ (lt_of_le_of_lt (by simp) hMEq5) zero_le (by norm_num)
       obtain ⟨p2, hStep16⟩ := both_eq_max_of_octic_diff_lt v hN hMaxLast hbe
       have hp := hR.1
-      simp only [ExistsOcticWithUniqueSingularRoot.normalizedFirstMinor, ExistsOcticWithUniqueSingularRoot.e721402, f670928, ← hEEq, ← hNSpec] at hp
+      simp only [ExistsOcticWithUniqueSingularRoot.normalizedFirstMinor, ExistsOcticWithUniqueSingularRoot.e721402,
+          f670928, ← hEEq, ← hNSpec] at hp
       have hp' : v (derivativeBracket D c 0 1) < max (v (c 0)) (v (c 1)) / N * E := by
         have := (div_lt_iff₀ (pow_pos hNBound 2)).1 hp
         rw [mul_assoc, div_mul_cancel₀ _ (pow_ne_zero 2 hN)] at this

@@ -17,8 +17,10 @@ import P.Arithmetic.N.NearestCriticalShiftConstruction
 namespace ArithmeticCore.UniformExplicitBoundsForm
 open Polynomial ArithmeticCore.One ArithmeticCore.ExtendedVars.PrimeDefects.InvariantTangentHeightBound
 
-private theorem congruence_of_auxiliary_bounds (hU : NonzeroRootHasNonzeroConstantCoeff) (hT : TranslatedRootLogDerivIdentity) (hN : RootRescalingAtNearestCriticalPoint) (hP : HasseCenterOfInvariantsAndCharpoly)
-    (hC : coprimeNatAbsValueOne) (h₂ : rootNormRationalExponent) (h₃ : weightedLogDerivCongruence) (hS : ValuationExponentPropagation) : rootLogDerivExponentReduction := by
+private theorem congruence_of_auxiliary_bounds (hU : NonzeroRootHasNonzeroConstantCoeff) (hT :
+    TranslatedRootLogDerivIdentity) (hN : RootRescalingAtNearestCriticalPoint) (hP : HasseCenterOfInvariantsAndCharpoly)
+    (hC : coprimeNatAbsValueOne) (h₂ : rootNormRationalExponent) (h₃ : weightedLogDerivCongruence) (hS :
+        ValuationExponentPropagation) : rootLogDerivExponentReduction := by
   intro hBase hSp hB L _ _ _ w d n q N ρ g x hn hg hHomogMonic hx hx0 hsym hq hqAux hna hwq hN1 hρ hcong
   have step := hS hC hB hU hT hN (hP hSp hBase hU) h₂ h₃
   have base : rootExponentConclusion w q N ρ 0 := by
@@ -33,6 +35,8 @@ private theorem congruence_of_auxiliary_bounds (hU : NonzeroRootHasNonzeroConsta
   exact all n hn g hg hHomogMonic (fun s hs => hsym s hs) (fun s hs h => hcong s hs h) x hx hx0
 
 theorem congruence2 : rootLogDerivExponentReduction :=
-  congruence_of_auxiliary_bounds constant_coeff_ne_zero_of_nonzero_root taylor_log_ratio_identity rescaled_nearest_root shift_assembly natCast_eq_one_of_coprime root_exponent_q_integral tangent_ratio_congruence valuation_exponent_propagation
+  congruence_of_auxiliary_bounds constant_coeff_ne_zero_of_nonzero_root taylor_log_ratio_identity rescaled_nearest_root
+      shift_assembly natCast_eq_one_of_coprime root_exponent_q_integral tangent_ratio_congruence
+      valuation_exponent_propagation
 
 end ArithmeticCore.UniformExplicitBoundsForm

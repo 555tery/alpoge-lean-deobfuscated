@@ -7,7 +7,7 @@ import P.NumberFields.M.MatrixAndSectionDegreeEstimates
 
 open scoped NNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates
+namespace ArithmeticCore.NumberFields.BoxEstimates.Lengths
 open AuxiliaryTheory NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates AuxiliaryTheory.LocalModels
 
 variable {A : LocalExpansionData} {k : ℕ} (E : A.B.IntegralSupportData k)
@@ -61,4 +61,4 @@ theorem section_degree_bound_of_comap_lam (comap : ComapDegreeLowerBound) (lam :
   rw [Real.log_pow] at law
   linarith
 
-end ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates
+end ArithmeticCore.NumberFields.BoxEstimates.Lengths

@@ -36,11 +36,11 @@ theorem scaled_entry_of_updated_col_inverse {ι κ : Type} [Fintype ι] [Decidab
     (h : ((1 : Matrix ι ι F).updateCol i₀ fun l => a l / u)⁻¹ * N = Y * B) (l : ι) (k : κ) :
     u * N l k = ∑ i, (u * (if l = i₀ then 0 else Y l i) + a l * Y i₀ i) * B i k := by
   set A := (1 : Matrix ι ι F).updateCol i₀ fun l => a l / u with hA
-  have hDetAux4 : IsUnit A.det := by
+  have hDetUnit : IsUnit A.det := by
     rw [hA, det_one_update_col]
     exact (div_ne_zero ha hu).isUnit
   have hN : N = A * (Y * B) := by
-    rw [← h, ← Matrix.mul_assoc, Matrix.mul_nonsing_inv _ hDetAux4, Matrix.one_mul]
+    rw [← h, ← Matrix.mul_assoc, Matrix.mul_nonsing_inv _ hDetUnit, Matrix.one_mul]
   rw [hN, hA, one_update_col_mul_apply]
   simp only [Matrix.mul_apply, add_mul, Finset.sum_add_distrib, mul_assoc, ← Finset.mul_sum]
   split_ifs
@@ -55,8 +55,8 @@ theorem chosen_factorization_upper_triangular (hD : TriangularFactorization) {ι
   unfold reductionPair
   split_ifs with h
   · have hex : ∃ p : Matrix ι (Fin n) F × Matrix (Fin n) (Fin n) F, PivotedFactorizationConditions M τ p.1 p.2 := by
-      obtain ⟨Y, B, hYBound3⟩ := hD F ι n M τ h
-      exact ⟨(Y, B), hYBound3⟩
+      obtain ⟨Y, B, hYB⟩ := hD F ι n M τ h
+      exact ⟨(Y, B), hYB⟩
     have := Classical.epsilon_spec hex
     exact ⟨this.1, this.2.1⟩
   · exact ⟨(Matrix.mul_one M).symm, fun i k hik => Matrix.one_apply_ne hik.ne'⟩
@@ -68,7 +68,7 @@ theorem torsion_scale_admissibility : TorsionScaleAdmissibility := by
   intro hD F _ _ s r φ _ d k θ g 𝓛 c V A S ch hP hC e
   have hx : ∀ l, d.x l ≠ 0 := hP.2.2.2.2.2.2.2.2.2.2.2.1.ne_zero
   have hu : ∀ a, d.u a ≠ 0 := fun a => (hP.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1.1 a).1
-  have hWitness : ∀ b, d.inverseScale2 b ≠ 0 := by
+  have hNe : ∀ b, d.inverseScale2 b ≠ 0 := by
     intro b
     unfold HeightSetup.inverseScale2
     split_ifs
@@ -101,16 +101,16 @@ theorem torsion_scale_admissibility : TorsionScaleAdmissibility := by
     rw [Matrix.mul_assoc] at hM
     by_cases hk : (ch.shape f).kind = 1
     · simp only [rectanglePlaceMatrix, hk, ↓reduceIte] at hM
-      have hAction4 := scaled_entry_of_updated_col_inverse (ch.shape f).i₀ (fun l => ((ch.shape f).e l : F)) _ (hu _)
+      have hApplied := scaled_entry_of_updated_col_inverse (ch.shape f).i₀ (fun l => ((ch.shape f).e l : F)) _ (hu _)
         (by exact_mod_cast (hC.1 f).2.2 hk) _ _ _ hM l k'
-      rw [Matrix.mul_diagonal] at hAction4
+      rw [Matrix.mul_diagonal] at hApplied
       simp only [hk, true_and, ↓reduceIte]
-      linear_combination hAction4
+      linear_combination hApplied
     · simp only [rectanglePlaceMatrix, hk, ↓reduceIte, Matrix.one_mul] at hM
       have h3 := congrFun (congrFun hM l) k'
       rw [Matrix.mul_diagonal, Matrix.mul_apply] at h3
       simp only [hk, false_and, ↓reduceIte, mul_zero, add_zero, mul_assoc, ← Finset.mul_sum, ← h3]
       ring
   · rw [mul_assoc]
-    exact div_mul_cancel₀ _ (mul_ne_zero (pow_ne_zero _ (hu _)) (pow_ne_zero _ (hWitness _)))
+    exact div_mul_cancel₀ _ (mul_ne_zero (pow_ne_zero _ (hu _)) (pow_ne_zero _ (hNe _)))
 end ArithmeticCore.FixedDegree2

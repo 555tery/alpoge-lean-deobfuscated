@@ -56,7 +56,8 @@ def slotGradingFiltration (l : ι) : Filtration2 (CoordPolynomial (CoordPolynomi
     ring
 
 theorem monomial_mem_slotGrading (l : ι) (I a : WittMultiIndex dep) (c : K) :
-    (monomial I (monomial a c) : CoordPolynomial (CoordPolynomial K dep) dep) ∈ (slotGradingFiltration p dep K l).F (slotDegree p a l + slotDegree p I l : ℕ) := by
+    (monomial I (monomial a c) : CoordPolynomial (CoordPolynomial K dep) dep) ∈ (slotGradingFiltration p dep K l).F
+        (slotDegree p a l + slotDegree p I l : ℕ) := by
   intro I' a' ha
   rw [coeff_monomial] at ha
   split_ifs at ha with h
@@ -81,7 +82,8 @@ theorem additionPullback_X_mem (l : ι) (v : CoordIndex dep) :
     rw [slot_degree_zero, Pi.zero_apply, add_zero, hSingleWeightCast] at h
     rw [WittVector.map_coeff, wittVariables_coeff hi']
     exact h
-  have he : HasWittDegreeBound (slotGradingFiltration p dep K l) (if v.1.1 = l then 1 else 0) v.1.2 (wittVariables p dep (CoordPolynomial K dep) v.1.1) := by
+  have he : HasWittDegreeBound (slotGradingFiltration p dep K l) (if v.1.1 = l then 1 else 0) v.1.2
+      (wittVariables p dep (CoordPolynomial K dep) v.1.1) := by
     intro i hi
     have hi' : i < dep v.1.1 := lt_of_le_of_lt hi v.2
     have h := monomial_mem_slotGrading (p := p) l (Finsupp.single (mkCoord _ i hi') 1) 0 (1 : K)
@@ -105,7 +107,8 @@ theorem additionPullback_monomial_mem (l : ι) (b : WittMultiIndex dep) (c : K) 
   rw [Finset.mem_singleton.1 (support_monomial_subset ha)]
   exact weight_nat_cast b
 
-theorem exists_support_slotDegree_split {I a : WittMultiIndex dep} {Q : CoordPolynomial K dep} (ha : a ∈ ((wittAdditionPullback p dep K Q).coeff I).support) :
+theorem exists_support_slotDegree_split {I a : WittMultiIndex dep} {Q : CoordPolynomial K dep} (ha :
+    a ∈ ((wittAdditionPullback p dep K Q).coeff I).support) :
     ∃ b ∈ Q.support, slotDegree p b = slotDegree p a + slotDegree p I := by
   rw [Q.as_sum, map_sum, coeff_sum] at ha
   obtain ⟨b, hb, hab⟩ := Finset.mem_biUnion.mp (support_sum ha)

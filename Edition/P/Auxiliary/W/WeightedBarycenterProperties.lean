@@ -22,7 +22,8 @@ variable [Nonempty X] {ι : Type*} (s : Finset ι) (w : ι → ℝ) (x : ι → 
   (h1 : ∑ i ∈ s, w i = 1)
 include h0 h1
 
-theorem barycenter_variance_le (z : X) : dist z (weightedBarycenter s w x) ^ 2 + ∑ i ∈ s, w i * dist (weightedBarycenter s w x) (x i) ^ 2 ≤
+theorem barycenter_variance_le (z : X) : dist z (weightedBarycenter s w x) ^ 2 + ∑ i ∈ s,
+    w i * dist (weightedBarycenter s w x) (x i) ^ 2 ≤
     ∑ i ∈ s, w i * dist z (x i) ^ 2 := (exists_weighted_barycenter s w x).choose_spec h0 h1 z
 
 theorem barycenter_variance_le_any (z : X) : ∑ i ∈ s, w i * dist (weightedBarycenter s w x) (x i) ^ 2 ≤ ∑ i ∈ s, w i * dist z (x i) ^ 2 :=
@@ -47,7 +48,8 @@ theorem isometry_barycenter {Y : Type*} [MetricSpace Y] [CompleteCATZeroSpace Y]
   simp only [hf.dist_eq]
   exact barycenter_variance_le_any s w x h0 h1 b
 
-theorem dist_barycenter_le (y : ι → X) : dist (weightedBarycenter s w x) (weightedBarycenter s w y) ≤ ∑ i ∈ s, w i * dist (x i) (y i) := by
+theorem dist_barycenter_le (y : ι → X) : dist (weightedBarycenter s w x) (weightedBarycenter s w y) ≤ ∑ i ∈ s,
+    w i * dist (x i) (y i) := by
   set b := weightedBarycenter s w x with hb
   set c := weightedBarycenter s w y with hc
   refine le_of_two_mul_sq_le (Finset.sum_nonneg fun i hi => mul_nonneg (h0 i hi) dist_nonneg) ?_

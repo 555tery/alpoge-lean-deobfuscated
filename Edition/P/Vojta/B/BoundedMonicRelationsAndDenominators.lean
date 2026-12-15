@@ -16,7 +16,7 @@ open MvPolynomial
 
 namespace BoundedMonicRelationStatement
 
-section PolynomialDecomposition
+section MainLemmas2
 
 variable {σ : Type}
 
@@ -29,23 +29,23 @@ theorem bounded_zero (g : ℕ) : Bounded2 g (0 : MvPolynomial σ ℤ) := by
 
 theorem bounded_zero_one : Bounded2 0 (1 : MvPolynomial σ ℤ) := by
   refine ⟨by simp, ?_⟩
-  change ArithmeticCore.UniformSelection.HeightDescent.coeffNatAbsSum5 (1 : MvPolynomial σ ℤ) ≤ 2 ^ 0
-  rw [ArithmeticCore.UniformSelection.HeightDescent.SmallPolynomialEstimates.coeff_l1_norm_one]; rfl
+  change ArithmeticCore.UniformSelection.PolyNorms.coeffNatAbsSum5 (1 : MvPolynomial σ ℤ) ≤ 2 ^ 0
+  rw [ArithmeticCore.UniformSelection.PolyNorms.SmallPolynomialEstimates.coeff_l1_norm_one]; rfl
 
 theorem bounded_one_X (i : σ) : Bounded2 1 (X i : MvPolynomial σ ℤ) := by
   refine ⟨by simp, ?_⟩
-  change ArithmeticCore.UniformSelection.HeightDescent.coeffNatAbsSum5 (X i : MvPolynomial σ ℤ) ≤ 2 ^ 1
-  rw [X, ArithmeticCore.UniformSelection.HeightDescent.SmallPolynomialEstimates.coeff_l1_norm_monomial]; norm_num
+  change ArithmeticCore.UniformSelection.PolyNorms.coeffNatAbsSum5 (X i : MvPolynomial σ ℤ) ≤ 2 ^ 1
+  rw [X, ArithmeticCore.UniformSelection.PolyNorms.SmallPolynomialEstimates.coeff_l1_norm_monomial]; norm_num
 
 theorem bounded_neg2 {g : ℕ} {P : MvPolynomial σ ℤ} (hP : Bounded2 g P) : Bounded2 g (-P) := by
   refine ⟨by rw [totalDegree_neg]; exact hP.1, ?_⟩
-  change ArithmeticCore.UniformSelection.HeightDescent.coeffNatAbsSum5 (-P) ≤ 2 ^ g
-  rw [ArithmeticCore.UniformSelection.HeightDescent.SmallPolynomialEstimates.coeff_l1_norm_neg]; exact hP.2
+  change ArithmeticCore.UniformSelection.PolyNorms.coeffNatAbsSum5 (-P) ≤ 2 ^ g
+  rw [ArithmeticCore.UniformSelection.PolyNorms.SmallPolynomialEstimates.coeff_l1_norm_neg]; exact hP.2
 
 theorem bounded_mul19 {a b : ℕ} {P Q : MvPolynomial σ ℤ} (hP : Bounded2 a P) (hQ : Bounded2 b Q) :
     Bounded2 (a + b) (P * Q) :=
   ⟨(totalDegree_mul P Q).trans (Nat.add_le_add hP.1 hQ.1),
-    (ArithmeticCore.UniformSelection.HeightDescent.SmallPolynomialEstimates.coeff_l1_norm_mul_le P Q).trans (by rw [pow_add]; exact Nat.mul_le_mul hP.2 hQ.2)⟩
+    (ArithmeticCore.UniformSelection.PolyNorms.SmallPolynomialEstimates.coeff_l1_norm_mul_le P Q).trans (by rw [pow_add]; exact Nat.mul_le_mul hP.2 hQ.2)⟩
 
 theorem bounded_prod8 {ι : Type} (s : Finset ι) (f : ι → MvPolynomial σ ℤ) {a : ℕ} (hf : ∀ i ∈ s, Bounded2 a (f i)) :
     Bounded2 (s.card * a) (∏ i ∈ s, f i) := by
@@ -90,7 +90,7 @@ theorem univariate_bound_monic_sub_sum {d g : ℕ} (b : Fin d → MvPolynomial �
   · simpa using bounded_neg2 (hb _)
   · simpa using bounded_zero g
 
-end PolynomialDecomposition
+end MainLemmas2
 
 section CoordinateBounds2
 

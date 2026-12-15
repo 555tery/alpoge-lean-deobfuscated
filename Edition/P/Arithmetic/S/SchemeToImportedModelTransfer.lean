@@ -27,7 +27,7 @@ public import P.Arithmetic.A.AuxiliaryPlaceSumAssembly
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.UniformSelection.UniformCountConsequences.Applications6
+namespace ArithmeticCore.UniformSelection.Height4.Applications6
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.Approximation3 ArithmeticCore.UniformSelection.Approximation3.ValuationModelProof
 
 theorem height_margin_of_level_bound {J X eta4 : ℝ} {k k' l D₀ c s C₁ W A dg : ℕ} (hk : 0 < k)
@@ -48,14 +48,14 @@ theorem model_bound_of_scheme_bounds (hCReal : PrimeClassValuationInequality) (h
       evalConstraintExpr cp (fun i => (t i : L)) ϑ 𝓜.W = 0 →
       ∃ v : ℤ, v ≠ 0 ∧ integerLogHeight v ≤ C₁ * J ∧ ∀ a, IsIntegral ℤ ((v : L) * 𝓜.val cp t ϑ a) ∧
         ∀ τ : L →+* ℂ, ‖τ (𝓜.val cp t ϑ a)‖ ≤ Real.exp (C₁ * J))
-    (𝒜 : PrimeClassIndex B s A → AuxiliaryModel γ Φ B s A) (hInfEq2 : ∀ bounds_pull, (𝒜 bounds_pull).inf = bounds_pull)
-    (h𝒜 : ∀ bounds_pull, IsAuxiliaryModel 𝓜 l c W D₀ (𝒜 bounds_pull))
-    (hRatCase : ∀ bounds_pull cp, 𝓜.IsGradeExposed cp → ∀ (p : ℕ) [Fact p.Prime], 2 * 2 ^ l ≤ p → A < p →
+    (𝒜 : PrimeClassIndex B s A → AuxiliaryModel γ Φ B s A) (hInfEq2 : ∀ stage4, (𝒜 stage4).inf = stage4)
+    (h𝒜 : ∀ stage4, IsAuxiliaryModel 𝓜 l c W D₀ (𝒜 stage4))
+    (hRatCase : ∀ stage4 cp, 𝓜.IsGradeExposed cp → ∀ (p : ℕ) [Fact p.Prime], 2 * 2 ^ l ≤ p → A < p →
       ∃ (Q₀ : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : Fin s => 2 ^ l + 1)
         (R : PrimeClassIndex B s A → CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : (Φ ⊕ Unit ⊕ Fin s) ⊕ Option (Fin s) => 2 ^ l + 1),
         Q₀ ≠ 0 ∧ Q₀ ∈ weightAtMost p _ _ 1 (4 * W : ℕ) ∧ ∀ f, R f ∈ weightAtMost p _ _ 1 (D₀ + 4 * W : ℕ) ∧
-          R f ∈ weightAtMost p _ _ (Sum.elim 0 1) (4 * W : ℕ) ∧ (𝒜 bounds_pull).CoordDual cp p (2 ^ l + 1) f Q₀ (R f))
-    (hJQ : ∀ bounds_pull, schemeTranslationBoundAt (𝒜 bounds_pull) dg (2 ^ l + 1) C (4 * W) k' κ m J₀ J₀) : modelTranslationBoundAt 𝓜 k κ m J₁ J₁ := by
+          R f ∈ weightAtMost p _ _ (Sum.elim 0 1) (4 * W : ℕ) ∧ (𝒜 stage4).CoordDual cp p (2 ^ l + 1) f Q₀ (R f))
+    (hJQ : ∀ stage4, schemeTranslationBoundAt (𝒜 stage4) dg (2 ^ l + 1) C (4 * W) k' κ m J₀ J₀) : modelTranslationBoundAt 𝓜 k κ m J₁ J₁ := by
   intro J cp t E hIndexJ hQ htSpec7 ht hdl hsep hE hELeQ L _ _ _ ϑ w β τ βi hcard hBeta16 hTau11 hEvalW hw hAux5
   have hLogHeight2 : ∀ x : ℤ, 0 ≤ integerLogHeight x := fun x => Real.log_nonneg (le_max_left _ _)
   have hPowLe : (D₀ : ℝ) + W + A * dg ^ 2 ≤ J :=
@@ -78,20 +78,20 @@ theorem model_bound_of_scheme_bounds (hCReal : PrimeClassValuationInequality) (h
     (isUnit_iff_ne_zero.mpr hDenNeZero6) hEvalW (fun f => by rw [ImportedModel.val]; field_simp)
   have hValNeZero9 : ∀ y, 𝓜.val cp t ϑ y ≠ 0 := fun y => left_ne_zero_of_mul_eq_one (hinv y).1
   obtain ⟨v, hNz2, hVecMulZero, hIntegral19⟩ := hApproximation11 J cp t L ϑ hJ1 hCpHeight ht hdl hEvalW
-  obtain ⟨a, Ps, cls, bounds_pull, ha, hPs, hRel, hfi, hineq⟩ := hCReal Φ B s A l c W D₀ (C * (4 * W + 1)) dg L
+  obtain ⟨a, Ps, cls, stage4, ha, hPs, hRel, hfi, hineq⟩ := hCReal Φ B s A l c W D₀ (C * (4 * W + 1)) dg L
     (𝓜.val cp t ϑ) 𝓜.inv 𝓜.fr 𝓜.twistedBlock w β τ βi v E ((C₁ : ℝ) * J) hs hWNeZero hA hNz2 hE hVecMulZero
     (fun y => ⟨(hinv y).1, (hIntegral19 y).1, (hIntegral19 y).2 τ⟩) hw
   beta_reduce at hRel hfi hineq
-  obtain ⟨hUpper2, hWEq10, hnone, hsome, -⟩ := h𝒜 bounds_pull
-  have hcAux3 := fun f => auxiliary_model_eval_identities (h𝒜 bounds_pull) cp t a ϑ hDenNeZero6 (fun n => (ha n).1) f
-  have hif : ∀ f : PrimeClassIndex B s A, (if (𝒜 bounds_pull).badPrime f then (C : ℝ) * (((4 * W : ℕ) : ℝ) + 1) else 0) =
+  obtain ⟨hUpper2, hWEq10, hnone, hsome, -⟩ := h𝒜 stage4
+  have hcAux3 := fun f => auxiliary_model_eval_identities (h𝒜 stage4) cp t a ϑ hDenNeZero6 (fun n => (ha n).1) f
+  have hif : ∀ f : PrimeClassIndex B s A, (if (𝒜 stage4).isActive2 f then (C : ℝ) * (((4 * W : ℕ) : ℝ) + 1) else 0) =
       if f.2.1 = 0 then 0 else ((C * (4 * W + 1) : ℕ) : ℝ) := by
     intro f
-    cases hb : (𝒜 bounds_pull).badPrime f
+    cases hb : (𝒜 stage4).isActive2 f
     · simp [(hUpper2 f).mp hb]
     · have : f.2.1 ≠ 0 := fun h0 => by simp [(hUpper2 f).mpr h0] at hb
       simp [this]
-  refine hJQ bounds_pull J cp (Sum.elim t a) 1 ?_ ?_ (auxiliary_model_admissible (h𝒜 bounds_pull) htSpec7) ?_ ?_ ?_ one_ne_zero ?_
+  refine hJQ stage4 J cp (Sum.elim t a) 1 ?_ ?_ (auxiliary_model_admissible (h𝒜 stage4) htSpec7) ?_ ?_ ?_ one_ne_zero ?_
     L ϑ Ps cls w τ (hcard.trans third_joint_of_generation_and_bounds) ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
   · exact hJ₀.trans hIndexJ
   · exact fun g => (mul_le_mul_of_nonneg_right hJ₀ (hLogHeight2 _)).trans (hQ g)
@@ -101,7 +101,7 @@ theorem model_bound_of_scheme_bounds (hCReal : PrimeClassValuationInequality) (h
       have h3 := mul_le_mul_of_nonneg_right hTwoCOneLe hJNonneg
       simp only [Sum.elim_inr]
       linarith
-  · obtain ⟨-, -, -, -, hRealization⟩ := h𝒜 bounds_pull
+  · obtain ⟨-, -, -, -, hRealization⟩ := h𝒜 stage4
     obtain ⟨hD, -⟩ := hRealization cp ℚ (Sum.elim t a) 0
     exact (hD.mpr ⟨isUnit_iff_ne_zero.mpr hdl, fun n => isUnit_iff_ne_zero.mpr (ha n).1⟩).ne_zero
   · rintro f (_ | i)
@@ -144,24 +144,24 @@ theorem model_bound_of_scheme_bounds (hCReal : PrimeClassValuationInequality) (h
     rintro (_ | j) g hg
     · rw [(hcAux3 (cls q)).2.2.1, map_zero]
     · rw [(hcAux3 (cls q)).2.2.2 j, hβ, eval_with_parameters_rat_cast, map_mul, map_ratCast, (hw q).2 hEPrime j g hg]
-  · rw [hInfEq2 bounds_pull]
+  · rw [hInfEq2 stage4]
     intro i
-    have hn := ((hcAux3 bounds_pull).1 (fun y => ‖τ y‖ ≤ 1) hfi).1 i
+    have hn := ((hcAux3 stage4).1 (fun y => ‖τ y‖ ≤ 1) hfi).1 i
     beta_reduce at hn
     rw [max_eq_left hn, Real.log_one, mul_zero]
     exact hJNonneg
-  · rw [hInfEq2 bounds_pull]
+  · rw [hInfEq2 stage4]
     intro i
-    have hn := ((hcAux3 bounds_pull).1 (fun y => ‖τ y‖ ≤ 1) hfi).2 i
+    have hn := ((hcAux3 stage4).1 (fun y => ‖τ y‖ ≤ 1) hfi).2 i
     beta_reduce at hn
     rw [max_eq_left hn, Real.log_one, mul_zero]
     exact hJNonneg
-  · rw [hInfEq2 bounds_pull]
+  · rw [hInfEq2 stage4]
     simp only [fun f => (hcAux3 f).2.1, hif]
     refine le_trans ?_ hineq
     exact height_margin_of_level_bound hk hl (by omega) hJNonneg hPowLe hAE hAux5
   · intro p _ hp _
-    obtain ⟨Q₀, R, hQNonneg, hDegBound2, hR⟩ := hRatCase bounds_pull cp htSpec7 p (by omega) (by omega)
+    obtain ⟨Q₀, R, hQNonneg, hDegBound2, hR⟩ := hRatCase stage4 cp htSpec7 p (by omega) (by omega)
     refine ⟨Q₀, R, hQNonneg, mem_weight_at_most_of_le32 hDegBound2 (by exact_mod_cast (show 4 * W ≤ k' by omega)), fun f =>
       ⟨mem_weight_at_most_of_le32 (hR f).1 (by exact_mod_cast (show D₀ + 4 * W ≤ k' by omega)), (hR f).2.1, (hR f).2.2⟩⟩
 
@@ -181,9 +181,9 @@ def exponent_le_vanishing_bound (transferCost : ℕ → ℕ → ℕ) (b : ℕ) :
 
 def stageCountBound (transferCost : ℕ → ℕ → ℕ) (b : ℕ) : ℕ := b * (3 * (2 * stageExponentBound transferCost b + 1) ^ b)
 
-end ArithmeticCore.UniformSelection.UniformCountConsequences.Applications6
+end ArithmeticCore.UniformSelection.Height4.Applications6
 
-namespace ArithmeticCore.UniformSelection.UniformCountConsequences
+namespace ArithmeticCore.UniformSelection.Height4
 open AuxiliaryTheory ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.Approximation3 Applications6
 
 def schemeToModelInputSize (transferCost : ℕ → ℕ → ℕ) (b : ℕ) : ℕ :=
@@ -232,10 +232,10 @@ theorem scheme_to_model_transfer (hAuxiliaryPolynomials : ∀ (p : ℕ) [Fact p.
     (J₀ := dyadicThreshold (schemeToModelInputSize transferCost b) m) hs hk (by omega) ?_ hKindsBound ?_ ?_ ?_
     (fun _ _ _ _ _ _ _ hIndexJ hκ ht hdl hComparisonStep => model_value_bounds_of_size 𝓜 hk hKindsBound hsb hGen.1 hGen.2.1 hGen.2.2.1 hIndexJ hκ ht hdl hComparisonStep)
     (buildAuxiliaryModel 𝓜 _ (chartLevel b) (4 * chartWeightParameter b) W D₀) (fun _ => rfl) (build_auxiliary_model_spec 𝓜 _ _ _ _) ?_
-    fun bounds_pull => exists_bound5 b _ γ (Fin s) _ _ _ _ _ (4 * W) _ (schemeToModelInputSize transferCost b) m (Nat.succ_pos _) ?_
+    fun stage4 => exists_bound5 b _ γ (Fin s) _ _ _ _ _ (4 * W) _ (schemeToModelInputSize transferCost b) m (Nat.succ_pos _) ?_
       (Polynomial.natDegree_map_le.trans hGen.2.1.1) ?_ ?_
       (built_auxiliary_scheme_bounded hGen hn (E := stageExponentBound transferCost b + reductionBound3 b + chartDegreeAllowance b + 1) (by omega)
-        (by omega) bounds_pull)
+        (by omega) stage4)
   · rw [chartLevel]
     gcongr
   · rw [stageExponentBound]
@@ -246,9 +246,9 @@ theorem scheme_to_model_transfer (hAuxiliaryPolynomials : ∀ (p : ℕ) [Fact p.
     have hmul := Nat.le_mul_of_pos_right (dyadicThreshold (schemeToModelInputSize transferCost b) m) hpos
     rw [rescaledThreshold, add_one_mul]
     omega
-  · intro bounds_pull cp hcp p _ hp hA
+  · intro stage4 cp hcp p _ hp hA
     subst hDAux hW
-    exact exists_weighted_coordinate_duals hLAuxiliary2 𝓜 hs (chart_degree_le_uniform_bound hGen) hc hCount _ (build_auxiliary_model_spec 𝓜 _ _ _ _ bounds_pull) cp hcp p hp hA
+    exact exists_weighted_coordinate_duals hLAuxiliary2 𝓜 hs (chart_degree_le_uniform_bound hGen) hc hCount _ (build_auxiliary_model_spec 𝓜 _ _ _ _ stage4) cp hcp p hp hA
   · rw [exponent_le_vanishing_bound]
     omega
   · rintro f (_ | i)
@@ -258,4 +258,4 @@ theorem scheme_to_model_transfer (hAuxiliaryPolynomials : ∀ (p : ℕ) [Fact p.
       Fintype.card_sum, Fintype.card_option, Fintype.card_unit, Fintype.card_fin]
     omega
 
-end ArithmeticCore.UniformSelection.UniformCountConsequences
+end ArithmeticCore.UniformSelection.Height4

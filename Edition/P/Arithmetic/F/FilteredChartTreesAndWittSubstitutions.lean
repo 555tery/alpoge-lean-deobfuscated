@@ -20,7 +20,7 @@ structure filtrationScore (R : Type) [CommRing R] [Algebra K R] (s H : ℕ) wher
   mul : ∀ {a b x y}, x ∈ F a → y ∈ F b → x * y ∈ F (a + b)
   fin : ∀ D, Module.Finite K (F D) ∧ Module.finrank K (F D) ≤ H * (D + 1) ^ s
 abbrev ChartPolynomial (R : Type) [CommRing R] (s m : ℕ) := MvPolynomial (Fin s × Fin m) R
-def hHeightLe8 {s m : ℕ} (i : Fin s) (v : Fin s × Fin m) : ℕ := if v.1 = i then p ^ (v.2 + 1 : ℕ) else 0
+def rowPrimePowerWeight {s m : ℕ} (i : Fin s) (v : Fin s × Fin m) : ℕ := if v.1 = i then p ^ (v.2 + 1 : ℕ) else 0
 def chartVariableWeight {s m : ℕ} (v : Fin s × Fin m) : ℕ := (v.2 + 1) * p ^ (v.2 + 1 : ℕ)
 def evalConstantCoeff2 {R σ : Type} [CommRing R] [Algebra K R] (x : σ → R)
     (P : MvPolynomial σ (WittVector p K)) : R :=

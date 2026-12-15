@@ -60,7 +60,7 @@ def integralBasisConstant : ℝ := Real.exp (4 * (1 + Real.log (finrank ℚ F)) 
 
 structure IntegralBasisBounds (ω : Basis (Fin (finrank ℚ F)) ℤ (𝓞 F)) : Prop where
   house_le_of_places : ∀ j, house ((ω j : 𝓞 F) : F) ≤ integralBasisConstant F * Real.exp (logRootDiscriminant F)
-  reprBound : ∀ (a : 𝓞 F) i, |(ω.repr a i : ℝ)| ≤ integralBasisConstant F * house (a : F)
+  repr_le_house : ∀ (a : 𝓞 F) i, |(ω.repr a i : ℝ)| ≤ integralBasisConstant F * house (a : F)
 end Field
 
 def fractionalIdealApproximation : Prop :=
@@ -92,8 +92,8 @@ structure BoundedInterpolationData (F : Type) [Field F] [NumberField F] (n K : �
   off : ∀ i (w : InfinitePlace F), 2 * (K : ℝ) + 4 ≤ w (s i)
   rel : NonemptySmallSubsets n r → Finset (Fin r) → ℤ
   rel_binomial_map_le_norm_defect : ∀ A J, |(rel A J : ℝ)| ≤ Real.exp H
-  rel_zero_eq_X_sub_shiftFirst : ∀ A, ∑ J, (rel A J : 𝓞 F) * squarefreeMonomialDerivative s ∅ J = 0
-  det_derivation_ne_zero : (Matrix.of fun I A : NonemptySmallSubsets n r => ∑ J, (rel A J : 𝓞 F) * squarefreeMonomialDerivative s I.1 J).det ≠ 0
+  hRelZero2 : ∀ A, ∑ J, (rel A J : 𝓞 F) * squarefreeMonomialDerivative s ∅ J = 0
+  hDetNe34 : (Matrix.of fun I A : NonemptySmallSubsets n r => ∑ J, (rel A J : 𝓞 F) * squarefreeMonomialDerivative s I.1 J).det ≠ 0
   coeffRepresentation : ∀ (Λ : Type) [Fintype Λ] (z : Λ → 𝓞 F), ∃ (m : 𝓞 F) (c : Λ → Finset (Fin r) → ℤ), m ≠ 0 ∧
     house (m : F) ≤ Real.exp ((Fintype.card Λ + 1) * H) ∧
     ∀ l, m * z l = ∑ J, (c l J : 𝓞 F) * squarefreeMonomialDerivative s ∅ J ∧ (z l = 0 → c l = 0) ∧

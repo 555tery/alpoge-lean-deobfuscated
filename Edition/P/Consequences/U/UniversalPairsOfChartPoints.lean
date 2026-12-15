@@ -24,7 +24,7 @@ theorem aeval_quotient_X (I : Ideal (MvPolynomial (Fin (r + 1) ⊕ Fin (r + 1)) 
     aeval (fun v => Ideal.Quotient.mk I (X v)) q = Ideal.Quotient.mk I q :=
   (DFunLike.congr_fun (aeval_unique (Ideal.Quotient.mkₐ k I)) q).symm
 
-theorem exists_universal_left_chart_point {b b' : Fin (r + 1)} (hb : T.IsChart2 b) :
+theorem exists_universal_left_chart_point {b b' : Fin (r + 1)} (hb : T.degreeBound30 b) :
     ∃ P : T.CoordinateFamily (MvPolynomial (Fin (r + 1) ⊕ Fin (r + 1)) k ⧸ chartPairIdeal ρ b b'),
       T.FieldInequalityAt P b fun l => Ideal.Quotient.mk _ (X (Sum.inl l)) := by
   refine T.exists_point_of_chart_solution hb ?_ fun i => ?_
@@ -35,7 +35,7 @@ theorem exists_universal_left_chart_point {b b' : Fin (r + 1)} (hb : T.IsChart2 
       Ideal.Quotient.eq_zero_iff_mem]
     exact Ideal.subset_span (Or.inl (Or.inr ⟨i, rfl⟩))
 
-theorem exists_universal_right_chart_point {b b' : Fin (r + 1)} (hb' : T.IsChart2 b') :
+theorem exists_universal_right_chart_point {b b' : Fin (r + 1)} (hb' : T.degreeBound30 b') :
     ∃ Q : T.CoordinateFamily (MvPolynomial (Fin (r + 1) ⊕ Fin (r + 1)) k ⧸ chartPairIdeal ρ b b'),
       T.FieldInequalityAt Q b' fun l => Ideal.Quotient.mk _ (X (Sum.inr l)) := by
   refine T.exists_point_of_chart_solution hb' ?_ fun i => ?_
@@ -60,7 +60,7 @@ def chartPairEval (b b' : Fin (r + 1)) {L : Type} [Field L] [Algebra k L] (x y :
     exact hle ha
 
 theorem chart_rep_of_normalize {L : Type} [Field L] [Algebra k L] {P : T.CoordinateFamily L} {x : Fin (r + 1) → L} (h : T.Has2 P x)
-    {b : Fin (r + 1)} (hb : T.IsChart2 b) (hxb : x b ≠ 0) : T.FieldInequalityAt P b ((x b)⁻¹ • x) := by
+    {b : Fin (r + 1)} (hb : T.degreeBound30 b) (hxb : x b ≠ 0) : T.FieldInequalityAt P b ((x b)⁻¹ • x) := by
   obtain ⟨j, hj, hP⟩ := h
   have h' := T.smul (u := x j / x b) hb hP (by rw [Pi.smul_apply, smul_eq_mul]; field_simp)
   convert h' using 1
@@ -70,7 +70,7 @@ theorem chart_rep_of_normalize {L : Type} [Field L] [Algebra k L] {P : T.Coordin
 
 theorem has_smul_of_chart_rep {L : Type} [Field L] [Algebra k L] {P : T.CoordinateFamily L} {j : Fin (r + 1)} {v : Fin (r + 1) → L}
     (h : T.FieldInequalityAt P j v) {u : L} (hu : u ≠ 0) : T.Has2 P (u • v) := by
-  have hWitness : v j = 1 := (T.eq_of_heightBound h).1
+  have hWitness : v j = 1 := (T.pointLift h).1
   refine ⟨j, by simp [hWitness, hu], ?_⟩
   convert h using 1
   ext l

@@ -18,7 +18,7 @@ namespace ArithmeticCore.AbelianHeights2
 
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore ArithmeticCore.AbelianHeights2.WittJetDerivations
 
-section Estimates8
+section WeightBounds4
 
 variable {ι : Type} [DecidableEq ι] (p : ℕ) [Fact p.Prime] (V : JacobianPresentation ι)
 
@@ -179,24 +179,24 @@ private theorem bounded_elimination_form_cons (i : V.dependent) {L : List V.depe
       y ∈ weightAtMost p (fun _ : ι => 2) (PrimeCoordinates.PrimeFieldClosure p) 1 b →
         x * y ∈ weightAtMost p (fun _ : ι => 2) (PrimeCoordinates.PrimeFieldClosure p) 1 (a + b) :=
     fun _ _ _ _ hx hy => mul_mem_weightAtMost hx hy
-  have hRhoAux3 : dualDerivation4 p V i ((V.differenceChartEquations p i).coeff 0) = zeroCoordinateEmbedding p V.Δ := by
+  have hDerivCoeffZero : dualDerivation4 p V i ((V.differenceChartEquations p i).coeff 0) = zeroCoordinateEmbedding p V.Δ := by
     simp [dualDerivation_coeff_zero]
-  have hCoeffOne : dualDerivation4 p V i ((V.differenceChartEquations p i).coeff 1) =
+  have hDerivCoeffOne : dualDerivation4 p V i ((V.differenceChartEquations p i).coeff 1) =
       -((V.differenceChartEquations p i).coeff 0 ^ (p - 1) * zeroCoordinateEmbedding p V.Δ) := by
     simp [dualDerivation_coeff_one]
-  obtain ⟨Y, hY, hYEq7⟩ := taylorOperator_mul_rho1_decomp (p := p) (E := dualDerivation4 p V i)
+  obtain ⟨Y, hY, hYSpec⟩ := taylorOperator_mul_rho1_decomp (p := p) (E := dualDerivation4 p V i)
     (δ₀ := zeroCoordinateEmbedding p V.Δ) (ρ := (V.differenceChartEquations p i).coeff 0) (ρ₁ := (V.differenceChartEquations p i).coeff 1)
-    (Filtration2 := fun γ => weightAtMost p (fun _ : ι => 2) (PrimeCoordinates.PrimeFieldClosure p) 1 γ) hRhoAux3 hCoeffOne
+    (Filtration2 := fun γ => weightAtMost p (fun _ : ι => 2) (PrimeCoordinates.PrimeFieldClosure p) 1 γ) hDerivCoeffZero hDerivCoeffOne
     hmul (fun _ _ h => weight_at_most_mono26 p h) hD hD hD hδ hρ hE (hIndexWeightEq i).2.1
-  obtain ⟨Z, hDataZ⟩ : ∃ Z : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => 2), Z = -((((p - 1).factorial :
+  obtain ⟨Z, hZDef⟩ : ∃ Z : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => 2), Z = -((((p - 1).factorial :
       PrimeCoordinates.PrimeFieldClosure p)⁻¹) •
     ((-1) ^ p * weightedDerivIterate (dualDerivation4 p V i) (zeroCoordinateEmbedding p V.Δ) (p - 1) (A i))) := ⟨_, rfl⟩
-  have hZSpec12 : Z ∈ weightAtMost p (fun _ : ι => 2) (PrimeCoordinates.PrimeFieldClosure p) 1 (d + 4 * combinedDegreeBound4 V) := by
+  have hZWeight : Z ∈ weightAtMost p (fun _ : ι => 2) (PrimeCoordinates.PrimeFieldClosure p) 1 (d + 4 * combinedDegreeBound4 V) := by
     have hc := weighted_deriv_iterate_mem_filtration (E := dualDerivation4 p V i) (δ₀ := zeroCoordinateEmbedding p V.Δ)
       (Filtration2 := fun γ => weightAtMost p (fun _ : ι => 2) (PrimeCoordinates.PrimeFieldClosure p) 1 γ) hmul
       (fun _ _ h => weight_at_most_mono26 p h) hδ hE (hIndexWeightEq i).1 (p - 1)
     have hc' := weight_at_most_mono26 p hSupport.2 hc
-    rw [hDataZ]
+    rw [hZDef]
     refine Submodule.neg_mem _ (Submodule.smul_mem _ _ ?_)
     rcases neg_one_pow_eq_or (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => 2)) p with h | h <;> rw [h]
     · rwa [one_mul]
@@ -211,7 +211,7 @@ private theorem bounded_elimination_form_cons (i : V.dependent) {L : List V.depe
   · exact eliminate_coordinate_weight_le p V h1 i (hIndexWeightEq j).2.1
   · refine Submodule.add_mem _ (eliminate_coordinate_weight_le p V h1 i (hIndexWeightEq j).2.2) ?_
     split_ifs
-    · exact Submodule.add_mem _ hZSpec12 (weight_at_most_mono26 p hSupport.1 hY)
+    · exact Submodule.add_mem _ hZWeight (weight_at_most_mono26 p hSupport.1 hY)
     · exact Submodule.zero_mem _
   · intro j hj
     rcases List.mem_cons.1 hj with rfl | hj
@@ -225,15 +225,15 @@ private theorem bounded_elimination_form_cons (i : V.dependent) {L : List V.depe
     rw [taylorOperator_add, taylorOperator_add, taylorOperator_const_mul _ _ _ _ (chart_derivation_pow_prime p V i _)]
     by_cases hji : j = i
     · subst hji
-      rw [taylorOperator_mul_rho p _ _ _ (Fact.out : p.Prime) hRhoAux3, hYEq7]
+      rw [taylorOperator_mul_rho p _ _ _ (Fact.out : p.Prime) hDerivCoeffZero, hYSpec]
       simp only [↓reduceIte]
-      rw [← hDataZ]
+      rw [← hZDef]
       ring
     · have h0 : dualDerivation4 p V i ((V.differenceChartEquations p j).coeff 0) = 0 := by
         simp [dualDerivation_coeff_zero, Ne.symm hji]
-      have hFirst : dualDerivation4 p V i ((V.differenceChartEquations p j).coeff 1) = 0 := by
+      have hDerivOther : dualDerivation4 p V i ((V.differenceChartEquations p j).coeff 1) = 0 := by
         simp [dualDerivation_coeff_one, Ne.symm hji]
-      rw [taylorOperator_const_mul _ _ _ _ h0, taylorOperator_const_mul _ _ _ _ hFirst]
+      rw [taylorOperator_const_mul _ _ _ _ h0, taylorOperator_const_mul _ _ _ _ hDerivOther]
       simp only [hji, ↓reduceIte, add_zero]
 
 private theorem bounded_elimination_form_append (L L' : List V.dependent) {d : ℝ}
@@ -248,7 +248,7 @@ private theorem bounded_elimination_form_append (L L' : List V.dependent) {d : �
       d + L.length * (4 * combinedDegreeBound4 V) + 4 * combinedDegreeBound4 V by push_cast; ring]
     exact this
 
-end Estimates8
+end WeightBounds4
 
 private theorem frobenius_lift_x_mem_weight_at_most_one {ι : Type} (p : ℕ) [Fact p.Prime] {ω : ι → ℝ}
     (hω : ∀ l, 0 ≤ ω l ∧ ω l ≤ 1) (u : ι) :
@@ -263,9 +263,9 @@ private theorem witt_generators_mem_relation_space {ι : Type} [DecidableEq ι] 
     (V.differenceChartEquations p i).coeff 1 ∈ relationSpace p (PrimeCoordinates.PrimeFieldClosure p) 2 k' (V.differenceChartEquations p) ∧
       (V.differenceChartEquations p i).coeff 0 ^ p ∈ relationSpace p (PrimeCoordinates.PrimeFieldClosure p) 2 k' (V.differenceChartEquations p) := by
   have hp0 : (p : ℝ) ≠ 0 := by exact_mod_cast (Fact.out : p.Prime).ne_zero
-  have hDegreeOne : indexWeight p 1 (Finsupp.single (wittOneIndex i) 1) = 1 := by
+  have hWeightSingle : indexWeight p 1 (Finsupp.single (wittOneIndex i) 1) = 1 := by
     simp [indexWeight, Finsupp.weight_single, coordWeight_first]
-  have hDegreeAux3 : indexWeight p 1 (Finsupp.single (wittZeroIndex i) p) = 1 := by
+  have hWeightSinglePow : indexWeight p 1 (Finsupp.single (wittZeroIndex i) p) = 1 := by
     simp [indexWeight, Finsupp.weight_single, coord_weight_zero_coord, hp0]
   have hk' : (1 : ℝ) ≤ k' := by exact_mod_cast hk
   refine ⟨Submodule.mem_map.2
@@ -273,10 +273,10 @@ private theorem witt_generators_mem_relation_space {ι : Type} [DecidableEq ι] 
     Submodule.mem_map.2 ⟨X (wittZeroIndex i) ^ p, Submodule.mem_inf.2 ⟨mem_weightedDegGeOne.2 ?_, mem_weightAtMost_iff.2 ?_⟩, ?_⟩⟩
   · intro a ha
     rw [support_X, Finset.mem_singleton] at ha
-    rw [ha, hDegreeOne]
+    rw [ha, hWeightSingle]
   · intro a ha
     rw [support_X, Finset.mem_singleton] at ha
-    rw [ha, hDegreeOne]
+    rw [ha, hWeightSingle]
     exact hk'
   · change ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : V.dependent => 2) (V.differenceChartEquations p) (X (wittOneIndex i)) = _
     unfold ev
@@ -284,10 +284,10 @@ private theorem witt_generators_mem_relation_space {ι : Type} [DecidableEq ι] 
     rfl
   · intro a ha
     rw [support_X_pow, Finset.mem_singleton] at ha
-    rw [ha, hDegreeAux3]
+    rw [ha, hWeightSinglePow]
   · intro a ha
     rw [support_X_pow, Finset.mem_singleton] at ha
-    rw [ha, hDegreeAux3]
+    rw [ha, hWeightSinglePow]
     exact hk'
   · change ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : V.dependent => 2) (V.differenceChartEquations p)
       (X (wittZeroIndex i) ^ p) = _
@@ -304,10 +304,10 @@ theorem fixed_realization_witt_elimination : WeightedFrobeniusPowerCertificates 
   have h1 : ∀ l : ι, (0 : ℝ) ≤ (1 : ι → ℝ) l ∧ (1 : ι → ℝ) l ≤ 1 := fun _ => ⟨zero_le_one, le_rfl⟩
   obtain ⟨L, hLDef⟩ : ∃ L : List V.dependent, L = (Finset.univ : Finset V.dependent).toList :=
     ⟨_, rfl⟩
-  have hLen2 : (L.length : ℝ) = Fintype.card V.dependent := by
+  have hLLength : (L.length : ℝ) = Fintype.card V.dependent := by
     rw [hLDef, Finset.length_toList]
     rfl
-  have hEvalBound : ∀ {ω : ι → ℝ}, (∀ l, 0 ≤ ω l ∧ ω l ≤ 1) →
+  have hOmegaBound : ∀ {ω : ι → ℝ}, (∀ l, 0 ≤ ω l ∧ ω l ≤ 1) →
       V.frobeniusDelta p ∈ weightAtMost p (fun _ : ι => 2) (PrimeCoordinates.PrimeFieldClosure p) ω (combinedDegreeBound4 V) := by
     intro ω hω
     rw [frobenius_lift_delta_eq_pow]
@@ -316,21 +316,21 @@ theorem fixed_realization_witt_elimination : WeightedFrobeniusPowerCertificates 
       mul_div_cancel₀ _ (by exact_mod_cast (Fact.out : p.Prime).ne_zero)
     rw [e]
     exact_mod_cast delta_degree_le_imported_bound V
-  have hVanish2 :
+  have hDerivFrobPow :
       ∀ i, dualDerivation4 p V i (wittFrobeniusSubstitution p (fun _ : ι => 2) (PrimeCoordinates.PrimeFieldClosure p) (X u) ^ a) = 0 := by
     intro i
     rw [frobenius_lift_X7, ← pow_mul, mul_comm, pow_mul]
     exact chart_derivation_pow_prime p V i _
   obtain ⟨S, hS⟩ : ∃ S, S = ∑ m ∈ Finset.range a,
       P ^ m * (wittFrobeniusSubstitution p (fun _ : ι => 2) (PrimeCoordinates.PrimeFieldClosure p) (X u) * R) ^ (a - 1 - m) := ⟨_, rfl⟩
-  have hDecomp6 : V.frobeniusDelta p ^ T * P ^ a =
+  have hDecomp : V.frobeniusDelta p ^ T * P ^ a =
       wittFrobeniusSubstitution p (fun _ : ι => 2) (PrimeCoordinates.PrimeFieldClosure p) (X u) ^ a * (V.frobeniusDelta p ^ T * R ^ a) +
         S * ∑ i, ∑ j, B i j * (V.differenceChartEquations p i).coeff j := by
     have hg := geom_sum₂_mul P (wittFrobeniusSubstitution p (fun _ : ι => 2) (PrimeCoordinates.PrimeFieldClosure p) (X u) * R) a
     rw [← hS] at hg
     rw [← hrel]
     linear_combination (-(V.frobeniusDelta p ^ T)) * hg
-  have hSMem3 : S ∈ weightAtMost p (fun _ : ι => 2) (PrimeCoordinates.PrimeFieldClosure p) 1 (a * (k + 1)) := by
+  have hSWeight : S ∈ weightAtMost p (fun _ : ι => 2) (PrimeCoordinates.PrimeFieldClosure p) 1 (a * (k + 1)) := by
     rw [hS]
     refine Submodule.sum_mem _ fun m hm => ?_
     have hm' : m < a := Finset.mem_range.1 hm
@@ -347,7 +347,7 @@ theorem fixed_realization_witt_elimination : WeightedFrobeniusPowerCertificates 
   have hstart : hasBoundedEliminationForm p V [] (a * (k + 1) + k₁)
       (S * ∑ i, ∑ j, B i j * (V.differenceChartEquations p i).coeff j) := by
     refine ⟨fun i => S * B i 0, fun i => S * B i 1, fun _ => 0,
-      fun i => ⟨mul_mem_weightAtMost hSMem3 (hB i 0), mul_mem_weightAtMost hSMem3 (hB i 1), Submodule.zero_mem _⟩,
+      fun i => ⟨mul_mem_weightAtMost hSWeight (hB i 0), mul_mem_weightAtMost hSWeight (hB i 1), Submodule.zero_mem _⟩,
       fun i hi => by simp at hi, ?_⟩
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl fun i _ => ?_
@@ -358,10 +358,10 @@ theorem fixed_realization_witt_elimination : WeightedFrobeniusPowerCertificates 
     ring
   obtain ⟨A', B', C', hIndexWeightEq, hNonneg, hfin⟩ := bounded_elimination_form_append p V L [] hstart
   have hA : ∀ i, A' i = 0 := fun i => hNonneg i (by simp [hLDef])
-  have hPEq4 : eliminateWittCoordinates p V L (V.frobeniusDelta p ^ T * P ^ a) =
+  have hElimDecomp : eliminateWittCoordinates p V L (V.frobeniusDelta p ^ T * P ^ a) =
       wittFrobeniusSubstitution p (fun _ : ι => 2) (PrimeCoordinates.PrimeFieldClosure p) (X u) ^ a * eliminateWittCoordinates p V L (V.frobeniusDelta p ^ T * R ^ a) +
         ∑ i, ((V.differenceChartEquations p i).coeff 1 * B' i + (V.differenceChartEquations p i).coeff 0 ^ p * C' i) := by
-    rw [hDecomp6, eliminate_coordinates_add, eliminate_coordinates_mul_invariant p V L hVanish2, hfin]
+    rw [hDecomp, eliminate_coordinates_add, eliminate_coordinates_mul_invariant p V L hDerivFrobPow, hfin]
     simp [hA]
   have hk : 1 ≤ T * combinedDegreeBound4 V + a * (k + 1) + k₁ +
       Fintype.card V.dependent * (4 * combinedDegreeBound4 V) + 1 := by omega
@@ -369,26 +369,26 @@ theorem fixed_realization_witt_elimination : WeightedFrobeniusPowerCertificates 
       x + L.length * (4 * combinedDegreeBound4 V) ≤ ((T * combinedDegreeBound4 V + a * (k + 1) + k₁ +
         Fintype.card V.dependent * (4 * combinedDegreeBound4 V) + 1 : ℕ) : ℝ) := by
     intro x hx
-    rw [hLen2]
+    rw [hLLength]
     push_cast
     linarith
   have hak : (a : ℝ) * k ≤ a * (k + 1) := by nlinarith [(Nat.cast_nonneg a : (0 : ℝ) ≤ a)]
-  have hTPow3 : (0 : ℝ) ≤ T * combinedDegreeBound4 V := by positivity
+  have hTDegNonneg : (0 : ℝ) ≤ T * combinedDegreeBound4 V := by positivity
   have hk₁ : (0 : ℝ) ≤ k₁ := by positivity
-  have hPolyBound3 := eliminate_coordinates_weight_le p V h1 L (mul_mem_weightAtMost (pow_mem_weight_le (hEvalBound h1) T) (pow_mem_weight_le hPBound4 a))
-  have hDegreeRank := eliminate_coordinates_weight_le p V h1 L (mul_mem_weightAtMost (pow_mem_weight_le (hEvalBound h1) T) (pow_mem_weight_le hRBound2 a))
-  have hwt := eliminate_coordinates_weight_le p V hτ L (mul_mem_weightAtMost (pow_mem_weight_le (hEvalBound hτ) T) (pow_mem_weight_le hPWeight a))
+  have hPWeight2 := eliminate_coordinates_weight_le p V h1 L (mul_mem_weightAtMost (pow_mem_weight_le (hOmegaBound h1) T) (pow_mem_weight_le hPBound4 a))
+  have hRWeight := eliminate_coordinates_weight_le p V h1 L (mul_mem_weightAtMost (pow_mem_weight_le (hOmegaBound h1) T) (pow_mem_weight_le hRBound2 a))
+  have hwt := eliminate_coordinates_weight_le p V hτ L (mul_mem_weightAtMost (pow_mem_weight_le (hOmegaBound hτ) T) (pow_mem_weight_le hPWeight a))
   refine ⟨eliminateWittCoordinates p V L (V.frobeniusDelta p ^ T * P ^ a), ?_, ?_⟩
   · refine Submodule.mem_sup_right (Submodule.mem_inf.2 ⟨Submodule.mem_inf.2
-      ⟨weight_at_most_mono26 p (hbound _ (by linarith)) hPolyBound3, weight_at_most_mono26 p (le_of_eq ?_) hwt⟩,
+      ⟨weight_at_most_mono26 p (hbound _ (by linarith)) hPWeight2, weight_at_most_mono26 p (le_of_eq ?_) hwt⟩,
       Submodule.mem_iInf _ |>.2 fun _ => ?_⟩)
-    · rw [hLen2]
+    · rw [hLLength]
       push_cast
       ring
-    · rw [hPEq4]
+    · rw [hElimDecomp]
       refine Submodule.add_mem _ (Submodule.mul_mem_mul (Submodule.mem_sup_left
         (Submodule.mem_sup_left (Submodule.mem_span_singleton_self _)))
-        (weight_at_most_mono26 p (hbound _ (by linarith)) hDegreeRank)) (Submodule.sum_mem _ fun i _ => ?_)
+        (weight_at_most_mono26 p (hbound _ (by linarith)) hRWeight)) (Submodule.sum_mem _ fun i _ => ?_)
       refine Submodule.add_mem _ (Submodule.mul_mem_mul (Submodule.mem_sup_left
         (Submodule.mem_sup_right (witt_generators_mem_relation_space p V hk i).1))
         (weight_at_most_mono26 p (hbound _ (by linarith)) (hIndexWeightEq i).2.1))
@@ -396,10 +396,10 @@ theorem fixed_realization_witt_elimination : WeightedFrobeniusPowerCertificates 
         (Submodule.mem_sup_right (witt_generators_mem_relation_space p V hk i).2))
         (weight_at_most_mono26 p (hbound _ (by linarith)) (hIndexWeightEq i).2.2))
   · rw [eval_eliminate_coordinates p V z hz, map_mul, map_pow, map_pow, frobenius_lift_delta_eq_pow, map_pow, eval_integerWittPoint_embedding]
-    have hDiscNeZero : (eval z V.Δ : PrimeCoordinates.PrimeFieldClosure p) ≠ 0 := by
+    have hDeltaNe : (eval z V.Δ : PrimeCoordinates.PrimeFieldClosure p) ≠ 0 := by
       rw [Ne, CharP.intCast_eq_zero_iff (PrimeCoordinates.PrimeFieldClosure p) p]
       exact hDeltaSpec4
-    exact mul_ne_zero (pow_ne_zero _ hDiscNeZero)
-      (mul_ne_zero (pow_ne_zero _ (pow_ne_zero _ hDiscNeZero)) (pow_ne_zero _ hPz))
+    exact mul_ne_zero (pow_ne_zero _ hDeltaNe)
+      (mul_ne_zero (pow_ne_zero _ (pow_ne_zero _ hDeltaNe)) (pow_ne_zero _ hPz))
 
 end ArithmeticCore.AbelianHeights2

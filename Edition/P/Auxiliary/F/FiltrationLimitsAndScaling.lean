@@ -44,7 +44,8 @@ theorem val_step_le_of_tendsto {L' : Type*} [CompleteValuedLattice L'] {α : Typ
   rw [show a - r - r = b by rw [hrd]; ring] at h₂
   linarith [h n (a - r)]
 
-theorem extendedGroupLaw_eq_of_tendsto {L' : Type*} [CompleteValuedLattice L'] {α : Type*} {l : Filter α} [l.NeBot] {x : α → Filtration2 L}
+theorem extendedGroupLaw_eq_of_tendsto {L' : Type*} [CompleteValuedLattice L'] {α : Type*} {l : Filter α}
+    [l.NeBot] {x : α → Filtration2 L}
     {y : α → Filtration2 L'} {x₀ : Filtration2 L} {y₀ : Filtration2 L'} (hx : Tendsto x l (𝓝 x₀)) (hy : Tendsto y l (𝓝 y₀))
     (h : ∀ n a, val ((x n).step a) = val ((y n).step a)) : x₀.extendedGroupLaw = y₀.extendedGroupLaw :=
   extendedGroupLaw_eq_of_tail _ fun a => by

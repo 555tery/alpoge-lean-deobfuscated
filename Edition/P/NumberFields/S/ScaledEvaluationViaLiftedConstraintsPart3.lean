@@ -13,7 +13,8 @@ open AuxiliaryTheory.CoordinateModels (LatticeExpression InfiniteDepthScaling)
 variable {T : RuleSystem} {p : ℕ} [Fact p.Prime] {W : PrimeCoordinates.ResidueClosureModel p} {A : Type} [Fintype A]
 
 theorem eval_scaled_eq_eval_up (ξ : WittFrameCombination W T.n) (Z : A → SampleDomain → ZMod (p ^ T.n))
-    (w : G.IsPlaneNorm T.dep → A → ResidueClosureWittVectors p) (σ : ℝ) (s : InfiniteDepthScaling) (Y : T.V → T.ι → ResidueClosureWittVectors p) (hY : Y T.o = 0)
+    (w : G.IsPlaneNorm T.dep → A → ResidueClosureWittVectors p) (σ : ℝ) (s : InfiniteDepthScaling) (Y : T.V →
+        T.ι → ResidueClosureWittVectors p) (hY : Y T.o = 0)
     (b : Bool) (x : LatticeExpression (Constraint T.ι T.V)) :
     evalScaledStage ξ Z w σ s Y x =
       ((up T s b x).map (G.StageDatum.map fun v : CoordinateFamily T => Y v.1)).eval (stageSubmodule2 ξ Z w σ) := by

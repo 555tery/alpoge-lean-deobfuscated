@@ -8,7 +8,7 @@ public import P.Vojta.R.RationalExtensionEliminationStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.V.AtlasAssembly.RationalExtensions
+namespace ArithmeticCore.V.AtlasAssembly.SubstMap
 
 namespace TerminalExtensionLevelBound
 
@@ -59,4 +59,4 @@ theorem projective_level_height_gap : TerminalExtensionLevelBound := by
   have : endpointCutWeight a 1 + 2 ≤ A * (endpointCutWeight a 1 + 2) := Nat.le_mul_of_pos_left _ (by omega)
   omega
 
-end ArithmeticCore.V.AtlasAssembly.RationalExtensions
+end ArithmeticCore.V.AtlasAssembly.SubstMap

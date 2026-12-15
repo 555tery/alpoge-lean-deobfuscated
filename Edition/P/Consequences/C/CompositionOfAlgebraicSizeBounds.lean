@@ -14,8 +14,8 @@ open MvPolynomial ArithmeticCore.V.Vojta
 
 private theorem alg_of_size_of_le2 {τ K : Type} [CommRing K] {y : τ → K} {x : K} {g g' : ℕ} (h : g ≤ g')
     (hx : AlgOfSize2 g y x) : AlgOfSize2 g' y x := by
-  obtain ⟨H, hHNonneg, hErrorBound, hHx⟩ := hx
-  exact ⟨H, hHNonneg, BoundedSpecialisation.bounded_mono91 h hErrorBound, hHx⟩
+  obtain ⟨H, hHNe5, hHBound9, hHx⟩ := hx
+  exact ⟨H, hHNe5, BoundedSpecialisation.bounded_mono91 h hHBound9, hHx⟩
 
 private theorem bounded_one {σ : Type} (g : ℕ) : Bounded2 g (1 : MvPolynomial σ ℤ) := by
   simpa using BoundedSpecialisation.bounded_C (σ := σ) (g := g) 1 (by simpa using Nat.one_le_two_pow)
@@ -36,14 +36,14 @@ theorem alg_of_size_trans_independent2 {G : ℕ → ℕ} (hG : Good G) (hT : Qua
   have := Fintype.ofFinite τ
   have hResult2 : Size2.QuotientClosure G := hT.1.2.1
   let E : IndependentParameterField := { K := K, τ := τ, y := y, indep := hy }
-  obtain ⟨H, hHNonneg, hErrorBound, hHx⟩ := hx
+  obtain ⟨H, hHNe5, hHBound9, hHx⟩ := hx
   let φ : MvPolynomial ν ℤ →+* K := ((aeval v : MvPolynomial ν ℤ →ₐ[ℤ] K) : MvPolynomial ν ℤ →+* K)
   let Q := optionEquivLeft ℤ ν H
-  have hQb : UnivariateCoefficientBound g Q := BoundedSpecialisation.univariateCoefficientBound_optionEquivLeft hErrorBound
+  have hQb : UnivariateCoefficientBound g Q := BoundedSpecialisation.univariateCoefficientBound_optionEquivLeft hHBound9
   let R : Polynomial K := Q.map φ
   have hRBound : R ≠ 0 := by
     intro h
-    refine hHNonneg ((optionEquivLeft ℤ ν).injective ?_)
+    refine hHNe5 ((optionEquivLeft ℤ ν).injective ?_)
     rw [map_zero]
     exact Polynomial.map_injective φ (aeval_int_injective_of_algebraic_independent hWitness) (h.trans (Polynomial.map_zero φ).symm)
   have hdeg : R.natDegree ≤ G m := Polynomial.natDegree_map_le.trans (hQb.1.trans (hgm.trans (hG.lowerTail m).le))

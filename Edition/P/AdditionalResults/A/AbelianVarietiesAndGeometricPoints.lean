@@ -22,10 +22,10 @@ variable {F Ω : Type} [Field F] [Field Ω]
 
 instance (A : AbelianVariety3 F) : IsCommMonObj A.X := isCommMonObj_of_isProper_of_geometricallyIntegral A.X
 
-abbrev AbelianVariety3.AffineChartFieldMaps (A : AbelianVariety3 F) (i : F →+* Ω) : Type :=
+abbrev AbelianVariety3.PointsOverEmbedding (A : AbelianVariety3 F) (i : F →+* Ω) : Type :=
   Over.mk (Spec.map (CommRingCat.ofHom i)) ⟶ A.X
 
-def HasLabelSymmetry {A : AbelianVariety3 F} {i : F →+* Ω} (ψ : RingAut Ω) (P Q : A.AffineChartFieldMaps i) : Prop :=
+def HasLabelSymmetry {A : AbelianVariety3 F} {i : F →+* Ω} (ψ : RingAut Ω) (P Q : A.PointsOverEmbedding i) : Prop :=
   Spec.map (CommRingCat.ofHom (ψ : Ω →+* Ω)) ≫ P.left = Q.left
 
 end

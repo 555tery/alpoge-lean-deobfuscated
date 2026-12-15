@@ -1,0 +1,95 @@
+/- Reading edition
+Chains the proven reductions for root algebras, smooth lifts, cotangent coefficients,
+minors and polynomial uniqueness into the chart norm Witt bound and finite-family
+nonvanishing.
+-/
+
+module
+public import P.AbelianHeights.D.DeterminantDegreeBound
+public import P.AbelianHeights.C.CommonNonvanishingLinearCombination
+public import P.AbelianHeights.D.DerivationOfCarryPolynomial
+public import P.AbelianHeights.W.WittCarryPolynomialIdentities
+public import P.AbelianHeights.I.IteratedFieldDerivationsOnForms
+public import P.AbelianHeights.P.PolynomialIdentityOverInfiniteField
+public import P.AbelianHeights.P.PthIterateDerivation
+public import P.AbelianHeights.I.IteratedDerivationPthPowerIdentity
+public import P.AbelianHeights.F.FrameIndependenceByLocalCover
+public import P.AbelianHeights.G.GoodPointNonvanishing
+public import P.AbelianHeights.T.TowerHeightBoundFromUniqueness
+public import P.AbelianHeights.A.AtlasPolynomialPropertiesProof
+public import P.AbelianHeights.S.ScalingEigenvectorsAreHomogeneous
+public import P.AbelianHeights.W.WedgeEvaluationAssembly
+public import P.AbelianHeights.D.DerivationSpanInChart
+public import P.AbelianHeights.F.FieldTwistedCofactorSections
+public import P.AbelianHeights.I.IntegerVanishingAndFrameRelation
+public import P.AbelianHeights.G.GermDeltaReduction
+public import P.AbelianHeights.T.TwistedLengthTwoWittRing
+public import P.AbelianHeights.F.FormallySmoothTwistedDerivationLift
+public import P.AbelianHeights.G.GermTransferAssembly
+public import P.AbelianHeights.M.MinorInvarianceModuloRegularSpan
+public import P.AbelianHeights.C.CoefficientMinorMatrixScaling
+public import P.AbelianHeights.N.NonvanishingMinorFromIndependence
+public import P.AbelianHeights.L.LaplaceMinorVanishing
+public import P.AbelianHeights.G.GenericMinorReduction
+public import P.AbelianHeights.I.ImportedModelTwistedDerivations
+public import P.AbelianHeights.M.ModelPolynomialUniquenessProof
+public import P.AbelianHeights.F.FrameChangeInvarianceOfMinorPolynomial
+public import P.AbelianHeights.T.TwistedDerivationLiftingAssembly
+public import P.AbelianHeights.W.WeightedScalingReduction
+public import P.AbelianHeights.N.NonvanishingSectionViaCombination
+public import P.AbelianHeights.T.TranslationInvarianceExtension
+public import P.AbelianHeights.C.CoordinateChangeTransportProof
+public import P.AbelianHeights.K.KaehlerFactorizationConsequence
+public import P.AbelianHeights.K.KaehlerFactorizationOfFrobDerivations
+
+@[expose] public section
+
+namespace ArithmeticCore.AbelianHeights2.SlotRelation
+
+theorem universal_root_algebra : WittLiftRingExists := exists_twisted_witt_ring floor_mismatch_properties
+
+theorem smooth_pderivation_lift : SmoothPDerivationLift := twisted_derivation_extends_formally_smooth universal_root_algebra
+
+theorem cotangent_coefficients_exist : CotangentCoefficientExistence := kaehler_factorization_assembly exists_kaehler_factorization
+
+theorem pDerivationFrame_exists : PDerivationFrameExists :=
+  infinitesimal_forms_of_germ_delta (germ_delta_reduction (germ_transfer_assembly smooth_pderivation_lift) cotangent_coefficients_exist)
+    (exists_frobenius_twisted_correction derivation_carry_formula cotangent_coefficients_exist)
+
+theorem frameTwistDecomposition : FrameTwistDecomposition := coordinate_change_transport_holds cotangent_coefficients_exist
+
+theorem projection_functionals_exist : ProjectionFunctionalExistence :=
+  kernel_correction_assembly pth_iterate_derivation iterated_derivation_pth_power_identity derivation_mem_span_chart_fields
+
+theorem jacobian_delta_correction : JacobianDeltaCorrection := frame_twisted_derivation_relation exists_kaehler_factorization
+
+theorem minor_span_invariance : coefficientMinorModSpan := laplace_implies_minor_invariance laplace_minor_vanishing
+
+theorem wedge_independence_and_evaluation2 : DeterminantTransformationLaw :=
+  wedge_evaluation_assembly jacobian_delta_correction frameTwistDecomposition coefficient_minor_linear_change minor_span_invariance
+
+theorem frame_change_agreement : frameChangeInvariance :=
+  frame_change_invariance_holds jacobian_delta_correction frameTwistDecomposition coefficient_minor_linear_change minor_span_invariance
+
+theorem model_polynomial_uniqueness : ModelPolynomialUniqueness :=
+  model_polynomial_uniqueness_of_reductions jacobian_delta_correction pDerivationFrame_exists wedge_independence_and_evaluation2 eq_of_eval_eq_infinite_field
+
+theorem sectionFamily_exists : SectionFamilyExists :=
+  tower_height_bound6 (imported_model_assembly smooth_pderivation_lift jacobian_delta_correction pDerivationFrame_exists) model_polynomial_uniqueness
+    wedge_independence_and_evaluation2
+
+theorem weighted_scaling_identity : WeightedScalingIdentity :=
+  weighted_scaling_reduction (exists_twisted_derivation_lift universal_root_algebra derivation_carry_formula) wedge_independence_and_evaluation2
+    model_polynomial_uniqueness
+
+theorem chart_norm_witt_bound : NonvanishingSectionsExist :=
+  chart_norm_bound_of_properties sectionFamily_exists
+    (atlas_polynomial_properties det_total_degree_le_of_linear_block homogeneous_of_scaling_eigenvector
+      (translation_expansion_from_identity eq_of_eval_eq_infinite_field) weighted_scaling_identity)
+    (value_frame_independence smooth_pderivation_lift frame_change_agreement)
+    (good_point_nonvanishing (generic_minor_reduction projection_functionals_exist exists_nonzero_det_of_linearIndependent))
+
+theorem finite_family_nonvanishing : FiniteFamilyNonvanishing :=
+  exists_nonvanishing_section exists_common_nonvanishing_combination chart_norm_witt_bound
+
+end ArithmeticCore.AbelianHeights2.SlotRelation

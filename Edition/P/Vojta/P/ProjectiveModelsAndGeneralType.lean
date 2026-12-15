@@ -51,7 +51,7 @@ structure ImportedModel (k K : Type) [Field k] [Field K] [Algebra k K] where
   x : Fin (M + 1) → K
   x_zero : x 0 = 1
   x_ne : ∀ b, x b ≠ 0
-  adjoin_eq_top : IntermediateField.adjoin k (Set.range x) = ⊤
+  auxProof : IntermediateField.adjoin k (Set.range x) = ⊤
 
 namespace ImportedModel
 

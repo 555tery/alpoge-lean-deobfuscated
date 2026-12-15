@@ -17,12 +17,12 @@ noncomputable def idealOrder (I : Ideal R) : ℕ∞ :=
 
 theorem le_idealOrder_iff (I : Ideal R) (n : ℕ) :
     (n : ℕ∞) ≤ idealOrder I ↔ I ≤ IsLocalRing.maximalIdeal R ^ n := by
-  have hExpansion : idealOrder I
+  have hMaxOrderEq : idealOrder I
       = sSup ((fun k : ℕ => (k : ℕ∞)) '' {k : ℕ | I ≤ IsLocalRing.maximalIdeal R ^ k}) := rfl
   constructor
   · intro h
     by_contra hI
-    rw [hExpansion] at h
+    rw [hMaxOrderEq] at h
     have hn : n ≠ 0 := by
       rintro rfl
       apply hI
@@ -33,17 +33,17 @@ theorem le_idealOrder_iff (I : Ideal R) (n : ℕ) :
       apply sSup_le
       rintro x ⟨k, hk, rfl⟩
       have hk' : I ≤ IsLocalRing.maximalIdeal R ^ k := hk
-      have hUpper13 : k < n := by
-        by_contra hUpper13
-        push Not at hUpper13
-        exact hI (le_trans hk' (Ideal.pow_le_pow_right hUpper13))
-      have hkBound6 : k ≤ n - 1 := by omega
+      have hKLtN : k < n := by
+        by_contra hKLtN
+        push Not at hKLtN
+        exact hI (le_trans hk' (Ideal.pow_le_pow_right hKLtN))
+      have hKLe23 : k ≤ n - 1 := by omega
       show (k : ℕ∞) ≤ ((n - 1 : ℕ) : ℕ∞)
-      exact_mod_cast hkBound6
+      exact_mod_cast hKLe23
     have hcon : n ≤ n - 1 := by exact_mod_cast h.trans hsup
     omega
   · intro h
-    rw [hExpansion]
+    rw [hMaxOrderEq]
     exact le_sSup ⟨n, h, rfl⟩
 
 theorem idealOrder_eq_top_iff (I : Ideal R) :
@@ -120,21 +120,21 @@ theorem exists_idealOrder_eq_nat [IsNoetherianRing R] {I : Ideal R} (hI : I ≠ 
   have hbot : (⨅ n : ℕ, IsLocalRing.maximalIdeal R ^ n) = ⊥ := by
     apply Ideal.iInf_pow_eq_bot_of_isLocalRing
     exact (maximalIdeal.isMaximal R).ne_top
-  have hNonzero : idealOrder I ≠ ⊤ := by
+  have hOrdNeTop : idealOrder I ≠ ⊤ := by
     intro htop
     rw [idealOrder_eq_top_iff] at htop
     have hle : I ≤ ⨅ n : ℕ, IsLocalRing.maximalIdeal R ^ n := le_iInf htop
     rw [hbot, le_bot_iff] at hle
     exact hI hle
-  obtain ⟨n, hn⟩ := ENat.ne_top_iff_exists.mp hNonzero
+  obtain ⟨n, hn⟩ := ENat.ne_top_iff_exists.mp hOrdNeTop
   exact ⟨n, hn.symm⟩
 
 theorem idealOrder_anti {I J : Ideal R} (h : I ≤ J) : idealOrder J ≤ idealOrder I := by
   have hI : idealOrder I
       = sSup ((fun k : ℕ => (k : ℕ∞)) '' {k : ℕ | I ≤ IsLocalRing.maximalIdeal R ^ k}) := rfl
-  have hIndexJ : idealOrder J
+  have hOrdDef : idealOrder J
       = sSup ((fun k : ℕ => (k : ℕ∞)) '' {k : ℕ | J ≤ IsLocalRing.maximalIdeal R ^ k}) := rfl
-  rw [hI, hIndexJ]
+  rw [hI, hOrdDef]
   apply sSup_le
   rintro x ⟨n, hn, rfl⟩
   have hn' : I ≤ IsLocalRing.maximalIdeal R ^ n := le_trans h hn
@@ -192,21 +192,21 @@ theorem nsmul_idealOrder_le_pow (I : Ideal R) (c : ℕ) :
     exact zero_le
   · have hc1 : 1 ≤ c := hc
     rcases eq_or_ne (idealOrder I) ⊤ with hI | hI
-    · have hAll4 : ∀ n : ℕ, I ≤ IsLocalRing.maximalIdeal R ^ n :=
+    · have hLeAllPow : ∀ n : ℕ, I ≤ IsLocalRing.maximalIdeal R ^ n :=
         (idealOrder_eq_top_iff I).mp hI
       have htop : idealOrder (I ^ c) = ⊤ := by
         rw [idealOrder_eq_top_iff]
         intro n
         have h1 : I ^ c ≤ I ^ 1 := Ideal.pow_le_pow_right hc1
         rw [pow_one] at h1
-        exact le_trans h1 (hAll4 n)
+        exact le_trans h1 (hLeAllPow n)
       rw [htop]
       exact le_top
     · obtain ⟨k, hk⟩ := ENat.ne_top_iff_exists.mp hI
-      have hAtK : I ≤ IsLocalRing.maximalIdeal R ^ k := (le_idealOrder_iff I k).mp hk.le
+      have hILe : I ≤ IsLocalRing.maximalIdeal R ^ k := (le_idealOrder_iff I k).mp hk.le
       rw [← hk, ← Nat.cast_mul, le_idealOrder_iff]
       calc I ^ c ≤ (IsLocalRing.maximalIdeal R ^ k) ^ c :=
-            Ideal.pow_right_mono hAtK c
+            Ideal.pow_right_mono hILe c
         _ = IsLocalRing.maximalIdeal R ^ (c * k) := by rw [← pow_mul, mul_comm k c]
 
 private theorem map_maxPow_le (f : R →+* S)
@@ -234,12 +234,12 @@ noncomputable def elementOrder (x : R) : ℕ∞ :=
 
 theorem le_elementOrder_iff (x : R) (n : ℕ) :
     (n : ℕ∞) ≤ elementOrder x ↔ x ∈ IsLocalRing.maximalIdeal R ^ n := by
-  have hExpansion : elementOrder x
+  have hMaxOrderEq : elementOrder x
       = sSup ((fun k : ℕ => (k : ℕ∞)) '' {k : ℕ | x ∈ IsLocalRing.maximalIdeal R ^ k}) := rfl
   constructor
   · intro h
     by_contra hx
-    rw [hExpansion] at h
+    rw [hMaxOrderEq] at h
     have hn : n ≠ 0 := by
       rintro rfl
       apply hx
@@ -250,21 +250,21 @@ theorem le_elementOrder_iff (x : R) (n : ℕ) :
       apply sSup_le
       rintro y ⟨k, hk, rfl⟩
       have hk' : x ∈ IsLocalRing.maximalIdeal R ^ k := hk
-      have hUpper13 : k < n := by
-        by_contra hUpper13
-        push Not at hUpper13
-        exact hx ((Ideal.pow_le_pow_right hUpper13) hk')
-      have hkBound6 : k ≤ n - 1 := by omega
+      have hKLtN : k < n := by
+        by_contra hKLtN
+        push Not at hKLtN
+        exact hx ((Ideal.pow_le_pow_right hKLtN) hk')
+      have hKLe23 : k ≤ n - 1 := by omega
       show (k : ℕ∞) ≤ ((n - 1 : ℕ) : ℕ∞)
-      exact_mod_cast hkBound6
+      exact_mod_cast hKLe23
     have hcon : n ≤ n - 1 := by exact_mod_cast h.trans hsup
     omega
   · intro h
-    rw [hExpansion]
+    rw [hMaxOrderEq]
     exact le_sSup ⟨n, h, rfl⟩
 
 theorem elementOrder_zero : elementOrder (0 : R) = ⊤ := by
-  have hExpansion : elementOrder (0 : R)
+  have hMaxOrderEq : elementOrder (0 : R)
       = sSup ((fun n : ℕ => (n : ℕ∞)) ''
         {n : ℕ | (0 : R) ∈ IsLocalRing.maximalIdeal R ^ n}) := rfl
   rw [ENat.eq_top_iff_forall_ge]
@@ -272,7 +272,7 @@ theorem elementOrder_zero : elementOrder (0 : R) = ⊤ := by
   have hmem : n ∈ {k : ℕ | (0 : R) ∈ IsLocalRing.maximalIdeal R ^ k} := by
     simp only [Set.mem_ofPred_eq]
     exact Submodule.zero_mem _
-  rw [hExpansion]
+  rw [hMaxOrderEq]
   exact le_sSup ⟨n, hmem, rfl⟩
 
 theorem elementOrder_one : elementOrder (1 : R) = 0 := by

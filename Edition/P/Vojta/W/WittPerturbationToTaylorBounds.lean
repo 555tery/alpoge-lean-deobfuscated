@@ -26,7 +26,7 @@ theorem triple_mul_le_iterate_three {G : ℕ → ℕ} (hG : Vojta.Good G) {g n t
 
 end derivativeCoordStabilityStep
 
-open FiltrationLiftExists WeightBounds2 in
+open FiltrationLiftExists Final3 in
 theorem taylor_bound_of_geometric_witt_lift : derivativeCoordStabilityStep := by
   intro clear G G' hGG' wittGeomLift γ Φ B _ _ _ s 𝓜 I g fiberSumTensor hcomp hBounded3 n t hn
   obtain ⟨N, hNLe3, hN⟩ := wittGeomLift γ Φ B s 𝓜 I g fiberSumTensor hcomp hBounded3

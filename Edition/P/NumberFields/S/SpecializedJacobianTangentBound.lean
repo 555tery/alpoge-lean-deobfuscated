@@ -8,7 +8,7 @@ import P.NumberFields.E.ExplicitHeightReductionStatements
 import P.Vojta.S.SpecializedLogJacobianBounds
 
 noncomputable section
-namespace ArithmeticCore.NumberFields.PeriodBounds.ExplicitInequalities2
+namespace ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2
 open NumberField Height MvPolynomial Module StatementData ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field
 open ArithmeticCore.V.Vojta.ExplicitBoundsAndTwoVarietyInputs.SpecialisedFrameBound
 open Fintype (card)
@@ -82,7 +82,7 @@ theorem specialised_frame_bound_of_estimates : SpecializedJacobianOfTangentBound
       obtain ⟨l, -, rfl⟩ := Finset.mem_image.mp hf
       exact hXi9 l⟩
     (fun f _ => by
-      rw [show gen P.x = ⊤ from P.adjoin_eq_top]
+      rw [show gen P.x = ⊤ from P.auxProof]
       exact IntermediateField.mem_top)
 
   have hCubeLower : ∀ {k : ℕ} {f : P.K}, k ≤ 99 → AlgOfSize2 (G^[k] g) E.y f → AlgOfSize2 (G' g) E.y f :=
@@ -214,4 +214,4 @@ theorem specialised_frame_bound_of_estimates : SpecializedJacobianOfTangentBound
   rw [mul_add, mul_one] at hdt
   linarith
 
-end ArithmeticCore.NumberFields.PeriodBounds.ExplicitInequalities2
+end ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2

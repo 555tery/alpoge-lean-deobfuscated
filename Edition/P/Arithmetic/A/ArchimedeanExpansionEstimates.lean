@@ -36,7 +36,7 @@ end ArchimedeanExpansionBound
 open ArchimedeanExpansionBound in
 theorem archimedean_expansion_bound : ArchimedeanExpansionBound := by
   intro hHeightBound hExpandEq truncatedSupportFiber supportFiberLimit F γ σ E _ _ _ _ _ _ _ _ _ _ s r n N 𝒮 ρ c B R y z q t₀ theta D ω hW hN hy hq hD hDAux hω
-    hOmegaMem8 t ϑ hreg b
+    hRegular35 t ϑ hreg b
   obtain ⟨π, hπ⟩ : ∃ π : E →ₗ[F] F, ∀ a, π a = Algebra.trace F E (ω * (algebraMap F E (D : F) * a)) :=
     ⟨Algebra.trace F E ∘ₗ LinearMap.mulLeft F ω ∘ₗ LinearMap.mulLeft F (algebraMap F E (D : F)), fun _ => rfl⟩
   have hTraceEq : (fun k => Algebra.trace F E (ω * (algebraMap F E (D : F) * z b k))) = π ∘ z b :=
@@ -65,7 +65,7 @@ theorem archimedean_expansion_bound : ArchimedeanExpansionBound := by
     fun w hw => ?_⟩
   have hN1 : 1 ≤ N := le_trans (Nat.one_le_pow _ _ (Nat.succ_pos n)) hN
   refine supportFiberLimit F E w n x ω (fun k => ∑ j, e k j * algebraMap F E (f k j)) (2 * N * Real.exp B) R (by positivity)
-    (fun τ hτ => ⟨fun k => ?_, hOmegaMem8 τ⟩) hx
+    (fun τ hτ => ⟨fun k => ?_, hRegular35 τ⟩) hx
   rw [map_sum]
   simp only [map_mul]
   refine norm_sum_mul_le_exp_pow hN1 (by omega) B _ _ (fun j => (he k j).2 τ) (fun j => ?_)

@@ -106,7 +106,8 @@ def TaylorCoefficientFromStripBound : Prop :=
       Φ t s = S t * S' (t + s) * weightedWeierstrassPProductSum Λ c (shiftedHalfPeriodPoint Λ p t s)) →
       ‖torsionDirectionalDeriv Λ c ![1, (a : ℕ)] k‖ ≤ k.factorial * E / (σ ^ 2 * R ^ k)
 
-def TaylorCoefficientBoundAssembly : Prop := AuxFunctionAnalyticAt → ShiftedHalfPeriodNotInLattice → CauchyDerivativeEstimate → TaylorCoefficientFromStripBound
+def TaylorCoefficientBoundAssembly : Prop := AuxFunctionAnalyticAt → ShiftedHalfPeriodNotInLattice →
+    CauchyDerivativeEstimate → TaylorCoefficientFromStripBound
 
 def PigeonholeParameterInequality : Prop :=
   ∀ (p N T : ℕ) (l w : ℝ), 3 ≤ p → 10 ^ 8 ≤ l → 0 < w → w⁻¹ ≤ Real.exp (l / 100) →
@@ -134,10 +135,12 @@ def TaylorCoefficientSmallness : Prop :=
     ∀ a ≤ T, ∀ k < T, ‖torsionDirectionalDeriv Λ c ![1, (a : ℕ)] k‖ < Real.exp (-(l ^ 2 * T / 10))
 
 def TaylorSmallnessAssembly : Prop :=
-  StripInterpolationBound → BilinearCombinationBounds → BilinearCombinationFactorization → TaylorCoefficientFromStripBound → ParameterChoiceInequalities → TaylorCoefficientSmallness
+  StripInterpolationBound → BilinearCombinationBounds → BilinearCombinationFactorization →
+      TaylorCoefficientFromStripBound → ParameterChoiceInequalities → TaylorCoefficientSmallness
 
 def VanishingCombinationAssembly : Prop :=
-  PolarizationDirectionalVanish → AuxFunctionAnalyticAt → ShiftedHalfPeriodNotInLattice → PigeonholeSmallCombination → BilinearCombinationBounds →
+  PolarizationDirectionalVanish → AuxFunctionAnalyticAt → ShiftedHalfPeriodNotInLattice → PigeonholeSmallCombination →
+      BilinearCombinationBounds →
     PigeonholeParameterInequality → TaylorCoefficientSmallness → PeriodicPoleClearingBounds → AuxiliaryCombinationExists
 
 end ArithmeticResults.EllipticTorsionTheory.FinalCountingInequality

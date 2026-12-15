@@ -134,7 +134,8 @@ private theorem coeff_coordinate_derivative (i : Fin 2) (G : (BinaryPolynomial K
   · rfl
   · rw [notMem_support_iff.mp h, map_zero]
 
-theorem dehomogenize_pderiv_one3 (G : (BinaryPolynomial K)[X]) : Curves2.dehomogenize (coefficientPartialDerivative 1 G) = innerDerivative (Curves2.dehomogenize G) := by
+theorem dehomogenize_pderiv_one3 (G : (BinaryPolynomial K)[X]) : Curves2.dehomogenize (coefficientPartialDerivative 1 G) =
+    innerDerivative (Curves2.dehomogenize G) := by
   ext1 n
   rw [coeff_coeffDerivative2, Curves2.dehomogenize, Curves2.dehomogenize, coeff_map, coeff_map,
       coeff_coordinate_derivative]
@@ -284,7 +285,8 @@ theorem frobenius_euler_identity {p : ℕ} [Fact p.Prime] [CharP K p] {a e : ℕ
     (C0 : MvPolynomial (Fin 3) K) (hW : W.IsWeightedHomogeneous (curveWeights a) e) :
     MvPolynomial.X (0, 0) ^ p *
         (∑ j, renameToZerothCoordinates2 K (MvPolynomial.pderiv j W ^ p) * MvPolynomial.X (j, 1) + renameToZerothCoordinates2 K C0) -
-      renameToZerothCoordinates2 K (MvPolynomial.pderiv 1 W) ^ p * weightedWittSMinor p a - renameToZerothCoordinates2 K (MvPolynomial.pderiv 2
+      renameToZerothCoordinates2 K (MvPolynomial.pderiv 1 W) ^ p * weightedWittSMinor p a -
+          renameToZerothCoordinates2 K (MvPolynomial.pderiv 2
           W) ^ p * wittTMinor p -
       MvPolynomial.X (0, 0) ^ p * renameToZerothCoordinates2 K C0 = (e : CurveWittPolynomial K) * MvPolynomial.X (0, 1) *
           renameToZerothCoordinates2 K W ^ p := by
@@ -323,7 +325,8 @@ theorem eval_lift_weighted_homogeneous {a e : ℕ} {F : MvPolynomial (Fin 3) K}
       ξ (0, 0) ^ curveWeights a i * ![1, ξ (1, 0) / ξ (0, 0) ^ a, ξ (2, 0) / ξ (0, 0)] i := by
     funext j
     fin_cases j <;> simp [curveWeights, mul_div_cancel₀ _ h0, mul_div_cancel₀ _ ha]
-  rw [chart_eval_dehomogenize_ternary, renameToZerothCoordinates2, MvPolynomial.eval_rename, hCoeffBound15, eval_scale_weightedHomogeneous hF]
+  rw [chart_eval_dehomogenize_ternary, renameToZerothCoordinates2, MvPolynomial.eval_rename, hCoeffBound15,
+      eval_scale_weightedHomogeneous hF]
 
 theorem eval_lift_renamed_homogeneous {d : ℕ} {r : BinaryPolynomial K} (hr : r.IsHomogeneous d)
     (ξ : Fin 3 × Fin 2 → K) (h0 : ξ (0, 0) ≠ 0) :

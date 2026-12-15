@@ -155,9 +155,11 @@ theorem card_incidence_le_size_bound {g : ℕ} {σ : ι' → MvPolynomial (Fin (
 theorem data_of_size_incidence [NumberField k] {g : ℕ} {θ : k} [Fintype ι] {ω : importedLogForms ρ} (h : DataOfSize2 g θ ρ ω)
     {σ : ι' → MvPolynomial (Fin (r + 1)) F} (hcard : Fintype.card ι' ≤ g)
     (hIndexWeightEq : ∀ i, (σ i).totalDegree ≤ g) :
-    DataOfSize2 (eliminationGrowthBound g) θ (Sum.elim (eqns ρ) (liftedEquation k σ)) (restrict2 (liftedForms (NonunitCoeffIndex σ) ω) (liftedEquation k σ)) := by
+    DataOfSize2 (eliminationGrowthBound g) θ (Sum.elim (eqns ρ) (liftedEquation k σ)) (restrict2 (liftedForms
+        (NonunitCoeffIndex σ) ω) (liftedEquation k σ)) := by
   obtain ⟨h1, ⟨μ, hμ, hSpan5, hRelBound4⟩, hι, hr, hM, hg, hρ, hc⟩ := h
-  obtain ⟨Q, hUnitEval, hPowLeT, hPQ, hQLower, hQ⟩ := exists_common_bound_le_excess_complexity (by omega) (card_incidence_le_of_degree hcard hr hIndexWeightEq)
+  obtain ⟨Q, hUnitEval, hPowLeT, hPQ, hQLower, hQ⟩ := exists_common_bound_le_excess_complexity (by omega)
+      (card_incidence_le_of_degree hcard hr hIndexWeightEq)
   have hQLe3 : Q ≤ Q * Q := Nat.le_mul_of_pos_right _ hQLower
   have hQFourth : Q * Q ≤ Q ^ 4 := by
     rw [show Q ^ 4 = Q * Q * (Q * Q) by ring]
@@ -165,7 +167,8 @@ theorem data_of_size_incidence [NumberField k] {g : ℕ} {θ : k} [Fintype ι] {
   have hExcessLower : 34 ≤ eliminationGrowthBound g := by linarith only [hQ, hQFourth, hQLe3, hQLower]
   have importedConstantH : g ≤ eliminationGrowthBound g := by linarith only [hQ, hQFourth, hQLe3, hUnitEval]
   have hN : (r + 1) * (Fintype.card (NonunitCoeffIndex σ) * 4 + 1) ≤ Q * (5 * Q) := Nat.mul_le_mul (by omega) (by omega)
-  refine ⟨h1, ⟨μ, hμ, (ArithmeticCore.V.Vojta.polynomial_bound_properties2 Unit Unit g _ μ μ).1 importedConstantH hSpan5, hRelBound4⟩, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨h1, ⟨μ, hμ, (ArithmeticCore.V.Vojta.polynomial_bound_properties2 Unit Unit g _ μ μ).1 importedConstantH hSpan5,
+      hRelBound4⟩, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · simp only [Fintype.card_sum, Fintype.card_prod, Fintype.card_option, Fintype.card_fin]
     have hNN := Nat.mul_le_mul hN hN
     have h2 : Fintype.card ι * (Fintype.card (NonunitCoeffIndex σ) * 4 + 1) ≤ Q * (5 * Q) := Nat.mul_le_mul (by omega) (by omega)

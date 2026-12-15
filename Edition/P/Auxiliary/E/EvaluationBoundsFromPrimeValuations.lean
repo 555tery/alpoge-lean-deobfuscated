@@ -37,7 +37,8 @@ def DisjointPrimeEvaluationBound : Prop :=
         (E.degree2 + (E.eval2 (intPairToRat p)).mean2) * (∑ v, (E.R v - (E.z v).mean2) * primeLogWeight (𝔓 v) (E.u v p) +
           (E.R v₀ - (E.z v₀).mean2) * Real.log |((p.2 / p.1 : ℚ) : ℝ)|) - C * E.degree2 ^ 2 * Real.log (2 * E.degree2) ≤
       ∑ v, ∑ ℓ ∈ 𝔓 v, A.localValuationPairing ℓ (E.u v p) (E.eval2 (intPairToRat p)) (E.z v) +
-        d.laurentVolumeCorrection (E.eval2 (intPairToRat p)) (E.z v₀) E.degree2 (E.R v₀) (p.2 / p.1) - d.adjustedD ν (E.eval2 (intPairToRat p))
+        d.laurentVolumeCorrection (E.eval2 (intPairToRat p)) (E.z v₀) E.degree2 (E.R v₀) (p.2 / p.1) -
+            d.adjustedD ν (E.eval2 (intPairToRat p))
 
 private theorem log_two_mul_nat_nonneg (n : ℕ) : 0 ≤ Real.log (2 * n) := by
   exact_mod_cast Real.log_natCast_nonneg (2 * n)
@@ -50,7 +51,8 @@ theorem eventually_disjoint_prime_bound : ∀ᶠ C in atTop, d.DisjointPrimeEval
     rw [Finset.sum_const_zero] at sum
     simp only [primeLogWeight]
     linarith
-  · have sum := IntegralEvaluation.val_sum_le_log_card d E ν hc hp hd hν _ fun _ => IntegralEvaluation.eval_volume_le_with_laurent d E hp hWitness h
+  · have sum := IntegralEvaluation.val_sum_le_log_card d E ν hc hp hd hν _ fun _ =>
+      IntegralEvaluation.eval_volume_le_with_laurent d E hp hWitness h
     rw [IntegralEvaluation.sum_restrictedVolume_sub_eq_correction d (IntegralEvaluation.supportFiltration_eval_boundedBy E hp)] at sum
     simp only [primeLogWeight]
     linarith
@@ -97,7 +99,8 @@ private theorem log_abs_u_le_height_add (hc : IsCoprime p.1 p.2) (hp : E.IsAdapt
 
 private theorem pairwise_common_divisor_bound (hc : IsCoprime p.1 p.2) : Pairwise fun v w => ∃ D : ℤ, D ≠ 0 ∧
     Real.log |(D : ℝ)| ≤ 2 * Real.log (2 * E.H) ∧ ∀ m, m ∣ E.u v p → m ∣ E.u w p → m ∣ D := fun v w h => by
-  have ne : E.mappedLift v 0 0 * E.mappedLift w 0 1 - E.mappedLift v 0 1 * E.mappedLift w 0 0 ≠ 0 := fun e => E.pairwise_first_rows_independent h <| by
+  have ne : E.mappedLift v 0 0 * E.mappedLift w 0 1 - E.mappedLift v 0 1 * E.mappedLift w 0 0 ≠ 0 := fun e =>
+      E.pairwise_first_rows_independent h <| by
     simp only [E.cast, intMatrixCast, Matrix.map_apply]
     exact_mod_cast sub_eq_zero.1 e
   have le : |E.mappedLift v 0 0 * E.mappedLift w 0 1 - E.mappedLift v 0 1 * E.mappedLift w 0 0| ≤ (2 * E.H) ^ 2 := by
@@ -125,13 +128,15 @@ private theorem exists_disjoint_eval_primes_with_log_bounds (hc : IsCoprime p.1 
   refine ⟨fun ℓ hℓ => (mem ℓ).2 (.inl hℓ), ?_, fun y z => ?_⟩
   · rw [← IntegralEvaluation.factor_log_sum_eq all, Finset.sum_union decomp, primeLogWeight]
     linarith
-  · have low := Finset.sum_le_sum fun ℓ (_ : ℓ ∈ 𝔔 v) => (neg_le_abs _).trans (IntegralEvaluation.abs_localValuationPairing_le ℓ (E.u v p) y z)
+  · have low := Finset.sum_le_sum fun ℓ (_ : ℓ ∈ 𝔔 v) =>
+      (neg_le_abs _).trans (IntegralEvaluation.abs_localValuationPairing_le ℓ (E.u v p) y z)
     rw [Finset.sum_neg_distrib, ← Finset.sum_mul] at low
     rw [valuationPairing_eq_finite_sum (IntegralEvaluation.u_ne_zero_of_adapted E hp v) y z _ all, Finset.sum_union decomp]
     linarith [mul_le_mul_of_nonneg_right hBound (mul_nonneg (normOf_nonneg z.center2) (normOf_nonneg y.center2))]
 
 variable {d C} in
-private theorem AdjustedSectionDegreeBound.adjustedDegree_lower_at_twice_radius (h : d.AdjustedSectionDegreeBound C) (ν : LocalPointData A) :
+private theorem AdjustedSectionDegreeBound.adjustedDegree_lower_at_twice_radius (h : d.AdjustedSectionDegreeBound C)
+    (ν : LocalPointData A) :
     -∑ v, d.adjustedD ν (E.z v) - 4 * C * (E.degree2 ^ 2 * Real.log (2 * E.H) + E.degree2 ^ 2 * Real.log (2 * E.degree2)) ≤
       d.adjustedDegree2 ν (E.product_le_sections (2 * E.degree2)) := by
   refine le_of_eq_of_le ?_ (h E ν _ le_rfl)
@@ -141,13 +146,16 @@ private theorem AdjustedSectionDegreeBound.adjustedDegree_lower_at_twice_radius 
   · rw [Real.log_mul (x := 2 * E.H) (by positivity) (by positivity)]
     ring
 
-private theorem centered_norm_sq_weighted_lower (hp : E.IsAdapted (intPairToRat p)) {R : ℕ} (hR : ∀ v, E.R v = R) (t : ℝ) {ln δ : Fin k → ℝ}
+private theorem centered_norm_sq_weighted_lower (hp : E.IsAdapted (intPairToRat p)) {R : ℕ} (hR : ∀ v, E.R v =
+    R) (t : ℝ) {ln δ : Fin k → ℝ}
     (hδ : ∀ v, 0 ≤ δ v) (h : ∀ v, t - δ v ≤ ln v) :
-    t * norm2 (E.eval2 (intPairToRat p)).center2 ^ 2 - 4 * k * R ^ 2 * ∑ v, δ v ≤ t * (norm2 (E.eval2 (intPairToRat p)) ^ 2 - E.degree2 ^ 2) +
+    t * norm2 (E.eval2 (intPairToRat p)).center2 ^ 2 - 4 * k * R ^ 2 * ∑ v, δ v ≤ t * (norm2 (E.eval2
+        (intPairToRat p)) ^ 2 - E.degree2 ^ 2) +
       (E.degree2 + (E.eval2 (intPairToRat p)).mean2) * ∑ v, (E.R v - (E.z v).mean2) * ln v := by
   have degree2 : (E.degree2 : ℝ) = k * R := by simp [LocalModels.Data2.degree2, hR]
   have inner : t * (E.degree2 - (E.eval2 (intPairToRat p)).mean2) - 2 * R * ∑ v, δ v ≤ ∑ v, (E.R v - (E.z v).mean2) * ln v := by
-    rw [IntegralEvaluation.supportFiltration_degree_eq_sum E hp, LocalModels.Data2.degree2, Nat.cast_sum, ← Finset.sum_sub_distrib, Finset.mul_sum, Finset.mul_sum,
+    rw [IntegralEvaluation.supportFiltration_degree_eq_sum E hp, LocalModels.Data2.degree2, Nat.cast_sum,
+        ← Finset.sum_sub_distrib, Finset.mul_sum, Finset.mul_sum,
       ← Finset.sum_sub_distrib]
     refine Finset.sum_le_sum fun v _ => ?_
     obtain ⟨low, high⟩ := abs_le.1 (IntegralEvaluation.abs_degree_le (E.int v))
@@ -209,11 +217,13 @@ theorem eventually_local_evaluation_bounds : ∀ᶠ C in atTop, d.LocalEvaluatio
   have err := degree2 ▸ combined_errors_le_evaluationError h₁ h₂ hC k R E.H
   have hLogTwoH := log_two_mul_nat_nonneg E.H
   have hProdLe : ∀ v, norm2 (E.z v).center2 * norm2 (E.eval2 (intPairToRat p)).center2 ≤ k * R ^ 2 := fun v => by
-    have := mul_le_mul (IntegralEvaluation.norm_truncation_le (E.int v)) (IntegralEvaluation.norm_truncation_le (IntegralEvaluation.supportFiltration_eval_boundedBy E hp)) (normOf_nonneg _) (by positivity)
+    have := mul_le_mul (IntegralEvaluation.norm_truncation_le (E.int v)) (IntegralEvaluation.norm_truncation_le
+        (IntegralEvaluation.supportFiltration_eval_boundedBy E hp)) (normOf_nonneg _) (by positivity)
     rw [hR, degree2, Nat.cast_mul] at this
     linarith
   have hSumLe : ∑ v, ∑ ℓ ∈ 𝔓 v, A.localValuationPairing ℓ (E.u v p) (E.eval2 (intPairToRat p)) (E.z v) ≤
-      ∑ v, A.auxiliary_structure_of_components (E.u v p) (E.eval2 (intPairToRat p)) (E.z v) + 2 * (k ^ 3 * R ^ 2 * Real.log (2 * E.H)) := by
+      ∑ v, A.auxiliary_structure_of_components (E.u v p) (E.eval2 (intPairToRat p)) (E.z v) + 2 * (k ^ 3 *
+          R ^ 2 * Real.log (2 * E.H)) := by
     refine (Finset.sum_le_sum fun v _ => ((share v).2.2 _ _).trans (add_le_add_right
       (mul_le_mul_of_nonneg_left (hProdLe v) (by positivity)) _)).trans_eq ?_
     rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
@@ -236,7 +246,8 @@ theorem eventually_local_evaluation_bounds : ∀ᶠ C in atTop, d.LocalEvaluatio
   · have := mid (fun _ => 0) _ (fun v => le_max_right _ 0) hLogDiffLe
     simp only [mul_zero, Finset.sum_const_zero, add_zero] at this
     linarith
-  · have auxiliary_structure_of_components := (le_abs_self _).trans (abs_valuationPairing_le (IntegralEvaluation.u_ne_zero_of_adapted E hp v) (E.eval2 (intPairToRat p)) (E.z v))
+  · have auxiliary_structure_of_components := (le_abs_self _).trans (abs_valuationPairing_le
+      (IntegralEvaluation.u_ne_zero_of_adapted E hp v) (E.eval2 (intPairToRat p)) (E.z v))
     have err := combined_errors_le_evaluationError (C := C) le_rfl le_rfl (by linarith) k R E.H
     have ResidueVector : (k : ℝ) ≤ k ^ 3 := by exact_mod_cast Nat.le_self_pow three_ne_zero k
     have X := mul_nonneg (sq_nonneg (R : ℝ)) hLogTwoH
@@ -257,7 +268,8 @@ theorem eventually_local_evaluation_bounds : ∀ᶠ C in atTop, d.LocalEvaluatio
         · simpa only [ne_eq, e, not_false_eq_true, ite_true, ite_false] using hLogDiffLe v
     have main := inf v₀ hWitness h
     simp only [mul_ite, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true, ← Finset.sum_filter] at this
-    rw [show d.laurentVolumeCorrection (E.eval2 (intPairToRat p)) (E.z v₀) (k * R) R = d.laurentVolumeCorrection _ _ E.degree2 (E.R v₀) by rw [degree2, hR]]
+    rw [show d.laurentVolumeCorrection (E.eval2 (intPairToRat p)) (E.z v₀) (k * R) R =
+        d.laurentVolumeCorrection _ _ E.degree2 (E.R v₀) by rw [degree2, hR]]
     linarith
 
 end DegreeTheory

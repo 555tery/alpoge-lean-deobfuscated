@@ -110,7 +110,8 @@ theorem det_mul_eq_sum_mul_minors (A : Matrix (Fin s) (Fin n) R) (B : Matrix (Fi
         rw [← sum_perm_prod_mul_det_eq_mul_minors A B (fixedCardSubsetEnumeration n s I)]
         rfl
     _ = ∑ p : Fin (n.choose s) × Equiv.Perm (Fin s),
-          (∏ i, A i ((fixedCardSubsetEnumeration n s p.1 ∘ p.2) i)) * (B.submatrix (fixedCardSubsetEnumeration n s p.1 ∘ p.2) id).det := by
+          (∏ i, A i ((fixedCardSubsetEnumeration n s p.1 ∘ p.2) i)) * (B.submatrix (fixedCardSubsetEnumeration n s p.1 ∘
+              p.2) id).det := by
         rw [Fintype.sum_prod_type]
     _ = ∑ r : Fin s → Fin n, (∏ i, A i (r i)) * (B.submatrix r id).det := by
         refine Fintype.sum_of_injective _ constant_family_comp_perm_injective _ _ (fun r hr => ?_) (fun p => rfl)

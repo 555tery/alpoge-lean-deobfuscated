@@ -13,7 +13,7 @@ public import P.Arithmetic.R.RelationDegreeAndHouseBounds
 open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore.UniformSelection.HasSmallRelation3
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.WittPolynomialInputs ArithmeticCore.HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.SplitGadget ArithmeticCore.HeightElimination
 
 namespace DegreeOneHeightAssembly
 
@@ -108,22 +108,22 @@ theorem liftCondition_mono {p : ℕ} [Fact p.Prime] {K : Type} [Field K] [CharP 
   exact ⟨m h.deg, fun f => (h.loc f).imp fun R hR => ⟨m hR.1, hR.2⟩, Q, γ, A, j, h1.trans hk, h2, h3,
     h4.trans (Nat.cast_le.2 hk), m h5, h6⟩
 
-theorem combinedBound_components (n k k' hCardLe9 hMuBound boundParam hLiftId : ℕ) :
-    (hCardLe9 + hMuBound) * k + (n * k + 1) * (boundParam * ((hCardLe9 + hMuBound) * k * k + 2)) + 1 ≤ gadgetDegreeBound n k k' hCardLe9 hMuBound boundParam hLiftId ∧
-    k' + 2 * k + 2 * hLiftId + n * k + 5 ≤ gadgetDegreeBound n k k' hCardLe9 hMuBound boundParam hLiftId := by
+theorem combinedBound_components (n k k' leftDegree2 rightDegree2 coeffDegree2 extraDegree : ℕ) :
+    (leftDegree2 + rightDegree2) * k + (n * k + 1) * (coeffDegree2 * ((leftDegree2 + rightDegree2) * k * k + 2)) + 1 ≤ gadgetDegreeBound n k k' leftDegree2 rightDegree2 coeffDegree2 extraDegree ∧
+    k' + 2 * k + 2 * extraDegree + n * k + 5 ≤ gadgetDegreeBound n k k' leftDegree2 rightDegree2 coeffDegree2 extraDegree := by
   rw [gadgetDegreeBound]
-  generalize hCardLe9 + hMuBound = c
+  generalize leftDegree2 + rightDegree2 = c
   generalize n * k = a
   obtain ⟨W, hW⟩ : ∃ W, W = (c + 2) ^ 2 * (k + 1) ^ 3 := ⟨_, rfl⟩
   have h0 : (c + 2) * (k + 1) ^ 2 ≤ W :=
     hW ▸ Nat.mul_le_mul (Nat.le_self_pow two_ne_zero _) (Nat.pow_le_pow_right (Nat.succ_pos k) (by norm_num))
   have h1 : c * k * k + 2 ≤ W := le_trans (by nlinarith [Nat.zero_le (c * k), Nat.zero_le (k * k)]) h0
   have h2 : c * k + 1 ≤ W := le_trans (by nlinarith [Nat.zero_le (c * k * k), Nat.zero_le (k * k)]) h0
-  have h3 : (a + 1) * (boundParam * (c * k * k + 2)) ≤ (a + 2) * ((boundParam + 1) * W) :=
+  have h3 : (a + 1) * (coeffDegree2 * (c * k * k + 2)) ≤ (a + 2) * ((coeffDegree2 + 1) * W) :=
     Nat.mul_le_mul (by omega) (Nat.mul_le_mul (by omega) h1)
-  have h4 : W ≤ (a + 2) * ((boundParam + 1) * W) :=
-    (Nat.le_mul_of_pos_left W (Nat.succ_pos boundParam)).trans (Nat.le_mul_of_pos_left _ (Nat.succ_pos _))
-  have e : 8 * (a + 2) * (boundParam + 1) * (c + 2) ^ 2 * (k + 1) ^ 3 = 8 * ((a + 2) * ((boundParam + 1) * W)) := by rw [hW]; ring
+  have h4 : W ≤ (a + 2) * ((coeffDegree2 + 1) * W) :=
+    (Nat.le_mul_of_pos_left W (Nat.succ_pos coeffDegree2)).trans (Nat.le_mul_of_pos_left _ (Nat.succ_pos _))
+  have e : 8 * (a + 2) * (coeffDegree2 + 1) * (c + 2) ^ 2 * (k + 1) ^ 3 = 8 * ((a + 2) * ((coeffDegree2 + 1) * W)) := by rw [hW]; ring
   rw [e]
   omega
 end DegreeOneHeightAssembly
@@ -148,7 +148,7 @@ theorem degree_one_assembly : GadgetReductionAssembly := by
   have hK6 : (0 : ℝ) < k := Nat.cast_pos.2 hk
   obtain ⟨Q, hQ⟩ : ∃ Q, Q = 3 * specialize2 + 2 * n * k ^ 2 + 1 := ⟨_, rfl⟩
   rw [← hQ] at hDBound7 hbStep hinf
-  have hPowLe14 : (1 : ℝ) ≤ Q := Nat.one_le_cast.2 (by omega)
+  have hOneLeQ : (1 : ℝ) ≤ Q := Nat.one_le_cast.2 (by omega)
   have hLift4 : ∀ {F : MvPolynomial (σ ⊕ ν) ℤ} {Q' : ℕ}, SmallHeight k Q J F → Q' ≤ Q → SmallHeight k Q' J (hom k F) := by
     intro F Q' hF hQ'
     obtain ⟨h1, h2, -⟩ := (hH _ k).1 F hF.1
@@ -213,7 +213,7 @@ theorem degree_one_assembly : GadgetReductionAssembly := by
   obtain ⟨t₀, ht₀⟩ : ∃ t₀ : ℝ, t₀ = integerLogHeight (d none) / J + 1 / Q := ⟨_, rfl⟩
   have htLeJ : t₀ * J = integerLogHeight (d none) + J / Q := by rw [ht₀]; field_simp
   have t0 : 0 ≤ t₀ := by have := integerLogHeight_nonneg (d none); rw [ht₀]; positivity
-  have hLeJ3 : J / Q ≤ J := div_le_self hJ8.le hPowLe14
+  have hLeJ3 : J / Q ≤ J := div_le_self hJ8.le hOneLeQ
   have hJDivNonneg2 : 0 ≤ J / Q := by positivity
   have hPowLe10 : t₀ ≤ hkMAux := le_of_mul_le_mul_right (by linarith [ld none]) hJ8
   have hyNoneHeight : ∀ w, integerLogHeight (y none w) ≤ t₀ * J := fun w => by

@@ -64,35 +64,35 @@ theorem generic_shear_slope_lower_bound (hn : 0 < R.n) (hDataZ : R.JointBoxLaw Z
   have inj : Function.Injective N := fun v v' e => Fin.ext (by simp only [N] at e; omega)
   have pos : 0 < k := by omega
   obtain ⟨F⟩ := S.exists_shearSupportWitness hDataZ hNonzero importedHeightGapProof.eventually_add_log_J_le w inj a
-  obtain ⟨x₀, y₀, hy₀, e₀, -, upper, dist_le_of_le⟩ := S.coprime_combination_bound hn F hDataZ hNonzero pos inj hw 0 1 (GrowthScale.exponential_bound_const 0)
+  obtain ⟨x₀, y₀, hy₀, e₀, -, upper, hBase⟩ := S.coprime_combination_bound hn F hDataZ hNonzero pos inj hw 0 1 (GrowthScale.exponential_bound_const 0)
     (GrowthScale.exponential_bound_const 1) (.of_forall fun _ => ⟨one_ne_zero, isCoprime_one_right, fun v => by simpa using (neg v).ne'⟩)
     ⟨_, by simpa using hDataZ.coordinate2 α⟩
-  rw [one_smul, zero_smul, add_zero, Function.update_eq_self] at dist_le_of_le
+  rw [one_smul, zero_smul, add_zero, Function.update_eq_self] at hBase
   refine ((pairing_lower_bound_limit F hk neg hy₀ (e₀.mono fun _ => And.left)).and2 GrowthScale.eventually_mem_prime_range).mono
-    fun P ⟨localPairScore, joinShiftedUnit⟩ => ?_
+    fun P ⟨hPFirst, joinShiftedUnit⟩ => ?_
   have hP := GrowthScale.withinBounds_of_mem_prime_range joinShiftedUnit
   have size := importedHeightGapProof.coordinate2 hDataZ hNonzero joinShiftedUnit
-  obtain ⟨x, y, hy, e, -, -, controlled_approx_of_same_point⟩ := S.coprime_combination_bound hn F hDataZ hNonzero pos inj hw (constantLift P) 1 hP.2.1 (GrowthScale.exponential_bound_const 1)
+  obtain ⟨x, y, hy, e, -, -, hBoundOne⟩ := S.coprime_combination_bound hn F hDataZ hNonzero pos inj hw (constantLift P) 1 hP.2.1 (GrowthScale.exponential_bound_const 1)
     (.of_forall fun i => ⟨one_ne_zero, isCoprime_one_right, fun v =>
       ((mul_one (N v)).trans_lt ((neg v).trans_le (Int.natCast_nonneg (P i)))).ne'⟩) ⟨_, by rwa [one_smul]⟩
-  rw [one_smul] at controlled_approx_of_same_point
+  rw [one_smul] at hBoundOne
   have weightedColumnBlocks := HeightModel.StructuralData.of_joint_box_law hDataZ
   have hk' : (0 : ℝ) < k := by exact_mod_cast pos
-  refine S.exists_geometric_base_change.pairing_lower_bound_perturb hP (S.exists_geometric_base_change.norm_combination_eq weightedColumnBlocks (weightedColumnBlocks.update_add_smul hNonzero ⟨_, size⟩) w) ?_ dist_le_of_le controlled_approx_of_same_point
+  refine S.exists_geometric_base_change.pairing_lower_bound_perturb hP (S.exists_geometric_base_change.norm_combination_eq weightedColumnBlocks (weightedColumnBlocks.update_add_smul hNonzero ⟨_, size⟩) w) ?_ hBase hBoundOne
     (le_add_of_nonneg_right (Real.sqrt_nonneg _)) (S.norm_truncate_le a _) ?_
   · rw [GramCone.normOf_smul, NNReal.coe_inv, NNReal.coe_natCast, inv_mul_le_iff₀ hk']
     exact upper
   · rw [S.exists_geometric_base_change.busemann_smul_shift _ _ _ _ hP, GramCone.normOf_smul, NNReal.coe_inv, NNReal.coe_natCast]
-    refine le_of_eq_of_le ?_ (mul_le_mul_of_nonneg_left (localPairScore x y hy (e.mono fun _ => And.left)) (inv_pos.2 hk').le)
+    refine le_of_eq_of_le ?_ (mul_le_mul_of_nonneg_left (hPFirst x y hy (e.mono fun _ => And.left)) (inv_pos.2 hk').le)
     ring
 
 theorem generic_finite_shear_of_balance (hn : 0 < R.n) (hDataZ : R.JointBoxLaw Z z) (hNonzero : α ≠ γ) (importedHeightGapProof : DegreeBalance R (z α) (z γ)) :
     R.ForGenericSequence fun P => S.exists_geometric_base_change.shearInvariant (.fin P) (constantLift P) Z α γ := by
   obtain ⟨T, count, sub, dense⟩ := TopologicalSpace.exists_countable_dense_subset
     {w : σ × Fin R.n → ℝ≥0 | InterlacingTails (fun j => w (α, j)) fun j => w (γ, j)}
-  have combinedNodeTag := GrowthScale.ForGenericSequence.forall_mem_countable count fun w hw => GrowthScale.ForGenericSequence.all fun j : ℕ =>
+  have hCount := GrowthScale.ForGenericSequence.forall_mem_countable count fun w hw => GrowthScale.ForGenericSequence.all fun j : ℕ =>
     generic_shear_slope_lower_bound (S := S) hn hDataZ hNonzero importedHeightGapProof (sub hw) (Nat.le_add_left 2 j) j
-  refine (combinedNodeTag.and2 GrowthScale.eventually_mem_prime_range).mono fun P ⟨h, joinShiftedUnit⟩ => ?_
+  refine (hCount.and2 GrowthScale.eventually_mem_prime_range).mono fun P ⟨h, joinShiftedUnit⟩ => ?_
   have hP := GrowthScale.withinBounds_of_mem_prime_range joinShiftedUnit
   have size := importedHeightGapProof.coordinate2 hDataZ hNonzero joinShiftedUnit
   have weightedColumnBlocks := HeightModel.StructuralData.of_joint_box_law hDataZ

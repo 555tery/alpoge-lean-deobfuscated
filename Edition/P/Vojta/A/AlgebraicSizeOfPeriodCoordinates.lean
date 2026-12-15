@@ -14,7 +14,7 @@ public import P.Arithmetic.S.SmallPolynomialClosure
 noncomputable section
 namespace ArithmeticCore.V.Vojta.ExplicitBoundsAndTwoVarietyInputs
 open StatementData NumberField MvPolynomial ArithmeticCore.V.importedCharts ArithmeticCore.V.importedCharts.AdmissibleBounds ArithmeticCore.V.Vojta.Field
-open ArithmeticCore.UniformSelection.HeightDescent (coeffNatAbsSum5 coeff_l1_norm_add_le coeff_l1_norm_neg coeff_l1_norm_monomial coeff_l1_norm_sum_le coeff_l1_norm_prod_le
+open ArithmeticCore.UniformSelection.PolyNorms (coeffNatAbsSum5 coeff_l1_norm_add_le coeff_l1_norm_neg coeff_l1_norm_monomial coeff_l1_norm_sum_le coeff_l1_norm_prod_le
   coeff_l1_norm_mul_le coeff_l1_norm_pow_le coeff_l1_norm_one)
 
 section OrderedLevels
@@ -258,11 +258,11 @@ theorem period_cover_of_box_estimates : PeriodChartBoundOfBoxEstimates := by
   have hCoeffLe5 : a ^ 3 ≤ a ^ 5 := Nat.pow_le_pow_right hA7 (by norm_num)
   have hPowerEstimate5 : a ^ 4 ≤ a ^ 5 := Nat.pow_le_pow_right hA7 (by norm_num)
   let e := (Fintype.equivFin
-    {q : Fin C.gradedRepresentative × Fin C.pairing_radical_bound × Fin m // P.logJacobian2 (C.u q.1 q.2.1 q.2.2) ≠ 0}).symm
+    {q : Fin C.hPair6 × Fin C.pairing_radical_bound × Fin m // P.logJacobian2 (C.u q.1 q.2.1 q.2.2) ≠ 0}).symm
   let gen : (Fin (P.M + 1) ⊕ Fin (P.M + 1)) ⊕ (Fin N ⊕ Bool) ⊕
-      ((Fin C.gradedRepresentative × Fin C.pairing_radical_bound × Fin m) ⊕ (Fin C.gradedRepresentative × Fin C.pairing_radical_bound × Fin m)) ⊕
-      ((Fin C.gradedRepresentative × Fin C.pairing_radical_bound × Fin m × Fin P.n) ⊕
-        (Fin C.gradedRepresentative × Fin C.pairing_radical_bound × Fin m × Fin P.n)) → P.K :=
+      ((Fin C.hPair6 × Fin C.pairing_radical_bound × Fin m) ⊕ (Fin C.hPair6 × Fin C.pairing_radical_bound × Fin m)) ⊕
+      ((Fin C.hPair6 × Fin C.pairing_radical_bound × Fin m × Fin P.n) ⊕
+        (Fin C.hPair6 × Fin C.pairing_radical_bound × Fin m × Fin P.n)) → P.K :=
     Sum.elim (Sum.elim P.x fun b => (P.x b)⁻¹) <|
       Sum.elim (Sum.elim f fun c => bif c then (f i₀)⁻¹ else (aeval P.x (P.g j₀))⁻¹) <|
         Sum.elim
@@ -270,17 +270,17 @@ theorem period_cover_of_box_estimates : PeriodChartBoundOfBoxEstimates := by
             fun q => (P.logJacobian2 (C.u q.1 q.2.1 q.2.2))⁻¹)
           (Sum.elim (fun q => C.u q.1 q.2.1 q.2.2.1 q.2.2.2)
             fun q => (C.u q.1 q.2.1 q.2.2.1 q.2.2.2)⁻¹)
-  refine ⟨_, C.den * (C.gradedRepresentative * C.pairing_radical_bound * 2 ^ g * 2 ^ g + 1),
+  refine ⟨_, C.den * (C.hPair6 * C.pairing_radical_bound * 2 ^ g * 2 ^ g + 1),
     fun a => C.u (e a).1.1 (e a).1.2.1 (e a).1.2.2, Finset.univ.image gen, ?_, ⟨?_, ?_⟩,
     fun i => Finset.mem_image.2 ⟨.inr (.inl (.inl i)), Finset.mem_univ _, rfl⟩,
     Nat.mul_pos C.den_pos (Nat.succ_pos _), fun a i => hC.2.2.2 _ _ _ i, fun a => (e a).2, ?_⟩
   ·
-    have hn : Fintype.card {q : Fin C.gradedRepresentative × Fin C.pairing_radical_bound × Fin m //
+    have hn : Fintype.card {q : Fin C.hPair6 × Fin C.pairing_radical_bound × Fin m //
         P.logJacobian2 (C.u q.1 q.2.1 q.2.2) ≠ 0} ≤ a * (a * a) := by
       refine (Fintype.card_subtype_le _).trans ?_
       simp only [Fintype.card_prod, Fintype.card_fin]
       gcongr <;> omega
-    have hR : C.den * (C.gradedRepresentative * C.pairing_radical_bound * 2 ^ g * 2 ^ g + 1) ≤ a * (a * a * a * a + 1) := by
+    have hR : C.den * (C.hPair6 * C.pairing_radical_bound * 2 ^ g * 2 ^ g + 1) ≤ a * (a * a * a * a + 1) := by
       gcongr <;> omega
     have : a * (a * a) = a ^ 3 := by ring
     have : a * (a * a * a * a + 1) = a ^ 5 + a := by ring
@@ -331,12 +331,12 @@ theorem period_cover_of_box_estimates : PeriodChartBoundOfBoxEstimates := by
     have hui : ∀ t a l i, (C.u t a l i)⁻¹ ∈ z.A :=
       fun t a l i => mem (.inr (.inr (.inr (.inr (t, a, l, i)))))
     have hy : z.val (f i₀) ≠ 0 := (val_inv_and_ne_zero3 z (hf i₀) hfi hi₀).2
-    choose hTendstoF A_le_next_scale constantH2 hbF huF using fun w : FinitePlace F =>
+    choose finBase finCoeff constantH2 hbF huF using fun w : FinitePlace F =>
       exists_finite_place_chart_bounds P C z hx hxi hf hJ4 hum hui hy
-        (R := C.den * (C.gradedRepresentative * C.pairing_radical_bound * 2 ^ g * 2 ^ g + 1)) (Dvd.intro _ rfl) w
-    choose isTerm_interleave aI hgAux3 hB7 using fun w : InfinitePlace F =>
+        (R := C.den * (C.hPair6 * C.pairing_radical_bound * 2 ^ g * 2 ^ g + 1)) (Dvd.intro _ rfl) w
+    choose infBase aI infBound hB7 using fun w : InfinitePlace F =>
       exists_infinite_place_chart_bounds P C z hx hxi hf hJ4 hy
-        (R := C.den * (C.gradedRepresentative * C.pairing_radical_bound * 2 ^ g * 2 ^ g + 1))
+        (R := C.den * (C.hPair6 * C.pairing_radical_bound * 2 ^ g * 2 ^ g + 1))
         (Lr := 2 ^ g) (paddedTensor := 2 ^ g) w
         (fun t ξ hξ => (infinite_place_aeval_le_coeff_norm w ξ hξ _).trans (Nat.cast_le.2 (hC.2.1 t).2.2))
         (fun t i a ξ hξ =>
@@ -344,7 +344,7 @@ theorem period_cover_of_box_estimates : PeriodChartBoundOfBoxEstimates := by
         (le_trans (Nat.le_succ _) (Nat.le_mul_of_pos_left _ C.den_pos))
     refine ⟨fun h => hy (congrFun h i₀), fun a => (val_inv_and_ne_zero3 z (hJ4 _ _ _) (hJi _ _ _) (e a).2).2,
       fun a i => (val_inv_and_ne_zero3 z (hum _ _ _ _) (hui _ _ _ _) (C.unit _ _ _ i).1).2, ⟨j₀, ?_⟩,
-      fun l w => e.symm ⟨(isTerm_interleave w, aI w, l), hgAux3 w l⟩, fun l w => e.symm ⟨(hTendstoF w, A_le_next_scale w, l), constantH2 w l⟩,
+      fun l w => e.symm ⟨(infBase w, aI w, l), infBound w l⟩, fun l w => e.symm ⟨(finBase w, finCoeff w, l), constantH2 w l⟩,
       ?_, ?_, ?_⟩
     · rw [← (aeval_mem_and_val_aeval27 z P.x hx (P.g j₀)).2]
       exact (val_inv_and_ne_zero3 z (aeval_mem_and_val_aeval27 z P.x hx (P.g j₀)).1 hgi hjZero).2

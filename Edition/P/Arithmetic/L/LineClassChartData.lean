@@ -50,16 +50,16 @@ structure Valid2 (c : LineClassSelection s φ) : Prop where
   base : t.base.Valid2
   classes : t.classes.Valid2 c.toLineSelection t.base
   scaleInrTrue : ∀ f, t.classes.scale f (.inr true) = 1
-  thetaMulScale : ∀ f a, t.θ f a * t.classes.scale f (s.pivotBasisIndex a) = t.base.quotOfSize_inv ^ (8 * c.ε f)
+  thetaMulScale : ∀ f a, t.θ f a * t.classes.scale f (s.pivotBasisIndex a) = t.base.scale33 ^ (8 * c.ε f)
   weightRange : ∀ f (i : WeightedBasisIndex s.σ.g), 6 ≤ i.1.1 → i.1.1 ≤ 9 →
-    t.classes.scale f (.inl i) = t.base.quotOfSize_inv ^ (c.A * c.ε f)
+    t.classes.scale f (.inl i) = t.base.scale33 ^ (c.A * c.ε f)
   dual : ∀ f a, ∑ l, t.M f l * ((t.classes.table f (c.line f l)).τ (c.hIntIndicator f l a)).coeff (c.index f l) =
     if a = c.pivot then t.base.U * t.base.q ^ (8 * c.ε f) * t.classes.scale f (s.pivotBasisIndex a) else 0
 
 def selectiveStack (c : LineClassSelection s φ) (f : φ) : Set R :=
   t.classes.selectiveStack c.toLineSelection t.base f ∪ Set.range (t.θ f) ∪ Set.range (t.M f)
 
-def convolveMatrix (c : LineClassSelection s φ) (f : φ) : R := t.base.invU * t.base.quotOfSize_inv ^ c.ε f
+def convolveMatrix (c : LineClassSelection s φ) (f : φ) : R := t.base.invU * t.base.scale33 ^ c.ε f
 
 end LineClassChart
 

@@ -10,14 +10,16 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels
+    ArithmeticCore.NumberFields
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure)
 
 namespace WittTranslationApproximation
 
 variable {p : ℕ} [Fact p.Prime]
 
-theorem iterate_inv_frobenius_pow (j : ℕ) (s : PrimeFieldClosure p) : (frobeniusEquiv (PrimeFieldClosure p) p).symm^[j] (s ^ p ^ j) = s := by
+theorem iterate_inv_frobenius_pow (j : ℕ) (s : PrimeFieldClosure p) : (frobeniusEquiv (PrimeFieldClosure p) p).symm^[j]
+    (s ^ p ^ j) = s := by
   induction j generalizing s with
   | zero => simp
   | succ j ih =>
@@ -36,7 +38,8 @@ theorem inverse_frobenius_coeff_of_iterate {m D j : ℕ} (hj : j ≤ m) {x z : R
     iterate_frobenius_coeff2, ← pow_mul, ← pow_add,
     show D + m = m - j + D + j by omega, pow_add, pow_mul, iterate_inv_frobenius_pow]
 
-theorem zmod_prime_pow_val_cast {n j : ℕ} (hj : j < n) : (((p : ZMod (p ^ n)) ^ j).val : ResidueClosureWittVectors p) = (p : ResidueClosureWittVectors p) ^ j := by
+theorem zmod_prime_pow_val_cast {n j : ℕ} (hj : j < n) : (((p : ZMod (p ^ n)) ^ j).val : ResidueClosureWittVectors p) =
+    (p : ResidueClosureWittVectors p) ^ j := by
   rw [← Nat.cast_pow, ZMod.val_natCast, Nat.mod_eq_of_lt (Nat.pow_lt_pow_right (Fact.out : p.Prime).one_lt hj),
     Nat.cast_pow]
 
@@ -45,12 +48,16 @@ theorem is_frame_pair_row4 [NeZero p] (y : ResidueClosureWittVectors p) : IsFram
   have h0 := congrFun h false
   simp [pairRow] at h0
 
-variable [NeZero p] {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ} {ξ : WittFrameCombination W n} {V : Bool → SampleDomain → ZMod (p ^ n)}
+variable [NeZero p] {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ} {ξ : WittFrameCombination W n} {V : Bool →
+    SampleDomain → ZMod (p ^ n)}
   {L : ZMod (p ^ n) → GradingRep W.M}
 
-theorem approx_teichmuller_sum_action (hU : TorusTranslationApproximation ξ V L) (a : Unit × Fin n → ℝ≥0) (l : List (ZMod (p ^ n) × PrimeFieldClosure p)) (y : ResidueClosureWittVectors p) :
-    ∃ c : ℝ, ∀ᶠ D in atTop, ControlledApprox (unitAction2 (l.map fun q => conjugatedTorusPair L D q.1 (inverseIterateFrobenius D q.2)).prod • ξ V (pairRow y) a)
-      (ξ V (pairRow (y + (l.map fun q => WittVector.teichmuller p q.2 * (q.1.val : ResidueClosureWittVectors p)).sum)) a) (c / (p : ℝ) ^ D) := by
+theorem approx_teichmuller_sum_action (hU : TorusTranslationApproximation ξ V L) (a : Unit × Fin n →
+    ℝ≥0) (l : List (ZMod (p ^ n) × PrimeFieldClosure p)) (y : ResidueClosureWittVectors p) :
+    ∃ c : ℝ, ∀ᶠ D in atTop, ControlledApprox (unitAction2 (l.map fun q => conjugatedTorusPair L D q.1
+        (inverseIterateFrobenius D q.2)).prod • ξ V (pairRow y) a)
+      (ξ V (pairRow (y + (l.map fun q => WittVector.teichmuller p q.2 * (q.1.val : ResidueClosureWittVectors p)).sum)) a)
+          (c / (p : ℝ) ^ D) := by
   induction l generalizing y with
   | nil => exact ⟨0, .of_forall fun D => by simpa using ControlledApprox.refl2 _ le_rfl⟩
   | cons q l ih =>
@@ -77,7 +84,8 @@ theorem witt_translation_approximation : WittTranslationApproximation := by
     rw [Finset.sum_congr rfl fun (j : Fin (m + 1)) _ => by rw [zmod_prime_pow_val_cast j.2],
       Fin.sum_univ_eq_sum_range (fun i => WittVector.teichmuller p (t i) * (p : ResidueClosureWittVectors p) ^ i)]
     exact Finset.sum_congr (by ext i; simp) fun _ _ => rfl
-  have hXiEq : ξ V (pairRow (y + z)) a = ξ V (pairRow (y + ∑ i ≤ m, WittVector.teichmuller p (t i) * (p : ResidueClosureWittVectors p) ^ i)) a := by
+  have hXiEq : ξ V (pairRow (y + z)) a = ξ V (pairRow (y + ∑ i ≤ m, WittVector.teichmuller p (t i) * (p :
+      ResidueClosureWittVectors p) ^ i)) a := by
     refine hT.congr V _ _ a hV (is_frame_pair_row4 _) fun _ b => ?_
     cases b
     · simp [pairRow]

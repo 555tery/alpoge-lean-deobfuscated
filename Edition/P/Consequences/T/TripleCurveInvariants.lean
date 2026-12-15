@@ -49,18 +49,18 @@ private lemma dvd_sixteen_of_coprime {m n g : ℤ} (h : IsCoprime m n) (h1 : g �
   rw [e]
   exact dvd_add (dvd_mul_of_dvd_right h1 u) (dvd_mul_of_dvd_right h2 w)
 
-private lemma minimal_twist_factor (slotLabels Δ hNormBound30 Δ' : ℤ) (v : ℚ) (hWitness : v ≠ 0)
-    (hc : (hNormBound30 : ℚ) = v ^ 4 * slotLabels) (hd : (Δ' : ℚ) = v ^ 12 * Δ) (hΔ : Δ ≠ 0)
-    (hle : |Δ'| ≤ |Δ|) (hg : ∀ g : ℤ, g ∣ slotLabels → g ∣ Δ → g ∣ 16) :
-    ∃ t : ℤ, (t = 1 ∨ t = 16) ∧ slotLabels = t * hNormBound30 ∧ Δ = t ^ 3 * Δ' := by
+private lemma minimal_twist_factor (cFourBase Δ cFour3 Δ' : ℤ) (v : ℚ) (hWitness : v ≠ 0)
+    (hc : (cFour3 : ℚ) = v ^ 4 * cFourBase) (hd : (Δ' : ℚ) = v ^ 12 * Δ) (hΔ : Δ ≠ 0)
+    (hle : |Δ'| ≤ |Δ|) (hg : ∀ g : ℤ, g ∣ cFourBase → g ∣ Δ → g ∣ 16) :
+    ∃ t : ℤ, (t = 1 ∨ t = 16) ∧ cFourBase = t * cFour3 ∧ Δ = t ^ 3 * Δ' := by
   have hvs : v * v.den = v.num := Rat.mul_den_eq_num v
   have hr0 : v.num ≠ 0 := Rat.num_ne_zero.mpr hWitness
   have hReductionBound : v.num.natAbs.Coprime v.den := v.reduced
   have hcop : IsCoprime v.num (v.den : ℤ) := by
     rw [Int.isCoprime_iff_gcd_eq_one]
     simpa [Int.gcd] using hReductionBound
-  have h1 : hNormBound30 * (v.den : ℤ) ^ 4 = v.num ^ 4 * slotLabels := by
-    have : (hNormBound30 : ℚ) * (v.den : ℚ) ^ 4 = (v.num : ℚ) ^ 4 * slotLabels := by
+  have h1 : cFour3 * (v.den : ℤ) ^ 4 = v.num ^ 4 * cFourBase := by
+    have : (cFour3 : ℚ) * (v.den : ℚ) ^ 4 = (v.num : ℚ) ^ 4 * cFourBase := by
       rw [hc, ← hvs]
       ring
     exact_mod_cast this
@@ -69,14 +69,14 @@ private lemma minimal_twist_factor (slotLabels Δ hNormBound30 Δ' : ℤ) (v : �
       rw [hd, ← hvs]
       ring
     exact_mod_cast this
-  have hFourK : (v.den : ℤ) ^ 4 ∣ slotLabels :=
-    (hcop.symm.pow (m := 4) (n := 4)).dvd_of_dvd_mul_left ⟨hNormBound30, by linear_combination -h1⟩
+  have hFourK : (v.den : ℤ) ^ 4 ∣ cFourBase :=
+    (hcop.symm.pow (m := 4) (n := 4)).dvd_of_dvd_mul_left ⟨cFour3, by linear_combination -h1⟩
   have hDenDvd4 : (v.den : ℤ) ^ 12 ∣ Δ :=
     (hcop.symm.pow (m := 12) (n := 12)).dvd_of_dvd_mul_left ⟨Δ', by linear_combination -h2⟩
   have hs2 : (v.den : ℤ) ^ 4 ∣ Δ := (pow_dvd_pow _ (by norm_num)).trans hDenDvd4
-  have hSixteenLe : v.den ^ 4 ∣ 16 := by exact_mod_cast hg _ hFourK hs2
+  have hDenDvd7 : v.den ^ 4 ∣ 16 := by exact_mod_cast hg _ hFourK hs2
   have hSqrtLe4 : v.den ≤ 2 := by
-    have h := Nat.le_of_dvd (by norm_num) hSixteenLe
+    have h := Nat.le_of_dvd (by norm_num) hDenDvd7
     by_contra hlt
     push Not at hlt
     have : 3 ^ 4 ≤ v.den ^ 4 := Nat.pow_le_pow_left hlt 4
@@ -105,7 +105,7 @@ private lemma minimal_twist_factor (slotLabels Δ hNormBound30 Δ' : ℤ) (v : �
     rcases Int.natAbs_eq_iff.mp hr1 with h | h <;> rw [h] <;> norm_num
   have hrAux8 : v.num ^ 12 = 1 := by
     rcases Int.natAbs_eq_iff.mp hr1 with h | h <;> rw [h] <;> norm_num
-  refine ⟨(v.den : ℤ) ^ 4, ?_, by linear_combination -h1 - slotLabels * hrFourth, ?_⟩
+  refine ⟨(v.den : ℤ) ^ 4, ?_, by linear_combination -h1 - cFourBase * hrFourth, ?_⟩
   · generalize v.den = s at hSqrtLe4 hden
     interval_cases s <;> norm_num
   · linear_combination -h2 - Δ * hrAux8
@@ -140,10 +140,10 @@ theorem exists_minimal_triple_curve : MinimalAbcCurveBounds := by
   subst hc
   have hcop : IsCoprime (a : ℤ) (b : ℤ) := Nat.isCoprime_iff_coprime.mpr hab
   set E := abcTripleCurve (a : ℤ) (b : ℤ)
-  have hComponent : E.c₄ = 16 * ((a : ℤ) ^ 2 + a * b + b ^ 2) := c4_tripleCurve _ _
-  have hDiff2 : E.Δ = 16 * ((a : ℤ) * b * (a + b)) ^ 2 := disc_tripleCurve _ _
+  have hC4 : E.c₄ = 16 * ((a : ℤ) ^ 2 + a * b + b ^ 2) := c4_tripleCurve _ _
+  have hDisc : E.Δ = 16 * ((a : ℤ) * b * (a + b)) ^ 2 := disc_tripleCurve _ _
   have hm := isCoprime_quadratic_product (a : ℤ) b hcop
-  have hDiscNe2 : E.Δ ≠ 0 := by rw [hDiff2]; positivity
+  have hDiscNe2 : E.Δ ≠ 0 := by rw [hDisc]; positivity
   classical
   have hS : ∃ k : ℕ, ∃ (C : VariableChange ℚ) (W : WeierstrassCurve ℤ),
       W.baseChange ℚ = C • E.baseChange ℚ ∧ W.Δ.natAbs = k :=
@@ -166,8 +166,8 @@ theorem exists_minimal_triple_curve : MinimalAbcCurveBounds := by
     simpa [baseChange, map_Δ] using this
   obtain ⟨t, ht, htc, htd⟩ := minimal_twist_factor E.c₄ E.Δ W₀.c₄ W₀.Δ _ (Units.ne_zero _) hc₄ hΔ
     hDiscNe2 hSubBound2 fun g h1 h2 => by
-      rw [hComponent] at h1
-      rw [hDiff2] at h2
+      rw [hC4] at h1
+      rw [hDisc] at h2
       exact dvd_sixteen_of_coprime hm h1 h2
   have hW0Disc : W₀.Δ ≠ 0 := by
     rintro h
@@ -182,10 +182,10 @@ theorem exists_minimal_triple_curve : MinimalAbcCurveBounds := by
   · have hq : 0 < (a : ℤ) ^ 2 + a * b + b ^ 2 := by positivity
     have hcFour : (a : ℤ) ^ 2 + a * b + b ^ 2 ≤ |W₀.c₄| := by
       rcases ht with rfl | rfl
-      · rw [hComponent, one_mul] at htc
+      · rw [hC4, one_mul] at htc
         rw [← htc, abs_of_pos (by positivity)]
         linarith
-      · rw [hComponent] at htc
+      · rw [hC4] at htc
         have : W₀.c₄ = (a : ℤ) ^ 2 + a * b + b ^ 2 := by linarith
         rw [this, abs_of_pos hq]
     push_cast
@@ -193,18 +193,18 @@ theorem exists_minimal_triple_curve : MinimalAbcCurveBounds := by
   · refine weightedRadical_le_four_radical _ _ _ (by positivity) fun p hp hpd hp2 => ?_
     have hpz : Prime (p : ℤ) := Nat.prime_iff_prime_int.mp hp
     have hNotDvd16 : ¬ (p : ℤ) ∣ 16 := by
-      intro hSixteenLe
-      have h2 : (p : ℤ) ∣ 2 := hpz.dvd_of_dvd_pow (n := 4) (by norm_num at hSixteenLe ⊢; exact hSixteenLe)
+      intro hDenDvd7
+      have h2 : (p : ℤ) ∣ 2 := hpz.dvd_of_dvd_pow (n := 4) (by norm_num at hDenDvd7 ⊢; exact hDenDvd7)
       have : p ∣ 2 := by exact_mod_cast h2
       exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp this)
     have hEAuxBound : (p : ℤ) ∣ 16 * ((a : ℤ) * b * (a + b)) ^ 2 := by
-      rw [← hDiff2, htd]
+      rw [← hDisc, htd]
       exact dvd_mul_of_dvd_right hpd _
     have hpn : (p : ℤ) ∣ (a : ℤ) * b * (a + b) :=
       hpz.dvd_of_dvd_pow ((hpz.dvd_or_dvd hEAuxBound).resolve_left hNotDvd16)
     refine ⟨by exact_mod_cast hpn, fun hpx => ?_⟩
     have hpc : (p : ℤ) ∣ 16 * ((a : ℤ) ^ 2 + a * b + b ^ 2) := by
-      rw [← hComponent, htc]
+      rw [← hC4, htc]
       exact dvd_mul_of_dvd_right hpx _
     have hpPow := (hpz.dvd_or_dvd hpc).resolve_left hNotDvd16
     exact hpz.not_isUnit (hm.isUnit_of_dvd' hpPow hpn)

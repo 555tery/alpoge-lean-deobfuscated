@@ -25,7 +25,8 @@ theorem val_le_copy_label_at_source : F.val (mkLabeled T y) ≤ F.val (mkLabeled
   exact F.val_le_of_factorization (X := fun _ => X × I) (fun o : Option V => o.getD u) _ _ (fun _ _ => 1)
     (fun _ a => (a, c a)) (fun z => by simp [copyLabel]) y
 
-theorem val_extend_twice_swap_le : F.val (mkLabeled (eq_zero_of_zsmul_eq_zero T u c) (extendLabelsTwice q p y)) ≤ F.val (mkLabeled (eq_zero_of_zsmul_eq_zero T u c) (extendLabelsTwice p q y)) := by
+theorem val_extend_twice_swap_le : F.val (mkLabeled (eq_zero_of_zsmul_eq_zero T u c) (extendLabelsTwice q p y)) ≤
+    F.val (mkLabeled (eq_zero_of_zsmul_eq_zero T u c) (extendLabelsTwice p q y)) := by
   let h : Option (Option V) → Option (Option V) := fun o => o.elim (some none) fun o' => o'.elim none (some ∘ some)
   have hy : extendLabelsTwice p q y = extendLabelsTwice q p y ∘ h := by
     ext (_ | _ | v) <;> rfl
@@ -34,7 +35,8 @@ theorem val_extend_twice_swap_le : F.val (mkLabeled (eq_zero_of_zsmul_eq_zero T 
     (fun z => by rw [prod_const_one, one_mul]; exact if_congr and_comm rfl rfl) _
 
 theorem val_double_copy_at_source_le :
-    F.val (mkLabeled (eq_zero_of_zsmul_eq_zero T u c) (extendLabelsTwice (y u) p y)) ≤ F.val (mkLabeled (copyLabel T u c) (extendLabels p y)) := by
+    F.val (mkLabeled (eq_zero_of_zsmul_eq_zero T u c) (extendLabelsTwice (y u) p y)) ≤ F.val (mkLabeled (copyLabel T u c)
+        (extendLabels p y)) := by
   have hy : extendLabelsTwice (y u) p y = extendLabels p y ∘ fun o => o.getD (some u) := by
     ext (_ | _ | v) <;> rfl
   rw [hy, ← F.push']
@@ -45,7 +47,8 @@ theorem val_double_copy_at_source_le :
   split_ifs <;> simp_all
 
 theorem val_double_copy_same_point_le :
-    F.val (mkLabeled (eq_zero_of_zsmul_eq_zero T u c) (extendLabelsTwice p p y)) ≤ F.val (mkLabeled (copyLabel T u c) (extendLabels p y)) := by
+    F.val (mkLabeled (eq_zero_of_zsmul_eq_zero T u c) (extendLabelsTwice p p y)) ≤ F.val (mkLabeled (copyLabel T u c)
+        (extendLabels p y)) := by
   have hy : extendLabelsTwice p p y = extendLabels p y ∘ fun o => o.getD none := by
     ext (_ | _ | v) <;> rfl
   rw [hy, ← F.push']
@@ -72,7 +75,8 @@ theorem convexOn_val_extend_labels {W : Type} {Y : Option W → Type} [Fintype W
   exact (F.convexOn_val S).2 trivial trivial ha hb hab
 
 theorem val_extend_twice_le_of_mem_segment {y : V → EuclideanPlane} {a b : EuclideanPlane} (ha : a ∈ segment ℝ (y u) b) :
-    F.val (mkLabeled (eq_zero_of_zsmul_eq_zero T u c) (extendLabelsTwice a b y)) ≤ F.val (mkLabeled (copyLabel T u c) (extendLabels b y)) :=
+    F.val (mkLabeled (eq_zero_of_zsmul_eq_zero T u c) (extendLabelsTwice a b y)) ≤ F.val (mkLabeled (copyLabel T u c)
+        (extendLabels b y)) :=
   ((convexOn_val_extend_labels F (eq_zero_of_zsmul_eq_zero T u c) (extendLabels b y)).le_on_segment trivial trivial ha).trans
     (max_le (val_double_copy_at_source_le T u c F.toTensorValuation y b) (val_double_copy_same_point_le T u c F.toTensorValuation y b))
 

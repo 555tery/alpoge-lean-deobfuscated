@@ -32,11 +32,13 @@ private theorem formHeight_comp_le {n r : ℕ} (α : Fin n → K) (f : Fin r →
   form_height_le_of_norm_le _ _ (fun w => iSup_cons_one_comp_le (fun y => w y) α f)
     (fun v => iSup_cons_one_comp_le (fun y => v y) α f)
 
-private theorem exponentialPolynomialHeight_nonneg {n : ℕ} (e : ℕ) (α : Fin n → K) (P : Fin n → Polynomial K) : 0 ≤ exponentialPolynomialHeight e α P :=
+private theorem exponentialPolynomialHeight_nonneg {n : ℕ} (e : ℕ) (α : Fin n → K) (P : Fin n →
+    Polynomial K) : 0 ≤ exponentialPolynomialHeight e α P :=
   add_nonneg (form_height_nonneg α) (Finset.sum_nonneg fun i _ => form_height_nonneg _)
 
 private theorem expPolyHeight_comp_le {n r : ℕ} (e : ℕ) (α : Fin n → K) (P : Fin n → Polynomial K)
-    {f : Fin r → Fin n} (hf : Function.Injective f) : exponentialPolynomialHeight e (α ∘ f) (P ∘ f) ≤ exponentialPolynomialHeight e α P := by
+    {f : Fin r → Fin n} (hf : Function.Injective f) : exponentialPolynomialHeight e (α ∘ f) (P ∘ f) ≤
+        exponentialPolynomialHeight e α P := by
   classical
   unfold exponentialPolynomialHeight
   have h1 := formHeight_comp_le α f

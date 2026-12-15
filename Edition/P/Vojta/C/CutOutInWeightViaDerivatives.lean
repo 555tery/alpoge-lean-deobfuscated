@@ -37,10 +37,10 @@ private lemma total_degree_pderiv_add_one_le_of_ne_zero {σ R : Type} [CommSemir
 private lemma exists_pderiv_ne_zero_of_total_degree_ne_zero {σ F : Type} [Field F] [CharZero F] (p : MvPolynomial σ F)
     (h : p.totalDegree ≠ 0) : ∃ i, pderiv i p ≠ 0 := by
   classical
-  have hNonzero : ¬ ∀ m ∈ p.support, (m.sum fun _ e => e) = 0 :=
+  have hNotConst : ¬ ∀ m ∈ p.support, (m.sum fun _ e => e) = 0 :=
     fun H => h (Finset.sup_eq_bot_iff _ _ |>.2 H)
-  push Not at hNonzero
-  obtain ⟨m, hm, hm0⟩ := hNonzero
+  push Not at hNotConst
+  obtain ⟨m, hm, hm0⟩ := hNotConst
   obtain ⟨i, hi⟩ : ∃ i, m i ≠ 0 := by
     by_contra! H
     exact hm0 (Finset.sum_eq_zero fun i _ => H i)
@@ -67,12 +67,12 @@ private lemma exists_iterated_pderiv_simple_zero2 {σ F : Type} [Field F] [CharZ
     exact absurd (Nat.le_zero.1 hn) (total_degree_ne_zero_of_eval_eq_zero y p hp hy)
   | succ n ih =>
     intro p hn hp hy
-    have hdeg := total_degree_ne_zero_of_eval_eq_zero y p hp hy
+    have hAux := total_degree_ne_zero_of_eval_eq_zero y p hp hy
     by_cases hj : ∃ j, eval y (pderiv j p) ≠ 0
     · obtain ⟨j, hj⟩ := hj
-      exact ⟨[], j, by simpa using Nat.one_le_iff_ne_zero.2 hdeg, hy, hj⟩
+      exact ⟨[], j, by simpa using Nat.one_le_iff_ne_zero.2 hAux, hy, hj⟩
     · push Not at hj
-      obtain ⟨i, hi⟩ := exists_pderiv_ne_zero_of_total_degree_ne_zero p hdeg
+      obtain ⟨i, hi⟩ := exists_pderiv_ne_zero_of_total_degree_ne_zero p hAux
       have hlt := total_degree_pderiv_add_one_le_of_ne_zero p i hi
       obtain ⟨ℓ, j, hl, h1, h2⟩ := ih (pderiv i p) (by omega) hi (hj i)
       refine ⟨ℓ ++ [i], j, ?_, ?_, ?_⟩
@@ -116,16 +116,16 @@ theorem cut2 : CutOutInWeight2 := by
   have hdP : aeval (fun t : T => x t) (pderiv j (ℓ.foldr (fun i P => pderiv i P) μ)) ≠ 0 := by
     rw [aeval_def, ← eval_map, ← pderiv_map, map_iterated_pderiv]
     exact h2
-  obtain ⟨hRhoIneq, hRhoEstimate⟩ := hρ
+  obtain ⟨hRhoLeft, hRhoRight⟩ := hρ
   constructor
   · intro i hi
     by_cases hij : i = j
     · rw [hij, Function.update_self, aeval_rename]
       exact hP
     · rw [Function.update_of_ne hij]
-      exact hRhoIneq i fun h => hi (Finset.mem_erase.2 ⟨hij, h⟩)
+      exact hRhoLeft i fun h => hi (Finset.mem_erase.2 ⟨hij, h⟩)
   · intro v hWitness hsum
-    have hvAux4 : v j = 0 := by
+    have hvj : v j = 0 := by
       have hj := hsum j (Finset.notMem_erase _ _)
       rw [Function.update_self, Finset.sum_eq_single (j : ι)] at hj
       · simp only [aeval_pderiv_rename_subtype_val, j.2, ↓reduceDIte] at hj
@@ -136,12 +136,12 @@ theorem cut2 : CutOutInWeight2 := by
         · rw [hWitness l (Finset.mem_erase.2 ⟨hl, hLogT⟩), zero_mul]
         · rw [mul_zero]
       · exact fun h => absurd (Finset.mem_univ _) h
-    have hVZero : ∀ l ∈ T, v l = 0 := fun l hl => by
+    have hvZero : ∀ l ∈ T, v l = 0 := fun l hl => by
       by_cases hlj : l = j
       · rw [hlj]
-        exact hvAux4
+        exact hvj
       · exact hWitness l (Finset.mem_erase.2 ⟨hlj, hl⟩)
-    refine hRhoEstimate v hVZero fun i hi => ?_
+    refine hRhoRight v hvZero fun i hi => ?_
     have hij : i ≠ j := fun h => hi (h ▸ j.2)
     have := hsum i fun h => hi (Finset.mem_of_mem_erase h)
     rwa [Function.update_of_ne hij] at this

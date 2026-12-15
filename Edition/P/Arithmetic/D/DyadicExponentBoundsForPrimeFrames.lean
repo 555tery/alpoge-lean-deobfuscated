@@ -42,13 +42,13 @@ theorem twice_dyadic_exponent_le {Q : ℕ} (hQ : 1 ≤ Q) : 2 * (19 * (Nat.log 2
 theorem fixedPointLattice_holds : FixedPointLatticeReduction := by
   intro hScaling hFiltration hLocalShift hStageRed hSecondary A d n ι _ _ K dep τ hN hS R q m hG
   unfold NegLocalFiltrationValueUpperBound
-  intro y e hMid he hTransferArg
+  intro y e hyMem he hNorm
   have hML : BoundedFiltrationLaws K := hFiltration K hN
-  obtain ⟨hDirLatticeFormula, -, -⟩ := hLocalShift K dep τ hN hS R q m hG
-  obtain ⟨g, hoff, hdist⟩ := hDirLatticeFormula
+  obtain ⟨hOffSpec, -, -⟩ := hLocalShift K dep τ hN hS R q m hG
+  obtain ⟨g, hoff, hdist⟩ := hOffSpec
   obtain ⟨-, -, -, -, hPatchRelation, -, -, hPatchPair, -⟩ := hScaling.patchState
   have hBound : HasBoundedFibers.HasIndependentInvariantApprox K.S R.I (g • y) e ((K.Q : ℝ) ^ 10 * K.μ + 1) := by
-    have h := hPatchPair K.S R.I R.F g⁻¹ y e (10 * K.π) ((K.Q : ℝ) ^ 10 * K.μ) 1 hTransferArg
+    have h := hPatchPair K.S R.I R.F g⁻¹ y e (10 * K.π) ((K.Q : ℝ) ^ 10 * K.μ) 1 hNorm
       (hStageRed K dep τ hN hS R q m g hoff)
     rwa [inv_inv] at h
   have hQLog := pow_le_two_pow_log K.Q
@@ -60,8 +60,8 @@ theorem fixedPointLattice_holds : FixedPointLatticeReduction := by
   have hKLe : ((2 * k : ℕ) : ℝ) ≤ 38 * K.Q := by exact_mod_cast hLogLe
   have hSqrtPow : Real.sqrt 2 ^ (2 * k) = 2 ^ k := by
     rw [pow_mul, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
-  have hMove := hML.mv g y hMid.1
-  have hSmulY : K.TowerSandwichBounds (g • y) := hMove.2.2.2.2 hMid
+  have hMove := hML.mv g y hyMem.1
+  have hMovedSandwich : K.TowerSandwichBounds (g • y) := hMove.2.2.2.2 hyMem
   have hY : 0 ≤ norm2 y.center2 := normOf_nonneg _
   have hSBound : 2 ^ (2 * k) * (K.Q ^ 10 * K.ρ) ≤ K.S.depth5 :=
     calc 2 ^ (2 * k) * (K.Q ^ 10 * K.ρ) ≤ K.Q ^ 50 * (K.Q ^ 10 * K.ρ) :=
@@ -92,7 +92,7 @@ theorem fixedPointLattice_holds : FixedPointLatticeReduction := by
       linarith [hN.qpow_pos]
     have e2 : 2 * ((2 * k : ℕ) : ℝ) * K.S.levelBounds3 ≤ 2 * (38 * K.Q) * K.μ :=
       mul_le_mul (by linarith) hN.levelBounds3.2.1 hN.levelBounds3.1 (by positivity)
-    have e3 := mul_le_mul_of_nonneg_right e1 hN.mu_nonneg
+    have hScaledLower := mul_le_mul_of_nonneg_right e1 hN.mu_nonneg
     linarith [hN.one_le_mu]
   have ha : 0 ≤ (K.Q : ℝ) ^ 8 * K.lam * K.J :=
     mul_nonneg (mul_nonneg (hN.prime_pow_real_pos 8).le hN.eventually_lam_pos.le) hN.j_pos.le
@@ -103,17 +103,17 @@ theorem fixedPointLattice_holds : FixedPointLatticeReduction := by
         4 * ((2 * k : ℕ) : ℝ) * ((K.Q : ℝ) ^ 8 * K.lam * K.J + 2 * (K.invLogPow 60 * K.J)) * (e + K.S.translateWitt) +
         K.J / (K.Q : ℝ) ^ 60 :=
     hPatchRelation K.S R.I _ _ _ _ (hSecondary K dep τ hN hS R q m hG) ha ha' hμ hN.levelBounds3.1 (2 * k) (g • y)
-      (K.Q ^ 10 * K.ρ) _ e _ hSmulY.1 hSmulY.2.1 hSmulY.2.2 hSBound hSSqBound hBound he hcard
+      (K.Q ^ 10 * K.ρ) _ e _ hMovedSandwich.1 hMovedSandwich.2.1 hMovedSandwich.2.2 hSBound hSSqBound hBound he hcard
   rw [hSqrtPow, hMove.2.1] at main
   have hvol : (A.pl q).volume3 (R.point2 q m) = 0 := ((A.pl q).center_properties ((m : ℝ≥0) • R.y₀) ((m : ℝ≥0) • R.y₀)).2.1
   have hVolZero : (A.pl q).volume3 (g • R.point2 q m) = 0 := (A.height_smul_origin_fixed q g _).1.trans hvol
   have hInvariant : localFiltrationValue d q (g • R.point2 q m) (g • y) = localFiltrationValue d q (R.point2 q m) y :=
-    (hScaling.exact.t1 A d q g (R.point2 q m)).2.2.1 y hMid.1
+    (hScaling.exact.t1 A d q g (R.point2 q m)).2.2.1 y hyMem.1
   have hExact := (hScaling.exact.t2 A d q (g • R.point2 q m) (R.point2 q m) hVolZero hvol).2.1 (g • y)
   rw [hMove.2.1] at hExact
   have hLogQNonneg : 0 ≤ Real.log (q : ℕ) := Real.log_nonneg (by exact_mod_cast q.2.one_lt.le)
-  have hLogQLe : (m : ℝ) * Real.log (q : ℕ) ≤ K.L := hG.hi.trans (by linarith [hN.xs2.1])
-  have hMain3 : K.L * (2 * (K.Q : ℝ) ^ 2 * K.lam) = 2 * K.invLogPow 11 * K.J := by
+  have hMLogQLeL : (m : ℝ) * Real.log (q : ℕ) ≤ K.L := hG.hi.trans (by linarith [hN.xs2.1])
+  have hScaledLEq : K.L * (2 * (K.Q : ℝ) ^ 2 * K.lam) = 2 * K.invLogPow 11 * K.J := by
     have h1 := ValueContext.Admissible6.l_mul_inv_log_pow (K := K) 0
     have h2 := hN.q_pow_mul_inv_log_pow_of_eq_add (a := 2) (i := 11) (j := 13) rfl
     rw [ValueContext.Admissible6.inv_log_pow_zero] at h1
@@ -126,9 +126,9 @@ theorem fixedPointLattice_holds : FixedPointLatticeReduction := by
           mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hdist hY) hLogQNonneg
       _ = ((m : ℝ) * Real.log (q : ℕ)) * (2 * (K.Q : ℝ) ^ 2 * K.lam) * norm2 y.center2 := by ring
       _ ≤ K.L * (2 * (K.Q : ℝ) ^ 2 * K.lam) * norm2 y.center2 :=
-          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hLogQLe
+          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hMLogQLeL
             (mul_nonneg (by positivity) hN.eventually_lam_pos.le)) hY
-      _ = 2 * K.invLogPow 11 * K.J * norm2 y.center2 := by rw [hMain3]
+      _ = 2 * K.invLogPow 11 * K.J * norm2 y.center2 := by rw [hScaledLEq]
   have s1 : -localFiltrationValue d q (R.point2 q m) y ≤ -localFiltrationValue d q (R.point2 q m) (g • y) + 2 * K.invLogPow 11 * K.J * norm2 y.center2 := by
     have := (abs_le.1 hExact).1
     rw [hInvariant] at this
@@ -189,10 +189,10 @@ theorem fixedPointLattice_holds : FixedPointLatticeReduction := by
       mul_le_mul_of_nonneg_right (hN.errorBound_antitone (by norm_num)) hN.j_pos.le
     have hCombined3 : K.invLogPow 60 * K.J ≤ K.invLogPow 41 * K.J :=
       mul_le_mul_of_nonneg_right (hN.errorBound_antitone (by norm_num)) hN.j_pos.le
-    have hConstraint : 100 * (K.invLogPow 41 * K.J) ≤ K.invLogPow 40 * K.J := by
+    have hHundredInvLogPowLe : 100 * (K.invLogPow 41 * K.J) ≤ K.invLogPow 40 * K.J := by
       rw [← mul_assoc]
       exact mul_le_mul_of_nonneg_right (hN.hundred_mul_inv_log_pow_le_of_lt (by norm_num)) hN.j_pos.le
-    have hSpec12 : 0 ≤ K.invLogPow 41 * K.J := mul_nonneg (hN.errorBound_pos 41).le hN.j_pos.le
+    have hInvLogPowMulJNonneg : 0 ≤ K.invLogPow 41 * K.J := mul_nonneg (hN.errorBound_pos 41).le hN.j_pos.le
     linarith
   linarith [main, s1, c1, c2, hTotalBound, hFinalBound]
 

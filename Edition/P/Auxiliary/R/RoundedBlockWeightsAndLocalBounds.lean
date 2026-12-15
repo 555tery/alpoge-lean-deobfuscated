@@ -43,20 +43,20 @@ theorem exists_integer_block_weight_approximation (W : HeightModel R) {Z : σ �
     ∃ (r : ℕ) (k : σ → ℕ), 0 < r ∧ (∀ α, 0 < k α ∧ (k α : ℝ) ≤ r * t α) ∧
       BoundedTensorSublattice W Z z k (blockLevelWeights o fun α => k α) (e * r) ∧
       dist (W.K Z (blockLevelWeights o fun α => k α)) ((r : ℝ≥0) • W.K Z (blockLevelWeights o t)) ≤ e * r := by
-  have weightedColumnBlocks := HeightModel.StructuralData.of_joint_box_law h
-  obtain ⟨C, hC⟩ := exists_dist_bound_of_weight_diff_le_one W weightedColumnBlocks
-  have hundred_le_lam : ∀ {s : ℝ}, 0 < s → ∀ c : ℝ, ∀ᶠ r : ℕ in atTop, c ≤ r * s := fun hs c =>
+  have hW := HeightModel.StructuralData.of_joint_box_law h
+  obtain ⟨C, hC⟩ := exists_dist_bound_of_weight_diff_le_one W hW
+  have hEventuallyLe : ∀ {s : ℝ}, 0 < s → ∀ c : ℝ, ∀ᶠ r : ℕ in atTop, c ≤ r * s := fun hs c =>
     (tendsto_natCast_atTop_atTop.atTop_mul_const hs).eventually_ge_atTop c
-  obtain ⟨r, hr, one, eventually_low_gap_top, step⟩ := ((eventually_gt_atTop 0).and ((eventually_all.2 fun α =>
-    hundred_le_lam (NNReal.coe_pos.2 (ht α)) 1).and ((hundred_le_lam he C).and (W.eventually_block_dist_le_epsilon_mul (σ := σ) (∑ α, t α) he)))).exists
+  obtain ⟨r, hr, one, hStepBound, step⟩ := ((eventually_gt_atTop 0).and ((eventually_all.2 fun α =>
+    hEventuallyLe (NNReal.coe_pos.2 (ht α)) 1).and ((hEventuallyLe he C).and (W.eventually_block_dist_le_epsilon_mul (σ := σ) (∑ α, t α) he)))).exists
   have hk : ∀ α, (⌊(r : ℝ) * t α⌋₊ : ℝ) ≤ r * t α := fun α => Nat.floor_le (by positivity)
   refine ⟨r, fun α => ⌊(r : ℝ) * t α⌋₊, hr, fun α => ⟨Nat.floor_pos.2 (one α), hk α⟩,
     fun P Z₂ hP hg h₂ hc => step o _ (fun α => (hk α).trans ?_) hP hg (tower_constants_of_shift_range z) h h₂ hc, ?_⟩
   · exact mul_le_mul_of_nonneg_left
       (Finset.single_le_sum (f := fun α => (t α : ℝ)) (fun α _ => (t α).coe_nonneg) (Finset.mem_univ α))
       r.cast_nonneg
-  · rw [← W.combination_smul weightedColumnBlocks, mul_comm e]
-    exact (hC _ _ (floor_block_weights_error_le_one o t r)).trans eventually_low_gap_top
+  · rw [← W.combination_smul hW, mul_comm e]
+    exact (hC _ _ (floor_block_weights_error_le_one o t r)).trans hStepBound
 
 theorem exists_local_data_approx_blocks {a b c : ℕ → ℕ} (W : HeightEstimateModel R a b c) {Z : σ → IntegerProcess} {z} (h : R.JointBoxLaw Z z)
     (o : σ → Fin R.n) {t : σ → ℝ≥0} (ht : ∀ α, 0 < t α ∧ t α ≤ R.budget (z α)) {e v : ℝ} (he : 0 < e) (hWitness : 0 < v) :
@@ -66,27 +66,27 @@ theorem exists_local_data_approx_blocks {a b c : ℕ → ℕ} (W : HeightEstimat
   obtain ⟨r, k, hr, hk, st, close⟩ := exists_integer_block_weight_approximation W.toHeightModel h o (fun α => (ht α).1) he
   obtain ⟨m, hm, hm'⟩ := exists_nat_mul_lt_le_add one_pos hWitness
   have hr' : (0 : ℝ) < r := Nat.cast_pos.2 hr
-  have secondaryExponentRate : ∀ α, m * (k α * (v / r)) < R.budget (z α) := fun α => by
+  have hLtV : ∀ α, m * (k α * (v / r)) < R.budget (z α) := fun α => by
     have hα : (0 : ℝ) < t α := (ht α).1
     calc m * (k α * (v / r)) ≤ m * (r * t α * (v / r)) := by gcongr; exact (hk α).2
       _ = m * v * t α := by field_simp
       _ < 1 * t α := by gcongr
       _ ≤ R.budget (z α) := (one_mul _).trans_le (ht α).2
-  obtain ⟨u, pt, ok, wittAdditionPullback, squarefree_cubic_curve_rhs, fixed, controlled_approx_of_same_point⟩ := exists_coprime_block_fixed_points W h st (fun α => (hk α).1) m (div_pos hWitness hr') secondaryExponentRate
-  have hApproxBound2 : ∀ β, dist (pt β) (W.ν _ ((r : ℝ≥0) • ω)) ≤ r * (2 * e) := fun β => by
-    have := (dist_triangle _ _ _).trans (add_le_add (controlled_approx_of_same_point β) ((W.dist_le3 _ _ _ (ok β).1).trans close))
+  obtain ⟨u, pt, ok, hPoint, hBound, fixed, hRate⟩ := exists_coprime_block_fixed_points W h st (fun α => (hk α).1) m (div_pos hWitness hr') hLtV
+  have hDistLe : ∀ β, dist (pt β) (W.ν _ ((r : ℝ≥0) • ω)) ≤ r * (2 * e) := fun β => by
+    have := (dist_triangle _ _ _).trans (add_le_add (hRate β) ((W.dist_le3 _ _ _ (ok β).1).trans close))
     linarith
-  have hIdealAux : ∀ β, (Place2.fin (u β)).depth R * dist (pt β) (W.ν _ 0) ≤ v * (norm2 ω + 2 * e) := fun β => by
-    have h₁ := dist_local_zero_le_of_dist_le W.toHeightModel (ok β).1 _ _ (hApproxBound2 β)
+  have hDepthDist : ∀ β, (Place2.fin (u β)).depth R * dist (pt β) (W.ν _ 0) ≤ v * (norm2 ω + 2 * e) := fun β => by
+    have h₁ := dist_local_zero_le_of_dist_le W.toHeightModel (ok β).1 _ _ (hDistLe β)
     rw [(ok β).2, div_mul_eq_mul_div, div_le_iff₀ hr', mul_assoc]
     refine mul_le_mul_of_nonneg_left (h₁.trans_eq ?_) hWitness.le
     rw [NNReal.coe_natCast, ← mul_add, mul_comm]
-  refine ⟨⟨m, u, pt, fun β => (ok β).1, fun β β' h => Eventually.of_forall fun i => wittAdditionPullback i h, squarefree_cubic_curve_rhs, fixed, _, hIdealAux⟩,
+  refine ⟨⟨m, u, pt, fun β => (ok β).1, fun β β' h => Eventually.of_forall fun i => hPoint i h, hBound, fixed, _, hDepthDist⟩,
     hm.le, rfl, fun x => ?_⟩
   have one : ∀ β, v * (pairing2 x ω - 2 * e * norm2 x) ≤ (Place2.fin (u β)).depth R * W.busemannSlope _ x (pt β) := fun β => by
     rw [(ok β).2]
     refine le_trans (le_of_eq ?_)
-      (mul_le_mul_of_nonneg_left (local_pairing_lower_of_dist_le W.toHeightModel (ok β).1 x _ _ (hApproxBound2 β)) (div_pos hWitness hr').le)
+      (mul_le_mul_of_nonneg_left (local_pairing_lower_of_dist_le W.toHeightModel (ok β).1 x _ _ (hDistLe β)) (div_pos hWitness hr').le)
     rw [NNReal.coe_natCast]
     field_simp
   have total := Finset.sum_le_sum fun β (_ : β ∈ Finset.univ) => one β

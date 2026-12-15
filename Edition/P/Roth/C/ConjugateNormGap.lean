@@ -100,7 +100,8 @@ private theorem mulHeight_ringEquiv_apply {K : Type} [Field K] [NumberField K] (
     · simp
     · rfl
   rw [NumberField.mulHeight₁_eq, NumberField.mulHeight₁_eq, infinite_place_prod_ring_equiv,
-    finite_place_prod_max_eq_abs_norm hex hn hScaleAux3, finite_place_prod_max_eq_abs_norm hx hn hna, hrange, abs_norm_span_map_ring_equiv]
+    finite_place_prod_max_eq_abs_norm hex hn hScaleAux3, finite_place_prod_max_eq_abs_norm hx hn hna, hrange,
+        abs_norm_span_map_ring_equiv]
 
 private theorem height_ring_hom_invariant (hB : NormalizedHeightIdentities) {K : Type} [Field K] [NumberField K]
     (τ : K →+* K) (y : K) : scalarHeight (τ y) = scalarHeight y := by

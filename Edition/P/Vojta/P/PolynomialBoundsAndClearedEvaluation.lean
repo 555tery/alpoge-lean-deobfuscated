@@ -14,10 +14,10 @@ public import P.Vojta.C.CoordinateRelationsFromPolynomialKernels
 noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses
 open MvPolynomial NumberField StatementData ArithmeticCore.V.Vojta
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst RegularSystemExtension)
+open ArithmeticCore.V.Main7.SubstMap (subst RegularSystemExtension)
 open Fintype (card)
 open GenericSpecialization RationalTangentConditions
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (RegularPointHeightFromSmallSolutions.ht_nonneg)
+open ArithmeticCore.V.Main7.SubstMap (RegularPointHeightFromSmallSolutions.ht_nonneg)
 
 namespace PolynomialTransfer
 
@@ -75,16 +75,16 @@ theorem univariate_coefficient_bound_derivative2 {γ : Type} {n : ℕ} {P : Poly
     exact PolynomialBoundProperties.bounded_zero _
 
 theorem eval_coeff_poly_derivative_ne_zero {γ ι K : Type} [Field K] [CharZero K] (c : γ → K) (T : ι → K) (ϑ : K)
-    {W : Polynomial (MvPolynomial (γ ⊕ ι) ℤ)} (hMon : W.Monic) (hWNeZero : evalCoeffPoly c T ϑ W = 0)
-    (hBelowFind : ArithmeticCore.V.FrameSpecialization.IsMinimalForEvaluation c T ϑ W) : evalCoeffPoly c T ϑ (Polynomial.derivative W) ≠ 0 := by
+    {W : Polynomial (MvPolynomial (γ ⊕ ι) ℤ)} (hMonic24 : W.Monic) (hEvalZero38 : evalCoeffPoly c T ϑ W = 0)
+    (hBelowFind : ArithmeticCore.V.Derivations2.IsMinimalForEvaluation c T ϑ W) : evalCoeffPoly c T ϑ (Polynomial.derivative W) ≠ 0 := by
   intro h
   have hn : 1 ≤ W.natDegree := by
     by_contra h0
-    have hWOne : W = 1 := hMon.natDegree_eq_zero.1 (by omega)
+    have hWOne : W = 1 := hMonic24.natDegree_eq_zero.1 (by omega)
     subst hWOne
-    simp [evalCoeffPoly] at hWNeZero
-  have := hBelowFind _ (Polynomial.degree_derivative_lt hMon.ne_zero) h (W.natDegree - 1)
-  rw [Polynomial.coeff_derivative, Nat.sub_add_cancel hn, hMon.coeff_natDegree, one_mul] at this
+    simp [evalCoeffPoly] at hEvalZero38
+  have := hBelowFind _ (Polynomial.degree_derivative_lt hMonic24.ne_zero) h (W.natDegree - 1)
+  rw [Polynomial.coeff_derivative, Nat.sub_add_cancel hn, hMonic24.coeff_natDegree, one_mul] at this
   simp only [evaluationHom2, map_add, map_natCast, map_one] at this
   norm_cast at this
 
@@ -143,9 +143,9 @@ theorem combine_polynomial_transfer_bounds (hIndexJ : RationalTangentRegularity)
     rintro (i | i)
     · exact PolynomialBoundProperties.bounded_rename25 (hsize.2.1 i) _
     · exact hsize.2.2 i
-  obtain ⟨γ', _, c', j, θ, W, B, A', hParamData, hθ, hFrame, hBb, hAStep, hMon, hgen⟩ := hRepr g 𝓛.s ℚ K' 𝓛.γ (σ ⊕ Fin r) 𝓛.c
+  obtain ⟨γ', _, c', j, θ, W, B, A', hParamData, hθ, hFrame, hBb, hAStep, hMonic24, hgen⟩ := hRepr g 𝓛.s ℚ K' 𝓛.γ (σ ⊕ Fin r) 𝓛.c
     (linear_combination_not_torsion 𝓛) (jacobianMatrix 𝓛) x' (by simpa [Fintype.card_sum] using ha) hsize.1 hJacDeg hEvalJac hIndep
-  obtain ⟨hWNeZero, hBelowFind, hB0, hAx⟩ := hgen
+  obtain ⟨hEvalZero38, hBelowFind, hB0, hAx⟩ := hgen
   set evalMap := evaluationHom2 (algebraMap ℚ K' ∘ c') x' θ with hThetaAux9
   set ϑ : ℚ := evaluationHom2 c' x θ with hTheta13
   let combinedOffset : γ' → z'.A := fun k => ratEmb (c' k)
@@ -169,7 +169,7 @@ theorem combine_polynomial_transfer_bounds (hIndexJ : RationalTangentRegularity)
       Subtype.ext (by push_cast; rw [hsub, hsub]; exact hAx l)
     have := congrArg z'.φ this
     rwa [map_mul, hspec, hspec, hxA] at this
-  have hWZero : evalCoeffPoly c' t ϑ W = 0 := hEvalZeroImp W hWNeZero
+  have hWZero : evalCoeffPoly c' t ϑ W = 0 := hEvalZeroImp W hEvalZero38
   have hCastEval : ∀ q, ((evaluationHom2 combinedOffset (xA ∘ linear_combination_not_torsion 𝓛) q : z'.A) : K') = evaluationHom2 (algebraMap ℚ K' ∘ c') (x' ∘ linear_combination_not_torsion 𝓛) q :=
     fun q => by rw [← Subring.coe_subtype, map_evalParamsVars4]; rfl
   have hPhiEval : ∀ q, z'.φ (evaluationHom2 combinedOffset (xA ∘ linear_combination_not_torsion 𝓛) q) = evaluationHom2 c' t q := fun q => by
@@ -191,8 +191,8 @@ theorem combine_polynomial_transfer_bounds (hIndexJ : RationalTangentRegularity)
       evalCoeffPoly (algebraMap ℚ K' ∘ c') (x' ∘ linear_combination_not_torsion 𝓛) evalMap b ≠ 0 →
       evalCoeffPoly c' t ϑ b = 0 → HasBoundedRelation (G' g) (G' g * 𝓛.height2) t := by
     intro n b hn1 hn2 hb' hbNe hz
-    obtain ⟨q, b'', hqb, -, hQbSpec, hQbEval⟩ := hInv n K' γ' (Fin 𝓛.s) _ _ evalMap W b hMon (univariate_coefficient_bound_mono hFrame hn1) hb'
-      hWNeZero hBelowFind hbNe
+    obtain ⟨q, b'', hqb, -, hQbSpec, hQbEval⟩ := hInv n K' γ' (Fin 𝓛.s) _ _ evalMap W b hMonic24 (univariate_coefficient_bound_mono hFrame hn1) hb'
+      hEvalZero38 hBelowFind hbNe
     have hqt : evaluationHom2 c' t q = 0 := by
       have e1 : evaluationHom2 combinedOffset (xA ∘ linear_combination_not_torsion 𝓛) q = evalCoeffPoly combinedOffset (xA ∘ linear_combination_not_torsion 𝓛) evalPoint b'' * evalCoeffPoly combinedOffset (xA ∘ linear_combination_not_torsion 𝓛) evalPoint b :=
         Subtype.ext (by push_cast; rw [hCastEval, hsub, hsub]; exact hQbEval)
@@ -210,27 +210,27 @@ theorem combine_polynomial_transfer_bounds (hIndexJ : RationalTangentRegularity)
   haveI : CharZero K' := charZero_of_injective_algebraMap (algebraMap ℚ K').injective
   have hGStep3 := add_two_sq_le_growth6 hStep.1 (G g)
   have hGLe : g ≤ G g := by nlinarith [add_two_sq_le_growth6 hStep.1 g]
-  by_cases hBAux5 : evalCoeffPoly c' t ϑ B = 0
-  · exact Or.inl (hrel (G g) B le_rfl (by nlinarith) hBb hB0 hBAux5)
-  by_cases hNormLe12 : evalCoeffPoly c' t ϑ (Polynomial.derivative W) = 0
+  by_cases hAuxBase2 : evalCoeffPoly c' t ϑ B = 0
+  · exact Or.inl (hrel (G g) B le_rfl (by nlinarith) hBb hB0 hAuxBase2)
+  by_cases hEvalNeZero28 : evalCoeffPoly c' t ϑ (Polynomial.derivative W) = 0
   · exact Or.inl (hrel (2 * G g) _ (by omega) (by nlinarith) (univariate_coefficient_bound_derivative2 hFrame)
-      (eval_coeff_poly_derivative_ne_zero _ _ _ hMon hWNeZero hBelowFind) hNormLe12)
+      (eval_coeff_poly_derivative_ne_zero _ _ _ hMonic24 hEvalZero38 hBelowFind) hEvalNeZero28)
   right
-  have hRepX : ScaledEmbedding.coord2 ⟨W, B, A', hMon⟩ c' t ϑ = x :=
-    funext fun l => by rw [ScaledEmbedding.coord2, ← hMulRel l, mul_div_cancel_left₀ _ hBAux5]
+  have hRepX : ScaledEmbedding.coord2 ⟨W, B, A', hMonic24⟩ c' t ϑ = x :=
+    funext fun l => by rw [ScaledEmbedding.coord2, ← hMulRel l, mul_div_cancel_left₀ _ hAuxBase2]
   have hRhoDeg : ∀ i, Bounded2 g (ρ i) := fun i => bounded_of_rename_injective Sum.inr_injective (hρ i ▸ hsize.2.2 i)
-  have hreg : ScaledEmbedding.Regular2 ⟨W, B, A', hMon⟩ c' t ϑ := ⟨hWZero, hNormLe12, fun l => by rw [hRepX]; exact hApprox.ne_zero l⟩
+  have hreg : ScaledEmbedding.Regular2 ⟨W, B, A', hMonic24⟩ c' t ϑ := ⟨hWZero, hEvalNeZero28, fun l => by rw [hRepX]; exact hApprox.ne_zero l⟩
   have hRhoZero : ∀ i, aeval x' (ρ i) = 0 := fun i => by
     have := hq2 (.inr i) (by simp [hT, linear_combination_not_torsion])
     simpa [jacobianMatrix, hρ i, aeval_rename] using this
-  refine ⟨γ', inferInstance, ⟨W, B, A', hMon⟩, c', ϑ, ⟨hParamData.2.1.trans hb.2.2, univariate_coefficient_bound_mono hFrame hb.2.2,
+  refine ⟨γ', inferInstance, ⟨W, B, A', hMonic24⟩, c', ϑ, ⟨hParamData.2.1.trans hb.2.2, univariate_coefficient_bound_mono hFrame hb.2.2,
     univariate_coefficient_bound_mono hBb hb.2.2, fun l => univariate_coefficient_bound_mono (hAStep l) hb.2.2,
     fun i => PolynomialBoundProperties.polynomial_bound_mono (le_trans hGLe hb.2.2) (hRhoDeg i)⟩, fun k => (hc' k).trans
     (mul_le_mul_of_nonneg_right (by exact_mod_cast hb.2.2) (by linarith)),
-    is_standard_of_generic_chart _ ρ c' 𝓛.e x' evalMap hIndep hBelowFind hWNeZero hB0 hAx hRhoZero, hreg, hRepX,
+    is_standard_of_generic_chart _ ρ c' 𝓛.e x' evalMap hIndep hBelowFind hEvalZero38 hB0 hAx hRhoZero, hreg, hRepX,
     ⟨θ, 1, PolynomialBoundProperties.polynomial_bound_mono hb.2.2 hθ, ⟨by simp, by simp; exact Nat.one_le_two_pow⟩, by simp, by
       simp [ϑ, evaluationHom2, aeval_def]⟩, ?_, ?_⟩
-  · refine hS σ r 𝓛 x V A γ' ⟨W, B, A', hMon⟩ c' j ϑ hParamData.1 hApprox hreg hRepX ?_
+  · refine hS σ r 𝓛 x V A γ' ⟨W, B, A', hMonic24⟩ c' j ϑ hParamData.1 hApprox hreg hRepX ?_
     intro S _ _ t' θ hTheta hThetaAux
     let A₂ : γ' ⊕ (σ ⊕ Fin r) → Polynomial (MvPolynomial (γ' ⊕ Fin 𝓛.s) ℤ) :=
       Sum.elim (fun k => B * Polynomial.C (X (.inl k))) A'
@@ -267,7 +267,7 @@ theorem combine_polynomial_transfer_bounds (hIndexJ : RationalTangentRegularity)
       have hgen : evalCoeffPoly (algebraMap ℚ K' ∘ c') (x' ∘ linear_combination_not_torsion 𝓛) evalMap
           (homogeneousSubstitution2 B A₂ (rename (Sum.map j id) (jacobianMatrix 𝓛 i))) = 0 := by
         rw [eval_homogenized_comp _ _ _ _ _ _ hB0, hRatioEq, hAevalZero, mul_zero]
-      have h := eval_zero_of_minimal_root_specialization c' hIndep hMon hBelowFind hWNeZero hgen t' θ hTheta
+      have h := eval_zero_of_minimal_root_specialization c' hIndep hMonic24 hBelowFind hEvalZero38 hgen t' θ hTheta
       rw [eval_cleared_substitution2 _ _ _ _ _ _ hThetaAux, hMulEq] at h
       exact (hThetaAux.pow _).mul_right_eq_zero.1 h
     · have hgen : evalCoeffPoly (algebraMap ℚ K' ∘ c') (x' ∘ linear_combination_not_torsion 𝓛) evalMap
@@ -275,16 +275,16 @@ theorem combine_polynomial_transfer_bounds (hIndexJ : RationalTangentRegularity)
         have := hAx (linear_combination_not_torsion 𝓛 i)
         simp only [evalCoeffPoly, Polynomial.eval₂_sub, Polynomial.eval₂_mul, Polynomial.eval₂_C] at this ⊢
         rw [← this]; simp [evaluationHom2]
-      have h := eval_zero_of_minimal_root_specialization c' hIndep hMon hBelowFind hWNeZero hgen t' θ hTheta
+      have h := eval_zero_of_minimal_root_specialization c' hIndep hMonic24 hBelowFind hEvalZero38 hgen t' θ hTheta
       simp only [evalCoeffPoly, Polynomial.eval₂_sub, Polynomial.eval₂_mul, Polynomial.eval₂_C] at h
       have hWitness := Ring.mul_inverse_cancel _ hThetaAux
       simp only [evalCoeffPoly] at hWitness ⊢
       rw [sub_eq_zero.1 h, mul_right_comm, hWitness, one_mul]
       simp [evaluationHom2]
   · intro E _ _ z t₀ htZero h hz hEval hAux
-    exact hP a G G' hStep hGrowth2 hInv γ' σ K' 𝓛.s r g ⟨W, B, A', hMon⟩ ρ c' (x' ∘ linear_combination_not_torsion 𝓛) evalMap t ϑ 𝓛.height2
+    exact hP a G G' hStep hGrowth2 hInv γ' σ K' 𝓛.s r g ⟨W, B, A', hMonic24⟩ ρ c' (x' ∘ linear_combination_not_torsion 𝓛) evalMap t ϑ 𝓛.height2
       ha ⟨hParamData.2.1, hFrame, hBb, hAStep, fun i => PolynomialBoundProperties.polynomial_bound_mono hGLe (hRhoDeg i)⟩ hSPos hc' hIndep
-      hWNeZero hBelowFind hreg E z t₀ htZero h hz hEval hAux
+      hEvalZero38 hBelowFind hreg E z t₀ htZero h hz hEval hAux
 
 end PolynomialTransfer
 end ArithmeticCore.V.FourPointHypotheses

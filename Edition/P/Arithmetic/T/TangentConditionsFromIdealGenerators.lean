@@ -55,7 +55,7 @@ theorem tangent_reduction_of_universal_bound : heightBoundImpliesFiniteness := b
   let s' : LogTangentForms ρ' :=
     { m := s.m, M := s.M, N := s.N, σ := s.σ, pos := s.pos, homogeneous := s.homogeneous
       glue := fun L _ _ x y hT => s.glue L x y (tangent_of_mem_span hmem hT)
-      radial2 := fun L _ _ x y hT => s.radial2 L x y (tangent_of_mem_span hmem hT) }
+      pairCondition := fun L _ _ x y hT => s.pairCondition L x y (tangent_of_mem_span hmem hT) }
   have hs' : s'.SeparatesTangentDirections g := fun L _ _ x y hT hg hσ => hs L x y (tangent_of_mem_span hmem hT) hg hσ
   set n := Fintype.card t + (r + 1) + ∑ p : t, deg (idx p) + (2 * s.m + s.M)
   have hdeg : ∀ p : t, ∃ δ ≤ n, (ρ' p).IsHomogeneous δ := fun p =>

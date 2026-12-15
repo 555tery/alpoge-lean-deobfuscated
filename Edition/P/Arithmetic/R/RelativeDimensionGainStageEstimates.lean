@@ -99,7 +99,7 @@ section spec
 variable {ι κ φ : Type} [Fintype ι] [Fintype κ] [Fintype φ] {n s k : ℕ} {p : ℕ} [Fact p.Prime]
 
 private theorem coordinate_depth_le3 (hn : 0 < n) (l : AuxiliaryBounds ι κ φ s) : coordinateDepth ι κ φ n s l ≤ n := by
-  rcases l with m | c | idx5 | cVar | u <;> simp [coordinateDepth] <;> omega
+  rcases l with m | c | idx5 | varEmbed | u <;> simp [coordinateDepth] <;> omega
 
 theorem rule_piece_slot_mem_stage_slots (i j : Fin s) (f : φ) :
     (.inr (.inr (.inl (j, f))) : AuxiliaryBounds ι κ φ s) ∈ (stageSlots2 κ i : Finset (AuxiliaryBounds ι κ φ s)) := by
@@ -349,7 +349,7 @@ theorem hQPowBound2 : StageRelativeDimensionGainBound := by
         (stageConstraint κ n ⟨j, hjs⟩) (leftConstraintExpr κ n x ⟨j, hjs⟩)
       rw [hStageGainZeroOfLe i ⟨j, hjs⟩ hji, zero_add, ← hrj] at h2'
       exact add_le_add (ih (by omega)) h2'
-  have hStep17 : ∀ i : Fin s, r i ≤ gainRatio k * ∑ j ∈ Finset.range i, r j + inverseStageScale k s := by
+  have hrRecurrence : ∀ i : Fin s, r i ≤ gainRatio k * ∑ j ∈ Finset.range i, r j + inverseStageScale k s := by
     intro i
     rw [hrj i]
     have hSumNonneg : 0 ≤ ∑ j ∈ Finset.range i, r j := Finset.sum_nonneg fun j _ => hr0 j
@@ -362,7 +362,7 @@ theorem hQPowBound2 : StageRelativeDimensionGainBound := by
       exact hpre i i le_rfl
     have hD0 := relativeDimensionGain_nonneg (p := p) (dep := coordinateDepth ι κ φ n s) (N := N) (y := y') h1 (stageConstraint κ n i)
       (stageExpression2 κ n x i ⊓ product_le_sections κ n i ⊓ baseConstraint κ n)
-    have hXZero := relativeDimensionGain_nonneg (p := p) (dep := coordinateDepth ι κ φ n s) (N := N) (y := y') h1 (stageConstraint κ n i) (leftConstraintExpr κ n x i)
+    have hAtI := relativeDimensionGain_nonneg (p := p) (dep := coordinateDepth ι κ φ n s) (N := N) (y := y') h1 (stageConstraint κ n i) (leftConstraintExpr κ n x i)
     have hmem : stageRule2 κ n x i (stageExpression2 κ n x i) ∈ (ruleSystem ι κ φ n s k x).rules :=
       List.mem_map.2 ⟨i, List.mem_finRange i, rfl⟩
     have hsum : ((stageRule2 κ n x i (stageExpression2 κ n x i)).pl.map fun f =>
@@ -370,7 +370,7 @@ theorem hQPowBound2 : StageRelativeDimensionGainBound := by
         ∑ f ∈ Finset.univ.filter (fun f => x.2.2.2 i f = true), dq i f * nonnegativeOffsetGap k s (i + 1) (x.2.2.1 i f) := by
       simp only [stageRule2, List.map_map, Function.comp_def, hDataSpec]
       exact sum_univ_to_list_filter_eq_sum_filter _ _
-    have hPushforward : ((∑ f ∈ Finset.univ.filter (fun f => x.2.2.2 i f = true),
+    have hFilteredSum : ((∑ f ∈ Finset.univ.filter (fun f => x.2.2.2 i f = true),
           dq i f * nonnegativeOffsetGap k s (i + 1) (x.2.2.1 i f)) - adjustedWeightThreshold k s (i + 1) (roundedThreshold x i)) *
           relativeDimensionGain p (coordinateDepth ι κ φ n s) N y' (stageConstraint κ n i) (leftConstraintExpr κ n x i) ≤
         (∑ f ∈ Finset.univ.filter (fun f => x.2.2.2 i f = true), dq i f * nonnegativeOffsetGap k s (i + 1) (x.2.2.1 i f)) *
@@ -386,28 +386,28 @@ theorem hQPowBound2 : StageRelativeDimensionGainBound := by
       rw [hsum] at h
       exact h
     have hGapFirst := hGap2.2.1 i
-    have hParamRight := hGap2.2.2 i
+    have hStageI := hGap2.2.2 i
     have hS0 : 0 ≤ ∑ f ∈ Finset.univ.filter (fun f => x.2.2.2 i f = true),
         dq i f * nonnegativeOffsetGap k s (i + 1) (x.2.2.1 i f) :=
       Finset.sum_nonneg fun f hf => mul_nonneg (hGap2.1 i f (Finset.mem_filter.1 hf).2) (le_max_left _ _)
     have hc : growthScale k s 1 ≤ growthScale k s (i + 1) := auxiliary_offset_one_le2 hk (by omega)
     have hcpos : 0 < growthScale k s (i + 1) := stageCoefficient_pos hk (by omega)
-    have heBound2 : hEvalAux7 k ≠ 0 := he.ne'
-    have hCLe2 : growthScale k s 1 ≠ 0 := hc1.ne'
+    have heNeZero : hEvalAux7 k ≠ 0 := he.ne'
+    have hOffsetNeZero : growthScale k s 1 ≠ 0 := hc1.ne'
     have hR' : (importedConstantSizeC k : ℝ) ≠ 0 := hScalePos.ne'
     set S0 := ∑ f ∈ Finset.univ.filter (fun f => x.2.2.2 i f = true), dq i f * nonnegativeOffsetGap k s (i + 1) (x.2.2.1 i f)
     set X := relativeDimensionGain p (coordinateDepth ι κ φ n s) N y' (stageConstraint κ n i) (leftConstraintExpr κ n x i)
     set D := relativeDimensionGain p (coordinateDepth ι κ φ n s) N y' (stageConstraint κ n i) (stageExpression2 κ n x i ⊓ product_le_sections κ n i ⊓ baseConstraint κ n)
-    set Condition := ∑ j ∈ Finset.range i, r j
+    set prefixSum := ∑ j ∈ Finset.range i, r j
     set c := growthScale k s (i + 1)
-    have h3 : c * hEvalAux7 k * X ≤ c * (k : ℝ) ^ 2 / 3 * Condition + 1 / (importedConstantSizeC k : ℝ) := by
+    have h3 : c * hEvalAux7 k * X ≤ c * (k : ℝ) ^ 2 / 3 * prefixSum + 1 / (importedConstantSizeC k : ℝ) := by
       have h4 : c * hEvalAux7 k * X ≤ (S0 - adjustedWeightThreshold k s (i + 1) (roundedThreshold x i)) * X :=
-        mul_le_mul_of_nonneg_right (by linarith) hXZero
-      have h5 : S0 * D ≤ c * (k : ℝ) ^ 2 / 3 * Condition := mul_le_mul hParamRight hD hD0 (by linarith)
+        mul_le_mul_of_nonneg_right (by linarith) hAtI
+      have h5 : S0 * D ≤ c * (k : ℝ) ^ 2 / 3 * prefixSum := mul_le_mul hStageI hD hD0 (by linarith)
       linarith
     have hce : 0 < c * hEvalAux7 k := mul_pos hcpos he
     apply le_of_mul_le_mul_left ?_ hce
-    have e1 : c * hEvalAux7 k * (gainRatio k * Condition + inverseStageScale k s) = c * (k : ℝ) ^ 2 / 3 * Condition + c / ((importedConstantSizeC k : ℝ) * growthScale k s 1) := by
+    have e1 : c * hEvalAux7 k * (gainRatio k * prefixSum + inverseStageScale k s) = c * (k : ℝ) ^ 2 / 3 * prefixSum + c / ((importedConstantSizeC k : ℝ) * growthScale k s 1) := by
       unfold gainRatio inverseStageScale
       field_simp
     have e2 : 1 / (importedConstantSizeC k : ℝ) ≤ c / ((importedConstantSizeC k : ℝ) * growthScale k s 1) := by
@@ -415,28 +415,28 @@ theorem hQPowBound2 : StageRelativeDimensionGainBound := by
       nlinarith
     rw [e1]
     linarith
-  have hGeom2 : ∀ j, j ≤ s → ∑ j' ∈ Finset.range j, r j' + inverseStageScale k s ≤ (gainRatio k + 2) ^ j * inverseStageScale k s := by
+  have hPrefixSumLe : ∀ j, j ≤ s → ∑ j' ∈ Finset.range j, r j' + inverseStageScale k s ≤ (gainRatio k + 2) ^ j * inverseStageScale k s := by
     intro j
     induction j with
     | zero => intro _; simp
     | succ j ih =>
       intro hj
       have hjs : j < s := by omega
-      have h' : r j ≤ gainRatio k * ∑ j' ∈ Finset.range j, r j' + inverseStageScale k s := hStep17 ⟨j, hjs⟩
+      have h' : r j ≤ gainRatio k * ∑ j' ∈ Finset.range j, r j' + inverseStageScale k s := hrRecurrence ⟨j, hjs⟩
       have hS0 : 0 ≤ ∑ j' ∈ Finset.range j, r j' := Finset.sum_nonneg fun j _ => hr0 j
       have h4 := mul_le_mul_of_nonneg_left (ih (by omega)) (by linarith : (0 : ℝ) ≤ gainRatio k + 2)
       rw [Finset.sum_range_succ, pow_succ]
       nlinarith [mul_nonneg hA hE]
   intro i
-  have h5 := hStep17 i
-  have h6 := hGeom2 i (le_of_lt i.2)
+  have h5 := hrRecurrence i
+  have hPrefixSumAtI := hPrefixSumLe i (le_of_lt i.2)
   have hS0 : 0 ≤ ∑ j ∈ Finset.range i, r j := Finset.sum_nonneg fun j _ => hr0 j
-  have h7 := mul_le_mul_of_nonneg_left h6 (by linarith : (0 : ℝ) ≤ gainRatio k + 2)
-  have hRatio7 : baseSet2 k s i / (importedConstantSizeC k : ℝ) = (gainRatio k + 2) ^ ((i : ℕ) + 1) * inverseStageScale k s := by
+  have h7 := mul_le_mul_of_nonneg_left hPrefixSumAtI (by linarith : (0 : ℝ) ≤ gainRatio k + 2)
+  have hScaledRatioEq : baseSet2 k s i / (importedConstantSizeC k : ℝ) = (gainRatio k + 2) ^ ((i : ℕ) + 1) * inverseStageScale k s := by
     unfold baseSet2 gainRatio inverseStageScale
     rw [mul_one_div, div_div]
     ring
-  rw [hRatio7, ← hrj i, pow_succ]
+  rw [hScaledRatioEq, ← hrj i, pow_succ]
   nlinarith [mul_nonneg hA hE]
 
 end ArithmeticCore.ConstantTuple2

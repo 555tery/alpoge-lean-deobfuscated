@@ -34,7 +34,8 @@ theorem factorial_smul_alternating_sum (ω : M [⋀^Fin p]→ₗ[K] N) (v : Fin 
   rw [Finset.sum_comm, Finset.sum_congr rfl fun σ _ => h2 σ, Finset.sum_const, Finset.card_univ, Fintype.card_perm,
     Fintype.card_fin, h1, Nat.cast_smul_eq_nsmul]
 
-theorem multilinear_alternating_expansion [CharZero K] (ω : M [⋀^Fin p]→ₗ[K] N) (μ : MultilinearMap K (fun _ : Fin m => N) P) (x : Fin p → M)
+theorem multilinear_alternating_expansion [CharZero K] (ω : M [⋀^Fin p]→ₗ[K] N) (μ : MultilinearMap K (fun _ : Fin m =>
+    N) P) (x : Fin p → M)
     (y : Fin q → M) (z : Fin q → K) (t : Fin p → Fin q → K) (hx : ∀ a, x a = ∑ i, t a i • (z i)⁻¹ • y i) (f : K) :
     f • μ (fun _ => ω x) = ∑ r : Fin m → Fin p → Fin q,
       ((f * ∏ e, ((Matrix.of fun a b => t a (r e b)).det * (p.factorial : K)⁻¹)) / ∏ e, ∏ i, z (r e i)) •

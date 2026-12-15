@@ -56,7 +56,7 @@ theorem degree_bound_ne_zero_of_relation_at_one {k : Type} [Field k] [Algebra k 
   exact hEstimate14 (by rw [e, map_zero])
 
 open MvPolynomial in
-theorem hRowEq {k : Type} [Field k] [Algebra k K] (o : ∀ c, algebraMap k K c ∈ O) {u : σ → K} {i : σ} (b : IsTranscendenceBasis k u) (hu : ∀ j, u j ∈ O)
+theorem update_transcendence_coordinate {k : Type} [Field k] [Algebra k K] (o : ∀ c, algebraMap k K c ∈ O) {u : σ → K} {i : σ} (b : IsTranscendenceBasis k u) (hu : ∀ j, u j ∈ O)
     (h : ∀ P : MvPolynomial σ k, P ≠ 0 → i ∉ P.vars → O.valuation (aeval u P) = 1) (hBetaPos : β ≠ 0) (l : O.valuation β < 1) : IsTranscendenceBasis k (Function.update u i β) ∧
       O.valuation (Function.update u i β i) < 1 ∧ ∀ P : MvPolynomial σ k, P ≠ 0 → i ∉ P.vars → O.valuation (aeval (Function.update u i β) P) = 1 := by
   have h' : ∀ P : MvPolynomial σ k, P ≠ 0 → i ∉ P.vars → O.valuation (aeval (Function.update u i β) P) = 1 := fun P P0 n => by
@@ -78,7 +78,7 @@ theorem hRowEq {k : Type} [Field k] [Algebra k K] (o : ∀ c, algebraMap k K c �
   · rw [Function.update_of_ne e]
     exact hu j
 
-theorem curve_valuation_ratio_cases {k : Type} [Field k] [Algebra k K] {ι : Type} {h : ι → K} (b : IsTranscendenceBasis k h) {A : Set K} (s : ∀ i, h i ∈ A) :
+theorem isAlgebraic_adjoin_of_isTranscendenceBasis {k : Type} [Field k] [Algebra k K] {ι : Type} {h : ι → K} (b : IsTranscendenceBasis k h) {A : Set K} (s : ∀ i, h i ∈ A) :
     Algebra.IsAlgebraic (IntermediateField.adjoin k A) K := IntermediateField.isAlgebraic_adjoin_iff_top.2
   ⟨fun y => (b.isAlgebraic.1 y).tower_top_of_subalgebra_le (Algebra.adjoin_mono (range_subset_iff.2 s))⟩
 

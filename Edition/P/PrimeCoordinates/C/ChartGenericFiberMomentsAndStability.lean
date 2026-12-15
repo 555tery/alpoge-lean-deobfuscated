@@ -27,7 +27,8 @@ theorem saturatedFamily_degree_nonneg (𝔟 : LocalModels.SaturatedFamily M) (h 
   simp only [Nat.cast_zero, zero_mul]
   linarith
 
-theorem saturatedFiltration_degree_nonneg (c : LocalModels.SaturatedFiltration M) : 0 ≤ c.degree4 := integral_nonneg fun a => saturatedFamily_degree_nonneg _ (c.deg a)
+theorem saturatedFiltration_degree_nonneg (c : LocalModels.SaturatedFiltration M) : 0 ≤ c.degree4 :=
+    integral_nonneg fun a => saturatedFamily_degree_nonneg _ (c.deg a)
 
 theorem isIntegerStep_zero : LocalModels.IsIntegerStep (0 : M.F) 0 := by
   refine ⟨fun a => ?_, Filtration2.step_const_of_le (by norm_num), Filtration2.step_const_of_lt (by norm_num)⟩
@@ -36,10 +37,12 @@ theorem isIntegerStep_zero : LocalModels.IsIntegerStep (0 : M.F) 0 := by
 
 variable [Infinite K] (hM : M.mass2 = 1) {k : ℕ} {c : Fin k → K} (hc : Function.Injective c) (U : Fin k → M.Sub Unit)
 
-theorem filtration_score_and_fiber_identities (D : LocalModels.Data2 M k) : D.filtrationScore (D.h hM) = (D.h hM).genericInner (D.h hM) ∧ ∀ p ≠ 0,
+theorem filtration_score_and_fiber_identities (D : LocalModels.Data2 M k) : D.filtrationScore (D.h hM) =
+    (D.h hM).genericInner (D.h hM) ∧ ∀ p ≠ 0,
     LocalModels.IsIntegerStep ((D.h hM).eval2 p) D.degree2 ∧ ((D.h hM).eval2 p).mean2 = ∑ v, (D.z v).mean2 ∧
       norm2 ((D.h hM).eval2 p) ^ 2 = (D.h hM).genericInner (D.h hM) :=
-  ⟨D.filtrationScore_supportFiltration, fun _ hp => ⟨D.supportFiltration_eval_boundedBy hp, D.supportFiltration_degree_eq_sum hp, (D.supportFiltration.generic_self_eq_fiber_norm_sq hp).symm⟩⟩
+  ⟨D.filtrationScore_supportFiltration, fun _ hp => ⟨D.supportFiltration_eval_boundedBy hp,
+      D.supportFiltration_degree_eq_sum hp, (D.supportFiltration.generic_self_eq_fiber_norm_sq hp).symm⟩⟩
 
 abbrev inducedGrading : LocalModels.SaturatedFiltration M := (chartData3 c hc U).h hM
 
@@ -47,7 +50,8 @@ theorem chart_fiber_firstMoment (s : K) : ((inducedGrading hM hc U).eval2 (s, 1)
   refine (((filtration_score_and_fiber_identities hM (chartData3 c hc U)).2 _ (pointToModel_ne_zero s)).2.1).trans ?_
   exact Finset.sum_congr rfl fun v _ => Filtration2.degree_indicator (U v)
 
-theorem chart_fiber_norm_sq (s : K) : norm2 ((inducedGrading hM hc U).eval2 (s, 1)) ^ 2 = (inducedGrading hM hc U).genericInner (inducedGrading hM hc U) :=
+theorem chart_fiber_norm_sq (s : K) : norm2 ((inducedGrading hM hc U).eval2 (s, 1)) ^ 2 =
+    (inducedGrading hM hc U).genericInner (inducedGrading hM hc U) :=
   ((filtration_score_and_fiber_identities hM (chartData3 c hc U)).2 _ (pointToModel_ne_zero s)).2.2
 
 theorem chart_fiber_step_zero (s : K) : ((inducedGrading hM hc U).eval2 (s, 1)).step 0 = ⊤ := by
@@ -74,16 +78,19 @@ theorem chart_fiber_step_eq_bot_of_card_lt (s : K) {a : ℝ} (ha : (k : ℝ) < a
 
 theorem chart_fiber_norm_sq_add_degree_le (s : K) : norm2 ((inducedGrading hM hc U).eval2 (s, 1)) ^ 2 + (inducedGrading hM hc U).degree4 ≤
     ∑ v, pairing2 (Filtration2.indicator2 (U v)) ((inducedGrading hM hc U).eval2 (c v, 1)) := by
-  have deg : (chartData3 c hc U).filtrationScore (inducedGrading hM hc U) = (inducedGrading hM hc U).genericInner (inducedGrading hM hc U) :=
+  have deg : (chartData3 c hc U).filtrationScore (inducedGrading hM hc U) = (inducedGrading hM hc U).genericInner
+      (inducedGrading hM hc U) :=
     (filtration_score_and_fiber_identities hM (chartData3 c hc U)).1
   rw [chart_fiber_norm_sq, ← deg, LocalModels.Data2.filtrationScore, sub_add_cancel]
   refine Finset.sum_le_sum fun v _ => ?_
   simpa [chartData3, chartMatrix_coe] using
-    (LocalModels.truncated_local_pairing_bounds (chartMatrix_det_ne_zero2 (c v)) (inducedGrading hM hc U) (Filtration2.indicator2 (U v)) 1 (isIntegerStep_indicator (U v))).2
+    (LocalModels.truncated_local_pairing_bounds (chartMatrix_det_ne_zero2 (c v)) (inducedGrading hM hc U)
+        (Filtration2.indicator2 (U v)) 1 (isIntegerStep_indicator (U v))).2
 
 theorem dist_chart_fiber_update_bot_le_one (v : Fin k) (s : K) :
     dist ((inducedGrading hM hc U).eval2 (s, 1)) ((inducedGrading hM hc (Function.update U v ⊥)).eval2 (s, 1)) ≤ 1 := by
-  refine (LocalModels.dist_supportFiltration_eval_le (chartData3 c hc U) (chartData3 c hc (Function.update U v ⊥)) rfl _ (pointToModel_ne_zero s)).trans ?_
+  refine (LocalModels.dist_supportFiltration_eval_le (chartData3 c hc U) (chartData3 c hc (Function.update U v ⊥)) rfl _
+      (pointToModel_ne_zero s)).trans ?_
   rw [Finset.sum_eq_single v (fun w _ hw => by simp [chartData3, Function.update_of_ne hw]) (by simp)]
   simpa [chartData3, Filtration2.indicator_bot, norm2] using norm_from_zero_bool_indicator_le_one (L := M.Sub Unit) hM (U v)
 

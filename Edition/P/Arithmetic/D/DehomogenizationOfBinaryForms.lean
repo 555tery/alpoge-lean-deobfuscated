@@ -103,10 +103,10 @@ theorem homogenize_dvd_of_dvd_dehomogenize2 {D : BinaryPolynomial K} {δ : ℕ} 
   · have : D = 0 := eq_of_dehomogenize_eq hD (MvPolynomial.isHomogeneous_zero _ _ _) (by rw [h0]; simp [dehomogenize2])
     rw [this]; exact dvd_zero _
   obtain ⟨k, hk⟩ := hh
-  have hkReal : k ≠ 0 := by rintro rfl; rw [mul_zero] at hk; exact h0 hk
-  have hhNonneg2 : h ≠ 0 := by rintro rfl; rw [zero_mul] at hk; exact h0 hk
-  have hdeg : h.natDegree + k.natDegree ≤ δ := by
-    rw [← natDegree_mul hhNonneg2 hkReal, ← hk]; exact nat_degree_dehomogenize_le2 hD
+  have hKNeZero : k ≠ 0 := by rintro rfl; rw [mul_zero] at hk; exact h0 hk
+  have hHNeZero : h ≠ 0 := by rintro rfl; rw [zero_mul] at hk; exact h0 hk
+  have hDegSumLe : h.natDegree + k.natDegree ≤ δ := by
+    rw [← natDegree_mul hHNeZero hKNeZero, ← hk]; exact nat_degree_dehomogenize_le2 hD
   refine ⟨mapFilt (δ - h.natDegree) k, eq_of_dehomogenize_eq hD ?_ ?_⟩
   · have := (homogenize_is_homogeneous4 h.natDegree h).mul (homogenize_is_homogeneous4 (δ - h.natDegree) k)
     rwa [show h.natDegree + (δ - h.natDegree) = δ by omega] at this
@@ -135,19 +135,19 @@ theorem scale_roots_dehomogenize_permuted {a N : ℕ} {G : (BinaryPolynomial K)[
 
 theorem irreducible_dehomogenize_permuted {a N : ℕ} {G : (BinaryPolynomial K)[X]} (hG : WeightedMonicForm a N G) (hi : Irreducible G) :
     Irreducible (dehomogenizePermuted G) := by
-  have hiBound : Irreducible (G.map (algebraMap (BinaryPolynomial K) (FractionRing (BinaryPolynomial K)))) :=
+  have hMapIrreducible : Irreducible (G.map (algebraMap (BinaryPolynomial K) (FractionRing (BinaryPolynomial K)))) :=
     (hG.monic.irreducible_iff_irreducible_map_fraction_map).mp hi
   have hN : N ≠ 0 := by
     rintro rfl
     exact hi.not_isUnit (by rw [eq_one_of_monic_natDegree_zero hG.monic hG.deg]; exact isUnit_one)
   refine ((dehomogenize_permuted_monic hG).irreducible_iff_natDegree).mpr ⟨fun h1 => ?_, fun f g hf hg hfg => ?_⟩
   · have := nat_degree_dehomogenize_permuted hG; rw [h1, natDegree_one] at this; exact hN this.symm
-  have hProdBound : G.map (algebraMap (BinaryPolynomial K) (FractionRing (BinaryPolynomial K))) =
+  have hMapEq : G.map (algebraMap (BinaryPolynomial K) (FractionRing (BinaryPolynomial K))) =
       (f.map evalAtCoordinateRatio).scaleRoots (algebraMap (BinaryPolynomial K) (FractionRing (BinaryPolynomial K)) (MvPolynomial.X 0) ^ a) *
         (g.map evalAtCoordinateRatio).scaleRoots (algebraMap (BinaryPolynomial K) (FractionRing (BinaryPolynomial K)) (MvPolynomial.X 0) ^ a) := by
     rw [← scale_roots_dehomogenize_permuted hG, ← hfg, Polynomial.map_mul, mul_scaleRoots']
     rw [(hf.map evalAtCoordinateRatio).leadingCoeff, (hg.map evalAtCoordinateRatio).leadingCoeff, mul_one]; exact one_ne_zero
-  rcases hiBound.isUnit_or_isUnit hProdBound with hu | hu
+  rcases hMapIrreducible.isUnit_or_isUnit hMapEq with hu | hu
   · left; have := natDegree_eq_zero_of_isUnit hu; rwa [natDegree_scaleRoots, hf.natDegree_map] at this
   · right; have := natDegree_eq_zero_of_isUnit hu; rwa [natDegree_scaleRoots, hg.natDegree_map] at this
 

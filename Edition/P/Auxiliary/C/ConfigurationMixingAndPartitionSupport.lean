@@ -85,10 +85,12 @@ theorem independent_inf_agree_off (h : Y.On2 I) : StableUnderMixRows I (Y ⊓ ag
   ⟨Y.trans (h (agree_on_mix_rows c a)) (Y.trans e.1 (Y.symm (h (agree_on_mix_rows c b)))),
     (agreeOff I).trans ((agreeOff I).symm (agree_off_mix_rows c a)) (agree_off_mix_rows c b)⟩
 
-theorem StableUnderMixRows.inter2 (h : StableUnderMixRows I Z) (h' : StableUnderMixRows I' Z) : StableUnderMixRows (I ∩ I') Z := fun c a b e => by
+theorem StableUnderMixRows.inter2 (h : StableUnderMixRows I Z) (h' : StableUnderMixRows I' Z) :
+    StableUnderMixRows (I ∩ I') Z := fun c a b e => by
   simpa only [mix_rows_mix_rows_eq_inter] using h' c _ _ (h c a b e)
 
-theorem StableUnderMixRows.eq_sup_agree_on_inf_agree_off (h : StableUnderMixRows I Z) (le : Z ≤ agreeOff I) : Z = (Z ⊔ agreeOn I) ⊓ agreeOff I := by
+theorem StableUnderMixRows.eq_sup_agree_on_inf_agree_off (h : StableUnderMixRows I Z) (le : Z ≤ agreeOff I) : Z =
+    (Z ⊔ agreeOn I) ⊓ agreeOff I := by
   refine le_antisymm (le_inf le_sup_left le) fun a b e => ?_
   have hle : Z ⊔ agreeOn I ≤ Setoid.comap (mixRows I a) Z :=
     sup_le (h a) fun u v huv => by

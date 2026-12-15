@@ -40,15 +40,15 @@ private theorem sqrt_two_mul_le_of_le {Q m t c : ℝ} (hQ : 0 < Q) (hm : 1 ≤ m
   nlinarith [p₁, p₂]
 
 theorem tower_point_comparison_reduction : TowerPointComparisonReduction := by
-  intro initialInput hInitialConsequence firstConsequence hStageReduction secondConsequence A n ι _ _ K dep τ hK hS R q m hg ω hω hClosed4 x hx
+  intro initialInput hInitialConsequence firstConsequence hStageReduction secondConsequence A n ι _ _ K dep τ hK hS R q m hg ω hω hClosed x hx
   have hR := initialInput K dep τ hK hS
   have hG := hInitialConsequence K dep τ hK hS
   have L := firstConsequence K hK R.F (K.importedIteratedJumpAckermannBound (IsPlaneNorm dep))
   have weightedColumnBlocks : K.S.StructuralData R.F ((10 : ℕ) * K.π) :=
-    ((hStageReduction K hK).2 R.F (budget K dep τ ∘ base_proof K dep τ) R.geodesicProfile hR.card.2.2).1
+    ((hStageReduction K hK).2 R.F (budget K dep τ ∘ base_proof K dep τ) R.hFrameFixed2 hR.card.2.2).1
       (fun α => (hR.size (base_proof K dep τ α)).2) 10 (by norm_num)
-  have hΘ : K.WittRepresentable R.F (K.importedIteratedJumpAckermannBound (IsPlaneNorm dep)) (exceptionRateNNReal K dep τ ω) (R.Θ ω) (K.invLogPow 60) 100 1 := R.nonneg3 ω
-  have hxFamily := L.smul _ _ _ _ _ (K.Q ^ 13) hx
+  have hΘ : K.WittRepresentable R.F (K.importedIteratedJumpAckermannBound (IsPlaneNorm dep)) (exceptionRateNNReal K dep τ ω) (R.Θ ω) (K.invLogPow 60) 100 1 := R.thetaProp ω
+  have hSmulQ := L.smul _ _ _ _ _ (K.Q ^ 13) hx
   have hQPowSumLe : 1 + (K.Q ^ 13 + 1) * K.Q ^ 10 ≤ K.Q ^ 59 := by
     have h₁ := hK.hundred_mul_pow_le_pow_nat (i := 23) (j := 59) (by norm_num)
     have h₂ := hK.one_le_Q_pow 23
@@ -61,17 +61,17 @@ theorem tower_point_comparison_reduction : TowerPointComparisonReduction := by
       _ ≤ K.Q ^ 59 := hK.hundred_mul_pow_le_pow_nat (by norm_num)
   have q0 : 1 + 1 ≤ K.Q ^ 59 :=
     le_trans (by norm_num) (le_trans hK.Q_lower_bound (Nat.le_self_pow (by norm_num) _))
-  have hSecondConsequence := secondConsequence K hK R.F _ _ _ _ _ _ _ 100 10 _ _ weightedColumnBlocks hΘ hxFamily (by norm_num) (by norm_num) hQPowSumLe
-  have hxBound3 := secondConsequence K hK R.F _ _ _ _ _ _ _ 10 10 _ _ weightedColumnBlocks hx hx (by norm_num) (by norm_num) hTwoPowLe
-  have hThetaBound9 := secondConsequence K hK R.F _ _ _ _ _ _ _ 100 100 _ _ weightedColumnBlocks hΘ hΘ (by norm_num) (by norm_num) q0
+  have hSecondTheta := secondConsequence K hK R.F _ _ _ _ _ _ _ 100 10 _ _ weightedColumnBlocks hΘ hSmulQ (by norm_num) (by norm_num) hQPowSumLe
+  have hSecondX := secondConsequence K hK R.F _ _ _ _ _ _ _ 10 10 _ _ weightedColumnBlocks hx hx (by norm_num) (by norm_num) hTwoPowLe
+  have hSecondThetaSelf := secondConsequence K hK R.F _ _ _ _ _ _ _ 100 100 _ _ weightedColumnBlocks hΘ hΘ (by norm_num) (by norm_num) q0
   have hWeightBounds : ∀ β : SignedDigitExpansion dep, (0 : ℝ≥0) ≤ 1 ∧ ω (G.SignedDigitExpansion.slot β) ≤ 1 := fun β => by
     refine ⟨zero_le_one, ?_⟩
     rcases hω (G.SignedDigitExpansion.slot β) with h | h <;> rw [h]
     exacts [hS.tau _, zero_le_one]
-  have hFirstEstimate := (hG.digitWeightEstimate 1 0 (fun β => ω (G.SignedDigitExpansion.slot β)) hWeightBounds).1
+  have hFirstEstimate := (hG.weighted_bound_le 1 0 (fun β => ω (G.SignedDigitExpansion.slot β)) hWeightBounds).1
   simp only [Nat.cast_one, one_smul, one_mul] at hFirstEstimate
-  have hGSpec := hG.restrictedWeightEstimate ω hω
-  have hExceptionRate := hG.exceptionRateBound ω
+  have hGSpec := hG.hScaledBound14 ω hω
+  have hExceptionRate := hG.hExceptionBound2 ω
   have hQ := hK.hundred_le_Q
   have hLamOneLe := hK.eventually_one_le_lam
   have hJPos := hK.j_pos
@@ -92,13 +92,13 @@ theorem tower_point_comparison_reduction : TowerPointComparisonReduction := by
   have hQPowInvLog : ((K.Q ^ 13 : ℕ) : ℝ) * K.invLogPow 50 = K.invLogPow 37 := by
     rw [Nat.cast_pow]; exact hK.Q_pow_mul_invLogPow rfl
   have hnx : norm2 x.center2 ≤ K.Q * K.lam := by
-    have := (abs_le.1 hxBound3.2.2.1).2
+    have := (abs_le.1 hSecondX.2.2.1).2
     linarith
   have hnt : norm2 (R.Θ ω).center2 ≤ 8 / 10 * ((K.Q : ℝ) ^ 14 * K.lam) := by
-    have := (abs_le.1 hThetaBound9.2.2.1).2
+    have := (abs_le.1 hSecondThetaSelf.2.2.1).2
     linarith
   have hD : dist (R.Θ ω) (((K.Q ^ 13 : ℕ) : ℝ≥0) • x) ≤ 8 / 10 * ((K.Q : ℝ) ^ 2 * K.lam) := by
-    have := (abs_le.1 hSecondConsequence.1).2
+    have := (abs_le.1 hSecondTheta.1).2
     linarith
   have hdc : dist (R.Θ ω).center2 (((K.Q ^ 13 : ℕ) : ℝ≥0) • x).center2 ≤
       8 / 10 * ((K.Q : ℝ) ^ 2 * K.lam) :=
@@ -110,7 +110,7 @@ theorem tower_point_comparison_reduction : TowerPointComparisonReduction := by
   have hLogQPos : 0 < Real.log (q : ℕ) := Real.log_pos (by exact_mod_cast q.2.one_lt)
   have hm1 : (1 : ℝ) ≤ m := by exact_mod_cast hg.pos
   have hu0 : 0 ≤ (m : ℝ) * Real.log (q : ℕ) := by positivity
-  have hLogLeL : (m : ℝ) * Real.log (q : ℕ) ≤ K.L :=
+  have hMLogLe : (m : ℝ) * Real.log (q : ℕ) ≤ K.L :=
     hg.hi.trans (sub_le_self _ (zero_le_one.trans hK.xs2.1))
   have hLower := hg.lo
   have hLQLam : K.L * ((K.Q : ℝ) ^ 2 * K.lam) = K.invLogPow 11 * K.J := by
@@ -134,7 +134,7 @@ theorem tower_point_comparison_reduction : TowerPointComparisonReduction := by
         NNReal.coe_natCast]
     have h₁ := mul_le_mul_of_nonneg_left hd hLogQPos.le
     have h₂ : (m : ℝ) * Real.log (q : ℕ) * norm2 (R.Θ ω).center2 ≤ K.L * norm2 (R.Θ ω).center2 :=
-      mul_le_mul_of_nonneg_right hLogLeL (normOf_nonneg _)
+      mul_le_mul_of_nonneg_right hMLogLe (normOf_nonneg _)
     have h₃ := mul_le_mul_of_nonneg_left hThetaNormBound hScaleLPos.le
     have h₄ : K.L * ((K.Q : ℝ) ^ 13 * norm2 x.center2 + 8 / 10 * ((K.Q : ℝ) ^ 2 * K.lam)) =
         K.J * norm2 x.center2 + 8 / 10 * (K.invLogPow 11 * K.J) := by
@@ -147,14 +147,14 @@ theorem tower_point_comparison_reduction : TowerPointComparisonReduction := by
     rw [MetricCone.smul_box]
     have g1 := K.S.additionLawsExistIff.twist.upperRay q ((m : ℝ≥0) • R.y₀) ((m : ℝ≥0) • R.Θ ω) v
     rw [Filtration2.truncation_smul, MetricCone.inner_smul_right2, NNReal.coe_natCast] at g1
-    have my : K.HasScaledBounds 1 R.y₀ := R.hInitial2.1
-    have mΘ : K.HasScaledBounds 1 (R.Θ ω) := (R.nonneg3 ω).1
+    have my : K.HasScaledBounds 1 R.y₀ := R.hBase45.1
+    have mΘ : K.HasScaledBounds 1 (R.Θ ω) := (R.thetaProp ω).1
     have g2 := K.S.additionLawsExistIff.twist.cross q R.y₀ (R.Θ ω) (1 * K.ρ) (K.Q ^ 24) (m : ℝ≥0) my.1 mΘ.1
       my.2.1 mΘ.2.1 (pow_pos (by linarith [hK.Q_lower_bound]) _)
     rw [NNReal.coe_natCast] at g2
     have hCastPow : ((K.Q ^ 24 : ℕ) : ℝ) = (K.Q : ℝ) ^ 24 := Nat.cast_pow _ _
     have hcol : A.B.mapVector q (((K.Q ^ 24 : ℕ) : ℝ≥0) • R.y₀) (R.Θ ω) ≤ 1 / (K.Q : ℝ) ^ 60 :=
-      hClosed4.trans hK.tr.2
+      hClosed.trans hK.tr.2
     have hm0 : (0 : ℝ) ≤ m := by linarith
     have hcd : 2 * A.B.localPairingDefect q ((m : ℝ≥0) • R.Θ ω) ((m : ℝ≥0) • R.y₀) ≤
         2 * m / (K.Q : ℝ) ^ 60 + (m : ℝ) ^ 2 * norm2 (R.Θ ω).center2 ^ 2 / (K.Q : ℝ) ^ 24 := by
@@ -167,7 +167,7 @@ theorem tower_point_comparison_reduction : TowerPointComparisonReduction := by
     have hsq := sqrt_two_mul_le_of_le hK.qpow_pos hm1 (normOf_nonneg _) hcd
     have hLScaled : K.L * (2 / (K.Q : ℝ) ^ 30) = 2 * (K.J / (K.Q : ℝ) ^ 43) := by
       simp only [ValueContext.L]; field_simp
-    have hB10 : K.L * (8 / 10 * ((K.Q : ℝ) ^ 14 * K.lam) / (K.Q : ℝ) ^ 12) =
+    have hLScale : K.L * (8 / 10 * ((K.Q : ℝ) ^ 14 * K.lam) / (K.Q : ℝ) ^ 12) =
         8 / 10 * (K.invLogPow 11 * K.J) := by
       simp only [ValueContext.L, ValueContext.Admissible6.invLogPow_eq]; field_simp
     have hJDivLe : K.J / (K.Q : ℝ) ^ 43 ≤ K.invLogPow 11 * K.J := by
@@ -182,19 +182,19 @@ theorem tower_point_comparison_reduction : TowerPointComparisonReduction := by
       positivity
     have hS2 : (m : ℝ) * Real.log (q : ℕ) *
         (2 / (K.Q : ℝ) ^ 30 + norm2 (R.Θ ω).center2 / (K.Q : ℝ) ^ 12) ≤ 28 / 10 * (K.invLogPow 11 * K.J) := by
-      have h₁ := mul_le_mul_of_nonneg_right hLogLeL hS1
+      have h₁ := mul_le_mul_of_nonneg_right hMLogLe hS1
       have h₂ : norm2 (R.Θ ω).center2 / (K.Q : ℝ) ^ 12 ≤
           8 / 10 * ((K.Q : ℝ) ^ 14 * K.lam) / (K.Q : ℝ) ^ 12 := by gcongr
       have h₃ := mul_le_mul_of_nonneg_left h₂ hScaleLPos.le
       have h₄ : K.L * (2 / (K.Q : ℝ) ^ 30 + norm2 (R.Θ ω).center2 / (K.Q : ℝ) ^ 12) =
           K.L * (2 / (K.Q : ℝ) ^ 30) + K.L * (norm2 (R.Θ ω).center2 / (K.Q : ℝ) ^ 12) := mul_add _ _ _
       linarith
-    have hNormV := normOf_nonneg v.center2
+    have hCentered := normOf_nonneg v.center2
     set cd := A.B.localPairingDefect q ((m : ℝ≥0) • R.Θ ω) ((m : ℝ≥0) • R.y₀) with hcEq
-    have hSquarefreeP : Real.log (q : ℕ) * (norm2 v.center2 * √(2 * cd)) ≤
+    have hLogMulLe : Real.log (q : ℕ) * (norm2 v.center2 * √(2 * cd)) ≤
         norm2 v.center2 * (28 / 10 * (K.invLogPow 11 * K.J)) := by
-      have h₁ := mul_le_mul_of_nonneg_left hsq (mul_nonneg hLogQPos.le hNormV)
-      have h₂ := mul_le_mul_of_nonneg_left hS2 hNormV
+      have h₁ := mul_le_mul_of_nonneg_left hsq (mul_nonneg hLogQPos.le hCentered)
+      have h₂ := mul_le_mul_of_nonneg_left hS2 hCentered
       calc Real.log (q : ℕ) * (norm2 v.center2 * √(2 * cd))
           = Real.log (q : ℕ) * norm2 v.center2 * √(2 * cd) := by ring
         _ ≤ Real.log (q : ℕ) * norm2 v.center2 *
@@ -204,19 +204,19 @@ theorem tower_point_comparison_reduction : TowerPointComparisonReduction := by
         _ ≤ _ := h₂
     have hip := MetricCone.inner_sub_le_norm_mul_dist v.center2 (((K.Q ^ 13 : ℕ) : ℝ≥0) • x).center2 (R.Θ ω).center2
     rw [hCenteredSmul, MetricCone.inner_smul_right2, cN] at hip
-    have hDiffNe2 : dist (((K.Q ^ 13 : ℕ) : ℝ≥0) • x.center2) (R.Θ ω).center2 ≤
+    have hDistLe : dist (((K.Q ^ 13 : ℕ) : ℝ≥0) • x.center2) (R.Θ ω).center2 ≤
         8 / 10 * ((K.Q : ℝ) ^ 2 * K.lam) := by
       rw [dist_comm]; exact hdc
     have hI1 : (m : ℝ) * Real.log (q : ℕ) *
         (norm2 v.center2 * dist (((K.Q ^ 13 : ℕ) : ℝ≥0) • x.center2) (R.Θ ω).center2) ≤
         norm2 v.center2 * (8 / 10 * (K.invLogPow 11 * K.J)) := by
-      have h₁ := mul_le_mul hLogLeL (mul_le_mul_of_nonneg_left hDiffNe2 hNormV) (mul_nonneg hNormV dist_nonneg)
+      have h₁ := mul_le_mul hMLogLe (mul_le_mul_of_nonneg_left hDistLe hCentered) (mul_nonneg hCentered dist_nonneg)
         hScaleLPos.le
       calc _ ≤ K.L * (norm2 v.center2 * (8 / 10 * ((K.Q : ℝ) ^ 2 * K.lam))) := h₁
         _ = norm2 v.center2 * (8 / 10 * (K.L * ((K.Q : ℝ) ^ 2 * K.lam))) := by ring
         _ = _ := by rw [hLQLam]
     have hN1 : (m : ℝ) * Real.log (q : ℕ) * (K.Q : ℝ) ^ 13 ≤ K.J := by
-      rw [← hLQPow]; exact mul_le_mul_of_nonneg_right hLogLeL (by positivity)
+      rw [← hLQPow]; exact mul_le_mul_of_nonneg_right hMLogLe (by positivity)
     have hN2 : K.J - K.J / (K.Q : ℝ) ^ 47 ≤ (m : ℝ) * Real.log (q : ℕ) * (K.Q : ℝ) ^ 13 := by
       have h₁ := mul_le_mul_of_nonneg_right hLower (pow_pos hK.qpow_pos 13).le
       have h₂ : (K.L - K.J / (K.Q : ℝ) ^ 60) * (K.Q : ℝ) ^ 13 = K.J - K.J / (K.Q : ℝ) ^ 47 := by
@@ -231,7 +231,7 @@ theorem tower_point_comparison_reduction : TowerPointComparisonReduction := by
       have h₁ : |((m : ℝ) * Real.log (q : ℕ) * (K.Q : ℝ) ^ 13 - K.J) * pairing2 v.center2 x.center2| ≤
           K.J / (K.Q : ℝ) ^ 47 * (norm2 v.center2 * (K.Q * K.lam)) := by
         rw [abs_mul]
-        exact mul_le_mul hab (hInnerBound.trans (mul_le_mul_of_nonneg_left hnx hNormV)) (abs_nonneg _)
+        exact mul_le_mul hab (hInnerBound.trans (mul_le_mul_of_nonneg_left hnx hCentered)) (abs_nonneg _)
           hJDivPos.le
       have h₂ : K.J / (K.Q : ℝ) ^ 47 * (norm2 v.center2 * (K.Q * K.lam)) =
           norm2 v.center2 * (K.invLogPow 46 * K.J) := by
@@ -245,7 +245,7 @@ theorem tower_point_comparison_reduction : TowerPointComparisonReduction := by
         mul_le_mul_of_nonneg_right (hK.hundred_mul_invLogPow_le (by norm_num)) hJPos.le
       have h₃ : 0 ≤ K.invLogPow 11 * K.J := by positivity
       linarith
-    have hMulE := mul_le_mul_of_nonneg_left hE hNormV
+    have hMulE := mul_le_mul_of_nonneg_left hE hCentered
     have hMulG := mul_le_mul_of_nonneg_left g1 hLogQPos.le
     have hMulIp := mul_le_mul_of_nonneg_left hip hu0
     linarith

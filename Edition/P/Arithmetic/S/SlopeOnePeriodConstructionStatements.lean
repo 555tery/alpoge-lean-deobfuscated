@@ -12,7 +12,7 @@ open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore.Flat.One
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField HeightElimination ArithmeticCore.NumberFields Module IsDedekindDomain
-open ArithmeticCore.SquarefreeHomogeneousForm ArithmeticCore.SquarefreeHomogeneousForm.LocalCertificateExistence
+open ArithmeticCore.Gadget ArithmeticCore.Gadget.LocalCertificateExistence
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure)
 
 abbrev RelationIndex3 (r : ℕ) : Type := Fin 3 × Option (Fin (r ^ 2))

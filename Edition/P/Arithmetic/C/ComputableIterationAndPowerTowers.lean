@@ -12,7 +12,8 @@ open ArithmeticCore ArithmeticCore.HeightElimination
 theorem primrec_two_nat_pow : NatPowPrimrec := Primrec₂.unpaired'.1 Nat.Primrec.pow
 
 theorem computable_nat_arithmetic : ComputableNatArithmetic := fun _ _ _ _ hf hg =>
-  ⟨computable_nat_add hf hg, computable_nat_mul hf hg, computable_nat_pow hf hg, Primrec.nat_max.to_comp.comp hf hg, Primrec.nat_sub.to_comp.comp hf hg⟩
+  ⟨computable_nat_add hf hg, computable_nat_mul hf hg, computable_nat_pow hf hg, Primrec.nat_max.to_comp.comp hf hg,
+      Primrec.nat_sub.to_comp.comp hf hg⟩
 
 theorem computable_variable_iterate3 : iterationComputability := by
   intro α _ f m n hf hm hn
@@ -30,7 +31,8 @@ theorem computable_two_tower : towerComputability := by
     induction m with
     | zero => rfl
     | succ m ih => rw [Function.iterate_succ_apply', ih]; rfl
-  exact (computable_variable_iterate3 (ℕ × ℕ) (fun y => 2 ^ y) Prod.fst Prod.snd (computable_nat_pow (computable_nat_const 2) Computable.id) Computable.fst
+  exact (computable_variable_iterate3 (ℕ × ℕ) (fun y => 2 ^ y) Prod.fst Prod.snd (computable_nat_pow
+      (computable_nat_const 2) Computable.id) Computable.fst
     Computable.snd).of_eq fun p => key _ _
 
 end ArithmeticCore.E.AdmissibleBounds

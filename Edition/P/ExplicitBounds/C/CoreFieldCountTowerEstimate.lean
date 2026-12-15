@@ -33,7 +33,8 @@ theorem self_pow_le_two_pow_sq (g : ℕ) : g ^ g ≤ 2 ^ (g * g) := by
   rw [pow_mul]
   exact Nat.pow_le_pow_left Nat.lt_two_pow_self.le g
 
-theorem generator_factor_lt_two_pow_sq (g : ℕ) : CountingFieldsBounds2.GeneratorHeightConstants.generatorHeightFactor g < 2 ^ (g + 4) ^ 2 := by
+theorem generator_factor_lt_two_pow_sq (g : ℕ) : CountingFieldsBounds2.GeneratorHeightConstants.generatorHeightFactor g <
+    2 ^ (g + 4) ^ 2 := by
   unfold CountingFieldsBounds2.GeneratorHeightConstants.generatorHeightFactor IntegralCoordinateTransfer.coordinateHeightFactor
   have hP : g + 1 ≤ 2 ^ g := Nat.lt_two_pow_self
   have hQ : g ^ g ≤ (2 ^ g) ^ g := Nat.pow_le_pow_left Nat.lt_two_pow_self.le g

@@ -9,7 +9,7 @@ import P.Vojta.E.EffectiveTangentAndRadicalBoundTargets
 noncomputable section
 namespace ArithmeticCore.V.AtlasAssembly.ExceptionalSplitStatement
 open MvPolynomial ArithmeticCore.V.Vojta
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
+open ArithmeticCore.V.Main7.SubstMap (subst)
 
 theorem derivation_aeval_eq_sum_pderiv9 {L ι : Type} [Field L] [CharZero L] [Fintype ι] [DecidableEq ι]
     (d : Derivation ℚ L L) (x : ι → L) (q : MvPolynomial ι ℤ) :
@@ -35,25 +35,25 @@ theorem eq_tangent_of_normalized_solution {σ ν F : Type} [Fintype σ] [Decidab
     [Field F] {ρ : ν → MvPolynomial (σ ⊕ ν) ℤ} {x : σ ⊕ ν → F} {v : σ → σ ⊕ ν → F}
     (h : IsTangentData ρ x v) (s : σ) (w : σ ⊕ ν → F) (hw : ∀ t, w (.inl t) = if s = t then 1 else 0)
     (hρ : ∀ i, ∑ l, w l * aeval x (pderiv l (ρ i)) = 0) : w = v s := by
-  obtain ⟨-, hDetAux4, hWitness, hvRho⟩ := h
+  obtain ⟨-, hRankEq3, hWitness, hJac⟩ := h
   have hu : Matrix.mulVec (Matrix.of fun i j => aeval x (pderiv (.inr j) (ρ i)))
       (fun j => w (.inr j) - v s (.inr j)) = 0 := by
     funext i
     have e1 := hρ i
-    have e2 := hvRho s i
+    have e2 := hJac s i
     rw [Fintype.sum_sum_type] at e1 e2
-    have e3 : ∑ t, w (.inl t) * aeval x (pderiv (.inl t) (ρ i)) =
+    have hSumInl : ∑ t, w (.inl t) * aeval x (pderiv (.inl t) (ρ i)) =
         ∑ t, v s (.inl t) * aeval x (pderiv (.inl t) (ρ i)) :=
       Finset.sum_congr rfl fun t _ => by rw [hw, hWitness]
-    have hEstimate12 : ∑ j, aeval x (pderiv (.inr j) (ρ i)) * (w (.inr j) - v s (.inr j)) =
+    have hSumInr : ∑ j, aeval x (pderiv (.inr j) (ρ i)) * (w (.inr j) - v s (.inr j)) =
         ∑ j, w (.inr j) * aeval x (pderiv (.inr j) (ρ i)) -
           ∑ j, v s (.inr j) * aeval x (pderiv (.inr j) (ρ i)) := by
       rw [← Finset.sum_sub_distrib]
       exact Finset.sum_congr rfl fun j _ => by ring
     simp only [Matrix.mulVec, dotProduct, Matrix.of_apply, Pi.zero_apply]
-    rw [hEstimate12]
-    linear_combination e1 - e2 - e3
-  have h0 := Matrix.eq_zero_of_mulVec_eq_zero hDetAux4 hu
+    rw [hSumInr]
+    linear_combination e1 - e2 - hSumInl
+  have h0 := Matrix.eq_zero_of_mulVec_eq_zero hRankEq3 hu
   funext l
   cases l with
   | inl t => rw [hw, hWitness]
@@ -76,7 +76,7 @@ theorem regular_equations_of_tangent {π σ ν F : Type} [Fintype σ] [Decidable
     [Field F] {ρ : ν → MvPolynomial (σ ⊕ ν) ℤ} {x : σ ⊕ ν → F} {v : σ → σ ⊕ ν → F}
     (h : IsTangentData ρ x v) (p : π → F) :
     IsRegularSystemAt (Finset.univ.image Sum.inl) (fun i => subst p (equations ρ i)) x := by
-  obtain ⟨hz, hDetAux4, -, -⟩ := h
+  obtain ⟨hz, hRankEq3, -, -⟩ := h
   have hmem : ∀ t : σ, (Sum.inl t : σ ⊕ ν) ∈ Finset.univ.image Sum.inl := fun t =>
     Finset.mem_image_of_mem _ (Finset.mem_univ t)
   have hU : ∀ i, i ∉ Finset.univ.image (Sum.inl : σ → σ ⊕ ν) → ∃ l, i = .inr l := by
@@ -85,14 +85,14 @@ theorem regular_equations_of_tangent {π σ ν F : Type} [Fintype σ] [Decidable
     · exact ⟨l, rfl⟩
   have he : ∀ l, subst p (equations (π := π) ρ (.inr l)) = map (algebraMap ℤ F) (ρ l) := fun l =>
     subst_rename_inr2 p (ρ l)
-  refine ⟨fun i hi => ?_, fun w hw hRhoAux17 => ?_⟩
+  refine ⟨fun i hi => ?_, fun w hw hWProp => ?_⟩
   · obtain ⟨l, rfl⟩ := hU i hi
     show aeval x (subst p (equations ρ (.inr l))) = 0
     rw [he, aeval_map_algebraMap]
     exact hz l
   · have hu : Matrix.mulVec (Matrix.of fun i j => aeval x (pderiv (.inr j) (ρ i))) (fun j => w (.inr j)) = 0 := by
       funext l
-      have e1 := hRhoAux17 (.inr l) (by simp)
+      have e1 := hWProp (.inr l) (by simp)
       simp only [he, pderiv_map, aeval_map_algebraMap] at e1
       rw [Fintype.sum_sum_type] at e1
       have e2 : ∑ t, w (.inl t) * aeval x (pderiv (.inl t) (ρ l)) = 0 :=
@@ -101,7 +101,7 @@ theorem regular_equations_of_tangent {π σ ν F : Type} [Fintype σ] [Decidable
       simp only [Matrix.mulVec, dotProduct, Matrix.of_apply, Pi.zero_apply]
       rw [← e1]
       exact Finset.sum_congr rfl fun j _ => mul_comm _ _
-    have h0 := Matrix.eq_zero_of_mulVec_eq_zero hDetAux4 hu
+    have h0 := Matrix.eq_zero_of_mulVec_eq_zero hRankEq3 hu
     funext k
     cases k with
     | inl t => exact hw _ (hmem t)
@@ -126,10 +126,10 @@ theorem pderiv_inr_eq_zero_of_ne {σ ν : Type} [DecidableEq σ] [DecidableEq ν
 theorem tangent_of_simple_coordinate_roots {σ ν F : Type} [Fintype σ] [DecidableEq σ] [Fintype ν] [DecidableEq ν]
     [Field F] (R : ν → MvPolynomial (Option σ) ℤ) (x : σ ⊕ ν → F) (v : σ → σ ⊕ ν → F)
     (hz : ∀ l, aeval x (off_lines_criterion R l) = 0)
-    (hSimple : ∀ l, aeval (x ∘ fun o : Option σ => o.elim (.inr l) .inl) (pderiv none (R l)) ≠ 0)
+    (hPderivNeZero2 : ∀ l, aeval (x ∘ fun o : Option σ => o.elim (.inr l) .inl) (pderiv none (R l)) ≠ 0)
     (hWitness : ∀ s t, v s (.inl t) = if s = t then 1 else 0)
-    (hvAux3 : ∀ s l, ∑ k, v s k * aeval x (pderiv k (off_lines_criterion R l)) = 0) : IsTangentData (off_lines_criterion R) x v := by
-  refine ⟨hz, ?_, hWitness, hvAux3⟩
+    (hKernel15 : ∀ s l, ∑ k, v s k * aeval x (pderiv k (off_lines_criterion R l)) = 0) : IsTangentData (off_lines_criterion R) x v := by
+  refine ⟨hz, ?_, hWitness, hKernel15⟩
   have hM : (Matrix.of fun l k => aeval x (pderiv (.inr k) (off_lines_criterion R l))) =
       Matrix.diagonal fun l => aeval (x ∘ fun o : Option σ => o.elim (.inr l) .inl) (pderiv none (R l)) := by
     ext l k
@@ -139,6 +139,6 @@ theorem tangent_of_simple_coordinate_roots {σ ν F : Type} [Fintype σ] [Decida
       rw [Matrix.diagonal_apply_eq, pderiv_dependent_eq_rename, aeval_rename]
     · rw [Matrix.diagonal_apply_ne _ h, pderiv_inr_eq_zero_of_ne R (Ne.symm h), map_zero]
   rw [hM, Matrix.det_diagonal]
-  exact Finset.prod_ne_zero_iff.mpr fun l _ => hSimple l
+  exact Finset.prod_ne_zero_iff.mpr fun l _ => hPderivNeZero2 l
 
 end ArithmeticCore.V.AtlasAssembly.ExceptionalSplitStatement

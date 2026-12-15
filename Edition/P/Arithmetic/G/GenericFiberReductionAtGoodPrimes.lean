@@ -42,7 +42,7 @@ theorem degree_estimate_of_adaptedness : ReductionEstimateOfFiberBounds := by
     rw [hDegreeEq, sum_degree_eq_card_mul_degree d F, F.H_eq_map_weight]
     unfold Datum3.UpperStack
     ring
-  have m1 := hMostPrimesLogBound S reductionDefect (2 * ((k : ℝ) * ρ) * F.UpperStack S) S.η hReduction S.etaPos hsum
+  have m1 := hMostPrimesLogBound S reductionDefect (2 * ((k : ℝ) * ρ) * F.UpperStack S) S.η hReduction S.inv_sq_pos hsum
   have hM : ((max s.1.natAbs s.2.natAbs : ℕ) : ℝ) = Real.exp (ht s) := by
     unfold ht
     rw [Real.exp_log]

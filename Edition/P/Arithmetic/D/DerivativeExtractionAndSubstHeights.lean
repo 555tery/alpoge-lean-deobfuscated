@@ -279,9 +279,9 @@ section
 noncomputable section
 namespace ArithmeticCore.ExtendedVars.PrimeDefects.RelativeHeightBounds
 open MvPolynomial NumberField StatementData ArithmeticCore.V ArithmeticCore.V.Vojta Height
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
+open ArithmeticCore.V.HeightBounds3.SubstMap (subst)
 
-namespace SpecializedRelationBounds
+namespace AuxEval
 
 variable {F γ : Type} [Field F] [Fintype γ] {s : ℕ}
 
@@ -468,15 +468,15 @@ private lemma ht_coeff_subst_le2 (c : γ → F) {g : ℕ} {q : MvPolynomial (γ 
     mul_le_mul_of_nonneg_left hLogSLe hd.le
   nlinarith
 
-end SpecializedRelationBounds
+end AuxEval
 
 theorem specialized_relation : RelationStatement := by
   intro g s F γ _ _ _ c q t hq hH hWitness
   have hqPos2 : q ≠ 0 := by
     rintro rfl
     exact hH (by simp [subst])
-  refine ⟨subst c q, hH, SpecializedRelationBounds.total_degree_subst_le c hq.1,
-    fun α => SpecializedRelationBounds.ht_coeff_subst_le2 c hq hqPos2 α, ?_⟩
+  refine ⟨subst c q, hH, AuxEval.total_degree_subst_le c hq.1,
+    fun α => AuxEval.ht_coeff_subst_le2 c hq hqPos2 α, ?_⟩
   rwa [← coe_aeval_eq_eval]
 
 end ArithmeticCore.ExtendedVars.PrimeDefects.RelativeHeightBounds

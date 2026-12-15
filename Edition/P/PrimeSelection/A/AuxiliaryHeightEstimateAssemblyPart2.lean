@@ -31,8 +31,11 @@ import P.PrimeSelection.W.WittCoefficientOperatorConstructionPart2
 namespace ArithmeticCore.PrimeBounds
 
 theorem local_estimate : AuxiliaryEstimate auxiliaryHeight :=
-  @assembleLocalEstimate extendWithThresholds uniformLiftScale traceOfCellSets assembleApproximateLifts constructCellRepresentation monomialShiftAndUnits
-    constructCoefficientProjections liftLengthBounds scaleInequalities slabMeasureBound boxMeasureBounds liftWeightBounds liftThresholdBounds liftWordBounds coordinateKernelBound
-    boxKernelLowerBound lowWeightProjectionVanishes pointInTranslatedSpan upperRelativeBound lowerRelativeBound localDivision transferCongruentPoints explicitHeightBounds combineLocalBounds
+  @assembleLocalEstimate extendWithThresholds uniformLiftScale traceOfCellSets assembleApproximateLifts
+      constructCellRepresentation monomialShiftAndUnits
+    constructCoefficientProjections liftLengthBounds scaleInequalities slabMeasureBound boxMeasureBounds
+        liftWeightBounds liftThresholdBounds liftWordBounds coordinateKernelBound
+    boxKernelLowerBound lowWeightProjectionVanishes pointInTranslatedSpan upperRelativeBound lowerRelativeBound
+        localDivision transferCongruentPoints explicitHeightBounds combineLocalBounds
 
 end ArithmeticCore.PrimeBounds

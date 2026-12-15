@@ -10,7 +10,7 @@ set_option autoImplicit false
 namespace TorsionPoints2.P.GeometricPointMaps
 open CategoryTheory MonoidalCategory CartesianMonoidalCategory MonObj Limits AlgebraicGeometry
 
-theorem degree_le_of_bounded_shear {C : Type 1} [Category.{0} C] [CartesianMonoidalCategory C] {G H : Grp C} (T : C) (f : G.X ⟶ H.X)
+theorem exists_hom_of_mul_comp {C : Type 1} [Category.{0} C] [CartesianMonoidalCategory C] {G H : Grp C} (T : C) (f : G.X ⟶ H.X)
     (e1 : ∀ a b : 𝟙_ C ⟶ H.X, (∀ P : T ⟶ _, P ≫ a = P ≫ b) → a = b) (e2 : ∀ a b : G.X ⊗ G.X ⟶ H.X, (∀ P : T ⟶ _, P ≫ a = P ≫ b) → a = b)
     (h : ∀ P Q : T ⟶ G.X, (P * Q) ≫ f = P ≫ f * Q ≫ f) : ∃ f' : G ⟶ H, f'.hom.hom = f := by
   have : IsMonHom f :=
@@ -42,6 +42,6 @@ theorem up {S T : Scheme.{0}} (s : T ⟶ S) {i : T ⟶ T} (hi : i = 𝟙 T) (G :
 
 theorem hLimit4 {C : Type 1} [Category.{0} C] [CartesianMonoidalCategory C] {G H : Grp C} {f f' : G ⟶ H} (h : f.hom.hom = f'.hom.hom) : f = f' :=
   Grp.hom_ext _ _ h
-theorem house_mul_le2 {C : Type 1} [Category.{0} C] [CartesianMonoidalCategory C] {G H : Grp C} (f : G ⟶ H) {T : C} (P Q : T ⟶ G.X) :
+theorem mul_comp_hom {C : Type 1} [Category.{0} C] [CartesianMonoidalCategory C] {G H : Grp C} (f : G ⟶ H) {T : C} (P Q : T ⟶ G.X) :
     (P * Q) ≫ f.hom.hom = P ≫ f.hom.hom * Q ≫ f.hom.hom := MonObj.mul_comp P Q f.hom.hom
 end TorsionPoints2.P.GeometricPointMaps

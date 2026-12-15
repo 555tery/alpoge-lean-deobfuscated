@@ -11,10 +11,10 @@ public import P.Vojta.H.HasseResultantsAndApproximationCriteria
 @[expose] public section
 
 namespace ArithmeticCore.V.AtlasAssembly
-open ArithmeticCore.V.AbcCriteria ArithmeticCore.V.HeightBounds3.RationalExtensions
+open ArithmeticCore.V.AbcCriteria ArithmeticCore.V.Main7.SubstMap
 
 structure CountingPrerequisites : Prop where
-  slot_optional_label_card_le : RationalPlaces.ProductFormulaProperties
+  slot_optional_label_card_le : stages2.ProductFormulaProperties
   short : PadicMatrixStatement
   bracket : DerivationIndependence
   jacobianMatrix : DerivationRankStatement
@@ -26,7 +26,7 @@ structure CountingPrerequisites : Prop where
   baseGrowth : FourPointHypotheses.GrowthIterationProperties
   parameters : ∀ a, FourPointHypotheses.boundedAlgebraicRelation a (FourPointHypotheses.baseGrowth a)^[81]
   factor : ∀ a, FourPointHypotheses.divisorHeightBound a (FourPointHypotheses.baseGrowth a)^[81]
-  torusElement : One.TowerExponentBound
+  lim_mem : One.TowerExponentBound
 
 structure LocalHeightIngredients : Prop where
   rational_log_tangent_matrix_bounds : RationalLogTangentMatrixBounds
@@ -73,7 +73,7 @@ structure AssemblyHypotheses : Prop where
   assemble_germ_lifting_criterion : GermTransferAssemblyReduction
 
 structure DerivationReductionIngredients : Prop where
-  wittSubstitutionMatrix : VandermondeTwistNonsingular
+  witt_substitution_factorization2 : VandermondeTwistNonsingular
   height_to_pair_bound_step : HeightToPairBoundStep
   base6 : DerivativeBasisAssembly
   lift9 : BoundedReconstructionAssembly
@@ -82,7 +82,7 @@ structure DerivationReductionIngredients : Prop where
   linear3 : DerivativeSpanHeightAssembly
   dualPart : StableSpanRelationAssembly
   iterate3 : FirstIntegralRelationAssembly
-  separating_coeffs_of_wronskian : ExtensionOrFirstIntegralsAssembly
+  extension_or_first_integrals : ExtensionOrFirstIntegralsAssembly
 
 structure QuantitativeBoundIngredients : Prop where
   assemble_derivation_lift_extension : DerivationFrameExtensionReduction
@@ -126,15 +126,15 @@ theorem assemble_quantitative_inputs (k : CountingPrerequisites) (l : LocalHeigh
   have equation2 := g.integral_relation_reduction k.baseGrowth k.factor sized
   have above := g.implicit_germ_extension_assembly k.lift k.hDualDerivations k.ext etale
   have adjoin := g.rational_extension_by_descent k.cut reg above
-  have gate := g.assemble_differential_dependence_step k.torusElement auxiliary_structure_of_components reg linear dependent
+  have gate := g.assemble_differential_dependence_step k.lim_mem auxiliary_structure_of_components reg linear dependent
   have roots := s.root_separation_statement s.controlled_approx_closure_laws s.root_product_differential_congruence s.hasse_resultant_properties (s.test_exponents_detect_control s.controlled_approx_closure_laws
     (s.residue_sum_assembly s.controlled_approx_closure_laws) (s.subset_product_separation_of_cover s.subset_product_congruence_witness s.exists_small_hitting_set) s.exists_bounded_exponent_family s.dual_number_point_separation
     s.leadingTerm) (s.root_differences_controlled s.controlled_approx_closure_laws s.root_product_differential_congruence)
   have lift := s.assemble_germ_lifting_criterion k.closure l.exists_valuation_adapted_log_jacobian reg linear dual (g.specialized_root_bound_of_relation equation2) (s.derivation_lift_assembly
     s.polynomial_vanishing_of_independent_derivs roots (s.root_separation_assembly s.controlled_approx_closure_laws roots)) s.nonarchValuationChar
   have iterates := o.base6 reg linear
-  have hDichotomy4 := o.separating_coeffs_of_wronskian l.exists_valuation_adapted_log_jacobian reg linear dual (o.iterate3 dichotomy reg iterates
-    (o.lift9 reg linear (o.height_to_pair_bound_step k.slot_optional_label_card_le l.exists_valuation_adapted_log_jacobian o.wittSubstitutionMatrix) iterates)
+  have hDichotomy4 := o.extension_or_first_integrals l.exists_valuation_adapted_log_jacobian reg linear dual (o.iterate3 dichotomy reg iterates
+    (o.lift9 reg linear (o.height_to_pair_bound_step k.slot_optional_label_card_le l.exists_valuation_adapted_log_jacobian o.witt_substitution_factorization2) iterates)
     (o.linear3 (o.descent k.slot_optional_label_card_le l.rational_log_tangent_matrix_bounds) (o.regular3 k.slot_optional_label_card_le))
     (o.dualPart reg linear iterates))
   have isCartan := c.assemble_volume_excess_recursion k.slot_optional_label_card_le l.rational_log_tangent_matrix_bounds l.exists_valuation_adapted_log_jacobian auxiliary_structure_of_components add (l.rational_height_transfer k.slot_optional_label_card_le l.rational_log_tangent_matrix_bounds)

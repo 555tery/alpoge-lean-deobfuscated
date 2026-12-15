@@ -7,11 +7,11 @@ import P.Periods.C.CompanionMatrixEvaluationAndBasis
 import P.Periods.W.WeightedCoefficientPadicNorms
 
 open ArithBounds.IsArithmeticSubgroup
-namespace PeriodLatticeRealization.PeriodEncodingEnumeration
+namespace Reduction24.PeriodEncodingEnumeration
 
-variable {s n : ℕ} {f : Fin (s + 1) → ℤ} {Z : Finset (Reduction2 f)} {φ : Reduction2 f →+* AlgebraicClosureRat}
+variable {s n : ℕ} {f : Fin (s + 1) → ℤ} {Z : Finset (CompanionAlgebra f)} {φ : CompanionAlgebra f →+* AlgebraicClosureRat}
 
-private theorem integral_iff_padic_norm_le_one {z : AlgebraicClosureRat} :
+private theorem isIntegral_iff_forall_padic_norm_le_one {z : AlgebraicClosureRat} :
     IsIntegral ℤ z ↔ ∀ (p : ℕ) [Fact p.Prime] (ι : AlgebraicClosureRat →+* PadicAlgCl p), ‖ι z‖ ≤ 1 := by
   refine ⟨fun h p _ ι => (Valuation.integer.integers (PadicAlgCl.valued p).v).mem_of_integral
     (h.map ι.toIntAlgHom).tower_top, fun h => ?_⟩
@@ -66,20 +66,20 @@ private theorem exists_discr_clearing_integral_coords {L κ : Type} [Field L] [A
   exact ((Int.castRingHom ℚ).map_mulVec _ t i).symm
 
 open Polynomial in
-private theorem isIntegral_of_pow_eq_algebraMap : IsIntegral ℤ (exists_root_of_pow_eq f) := by
+private theorem isIntegral_root : IsIntegral ℤ (companionRoot f) := by
   have monic : (X ^ (s + 1) - ∑ i : Fin (s + 1), C (f i) * X ^ (i : ℕ) : ℤ[X]).Monic :=
     monic_X_pow_sub (degree_sum_fin_lt f)
   refine ⟨_, monic, ?_⟩
   rw [← aeval_def]
-  simp only [map_sub, map_pow, aeval_X, map_sum, map_mul, aeval_C, pow_mem_scaledWeightSpan, Algebra.smul_def,
+  simp only [map_sub, map_pow, aeval_X, map_sum, map_mul, aeval_C, root_pow_succ, Algebra.smul_def,
     sub_self]
 
-theorem IsChartCover.integral_iff_nonnegative_orders (h : IsChartCover Z φ) {x : Reduction2 f} :
+theorem IsGaloisEmbedding2.isIntegral_iff_mem_closure (h : IsGaloisEmbedding2 Z φ) {x : CompanionAlgebra f} :
     IsIntegral ℤ (φ x) ↔ x ∈ AddSubgroup.closure (Set.range (filteredPowerBasisElement Z)) := by
   have int : ∀ {y}, IsIntegral ℤ (φ y) ↔ IsIntegral ℤ y :=
     isIntegral_algHom_iff φ.toIntAlgHom h.injective
   have below : ∀ y, ImportedBelow Z (fun _ : Unit => 0) (fun _ => 1) y ↔ IsIntegral ℤ y := fun y => by
-    rw [h.encoding_iff (Function.injective_of_subsingleton _), ← int, integral_iff_padic_norm_le_one]
+    rw [h.importedBelow_iff_normDominated (Function.injective_of_subsingleton _), ← int, isIntegral_iff_forall_padic_norm_le_one]
     simp [IsNormDominatedAwayFrom]
   rw [int]
   refine ⟨fun hx => ?_, fun hx => AddSubgroup.closure_induction ?_ isIntegral_zero (fun _ _ _ _ =>
@@ -90,41 +90,41 @@ theorem IsChartCover.integral_iff_nonnegative_orders (h : IsChartCover Z φ) {x 
     rw [filteredPowerBasisElement]
     split_ifs with hWitness
     exacts [(below _).1 hWitness, isIntegral_zero]
-  obtain ⟨b, hb, matrix⟩ := exists_pair_det_eq_vanishingProduct (f := f)
+  obtain ⟨b, hb, matrix⟩ := exists_adapted_basis5 (f := f)
   have := h.injective.isDomain
   have := Module.Finite.of_basis b
   obtain ⟨D, D₀, hD, coord⟩ :=
-    @exists_discr_clearing_integral_coords _ _ (IsField.of_isDomain_of_finite ℚ (Reduction2 f)).toField _ _ _ b
-    fun i => hb i ▸ isIntegral_of_pow_eq_algebraMap.pow _
+    @exists_discr_clearing_integral_coords _ _ (IsField.of_isDomain_of_finite ℚ (CompanionAlgebra f)).toField _ _ _ b
+    fun i => hb i ▸ isIntegral_root.pow _
   replace hD : Algebra.discr ℚ b = D := hD
-  have den : exists_shift_large_norm_denominator f = D.natAbs := by
-    rw [exists_shift_large_norm_denominator, ← Rat.num_intCast D, ← hD, Algebra.discr_def]
+  have den : traceDiscriminant f = D.natAbs := by
+    rw [traceDiscriminant, ← Rat.num_intCast D, ← hD, Algebra.discr_def]
     congr 3
     ext i j
     rw [Algebra.traceMatrix_apply, Algebra.traceForm_apply, Algebra.trace_eq_matrix_trace b, matrix,
       hb, hb, ← pow_add]
     rfl
-  have d₀ : (exists_shift_large_norm_denominator f : ℤ) ≠ 0 := by rw [den]; positivity
-  have d₁ : (exists_shift_large_norm_denominator f : ℚ) ≠ 0 := by exact_mod_cast d₀
-  have exists_bounded_coeffs_det_ne_zero : ∀ (v : Fin (s + 1) → Fin (exists_shift_large_norm_denominator f + 1)) y, y = ∑ i,
-    ((v i : ℕ) / exists_shift_large_norm_denominator f : ℚ) • exists_root_of_pow_eq f ^ i.1 →
+  have d₀ : (traceDiscriminant f : ℤ) ≠ 0 := by rw [den]; positivity
+  have d₁ : (traceDiscriminant f : ℚ) ≠ 0 := by exact_mod_cast d₀
+  have exists_bounded_coeffs_det_ne_zero : ∀ (v : Fin (s + 1) → Fin (traceDiscriminant f + 1)) y, y = ∑ i,
+    ((v i : ℕ) / traceDiscriminant f : ℚ) • companionRoot f ^ i.1 →
       IsIntegral ℤ y → y ∈ AddSubgroup.closure (Set.range (filteredPowerBasisElement Z)) := fun v y e hy =>
     AddSubgroup.subset_closure ⟨v, by rw [filteredPowerBasisElement, ← e, ite_eq_left ((below y).2 hy)]⟩
-  choose m hm using fun i => show ∃ m : ℤ, exists_shift_large_norm_denominator f * b.repr x i = m by
+  choose m hm using fun i => show ∃ m : ℤ, traceDiscriminant f * b.repr x i = m by
     obtain ⟨m, hm⟩ := coord x hx i
     refine ⟨D.sign * m, ?_⟩
     rw [den, ← Int.cast_natCast, ← Int.sign_mul_self_eq_natAbs, Int.cast_mul, mul_assoc, hm,
       Int.cast_mul]
-  have lt : ∀ i, (m i % exists_shift_large_norm_denominator f).toNat < exists_shift_large_norm_denominator f + 1 := fun i => by
+  have lt : ∀ i, (m i % traceDiscriminant f).toNat < traceDiscriminant f + 1 := fun i => by
     have := Int.emod_lt_of_pos (m i) (Int.natCast_nonneg _ |>.lt_of_ne' d₀)
     omega
-  rw [← sub_add_cancel x (∑ i, (m i / exists_shift_large_norm_denominator f) • exists_root_of_pow_eq f ^ i.1)]
+  rw [← sub_add_cancel x (∑ i, (m i / traceDiscriminant f) • companionRoot f ^ i.1)]
   refine add_mem (exists_bounded_coeffs_det_ne_zero (fun i => ⟨_, lt i⟩) _ ?_ (hx.sub (IsIntegral.sum _ fun i _ =>
-    (isIntegral_of_pow_eq_algebraMap.pow _).zsmul _)))
-    (sum_mem fun i _ => zsmul_mem (exists_bounded_coeffs_det_ne_zero (Pi.single i (Fin.last _)) _ ?_ (isIntegral_of_pow_eq_algebraMap.pow _)) _)
+    (isIntegral_root.pow _).zsmul _)))
+    (sum_mem fun i _ => zsmul_mem (exists_bounded_coeffs_det_ne_zero (Pi.single i (Fin.last _)) _ ?_ (isIntegral_root.pow _)) _)
   · rw [← b.sum_repr x]
     refine (Finset.sum_sub_distrib _ _).symm.trans (Finset.sum_congr rfl fun i _ => ?_)
-    have sub (q : ℚ) (k : ℤ) (y : Reduction2 f) : q • y - k • y = (q - k) • y :=
+    have sub (q : ℚ) (k : ℤ) (y : CompanionAlgebra f) : q • y - k • y = (q - k) • y :=
       Subtype.ext (show q • y.1 - k • y.1 = (q - k) • y.1 by rw [sub_smul, Int.cast_smul_eq_zsmul])
     rw [hb, sub, Fin.val_mk, ← Int.cast_natCast (Int.toNat _),
       Int.toNat_of_nonneg (Int.emod_nonneg _ d₀),
@@ -133,4 +133,4 @@ theorem IsChartCover.integral_iff_nonnegative_orders (h : IsChartCover Z φ) {x 
   · rw [Finset.sum_eq_single i (fun j _ hj => by simp [hj]) (by simp)]
     simp [d₁]
 
-end PeriodLatticeRealization.PeriodEncodingEnumeration
+end Reduction24.PeriodEncodingEnumeration

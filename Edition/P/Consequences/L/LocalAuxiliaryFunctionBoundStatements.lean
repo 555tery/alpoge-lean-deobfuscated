@@ -11,7 +11,8 @@ public import P.Consequences.C.CurvesProofDependencyStatements
 
 noncomputable section
 namespace ArithmeticResults.Curves2
-open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData ArithmeticResults.RelativeHeightBounds
+open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData
+    ArithmeticResults.RelativeHeightBounds
 
 section Defs
 variable {k K : Type} [Field k] [Field K] [Algebra k K]
@@ -34,7 +35,8 @@ def IntegralBasisData.BoundedBasisRepr (𝓑 : IntegralBasisData F K) (n : ℕ) 
   ∃ c : Fin (𝓑.m + 1) → ι → F[X], (∀ l i, (c l i).natDegree ≤ n ∧ ∀ j, ht ((c l i).coeff j) ≤ H) ∧
     f = ∑ l, ∑ i, aeval 𝓑.t (c l i) * 𝓑.ω l * v i
 
-def IntegralBasisData.InverseGridExtension (𝓑 : IntegralBasisData F K) (n : ℕ) (H : ℝ) {ι : Type} [Fintype ι] (v : ι → K) (f : K) : Prop :=
+def IntegralBasisData.InverseGridExtension (𝓑 : IntegralBasisData F K) (n : ℕ) (H : ℝ) {ι : Type} [Fintype ι] (v : ι →
+    K) (f : K) : Prop :=
   ∃ c : Fin (𝓑.m + 1) → ι → F[X], (∀ l i, (c l i).natDegree ≤ n ∧ ∀ j, ht ((c l i).coeff j) ≤ H) ∧
     f = ∑ l, ∑ i, aeval 𝓑.t⁻¹ (c l i) * (𝓑.ω l / 𝓑.t ^ 𝓑.d l) * v i
 end Extension4
@@ -91,15 +93,20 @@ def TwoChartExpansionReduction : Prop := RegularCoefficientExpansion → Wronski
 
 def DenominatorBoundsFromGrowth : Prop := GrowthClosureProperties → ∀ G, Good G → TwoChartDenominatorBounds G^[3]
 
-def ExpansionBoundsFromDenominators : Prop := GrowthClosureProperties → TwoChartExpansionExistence → LinearSystemSolutionHeightBound → ∀ G, Good G →
+def ExpansionBoundsFromDenominators : Prop := GrowthClosureProperties → TwoChartExpansionExistence →
+    LinearSystemSolutionHeightBound → ∀ G, Good G →
   TwoChartDenominatorBounds G → TwoChartExpansionBounds G^[3]
 
-def LocalBasisBoundsFromPointProperties : Prop := GrowthClosureProperties → PlaceResidueProperties → ∀ G, Good G → LocalBasisValueBounds G^[3]
+def LocalBasisBoundsFromPointProperties : Prop := GrowthClosureProperties → PlaceResidueProperties → ∀ G, Good G →
+    LocalBasisValueBounds G^[3]
 
-def AssembleLocalAuxiliaryBounds : Prop := GrowthClosureProperties → PlaceResidueProperties → DifferentialBasisProperties → ∀ G G', Lift G G' → FunctionArithmeticAndValueBounds G →
+def AssembleLocalAuxiliaryBounds : Prop := GrowthClosureProperties → PlaceResidueProperties →
+    DifferentialBasisProperties → ∀ G G', Lift G G' → FunctionArithmeticAndValueBounds G →
   TwoChartExpansionBounds G^[9] → LocalBasisValueBounds G^[3] → LocalAuxiliaryFunctionBounds G'
 
-def LocalAuxiliaryBoundsReduction : Prop := RegularCoefficientExpansion → WronskianExpansion → TwoChartExpansionReduction → LinearSystemSolutionHeightBound →
-  DenominatorBoundsFromGrowth → ExpansionBoundsFromDenominators → LocalBasisBoundsFromPointProperties → AssembleLocalAuxiliaryBounds → GrowthClosureProperties → LocalUnitBoundAssembly
+def LocalAuxiliaryBoundsReduction : Prop := RegularCoefficientExpansion → WronskianExpansion →
+    TwoChartExpansionReduction → LinearSystemSolutionHeightBound →
+  DenominatorBoundsFromGrowth → ExpansionBoundsFromDenominators → LocalBasisBoundsFromPointProperties →
+      AssembleLocalAuxiliaryBounds → GrowthClosureProperties → LocalUnitBoundAssembly
 
 end ArithmeticResults.Curves2

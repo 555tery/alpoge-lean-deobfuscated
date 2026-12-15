@@ -13,9 +13,9 @@ open MvPolynomial
 private theorem irreducible_X_zero_sub_X_one (K : Type) [Field K] :
     Irreducible (X 0 - X 1 : MvPolynomial (Fin 2) K) := by
   have hc : (X 0 - X 1 : MvPolynomial (Fin 2) K).coeff (Finsupp.single 0 1) = 1 := by
-    have hNonzero : (Finsupp.single (1 : Fin 2) 1) ≠ Finsupp.single 0 1 := by
+    have hSingleOneNeSingleZero : (Finsupp.single (1 : Fin 2) 1) ≠ Finsupp.single 0 1 := by
       rw [Ne, Finsupp.single_left_inj one_ne_zero]; decide
-    simp [coeff_X, hNonzero]
+    simp [coeff_X, hSingleOneNeSingleZero]
   refine irreducible_of_totalDegree_eq_one (le_antisymm ?_ ?_) fun x hx => ?_
   · exact (totalDegree_sub _ _).trans (by simp [totalDegree_X])
   · have h := le_totalDegree (mem_support_iff.mpr (by rw [hc]; exact one_ne_zero))
@@ -30,14 +30,14 @@ theorem squarefree_binary_cubic (K : Type) [Field K] :
     Squarefree (X 0 * X 1 * (X 0 - X 1) : MvPolynomial (Fin 2) K) := by
   have h0 : Irreducible (X 0 : MvPolynomial (Fin 2) K) := X_prime.irreducible
   have h1 : Irreducible (X 1 : MvPolynomial (Fin 2) K) := X_prime.irreducible
-  have hPair2 : IsRelPrime (X 0 : MvPolynomial (Fin 2) K) (X 1) :=
+  have hVarsRelPrime : IsRelPrime (X 0 : MvPolynomial (Fin 2) K) (X 1) :=
     h0.isRelPrime_iff_not_dvd.mpr (not_dvd_of_eval_zero_of_eval_ne_zero ![0, 1] (by simp) (by simp))
   have h0d : IsRelPrime (X 0 : MvPolynomial (Fin 2) K) (X 0 - X 1) :=
     h0.isRelPrime_iff_not_dvd.mpr (not_dvd_of_eval_zero_of_eval_ne_zero ![0, 1] (by simp) (by simp))
-  have hDerivAux9 : IsRelPrime (X 1 : MvPolynomial (Fin 2) K) (X 0 - X 1) :=
+  have hVarDiffRelPrime : IsRelPrime (X 1 : MvPolynomial (Fin 2) K) (X 0 - X 1) :=
     h1.isRelPrime_iff_not_dvd.mpr (not_dvd_of_eval_zero_of_eval_ne_zero ![1, 0] (by simp) (by simp))
-  exact squarefree_mul_iff.mpr ⟨h0d.mul_left hDerivAux9,
-    squarefree_mul_iff.mpr ⟨hPair2, h0.squarefree, h1.squarefree⟩,
+  exact squarefree_mul_iff.mpr ⟨h0d.mul_left hVarDiffRelPrime,
+    squarefree_mul_iff.mpr ⟨hVarsRelPrime, h0.squarefree, h1.squarefree⟩,
     (irreducible_X_zero_sub_X_one K).squarefree⟩
 
 end ArithmeticCore.NumberFields

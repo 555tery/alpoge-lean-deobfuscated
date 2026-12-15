@@ -18,7 +18,7 @@ theorem constraint_plane_model_of_filtration : constraintPlaneModelReduction := 
   cases a with
   | t v T θ =>
     obtain ⟨i, hi⟩ := ha.1
-    have hT : (four_point_height_bound dep T).Nonempty := ⟨⟨(i, 0), (hDepthPos i).1⟩, Finset.mem_filter.2 ⟨Finset.mem_univ _, hi⟩⟩
+    have hT : (coordinatesOverSlots dep T).Nonempty := ⟨⟨(i, 0), (hDepthPos i).1⟩, Finset.mem_filter.2 ⟨Finset.mem_univ _, hi⟩⟩
     refine .inl ⟨y v, T, translatedStage ξ E (fun j => (WittVector.frobenius)^[dep j - 1] (y v j)) T, θ * P.N, hT,
       hY v T θ rfl hT, ?_, rfl⟩
     exact hM dep p W n ζ ξ κ l E d P s σ hC ⟨⟨(i, 0), (hDepthPos i).1⟩⟩ hA hN hΔ _ T θ

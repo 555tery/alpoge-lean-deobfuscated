@@ -41,11 +41,13 @@ theorem boundary_mem_cases {c n : Fin (ambientDimension r t + 1)} (h : n ∈ coo
     · exact Or.inl h
     · exact Or.inr ⟨j, rfl⟩
 
-theorem base_coord_mem_boundary {c : Fin (ambientDimension r t + 1)} (hc : ¬ ((index r t c).2.1 = (index r t c).1 ∧ (index r t c).2.2 = none)) :
+theorem base_coord_mem_boundary {c : Fin (ambientDimension r t + 1)} (hc : ¬ ((index r t c).2.1 = (index r t c).1 ∧
+    (index r t c).2.2 = none)) :
     coord2 r t (index r t c).2.1 (index r t c).2.1 none ∈ coordDependencies r t c := by
   simp [coordDependencies, hc]
 
-theorem torus_coord_mem_boundary {c : Fin (ambientDimension r t + 1)} (hc : ¬ ((index r t c).2.1 = (index r t c).1 ∧ (index r t c).2.2 = none)) (j : Fin t) :
+theorem torus_coord_mem_boundary {c : Fin (ambientDimension r t + 1)} (hc : ¬ ((index r t c).2.1 = (index r t c).1 ∧
+    (index r t c).2.2 = none)) (j : Fin t) :
     coord2 r t (index r t c).2.1 (index r t c).2.1 (some (j, true)) ∈ coordDependencies r t c := by
   simp [coordDependencies, hc]
 
@@ -87,7 +89,8 @@ theorem extension_form_coeffs_homogeneous (c : Fin (ambientDimension r t + 1)) (
     (IsHomogeneous.sum _ _ _ fun j _ => hs _ _ (hκ _))).sub (hs _ _ (hκ _))
 
 theorem log_value_extension_form_coeffs {L : Type} [Field L] [Algebra k L] {c : Fin (ambientDimension r t + 1)}
-    (hc : ¬ ((index r t c).2.1 = (index r t c).1 ∧ (index r t c).2.2 = none)) (d : ℕ) (Q : Fin (r + 1) → MvPolynomial (Fin (ambientDimension r t + 1)) k)
+    (hc : ¬ ((index r t c).2.1 = (index r t c).1 ∧ (index r t c).2.2 = none)) (d : ℕ) (Q : Fin (r + 1) →
+        MvPolynomial (Fin (ambientDimension r t + 1)) k)
     (κ : Fin t → k) {x : Fin (ambientDimension r t + 1) → L} (y : Fin (ambientDimension r t + 1) → L) (hxc : x c ≠ 0)
     (h0 : x (coord2 r t (index r t c).2.1 (index r t c).2.1 none) ≠ 0)
     (hj : ∀ j, x (coord2 r t (index r t c).2.1 (index r t c).2.1 (some (j, true))) ≠ 0) :

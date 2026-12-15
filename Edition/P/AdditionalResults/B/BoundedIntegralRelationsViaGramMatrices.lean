@@ -120,7 +120,7 @@ theorem sum_abs_eq_finsupp_coeff_norm {ι : Type} (v : ι →₀ ℤ) (S : Finse
   refine Finset.sum_subset hS fun x _ hx => ?_
   rw [Finsupp.notMem_support_iff.mp hx, abs_zero]
 
-theorem polynomial_exponent_bounds {ι : Type} (h : ℕ) (v w : ι →₀ ℤ) (S : Finset ι) (hS : v.support ⊆ S)
+theorem abs_inner_le {ι : Type} (h : ℕ) (v w : ι →₀ ℤ) (S : Finset ι) (hS : v.support ⊆ S)
     (hWitness : CyclicIsogenyBounds.G.finsuppCoeffNorm v ≤ 2 ^ h) (hw : CyclicIsogenyBounds.G.finsuppCoeffNorm w ≤ 2 ^ h) :
     |∑ x : S, v x * w x| ≤ 4 ^ h := by
   have hv' : (CyclicIsogenyBounds.G.finsuppCoeffNorm v : ℤ) ≤ 2 ^ h := by exact_mod_cast hWitness
@@ -134,7 +134,7 @@ theorem polynomial_exponent_bounds {ι : Type} (h : ℕ) (v w : ι →₀ ℤ) (
     _ ≤ 2 ^ h * 2 ^ h := mul_le_mul_of_nonneg_right hv' (by positivity)
     _ = 4 ^ h := by rw [← mul_pow]; norm_num
 
-theorem small_errors_le (n h k : ℕ) (hk : k ≤ n) :
+theorem factorial_mul_pow_le (n h k : ℕ) (hk : k ≤ n) :
     ((k.factorial • ((4 : ℤ) ^ h) ^ k : ℤ)) ≤ 2 ^ (n * (2 * h + n)) := by
   rw [nsmul_eq_mul]
   have h1 : k.factorial ≤ 2 ^ (n * n) := by
@@ -156,7 +156,7 @@ namespace CyclicIsogenyBounds.G
 
 open Matrix
 
-theorem exists_bounded_integer_relation : CyclicIsogenyBounds.G.UniformizerOrderBounds := by
+theorem exists_bounded_integer_relation : CyclicIsogenyBounds.G.IntegerRelationBound := by
   classical
   intro ι n h Ψ i₀ hnorm hex
   obtain ⟨v, hVSpec, hWitness⟩ := hex
@@ -192,21 +192,21 @@ theorem exists_bounded_integer_relation : CyclicIsogenyBounds.G.UniformizerOrder
   set G := GramMatrixRelations.blockMinGram f with hGEq2
   set c := G.cramer (fun p => ∑ y, f p y * Ψ i₀ y) with hcEq
   have hGramEntryBound : ∀ i j : Fin n, |∑ x : S, Ψ i x * Ψ j x| ≤ 4 ^ h := fun i j =>
-    GramMatrixRelations.polynomial_exponent_bounds h (Ψ i) (Ψ j) S (hsupp i) (hnorm i) (hnorm j)
+    GramMatrixRelations.abs_inner_le h (Ψ i) (Ψ j) S (hsupp i) (hnorm i) (hnorm j)
   have hk : Fintype.card κ ≤ n := by
     have := Fintype.card_le_of_injective a ha
     simp only [Fintype.card_subtype_compl, Fintype.card_fin] at this
     omega
   have hDetBound : |G.det| ≤ 2 ^ (n * (2 * h + n)) := by
     refine le_trans (Matrix.det_le (abv := AbsoluteValue.abs) (x := (4 : ℤ) ^ h) ?_)
-      (GramMatrixRelations.small_errors_le n h _ hk)
+      (GramMatrixRelations.factorial_mul_pow_le n h _ hk)
     intro p q
     exact hGramEntryBound _ _
   have hcb : ∀ p, |c p| ≤ 2 ^ (n * (2 * h + n)) := by
     intro p
     rw [hcEq, Matrix.cramer_apply]
     refine le_trans (Matrix.det_le (abv := AbsoluteValue.abs) (x := (4 : ℤ) ^ h) ?_)
-      (GramMatrixRelations.small_errors_le n h _ hk)
+      (GramMatrixRelations.factorial_mul_pow_le n h _ hk)
     intro q r
     rw [Matrix.updateCol_apply]
     split_ifs

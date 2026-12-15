@@ -7,7 +7,7 @@ change.
 import P.Hypersurfaces.M.MatrixCocycleDescentFiniteness
 set_option autoImplicit false
 
-namespace ProjectiveVarieties2.D.EnergyValuationBounds
+namespace ProjectiveVarieties2.D.Descent9
 open Matrix SmoothHypersurfaces2.MatrixCocycleDescent
 variable {n : ℕ} {K Ω : Type} [Field K] [Field Ω] [Algebra K Ω] {A : Subgroup (GL (Fin n) Ω)} [Finite A]
 
@@ -37,11 +37,11 @@ theorem fin {ι : Type} (S : Set ι) (g : ι → GL (Fin n) Ω) (c : ∀ F ∈ S
     ⟨Function.invFun fun σ : Ω ≃ₐ[K] Ω => σ.toAlgHom.comp M.val, fun σ => ⟨_, fun y m =>
       DFunLike.congr_fun (Function.invFun_eq (f := fun σ : Ω ≃ₐ[K] Ω => σ.toAlgHom.comp M.val) ⟨σ, rfl⟩) ⟨y, m⟩⟩⟩
   have sc : ∀ σ τ : Ω ≃ₐ[K] Ω, (∀ y ∈ M, τ y = σ y) → ∀ F ∈ S, ∃ l : Ω, (galoisActionGL σ (g F)).val = l • (galoisActionGL τ (g F)).val := fun σ τ q F m => by
-    obtain ⟨μ, hMuPos2, e⟩ := norm2 (g F)
+    obtain ⟨μ, hNeZero66, e⟩ := norm2 (g F)
     refine ⟨σ μ / τ μ, Matrix.ext fun i j => ?_⟩
     obtain ⟨i', j', rfl⟩ := e i
     show σ _ = _ * τ _
-    rw [div_mul_comm, ← map_div₀, q _ (h F m i j i' j'), ← map_mul, div_mul_cancel₀ _ hMuPos2]
+    rw [div_mul_comm, ← map_div₀, q _ (h F m i j i' j'), ← map_mul, div_mul_cancel₀ _ hNeZero66]
   obtain ⟨s, l, b⟩ := Set.exists_subset_bijOn S fun F φ => galoisActionGL (r φ) (g F) * (g F)⁻¹
   refine ⟨s, l, b.finite_iff_finite.2 ((Set.Finite.pi' fun _ => (Set.toFinite (A : Set (GL (Fin n) Ω)))).subset ?_), fun F m => ?_⟩
   · rintro _ ⟨F, m, rfl⟩ φ
@@ -55,11 +55,11 @@ theorem fin {ι : Type} (S : Set ι) (g : ι → GL (Fin n) Ω) (c : ∀ F ∈ S
     obtain ⟨a', ea'⟩ := sc _ σ (fun y m => (q y m).symm) F₀ (l m₀)
     rw [← eq_mul_inv_iff_mul_eq.1 t, ex, map_mul, mul_assoc, inv_mul_cancel_left, Units.val_mul, Units.val_mul, ea', smul_mul_assoc, smul_smul, ← mul_smul_comm] at hFactorEq2
     exact ⟨a * a', (galoisActionGL σ (g F₀)).isUnit.mul_left_cancel hFactorEq2⟩
-  obtain ⟨μ, hMuPos2, hSumEq11⟩ := norm2 x
+  obtain ⟨μ, hNeZero66, hSumEq11⟩ := norm2 x
   choose γ hγ using fun i j => (InfiniteGalois.mem_range_algebraMap_iff_fixed (k := K) (x.val i j / μ)).2 fun σ => by
     obtain ⟨i', j', rfl⟩ := hSumEq11 i
     exact (k σ).elim fun ζ q => embed2 q i j i' j'
-  have y : μ • (algebraMap K Ω).mapMatrix (of γ) = x.val := Matrix.ext fun i j => (congrArg (μ * ·) (hγ i j)).trans (mul_div_cancel₀ _ hMuPos2)
+  have y : μ • (algebraMap K Ω).mapMatrix (of γ) = x.val := Matrix.ext fun i j => (congrArg (μ * ·) (hγ i j)).trans (mul_div_cancel₀ _ hNeZero66)
   refine ⟨F₀, m₀, .mkOfDetNeZero (of γ) fun z => GeneralLinearGroup.det_ne_zero x (by rw [← y, det_smul, ← RingHom.map_det, z, map_zero, mul_zero]), μ, ?_⟩
   exact (congrArg Units.val ex).trans (congrArg ((g F₀).val * ·) y.symm)
-end ProjectiveVarieties2.D.EnergyValuationBounds
+end ProjectiveVarieties2.D.Descent9

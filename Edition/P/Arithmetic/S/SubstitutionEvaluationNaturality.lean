@@ -13,10 +13,10 @@ public import P.Vojta.B.BoundedAuxiliaryChartRepresentations
 noncomputable section
 namespace ArithmeticCore.One
 open MvPolynomial AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Vojta ArithmeticCore.V.PeriodRepresentation
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
+open ArithmeticCore.V.Main7.SubstMap (subst)
 open ArithmeticCore.V.WittConstruction (IsPoint2)
 open ArithmeticCore.UniformSelection.Core (ImportedModel WittCoeffAgreement)
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (evalWittPolynomial)
+open ArithmeticCore.UniformSelection.SplitGadget (evalWittPolynomial)
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure)
 
 section MapCoefficients

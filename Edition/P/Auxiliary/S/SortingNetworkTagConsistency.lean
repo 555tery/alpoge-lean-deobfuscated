@@ -14,7 +14,8 @@ namespace AuxiliaryTheory.SignedSumProduct
 open Finset FiniteConstructions Classical
 open TensorRestrictions
 open W (F)
-open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow binaryEncode_injective binaryEncode_eq_sum)
+open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow
+    binaryEncode_injective binaryEncode_eq_sum)
 open Fintype (card)
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
@@ -44,7 +45,8 @@ lemma compare_layer_lex_key {u} (l : BinaryVector u × Fin u) (it : BinaryVector
 lemma eq_indicator_iff_one_iff {a : F} {p : Prop} : a = indicator2 p ↔ (a = 1 ↔ p) :=
   ⟨fun h => by by_cases p <;> simp [*], fun h => by rw [← h, indicator_eq_one_self]⟩
 
-lemma auxiliary_key_comparator {b : (ι → F) → F} {u v o : (ι → F) → Fin n ⊕ K → F} (hb : DependsOnOneCoord b) (hu : ∀ k, DependsOnOneCoord (u · k))
+lemma auxiliary_key_comparator {b : (ι → F) → F} {u v o : (ι → F) → Fin n ⊕ K → F} (hb : DependsOnOneCoord b) (hu : ∀ k,
+    DependsOnOneCoord (u · k))
     (hWitness : ∀ k, DependsOnOneCoord (v · k)) (ho : ∀ k, DependsOnOneCoord (o · k)) : hasSizeBound (13 * (n + card K + 1)) fun x =>
       indicator2 ((selectedPoint (u x) = selectedPoint (v x) → u x = v x) ∧ o x = selectByKeyOrder (b x = 0) (u x) (v x)) := by
   have w : ∀ t, DependsOnOneCoord fun x : ι ⊕ Fin 4 → F => x (.inr t) := fun t => DependsOnOneCoord.coord3 _
@@ -57,12 +59,14 @@ lemma auxiliary_key_comparator {b : (ι → F) → F} {u v o : (ι → F) → Fi
       (atom_relation (w 2) ((hu k).reindex2 Sum.inl) ((hWitness k).reindex2 Sum.inl) fun a b c => a = 1 → b = c) (indicator_and
       (atom_relation (w 3) ((ho k).reindex2 Sum.inl) ((hu k).reindex2 Sum.inl) fun a b c => a = 1 → b = c)
       (atom_relation (w 3) ((ho k).reindex2 Sum.inl) ((hWitness k).reindex2 Sum.inl) fun a b c => a ≠ 1 → b = c))))
-    (fun x => ![indicator2 (selectedPoint (u x) < selectedPoint (v x)), indicator2 (selectedPoint (u x) ≤ selectedPoint (v x)), indicator2 (selectedPoint (u x) = selectedPoint (v x)),
+    (fun x => ![indicator2 (selectedPoint (u x) < selectedPoint (v x)), indicator2 (selectedPoint (u x) ≤
+        selectedPoint (v x)), indicator2 (selectedPoint (u x) = selectedPoint (v x)),
       indicator2 (b x = 0 ↔ selectedPoint (u x) < selectedPoint (v x))]) fun x a => ?_) (by simp; omega)
   simp only [Sum.elim_inl, Sum.elim_inr, funext_iff (g := ![_, _, _, _]), Fin.forall_fin_succ, selectByKeyOrder]
   simp only [Matrix.cons_val_zero, Matrix.cons_val_succ, eq_indicator_iff_one_iff, IsEmpty.forall_iff, and_true,
     zero_ne_one, and_false, or_false]
-  change ((_ ↔ selectedPoint (u x) < selectedPoint (v x)) ∧ (_ ↔ selectedPoint (u x) < selectedPoint (v x) ∨ selectedPoint (u x) = selectedPoint (v x)) ∧ _ ∧
+  change ((_ ↔ selectedPoint (u x) < selectedPoint (v x)) ∧ (_ ↔ selectedPoint (u x) < selectedPoint (v x) ∨
+      selectedPoint (u x) = selectedPoint (v x)) ∧ _ ∧
     (_ ↔ (b x = 0 ↔ _))) ∧ (∀ j, (_ → u x j = v x j) ∧ (_ → o x j = u x j) ∧ (_ → o x j = v x j)) ↔
     ((a 0 = 1 ↔ _) ∧ (a 1 = 1 ↔ _) ∧ (a 2 = 1 ↔ _) ∧ (a 3 = 1 ↔ _)) ∧ _
   generalize selectedPoint (u x) = A, selectedPoint (v x) = B
@@ -83,9 +87,12 @@ lemma exists_shifted_layer_test {T σ : ℕ} (ly : List (BinaryVector (T + σ) �
       (fun x q k => x (.inr (some (q, k)))) fun _ _ => DependsOnOneCoord.coord3 _
     let a : BinaryVector T := fun i => l.1 (i.castAdd σ)
     let a' : BinaryVector σ := fun i => l.1 (i.natAdd T)
-    have z : DependsOnOneCoord fun x : BinaryVector T × (ι ⊕ Option (BinaryVector σ × (Fin n ⊕ K))) → F => x (0, .inr none) := DependsOnOneCoord.coord3 _
-    refine ⟨_, translated_mono_congr (translated_sum_aux (translated_mul (translated_product_of_local (indicator_and (atom_relation z z z fun a _ _ => a = 0)
-      (indicator_forall fun q : BinaryVector σ => auxiliary_key_comparator (b := fun x => Fin.append (fun i => x (0, .inl (ad i))) q l.2) ?_
+    have z : DependsOnOneCoord fun x : BinaryVector T × (ι ⊕ Option (BinaryVector σ × (Fin n ⊕ K))) → F =>
+        x (0, .inr none) := DependsOnOneCoord.coord3 _
+    refine ⟨_, translated_mono_congr (translated_sum_aux (translated_mul (translated_product_of_local
+        (indicator_and (atom_relation z z z fun a _ _ => a = 0)
+      (indicator_forall fun q : BinaryVector σ => auxiliary_key_comparator (b := fun x => Fin.append (fun i =>
+          x (0, .inl (ad i))) q l.2) ?_
       (fun k => (hi q k).reindex2 fun i => (0, .inl i)) (fun k => (hi (q + a') k).reindex2 fun i => (a, .inl i))
       fun k => DependsOnOneCoord.coord3 (0, .inr (some (q, k)))))) h1)) ?_ fun _ => rfl, fun x hx => ?_⟩
     · induction l.2 using Fin.addCases <;> simp only [Fin.append_left, Fin.append_right]
@@ -116,7 +123,8 @@ lemma exists_shifted_layer_test {T σ : ℕ} (ly : List (BinaryVector (T + σ) �
         convert hLower8 using 3 with p
         simp only [Option.elim, ap]; rfl
 
-theorem shifted_tag_value_consistency : HasTranslatedTagConsistencyBound := fun ι J CodeBit Kv _ _ _ σ T ad tag val hIndexJ ht hWitness => by
+theorem shifted_tag_value_consistency : HasTranslatedTagConsistencyBound :=
+    fun ι J CodeBit Kv _ _ _ σ T ad tag val hIndexJ ht hWitness => by
   rcases isEmpty_or_nonempty J with _ | _
   · exact ⟨_, translated_representation_laws.loc representable_one, fun x _ => by simp⟩
   have hp : 0 < card J := Fintype.card_pos

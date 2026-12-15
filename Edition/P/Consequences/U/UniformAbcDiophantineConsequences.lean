@@ -156,7 +156,8 @@ def ThreeSquareDifferencesBoundAt (d : ℕ) (c : ℝ) : Prop :=
 def ThreeSquaresOfSUnitBound : Prop := SUnitEquationBound → ∀ d, ∃ c, ThreeSquareDifferencesBoundAt d c
 
 def SplitCubicOfThreeSquares : Prop :=
-  BoundedPowerClassRepresentative → SimpleExtensionDiscriminantBound → (∀ d, ∃ c, ThreeSquareDifferencesBoundAt d c) → ∀ d, ∃ c, SplitCubicHeightBoundAt d c
+  BoundedPowerClassRepresentative → SimpleExtensionDiscriminantBound → (∀ d, ∃ c, ThreeSquareDifferencesBoundAt d c) →
+      ∀ d, ∃ c, SplitCubicHeightBoundAt d c
 
 def HyperellipticOfSplitCubic : Prop :=
   BoundedPowerClassRepresentative → SimpleExtensionDiscriminantBound → (∀ d, ∃ c, SplitCubicHeightBoundAt d c) →
@@ -169,7 +170,8 @@ def TwoPowerDifferencesBoundAt (d : ℕ) (c : ℝ) : Prop :=
       HasPowerValuationsOutside S m (x - e₁) → HasPowerValuationsOutside S m (x - e₂) →
       ht x ≤ c * (1 + ht e₁ + ht e₂ + Real.log |(discr F : ℝ)| + normalizedLogNormSum S)
 
-def TwoPowerBoundOfHeightConductor : Prop := ∀ (d : ℕ) (A : ℝ), FieldInequalityAt d (1 / 4) A → TwoPowerDifferencesBoundAt d (20 * |A| + 100)
+def TwoPowerBoundOfHeightConductor : Prop := ∀ (d : ℕ) (A : ℝ), FieldInequalityAt d (1 / 4) A →
+    TwoPowerDifferencesBoundAt d (20 * |A| + 100)
 
 def SuperellipticOfTwoPowerDifferences : Prop :=
   SimpleExtensionDiscriminantBound → (∀ d, ∃ c, TwoPowerDifferencesBoundAt d c) →
@@ -177,7 +179,8 @@ def SuperellipticOfTwoPowerDifferences : Prop :=
 
 def BinaryFormReductionOfDiscriminant : Prop := SimpleExtensionDiscriminantBound → UniformAbcImpliesBinaryFormBound
 
-def FermatBoundOfHeightConductor : Prop := ∀ (d : ℕ) (A : ℝ), FieldInequalityAt d (1 / 50) A → GeneralizedFermatBoundAt d (1000 * |A| + 5000)
+def FermatBoundOfHeightConductor : Prop := ∀ (d : ℕ) (A : ℝ), FieldInequalityAt d (1 / 50) A →
+    GeneralizedFermatBoundAt d (1000 * |A| + 5000)
 
 def EllipticPointsOfCubicBound : Prop := (∃ c, SuperellipticHeightBoundAt 1 3 {2} c) → IntegralEllipticPointBound
 
@@ -185,13 +188,15 @@ def ThueOfRationalBinaryFormBound : Prop := (∀ n : ℕ, 3 ≤ n → ∃ c, Bin
 
 def ThueMahlerOfRationalBinaryFormBound : Prop := (∀ n : ℕ, 3 ≤ n → ∃ c, BinaryFormHeightBoundAt 1 n 1 c) → ThueMahlerHeightBound
 
-def ExponentBoundOfTwoPowerDifferences : Prop := SimpleExtensionDiscriminantBound → (∀ d, ∃ c, TwoPowerDifferencesBoundAt d c) → PolynomialPowerExponentBound
+def ExponentBoundOfTwoPowerDifferences : Prop := SimpleExtensionDiscriminantBound → (∀ d, ∃ c,
+    TwoPowerDifferencesBoundAt d c) → PolynomialPowerExponentBound
 
 theorem s_unit_bound_of_abc_at_one (h : SUnitBoundOfHeightConductor) : AbcAtOneImpliesSUnitBound := fun hU d => by
   obtain ⟨A, hA⟩ := hU d
   exact ⟨_, h d A hA⟩
 
-theorem superelliptic_of_uniform_abc (h1 : BoundedPowerClassRepresentative) (h2 : SimpleExtensionDiscriminantBound) (h3 : SUnitBoundOfHeightConductor)
+theorem superelliptic_of_uniform_abc (h1 : BoundedPowerClassRepresentative) (h2 : SimpleExtensionDiscriminantBound)
+    (h3 : SUnitBoundOfHeightConductor)
     (h3a : ThreeSquaresOfSUnitBound) (h4 : SplitCubicOfThreeSquares) (h5 : HyperellipticOfSplitCubic)
     (h6 : TwoPowerBoundOfHeightConductor) (h7 : SuperellipticOfTwoPowerDifferences) : UniformAbcImpliesSuperelliptic := fun hU =>
   ⟨h7 h2 (fun d => by
@@ -199,7 +204,8 @@ theorem superelliptic_of_uniform_abc (h1 : BoundedPowerClassRepresentative) (h2 
       exact ⟨_, h6 d A hA⟩),
     h5 h1 h2 (h4 h1 h2 (h3a (s_unit_bound_of_abc_at_one h3 (hU 1 one_pos))))⟩
 
-theorem elliptic_point_bound_of_uniform_abc (h1 : BoundedPowerClassRepresentative) (h2 : SimpleExtensionDiscriminantBound) (h3 : SUnitBoundOfHeightConductor)
+theorem elliptic_point_bound_of_uniform_abc (h1 : BoundedPowerClassRepresentative) (h2 : SimpleExtensionDiscriminantBound)
+    (h3 : SUnitBoundOfHeightConductor)
     (h3a : ThreeSquaresOfSUnitBound) (h4 : SplitCubicOfThreeSquares) (h5 : HyperellipticOfSplitCubic)
     (h6 : TwoPowerBoundOfHeightConductor) (h7 : SuperellipticOfTwoPowerDifferences) (hMulLe33 : EllipticPointsOfCubicBound) :
     UniformAbcImpliesEllipticPointBound := fun hU =>
@@ -208,7 +214,8 @@ theorem elliptic_point_bound_of_uniform_abc (h1 : BoundedPowerClassRepresentativ
 theorem binary_form_bound_of_uniform_abc (h2 : SimpleExtensionDiscriminantBound) (h : BinaryFormReductionOfDiscriminant) :
     UniformAbcImpliesBinaryFormBound := h h2
 
-theorem thue_bound_of_uniform_abc (h2 : SimpleExtensionDiscriminantBound) (h : BinaryFormReductionOfDiscriminant) (hd : ThueOfRationalBinaryFormBound) :
+theorem thue_bound_of_uniform_abc (h2 : SimpleExtensionDiscriminantBound) (h : BinaryFormReductionOfDiscriminant)
+    (hd : ThueOfRationalBinaryFormBound) :
     UniformAbcImpliesThueBound := fun hU => hd (fun n hn => h h2 hU 1 n 1 hn one_pos)
 
 theorem thue_mahler_bound_of_uniform_abc (h2 : SimpleExtensionDiscriminantBound) (h : BinaryFormReductionOfDiscriminant)

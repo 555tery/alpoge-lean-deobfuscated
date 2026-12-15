@@ -49,10 +49,15 @@ lemma intermediate_bounds_of_final_bound {c d a I : ℕ} (hI : 1 ≤ I) (ha : (c
       rw [hz, ← pow_mul, mul_right_comm]
       exact two_pow_mono (Nat.mul_le_mul_right _ ha))
   rw [← hz]
-  refine ⟨hTwoLeZ, fun α hα => ?_, hTwoPowLe.trans_eq (pow_one z), top (mul_le_pow_add (mul_le_pow_add (mul_le_pow_add (self_le_pow_self c) hILeZPow) hdMulTwoLe) hzLePowOne) (by omega),
-    top (mul_le_pow_add (mul_le_pow_add (mul_le_pow_add zc (self_le_pow_self c)) hdMulTwoLe) (add_le_pow_add_succ hzLePowOne le_rfl)) (by omega),
-    top (mul_le_pow_add (mul_le_pow_add (self_le_pow_self c) hTwoPowLe) hzLePowOne) (by omega), top (mul_le_pow_add (mul_le_pow_add (self_le_pow_self d) hdMulTwoLe) hzLePowOne) (by omega),
-    top (add_le_pow_add_succ (add_le_pow_add_succ (add_le_pow_add_succ (mul_le_pow_add zc (add_le_pow_add_succ hzLePowOne le_rfl)) (self_le_pow_self 1)) (mul_le_pow_add (self_le_pow_self d) (mul_le_pow_add (self_le_pow_self 2) hzLePowOne))) le_rfl)
+  refine ⟨hTwoLeZ, fun α hα => ?_, hTwoPowLe.trans_eq (pow_one z), top (mul_le_pow_add (mul_le_pow_add
+      (mul_le_pow_add (self_le_pow_self c) hILeZPow) hdMulTwoLe) hzLePowOne) (by omega),
+    top (mul_le_pow_add (mul_le_pow_add (mul_le_pow_add zc (self_le_pow_self c)) hdMulTwoLe)
+        (add_le_pow_add_succ hzLePowOne le_rfl)) (by omega),
+    top (mul_le_pow_add (mul_le_pow_add (self_le_pow_self c) hTwoPowLe) hzLePowOne) (by omega),
+        top (mul_le_pow_add (mul_le_pow_add (self_le_pow_self d) hdMulTwoLe) hzLePowOne) (by omega),
+    top (add_le_pow_add_succ (add_le_pow_add_succ (add_le_pow_add_succ (mul_le_pow_add zc
+        (add_le_pow_add_succ hzLePowOne le_rfl)) (self_le_pow_self 1)) (mul_le_pow_add (self_le_pow_self d)
+        (mul_le_pow_add (self_le_pow_self 2) hzLePowOne))) le_rfl)
       (by omega)⟩
   rw [hz, e, pow_add]
   refine Nat.mul_le_mul (pow_le_two_pow_mul c I) (le_trans ?_ (two_pow_mono (by omega : I + 2 ≤ _)))

@@ -29,12 +29,15 @@ namespace ArithmeticCore
 open AbcCriteria in
 theorem PrimeBounds.abc_and_gap : StatementData.RationalAbcInequality ∧ StatementData.AbcLogarithmicGap :=
   PrimeBounds.combine_abc_estimates @PrimeBounds.local_estimate @E.PrimeLifting.provide_lifts
-    (radical_bound_of_uniform_selection dyadic_balance admissible_parameters (certificate_of_auxiliary_and_elimination AuxiliaryPolynomials.auxiliary_polynomial PolynomialElimination.elim)
+    (radical_bound_of_uniform_selection dyadic_balance admissible_parameters (certificate_of_auxiliary_and_elimination
+        AuxiliaryPolynomials.auxiliary_polynomial PolynomialElimination.elim)
       (contradiction_reduction polynomial_bounds (point_and_weights_reduction power_factorization_log_bound)
-        (second_stage_reduction weight_transfer_spec (first_stage_implication weight_transfer_spec (factor_membership_step coordinate_substitution_spec substitution_weight_bounds)))))
+        (second_stage_reduction weight_transfer_spec (first_stage_implication weight_transfer_spec
+            (factor_membership_step coordinate_substitution_spec substitution_weight_bounds)))))
     size_bound2 threshold_reduction2 log_gap_reduction
 
-theorem PrimeBounds.uniform_selection : AbcCriteria.IsUniformBound PrimeSelectionBound (PrimeBounds.enlargeGrowth PrimeBounds.explicitGrowth) :=
+theorem PrimeBounds.uniform_selection : AbcCriteria.IsUniformBound PrimeSelectionBound
+    (PrimeBounds.enlargeGrowth PrimeBounds.explicitGrowth) :=
   PrimeBounds.uniform_prime_selection_bound @PrimeBounds.local_estimate @E.PrimeLifting.provide_lifts
 
 theorem rational_abc : StatementData.RationalAbcInequality := PrimeBounds.abc_and_gap.1
@@ -42,6 +45,7 @@ theorem rational_abc : StatementData.RationalAbcInequality := PrimeBounds.abc_an
 theorem logarithmic_gap : StatementData.AbcLogarithmicGap := PrimeBounds.abc_and_gap.2
 
 theorem explicit_number_field_abc : StatementData.NumberFieldAbcDoubleTower :=
-  PrimeBounds.number_field_abc_of_coefficient_bound @PrimeBounds.local_estimate @E.PrimeLifting.provide_lifts PrimeBounds.explicit_coefficient_bound
+  PrimeBounds.number_field_abc_of_coefficient_bound @PrimeBounds.local_estimate @E.PrimeLifting.provide_lifts
+      PrimeBounds.explicit_coefficient_bound
 
 end ArithmeticCore

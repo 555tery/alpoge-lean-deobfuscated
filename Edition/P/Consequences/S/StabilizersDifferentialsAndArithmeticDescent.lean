@@ -16,19 +16,23 @@ open NumberField MvPolynomial
 def FiniteTorsion : Prop := ∀ (S : ProductCompatibility) (m : ℕ), m ≠ 0 → {p : S.G.RationalPoint2 S.E | m • p = 0}.Finite
 
 def ClosedSubgroupFiniteIndexModel : Prop :=
-  ∀ (S : ProductCompatibility) (H : AddSubgroup (S.G.RationalPoint2 S.E)), (∀ p : S.G.RationalPoint2 S.E, S.zariskiDominated H p → p ∈ H) →
+  ∀ (S : ProductCompatibility) (H : AddSubgroup (S.G.RationalPoint2 S.E)), (∀ p : S.G.RationalPoint2 S.E,
+      S.zariskiDominated H p → p ∈ H) →
     ∃ H₀, S.isGenericDivisibleSubgroup H₀ H
 
 def StabilizerClosureAndAvoidance : Prop :=
   ∀ (S : ProductCompatibility) (K : Type) [Field K] [Algebra S.k K] [Algebra S.E K] [IsScalarTower S.k S.E K] (P : S.G.RationalPoint2 K),
-    S.Generates2 P → (∀ p : S.G.RationalPoint2 S.E, S.zariskiDominated (S.specialisationStabilizer P) p → p ∈ S.specialisationStabilizer P) ∧
-      ∀ (A : Set (S.G.RationalPoint2 S.E)) (U : Finset (S.G.RationalPoint2 S.E)), S.isDenseSpecialisationSet P A → (∀ u ∈ U, u ∉ S.specialisationStabilizer P) →
+    S.Generates2 P → (∀ p : S.G.RationalPoint2 S.E, S.zariskiDominated (S.specialisationStabilizer P) p →
+        p ∈ S.specialisationStabilizer P) ∧
+      ∀ (A : Set (S.G.RationalPoint2 S.E)) (U : Finset (S.G.RationalPoint2 S.E)), S.isDenseSpecialisationSet P A →
+          (∀ u ∈ U, u ∉ S.specialisationStabilizer P) →
         S.isDenseSpecialisationSet P {p ∈ A | ∀ u ∈ U, p + u ∉ S.specialisations P}
 
 def DifferencesInStabilizerOfSteps : Prop :=
   ∀ (S : ProductCompatibility) (K : Type) [Field K] [Algebra S.k K] [Algebra S.E K] [IsScalarTower S.k S.E K]
     (L : Type) [Field L] [Algebra S.k L] [Algebra S.E L] [IsScalarTower S.k S.E L] (P : S.G.RationalPoint2 K)
-    (δ : S.G.RationalPoint2 L), S.Generates2 P → S.UsesStepsOf P δ → ∀ c ∈ S.specialisations δ, ∀ c' ∈ S.specialisations δ, c - c' ∈ S.specialisationStabilizer P
+    (δ : S.G.RationalPoint2 L), S.Generates2 P → S.UsesStepsOf P δ → ∀ c ∈ S.specialisations δ,
+        ∀ c' ∈ S.specialisations δ, c - c' ∈ S.specialisationStabilizer P
 
 def UsesStepsOfStabilizerClosure : Prop :=
   ∀ (S : ProductCompatibility) (K : Type) [Field K] [Algebra S.k K] [Algebra S.E K] [IsScalarTower S.k S.E K]
@@ -50,7 +54,9 @@ def PolynomialMapModuloStabilizer : Prop :=
       ∀ p ∈ G₀, ∀ x, p.Has2 x → x o = 1 → eval x (f o) ≠ 0 → ∃ p' : S.G.RationalPoint2 S.E, p'.Has2 (fun l => eval x (f l)) ∧
         p' - n • p ∈ S₀ ∧ ∀ s ∈ S₀, ∀ y, (p + s).Has2 y → y o = 1 → eval y (f o) ≠ 0 → p'.Has2 fun l => eval y (f l)
 
-def PointRelationConstruction : Prop := StableDerivationsAndConstants → FormCombinationDescent → IntegralDifferentialLift → DifferencesInStabilizerOfSteps → UsesStepsOfStabilizerClosure → PolynomialMapModuloStabilizer
+def PointRelationConstruction : Prop := StableDerivationsAndConstants → FormCombinationDescent →
+    IntegralDifferentialLift → DifferencesInStabilizerOfSteps → UsesStepsOfStabilizerClosure →
+    PolynomialMapModuloStabilizer
 
 def InvariantDifferentialDecomposition : Prop :=
   ∀ (S : ProductCompatibility) (L : Type) [Field L] [Algebra S.k L] [Algebra S.E L] [IsScalarTower S.k S.E L]
@@ -83,21 +89,27 @@ def UniformMatrixPowerStability : Prop :=
 def ArithmeticPeriodModuloStabilizer : Prop :=
   ∀ (S : ProductCompatibility) (K : Type) [Field K] [Algebra S.k K] [Algebra S.E K] [IsScalarTower S.k S.E K] (P : S.G.RationalPoint2 K),
     S.Generates2 P → ∃ F : IntermediateField S.k S.E, FiniteDimensional S.k F ∧ ∀ σ ∈ F.fixingSubgroup,
-      ∀ Φ : Polynomial ℤ, Φ ≠ 0 → ∀ A, S.isDenseSpecialisationSet P A → (∀ t ∈ A, Polynomial.aeval (S.act2 σ) Φ t ∈ S.specialisationStabilizer P) →
-        ∃ (j : ℕ) (c : S.G.RationalPoint2 S.E), j ≠ 0 ∧ S.isDenseSpecialisationSet P {t ∈ A | (S.act2 σ ^ j) t - t - c ∈ S.specialisationStabilizer P}
+      ∀ Φ : Polynomial ℤ, Φ ≠ 0 → ∀ A, S.isDenseSpecialisationSet P A → (∀ t ∈ A, Polynomial.aeval (S.act2 σ) Φ t ∈
+          S.specialisationStabilizer P) →
+        ∃ (j : ℕ) (c : S.G.RationalPoint2 S.E), j ≠ 0 ∧ S.isDenseSpecialisationSet P {t ∈ A | (S.act2 σ ^ j) t -
+            t - c ∈ S.specialisationStabilizer P}
 
 def ArithmeticPeriodReduction : Prop :=
-  FiniteFieldOfDefinitionForLocus → DifferencesInStabilizerOfSteps → UsesStepsOfStabilizerClosure → InvariantDifferentialDecomposition → EquivariantPointUltraproduct → UniformMatrixPowerStability → ArithmeticPeriodModuloStabilizer
+  FiniteFieldOfDefinitionForLocus → DifferencesInStabilizerOfSteps → UsesStepsOfStabilizerClosure →
+      InvariantDifferentialDecomposition → EquivariantPointUltraproduct → UniformMatrixPowerStability →
+      ArithmeticPeriodModuloStabilizer
 
 def SelfStepsOfIntegralMultiples (R : ℕ) : Prop :=
   ∀ (S : ProductCompatibility) (K : Type) [Field K] [Algebra S.k K] [Algebra S.E K] [IsScalarTower S.k S.E K] (P : S.G.RationalPoint2 K),
-    S.Generates2 P → ∀ S₀ ≤ S.specialisationStabilizer P, isDivisibleSubgroup S₀ → ∀ F : IntermediateField S.k S.E, FiniteDimensional S.k F →
+    S.Generates2 P → ∀ S₀ ≤ S.specialisationStabilizer P, isDivisibleSubgroup S₀ → ∀ F : IntermediateField S.k S.E,
+        FiniteDimensional S.k F →
     ∀ (T : Finset S.E) (A : Set (S.G.RationalPoint2 S.E)), S.isDenseSpecialisationSet P A →
       (∀ x ∈ A, (∀ τ ∈ F.fixingSubgroup, S.act2 τ (R • x) - R • x ∈ S₀) ∧
         ∀ O : ValuationSubring S.E, (∀ t ∈ T, t ∈ O) → S.Integral O (R • x)) → S.UsesStepsOf P P
 
 def IntegralSelfStepsReduction : Prop :=
-  StableDerivationsAndConstants → IntegralDifferentialDescent → ValuationCoverSpecialisation → SimultaneousNonintegrality2 → FiniteFieldOfDefinitionForLocus → SelfStepsOfIntegralMultiples 1
+  StableDerivationsAndConstants → IntegralDifferentialDescent → ValuationCoverSpecialisation →
+      SimultaneousNonintegrality2 → FiniteFieldOfDefinitionForLocus → SelfStepsOfIntegralMultiples 1
 
 def SelfStepsFromUnitMultiplier : Prop := SelfStepsOfIntegralMultiples 1 → ∀ R, R ≠ 0 → SelfStepsOfIntegralMultiples R
 

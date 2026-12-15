@@ -15,8 +15,8 @@ public import P.Arithmetic.S.SmallPolynomialClosure
 noncomputable section
 namespace ArithmeticCore.V.Vojta.Field
 open MvPolynomial
-open ArithmeticCore.UniformSelection.HeightDescent (coeffNatAbsSum5 coeff_l1_norm_mul_le coeff_l1_norm_neg coeff_l1_norm_one coeff_l1_norm_monomial)
-open ArithmeticCore.V.FrameSpecialization (eval_at_root_eq_eval_map eval_params_and_vars_mem_adjoin finiteDimensional_adjoin_frame)
+open ArithmeticCore.UniformSelection.PolyNorms (coeffNatAbsSum5 coeff_l1_norm_mul_le coeff_l1_norm_neg coeff_l1_norm_one coeff_l1_norm_monomial)
+open ArithmeticCore.V.Derivations2 (eval_at_root_eq_eval_map eval_params_and_vars_mem_adjoin finiteDimensional_adjoin_frame)
 
 private theorem self_le_iterate4 {G : ℕ → ℕ} (hG : Good G) (n b : ℕ) : b ≤ G^[n] b := by
   have hle : ∀ c, c ≤ G c := fun c =>
@@ -137,7 +137,7 @@ private theorem exists_bounded_common_denominator {K σ : Type} [Field K] (v : �
       Bounded2 ((d + 1) * h) q ∧ (∀ j, Bounded2 ((d + 1) * h) (N j)) ∧ aeval v q ≠ 0 ∧
       ∀ j, aeval v q * e j = aeval v (N j) := by
   classical
-  choose α β hα hβ hBeta hαβ using he
+  choose α β hα hβ hBetaNe10 hαβ using he
   refine ⟨∏ i, β i, fun j => α j * ∏ i ∈ Finset.univ.erase j, β i, ?_, fun j => ?_, ?_, fun j => ?_⟩
   · have hProdBound := bounded_prod6 Finset.univ β fun i _ => hβ i
     rw [Finset.card_univ, Fintype.card_fin] at hProdBound
@@ -147,7 +147,7 @@ private theorem exists_bounded_common_denominator {K σ : Type} [Field K] (v : �
     rw [Finset.card_erase_of_mem (Finset.mem_univ j), Finset.card_univ, Fintype.card_fin]
     calc h + (d - 1) * h ≤ h + d * h := by gcongr; exact Nat.sub_le d 1
       _ = (d + 1) * h := by ring
-  · rw [map_prod]; exact Finset.prod_ne_zero_iff.2 fun i _ => hBeta i
+  · rw [map_prod]; exact Finset.prod_ne_zero_iff.2 fun i _ => hBetaNe10 i
   · simp only [map_mul, map_prod]
     rw [← Finset.mul_prod_erase Finset.univ (fun i => aeval v (β i)) (Finset.mem_univ j), ← hαβ j]
     ring
@@ -282,7 +282,7 @@ theorem generator_bound_holds : BoundedMonicRelationStatement := by
       htop, hAdjoinTheta]
   have hDegreeW : W.degree = (minpoly (gen v) ϑ).degree := by
     rw [hTotalDegLe, Polynomial.degree_eq_natDegree (minpoly.ne_zero hint), hdeg]
-  have hMin2 : FrameSpecialization.IsMinimalForEvaluation c X.T ϑ W := by
+  have hMin2 : Derivations2.IsMinimalForEvaluation c X.T ϑ W := by
     intro p hp hpVanish k
     have hLabelBound : p.map (evaluationHom2 c X.T) ∈ Polynomial.lifts (algebraMap (gen v) X.K) := by
       rw [Polynomial.lifts_iff_coeff_lifts]
@@ -301,8 +301,8 @@ theorem generator_bound_holds : BoundedMonicRelationStatement := by
         rw [← Polynomial.degree_map hPlaceLPos (algebraMap (gen v) X.K), hpL]
         exact Polynomial.degree_map_le
       exact lt_irrefl _ (hle'.trans_lt (h1.trans_lt (hp.trans_eq hDegreeW)))
-  have hDerivative : evalCoeffPoly c X.T ϑ (Polynomial.derivative W) ≠ 0 := by
-    intro hDerivative
+  have hDerivNe20 : evalCoeffPoly c X.T ϑ (Polynomial.derivative W) ≠ 0 := by
+    intro hDerivNe20
     have hpos : 0 < W.natDegree := by
       rcases Nat.eq_zero_or_pos W.natDegree with h | h
       · exfalso
@@ -310,7 +310,7 @@ theorem generator_bound_holds : BoundedMonicRelationStatement := by
           Polynomial.map_one, Polynomial.eval_one] at hRoot5
         exact one_ne_zero hRoot5
       · exact h
-    have h := hMin2 _ (Polynomial.degree_derivative_lt hWMonic3.ne_zero) hDerivative (W.natDegree - 1)
+    have h := hMin2 _ (Polynomial.degree_derivative_lt hWMonic3.ne_zero) hDerivNe20 (W.natDegree - 1)
     rw [Polynomial.coeff_derivative, Nat.sub_add_cancel hpos, hWMonic3.coeff_natDegree, map_mul,
       map_one, one_mul, map_add, map_natCast, map_one] at h
     exact (Nat.cast_add_one_ne_zero (W.natDegree - 1)) h
@@ -323,7 +323,7 @@ theorem generator_bound_holds : BoundedMonicRelationStatement := by
   have hPowBound8 : ∀ j < d, AlgOfSize2 (G^[8] g) y (ϑ ^ j) := fun j hj =>
     algOfSize_pow hResult2 E hThetaSize (hj.le.trans hdBoundSeven)
   refine ⟨ϑ, W, algOfSize_mono18 (hle 7 (by norm_num) g) hThetaSize,
-    univariateCoefficientBound_mono2 (hle 6 (by norm_num) g) hFrame, hWMonic3, hRoot5, hDerivative, hMin2, ?_⟩
+    univariateCoefficientBound_mono2 (hle 6 (by norm_num) g) hFrame, hWMonic3, hRoot5, hDerivNe20, hMin2, ?_⟩
   intro g' hg' x hx
   have hgg : ∀ k, G^[k] g ≤ G^[k] g' := fun k => iterate_le_iterate_of_le12 hG le_rfl hg'
   have hgLeIterate : ∀ k, g' ≤ G^[k] g' := fun k => self_le_iterate4 hG k g'

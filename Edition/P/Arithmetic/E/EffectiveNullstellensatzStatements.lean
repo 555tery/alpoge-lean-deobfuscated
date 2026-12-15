@@ -10,7 +10,7 @@ public import P.Vojta.A.ArithmeticHeightConjectureForms
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.Nullstellensatz2
+namespace ArithmeticCore.HeightGrowth
 open MvPolynomial StatementData ArithmeticCore.V.Vojta
 open Fintype (card)
 
@@ -61,4 +61,4 @@ def CertificateFromNullstellensatz : Prop := EffectiveNullstellensatz → Constr
 def ConstructibleImpliesSmallSolution : Prop := ConstructibleSolvability → SmallHeightSolutionExists
 def ConstructibleImpliesHeightTransfer : Prop := ConstructibleSolvability → HeightTransfer2
 
-end ArithmeticCore.Nullstellensatz2
+end ArithmeticCore.HeightGrowth

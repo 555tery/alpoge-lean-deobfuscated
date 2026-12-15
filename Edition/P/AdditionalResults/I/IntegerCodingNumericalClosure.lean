@@ -7,8 +7,8 @@ functions and predicates.
 import P.AdditionalResults.C.ComplexDefinabilityClosureAxioms
 
 set_option autoImplicit false
-namespace FieldClosureComparison.NumericalLemmas
-open FieldClosureComparison.complementDigitSum FieldClosureComparison.complementDigitSum.NatCoded Classical
+namespace Complexes.NumericalLemmas
+open Complexes.FirstOrder3 Complexes.FirstOrder3.NatCoded Classical
 
 theorem cd_natCast (n : ℕ) : cd (n : ℤ) = 2 * n := congrFun Equiv.natSumNatEquivNat_apply (.inl n)
 theorem cd_negSucc (n : ℕ) : cd (Int.negSucc n) = 2 * n + 1 := congrFun Equiv.natSumNatEquivNat_apply (.inr n)
@@ -49,7 +49,7 @@ theorem isPrimrecNat_finset_sum [∀ a, Fintype (ι a)] (T : IsPrimrecBoundedInd
   rw [← Finset.sum_filter, f, Finset.sum_image fun _ _ _ _ h => inj h]
   exact Finset.sum_congr rfl fun i _ => e ⟨a, i⟩
 
-theorem discriminant_estimates_le_bound : FieldClosureComparison.complementDigitSum.PrimrecClosureProperties := by
+theorem discriminant_estimates_le_bound : Complexes.FirstOrder3.PrimrecClosureProperties := by
   refine ⟨fun Γ u v h h' => ⟨isPrimrecNat_comp_two h h', isPrimrecNat_comp_two h h' (· ^ ·) (Primrec₂.unpaired'.1 Nat.Primrec.pow), ?_, primrecPred_of_rel h h'⟩, fun _ _ => isPrimrecNat_natAbs,
     fun Γ p q ⟨r, hr, e⟩ => ⟨⟨_, hr.not, fun a => not_congr (e a)⟩, fun ⟨r', hr', e'⟩ => ⟨_, hr.and hr', fun a => and_congr (e a) (e' a)⟩, ?_⟩,
     fun _ => ⟨id, Primrec.id, fun _ => rfl⟩, fun _ _ _ _ T => ⟨isPrimrecNat_finset_sum T, primrec_predicate_forall_index T⟩⟩
@@ -57,4 +57,4 @@ theorem discriminant_estimates_le_bound : FieldClosureComparison.complementDigit
     exact ⟨_, Primrec.nat_mul.comp (Primrec.const 2) hg, fun a => (cd_natCast _).trans (congrArg (2 * ·) (e a))⟩
   · intro _
     exact ⟨fun k => if r k then 1 else 0, Primrec.ite hr (Primrec.const 1) (Primrec.const 0), fun a => if_congr (e a) rfl rfl⟩
-end FieldClosureComparison.NumericalLemmas
+end Complexes.NumericalLemmas

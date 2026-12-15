@@ -11,7 +11,7 @@ public import P.Vojta.A.AdelicLogTangentHeightStatements
 noncomputable section
 namespace ArithmeticCore.V.AtlasAssembly
 namespace RationalHeightTransfer
-open Matrix Height Real ArithmeticCore.V.AbcCriteria ArithmeticCore.V.AbcCriteria.RationalPlaces
+open Matrix Height Real ArithmeticCore.V.AbcCriteria ArithmeticCore.V.AbcCriteria.stages2
 open Fintype (card)
 
 theorem place_norm_mul3 (hP : ProductFormulaProperties) (w : Option Nat.Primes) (r s : ℚ) :
@@ -112,7 +112,7 @@ theorem finite_support_log_sup_place_norm (hP : ProductFormulaProperties) {ι : 
   have : Nonempty ι := by
     obtain ⟨a, -⟩ := Function.ne_iff.mp hx
     exact ⟨a⟩
-  obtain ⟨c, y, hc, hCoeff3, hy⟩ := exists_primitive_integral_scaling hx
+  obtain ⟨c, y, hc, hPrimitive8, hy⟩ := exists_primitive_integral_scaling hx
   have hfin := (hP.2.2 c hc).1
   refine (hfin.union (Set.finite_singleton (none : Option Nat.Primes))).subset fun w hw => ?_
   by_contra hnot
@@ -122,7 +122,7 @@ theorem finite_support_log_sup_place_norm (hP : ProductFormulaProperties) {ι : 
   have h1 : ⨆ a, placeNorm (some q) (c * x a) = 1 := by
     rw [← iSup_padic_norm_eq_one_of_gcd_one q hy]
     refine iSup_congr fun a => ?_
-    rw [show c * x a = (c • x) a from rfl, hCoeff3]
+    rw [show c * x a = (c • x) a from rfl, hPrimitive8]
     rfl
   rw [iSup_place_norm_mul_left hP] at h1
   have hpos := place_norm_pos3 hP (some q) hc
@@ -142,9 +142,9 @@ theorem log_place_sum_eq_log_height (hP : ProductFormulaProperties) {ι : Type} 
   have : Nonempty ι := by
     obtain ⟨a, -⟩ := Function.ne_iff.mp hx
     exact ⟨a⟩
-  obtain ⟨c, y, hc, hCoeff3, hy⟩ := exists_primitive_integral_scaling hx
+  obtain ⟨c, y, hc, hPrimitive8, hy⟩ := exists_primitive_integral_scaling hx
   obtain ⟨hfin, hsum, -⟩ := hP.2.2 c hc
-  have hy' : (fun a => (y a : ℚ)) = c • x := by rw [hCoeff3]; rfl
+  have hy' : (fun a => (y a : ℚ)) = c • x := by rw [hPrimitive8]; rfl
   have hPoint4 : ∀ w : Option Nat.Primes,
       log (⨆ a, placeNorm w (x a)) = log (⨆ a, placeNorm w (y a : ℚ)) - log (placeNorm w c) := by
     intro w
@@ -160,7 +160,7 @@ theorem log_place_sum_eq_log_height (hP : ProductFormulaProperties) {ι : Type} 
     exact smul_ne_zero hc hx
   simp_rw [hPoint4]
   rw [finsum_sub_distrib (finite_support_log_sup_place_norm hP hyNeZero) hfin, hsum, sub_zero, log_place_sum_of_primitive_tuple hy,
-    ← logHeight_smul_eq_logHeight x hc, hCoeff3, Rat.logHeight_eq_max_abs_of_gcd_eq_one hy]
+    ← logHeight_smul_eq_logHeight x hc, hPrimitive8, Rat.logHeight_eq_max_abs_of_gcd_eq_one hy]
 
 theorem abs_det_le_row_col_bound {n : Type} [Fintype n] [DecidableEq n] (v : AbsoluteValue ℚ ℝ) {s : ℝ}
     (hs : ∀ (f : Equiv.Perm n → ℚ) (M : ℝ), 0 ≤ M → (∀ σ, v (f σ) ≤ M) → v (∑ σ, f σ) ≤ s * M)
@@ -244,24 +244,24 @@ def transferCost (κ : Type) [Fintype κ] {ι : Type} [Fintype ι] (x : ι → �
 theorem det_place_norm_le_exp_transfer_cost (hP : ProductFormulaProperties) {ι κ : Type} [Fintype ι] [Fintype κ] [DecidableEq κ] {x : ι → ℚ} {Λ : ℝ}
     (hΛ : 0 ≤ Λ) (hx : ∀ l, x l ≠ 0) (I : κ → ι) (w : Option Nat.Primes) (R : Matrix κ ι ℚ)
     (hR : ∀ a, WittCoeffFiltrationBound2 w 1 x (R a)) (b : Option κ) (A : Matrix κ κ ℚ)
-    (hM4 : ∀ a j, b ≠ some j → A a j = R a (I j) / x (I j))
-    (hLatticeNorm : ∀ a j, b = some j → placeNorm w (A a j) ≤ w.elim (exp Λ) fun _ => 1) :
+    (hEntryEq6 : ∀ a j, b ≠ some j → A a j = R a (I j) / x (I j))
+    (hEntryNormLe : ∀ a j, b = some j → placeNorm w (A a j) ≤ w.elim (exp Λ) fun _ => 1) :
     placeNorm w A.det ≤ exp (transferCost κ x Λ w) := by
   have hLBound : 0 ≤ ∑ l, |log (placeNorm w (x l))| := Finset.sum_nonneg fun _ _ => abs_nonneg _
   rcases w with _ | q
   · rw [← hP.1]
-    have hDetAux4 := det_le_factorial_mul_prod (stageFactor none) A (fun j => if b = some j then exp Λ else 1)
+    have hStageBound6 := det_le_factorial_mul_prod (stageFactor none) A (fun j => if b = some j then exp Λ else 1)
       (fun j => by split_ifs <;> positivity) fun a j => by
         rw [hP.1]
         split_ifs with h
-        · exact hLatticeNorm a j h
-        · rw [hM4 a j h]
+        · exact hEntryNormLe a j h
+        · rw [hEntryEq6 a j h]
           exact hR a (I j)
     have hProdBound : ∏ j, (if b = some j then exp Λ else 1) ≤ exp Λ := by
       rcases b with _ | hInvJNonneg
       · simp [one_le_exp hΛ]
       · simp [Finset.prod_ite_eq]
-    calc stageFactor none A.det ≤ _ := hDetAux4
+    calc stageFactor none A.det ≤ _ := hStageBound6
       _ ≤ (card κ).factorial * exp Λ := mul_le_mul_of_nonneg_left hProdBound (by positivity)
       _ = exp (log (card κ).factorial + Λ) := by rw [exp_add, exp_log (by positivity)]
       _ ≤ exp (transferCost κ x Λ none) := exp_le_exp.mpr (by simp only [transferCost, Option.elim]; linarith)
@@ -269,29 +269,29 @@ theorem det_place_norm_le_exp_transfer_cost (hP : ProductFormulaProperties) {ι 
     have hR' : ∀ a, ArithmeticCore.One.HasPadicCorrection q x (R a) := hR
     choose c hc using hR'
     have hqLower : (1 : ℝ) ≤ (q : ℕ) := by exact_mod_cast q.2.one_lt.le
-    by_cases hGood : ∀ l, placeNorm (some q) (x l) = 1
-    · have hNz2 : ∀ l, padicValRat q (x l) = 0 := fun l => padic_val_eq_zero_of_norm_eq_one q (hx l) (hGood l)
+    by_cases hNormOne12 : ∀ l, placeNorm (some q) (x l) = 1
+    · have hNz2 : ∀ l, padicValRat q (x l) = 0 := fun l => padic_val_eq_zero_of_norm_eq_one q (hx l) (hNormOne12 l)
       rw [← hP.1]
-      have hDetAux4 := det_le_prod_of_nonarchimedean (stageFactor (some q)) (hP.2.1 q) A (fun _ => 1) (fun _ => zero_le_one)
+      have hStageBound6 := det_le_prod_of_nonarchimedean (stageFactor (some q)) (hP.2.1 q) A (fun _ => 1) (fun _ => zero_le_one)
         fun a j => by
           rw [hP.1]
           by_cases h : b = some j
-          · simpa using hLatticeNorm a j h
-          · rw [hM4 a j h, place_norm_some_eq_padic_norm]
+          · simpa using hEntryNormLe a j h
+          · rw [hEntryEq6 a j h, place_norm_some_eq_padic_norm]
             have := padic_norm_le_one_of_val_nonneg2 q ((hc a).2 (I j))
             rw [hNz2, Int.cast_zero, mul_zero, sub_zero] at this
             exact_mod_cast this
-      calc stageFactor (some q) A.det ≤ _ := hDetAux4
+      calc stageFactor (some q) A.det ≤ _ := hStageBound6
         _ = 1 := Finset.prod_const_one
         _ ≤ exp (transferCost κ x Λ (some q)) := one_le_exp (by simp only [transferCost, Option.elim]; linarith)
-    · push Not at hGood
-      obtain ⟨relativeMass, hLowerBound⟩ := hGood
+    · push Not at hNormOne12
+      obtain ⟨relativeMass, hLowerBound⟩ := hNormOne12
       set n : κ → ℚ := fun j => if b = some j then 0 else (padicValRat q (x (I j)) : ℚ) with hn
       set Z : Matrix κ κ ℚ := Matrix.of fun a j => A a j - c a * n j with hDataZ
       have hA : A = Z - replicateCol Unit c * -(replicateRow Unit n) := by
         ext a j
         simp [hDataZ, Matrix.mul_apply]
-      have hDetAux4 : A.det = (fromBlocks (1 : Matrix Unit Unit ℚ) (-(replicateRow Unit n)) (replicateCol Unit c) Z).det := by
+      have hStageBound6 : A.det = (fromBlocks (1 : Matrix Unit Unit ℚ) (-(replicateRow Unit n)) (replicateCol Unit c) Z).det := by
         rw [det_fromBlocks_one₁₁, ← hA]
       have hn1 : ∀ j, placeNorm (some q) (n j) ≤ 1 := fun j => by
         by_cases h : b = some j
@@ -303,14 +303,14 @@ theorem det_place_norm_le_exp_transfer_cost (hP : ProductFormulaProperties) {ι 
         by_cases h : b = some j
         · have : Z a j = A a j := by simp [hDataZ, hn, h]
           rw [this]
-          simpa using hLatticeNorm a j h
-        · have : Z a j = R a (I j) / x (I j) - c a * padicValRat q (x (I j)) := by simp [hDataZ, hn, h, hM4 a j h]
+          simpa using hEntryNormLe a j h
+        · have : Z a j = R a (I j) / x (I j) - c a * padicValRat q (x (I j)) := by simp [hDataZ, hn, h, hEntryEq6 a j h]
           rw [this, place_norm_some_eq_padic_norm]
           exact_mod_cast padic_norm_le_one_of_val_nonneg2 q ((hc a).2 (I j))
       have hc1 : ∀ a, placeNorm (some q) (c a) ≤ (q : ℕ) := fun a => by
         rw [place_norm_some_eq_padic_norm]
         exact_mod_cast padic_norm_le_prime_of_mul_val_nonneg q (hc a).1
-      rw [hDetAux4, ← hP.1]
+      rw [hStageBound6, ← hP.1]
       have hb := det_le_prod_of_nonarchimedean (stageFactor (some q)) (hP.2.1 q)
         (fromBlocks (1 : Matrix Unit Unit ℚ) (-(replicateRow Unit n)) (replicateCol Unit c) Z) (Sum.elim (fun _ => ((q : ℕ) : ℝ)) fun _ => 1)
         (by rintro (_ | _) <;> simp) fun a j => by

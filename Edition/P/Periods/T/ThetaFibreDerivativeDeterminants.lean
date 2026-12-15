@@ -5,7 +5,7 @@ directions, then forms determinants using the vector derivatives and theta value
 
 import P.AbelianHeights.S.SiegelThetaConstantsAndFrameDeterminants
 
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix Complex ArithmeticCore.AbelianHeights2 MvPolynomial
 
@@ -31,4 +31,4 @@ noncomputable def thetaFibreDeterminant (M : ℕ) (f : Option (Fin g) →
     ThetaCharacteristic g M) (P : ThetaEvaluationPoint g) : ℂ :=
   (of fun s t : Option (Fin g) => thetaJetEntry M P (.inr (f s)) (.inl (t.elim (.inl true) .inr))).det
 
-end PeriodLatticeRealization
+end Reduction24

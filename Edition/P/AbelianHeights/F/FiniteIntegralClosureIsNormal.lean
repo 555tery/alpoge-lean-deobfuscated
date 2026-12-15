@@ -9,7 +9,7 @@ public import P.AbelianHeights.I.IntegralClosureFinitenessStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.AbelianHeights2.coefficientRing
+namespace ArithmeticCore.AbelianHeights2.Growth4
 
 theorem integral_closure_normal_of_finite : integralClosureNormalOfFiniteStatement := by
   intro k S K L _ _ _ _ _ _ _ _ _ _ _ _ _ _
@@ -17,4 +17,4 @@ theorem integral_closure_normal_of_finite : integralClosureNormalOfFiniteStateme
   exact ⟨IsNoetherianRing.of_finite S _, integralClosure.isIntegrallyClosedOfFiniteExtension K,
     integralClosure.isFractionRing_of_finite_extension K L⟩
 
-end ArithmeticCore.AbelianHeights2.coefficientRing
+end ArithmeticCore.AbelianHeights2.Growth4

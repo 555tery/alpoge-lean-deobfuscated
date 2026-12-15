@@ -10,8 +10,8 @@ public import P.Arithmetic.W.WittPerturbationAndDivisibilityStatements
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Gadget.MonicPolynomialData
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.Gadget
 
 namespace RootConstraintClosedUnderWeightedComponents
 
@@ -138,13 +138,13 @@ theorem moving_derivative_support_graded : RootConstraintClosedUnderWeightedComp
     fun a ha => by
       rw [mem_support_iff, hc] at ha
       simpa using ha
-  have hRest : ∀ a ∈ (P - P₁).support, Finsupp.weight (frobeniusWeight2 p (constantDepth 2 (m + 1))) a ≠ N := fun a ha hw => by
+  have hWeightNe : ∀ a ∈ (P - P₁).support, Finsupp.weight (frobeniusWeight2 p (constantDepth 2 (m + 1))) a ≠ N := fun a ha hw => by
     rw [mem_support_iff, coeff_sub, hc, ite_eq_left hw, sub_self] at ha
     exact ha rfl
   simp only [rootConstraintSpace, Submodule.mem_inf, Submodule.mem_iInf] at h ⊢
   refine ⟨mem_weightAtMost_iff.2 fun a ha => mem_weightAtMost_iff.1 h.1 a (hsupp a ha).2, fun v e he hEval => ?_⟩
-  refine homogeneous_summand_mem_derivative_space (P' := P - P₁) ?_ (fun a ha => (hsupp a ha).1) hRest
+  refine homogeneous_summand_mem_derivative_space (P' := P - P₁) ?_ (fun a ha => (hsupp a ha).1) hWeightNe
   rw [add_sub_cancel]
   exact h.2 v e he hEval
 
-end ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
+end ArithmeticCore.Gadget.MonicPolynomialData

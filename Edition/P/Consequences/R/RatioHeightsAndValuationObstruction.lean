@@ -25,9 +25,9 @@ private theorem weighted_mean_ratio_height_le {K : Type} [Field K] [NumberField 
       Real.log 2 + 2 * K₁ * ((∑ q ∈ S, (Δ q : ℝ) * logNorm2 q) / finrank ℚ K) := by
   set d : ℝ := (finrank ℚ K : ℝ) with hdDef
   have hd : 0 < d := Nat.cast_pos.2 Module.finrank_pos
-  have hlog : ∀ q : HeightOneSpectrum (𝓞 K), 0 ≤ logNorm2 q := fun q => Real.log_natCast_nonneg _
+  have hLogNormNonneg : ∀ q : HeightOneSpectrum (𝓞 K), 0 ≤ logNorm2 q := fun q => Real.log_natCast_nonneg _
   set g : Finset K → K → ℝ := fun Γ c => ∑ q ∈ S, logNorm2 q * |(valuationOrder2 q c : ℝ) - m q Γ| with hgDef2
-  have hSplit8 : ∀ Γ : Finset K, (∑ c ∈ Γ, g Γ c) / #Γ =
+  have hAvgEq : ∀ Γ : Finset K, (∑ c ∈ Γ, g Γ c) / #Γ =
       ∑ q ∈ S, logNorm2 q * ((∑ c ∈ Γ, |(valuationOrder2 q c : ℝ) - m q Γ|) / #Γ) := by
     intro Γ
     rw [hgDef2]
@@ -40,7 +40,7 @@ private theorem weighted_mean_ratio_height_le {K : Type} [Field K] [NumberField 
     intro Γ hΓ
     obtain ⟨hGammaBound19, h0⟩ := hNonzero Γ hΓ
     have hn : (0 : ℝ) < #Γ := by exact_mod_cast hGammaBound19.card_pos
-    have hNondeg : ∀ c₀ ∈ Γ, ∀ c ∈ Γ, affineHeight2 (c / c₀) ≤ Real.log 2 + (g Γ c + g Γ c₀) / d := by
+    have hHeightRatioLe : ∀ c₀ ∈ Γ, ∀ c ∈ Γ, affineHeight2 (c / c₀) ≤ Real.log 2 + (g Γ c + g Γ c₀) / d := by
       intro c₀ hc₀ c hc
       have h := log_height_div_le_of_valuation_eq K S c₀ c (fun h => h0 (h ▸ hc₀)) (fun h => h0 (h ▸ hc)) (hRel Γ hΓ c₀ hc₀ c hc).1
         (hRel Γ hΓ c hc c₀ hc₀).2
@@ -52,15 +52,15 @@ private theorem weighted_mean_ratio_height_le {K : Type} [Field K] [NumberField 
       refine sum_le_sum fun q _ => ?_
       have := abs_sub_le (valuationOrder2 q c : ℝ) (m q Γ) (valuationOrder2 q c₀)
       rw [abs_sub_comm (m q Γ : ℝ)] at this
-      nlinarith [hlog q]
+      nlinarith [hLogNormNonneg q]
     have hsum : ∑ c₀ ∈ Γ, ∑ c ∈ Γ, affineHeight2 (c / c₀) ≤
         ∑ c₀ ∈ Γ, ∑ c ∈ Γ, (Real.log 2 + (g Γ c + g Γ c₀) / d) :=
-      sum_le_sum fun c₀ hc₀ => sum_le_sum fun c hc => hNondeg c₀ hc₀ c hc
+      sum_le_sum fun c₀ hc₀ => sum_le_sum fun c hc => hHeightRatioLe c₀ hc₀ c hc
     have hcomp : ∑ c₀ ∈ Γ, ∑ c ∈ Γ, (Real.log 2 + (g Γ c + g Γ c₀) / d) =
         (#Γ : ℝ) ^ 2 * Real.log 2 + 2 * #Γ * (∑ c ∈ Γ, g Γ c) / d := by
       simp only [sum_add_distrib, sum_const, nsmul_eq_mul, div_eq_mul_inv, ← sum_mul, ← mul_sum]
       ring
-    rw [← hSplit8, div_le_iff₀ (by positivity)]
+    rw [← hAvgEq, div_le_iff₀ (by positivity)]
     have : (Real.log 2 + 2 * ((∑ c ∈ Γ, g Γ c) / #Γ) / d) * (#Γ : ℝ) ^ 2 =
         (#Γ : ℝ) ^ 2 * Real.log 2 + 2 * #Γ * (∑ c ∈ Γ, g Γ c) / d := by
       field_simp
@@ -75,7 +75,7 @@ private theorem weighted_mean_ratio_height_le {K : Type} [Field K] [NumberField 
           2 * (∑ q ∈ S, logNorm2 q * ((∑ c ∈ Γ, |(valuationOrder2 q c : ℝ) - m q Γ|) / #Γ)) / d) := by
         refine sum_le_sum_of_subset_of_nonneg (filter_subset _ _) fun Γ _ _ => mul_nonneg (hWeight8 Γ) ?_
         have : 0 ≤ ∑ q ∈ S, logNorm2 q * ((∑ c ∈ Γ, |(valuationOrder2 q c : ℝ) - m q Γ|) / #Γ) :=
-          sum_nonneg fun q _ => mul_nonneg (hlog q) (div_nonneg (sum_nonneg fun c _ => abs_nonneg _)
+          sum_nonneg fun q _ => mul_nonneg (hLogNormNonneg q) (div_nonneg (sum_nonneg fun c _ => abs_nonneg _)
             (Nat.cast_nonneg _))
         have : 0 ≤ Real.log 2 := Real.log_nonneg (by norm_num)
         positivity
@@ -93,7 +93,7 @@ private theorem weighted_mean_ratio_height_le {K : Type} [Field K] [NumberField 
         simp_rw [← mul_sum]
     _ ≤ Real.log 2 + 2 * (∑ q ∈ S, logNorm2 q * (K₁ * Δ q)) / d := by
         gcongr with q hq
-        · exact hlog q
+        · exact hLogNormNonneg q
         · exact hm q hq
     _ = Real.log 2 + 2 * K₁ * ((∑ q ∈ S, (Δ q : ℝ) * logNorm2 q) / finrank ℚ K) := by
         simp only [mul_sum, sum_div]
@@ -105,35 +105,35 @@ private theorem half_height_le_mean_ratio_height {K : Type} [Field K] [NumberFie
     (hM : ∀ U : Finset K, (∀ x ∈ U, affineHeight2 x ≤ H) → #U ≤ M) (hΓ : 2 * M ≤ #Γ) :
     H / 2 ≤ (∑ c₀ ∈ Γ, ∑ c ∈ Γ, affineHeight2 (c / c₀)) / (#Γ : ℝ) ^ 2 := by
   have hg : ∀ x : K, 0 ≤ affineHeight2 x := fun x => div_nonneg (Height.zero_le_logHeight₁ x) (Nat.cast_nonneg _)
-  have hGammaPos2 : (0 : ℝ) < #Γ := by exact_mod_cast hNonzero.card_pos
+  have hCardPos : (0 : ℝ) < #Γ := by exact_mod_cast hNonzero.card_pos
   have key : ∀ c₀ ∈ Γ, (#Γ : ℝ) * H / 2 ≤ ∑ c ∈ Γ, affineHeight2 (c / c₀) := by
     intro c₀ hc₀
-    have hC0Pos : c₀ ≠ 0 := fun h => h0 (h ▸ hc₀)
-    have hUpper : #(Γ.filter fun c => affineHeight2 (c / c₀) ≤ H) ≤ M := by
+    have hC0Ne : c₀ ≠ 0 := fun h => h0 (h ▸ hc₀)
+    have hFewSmall : #(Γ.filter fun c => affineHeight2 (c / c₀) ≤ H) ≤ M := by
       have hinj : Set.InjOn (fun c => c / c₀) (Γ.filter fun c => affineHeight2 (c / c₀) ≤ H : Set K) := by
         intro x _ y _ hxy
-        simpa [div_left_inj' hC0Pos] using hxy
+        simpa [div_left_inj' hC0Ne] using hxy
       rw [← card_image_of_injOn hinj]
       apply hM
       intro x hx
       obtain ⟨c, hc, rfl⟩ := mem_image.1 hx
       exact (mem_filter.1 hc).2
     have hsplit := card_filter_add_card_filter_not (s := Γ) (fun c => affineHeight2 (c / c₀) ≤ H)
-    have hEstimate4 : ((#Γ : ℝ) - M) * H ≤ ∑ c ∈ Γ with ¬ affineHeight2 (c / c₀) ≤ H, affineHeight2 (c / c₀) := by
+    have hLargeSumGe : ((#Γ : ℝ) - M) * H ≤ ∑ c ∈ Γ with ¬ affineHeight2 (c / c₀) ≤ H, affineHeight2 (c / c₀) := by
       have h1 : ∑ c ∈ Γ with ¬ affineHeight2 (c / c₀) ≤ H, H ≤ ∑ c ∈ Γ with ¬ affineHeight2 (c / c₀) ≤ H, affineHeight2 (c / c₀) :=
         sum_le_sum fun c hc => le_of_lt (not_le.1 (mem_filter.1 hc).2)
       rw [sum_const, nsmul_eq_mul] at h1
       have h2 : (#Γ : ℝ) - M ≤ #(Γ.filter fun c => ¬ affineHeight2 (c / c₀) ≤ H) := by
         have e1 : (#Γ : ℝ) = #(Γ.filter fun c => affineHeight2 (c / c₀) ≤ H) + #(Γ.filter fun c => ¬ affineHeight2 (c / c₀) ≤ H) := by
           exact_mod_cast hsplit.symm
-        have e2 : (#(Γ.filter fun c => affineHeight2 (c / c₀) ≤ H) : ℝ) ≤ M := by exact_mod_cast hUpper
+        have e2 : (#(Γ.filter fun c => affineHeight2 (c / c₀) ≤ H) : ℝ) ≤ M := by exact_mod_cast hFewSmall
         linarith
       nlinarith
-    have hRest : ∑ c ∈ Γ with ¬ affineHeight2 (c / c₀) ≤ H, affineHeight2 (c / c₀) ≤ ∑ c ∈ Γ, affineHeight2 (c / c₀) :=
+    have hSubsumLe : ∑ c ∈ Γ with ¬ affineHeight2 (c / c₀) ≤ H, affineHeight2 (c / c₀) ≤ ∑ c ∈ Γ, affineHeight2 (c / c₀) :=
       sum_le_sum_of_subset_of_nonneg (filter_subset _ _) fun c _ _ => hg _
     have hM2 : (2 * M : ℝ) ≤ #Γ := by exact_mod_cast hΓ
     nlinarith
-  have imported_bound_spec : (#Γ : ℝ) * (#Γ * H / 2) ≤ ∑ c₀ ∈ Γ, ∑ c ∈ Γ, affineHeight2 (c / c₀) := by
+  have hDoubleSumGe : (#Γ : ℝ) * (#Γ * H / 2) ≤ ∑ c₀ ∈ Γ, ∑ c ∈ Γ, affineHeight2 (c / c₀) := by
     have := sum_le_sum key
     rwa [sum_const, nsmul_eq_mul] at this
   rw [le_div_iff₀ (by positivity)]
@@ -155,18 +155,18 @@ private theorem exclude_valuation_configuration (r : ℕ) (κ K₁ A ε coeffSum
     (hRLower3 : 1 ≤ R₀) (hTwoMLe : 2 * M ≤ R₀) (hRDivLower : 4 * ((D : ℝ) + k) / κ ≤ R₀)
     (K : Type) [Field K] [NumberField K] (hIndexWeightEq : finrank ℚ K ≤ r) : ¬ LocalConcentration K κ K₁ R₀ := by
   have hε : 0 < ε := by rw [hsEq2]; positivity
-  have hLogTwo : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  have hLog2Pos : 0 < Real.log 2 := Real.log_pos (by norm_num)
   set ρ₁ : ℝ := 8 * (A + ε * k) * Real.log 2 / κ + coeffSum2 with hLeftEq2
-  have hRho6 : 0 ≤ ρ₁ := by positivity
+  have hRho1Nonneg : 0 ≤ ρ₁ := by positivity
   set H₀ : ℝ := Real.log 2 + 2 * K₁ * ρ₁ with hRightEq2
-  have hHeightEq : 0 ≤ H₀ := by positivity
+  have hH0Nonneg : 0 ≤ H₀ := by positivity
   clear_value ρ₁ H₀
-  rintro ⟨cls, wt, S, Δ, m, hNonzero, hWeight8, hWtLeOne, hRel, hPowLe, hS⟩
+  rintro ⟨cls, wt, S, Δ, m, hNonzero, hWeight8, hWtLeOne, hRel, hClsProp, hS⟩
   have hd : (0 : ℝ) < finrank ℚ K := Nat.cast_pos.2 Module.finrank_pos
   have hdr : (finrank ℚ K : ℝ) ≤ r := by exact_mod_cast hIndexWeightEq
-  have hLogNormBound : ∀ q : HeightOneSpectrum (𝓞 K), 0 ≤ logNorm2 q := fun q => Real.log_natCast_nonneg _
+  have hLogNormNonneg2 : ∀ q : HeightOneSpectrum (𝓞 K), 0 ≤ logNorm2 q := fun q => Real.log_natCast_nonneg _
   set ρ : ℝ := (∑ q ∈ S, (Δ q : ℝ) * logNorm2 q) / finrank ℚ K with hRhoDef2
-  have hRhoPos : 0 ≤ ρ := div_nonneg (sum_nonneg fun q _ => mul_nonneg (Nat.cast_nonneg _) (hLogNormBound q)) hd.le
+  have hRhoNonneg : 0 ≤ ρ := div_nonneg (sum_nonneg fun q _ => mul_nonneg (Nat.cast_nonneg _) (hLogNormNonneg2 q)) hd.le
   set H₁ : ℝ := Real.log 2 + 2 * K₁ * ρ with hParamDef2
   have hH₁ : 0 < H₁ := by positivity
   set T : ℝ := 8 * H₁ / κ with hTDef2
@@ -175,13 +175,13 @@ private theorem exclude_valuation_configuration (r : ℕ) (κ K₁ A ε coeffSum
   set B : ℝ := r * ρ + A * T + ε * k * T + coeffSum2 with hBDef4
   have hB : 0 ≤ B := by positivity
   clear_value B
-  have hLogSumBound8 : ∑ q ∈ S, logNorm2 q ≤ r * ρ := by
+  have hLogNormSumLe : ∑ q ∈ S, logNorm2 q ≤ r * ρ := by
     have h1 : ∑ q ∈ S, logNorm2 q ≤ ∑ q ∈ S, (Δ q : ℝ) * logNorm2 q :=
-      sum_le_sum fun q hq => le_mul_of_one_le_left (hLogNormBound q) (by exact_mod_cast (hS q hq).1)
+      sum_le_sum fun q hq => le_mul_of_one_le_left (hLogNormNonneg2 q) (by exact_mod_cast (hS q hq).1)
     have h2 : ∑ q ∈ S, (Δ q : ℝ) * logNorm2 q = finrank ℚ K * ρ := by
       rw [hRhoDef2]; field_simp
     nlinarith
-  have hUnitAux6 : ∀ k' ≤ k, ∀ (s : K) (u : Fin k' → K), s ≠ 0 → (∀ j, u j ≠ 0 ∧ u j ≠ 1) →
+  have hSUnit : ∀ k' ≤ k, ∀ (s : K) (u : Fin k' → K), s ≠ 0 → (∀ j, u j ≠ 0 ∧ u j ≠ 1) →
       (∀ q ∉ S, valuationOrder2 q s = 0 ∧ ∀ j, valuationOrder2 q (u j) = 0) → affineHeight2 s ≤ T → (∀ j, affineHeight2 (u j) ≤ T) →
       ¬ Exceptional2 E (fun o : Option (Fin k') => o.elim s u) →
         (∑ q ∈ S, ∑ j, (max 0 (valuationOrder2 q (u j - 1)) : ℝ) * logNorm2 q) / finrank ℚ K ≤ B := by
@@ -192,7 +192,7 @@ private theorem exclude_valuation_configuration (r : ℕ) (κ K₁ A ε coeffSum
       simp only [card_univ, Fintype.card_fin, nsmul_eq_mul] at h3
       have h4 : (k' : ℝ) * T ≤ k * T := mul_le_mul_of_nonneg_right (by exact_mod_cast hk') hT.le
       linarith
-    have hScale28 : ε * ∑ j, affineHeight2 (u j) ≤ ε * k * T := by
+    have hEpsSumLe : ε * ∑ j, affineHeight2 (u j) ≤ ε * k * T := by
       rw [mul_assoc]; exact mul_le_mul_of_nonneg_left hsum hε.le
     linarith
   set B' : ℝ := B + k * ρ / 3 * ((D + k) / R₀) with hBPrimeDef4
@@ -212,7 +212,7 @@ private theorem exclude_valuation_configuration (r : ℕ) (κ K₁ A ε coeffSum
       rw [hBPrimeDef4, hBeta7]
       exact average_ratio_closeness_le S Δ Γ c₀ k E D R₀ ρ T B h0 hc₀
         (fun c hc q hq => (hRel Γ hCircleLift2 c hc c₀ hc₀).1 q hq) hGammaEq4 hRLower3 hRhoDef2 hT hB
-        (fun U R hR hU => hD K U R hR hU) hUnitAux6
+        (fun U R hR hU => hD K U R hR hU) hSUnit
     have e1 : (k : ℝ) * ((∑ c₀ ∈ Γ, ∑ c ∈ Γ, valuationCloseness S Δ (c / c₀)) / (#Γ : ℝ) ^ 2) =
         (∑ c₀ ∈ Γ, (k : ℝ) * ((∑ c ∈ Γ, valuationCloseness S Δ (c / c₀)) / #Γ)) / #Γ := by
       rw [← mul_sum, ← sum_div]; field_simp
@@ -221,16 +221,16 @@ private theorem exclude_valuation_configuration (r : ℕ) (κ K₁ A ε coeffSum
       rw [sum_add_distrib, sum_const, nsmul_eq_mul, ← mul_sum, ← sum_div]; field_simp
     rw [e1, e2]
     exact div_le_div_of_nonneg_right (sum_le_sum hc) hn.le
-  have hMoment4 := weighted_pair_closeness_lower_bound cls wt S Δ κ R₀ hNonzero fun q hq => (hS q hq).2.2
+  have hClsBound := weighted_pair_closeness_lower_bound cls wt S Δ κ R₀ hNonzero fun q hq => (hS q hq).2.2
   have hClassBound := weighted_mean_ratio_height_le cls wt S Δ m K₁ R₀ hNonzero hWeight8 hWtLeOne hRel fun q hq => (hS q hq).2.1
-  rw [← hRhoDef2] at hMoment4 hClassBound
+  rw [← hRhoDef2] at hClsBound hClassBound
   rw [← hParamDef2] at hClassBound
-  have hW8 : ∑ Γ ∈ cls with R₀ ≤ #Γ, wt Γ ≤ 1 :=
+  have hWtSumLe : ∑ Γ ∈ cls with R₀ ≤ #Γ, wt Γ ≤ 1 :=
     hWtLeOne ▸ sum_le_sum_of_subset_of_nonneg (filter_subset _ _) fun Γ _ _ => hWeight8 Γ
-  have hComposite : (k : ℝ) * (κ * ρ / 3) ≤ B' + β * H₁ := by
+  have hKRhoLe : (k : ℝ) * (κ * ρ / 3) ≤ B' + β * H₁ := by
     calc (k : ℝ) * (κ * ρ / 3)
         ≤ k * ∑ Γ ∈ cls with R₀ ≤ #Γ, wt Γ * (∑ c₀ ∈ Γ, ∑ c ∈ Γ, valuationCloseness S Δ (c / c₀)) / (#Γ : ℝ) ^ 2 :=
-          mul_le_mul_of_nonneg_left hMoment4 (Nat.cast_nonneg _)
+          mul_le_mul_of_nonneg_left hClsBound (Nat.cast_nonneg _)
       _ = ∑ Γ ∈ cls with R₀ ≤ #Γ,
             wt Γ * ((k : ℝ) * ((∑ c₀ ∈ Γ, ∑ c ∈ Γ, valuationCloseness S Δ (c / c₀)) / (#Γ : ℝ) ^ 2)) := by
           rw [mul_sum]; exact sum_congr rfl fun Γ _ => by ring
@@ -240,11 +240,11 @@ private theorem exclude_valuation_configuration (r : ℕ) (κ K₁ A ε coeffSum
             β * ∑ Γ ∈ cls with R₀ ≤ #Γ, wt Γ * (∑ c₀ ∈ Γ, ∑ c ∈ Γ, affineHeight2 (c / c₀)) / (#Γ : ℝ) ^ 2 := by
           rw [mul_sum, mul_sum, ← sum_add_distrib]; exact sum_congr rfl fun Γ _ => by ring
       _ ≤ B' * 1 + β * H₁ :=
-          add_le_add (mul_le_mul_of_nonneg_left hW8 hB') (mul_le_mul_of_nonneg_left hClassBound hβ)
+          add_le_add (mul_le_mul_of_nonneg_left hWtSumLe hB') (mul_le_mul_of_nonneg_left hClassBound hβ)
       _ = B' + β * H₁ := by ring
-  have hBeta11 : β * H₁ = k * κ * ρ / 12 := by
+  have hBetaH1Eq : β * H₁ = k * κ * ρ / 12 := by
     rw [hBeta7, hTDef2]; field_simp; ring
-  have hAuxiliary2 : k * ρ / 3 * (((D : ℝ) + k) / R₀) ≤ k * κ * ρ / 12 := by
+  have hDegTermLe : k * ρ / 3 * (((D : ℝ) + k) / R₀) ≤ k * κ * ρ / 12 := by
     have hR : (0 : ℝ) < R₀ := by exact_mod_cast hRLower3
     have h1 : ((D : ℝ) + k) / R₀ ≤ κ / 4 := by
       rw [div_le_iff₀ hR]
@@ -253,29 +253,29 @@ private theorem exclude_valuation_configuration (r : ℕ) (κ K₁ A ε coeffSum
     calc k * ρ / 3 * (((D : ℝ) + k) / R₀) ≤ k * ρ / 3 * (κ / 4) :=
           mul_le_mul_of_nonneg_left h1 (by positivity)
       _ = k * κ * ρ / 12 := by ring
-  have hTAux14 : ε * k * T = 8 * ε * k * Real.log 2 / κ + k * κ * ρ / 24 := by
+  have hEpsKTEq : ε * k * T = 8 * ε * k * Real.log 2 / κ + k * κ * ρ / 24 := by
     rw [hsEq2, hTDef2, hParamDef2]; field_simp; ring
-  have hLeT : A * T = 8 * A * Real.log 2 / κ + 16 * A * K₁ / κ * ρ := by
+  have hATEq : A * T = 8 * A * Real.log 2 / κ + 16 * A * K₁ / κ * ρ := by
     rw [hTDef2, hParamDef2]; field_simp; ring
   have hk' : (r : ℝ) + 16 * A * K₁ / κ + 1 ≤ k * κ / 8 := by
     rw [div_le_iff₀ hκ] at hk
     linarith
-  have hRadius7 : ρ ≤ ρ₁ := by
+  have hRhoLeRho1 : ρ ≤ ρ₁ := by
     have h1 : (k : ℝ) * κ * ρ / 6 ≤ B := by
-      have := hComposite
-      rw [hBPrimeDef4, hBeta11] at this
-      linarith [hAuxiliary2]
-    rw [hBDef4, hTAux14, hLeT] at h1
-    have h2 := mul_le_mul_of_nonneg_right hk' hRhoPos
+      have := hKRhoLe
+      rw [hBPrimeDef4, hBetaH1Eq] at this
+      linarith [hDegTermLe]
+    rw [hBDef4, hEpsKTEq, hATEq] at h1
+    have h2 := mul_le_mul_of_nonneg_right hk' hRhoNonneg
     rw [hLeftEq2]
     have h3 : 8 * ε * k * Real.log 2 / κ + 8 * A * Real.log 2 / κ = 8 * (A + ε * k) * Real.log 2 / κ := by ring
     linarith
-  have hInd2 : ∑ Γ ∈ cls with R₀ ≤ #Γ, wt Γ * (∑ c₀ ∈ Γ, ∑ c ∈ Γ, affineHeight2 (c / c₀)) / (#Γ : ℝ) ^ 2 ≤ H₀ := by
+  have hWeightedSumLe : ∑ Γ ∈ cls with R₀ ≤ #Γ, wt Γ * (∑ c₀ ∈ Γ, ∑ c ∈ Γ, affineHeight2 (c / c₀)) / (#Γ : ℝ) ^ 2 ≤ H₀ := by
     refine hClassBound.trans ?_
     rw [hRightEq2]
-    have := mul_le_mul_of_nonneg_left hRadius7 (by positivity : (0 : ℝ) ≤ 2 * K₁)
+    have := mul_le_mul_of_nonneg_left hRhoLeRho1 (by positivity : (0 : ℝ) ≤ 2 * K₁)
     linarith
-  have hLow4 : (8 * H₀ + 1) / 2 * ∑ Γ ∈ cls with R₀ ≤ #Γ, wt Γ ≤
+  have hFinalBound : (8 * H₀ + 1) / 2 * ∑ Γ ∈ cls with R₀ ≤ #Γ, wt Γ ≤
       ∑ Γ ∈ cls with R₀ ≤ #Γ, wt Γ * (∑ c₀ ∈ Γ, ∑ c ∈ Γ, affineHeight2 (c / c₀)) / (#Γ : ℝ) ^ 2 := by
     rw [mul_sum]
     refine sum_le_sum fun Γ hΓ => ?_
@@ -287,24 +287,24 @@ private theorem exclude_valuation_configuration (r : ℕ) (κ K₁ A ε coeffSum
     calc (8 * H₀ + 1) / 2 * wt Γ = wt Γ * ((8 * H₀ + 1) / 2) := by ring
       _ ≤ _ := mul_le_mul_of_nonneg_left h (hWeight8 Γ)
   have hAuxBound : (8 * H₀ + 1) / 2 * (1 / 4) ≤ (8 * H₀ + 1) / 2 * ∑ Γ ∈ cls with R₀ ≤ #Γ, wt Γ :=
-    mul_le_mul_of_nonneg_left hPowLe (by positivity)
+    mul_le_mul_of_nonneg_left hClsProp (by positivity)
   linarith
 
 theorem valuation_obstruction_of_bounds : ValuationToExclusionReduction := by
-  intro hN hGridPoint G hU u g hu hg hgLe K _ _ hIndexWeightEq
+  intro hN hGridPoint G hU u g hu hg hGLe K _ _ hIndexWeightEq
   obtain ⟨E, hE⟩ : ∃ E, E = G g := ⟨_, rfl⟩
-  rw [← hE] at hgLe ⊢
+  rw [← hE] at hGLe ⊢
   obtain ⟨k, hk⟩ : ∃ k, k = 656 * u ^ 5 := ⟨_, rfl⟩
   obtain ⟨R₀, hR₀⟩ : ∃ R₀, R₀ = 2 ^ (E + 2) ^ g := ⟨_, rfl⟩
   obtain ⟨P, hP⟩ : ∃ P, P = (E + 2) ^ (k + 3) := ⟨_, rfl⟩
   obtain ⟨D, hD⟩ : ∃ D, D = 2 ^ P := ⟨_, rfl⟩
   rw [← hR₀]
-  have huPowFive : u ≤ u ^ 5 := Nat.le_self_pow (by norm_num) u
+  have hULeFifth : u ≤ u ^ 5 := Nat.le_self_pow (by norm_num) u
   have huCubeLe : u ^ 3 ≤ u ^ 5 := Nat.pow_le_pow_right hu (by norm_num)
-  have hPowBound7 : 1 ≤ u ^ 5 := Nat.one_le_pow _ _ hu
-  have hkLeG2 : k + 4 ≤ g := by omega
+  have hOneLeFifth : 1 ≤ u ^ 5 := Nat.one_le_pow _ _ hu
+  have hKAddFourLe : k + 4 ≤ g := by omega
   have hELower3 : 2000 ≤ E := by omega
-  have hMReal : 2 * 2 ^ (10 * (u + 1) ^ 3 * (E ^ 2 + 1)) ≤ R₀ := by
+  have hR0Large : 2 * 2 ^ (10 * (u + 1) ^ 3 * (E ^ 2 + 1)) ≤ R₀ := by
     rw [hR₀, ← pow_succ']
     refine Nat.pow_le_pow_right (by norm_num) ?_
     have h1 : (u + 1) ^ 3 ≤ E := by
@@ -316,58 +316,58 @@ theorem valuation_obstruction_of_bounds : ValuationToExclusionReduction := by
     have h4 : 10 * (u + 1) ^ 3 * (E ^ 2 + 1) ≤ 10 * E * (E ^ 2 + 1) :=
       Nat.mul_le_mul_right _ (Nat.mul_le_mul_left 10 h1)
     omega
-  have hDAux8 : 4 * (D + k) * u ≤ R₀ := by
-    have hESpec : E + 2 ≤ P := hP ▸ Nat.le_self_pow (by omega) _
-    have hPD : P < D := hD ▸ Nat.lt_two_pow_self
-    have hFixTwoP : 2 * P ≤ (E + 2) ^ g := by
+  have hR0Ge : 4 * (D + k) * u ≤ R₀ := by
+    have hELeP : E + 2 ≤ P := hP ▸ Nat.le_self_pow (by omega) _
+    have hPLtD : P < D := hD ▸ Nat.lt_two_pow_self
+    have hTwoPLe : 2 * P ≤ (E + 2) ^ g := by
       calc 2 * P ≤ (E + 2) * P := Nat.mul_le_mul_right _ (by omega)
         _ = (E + 2) ^ (k + 4) := by rw [hP]; ring
-        _ ≤ (E + 2) ^ g := Nat.pow_le_pow_right (by omega) hkLeG2
-    have hDLe : D * D ≤ R₀ := by
+        _ ≤ (E + 2) ^ g := Nat.pow_le_pow_right (by omega) hKAddFourLe
+    have hDSqLe : D * D ≤ R₀ := by
       rw [hD, hR₀, ← pow_add]; exact Nat.pow_le_pow_right (by norm_num) (by omega)
-    have hFactorD : k ≤ D := by omega
+    have hKLeD : k ≤ D := by omega
     have hEightULe : 8 * u ≤ D := by omega
-    nlinarith [Nat.mul_le_mul_right u hFactorD, Nat.mul_le_mul_left D hEightULe]
+    nlinarith [Nat.mul_le_mul_right u hKLeD, Nat.mul_le_mul_left D hEightULe]
   have hx : (1 : ℝ) ≤ u := by exact_mod_cast hu
   have hx0 : (0 : ℝ) < u := by linarith
   have hx2 : (u : ℝ) ^ 2 ≤ (u : ℝ) ^ 5 := pow_le_pow_right₀ hx (by norm_num)
   have hx3 : (u : ℝ) ^ 3 ≤ (u : ℝ) ^ 5 := pow_le_pow_right₀ hx (by norm_num)
   have hx1 : (u : ℝ) ≤ (u : ℝ) ^ 5 := by simpa using pow_le_pow_right₀ hx (by norm_num : 1 ≤ 5)
-  have hCast : (k : ℝ) = 656 * (u : ℝ) ^ 5 := by rw [hk]; push_cast; ring
-  have hgAux : (g : ℝ) = 2000 * (u : ℝ) ^ 5 := by rw [hg]; push_cast; ring
-  have hBounds : 2000 * (u : ℝ) ^ 5 ≤ E := by rw [← hgAux]; exact_mod_cast hgLe
-  have hDivEq2 : ∀ a : ℝ, a / (1 / (u : ℝ)) = a * u := fun a => by rw [div_div_eq_mul_div, div_one]
+  have hKCast : (k : ℝ) = 656 * (u : ℝ) ^ 5 := by rw [hk]; push_cast; ring
+  have hGCast : (g : ℝ) = 2000 * (u : ℝ) ^ 5 := by rw [hg]; push_cast; ring
+  have hELower : 2000 * (u : ℝ) ^ 5 ≤ E := by rw [← hGCast]; exact_mod_cast hGLe
+  have hDivInv : ∀ a : ℝ, a / (1 / (u : ℝ)) = a * u := fun a => by rw [div_div_eq_mul_div, div_one]
   have hLogTwoLeOne : Real.log 2 ≤ 1 := by
     have := Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2); linarith
   have hLogTwoNonneg : 0 ≤ Real.log 2 := Real.log_nonneg (by norm_num)
   refine exclude_valuation_configuration u (1 / u) u (4 * (u : ℝ) ^ 2 + 1) (1 / (384 * (u : ℝ) ^ 3)) (2 * (u : ℝ) ^ 2 + 2 * k + E)
     k E (2 ^ (10 * (u + 1) ^ 3 * (E ^ 2 + 1))) D R₀ (by positivity) hx0 (by positivity)
-    (by field_simp) (by positivity) ?_ ?_ ?_ ?_ (hR₀ ▸ Nat.one_le_two_pow) hMReal ?_ K hIndexWeightEq
-  · rw [hDivEq2, hDivEq2, hCast]
+    (by field_simp) (by positivity) ?_ ?_ ?_ ?_ (hR₀ ▸ Nat.one_le_two_pow) hR0Large ?_ K hIndexWeightEq
+  · rw [hDivInv, hDivInv, hKCast]
     nlinarith
-  · intro K' _ _ hDegBound k' hk' S s v T hT hs hWitness hSApply hSqrtBound hVZero hErrorBound3
+  · intro K' _ _ hDegBound k' hk' S s v T hT hs hV hSApply hSqrtBound hVZero hErrorBound3
     have h3 : 3 ≤ 1 / (384 * (u : ℝ) ^ 3) * g := by
-      rw [hgAux, div_mul_eq_mul_div, one_mul, le_div_iff₀ (by positivity)]
+      rw [hGCast, div_mul_eq_mul_div, one_mul, le_div_iff₀ (by positivity)]
       nlinarith
-    have h := hU u k' g _ (by omega) (by omega) h3 K' hDegBound S s v T hT hs hWitness hSApply hSqrtBound hVZero (hE ▸ hErrorBound3)
-    have hkPrimeCast : (k' : ℝ) ≤ k := by exact_mod_cast hk'
+    have h := hU u k' g _ (by omega) (by omega) h3 K' hDegBound S s v T hT hs hV hSApply hSqrtBound hVZero (hE ▸ hErrorBound3)
+    have hKPrimeLe : (k' : ℝ) ≤ k := by exact_mod_cast hk'
     rw [← hE] at h
     linarith
-  · intro K' _ _ U hDegBound hUNondeg
-    refine hN u (E ^ 2) K' U hDegBound fun y hy => (hUNondeg y hy).trans ?_
-    have hEpsBound5 : 1 / (384 * (u : ℝ) ^ 3) * k = 41 / 24 * (u : ℝ) ^ 2 := by rw [hCast]; field_simp; ring
-    rw [hEpsBound5, hDivEq2, hCast]
+  · intro K' _ _ U hDegBound hUBound
+    refine hN u (E ^ 2) K' U hDegBound fun y hy => (hUBound y hy).trans ?_
+    have hCoeffEq : 1 / (384 * (u : ℝ) ^ 3) * k = 41 / 24 * (u : ℝ) ^ 2 := by rw [hKCast]; field_simp; ring
+    rw [hCoeffEq, hDivInv, hKCast]
     have hA : 0 ≤ 8 * (4 * (u : ℝ) ^ 2 + 1 + 41 / 24 * (u : ℝ) ^ 2) * (u : ℝ) := by positivity
-    have hAAux6 := mul_le_mul_of_nonneg_left hLogTwoLeOne hA
+    have hMulBound := mul_le_mul_of_nonneg_left hLogTwoLeOne hA
     have hρ : 8 * (4 * (u : ℝ) ^ 2 + 1 + 41 / 24 * (u : ℝ) ^ 2) * Real.log 2 * u +
         (2 * (u : ℝ) ^ 2 + 2 * (656 * (u : ℝ) ^ 5) + E) ≤ 2 * E := by nlinarith
-    have hENonneg : (2000 : ℝ) ≤ E := by nlinarith
+    have hELarge : (2000 : ℝ) ≤ E := by nlinarith
     push_cast
     nlinarith
-  · intro K' _ _ U R hR hContainment
-    have h := hGridPoint E (k + 1) K' U R hR hContainment
+  · intro K' _ _ U R hR hRHyp
+    have h := hGridPoint E (k + 1) K' U R hR hRHyp
     rwa [show k + 1 + 2 = k + 3 by ring, ← hP, ← hD] at h
-  · rw [hDivEq2]
-    exact_mod_cast hDAux8
+  · rw [hDivInv]
+    exact_mod_cast hR0Ge
 
 end ArithmeticResults.SumProduct2.ExplicitConstantsForm2

@@ -11,7 +11,7 @@ import P.Vojta.G.GrowthIterationAndJumpClosure
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3.HeightTransfer2
+namespace ArithmeticCore.V.Main7.HeightTransfer2
 open ArithmeticCore.V.Vojta
 
 namespace MinimalPolynomialSizeBound
@@ -124,4 +124,4 @@ theorem minpoly_size_of_box_estimates : MinimalPolynomialSizeReduction := by
   · rw [Polynomial.coeff_eq_zero_of_natDegree_lt hk]
     simpa using hconst 0 (by norm_num)
 
-end ArithmeticCore.V.HeightBounds3.HeightTransfer2
+end ArithmeticCore.V.Main7.HeightTransfer2

@@ -12,8 +12,8 @@ public import P.Arithmetic.O.OmittedLinearFactorSpanningStatement
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Gadget.MonicPolynomialData
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.Gadget
 
 def stageDegreeBound (q r s l m κ : ℕ) : ℕ := annihilatingPolynomialDegreeBound 1 q r s l m κ / 16
 
@@ -85,4 +85,4 @@ def MainMembershipStatement : Prop := SecondStageMembership2 → RootConstraintC
         productRelationSpace p (PrimeCoordinates.PrimeFieldClosure p) d r m k (L.differenceChartEquations r (numeratorPower q m))) *
       weightAtMost p (constraintDepth d r m) _ 1 ((annihilatingPolynomialDegreeBound d q r s l m κ / 2 : ℕ) : ℝ)
 
-end ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
+end ArithmeticCore.Gadget.MonicPolynomialData

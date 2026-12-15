@@ -7,7 +7,7 @@ import P.NumberFields.E.ExplicitHeightReductionStatements
 import P.Vojta.H.HomogeneousBoundsFromElimination
 
 noncomputable section
-namespace ArithmeticCore.NumberFields.PeriodBounds.ExplicitInequalities2
+namespace ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2
 open StatementData NumberField Height MvPolynomial Module ArithmeticCore.V
 open ArithmeticCore.V.Vojta (Good Lift Bounded2 IsTangentData)
 
@@ -57,7 +57,7 @@ theorem homogeneous_bound_of_elimination : HomogeneousBoundOfElimination := by
   set c := aeval x (pderiv none Φ) with hc
   let w : Fin n → F := fun s => -aeval x (pderiv (some s) Φ) / c
   let β : Fin n ⊕ Unit → Unit := fun _ => ()
-  have hWeighted : WeightedHeightBounds.Small2 β (2 ^ g) (rename e Φ) :=
+  have hWeighted : HeightFunctions.Small2 β (2 ^ g) (rename e Φ) :=
     ⟨⟨fun _ => N, (weighted_homogeneous_unit_iff_homogeneous β _ _).2 (hhom.rename_isHomogeneous)⟩,
       (totalDegree_rename_le e Φ).trans (hBounded3.1.trans hg2.le),
       fun α => (nat_abs_coeff_le_coeff_l1_norm4 _ α).trans ((coeff_l1_norm_rename_le5 e Φ).trans hBounded3.2)⟩
@@ -80,11 +80,11 @@ theorem homogeneous_bound_of_elimination : HomogeneousBoundOfElimination := by
     field_simp
     ring
   rcases hValuationLe (2 ^ g) (Fin n) Unit Unit β (fun _ => rename e Φ) hcard (fun _ => hWeighted) F x' (eventual_base_mem w)
-    ⟨hEvalZero, hJacobian, hv1, hRowSum⟩ with ⟨H, hHNonneg, ⟨⟨k, hk⟩, hIndexWeightEq, hcoeff⟩, hHx⟩ | hP
+    ⟨hEvalZero, hJacobian, hv1, hRowSum⟩ with ⟨H, hHMem6, ⟨⟨k, hk⟩, hIndexWeightEq, hcoeff⟩, hHProp2⟩ | hP
   · left
     obtain ⟨h1, h2⟩ := growth_two_pow_and_pow_le_iterate_bounds hG (g := g) (n := n) (by omega)
-    refine ⟨H, k (), hHNonneg, (weighted_homogeneous_unit_iff_homogeneous _ H k).1 hk,
-      ⟨hIndexWeightEq.trans (h1.trans (hL.2 g)), ?_⟩, hHx⟩
+    refine ⟨H, k (), hHMem6, (weighted_homogeneous_unit_iff_homogeneous _ H k).1 hk,
+      ⟨hIndexWeightEq.trans (h1.trans (hL.2 g)), ?_⟩, hHProp2⟩
     calc coeffL1Norm11 H ≤ (G (2 ^ g) + 1) ^ (n + 1) := coeff_l1_norm_le_of_degree_coeff_le H hIndexWeightEq hcoeff
       _ ≤ 2 ^ G^[99] g := h2
       _ ≤ 2 ^ G' g := Nat.pow_le_pow_right (by norm_num) (hL.2 g)
@@ -125,17 +125,17 @@ theorem homogeneous_bound_of_elimination : HomogeneousBoundOfElimination := by
     rw [hfP, logHeight_smul_eq_logHeight _ (neg_ne_zero.2 hx0)] at hRat
     have hComp := logHeight_comp_le φ fun I : {I : Fin n → Fin n ⊕ Unit // β ∘ I = β ∘ .inl} =>
       (Matrix.of fun s t => eventual_base_mem w s (I.1 t)).det
-    have hBlockLe : ∀ b, WeightedHeightBounds.blockLogHeight β x' b ≤ logHeight x' := fun b => logHeight_comp_le Subtype.val x'
-    have hSumInl : ∑ s : Fin n, WeightedHeightBounds.blockLogHeight β x' (β (.inl s)) ≤ n * logHeight x' :=
+    have hBlockLe : ∀ b, HeightFunctions.blockLogHeight β x' b ≤ logHeight x' := fun b => logHeight_comp_le Subtype.val x'
+    have hSumInl : ∑ s : Fin n, HeightFunctions.blockLogHeight β x' (β (.inl s)) ≤ n * logHeight x' :=
       calc _ ≤ ∑ _s : Fin n, logHeight x' := Finset.sum_le_sum fun s _ => hBlockLe _
         _ = n * logHeight x' := by simp
-    have hSumUnit : ∑ b : Unit, WeightedHeightBounds.blockLogHeight β x' b ≤ logHeight x' := by simpa using hBlockLe ()
+    have hSumUnit : ∑ b : Unit, HeightFunctions.blockLogHeight β x' b ≤ logHeight x' := by simpa using hBlockLe ()
     have hh : 0 ≤ logHeight x' := logHeight_nonneg _
     have hε0 : (0 : ℝ) ≤ 1 / (((2 ^ g : ℕ) : ℝ) + 1) := by positivity
     have hε : 1 / (((2 ^ g : ℕ) : ℝ) + 1) ≤ 1 / 2 := by
       have : (1 : ℝ) ≤ ((2 ^ g : ℕ) : ℝ) := by exact_mod_cast Nat.one_le_two_pow
       exact one_div_le_one_div_of_le (by norm_num) (by linarith)
-    have hScaledSum : 1 / (((2 ^ g : ℕ) : ℝ) + 1) * ∑ b : Unit, WeightedHeightBounds.blockLogHeight β x' b ≤ logHeight x' / 2 :=
+    have hScaledSum : 1 / (((2 ^ g : ℕ) : ℝ) + 1) * ∑ b : Unit, HeightFunctions.blockLogHeight β x' b ≤ logHeight x' / 2 :=
       calc _ ≤ 1 / (((2 ^ g : ℕ) : ℝ) + 1) * logHeight x' := mul_le_mul_of_nonneg_left hSumUnit hε0
         _ ≤ 1 / 2 * logHeight x' := mul_le_mul_of_nonneg_right hε hh
         _ = logHeight x' / 2 := by ring
@@ -150,4 +150,4 @@ theorem homogeneous_bound_of_elimination : HomogeneousBoundOfElimination := by
       _ ≤ _ := hMainBound
       _ ≤ finrank ℚ F * parameterBound4 (G' g) F := mul_le_mul_of_nonneg_left (two_mul_height_recursion_add_le_lift hT hL g F) hd
 
-end ArithmeticCore.NumberFields.PeriodBounds.ExplicitInequalities2
+end ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2

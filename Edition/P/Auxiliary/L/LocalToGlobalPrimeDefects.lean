@@ -17,17 +17,22 @@ open Finset Filter Topology
 noncomputable section
 namespace AuxiliaryTheory.PlanarValuation
 
-theorem SchemeDimensionModel.integrated_column_dimension_sum {F : Flat} (Z : SchemeDimensionModel F) (I : Finset BinaryIndex) (E : Finset ℝ) :
-    IsSumAdditive I E (integratedColumnDimension Z.F) := fun s s' hs hs' => AuxiliaryTheory.integrated_column_dimension_sum Z.mass _ Z.F s s' hs hs'
+theorem SchemeDimensionModel.integrated_column_dimension_sum {F : Flat} (Z : SchemeDimensionModel F) (I :
+    Finset BinaryIndex) (E : Finset ℝ) :
+    IsSumAdditive I E (integratedColumnDimension Z.F) := fun s s' hs hs' =>
+        AuxiliaryTheory.integrated_column_dimension_sum Z.mass _ Z.F s s' hs hs'
 
-theorem SchemeDimensionModel.integrated_dimension_diagonal {F : Flat} (Z : SchemeDimensionModel F) (I : Finset BinaryIndex) (E : Finset ℝ) :
+theorem SchemeDimensionModel.integrated_dimension_diagonal {F : Flat} (Z : SchemeDimensionModel F) (I :
+    Finset BinaryIndex) (E : Finset ℝ) :
     IsDiagonalNormalized I E (integratedColumnDimension Z.F) := fun x β hx => by
-  refine (integrated_column_dimension_eq_integral Z.F _).trans ((identity_column_integral_eq_sum Z.mass (fun j => Z.F (x j)) β).trans (sum_congr rfl fun j _ => ?_))
+  refine (integrated_column_dimension_eq_integral Z.F _).trans ((identity_column_integral_eq_sum Z.mass (fun j =>
+      Z.F (x j)) β).trans (sum_congr rfl fun j _ => ?_))
   rw [FunctionalUltralimits.firstMoment_eq_zero_of_adapted Z.normal (hx j).1 (hx j).2.1, zero_add]
 
 theorem exists_prime_defects_of_local (J : Functional BinaryIndex)
     (h : ∀ (I : Finset BinaryIndex) (E : Finset ℝ) (P : Finset ℕ), (∀ ℓ ∈ P, ℓ.Prime) → ∃ Δ : ℕ → Functional BinaryIndex,
-      (∀ ℓ ∈ P, LocalPrimeAxioms I E (Δ ℓ) J ℓ ∧ IsSumAdditive I E (Δ ℓ) ∧ IsDiagonalNormalized I E (Δ ℓ)) ∧ HasDefectEntropyBound I E J P Δ) :
+      (∀ ℓ ∈ P, LocalPrimeAxioms I E (Δ ℓ) J ℓ ∧ IsSumAdditive I E (Δ ℓ) ∧ IsDiagonalNormalized I E (Δ ℓ)) ∧
+          HasDefectEntropyBound I E J P Δ) :
     ∃ Δ, PrimeDefects PartitionPath.ImportedChain J Δ := by
   let U : Ultrafilter (Finset BinaryIndex × Finset ℝ × Finset ℕ) := Ultrafilter.of atTop
   have hEventuallyGe : ∀ a₀, ∀ᶠ a in U.toFilter, a₀ ≤ a := fun a₀ =>

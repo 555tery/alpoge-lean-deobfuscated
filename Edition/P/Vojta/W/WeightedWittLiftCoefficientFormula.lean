@@ -14,7 +14,8 @@ open ArithmeticCore.UniformSelection.Core (WittCoeffAgreement2)
 open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex)
 open ArithmeticCore.V.FourPointHypotheses.ScaledComponentRepresentation
 
-private lemma shift_coeff_eq_mul_witt_lift_coeff (hL : WeightedLinearPartCalculus) (hI : LeadingComponentPullback) {p : ℕ} [Fact p.Prime] {m : ℕ}
+private lemma shift_coeff_eq_mul_witt_lift_coeff (hL : WeightedLinearPartCalculus) (hI : LeadingComponentPullback)
+    {p : ℕ} [Fact p.Prime] {m : ℕ}
     {K ι μ : Type} [Field K] [CharP K p] [Fintype ι] [Fintype μ] (Q : JetCoeffIndex K (m + 1) ι) (D : ℕ)
     (e : ι → ℤ) (ε N : ℕ) (R : CoordPolynomial K fun _ : Option ι ⊕ ι => m + 1)
     (hR : ∀ (A : Type) [CommRing A] [Algebra K A] (x u' : CoordinateFamily p ι A) (u : WittVector p A) (t : ι →
@@ -50,7 +51,8 @@ private lemma shift_coeff_eq_mul_witt_lift_coeff (hL : WeightedLinearPartCalculu
     rw [hUCoeffZero, map_add, constant_coeff_linear_form_eq_zero, constantCoeff_C, add_zero]
   have hQuotientMapEq : (Ideal.Quotient.mkₐ K (highWeightIdeal p m μ Ω w)).toRingHom = mk := RingHom.ext fun _ =>
       rfl
-  have key := hR ((CoordPolynomial Ω fun _ : μ => m + 1) ⧸ highWeightIdeal p m μ Ω w) (CoordinateFamily.map mk x') (CoordinateFamily.map mk U')
+  have key := hR ((CoordPolynomial Ω fun _ : μ => m + 1) ⧸ highWeightIdeal p m μ Ω w) (CoordinateFamily.map mk x')
+      (CoordinateFamily.map mk U')
     (WittVector.map mk U) (fun l => mk (T l))
     (fun l => by
       rw [CoordinateFamily.map, WittVector.map_coeff]
@@ -216,7 +218,8 @@ private lemma has_witt_degree_bound_sum {p : ℕ} [Fact p.Prime] {S : Type} [Com
         hi'))
 
 private lemma witt_variables_has_neg_one_degree_bound {p : ℕ} {m : ℕ} {ζ μ K : Type} [Field K] (k : μ) :
-    WittAuxiliary.HasWittDegreeBound (signedWeightFiltration p m ζ μ K) (-1) m (wittVariables p (fun _ : μ => m + 1) (CoordPolynomial K fun _ : ζ => m + 1) k) := by
+    WittAuxiliary.HasWittDegreeBound (signedWeightFiltration p m ζ μ K) (-1) m (wittVariables p (fun _ : μ =>
+        m + 1) (CoordPolynomial K fun _ : ζ => m + 1) k) := by
   intro j hj
   simp only [wittVariables, WittVector.coeff_mk, dite_eq_left (Nat.lt_succ_of_le hj)]
   have := X_mem_signed_weight_filtration (p := p) (ζ := ζ) (K := K) (⟨(k, j), Nat.lt_succ_of_le hj⟩ : CoordIndex fun _ : μ
@@ -233,7 +236,8 @@ private lemma witt_geom_lift_has_witt_degree_bound {p : ℕ} [Fact p.Prime] {m :
     rw [WittVector.map_coeff]
     have := C_mem_signed_weight_filtration (μ := μ) (ha j hj)
     simpa using this
-  · have h := (WittAuxiliary.HasWittDegreeBound.teichmuller2 (m := m) (p := p) (C_mem_signed_weight_filtration (μ := μ) (hc k))).mul (witt_variables_has_neg_one_degree_bound (p :=
+  · have h := (WittAuxiliary.HasWittDegreeBound.teichmuller2 (m := m) (p := p) (C_mem_signed_weight_filtration (μ :=
+      μ) (hc k))).mul (witt_variables_has_neg_one_degree_bound (p :=
       p) (ζ := ζ) (K := K) k)
     norm_num at h
     exact h
@@ -311,7 +315,8 @@ private lemma universal_witt_lift_coeff_weight_bound {p : ℕ} [Fact p.Prime] {m
         norm_num at h
         exact h
       exact witt_geom_lift_has_witt_degree_bound _ _ (fun j hj => witt_variables_coeff_mem_raw_weight_at_most _ j hj) hc
-    · exact WittAuxiliary.HasWittDegreeBound.teichmuller2 (coordinate_lift_mem_signed_weight_filtration (witt_variables_coeff_zero_mem_raw_weight _) fun k => witt_variables_coeff_zero_mem_raw_weight _)
+    · exact WittAuxiliary.HasWittDegreeBound.teichmuller2 (coordinate_lift_mem_signed_weight_filtration
+        (witt_variables_coeff_zero_mem_raw_weight _) fun k => witt_variables_coeff_zero_mem_raw_weight _)
   have hG : ev K _ (wittLiftPoly p m (perturbationIndexWeight p m I) (univ (.inl (.inl none)))
       (fun l => univ (.inl (.inl (some l)))) (fun l => (univ (.inl (.inr l))).coeff 0)
       (fun o a => (univ (.inr (o, a))).coeff 0)) R ∈ Φ.F ((k * p ^ m : ℕ) : ℤ) := by

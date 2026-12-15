@@ -41,11 +41,11 @@ private theorem abs_det_mixed_mul_right {F : Type*} [Field F] [NumberField F] (y
 theorem volume_preimage_mul_right {F : Type*} [Field F] [NumberField F] {y : mixedSpace F}
     (hy : mixedEmbedding.norm y ≠ 0) (s : Set (mixedSpace F)) :
     volume ((· * y) ⁻¹' s) * ENNReal.ofReal (mixedEmbedding.norm y) = volume s := by
-  have hDetAux4 : LinearMap.det (LinearMap.mulRight ℝ y) ≠ 0 := by
+  have hDetNe : LinearMap.det (LinearMap.mulRight ℝ y) ≠ 0 := by
     rw [← abs_ne_zero, abs_det_mixed_mul_right]
     exact hy
   have hpos : 0 < mixedEmbedding.norm y := lt_of_le_of_ne (mixedEmbedding.norm_nonneg y) hy.symm
-  have h := MeasureTheory.Measure.addHaar_preimage_linearMap volume hDetAux4 s
+  have h := MeasureTheory.Measure.addHaar_preimage_linearMap volume hDetNe s
   rw [abs_inv, abs_det_mixed_mul_right] at h
   change volume ((LinearMap.mulRight ℝ y) ⁻¹' s) * _ = _
   rw [h, mul_comm, ← mul_assoc, ← ENNReal.ofReal_mul hpos.le, mul_inv_cancel₀ hy,

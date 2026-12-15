@@ -37,7 +37,7 @@ def f (s : Option X.T) : K := (Matrix.of fun t t' : X.T => X.filtration (X.J s t
 
 structure satisfiesStageHypotheses [Fintype γ] (g : ℕ) : Prop where
   card_le : Fintype.card γ + r + p + 1 ≤ g
-  gen_congr : gen X.W = ⊤
+  genTop : gen X.W = ⊤
   indep : AlgebraicIndependent ℚ X.v
   size : ∀ i, AlgOfSize2 g X.v (X.W i)
   dual : ∀ t, (∀ j, X.D t (X.W (.inl j)) = 0) ∧ ∀ t' : X.T, X.D t (X.coord5 t') = if t = t' then 1 else 0
@@ -100,7 +100,7 @@ def pair2 (hX : X.satisfiesStageHypotheses g) (shiftDerivation : Basis (X.U ⊕ 
     induction b using Fin.cases with
     | zero => simp [CoordinateHeightReduction.paddedCoordinates] at h
     | succ b => exact CoordinateHeightReduction.nonzero_entry_ne_zero X.W _ (by simpa [CoordinateHeightReduction.paddedCoordinates] using h)
-  adjoin_eq_top := (CoordinateHeightReduction.adjoin_padded_coordinates_eq_gen X.W).trans hX.gen_congr
+  auxProof := (CoordinateHeightReduction.adjoin_padded_coordinates_eq_gen X.W).trans hX.genTop
   n := Fintype.card (X.U ⊕ X.T)
   shiftDerivation := shiftDerivation.reindex (Fintype.equivFin _)
   r := 1

@@ -34,10 +34,10 @@ theorem exists_chart_subset_iff (e : ℕ) (x : Fin N → K) (u : Fin s → K) (h
     obtain ⟨j, hj⟩ := Function.ne_iff.1 hx
     have : Nonempty (Fin N) := ⟨j⟩
     obtain ⟨b, hb⟩ := Finite.exists_max fun i => O.valuation (x i)
-    have hWitness : 0 < O.valuation (x b) := (zero_lt_iff.2 ((_root_.map_ne_zero _).2 hj)).trans_le (hb j)
-    have h0 : x b ≠ 0 := (_root_.map_ne_zero _).1 hWitness.ne'
+    have hValPos : 0 < O.valuation (x b) := (zero_lt_iff.2 ((_root_.map_ne_zero _).2 hj)).trans_le (hb j)
+    have h0 : x b ≠ 0 := (_root_.map_ne_zero _).1 hValPos.ne'
     have h1 : ∀ i, x i / x b ∈ O := fun i => by
-      rw [← O.valuation_le_one_iff, map_div₀, div_le_one₀ hWitness]
+      rw [← O.valuation_le_one_iff, map_div₀, div_le_one₀ hValPos]
       exact hb i
     obtain ⟨l, hl⟩ := h b h0 h1
     have hu : u l ≠ 0 := by

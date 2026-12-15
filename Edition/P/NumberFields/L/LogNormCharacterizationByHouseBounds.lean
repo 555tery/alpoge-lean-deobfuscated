@@ -98,7 +98,7 @@ private lemma integer_log_height_eq_log {q : ℤ} (hq : (1 : ℝ) ≤ |(q : ℝ)
 
 private lemma log_additive_le_mul_logNorm (χ : 𝓞 𝔽 → ℝ) (c C : ℝ) (hc : 0 ≤ c)
     (hmul : ∀ a b, a ≠ 0 → b ≠ 0 → χ (a * b) = χ a + χ b)
-    (hBounded3 : ∀ a, a ≠ 0 → 0 ≤ χ a ∧ χ a ≤ c * logHouse a + C) {a : 𝓞 𝔽} (ha : a ≠ 0) :
+    (hEventually34 : ∀ a, a ≠ 0 → 0 ≤ χ a ∧ χ a ≤ c * logHouse a + C) {a : 𝓞 𝔽} (ha : a ≠ 0) :
     χ a ≤ c * logNorm2 a := by
   set d : ℝ := (finrank ℚ 𝔽 : ℝ)
   have hd : 0 < d := Nat.cast_pos.2 Module.finrank_pos
@@ -115,7 +115,7 @@ private lemma log_additive_le_mul_logNorm (χ : 𝓞 𝔽 → ℝ) (c C : ℝ) (
     have hZNeZero : z ≠ 0 := by rintro rfl; exact hy0 (by rw [hz, mul_zero])
     have h1 : (k : ℝ) * χ a ≤ χ y := by
       rw [hz, hmul _ _ (pow_ne_zero k ha) hZNeZero, log_additive_pow χ hmul ha k]
-      linarith [(hBounded3 z hZNeZero).1]
+      linarith [(hEventually34 z hZNeZero).1]
     have hNormPow : |((Algebra.norm ℤ (a ^ k) : ℤ) : ℝ)| = N ^ k := by
       rw [map_pow]; push_cast; rw [abs_pow]
     rw [hNormPow] at hy
@@ -129,7 +129,7 @@ private lemma log_additive_le_mul_logNorm (χ : 𝓞 𝔽 → ℝ) (c C : ℝ) (
         _ = (Real.log M + k * Real.log N) / d := by
             rw [Real.log_rpow hMN, Real.log_mul (by positivity) (by positivity), Real.log_pow]
             field_simp
-    have h3 := (hBounded3 y hy0).2
+    have h3 := (hEventually34 y hy0).2
     have h4 : c * logHouse y ≤ c * ((Real.log M + k * Real.log N) / d) := mul_le_mul_of_nonneg_left h2 hc
     have : c * ((Real.log M + k * Real.log N) / d) = c * Real.log M / d + k * (c * (Real.log N / d)) := by
       field_simp
@@ -145,7 +145,7 @@ private lemma log_additive_le_mul_logNorm (χ : 𝓞 𝔽 → ℝ) (c C : ℝ) (
   linarith
 
 theorem log_norm_characterization : LogNormCharacterization := by
-  intro 𝔽 _ _ χ c C hc hmul hBounded3 hint a ha
+  intro 𝔽 _ _ χ c C hc hmul hEventually34 hint a ha
   set n : ℤ := Algebra.norm ℤ a with hn
   have hNNeZero : n ≠ 0 := (Algebra.norm_ne_zero_iff).2 ha
   have hN : (1 : ℝ) ≤ |(n : ℝ)| := one_le_abs_norm_of_ne_zero ha
@@ -166,8 +166,8 @@ theorem log_norm_characterization : LogNormCharacterization := by
     exact (mul_left_cancel₀ hNNeZero h).symm
   have hsum : χ a + χ b = c * Real.log |(n : ℝ)| := by
     rw [← hmul a b ha hBNeZero, ← hb, hint n hNNeZero, integer_log_height_eq_log hN]
-  have hLogB := log_additive_le_mul_logNorm χ c C hc hmul hBounded3 hBNeZero
-  have hLogA := log_additive_le_mul_logNorm χ c C hc hmul hBounded3 ha
+  have hLogB := log_additive_le_mul_logNorm χ c C hc hmul hEventually34 hBNeZero
+  have hLogA := log_additive_le_mul_logNorm χ c C hc hmul hEventually34 ha
   have hlb : logNorm2 b = (((d - 1 : ℕ) : ℝ) * Real.log |(n : ℝ)|) / d := by
     rw [logNorm2, hnb, integer_log_height_eq_log (by push_cast; rw [abs_pow]; exact one_le_pow₀ hN)]
     push_cast

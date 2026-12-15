@@ -10,7 +10,7 @@ namespace ArithmeticCore.NumberFields
 open NumberField Module
 open scoped nonZeroDivisors
 
-section TranscendenceBasisAlgSize
+section NumberFieldLemmas
 variable (F : Type) [Field F] [NumberField F]
 
 private lemma house_le_of_forall_infinite_place_le7 {x : F} {B : ℝ} (h : ∀ w : InfinitePlace F, w x ≤ B) :
@@ -133,7 +133,7 @@ private lemma degree_le_two_pow_clog_bound : finrank ℚ F ≤ 2 ^ dual_core_var
 private lemma two_le_field_parameter : 2 ≤ dual_core_variant F := by
   unfold dual_core_variant; omega
 
-end TranscendenceBasisAlgSize
+end NumberFieldLemmas
 
 section Bounds
 
@@ -188,19 +188,19 @@ private lemma shift_flag_height_le_uniform_bound {m n : ℕ} {g X Λ : ℝ} (hm 
 
 end Bounds
 
-section dropReduction
+section NumberFields3
 variable {F : Type} [Field F] [NumberField F]
 
 private lemma weighted_shift_flag_mono {r m : ℕ} {s : Fin r → 𝓞 F} {ℓ H E H' E' : ℝ} (hH : H ≤ H') (hE : E ≤ E')
     (f : Nonempty (WeightedShiftFlag s m ℓ H E)) : Nonempty (WeightedShiftFlag s m ℓ H' E') := by
   obtain ⟨f⟩ := f
   refine ⟨⟨f.g, f.unit, f.adapted, f.rank, f.rank_inj, f.step,
-    fun I => ⟨(f.bound15 I).1, (f.bound15 I).2.trans (Real.exp_le_exp.mpr hH)⟩, f.wt,
+    fun I => ⟨(f.step_bound2 I).1, (f.step_bound2 I).2.trans (Real.exp_le_exp.mpr hH)⟩, f.wt,
     fun I => (f.weaken_factorial_parameter I).trans hH, fun I N => ?_, f.total.trans hE⟩⟩
   obtain ⟨c, h0, h1, h2, h3⟩ := f.shift I N
   exact ⟨c, h0, h1, h2, fun J => (h3 J).trans (by gcongr)⟩
 
-end dropReduction
+end NumberFields3
 
 private lemma exists_replicated_coefficients {F : Type} [Field F] {r k : ℕ} (hk : 0 < k) (s : Fin r → 𝓞 F)
     {ℓ B : ℝ} (hB : 0 ≤ B) (c : Finset (Fin r) → ℤ) (hc : WeightedCoefficientBound ℓ c B) :

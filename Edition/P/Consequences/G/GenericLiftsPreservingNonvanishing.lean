@@ -36,7 +36,8 @@ private theorem alg_of_size_comp_equiv {τ τ' K : Type} [CommRing K] (e : τ �
     funext o
     cases o <;> simp
 
-theorem exists_bounded_chart_lift {G G' : ℕ → ℕ} (hG : Good G) (hGEstimate : BoundedGenericLift G G') (S : ProductCompatibility) {g : ℕ} {θ : S.k}
+theorem exists_bounded_chart_lift {G G' : ℕ → ℕ} (hG : Good G) (hGEstimate : BoundedGenericLift G G') (S :
+    ProductCompatibility) {g : ℕ} {θ : S.k}
     (hS : S.DataAndLawsOfSize g θ) {ι' : Type} {σ : ι' → MvPolynomial (Fin (S.r + 1)) S.k} (hSigmaAux5 : ∀ i, Sized2 g θ (σ i))
     {o : Fin (S.r + 1)} {x : Fin (S.r + 1) → S.E} (hx : S.ω.InChart2 o x) (hSigmaX : ∀ i, aeval x (σ i) = 0) {g₀ : ℕ}
     (hg₀ : g ≤ g₀) :
@@ -132,6 +133,7 @@ theorem exists_bounded_chart_lift {G G' : ℕ → ℕ} (hG : Good G) (hGEstimate
     intro h hb hNonzero
     rw [hWEq10] at hNonzero
     exact hActionAux h hb hNonzero
-  exact ⟨m, Ω, instF, instC, algW, algX, instT, ξ, T₀, hgm, hMG, hRecover, hSigma13, hTransBasis6, hAtomCount2, homogeneous_eq_span_variable_pow, hBoundedEval4⟩
+  exact ⟨m, Ω, instF, instC, algW, algX, instT, ξ, T₀, hgm, hMG, hRecover, hSigma13, hTransBasis6, hAtomCount2,
+      homogeneous_eq_span_variable_pow, hBoundedEval4⟩
 
 end ArithmeticResults.LogCotangent2.CosetListReduction

@@ -12,7 +12,7 @@ namespace ArithmeticResults
 
 open WeierstrassCurve Polynomial
 
-section Bounds6
+section HelperLemmas
 
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] [Algebra (ZMod p) K]
 
@@ -177,7 +177,7 @@ private lemma fixed_fiber_card_eq_zmod_card (W₀ : WeierstrassCurve (ZMod p)) (
     obtain ⟨y₀, rfl⟩ := exists_zmod_of_frobenius_fixed ((hφ y).symm.trans hfix)
     exact ⟨⟨y₀, (W₀.toAffine.map_equation hinj _ _).1 hy⟩, rfl⟩
 
-end Bounds6
+end HelperLemmas
 
 open scoped Classical in
 theorem signed_frobenius_kernel_card : SignedFrobeniusKernelCard := by

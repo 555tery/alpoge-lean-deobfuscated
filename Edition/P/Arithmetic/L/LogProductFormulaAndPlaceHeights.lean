@@ -8,7 +8,7 @@ import P.Vojta.W.WittChartAndQuotientFoundations
 section
 
 noncomputable section
-namespace ArithmeticCore.ExtendedVars.PeriodBounds.LatticeConvolution
+namespace ArithmeticCore.ExtendedVars.Constants2.LatticeConvolution
 open ArithmeticCore.V.QuotientAndDeterminantSizeBounds NumberField Module StatementData
 open ArithmeticCore.HeightElimination (logHouse onePlusLogAbsDiscriminant)
 
@@ -18,7 +18,7 @@ def LogProductFormula : Prop := ∀ (F : Type) [Field F] [NumberField F] (x : F)
 def HeightAndFrameNormProperties : Prop := ∀ (F : Type) [Field F] [NumberField F], (∀ x : F, ht x⁻¹ = ht x) ∧
   ∀ x : F, x ≠ 0 → ∀ v : InfinitePlace F, |Real.log (v x)| ≤ finrank ℚ F * ht x
 
-end ArithmeticCore.ExtendedVars.PeriodBounds.LatticeConvolution
+end ArithmeticCore.ExtendedVars.Constants2.LatticeConvolution
 
 end
 
@@ -27,7 +27,7 @@ end
 section
 
 noncomputable section
-namespace ArithmeticCore.ExtendedVars.PeriodBounds.LatticeConvolution
+namespace ArithmeticCore.ExtendedVars.Constants2.LatticeConvolution
 open NumberField
 
 namespace LogProductFormula
@@ -77,7 +77,7 @@ theorem log_product_formula2 : LogProductFormula := by
   · rw [FinitePlace.prod_eq_inv_abs_norm hx]
     simpa using hx
 
-end ArithmeticCore.ExtendedVars.PeriodBounds.LatticeConvolution
+end ArithmeticCore.ExtendedVars.Constants2.LatticeConvolution
 
 end
 
@@ -86,7 +86,7 @@ end
 section
 
 noncomputable section
-namespace ArithmeticCore.ExtendedVars.PeriodBounds.LatticeConvolution
+namespace ArithmeticCore.ExtendedVars.Constants2.LatticeConvolution
 open ArithmeticCore.V.QuotientAndDeterminantSizeBounds NumberField Module StatementData
 
 namespace HeightAndFrameNormProperties
@@ -128,7 +128,7 @@ theorem height_and_frame_norm_properties : HeightAndFrameNormProperties := fun F
   ⟨fun x => by rw [ht, ht, Height.logHeight₁_inv],
    fun x _ v => (HeightAndFrameNormProperties.finrank_mul_height_eq_logHeight x).symm ▸ HeightAndFrameNormProperties.abs_log_le_logHeight x v⟩
 
-end ArithmeticCore.ExtendedVars.PeriodBounds.LatticeConvolution
+end ArithmeticCore.ExtendedVars.Constants2.LatticeConvolution
 
 end
 

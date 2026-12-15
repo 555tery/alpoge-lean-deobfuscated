@@ -28,8 +28,8 @@ theorem exists_transvection_witt_representation {A : ArithmeticModel} {σ : Type
     {N : Fin k → ℤ} {π' : ℝ} (F : Datum3 Z α γ y ρ k N H π') {d : DegreeTheory A} {n : ℕ} (S : FrobeniusData d n)
     (b C : ℕ)
     (J t X : ℝ) (a : σ × Fin n → ℝ≥0) (e p m : ℝ) (s : ℤ × ℤ)
-    (hN : ParameterSet S b J t) (hB : ContainsSpecialLinear2 n b C S.c₀ J t) (hXZero : 0 ≤ X) (hXAux6 : X ≤ t)
-    (ha : ∑ x, (a x : ℝ) ≤ X ^ 3) (hkReal : 0 < k) (hCancels2 : (k : ℝ) ≤ X ^ 9) (hH : (H : ℝ) ≤ X ^ 10)
+    (hN : ParameterSet S b J t) (hB : ContainsSpecialLinear2 n b C S.c₀ J t) (hXNonneg21 : 0 ≤ X) (hXLe9 : X ≤ t)
+    (ha : ∑ x, (a x : ℝ) ≤ X ^ 3) (hkReal : 0 < k) (hkLe8 : (k : ℝ) ≤ X ^ 9) (hH : (H : ℝ) ≤ X ^ 10)
     (hρ : (ρ : ℝ) ≤ X ^ (b + 16)) (hD : d.D y ≤ J ^ (5 / 4 : ℝ)) (htSpec : ht s ≤ J ^ (3 / 2 : ℝ))
     (hLogSum5 : mass2 n S.κ (fun j => a (α, j)) - mass2 n S.κ (fun j => a (γ, j)) ≤ n * S.κ)
     (hfin : d.D (F.eval2 s) ≤ F.UpperStack S + (k * ρ : ℝ) ^ 2 * ht s)
@@ -48,7 +48,7 @@ theorem exists_transvection_witt_representation {A : ArithmeticModel} {σ : Type
     have h1 := hB.t_lower_bound.2.1
     have h2 : (0 : ℝ) ≤ n := n.cast_nonneg
     linarith
-  have htLower : (1 : ℝ) ≤ t := by linarith
+  have hOneLeT : (1 : ℝ) ≤ t := by linarith
   have hTNonneg : (0 : ℝ) ≤ t := by linarith
   set u : ℝ := J ^ (1 / 20 : ℝ) with huDef
   have hu0 : 0 ≤ u := Real.rpow_nonneg hJNonneg _
@@ -71,26 +71,26 @@ theorem exists_transvection_witt_representation {A : ArithmeticModel} {σ : Type
     have hb20 : 20 ≤ b := hB.hTwentyLeB
     have h1 : (t ^ 25) ^ 20 ≤ u ^ 20 := by
       calc (t ^ 25) ^ 20 = t ^ 500 := by ring
-        _ ≤ t ^ (10 * (b + 30)) := pow_le_pow_right₀ htLower (by omega)
+        _ ≤ t ^ (10 * (b + 30)) := pow_le_pow_right₀ hOneLeT (by omega)
         _ ≤ u ^ 20 := hTPowLe
     exact (pow_le_pow_iff_left₀ (by positivity) hu0 (by norm_num)).mp h1
-  have hTPowLeU : ∀ j : ℕ, j ≤ 25 → t ^ j ≤ u := fun j hj => (pow_le_pow_right₀ htLower hj).trans htu
+  have hTPowLeU : ∀ j : ℕ, j ≤ 25 → t ^ j ≤ u := fun j hj => (pow_le_pow_right₀ hOneLeT hj).trans htu
   have hUGe : (20 : ℝ) ≤ u := by
     have := hTPowLeU 1 (by norm_num); rw [pow_one] at this; linarith
   have hu1 : (1 : ℝ) ≤ u := by linarith
   have hUPowMono : ∀ i j : ℕ, i ≤ j → u ^ i ≤ u ^ j := fun i j h => pow_le_pow_right₀ hu1 h
-  have hXPowLe : ∀ j : ℕ, X ^ j ≤ t ^ j := fun j => pow_le_pow_left₀ hXZero hXAux6 j
+  have hXPowLe : ∀ j : ℕ, X ^ j ≤ t ^ j := fun j => pow_le_pow_left₀ hXNonneg21 hXLe9 j
   have hKNonneg : (0 : ℝ) ≤ k := k.cast_nonneg
   have hRhoNonneg : (0 : ℝ) ≤ ρ := ρ.cast_nonneg
   have hHNonneg : (0 : ℝ) ≤ H := H.cast_nonneg
-  have hku : (k : ℝ) ≤ u := hCancels2.trans ((hXPowLe 9).trans (hTPowLeU 9 (by norm_num)))
+  have hku : (k : ℝ) ≤ u := hkLe8.trans ((hXPowLe 9).trans (hTPowLeU 9 (by norm_num)))
   have hHLeU : (H : ℝ) ≤ u := hH.trans ((hXPowLe 10).trans (hTPowLeU 10 (by norm_num)))
   have hau : ∑ x, (a x : ℝ) ≤ u := ha.trans ((hXPowLe 3).trans (hTPowLeU 3 (by norm_num)))
   have hKRhoLeUSq : (k : ℝ) * ρ ≤ u ^ 2 := by
     calc (k : ℝ) * ρ ≤ t ^ 9 * t ^ (b + 16) :=
-          mul_le_mul (hCancels2.trans (hXPowLe 9)) (hρ.trans (hXPowLe (b + 16))) hRhoNonneg (by positivity)
+          mul_le_mul (hkLe8.trans (hXPowLe 9)) (hρ.trans (hXPowLe (b + 16))) hRhoNonneg (by positivity)
       _ = t ^ (b + 25) := by ring
-      _ ≤ t ^ (b + 30) := pow_le_pow_right₀ htLower (by omega)
+      _ ≤ t ^ (b + 30) := pow_le_pow_right₀ hOneLeT (by omega)
       _ ≤ u ^ 2 := hTPowLeSq
   have hP0 : (0 : ℝ) ≤ (k : ℝ) * ρ := by positivity
   have hLogNonneg : 0 ≤ Real.log (2 * H * (k * ρ)) := by

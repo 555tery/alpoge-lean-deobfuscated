@@ -19,9 +19,9 @@ def IsOneVariableFunctionField : Prop := ∃ t : K, Transcendental k t ∧ Finit
 
 def IsFunctionField2 : Prop := IsOneVariableFunctionField k K ∧ ∀ x : K, IsAlgebraic k x → ∃ c : k, algebraMap k K c = x
 
-def regularDifferentials3 : Submodule k Ω[K⁄k] := ⨅ (O : ValuationSubring K) (_ : ∀ c : k, algebraMap k K c ∈ O), formsOn2 k O
+def regularFormsAtAllValuationRings : Submodule k Ω[K⁄k] := ⨅ (O : ValuationSubring K) (_ : ∀ c : k, algebraMap k K c ∈ O), formsOn2 k O
 
-def slot_optional_label_card_le : Set (ValuationSubring K) :=
+def rationalValuationRings : Set (ValuationSubring K) :=
   {O | (∀ c : k, algebraMap k K c ∈ O) ∧ ∀ y ∈ O, ∃ c : k, O.valuation (y - algebraMap k K c) < 1}
 
 end
@@ -29,9 +29,9 @@ end
 def IsExpansion2 {F : Type} [Field F] {C : SmoothCurveData F} (x : C.RationalPoint2) (j : C.field →ₐ[F] F⸨X⸩) : Prop :=
   (∃ t, (j t).order = 1) ∧ ∀ f, 0 ≤ (j f).order ↔ f ∈ localRing2 x.centre2
 
-def CMFieldProperties2 : Prop := ∀ (F : Type) [Field F] [PerfectField F] (C : SmoothCurveData F), IsFunctionField2 F C.field ∧
-  C.forms2 = regularDifferentials3 F C.field ∧ HasRiemannRochGenus F C.field C.genus2 ∧
-    ∃ e : C.RationalPoint2 ≃ slot_optional_label_card_le F C.field, ∀ x, (e x).1.toSubring = localRing2 x.centre2
+def CurveFunctionFieldComparison : Prop := ∀ (F : Type) [Field F] [PerfectField F] (C : SmoothCurveData F), IsFunctionField2 F C.field ∧
+  C.forms2 = regularFormsAtAllValuationRings F C.field ∧ HasRiemannRochGenus F C.field C.genus2 ∧
+    ∃ e : C.RationalPoint2 ≃ rationalValuationRings F C.field, ∀ x, (e x).1.toSubring = localRing2 x.centre2
 
 def LocalExpansionsExist : Prop := ∀ (F : Type) [Field F] [PerfectField F] (C : SmoothCurveData F),
   (∀ x : C.RationalPoint2, ∃ j, IsExpansion2 x j) ∧ (∀ j : C.field →ₐ[F] F⸨X⸩, (∃ t, (j t).order = 1) → ∃ x, IsExpansion2 x j) ∧

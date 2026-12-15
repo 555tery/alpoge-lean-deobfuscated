@@ -18,7 +18,7 @@ private theorem abs_discr_le_invariant_max (W : WeierstrassCurve ℤ) :
   have ha : |W.c₄ ^ 3| = |W.c₄| ^ 3 := abs_pow _ _
   have h3 := le_abs_self (W.c₄ ^ 3)
   have h4 := neg_abs_le (W.c₄ ^ 3)
-  have h6 := sq_nonneg W.c₆
+  have hCubeLe18 := sq_nonneg W.c₆
   have m1 := le_max_left (|W.c₄| ^ 3) (W.c₆ ^ 2)
   have rho_inv_mul_rho := le_max_right (|W.c₄| ^ 3) (W.c₆ ^ 2)
   rw [ha] at h3 h4
@@ -44,7 +44,7 @@ private theorem log_one_add_le_affine {ε t : ℝ} (hε : 0 < ε) (ht : 0 ≤ t)
   rw [log_mul hε.ne' (by linarith)] at h
   linarith
 
-private theorem log_size_and_faltings_lower_bound (hSetAux : ComplexPeriodLowerBound) (C₀ : ℝ)
+private theorem log_size_and_faltings_lower_bound (hPeriodLower2 : ComplexPeriodLowerBound) (C₀ : ℝ)
     (hC₀ : ∀ W : WeierstrassCurve ℂ, W.Δ ≠ 0 →
       importedCurveArea W ≤ C₀ * invariantSize W ^ (-(1 / 6 : ℝ)) * (1 + log (invariantSize W / ‖W.Δ‖)))
     (W : WeierstrassCurve ℤ) (hΔ : W.Δ ≠ 0) :
@@ -54,21 +54,21 @@ private theorem log_size_and_faltings_lower_bound (hSetAux : ComplexPeriodLowerB
         importedFaltingsHeightInt W := by
   have hM := abs_discr_le_invariant_max W
   have hDeltaOne : (1 : ℤ) ≤ |W.Δ| := Int.one_le_abs hΔ
-  have hLeftBound := invariant_size_map_int_cast W
+  have hSizeMap := invariant_size_map_int_cast W
   have hDeltaEq10 := norm_complex_discr_eq_int_abs W
   unfold importedFaltingsHeightInt
   set ComplexDegreeBound := W.map (Int.castRingHom ℂ) with hCharAux3
   set S := invariantSize ComplexDegreeBound with hS
-  have hS1 : 1 ≤ S := by rw [hLeftBound]; exact_mod_cast hDeltaOne.trans hM
+  have hS1 : 1 ≤ S := by rw [hSizeMap]; exact_mod_cast hDeltaOne.trans hM
   have hS0 : 0 < S := by linarith
   have hDeltaNormLower : 1 ≤ ‖ComplexDegreeBound.Δ‖ := by rw [hDeltaEq10]; exact_mod_cast hDeltaOne
-  have hDeltaNormUpper : ‖ComplexDegreeBound.Δ‖ ≤ S := by rw [hDeltaEq10, hLeftBound]; exact_mod_cast hM
+  have hDeltaNormUpper : ‖ComplexDegreeBound.Δ‖ ≤ S := by rw [hDeltaEq10, hSizeMap]; exact_mod_cast hM
   have hComplexDelta : ComplexDegreeBound.Δ ≠ 0 := by
     intro h
     rw [h, norm_zero] at hDeltaNormLower
     linarith
   have hp : 0 < S ^ (-(1 / 6 : ℝ)) := rpow_pos_of_pos hS0 _
-  have hNonneg : 0 < importedCurveArea ComplexDegreeBound := lt_of_lt_of_le hp (hSetAux ComplexDegreeBound hComplexDelta)
+  have hNonneg : 0 < importedCurveArea ComplexDegreeBound := lt_of_lt_of_le hp (hPeriodLower2 ComplexDegreeBound hComplexDelta)
   have hs0 : 0 ≤ log S := log_nonneg hS1
   have hqLower : 1 ≤ S / ‖ComplexDegreeBound.Δ‖ := by rw [le_div_iff₀ (by linarith)]; linarith
   have hqPos2 : 0 ≤ log (S / ‖ComplexDegreeBound.Δ‖) := log_nonneg hqLower
@@ -92,15 +92,15 @@ private theorem log_size_and_faltings_lower_bound (hSetAux : ComplexPeriodLowerB
   exact ⟨hs0, by linarith⟩
 
 private theorem six_log_le_log_size_add_log_eight (W : WeierstrassCurve ℤ) (c : ℕ) (hc : 0 < c)
-    (hcFour : (c : ℤ) ^ 2 ≤ 2 * |W.c₄|) :
+    (hcSqLe : (c : ℤ) ^ 2 ≤ 2 * |W.c₄|) :
     6 * log c - log 8 ≤ log (invariantSize (W.map (Int.castRingHom ℂ))) := by
-  have hLeftBound := invariant_size_map_int_cast W
-  have hcR : ((c : ℝ)) ^ 2 ≤ 2 * |(W.c₄ : ℝ)| := by exact_mod_cast hcFour
+  have hSizeMap := invariant_size_map_int_cast W
+  have hcR : ((c : ℝ)) ^ 2 ≤ 2 * |(W.c₄ : ℝ)| := by exact_mod_cast hcSqLe
   have hc0 : (0 : ℝ) < c := by exact_mod_cast hc
-  have h6 : ((c : ℝ) ^ 2) ^ 3 ≤ (2 * |(W.c₄ : ℝ)|) ^ 3 :=
+  have hCubeLe18 : ((c : ℝ) ^ 2) ^ 3 ≤ (2 * |(W.c₄ : ℝ)|) ^ 3 :=
     pow_le_pow_left₀ (by positivity) hcR 3
   have hm : |(W.c₄ : ℝ)| ^ 3 ≤ invariantSize (W.map (Int.castRingHom ℂ)) := by
-    rw [hLeftBound]
+    rw [hSizeMap]
     have := le_max_left (|W.c₄| ^ 3) (W.c₆ ^ 2)
     exact_mod_cast this
   have hle : (c : ℝ) ^ 6 ≤ 8 * invariantSize (W.map (Int.castRingHom ℂ)) := by
@@ -116,15 +116,15 @@ private theorem six_log_le_log_size_add_log_eight (W : WeierstrassCurve ℤ) (c 
   linarith
 
 theorem abc_of_faltings_and_area_bounds : MinimalCurveBoundOfPeriodBounds := by
-  intro exists_comparison_model hSetAux hUp η hη a b c ha hb hab habc
+  intro exists_comparison_model hPeriodLower2 hUp η hη a b c ha hb hab habc
   set ε : ℝ := η / (6 * (2 + η)) with hε
   have hε0 : 0 < ε := by positivity
   set K : ℝ := 1 / 2 * log (1152 * π) + ε / 2 - 1 / 2 - 1 / 2 * log ε with hK
-  obtain ⟨W, hΔ, hMin2, -, hcFour, hCompare⟩ := exists_comparison_model a b c ha hb hab habc
+  obtain ⟨W, hΔ, hMin2, -, hcSqLe, hCompare⟩ := exists_comparison_model a b c ha hb hab habc
   refine ⟨W, hΔ, hMin2, hCompare, ?_⟩
-  obtain ⟨hs0, hh⟩ := log_size_and_faltings_lower_bound hSetAux (1152 * π) hUp W hΔ
+  obtain ⟨hs0, hh⟩ := log_size_and_faltings_lower_bound hPeriodLower2 (1152 * π) hUp W hΔ
   have hc : 0 < c := by omega
-  have hSRel := six_log_le_log_size_add_log_eight W c hc hcFour
+  have hSRel := six_log_le_log_size_add_log_eight W c hc hcSqLe
   set t := log (invariantSize (W.map (Int.castRingHom ℂ))) with ht
   have hl := log_one_add_le_affine hε0 hs0
   have hk : (2 + η) * (1 / 12 - ε / 2) = 1 / 6 := by

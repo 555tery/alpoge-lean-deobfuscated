@@ -98,14 +98,14 @@ theorem det_ne_zero_of_linear_independent_rows {M : Matrix (Fin n) (Fin n) K} (h
   ((Matrix.isUnit_iff_isUnit_det M).mp (Matrix.linearIndependent_rows_iff_isUnit.mp h)).ne_zero
 
 theorem weighted_archimedean_sup_lower_bound (hDAux6 : DeterminantMinProductBound) {R : ℕ} {L : Fin R → Fin n → K} {h₁ : ℝ}
-    (hL : IntegralEntryBound L h₁) (hh₁ : 0 ≤ h₁) (T : Finset (FinitePlace K)) (fI2 : InfinitePlace K → Fin n → Fin R)
-    (fF2 : FinitePlace K → Fin n → Fin R) (hInfiniteRowsIndependent : ∀ w, LinearIndependent K fun i => L (fI2 w i))
+    (hL : IntegralEntryBound L h₁) (hh₁ : 0 ≤ h₁) (T : Finset (FinitePlace K)) (archIndex : InfinitePlace K → Fin n → Fin R)
+    (finiteIndex3 : FinitePlace K → Fin n → Fin R) (hInfiniteRowsIndependent : ∀ w, LinearIndependent K fun i => L (archIndex w i))
     (b : InfinitePlace K → Fin n → ℝ) (β : ℝ) (hb : ∀ w i, b w i ≤ β) (z : Fin n → K)
     (hz : ∀ j, IsIntegral ℤ (z j)) (hzNeZero : z ≠ 0) :
     Real.exp (-β) * (((n.factorial : ℝ) * Real.exp (n * h₁)) ^ (Module.finrank ℚ K + 1))⁻¹ ≤
-      weightedArchimedeanSup (LocalFormMatrices.ofPlacewiseRows L T fI2 fF2) b z := by
+      weightedArchimedeanSup (LocalFormMatrices.ofPlacewiseRows L T archIndex finiteIndex3) b z := by
   classical
-  set A := LocalFormMatrices.ofPlacewiseRows L T fI2 fF2
+  set A := LocalFormMatrices.ofPlacewiseRows L T archIndex finiteIndex3
   set m := weightedArchimedeanSup A b z
   set H : ℝ := (n.factorial : ℝ) * Real.exp (n * h₁)
   have hOneLeExp : 1 ≤ Real.exp h₁ := Real.one_le_exp hh₁

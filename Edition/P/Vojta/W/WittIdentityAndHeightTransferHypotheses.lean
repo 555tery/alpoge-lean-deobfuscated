@@ -12,7 +12,7 @@ public import P.Vojta.T.TransferCertificateStepStatements
 
 noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials NumberField Module StatementData ArithmeticCore.UniformSelection.WittPolynomialInputs ArithmeticCore.V.QuotientClosure ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.TransferCertificate
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials NumberField Module StatementData ArithmeticCore.UniformSelection.SplitGadget ArithmeticCore.V.QuotientClosure ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.TransferCertificate
 open ArithmeticCore.V.PeriodRepresentation
 open ArithmeticCore.HeightElimination (logHouse onePlusLogAbsDiscriminant)
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure)
@@ -131,16 +131,16 @@ def holdsAfterForwardStep (P : (ℕ → ℕ) → Prop) : Prop := ∀ a G G', For
 
 structure ArithmeticBoundInputs : Prop where
   height : holdsAfterForwardStep QuotientHeightBound
-  importedLogarithmicSpecialBound : holdsAfterForwardStep SpecializationDegreeAndLogHouseBounds
+  specializationHeight : holdsAfterForwardStep SpecializationDegreeAndLogHouseBounds
   residue : holdsAfterForwardStep ReducedRepresentativeLogHouseBound
   short : holdsAfterForwardStep smallIndependentRowsBound
   algebra : holdsAfterForwardStep WittDeterminantCoeffZeroVanishing
-  hForward : holdsAfterForwardStep WeightedCopyAuxiliarySubspaceBound
+  wittMembership : holdsAfterForwardStep WeightedCopyAuxiliarySubspaceBound
   merge : holdsAfterForwardStep AuxiliaryLinearCombinationNormBound
   jacobianMatrix : holdsAfterForwardStep LinearPeriodPolynomialEncodingBound
   weights : holdsAfterForwardStep RootDerivativePowerSumBound
   base : holdsAfterForwardStep LevelDownwardClosureBound
-  wittGeomLift : holdsAfterForwardStep WittCoordinatePerturbationBound
+  hFixedLift : holdsAfterForwardStep WittCoordinatePerturbationBound
   input : holdsAfterForwardStep LinearPeriodQuotientReduction
 
 def UniformAuxiliaryVanishingReduction : Prop := ∀ a G G', ForwardStep a G G' → UniformNumberFieldPrimeSelectionBound G → UniformAuxiliaryVanishing G'

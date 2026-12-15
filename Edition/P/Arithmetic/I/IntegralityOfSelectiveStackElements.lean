@@ -25,9 +25,11 @@ variable {hT : ChartTreeHypotheses} {s : WeightedBasisSetup} {d : ℕ} {Ω : Typ
 theorem ReducedBasisFamily.exists_selective_stack_data (V : ReducedBasisFamily hT s d Ω) {b : ChartBranchData s V.coefficientRing}
     (hb : ∀ o, (V.C o).CompatibleBranchData (V.f o) (b.filtrationRingMap (V.value2 o))) (A B : s.σ.Γ)
     (hAB : ∀ o, ∃ l ∉ (V.X o).S, (V.C o).pair l = (A, B)) :
-    ∃ P : RationalEquationData V.coefficientRing, ∀ o, (P.filtrationRingMap (V.value2 o)).Valid2 (b.filtrationRingMap (V.value2 o)) A B s.coverExponent ∧
+    ∃ P : RationalEquationData V.coefficientRing, ∀ o, (P.filtrationRingMap (V.value2 o)).Valid2 (b.filtrationRingMap
+        (V.value2 o)) A B s.coverExponent ∧
       ∀ l ∉ (V.X o).S, (V.C o).pair l = (A, B) → FinitePlace.mk l (V.value2 o b.U) ≤ 1 →
-        ∀ z ∈ (P.filtrationRingMap (V.value2 o)).selectiveStack (b.filtrationRingMap (V.value2 o)) A s.coverExponent, FinitePlace.mk l z ≤ 1 := by
+        ∀ z ∈ (P.filtrationRingMap (V.value2 o)).selectiveStack (b.filtrationRingMap (V.value2 o)) A s.coverExponent,
+            FinitePlace.mk l z ≤ 1 := by
   have key : ∀ o, MonicOfDegree (s.σ.chartDegree2 * s.σ.chartDegree2) ((V.C o).normalizedConstantCoeff2 A B) ∧
       IsCoprime ((V.C o).normalizedConstantCoeff2 A B) ((V.C o).additional_joint_input_proof A) := by
     intro o
@@ -41,7 +43,8 @@ theorem ReducedBasisFamily.exists_selective_stack_data (V : ReducedBasisFamily h
     exact ⟨u.map _, v.map _, by rw [← Polynomial.map_mul, ← Polynomial.map_mul, ← Polynomial.map_add, huv,
       Polynomial.map_one]⟩
   obtain ⟨P, hP⟩ := V.exists_uniform_pair_arithmetic_data A B (fun o => (key o).1) (fun o => (key o).2)
-  refine ⟨P, fun o => ⟨ChartFrameData.IsCoverCertificate.valid_of_compatible_branch_data (hP o) (hb o) (key o).1, fun l hl hp hU z hz => ?_⟩⟩
+  refine ⟨P, fun o => ⟨ChartFrameData.IsCoverCertificate.valid_of_compatible_branch_data (hP o) (hb o) (key o).1,
+      fun l hl hp hU z hz => ?_⟩⟩
   have hf : ∀ i, V.f o i ∈ (V.X o).levelLattice l hl i.1.1 := fun i => by
     rw [← (V.C o).local_lattice_eq_unit_sublattice (V.admissible o) hl hT]
     exact FrameSystem.mem_unit_sublattice_iff.1 ((V.reduced o i.1).mem i.2) l

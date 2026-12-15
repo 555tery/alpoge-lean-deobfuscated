@@ -29,20 +29,20 @@ private theorem sum_padicVal_log_two_le (s : Finset Nat.Primes) {D : ℤ} (hD : 
   exact Real.log_le_log (by positivity) hle'
 
 theorem heights_combination_holds : ModelExistenceFromWittCounts := by
-  intro hCountingInput A n S₀ ξ additionLawsExistIff hκ cont
-  obtain ⟨-, hCount, -⟩ := hCountingInput A.F
-  choose s hs using hCount
+  intro hCountingInput A n S₀ ξ hXi hκ cont
+  obtain ⟨-, hSelect, -⟩ := hCountingInput A.F
+  choose s hs using hSelect
   have mem : ∀ P ∈ S₀.W.sigma s, P.1 ∈ S₀.W := fun P hP => (Finset.mem_sigma.1 hP).1
   refine ⟨
     { c₀ := 2000
-      additionLawsExistIff := additionLawsExistIff
+      hXi := hXi
       W := S₀.W.sigma s
       pmin := S₀.pmin
-      linearTerm := S₀.linearTerm
+      logP2 := S₀.logP2
       hP := fun P hP => S₀.hP P.1 (mem P hP)
       lam := S₀.lam
       κ := S₀.κ'
-      hKappaNonneg := hκ
+      kappa_nonneg3 := hκ
       ζ := S₀.ζ'
       ξ := ξ
       cont := fun P hP => cont P.1 (mem P hP)
@@ -50,7 +50,7 @@ theorem heights_combination_holds : ModelExistenceFromWittCounts := by
       Db := S₀.Db
       η := S₀.η
       one_le := S₀.one_le
-      etaPos := S₀.etaPos },
+      inv_sq_pos := S₀.inv_sq_pos },
     { mem := mem
       card := ?_
       eq := ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
@@ -66,12 +66,12 @@ theorem heights_combination_holds : ModelExistenceFromWittCounts := by
   have hsum' : (S₀.W.card : ℝ) * finrank ℚ A.F ≤
       (S₀.W.sigma s).card + 2 * ((∑ P ∈ S₀.W, padicValInt P (discr A.F) : ℕ) : ℝ) := by
     exact_mod_cast hsum
-  have hWitness := sum_padicVal_log_two_le S₀.W hD
+  have hDiscr := sum_padicVal_log_two_le S₀.W hD
   have hL : 0 ≤ Real.log |(discr A.F : ℝ)| :=
     Real.log_nonneg (by exact_mod_cast Int.one_le_abs hD)
-  have hLogTwo3 := Real.log_two_gt_d9
+  have hLogTwo := Real.log_two_gt_d9
   have hd : (0 : ℝ) < finrank ℚ A.F := Nat.cast_pos.2 finrank_pos
-  have hNz2 : (0 : ℝ) ≤ ((∑ P ∈ S₀.W, padicValInt P (discr A.F) : ℕ) : ℝ) := Nat.cast_nonneg _
+  have hValNonneg : (0 : ℝ) ≤ ((∑ P ∈ S₀.W, padicValInt P (discr A.F) : ℕ) : ℝ) := Nat.cast_nonneg _
   simp only [IntervalDimensionModel.card, LocalExpansionData.dim, logRootDiscriminant]
   rw [mul_div_assoc', sub_le_iff_le_add, ← add_div, le_div_iff₀ hd]
   nlinarith

@@ -18,9 +18,9 @@ variable {k : Type} [Field k] {r : ℕ} {ι : Type} {ρ : ι → MvPolynomial (F
 theorem exists_chart_pair_law (b b' : Fin (r + 1)) :
     ∃ H : Fin (r + 1) → Fin (r + 1) → MvPolynomial (Fin (r + 1) ⊕ Fin (r + 1)) k,
       ∀ (L : Type) [Field L] [Algebra k L] (P Q : T.CoordinateFamily L) x y, T.Has2 P x → T.Has2 Q y →
-        (T.IsChart2 b → T.IsChart2 b' → x b ≠ 0 → y b' ≠ 0 → ∃ j l, aeval (Sum.elim x y) (H j l) ≠ 0) ∧
+        (T.degreeBound30 b → T.degreeBound30 b' → x b ≠ 0 → y b' ≠ 0 → ∃ j l, aeval (Sum.elim x y) (H j l) ≠ 0) ∧
         ∀ j l, aeval (Sum.elim x y) (H j l) ≠ 0 → T.Has2 (P - Q) fun l => aeval (Sum.elim x y) (H j l) := by
-  by_cases hc : T.IsChart2 b ∧ T.IsChart2 b'
+  by_cases hc : T.degreeBound30 b ∧ T.degreeBound30 b'
   swap
   · refine ⟨0, fun L _ _ P Q x y _ _ => ⟨fun h h' => absurd ⟨h, h'⟩ hc, fun j l h => ?_⟩⟩
     simp at h
@@ -57,7 +57,7 @@ theorem exists_chart_pair_law (b b' : Fin (r + 1)) :
     refine ⟨N, z, fun {L} _ _ f hf => ?_⟩
     let φ : S →ₐ[k] L := IsLocalization.Away.liftAlgHom (S := S) (g j) (f := f) (isUnit_iff_ne_zero.mpr hf)
     have hφ : ∀ t, φ (algebraMap A S t) = f t := fun t => by simp [φ]
-    have h := T.map_ratio_witness_iff φ hw
+    have h := T.mapsTo3 φ hw
     rw [T.map_map, show φ.comp (IsScalarTower.toAlgHom k A S) = f from AlgHom.ext fun t => by simp [hφ]] at h
     convert h using 2 with l
     have e := congrArg φ (hz l)
@@ -77,12 +77,12 @@ theorem exists_chart_pair_law (b b' : Fin (r + 1)) :
     intro hx hy
     have hPb := chart_rep_of_normalize T hP hb hx
     have hQb := chart_rep_of_normalize T hQ hb' hy
-    let f := chartPairEval (ρ := ρ) b b' ((x b)⁻¹ • x) ((y b')⁻¹ • y) (T.eq_of_heightBound hPb).1 (T.eq_of_heightBound hQb).1
-      (T.eq_of_heightBound hPb).2 (T.eq_of_heightBound hQb).2
+    let f := chartPairEval (ρ := ρ) b b' ((x b)⁻¹ • x) ((y b')⁻¹ • y) (T.pointLift hPb).1 (T.pointLift hQb).1
+      (T.pointLift hPb).2 (T.pointLift hQb).2
     have hf : ∀ q, f (Ideal.Quotient.mk _ q) = aeval (Sum.elim ((x b)⁻¹ • x) ((y b')⁻¹ • y)) q := fun q => rfl
     refine ⟨f, ?_, fun j l => ?_⟩
-    · have h1 := T.map_ratio_witness_iff f hP₀
-      have h2 := T.map_ratio_witness_iff f hQ3
+    · have h1 := T.mapsTo3 f hP₀
+      have h2 := T.mapsTo3 f hQ3
       simp only [hf, aeval_X, Sum.elim_inl, Sum.elim_inr] at h1 h2
       rw [map_sub, T.ext h1 hPb, T.ext h2 hQb]
     · rw [map_mul, map_mul, aeval_X, aeval_X, hSpec11 (j, l) L x y hx hy, ← hg' j, ← hz' j l, hf, hf, ← map_mul]
@@ -94,7 +94,7 @@ theorem exists_chart_pair_law (b b' : Fin (r + 1)) :
     obtain ⟨j, -, hj⟩ := Finset.exists_ne_zero_of_sum_ne_zero hs
     refine ⟨j, j, ?_⟩
     simp only [homogeneousEvaluation]
-    have h1 := (T.eq_of_heightBound (hz j f hj)).1
+    have h1 := (T.pointLift (hz j f hj)).1
     have hMapZ : f (z j j) ≠ 0 := fun h0 => by rw [h0, zero_div] at h1; exact zero_ne_one h1
     have hc : x b * y b' * (x b * y b') ^ D ≠ 0 := by positivity
     exact mul_ne_zero hc (mul_ne_zero hj hMapZ)
@@ -123,7 +123,7 @@ theorem global_subtraction_law_holds : PolynomialSubtractionLawExistence := by
     fun L _ _ P Q x y hP hQ => ⟨?_, fun i l h => (hH _ L P Q x y hP hQ).2 _ l h⟩⟩
   obtain ⟨b, hxb, hPb⟩ := hP
   obtain ⟨b', hyb, hQb⟩ := hQ
-  obtain ⟨j, l, h⟩ := (hH (b, b') L P Q x y ⟨b, hxb, hPb⟩ ⟨b', hyb, hQb⟩).1 (T.isChart_ev_range hPb) (T.isChart_ev_range hQb)
+  obtain ⟨j, l, h⟩ := (hH (b, b') L P Q x y ⟨b, hxb, hPb⟩ ⟨b', hyb, hQb⟩).1 (T.chartOf2 hPb) (T.chartOf2 hQb)
     hxb hyb
   exact ⟨e (b, b', j), l, by simpa using h⟩
 

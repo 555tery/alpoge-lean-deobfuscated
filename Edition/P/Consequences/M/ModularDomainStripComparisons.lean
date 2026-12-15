@@ -68,7 +68,8 @@ theorem fd_subset_im_ge_half : ModularGroup.fd ⊆ {τ | 1 / 2 ≤ τ.im} := by
   show 1 / 2 ≤ τ.im
   nlinarith
 
-theorem unit_strip_subset_fd_union_shift : truncatedVerticalStrip 1 1 ⊆ ModularGroup.fd ∪ (fun τ ↦ ModularGroup.T • τ) '' ModularGroup.fd := by
+theorem unit_strip_subset_fd_union_shift : truncatedVerticalStrip 1 1 ⊆ ModularGroup.fd ∪ (fun τ ↦ ModularGroup.T •
+    τ) '' ModularGroup.fd := by
   rintro τ ⟨h0, h1, hMapAux4⟩
   rcases le_or_gt τ.re (1 / 2) with hh | hh
   · refine Or.inl ⟨?_, ?_⟩

@@ -248,28 +248,28 @@ private theorem mul_derivIdeal_prod_le {A : Type*} [CommRing A] {R : Type*} [Com
           rw [h0, pow_zero, derivIdeal_one, mul_one]
           exact h1
         · obtain ⟨e, he⟩ : ∃ e, c n = e + 1 := ⟨c n - 1, by omega⟩
-          have hqLower : (∏ j ∈ Finset.range n, iteratedDerivIdeal A j J ^ (if j = n then e else c j))
+          have hProdLow : (∏ j ∈ Finset.range n, iteratedDerivIdeal A j J ^ (if j = n then e else c j))
               = ∏ j ∈ Finset.range n, iteratedDerivIdeal A j J ^ c j :=
             Finset.prod_congr rfl fun j hj => by
               rw [if_neg (Nat.ne_of_lt (Finset.mem_range.mp hj))]
-          have hTwoLe7 : iteratedDerivIdeal A n J ^ (if n = n then e else c n)
+          have hPowSimp : iteratedDerivIdeal A n J ^ (if n = n then e else c n)
               = iteratedDerivIdeal A n J ^ e := by simp
-          have hProdBound : (∏ j ∈ Finset.range (n + 1),
+          have hProdSucc : (∏ j ∈ Finset.range (n + 1),
                 iteratedDerivIdeal A j J ^ (if j = n then e else c j))
               = (∏ j ∈ Finset.range n, iteratedDerivIdeal A j J ^ c j) *
                 iteratedDerivIdeal A n J ^ e := by
-            rw [Finset.prod_range_succ, hqLower, hTwoLe7]
+            rw [Finset.prod_range_succ, hProdLow, hPowSimp]
           have hd : B * (iteratedDerivIdeal A (n + 1) J *
               ((∏ j ∈ Finset.range n, iteratedDerivIdeal A j J ^ c j) *
                 iteratedDerivIdeal A n J ^ e)) ≤ T := by
-            rw [← hProdBound]
+            rw [← hProdSucc]
             exact h2 n (Nat.lt_succ_self n) (fun j => if j = n then e else c j)
               (fun j hj => by simp [hj]) (by simp [he])
-          have hStep17 : derivIdeal A (iteratedDerivIdeal A n J ^ c n)
+          have hDerivLe : derivIdeal A (iteratedDerivIdeal A n J ^ c n)
               ≤ iteratedDerivIdeal A n J ^ e * iteratedDerivIdeal A (n + 1) J := by
             rw [he, iteratedDerivIdeal_succ]
             exact derivIdeal_pow_succ_le_mul A (iteratedDerivIdeal A n J) e
-          refine le_trans (Ideal.mul_mono le_rfl (Ideal.mul_mono le_rfl hStep17)) ?_
+          refine le_trans (Ideal.mul_mono le_rfl (Ideal.mul_mono le_rfl hDerivLe)) ?_
           refine le_trans (le_of_eq ?_) hd
           simp only [mul_comm, mul_left_comm, mul_assoc]
       · have heq : B * (iteratedDerivIdeal A n J ^ c n *
@@ -376,11 +376,11 @@ theorem span_pow_mul_monomial_le (J : Ideal S) (m : ℕ) (hm : 1 ≤ m) {x : S}
     (hx : x ∈ iteratedDerivIdeal k (m - 1) J) (n : ℕ) (c : ℕ → ℕ) :
     Ideal.span {x ^ n} * monomialIdeal k J m c ≤ problemCoefficientIdeal k J m (weightedDegree3 m c + n) := by
   have hmem : (m - 1) ∈ Finset.range m := Finset.mem_range.mpr (by omega)
-  have hSpan : Ideal.span {x ^ n} ≤ monomialIdeal k J m (n • Pi.single (m - 1) 1) := by
+  have hSpanLe : Ideal.span {x ^ n} ≤ monomialIdeal k J m (n • Pi.single (m - 1) 1) := by
     rw [← monomialIdeal_pow, monomialIdeal_single k J m (m - 1) hmem,
       Ideal.span_singleton_le_iff_mem]
     exact Ideal.pow_mem_pow hx n
-  refine le_trans (Ideal.mul_mono hSpan le_rfl) ?_
+  refine le_trans (Ideal.mul_mono hSpanLe le_rfl) ?_
   rw [monomialIdeal_mul]
   refine monomialIdeal_le_coefficientIdeal k J m _ _ ?_
   rw [weightedDegree_add, weightedDegree_smul, weightedDegree_single m (m - 1) hmem]
@@ -408,13 +408,13 @@ private theorem iteratedDeriv_le_coefficientIdeal (J : Ideal S) (m i : ℕ) :
     exact le_top
 
 private theorem derivIdeal_monomialIdeal_base (J : Ideal S) (m : ℕ) (c : ℕ → ℕ)
-    (hZeroTerm : ∀ j ∈ Finset.range m, c j = 0) :
+    (hCoeffZero37 : ∀ j ∈ Finset.range m, c j = 0) :
     derivIdeal k (monomialIdeal k J m c) ≤ problemCoefficientIdeal k J m (weightedDegree3 m c - 1) := by
   have hw : weightedDegree3 m c = 0 := by
     rw [weightedDegree_def]
-    exact Finset.sum_eq_zero fun j hj => by simp [hZeroTerm j hj]
-  have hPair2 : weightedDegree3 m c - 1 = 0 := by omega
-  rw [hPair2, coefficientIdeal_zero]
+    exact Finset.sum_eq_zero fun j hj => by simp [hCoeffZero37 j hj]
+  have hSubZero : weightedDegree3 m c - 1 = 0 := by omega
+  rw [hSubZero, coefficientIdeal_zero]
   exact le_top
 
 private theorem monomialIdeal_split (J : Ideal S) (m i n : ℕ) (c : ℕ → ℕ)
@@ -430,12 +430,12 @@ private theorem monomialIdeal_split (J : Ideal S) (m i n : ℕ) (c : ℕ → ℕ
       = ∏ x ∈ Finset.range m, iteratedDerivIdeal k x J ^ (if x = i then n else c x) :=
     Finset.mul_prod_erase (Finset.range m)
       (fun x => iteratedDerivIdeal k x J ^ (if x = i then n else c x)) hi
-  have hEq2 : ∏ x ∈ (Finset.range m).erase i,
+  have hProdEq32 : ∏ x ∈ (Finset.range m).erase i,
         iteratedDerivIdeal k x J ^ (if x = i then n else c x)
       = ∏ x ∈ (Finset.range m).erase i, iteratedDerivIdeal k x J ^ c x :=
     Finset.prod_congr rfl fun x hx => by simp [Finset.ne_of_mem_erase hx]
   have hif : (if i = i then n else c i) = n := by simp
-  rw [monomialIdeal_def, monomialIdeal_def, ← hInvPowSucc, ← hDivAdd, hEq2, hif, hn, pow_succ,
+  rw [monomialIdeal_def, monomialIdeal_def, ← hInvPowSucc, ← hDivAdd, hProdEq32, hif, hn, pow_succ,
     mul_assoc, mul_left_comm]
 
 private theorem weightedDegree_split (m i n : ℕ) (c : ℕ → ℕ) (hi : i ∈ Finset.range m)
@@ -449,11 +449,11 @@ private theorem weightedDegree_split (m i n : ℕ) (c : ℕ → ℕ) (hi : i ∈
       = ∑ x ∈ Finset.range m, (m - x) * (if x = i then n else c x) :=
     Finset.add_sum_erase (Finset.range m)
       (fun x => (m - x) * (if x = i then n else c x)) hi
-  have hEq2 : ∑ x ∈ (Finset.range m).erase i, (m - x) * (if x = i then n else c x)
+  have hProdEq32 : ∑ x ∈ (Finset.range m).erase i, (m - x) * (if x = i then n else c x)
       = ∑ x ∈ (Finset.range m).erase i, (m - x) * c x :=
     Finset.sum_congr rfl fun x hx => by simp [Finset.ne_of_mem_erase hx]
   have hif : (if i = i then n else c i) = n := by simp
-  rw [weightedDegree_def, weightedDegree_def, ← hInvPowSucc, ← hDivAdd, hEq2, hif, hn]
+  rw [weightedDegree_def, weightedDegree_def, ← hInvPowSucc, ← hDivAdd, hProdEq32, hif, hn]
   generalize m - i = a
   ring
 
@@ -468,11 +468,11 @@ private theorem sum_range_split (m i n : ℕ) (c : ℕ → ℕ) (hi : i ∈ Fins
       + ∑ x ∈ (Finset.range m).erase i, (if x = i then n else c x)
       = ∑ x ∈ Finset.range m, (if x = i then n else c x) :=
     Finset.add_sum_erase (Finset.range m) (fun x => if x = i then n else c x) hi
-  have hEq2 : ∑ x ∈ (Finset.range m).erase i, (if x = i then n else c x)
+  have hProdEq32 : ∑ x ∈ (Finset.range m).erase i, (if x = i then n else c x)
       = ∑ x ∈ (Finset.range m).erase i, c x :=
     Finset.sum_congr rfl fun x hx => by simp [Finset.ne_of_mem_erase hx]
   have hif : (if i = i then n else c i) = n := by simp
-  rw [← hInvPowSucc, ← hDivAdd, hEq2, hif, hn]
+  rw [← hInvPowSucc, ← hDivAdd, hProdEq32, hif, hn]
   exact add_right_comm n 1 _
 
 private theorem derivIdeal_monomialIdeal_step (J : Ideal S) (m i : ℕ) (c d : ℕ → ℕ)
@@ -481,7 +481,7 @@ private theorem derivIdeal_monomialIdeal_step (J : Ideal S) (m i : ℕ) (c d : �
     (hW : weightedDegree3 m c = (m - i) + weightedDegree3 m d)
     (hd : derivIdeal k (monomialIdeal k J m d) ≤ problemCoefficientIdeal k J m (weightedDegree3 m d - 1)) :
     derivIdeal k (monomialIdeal k J m c) ≤ problemCoefficientIdeal k J m (weightedDegree3 m c - 1) := by
-  have hMapAux4 : i < m := Finset.mem_range.mp hi
+  have him : i < m := Finset.mem_range.mp hi
   rw [hM]
   refine le_trans
     (derivIdeal_mul_le k (iteratedDerivIdeal k i J) (monomialIdeal k J m d)) ?_
@@ -507,10 +507,10 @@ private theorem derivIdeal_monomialIdeal_le_aux (J : Ideal S) (m N : ℕ) :
         (le_trans (Finset.single_le_sum (fun x _ => Nat.zero_le (c x)) hj) hc)
   | succ N ih =>
       intro c hc
-      by_cases hZeroTerm : ∀ j ∈ Finset.range m, c j = 0
-      · exact derivIdeal_monomialIdeal_base k J m c hZeroTerm
-      · push Not at hZeroTerm
-        obtain ⟨i, hi, hci⟩ := hZeroTerm
+      by_cases hCoeffZero37 : ∀ j ∈ Finset.range m, c j = 0
+      · exact derivIdeal_monomialIdeal_base k J m c hCoeffZero37
+      · push Not at hCoeffZero37
+        obtain ⟨i, hi, hci⟩ := hCoeffZero37
         obtain ⟨n, hn⟩ : ∃ n, c i = n + 1 := ⟨c i - 1, by omega⟩
         have hsub : (∑ j ∈ Finset.range m, (if j = i then n else c j)) ≤ N := by
           have hs := sum_range_split m i n c hi hn
@@ -532,11 +532,11 @@ private theorem mem_of_succ_mul_mem {A : Type*} [CommRing A] [Algebra ℚ A] (n 
     (I : Ideal A) (y : A) (h : ((n : A) + 1) * y ∈ I) : y ∈ I := by
   have hpos : (0 : ℚ) < (n : ℚ) + 1 := by positivity
   have hq : ((n : ℚ) + 1) ≠ 0 := hpos.ne'
-  have hMapEq12 : algebraMap ℚ A ((n : ℚ) + 1) = (n : A) + 1 := by
+  have hCastSucc : algebraMap ℚ A ((n : ℚ) + 1) = (n : A) + 1 := by
     rw [map_add, map_one, map_natCast]
   have h1 : algebraMap ℚ A ((n : ℚ) + 1)⁻¹ * (((n : A) + 1) * y) ∈ I :=
     Ideal.mul_mem_left I _ h
-  rw [← hMapEq12, ← mul_assoc, ← map_mul, inv_mul_cancel₀ hq, map_one, one_mul] at h1
+  rw [← hCastSucc, ← mul_assoc, ← map_mul, inv_mul_cancel₀ hq, map_one, one_mul] at h1
   exact h1
 
 private theorem pow_mul_mem_coefficientIdeal (R : Type*) [CommRing R] {A : Type*} [CommRing A]
@@ -573,21 +573,21 @@ private theorem pow_mul_mem_derivIdeal_coefficient (R : Type*) [CommRing R] {A :
       have h5 : δ g ∈ iteratedDerivIdeal R (n + 1) (problemCoefficientIdeal R J m s) := by
         rw [iteratedDerivIdeal_succ]
         exact deriv_mem_derivIdeal R (iteratedDerivIdeal R n (problemCoefficientIdeal R J m s)) δ hg
-      have h6 : x ^ (n + 1) * δ g ∈ derivIdeal R (problemCoefficientIdeal R J m (s + 1)) :=
+      have hMemDeriv : x ^ (n + 1) * δ g ∈ derivIdeal R (problemCoefficientIdeal R J m (s + 1)) :=
         ih (n + 1) (by omega) (δ g) h5
-      have hBasicBound : δ (x ^ (n + 1)) = ((n : A) + 1) * x ^ n := by
-        have hPowBound8 := δ.leibniz_pow x (n + 1)
-        rw [hδ] at hPowBound8
-        simpa using hPowBound8
-      have hAux : ((n : A) + 1) * (x ^ n * g)
+      have hDerivPow : δ (x ^ (n + 1)) = ((n : A) + 1) * x ^ n := by
+        have hLeibniz := δ.leibniz_pow x (n + 1)
+        rw [hδ] at hLeibniz
+        simpa using hLeibniz
+      have hRearrange : ((n : A) + 1) * (x ^ n * g)
           = δ (x ^ (n + 1) * g) - x ^ (n + 1) * δ g := by
-        rw [Derivation.leibniz, hBasicBound]
+        rw [Derivation.leibniz, hDerivPow]
         simp only [smul_eq_mul]
         ring
       refine mem_of_succ_mul_mem n (derivIdeal R (problemCoefficientIdeal R J m (s + 1)))
         (x ^ n * g) ?_
-      rw [hAux]
-      exact Submodule.sub_mem _ h4 h6
+      rw [hRearrange]
+      exact Submodule.sub_mem _ h4 hMemDeriv
 
 theorem coefficientIdeal_le_derivIdeal_succ (J : Ideal S) (m : ℕ) (hm : 1 ≤ m) {x : S}
     (hx : x ∈ iteratedDerivIdeal k (m - 1) J) (δ : Derivation k S S) (hδ : δ x = 1) (s : ℕ) :

@@ -160,7 +160,8 @@ theorem valuation_mul_pow_div {F : Type} [Field F] (w : Valuation F Γ) (P x y :
 
 theorem admissible_value_bounds {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K F]
     (D : Derivation K F F) (u : Fin 4 → F) (hu : NondegenerateSolution D u) (w : Valuation F Γ) (δ q : F → F)
-    (h2 : w 2 < 1) (hA : IsApproximateDerivation2 2 w δ) (hF : QuadraticCorrectionBounds w δ q) (hNSpec2 : AdmissibleValueEstimates) (hSum7 : RadiusProperties)
+    (h2 : w 2 < 1) (hA : IsApproximateDerivation2 2 w δ) (hF : QuadraticCorrectionBounds w δ q) (hNSpec2 :
+        AdmissibleValueEstimates) (hSum7 : RadiusProperties)
     (hDataZ : ¬ HasSubmaximalPairing D w u) :
     pairingRadiusBase D w δ u ≠ 0 ∧ ∀ (σ : Equiv.Perm (Fin 4)) (E : F), IsAdmissibleAuxiliaryValue D w δ q (u ∘ σ) E →
       w ((∏ i, u i) ^ 2 * E ^ 7 / u (σ 0)) ≤ pairingRadiusBase D w δ u ^ 2 ∧
@@ -179,7 +180,8 @@ theorem admissible_value_bounds {K F : Type} [Field K] [IsAlgClosed K] [CharZero
     rw [hRadius, h]
     exact zero_pow (by norm_num)
   have hM2 : pairingRadiusBase D w δ u ^ 2 ≠ 0 := pow_ne_zero _ hM
-  have hR : ∀ τ : Equiv.Perm (Fin 4), ArithmeticCore.DiophantineExamples.pairingGrowth D w δ (u ∘ τ) = (pairingRadiusBase D w δ u ^ 2) ^ 7 := by
+  have hR : ∀ τ : Equiv.Perm (Fin 4), ArithmeticCore.DiophantineExamples.pairingGrowth D w δ (u ∘ τ) =
+      (pairingRadiusBase D w δ u ^ 2) ^ 7 := by
     intro τ
     rw [hPowerAux8.2.1 τ, hRadius, hFour]
   have hle : ∀ (σ : Equiv.Perm (Fin 4)) (E : F), IsAdmissibleAuxiliaryValue D w δ q (u ∘ σ) E →
@@ -628,7 +630,8 @@ theorem max_pow_seven_le {c B a b : Γ} (ha : c * a ^ 7 ≤ B) (hb : c * b ^ 7 �
 
 theorem pairing_mul_lt_sq_low_first {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K F]
     (D : Derivation K F F) (u : Fin 4 → F) (hu : NondegenerateSolution D u) (w : Valuation F Γ) (δ q : F → F)
-    (h2 : w 2 < 1) (hA : IsApproximateDerivation2 2 w δ) (hF : QuadraticCorrectionBounds w δ q) (hScaleBound13 : WeightedSymbolSumBounds) (M : Γ) (hM : M ≠ 0)
+    (h2 : w 2 < 1) (hA : IsApproximateDerivation2 2 w δ) (hF : QuadraticCorrectionBounds w δ q) (hScaleBound13 :
+        WeightedSymbolSumBounds) (M : Γ) (hM : M ≠ 0)
     (hpp : ∀ i j, pp D w u i j ≤ M) (hjk : ∀ k, normalizedRankWeight D w δ (u ∘ Equiv.swap 0 k) ≤ M)
     (hu1 : w (u 1) = n746359 w u) (hu2 : w (u 2) = n746359 w u) (hu3 : w (u 3) = n746359 w u)
     (hUpperBound : ∀ σ : Equiv.Perm (Fin 4), σ 0 = 2 →
@@ -857,7 +860,8 @@ theorem halfSymbol_term_rotate_le {K F : Type} [Field K] [Field F] [Algebra K F]
 
 theorem pairing_mul_lt_sq_low_second {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K F]
     (D : Derivation K F F) (u : Fin 4 → F) (hu : NondegenerateSolution D u) (w : Valuation F Γ) (δ q : F → F)
-    (h2 : w 2 < 1) (hA : IsApproximateDerivation2 2 w δ) (hF : QuadraticCorrectionBounds w δ q) (hScaleBound13 : WeightedSymbolSumBounds) (M : Γ) (hM : M ≠ 0)
+    (h2 : w 2 < 1) (hA : IsApproximateDerivation2 2 w δ) (hF : QuadraticCorrectionBounds w δ q) (hScaleBound13 :
+        WeightedSymbolSumBounds) (M : Γ) (hM : M ≠ 0)
     (hpp : ∀ i j, pp D w u i j ≤ M) (hjk : ∀ k, normalizedRankWeight D w δ (u ∘ Equiv.swap 0 k) ≤ M)
     (hu0 : w (u 0) = n746359 w u) (hu2 : w (u 2) = n746359 w u) (hu3 : w (u 3) = n746359 w u)
     (hUpperBound : ∀ σ : Equiv.Perm (Fin 4), σ 0 = 2 →
@@ -941,7 +945,8 @@ theorem pairing_mul_lt_sq_low_second {K F : Type} [Field K] [IsAlgClosed K] [Cha
     rw [hN, Function.comp_apply, e2]; exact hu3
   have hVal : w ((u ∘ τ) 3) = n746359 w (u ∘ τ) := by
     rw [hN, Function.comp_apply, e3]; exact hu2
-  have f := pairing_mul_lt_sq_low_first D (u ∘ τ) (matchedBasic_comp_perm5 D u hu τ) w δ q h2 hA hF hScaleBound13 M hM hpp' hIndexBound4 hv1 hVSpec3
+  have f := pairing_mul_lt_sq_low_first D (u ∘ τ) (matchedBasic_comp_perm5 D u hu τ) w δ q h2 hA hF hScaleBound13
+      M hM hpp' hIndexBound4 hv1 hVSpec3
     hVal hHundredLeTSq hOutsideT
   have hp : pp D w (u ∘ τ) 0 1 = pp D w u 1 0 := by
     unfold pp
@@ -983,7 +988,8 @@ theorem max_pow_seven_le_of_le (a b c : Γ) (ha : a ^ 7 ≤ c) (hb : b ^ 7 ≤ c
 
 theorem pairing_mul_eq_sq_balanced {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K F]
     (D : Derivation K F F) (u : Fin 4 → F) (hu : NondegenerateSolution D u) (w : Valuation F Γ) (δ q : F → F)
-    (h2 : w 2 < 1) (hA : IsApproximateDerivation2 2 w δ) (hF : QuadraticCorrectionBounds w δ q) (hScaleBound13 : WeightedSymbolSumBounds) (M : Γ) (hM : M ≠ 0)
+    (h2 : w 2 < 1) (hA : IsApproximateDerivation2 2 w δ) (hF : QuadraticCorrectionBounds w δ q) (hScaleBound13 :
+        WeightedSymbolSumBounds) (M : Γ) (hM : M ≠ 0)
     (hpp : ∀ i j, pp D w u i j ≤ M) (hjk : ∀ k, normalizedRankWeight D w δ (u ∘ Equiv.swap 0 k) ≤ M)
     (hN : ∀ i, w (u i) = n746359 w u)
     (hT1 : ∀ σ : Equiv.Perm (Fin 4), σ 0 = 1 →
@@ -1005,7 +1011,8 @@ theorem pairing_mul_eq_sq_balanced {K F : Type} [Field K] [IsAlgClosed K] [CharZ
       (fun m _ => hN m)
     rwa [hN 0, div_self hNBound, one_mul] at this
   have hAtomCount2 : ∀ l : Fin 4, l ≠ 0 → l ≠ 3 → size D w δ (u l / u 3) (u 0 / u 3) ^ 7 ≤ M :=
-    fun l hLowerBound hLogBound9 => max_pow_seven_le_of_le _ _ _ (hJ3 l hLowerBound hLogBound9) (max_pow_seven_le_of_le _ _ _ (hom _ _) (hom _ _))
+    fun l hLowerBound hLogBound9 => max_pow_seven_le_of_le _ _ _ (hJ3 l hLowerBound hLogBound9)
+        (max_pow_seven_le_of_le _ _ _ (hom _ _) (hom _ _))
   have hs0 : (Equiv.swap 0 1 * Equiv.swap 1 2 : Equiv.Perm (Fin 4)) 0 = 1 := by decide
   have hs1 : (Equiv.swap 0 1 * Equiv.swap 1 2 : Equiv.Perm (Fin 4)) 1 = 2 := by decide
   have hSqrtLe4 : (Equiv.swap 0 1 * Equiv.swap 1 2 : Equiv.Perm (Fin 4)) 2 = 0 := by decide
@@ -1123,7 +1130,8 @@ theorem admissible_pair_exclusion_holds : AdmissiblePairExclusion := by
       IsAdmissibleAuxiliaryValue D w δ q (u ∘ σ) (auxiliaryExpression D δ q (u ∘ σ) / u (σ 0)) := fun σ h =>
     Or.inr ⟨fun i => hNLeReal (σ * Equiv.swap 1 i.succ : Equiv.Perm (Fin 4)), Or.inl ⟨by rw [hControl]; exact h, rfl⟩⟩
   have lo : ∀ k : Fin 4, w (u k) = n746359 w u → ¬ IsActiveIndex D w δ q u k → ∀ σ : Equiv.Perm (Fin 4), σ 0 = k →
-      w ((∏ i, u i) ^ 2 * (auxiliaryExpression D δ q (u ∘ σ) / u (σ 0)) ^ 7 / u (σ 0)) < PairExclusionProof.pairingRadiusBase D w δ u ^ 2 := by
+      w ((∏ i, u i) ^ 2 * (auxiliaryExpression D δ q (u ∘ σ) / u (σ 0)) ^ 7 / u (σ 0)) <
+          PairExclusionProof.pairingRadiusBase D w δ u ^ 2 := by
     intro k hk hr σ hσ
     subst hσ
     exact ((hB σ _ (ty1 σ hk)).2.2) hr
@@ -1132,12 +1140,14 @@ theorem admissible_pair_exclusion_holds : AdmissiblePairExclusion := by
       pp D w u (σ 0) (σ 1) = PairExclusionProof.pairingRadiusBase D w δ u ∧
         w ((∏ i, u i) * sumLogDerivRatios D (u ∘ σ) ^ 7) / n746359 w u ^ 4 = PairExclusionProof.pairingRadiusBase D w δ u := by
     intro σ h0 h2 h3 hr
-    have hIs : IsAdmissibleAuxiliaryValue D w δ q (u ∘ σ) ((u ∘ σ) 0 * auxiliaryExpression D δ q ((u ∘ σ) ∘ Equiv.swap 0 2) / (u ∘ σ) 2 ^ 2 +
+    have hIs : IsAdmissibleAuxiliaryValue D w δ q (u ∘ σ) ((u ∘ σ) 0 * auxiliaryExpression D δ q ((u ∘ σ) ∘
+        Equiv.swap 0 2) / (u ∘ σ) 2 ^ 2 +
         logDeriv2 D ((u ∘ σ) 1 / (u ∘ σ) 3) * sumLogDerivRatios D (u ∘ σ) / (u ∘ σ) 2) :=
       Or.inr ⟨fun i => hNLeReal (σ * Equiv.swap 1 i.succ : Equiv.Perm (Fin 4)), Or.inr ⟨by rw [hControl]; exact h0,
         by rw [hControl]; exact h2, by rw [hControl]; exact h3, rfl⟩⟩
     have e2 : (σ * Equiv.swap 0 2 : Equiv.Perm (Fin 4)) 0 = σ 2 := by simp [Equiv.Perm.mul_apply]
-    have hEPrime := (hB (σ * Equiv.swap 0 2 : Equiv.Perm (Fin 4)) _ (ty1 (σ * Equiv.swap 0 2 : Equiv.Perm (Fin 4)) (by rw [e2]; exact h2))).1
+    have hEPrime := (hB (σ * Equiv.swap 0 2 : Equiv.Perm (Fin 4)) _ (ty1 (σ * Equiv.swap 0 2 : Equiv.Perm (Fin 4))
+        (by rw [e2]; exact h2))).1
     rw [e2] at hEPrime
     exact PairExclusionProof.extremal_pairing_eq D w δ q u hNonzero _ hM hpp σ h0 h2 h3 ((hB σ _ hIs).2.1 hr) hEPrime
   have hOtherIndices2 : ∀ σ : Equiv.Perm (Fin 4), ∀ j, j ≠ σ 0 → j = σ 1 ∨ j = σ 2 ∨ j = σ 3 := by
@@ -1199,7 +1209,8 @@ theorem admissible_pair_exclusion_holds : AdmissiblePairExclusion := by
     · exact hu1
     · exact hu2
     · exact hu3
-  have f := PairExclusionProof.pairing_mul_lt_sq_low_first D u hu w δ q hWeightAux4 hA hF hScaleBound13 _ hM hpp hjk hu1 hu2 hu3 (lo 2 hu2 hInvMem4)
+  have f := PairExclusionProof.pairing_mul_lt_sq_low_first D u hu w δ q hWeightAux4 hA hF hScaleBound13 _ hM
+      hpp hjk hu1 hu2 hu3 (lo 2 hu2 hInvMem4)
     (lo 3 hu3 huThreeBound)
   have h := PairExclusionProof.pairing_mul_eq_sq_balanced D u hu w δ q hWeightAux4 hA hF hScaleBound13 _ hM hpp hjk hN
     (fun σ hσ => (hB σ _ (ty1 σ (by rw [hσ]; exact hu1))).2.1 (by rw [hσ]; exact r1)) (lo 2 hu2 hInvMem4)

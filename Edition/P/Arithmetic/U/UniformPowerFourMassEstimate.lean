@@ -8,7 +8,7 @@ import P.Arithmetic.W.WittAuxiliaryPolynomialCriteria
 open MvPolynomial
 open scoped ENNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.E.LocalCertificateExistence.isWindowWeight
+namespace ArithmeticCore.E.LocalCertificateExistence.Induction2
 open ArithmeticCore.E.LocalCertificateExistence
 open WittAuxiliary WittAuxiliary.Count2
 
@@ -184,4 +184,4 @@ theorem uniform_power_four_mass_gap : UniformPowerFourMassGap := by
   exact absurd hThreeMulLtFourMul (not_lt.2 this)
 
 
-end ArithmeticCore.E.LocalCertificateExistence.isWindowWeight
+end ArithmeticCore.E.LocalCertificateExistence.Induction2

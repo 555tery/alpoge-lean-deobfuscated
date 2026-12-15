@@ -41,21 +41,21 @@ private theorem FrobeniusPointReduction.exists_common_denominator_valuation_one 
     | zero => exact ⟨1, one_mem _, map_one _, by simp⟩
     | add x y _ _ hx hy =>
       obtain ⟨p, hp, vp, hx⟩ := hx
-      obtain ⟨q, hq, levelThetaCoord, hy⟩ := hy
-      refine ⟨p * q, mul_mem hp hq, by rw [map_mul, vp, levelThetaCoord, mul_one], ?_⟩
+      obtain ⟨q, hq, hValOne26, hy⟩ := hy
+      refine ⟨p * q, mul_mem hp hq, by rw [map_mul, vp, hValOne26, mul_one], ?_⟩
       rw [show p * q * (x + y) = q * (p * x) + p * (q * y) by ring]
       exact S.add_mem (hS _ hq _ hx) (hS _ hp _ hy)
     | smul c x _ hx =>
       obtain ⟨p, hp, vp, hx⟩ := hx
-      obtain ⟨q, hq, levelThetaCoord, hc⟩ := D.exists_denominator_valuation_one c.2
+      obtain ⟨q, hq, hValOne26, hc⟩ := D.exists_denominator_valuation_one c.2
       have hq' : q ∈ Algebra.adjoin F {D.φ.1} :=
         Algebra.adjoin_le (R := D.O) (S := (Algebra.adjoin F {D.φ.1}).restrictScalars D.O)
           (Set.singleton_subset_iff.2 (Algebra.self_mem_adjoin_singleton F D.φ.1)) hq
-      refine ⟨p * q, mul_mem hp hq', by rw [map_mul, vp, levelThetaCoord, mul_one], ?_⟩
+      refine ⟨p * q, mul_mem hp hq', by rw [map_mul, vp, hValOne26, mul_one], ?_⟩
       rw [show p * q * c • x = q * c * (p * x) by rw [IntermediateField.smul_def, smul_eq_mul]; ring]
       exact hS _ hc _ hx
-  choose q hq levelThetaCoord hf using one
-  refine ⟨∏ f ∈ s, q f, by simp [levelThetaCoord], fun f h => ?_⟩
+  choose q hq hValOne26 hf using one
+  refine ⟨∏ f ∈ s, q f, by simp [hValOne26], fun f h => ?_⟩
   rw [← Finset.prod_erase_mul s q h, mul_assoc]
   exact hS _ (prod_mem fun x _ => hq x) _ (hf f)
 
@@ -64,10 +64,10 @@ theorem FrobeniusPointReduction.exists_residue_linearIndependent_span (W : Submo
   classical
   obtain ⟨n, e, hi, he⟩ := D.exists_spanning_family_independent_reduce
   obtain ⟨s, rfl⟩ := Module.Finite.iff_fg.1 ‹Module.Finite F W›
-  obtain ⟨q, levelThetaCoord, hq⟩ := D.exists_common_denominator_valuation_one he s
-  have q0 : q ≠ 0 := by rintro rfl; simp at levelThetaCoord
-  let r : D.V := ⟨q⁻¹, (D.V.valuation_le_one_iff _).1 (by rw [map_inv₀, levelThetaCoord, inv_one])⟩
-  have hrZeroCond : D.ρ r ≠ 0 := by simp [D.reduce_eq_zero_iff_valuation_lt_one, r, levelThetaCoord]
+  obtain ⟨q, hValOne26, hq⟩ := D.exists_common_denominator_valuation_one he s
+  have q0 : q ≠ 0 := by rintro rfl; simp at hValOne26
+  let r : D.V := ⟨q⁻¹, (D.V.valuation_le_one_iff _).1 (by rw [map_inv₀, hValOne26, inv_one])⟩
+  have hrZeroCond : D.ρ r ≠ 0 := by simp [D.reduce_eq_zero_iff_valuation_lt_one, r, hValOne26]
   have hp : LinearIndependent D.κ fun a : ℕ => AdjoinSimple.gen D.κ (D.ρ D.φ) ^ a :=
     .of_comp D.κ⟮D.ρ D.φ⟯.val.toLinearMap <| by
       simpa [Function.comp_def] using Polynomial.basisMonomials D.κ |>.linearIndependent.map'

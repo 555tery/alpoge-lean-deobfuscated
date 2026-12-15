@@ -27,7 +27,8 @@ theorem exists_small_scale_logFormatSize {u : C → ∀ σ, Compatibility (𝒜 
     (single_le_sum (fun i _ => h0 σ i) (mem_univ i))
 
 omit [∀ σ, Fintype (𝒜 σ)] in
-theorem exists_common_vanishing_bound {u : C → ∀ σ, Compatibility (𝒜 σ)} {t : R → ∀ σ, Compatibility (𝒜 σ)} (hu : VanishingRadius 𝒰 u) (ht : VanishingRadius 𝒰 t)
+theorem exists_common_vanishing_bound {u : C → ∀ σ, Compatibility (𝒜 σ)} {t : R → ∀ σ, Compatibility (𝒜 σ)} (hu :
+    VanishingRadius 𝒰 u) (ht : VanishingRadius 𝒰 t)
     (c : ι → C) (r : κ → R) : ∃ ρ : S → ℝ, Tendsto ρ 𝒰 (𝓝 0) ∧ (∀ σ, 0 ≤ ρ σ) ∧
       (∀ σ i l, ‖(u (c i) σ).d l‖ ≤ ρ σ) ∧ ∀ σ k l, ‖(t (r k) σ).d l‖ ≤ ρ σ := by
   obtain ⟨ρ, h, h0, hρ⟩ := exists_small_scale_logFormatSize hu c
@@ -88,21 +89,24 @@ private theorem up_le_of_eq_of_le (e : C → ∀ σ, Compatibility (𝒜 σ)) (�
 variable [𝒰.NeBot]
 
 theorem HasTaggedMatrixLimit.mapVector (hs : 0 < s) (hu : VanishingRadius 𝒰 u) {a' : ι' → Tag C} {q : Matrix ι ι' ℚ}
-    (hq : ∀ i i', q i i' ≠ 0 → a' i' ≤ a i) (h : HasTaggedMatrixLimit F 𝒰 s u t b a m x) (h' : HasTaggedMatrixLimit F 𝒰 s u t b a' (m * q) y) :
+    (hq : ∀ i i', q i i' ≠ 0 → a' i' ≤ a i) (h : HasTaggedMatrixLimit F 𝒰 s u t b a m x) (h' :
+        HasTaggedMatrixLimit F 𝒰 s u t b a' (m * q) y) :
     y ≤ x := by
   obtain ⟨ρ, hρ, h0, hd⟩ := exists_small_scale_logFormatSize hu fun i => (a i).c
   exact le_of_tendsto_of_tendsto' h' (tendsto_mul_exp_of_tendsto_zero h hρ _) fun σ => matrix_pair_ex_mul_right_le F _ _ _ m q
     (fun i i' e => up_le_of_eq_of_le u σ (hq i i' e).1 (mul_le_mul_of_nonneg_left (hq i i' e).2 hs.le)) (h0 σ) (hd σ) hs
 
 theorem HasTaggedMatrixLimit.row (hs : 0 < s) (ht : VanishingRadius 𝒰 t) {b' : κ' → Tag R} {p : Matrix κ' κ ℚ}
-    (hp : ∀ k' k, p k' k ≠ 0 → b k ≤ b' k') (h : HasTaggedMatrixLimit F 𝒰 s u t b a m x) (h' : HasTaggedMatrixLimit F 𝒰 s u t b' a (p * m) y) :
+    (hp : ∀ k' k, p k' k ≠ 0 → b k ≤ b' k') (h : HasTaggedMatrixLimit F 𝒰 s u t b a m x) (h' :
+        HasTaggedMatrixLimit F 𝒰 s u t b' a (p * m) y) :
     y ≤ x := by
   obtain ⟨ρ, hρ, h0, hd⟩ := exists_small_scale_logFormatSize ht fun k => (b k).c
   exact le_of_tendsto_of_tendsto' h' (tendsto_mul_exp_of_tendsto_zero h hρ _) fun σ => matrix_pair_ex_mul_left_le F _ _ _ m p
     (fun k' k e => up_le_of_eq_of_le t σ (hp k' k e).1.symm (neg_le_neg (mul_le_mul_of_nonneg_left (hp k' k e).2 hs.le)))
     (h0 σ) (hd σ) hs
 
-theorem HasTaggedMatrixLimit.add (hs : 0 < s) (hu : VanishingRadius 𝒰 u) (ht : VanishingRadius 𝒰 t) (h : HasTaggedMatrixLimit F 𝒰 s u t b a m x)
+theorem HasTaggedMatrixLimit.add (hs : 0 < s) (hu : VanishingRadius 𝒰 u) (ht : VanishingRadius 𝒰 t) (h :
+    HasTaggedMatrixLimit F 𝒰 s u t b a m x)
     (h' : HasTaggedMatrixLimit F 𝒰 s u t b a m' y) (h'' : HasTaggedMatrixLimit F 𝒰 s u t b a (m + m') z) : z ≤ x + y := by
   obtain ⟨ρ, hρ, h0, hd, hd'⟩ := exists_common_vanishing_bound hu ht (fun i => (a i).c) fun k => (b k).c
   refine le_of_tendsto_of_tendsto' (tendsto_ex_add_four_mul F hs h'' hρ h0)
@@ -113,7 +117,8 @@ theorem HasTaggedMatrixLimit.add (hs : 0 < s) (hu : VanishingRadius 𝒰 u) (ht 
 
 theorem HasTaggedMatrixLimit.chain_of_normal (hs : 0 < s) (ρ : κ → Bool) (γ : ι → Bool) (hm : ∀ k i, m k i ≠ 0 → ρ k = γ i)
     (h : HasTaggedMatrixLimit F 𝒰 s u t b a (fun k i => if ρ k = true then m k i else 0) x)
-    (h' : HasTaggedMatrixLimit F 𝒰 s u t b a (fun k i => if ρ k = false then m k i else 0) y) (h'' : HasTaggedMatrixLimit F 𝒰 s u t b a m z) :
+    (h' : HasTaggedMatrixLimit F 𝒰 s u t b a (fun k i => if ρ k = false then m k i else 0) y) (h'' :
+        HasTaggedMatrixLimit F 𝒰 s u t b a m z) :
     x + y ≤ z := by
   refine le_of_tendsto_of_tendsto' (Tendsto.add h h') h'' fun σ => ?_
   have := sum_block_ex_le_matrix_pair_ex F (fun k => (t (b k).c σ).up (-(s * (b k).h))) (fun i => (u (a i).c σ).up (s * (a i).h))
@@ -121,7 +126,8 @@ theorem HasTaggedMatrixLimit.chain_of_normal (hs : 0 < s) (ρ : κ → Bool) (γ
   rwa [Fintype.sum_bool] at this
 
 theorem HasTaggedMatrixLimit.min_weight_part_le (hs : 0 < s) (ρ : κ → ℕ) (γ : ι → ℕ) (e : ℕ) (hm : ∀ k i, m k i ≠ 0 → e ≤ ρ k + γ i)
-    (h : HasTaggedMatrixLimit F 𝒰 s u t b a (fun k i => if ρ k + γ i = e then m k i else 0) x) (h' : HasTaggedMatrixLimit F 𝒰 s u t b a m y) :
+    (h : HasTaggedMatrixLimit F 𝒰 s u t b a (fun k i => if ρ k + γ i = e then m k i else 0) x) (h' :
+        HasTaggedMatrixLimit F 𝒰 s u t b a m y) :
     x ≤ y :=
   le_of_tendsto_of_tendsto' h h' fun _ => minimum_degree_ex_le F _ _ m ρ γ e hm hs
 
@@ -136,7 +142,8 @@ open Classical in
 private def functionMatrix (f : ι → ι') : Matrix ι ι' ℚ := fun i i' => if f i = i' then 1 else 0
 
 omit [Fintype ι] [Fintype ι'] in
-private theorem eq_of_selection_matrix_ne_zero {f : ι → ι'} {i i'} (h : functionMatrix f i i' ≠ 0) : f i = i' := not_not.1 fun e => h (ite_eq_right e)
+private theorem eq_of_selection_matrix_ne_zero {f : ι → ι'} {i i'} (h : functionMatrix f i i' ≠ 0) : f i = i' :=
+    not_not.1 fun e => h (ite_eq_right e)
 
 theorem exists_eigen_of_tagged_limits (hs : 0 < s) (hu : VanishingRadius 𝒰 u) (ht : VanishingRadius 𝒰 t)
     (N : ∀ {ι κ : Type} [Fintype ι] [Fintype κ], (κ → Tag R) → (ι → Tag C) → Matrix κ ι ℚ → ℝ≥0)

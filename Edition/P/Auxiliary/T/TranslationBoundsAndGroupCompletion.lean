@@ -22,7 +22,8 @@ variable {q : M → ℝ} {a b a' b' : M} {c c' : ℝ}
 
 theorem IsTranslationBound.refl2 (q : M → ℝ) (a : M) : IsTranslationBound q a a 0 := fun u => by simp
 
-theorem IsTranslationBound.add (h : IsTranslationBound q a b c) (h' : IsTranslationBound q a' b' c') : IsTranslationBound q (a + a') (b + b') (c + c') := fun u => by
+theorem IsTranslationBound.add (h : IsTranslationBound q a b c) (h' : IsTranslationBound q a' b' c') :
+    IsTranslationBound q (a + a') (b + b') (c + c') := fun u => by
   have h₁ := h (a' + u)
   have h₂ := h' (b + u)
   rw [add_left_comm a', add_left_comm b'] at h₂
@@ -114,7 +115,8 @@ include hb
 theorem inf_shift_le_of_mem (a : M) {x : M × ℝ} (hx : x ∈ X) : diagonal_equalizer_stable X q a ≤ q (a + x.1) - x.2 :=
   ciInf_le (hb a) ⟨x, hx⟩
 
-theorem IsTranslationBound.diagonal_equalizer_stable (h : IsTranslationBound q a b c) : IsTranslationBound (diagonal_equalizer_stable X q) a b c := fun u => by
+theorem IsTranslationBound.diagonal_equalizer_stable (h : IsTranslationBound q a b c) : IsTranslationBound
+    (diagonal_equalizer_stable X q) a b c := fun u => by
   rw [← sub_le_iff_le_add]
   refine le_ciInf fun x => ?_
   have h₁ := inf_shift_le_of_mem hb (a + u) x.2
@@ -138,7 +140,8 @@ theorem inf_shift_double_lower_bound (hsub : ∀ a b, q (a + b) ≤ q a + q b) (
   rw [add_add_add_comm, ← add_assoc] at h₂
   linarith [hX _ x.2]
 
-theorem inf_shift_add_le_of_mem {x : M × ℝ} (hx : x ∈ X) (u : M) : diagonal_equalizer_stable X q u + x.2 ≤ diagonal_equalizer_stable X q (x.1 + u) := by
+theorem inf_shift_add_le_of_mem {x : M × ℝ} (hx : x ∈ X) (u : M) : diagonal_equalizer_stable X q u + x.2 ≤
+    diagonal_equalizer_stable X q (x.1 + u) := by
   refine le_ciInf fun y => ?_
   have := inf_shift_le_of_mem hb u (X.add_mem hx y.2)
   rw [Prod.fst_add, Prod.snd_add, ← add_assoc, add_comm u] at this

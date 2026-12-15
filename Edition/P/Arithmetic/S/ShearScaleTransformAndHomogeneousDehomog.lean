@@ -142,9 +142,9 @@ theorem eval_homogeneous_scale3 {a N : ℕ} {G : (BinaryPolynomial K)[X]} (hG : 
       μ ^ (a * N) * G.eval₂ (MvPolynomial.eval ![x, z]) y := by
   rw [eval₂_eq_sum_range, eval₂_eq_sum_range, hG.deg, Finset.mul_sum]
   refine Finset.sum_congr rfl fun i hi => ?_
-  have upperScaleNN : i ≤ N := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
-  rw [eval_smul_of_homogeneous13 (hG.hom i upperScaleNN), mul_pow, ← pow_mul]
-  have e : a * N = a * (N - i) + a * i := by rw [← mul_add, Nat.sub_add_cancel upperScaleNN]
+  have hILeN : i ≤ N := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
+  rw [eval_smul_of_homogeneous13 (hG.hom i hILeN), mul_pow, ← pow_mul]
+  have e : a * N = a * (N - i) + a * i := by rw [← mul_add, Nat.sub_add_cancel hILeN]
   rw [e, pow_add]
   ring
 
@@ -243,23 +243,23 @@ theorem shear_preserves_curve_data {a N : ℕ} {G : (BinaryPolynomial K)[X]} {α
     rw [resultant_map_linear_subst hD.form.monic] at h1
     rw [eval_shear_scale_map, normInAdjoinRoot, scale_roots_of_unit hu,
       ← map_adjoin_root_norm_mk (shearScale m j : BinaryPolynomial K →+* BinaryPolynomial K) hD.form.monic] at h2
-    have k1_2 : (shearEquiv2 hm j).symm h ∣ normInAdjoinRoot G (derivative G) := by
+    have hDvdCompanion : (shearEquiv2 hm j).symm h ∣ normInAdjoinRoot G (derivative G) := by
       have := map_dvd (shearEquiv2 hm j).symm h1
       rwa [← chartHom_eq hm j, AlgEquiv.symm_apply_apply] at this
-    have k2 : (shearEquiv2 hm j).symm h ∣ normInAdjoinRoot G (weightedDirectionalDerivative G α β lam) := by
+    have hDvdAux : (shearEquiv2 hm j).symm h ∣ normInAdjoinRoot G (weightedDirectionalDerivative G α β lam) := by
       have := map_dvd (shearEquiv2 hm j).symm h2
       rwa [RingHom.coe_coe, ← chartHom_eq hm j, AlgEquiv.symm_apply_apply] at this
-    have hlt := hD.R _ k1_2 k2
+    have hlt := hD.R _ hDvdCompanion hDvdAux
     have hIndexWeightEq : h.totalDegree ≤ ((shearEquiv2 hm j).symm h).totalDegree := by
       have := totalDegree_transform_le m j ((shearEquiv2 hm j).symm h)
       rwa [← chartHom_eq hm j, AlgEquiv.apply_symm_apply] at this
     omega
 
-theorem linear_subst_eval {a N : ℕ} {G : (BinaryPolynomial K)[X]} (hG : WeightedMonicForm a N G) (m j s t : K) (hjAux : 1 + j * t ≠ 0) :
+theorem linear_subst_eval {a N : ℕ} {G : (BinaryPolynomial K)[X]} (hG : WeightedMonicForm a N G) (m j s t : K) (hDenomNe13 : 1 + j * t ≠ 0) :
     (G.map (shearScale m j : BinaryPolynomial K →+* BinaryPolynomial K)).eval₂ (MvPolynomial.eval ![1, t / (1 + j * t)])
         ((m / (1 + j * t)) ^ a * s) =
       (m / (1 + j * t)) ^ (a * N) * G.eval₂ (MvPolynomial.eval ![1, t]) s := by
-  have hWitness : ![m * (1 - j * (t / (1 + j * t))), m * (t / (1 + j * t))] =
+  have hVecEq : ![m * (1 - j * (t / (1 + j * t))), m * (t / (1 + j * t))] =
       ![m / (1 + j * t) * 1, m / (1 + j * t) * t] := by
     ext i
     fin_cases i
@@ -271,7 +271,7 @@ theorem linear_subst_eval {a N : ℕ} {G : (BinaryPolynomial K)[X]} (hG : Weight
   have hf : (MvPolynomial.eval ![1, t / (1 + j * t)]).comp (shearScale m j : BinaryPolynomial K →+* BinaryPolynomial K) =
       MvPolynomial.eval ![m / (1 + j * t) * 1, m / (1 + j * t) * t] := by
     refine RingHom.ext fun c => ?_
-    rw [RingHom.comp_apply, RingHom.coe_coe, eval_shear, hWitness]
+    rw [RingHom.comp_apply, RingHom.coe_coe, eval_shear, hVecEq]
   rw [eval₂_map, hf, eval_homogeneous_scale3 hG]
 
 end Model
@@ -332,11 +332,11 @@ theorem homogeneous_coeff_cases {p : MvPolynomial (Fin 2) R} {n : ℕ} (hp : p.I
 theorem coeff_aeval_one_X_of_homogeneous {p : MvPolynomial (Fin 2) R} {n : ℕ} (hp : p.IsHomogeneous n) :
     (MvPolynomial.aeval (![1, X] : Fin 2 → R[X]) p).coeff n = p.coeff (Finsupp.single 1 n) := by
   rw [coeff_aeval_one_X, Finset.sum_eq_single (Finsupp.single 1 n)]
-  · intro b hb hOneLe12
+  · intro b hb hMem
     rw [Finset.mem_filter] at hb
     have hw := hp (MvPolynomial.mem_support_iff.1 hb.1)
     rw [weight_one_fin_two] at hw
-    exact absurd (eq_single_of_zero_first (by omega) hw) hOneLe12
+    exact absurd (eq_single_of_zero_first (by omega) hw) hMem
   · intro h
     by_contra h'
     exact h (Finset.mem_filter.2 ⟨MvPolynomial.mem_support_iff.2 h', by simp⟩)
@@ -430,8 +430,8 @@ theorem isHomogeneous_directionalDeriv_coeff {a N : ℕ} {G : (BinaryPolynomial 
     have hIndexWeightEq : a * (N - i) - 1 = a * N - 1 - a * i := by omega
     rw [hIndexWeightEq] at h1 h2
     have h4 := hD.lambdaHomogeneous.mul (coeff_is_homogeneous (WeightedMonicForm.toRingForm hD.form) i)
-    have hDegBound : a - 1 + (a * (N - 1) - a * i) = a * N - 1 - a * i := by omega
-    rw [hDegBound] at h4
+    have hArith : a - 1 + (a * (N - 1) - a * i) = a * N - 1 - a * i := by omega
+    rw [hArith] at h4
     rw [coeff_directional_derivative3]
     exact ((homogeneous_binary_eval h1 α).add (homogeneous_binary_eval h2 β)).add h4
   · rw [coeff_directional_derivative_eq_zero_of_le hD.form α β lam i (not_lt.1 hi)]
@@ -454,11 +454,11 @@ theorem resultant_derivative_ne_zero {a N : ℕ} {G : (BinaryPolynomial K)[X]} {
   have hP : 0 < a * N := Nat.mul_pos (by omega) (by omega)
   have e1 : a * N * (N - 1) = a * N * N - a * N := Nat.mul_sub_one _ _
   have e2 : N * (a * N - 1) = N * (a * N) - N := Nat.mul_sub_one _ _
-  have e3 : N * (a * N) = a * N * N := mul_comm _ _
-  have hEstimate12 : N ≤ N * (a * N) := Nat.le_mul_of_pos_right N hP
-  by_cases hPhi : normInAdjoinRoot G (weightedDirectionalDerivative G α β lam) = 0
+  have hMulComm : N * (a * N) = a * N * N := mul_comm _ _
+  have hNLeMul : N ≤ N * (a * N) := Nat.le_mul_of_pos_right N hP
+  by_cases hResZero : normInAdjoinRoot G (weightedDirectionalDerivative G α β lam) = 0
   · have h := hD.R (MvPolynomial.X 0 ^ (a * N * N)) (by rw [h0]; exact dvd_zero _)
-      (by rw [hPhi]; exact dvd_zero _)
+      (by rw [hResZero]; exact dvd_zero _)
     rw [MvPolynomial.totalDegree_X_pow] at h
     omega
   · have hΦ := adjoin_root_norm_is_homogeneous hD.form (w := a * N - 1) (isHomogeneous_directionalDeriv_coeff hD)
@@ -468,7 +468,7 @@ theorem resultant_derivative_ne_zero {a N : ℕ} {G : (BinaryPolynomial K)[X]} {
         have : a * i + a ≤ a * N := by rw [← mul_add_one]; exact Nat.mul_le_mul_left a h'
         omega))
     have h := hD.R _ (by rw [h0]; exact dvd_zero _) (dvd_refl _)
-    rw [hΦ.totalDegree hPhi] at h
+    rw [hΦ.totalDegree hResZero] at h
     omega
 
 end Discriminant

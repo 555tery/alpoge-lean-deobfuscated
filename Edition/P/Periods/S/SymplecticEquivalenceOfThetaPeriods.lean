@@ -7,14 +7,14 @@ import P.Periods.P.PolarizationBoundsAndLevelExtension
 import P.Periods.T.ThetaNullRigidityAndPeriodFiniteness
 
 open ArithBounds.CoordinateBoundParameters
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix
 
 variable {κ : Type} [Fintype κ] [DecidableEq κ] {j : Matrix κ κ ℝ} {E e : Matrix κ κ ℤ}
     {N t k g : ℕ}
 
-theorem exp_multiplier_increments_commute {V : Type} [NormedAddCommGroup V] [NormedSpace ℝ V] {c : V →
+theorem exponent_cocycle_symm {V : Type} [NormedAddCommGroup V] [NormedSpace ℝ V] {c : V →
     ℂ} (hc : Continuous c)
     (h0 : ∀ a, c a ≠ 0) {β β' : V → ℂ} (hβ : Continuous β) (hβ' : Continuous β') {l l' : V}
     (h : ∀ a, c (a + l) = Complex.exp (β a) * c a) (h' : ∀ a,
@@ -38,7 +38,7 @@ theorem exp_multiplier_increments_commute {V : Type} [NormedAddCommGroup V] [Nor
   rw [add_comm] at e₂
   linear_combination e₂ - e₁
 
-theorem continuous_of_smul_eq_nonzero {X ι : Type} [TopologicalSpace X] {f f' : X → ι → ℂ} {c : X → ℂ}
+theorem continuous_of_eq_smul {X ι : Type} [TopologicalSpace X] {f f' : X → ι → ℂ} {c : X → ℂ}
     (hf : Continuous f) (hf' : Continuous f') (h0 : ∀ a, f' a ≠ 0) (h : ∀ a, f a = c a • f' a) :
       Continuous c := by
   refine continuous_iff_continuousAt.2 fun a => ?_
@@ -80,7 +80,7 @@ private theorem pairing_eq_of_proportional_theta {Ω Ω' : Matrix (Fin g) (Fin g
     simp only [β, hu, mul_sub, Complex.exp_sub]
     rw [div_mul_eq_mul_div, eq_div_iff (Complex.exp_ne_zero _)]
     exact e'.symm
-  have key := exp_multiplier_increments_commute (continuous_of_smul_eq_nonzero (cont h) ((cont h').comp S.continuous) (fun a =>
+  have key := exponent_cocycle_symm (continuous_of_eq_smul (cont h) ((cont h').comp S.continuous) (fun a =>
     ne _) hc) h0
     (hβ l) (hβ l') (mult l) (mult l')
   have zero : ∀ a : RealCoordinatePair (Fin g), symplecticPairing3 0 a = 0 := fun a => by simp [symplecticPairing3]
@@ -91,7 +91,7 @@ private theorem pairing_eq_of_proportional_theta {Ω Ω' : Matrix (Fin g) (Fin g
   push_cast at key
   linear_combination key
 
-private theorem period_mulVec_eq_lattice_point (Ω : Matrix (Fin g) (Fin g) ℂ) (v : Fin g ⊕ Fin g → ℤ) :
+private theorem periodMatrix_mulVec_intCast (Ω : Matrix (Fin g) (Fin g) ℂ) (v : Fin g ⊕ Fin g → ℤ) :
     periodMatrix Ω *ᵥ (fun i => (v i : ℂ)) = periodMap Ω (integerToRealPair (v ∘ Sum.inl,
       v ∘ Sum.inr)) := by
   funext i
@@ -103,14 +103,14 @@ private theorem lattice_pairing_eq_neg_dotProduct_J (v w : Fin g ⊕ Fin g → �
   rw [symplectic_pairing_integer_pairs, J, fromBlocks_mulVec]
   simp [dotProduct, neg_mulVec, sub_eq_neg_add]
 
-theorem exists_symplectic_period_change {M : ℕ} {L : Type} [Field L] [NumberField L] (z : AlgebraicThetaPoint g M L)
+theorem exists_symplectic_of_theta_proportional {M : ℕ} {L : Type} [Field L] [NumberField L] (z : AlgebraicThetaPoint g M L)
     (M₀ : M ≠ 0)
     (hM : twiceFactorialPeriodBound g ∣ M) {Ω' : Matrix (Fin g) (Fin g) ℂ} (h : IsPeriodMatrix Ω') {c : ℂ}
     (k : thetaNullValue M z.Ω = c • thetaNullValue M Ω') : ∃ (T : Matrix (Fin g) (Fin g) ℂ) (U : Matrix _ _ ℤ),
       T * periodMatrix z.Ω = periodMatrix Ω' * U.map ((↑) : ℤ → ℂ) ∧
         Uᵀ * J (Fin g) ℤ * U = J (Fin g) ℤ := by
   obtain ⟨T, hT, hWitness⟩ := exists_linear_equiv_matching_theta z M₀ hM h k
-  obtain ⟨P, hP⟩ := z.siegelProof.exists_period_map_equiv
+  obtain ⟨P, hP⟩ := z.isPeriodMatrix.exists_period_map_equiv
   obtain ⟨P', hP'⟩ := h.exists_period_map_equiv
   let S : RealCoordinatePair (Fin g) →L[ℝ] RealCoordinatePair (Fin g) := P'.symm.toContinuousLinearMap ∘L
     (T.toContinuousLinearEquiv.toContinuousLinearMap.restrictScalars ℝ) ∘L P.toContinuousLinearMap
@@ -122,19 +122,19 @@ theorem exists_symplectic_period_change {M : ℕ} {L : Type} [Field L] [NumberFi
         fun v => by
     obtain ⟨u, hu⟩ := (hT (periodMatrix z.Ω *ᵥ fun i => (v i : ℂ))).2 ⟨v, rfl⟩
     refine ⟨u, P'.injective ?_⟩
-    rw [hP', hS, ← period_mulVec_eq_lattice_point, ← period_mulVec_eq_lattice_point]
+    rw [hP', hS, ← periodMatrix_mulVec_intCast, ← periodMatrix_mulVec_intCast]
     exact hu.symm
-  have form := pairing_eq_of_proportional_theta z.siegelProof h S (fun l =>
+  have form := pairing_eq_of_proportional_theta z.isPeriodMatrix h S (fun l =>
     (image (Sum.elim l.1 l.2)).elim fun u hu => ⟨_, hu⟩) fun a => by
     obtain ⟨c, hc⟩ := hWitness (periodMap z.Ω a)
-    rw [z.siegelProof.theta_coords_eq_phase_smul,
+    rw [z.isPeriodMatrix.theta_coords_eq_phase_smul,
       h.theta_coords_eq_phase_smul, hS, hc, smul_smul]
     exact ⟨_, by rw [smul_smul, div_mul_cancel₀ _ (exp_pi_i_ne_zero _)]⟩
   choose u hu using fun k => image (Pi.single k 1)
   refine ⟨LinearMap.toMatrix' T.toLinearMap, of fun i k => u k i, ?_, ?_⟩
   · ext i k
     have e := hS (integerToRealPair (Pi.single k 1 ∘ Sum.inl, Pi.single k 1 ∘ Sum.inr))
-    rw [hu, ← period_mulVec_eq_lattice_point, ← period_mulVec_eq_lattice_point, ← LinearEquiv.coe_coe,
+    rw [hu, ← periodMatrix_mulVec_intCast, ← periodMatrix_mulVec_intCast, ← LinearEquiv.coe_coe,
       ← LinearMap.toMatrix'_mulVec,
       mulVec_mulVec] at e
     simpa [mulVec, dotProduct, Pi.single_apply, mul_apply] using (congrFun e i).symm
@@ -147,4 +147,4 @@ theorem exists_symplectic_period_change {M : ℕ} {L : Type} [Field L] [NumberFi
     rw [Matrix.mul_assoc]
     exact e
 
-end PeriodLatticeRealization
+end Reduction24

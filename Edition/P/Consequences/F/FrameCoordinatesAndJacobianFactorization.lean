@@ -203,7 +203,7 @@ theorem exists_jointly_surjective_system {G : ℕ → ℕ} (hL : Size2.BoxEstima
     ?_, ?_, ?_, ?_⟩
   ·
     intro F _ _ z
-    refine (ArithmeticCore.V.PairHeightApplications.log_height_le_sum_log_height_one3 _).trans ?_
+    refine (ArithmeticCore.V.Northcott3.log_height_le_sum_log_height_one3 _).trans ?_
     rw [Fin.sum_univ_succ]
     have h0 : algebraMap (gen (combinedValues c ξ y)) K ((pairOfGenerators (combinedValues c ξ y) shiftDerivation).x 0) = 1 := by
       show paddedCoordinates (combinedValues c ξ y) 0 = 1

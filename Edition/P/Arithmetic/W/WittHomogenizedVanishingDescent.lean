@@ -36,10 +36,12 @@ end importedLogarithmicGeneralBound
 section scale
 variable {ι φ : Type} {s : ℕ} {K : Type} [Field K]
 
-def scaleWittFamily (n k : ℕ) (τ : ι → ℝ) (c : K) (x : CoordinateFamily p (ExtendedIndex2 ι φ s) K) : CoordinateFamily p (ExtendedIndex2 ι φ s) K :=
+def scaleWittFamily (n k : ℕ) (τ : ι → ℝ) (c : K) (x : CoordinateFamily p (ExtendedIndex2 ι φ s) K) :
+    CoordinateFamily p (ExtendedIndex2 ι φ s) K :=
   fun v => WittVector.teichmuller p (c⁻¹ ^ extendedWeightNat n k τ v) * x v
 
-theorem scale_witt_family_coeff (n k : ℕ) (τ : ι → ℝ) (c : K) (x : CoordinateFamily p (ExtendedIndex2 ι φ s) K) (v : ExtendedIndex2 ι φ s) (j : ℕ) :
+theorem scale_witt_family_coeff (n k : ℕ) (τ : ι → ℝ) (c : K) (x : CoordinateFamily p (ExtendedIndex2 ι φ s) K)
+    (v : ExtendedIndex2 ι φ s) (j : ℕ) :
     (scaleWittFamily n k τ c x v).coeff j = c⁻¹ ^ (extendedWeightNat n k τ v * p ^ j) * (x v).coeff j := by
   rw [scaleWittFamily, WittAuxiliary.teichmuller_mul_coeff2, ← pow_mul]
 
@@ -56,12 +58,14 @@ theorem ev_scaled_monomial {n : ℕ} (k : ℕ) (τ : ι → ℝ) (c : K) (x : Co
   rw [hw]
   ring
 
-theorem scaled_weight_add_hom_single {n : ℕ} (hn : 0 < n) (k : ℕ) (τ : ι → ℝ) (a : WittMultiIndex (fun _ : ExtendedIndex2 ι φ s => n)) (m : ℕ) :
+theorem scaled_weight_add_hom_single {n : ℕ} (hn : 0 < n) (k : ℕ) (τ : ι → ℝ) (a : WittMultiIndex (fun _ :
+    ExtendedIndex2 ι φ s => n)) (m : ℕ) :
     scaledCoordWeight p n k τ (a + Finsupp.single (special_sets_and_minimal_closure n hn) m) = scaledCoordWeight p n k τ a + m := by
   rw [scaledCoordWeight, scaledCoordWeight, map_add, Finsupp.weight_apply (f := Finsupp.single _ _), Finsupp.sum_single_index (by simp)]
   simp [special_sets_and_minimal_closure, extendedWeightNat, pairGradingTwist]
 
-theorem ev_scaled_homogenization {n : ℕ} (hn : 0 < n) (k : ℕ) (τ : ι → ℝ) (N : ℕ) (c : K) (x : CoordinateFamily p (ExtendedIndex2 ι φ s) K)
+theorem ev_scaled_homogenization {n : ℕ} (hn : 0 < n) (k : ℕ) (τ : ι → ℝ) (N : ℕ) (c : K) (x :
+    CoordinateFamily p (ExtendedIndex2 ι φ s) K)
     (F : CoordPolynomial K (fun _ : ExtendedIndex2 ι φ s => n)) (hF : ∀ a ∈ F.support, scaledCoordWeight p n k τ a ≤ N) :
     ev K (fun _ : ExtendedIndex2 ι φ s => n) (scaleWittFamily n k τ c x) (LocalModels p K n k hn τ N F) =
       c⁻¹ ^ N * ev K (fun _ : ExtendedIndex2 ι φ s => n) x (LocalModels p K n k hn τ N F) := by
@@ -69,7 +73,8 @@ theorem ev_scaled_homogenization {n : ℕ} (hn : 0 < n) (k : ℕ) (τ : ι → �
   refine Finset.sum_congr rfl fun a ha => ?_
   rw [ev_scaled_monomial, scaled_weight_add_hom_single, Nat.add_sub_cancel' (hF a ha)]
 
-theorem ev_homogenization_of_coeff_zero_one {n : ℕ} (hn : 0 < n) (k : ℕ) (τ : ι → ℝ) (N : ℕ) (x : CoordinateFamily p (ExtendedIndex2 ι φ s) K)
+theorem ev_homogenization_of_coeff_zero_one {n : ℕ} (hn : 0 < n) (k : ℕ) (τ : ι → ℝ) (N : ℕ) (x :
+    CoordinateFamily p (ExtendedIndex2 ι φ s) K)
     (hx : (x pairGradingTwist).coeff 0 = 1) (F : CoordPolynomial K (fun _ : ExtendedIndex2 ι φ s => n)) :
     ev K (fun _ : ExtendedIndex2 ι φ s => n) x (LocalModels p K n k hn τ N F) = ev K (fun _ : ExtendedIndex2 ι φ s => n) x F := by
   conv_rhs => rw [F.as_sum]
@@ -78,14 +83,16 @@ theorem ev_homogenization_of_coeff_zero_one {n : ℕ} (hn : 0 < n) (k : ℕ) (τ
   rw [show monomial (a + Finsupp.single (special_sets_and_minimal_closure n hn) (N - scaledCoordWeight p n k τ a)) (F.coeff a) =
       monomial a (F.coeff a) * monomial (Finsupp.single (special_sets_and_minimal_closure n hn) (N - scaledCoordWeight p n k τ a)) 1 by
     rw [monomial_mul, mul_one], map_mul]
-  have h1 : ev K (fun _ : ExtendedIndex2 ι φ s => n) x (monomial (Finsupp.single (special_sets_and_minimal_closure n hn) (N - scaledCoordWeight p n k τ a)) (1 : K)) = 1 := by
+  have h1 : ev K (fun _ : ExtendedIndex2 ι φ s => n) x (monomial (Finsupp.single (special_sets_and_minimal_closure n hn)
+      (N - scaledCoordWeight p n k τ a)) (1 : K)) = 1 := by
     simp only [ev, aeval_monomial, map_one, one_mul]
     rw [Finsupp.prod_single_index (by simp)]
     show ((x pairGradingTwist).coeff 0) ^ (N - scaledCoordWeight p n k τ a) = 1
     rw [hx, one_pow]
   rw [h1, mul_one]
 
-theorem truncate_one_add_pivotTail_eval [CharP K p] {n : ℕ} (x : CoordinateFamily p (ExtendedIndex2 ι φ s) K) (hx : (x pairGradingTwist).coeff 0 = 1) :
+theorem truncate_one_add_pivotTail_eval [CharP K p] {n : ℕ} (x : CoordinateFamily p (ExtendedIndex2 ι φ s) K)
+    (hx : (x pairGradingTwist).coeff 0 = 1) :
     1 + WittVector.truncate n (WittVector.map (ev K (fun _ : ExtendedIndex2 ι φ s => n) x).toRingHom
         (pivotTailWitt (ι := ι) (φ := φ) (s := s) p K n)) = WittVector.truncate n (x pairGradingTwist) ∧
       WittVector.truncate n (WittVector.map (ev K (fun _ : ExtendedIndex2 ι φ s => n) x).toRingHom
@@ -120,7 +127,8 @@ theorem truncate_one_add_pivotTail_eval [CharP K p] {n : ℕ} (x : CoordinateFam
 theorem exists_truncate_scaled_variable_eval [CharP K p] {n : ℕ} (k : ℕ) (τ : ι → ℝ) (x : CoordinateFamily p (ExtendedIndex2 ι φ s) K)
     (hx : (x pairGradingTwist).coeff 0 = 1) (l : ι) :
     ∃ b, WittVector.truncate n (WittVector.map (ev K (fun _ : ExtendedIndex2 ι φ s => n) x).toRingHom
-        (wittVariables p (fun _ : ExtendedIndex2 ι φ s => n) K (Sum.inl l) * truncatedInversePow (ι := ι) (φ := φ) (s := s) p K n (ackermannBound2 n k τ l))) =
+        (wittVariables p (fun _ : ExtendedIndex2 ι φ s => n) K (Sum.inl l) * truncatedInversePow (ι := ι) (φ :=
+            φ) (s := s) p K n (ackermannBound2 n k τ l))) =
       WittVector.truncate n (x (Sum.inl l)) * b ∧ WittVector.truncate n (x pairGradingTwist) ^ ackermannBound2 n k τ l * b = 1 := by
   obtain ⟨h1, hmn⟩ := truncate_one_add_pivotTail_eval (n := n) x hx
   refine ⟨∑ i ∈ Finset.range n, (((-1 : ℤ) ^ i * ((ackermannBound2 n k τ l + i - 1).choose i : ℤ) : ℤ) :
@@ -141,7 +149,8 @@ end scale
 section transfer
 variable {ι φ : Type} {s : ℕ}
 
-theorem scaled_coord_weight_le_of_index_weight_le {n : ℕ} (hn : 0 < n) (k : ℕ) (τ : ι → ℝ) (E : ℕ) (a : WittMultiIndex (fun _ : ExtendedIndex2 ι φ s => n))
+theorem scaled_coord_weight_le_of_index_weight_le {n : ℕ} (hn : 0 < n) (k : ℕ) (τ : ι → ℝ) (E : ℕ) (a :
+    WittMultiIndex (fun _ : ExtendedIndex2 ι φ s => n))
     (h : indexWeight p (extendedWeight n k τ) a ≤ E) : scaledCoordWeight p n k τ a ≤ p ^ (n - 1) * E := by
   have hom : ∀ t : ExtendedIndex2 ι φ s, extendedWeight n k τ t = (extendedWeightNat n k τ t : ℝ) := by
     intro t
@@ -178,7 +187,8 @@ theorem hHeightPos3 : homogenizedVanishingDescent := by
       simpa using this
     have h3 : (p : ℤ) = 1 := Int.eq_one_of_dvd_one (by positivity) h2
     exact (Fact.out : p.Prime).one_lt.ne' (by exact_mod_cast h3)
-  set x : CoordinateFamily p (ExtendedIndex2 ι φ s) (PrimeCoordinates.PrimeFieldClosure p) := integerWittPoint p (PrimeCoordinates.PrimeFieldClosure p) z' with hxDef
+  set x : CoordinateFamily p (ExtendedIndex2 ι φ s) (PrimeCoordinates.PrimeFieldClosure p) :=
+      integerWittPoint p (PrimeCoordinates.PrimeFieldClosure p) z' with hxDef
   have hx0 : (x pairGradingTwist).coeff 0 = c := by
     have h := map_intCast (WittVector.constantCoeff (p := p) (R := PrimeCoordinates.PrimeFieldClosure p)) (z' pairGradingTwist)
     simp only [hxDef, integerWittPoint, hcEq]
@@ -187,17 +197,24 @@ theorem hHeightPos3 : homogenizedVanishingDescent := by
   have hx' : (x' pairGradingTwist).coeff 0 = 1 := by
     rw [hXPrimeEq, scale_witt_family_coeff, hx0]
     simp [extendedWeightNat, pairGradingTwist, hc]
-  have hF : ∀ a ∈ (scaledSubstitution (s := s) (φ := φ) p (PrimeCoordinates.PrimeFieldClosure p) n k τ P).support, scaledCoordWeight p n k τ a ≤ p ^ (n - 1) * E :=
-    fun a ha => scaled_coord_weight_le_of_index_weight_le hn k τ E a (((Finsupp.mem_supported (PrimeCoordinates.PrimeFieldClosure p) _).mp hP) ha)
-  have hF0 : ev (PrimeCoordinates.PrimeFieldClosure p) _ x' (scaledSubstitution (s := s) (φ := φ) p (PrimeCoordinates.PrimeFieldClosure p) n k τ P) = 0 := by
+  have hF : ∀ a ∈ (scaledSubstitution (s := s) (φ := φ) p (PrimeCoordinates.PrimeFieldClosure p) n k τ P).support,
+      scaledCoordWeight p n k τ a ≤ p ^ (n - 1) * E :=
+    fun a ha => scaled_coord_weight_le_of_index_weight_le hn k τ E a (((Finsupp.mem_supported
+        (PrimeCoordinates.PrimeFieldClosure p) _).mp hP) ha)
+  have hF0 : ev (PrimeCoordinates.PrimeFieldClosure p) _ x' (scaledSubstitution (s := s) (φ :=
+      φ) p (PrimeCoordinates.PrimeFieldClosure p) n k τ P) = 0 := by
     rw [← ev_homogenization_of_coeff_zero_one hn k τ (p ^ (n - 1) * E) x' hx', hXPrimeEq, ev_scaled_homogenization hn k τ _ c x _ hF]
-    have h0 : ev (PrimeCoordinates.PrimeFieldClosure p) _ x (LocalModels p (PrimeCoordinates.PrimeFieldClosure p) n k hn τ (p ^ (n - 1) * E)
+    have h0 : ev (PrimeCoordinates.PrimeFieldClosure p) _ x (LocalModels p (PrimeCoordinates.PrimeFieldClosure p) n k hn τ
+        (p ^ (n - 1) * E)
         (scaledSubstitution (s := s) (φ := φ) p (PrimeCoordinates.PrimeFieldClosure p) n k τ P)) = 0 := hRepAux
     rw [h0, mul_zero]
-  rw [show ev (PrimeCoordinates.PrimeFieldClosure p) _ x' (scaledSubstitution (s := s) (φ := φ) p (PrimeCoordinates.PrimeFieldClosure p) n k τ P) =
-      ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n) (CoordinateFamily.map (ev (PrimeCoordinates.PrimeFieldClosure p) _ x').toRingHom
+  rw [show ev (PrimeCoordinates.PrimeFieldClosure p) _ x' (scaledSubstitution (s := s) (φ :=
+      φ) p (PrimeCoordinates.PrimeFieldClosure p) n k τ P) =
+      ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n) (CoordinateFamily.map (ev
+          (PrimeCoordinates.PrimeFieldClosure p) _ x').toRingHom
         (fun l => wittVariables p (fun _ : ExtendedIndex2 ι φ s => n) (PrimeCoordinates.PrimeFieldClosure p) (Sum.inl l) *
-          truncatedInversePow (ι := ι) (φ := φ) (s := s) p (PrimeCoordinates.PrimeFieldClosure p) n (ackermannBound2 n k τ l))) P from ev_ev_eq_ev_map x' _ P] at hF0
+          truncatedInversePow (ι := ι) (φ := φ) (s := s) p (PrimeCoordinates.PrimeFieldClosure p) n
+              (ackermannBound2 n k τ l))) P from ev_ev_eq_ev_map x' _ P] at hF0
   rw [ev_eq_of_truncate_eq2 (w := integerWittPoint p (PrimeCoordinates.PrimeFieldClosure p) z) ?_ P] at hF0
   · exact hF0
   intro l
@@ -211,17 +228,21 @@ theorem hHeightPos3 : homogenizedVanishingDescent := by
     exact h2.symm.trans h1.symm
   have hcong : WittVector.truncate n ((z' (Sum.inl l) : ℤ) : WittVector p (PrimeCoordinates.PrimeFieldClosure p)) =
       WittVector.truncate n ((z l : ℤ) : WittVector p (PrimeCoordinates.PrimeFieldClosure p)) *
-        WittVector.truncate n ((z' pairGradingTwist : ℤ) : WittVector p (PrimeCoordinates.PrimeFieldClosure p)) ^ ackermannBound2 n k τ l := by
+        WittVector.truncate n ((z' pairGradingTwist : ℤ) : WittVector p (PrimeCoordinates.PrimeFieldClosure
+            p)) ^ ackermannBound2 n k τ l := by
     rw [truncate_int_cast_eq_of_mod_eq n hInlCongr]
     push_cast
     rw [map_mul, map_pow]
-  have hxl : WittVector.truncate n (x' (Sum.inl l)) = WittVector.truncate n ((z l : ℤ) : WittVector p (PrimeCoordinates.PrimeFieldClosure p)) *
+  have hxl : WittVector.truncate n (x' (Sum.inl l)) = WittVector.truncate n ((z l : ℤ) :
+      WittVector p (PrimeCoordinates.PrimeFieldClosure p)) *
       WittVector.truncate n (x' pairGradingTwist) ^ ackermannBound2 n k τ l := by
     have e1 : x' (Sum.inl l) = WittVector.teichmuller p c⁻¹ ^ ackermannBound2 n k τ l *
         ((z' (Sum.inl l) : ℤ) : WittVector p (PrimeCoordinates.PrimeFieldClosure p)) := by
-      show WittVector.teichmuller p (c⁻¹ ^ ackermannBound2 n k τ l) * ((z' (Sum.inl l) : ℤ) : WittVector p (PrimeCoordinates.PrimeFieldClosure p)) = _
+      show WittVector.teichmuller p (c⁻¹ ^ ackermannBound2 n k τ l) * ((z' (Sum.inl l) : ℤ) :
+          WittVector p (PrimeCoordinates.PrimeFieldClosure p)) = _
       rw [map_pow]
-    have e2 : x' pairGradingTwist = WittVector.teichmuller p c⁻¹ * ((z' pairGradingTwist : ℤ) : WittVector p (PrimeCoordinates.PrimeFieldClosure p)) := by
+    have e2 : x' pairGradingTwist = WittVector.teichmuller p c⁻¹ * ((z' pairGradingTwist : ℤ) :
+        WittVector p (PrimeCoordinates.PrimeFieldClosure p)) := by
       show WittVector.teichmuller p (c⁻¹ ^ 1) * ((z' pairGradingTwist : ℤ) : WittVector p (PrimeCoordinates.PrimeFieldClosure p)) = _
       rw [pow_one]
     rw [e1, e2, map_mul, map_mul, map_pow, hcong]

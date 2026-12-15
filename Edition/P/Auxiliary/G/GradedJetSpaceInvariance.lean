@@ -20,12 +20,14 @@ variable {K : Type} [Field K] {M : FiniteRankModel.{0} K}
 
 variable {g : Matrix (Fin 2) (Fin 2) K}
 
-theorem gradedJetSpace_mono {𝔟 otherFamily2 : SaturatedFamily M} (h : 𝔟 ≤ otherFamily2) (g : Matrix (Fin 2) (Fin 2) K) (c : CellDecomposition M) :
+theorem gradedJetSpace_mono {𝔟 otherFamily2 : SaturatedFamily M} (h : 𝔟 ≤ otherFamily2) (g : Matrix (Fin 2)
+    (Fin 2) K) (c : CellDecomposition M) :
     𝔟.gradedJetSpace g c ≤ otherFamily2.gradedJetSpace g c :=
   iSup_mono fun _ => inf_le_inf_right _
     (sup_le_sup_right (map_mono2 _ (inf_le_inf_right _ (SaturatedFamily.jets_mono h g _))) _)
 
-theorem gradedJetSpace_const (hg : g.det ≠ 0) (c : CellDecomposition M) (S : M.Sub Unit) : (SaturatedFamily.const S).gradedJetSpace g c = c.cellClosure Unit S := by
+theorem gradedJetSpace_const (hg : g.det ≠ 0) (c : CellDecomposition M) (S : M.Sub Unit) :
+    (SaturatedFamily.const S).gradedJetSpace g c = c.cellClosure Unit S := by
   refine FiniteRankModel.eq_of_le_of_dim_le ?_ (by rw [dim_gradedJetSpace hg, SaturatedFamily.growthRate_const, c.dim_cellClosure])
   rw [gradedJetSpace_eq_iSup_intStep, gradedSubobject_eq_iSup]
   refine iSup_le fun j => le_iSup_of_le (c.R - j) (inf_le_inf_right _ (le_of_toSubmodule_le fun w hw => ?_))
@@ -52,7 +54,8 @@ theorem jetSum_shift_invariant (hg : g.det ≠ 0) (𝔟 : SaturatedFamily M) : s
     congrArg productSub (funext fun i => by simp only [intStep_shift_left hz, intStep_shift_right hz']; congr 2 <;> ring)
   obtain ⟨N, n, h⟩ : ∃ (N : ℤ) (n : ℕ), (c.R ≤ N ∧ N + c.R < n) ∧ c'.R ≤ N + m ∧ N + m + c'.R < n :=
     ⟨c.R + c'.R + m.natAbs, 2 * (c.R + c'.R + m.natAbs) + 1, by omega⟩
-  rw [← lead_eq_stable_lead 𝔟 hg h.1.1 h.1.2, ← lead_eq_stable_lead 𝔟 hg h.2.1 h.2.2, lead, lead, filteredWindow, filteredWindow, add_right_comm, e, e, e']
+  rw [← lead_eq_stable_lead 𝔟 hg h.1.1 h.1.2, ← lead_eq_stable_lead 𝔟 hg h.2.1 h.2.2, lead, lead, filteredWindow,
+      filteredWindow, add_right_comm, e, e, e']
 
 theorem swap_subobject_shift_invariant (S : M.Sub Unit) : (swap c').cellClosure Unit S = (swap c).cellClosure Unit S := by
   rw [gradedSubobject_eq_iSup, gradedSubobject_eq_iSup, ← (Equiv.addRight m).iSup_comp
@@ -61,14 +64,17 @@ theorem swap_subobject_shift_invariant (S : M.Sub Unit) : (swap c').cellClosure 
   simp only [swap, intStep_shift_left hz, intStep_shift_right hz', Equiv.coe_addRight, add_right_comm k 1 m, neg_add, sub_eq_add_neg]
 
 theorem gradedJetSpace_shift_invariant (hg : g.det ≠ 0) (𝔟 : SaturatedFamily M) : 𝔟.gradedJetSpace g c' = 𝔟.gradedJetSpace g c := by
-  rw [gradedJetSpace_eq_graded_jetLead, gradedJetSpace_eq_graded_jetLead, jetSum_shift_invariant hz hz' hg, swap_subobject_shift_invariant hz hz']
+  rw [gradedJetSpace_eq_graded_jetLead, gradedJetSpace_eq_graded_jetLead, jetSum_shift_invariant hz hz' hg,
+      swap_subobject_shift_invariant hz hz']
 end Cells
 
-theorem gradedJetSpace_congr (hg : g.det ≠ 0) (𝔟 : SaturatedFamily M) {c c' : CellDecomposition M} (hz : c'.z = c.z) (hz' : c'.z' = c.z') :
+theorem gradedJetSpace_congr (hg : g.det ≠ 0) (𝔟 : SaturatedFamily M) {c c' : CellDecomposition M} (hz : c'.z =
+    c.z) (hz' : c'.z' = c.z') :
     𝔟.gradedJetSpace g c' = 𝔟.gradedJetSpace g c :=
   gradedJetSpace_shift_invariant (m := 0) (by simp [hz]) (by simp [hz']) hg 𝔟
 
-theorem gradedJetSpace_of_zero (hg : g.det ≠ 0) (𝔟 : SaturatedFamily M) {c : CellDecomposition M} (hz : c.z = 0) : 𝔟.gradedJetSpace g c = 𝔟.eval2 (kernelVector g) := by
+theorem gradedJetSpace_of_zero (hg : g.det ≠ 0) (𝔟 : SaturatedFamily M) {c : CellDecomposition M} (hz : c.z =
+    0) : 𝔟.gradedJetSpace g c = 𝔟.eval2 (kernelVector g) := by
   have hp : kernelVector g ≠ 0 := fun h => hg (by
     have h₀ : g 0 0 = 0 := congrArg Prod.snd h
     have h₁ : g 0 1 = 0 := neg_eq_zero.1 (congrArg Prod.fst h)
@@ -103,7 +109,8 @@ private theorem symPowMatrix_lowerTriangular {τ : Matrix (Fin 2) (Fin 2) K} (h 
   simp
 
 private theorem leadingSpace_mul_lower_le {τ : Matrix (Fin 2) (Fin 2) K} (h : τ 0 1 = 0) (hτ : τ.det ≠ 0) (hg : g.det ≠ 0)
-    (𝔟 : SaturatedFamily M) (z : M.F) {R : ℕ} (j : Fin (2 * R + 1)) : 𝔟.leadingCoefficientSpace (τ * g) z R j ≤ 𝔟.leadingCoefficientSpace g z R j := by
+    (𝔟 : SaturatedFamily M) (z : M.F) {R : ℕ} (j : Fin (2 * R + 1)) : 𝔟.leadingCoefficientSpace (τ * g) z R j ≤
+        𝔟.leadingCoefficientSpace g z R j := by
   have mono := 𝔟.monotone_jet_truncated_images (g := τ * g) (by simp [hτ, hg]) (2 * R + 1)
   refine sup_le (map_le_iff_le_comap2.2 ?_) le_sup_right
   rw [inf_comm, SaturatedFamily.jets, CompleteValuedLattice.inf_iSup_directed mono.directed_le]

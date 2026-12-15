@@ -133,7 +133,7 @@ theorem point_value_eq_chart_linear_map (hP : P.Has2 ξ) (ho : S.ω.InChart2 o �
 theorem log_form_range_pivot_expansion (hP : P.Has2 ξ) (ho : S.ω.InChart2 o ξ) {q : ℕ} (e : Fin q → Fin S.ω.g → Ω)
     (σ : Fin q → Fin S.ω.g) (he : ∀ s, e s ∈ LinearMap.range (ExactFormsToStableDerivations.logFormLinearMap (E := S.E) S.ω o ξ))
     (hδ : ∀ s s', e s (σ s') = if s = s' then 1 else 0)
-    (hSpan : ∀ v ∈ LinearMap.range (ExactFormsToStableDerivations.logFormLinearMap (E := S.E) S.ω o ξ), v = ∑ s, v (σ s) • e s)
+    (hSpanExpansion : ∀ v ∈ LinearMap.range (ExactFormsToStableDerivations.logFormLinearMap (E := S.E) S.ω o ξ), v = ∑ s, v (σ s) • e s)
     (D : Derivation S.E Ω Ω) :
     PreservesFormImage (fun D : Derivation S.E Ω Ω => S.logDerivative D P) D ↔ ∀ s a, D (e s a) = 0 := by
   have hw : (fun D : Derivation S.E Ω Ω => S.logDerivative D P) = ⇑(ExactFormsToStableDerivations.logFormLinearMap (E := S.E) S.ω o ξ) :=
@@ -141,12 +141,12 @@ theorem log_form_range_pivot_expansion (hP : P.Has2 ξ) (ho : S.ω.InChart2 o ξ
   rw [hw]
   constructor
   · intro hD s a
-    refine ExactFormsToStableDerivations.pivot_basis_constant_of_stable_range he hδ hSpan D (fun x hx => ?_) s a
+    refine ExactFormsToStableDerivations.pivot_basis_constant_of_stable_range he hδ hSpanExpansion D (fun x hx => ?_) s a
     obtain ⟨U, rfl⟩ := hx
     obtain ⟨s', hs'⟩ := hD U
     exact ⟨s', hs'.symm⟩
   · intro hD U
-    obtain ⟨s', hs'⟩ := ExactFormsToStableDerivations.derivative_mem_of_basis_constant he hSpan D hD (LinearMap.mem_range_self _ U)
+    obtain ⟨s', hs'⟩ := ExactFormsToStableDerivations.derivative_mem_of_basis_constant he hSpanExpansion D hD (LinearMap.mem_range_self _ U)
     exact ⟨s', hs'.symm⟩
 
 theorem preserves_range_of_constant_value (hP : P.Has2 ξ) (ho : S.ω.InChart2 o ξ) (D : Derivation S.E Ω Ω)
@@ -497,15 +497,15 @@ theorem bounded_data_of_derivation_field : DifferentialBasisReduction := by
     · intro h
       obtain ⟨c, hc'⟩ := (Submodule.mem_span_range_iff_exists_fun Ω).1
         ((span_equations_iff_mem e' σ' hDeltaPos Ω (S.logDerivative D P)).1 h)
-      choose ThetaConjugation hDs using fun s => (hBasisMem7 s : ∃ D : Derivation S.E Ω Ω, _)
-      have h0 : lowerUnit (D - ∑ s, c s • ThetaConjugation s) = 0 := by
-        have h1 : lowerUnit D = ∑ s, c s • lowerUnit (ThetaConjugation s) := by
+      choose basisDerivation hDs using fun s => (hBasisMem7 s : ∃ D : Derivation S.E Ω Ω, _)
+      have h0 : lowerUnit (D - ∑ s, c s • basisDerivation s) = 0 := by
+        have h1 : lowerUnit D = ∑ s, c s • lowerUnit (basisDerivation s) := by
           rw [← hLogDerivativeEq D, ← hc']
           refine Finset.sum_congr rfl fun s _ => ?_
-          rw [← hLogDerivativeEq (ThetaConjugation s), hDs s]
+          rw [← hLogDerivativeEq (basisDerivation s), hDs s]
         rw [map_sub, map_sum, h1]
         simp only [map_smul, sub_self]
-      have hAtZero : S.logDerivative (D - ∑ s, c s • ThetaConjugation s) P = fun a => algebraMap S.E Ω ((0 : Fin S.ω.g → S.E) a) := by
+      have hAtZero : S.logDerivative (D - ∑ s, c s • basisDerivation s) P = fun a => algebraMap S.E Ω ((0 : Fin S.ω.g → S.E) a) := by
         rw [hLogDerivativeEq, h0]
         funext a
         simp

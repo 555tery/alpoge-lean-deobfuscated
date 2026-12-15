@@ -56,7 +56,8 @@ theorem exists_signed_torsion_comparison (hCoverSupport : VariableChangePointEqu
     ∃ (hWEq4 : (Fin 2 → ZMod p) →+ GeometricPoints W) (heAux5 : IsTorsionBasis W p hWEq4)
       (ρ : (AlgebraicClosure F ≃ₐ[F] AlgebraicClosure F) →* (AlgebraicClosure K ≃ₐ[K] AlgebraicClosure K)),
       ((galoisRepresentation hCombMem).comp ρ).range.relIndex (galoisRepresentation hCombMem).range ≤ finrank K F ∧
-        ∀ σ, galoisRepresentation hCombMem (ρ σ) = galoisRepresentation heAux5 σ ∨ galoisRepresentation hCombMem (ρ σ) = -galoisRepresentation heAux5 σ := by
+        ∀ σ, galoisRepresentation hCombMem (ρ σ) = galoisRepresentation heAux5 σ ∨ galoisRepresentation hCombMem (ρ σ) =
+            -galoisRepresentation heAux5 σ := by
   obtain ⟨ι, ρ, hMapRhoNe, hBoundAux, hρ⟩ := exists_galois_map_index_le_finrank K F
   have hDeltaV : (V.baseChange (AlgebraicClosure F)).Δ ≠ 0 := by
     rw [WeierstrassCurve.baseChange, WeierstrassCurve.map_Δ]

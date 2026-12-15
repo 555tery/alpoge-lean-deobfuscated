@@ -41,7 +41,7 @@ theorem top (p q : ι → S) {f : MvPolynomial ι k} {δ : ℕ} (h : f.totalDegr
     rfl
   · rw [Polynomial.coeff_eq_zero_of_natDegree_lt ((mon β _).1.trans_lt ((dg β m).lt_of_ne e)), mul_zero]
 
-theorem exists_const_mem_span_of_monic {R : Type} [CommRing R] [IsDomain R] [IsIntegrallyClosed R] (T : Set R[X]) {f : R[X]} (m : f ∈ Ideal.span T) (normExponent : f.Monic)
+theorem exists_const_mem_span_of_monic {R : Type} [CommRing R] [IsDomain R] [IsIntegrallyClosed R] (T : Set R[X]) {f : R[X]} (m : f ∈ Ideal.span T) (hMonic64 : f.Monic)
     (h : ∀ g, (∀ x ∈ T, g ∣ x) → IsUnit g) : ∃ d ≠ 0, Polynomial.C d ∈ Ideal.span T := by
   have inj := IsFractionRing.injective R (FractionRing R)
   obtain ⟨φ, hφ⟩ : ∃ φ : R[X] →+* (FractionRing R)[X], ∀ x, φ x = x.map (algebraMap _ _) := ⟨Polynomial.mapRingHom _, fun _ => rfl⟩
@@ -70,14 +70,14 @@ theorem exists_const_mem_span_of_monic {R : Type} [CommRing R] [IsDomain R] [IsI
       obtain ⟨e, e0, y, q, v⟩ := v
       exact ⟨d * e, mul_ne_zero d0 e0, x * y, Ideal.mul_mem_left _ _ q, by simp only [map_mul, u, v, smul_eq_mul]; ring⟩
   obtain ⟨g, hg⟩ := (IsPrincipalIdealRing.principal (Ideal.span (φ '' T))).principal
-  have coordWeight : ∀ x ∈ Ideal.span T, g ∣ x.map (algebraMap _ _) := fun x m => Ideal.mem_span_singleton.1
+  have hDvd34 : ∀ x ∈ Ideal.span T, g ∣ x.map (algebraMap _ _) := fun x m => Ideal.mem_span_singleton.1
     (hg.le (hφ x ▸ (Ideal.map_span φ T).le (Ideal.mem_map_of_mem φ m)))
-  have hStepAux5 : g.leadingCoeff ≠ 0 := Polynomial.leadingCoeff_ne_zero.2 (ne_zero_of_dvd_ne_zero (normExponent.map _).ne_zero (coordWeight f m))
-  obtain ⟨g', e⟩ := IsIntegrallyClosed.eq_map_mul_C_of_dvd _ normExponent (coordWeight f m)
+  have hStepAux5 : g.leadingCoeff ≠ 0 := Polynomial.leadingCoeff_ne_zero.2 (ne_zero_of_dvd_ne_zero (hMonic64.map _).ne_zero (hDvd34 f m))
+  obtain ⟨g', e⟩ := IsIntegrallyClosed.eq_map_mul_C_of_dvd _ hMonic64 (hDvd34 f m)
   have m' : g'.Monic := Polynomial.monic_of_injective inj (by
     have := congrArg Polynomial.leadingCoeff e
     rwa [Polynomial.leadingCoeff_mul, Polynomial.leadingCoeff_C, mul_eq_right₀ hStepAux5] at this)
-  have u : IsUnit g := e ▸ ((h g' fun x n => (Polynomial.map_dvd_map _ inj m').1 ((Dvd.intro _ e).trans (coordWeight x (Ideal.subset_span n)))).map
+  have u : IsUnit g := e ▸ ((h g' fun x n => (Polynomial.map_dvd_map _ inj m').1 ((Dvd.intro _ e).trans (hDvd34 x (Ideal.subset_span n)))).map
     (Polynomial.mapRingHom _)).mul (Polynomial.isUnit_C.2 hStepAux5.isUnit)
   obtain ⟨d, d0, x, p, v⟩ := key 1 (hg.ge (Ideal.mem_span_singleton.2 u.dvd))
   rw [mul_one, hφ, hφ] at v
@@ -87,8 +87,8 @@ theorem exists_bounded_bezout_coeffs {A : Type} (s : Finset A) (r : A → k[X]) 
     (o : 1 ∈ Ideal.span (r '' s)) : ∃ B : A → k[X], (∀ a, (B a).natDegree ≤ δ) ∧ ∑ a ∈ s, B a * r a = 1 := by
   classical
   obtain ⟨B, e⟩ := (Submodule.mem_span_image_finset_iff_exists_fun' _).1 o
-  have hAtZero3 : r a₀ ≠ 0 := fun z => n (by simp [z])
-  have hFinMod : ∀ a, (B a % r a₀).natDegree ≤ δ := fun a => (Polynomial.natDegree_le_natDegree (Polynomial.degree_mod_lt _ hAtZero3).le).trans (h a₀)
+  have hfNeZero5 : r a₀ ≠ 0 := fun z => n (by simp [z])
+  have hFinMod : ∀ a, (B a % r a₀).natDegree ≤ δ := fun a => (Polynomial.natDegree_le_natDegree (Polynomial.degree_mod_lt _ hfNeZero5).le).trans (h a₀)
   obtain ⟨Q, hQ⟩ : ∃ Q, ∑ a ∈ s, B a % r a₀ * r a + Q * r a₀ = 1 := ⟨∑ a ∈ s, B a / r a₀ * r a, by
     rw [Finset.sum_mul, ← Finset.sum_add_distrib, ← e]
     refine Finset.sum_congr rfl fun a _ => ?_
@@ -102,7 +102,7 @@ theorem exists_bounded_bezout_coeffs {A : Type} (s : Finset A) (r : A → k[X]) 
       exact (Polynomial.natDegree_sub_le _ _).trans (max_le (by simp) (Polynomial.natDegree_sum_le_of_forall_le _ _ fun a _ =>
         Polynomial.natDegree_mul_le_of_le (hFinMod a) (h a)))
     have v := Polynomial.le_natDegree_of_ne_zero n
-    rw [Polynomial.natDegree_mul z hAtZero3] at u
+    rw [Polynomial.natDegree_mul z hfNeZero5] at u
     omega
   refine ⟨fun a => B a % r a₀ + if a = a₀ then Q else 0, fun a => (Polynomial.natDegree_add_le _ _).trans (max_le (hFinMod a) ?_), ?_⟩
   · split_ifs
@@ -123,10 +123,10 @@ theorem lineShift_neg_lineSubst (q : ι → k) (x : MvPolynomial ι k) : transla
     rw [map_mul, map_mul, map_mul, u]
     simp [lineSubstitution, shift_extension_C, shift_extension_X]
 
-theorem isUnit_of_dvd_lineSubst_image (q : ι → k) {T : Set (MvPolynomial ι k)} {f : MvPolynomial ι k} (m : f ∈ T) (hAtZero3 : f ≠ 0) (h : ∀ g, (∀ x ∈ T, g ∣ x) → IsUnit g)
-    (g : (MvPolynomial ι k)[X]) (coordWeight : ∀ x ∈ lineSubstitution q '' T, g ∣ x) : IsUnit g := by
-  have d : ∀ x ∈ T, translateLine (-q) g ∣ Polynomial.C x := fun x n => lineShift_neg_lineSubst q x ▸ map_dvd _ (coordWeight _ ⟨x, n, rfl⟩)
-  have e := Polynomial.eq_C_of_natDegree_le_zero ((Polynomial.natDegree_le_of_dvd (d f m) (Polynomial.C_ne_zero.2 hAtZero3)).trans_eq (Polynomial.natDegree_C f))
+theorem isUnit_of_dvd_lineSubst_image (q : ι → k) {T : Set (MvPolynomial ι k)} {f : MvPolynomial ι k} (m : f ∈ T) (hfNeZero5 : f ≠ 0) (h : ∀ g, (∀ x ∈ T, g ∣ x) → IsUnit g)
+    (g : (MvPolynomial ι k)[X]) (hDvd34 : ∀ x ∈ lineSubstitution q '' T, g ∣ x) : IsUnit g := by
+  have d : ∀ x ∈ T, translateLine (-q) g ∣ Polynomial.C x := fun x n => lineShift_neg_lineSubst q x ▸ map_dvd _ (hDvd34 _ ⟨x, n, rfl⟩)
+  have e := Polynomial.eq_C_of_natDegree_le_zero ((Polynomial.natDegree_le_of_dvd (d f m) (Polynomial.C_ne_zero.2 hfNeZero5)).trans_eq (Polynomial.natDegree_C f))
   have u := h _ fun x n => ((Polynomial.C_dvd_iff_dvd_coeff _ _).1 (e.symm.dvd.trans (d x n)) 0).trans Polynomial.coeff_C_zero.dvd
   have i : (translateLine (- -q)).comp (translateLine (-q)) = RingHom.id _ := Polynomial.ringHom_ext
     (fun a => by rw [RingHom.comp_apply, shift_extension_C, lineShift_neg_lineSubst, RingHom.id_apply]) (by rw [RingHom.comp_apply, shift_extension_X, shift_extension_X, RingHom.id_apply])
@@ -145,10 +145,10 @@ theorem spec (p q : ι → k) (x : MvPolynomial ι k) : Polynomial.mapRingHom (e
 theorem point2 [Infinite k] {f : MvPolynomial ι k} (h : f ≠ 0) : ∃ x, eval x f ≠ 0 :=
   not_forall.1 fun z => h (MvPolynomial.funext fun x => (z x).trans (map_zero _).symm)
 
-theorem exists_line_coprime_restriction [Infinite k] {T : Set (MvPolynomial ι k)} {f : MvPolynomial ι k} (m : f ∈ T) (hAtZero3 : f ≠ 0) (h : ∀ g, (∀ x ∈ T, g ∣ x) → IsUnit g) :
+theorem exists_line_coprime_restriction [Infinite k] {T : Set (MvPolynomial ι k)} {f : MvPolynomial ι k} (m : f ∈ T) (hfNeZero5 : f ≠ 0) (h : ∀ g, (∀ x ∈ T, g ∣ x) → IsUnit g) :
     ∃ p q : ι → k, (aeval (fun i => Polynomial.C (p i) + Polynomial.C (q i) * Polynomial.X) f).coeff f.totalDegree ≠ 0 ∧
       1 ∈ Ideal.span ((aeval fun i => Polynomial.C (p i) + Polynomial.C (q i) * Polynomial.X) '' T) := by
-  obtain ⟨β, b, e⟩ := Finset.exists_mem_eq_sup f.support (support_nonempty.2 hAtZero3) fun s => s.sum fun _ e => e
+  obtain ⟨β, b, e⟩ := Finset.exists_mem_eq_sup f.support (support_nonempty.2 hfNeZero5) fun s => s.sum fun _ e => e
   obtain ⟨q, hq⟩ := point2 (f := homogeneousComponent f.totalDegree f) fun z => mem_support_iff.1 b (by
     have := congrArg (·.coeff β) z
     rwa [coeff_homogeneousComponent, if_pos (show β.degree = f.totalDegree from e.symm)] at this)
@@ -157,7 +157,7 @@ theorem exists_line_coprime_restriction [Infinite k] {T : Set (MvPolynomial ι k
     t2.trans (comp_aeval_apply q (Algebra.ofId k (MvPolynomial ι k)) _).symm
   obtain ⟨d, d0, hd⟩ := exists_const_mem_span_of_monic (lineSubstitution q '' T) (Ideal.mul_mem_left _ (Polynomial.C (C (eval q (homogeneousComponent f.totalDegree f))⁻¹))
     (Ideal.subset_span ⟨f, m, rfl⟩)) (Polynomial.monic_of_natDegree_le_of_coeff_eq_one _ ((Polynomial.natDegree_C_mul_le _ _).trans t1)
-      (by rw [Polynomial.coeff_C_mul, hEstimate13, ← map_mul, inv_mul_cancel₀ hq, map_one])) (isUnit_of_dvd_lineSubst_image q m hAtZero3 h)
+      (by rw [Polynomial.coeff_C_mul, hEstimate13, ← map_mul, inv_mul_cancel₀ hq, map_one])) (isUnit_of_dvd_lineSubst_image q m hfNeZero5 h)
   obtain ⟨p, hp⟩ := point2 d0
   refine ⟨p, q, (top p q le_rfl).2.trans_ne hq, ?_⟩
   have u := Ideal.mem_map_of_mem (Polynomial.mapRingHom (eval p)) hd

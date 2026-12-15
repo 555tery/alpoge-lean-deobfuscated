@@ -36,7 +36,7 @@ theorem scaled_parameter_square_below {a : ℕ} (ha : a ≤ 2 ^ y) : ImportedBel
     calc 200 * combinedParameterBound 2000 a ^ 2 ≤ 2 ^ 8 * (2 ^ (12 * a + 48)) ^ 2 :=
         Nat.mul_le_mul (by norm_num) (Nat.pow_le_pow_left (combined_parameter_bound_le_pow_two a) 2)
       _ = 2 ^ (24 * a + 104) := by ring
-  have hPow20 : 2 ^ 20 ≤ 2 ^ y := Nat.pow_le_pow_right two_pos hy
+  have hPowLe50 : 2 ^ 20 ≤ 2 ^ y := Nat.pow_le_pow_right two_pos hy
   have e : 2 ^ (y + 6) = 64 * 2 ^ y := by ring
   have h2 : 24 * a + 104 ≤ 2 ^ (y + 6) := by omega
   exact h1.trans (Nat.pow_le_pow_right two_pos h2)
@@ -44,7 +44,7 @@ theorem scaled_parameter_square_below {a : ℕ} (ha : a ≤ 2 ^ y) : ImportedBel
 theorem three_pow_quadratic_below {a : ℕ} (ha : a ^ 2 ≤ 2 ^ y) : ImportedBelow 0 y 3 (3 ^ (a ^ 2 + a + 8)) := by
   have h1 : 3 ^ (a ^ 2 + a + 8) ≤ 2 ^ (2 * (a ^ 2 + a + 8)) := by
     rw [pow_mul]; exact Nat.pow_le_pow_left (by norm_num) _
-  have hPow20 : 2 ^ 20 ≤ 2 ^ y := Nat.pow_le_pow_right two_pos hy
+  have hPowLe50 : 2 ^ 20 ≤ 2 ^ y := Nat.pow_le_pow_right two_pos hy
   have e : 2 ^ (y + 3) = 8 * 2 ^ y := by ring
   have haLe : a ≤ a ^ 2 := by nlinarith
   have h2 : 2 * (a ^ 2 + a + 8) ≤ 2 ^ (y + 3) := by omega
@@ -104,7 +104,7 @@ theorem importedBelow_enlargeGrowth {a k : ℕ} (ha : a ^ 4 ≤ 2 ^ y) (hk : Imp
   have h6 : (6 * a ^ 2) ^ 2 ≤ 2 ^ (y + 10) := by
     have e : (6 * a ^ 2) ^ 2 = 36 * (a ^ 2 * a ^ 2) := by ring
     have hEstimate12 : a ^ 4 = a ^ 2 * a ^ 2 := by ring
-    have hPow20 : 2 ^ 20 ≤ 2 ^ y := Nat.pow_le_pow_right two_pos hy
+    have hPowLe50 : 2 ^ 20 ≤ 2 ^ y := Nat.pow_le_pow_right two_pos hy
     have e' : 2 ^ (y + 10) = 1024 * 2 ^ y := by ring
     rw [e, e']
     rw [hEstimate12] at ha
@@ -120,7 +120,7 @@ theorem cutoffBound_of_scaledLogSizeBounds (h : ScaledLogSizeBounds) : CutoffBou
   obtain ⟨-, hs, -, hDataZ⟩ := h d t
   obtain ⟨y, hScale8⟩ : ∃ y, y = 4 * certificateScaleIndex LocalCertificateExistence.mul_integer_log_height_zero_le2 d t + 32 := ⟨_, rfl⟩
   have el : certificateScaleIndex LocalCertificateExistence.mul_integer_log_height_zero_le2 d t = 8800 * (2 ^ d * (t + 2)) := by rw [certificateScaleIndex, LocalCertificateExistence.extendedOffset_eq_fifty_four]; ring
-  have invLogPow : exponentR d t = 88 * (2 ^ d * (t + 2)) := by rw [exponentR]; ring
+  have hConstEq : exponentR d t = 88 * (2 ^ d * (t + 2)) := by rw [exponentR]; ring
   have hP : 2 ^ d ≤ 2 ^ d * (t + 2) := Nat.le_mul_of_pos_right _ (by omega)
   have hdP : d < 2 ^ d := Nat.lt_two_pow_self
   have hy : 20 ≤ y := by omega
@@ -149,6 +149,6 @@ theorem cutoffBound_of_scaledLogSizeBounds (h : ScaledLogSizeBounds) : CutoffBou
   have hRelBound : 10 ^ 5 * 2 ^ d * (t + 2) = 100000 * (2 ^ d * (t + 2)) := by ring
   calc abcVariantConstant d t < abcVariantConstant d t + 1 := Nat.lt_succ_self _
     _ ≤ StatementData.expTower 3 (y + 132) := X
-    _ ≤ StatementData.expTower 3 (10 ^ 5 * 2 ^ d * (t + 2) - 1) := tower_mono_input 3 (by rw [hRelBound]; omega)
+    _ ≤ StatementData.expTower 3 (10 ^ 5 * 2 ^ d * (t + 2) - 1) := tower_mono10 3 (by rw [hRelBound]; omega)
 
 end ArithmeticCore.TowerConstants2

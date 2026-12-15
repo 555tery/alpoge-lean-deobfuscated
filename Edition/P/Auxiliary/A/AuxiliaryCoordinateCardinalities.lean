@@ -46,9 +46,11 @@ lemma add_two_le_square : x + 2 ≤ (x + 2) ^ 2 := Nat.le_self_pow two_ne_zero _
 
 lemma card_aux_indices_add_le (hN : card J ≤ N) (h : 3 * x + 7 ≤ w) (h' : τ + C₁ + 2 ≤ w) :
     card (FirstAuxIndex J x w) + card (SecondAuxIndex J (Fin (τ + C₁)) x w) ≤ 100 * (x + 2) ^ 2 * N * w := by
-  have a1 := Nat.mul_le_mul hN (add_le_add ((card_row_aux_index_le h).trans (Nat.mul_le_mul_right w (Nat.mul_le_mul_left 2 add_two_le_square)))
+  have a1 := Nat.mul_le_mul hN (add_le_add ((card_row_aux_index_le h).trans (Nat.mul_le_mul_right w
+      (Nat.mul_le_mul_left 2 add_two_le_square)))
     (card_tagged_slot_index_le (x := x) (w := w)))
-  have a2 := Nat.mul_le_mul ((card_weight_flag_index_le (x := x) hN).trans (Nat.mul_le_mul_right N (Nat.mul_le_mul_left 5 add_two_le_square)))
+  have a2 := Nat.mul_le_mul ((card_weight_flag_index_le (x := x) hN).trans (Nat.mul_le_mul_right N
+      (Nat.mul_le_mul_left 5 add_two_le_square)))
     (show 1 ≤ w by omega)
   have a3 := Nat.mul_le_mul (card_translated_row_index_le (x := x) hN)
     (show card ((Bool ⊕ Fin (τ + C₁)) ⊕ Fin w) ≤ 2 * w by simp; omega)
@@ -57,21 +59,24 @@ lemma card_aux_indices_add_le (hN : card J ≤ N) (h : 3 * x + 7 ≤ w) (h' : τ
     Fintype.card_prod Bool (TriBits J x), Fintype.card_prod (squareCoords x), Fintype.card_bool]
   linarith [Nat.zero_le ((x + 2) ^ 2 * N * w)]
 
-lemma card_selected_index_le (hN : card J ≤ N) (hT : card CodeBit ≤ τ) : card (IsPlaneNorm J CodeBit x) ≤ 100 * (x + 2) ^ 2 * N * (τ + 1) := by
+lemma card_selected_index_le (hN : card J ≤ N) (hT : card CodeBit ≤ τ) : card (IsPlaneNorm J CodeBit x) ≤ 100 *
+    (x + 2) ^ 2 * N * (τ + 1) := by
   have t : 1 ≤ τ + 1 := by omega
   have a1 := Nat.mul_le_mul hN (show card (Bool ⊕ CodeBit) ≤ (x + 2) ^ 2 * (τ + 1) by
     have := Nat.mul_le_mul_right (τ + 1) (add_two_le_square (x := x)); simp; nlinarith [Nat.zero_le (x * τ)])
   have a2 := Nat.mul_le_mul (Nat.mul_le_mul hN (show card (CombinedMaskIndex x) ≤ 4 * (x + 2) ^ 2 by
     have := add_two_le_square (x := x); rw [card_mask_index]; omega)) t
   have a3 := Nat.mul_le_mul (card_translated_row_index_le (x := x) hN) t
-  have hMulLe := Nat.mul_le_mul ((card_weight_flag_index_le (x := x) hN).trans (Nat.mul_le_mul_right N (Nat.mul_le_mul_left 5 add_two_le_square))) t
+  have hMulLe := Nat.mul_le_mul ((card_weight_flag_index_le (x := x) hN).trans (Nat.mul_le_mul_right N
+      (Nat.mul_le_mul_left 5 add_two_le_square))) t
   rw [Fintype.card_sum, Fintype.card_sum (α := J × _), Fintype.card_sum (α := squareCoords x × _),
     Fintype.card_sum (α := Bool × _), Fintype.card_prod J, Fintype.card_prod J (CombinedMaskIndex x), Fintype.card_prod Bool,
     Fintype.card_bool]
   linarith [Nat.zero_le ((x + 2) ^ 2 * N * (τ + 1))]
 
 lemma quadratic_base_le_power (hN : card J ≤ N) (h : 3 * x + 7 ≤ w) : card (Bool × TriBits J x) + (card (Bool × TriBits J x) +
-    (card J * (200 * (s + x * w + card (MaskAssignmentIndex x w) + card (TaggedSlotIndex x w))) + card (squareCoords x) * (C₁ * N * (s + w)))) ≤
+    (card J * (200 * (s + x * w + card (MaskAssignmentIndex x w) + card (TaggedSlotIndex x w))) +
+        card (squareCoords x) * (C₁ * N * (s + w)))) ≤
     2000 * (x + 2) ^ 2 * (C₁ + 1) * N * (s + w) := by
   have q := add_two_le_square (x := x)
   have a1 : s + x * w + card (MaskAssignmentIndex x w) + card (TaggedSlotIndex x w) ≤ 5 * (x + 2) ^ 2 * (s + w) := by

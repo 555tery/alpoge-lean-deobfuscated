@@ -50,7 +50,7 @@ theorem exists_gluing_of_open_immersions [IsOpenImmersion (hFixPair R φ)] [IsOp
     openImmersionLeft := ha
     openImmersionRight := hb
     cover := ?_
-    entry_bound := pushout.inl_desc _ _ _
+    leftComp := pushout.inl_desc _ _ _
     rightComp := pushout.inr_desc _ _ _
     meet := ?_ }⟩
   · change Set.range (colimit.ι (span (hFixPair R φ) (overlapToInverseChart R φ)) WalkingSpan.left) ∪

@@ -50,7 +50,8 @@ def RootCrossRatioBound : Prop :=
               log |(p.discr : ℝ)| + n.factorial * A)
 
 def crossRatioBoundOfLocalEstimates : Prop :=
-  splittingFieldRootData → rootInjectivityOfDiscrNeZero → crossRatioUnitsAwayFromDiscr → logRadicalBoundOfLocalUnits → EmbeddingLogHeightBound →
+  splittingFieldRootData → rootInjectivityOfDiscrNeZero → crossRatioUnitsAwayFromDiscr → logRadicalBoundOfLocalUnits →
+      EmbeddingLogHeightBound →
     RootCrossRatioBound
 
 def crossRatioHeightPowerEstimate : Prop :=
@@ -62,7 +63,8 @@ def explicitReductionOfConductorBound : Prop :=
   ∀ (n : ℕ) (A : ℝ), 3 ≤ n → 0 ≤ A → (∀ d, 1 ≤ d → d ≤ n.factorial → FieldInequalityAt d 1 A) → splittingFieldDiscrBound →
     reductionHeightBound n (reductionConstant2 n A) (reductionExponent n A)
 
-def explicitReductionOfCrossRatioBounds : Prop := reductionOfCrossRatioBound → RootCrossRatioBound → crossRatioHeightPowerEstimate → explicitReductionOfConductorBound
+def explicitReductionOfCrossRatioBounds : Prop := reductionOfCrossRatioBound → RootCrossRatioBound →
+    crossRatioHeightPowerEstimate → explicitReductionOfConductorBound
 
 def quadraticReductionBound : Prop := reductionHeightBound 2 1 1
 
@@ -70,10 +72,12 @@ def reductionHeightBoundMono : Prop :=
   ∀ (n : ℕ) (C e C' e' : ℝ), reductionHeightBound n C e → 0 ≤ C → C ≤ C' → e ≤ e' → reductionHeightBound n C' e'
 
 def uniformReductionOfUniformAbc : Prop :=
-  quadraticReductionBound → heightConductorBoundMono → explicitReductionOfConductorBound → Uniform3 → splittingFieldDiscrBound → uniformReductionBound
+  quadraticReductionBound → heightConductorBoundMono → explicitReductionOfConductorBound → Uniform3 →
+      splittingFieldDiscrBound → uniformReductionBound
 
 def effectiveReductionOfEffectiveAbc : Prop :=
-  quadraticReductionBound → heightConductorBoundMono → reductionHeightBoundMono → explicitReductionOfConductorBound → EffectiveUniformAbc → splittingFieldDiscrBound →
+  quadraticReductionBound → heightConductorBoundMono → reductionHeightBoundMono → explicitReductionOfConductorBound →
+      EffectiveUniformAbc → splittingFieldDiscrBound →
     effectiveReductionBound
 
 end ArithmeticCore.BinaryFormReduction

@@ -7,7 +7,7 @@ prime losses.
 import P.Arithmetic.S.ShearedBinaryFormFactorizationData
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Gadget
 open MvPolynomial NumberField Module ArithmeticCore.HeightElimination ArithmeticCore.F
 
 def ProjectiveHeightFormula : Prop := ∀ (F : Type) [Field F] [NumberField F] (x y : 𝓞 F), y ≠ 0 →
@@ -53,8 +53,8 @@ def DehomogenizedDegreeAndSeparability : Prop := ∀ (K : Type) [Field K] [CharZ
 
 def SeparableBezoutHeightBound : Prop := ∀ (F : Type) [Field F] [NumberField F] (q : ℕ) (f : Polynomial (𝓞 F)) (B' : ℝ),
   1 ≤ q → f.natDegree = q → (f.map (algebraMap (𝓞 F) F)).Separable → 0 ≤ B' → (∀ i, logHouse (f.coeff i) ≤ B') →
-    ∃ (Target2 : 𝓞 F) (u w : Polynomial (𝓞 F)), Target2 ≠ 0 ∧ u * f + w * Polynomial.derivative f = Polynomial.C Target2 ∧
-      logHouse Target2 ≤ 8 * q ^ 2 * (B' + 1)
+    ∃ (resultant4 : 𝓞 F) (u w : Polynomial (𝓞 F)), resultant4 ≠ 0 ∧ u * f + w * Polynomial.derivative f = Polynomial.C resultant4 ∧
+      logHouse resultant4 ≤ 8 * q ^ 2 * (B' + 1)
 
 def PowerBalancingFactors : Prop := ∀ (F : Type) [Field F] [NumberField F] (r : ℕ), 1 ≤ r → ∀ y : 𝓞 F, y ≠ 0 →
   ∃ (ζ α : 𝓞 F) (s : ℤ), s ≠ 0 ∧ ζ * α = s ∧ Real.log |(s : ℝ)| ≤ finrank ℚ F * onePlusLogAbsDiscriminant F ∧
@@ -84,4 +84,4 @@ def SquarefreeShearFromIdentities : Prop := ShearIdentities → ShearPreservesSq
 def PowerBalancingFromIdealBounds : Prop := MinkowskiIdealElement → LogHouseNormProperties → PowerBalancingFactors
 def ShearLossFromIdentities : Prop := ShearIdentities → ShearLossInvariance
 
-end ArithmeticCore.SquarefreeHomogeneousForm
+end ArithmeticCore.Gadget

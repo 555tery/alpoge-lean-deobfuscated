@@ -36,7 +36,8 @@ theorem continuous_at_scaled_gaussian_tail {d : ℝ} (hd : d ≠ 0) (b : ℝ) :
 
 theorem gaussian_pair_eq_of_covariance_eq {p q r p' q' r' : ℝ} (h₁ : p ^ 2 = p' ^ 2) (h₂ : p * q = p' * q')
     (h₃ : q ^ 2 + r ^ 2 = q' ^ 2 + r' ^ 2) : gaussianPair p q r = gaussianPair p' q' r' := by
-  refine measure_eq_of_bivariate_mgf_eq_pos (gaussian_pair_has_all_exp_moments _ _ _) (gaussian_pair_has_all_exp_moments _ _ _) fun a _ b _ => ?_
+  refine measure_eq_of_bivariate_mgf_eq_pos (gaussian_pair_has_all_exp_moments _ _ _)
+      (gaussian_pair_has_all_exp_moments _ _ _) fun a _ b _ => ?_
   rw [bivariate_mgf_gaussian_pair, bivariate_mgf_gaussian_pair]
   congr 2
   linear_combination a ^ 2 * h₁ + 2 * a * b * h₂ + b ^ 2 * h₃

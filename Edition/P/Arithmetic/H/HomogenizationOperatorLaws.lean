@@ -26,9 +26,11 @@ theorem scaledCoordWeight_add (a b : WittMultiIndex (fun _ : ExtendedIndex2 ι �
   unfold scaledCoordWeight
   exact map_add _ a b
 
-theorem graded_eq_sum_of_support_subset (F : CoordPolynomial K (fun _ : ExtendedIndex2 ι φ s => n)) (S : Finset (WittMultiIndex (fun _ : ExtendedIndex2 ι φ s => n)))
+theorem graded_eq_sum_of_support_subset (F : CoordPolynomial K (fun _ : ExtendedIndex2 ι φ s =>
+    n)) (S : Finset (WittMultiIndex (fun _ : ExtendedIndex2 ι φ s => n)))
     (hS : F.support ⊆ S) :
-    LocalModels p K n k hn τ N F = ∑ a ∈ S, monomial (a + Finsupp.single (special_sets_and_minimal_closure n hn) (N - scaledCoordWeight p n k τ a)) (F.coeff a) := by
+    LocalModels p K n k hn τ N F = ∑ a ∈ S, monomial (a + Finsupp.single (special_sets_and_minimal_closure n hn)
+        (N - scaledCoordWeight p n k τ a)) (F.coeff a) := by
   unfold LocalModels
   refine Finset.sum_subset hS fun a _ ha => ?_
   rw [notMem_support_iff.mp ha, monomial_zero]
@@ -56,7 +58,8 @@ theorem graded_smul (c : K) (F : CoordPolynomial K (fun _ : ExtendedIndex2 ι φ
   refine Finset.sum_congr rfl fun a _ => ?_
   rw [MvPolynomial.coeff_smul, smul_monomial]
 
-def LocalModels.linearMap3 : CoordPolynomial K (fun _ : ExtendedIndex2 ι φ s => n) →ₗ[K] CoordPolynomial K (fun _ : ExtendedIndex2 ι φ s => n) where
+def LocalModels.linearMap3 : CoordPolynomial K (fun _ : ExtendedIndex2 ι φ s => n) →ₗ[K] CoordPolynomial K (fun _ :
+    ExtendedIndex2 ι φ s => n) where
   toFun := LocalModels p K n k hn τ N
   map_add' := graded_add p K n k hn τ N
   map_smul' := graded_smul p K n k hn τ N
@@ -66,12 +69,14 @@ theorem graded_sum2 {α : Type*} (S : Finset α) (f : α → CoordPolynomial K (
   map_sum (LocalModels.linearMap3 p K n k hn τ N) f S
 
 theorem graded_monomial (b : WittMultiIndex (fun _ : ExtendedIndex2 ι φ s => n)) (c : K) :
-    LocalModels p K n k hn τ N (monomial b c) = monomial (b + Finsupp.single (special_sets_and_minimal_closure n hn) (N - scaledCoordWeight p n k τ b)) c := by
+    LocalModels p K n k hn τ N (monomial b c) = monomial (b + Finsupp.single (special_sets_and_minimal_closure n hn)
+        (N - scaledCoordWeight p n k τ b)) c := by
   classical
   rw [graded_eq_sum_of_support_subset p K n k hn τ N _ {b} support_monomial_subset, Finset.sum_singleton, MvPolynomial.coeff_monomial,
     if_pos rfl]
 
-theorem graded_mem_restrictSupport (F : CoordPolynomial K (fun _ : ExtendedIndex2 ι φ s => n)) (S : Set (WittMultiIndex (fun _ : ExtendedIndex2 ι φ s => n)))
+theorem graded_mem_restrictSupport (F : CoordPolynomial K (fun _ : ExtendedIndex2 ι φ s =>
+    n)) (S : Set (WittMultiIndex (fun _ : ExtendedIndex2 ι φ s => n)))
     (h : ∀ a ∈ F.support, a + Finsupp.single (special_sets_and_minimal_closure n hn) (N - scaledCoordWeight p n k τ a) ∈ S) :
     LocalModels p K n k hn τ N F ∈ restrictSupport K S := by
   unfold LocalModels
@@ -102,7 +107,8 @@ theorem graded_mul (N' : ℕ) {F G : CoordPolynomial K (fun _ : ExtendedIndex2 �
   have h1 := scaledCoordWeight_le_of_mem p K n k τ N hF ha
   have h2 := scaledCoordWeight_le_of_mem p K n k τ N' hG hb
   rw [monomial_mul, scaledCoordWeight_add,
-    show N + N' - (scaledCoordWeight p n k τ a + scaledCoordWeight p n k τ b) = (N - scaledCoordWeight p n k τ a) + (N' - scaledCoordWeight p n k τ b) by omega,
+    show N + N' - (scaledCoordWeight p n k τ a + scaledCoordWeight p n k τ b) = (N - scaledCoordWeight p n k τ a) +
+        (N' - scaledCoordWeight p n k τ b) by omega,
     Finsupp.single_add]
   congr 1
   abel
@@ -122,7 +128,8 @@ theorem graded_mem_exact {F : CoordPolynomial K (fun _ : ExtendedIndex2 ι φ s 
   omega
 
 theorem indexWeight_add_single_pivot (ω : ExtendedIndex2 ι φ s → ℝ) (a : WittMultiIndex (fun _ : ExtendedIndex2 ι φ s => n)) (m : ℕ) :
-    indexWeight p ω (a + Finsupp.single (special_sets_and_minimal_closure n hn) m) = indexWeight p ω a + m * (ω pairGradingTwist * coordWeight p (special_sets_and_minimal_closure (ι := ι) (φ := φ) (s := s) n hn)) := by
+    indexWeight p ω (a + Finsupp.single (special_sets_and_minimal_closure n hn) m) = indexWeight p ω a + m *
+        (ω pairGradingTwist * coordWeight p (special_sets_and_minimal_closure (ι := ι) (φ := φ) (s := s) n hn)) := by
   unfold indexWeight
   rw [map_add]
   congr 1
@@ -136,12 +143,14 @@ theorem coordWeight_pivot : coordWeight p (special_sets_and_minimal_closure (ι 
   rw [hpn]
   field_simp
 
-theorem graded_mem_weightAtMost_one {F : CoordPolynomial K (fun _ : ExtendedIndex2 ι φ s => n)} (d : ℝ) (hF : F ∈ weightAtMost p _ K 1 d) :
+theorem graded_mem_weightAtMost_one {F : CoordPolynomial K (fun _ : ExtendedIndex2 ι φ s => n)} (d : ℝ) (hF :
+    F ∈ weightAtMost p _ K 1 d) :
     LocalModels p K n k hn τ N F ∈ weightAtMost p _ K 1 (d + N / (p : ℝ) ^ (n - 1)) := by
   unfold weightAtMost at hF ⊢
   refine graded_mem_restrictSupport p K n k hn τ N F _ fun a ha => ?_
   have h1 : indexWeight p 1 a ≤ d := ((mem_restrictSupport_iff K).mp hF) (Finset.mem_coe.mpr ha)
-  show indexWeight p 1 (a + Finsupp.single (special_sets_and_minimal_closure n hn) (N - scaledCoordWeight p n k τ a)) ≤ d + N / (p : ℝ) ^ (n - 1)
+  show indexWeight p 1 (a + Finsupp.single (special_sets_and_minimal_closure n hn) (N - scaledCoordWeight p n k τ a)) ≤
+      d + N / (p : ℝ) ^ (n - 1)
   rw [indexWeight_add_single_pivot, coordWeight_pivot p n hn, Pi.one_apply, one_mul, mul_one_div]
   have h2 : ((N - scaledCoordWeight p n k τ a : ℕ) : ℝ) ≤ N := by exact_mod_cast Nat.sub_le _ _
   have h3 : ((N - scaledCoordWeight p n k τ a : ℕ) : ℝ) / (p : ℝ) ^ (n - 1) ≤ N / (p : ℝ) ^ (n - 1) := by gcongr
@@ -153,7 +162,8 @@ theorem graded_preserves_slot_weight {F : CoordPolynomial K (fun _ : ExtendedInd
   unfold weightAtMost at hF ⊢
   refine graded_mem_restrictSupport p K n k hn τ N F _ fun a ha => ?_
   have h1 : indexWeight p slotIndicatorWeight a ≤ d := ((mem_restrictSupport_iff K).mp hF) (Finset.mem_coe.mpr ha)
-  show indexWeight p slotIndicatorWeight (a + Finsupp.single (special_sets_and_minimal_closure n hn) (N - scaledCoordWeight p n k τ a)) ≤ d
+  show indexWeight p slotIndicatorWeight (a + Finsupp.single (special_sets_and_minimal_closure n hn) (N -
+      scaledCoordWeight p n k τ a)) ≤ d
   have h0 : slotIndicatorWeight (ι := ι) (φ := φ) (s := s) pairGradingTwist = 0 := rfl
   rw [indexWeight_add_single_pivot, h0, zero_mul, mul_zero, add_zero]
   exact h1
@@ -166,7 +176,8 @@ theorem indexWeight_extendedWeight (a : WittMultiIndex (fun _ : ExtendedIndex2 �
   simp only [indexWeight, scaledCoordWeight, Finsupp.weight_apply, Finsupp.sum, Nat.cast_sum, Finset.sum_div]
   refine Finset.sum_congr rfl fun v _ => ?_
   obtain ⟨⟨l, j⟩, hj⟩ := v
-  have hom : extendedWeight n k τ l = (extendedWeightNat n k τ l : ℝ) := by rcases l with l | u | q <;> simp [extendedWeight, extendedWeightNat]
+  have hom : extendedWeight n k τ l = (extendedWeightNat n k τ l : ℝ) := by rcases l with l | u | q <;> simp [extendedWeight,
+      extendedWeightNat]
   simp only [coordWeight, nsmul_eq_mul, smul_eq_mul, Nat.cast_mul, Nat.cast_pow, hom]
   rw [hpn, pow_succ]
   field_simp
@@ -184,7 +195,8 @@ theorem mem_weightAtMost_iff_scaled (F : CoordPolynomial K (fun _ : ExtendedInde
   unfold weightAtMost scaledWeightAtMost
   rw [hSetEq]
 
-theorem dehomogenize_monomial_pivot (e : WittMultiIndex (fun _ : ExtendedIndex2 ι φ s => n)) (he : e (special_sets_and_minimal_closure n hn) = 0) (m : ℕ) (c : K) :
+theorem dehomogenize_monomial_pivot (e : WittMultiIndex (fun _ : ExtendedIndex2 ι φ s =>
+    n)) (he : e (special_sets_and_minimal_closure n hn) = 0) (m : ℕ) (c : K) :
     dehomogenize6 K n hn (monomial (e + Finsupp.single (special_sets_and_minimal_closure n hn) m) c) = monomial e c := by
   have h1 : dehomogenize6 K n hn (X (special_sets_and_minimal_closure (ι := ι) (φ := φ) (s := s) n hn)) = 1 := by simp [dehomogenize6]
   rw [monomial_add_single, map_mul, map_pow, h1, one_pow, mul_one]
@@ -207,13 +219,16 @@ theorem graded_dehomogenize {G : CoordPolynomial K (fun _ : ExtendedIndex2 ι φ
   conv_rhs => rw [as_sum G]
   rw [map_sum, graded_sum2]
   refine Finset.sum_congr rfl fun b hb => ?_
-  have hwb := scaledCoordWeight_add p n k τ (b.erase (special_sets_and_minimal_closure n hn)) (Finsupp.single (special_sets_and_minimal_closure n hn) (b (special_sets_and_minimal_closure n hn)))
+  have hwb := scaledCoordWeight_add p n k τ (b.erase (special_sets_and_minimal_closure n hn)) (Finsupp.single
+      (special_sets_and_minimal_closure n hn) (b (special_sets_and_minimal_closure n hn)))
   rw [Finsupp.erase_add_single, scaledCoordWeight_single_pivot, hw b hb] at hwb
   rw [show monomial b (G.coeff b) =
-      monomial (b.erase (special_sets_and_minimal_closure n hn) + Finsupp.single (special_sets_and_minimal_closure n hn) (b (special_sets_and_minimal_closure n hn))) (G.coeff b) by
+      monomial (b.erase (special_sets_and_minimal_closure n hn) + Finsupp.single (special_sets_and_minimal_closure n hn)
+          (b (special_sets_and_minimal_closure n hn))) (G.coeff b) by
     rw [Finsupp.erase_add_single]]
   rw [dehomogenize_monomial_pivot K n hn _ Finsupp.erase_same, graded_monomial,
-    show N - scaledCoordWeight p n k τ (b.erase (special_sets_and_minimal_closure n hn)) = b (special_sets_and_minimal_closure n hn) by omega]
+    show N - scaledCoordWeight p n k τ (b.erase (special_sets_and_minimal_closure n hn)) =
+        b (special_sets_and_minimal_closure n hn) by omega]
 
 end
 

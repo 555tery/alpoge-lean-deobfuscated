@@ -185,16 +185,16 @@ theorem IsRegularChartAt.ord_sub_ev_eq_one {P : Place2 k L} (h : IsRegularChartA
     (Place2.valuation_sub_ev_lt_one P (valuation_root_le_one_of_monic P hG h0 h.1)) h0 h.2 htop
 
 theorem separating_and_order_zero_of_ord_one {P : Place2 k L} {a : k} (h : P.ord2 (x - algebraMap k L a) = 1) :
-    isSeparatingParameter k x ∧ differentialOrder k x P = 0 := by
+    IsSeparatingElement k x ∧ differentialOrder k x P = 0 := by
   have hScalarCondition : x - algebraMap k L a ≠ 0 := fun e => by simp [e, Place2.ord2] at h
-  have hsep : isSeparatingParameter k (x - algebraMap k L a) :=
+  have hsep : IsSeparatingElement k (x - algebraMap k L a) :=
     ⟨transcendental_iff_not_constant.2 fun ⟨c, hc⟩ => by rw [← hc, P.order_algebraMap] at h; exact zero_ne_one h, separable_of_order_eq_one P h⟩
-  have hd (z : L) : derivWithRespectTo k z x = derivWithRespectTo k z (x - algebraMap k L a) := by
+  have hd (z : L) : derivativeWrt k z x = derivativeWrt k z (x - algebraMap k L a) := by
     rw [map_sub, Derivation.map_algebraMap, sub_zero]
-  refine ⟨(separating_iff_deriv_ne_zero hsep).2 ?_, ?_⟩
-  · rw [hd, deriv_self_of_separating hsep]
+  refine ⟨(isSeparating_iff_derivative_ne_zero hsep).2 ?_, ?_⟩
+  · rw [hd, derivative_self hsep]
     exact one_ne_zero
-  · rw [differentialOrder, hd, (deriv_order_eq_order_sub_one P hScalarCondition (by rw [h]; simp)).2, h, sub_self]
+  · rw [differentialOrder, hd, (valuation_derivative_eq_sub_one P hScalarCondition (by rw [h]; simp)).2, h, sub_self]
 
 theorem IsRegularChartAt.differentialOrder_eq_zero {P : Place2 k L} (h : IsRegularChartAt x y G P) (hG : G.Monic)
     (h0 : aevalAeval x y G = 0) (htop : adjoin k {x, y} = ⊤) : differentialOrder k x P = 0 :=

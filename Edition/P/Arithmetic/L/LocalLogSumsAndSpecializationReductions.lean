@@ -75,7 +75,7 @@ def FrameLogJacobianRelationBound : Prop := ∀ (X : DerivationFrame), 0 < X.s �
           δ * d * J + M * Real.log |(discr F : ℝ)| ≤
             placeLogSum (fun β => z.val (logJacobianDet X.D (ξ β))) (fun β i => z.val (ξ β i)) a b →
           HasBoundedRelation e (c * J) fun i => z.val (X.T i)
-def FrameRelationFromGaussianModel : Prop := FrameSpecialization.HasGaussianFiltrationModel → ModelPlaceLogSumRelationBound → FrameLogJacobianRelationBound
+def FrameRelationFromGaussianModel : Prop := Derivations2.HasGaussianFiltrationModel → ModelPlaceLogSumRelationBound → FrameLogJacobianRelationBound
 
 def PairLogJacobianHeightBound : Prop := ∀ (P : Pair) (B : Type) [Fintype B] (u : B → Fin P.n → P.K),
   (∀ β i, u β i ≠ 0) → (∀ β, P.logJacobian2 (u β) ≠ 0) → ∀ ε > (0 : ℝ),

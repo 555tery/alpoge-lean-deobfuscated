@@ -22,11 +22,13 @@ theorem CoverStage.map_mem_of_support_monomials_mem2 {K σ A : Type} [Field K] [
   exact Z.smul_mem _ (h a ha)
 
 theorem final_assembly_holds : StageMembershipFromComponentBounds := by
-  intro h1f _ hGeneralEstimate hRhoSpec hYEstimate hPiEstimate hCopyEstimate ι κ φ _ _ _ n s k c1 c2 hFinitenessBranch slotLabels widthFactor hPowerLower z ρ u g τ γ x p _ N y' hA hρ hu hp hN _ hy
+  intro h1f _ hGeneralEstimate hRhoSpec hYEstimate hPiEstimate hCopyEstimate ι κ φ _ _ _ n s k c1 c2
+      hFinitenessBranch slotLabels widthFactor hPowerLower z ρ u g τ γ x p _ N y' hA hρ hu hp hN _ hy
   have hk : 1 ≤ k := by omega
   have hk' : (1 : ℝ) ≤ k := Nat.one_le_cast.2 hk
   have hθ := epsilon_pos2 (s := s) hk
-  have hThreeLeScaledN : 3 ≤ errorThreshold2 k s * N := (three_le_offset_mul_constant hk hPowerLower).trans (mul_le_mul_of_nonneg_left hN hθ.le)
+  have hThreeLeScaledN : 3 ≤ errorThreshold2 k s * N := (three_le_offset_mul_constant hk hPowerLower).trans
+      (mul_le_mul_of_nonneg_left hN hθ.le)
   have hNPos : 0 < N := (mul_pos_iff_of_pos_left hθ).1 (by linarith)
   have hq : quadraticFactor k = k * k + k := by rw [quadraticFactor]; ring
   have hkLeSq : (k : ℝ) ≤ k * k := le_mul_of_one_le_left (by linarith) hk'
@@ -43,23 +45,29 @@ theorem final_assembly_holds : StageMembershipFromComponentBounds := by
   rw [← hU]
   have hm : ∀ j, (hInCone k s (j + 1) N : ℝ) ≤ growthScale k s (j + 1) * N := fun j =>
     Nat.floor_le (mul_pos (auxiliary_offset_succ_pos hk j) hNPos).le
-  have hScaledFamily : ∀ (j : ℕ) (P : Fin (hInCone k s (j + 1) N) → CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => n),
+  have hScaledFamily : ∀ (j : ℕ) (P : Fin (hInCone k s (j + 1) N) →
+      CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => n),
       (∀ a, P a ∈ stageSubmodule p n k r τ γ U j) →
       ∏ a, copyIndex (κ := κ) (φ := φ) (s := s) p n (P a) ∈ weightAtMost p (coordinateDepth ι κ φ n s) _ 1 (N / 4) := fun j P hP => by
     rw [← map_prod, copy_index_mem_weight_at_most_iff]
     refine weightAtMost_mono5 ?_ (pow_le_weightAtMost_mul (stageSpace_le_weightAtMost j) _ (prod_fin_mem_submodule_pow hP))
     have h1 := mul_le_mul_of_nonneg_right (scale_mul_offset_le_quarter (s := s) hk (j + 1)) hNPos.le
-    have h2 := mul_le_mul (hm j) (show (k : ℝ) ≤ quadraticFactor k by linarith) (by linarith) (mul_pos (auxiliary_offset_succ_pos hk j) hNPos).le
+    have h2 := mul_le_mul (hm j) (show (k : ℝ) ≤ quadraticFactor k by linarith) (by linarith)
+        (mul_pos (auxiliary_offset_succ_pos hk j) hNPos).le
     linarith
   have hI : relationSpace p (PrimeCoordinates.PrimeFieldClosure p) n k r ≤ weightAtMost p _ _ 1 (k * k) := by
     rintro _ ⟨B, hB, rfl⟩
-    refine CoverStage.map_mem_of_support_monomials_mem2 (ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : κ => n) r) fun a ha => weightAtMost_mono5 ?_ (copy_index_mem_weight_at_most_iff.1 (hRhoSecond a))
+    refine CoverStage.map_mem_of_support_monomials_mem2 (ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : κ =>
+        n) r) fun a ha => weightAtMost_mono5 ?_ (copy_index_mem_weight_at_most_iff.1 (hRhoSecond a))
     exact mul_le_mul_of_nonneg_left (mem_weightAtMost_iff.1 hB.2 a ha) (by linarith)
   suffices H : ∀ (j : ℕ) (i : Fin s), (i : ℕ) = j →
-      ∀ P : Fin (hInCone k s (i + 1) N) → CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => n, (∀ a, P a ∈ stageSubmodule p n k r τ γ U i) →
-      ∀ R : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (coordinateDepth ι κ φ n s), R ∈ weightAtMost p _ _ (indicatorWeight2 (stageSlots2 κ i)) (stageError k s (i + 1) * N) →
+      ∀ P : Fin (hInCone k s (i + 1) N) → CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι =>
+          n, (∀ a, P a ∈ stageSubmodule p n k r τ γ U i) →
+      ∀ R : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (coordinateDepth ι κ φ n s),
+          R ∈ weightAtMost p _ _ (indicatorWeight2 (stageSlots2 κ i)) (stageError k s (i + 1) * N) →
         R ∈ weightAtMost p _ _ 1 (tailOffsetBound k s (i + 1) * N) →
-        (∏ a, copyIndex (κ := κ) (φ := φ) (s := s) p n (P a)) * R ∈ LevelVector p (coordinateDepth ι κ φ n s) N y' (leftConstraintExpr κ n x i) from
+        (∏ a, copyIndex (κ := κ) (φ := φ) (s := s) p n (P a)) * R ∈ LevelVector p (coordinateDepth ι κ φ n s) N y'
+            (leftConstraintExpr κ n x i) from
     fun i P hP R h1 h2 => mem_expression_image_iff.1 (H _ i rfl P hP R h1 h2)
   intro j
   induction j using Nat.strong_induction_on with
@@ -73,9 +81,11 @@ theorem final_assembly_holds : StageMembershipFromComponentBounds := by
     have := mul_le_mul_of_nonneg_left (hm i) (offset_scale_pos hk).le
     rw [tail_bound_eq_succ_add_offset i.2]
     linarith
-  have hProdMulRMem : (∏ a, copyIndex (κ := κ) (φ := φ) (s := s) p n (P a)) * R ∈ truncatedSpace p (coordinateDepth ι κ φ n s) (PrimeCoordinates.PrimeFieldClosure p) N :=
+  have hProdMulRMem : (∏ a, copyIndex (κ := κ) (φ := φ) (s := s) p n (P a)) * R ∈ truncatedSpace p
+      (coordinateDepth ι κ φ n s) (PrimeCoordinates.PrimeFieldClosure p) N :=
     SevenSlotEmbedding.mem_weightBelow_of_atMost (mul_mem_weightAtMost (hScaledFamily i P hP) hR2) (by linarith)
-  refine mem_expression_image_joinExpressions (mem_expression_image_iff.2 ⟨hProdMulRMem, hEstimate i _ P (hm i) (fun a => (hP a).1) R hR1⟩) fun w hw => ?_
+  refine mem_expression_image_joinExpressions (mem_expression_image_iff.2 ⟨hProdMulRMem, hEstimate i _ P (hm i) (fun a =>
+      (hP a).1) R hR1⟩) fun w hw => ?_
   obtain ⟨pl, hPlMem, rfl⟩ := List.mem_map.1 hw
   obtain ⟨f, hf, rfl⟩ := List.mem_map.1 hPlMem
   obtain ⟨hgEq, hgPos⟩ := hA.1 i f (List.mem_filter.1 hf).2
@@ -85,17 +95,22 @@ theorem final_assembly_holds : StageMembershipFromComponentBounds := by
   show _ ∈ LevelVector p (coordinateDepth ι κ φ n s) N y' (((stageExpression2 κ n x i ⊓ product_le_sections κ n i) ⊓ baseConstraint κ n) ⊓
     .atom (.t (.inl ()) {.inr (.inr (.inl (i, f)))} (nonnegativeOffsetGap k s (i + 1) (x.2.2.1 i f) + errorThreshold2 k s)))
   rw [expression_image_inf_eq_sup, expression_image_inf_eq_sup, expression_image_inf_eq_sup, hgEq]
-  obtain ⟨Z₀, hZZeroEq⟩ : ∃ Z₀, Z₀ = LevelVector p (coordinateDepth ι κ φ n s) N y' (stageExpression2 κ n x i) ⊔ LevelVector p (coordinateDepth ι κ φ n s) N y' (product_le_sections κ n i) ⊔
+  obtain ⟨Z₀, hZZeroEq⟩ : ∃ Z₀, Z₀ = LevelVector p (coordinateDepth ι κ φ n s) N y' (stageExpression2 κ n x i) ⊔
+      LevelVector p (coordinateDepth ι κ φ n s) N y' (product_le_sections κ n i) ⊔
     LevelVector p (coordinateDepth ι κ φ n s) N y' (baseConstraint κ n) ⊔ LevelVector p (coordinateDepth ι κ φ n s) N y'
       (.atom (.t (.inl ()) {.inr (.inr (.inl (i, f)))} (nonnegativeOffsetGap k s (i + 1) (g i f) + errorThreshold2 k s))) := ⟨_, rfl⟩
   have hPrefixLeZZero : LevelVector p (coordinateDepth ι κ φ n s) N y' (stageExpression2 κ n x i) ≤ Z₀ :=
     hZZeroEq ▸ le_sup_of_le_left (le_sup_of_le_left le_sup_left)
-  have hProductLeZZero : LevelVector p (coordinateDepth ι κ φ n s) N y' (product_le_sections κ n i) ≤ Z₀ := hZZeroEq ▸ le_sup_of_le_left (le_sup_of_le_left le_sup_right)
-  have hBaseLeZZero : LevelVector p (coordinateDepth ι κ φ n s) N y' (baseConstraint κ n) ≤ Z₀ := hZZeroEq ▸ le_sup_of_le_left le_sup_right
+  have hProductLeZZero : LevelVector p (coordinateDepth ι κ φ n s) N y' (product_le_sections κ n i) ≤ Z₀ :=
+      hZZeroEq ▸ le_sup_of_le_left (le_sup_of_le_left le_sup_right)
+  have hBaseLeZZero : LevelVector p (coordinateDepth ι κ φ n s) N y' (baseConstraint κ n) ≤ Z₀ :=
+      hZZeroEq ▸ le_sup_of_le_left le_sup_right
   have hAtomLeZZero : LevelVector p (coordinateDepth ι κ φ n s) N y'
-      (.atom (.t (.inl ()) {.inr (.inr (.inl (i, f)))} (nonnegativeOffsetGap k s (i + 1) (g i f) + errorThreshold2 k s))) ≤ Z₀ := hZZeroEq ▸ le_sup_right
+      (.atom (.t (.inl ()) {.inr (.inr (.inl (i, f)))} (nonnegativeOffsetGap k s (i + 1) (g i f) +
+          errorThreshold2 k s))) ≤ Z₀ := hZZeroEq ▸ le_sup_right
   rw [← hZZeroEq]
-  obtain ⟨Z, hZSpec⟩ : ∃ Z : Submodule (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => n),
+  obtain ⟨Z, hZSpec⟩ : ∃ Z : Submodule (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial
+      (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => n),
       ∀ X, X ∈ Z ↔ copyIndex (κ := κ) (φ := φ) (s := s) p n X * R ∈ Z₀ :=
     ⟨Z₀.comap (LinearMap.mulRight _ R ∘ₗ (copyIndex (κ := κ) (φ := φ) (s := s) p n).toLinearMap), fun _ => Iff.rfl⟩
   rw [← map_prod, ← hZSpec]
@@ -129,16 +144,19 @@ theorem final_assembly_holds : StageMembershipFromComponentBounds := by
     rw [hE]
     refine exists_common_frame_coordinates (y := k * k) ?_ hI ((null_le_weightAtMost2 i).trans (weightAtMost_mono5 hkLeSq)) ?_ ?_ ?_
     · rw [Submodule.span_singleton_le_iff_mem, hU]
-      exact weightAtMost_mono5 (mul_le_mul_of_nonneg_right hGLeK (by linarith)) (pow_mem_weight_le (copy_index_mem_weight_at_most_iff.1 (hRhoFirst i i.2 f)) _)
+      exact weightAtMost_mono5 (mul_le_mul_of_nonneg_right hGLeK (by linarith)) (pow_mem_weight_le
+          (copy_index_mem_weight_at_most_iff.1 (hRhoFirst i i.2 f)) _)
     · rw [Submodule.span_pow, Set.singleton_pow, Submodule.mul_le]
       intro a ha C hC
       obtain ⟨t, rfl⟩ := Submodule.mem_span_singleton.1 ha
       rw [smul_mul_assoc]
       refine Z.smul_mem t ((hZSpec _).2 ?_)
-      have hg : nonnegativeOffsetGap k s (i + 1) (g i f) = g i f * (growthScale k s (i + 1) - 2 * growthScale k s i - 4 * errorThreshold2 k s) - 4 * errorThreshold2 k s := by
+      have hg : nonnegativeOffsetGap k s (i + 1) (g i f) = g i f * (growthScale k s (i + 1) - 2 * growthScale k s i -
+          4 * errorThreshold2 k s) - 4 * errorThreshold2 k s := by
         rw [nonnegativeOffsetGap, hShiftEq3, Nat.add_sub_cancel]
         refine max_eq_right ?_
-        have := le_mul_of_one_le_left (show 0 ≤ growthScale k s (i + 1) - 2 * growthScale k s i - 4 * errorThreshold2 k s by linarith) hgOne
+        have := le_mul_of_one_le_left (show 0 ≤ growthScale k s (i + 1) - 2 * growthScale k s i - 4 *
+            errorThreshold2 k s by linarith) hgOne
         linarith
       have := mem_expression_image_iff.2 (hπ i f (nonnegativeOffsetGap k s (i + 1) (g i f)) (g i f * E) _ _ (le_max_left _ _) (by
         have h1 : (growthScale k s (i + 1) - 2 * growthScale k s i - 4 * errorThreshold2 k s) * N ≤ E := by linarith
@@ -151,11 +169,14 @@ theorem final_assembly_holds : StageMembershipFromComponentBounds := by
       exact sup_le hProductLeZZero hAtomLeZZero this
     · rw [relationSpace, ← Submodule.map_pow, Submodule.mul_le]
       rintro _ ⟨B, hB, rfl⟩ C hC
-      refine CoverStage.map_mem_of_support_monomials_mem2 (ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : κ => n) r) (Z := Z.comap (LinearMap.mulRight _ C))
+      refine CoverStage.map_mem_of_support_monomials_mem2 (ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : κ =>
+          n) r) (Z := Z.comap (LinearMap.mulRight _ C))
         fun a ha => (hZSpec _).2 ?_
       have h1 := mem_weightedDegGeOne.1 (pow_le_weightAtLeast_mul inf_le_left b hB) a ha
-      have h2 := mul_le_mul_of_nonneg_left (mem_weightAtMost_iff.1 (pow_le_weightAtMost_mul inf_le_right b hB) a ha) (by linarith : (0 : ℝ) ≤ k)
-      have := mem_expression_image_iff.2 (hY i a _ _ (by linarith) (mul_mem_weightAtMost (copy_index_mem_weight_at_most_iff.2 hC) hR2) (by push_cast; linarith))
+      have h2 := mul_le_mul_of_nonneg_left (mem_weightAtMost_iff.1 (pow_le_weightAtMost_mul inf_le_right b hB) a ha)
+          (by linarith : (0 : ℝ) ≤ k)
+      have := mem_expression_image_iff.2 (hY i a _ _ (by linarith) (mul_mem_weightAtMost
+          (copy_index_mem_weight_at_most_iff.2 hC) hR2) (by push_cast; linarith))
       rw [expression_image_inf_eq_sup] at this
       rw [LinearMap.mulRight_apply, map_mul, mul_assoc]
       exact sup_le hProductLeZZero hBaseLeZZero this
@@ -174,8 +195,10 @@ theorem final_assembly_holds : StageMembershipFromComponentBounds := by
       have hjs : j < s := hj.trans i.2
       rw [mul_left_comm]
       refine hPrefixLeZZero (stage_image_le_later_prefix_image x ⟨j, hjs⟩ hj (ih j hj ⟨j, hjs⟩ rfl P' hP' _ ?_ ?_))
-      · have h1 : R ∈ weightAtMost p _ _ (indicatorWeight2 (stageSlots2 κ (⟨j, hjs⟩ : Fin s))) (stageError k s (i + 1) * N) := mem_weightAtMost_iff.2 fun a ha =>
-          (indexWeight_mono (indicator_weight_cover_mono (show (⟨j, hjs⟩ : Fin s) ≤ i from hj.le)) a).trans (mem_weightAtMost_iff.1 hR1 a ha)
+      · have h1 : R ∈ weightAtMost p _ _ (indicatorWeight2 (stageSlots2 κ (⟨j, hjs⟩ : Fin s))) (stageError k s (i +
+          1) * N) := mem_weightAtMost_iff.2 fun a ha =>
+          (indexWeight_mono (indicator_weight_cover_mono (show (⟨j, hjs⟩ : Fin s) ≤ i from hj.le)) a).trans
+              (mem_weightAtMost_iff.1 hR1 a ha)
         refine weightAtMost_mono5 ?_ (mul_mem_weightAtMost ((hS J hJMem).2.2 ⟨j, hjs⟩ hj) h1)
         have := mul_le_mul_of_nonneg_right (linear_bound_gap hk (show j + 1 < i + 1 by omega) i.2) hNPos.le
         show _ ≤ stageError k s (j + 1) * N

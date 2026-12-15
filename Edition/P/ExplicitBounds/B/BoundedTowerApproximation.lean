@@ -123,7 +123,8 @@ theorem exists_bounded_tower_approximation {K : Type} [Field K] [IsAlgClosed K] 
     unfold homogenizationWeight; push_cast; nlinarith
   · have hRBound14 : HasWeightedDegreeBound a (p * (a * N - 1) + ((Δ ^ p).natDegree - 1 + a * ((N : ℤ) - 1))) R' :=
       hRRight.mono (by nlinarith)
-    refine (hWeightDivDeltaPow _ _ _ ht (hWeightModMonic (hRBound14.add ((weighted_degree_bound_pow hWeightGAux p).mul hWeightRho)))).mono ?_
+    refine (hWeightDivDeltaPow _ _ _ ht (hWeightModMonic (hRBound14.add ((weighted_degree_bound_pow hWeightGAux
+        p).mul hWeightRho)))).mono ?_
     unfold homogenizationWeight; push_cast; nlinarith
 
 end ArithBounds.Curves2

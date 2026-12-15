@@ -15,14 +15,17 @@ variable {ι : Type} {s n : ℕ} {p : ℕ} [Fact p.Prime]
 
 private theorem teichmuller_weight_mul_coeff (k : ℕ) (τ : ι → ℝ) (x : ExtendedIndex2 ι Unit s → ResidueClosureWittVectors p)
     (c : PrimeCoordinates.PrimeFieldClosure p) (l : ExtendedIndex2 ι Unit s) (j : ℕ) :
-    (WittVector.teichmuller p (c ^ extendedWeightNat n k τ l) * x l).coeff j = c ^ (extendedWeightNat n k τ l * p ^ j) * (x l).coeff j := by
+    (WittVector.teichmuller p (c ^ extendedWeightNat n k τ l) * x l).coeff j = c ^ (extendedWeightNat n k τ l *
+        p ^ j) * (x l).coeff j := by
   rw [WittAuxiliary.teichmuller_mul_coeff2, ← pow_mul]
 
-private theorem ev_monomial_teichmuller_scale (k : ℕ) (τ : ι → ℝ) (x : ExtendedIndex2 ι Unit s → ResidueClosureWittVectors p) (c : PrimeCoordinates.PrimeFieldClosure p)
+private theorem ev_monomial_teichmuller_scale (k : ℕ) (τ : ι → ℝ) (x : ExtendedIndex2 ι Unit s →
+    ResidueClosureWittVectors p) (c : PrimeCoordinates.PrimeFieldClosure p)
     (a : WittMultiIndex (fun _ : ExtendedIndex2 ι Unit s => n)) (r : PrimeCoordinates.PrimeFieldClosure p) :
     ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ExtendedIndex2 ι Unit s => n)
         (fun l => WittVector.teichmuller p (c ^ extendedWeightNat n k τ l) * x l) (monomial a r) =
-      c ^ scaledCoordWeight p n k τ a * ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ExtendedIndex2 ι Unit s => n) x (monomial a r) := by
+      c ^ scaledCoordWeight p n k τ a * ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ExtendedIndex2 ι Unit s =>
+          n) x (monomial a r) := by
   simp only [ev, aeval_monomial, teichmuller_weight_mul_coeff, mul_pow, Finsupp.prod_mul]
   have hw : (a.prod fun v e => (c ^ (extendedWeightNat n k τ v.1.1 * p ^ v.1.2)) ^ e) = c ^ scaledCoordWeight p n k τ a := by
     simp only [ArithmeticCore.E.PositivelyHomogeneous.scaledCoordWeight, Finsupp.prod, ← pow_mul, Finset.prod_pow_eq_pow_sum]

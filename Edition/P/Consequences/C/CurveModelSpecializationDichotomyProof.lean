@@ -174,7 +174,8 @@ theorem no_model_after_spec_of_factor {k : Type} [Field k] {G A B : k[X][X]} {d 
 open AlgebraicWitnessChart in
 theorem no_model_after_spec_of_not_curve {k K : Type} [Field k] [Field K] [Algebra k K] {G : k[X][X]} {t y : K}
     (hM : importedIsModel G t y) (hnc : ¬ IsCurveFunctionField k K) : ∃ Γ : Finset k, ∀ (F : Type) [Field F] [CharZero F]
-      (z : RationalPoint2 k F), HasFiniteFieldModel z Γ → ∀ (K' : Type) [Field K'] [Algebra F K'] (t' y' : K'), IsCurveFunctionField F K' →
+      (z : RationalPoint2 k F), HasFiniteFieldModel z Γ → ∀ (K' : Type) [Field K'] [Algebra F K'] (t' y' : K'),
+          IsCurveFunctionField F K' →
         ¬ importedIsModel (spec z G) t' y' := by
   classical
   obtain ⟨x, hAlgebraic15, hxNotMem3⟩ : ∃ x : K, IsAlgebraic k x ∧ ∀ c, algebraMap k K c ≠ x := by

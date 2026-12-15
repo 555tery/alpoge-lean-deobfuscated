@@ -43,7 +43,8 @@ theorem scaled_shear_nondegenerate_and_translate : pairedProcessReduction := by
   intro hR A n ι _ _ K dep P E u hP hE hu
   refine ⟨fun α l => pairedRowScale u α * P.2 (K.importedIteratedJumpAckermannBound (IsPlaneNorm dep) α l),
     isFrame_row_scale _ _ (is_unit_paired_row_scale hu) (((hR K).1 (IsPlaneNorm dep)).frame P), fun z y s t b hy => ?_⟩
-  have hfr : Matrix.of (G.survives dep y fun α l => pairedRowScale u α * P.2 (K.importedIteratedJumpAckermannBound (IsPlaneNorm dep) α l)) =
+  have hfr : Matrix.of (G.survives dep y fun α l => pairedRowScale u α * P.2 (K.importedIteratedJumpAckermannBound
+      (IsPlaneNorm dep) α l)) =
       Matrix.of fun α l => pairedRowScale u α * P.2 (shearedCoordinateRows K dep z α l) := by
     funext α l
     rcases α with ⟨β, _ | _⟩

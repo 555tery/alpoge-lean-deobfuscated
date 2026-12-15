@@ -78,11 +78,11 @@ theorem controlledRatioField [CharZero k] (fg : (⊤ : IntermediateField k K).FG
 theorem form_homogeneous_quotient {r : ℕ} {ψ : Fin r → K} (li : LinearIndependent k ψ) {z : κ → K} (hz : adjoin k (range z) = ⊤) {h : K} (h0 : h ≠ 0)
     (h1 : h ∈ Submodule.span k (range ψ)) (h2 : ∀ i, h * z i ∈ Submodule.span k (range ψ)) :
     0 < r ∧ LinearIndependent k ψ ∧ adjoin k {a | ∃ i i', a = ψ i / ψ i'} = ⊤ := by
-  have hrZeroCond : 0 < r := Nat.pos_of_ne_zero (by
+  have hRPos : 0 < r := Nat.pos_of_ne_zero (by
     rintro rfl
     rw [range_eq_empty, Submodule.span_empty] at h1
     exact h0 h1)
-  have m : ∀ x ∈ Submodule.span k (range ψ), x / ψ ⟨0, hrZeroCond⟩ ∈ adjoin k {a | ∃ i i', a = ψ i / ψ i'} := by
+  have m : ∀ x ∈ Submodule.span k (range ψ), x / ψ ⟨0, hRPos⟩ ∈ adjoin k {a | ∃ i i', a = ψ i / ψ i'} := by
     intro x hx
     induction hx using Submodule.span_induction with
     | mem x hx =>
@@ -91,7 +91,7 @@ theorem form_homogeneous_quotient {r : ℕ} {ψ : Fin r → K} (li : LinearIndep
     | zero => rw [zero_div]; exact zero_mem _
     | add x y _ _ hx hy => rw [add_div]; exact add_mem hx hy
     | smul a x _ hx => rw [smul_div_assoc]; exact IntermediateField.smul_mem _ hx
-  refine ⟨hrZeroCond, li, eq_top_iff.2 (hz ▸ adjoin_le_iff.2 ?_)⟩
+  refine ⟨hRPos, li, eq_top_iff.2 (hz ▸ adjoin_le_iff.2 ?_)⟩
   rintro _ ⟨i, rfl⟩
   have := div_mem (m _ (h2 i)) (m _ h1)
   rwa [div_div_div_cancel_right₀ (li.ne_zero _), mul_div_cancel_left₀ _ h0] at this

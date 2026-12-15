@@ -60,7 +60,8 @@ def IsDualWeightTwoMatrixForm (G : Matrix (Fin 2) (Fin 2) (ZMod p) → ℍ → �
 
 def IsOrthogonalToDualForms (ψ : Matrix (Fin 2) (Fin 2) (ZMod p)) (liftO hMinpolyEval : ℕ → ℝ) : Prop :=
   ∀ G g, IsDualWeightTwoMatrixForm G g → HasSum (fun measurableSpace2 : ℕ × Matrix (Fin 2) (Fin 2) (ZMod p) =>
-    (orthogonalAndScalarWeight liftO hMinpolyEval ψ measurableSpace2.2 measurableSpace2.1 : ℂ) * g measurableSpace2.1 measurableSpace2.2) 0
+    (orthogonalAndScalarWeight liftO hMinpolyEval ψ measurableSpace2.2 measurableSpace2.1 :
+        ℂ) * g measurableSpace2.1 measurableSpace2.2) 0
 
 noncomputable def dualCoeff (lam : (ℕ × Matrix (Fin 2) (Fin 2) (ZMod p) →₀ ℚ) →ₗ[ℚ] ℚ) (m : ℕ)
     (X : Matrix (Fin 2) (Fin 2) (ZMod p)) : ℂ :=

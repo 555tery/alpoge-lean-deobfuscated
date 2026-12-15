@@ -19,7 +19,7 @@ theorem eval_normalized_eq_zero_of_map_eq_zero
     (indexedWittVariables : Fin (r + 1) → ι) (z : Fin (r + 1) → F) (o : Fin (r + 1)) (hzEq : z o = 1)
     (hxc : ∀ l, x (indexedWittVariables l) = z l)
     (Φ : MvPowerSeries T F →ₐ[F] MvPowerSeries (Fin d) (AlgebraicClosure F))
-    (hPhi : ∀ f, MvPowerSeries.constantCoeff (Φ f) =
+    (hConstCoeff8 : ∀ f, MvPowerSeries.constantCoeff (Φ f) =
       algebraMap F (AlgebraicClosure F) (MvPowerSeries.constantCoeff f))
     (ψ : regularSubalgebra x w →ₐ[F] formalCoordinateField Φ w indexedWittVariables)
     (hψ : ∀ f, (ψ f : FormalFractionField F d) = algebraMap _ (FormalFractionField F d) (Φ f))
@@ -45,7 +45,7 @@ theorem eval_normalized_eq_zero_of_map_eq_zero
     ext a
     simp [A, MvPowerSeries.algebraMap_apply]
   rw [hc] at h3
-  simp only [coe_eval₂Hom, hPhi, hw0, hxc] at h3
+  simp only [coe_eval₂Hom, hConstCoeff8, hw0, hxc] at h3
   simp only [hzEq, map_one, div_one]
   exact h3
 

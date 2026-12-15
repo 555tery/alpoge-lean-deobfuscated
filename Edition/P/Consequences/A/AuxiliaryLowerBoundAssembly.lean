@@ -38,7 +38,8 @@ end LowerBoundAssemblyStep
 
 open LowerBoundAssemblyStep in
 theorem lower_bound_assembly_holds : LowerBoundAssemblyStep := by
-  intro hSizeG hReductionEstimates hESpec3 hSize2 hGammaExists hSumMul p _ L _ j Λ A N T S b a k hp hReductionBound hGalois2 hN hT hS hb ha hk
+  intro hSizeG hReductionEstimates hESpec3 hSize2 hGammaExists hSumMul p _ L _ j Λ A N T S b a k hp hReductionBound
+      hGalois2 hN hT hS hb ha hk
   choose Q hQ using hSizeG
   have hInitial := hESpec3 p Λ Q N S b a k hp (fun r z hz => (hQ r).2.2 Λ z hz)
   obtain ⟨γ, hγ⟩ := hGammaExists p L j Λ A Q N S b a k hGalois2 hS
@@ -48,7 +49,8 @@ theorem lower_bound_assembly_holds : LowerBoundAssemblyStep := by
     simp [hGamma]
   right
   set l := torsionHeightBound (finrank ℚ L) (ht j) p with hl
-  have hLow4 := (hReductionEstimates p L j Λ A l hp hReductionBound hGalois2 rfl).2.2 (TorsionValueIndex p) (derivativePolynomial Q S b a k)
+  have hLow4 := (hReductionEstimates p L j Λ A l hp hReductionBound hGalois2 rfl).2.2 (TorsionValueIndex p)
+      (derivativePolynomial Q S b a k)
     (torsionValueEval Λ) γ (torsionValueEval_cases Λ) hγ hGamma
   obtain ⟨hdeg, hlen⟩ := hSize2 p Q N T S b a k (fun r => ⟨(hQ r).1, (hQ r).2.1⟩) hN hb ha hk
   have hT1 : 1 ≤ T := by omega

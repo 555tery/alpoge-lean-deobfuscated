@@ -13,9 +13,9 @@ noncomputable section
 namespace ArithmeticCore.NumberFields
 open AuxiliaryTheory NumberField Module HeightElimination
 
-namespace IntegralMatrixExpansion
+namespace FieldBounds2
 
-section Bounds11
+section ModuleBasics
 variable {R W : Type} [CommRing R] [AddCommGroup W] [Module R W] {ι κ n : Type} [DecidableEq n]
 
 theorem arithmeticAction_tensor_identity [Fintype ι] [Fintype n] (t : Matrix κ ι ℤ) (y : ι × n → W) :
@@ -35,7 +35,7 @@ theorem tensor_identity_equivMatrix (e : ι ≃ κ) : matrixTensorIdentity n (eq
   funext ⟨k, a⟩ ⟨i, c⟩
   simp only [matrixTensorIdentity, equivMatrix, Matrix.of_apply, Equiv.prodCongr_apply, Prod.map_apply, Equiv.refl_apply, Prod.mk.injEq]
   by_cases h₁ : a = c <;> by_cases h₂ : e i = k <;> simp_all [eq_comm]
-end Bounds11
+end ModuleBasics
 
 section Regular
 variable {𝔽 n : Type} [Field 𝔽] [Algebra ℚ 𝔽] [Fintype n] [DecidableEq n] (b : Basis n ℚ 𝔽) {ι κ : Type}
@@ -121,7 +121,7 @@ theorem tau_projLeft_sumProdDistrib {A : ArithmeticModel} {ι κ n : Type} [Fint
   rw [← h]
   exact GeneratedSubmoduleCone.tau_reindex _ _ _ _
 
-section CutParameters
+section FintypeIndices
 variable {ι κ n : Type} [Fintype ι] [Fintype κ] [Fintype n] [DecidableEq n]
 
 theorem matrixHeight_tensor_identity [Nonempty n] (g : Matrix κ ι ℤ) : matrixHeight (matrixTensorIdentity n g) = matrixHeight g := by
@@ -167,33 +167,33 @@ theorem logRowSupport_tensor_identity (g : Matrix κ ι ℤ) : logRowSupport (ma
   rw [Fintype.sum_prod_type, Finset.mul_sum]
   refine Finset.sum_congr rfl fun k _ => ?_
   simp only [hc, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-end CutParameters
+end FintypeIndices
 
-section ExpressionBound
+section NumberFieldBasis
 variable {A : ArithmeticModel} {𝔽 : Type} [Field 𝔽] [NumberField 𝔽] {ω : Basis (Fin (finrank ℚ 𝔽)) ℤ (𝓞 𝔽)}
-  {B : ArithmeticModel2 A 𝔽} (powerData : ArithmeticRestrictionOfScalars (ω := ω) B) {ι κ : Type} [Fintype ι] [Fintype κ]
-include powerData
+  {B : ArithmeticModel2 A 𝔽} (hBAdmissible2 : ArithmeticRestrictionOfScalars (ω := ω) B) {ι κ : Type} [Fintype ι] [Fintype κ]
+include hBAdmissible2
 
 theorem tau_blockExpand_embed (t : Matrix κ ι ℤ) (S : B.M.Sub ι) :
-    A.tau2 (matrixTensorIdentity (Fin (finrank ℚ 𝔽)) t) (powerData.st.e ι S) = finrank ℚ 𝔽 * B.tau2 t S := by
-  simp only [ArithmeticModel.tau2, ArithmeticModel.localDefect_eq_toReal, ← powerData.tau, ENNReal.toReal_mul, ENNReal.toReal_natCast, ArithmeticModel2.tau2,
+    A.tau2 (matrixTensorIdentity (Fin (finrank ℚ 𝔽)) t) (hBAdmissible2.st.e ι S) = finrank ℚ 𝔽 * B.tau2 t S := by
+  simp only [ArithmeticModel.tau2, ArithmeticModel.localDefect_eq_toReal, ← hBAdmissible2.tau, ENNReal.toReal_mul, ENNReal.toReal_natCast, ArithmeticModel2.tau2,
     ← tsum_mul_left]
   congr 1
   funext ℓ
   ring
 
 theorem matrix_cost_ne_top_of_generated (d : DegreeTheory A) (t : Matrix κ ι ℤ) (S : B.M.Sub ι) (hS : B.Generated S) : B.globalMapDefect t S ≠ ∞ := by
-  have h := d.summable (matrixTensorIdentity (Fin (finrank ℚ 𝔽)) t) (powerData.st.e ι S) (powerData.word ι S hS)
+  have h := d.summable (matrixTensorIdentity (Fin (finrank ℚ 𝔽)) t) (hBAdmissible2.st.e ι S) (hBAdmissible2.word ι S hS)
   have hd : (finrank ℚ 𝔽 : ℝ≥0∞) ≠ 0 := by exact_mod_cast (Module.finrank_pos (R := ℚ) (M := 𝔽)).ne'
-  have e : A.globalMapDefect (matrixTensorIdentity (Fin (finrank ℚ 𝔽)) t) (powerData.st.e ι S) = finrank ℚ 𝔽 * B.globalMapDefect t S := by
-    simp only [ArithmeticModel.globalMapDefect, ← powerData.tau, ArithmeticModel2.globalMapDefect, ← ENNReal.tsum_mul_left]
+  have e : A.globalMapDefect (matrixTensorIdentity (Fin (finrank ℚ 𝔽)) t) (hBAdmissible2.st.e ι S) = finrank ℚ 𝔽 * B.globalMapDefect t S := by
+    simp only [ArithmeticModel.globalMapDefect, ← hBAdmissible2.tau, ArithmeticModel2.globalMapDefect, ← ENNReal.tsum_mul_left]
     congr 1
     funext ℓ
     ring
   intro htop
   rw [e, htop, ENNReal.mul_top hd] at h
   exact h rfl
-end ExpressionBound
+end NumberFieldBasis
 
 section Integral
 variable {𝔽 : Type} [Field 𝔽] [NumberField 𝔽] {n : Type} [Fintype n] [DecidableEq n] (ω : Basis n ℤ (𝓞 𝔽))
@@ -222,11 +222,11 @@ theorem restrict_scalars_integral_matrix {b : Basis n ℚ 𝔽} (hb : ∀ j, b j
 omit [NumberField 𝔽] in
 theorem expandIntegralMatrix_mulVec (g : Matrix κ ι (𝓞 𝔽)) (v : ι × n → ℤ) (k : κ) (a : n) :
     (expandIntegralMatrix ω g).mulVec v (k, a) = ω.repr (g.mulVec (fun i => ∑ c, v (i, c) • ω c) k) a := by
-  have hWitness : ∀ i, ⇑(ω.repr (∑ c, v (i, c) • ω c)) = fun c => v (i, c) := fun i => ω.repr_sum_self _
+  have hReprSum : ∀ i, ⇑(ω.repr (∑ c, v (i, c) • ω c)) = fun c => v (i, c) := fun i => ω.repr_sum_self _
   simp only [Matrix.mulVec, dotProduct, Fintype.sum_prod_type, map_sum, Finsupp.coe_finsetSum, Finset.sum_apply]
   refine Finset.sum_congr rfl fun i _ => ?_
   have h := congrFun (Algebra.leftMulMatrix_mulVec_repr ω (g k i) (∑ c, v (i, c) • ω c)) a
-  rw [hWitness] at h
+  rw [hReprSum] at h
   rw [← h]
   simp [Matrix.mulVec, dotProduct, expandIntegralMatrix]
 
@@ -270,7 +270,7 @@ omit [Fintype ι] [Fintype κ] in
 theorem abs_integralMatrix_entry_le (g : Matrix κ ι (𝓞 𝔽)) (k : κ × Fin (finrank ℚ 𝔽)) (i : ι × Fin (finrank ℚ 𝔽)) :
     |(expandIntegralMatrix ω g k i : ℝ)| ≤ integralBasisConstant 𝔽 ^ 2 * Real.exp (logRootDiscriminant 𝔽) * Real.exp (logHouse (g k.1 i.1)) := by
   simp only [expandIntegralMatrix, Matrix.of_apply, Algebra.leftMulMatrix_eq_repr_mul]
-  refine (good.reprBound _ _).trans ?_
+  refine (good.repr_le_house _ _).trans ?_
   have h1 : house ((g k.1 i.1 * ω i.2 : 𝓞 𝔽) : 𝔽) ≤ house ((g k.1 i.1 : 𝓞 𝔽) : 𝔽) * house ((ω i.2 : 𝓞 𝔽) : 𝔽) := by
     push_cast
     exact house_mul_le _ _
@@ -308,97 +308,97 @@ end Bounds
 
 section Main
 variable {A : ArithmeticModel} (d : DegreeTheory A) {𝔽 : Type} [Field 𝔽] [NumberField 𝔽] {ω : Basis (Fin (finrank ℚ 𝔽)) ℤ (𝓞 𝔽)}
-  {B : ArithmeticModel2 A 𝔽} (good : IntegralBasisBounds 𝔽 ω) (powerData : ArithmeticRestrictionOfScalars (ω := ω) B)
+  {B : ArithmeticModel2 A 𝔽} (good : IntegralBasisBounds 𝔽 ω) (hBAdmissible2 : ArithmeticRestrictionOfScalars (ω := ω) B)
 
 theorem finrank_rat_cast_pos9 : (0 : ℝ) < finrank ℚ 𝔽 := by exact_mod_cast (Module.finrank_pos (R := ℚ) (M := 𝔽))
 
-include powerData in
+include hBAdmissible2 in
 theorem embed_map_integral {ι : Type} [Fintype ι] (g : Matrix ι ι (𝓞 𝔽)) (S : B.M.Sub ι) :
-    powerData.st.e ι (S.map (toFieldMatrix g)) = ArithmeticModel.commutant_bound_of_pow_sub (expandIntegralMatrix ω g) (powerData.st.e ι S) := by
-  rw [powerData.st.map, restrict_scalars_integral_matrix ω powerData.b_eq]
+    hBAdmissible2.st.e ι (S.map (toFieldMatrix g)) = ArithmeticModel.commutant_bound_of_pow_sub (expandIntegralMatrix ω g) (hBAdmissible2.st.e ι S) := by
+  rw [hBAdmissible2.st.map, restrict_scalars_integral_matrix ω hBAdmissible2.b_eq]
 
-include d good powerData in
+include d good hBAdmissible2 in
 theorem deg_map_lower_bound {ι : Type} [Fintype ι] (g : Matrix ι ι (𝓞 𝔽)) (S : B.M.Sub ι) (c : ℝ) (hS : B.Generated S)
     (hg : Function.Injective g.mulVec) (hc : ∀ k i, logHouse (g k i) ≤ c) :
-    d.deg (powerData.st.e ι S) / finrank ℚ 𝔽 - Fintype.card ι * (c + degreeErrorConstant 𝔽 + Real.log (1 + Fintype.card ι)) ≤
-      d.deg (powerData.st.e ι (S.map (toFieldMatrix g))) / finrank ℚ 𝔽 := by
+    d.deg (hBAdmissible2.st.e ι S) / finrank ℚ 𝔽 - Fintype.card ι * (c + degreeErrorConstant 𝔽 + Real.log (1 + Fintype.card ι)) ≤
+      d.deg (hBAdmissible2.st.e ι (S.map (toFieldMatrix g))) / finrank ℚ 𝔽 := by
   have hD := finrank_rat_cast_pos9 (𝔽 := 𝔽)
   rcases isEmpty_or_nonempty ι with hι | hι
   · have h : (S.map (toFieldMatrix g) : B.M.Sub ι) = S := SubmoduleModel.Sub.ext2 fun x => by
       rw [Subsingleton.elim x 0]
       exact iff_of_true (Submodule.zero_mem _) (Submodule.zero_mem _)
     simp [h]
-  set X := powerData.st.e ι S
+  set X := hBAdmissible2.st.e ι S
   set D : ℝ := (finrank ℚ 𝔽 : ℝ)
   set m : ℝ := (Fintype.card ι : ℝ)
   set s : ℝ := (1 + Real.log (finrank ℚ 𝔽)) ^ 2
-  have hX := powerData.word ι S hS
+  have hX := hBAdmissible2.word ι S hS
   have h := d.commutant_bound_of_pow_sub (expandIntegralMatrix ω g) X hX (expandIntegralMatrix_injective ω hg)
-  rw [← embed_map_integral powerData] at h
-  have hEq := GeneratedSubmoduleCone.tau_nonneg (expandIntegralMatrix ω g) hX
+  rw [← embed_map_integral hBAdmissible2] at h
+  have hCoordBound := GeneratedSubmoduleCone.tau_nonneg (expandIntegralMatrix ω g) hX
   have hlg : FiniteRankModel.size2 X ≤ m * D := by
     refine (FiniteRankModel.dim_strictMono.monotone le_top).trans_eq ?_
     rw [FiniteRankModel.dim_top, A.mass, Fintype.card_prod, Fintype.card_fin]
     push_cast
     ring
   have hLogNonneg : 0 ≤ Real.log (matrixHeight (expandIntegralMatrix ω g)) := Real.log_natCast_nonneg _
-  have hlog := log_entry_size_le_log_bound good g c hc
-  have hProductBound3 := rowLogCost_le_sizeLogCost (expandIntegralMatrix ω g)
-  simp only [Fintype.card_prod, Fintype.card_fin, Nat.cast_mul] at hProductBound3
+  have hGoodCoeff := log_entry_size_le_log_bound good g c hc
+  have hCardBound := rowLogCost_le_sizeLogCost (expandIntegralMatrix ω g)
+  simp only [Fintype.card_prod, Fintype.card_fin, Nat.cast_mul] at hCardBound
   have hm : 0 ≤ m := Nat.cast_nonneg _
   have hD1 : 1 ≤ D := Nat.one_le_cast.2 (Module.finrank_pos (R := ℚ) (M := 𝔽))
   have hsplit : Real.log (1 + m * D) ≤ Real.log (1 + m) + Real.log D := by
     rw [← Real.log_mul (by positivity) (by positivity)]
     exact Real.log_le_log (by positivity) (by nlinarith)
   have hs : Real.log D ≤ s := by nlinarith [sq_nonneg (Real.log D + 1 / 2)]
-  have hProdBound : FiniteRankModel.size2 X * Real.log (matrixHeight (expandIntegralMatrix ω g)) ≤
+  have hLogProdLe : FiniteRankModel.size2 X * Real.log (matrixHeight (expandIntegralMatrix ω g)) ≤
       m * D * (c + 8 * s + logRootDiscriminant 𝔽) :=
-    mul_le_mul hlg hlog hLogNonneg (by positivity)
-  have hMD : 0 ≤ m * D := by positivity
-  have hGLe13 : logRowSupport (expandIntegralMatrix ω g) ≤ m * D * (Real.log (1 + m) + s) := by
+    mul_le_mul hlg hGoodCoeff hLogNonneg (by positivity)
+  have hMDNonneg : 0 ≤ m * D := by positivity
+  have hSizeLe : logRowSupport (expandIntegralMatrix ω g) ≤ m * D * (Real.log (1 + m) + s) := by
     have h2 : Real.log (1 + m) + Real.log D ≤ Real.log (1 + m) + s := by linarith
-    exact hProductBound3.trans (mul_le_mul_of_nonneg_left (hsplit.trans h2) hMD)
+    exact hCardBound.trans (mul_le_mul_of_nonneg_left (hsplit.trans h2) hMDNonneg)
   rw [div_sub' hD.ne', div_le_div_iff_of_pos_right hD]
   unfold degreeErrorConstant
   nlinarith
 
-include d good powerData in
+include d good hBAdmissible2 in
 def restrictedDegreeTheory : ArithmeticDegreeTheory d B where
-  deg S := d.deg (powerData.st.e _ S) / finrank ℚ 𝔽
-  summable t S hS := matrix_cost_ne_top_of_generated powerData d t S hS
-  nonpos S hS := div_nonpos_of_nonpos_of_nonneg (d.nonpos _ (powerData.word _ S hS)) (Nat.cast_nonneg _)
+  deg S := d.deg (hBAdmissible2.st.e _ S) / finrank ℚ 𝔽
+  summable t S hS := matrix_cost_ne_top_of_generated hBAdmissible2 d t S hS
+  nonpos S hS := div_nonpos_of_nonpos_of_nonneg (d.nonpos _ (hBAdmissible2.word _ S hS)) (Nat.cast_nonneg _)
   blockSum S S' hS hS' := by
-    rw [e_block_sum powerData.st, d.reindex _ _ (ArithmeticModel.generated_direct_sum (powerData.word _ S hS) (powerData.word _ S' hS')),
-      d.blockSum _ _ (powerData.word _ S hS) (powerData.word _ S' hS'), add_div]
+    rw [e_block_sum hBAdmissible2.st, d.reindex _ _ (ArithmeticModel.generated_direct_sum (hBAdmissible2.word _ S hS) (hBAdmissible2.word _ S' hS')),
+      d.blockSum _ _ (hBAdmissible2.word _ S hS) (hBAdmissible2.word _ S' hS'), add_div]
   reindex e S hS := by
-    rw [embed_map_permMatrix powerData.st, d.reindex _ _ (powerData.word _ S hS)]
+    rw [embed_map_permMatrix hBAdmissible2.st, d.reindex _ _ (hBAdmissible2.word _ S hS)]
   act g := fun S hS => by
-    rw [powerData.act, d.act _ _ (powerData.word _ S hS)]
+    rw [hBAdmissible2.act, d.act _ _ (hBAdmissible2.word _ S hS)]
   commutant_bound_of_pow_sub g S hS hg := by
     have hD := finrank_rat_cast_pos9 (𝔽 := 𝔽)
     have : Nonempty (Fin (finrank ℚ 𝔽)) := ⟨⟨0, Module.finrank_pos⟩⟩
-    have h := d.commutant_bound_of_pow_sub (matrixTensorIdentity (Fin (finrank ℚ 𝔽)) g) (powerData.st.e _ S) (powerData.word _ S hS) (tensor_identity_mulVec_injective hg)
-    rw [← e_map_int_matrix_cast powerData.st, matrixHeight_tensor_identity, logRowSupport_tensor_identity, tau_blockExpand_embed powerData, powerData.st.size2, Fintype.card_fin] at h
+    have h := d.commutant_bound_of_pow_sub (matrixTensorIdentity (Fin (finrank ℚ 𝔽)) g) (hBAdmissible2.st.e _ S) (hBAdmissible2.word _ S hS) (tensor_identity_mulVec_injective hg)
+    rw [← e_map_int_matrix_cast hBAdmissible2.st, matrixHeight_tensor_identity, logRowSupport_tensor_identity, tau_blockExpand_embed hBAdmissible2, hBAdmissible2.st.size2, Fintype.card_fin] at h
     rw [div_add' _ _ _ hD.ne', div_sub' hD.ne', div_sub' hD.ne', div_le_div_iff_of_pos_right hD]
     linarith
   cut S hS := by
     have hD := finrank_rat_cast_pos9 (𝔽 := 𝔽)
-    have hX := powerData.word _ S hS
+    have hX := hBAdmissible2.word _ S hS
     have h := d.cut _ (ArithmeticModel.generated_map (equivMatrix ℚ (Equiv.sumProdDistrib _ _ (Fin (finrank ℚ 𝔽)))) hX)
-    rw [d.reindex _ _ hX, tau_projLeft_sumProdDistrib, tau_blockExpand_embed powerData, ← embed_comap_inclusion powerData.st, ← embed_map_projLeft powerData.st] at h
+    rw [d.reindex _ _ hX, tau_projLeft_sumProdDistrib, tau_blockExpand_embed hBAdmissible2, ← embed_comap_inclusion hBAdmissible2.st, ← embed_map_projLeft hBAdmissible2.st] at h
     simp only [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin, Nat.cast_add, Nat.cast_mul] at h ⊢
     rw [← add_div, div_add' _ _ _ hD.ne', div_sub' hD.ne', div_le_div_iff_of_pos_right hD]
     linarith
-  injectiveMulVecBound g S c hS hg hc := deg_map_lower_bound d good powerData g S c hS hg hc
-  hDegExt U hU := by
-    rw [powerData.ext_of_split, MatrixAndDegreeTheory.deg_stack d _ _ fun _ => hU]
+  injBound g S c hS hg hc := deg_map_lower_bound d good hBAdmissible2 g S c hS hg hc
+  deg_ext U hU := by
+    rw [hBAdmissible2.st_ext, MatrixAndDegreeTheory.deg_stack d _ _ fun _ => hU]
     simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
     field_simp [(finrank_rat_cast_pos9 (𝔽 := 𝔽)).ne']
 end Main
 
-end IntegralMatrixExpansion
+end FieldBounds2
 
-theorem degree_theory_exists : DegreeTheoryFromScalarRestriction := fun _A d hD5 _ _ _ω _B good powerData =>
-  ⟨IntegralMatrixExpansion.restrictedDegreeTheory d good powerData⟩
+theorem degree_theory_exists : DegreeTheoryFromScalarRestriction := fun _A d hD5 _ _ _ω _B good hBAdmissible2 =>
+  ⟨FieldBounds2.restrictedDegreeTheory d good hBAdmissible2⟩
 
 end ArithmeticCore.NumberFields

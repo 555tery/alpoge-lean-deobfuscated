@@ -90,7 +90,7 @@ theorem minpoly_coeff_zero_ne_zero_and_primes [IsDomain A] [UniqueFactorizationM
   have p := UniqueFactorizationMonoid.prime_of_factor π a
   have := (Ideal.span_singleton_prime p.ne_zero).2 p
   refine ⟨π, a, by_contra fun z => ?_⟩
-  obtain ⟨Q', l1, _, routing_lower_bound⟩ := Ideal.exists_ideal_lt_liesOver_of_lt (q := Q.under A) Q (lt_of_le_of_ne ((Ideal.span_singleton_le_iff_mem _).2 l) (Ne.symm z))
+  obtain ⟨Q', l1, _, hLiesOver⟩ := Ideal.exists_ideal_lt_liesOver_of_lt (q := Q.under A) Q (lt_of_le_of_ne ((Ideal.span_singleton_le_iff_mem _).2 l) (Ne.symm z))
   have := (add_le_add (Ideal.height_add_one_le_of_lt_of_isPrime (bot_lt_iff_ne_bot.2 (Ideal.ne_bot_of_liesOver_of_ne_bot
     (Ideal.span_singleton_eq_bot.not.2 p.ne_zero) Q'))) le_rfl).trans ((Ideal.height_add_one_le_of_lt_of_isPrime l1).trans
       (Ideal.height_le_one_of_isPrincipal_of_mem_minimalPrimes _ Q q))

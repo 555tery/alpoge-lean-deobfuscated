@@ -68,14 +68,14 @@ theorem row_shear_reduction : RowShearReduction := by
   intro hMost hAssume hReduced A n S 𝒜 σ _ _ _ _ B _ Z w a top bot k R H N z C s e p m X T μ hinj hint hμ
       hsN hH hX hT hrep
   refine (hMost S).mono ((hMost S).and hrep (hReduced S C s X T hsN hH hX hT)) le_rfl ?_
-  rintro P hP ⟨⟨hfr, hWitness⟩, hCont2, hunit, hReductionBound⟩
-  have hFrame12 : IsFrame2 (inverseBasisMatrix top bot (P.2 s) (Matrix.of fun α l => P.2 (w α l))) :=
+  rintro P hP ⟨⟨hfr, hWitness⟩, hCont, hunit, hReductionBound⟩
+  have hScaledRowsFrame : IsFrame2 (inverseBasisMatrix top bot (P.2 s) (Matrix.of fun α l => P.2 (w α l))) :=
     RowShearEstimates.is_frame_add_scaled_rows hinj _ hfr
-  have hBallData : IsFrameAtPrime P (addRowsWithCoefficients top bot (fun _ => s) w) := by
+  have hTransformedCondition : IsFrameAtPrime P (addRowsWithCoefficients top bot (fun _ => s) w) := by
     unfold IsFrameAtPrime
     rw [RowShearEstimates.map_rowShear_eq_addScaledRows]
-    exact hFrame12
-  refine ⟨hBallData, fun E hE => ?_⟩
+    exact hScaledRowsFrame
+  refine ⟨hTransformedCondition, fun E hE => ?_⟩
   have hU := hE.1
   have cont := S.cont P hP
   set M : Matrix σ 𝒜 (ResidueClosureWittVectors P.1) := Matrix.of fun α l => P.2 (w α l) with hM
@@ -86,35 +86,35 @@ theorem row_shear_reduction : RowShearReduction := by
     simp only [hyDef, IntervalDimensionModel.point2, RowShearEstimates.map_rowShear_eq_addScaledRows, map_intCast, hM]
   have hY : S.point2 (addRowsWithCoefficients top bot (fun _ => s) w) a P E = Y := by
     simp only [hY6, IntervalDimensionModel.point2, RowShearEstimates.map_rowShear_eq_addScaledRows, hM]
-  have hRev : S.point2 (addRowsWithCoefficients top bot (fun _ => s) w) ((k : ℝ≥0) • a) P E = (k : ℝ≥0) • Y := by
+  have hScaledImageEq : S.point2 (addRowsWithCoefficients top bot (fun _ => s) w) ((k : ℝ≥0) • a) P E = (k : ℝ≥0) • Y := by
     simp only [hY6, IntervalDimensionModel.point2, RowShearEstimates.map_rowShear_eq_addScaledRows, hM]
-    exact cont.spanningFamily.smul _ _ _ _ hU hFrame12
+    exact cont.spanningFamily.smul _ _ _ _ hU hScaledRowsFrame
   set r := weightDist S a 0 with hrDef
-  have hNormY : norm2 Y = r := hY ▸ ((hAssume S P _ E hP hBallData hU).metric a a).2.1
+  have hNormYEq : norm2 Y = r := hY ▸ ((hAssume S P _ E hP hTransformedCondition hU).metric a a).2.1
   have hny : ∀ v, norm2 (y v) = r := fun v => hy v ▸ ((hAssume S P _ E hP (hWitness v).1 hU).metric a a).2.1
-  have hnNonneg : norm2 (S.ξ P.1 E M a) = r := ((hAssume S P w E hP hfr hU).metric a a).2.1
+  have hNormXiEq : norm2 (S.ξ P.1 E M a) = r := ((hAssume S P w E hP hfr hU).metric a a).2.1
   have hu : ∀ v, dist (A.restrictValue P (z v)) (y v) ≤ e := fun v => hy v ▸ (hWitness v).2 E hE
   have hCastInj : Function.Injective fun v => residueProjectivePoint (N v : ZMod P.1) :=
-      ElementaryShear.residue_point_injective.comp hCont2
-  have profile_le_add_abs := (dist_and_norm_charPGlued_le (A.upper_companion P).mass P.1 hCastInj (fun v => A.restrictValue P (z v)) y (wittResiduePoint (P.2 s))).1
-  have norm_le_of_lt_one := (dist_and_norm_charPGlued_le (A.upper_companion P).mass P.1 hCastInj y y (wittResiduePoint (P.2 s))).2
+      ElementaryShear.residue_point_injective.comp hCont
+  have hGluedDistLe := (dist_and_norm_charPGlued_le (A.upper_companion P).mass P.1 hCastInj (fun v => A.restrictValue P (z v)) y (wittResiduePoint (P.2 s))).1
+  have hGluedNormLe := (dist_and_norm_charPGlued_le (A.upper_companion P).mass P.1 hCastInj y y (wittResiduePoint (P.2 s))).2
   set h := perfectFieldFiltration P.1 (fun v => residueProjectivePoint (N v : ZMod P.1)) y (wittResiduePoint (P.2 s)) with hh
-  have hReduction := cont.saturated_of_lift_base E M a top bot k N y (P.2 s) hU hfr hinj hint hCont2 hunit
+  have hContEstimate := cont.saturated_of_lift_base E M a top bot k N y (P.2 s) hU hfr hinj hint hCont hunit
   have hd : ∀ v, dist (y v) (S.ξ P.1 E (inverseBasisMatrix top bot (N v : ResidueClosureWittVectors P.1) M) a) = 0 :=
       fun v => dist_self _
-  simp only [hd, sub_zero, hnNonneg, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
-      nsmul_eq_mul] at hReduction
+  simp only [hd, sub_zero, hNormXiEq, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+      nsmul_eq_mul] at hContEstimate
   have hip : k * r ^ 2 - μ ≤ pairing2 h Y := by nlinarith
   have hr : 0 ≤ r := Real.sqrt_nonneg _
-  have hNormStep : norm2 h ≤ k * r := norm_le_of_lt_one.trans_eq (by simp [hny])
-  have hIdentity : dist h ((k : ℝ≥0) • Y) ≤ √(2 * k * μ) := by
+  have hNormHLe : norm2 h ≤ k * r := hGluedNormLe.trans_eq (by simp [hny])
+  have hDistScaledYLe : dist h ((k : ℝ≥0) • Y) ≤ √(2 * k * μ) := by
     apply Real.le_sqrt_of_sq_le
-    rw [MetricCone.dist_sq_eq_norm_sq_sub_inner, MetricCone.normOf_smul, MetricCone.inner_smul_right2, hNormY, NNReal.coe_natCast]
-    have := pow_le_pow_left₀ (normOf_nonneg h) hNormStep 2
+    rw [MetricCone.dist_sq_eq_norm_sq_sub_inner, MetricCone.normOf_smul, MetricCone.inner_smul_right2, hNormYEq, NNReal.coe_natCast]
+    have := pow_le_pow_left₀ (normOf_nonneg h) hNormHLe 2
     nlinarith
   have hsum : ∑ v, dist (A.restrictValue P (z v)) (y v) ≤ k * e :=
     (Finset.sum_le_sum fun v _ => hu v).trans_eq (by simp)
-  rw [hRev]
+  rw [hScaledImageEq]
   calc dist (A.restrictValue P (C.eval2 s)) ((k : ℝ≥0) • Y)
       ≤ dist (A.restrictValue P (C.eval2 s)) (perfectFieldFiltration P.1 (fun v => residueProjectivePoint (N v : ZMod P.1)) (fun v => A.restrictValue P (z v))
           (wittResiduePoint (P.2 s))) +
@@ -254,7 +254,7 @@ theorem rowShear_insert {R 𝒜 σ B : Type} [CommRing R] [Fintype B] [Decidable
       simp [hβ, this]
     · simp [hβ]
 
-section AuxiliaryLemmas2
+section MatrixSections
 variable {A : LocalExpansionData} {n : ℕ} {σ : Type} [Fintype σ] [DecidableEq σ]
 
 theorem pairing_comm4 (S : IntervalDimensionModel A n) (a b : σ × Fin n → ℝ) : product_le_sections S a b = product_le_sections S b a := by
@@ -278,7 +278,7 @@ theorem pairing_sub_self (S : IntervalDimensionModel A n) (a b : σ × Fin n →
   rw [h, pairing_comm4 S b a]
   ring
 
-end AuxiliaryLemmas2
+end MatrixSections
 
 theorem _root_.ArithmeticCore.NumberFields.SlopeEstimates.model_point_geometry : ModelPointGeometryReduction := by
   intro A n S P 𝒜 σ _ _ _ _ w E hP hw hU

@@ -59,7 +59,7 @@ private lemma exists_algebraic_independent_real_family (ι : Type) [Finite ι] :
     ∃ x : ι → ℝ, AlgebraicIndependent ℤ x := by
   obtain ⟨s, hs⟩ := exists_isTranscendenceBasis ℤ ℝ
   have : Algebra.Transcendental ℤ ℝ := real_transcendental_over_int
-  have hNonzero : Nonempty s := hs.nonempty_iff_transcendental.2 this
+  have hSNonempty : Nonempty s := hs.nonempty_iff_transcendental.2 this
   have hcard := hs.lift_cardinalMk_eq_max_lift
   have hinf : Infinite s := by
     by_contra hfin
@@ -87,7 +87,7 @@ private lemma matrix_eq_zero_of_aeval_eq_zero {ι : Type} {x : ι → ℝ} (hx :
 
 private lemma fixed_point_identities_specialize {x : Fin g × Fin g → ℝ}
     (hx : AlgebraicIndependent ℤ x) (A B C D : Matrix (Fin g) (Fin g) ℤ)
-    (hTailBound : fixedPointRealPart A B C D (symmetrizedMatrix x) = 0) (hMapAux4 : fixedPointImagPart A C D (symmetrizedMatrix x) = 0)
+    (hBlockZero3 : fixedPointRealPart A B C D (symmetrizedMatrix x) = 0) (hImEq5 : fixedPointImagPart A C D (symmetrizedMatrix x) = 0)
     (v : Fin g × Fin g → ℤ) :
     fixedPointRealPart A B C D (symmetrizedMatrix v) = 0 ∧ fixedPointImagPart A C D (symmetrizedMatrix v) = 0 := by
   let φ := (aeval x : MvPolynomial (Fin g × Fin g) ℤ →ₐ[ℤ] ℝ).toRingHom
@@ -99,9 +99,9 @@ private lemma fixed_point_identities_specialize {x : Fin g × Fin g → ℝ}
     funext p
     simp [ψ]
   have h1 : fixedPointRealPart A B C D (symmetrizedMatrix (X : Fin g × Fin g → MvPolynomial (Fin g × Fin g) ℤ)) = 0 :=
-    matrix_eq_zero_of_aeval_eq_zero hx (by rw [map_fixed_point_real_part, map_symmetrized_matrix, hφ, hTailBound])
+    matrix_eq_zero_of_aeval_eq_zero hx (by rw [map_fixed_point_real_part, map_symmetrized_matrix, hφ, hBlockZero3])
   have h2 : fixedPointImagPart A C D (symmetrizedMatrix (X : Fin g × Fin g → MvPolynomial (Fin g × Fin g) ℤ)) = 0 :=
-    matrix_eq_zero_of_aeval_eq_zero hx (by rw [map_fixed_point_imag_part, map_symmetrized_matrix, hφ, hMapAux4])
+    matrix_eq_zero_of_aeval_eq_zero hx (by rw [map_fixed_point_imag_part, map_symmetrized_matrix, hφ, hImEq5])
   constructor
   · have := congrArg ψ.mapMatrix h1
     rwa [map_fixed_point_real_part, map_symmetrized_matrix, hψ, map_zero] at this
@@ -136,11 +136,11 @@ private lemma block_constraints_of_fixed_identities (A B C D : Matrix (Fin g) (F
     (h : ∀ v : Fin g × Fin g → ℤ,
       fixedPointRealPart A B C D (symmetrizedMatrix v) = 0 ∧ fixedPointImagPart A C D (symmetrizedMatrix v) = 0) :
     B = 0 ∧ C = 0 ∧ D = A ∧ ∀ v : Fin g × Fin g → ℤ, A * symmetrizedMatrix v = symmetrizedMatrix v * A := by
-  have hZeroTerm : symmetrizedMatrix (0 : Fin g × Fin g → ℤ) = 0 := by
+  have hZeroMapEqZero : symmetrizedMatrix (0 : Fin g × Fin g → ℤ) = 0 := by
     ext j k
     simp [symmetrizedMatrix]
   obtain ⟨hZeroLeft, hZeroRight⟩ := h 0
-  simp only [fixedPointRealPart, fixedPointImagPart, matrix_map_int_cast_self, hZeroTerm, Matrix.mul_zero, Matrix.zero_mul,
+  simp only [fixedPointRealPart, fixedPointImagPart, matrix_map_int_cast_self, hZeroMapEqZero, Matrix.mul_zero, Matrix.zero_mul,
     zero_add, sub_zero] at hZeroLeft hZeroRight
   have hD : D = A := (sub_eq_zero.mp hZeroRight).symm
   have htwo : symmetrizedMatrix (fun p : Fin g × Fin g => if p.1 = p.2 then (1 : ℤ) else 0) =
@@ -151,12 +151,12 @@ private lemma block_constraints_of_fixed_identities (A B C D : Matrix (Fin g) (F
       simp [symmetrizedMatrix]
     · simp [symmetrizedMatrix, hjk, Ne.symm hjk]
   have hC : C = 0 := by
-    have hMapAux4 := (h fun p => if p.1 = p.2 then (1 : ℤ) else 0).2
-    rw [htwo] at hMapAux4
+    have hImEq5 := (h fun p => if p.1 = p.2 then (1 : ℤ) else 0).2
+    rw [htwo] at hImEq5
     simp only [fixedPointImagPart, matrix_map_int_cast_self, hD, Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul,
-      Matrix.mul_one] at hMapAux4
+      Matrix.mul_one] at hImEq5
     ext j k
-    have hjk := congrArg (fun M => M j k) hMapAux4
+    have hjk := congrArg (fun M => M j k) hImEq5
     simp only [Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul, Matrix.zero_apply] at hjk
     rw [Matrix.zero_apply]
     omega
@@ -164,10 +164,10 @@ private lemma block_constraints_of_fixed_identities (A B C D : Matrix (Fin g) (F
     rw [hC, add_zero] at hZeroLeft
     exact hZeroLeft
   refine ⟨hB, hC, hD, fun v => ?_⟩
-  have hTailBound := (h v).1
+  have hBlockZero3 := (h v).1
   simp only [fixedPointRealPart, matrix_map_int_cast_self, hB, hC, hD, Matrix.mul_zero, Matrix.zero_mul, add_zero,
-    sub_zero] at hTailBound
-  exact sub_eq_zero.mp hTailBound
+    sub_zero] at hBlockZero3
+  exact sub_eq_zero.mp hBlockZero3
 
 private def realMatrixAddImaginaryIdentity (x : Fin g × Fin g → ℝ) : Matrix (Fin g) (Fin g) ℂ :=
   (symmetrizedMatrix x).map (↑) + Complex.I • (1 : Matrix (Fin g) (Fin g) ℂ)
@@ -177,13 +177,13 @@ private lemma generic_point_mem_siegel (x : Fin g × Fin g → ℝ) : sourceSieg
   · by_cases hjk : j = k
     · rw [hjk]
     · simp [realMatrixAddImaginaryIdentity, symmetrizedMatrix, hjk, Ne.symm hjk, add_comm]
-  · have hMapAux4 : (realMatrixAddImaginaryIdentity x).map Complex.im = 1 := by
+  · have hImEq5 : (realMatrixAddImaginaryIdentity x).map Complex.im = 1 := by
       ext j k
       by_cases hjk : j = k
       · subst hjk
         simp [realMatrixAddImaginaryIdentity, symmetrizedMatrix]
       · simp [realMatrixAddImaginaryIdentity, symmetrizedMatrix, hjk]
-    rw [hMapAux4]
+    rw [hImEq5]
     exact Matrix.PosDef.one
 
 private lemma fixed_point_mul_denominator {γ : Matrix (Fin g ⊕ Fin g) (Fin g ⊕ Fin g) ℤ}
@@ -235,27 +235,27 @@ theorem exists_siegel_point_stabilizer_pm_one : existsTrivialStabilizerPoint := 
     have := congrArg (fun M => (M ⟨0, hg⟩ ⟨0, hg⟩).im) h0
     simp [realMatrixAddImaginaryIdentity] at this
   have heq := fixed_point_mul_denominator hτ hfix
-  have hSumHeight2 : ∀ M : Matrix (Fin g ⊕ Fin g) (Fin g ⊕ Fin g) ℤ,
+  have hBlockMatrix : ∀ M : Matrix (Fin g ⊕ Fin g) (Fin g ⊕ Fin g) ℤ,
       (M.map (Int.cast : ℤ → ℂ)).toBlocks₁₁ = M.toBlocks₁₁.map Int.cast ∧
       (M.map (Int.cast : ℤ → ℂ)).toBlocks₁₂ = M.toBlocks₁₂.map Int.cast ∧
       (M.map (Int.cast : ℤ → ℂ)).toBlocks₂₁ = M.toBlocks₂₁.map Int.cast ∧
       (M.map (Int.cast : ℤ → ℂ)).toBlocks₂₂ = M.toBlocks₂₂.map Int.cast :=
     fun M => ⟨rfl, rfl, rfl, rfl⟩
-  obtain ⟨hEleven, h12, h21, hPowTwentyTwo⟩ := hSumHeight2 γ
+  obtain ⟨hTopLeft, h12, h21, hBottomRight⟩ := hBlockMatrix γ
   unfold siegelDenominator at heq
-  rw [hEleven, h12, h21, hPowTwentyTwo] at heq
-  obtain ⟨hTailBound, hMapAux4⟩ := fixed_point_real_imag_eq_zero _ _ _ _ _ heq
+  rw [hTopLeft, h12, h21, hBottomRight] at heq
+  obtain ⟨hBlockZero3, hImEq5⟩ := fixed_point_real_imag_eq_zero _ _ _ _ _ heq
   obtain ⟨hB, hC, hD, hcomm⟩ := block_constraints_of_fixed_identities _ _ _ _
-    (fixed_point_identities_specialize hx _ _ _ _ hTailBound hMapAux4)
+    (fixed_point_identities_specialize hx _ _ _ _ hBlockZero3 hImEq5)
   have hA : γ.toBlocks₁₁ = γ.toBlocks₁₁ ⟨0, hg⟩ ⟨0, hg⟩ • 1 := by
     ext j k
     rw [scalar_entries_of_commute_symmetrized _ hcomm ⟨0, hg⟩ j k]
     by_cases hjk : j = k <;> simp [hjk]
   obtain ⟨c, hc⟩ : ∃ c : ℤ, γ.toBlocks₁₁ = c • 1 := ⟨_, hA⟩
-  have hGamma4 : γ = c • (1 : Matrix (Fin g ⊕ Fin g) (Fin g ⊕ Fin g) ℤ) := by
+  have hGammaScalar : γ = c • (1 : Matrix (Fin g ⊕ Fin g) (Fin g ⊕ Fin g) ℤ) := by
     conv_lhs => rw [← Matrix.fromBlocks_toBlocks γ]
     rw [hB, hC, hD, hc, ← Matrix.fromBlocks_one, Matrix.fromBlocks_smul, smul_zero]
-  rw [SymplecticGroup.mem_iff, hGamma4, transpose_smul, transpose_one, Matrix.smul_mul,
+  rw [SymplecticGroup.mem_iff, hGammaScalar, transpose_smul, transpose_one, Matrix.smul_mul,
     Matrix.one_mul, Matrix.mul_smul, Matrix.mul_one, smul_smul] at hγ
   have hentry := congrArg (fun M => M (Sum.inl ⟨0, hg⟩) (Sum.inr ⟨0, hg⟩)) hγ
   simp only [Matrix.smul_apply, Matrix.J, fromBlocks_apply₁₂, Matrix.neg_apply,
@@ -263,8 +263,8 @@ theorem exists_siegel_point_stabilizer_pm_one : existsTrivialStabilizerPoint := 
   have hcc : c * c = 1 := by linear_combination -hentry
   rcases mul_self_eq_one_iff.mp hcc with h1 | h1
   · left
-    rw [hGamma4, h1, one_smul]
+    rw [hGammaScalar, h1, one_smul]
   · right
-    rw [hGamma4, h1, neg_smul, one_smul]
+    rw [hGammaScalar, h1, neg_smul, one_smul]
 
 end ArithmeticCore.AbelianHeights2

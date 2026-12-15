@@ -141,7 +141,8 @@ theorem slot_degree_of_mem_translate_support {Φ : Filtration2 S} {γ : ℤ} {m 
   · exact h j hj
   · exact zero_mem _
 
-theorem witt_filtered_of_slot_mem {Φ : Filtration2 S} {γ : ℤ} {m : ℕ} {c a : WittVector p S} (h : slotDegree γ c ∈ wittSubring (filteredLaurent Φ))
+theorem witt_filtered_of_slot_mem {Φ : Filtration2 S} {γ : ℤ} {m : ℕ} {c a : WittVector p S} (h :
+    slotDegree γ c ∈ wittSubring (filteredLaurent Φ))
     (e : ∀ j ≤ m, a.coeff j = c.coeff j) : HasWittDegreeBound Φ γ m a := fun j hj => by
   rw [e j hj]; exact slotDegree_mem_iff.1 h j
 
@@ -182,7 +183,8 @@ theorem HasWittDegreeBound.one2 : HasWittDegreeBound Φ 0 m (1 : WittVector p S)
 
 theorem HasWittDegreeBound.of_eq2 (ha : HasWittDegreeBound Φ γ m a) (e : γ = δ) : HasWittDegreeBound Φ δ m a := e ▸ ha
 
-theorem HasWittDegreeBound.add (ha : HasWittDegreeBound Φ γ m a) (hb : HasWittDegreeBound Φ γ m b) : HasWittDegreeBound Φ γ m (a + b) := by
+theorem HasWittDegreeBound.add (ha : HasWittDegreeBound Φ γ m a) (hb : HasWittDegreeBound Φ γ m b) :
+    HasWittDegreeBound Φ γ m (a + b) := by
   refine witt_filtered_of_slot_mem (c := translateWitt m a + translateWitt m b) ?_ ?_
   · rw [slot_degree_add]; exact add_mem (slot_degree_of_mem_translate_support ha) (slot_degree_of_mem_translate_support hb)
   · refine truncate_eq_iff_coeff.1 ?_
@@ -194,7 +196,8 @@ theorem HasWittDegreeBound.neg2 (ha : HasWittDegreeBound Φ γ m a) : HasWittDeg
   · refine truncate_eq_iff_coeff.1 ?_
     rw [map_neg, map_neg, truncate_truncWitt]
 
-theorem HasWittDegreeBound.mul (ha : HasWittDegreeBound Φ γ m a) (hb : HasWittDegreeBound Φ δ m b) : HasWittDegreeBound Φ (γ + δ) m (a * b) := by
+theorem HasWittDegreeBound.mul (ha : HasWittDegreeBound Φ γ m a) (hb : HasWittDegreeBound Φ δ m b) :
+    HasWittDegreeBound Φ (γ + δ) m (a * b) := by
   refine witt_filtered_of_slot_mem (c := translateWitt m a * translateWitt m b) ?_ ?_
   · rw [slot_degree_mul]; exact mul_mem (slot_degree_of_mem_translate_support ha) (slot_degree_of_mem_translate_support hb)
   · refine truncate_eq_iff_coeff.1 ?_

@@ -16,7 +16,7 @@ private theorem twice_four_pow_sub_one_le_two_pow {k n : ℕ} (h : 2 * k ≤ n) 
 
 theorem certificate_depth_bound : CertificateDepthBound := by
   intro d q t _
-  unfold specializedCertificateDepth towerInput2 SquarefreeHomogeneousForm.LocalCertificateExistence.certificateDepth SquarefreeHomogeneousForm.LocalCertificateExistence.firstPowerExponent
+  unfold specializedCertificateDepth towerInput2 Gadget.LocalCertificateExistence.certificateDepth Gadget.LocalCertificateExistence.firstPowerExponent
   calc 2 * (4 ^ ((auxiliaryLength2 q t + (q + 4) + 1) / 2) - 1)
       ≤ 2 ^ (auxiliaryLength2 q t + q + 5 + 1) := twice_four_pow_sub_one_le_two_pow (by omega)
     _ ≤ 2 ^ (d + q + auxiliaryLength2 q t + 6) := Nat.pow_le_pow_right (by norm_num) (by omega)

@@ -46,7 +46,8 @@ theorem gridContraction_sum_expansion {ι : Type} [Fintype ι] (G : ι → (∀ 
   simp only [gridContraction, Finset.sum_apply, Fintype.prod_sum, mul_sum]
   exact sum_comm
 
-theorem factor_ne_zero_of_contraction_ne_zero {G : (V → Fin (m + 1)) → (∀ v, Ξ v) → ℚ} (h : gridContraction r θ G ≠ 0) (t : V → Fin (m + 1)) :
+theorem factor_ne_zero_of_contraction_ne_zero {G : (V → Fin (m + 1)) → (∀ v, Ξ v) →
+    ℚ} (h : gridContraction r θ G ≠ 0) (t : V → Fin (m + 1)) :
     G t ≠ 0 := fun e => h <| funext fun x => sum_eq_zero fun z _ => by
   rw [prod_eq_zero (mem_univ t) (congrFun e _), mul_zero]
 

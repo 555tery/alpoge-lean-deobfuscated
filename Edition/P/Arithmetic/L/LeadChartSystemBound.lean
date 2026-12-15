@@ -8,7 +8,7 @@ import P.Arithmetic.F.FrameReductionForTangentHeights
 
 noncomputable section
 namespace ArithmeticCore.WeightedCopyFamily
-open WeightedHeightBounds StatementData NumberField Height MvPolynomial Module V V.CenteredGaussianCombinations System
+open HeightFunctions StatementData NumberField Height MvPolynomial Module V V.CenteredGaussianCombinations System
 
 private theorem log_abs_discr_nonneg (F : Type) [Field F] [NumberField F] : 0 ≤ Real.log |(discr F : ℝ)| := by
   apply Real.log_nonneg
@@ -28,20 +28,20 @@ theorem lead_chart_system_bound_holds : normalizedStageBoundFromFrames := by
   by_cases hx : aeval (x ∘ Sum.inl) H = 0
   · exact Or.inl ⟨H, hH, hUpper, hx⟩
   right
-  obtain ⟨j, z, hContainsBounded2, hZero2, hzx⟩ := hPoint4 F x v hyp hn hx
+  obtain ⟨j, z, hzSpec, hzSecond, hzx⟩ := hPoint4 F x v hyp hn hx
   obtain ⟨α, γ, hα, hγ, hLabelBound⟩ := hc F x v hΛ hyp hn
-  have hfr := hCf j (finrank ℚ F) hdeg F rfl x v z hyp hn hContainsBounded2 hZero2 hzx α γ hα hγ
+  have hfr := hCf j (finrank ℚ F) hdeg F rfl x v z hyp hn hzSpec hzSecond hzx α γ hα hγ
   have hVal2 : ∀ (y : (M j).P.K) (h : y ∈ z.A), z.val y = z.φ ⟨y, h⟩ := fun y h => dite_eq_left h
-  have hBase4 : z.val 1 = 1 := by
+  have hValOne : z.val 1 = 1 := by
     rw [hVal2 1 z.A.one_mem]
     exact map_one z.φ
   have hy : logHeight (fun i => z.val ((M j).P.x i)) ≤ ∑ b, blockLogHeight S.β x b := by
     refine importedMixedShimuraHeightsProof (S.σ ⊕ S.ν) S.B F S.β x (M j).P.M _ ?_ ?_ ?_
-    · simp only [(M j).P.x_zero, hBase4]
+    · simp only [(M j).P.x_zero, hValOne]
     · intro i
-      rcases (M j).hCoordOrOne i with h | ⟨l, h⟩
+      rcases (M j).hXOneOrVar i with h | ⟨l, h⟩
       · left
-        simp only [h, hBase4]
+        simp only [h, hValOne]
       · right
         obtain ⟨hl', hφ⟩ := hzx l
         exact ⟨l, by simp only [h, hVal2 _ hl', hφ]⟩

@@ -7,8 +7,8 @@ import P.Arithmetic.E.ExplicitEstimateTransfers
 import P.Vojta.G.GrowthIterationAndJumpClosure
 
 noncomputable section
-namespace ArithmeticCore.ExtendedVars.ArithmeticHeightEstimates
-open ArithmeticCore.NumberFields.PeriodBounds
+namespace ArithmeticCore.ExtendedVars.Arithmetic7
+open ArithmeticCore.NumberFields.Constants2
 
 namespace ProductChainReduction
 
@@ -36,11 +36,11 @@ end ProductChainReduction
 
 open ProductChainReduction in
 theorem quartic_degree_bounds_holds : ProductChainReduction := by
-  intro h jump_iterate_property G G' hL N n k a a' κ E hn
+  intro h hI G G' hL N n k a a' κ E hn
   refine ⟨(E + 1) * (N + 1) * (κ + 1) * (a' + 1) + a + k,
     hL.le ((product_bound_le_fourth_power N k a a' κ E _ (by omega)).trans (quartic_le_sixth_iterate hL.1 _)) (by norm_num),
-    fun Γ k' hk' => h jump_iterate_property N n k a a' κ E hn Γ k' ?_⟩
+    fun Γ k' hk' => h hI N n k a a' κ E hn Γ k' ?_⟩
   exact (cube_bound_le_fourth_power N k a a' κ E Γ _ (by omega)).trans
     ((hL.le (quartic_le_sixth_iterate hL.1 _) (by norm_num)).trans hk')
 
-end ArithmeticCore.ExtendedVars.ArithmeticHeightEstimates
+end ArithmeticCore.ExtendedVars.Arithmetic7

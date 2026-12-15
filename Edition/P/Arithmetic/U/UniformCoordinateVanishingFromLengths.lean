@@ -54,12 +54,12 @@ theorem stage_length_bound_of_grid_span2 (span : hTwoLeC) (hι : Fintype.card ι
     {u : ℕ → φ → MvPolynomial ι ℤ} {N : ℝ} {y' : VertexInputIndex ι s (b_le_T2 ι n s k) → AuxiliaryBounds ι κ φ s → ℤ}
     {len : LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (b_le_T2 ι n s k))) → LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (b_le_T2 ι n s k))) → ℝ}
     (hρ : ∀ c, (ρ c).totalDegree ≤ k ∧ (p : ℤ) ^ n ∣ eval z (ρ c)) (hu : ∀ j, j < s → ∀ f, (u j f).totalDegree ≤ k)
-    (hp : Size2.sz k < p) (hN : (Size2.sz k : ℝ) ≤ N) (hNCubeLe : N ^ 3 ≤ p) (hy : IsNearInteger p n y' (vertexInput (s := s) (k := k) n z ρ u))
+    (hp : Size2.sz k < p) (hN : (Size2.sz k : ℝ) ≤ N) (hCubeLe15 : N ^ 3 ≤ p) (hy : IsNearInteger p n y' (vertexInput (s := s) (k := k) n z ρ u))
     (he : 0 ≤ e) (importedHeightGapProof : (2 * s + 8) * e ≤ errorThreshold2 k s)
     (attachUnit : (8 * (k : ℝ) ^ 4 + 2) ^ s * (32 * k ^ 4 + 1 + 1 / errorThreshold2 k s) ≤ Size2.sz k)
     (additionLawsExistIff : AdmissibleLength p (coordinateDepth ι κ φ n s) N e (Size2.sz k) y' len) {x : RuleParameters ι φ s k}
     {dp : VertexInputIndex ι s (b_le_T2 ι n s k) → AuxiliaryBounds ι κ φ s → ℝ} {dq : Fin s → φ → ℝ}
-    (hDeg5 : ∀ (i : Fin s) (f : φ), dp (.inr (.inl i)) (.inr (.inr (.inl (i, f)))) = dq i f) (hGap2 : DegreeBalance x dq)
+    (hDimPos : ∀ (i : Fin s) (f : φ), dp (.inr (.inl i)) (.inr (.inr (.inl (i, f)))) = dq i f) (hGap2 : DegreeBalance x dq)
     (hR : satisfiesRuleBounds (ruleSystem ι κ φ n s k x) (vertexError e) len dp (2 * e) (1 / (Size2.sz k : ℕ)))
     {g : ℕ → φ → ℕ} {τ : ι → ℝ} {γ : ℕ → ℝ} (hConstantCase2 : ApproximatesRuleData x g τ γ) : wittVanishingCondition n s k p z ρ u g τ γ := by
   intro F hF
@@ -71,7 +71,7 @@ theorem stage_length_bound_of_grid_span2 (span : hTwoLeC) (hι : Fintype.card ι
     le_trans (mul_le_mul_of_nonneg_right (by linarith [Nat.cast_nonneg (α := ℝ) s]) he) importedHeightGapProof
   let i' : Fin s := ⟨i, hi⟩
   have derivation_triangular_induction := final_assembly_holds translated_monotone_statement_holds weighted_rule_statement_holds copied_substitution_weight_bounds substitution_statement_holds frobenius_power_statement_holds constant_tuple_expression_membership ι κ φ n s k hι hκ hφ hn hnk hL z ρ u g τ γ x p N y' hConstantCase2
-    (fun c => (hρ c).1) hu hp hN hNCubeLe hy i' (fun _ => G) (fun _ => hG)
+    (fun c => (hρ c).1) hu hp hN hCubeLe15 hy i' (fun _ => G) (fun _ => hG)
   have hRealization : ev (PrimeFieldClosure p) (coordinateDepth ι κ φ n s) (integerWittPoint p (PrimeFieldClosure p) (y' (.inr (.inl i'))))
       (∏ _a : Fin (hInCone k s (i' + 1) N), copyIndex (κ := κ) (φ := φ) (s := s) p n G) ≠ 0 := by
     rw [map_prod]
@@ -84,7 +84,7 @@ theorem stage_length_bound_of_grid_span2 (span : hTwoLeC) (hι : Fintype.card ι
     (stage_vertex_error_bounds (ι := ι) (B := b_le_T2 ι n s k) he i').1 ok short hRealization fun R hR => derivation_triangular_induction R
       (mem_indicator_and_unit_weight_of_below3 p _ (stageSlots2 (ι := ι) (φ := φ) κ i') hNPos.le (three.trans (complex_equality_le_stage_error hL.pos _)) hR).1
       (mem_indicator_and_unit_weight_of_below3 p _ (stageSlots2 (ι := ι) (φ := φ) κ i') hNPos.le (three.trans (complex_equality_le_tail_offset_bound k s _)) hR).2
-  exact low.not_gt (stage_vanishing_of_near_integer span hL hk hn hρ hu hp hNPos hy he importedHeightGapProof attachUnit additionLawsExistIff hDeg5 hGap2 hR i')
+  exact low.not_gt (stage_vanishing_of_near_integer span hL hk hn hρ hu hp hNPos hy he importedHeightGapProof attachUnit additionLawsExistIff hDimPos hGap2 hR i')
 
 theorem coordinate_vanishing_of_good_prime_length (span : hTwoLeC) {Q : ℕ} (hι : Fintype.card ι ≤ k) (hκ : Fintype.card κ ≤ k)
     (hφ : Fintype.card φ ≤ k) (hn : 0 < n) (hnk : n ≤ k) (hL : ScaleBounds3 ι κ φ n s k) (he : 0 ≤ e)
@@ -110,7 +110,7 @@ theorem coordinate_vanishing_of_good_prime_length (span : hTwoLeC) {Q : ℕ} (h�
   obtain ⟨q, hq, hMBound3, hTwoLe7, imported_bound_spec⟩ := hF x (hwf x) (tuple_weights_at_most_one ι κ φ n s k x hOneLeK) (tuple_vertex_weights_admissible hOneLeK he importedHeightGapProof x) J hQLeJ M hM hM'
   refine ⟨q, hq, hMBound3, hTwoLe7, ?_⟩
   intro y ex ρ hy2 hρ hRhoSpec
-  obtain ⟨p, hp, N, hNotDvdProduct, hkp, hkLe, hNCubeLe, hPrimeSpec⟩ := imported_bound_spec _ _
+  obtain ⟨p, hp, N, hNotDvdProduct, hkp, hkLe, hCubeLe15, hPrimeSpec⟩ := imported_bound_spec _ _
     (combined_height_bound2 integer_polynomial_eval_height_bound ι κ φ n s k hι hκ hφ hn hnk hL Q J pl w g τ γ M q y ex ρ x hBoundLeJ hτ
       (fun j hj => ⟨(hGammaSpec j hj).1, (hGammaSpec j hj).2.1⟩) hMBound3 hy2 (fun i => (hρ i).1) hRhoSpec hA)
   refine ⟨p, hp, hNotDvdProduct, lt_trans hk hkp, ?_⟩
@@ -119,7 +119,7 @@ theorem coordinate_vanishing_of_good_prime_length (span : hTwoLeC) {Q : ℕ} (h�
   obtain ⟨hrep, hDivEq2⟩ := relations_pow_dvd_eval ι κ φ n s k pl w y ex ρ q p z hp.out hpq (fun i => (hρ i).2) hRhoSpec hz
   obtain ⟨len, additionLawsExistIff, rules⟩ := hPrimeSpec _ hrep
   exact stage_length_bound_of_grid_span2 span hι hκ hφ hn hnk hL (fun c => ⟨(hρ c).1.1, hDivEq2 c⟩)
-    (fun j _ f => by rw [totalDegree_X]; exact hOneLeK) hkp hkLe hNCubeLe (fun _ _ => Int.ModEq.refl _) he importedHeightGapProof attachUnit additionLawsExistIff
+    (fun j _ f => by rw [totalDegree_X]; exact hOneLeK) hkp hkLe hCubeLe15 (fun _ _ => Int.ModEq.refl _) he importedHeightGapProof attachUnit additionLawsExistIff
     (dq := fun i f => integerLogHeight (w i f) / J) (fun _ _ => rfl) hG rules hA
 
 end ArithmeticCore.ConstantTuple2.CoordinateVanishing

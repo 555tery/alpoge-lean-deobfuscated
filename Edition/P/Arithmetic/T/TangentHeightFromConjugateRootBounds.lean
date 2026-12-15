@@ -12,7 +12,7 @@ public import P.Arithmetic.L.LocalAndGlobalDeterminantHypotheses
 
 noncomputable section
 namespace ArithmeticCore.One
-open Polynomial NumberField ArithmeticCore.UniformSelection.HeightDescent
+open Polynomial NumberField ArithmeticCore.UniformSelection.PolyNorms
 
 def residueRatio {F : Type} [Field F] [NumberField F] {d : ℕ} (x₀ : F) (u : Fin d → ℚ) : F :=
   let μ := rootMultiplicity x₀ ((monicOfCoeffs (lmulCharpolyCoeffs d x₀)).map (algebraMap ℚ F)) - 1;

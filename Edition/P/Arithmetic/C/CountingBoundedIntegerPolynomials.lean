@@ -39,11 +39,11 @@ private theorem inj_on_bounded_coeff_table (g : ℕ) [Finite ι] :
   ext m
   by_cases hm : ∀ i, m i ≤ g
   · have key := congrFun h fun i => ⟨m i, Nat.lt_succ_of_le (hm i)⟩
-    have hExp : boundedExponentIndex (fun i => (⟨m i, Nat.lt_succ_of_le (hm i)⟩ : Fin (g + 1))) = m := by
+    have hClaim : boundedExponentIndex (fun i => (⟨m i, Nat.lt_succ_of_le (hm i)⟩ : Fin (g + 1))) = m := by
       ext i
       rfl
     dsimp only [boundedCoeffTable] at key
-    rwa [hExp] at key
+    rwa [hClaim] at key
   · obtain ⟨i, hi⟩ := not_forall.mp hm
     rw [notMem_support_iff.mp fun h' => hi (exponent_le_of_mem_support4 hq h' i),
       notMem_support_iff.mp fun h' => hi (exponent_le_of_mem_support4 hq' h' i)]
@@ -70,7 +70,7 @@ private theorem pow_succ_pow_le_growth_twice {G : ℕ → ℕ} (hG : Good G) {c 
   have hbase : 2 ^ (g + 1) + 1 ≤ (g + 2) ^ (g + 2) := by
     rw [pow_succ (g + 2) (g + 1)]
     nlinarith
-  have hExp : (g + 1) ^ c ≤ (g + 2) ^ (g + 2) :=
+  have hClaim : (g + 1) ^ c ≤ (g + 2) ^ (g + 2) :=
     calc (g + 1) ^ c ≤ (g + 1) ^ g := Nat.pow_le_pow_right (Nat.succ_pos g) hc
       _ ≤ (g + 2) ^ g := Nat.pow_le_pow_left (by omega) g
       _ ≤ (g + 2) ^ (g + 2) := Nat.pow_le_pow_right (by omega) (by omega)

@@ -68,7 +68,8 @@ private lemma nat_degree_derivative_coeffs_le (P : (𝓞 K)[X][X]) : (coeffDeriv
     rw [coeff_derivative_coeffs, coeff_eq_zero_of_natDegree_lt (by exact_mod_cast hi), derivative_zero]
 
 omit [NumberField K] in
-private lemma coeffDegreeAtMost.coeffDerivative2 {P : (𝓞 K)[X][X]} {d : ℕ} (h : coeffDegreeAtMost P d) : coeffDegreeAtMost (coeffDerivative2 P) d :=
+private lemma coeffDegreeAtMost.coeffDerivative2 {P : (𝓞 K)[X][X]} {d : ℕ} (h : coeffDegreeAtMost P d) :
+    coeffDegreeAtMost (coeffDerivative2 P) d :=
     fun i => by
   rw [coeff_derivative_coeffs]
   exact (natDegree_derivative_le _).trans ((Nat.sub_le _ _).trans (h i))
@@ -205,7 +206,8 @@ theorem numerator_step_house_sum_le (M : BoundedMonicModel K δ Λ) (hδ : 1 ≤
   have hNBound : (n : ℝ) ≤ 14 * d ^ 8 := by rw [hd]; exact_mod_cast hn
   have hs := bivariate_house_norm_nonneg (K := K)
   have step : bivariateHouseNorm (modelDifferentialStep M e c k A) ≤ bivariateHouseNorm (e : (𝓞 K)[X][X]) * bivariateHouseNorm (C M.R) *
-      (bivariateHouseNorm (C M.Δ) * bivariateHouseNorm (coeffDerivative2 A) + bivariateHouseNorm (coeffDerivative2 M.g) * bivariateHouseNorm M.B * bivariateHouseNorm
+      (bivariateHouseNorm (C M.Δ) * bivariateHouseNorm (coeffDerivative2 A) + bivariateHouseNorm (coeffDerivative2 M.g) *
+          bivariateHouseNorm M.B * bivariateHouseNorm
           (derivative A) +
         bivariateHouseNorm ((k + 1 : ℕ) : (𝓞 K)[X][X]) * bivariateHouseNorm (C (derivative M.Δ)) * bivariateHouseNorm A) +
       bivariateHouseNorm (c : (𝓞 K)[X][X]) * bivariateHouseNorm (C (derivative M.R)) * bivariateHouseNorm

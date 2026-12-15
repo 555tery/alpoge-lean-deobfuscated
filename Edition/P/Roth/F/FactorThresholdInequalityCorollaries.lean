@@ -12,7 +12,8 @@ noncomputable section
 namespace ArithmeticCore.Roth2
 open MvPolynomial
 
-theorem factor_threshold_energy_bound (hAnalytic4 : factorThresholdInequality) {n d k r K h e t₀ : ℕ} {κ β hNe3 la lm hLabelCoord G J lam s : ℝ}
+theorem factor_threshold_energy_bound (hAnalytic4 : factorThresholdInequality) {n d k r K h e t₀ :
+    ℕ} {κ β hNe3 la lm hLabelCoord G J lam s : ℝ}
     (hG : factorParameterConditions n d k r K h e t₀ (κ + β) β) (hlH : 0 < hNe3) (hIndexJ : J = 4 * ((d : ℝ) + 2) * hNe3)
     (hLamLowerBound : lam = hNe3 / J) (hs : s = 1 / ((K : ℝ) + e)) (hLambdaAux5 : 0 ≤ la) (hla : 2 * k * la ≤ hNe3) (hLogNormAux : 0 ≤ lm)
     (hlm : lm ≤ d * (1 + s) * hNe3) (hlu : hNe3 - la ≤ hLabelCoord) (hGAux7 : lm - la - (d - κ) * hNe3 + 3 / 2 * β * hNe3 ≤ G) :
@@ -74,7 +75,8 @@ theorem factor_threshold_energy_bound (hAnalytic4 : factorThresholdInequality) {
     have : (lm / hNe3 - la / hNe3 - (d - (κ + β)) + β / 2) * hNe3 = lm - la - (d - κ) * hNe3 + 3 / 2 * β * hNe3 := by
       field_simp; ring
     rw [this]; exact hGAux7
-  have hMainBound := hAnalytic4 d K e t₀ k (κ + β) β (la / hNe3) s hNe3 (lm / hNe3) hLabelCoord G (by omega) hs hEta hEtaSmall4 hEtaLe4 hlH.le hMBound
+  have hMainBound := hAnalytic4 d K e t₀ k (κ + β) β (la / hNe3) s hNe3 (lm / hNe3) hLabelCoord G
+      (by omega) hs hEta hEtaSmall4 hEtaLe4 hlH.le hMBound
     hM ht₀ (by exact_mod_cast hkReal) hScaleLe18 hG' hLow4
   have hs2 : (0 : ℝ) ≤ (1 + s) * d := by positivity
   refine ⟨mul_nonneg hLamNonneg ?_, ?_⟩

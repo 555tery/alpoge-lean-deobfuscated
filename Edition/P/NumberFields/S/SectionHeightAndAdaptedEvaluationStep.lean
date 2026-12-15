@@ -21,8 +21,8 @@ variable (A : LocalExpansionData) (ℓ : Nat.Primes) {ι κ : Type} [Fintype ι]
 
 theorem map_frobenius_lift2 (t : Matrix κ ι ℤ) (S : A.M.Sub ι) :
     (A.B.placeImage ℓ S).map t ≤ A.B.placeImage ℓ (S.map (intMatrixCast A.F t)) := by
-  have h := A.B.opMatrixCompat ℓ (intMatrixCast (𝓞 A.F) t) S
-  rwa [A.B.opIntMatrixCast, show toFieldMatrix (intMatrixCast (𝓞 A.F) t) =
+  have h := A.B.op_sub ℓ (intMatrixCast (𝓞 A.F) t) S
+  rwa [A.B.op_intMatrix, show toFieldMatrix (intMatrixCast (𝓞 A.F) t) =
       intMatrixCast A.F t by ext k i; simp [toFieldMatrix, intMatrixCast]] at h
 
 theorem lift_top2 : A.B.placeImage ℓ (⊤ : A.M.Sub ι) = (A.bracket2 ℓ).T.o.pow ι :=

@@ -25,7 +25,8 @@ private theorem modular_s_smul_twice (τ : ℍ) : ModularGroup.S • (ModularGro
       Matrix.SpecialLinearGroup.coe_one]
   rw [← mul_smul, hS, ModularGroup.SL_neg_smul, one_smul]
 
-theorem IsWeightZeroMatrixForm.even_of_fourier_inversion (hL : MatrixFourierIdentities) {F : Matrix (Fin 2) (Fin 2) (ZMod p) → ℍ → ℂ} (hF : IsWeightZeroMatrixForm F)
+theorem IsWeightZeroMatrixForm.even_of_fourier_inversion (hL : MatrixFourierIdentities) {F : Matrix (Fin 2)
+    (Fin 2) (ZMod p) → ℍ → ℂ} (hF : IsWeightZeroMatrixForm F)
     (X : Matrix (Fin 2) (Fin 2) (ZMod p)) (τ : ℍ) : F (-X) τ = F X τ := by
   symm
   calc F X τ = F X (ModularGroup.S • (ModularGroup.S • τ)) := by rw [modular_s_smul_twice]

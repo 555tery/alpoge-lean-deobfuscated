@@ -13,7 +13,9 @@ noncomputable section
 namespace ArithmeticCore.Roth2.MonicPolynomialData
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
 
-theorem weighted_auxiliary_poly_of_components (hB : BadPrimeHeightBound) (hD : CoprimeDirectionalPairExistence) (h2 : NonvanishingAuxiliaryExistence) (hS : DivisibleExpansionChangeDirection) (hE : CertificateWeightBound) (h3 : BoundedWittCertificateExpansion) : WeightedAuxiliaryPolyExists := by
+theorem weighted_auxiliary_poly_of_components (hB : BadPrimeHeightBound) (hD : CoprimeDirectionalPairExistence)
+    (h2 : NonvanishingAuxiliaryExistence) (hS : DivisibleExpansionChangeDirection) (hE : CertificateWeightBound)
+    (h3 : BoundedWittCertificateExpansion) : WeightedAuxiliaryPolyExists := by
   intro a b δ Φ hΦ
   obtain ⟨D, hD0, hDEstimate2, hg⟩ := hB a b δ Φ hΦ
   refine ⟨D, hD0, hDEstimate2, ?_⟩

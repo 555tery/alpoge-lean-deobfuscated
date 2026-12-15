@@ -37,15 +37,18 @@ theorem two_mul_abs_sub_le_closed_variation (g : ℕ → ℝ) {n i j : ℕ} (hn 
   rw [sum_range_zero] at h1
   linarith
 
-def IsSupportPoint (y : V → EuclideanPlane) (θ : ℝ) (p : EuclideanPlane) : Prop := p ∈ Set.range y ∧ ∀ v, directionalProjection θ (y v) ≤ directionalProjection θ p
+def IsSupportPoint (y : V → EuclideanPlane) (θ : ℝ) (p : EuclideanPlane) : Prop := p ∈ Set.range y ∧
+    ∀ v, directionalProjection θ (y v) ≤ directionalProjection θ p
 
 omit [Fintype V] [Nonempty V] in
-theorem IsSupportPoint.le {y : V → EuclideanPlane} {θ θ' : ℝ} {p q : EuclideanPlane} (hp : IsSupportPoint y θ p) (hq : IsSupportPoint y θ' q) :
+theorem IsSupportPoint.le {y : V → EuclideanPlane} {θ θ' : ℝ} {p q : EuclideanPlane} (hp : IsSupportPoint y θ p)
+    (hq : IsSupportPoint y θ' q) :
     directionalProjection θ q ≤ directionalProjection θ p := by
   obtain ⟨⟨v, rfl⟩, -⟩ := hq
   exact hp.2 v
 
-theorem IsSupportPoint.support_eq_projection {y : V → EuclideanPlane} {θ : ℝ} {p : EuclideanPlane} (hp : IsSupportPoint y θ p) : supportFunction (Set.range y) θ = directionalProjection θ p :=
+theorem IsSupportPoint.support_eq_projection {y : V → EuclideanPlane} {θ : ℝ} {p : EuclideanPlane} (hp :
+    IsSupportPoint y θ p) : supportFunction (Set.range y) θ = directionalProjection θ p :=
   le_antisymm (range_support_le hp.2) (projection_le_support (bounded_finite_range y) hp.1 θ)
 
 theorem exists_periodic_path (y : V → EuclideanPlane) : ∃ P : ℝ → EuclideanPlane, (∀ θ, IsSupportPoint y θ (P θ)) ∧ P (2 * π) = P 0 := by
@@ -62,7 +65,8 @@ private theorem sin_mul_projection_identity (φ a b : ℝ) (e : EuclideanPlane) 
   ring
 
 omit [Fintype V] [Nonempty V] in
-theorem IsSupportPoint.lower_left_trace_eq_zero {y : V → EuclideanPlane} {φ a b : ℝ} {p q : EuclideanPlane} (hp : IsSupportPoint y a p) (hq : IsSupportPoint y b q) (ha : φ ≤ a) (hab : a < b)
+theorem IsSupportPoint.lower_left_trace_eq_zero {y : V → EuclideanPlane} {φ a b : ℝ} {p q : EuclideanPlane} (hp :
+    IsSupportPoint y a p) (hq : IsSupportPoint y b q) (ha : φ ≤ a) (hab : a < b)
     (hb : b ≤ φ + π) : directionalProjection φ q ≤ directionalProjection φ p := by
   rcases ha.eq_or_lt with rfl | ha'
   · exact hp.le hq
@@ -82,12 +86,16 @@ private def variationPotential (f : ℝ → ℝ) (φ M m θ : ℝ) : ℝ :=
   if θ ≤ φ then f θ else if θ ≤ φ + π then 2 * M - f θ else 2 * M + 2 * m + f θ
 
 omit [Nonempty V] in
-private theorem abs_projection_sub_le_potential_sub {y : V → EuclideanPlane} {P : ℝ → EuclideanPlane} (hP : ∀ θ, IsSupportPoint y θ (P θ)) {φ a b : ℝ}
+private theorem abs_projection_sub_le_potential_sub {y : V → EuclideanPlane} {P : ℝ → EuclideanPlane} (hP : ∀ θ,
+    IsSupportPoint y θ (P θ)) {φ a b : ℝ}
     (hφ : φ ∈ Set.Ico 0 π) (ha : 0 ≤ a) (hab : a < b) (hb : b ≤ 2 * π) :
     |directionalProjection φ (P b) - directionalProjection φ (P a)| ≤
-      variationPotential (fun θ => directionalProjection φ (P θ)) φ (supportFunction (Set.range y) φ) (supportFunction (Set.range y) (φ + π)) b -
-      variationPotential (fun θ => directionalProjection φ (P θ)) φ (supportFunction (Set.range y) φ) (supportFunction (Set.range y) (φ + π)) a := by
-  have hM : ∀ θ, directionalProjection φ (P θ) ≤ supportFunction (Set.range y) φ := fun θ => projection_le_support (bounded_finite_range y) (hP θ).1 φ
+      variationPotential (fun θ => directionalProjection φ (P θ)) φ (supportFunction (Set.range y) φ)
+          (supportFunction (Set.range y) (φ + π)) b -
+      variationPotential (fun θ => directionalProjection φ (P θ)) φ (supportFunction (Set.range y) φ)
+          (supportFunction (Set.range y) (φ + π)) a := by
+  have hM : ∀ θ, directionalProjection φ (P θ) ≤ supportFunction (Set.range y) φ := fun θ =>
+      projection_le_support (bounded_finite_range y) (hP θ).1 φ
   have hm : ∀ θ, -directionalProjection φ (P θ) ≤ supportFunction (Set.range y) (φ + π) := fun θ =>
     directional_projection_add_pi φ (P θ) ▸ projection_le_support (bounded_finite_range y) (hP θ).1 (φ + π)
   have hProjectionLeOfBLe : b ≤ φ → directionalProjection φ (P a) ≤ directionalProjection φ (P b) := fun h => by
@@ -96,7 +104,8 @@ private theorem abs_projection_sub_le_potential_sub {y : V → EuclideanPlane} {
     rw [sub_add_cancel] at e
     rw [e, e]
     linarith
-  have down : φ < a → b ≤ φ + π → directionalProjection φ (P b) ≤ directionalProjection φ (P a) := fun h h' => (hP a).lower_left_trace_eq_zero (hP b) h.le hab h'
+  have down : φ < a → b ≤ φ + π → directionalProjection φ (P b) ≤ directionalProjection φ (P a) := fun h h' =>
+      (hP a).lower_left_trace_eq_zero (hP b) h.le hab h'
   have hProjectionLeOfPiLt : φ + π < a → directionalProjection φ (P a) ≤ directionalProjection φ (P b) := fun h => by
     have := (hP a).lower_left_trace_eq_zero (φ := φ + π) (hP b) h.le hab (by linarith [hφ.1])
     rw [directional_projection_add_pi, directional_projection_add_pi] at this
@@ -122,7 +131,8 @@ private theorem abs_projection_sub_le_potential_sub {y : V → EuclideanPlane} {
     constructor <;> linarith
 
 omit [Nonempty V] in
-theorem projection_variation_le_twice_width {y : V → EuclideanPlane} {P : ℝ → EuclideanPlane} (hP : ∀ θ, IsSupportPoint y θ (P θ)) (hP0 : P (2 * π) = P 0) {n : ℕ}
+theorem projection_variation_le_twice_width {y : V → EuclideanPlane} {P : ℝ → EuclideanPlane} (hP : ∀ θ,
+    IsSupportPoint y θ (P θ)) (hP0 : P (2 * π) = P 0) {n : ℕ}
     {t : ℕ → ℝ} (ht : StrictMono t) (h0 : t 0 = 0) (hn : t n = 2 * π) (φ : ℝ) :
     ∑ i ∈ range n, |directionalProjection φ (P (t (i + 1)) - P (t i))| ≤
       2 * (supportFunction (Set.range y) φ + supportFunction (Set.range y) (φ + π)) := by
@@ -132,7 +142,8 @@ theorem projection_variation_le_twice_width {y : V → EuclideanPlane} {P : ℝ 
     rw [add_assoc φ, ← two_mul π, support_periodic, add_comm (supportFunction _ φ)]
   obtain ⟨ψ, hψ, e⟩ := hper.exists_mem_Ico₀ pi_pos φ
   rw [← sub_nonneg, e, sub_nonneg]
-  set G := variationPotential (fun θ => directionalProjection ψ (P θ)) ψ (supportFunction (Set.range y) ψ) (supportFunction (Set.range y) (ψ + π)) with hG
+  set G := variationPotential (fun θ => directionalProjection ψ (P θ)) ψ (supportFunction (Set.range y) ψ)
+      (supportFunction (Set.range y) (ψ + π)) with hG
   calc ∑ i ∈ range n, |directionalProjection ψ (P (t (i + 1)) - P (t i))|
       ≤ ∑ i ∈ range n, (G (t (i + 1)) - G (t i)) := sum_le_sum fun i hi => by
         rw [directional_projection_sub]
@@ -157,8 +168,10 @@ private theorem exists_grid_angle_near {n : ℕ} (hn : 0 < n) {θ : ℝ} (hθ : 
     rw [Real.dist_eq, abs_le]
     constructor <;> linarith
 
-theorem exists_closed_support_approximation (y : V → EuclideanPlane) {η : ℝ} (hη : 0 < η) : ∃ (n : ℕ) (p : ℕ → EuclideanPlane), p n = p 0 ∧
-    (∀ φ, ∑ i ∈ range n, |directionalProjection φ (p (i + 1) - p i)| ≤ 2 * (supportFunction (Set.range y) φ + supportFunction (Set.range y) (φ + π))) ∧
+theorem exists_closed_support_approximation (y : V → EuclideanPlane) {η : ℝ} (hη : 0 < η) : ∃ (n : ℕ) (p : ℕ →
+    EuclideanPlane), p n = p 0 ∧
+    (∀ φ, ∑ i ∈ range n, |directionalProjection φ (p (i + 1) - p i)| ≤ 2 * (supportFunction (Set.range y) φ +
+        supportFunction (Set.range y) (φ + π))) ∧
     ∀ θ, ∃ i ≤ n, supportFunction (Set.range y) θ ≤ directionalProjection θ (p i) + η := by
   obtain ⟨P, hP, hP0⟩ := exists_periodic_path y
   obtain ⟨R, hRPos, hR⟩ := (bounded_finite_range y).exists_pos_norm_le

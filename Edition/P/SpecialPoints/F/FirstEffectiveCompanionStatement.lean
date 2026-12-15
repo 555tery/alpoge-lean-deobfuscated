@@ -23,7 +23,8 @@ def EffectiveSubspaceAndDenominatorBounds (M : ℕ) (ζ : ℂ) (κ : ℕ) : Prop
   ∀ D K, FinitelyGeneratedOfDegree2 D K → ζ ∈ K → ∀ J, Over L J₀ θ K J →
     (∃ γ ∈ level2 L J₀ M, ∃ A : Set (Fin n → ℤ), (∀ a ∈ A, ∀ i, |a i| ≤ (κ * D) ^ κ) ∧
       isMinimalLieSpan L J₀ (Submodule.span ℚ ((fun (a : Fin n → ℤ) i => (a i : ℚ)) '' A)) (act2 γ J)) ∧
-    ∀ U (φ : Matrix (Fin n) (Fin n) ℚ), isMinimalLieSpan L J₀ U J → (∀ x ∈ U, ∀ y ∈ U, φ *ᵥ (ad L ℚ x *ᵥ y) = ad L ℚ (φ *ᵥ x) *ᵥ (φ *ᵥ y)) →
+    ∀ U (φ : Matrix (Fin n) (Fin n) ℚ), isMinimalLieSpan L J₀ U J → (∀ x ∈ U, ∀ y ∈ U, φ *ᵥ (ad L ℚ x *ᵥ y) =
+        ad L ℚ (φ *ᵥ x) *ᵥ (φ *ᵥ y)) →
       Over L J₀ θ K (φ.map (Rat.cast : ℚ → ℝ) *ᵥ J) → ∃ N : ℕ, 0 < N ∧ N ≤ (κ * D) ^ κ ∧ ∀ a : Fin n → ℤ,
         (fun i => (a i : ℚ)) ∈ U → ∃ b : Fin n → ℤ, ((N : ℚ) • φ *ᵥ fun i => (a i : ℚ)) = fun i => (b i : ℚ)
 

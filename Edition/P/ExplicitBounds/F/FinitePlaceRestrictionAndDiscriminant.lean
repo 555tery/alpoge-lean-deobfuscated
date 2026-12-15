@@ -63,7 +63,8 @@ theorem finite_place_rat_eq_padicNorm_pow (w : FinitePlace F) {f : ℕ} (hfPos :
         ℝ) ^ (w.maximalIdeal.asIdeal.ramificationIdx ℤ * f) := by
   have : Fact (IdealPrimes.residueChar w).Prime := ⟨IdealPrimes.residue_char_prime w⟩
   conv_rhs => rw [← Rat.num_div_den x, padicNorm.div]
-  rw [Rat.cast_def, map_div₀, finite_place_int_eq_padicNorm_pow w hfPos hf, finite_place_nat_eq_padicNorm_pow w hfPos hf, Rat.cast_div, div_pow]
+  rw [Rat.cast_def, map_div₀, finite_place_int_eq_padicNorm_pow w hfPos hf, finite_place_nat_eq_padicNorm_pow w hfPos hf,
+      Rat.cast_div, div_pow]
 
 theorem finite_place_le_inv_norm_of_lt_one (w : FinitePlace F) {x : F} (h : w x < 1) :
     w x ≤ (Ideal.absNorm w.maximalIdeal.asIdeal : ℝ)⁻¹ := by

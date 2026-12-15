@@ -28,7 +28,7 @@ private theorem nested_to_bivariate_left_inverse {R : Type*} [CommRing R] (G : M
 variable {K : Type} [Field K] [NumberField K]
 
 theorem nested_natDegree_pos_of_large_height {G : MvPolynomial (Fin 2) K} {i : K →+* AlgNumbers}
-    (hG : IsIrreduciblePlaneModelOfGenusAtLeastTwo (MvPolynomial.map i G)) :
+    (hG : IrreducibleWithGenusAtLeastTwo (MvPolynomial.map i G)) :
     0 < (toIteratedPolynomial G).natDegree := by
   obtain ⟨hirr, Ω, _, _, x, y, g, hx, -, hxy, -, -⟩ := hG
   by_contra h0
@@ -56,7 +56,7 @@ theorem nested_natDegree_pos_of_large_height {G : MvPolynomial (Fin 2) K} {i : K
   simp
 
 theorem specialization_ne_zero_of_large_height {G : MvPolynomial (Fin 2) K} {i : K →+* AlgNumbers}
-    (hG : IsIrreduciblePlaneModelOfGenusAtLeastTwo (MvPolynomial.map i G))
+    (hG : IrreducibleWithGenusAtLeastTwo (MvPolynomial.map i G))
     (x₀ : K) : (toIteratedPolynomial G).map (evalRingHom x₀) ≠ 0 := by
   obtain ⟨hirr, Ω, _, _, x, y, g, hx, -, hxy, -, -⟩ := hG
   intro h0

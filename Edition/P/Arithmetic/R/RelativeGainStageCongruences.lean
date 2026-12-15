@@ -101,7 +101,7 @@ section spec
 variable {ι κ φ : Type} [Fintype ι] [Fintype κ] [Fintype φ] {n s k : ℕ} {p : ℕ} [Fact p.Prime]
 
 private theorem coordinate_depth_le_n2 (hn : 0 < n) (l : AuxiliaryBounds ι κ φ s) : coordinateDepth ι κ φ n s l ≤ n := by
-  rcases l with m | c | idx5 | cVar | u <;> simp [coordinateDepth] <;> omega
+  rcases l with m | c | idx5 | chart3 | u <;> simp [coordinateDepth] <;> omega
 
 theorem rule_piece_slot_mem_stage_slots (i j : Fin s) (f : φ) :
     (.inr (.inr (.inl (j, f))) : AuxiliaryBounds ι κ φ s) ∈ (stageSlots2 κ i : Finset (AuxiliaryBounds ι κ φ s)) := by
@@ -353,7 +353,7 @@ theorem stage_relative_dimension_gain_bound2 : StageRelativeDimensionGainBound :
         (stageConstraint κ n ⟨j, hjs⟩) (leftConstraintExpr κ n x ⟨j, hjs⟩)
       rw [hStageGainZeroOfLe i ⟨j, hjs⟩ hji, zero_add, ← hrj] at h2'
       exact add_le_add (ih (by omega)) h2'
-  have hStep17 : ∀ i : Fin s, r i ≤ stageGrowthCoefficient k * ∑ j ∈ Finset.range i, r j + initialGrowthFactor k s := by
+  have hrRecurrence : ∀ i : Fin s, r i ≤ stageGrowthCoefficient k * ∑ j ∈ Finset.range i, r j + initialGrowthFactor k s := by
     intro i
     rw [hrj i]
     have hSumNonneg : 0 ≤ ∑ j ∈ Finset.range i, r j := Finset.sum_nonneg fun j _ => hr0 j
@@ -366,7 +366,7 @@ theorem stage_relative_dimension_gain_bound2 : StageRelativeDimensionGainBound :
       exact hpre i i le_rfl
     have hD0 := relative_dimension_gain_nonneg2 (p := p) (dep := coordinateDepth ι κ φ n s) (N := N) (y := y') h1 (stageConstraint κ n i)
       (stageExpression2 κ n x i ⊓ product_le_sections κ n i ⊓ baseConstraint κ n)
-    have hXZero := relative_dimension_gain_nonneg2 (p := p) (dep := coordinateDepth ι κ φ n s) (N := N) (y := y') h1 (stageConstraint κ n i) (leftConstraintExpr κ n x i)
+    have hAtI := relative_dimension_gain_nonneg2 (p := p) (dep := coordinateDepth ι κ φ n s) (N := N) (y := y') h1 (stageConstraint κ n i) (leftConstraintExpr κ n x i)
     have hmem : stageRule2 κ n x i (stageExpression2 κ n x i) ∈ (ruleSystem ι κ φ n s k x).rules :=
       List.mem_map.2 ⟨i, List.mem_finRange i, rfl⟩
     have hsum : ((stageRule2 κ n x i (stageExpression2 κ n x i)).pl.map fun f =>
@@ -374,7 +374,7 @@ theorem stage_relative_dimension_gain_bound2 : StageRelativeDimensionGainBound :
         ∑ f ∈ Finset.univ.filter (fun f => x.2.2.2 i f = true), dq i f * nonnegativeOffsetGap k s (i + 1) (x.2.2.1 i f) := by
       simp only [stageRule2, List.map_map, Function.comp_def, hDeg]
       exact sum_univ_to_list_filter_eq_sum_filter _ _
-    have hPushforward : ((∑ f ∈ Finset.univ.filter (fun f => x.2.2.2 i f = true),
+    have hFilteredSum : ((∑ f ∈ Finset.univ.filter (fun f => x.2.2.2 i f = true),
           dq i f * nonnegativeOffsetGap k s (i + 1) (x.2.2.1 i f)) - adjustedWeightThreshold k s (i + 1) (roundedThreshold x i)) *
           relativeDimensionGain p (coordinateDepth ι κ φ n s) N y' (stageConstraint κ n i) (leftConstraintExpr κ n x i) ≤
         (∑ f ∈ Finset.univ.filter (fun f => x.2.2.2 i f = true), dq i f * nonnegativeOffsetGap k s (i + 1) (x.2.2.1 i f)) *
@@ -390,28 +390,28 @@ theorem stage_relative_dimension_gain_bound2 : StageRelativeDimensionGainBound :
       rw [hsum] at h
       exact h
     have hGapFirst := hGap2.2.1 i
-    have hParamRight := hGap2.2.2 i
+    have hStageI := hGap2.2.2 i
     have hS0 : 0 ≤ ∑ f ∈ Finset.univ.filter (fun f => x.2.2.2 i f = true),
         dq i f * nonnegativeOffsetGap k s (i + 1) (x.2.2.1 i f) :=
       Finset.sum_nonneg fun f hf => mul_nonneg (hGap2.1 i f (Finset.mem_filter.1 hf).2) (le_max_left _ _)
     have hc : growthScale k s 1 ≤ growthScale k s (i + 1) := auxiliary_offset_one_le2 hk (by omega)
     have hcpos : 0 < growthScale k s (i + 1) := auxiliary_offset_pos_of_ne_zero hk (by omega)
-    have heBound2 : hEvalAux7 k ≠ 0 := he.ne'
+    have heNeZero : hEvalAux7 k ≠ 0 := he.ne'
     have hOffsetOneNeZero : growthScale k s 1 ≠ 0 := hc1.ne'
     have hR' : (Size2.sz k : ℝ) ≠ 0 := hSzPos.ne'
     set S0 := ∑ f ∈ Finset.univ.filter (fun f => x.2.2.2 i f = true), dq i f * nonnegativeOffsetGap k s (i + 1) (x.2.2.1 i f)
     set X := relativeDimensionGain p (coordinateDepth ι κ φ n s) N y' (stageConstraint κ n i) (leftConstraintExpr κ n x i)
     set D := relativeDimensionGain p (coordinateDepth ι κ φ n s) N y' (stageConstraint κ n i) (stageExpression2 κ n x i ⊓ product_le_sections κ n i ⊓ baseConstraint κ n)
-    set Condition := ∑ j ∈ Finset.range i, r j
+    set prefixSum := ∑ j ∈ Finset.range i, r j
     set c := growthScale k s (i + 1)
-    have h3 : c * hEvalAux7 k * X ≤ c * (k : ℝ) ^ 2 / 3 * Condition + 1 / (Size2.sz k : ℝ) := by
+    have h3 : c * hEvalAux7 k * X ≤ c * (k : ℝ) ^ 2 / 3 * prefixSum + 1 / (Size2.sz k : ℝ) := by
       have h4 : c * hEvalAux7 k * X ≤ (S0 - adjustedWeightThreshold k s (i + 1) (roundedThreshold x i)) * X :=
-        mul_le_mul_of_nonneg_right (by linarith) hXZero
-      have h5 : S0 * D ≤ c * (k : ℝ) ^ 2 / 3 * Condition := mul_le_mul hParamRight hD hD0 (by linarith)
+        mul_le_mul_of_nonneg_right (by linarith) hAtI
+      have h5 : S0 * D ≤ c * (k : ℝ) ^ 2 / 3 * prefixSum := mul_le_mul hStageI hD hD0 (by linarith)
       linarith
     have hce : 0 < c * hEvalAux7 k := mul_pos hcpos he
     apply le_of_mul_le_mul_left ?_ hce
-    have e1 : c * hEvalAux7 k * (stageGrowthCoefficient k * Condition + initialGrowthFactor k s) = c * (k : ℝ) ^ 2 / 3 * Condition + c / ((Size2.sz k : ℝ) * growthScale k s 1) := by
+    have e1 : c * hEvalAux7 k * (stageGrowthCoefficient k * prefixSum + initialGrowthFactor k s) = c * (k : ℝ) ^ 2 / 3 * prefixSum + c / ((Size2.sz k : ℝ) * growthScale k s 1) := by
       unfold stageGrowthCoefficient initialGrowthFactor
       field_simp
     have e2 : 1 / (Size2.sz k : ℝ) ≤ c / ((Size2.sz k : ℝ) * growthScale k s 1) := by
@@ -419,23 +419,23 @@ theorem stage_relative_dimension_gain_bound2 : StageRelativeDimensionGainBound :
       nlinarith
     rw [e1]
     linarith
-  have hGeom2 : ∀ j, j ≤ s → ∑ j' ∈ Finset.range j, r j' + initialGrowthFactor k s ≤ (stageGrowthCoefficient k + 2) ^ j * initialGrowthFactor k s := by
+  have hPrefixSumLe : ∀ j, j ≤ s → ∑ j' ∈ Finset.range j, r j' + initialGrowthFactor k s ≤ (stageGrowthCoefficient k + 2) ^ j * initialGrowthFactor k s := by
     intro j
     induction j with
     | zero => intro _; simp
     | succ j ih =>
       intro hj
       have hjs : j < s := by omega
-      have h' : r j ≤ stageGrowthCoefficient k * ∑ j' ∈ Finset.range j, r j' + initialGrowthFactor k s := hStep17 ⟨j, hjs⟩
+      have h' : r j ≤ stageGrowthCoefficient k * ∑ j' ∈ Finset.range j, r j' + initialGrowthFactor k s := hrRecurrence ⟨j, hjs⟩
       have hS0 : 0 ≤ ∑ j' ∈ Finset.range j, r j' := Finset.sum_nonneg fun j _ => hr0 j
       have h4 := mul_le_mul_of_nonneg_left (ih (by omega)) (by linarith : (0 : ℝ) ≤ stageGrowthCoefficient k + 2)
       rw [Finset.sum_range_succ, pow_succ]
       nlinarith [mul_nonneg hA hE]
   intro i
-  have h5 := hStep17 i
-  have h6 := hGeom2 i (le_of_lt i.2)
+  have h5 := hrRecurrence i
+  have hPrefixSumAtI := hPrefixSumLe i (le_of_lt i.2)
   have hS0 : 0 ≤ ∑ j ∈ Finset.range i, r j := Finset.sum_nonneg fun j _ => hr0 j
-  have h7 := mul_le_mul_of_nonneg_left h6 (by linarith : (0 : ℝ) ≤ stageGrowthCoefficient k + 2)
+  have h7 := mul_le_mul_of_nonneg_left hPrefixSumAtI (by linarith : (0 : ℝ) ≤ stageGrowthCoefficient k + 2)
   have hFactorEq : baseSet2 k s i / (Size2.sz k : ℝ) = (stageGrowthCoefficient k + 2) ^ ((i : ℕ) + 1) * initialGrowthFactor k s := by
     unfold baseSet2 stageGrowthCoefficient initialGrowthFactor
     rw [mul_one_div, div_div]

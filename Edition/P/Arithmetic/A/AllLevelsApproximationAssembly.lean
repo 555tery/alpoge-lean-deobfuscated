@@ -165,10 +165,10 @@ def densityApproxOfAllLevels : Prop := allLevelsApproximation → PrimeCombinati
 
 theorem all_levels_of_induction_estimates (num : PreliminaryApproximation.PrimeParameterBounds) (zero : PreliminaryApproximation.InitialColumn) (succ : PreliminaryApproximation.SuccessorColumn)
     (small : PreliminaryApproximation.DiagonalApproximation) (cellsFromWires : halfScaleEstimate) (test : testFamilyEstimate) (two : twoNodeEstimate) (lines : lineFamilyEstimates)
-    (cons : successiveLevelComparison) (hParamsEstimate : LineNormBounds) (width_params_exist : goodPrimeLineParameters) (to_classWord : levelWitnessLift) (red : combinationReductionEstimate)
-    (sectionMassDefect : normDefectOfTestAndHalf) (hCons : twoNodeIdentitiesOfConsistency) (hPointwiseEstimate4 : harmonicLevelEstimate) (saturated_of_lift_base : weightedModelOfEstimates) (fibre : fiberApproxOfModelAndAverage)
+    (cons : successiveLevelComparison) (consBound : LineNormBounds) (width_params_exist : goodPrimeLineParameters) (to_classWord : levelWitnessLift) (red : combinationReductionEstimate)
+    (sectionMassDefect : normDefectOfTestAndHalf) (explicitBounds2 : twoNodeIdentitiesOfConsistency) (hPointwiseEstimate4 : harmonicLevelEstimate) (saturated_of_lift_base : weightedModelOfEstimates) (fibre : fiberApproxOfModelAndAverage)
     (exists_pair_stabilizer_proj_dist_le : doublingOfFiberApprox) (least : initialApproxOfPreliminaries) (sizes : allLevelsOfInitialAndDoubling) : allLevelsApproximation :=
-  sizes (least num zero succ small) (exists_pair_stabilizer_proj_dist_le (fibre width_params_exist (saturated_of_lift_base width_params_exist to_classWord red lines (sectionMassDefect test cellsFromWires) hParamsEstimate)
-    (hPointwiseEstimate4 test cellsFromWires two lines (hCons cons))))
+  sizes (least num zero succ small) (exists_pair_stabilizer_proj_dist_le (fibre width_params_exist (saturated_of_lift_base width_params_exist to_classWord red lines (sectionMassDefect test cellsFromWires) consBound)
+    (hPointwiseEstimate4 test cellsFromWires two lines (explicitBounds2 cons))))
 
 end ArithmeticCore.E.PrimeLifting

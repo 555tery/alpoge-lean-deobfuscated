@@ -28,7 +28,8 @@ theorem exists_independent_residue_extension {A σ : Type} [Fintype A] (w : Matr
   · simp only [Function.Embedding.trans_apply, Equiv.coe_toEmbedding, Equiv.symm_apply_apply]
     rfl
 
-theorem isUnit_det_of_independent_residues {A : Type} [Fintype A] [DecidableEq A] (h : Matrix A A (ResidueClosureWittVectors p)) (v : A → A → PrimeFieldClosure p)
+theorem isUnit_det_of_independent_residues {A : Type} [Fintype A] [DecidableEq A] (h :
+    Matrix A A (ResidueClosureWittVectors p)) (v : A → A → PrimeFieldClosure p)
     (hWitness : LinearIndependent (PrimeFieldClosure p) v) (hh : ∀ a l, (h a l).coeff 0 = v a l) : IsUnit h.det := by
   apply WittVector.isUnit_of_coeff_zero_ne_zero
   have hMapMatrix : (WittVector.constantCoeff : ResidueClosureWittVectors p →+* PrimeFieldClosure p).mapMatrix h = Matrix.of v := by

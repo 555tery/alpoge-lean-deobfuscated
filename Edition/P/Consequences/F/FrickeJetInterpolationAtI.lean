@@ -19,7 +19,8 @@ private lemma sum_matrix_two_by_columns (F : Matrix (Fin 2) (Fin 2) (ZMod p) →
     ∑ Z, F Z = ∑ a : Fin 2 → ZMod p, ∑ b : Fin 2 → ZMod p, F !![a 0, b 0; a 1, b 1] := by
   rw [← Fintype.sum_prod_type']
   refine (Fintype.sum_bijective (fun exists_fourth_roots : (Fin 2 → ZMod p) × (Fin 2 → ZMod p) =>
-    !![exists_fourth_roots.1 0, exists_fourth_roots.2 0; exists_fourth_roots.1 1, exists_fourth_roots.2 1]) (Function.bijective_iff_has_inverse.2
+    !![exists_fourth_roots.1 0, exists_fourth_roots.2 0; exists_fourth_roots.1 1, exists_fourth_roots.2 1])
+        (Function.bijective_iff_has_inverse.2
       ⟨fun Y => (fun i => Y i 0, fun i => Y i 1), fun exists_fourth_roots => ?_, fun Y => ?_⟩) _ _
         fun _ => rfl).symm
   · ext i <;> fin_cases i <;> rfl
@@ -222,7 +223,8 @@ private lemma wp_eq_or_neg_of_fricke_one_eq_I (hS : wpDifferenceUnits) (hIndexJ 
   field_simp at h
   exact sq_eq_sq_iff_eq_or_eq_neg.1 h
 
-private lemma wp_quarter_turn_neg_and_ne_zero (hW : frickeInvariance) (hS : wpDifferenceUnits) (hIndexJ : latticeJEqJ) (hO : jRamificationOrder)
+private lemma wp_quarter_turn_neg_and_ne_zero (hW : frickeInvariance) (hS : wpDifferenceUnits) (hIndexJ :
+    latticeJEqJ) (hO : jRamificationOrder)
     (hp : 1000 ≤ p) {a : Fin 2 → ZMod p} (ha : a ≠ 0) :
     torsionWeierstrassP p ![-a 1, a 0] I = -torsionWeierstrassP p a I ∧ torsionWeierstrassP p a I ≠ 0 := by
   obtain ⟨h0, h1, h2⟩ := quarter_turn_ne_zero_self_or_neg hp ha
@@ -475,7 +477,8 @@ private lemma translated_fourier_eigen_quarter_turn {v : Matrix (Fin 2) (Fin 2) 
   simp only [hPowBound8]
   rw [hLin2, partial_fourier_involutive]
 
-theorem exists_fricke_jet_at_I (hW : frickeInvariance) (hE : frickeIntegralExpansion) (hG : frickeGaloisAction) (hS : wpDifferenceUnits) (hIndexJ : latticeJEqJ)
+theorem exists_fricke_jet_at_I (hW : frickeInvariance) (hE : frickeIntegralExpansion) (hG : frickeGaloisAction)
+    (hS : wpDifferenceUnits) (hIndexJ : latticeJEqJ)
     (hR : frickeRelations) (hO : jRamificationOrder) (hp : 1000 ≤ p) (k : ℕ) (hk : k < 2) (v : Matrix (Fin 2) (Fin 2) (ZMod p) → ℂ)
     (hWitness : ∀ X, v (-X) = v X) (hU : ∀ X, matrixFourierTransform v X = (-1) ^ k * v X) :
     ∃ (n : ℕ) (F : Fin n → Matrix (Fin 2) (Fin 2) (ZMod p) → ℍ → ℂ) (a : Fin n → ℂ), (∀ i, IsBoundedDenominatorMatrixForm (F i)) ∧

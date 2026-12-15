@@ -25,7 +25,8 @@ theorem projective_rep_infty_eq_product : weylOrUnipotent (K := K) OnePoint.inft
   simp only [projective_rep_infty_val, weylElement, Matrix.SpecialLinearGroup.coe_mul]
   simp [lowerUnipotent, upperUnipotent]
 
-theorem inv_projective_rep_mul_entry_eq_zero (g : SpecialLinearGroup (Fin 2) K) : ((weylOrUnipotent (ratio_const_of_sq_eq (g 0 0) (g 1 0)))⁻¹ * g) 1 0 = 0 := by
+theorem inv_projective_rep_mul_entry_eq_zero (g : SpecialLinearGroup (Fin 2) K) : ((weylOrUnipotent
+    (ratio_const_of_sq_eq (g 0 0) (g 1 0)))⁻¹ * g) 1 0 = 0 := by
   unfold ratio_const_of_sq_eq
   split_ifs with h <;>
     simp [projective_rep_infty_val, projective_rep_coe_val, adjugate_fin_two, Matrix.mul_apply, Fin.sum_univ_two, h]
@@ -52,13 +53,15 @@ theorem unit_action_zero (u : M.toSubmoduleModel.endomorphismAlgebraˣ) : unitAc
   split_ifs
   exacts [Stab.top _, Stab.map_const_bot _]
 
-theorem unit_action_bool_indicator_of_stab {u : M.toSubmoduleModel.endomorphismAlgebraˣ} {T : M.Sub Unit} (h : Stab u.1 T) : unitAction u (Filtration2.indicator2 T) = Filtration2.indicator2 T :=
+theorem unit_action_bool_indicator_of_stab {u : M.toSubmoduleModel.endomorphismAlgebraˣ} {T : M.Sub Unit} (h :
+    Stab u.1 T) : unitAction u (Filtration2.indicator2 T) = Filtration2.indicator2 T :=
   unitAction_eq_of_stab fun a => by
     rw [Filtration2.step_indicator]
     split_ifs
     exacts [Stab.top _, h, Stab.map_const_bot _]
 
-theorem is_opposite_unit_action (u : M.toSubmoduleModel.endomorphismAlgebraˣ) {x x' : M.F} (h : Filtration2.IsOpposite x x') : Filtration2.IsOpposite (unitAction u x) (unitAction u x') := by
+theorem is_opposite_unit_action (u : M.toSubmoduleModel.endomorphismAlgebraˣ) {x x' : M.F} (h :
+    Filtration2.IsOpposite x x') : Filtration2.IsOpposite (unitAction u x) (unitAction u x') := by
   rw [Filtration2.IsOpposite, ← unitAction_box, h, unit_action_zero]
 
 theorem is_cell_split_unit_action_of_stab {u : M.toSubmoduleModel.endomorphismAlgebraˣ} {x x' : M.F} {T : M.Sub Unit} (hT : Stab u.1 T)

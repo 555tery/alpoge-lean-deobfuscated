@@ -13,25 +13,25 @@ namespace ArithmeticCore.V.AtlasAssembly
 open Matrix Height ArithmeticCore.V.AbcCriteria
 open Fintype (card)
 
-private theorem place_norm_eq_absolute_value (hPL : RationalPlaces.ProductFormulaProperties) (w : Option Nat.Primes) (x : ℚ) :
-    placeNorm w x = RationalPlaces.stageFactor w x :=
+private theorem place_norm_eq_absolute_value (hPL : stages2.ProductFormulaProperties) (w : Option Nat.Primes) (x : ℚ) :
+    placeNorm w x = stages2.stageFactor w x :=
   (hPL.1 w x).symm
 
-private theorem place_norm_mul (hPL : RationalPlaces.ProductFormulaProperties) (w : Option Nat.Primes) (x y : ℚ) :
+private theorem place_norm_mul (hPL : stages2.ProductFormulaProperties) (w : Option Nat.Primes) (x y : ℚ) :
     placeNorm w (x * y) = placeNorm w x * placeNorm w y := by
   simp only [place_norm_eq_absolute_value hPL, map_mul]
 
-private theorem place_norm_nonneg2 (hPL : RationalPlaces.ProductFormulaProperties) (w : Option Nat.Primes) (x : ℚ) :
+private theorem place_norm_nonneg2 (hPL : stages2.ProductFormulaProperties) (w : Option Nat.Primes) (x : ℚ) :
     0 ≤ placeNorm w x := by
   rw [place_norm_eq_absolute_value hPL]
   exact AbsoluteValue.nonneg _ _
 
-private theorem place_norm_pos (hPL : RationalPlaces.ProductFormulaProperties) (w : Option Nat.Primes) {x : ℚ}
+private theorem place_norm_pos (hPL : stages2.ProductFormulaProperties) (w : Option Nat.Primes) {x : ℚ}
     (hx : x ≠ 0) : 0 < placeNorm w x := by
   rw [place_norm_eq_absolute_value hPL]
   exact AbsoluteValue.pos _ hx
 
-private theorem iSup_place_norm_mul (hPL : RationalPlaces.ProductFormulaProperties) {ι : Type} (w : Option Nat.Primes)
+private theorem iSup_place_norm_mul (hPL : stages2.ProductFormulaProperties) {ι : Type} (w : Option Nat.Primes)
     (c : ℚ) (x : ι → ℚ) : ⨆ a, placeNorm w (c * x a) = placeNorm w c * ⨆ a, placeNorm w (x a) := by
   simp_rw [place_norm_mul hPL]
   exact (Real.mul_iSup_of_nonneg (place_norm_nonneg2 hPL w c) _).symm
@@ -40,7 +40,7 @@ private theorem place_norm_le_iSup {ι : Type} [Finite ι] (w : Option Nat.Prime
     (a : ι) : placeNorm w (x a) ≤ ⨆ b, placeNorm w (x b) :=
   le_ciSup (f := fun b => placeNorm w (x b)) (Set.finite_range fun b => placeNorm w (x b)).bddAbove a
 
-private theorem iSup_place_norm_pos (hPL : RationalPlaces.ProductFormulaProperties) {ι : Type} [Finite ι]
+private theorem iSup_place_norm_pos (hPL : stages2.ProductFormulaProperties) {ι : Type} [Finite ι]
     (w : Option Nat.Primes) {x : ι → ℚ} (hx : x ≠ 0) : 0 < ⨆ a, placeNorm w (x a) := by
   obtain ⟨a, ha⟩ := Function.ne_iff.mp hx
   exact (place_norm_pos hPL w ha).trans_le (place_norm_le_iSup w x a)
@@ -107,7 +107,7 @@ private theorem primitive_log_sum_eq_log_max {ι : Type} [Fintype ι] [Nonempty 
   · obtain ⟨q, rfl⟩ := Option.ne_none_iff_exists'.mp hw
     rw [iSup_padic_norm_primitive_eq_one q hy, Real.log_one]
 
-private theorem finite_support_log_iSup_place_norm (hPL : RationalPlaces.ProductFormulaProperties) {ι : Type} [Finite ι]
+private theorem finite_support_log_iSup_place_norm (hPL : stages2.ProductFormulaProperties) {ι : Type} [Finite ι]
     {x : ι → ℚ} (hx : x ≠ 0) :
     (Function.support fun w : Option Nat.Primes => Real.log (⨆ a, placeNorm w (x a))).Finite := by
   classical
@@ -115,7 +115,7 @@ private theorem finite_support_log_iSup_place_norm (hPL : RationalPlaces.Product
   have : Nonempty ι := by
     obtain ⟨a, -⟩ := Function.ne_iff.mp hx
     exact ⟨a⟩
-  obtain ⟨c, y, hc, hCoeff3, hy⟩ := exists_primitive_integer_scaling hx
+  obtain ⟨c, y, hc, hPrimitive7, hy⟩ := exists_primitive_integer_scaling hx
   have hfin := (hPL.2.2 c hc).1
   refine (hfin.union (Set.finite_singleton (none : Option Nat.Primes))).subset fun w hw => ?_
   by_contra hnot
@@ -126,7 +126,7 @@ private theorem finite_support_log_iSup_place_norm (hPL : RationalPlaces.Product
     have := iSup_padic_norm_primitive_eq_one q hy
     rw [← this]
     refine iSup_congr fun a => ?_
-    rw [show c * x a = (c • x) a from rfl, hCoeff3]
+    rw [show c * x a = (c • x) a from rfl, hPrimitive7]
     rfl
   rw [iSup_place_norm_mul hPL] at h1
   have hpos := place_norm_pos hPL (some q) hc
@@ -140,7 +140,7 @@ private theorem finite_support_log_iSup_place_norm (hPL : RationalPlaces.Product
   change Real.log (⨆ a, placeNorm (some q) (x a)) = 0
   rw [h1, Real.log_one]
 
-private theorem finsum_log_iSup_eq_log_height (hPL : RationalPlaces.ProductFormulaProperties) {ι : Type} [Finite ι]
+private theorem finsum_log_iSup_eq_log_height (hPL : stages2.ProductFormulaProperties) {ι : Type} [Finite ι]
     {x : ι → ℚ} (hx : x ≠ 0) :
     ∑ᶠ w : Option Nat.Primes, Real.log (⨆ a, placeNorm w (x a)) = logHeight x := by
   classical
@@ -148,9 +148,9 @@ private theorem finsum_log_iSup_eq_log_height (hPL : RationalPlaces.ProductFormu
   have : Nonempty ι := by
     obtain ⟨a, -⟩ := Function.ne_iff.mp hx
     exact ⟨a⟩
-  obtain ⟨c, y, hc, hCoeff3, hy⟩ := exists_primitive_integer_scaling hx
+  obtain ⟨c, y, hc, hPrimitive7, hy⟩ := exists_primitive_integer_scaling hx
   obtain ⟨hfin, hsum, -⟩ := hPL.2.2 c hc
-  have hy' : (fun a => (y a : ℚ)) = c • x := by rw [hCoeff3]; rfl
+  have hy' : (fun a => (y a : ℚ)) = c • x := by rw [hPrimitive7]; rfl
   have hPoint4 : ∀ w : Option Nat.Primes,
       Real.log (⨆ a, placeNorm w (x a)) = Real.log (⨆ a, placeNorm w (y a : ℚ)) - Real.log (placeNorm w c) := by
     intro w
@@ -166,7 +166,7 @@ private theorem finsum_log_iSup_eq_log_height (hPL : RationalPlaces.ProductFormu
     exact smul_ne_zero hc hx
   simp_rw [hPoint4]
   rw [finsum_sub_distrib (finite_support_log_iSup_place_norm hPL hyNeZero) hfin, hsum, sub_zero,
-    primitive_log_sum_eq_log_max hy, ← logHeight_smul_eq_logHeight x hc, hCoeff3,
+    primitive_log_sum_eq_log_max hy, ← logHeight_smul_eq_logHeight x hc, hPrimitive7,
     Rat.logHeight_eq_max_abs_of_gcd_eq_one hy]
 
 private def FilteredGreedySelection {ν τ : Type} (x : τ → ν → ℚ) (n : τ → ℕ) (j : ℕ) (S : Set τ) : Prop :=
@@ -271,11 +271,11 @@ private theorem image_filtered_selection_eq {ν τ : Type} (x : τ → ν → �
 
 private theorem lower_span_le_selected_lower_span {ν τ : Type} {x : τ → ν → ℚ} {n : τ → ℕ} {j m : ℕ} {c : Fin m → τ}
     (hg : FilteredGreedySelection x n j (Set.range c))
-    (homogeneous_eq_span_variable_pow : Submodule.span ℚ (x '' {t | n t < j}) ≤ Submodule.span ℚ (x '' Set.range c))
+    (hSpanLe16 : Submodule.span ℚ (x '' {t | n t < j}) ≤ Submodule.span ℚ (x '' Set.range c))
     (i : Fin m) : Submodule.span ℚ (x '' {t | n t < n (c i)}) ≤
       Submodule.span ℚ ((x ∘ c) '' {k | n (c k) < n (c i)}) := by
   rw [image_filtered_selection_eq]
-  refine hg.2.2 _ (le_trans (Submodule.span_mono (Set.image_mono ?_)) homogeneous_eq_span_variable_pow)
+  refine hg.2.2 _ (le_trans (Submodule.span_mono (Set.image_mono ?_)) hSpanLe16)
   intro t ht
   exact lt_trans ht (hg.1 _ ⟨i, rfl⟩)
 
@@ -353,16 +353,16 @@ private theorem exists_submatrix_det_ne_zero {ν : Type} [Finite ν] {m : ℕ} (
     (Matrix.linearIndependent_rows_iff_isUnit.mp hLinIndep)).ne_zero
   rwa [← det_transpose, transpose_submatrix, transpose_transpose] at this
 
-private theorem placeNorm_det_le2 (hPL : RationalPlaces.ProductFormulaProperties) (w : Option Nat.Primes) {m : ℕ}
+private theorem placeNorm_det_le2 (hPL : stages2.ProductFormulaProperties) (w : Option Nat.Primes) {m : ℕ}
     (Z : Matrix (Fin m) (Fin m) ℚ) (c : Fin m → ℝ) (hDataZ : ∀ i l, placeNorm w (Z i l) ≤ c i) :
     placeNorm w Z.det ≤ w.elim (m.factorial : ℝ) (fun _ => 1) * ∏ i, c i := by
   have hPointwise : ∀ σ : Equiv.Perm (Fin m),
-      RationalPlaces.stageFactor w (((Equiv.Perm.sign σ : ℤ) : ℚ) * ∏ i, Z (σ i) i) ≤ ∏ i, c i := by
+      stages2.stageFactor w (((Equiv.Perm.sign σ : ℤ) : ℚ) * ∏ i, Z (σ i) i) ≤ ∏ i, c i := by
     intro σ
-    have hs : RationalPlaces.stageFactor w ((Equiv.Perm.sign σ : ℤ) : ℚ) = 1 := by
+    have hs : stages2.stageFactor w ((Equiv.Perm.sign σ : ℤ) : ℚ) = 1 := by
       rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with h | h <;> simp [h]
     rw [map_mul, hs, one_mul, map_prod]
-    calc ∏ i, RationalPlaces.stageFactor w (Z (σ i) i) ≤ ∏ i, c (σ i) :=
+    calc ∏ i, stages2.stageFactor w (Z (σ i) i) ≤ ∏ i, c (σ i) :=
           Finset.prod_le_prod₀ (fun i _ => AbsoluteValue.nonneg _ _) fun i _ => by
             rw [← place_norm_eq_absolute_value hPL]
             exact hDataZ _ _
@@ -395,12 +395,12 @@ private theorem log_factorial_le_sq4 {m N : ℕ} (hm : m ≤ N) :
 theorem assemble_filtered_basis_height : FilteredBasisHeightAssembly := by
   intro hPL ν τ _ x n j ψ δ hψ hδ hyp
   classical
-  obtain ⟨m, c, hli, hg, homogeneous_eq_span_variable_pow⟩ := exists_filtered_greedy_basis x n j
+  obtain ⟨m, c, hli, hg, hSpanLe16⟩ := exists_filtered_greedy_basis x n j
   have hle : Submodule.span ℚ (x '' Set.range c) ≤ Submodule.span ℚ (x '' {t | n t < j}) := by
     refine Submodule.span_mono (Set.image_mono ?_)
     rintro _ ⟨i, rfl⟩
     exact hg.1 _ ⟨i, rfl⟩
-  refine ⟨m, c, fun i => hg.1 _ ⟨i, rfl⟩, hli, by rw [Set.range_comp]; exact le_antisymm hle homogeneous_eq_span_variable_pow,
+  refine ⟨m, c, fun i => hg.1 _ ⟨i, rfl⟩, hli, by rw [Set.range_comp]; exact le_antisymm hle hSpanLe16,
     ?_⟩
   set S : ℕ := ∑ i, n (c i) with hS
   set D : (Fin m → ν) → ℚ := fun I => ((Matrix.of (x ∘ c)).submatrix id I).det with hDDef
@@ -421,7 +421,7 @@ theorem assemble_filtered_basis_height : FilteredBasisHeightAssembly := by
         (M ^ m * (w.elim δ fun _ => 1) ^ S) := by
       intro I
       have heq : D I = ((Matrix.of y).submatrix id I).det :=
-        (minor_eq_of_lower_span_row_changes (x ∘ c) y (n ∘ c) (fun i => lower_span_le_selected_lower_span hg homogeneous_eq_span_variable_pow i (hy1 i)) I).symm
+        (minor_eq_of_lower_span_row_changes (x ∘ c) y (n ∘ c) (fun i => lower_span_le_selected_lower_span hg hSpanLe16 i (hy1 i)) I).symm
       rw [heq]
       have := placeNorm_det_le2 hPL w ((Matrix.of y).submatrix id I)
         (fun i => M * (w.elim δ fun _ => 1) ^ n (c i)) (fun i l => hy2 i (I l))

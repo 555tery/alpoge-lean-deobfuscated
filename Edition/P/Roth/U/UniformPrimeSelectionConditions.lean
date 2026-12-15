@@ -41,6 +41,7 @@ def PrimeSelectionTransferFiveMulSq : Prop :=
 def blockPrimeSelectionBound (B importedBlockSize : ℕ → ℕ) (k : ℕ) : ℕ := (B (importedBlockSize k) + 1) * (importedBlockSize k + 1)
 
 def PrimeSelectionOfIntegerVanishing : Prop :=
-  ∀ B importedBlockSize : ℕ → ℕ, uniformIntegerVanishing B → numberFieldVanishingReduction importedBlockSize → UniformPrimeSelectionBound (blockPrimeSelectionBound B importedBlockSize)
+  ∀ B importedBlockSize : ℕ → ℕ, uniformIntegerVanishing B → numberFieldVanishingReduction importedBlockSize →
+      UniformPrimeSelectionBound (blockPrimeSelectionBound B importedBlockSize)
 
 end ArithmeticCore.Roth2.Subspace2

@@ -27,7 +27,8 @@ private theorem evalParamsAndVars_mem_weightAtMost {p : ℕ} [Fact p.Prime] {γ 
     (fun e Q Q' hQ hQ' =>
       Submodule.add_mem (weightAtMost p (fun _ : Fin s => n) (PrimeFieldClosure p) 1 (e * ((p : ℝ) / p ^ n))) hQ hQ')
     (fun e e' Q Q' hQ hQ' => ?_) _ (fun i => ?_) f
-  · change (m : CoordPolynomial (PrimeFieldClosure p) fun _ : Fin s => n) ∈ weightAtMost p _ (PrimeFieldClosure p) 1 (((0 : ℕ) : ℝ) * ((p : ℝ) / p ^ n))
+  · change (m : CoordPolynomial (PrimeFieldClosure p) fun _ : Fin s => n) ∈ weightAtMost p _ (PrimeFieldClosure p) 1
+      (((0 : ℕ) : ℝ) * ((p : ℝ) / p ^ n))
     rw [Nat.cast_zero, zero_mul, ← map_intCast (C : PrimeFieldClosure p →+* CoordPolynomial (PrimeFieldClosure p) fun _ : Fin s => n) m]
     exact rootExpansionFromForwardStep.C_mem_weight_at_most_of_nonneg _ le_rfl
   · have h := mul_mem_weightAtMost hQ hQ'
@@ -136,7 +137,8 @@ theorem witt_weight_forward_step : rootExpansionFromForwardStep := by
     WittChartReduction.witt_weight_at_most_one_generator (PrimeFieldClosure p) n y (some none)
   have hUTeichBound : WittChartReduction.wittWeightAtMost p (PrimeFieldClosure p) n y 1 (WittVector.teichmuller p u) :=
     WittChartReduction.witt_weight_at_most_one_generator (PrimeFieldClosure p) n y none
-  have hThetaTeichCastBound : WittChartReduction.wittWeightAtMost p (PrimeFieldClosure p) n y ((1 : ℕ) : ℝ) (WittVector.teichmuller p thetaZero) := by
+  have hThetaTeichCastBound : WittChartReduction.wittWeightAtMost p (PrimeFieldClosure p) n y ((1 : ℕ) :
+      ℝ) (WittVector.teichmuller p thetaZero) := by
     rw [Nat.cast_one]; exact hThetaTeichBound
   have huy : WittChartReduction.wittWeightAtMost p (PrimeFieldClosure p) n y ((1 : ℕ) : ℝ) (WittVector.teichmuller p u) := by
     rw [Nat.cast_one]; exact hUTeichBound
@@ -155,15 +157,18 @@ theorem witt_weight_forward_step : rootExpansionFromForwardStep := by
     rootExpansionFromForwardStep.witt_bound_mono (c := 0) (by simpa using hint m) (Nat.zero_le g)
   set mappedW := 𝓜.W.map (evalParamsAndVars cLift tU) with hPolyMap5
   have hMappedWDeg : mappedW.natDegree ≤ g := Polynomial.natDegree_map_le.trans hWMem.1
-  have hMappedWCoeffBound : ∀ k, WittChartReduction.wittWeightAtMost p (PrimeFieldClosure p) n y ((2 * g + 1 : ℕ) : ℝ) (mappedW.coeff k) :=
+  have hMappedWCoeffBound : ∀ k, WittChartReduction.wittWeightAtMost p (PrimeFieldClosure p) n y ((2 * g + 1 :
+      ℕ) : ℝ) (mappedW.coeff k) :=
       fun k => by
     rw [hPolyMap5, Polynomial.coeff_map]
-    exact rootExpansionFromForwardStep.witt_bound_mono (rootExpansionFromForwardStep.witt_bound_eval_of_total_degree_le y cLift tU hCLiftBound hTy' _ (hWMem.2
+    exact rootExpansionFromForwardStep.witt_bound_mono (rootExpansionFromForwardStep.witt_bound_eval_of_total_degree_le
+        y cLift tU hCLiftBound hTy' _ (hWMem.2
         k).1) (by omega)
   have hMappedWEval : mappedW.eval thetaLift = 0 := by rw [hPolyMap5, Polynomial.eval_map]; exact hTheta.2.1
   have hCLiftSpec : vanishesOnIdeal I cLift := rootExpansionFromForwardStep.ideal_vanishing_map (WittVector.map (algebraMap
       (PrimeFieldClosure p) (rootExpansionFromForwardStep.RootAlgebra 𝓜 c))) hc
-  obtain ⟨-, -, hLocalEval⟩ := hLocal (WittVector p (rootExpansionFromForwardStep.RootAlgebra 𝓜 c)) cLift tU thetaLift elementLift hCLiftSpec hTheta.1
+  obtain ⟨-, -, hLocalEval⟩ := hLocal (WittVector p (rootExpansionFromForwardStep.RootAlgebra 𝓜 c)) cLift tU
+      thetaLift elementLift hCLiftSpec hTheta.1
       hTheta.2.1 hTheta.2.2
   have hDerivativeCoeffInv : (elementLift e₀).coeff 0 * ((Polynomial.derivative mappedW).eval thetaLift).coeff 0 = 1 := by
     rw [hPolyMap5, Polynomial.derivative_map, Polynomial.eval_map, ← WittVector.mul_coeff_zero]
@@ -184,11 +189,13 @@ theorem witt_weight_forward_step : rootExpansionFromForwardStep := by
   have hEvalBound : WittChartReduction.wittWeightAtMost p (PrimeFieldClosure p) n y ((2 * g + 1 : ℕ) : ℝ)
       (WittVector.teichmuller p ((elementLift e₀).coeff 0)) := by
     rw [hElementCoeffEq, map_mul]
-    have hz := rootExpansionFromForwardStep.witt_bound_teichmuller_coeff_zero (rootExpansionFromForwardStep.witt_bound_eval_univariate y cLift tU hCLiftBound
+    have hz := rootExpansionFromForwardStep.witt_bound_teichmuller_coeff_zero
+        (rootExpansionFromForwardStep.witt_bound_eval_univariate y cLift tU hCLiftBound
         hTy' (𝓜.el e₀) (hElMem e₀) hThetaTeichCastBound)
     exact rootExpansionFromForwardStep.witt_bound_mono (hClosureSpec _ _ _ _ huy hz) (by omega)
   have hThetaLiftBound : WittChartReduction.wittWeightAtMost p (PrimeFieldClosure p) n y c₁ thetaLift :=
-    hR₁ p (PrimeFieldClosure p) _ (rootExpansionFromForwardStep.RootAlgebra 𝓜 c) y mappedW thetaLift ((elementLift e₀).coeff 0) hMappedWDeg hMappedWCoeffBound hMappedWEval hDerivativeCoeffInv
+    hR₁ p (PrimeFieldClosure p) _ (rootExpansionFromForwardStep.RootAlgebra 𝓜 c) y mappedW thetaLift
+        ((elementLift e₀).coeff 0) hMappedWDeg hMappedWCoeffBound hMappedWEval hDerivativeCoeffInv
       (by rw [hThetaPos]; exact rootExpansionFromForwardStep.witt_bound_mono hThetaTeichCastBound (by omega)) hEvalBound
   set dInv : WittVector p (rootExpansionFromForwardStep.RootAlgebra 𝓜 c) := ↑hD.unit⁻¹ with hTSq
   have hDMulInv : D * dInv = 1 := hD.mul_val_inv
@@ -200,7 +207,8 @@ theorem witt_weight_forward_step : rootExpansionFromForwardStep := by
   have hQDegLeOne : q.natDegree ≤ 1 := by rw [hq]; compute_degree
   have hQCoeffBound : ∀ k, WittChartReduction.wittWeightAtMost p (PrimeFieldClosure p) n y g (q.coeff k) := by
     intro k
-    have hDBound : WittChartReduction.wittWeightAtMost p (PrimeFieldClosure p) n y g D := rootExpansionFromForwardStep.witt_bound_eval_of_total_degree_le y cLift tU hCLiftBound
+    have hDBound : WittChartReduction.wittWeightAtMost p (PrimeFieldClosure p) n y g D :=
+        rootExpansionFromForwardStep.witt_bound_eval_of_total_degree_le y cLift tU hCLiftBound
         hTy' _ hBSpec.1
     rw [hq, Polynomial.coeff_sub, Polynomial.coeff_C_mul_X, Polynomial.coeff_one, sub_eq_add_neg]
     have hA' : WittChartReduction.wittWeightAtMost p (PrimeFieldClosure p) n y g (if k = 1 then D else 0) := by
@@ -216,7 +224,8 @@ theorem witt_weight_forward_step : rootExpansionFromForwardStep := by
   have hUMulDerivativeCoeff : u * ((Polynomial.derivative q).eval dInv).coeff 0 = 1 := by
     simp [hq, mul_comm u, hDCoeffMulU]
   have hDInvBound : WittChartReduction.wittWeightAtMost p (PrimeFieldClosure p) n y c₂ dInv :=
-    hR₂ p (PrimeFieldClosure p) _ (rootExpansionFromForwardStep.RootAlgebra 𝓜 c) y q dInv u hQDegLeOne hQCoeffBound hQEvalDInv hUMulDerivativeCoeff
+    hR₂ p (PrimeFieldClosure p) _ (rootExpansionFromForwardStep.RootAlgebra 𝓜 c) y q dInv u hQDegLeOne
+        hQCoeffBound hQEvalDInv hUMulDerivativeCoeff
       (by rw [hDInvCoeffZero]; exact rootExpansionFromForwardStep.witt_bound_mono huy hg1)
           (rootExpansionFromForwardStep.witt_bound_mono huy hg1)
   have hvy : ∀ f, WittChartReduction.wittWeightAtMost p (PrimeFieldClosure p) n y (c₂ + (g + g * c₁) : ℕ) (elementLift f) := by
@@ -224,15 +233,19 @@ theorem witt_weight_forward_step : rootExpansionFromForwardStep := by
     have e : elementLift f = dInv * evalAtRoot cLift tU thetaLift (𝓜.el f) := by
       rw [← hTheta.2.2 f, ← mul_assoc, mul_comm dInv, hDMulInv, one_mul]
     rw [e]
-    exact hClosureSpec _ _ _ _ hDInvBound (rootExpansionFromForwardStep.witt_bound_eval_univariate y cLift tU hCLiftBound hTy' (𝓜.el f) (hElMem f)
+    exact hClosureSpec _ _ _ _ hDInvBound (rootExpansionFromForwardStep.witt_bound_eval_univariate y cLift tU
+        hCLiftBound hTy' (𝓜.el f) (hElMem f)
         hThetaLiftBound)
-  have hEvalMem : ev (PrimeFieldClosure p) _ elementLift P ∈ WittChartReduction.evaluatedFiltration p (PrimeFieldClosure p) n y (((c₂ + (g + g * c₁)) * g : ℕ) :
+  have hEvalMem : ev (PrimeFieldClosure p) _ elementLift P ∈ WittChartReduction.evaluatedFiltration p
+      (PrimeFieldClosure p) n y (((c₂ + (g + g * c₁)) * g : ℕ) :
       ℝ) := by
     rw [Nat.cast_mul]
     exact hsub Φ elementLift _ g hvy ⟨P, hP, rfl⟩
   have hDCoeffTeichBound : WittChartReduction.wittWeightAtMost p (PrimeFieldClosure p) n x g (WittVector.teichmuller p (D.coeff 0)) :=
-    rootExpansionFromForwardStep.witt_bound_teichmuller_coeff_zero (rootExpansionFromForwardStep.witt_bound_eval_of_total_degree_le x cLift tU hcx hTUBound _ hBSpec.1)
-  have hXClosure := WittChartReduction.clear_teichmuller_inverse_weight p (PrimeFieldClosure p) n (Option (Fin s)) (rootExpansionFromForwardStep.RootAlgebra 𝓜 c) x
+    rootExpansionFromForwardStep.witt_bound_teichmuller_coeff_zero
+        (rootExpansionFromForwardStep.witt_bound_eval_of_total_degree_le x cLift tU hcx hTUBound _ hBSpec.1)
+  have hXClosure := WittChartReduction.clear_teichmuller_inverse_weight p (PrimeFieldClosure p) n (Option (Fin s))
+      (rootExpansionFromForwardStep.RootAlgebra 𝓜 c) x
       (D.coeff 0) u g
     ((c₂ + (g + g * c₁)) * g) hn hDCoeffMulU hDCoeffTeichBound _ hEvalMem
   set ω : Fin 𝓜.W.natDegree → CoordPolynomial (PrimeFieldClosure p) (fun _ : Fin s => n) := fun k =>
@@ -247,17 +260,21 @@ theorem witt_weight_forward_step : rootExpansionFromForwardStep := by
   have hCoeffEval : ∀ k : ℕ, ev (PrimeFieldClosure p) _ tU (evalParamsAndVars
       (fun g => (C ((c g).coeff 0) : CoordPolynomial (PrimeFieldClosure p) fun _ : Fin s => n))
         (fun l => (X ⟨(l, 0), hn⟩ : CoordPolynomial (PrimeFieldClosure p) fun _ : Fin s => n)) (𝓜.W.coeff k)) =
-            evalParamsAndVars (rootExpansionFromForwardStep.coordinateRingToRootAlgebra 𝓜 c ∘ rootExpansionFromForwardStep.parameterConstants c)
-                (rootExpansionFromForwardStep.coordinateRingToRootAlgebra 𝓜 c ∘ rootExpansionFromForwardStep.zeroCoordVariables p s) (𝓜.W.coeff k) := by
+            evalParamsAndVars (rootExpansionFromForwardStep.coordinateRingToRootAlgebra 𝓜 c ∘
+                rootExpansionFromForwardStep.parameterConstants c)
+                (rootExpansionFromForwardStep.coordinateRingToRootAlgebra 𝓜 c ∘
+                    rootExpansionFromForwardStep.zeroCoordVariables p s) (𝓜.W.coeff k) := by
     intro k
     rw [← AlgHom.coe_toRingHom, rootExpansionFromForwardStep.map_eval_parameters]
     have e1 : ((ev (PrimeFieldClosure p)
-        (fun _ : Fin s => n) tU : CoordPolynomial (PrimeFieldClosure p) (fun _ : Fin s => n) →+* rootExpansionFromForwardStep.RootAlgebra 𝓜 c) ∘
+        (fun _ : Fin s => n) tU : CoordPolynomial (PrimeFieldClosure p) (fun _ : Fin s =>
+            n) →+* rootExpansionFromForwardStep.RootAlgebra 𝓜 c) ∘
         fun g => (C ((c g).coeff 0) : CoordPolynomial (PrimeFieldClosure p) fun _ : Fin s => n)) =
             rootExpansionFromForwardStep.coordinateRingToRootAlgebra 𝓜 c ∘ rootExpansionFromForwardStep.parameterConstants c := by
       funext i; simp [rootExpansionFromForwardStep.parameterConstants, rootExpansionFromForwardStep.chartMap_C]
     have e2 : ((ev (PrimeFieldClosure p)
-        (fun _ : Fin s => n) tU : CoordPolynomial (PrimeFieldClosure p) (fun _ : Fin s => n) →+* rootExpansionFromForwardStep.RootAlgebra 𝓜 c) ∘
+        (fun _ : Fin s => n) tU : CoordPolynomial (PrimeFieldClosure p) (fun _ : Fin s =>
+            n) →+* rootExpansionFromForwardStep.RootAlgebra 𝓜 c) ∘
         fun l => (X ⟨(l, 0), hn⟩ : CoordPolynomial (PrimeFieldClosure p) fun _ : Fin s => n)) =
             rootExpansionFromForwardStep.coordinateRingToRootAlgebra 𝓜 c ∘ rootExpansionFromForwardStep.zeroCoordVariables p s := by
       funext l
@@ -271,7 +288,8 @@ theorem witt_weight_forward_step : rootExpansionFromForwardStep := by
       map_one, one_mul] at h0
     simp only [hω, hCoeffEval]
     rw [← Finset.sum_range
-        (fun k => evalParamsAndVars (rootExpansionFromForwardStep.coordinateRingToRootAlgebra 𝓜 c ∘ rootExpansionFromForwardStep.parameterConstants c)
+        (fun k => evalParamsAndVars (rootExpansionFromForwardStep.coordinateRingToRootAlgebra 𝓜 c ∘
+            rootExpansionFromForwardStep.parameterConstants c)
             (rootExpansionFromForwardStep.coordinateRingToRootAlgebra 𝓜 c ∘ rootExpansionFromForwardStep.zeroCoordVariables p s)
       (𝓜.W.coeff k) * thetaZero ^ k)]
     linear_combination h0
@@ -287,7 +305,8 @@ theorem witt_weight_forward_step : rootExpansionFromForwardStep := by
   have : CharP S p := rootExpansionFromForwardStep.char_p_of_residue_closure_hom (algebraMap (PrimeFieldClosure p) S)
   obtain ⟨φ, hφ, hPhiSpec⟩ := rootExpansionFromForwardStep.exists_root_algebra_hom_of_witt_point 𝓜 c hModelCondition3
   set cS : γ → WittVector p S := fun g => WittVector.map (algebraMap (PrimeFieldClosure p) S) (c g) with hSRel
-  have hf : ∀ k, φ (algebraMap (PrimeFieldClosure p) (rootExpansionFromForwardStep.RootAlgebra 𝓜 c) k) = algebraMap (PrimeFieldClosure p) S k :=
+  have hf : ∀ k, φ (algebraMap (PrimeFieldClosure p) (rootExpansionFromForwardStep.RootAlgebra 𝓜 c) k) =
+      algebraMap (PrimeFieldClosure p) S k :=
       fun k => by
     rw [← rootExpansionFromForwardStep.chartMap_C, hφ, eval₂_C]
   have hP' : WittVector.map φ ∘ cLift = cS := by

@@ -45,7 +45,7 @@ private theorem valuation_aeval_of_pole {P : Place2 k L} (hx : 1 < P.1 x) {q : k
         nsmul_eq_mul, nsmul_eq_mul]
       exact mul_lt_mul_of_pos_right (by exact_mod_cast hi) hx
 
-theorem exists_plane_model_total_degree (hx : isSeparatingParameter k x) (htop : adjoin k {x, y} = ⊤)
+theorem exists_plane_model_total_degree (hx : IsSeparatingElement k x) (htop : adjoin k {x, y} = ⊤)
     (hy : y ∈ combinedStageValue (principalDivisorOfFunction k x)⁻) : ∃ G : k[X][Y], IsPlaneModel x y G ∧ TotalDegreeLE G.natDegree G := by
   have hxt := hx.1
   have hx0 : x ≠ 0 := by rintro rfl; exact hxt isAlgebraic_zero
@@ -61,7 +61,7 @@ theorem exists_plane_model_total_degree (hx : isSeparatingParameter k x) (htop :
   have hinv : ∀ P : Place2 k L, P.ord2 x⁻¹ = -P.ord2 x := fun P => by
     simpa using P.order_zpow2 x (-1)
   have hyi : IsIntegral k⟮x⟯ y := Algebra.IsIntegral.isIntegral y
-  choose q hq using minpoly_coeff_eq_aeval_of_orders hx y fun P h => by have := hValEq P; omega
+  choose q hq using exists_minpoly_coeff_eq_aeval hx y fun P h => by have := hValEq P; omega
   obtain ⟨G, hGf, hGStep, hGAux2⟩ := lifts_and_natDegree_eq_and_monic
     ((lifts_iff_coeff_lifts _).2 fun i => ⟨q i, (hq i).symm⟩) (minpoly.monic hyi)
   have hyAux9 : k⟮x⟯⟮y⟯ = ⊤ := restrictScalars_injective k (by
@@ -73,8 +73,8 @@ theorem exists_plane_model_total_degree (hx : isSeparatingParameter k x) (htop :
   have hK : k⟮x⁻¹⟯ = k⟮x⟯ :=
     le_antisymm (adjoin_simple_le_iff.2 (inv_mem (mem_adjoin_simple_self k x)))
     (adjoin_simple_le_iff.2 (by simpa using inv_mem (mem_adjoin_simple_self k x⁻¹)))
-  have htSpec : isSeparatingParameter k x⁻¹ := ⟨fun h => hxt (IsAlgebraic.inv_iff.1 h), by rw [hK]; exact hx.2⟩
-  choose r hr using minpoly_coeff_eq_aeval_of_orders htSpec (y / x) fun P h => by
+  have htSpec : IsSeparatingElement k x⁻¹ := ⟨fun h => hxt (IsAlgebraic.inv_iff.1 h), by rw [hK]; exact hx.2⟩
+  choose r hr using exists_minpoly_coeff_eq_aeval htSpec (y / x) fun P h => by
     rcases eq_or_ne y 0 with rfl | hy0
     · simp [Place2.ord2]
     · rw [div_eq_mul_inv, P.order_mul3 hy0 (inv_ne_zero hx0)]

@@ -28,13 +28,13 @@ theorem algebraic_independent_update_inv {k K ι : Type*} [Field k] [Field K] [A
   have hoff : (fun j : ({i}ᶜ : Set ι) ↦ update τ i (τ i)⁻¹ j) =
       fun j : ({i}ᶜ : Set ι) ↦ τ j :=
     funext fun j ↦ update_of_ne (Set.mem_compl_singleton_iff.mp j.2) _ _
-  have hCompat : update τ i (τ i)⁻¹ '' {i}ᶜ = τ '' {i}ᶜ :=
+  have hImageEq : update τ i (τ i)⁻¹ '' {i}ᶜ = τ '' {i}ᶜ :=
     Set.image_congr fun j hj ↦ update_of_ne (Set.mem_compl_singleton_iff.mp hj) _ _
   refine ⟨?_, ?_⟩
   · show AlgebraicIndependent k (fun j : ({i}ᶜ : Set ι) ↦ update τ i (τ i)⁻¹ j)
     rw [hoff]
     exact hτ.1
-  · rw [hCompat, update_self, Transcendental, IsAlgebraic.inv_iff]
+  · rw [hImageEq, update_self, Transcendental, IsAlgebraic.inv_iff]
     exact hτ.2
 
 theorem adjoin_range_update_inv {k K ι : Type*} [Field k] [Field K] [Algebra k K] [DecidableEq ι] (τ : ι → K)

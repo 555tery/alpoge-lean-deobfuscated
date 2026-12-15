@@ -16,14 +16,16 @@ namespace AuxiliaryTheory.PrimeCoordinates.PairCompatibility
 variable {p : ℕ} [Fact p.Prime]
 
 theorem e_zero_add_e_one_ne_zero : e p 0 + e p 1 ≠ 0 := fun h => by simpa using congrArg (coordForm2 p 0) h
-theorem vectorToForm_e_zero_add_e_one : vectorToForm (e p 0 + e p 1) = coordForm2 p 0 + coordForm2 p 1 := by rw [vectorToForm_add, vectorToForm_e, vectorToForm_e]
+theorem vectorToForm_e_zero_add_e_one : vectorToForm (e p 0 + e p 1) = coordForm2 p 0 +
+    coordForm2 p 1 := by rw [vectorToForm_add, vectorToForm_e, vectorToForm_e]
 theorem admissible_coordForm_zero_add_one : IsAdmissibleForm p (coordForm2 p 0 + coordForm2 p 1) := by
   rw [← vectorToForm_e_zero_add_e_one]; exact admissible_vectorToForm e_zero_add_e_one_ne_zero
 theorem formToVector_coordForm_zero_add_one : formToVector (coordForm2 p 0 + coordForm2 p 1) = e p 0 + e p 1 := by
   rw [← vectorToForm_e_zero_add_e_one, formToVector_vectorToForm e_zero_add_e_one_ne_zero]
 theorem admissible_smul_iff2 {c : ZMod p} (hc : c ≠ 0) {φ : CoordDual p} : IsAdmissibleForm p (c • φ) ↔ IsAdmissibleForm p φ :=
   ⟨fun h => by simpa [smul_smul, inv_mul_cancel₀ hc] using h.smul (inv_ne_zero hc), fun h => h.smul hc⟩
-theorem formToVector_smul {c : ZMod p} (hc : c ≠ 0) {φ : CoordDual p} (h : IsAdmissibleForm p φ) : formToVector (c • φ) = c • formToVector φ := by
+theorem formToVector_smul {c : ZMod p} (hc : c ≠ 0) {φ : CoordDual p} (h : IsAdmissibleForm p φ) : formToVector (c • φ) =
+    c • formToVector φ := by
   conv_lhs => rw [← vectorToForm_formToVector h, ← vectorToForm_smul]
   exact formToVector_vectorToForm (smul_ne_zero hc (formToVector_ne_zero h))
 theorem embedForm_smul (ι : ℕ ↪ ℕ) (c : ZMod p) (φ : CoordDual p) : embedForm ι (c • φ) = c • embedForm ι φ := rfl

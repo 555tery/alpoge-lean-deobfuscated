@@ -5,19 +5,19 @@ standard numerals and characterizes elements below each standard numeral.
 
 import P.AdditionalResults.F.FieldFormulaBoundPrinciples
 set_option autoImplicit false
-namespace FieldClosureComparison.NumeralRepresentation
+namespace Complexes.NumeralRepresentation
 open EffectiveCompactness
-abbrev natAp (M : termModel) (f : ℕ → ℕ → ℕ) (x y : M.T .n) : M.T .n := M.ap (a := .n) (b := .n) (c := .n) f x y
-def R (f : ℕ → ℕ → ℕ) : Prop := consistentBlockSum fun M : termModel => ∀ a b, natAp M f (numeral M a) (numeral M b) = numeral M (f a b)
-abbrev DefinableBinaryNat (t : ∀ M : termModel, Environment M [.n, .n] → M.T .n) : Prop := AdmissibleSubspaceSequence (sortCarrier := sortCarrier) [DownIndex.n, DownIndex.n] DownIndex.n t
-theorem definable_second2 : DefinableBinaryNat fun _ e => e.2.1 := (AdmissibleSubspaceSequence.hTLeL DownIndex.n (AdmissibleSubspaceSequence.hd (sortCarrier := sortCarrier) [] DownIndex.n) :)
-theorem definable_first : DefinableBinaryNat fun _ e => e.1 := AdmissibleSubspaceSequence.hd [DownIndex.n] DownIndex.n
-theorem definable_numeral_zero2 : DefinableBinaryNat fun M _ => numeral M 0 := AdmissibleSubspaceSequence.congr3 (sortCarrier := sortCarrier) [DownIndex.n, DownIndex.n] DownIndex.n (0 : ℕ)
-variable {t u : ∀ M : termModel, Environment M [.n, .n] → M.T .n} {f g h p : ℕ → ℕ → ℕ}
-theorem isTerm_nat_binary2 (f : ℕ → ℕ → ℕ) (a : DefinableBinaryNat t) (b : DefinableBinaryNat u) : DefinableBinaryNat fun M e => natAp M f (t M e) (u M e) := (AdmissibleSubspaceSequence.ap (sortCarrier := sortCarrier) (a := DownIndex.n) (b := DownIndex.n) (c := DownIndex.n) f a b :)
-theorem ev (a : DefinableBinaryNat t) (b : DefinableBinaryNat u) (e : ∀ x y : ℕ, t (hExponentPos sortCarrier) (y, x, ()) = u (hExponentPos sortCarrier) (y, x, ())) : consistentBlockSum fun M : termModel => ∀ x y : M.T DownIndex.n, t M (y, x, ()) = u M (y, x, ()) :=
+abbrev natAp (M : UniformBoundCertificate) (f : ℕ → ℕ → ℕ) (x y : M.T .n) : M.T .n := M.ap (a := .n) (b := .n) (c := .n) f x y
+def R (f : ℕ → ℕ → ℕ) : Prop := HasStandardWitnessFormula fun M : UniformBoundCertificate => ∀ a b, natAp M f (numeral M a) (numeral M b) = numeral M (f a b)
+abbrev DefinableBinaryNat (t : ∀ M : UniformBoundCertificate, Environment M [.n, .n] → M.T .n) : Prop := IsSortedTerm (sortCarrier := sortCarrier) [FieldModelSort.n, FieldModelSort.n] FieldModelSort.n t
+theorem definable_second2 : DefinableBinaryNat fun _ e => e.2.1 := (IsSortedTerm.weakenContext FieldModelSort.n (IsSortedTerm.hd (sortCarrier := sortCarrier) [] FieldModelSort.n) :)
+theorem definable_first : DefinableBinaryNat fun _ e => e.1 := IsSortedTerm.hd [FieldModelSort.n] FieldModelSort.n
+theorem definable_numeral_zero2 : DefinableBinaryNat fun M _ => numeral M 0 := IsSortedTerm.constantSymbol (sortCarrier := sortCarrier) [FieldModelSort.n, FieldModelSort.n] FieldModelSort.n (0 : ℕ)
+variable {t u : ∀ M : UniformBoundCertificate, Environment M [.n, .n] → M.T .n} {f g h p : ℕ → ℕ → ℕ}
+theorem isTerm_nat_binary2 (f : ℕ → ℕ → ℕ) (a : DefinableBinaryNat t) (b : DefinableBinaryNat u) : DefinableBinaryNat fun M e => natAp M f (t M e) (u M e) := (IsSortedTerm.ap (sortCarrier := sortCarrier) (a := FieldModelSort.n) (b := FieldModelSort.n) (c := FieldModelSort.n) f a b :)
+theorem ev (a : DefinableBinaryNat t) (b : DefinableBinaryNat u) (e : ∀ x y : ℕ, t (standardInterpretation sortCarrier) (y, x, ()) = u (standardInterpretation sortCarrier) (y, x, ())) : HasStandardWitnessFormula fun M : UniformBoundCertificate => ∀ x y : M.T FieldModelSort.n, t M (y, x, ()) = u M (y, x, ()) :=
   ⟨_, (IsFormula.eq a b).all.all, e, fun _ h => h⟩
-theorem numeral_succ (M : termModel) (a : ℕ) : numeral M (a + 1) = natAp M (fun a _ => a + 1) (numeral M a) (numeral M a) := Function.iterate_succ_apply' _ _ _
+theorem numeral_succ (M : UniformBoundCertificate) (a : ℕ) : numeral M (a + 1) = natAp M (fun a _ => a + 1) (numeral M a) (numeral M a) := Function.iterate_succ_apply' _ _ _
 theorem representable_fst : R fun a _ => a := (ev (isTerm_nat_binary2 (fun a _ => a) definable_second2 definable_first) definable_second2 fun _ _ => rfl).mono fun _ e _ _ => e _ _
 theorem snd : R fun _ b => b := (ev (isTerm_nat_binary2 (fun _ b => b) definable_second2 definable_first) definable_first fun _ _ => rfl).mono fun _ e _ _ => e _ _
 theorem representable_zero : R fun _ _ => 0 := (ev (isTerm_nat_binary2 (fun _ _ => 0) definable_second2 definable_first) definable_numeral_zero2 fun _ _ => rfl).mono fun _ e _ _ => e _ _
@@ -67,11 +67,11 @@ theorem representable_of_primrec {l : ℕ → ℕ} (a : Nat.Primrec l) : R fun x
     exact (representable_rec (h := fun z n => n.rec (f z) fun y IH => g (z.pair (y.pair IH))) a (b.comp4 (pair2.comp4 le (pair2.comp4 relIndex_ne_zero3 snd)) snd) pair2 (fun _ => rfl)
       fun x y => (congrArg (fun q : ℕ × ℕ => g (q.1.pair (q.2.pair _))) (Nat.unpair_pair x y)).symm).comp4 le relIndex_ne_zero3
 
-theorem rep : FieldClosureComparison.NumeralArithmeticConsistent := by
+theorem rep : Complexes.NumeralArithmeticConsistent := by
   refine ⟨fun f a => ((representable_of_primrec (Primrec₂.unpaired'.2 a)).comp4 pair2 pair2).of_eq3 fun x y => (congrArg (fun q : ℕ × ℕ => f q.1 q.2) (Nat.unpair_pair x y)).symm, ?_⟩
-  have z := IsFormula.polynomial_independence_lift_of_ratios (sortCarrier := sortCarrier) (a := DownIndex.n) (b := DownIndex.n) (· < ·) definable_second2 definable_numeral_zero2
-  have a := IsFormula.polynomial_independence_lift_of_ratios (sortCarrier := sortCarrier) (a := DownIndex.n) (b := DownIndex.n) (· < ·) definable_second2 (isTerm_nat_binary2 (fun a _ => a + 1) definable_first definable_first)
-  have b := IsFormula.polynomial_independence_lift_of_ratios (sortCarrier := sortCarrier) (a := DownIndex.n) (b := DownIndex.n) (· < ·) definable_second2 definable_first
+  have z := IsFormula.binaryRelationSymbol (sortCarrier := sortCarrier) (a := FieldModelSort.n) (b := FieldModelSort.n) (· < ·) definable_second2 definable_numeral_zero2
+  have a := IsFormula.binaryRelationSymbol (sortCarrier := sortCarrier) (a := FieldModelSort.n) (b := FieldModelSort.n) (· < ·) definable_second2 (isTerm_nat_binary2 (fun a _ => a + 1) definable_first definable_first)
+  have b := IsFormula.binaryRelationSymbol (sortCarrier := sortCarrier) (a := FieldModelSort.n) (b := FieldModelSort.n) (· < ·) definable_second2 definable_first
   have c := IsFormula.eq definable_second2 definable_first
   refine ⟨_, (z.not.and ((a.and (b.not.and c.not)).not.and ((b.and a.not).not.and (c.and a.not).not))).all.all, fun (x y : ℕ) => ?_, fun M e x n => ?_⟩
   · show ¬ x < 0 ∧ ¬ (x < y + 1 ∧ ¬ x < y ∧ ¬ x = y) ∧ ¬ (x < y ∧ ¬ x < y + 1) ∧ ¬ (x = y ∧ ¬ x < y + 1)
@@ -82,4 +82,4 @@ theorem rep : FieldClosureComparison.NumeralArithmeticConsistent := by
     obtain ⟨-, p, q, r⟩ := e x (numeral M n)
     rw [numeral_succ, Nat.exists_lt_succ_right, ← ih]
     exact ⟨fun l => by_contra fun o => p ⟨l, not_or.1 o⟩, fun l => by_contra fun o => l.elim (fun l => q ⟨l, o⟩) fun l => r ⟨l, o⟩⟩
-end FieldClosureComparison.NumeralRepresentation
+end Complexes.NumeralRepresentation

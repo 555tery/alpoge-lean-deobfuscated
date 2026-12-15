@@ -153,7 +153,8 @@ theorem prime_quotient_point_lift : PrimeQuotientPointLift := by
   · have e : quotientFractionMap z q (X i) = localizedQuotientMap z hX
         (algebraMap (MvPolynomial ι z.A) (Localization.AtPrime (evaluationPrime z x)) (X i)) := by
       rw [localizedQuotientMap, IsLocalization.lift_eq]
-    change quotientFractionMap z q (X i) ∈ (quotientLocalPoint z hX).A ∧ (quotientLocalPoint z hX).val (quotientFractionMap z q (X i)) = x i
+    change quotientFractionMap z q (X i) ∈ (quotientLocalPoint z hX).A ∧ (quotientLocalPoint z hX).val
+        (quotientFractionMap z q (X i)) = x i
     rw [e]
     refine ⟨localizedQuotientMap_mem z hX _, ?_⟩
     rw [quotientLocalPoint_val, localizedEvaluation, IsLocalization.lift_eq]

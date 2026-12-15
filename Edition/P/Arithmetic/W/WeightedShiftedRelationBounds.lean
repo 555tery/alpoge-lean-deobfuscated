@@ -43,8 +43,8 @@ theorem weightedShiftedRelation_bounds : hKPow := by
     exact sum_log_prime_mul_mono fun ℓ => LocalRelations.localShiftedRel_le_mul_rel ℓ (mul_factorization_nonneg hφ ℓ) U U'
 
 theorem weightedShiftedRelation_triangle : WeightedShiftedRelationTriangle := by
-  intro A m φ U U' uDoublePrime hφ
+  intro A m φ U U' hUSpec hφ
   simp only [weightedShiftedRelation, ← Finset.sum_add_distrib, ← mul_add]
-  exact sum_log_prime_mul_mono fun ℓ => LocalRelations.localShiftedRel_triangle ℓ (mul_factorization_nonneg hφ ℓ) U U' uDoublePrime
+  exact sum_log_prime_mul_mono fun ℓ => LocalRelations.localShiftedRel_triangle ℓ (mul_factorization_nonneg hφ ℓ) U U' hUSpec
 
 end ArithmeticCore.E.Preliminaries

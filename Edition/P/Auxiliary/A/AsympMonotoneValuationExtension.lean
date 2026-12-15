@@ -20,14 +20,16 @@ variable {P Z Ω : Type} [Fintype P] [DecidableEq P] [Nonempty P] [Fintype Z] [D
   {F : TensorValuation P} {O : GrowthClass} {w : Ω → ℝ} {σ : Ω → Z → P} {X : P → Type} [∀ p, Fintype (X p)]
   {ι : Type} [Fintype ι] [DecidableEq ι] {W : ι → P ⊕ Z → Type} [∀ i v, Fintype (W i v)]
 
-theorem TensorValuation.AsympMonotone.exists_convex_extension (hF : F.AsympMonotone O) (hw : ∀ ω, 0 ≤ w ω) (hw1 : ∑ ω, w ω = 1) (σ : Ω → Z → P) :
+theorem TensorValuation.AsympMonotone.exists_convex_extension (hF : F.AsympMonotone O) (hw : ∀ ω, 0 ≤ w ω) (hw1 : ∑ ω,
+    w ω = 1) (σ : Ω → Z → P) :
     ∃ G : TensorValuation (P ⊕ Z), G.AsympMonotone O ∧ G.comap2 Sum.inl = F ∧
       ∀ x : LabeledTensor (P ⊕ Z), G.val x ≤ ∑ ω, w ω * (F.comap2 (Sum.elim id (σ ω))).val x := by
   inhabit P
   exact TensorValuationBounds.ComparisonData.exists_finite_firstMoment_extension ⟨O, F, w, σ, hF, hw, hw1⟩
 end
 
-theorem TensorValuation.exists_asympMonotone_extension {P Z Ω : Type} [Fintype Ω] (F : TensorValuation P) (O : GrowthClass) (hF : F.AsympMonotone O) (w : Ω → ℝ)
+theorem TensorValuation.exists_asympMonotone_extension {P Z Ω : Type} [Fintype Ω] (F : TensorValuation P) (O :
+    GrowthClass) (hF : F.AsympMonotone O) (w : Ω → ℝ)
     (hw : ∀ ω, 0 ≤ w ω) (hw1 : ∑ ω, w ω = 1) (σ : Ω → Z → P) :
     ∃ G : TensorValuation (P ⊕ Z), G.AsympMonotone O ∧ G.comap2 Sum.inl = F ∧
       ∀ x : LabeledTensor (P ⊕ Z), G.val x ≤ ∑ ω, w ω * (F.comap2 (Sum.elim id (σ ω))).val x := by

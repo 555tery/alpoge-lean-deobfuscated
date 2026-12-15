@@ -8,7 +8,7 @@ import P.NumberFields.S.ScaledWittComparisonAndGradeExposure
 open scoped NNReal
 namespace ArithmeticCore.NumberFields
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.CoordinateModels AuxiliaryTheory.CoordinateModels.FrameApproximation
-open ArithmeticCore.E.ScaleApproximation (etaOfScale ceilLogPow ScaleHypotheses)
+open ArithmeticCore.E.scaleParams (etaOfScale ceilLogPow ScaleHypotheses)
 open AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly (geometricGrid)
 
 theorem exists_frame_data_of_prime_power {p : ℕ} [Fact p.Prime] [NeZero p] {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ}
@@ -17,9 +17,9 @@ theorem exists_frame_data_of_prime_power {p : ℕ} [Fact p.Prime] [NeZero p] {W 
     (card : Λ.card * PrimeCoordinates.dyadicScale η ≤ 2) {lam : ℝ≥0} (hl : ∀ l ∈ Λ, PrimeCoordinates.upperWindow η l ≤ lam) :
     ∃ (ζ' : PrimePowerCombination W n) (ξ : WittFrameCombination W n),
       FrameApproximationData η Λ lam ζ' (schemeTensor 𝒥) ∧ AuxiliaryEstimates ζ' ξ (intervalFirstMomentSum η Λ) lam := by
-  obtain ⟨ζ', ξ, scheme_tensor_admissible, cont, controlled_approx_of_same_point⟩ := h ne sub lam hl
+  obtain ⟨ζ', ξ, scheme_tensor_admissible, cont, hLamSpec⟩ := h ne sub lam hl
   refine ⟨ζ', ξ, ⟨scheme_tensor_admissible, cont.exact, fun E a hE =>
-    le_of_sq_le_sq ((controlled_approx_of_same_point E a hE).trans ?_) (by positivity)⟩, cont⟩
+    le_of_sq_le_sq ((hLamSpec E a hE).trans ?_) (by positivity)⟩, cont⟩
   calc _ ≤ n * (∑ q, (a q : ℝ)) ^ 2 * ((η * lam) ^ 2 * 2) := by gcongr
     _ = _ := by
       rw [mul_pow, mul_pow, mul_pow, mul_pow, Real.sq_sqrt (by positivity)]
@@ -42,29 +42,29 @@ theorem scale_assembly_of_prime_power_lifts {A : ArithmeticModel} {d : DegreeThe
         FrameApproximationData (etaOfScale t) (geometricGrid θ (etaOfScale t) (t ^ b)) (ceilLogPow b t) (ζ' P) (ζ P) ∧
         AuxiliaryEstimates (ζ' P) (ξ P) (intervalFirstMomentSum (etaOfScale t) (geometricGrid θ (etaOfScale t) (t ^ b))) (ceilLogPow b t) := by
   set Λ := geometricGrid θ (etaOfScale t) (t ^ b)
-  obtain ⟨hη, hHalf⟩ := ArithmeticCore.E.ScaleApproximation.eta_of_scale_bounds ht
+  obtain ⟨hη, hTPowBound⟩ := ArithmeticCore.E.scaleParams.eta_of_scale_bounds ht
   have hL : 0 < t ^ b := by positivity
-  have hmem := ScaleAssembly.mem_scales_bounds h0 h1 hη hHalf hL
+  have hmem := ScaleAssembly.mem_scales_bounds h0 h1 hη hTPowBound hL
   have hpos : ∀ l ∈ Λ, 0 < l := fun l hl => (half_pos hL).trans_le (hmem l hl).1
   obtain ⟨𝒥, hKN, lifts⟩ := spanningFamily Λ
     (fun l hl => ⟨(hmem l hl).1,
       le_trans (le_mul_of_one_le_right (hpos l hl).le (by linarith)) (hmem l hl).2⟩)
-    (ScaleAssembly.scales_separated h0 hη hHalf hL)
-  have hLow4 : 27 ≤ t ^ b :=
+    (ScaleAssembly.scales_separated h0 hη hTPowBound hL)
+  have hTwentySevenLe : 27 ≤ t ^ b :=
     le_trans (by norm_num)
       ((pow_le_pow_left₀ (by norm_num) ht 3).trans (pow_le_pow_right₀ (by linarith) hb))
-  have hHigh : 2 * t ^ b ≤ J ^ 10 := by
+  have hTwoTPowLeJPow : 2 * t ^ b ≤ J ^ 10 := by
     nlinarith [pow_le_pow_right₀ (by linarith : 1 ≤ J) (by norm_num : 2 ≤ 10)]
-  let IsBoundedBy (P : Nat.Primes) : Prop := J ^ 10 ≤ (P : ℕ) ∧ (P : ℕ) ≤ 2 * J ^ 10
-  choose ζ' ξ hSplitExact hcont using fun (P : Nat.Primes) (h : IsBoundedBy P) =>
-    exists_frame_data_of_prime_power (hKN P h.1 h.2).2 hη.le (scales_nonempty h0 h1 hη hHalf hL small)
-      (scale_windows_subset_interior h0 h1 hη hHalf hLow4 (hHigh.trans h.1)) (scales_card_mul_variance_le_two h0 h1 hη hHalf)
-      (lam := ceilLogPow b t) fun l hl => (hmem l hl).2.trans ArithmeticCore.E.ScaleApproximation.log_pow_le_ceil
-  refine ⟨fun P => if h : IsBoundedBy P then schemeTensor (𝒥 P h.1 h.2) else fun _ _ => 0,
-    fun P => if h : IsBoundedBy P then ζ' P h else fun _ _ => 0,
-    fun P => if h : IsBoundedBy P then ξ P h else fun _ _ _ => 0,
+  let primeInWindow (P : Nat.Primes) : Prop := J ^ 10 ≤ (P : ℕ) ∧ (P : ℕ) ≤ 2 * J ^ 10
+  choose ζ' ξ hSplitExact hcont using fun (P : Nat.Primes) (h : primeInWindow P) =>
+    exists_frame_data_of_prime_power (hKN P h.1 h.2).2 hη.le (scales_nonempty h0 h1 hη hTPowBound hL small)
+      (scale_windows_subset_interior h0 h1 hη hTPowBound hTwentySevenLe (hTwoTPowLeJPow.trans h.1)) (scales_card_mul_variance_le_two h0 h1 hη hTPowBound)
+      (lam := ceilLogPow b t) fun l hl => (hmem l hl).2.trans ArithmeticCore.E.scaleParams.log_pow_le_ceil
+  refine ⟨fun P => if h : primeInWindow P then schemeTensor (𝒥 P h.1 h.2) else fun _ _ => 0,
+    fun P => if h : primeInWindow P then ζ' P h else fun _ _ => 0,
+    fun P => if h : primeInWindow P then ξ P h else fun _ _ _ => 0,
     ⟨ht, fun l hl => ⟨hpos l hl, (hmem l hl).2⟩,
-      (ScaleAssembly.scales_card_le h0 h1 hη hHalf).trans_eq ?_, 𝒥,
+      (ScaleAssembly.scales_card_le h0 h1 hη hTPowBound).trans_eq ?_, 𝒥,
       fun P h h' => ⟨(hKN P h h').1, ?_⟩, lifts⟩, fun P h h' => ⟨?_, ?_⟩⟩
   · rw [etaOfScale, inv_pow, div_inv_eq_mul]
   · funext σ _

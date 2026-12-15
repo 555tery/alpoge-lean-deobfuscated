@@ -17,9 +17,9 @@ private theorem computable_max_one_pow_comp {K : ℕ → ℕ} (hK : Computable K
     (ha : Primrec a) (e : ℕ) : Computable fun m => max (K (a m)) 1 ^ e := by
   have hmax : Primrec fun n : ℕ => max n 1 :=
     Primrec.nat_max.comp Primrec.id (Primrec.const 1)
-  have hPowBound8 : Primrec fun n : ℕ => max n 1 ^ e :=
+  have hPrimrecPow : Primrec fun n : ℕ => max n 1 ^ e :=
     primrec_nat_pow2.comp hmax (Primrec.const e)
-  exact hPowBound8.to_comp.comp (hK.comp ha.to_comp)
+  exact hPrimrecPow.to_comp.comp (hK.comp ha.to_comp)
 
 private theorem primrec_szpiro_index : Primrec szpiroIndex2 := by
   show Primrec fun m => 36 * m + 40
@@ -57,11 +57,11 @@ theorem computable_derived_constants2 : PrimaryConstantsComputable := by
     have hbase : Primrec fun m : ℕ => 14 * m + 14 :=
       Primrec.nat_add.comp (Primrec.nat_mul.comp (Primrec.const 14) Primrec.id)
         (Primrec.const 14)
-    have hExp : Primrec fun m : ℕ => 2 ^ (7 * m + 7) :=
+    have hPrimrecTwoPow : Primrec fun m : ℕ => 2 ^ (7 * m + 7) :=
       primrec_nat_pow2.comp (Primrec.const 2)
         (Primrec.nat_add.comp (Primrec.nat_mul.comp (Primrec.const 7) Primrec.id)
           (Primrec.const 7))
-    exact (Primrec.nat_mul.comp (primrec_nat_pow2.comp hbase hExp)
+    exact (Primrec.nat_mul.comp (primrec_nat_pow2.comp hbase hPrimrecTwoPow)
       (Primrec.const (sizeConstant2 K 0))).to_comp
 
 end ArithmeticResults

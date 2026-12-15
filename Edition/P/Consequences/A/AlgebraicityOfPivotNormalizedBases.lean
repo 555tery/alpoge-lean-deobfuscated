@@ -30,7 +30,7 @@ theorem pivot_basis_mem_and_alg_of_size {G : ℕ → ℕ} (hG : Size2.BoxEstimat
     {ι : Type} [Fintype ι] {d q : ℕ} (V : ι → Fin d → K) (hn : Fintype.card ι ≤ m) (hV : ∀ t a, V t a ∈ L ∧ AlgOfSize2 m y (V t a))
     (e : Fin q → Fin d → K) (σ : Fin q → Fin d) (he : ∀ s, e s ∈ Submodule.span K (Set.range V))
     (hδ : ∀ s s', e s (σ s') = if s = s' then 1 else 0)
-    (hSpan : ∀ v ∈ Submodule.span K (Set.range V), v = ∑ s, v (σ s) • e s) :
+    (hSpanExpansion : ∀ v ∈ Submodule.span K (Set.range V), v = ∑ s, v (σ s) • e s) :
     (∀ s, ∃ c : ι → K, (∀ t, c t ∈ L) ∧ e s = ∑ t, c t • V t) ∧
       ∀ s a, e s a ∈ L ∧ AlgOfSize2 (G^[3] m) y (e s a) := by
   classical
@@ -76,7 +76,7 @@ theorem pivot_basis_mem_and_alg_of_size {G : ℕ → ℕ} (hG : Size2.BoxEstimat
   have hrep : ∀ s, e s = ∑ j, N⁻¹ s j • V (t j) := fun s => by
     have hw : ∑ j, N⁻¹ s j • V (t j) ∈ Submodule.span K (Set.range V) :=
       sum_mem fun j _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨t j, rfl⟩)
-    rw [hSpan _ hw]
+    rw [hSpanExpansion _ hw]
     have hVal2 : ∀ s', (∑ j, N⁻¹ s j • V (t j)) (σ s') = if s = s' then 1 else 0 := fun s' => by
       have := congrFun (congrFun (Matrix.nonsing_inv_mul N hNBound2) s) s'
       rw [Matrix.mul_apply, Matrix.one_apply] at this

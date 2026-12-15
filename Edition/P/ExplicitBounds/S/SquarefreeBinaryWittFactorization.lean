@@ -23,7 +23,8 @@ theorem exists_separated_witt_linear_factors (p : ℕ) [Fact p.Prime] (d : ℕ) 
   classical
   have hφ : ∀ x : WittVector p (PrimeCoordinates.PrimeFieldClosure p), WittVector.constantCoeff x = x.coeff 0 :=
       fun _ => rfl
-  have hφc : (WittVector.constantCoeff : WittVector p (PrimeCoordinates.PrimeFieldClosure p) →+* PrimeCoordinates.PrimeFieldClosure p).comp
+  have hφc : (WittVector.constantCoeff : WittVector p (PrimeCoordinates.PrimeFieldClosure p) →+*
+      PrimeCoordinates.PrimeFieldClosure p).comp
       (Int.castRingHom (WittVector p (PrimeCoordinates.PrimeFieldClosure p))) = Int.castRingHom (PrimeCoordinates.PrimeFieldClosure p) :=
     RingHom.ext_int _ _
   have hc : (dehomogenizeBinary ℤ F).coeff d = evalBinaryPoly F 1 0 := by
@@ -36,7 +37,8 @@ theorem exists_separated_witt_linear_factors (p : ℕ) [Fact p.Prime] (d : ℕ) 
       (Int.castRingHom (PrimeCoordinates.PrimeFieldClosure p)) :=
     ⟨_, rfl⟩
   have hMapFHomog : (MvPolynomial.map (Int.castRingHom (PrimeCoordinates.PrimeFieldClosure p)) F).IsHomogeneous d := hF.map _
-  have hReductionEqG : dehomogenizeBinary (PrimeCoordinates.PrimeFieldClosure p) (MvPolynomial.map (Int.castRingHom (PrimeCoordinates.PrimeFieldClosure p)) F) =
+  have hReductionEqG : dehomogenizeBinary (PrimeCoordinates.PrimeFieldClosure p) (MvPolynomial.map (Int.castRingHom
+      (PrimeCoordinates.PrimeFieldClosure p)) F) =
       reducedPoly := by
     rw [dehomogenize_binary_map, hGMap]
   have hGSquarefree : Squarefree reducedPoly := by rw [← hReductionEqG]; exact squarefree_dehomogenize_binary hMapFHomog hsq

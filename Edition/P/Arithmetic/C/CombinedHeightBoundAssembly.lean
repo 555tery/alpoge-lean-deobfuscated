@@ -21,7 +21,7 @@ theorem mul_le_of_le_of_nonneg_bound {Q Q' a J : ℝ} (hQ : 0 ≤ Q) (hQQ' : Q �
 theorem combined_height_bound2 : conicApproxCertificate := by
   intro hStep hEleven ι κ φ _ _ _ n s k c1 c2 finitenessBranch slotLabels widthFactor hPowerLower Q J pl w g τ γ M q y e ρ x hIndexJ hτ hw hMBound hyEq hρ hRepCondition hA
   have hk : 1 ≤ k := by omega
-  obtain ⟨hConstBound, hESq, hSmallError, hL⟩ := size_and_grid_log_bounds hEleven (d := Fintype.card ι) (n := n) hk hPowerLower c1 widthFactor
+  obtain ⟨hReduction, hESq, hReductionBound, hL⟩ := size_and_grid_log_bounds hEleven (d := Fintype.card ι) (n := n) hk hPowerLower c1 widthFactor
   have hCPos : (0:ℝ) < importedConstantSizeC k := by linarith
   have hJ' : ((Q:ℝ) + 1) * (importedConstantSizeC k : ℝ) ≤ J := by exact_mod_cast hIndexJ
   have hQNonneg : (0:ℝ) ≤ Q := Nat.cast_nonneg Q
@@ -31,21 +31,21 @@ theorem combined_height_bound2 : conicApproxCertificate := by
   have he1 : 1 / (importedConstantSizeC k : ℝ) ≤ hEvalAux7 k / k := by
     have : 1 / (importedConstantSizeC k : ℝ) ≤ 2 / (importedConstantSizeC k : ℝ) := by gcongr; norm_num
     linarith
-  have hCastSize : ((Q:ℝ) + 1) * (importedConstantSizeC k : ℝ) ≤ (((Q + 1) * importedConstantSizeC k : ℕ) : ℝ) := by push_cast; exact le_rfl
+  have hProductLeCast : ((Q:ℝ) + 1) * (importedConstantSizeC k : ℝ) ≤ (((Q + 1) * importedConstantSizeC k : ℕ) : ℝ) := by push_cast; exact le_rfl
   have hQQ' : (Q:ℝ) ≤ (((Q + 1) * importedConstantSizeC k : ℕ) : ℝ) := by nlinarith
-  have hQPos : 0 < (Q + 1) * importedConstantSizeC k := Nat.mul_pos (Nat.succ_pos Q) (one_le_imported_constant_size k)
+  have hSuccMulCPos : 0 < (Q + 1) * importedConstantSizeC k := Nat.mul_pos (Nat.succ_pos Q) (one_le_imported_constant_size k)
   have hTauNonneg : ∀ l, 0 ≤ τ l := fun l => (hτ l).1
   obtain ⟨-, hA2, -⟩ := hA
-  have hScaleBound : ∀ m, 1 / (importedConstantSizeC k : ℝ) ≤ (roundedWeight x m : ℝ) := fun m => by linarith [(hA2 m).1, hTauNonneg m]
+  have hInvCLe : ∀ m, 1 / (importedConstantSizeC k : ℝ) ≤ (roundedWeight x m : ℝ) := fun m => by linarith [(hA2 m).1, hTauNonneg m]
   have htT : ∀ l, 1 / (importedConstantSizeC k : ℝ) ≤ (baseWeight3 (κ := κ) x l : ℝ) := by
     have h1 : 1 / (importedConstantSizeC k : ℝ) ≤ ((1 : ℝ≥0) : ℝ) := by
       rw [NNReal.coe_one, div_le_one hCPos]; linarith
     intro l
     rcases l with m | c | ⟨j, f⟩ | ⟨j, m⟩ | _
-    · exact hScaleBound m
+    · exact hInvCLe m
     · exact h1
     · exact h1
-    · exact hScaleBound m
+    · exact hInvCLe m
     · exact h1
   have hgp : ∀ (gp : ι → Fin (b_le_T2 ι n s k + 1)) m, ((gp m : ℕ)) ≤ hRename2 (Fintype.card ι) n k s :=
     fun gp m => Nat.lt_succ_iff.mp (gp m).isLt
@@ -74,7 +74,7 @@ theorem combined_height_bound2 : conicApproxCertificate := by
     · exact ⟨hZeroLe _, hs0 _ (mul_integer_log_height_zero_le2 hJNonneg)⟩
     · exact ⟨leading_block_matrix_bound hJNonneg (hyEq m).1 (hA2 m).1 he1, hHeightDiffBound m⟩
     · exact ⟨hZeroLe _, hs0 _ (mul_integer_log_height_zero_le2 hJNonneg)⟩
-    · refine ⟨alpha_vanishes_on_grade_two NNReal.coe_one hJNonneg (hELogLeQuarterJ j f) hConstBound, ?_⟩
+    · refine ⟨alpha_vanishes_on_grade_two NNReal.coe_one hJNonneg (hELogLeQuarterJ j f) hReduction, ?_⟩
       have h := hHeightDiffBound (pl j f)
       rw [hRepCondition j j.2 f] at h
       exact h
@@ -90,19 +90,19 @@ theorem combined_height_bound2 : conicApproxCertificate := by
             0 := if_neg hji
         rw [hWitness, homogeneousEvaluation]; exact ⟨hZeroLe _, hs0 _ (mul_integer_log_height_zero_le2 hJNonneg)⟩
     · exact ⟨hZeroLe _, hs0 _ (mul_integer_log_height_zero_le2 hJNonneg)⟩
-    · exact ⟨hZeroLe _, hs0 _ (shiftedCentralBlock hQNonneg (integerLogHeight_natCast_le k (hgp gp m)) hL hSmallError hCPos hJ')⟩
+    · exact ⟨hZeroLe _, hs0 _ (shiftedCentralBlock hQNonneg (integerLogHeight_natCast_le k (hgp gp m)) hL hReductionBound hCPos hJ')⟩
     · exact ⟨hZeroLe _, hs0 _ (ad_period_on_grade_two hQNonneg (hStep ι k _ (hRename2 (Fintype.card ι) n k s) J (ρ c) (fun m => (gp m : ℕ)) c1
-        hQPos (hgp gp) (hρ c)) hCastSize hConstBound hL hSmallError hJ')⟩
+        hSuccMulCPos (hgp gp) (hρ c)) hProductLeCast hReduction hL hReductionBound hJ')⟩
     · have hWitness : vertexCoordValue (s := s) (k := k) n y w ρ pl (.inr (.inr (i, gp))) (.inr (.inr (.inl (j, f)))) =
           ((gp (pl j f) : ℕ) : ℤ) := by
         show eval (fun m => ((gp m : ℕ) : ℤ)) (X (pl j f) : MvPolynomial ι ℤ) = _
         rw [MvPolynomial.eval_X]
       rw [hWitness]
-      exact ⟨hZeroLe _, hs0 _ (shiftedCentralBlock hQNonneg (integerLogHeight_natCast_le k (hgp gp _)) hL hSmallError hCPos hJ')⟩
+      exact ⟨hZeroLe _, hs0 _ (shiftedCentralBlock hQNonneg (integerLogHeight_natCast_le k (hgp gp _)) hL hReductionBound hCPos hJ')⟩
     · by_cases hji : j ≤ i
       · have hWitness : vertexCoordValue (s := s) (k := k) n y w ρ pl (.inr (.inr (i, gp))) (.inr (.inr (.inr (.inl (j, m))))) =
             ((gp m : ℕ) : ℤ) := if_pos hji
-        rw [hWitness]; exact ⟨hZeroLe _, hs0 _ (shiftedCentralBlock hQNonneg (integerLogHeight_natCast_le k (hgp gp m)) hL hSmallError hCPos hJ')⟩
+        rw [hWitness]; exact ⟨hZeroLe _, hs0 _ (shiftedCentralBlock hQNonneg (integerLogHeight_natCast_le k (hgp gp m)) hL hReductionBound hCPos hJ')⟩
       · have hWitness : vertexCoordValue (s := s) (k := k) n y w ρ pl (.inr (.inr (i, gp))) (.inr (.inr (.inr (.inl (j, m))))) =
             0 := if_neg hji
         rw [hWitness]; exact ⟨hZeroLe _, hs0 _ (mul_integer_log_height_zero_le2 hJNonneg)⟩
@@ -134,7 +134,7 @@ theorem combined_height_bound2 : conicApproxCertificate := by
       obtain ⟨f, -, rfl⟩ := List.mem_map.1 hpf
       obtain ⟨-, hw0, hNotDvd, hValLe⟩ := (hw i i.2).1 f
       change 0 < w i f ∧ ¬ (q : ℤ) ∣ w i f ∧ 2 * integerLogHeight (w i f) ≤ (((1 : ℝ≥0) : ℝ) - 1 / (importedConstantSizeC k : ℝ)) * J
-      exact ⟨hw0, fun hq => hMBound (hq.trans hNotDvd), twice_le_of_quarter_bound NNReal.coe_one hJNonneg hValLe hConstBound⟩
+      exact ⟨hw0, fun hq => hMBound (hq.trans hNotDvd), twice_le_of_quarter_bound NNReal.coe_one hJNonneg hValLe hReduction⟩
     · refine List.pairwise_map.2 ?_
       exact List.Pairwise.imp (fun hab => (hw i i.2).2 hab) (List.Nodup.filter _ (Finset.nodup_toList _))
 

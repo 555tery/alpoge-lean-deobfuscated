@@ -8,7 +8,7 @@ public import P.Arithmetic.F.FilteredChartTreeStatements
 
 public section
 
-namespace ArithmeticCore.FrobeniusProjectiveFiltration.FilteredChartTree
+namespace ArithmeticCore.FrobeniusProjectiveFiltration.Difference
 
 variable {k A : Type} [CommRing k] [CommRing A] [Algebra k A]
 
@@ -40,4 +40,4 @@ theorem weighted_filtration_closure_laws : weightedFiltrationClosure := fun _ _ 
   ⟨int_cast_mem_level F, fun m j a ha => pow_mem_level_mul F m a ha j,
     fun _ s f e h => prod_mem_level_sum F s f e h⟩
 
-end ArithmeticCore.FrobeniusProjectiveFiltration.FilteredChartTree
+end ArithmeticCore.FrobeniusProjectiveFiltration.Difference

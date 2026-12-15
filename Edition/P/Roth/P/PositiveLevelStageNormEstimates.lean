@@ -16,7 +16,8 @@ theorem multi_index_exponent_sequence_succ (N q d t u j : ℕ) :
     shiftedSlotDegree N q d t u (j + 1) = 4 * (degreeSeq N q d t u (j + 1) + importedOrder N q d t) + 2 + degreeIncrement N q d t u := rfl
 
 theorem imported_kappa18_add_two (N q d t u j : ℕ) :
-    degreeSeq N q d t u (j + 2) = degreeSeq N q d t u (j + 1) + importedOrder N q d t + (d - 1) * shiftedSlotDegree N q d t u (j + 1) := rfl
+    degreeSeq N q d t u (j + 2) = degreeSeq N q d t u (j + 1) + importedOrder N q d t + (d - 1) *
+        shiftedSlotDegree N q d t u (j + 1) := rfl
 
 theorem imported_kappa17_cast_eq (N q d t u : ℕ) (hd : 1 ≤ d) :
     (degreeIncrement N q d t u : ℝ) = 2 * N * ((u : ℝ) + 1) * ((d : ℝ) * (relationDegree N q d t * ((2 * heightParam2 N q d t +
@@ -26,8 +27,10 @@ theorem imported_kappa17_cast_eq (N q d t u : ℕ) (hd : 1 ≤ d) :
   simp only [degreeIncrement]; push_cast; field_simp; ring
 
 theorem multi_index_stage_weight_bound_succ (N q d t u j : ℕ) (h' : ℝ) :
-    slotHeightSeq N q d t u h' (j + 1) = (d : ℝ) * (relationDegree N q d t * ((2 * heightParam2 N q d t + 1 / (2 * approxDenominator N q d t)) *
-      approxDenominator N q d t + 2 * heightParam2 N q d t) + importedOrder N q d t * N) + (1 + 1 / (4 * d)) * h' * degreeSeq N q d t u (j + 2) :=
+    slotHeightSeq N q d t u h' (j + 1) = (d : ℝ) * (relationDegree N q d t * ((2 * heightParam2 N q d t + 1 /
+        (2 * approxDenominator N q d t)) *
+      approxDenominator N q d t + 2 * heightParam2 N q d t) + importedOrder N q d t * N) + (1 + 1 / (4 * d)) *
+          h' * degreeSeq N q d t u (j + 2) :=
   rfl
 
 theorem stage_weight_constant_nonneg (d T A e κ N : ℕ) :
@@ -85,7 +88,8 @@ theorem positive_level_norm_estimate : PositiveStageWeightGap := by
   rw [imported_kappa17_cast_eq N q d t u hd] at hAuxEq
   refine ⟨?_, ?_⟩
   · rw [multi_index_stage_weight_bound_succ]
-    exact add_nonneg (stage_weight_constant_nonneg _ _ _ _ _ _) (mul_nonneg (mul_nonneg (by positivity) hHeightPos6.le) (Nat.cast_nonneg _))
+    exact add_nonneg (stage_weight_constant_nonneg _ _ _ _ _ _) (mul_nonneg (mul_nonneg (by positivity) hHeightPos6.le)
+        (Nat.cast_nonneg _))
   · rw [multi_index_stage_weight_bound_succ, hKappaSucc]
     exact positive_level_weight_le_mul hd' (stage_weight_constant_nonneg _ _ _ _ _ _) (add_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))
       (hAuxEq.trans (by ring)) hOneLeScaledHeight hInvKLe hHeightPos6 hxJ

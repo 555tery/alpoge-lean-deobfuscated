@@ -58,8 +58,8 @@ theorem tensorEval_zero : (p.tensorEval (0 : R) : R ⊗[K] A) = 1 := by
   rwa [map_zero, h] at this
 
 theorem tensorEval_add [Infinite K] (a b : R) : (p.tensorEval (a + b) : R ⊗[K] A) = p.tensorEval a * p.tensorEval b := by
-  obtain ⟨φ, -, -, a', b', -, -, rfl, rfl⟩ := exists_limit_of_approx (K := K) 1 1 a b
-  have : (p.tensorEval (a' + b') : GeneralPosition2 K ⊗[K] A) = p.tensorEval a' * p.tensorEval b' := separatedByPoints_generic.ext fun ψ => by
+  obtain ⟨φ, -, -, a', b', -, -, rfl, rfl⟩ := exists_specialization_two_units_two_elements (K := K) 1 1 a b
+  have : (p.tensorEval (a' + b') : FourVariableLocalization K ⊗[K] A) = p.tensorEval a' * p.tensorEval b' := separatedByPoints_generic.ext fun ψ => by
     simp [push_tensorEval, tensorEval_base, p.map_add_eq_mul2]
   simpa [push_tensorEval] using congrArg (push A φ) this
 
@@ -147,16 +147,16 @@ theorem weylUnit_base (t : Kˣ) : r.n₀ t = const K (r.ρ (weylWord lowerUnipot
   simp only [n₀, weylWord, PolynomialOneParamFamily.scaleParameter_base, r.lowerAction, r.upperAction, map_mul]
 
 theorem weylUnit_mul_lower (t : Rˣ) (a : R) : r.n₀ t * r.u.scaleParameter a = r.v.scaleParameter (-a * (t⁻¹ : Rˣ) ^ 2) * r.n₀ t := by
-  obtain ⟨φ, -, t', a', -, -, rfl, rfl, -⟩ := exists_limit_of_approx (K := K) 1 t a 0
-  have : r.n₀ t' * r.u.scaleParameter a' = r.v.scaleParameter (-a' * (t'⁻¹ : (GeneralPosition2 K)ˣ) ^ 2) * r.n₀ t' := separatedByPoints_generic.units_ext fun ψ => by
-    have := congrArg (fun g => const (K := K) K (r.ρ g)) (weylWord_mul_lowerUnipotent (Units.map (ψ : GeneralPosition2 K →* K) t') (ψ a'))
+  obtain ⟨φ, -, t', a', -, -, rfl, rfl, -⟩ := exists_specialization_two_units_two_elements (K := K) 1 t a 0
+  have : r.n₀ t' * r.u.scaleParameter a' = r.v.scaleParameter (-a' * (t'⁻¹ : (FourVariableLocalization K)ˣ) ^ 2) * r.n₀ t' := separatedByPoints_generic.units_ext fun ψ => by
+    have := congrArg (fun g => const (K := K) K (r.ρ g)) (weylWord_mul_lowerUnipotent (Units.map (ψ : FourVariableLocalization K →* K) t') (ψ a'))
     simpa [unitsPush_weylUnit, PolynomialOneParamFamily.unitsPush_scaleParameter, weylUnit_base, PolynomialOneParamFamily.scaleParameter_base, r.lowerAction, r.upperAction] using this
   simpa [unitsPush_weylUnit, PolynomialOneParamFamily.unitsPush_scaleParameter] using congrArg (unitsPush A φ) this
 
 theorem weylUnit_mul_upper (t : Rˣ) (b : R) : r.n₀ t * r.v.scaleParameter b = r.u.scaleParameter (-(t ^ 2 * b)) * r.n₀ t := by
-  obtain ⟨φ, -, t', b', -, -, rfl, rfl, -⟩ := exists_limit_of_approx (K := K) 1 t b 0
+  obtain ⟨φ, -, t', b', -, -, rfl, rfl, -⟩ := exists_specialization_two_units_two_elements (K := K) 1 t b 0
   have : r.n₀ t' * r.v.scaleParameter b' = r.u.scaleParameter (-(t' ^ 2 * b')) * r.n₀ t' := separatedByPoints_generic.units_ext fun ψ => by
-    have := congrArg (fun g => const (K := K) K (r.ρ g)) (weylWord_mul_upperUnipotent (Units.map (ψ : GeneralPosition2 K →* K) t') (ψ b'))
+    have := congrArg (fun g => const (K := K) K (r.ρ g)) (weylWord_mul_upperUnipotent (Units.map (ψ : FourVariableLocalization K →* K) t') (ψ b'))
     simpa [unitsPush_weylUnit, PolynomialOneParamFamily.unitsPush_scaleParameter, weylUnit_base, PolynomialOneParamFamily.scaleParameter_base, r.lowerAction, r.upperAction] using this
   simpa [unitsPush_weylUnit, PolynomialOneParamFamily.unitsPush_scaleParameter] using congrArg (unitsPush A φ) this
 
@@ -169,7 +169,7 @@ theorem torusUnit_base (t : Kˣ) : r.h₀ t = const K (r.ρ (diagonalTorus t)) :
   simp only [h₀, weylUnit_base, ← weylWord_mul_inv_eq_torus, map_mul, map_inv]
 
 theorem torusUnit_mul (s t : Rˣ) : r.h₀ (s * t) = r.h₀ s * r.h₀ t := by
-  obtain ⟨φ, s', t', -, -, rfl, rfl, -, -⟩ := exists_limit_of_approx (K := K) s t 0 0
+  obtain ⟨φ, s', t', -, -, rfl, rfl, -, -⟩ := exists_specialization_two_units_two_elements (K := K) s t 0 0
   have : r.h₀ (s' * t') = r.h₀ s' * r.h₀ t' := separatedByPoints_generic.units_ext fun ψ => by
     simp [unitsPush_torusUnit, torusUnit_base, diagonalTorus_mul]
   simpa [unitsPush_torusUnit] using congrArg (unitsPush A φ) this
@@ -177,14 +177,14 @@ theorem torusUnit_mul (s t : Rˣ) : r.h₀ (s * t) = r.h₀ s * r.h₀ t := by
 theorem torusUnit_val_of_weights (I : Finset ℤ) (w : ℤ → ℤ) (π : ℤ → A)
     (h : ∀ t : Kˣ, (r.ρ (diagonalTorus t)).1 = ∑ i ∈ I, (t : K) ^ w i • π i) (t : Rˣ) :
     (r.h₀ t).1 = ∑ i ∈ I, ((t ^ w i : Rˣ) : R) ⊗ₜ π i := by
-  obtain ⟨φ, -, t', -, -, -, rfl, -, -⟩ := exists_limit_of_approx (K := K) 1 t 0 0
-  have hp : ∀ {S : Type} [CommRing S] [Algebra K S] (ψ : GeneralPosition2 K →ₐ[K] S),
-      push A ψ (∑ i ∈ I, ((t' ^ w i : (GeneralPosition2 K)ˣ) : GeneralPosition2 K) ⊗ₜ π i) =
-        ∑ i ∈ I, ((Units.map (ψ : GeneralPosition2 K →* S) t' ^ w i : Sˣ) : S) ⊗ₜ π i := by
+  obtain ⟨φ, -, t', -, -, -, rfl, -, -⟩ := exists_specialization_two_units_two_elements (K := K) 1 t 0 0
+  have hp : ∀ {S : Type} [CommRing S] [Algebra K S] (ψ : FourVariableLocalization K →ₐ[K] S),
+      push A ψ (∑ i ∈ I, ((t' ^ w i : (FourVariableLocalization K)ˣ) : FourVariableLocalization K) ⊗ₜ π i) =
+        ∑ i ∈ I, ((Units.map (ψ : FourVariableLocalization K →* S) t' ^ w i : Sˣ) : S) ⊗ₜ π i := by
     intro S _ _ ψ
     simp only [map_sum, push_tmul, ← map_zpow]
     rfl
-  have : (r.h₀ t').1 = ∑ i ∈ I, ((t' ^ w i : (GeneralPosition2 K)ˣ) : GeneralPosition2 K) ⊗ₜ π i := separatedByPoints_generic.ext fun ψ => by
+  have : (r.h₀ t').1 = ∑ i ∈ I, ((t' ^ w i : (FourVariableLocalization K)ˣ) : FourVariableLocalization K) ⊗ₜ π i := separatedByPoints_generic.ext fun ψ => by
     rw [hp, ← unitsPush_val, unitsPush_torusUnit, torusUnit_base, const_val, h, TensorProduct.tmul_sum]
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [← TensorProduct.smul_tmul, Units.val_zpow_eq_zpow_val, smul_eq_mul, mul_one]

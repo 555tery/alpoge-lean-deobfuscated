@@ -10,7 +10,7 @@ public import P.Vojta.R.RationalExtensionAndRelationReductions
 
 noncomputable section
 namespace ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.RegularSystemPrimeLifting
-open MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3
+open MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7
 
 def complementJacobianDet {ι R : Type} [Fintype ι] [DecidableEq ι] [CommRing R] (T : Finset ι) (ρ : ι → MvPolynomial ι R) :
     MvPolynomial ι R :=
@@ -34,6 +34,6 @@ def PrimePointSpecialization : Prop := ∀ (K F ι : Type) [Field K] [CharZero K
       (∀ r ∈ q, eval₂ ((algebraMap K K').comp z.A.subtype) x' r = 0) ∧
       (AlgebraicIndependent K fun t : T => x' t) ∧ IntermediateField.adjoin K (Set.range x') = ⊤
 
-def RegularSystemLiftReduction : Prop := JacobianNonvanishingAtRegular → JacobianPrimeDescent → PrimePointSpecialization → RationalExtensions.RegularSystemExtension
+def RegularSystemLiftReduction : Prop := JacobianNonvanishingAtRegular → JacobianPrimeDescent → PrimePointSpecialization → SubstMap.RegularSystemExtension
 
 end ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.RegularSystemPrimeLifting

@@ -12,7 +12,7 @@ public import P.Vojta.B.BlockHeightBoundAssembly
 
 noncomputable section
 namespace ArithmeticCore.V.CenteredGaussianCombinations
-open WeightedHeightBounds StatementData MvPolynomial
+open HeightFunctions StatementData MvPolynomial
 
 namespace ImportedModelPointExtension
 
@@ -69,7 +69,7 @@ theorem is_algebraic_over_free_coordinate_field (M : S.ImportedModel lead) : Alg
         (IntermediateField.adjoin (freeCoordinateField M) (Set.range M.P.x)).restrictScalars ℚ :=
       IntermediateField.adjoin_le_iff.mpr fun z hz =>
         (IntermediateField.mem_restrictScalars _).mpr (IntermediateField.subset_adjoin _ _ hz)
-    rw [M.P.adjoin_eq_top] at hle
+    rw [M.P.auxProof] at hle
     exact hle trivial
   have := Algebra.FormallyUnramified.isSeparable (freeCoordinateField M) M.P.K
   exact Algebra.IsSeparable.isAlgebraic _ _
@@ -150,21 +150,21 @@ theorem exists_coordinate_denominator (M : S.ImportedModel lead) (y : M.P.K) : �
   have hle : IntermediateField.adjoin ℚ (Set.range M.P.x) ≤ F'.restrictScalars ℚ := by
     refine IntermediateField.adjoin_le_iff.mpr ?_
     rintro _ ⟨b, rfl⟩
-    rcases M.hCoordOrOne b with h | ⟨l, h⟩
+    rcases M.hXOneOrVar b with h | ⟨l, h⟩
     · rw [h]
       exact one_mem _
     · rw [h]
       refine (IntermediateField.mem_restrictScalars _).mpr ?_
       change M.X l ∈ curve_point_gives_solution M
       exact ⟨1, by simp, by simpa using Algebra.subset_adjoin (Set.mem_range_self l)⟩
-  rw [M.P.adjoin_eq_top] at hle
+  rw [M.P.auxProof] at hle
   exact hle (IntermediateField.mem_top (x := y))
 
 theorem exists_common_free_coordinate_denominator (M : S.ImportedModel lead) (G : Finset M.P.K) : ∃ P : MvPolynomial S.σ ℤ,
     aeval (fun s => M.X (.inl s)) P ≠ 0 ∧
       ∀ g ∈ G, aeval (fun s => M.X (.inl s)) P * g ∈ Algebra.adjoin ℚ (Set.range M.X) := by
   classical
-  choose q hq hqAux14 using exists_coordinate_denominator M
+  choose q hq hqMem15 using exists_coordinate_denominator M
   refine ⟨∏ g ∈ G, q g, ?_, fun g hg => ?_⟩
   · rw [map_prod]
     exact Finset.prod_ne_zero_iff.mpr fun g _ => hq g
@@ -173,7 +173,7 @@ theorem exists_common_free_coordinate_denominator (M : S.ImportedModel lead) (G 
           (∏ g' ∈ G.erase g, aeval (fun s => M.X (.inl s)) (q g')) * g =
         (∏ g' ∈ G.erase g, aeval (fun s => M.X (.inl s)) (q g')) *
           (aeval (fun s => M.X (.inl s)) (q g) * g) by ring]
-    exact mul_mem (prod_mem fun g' _ => aeval_free_coordinates_mem_adjoin M (q g')) (hqAux14 g)
+    exact mul_mem (prod_mem fun g' _ => aeval_free_coordinates_mem_adjoin M (q g')) (hqMem15 g)
 
 abbrev freeBlockWeight (S : System) (s : S.σ) : S.B → ℕ := Pi.single (S.β (.inl s)) 1
 
@@ -247,7 +247,7 @@ theorem exists_point_of_bounded (M : S.ImportedModel lead) {G : Finset M.P.K} (P
   have hcoe : (h : M.P.K) = aeval (fun s => M.X (.inl s)) P := by
     rw [hh]
     exact map_aeval_int (Algebra.adjoin ℚ (Set.range M.X)).val.toRingHom _ P
-  have hPhiImage : φ h = aeval (fun s => φ (M.gen (.inl s))) P := map_aeval_int φ.toRingHom _ P
+  have hPhiEq : φ h = aeval (fun s => φ (M.gen (.inl s))) P := map_aeval_int φ.toRingHom _ P
   have h0 : h ≠ 0 := fun e => hP (by rw [← hcoe, e]; rfl)
   have hK : ∀ y : Submonoid.powers h, IsUnit ((Algebra.adjoin ℚ (Set.range M.X)).val.toRingHom y) := by
     rintro ⟨_, n, rfl⟩
@@ -261,7 +261,7 @@ theorem exists_point_of_bounded (M : S.ImportedModel lead) {G : Finset M.P.K} (P
     rw [map_pow]
     refine (IsUnit.mk0 _ ?_).pow n
     change φ h ≠ 0
-    rw [hPhiImage]
+    rw [hPhiEq]
     exact hφ
   set ι : Localization.Away h →+* M.P.K := IsLocalization.lift hK
   set ψ : Localization.Away h →+* F := IsLocalization.lift hF
@@ -307,7 +307,7 @@ theorem exit : ImportedModelPointExtension := by
   intro S lead hl M G
   obtain ⟨P, hP, hG⟩ := exists_common_free_coordinate_denominator M G
   have hX : aeval (fun s => M.X (.inl s)) (blockHomogenize S lead P) = aeval (fun s => M.X (.inl s)) P :=
-    aeval_block_homogenize_of_lead_eq_one _ (fun s => M.lead_eq_det_mul_diag_prod s) P
+    aeval_block_homogenize_of_lead_eq_one _ (fun s => M.hLeadOne3 s) P
   refine ⟨(blockHomogenize S lead P).totalDegree +
       ∑ α ∈ (blockHomogenize S lead P).support, ((blockHomogenize S lead P).coeff α).natAbs,
     blockHomogenize S lead P, fun h0 => hP ?_,
@@ -320,7 +320,7 @@ theorem exit : ImportedModelPointExtension := by
       simp
   · intro F _ _ φ hφ
     have hy : ∀ s, φ (M.gen (.inl (lead (S.β (.inl s))))) = 1 := fun s => by
-      rw [show M.gen (.inl (lead (S.β (.inl s)))) = 1 from Subtype.ext (M.lead_eq_det_mul_diag_prod s), map_one]
+      rw [show M.gen (.inl (lead (S.β (.inl s)))) = 1 from Subtype.ext (M.hLeadOne3 s), map_one]
     rw [aeval_block_homogenize_of_lead_eq_one _ hy] at hφ
     exact exists_point_of_bounded M P hP hG φ hφ
 

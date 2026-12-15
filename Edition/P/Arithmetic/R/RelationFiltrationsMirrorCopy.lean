@@ -281,7 +281,7 @@ theorem coeff_height_le {c : ℝ} {γ δ : ℤ} {P : CoordPolynomial (JetCoeffIn
 
 end coordinateTransport
 
-section Estimates7
+section WittLifts2
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {n : ℕ} {ι κ : Type}
 
 theorem map_eval_witt_polynomial4 {α S S' : Type} [CommRing S] [Algebra K S] [CommRing S'] [Algebra K S']
@@ -521,7 +521,7 @@ theorem D_monomial_mul_mem_relationEvalSubmodule [Fintype ι] (F : κ → MvPoly
   have hMulWeightLe : (c : ℝ) * indexWeight p 1 a ≤ c * k := mul_le_mul_of_nonneg_left hak (Nat.cast_nonneg c)
   exact interval_bound_mono (by linarith) hak (by linarith) h3
 
-end Estimates7
+end WittLifts2
 
 end ArithmeticCore.UniformSelection.IsSplitGadget.RelationFiltrations
 

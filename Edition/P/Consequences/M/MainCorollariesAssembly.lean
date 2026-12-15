@@ -83,7 +83,7 @@ theorem computable_bounds_of_effective_abc2 (hA : EffectiveAbc)
     ⟨_, h₂, derived_count_holds K C hK' hC'⟩, ⟨_, h₃, jheight_count_holds K C hK' hC'⟩,
     ⟨_, h₄, asymptotic_count_holds K C hK' hC'⟩⟩
 
-theorem abc_of_conductor_count_bound (h : LargeHeightCountBound) : AbcConjecture := fun ε hε =>
+theorem abc_of_conductor_count_bound (h : LargeHeightCountBound) : ExplicitEstimateStatements := fun ε hε =>
   let ⟨_, hC⟩ := h ε hε
   ⟨_, naturalInequality_of_count_bound hε hC⟩
 
@@ -91,14 +91,14 @@ theorem abc_family_of_count_family (C : ℕ → ℕ) (h : LargeHeightCountFamily
     ReciprocalNaturalInequalities fun n => max (C n) 2 := fun n => by
   simpa using naturalInequality_of_count_bound (by positivity) (h n)
 
-theorem abc_of_jheight_count_bound (h : LargeJHeightCountBound) : AbcConjecture := fun ε hε =>
+theorem abc_of_jheight_count_bound (h : LargeJHeightCountBound) : ExplicitEstimateStatements := fun ε hε =>
   let ⟨_, hC⟩ := h ε hε
   ⟨_, naturalInequality_of_jHeight_count_bound hC⟩
 
-theorem conductor_count_iff_abc (hC : CoprimeRadicalCountBound) : LargeHeightCountBound ↔ AbcConjecture :=
+theorem conductor_count_iff_abc (hC : CoprimeRadicalCountBound) : LargeHeightCountBound ↔ ExplicitEstimateStatements :=
   ⟨abc_of_conductor_count_bound, fun hA => abc_implies_conductor_bound hA hC⟩
 
-theorem jheight_count_iff_abc (hC : CoprimeRadicalCountBound) : LargeJHeightCountBound ↔ AbcConjecture :=
+theorem jheight_count_iff_abc (hC : CoprimeRadicalCountBound) : LargeJHeightCountBound ↔ ExplicitEstimateStatements :=
   ⟨abc_of_jheight_count_bound, fun hA => abc_implies_jheight_bound hA hC⟩
 
 theorem discRegion_volume_mem_unit {σ : ℤ} (hσ : σ = 1 ∨ σ = -1) :

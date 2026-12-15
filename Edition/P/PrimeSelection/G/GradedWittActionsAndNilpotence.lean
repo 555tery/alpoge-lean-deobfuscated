@@ -86,10 +86,10 @@ private theorem block_mul_eq_sum (f g : Z.N.toSubmoduleModel.endomorphismAlgebra
   conv_lhs => rw [← Z.G.idem e]
   simp only [mul_assoc]
 
-private theorem zero_has_label_symmetry (R : (CoordIndex dep → ℕ) → (CoordIndex dep → ℕ) → Prop) : Z.HasBlockRelation R 0 :=
+private theorem zero_has_block_relation (R : (CoordIndex dep → ℕ) → (CoordIndex dep → ℕ) → Prop) : Z.HasBlockRelation R 0 :=
   fun _ _ h => (h (by rw [mul_zero, zero_mul])).elim
 
-private theorem label_symmetry_add {R : (CoordIndex dep → ℕ) → (CoordIndex dep → ℕ) → Prop} {f g : Z.N.toSubmoduleModel.endomorphismAlgebra}
+private theorem block_relation_add {R : (CoordIndex dep → ℕ) → (CoordIndex dep → ℕ) → Prop} {f g : Z.N.toSubmoduleModel.endomorphismAlgebra}
     (hf : Z.HasBlockRelation R f) (hg : Z.HasBlockRelation R g) : Z.HasBlockRelation R (f + g) := fun t u h => by
   rw [mul_add, add_mul] at h
   by_cases hProductZero : Z.G.π u * f * Z.G.π t = 0
@@ -97,22 +97,22 @@ private theorem label_symmetry_add {R : (CoordIndex dep → ℕ) → (CoordIndex
     exact hg t u h
   · exact hf t u hProductZero
 
-private theorem label_symmetry_sum {R : (CoordIndex dep → ℕ) → (CoordIndex dep → ℕ) → Prop} {κ : Type} (s : Finset κ)
+private theorem block_relation_sum {R : (CoordIndex dep → ℕ) → (CoordIndex dep → ℕ) → Prop} {κ : Type} (s : Finset κ)
     (f : κ → Z.N.toSubmoduleModel.endomorphismAlgebra) (h : ∀ k ∈ s, Z.HasBlockRelation R (f k)) : Z.HasBlockRelation R (∑ k ∈ s, f k) :=
-  Finset.sum_induction f (Z.HasBlockRelation R) (fun _ _ => Z.label_symmetry_add) (Z.zero_has_label_symmetry R) h
+  Finset.sum_induction f (Z.HasBlockRelation R) (fun _ _ => Z.block_relation_add) (Z.zero_has_block_relation R) h
 
-private theorem label_symmetry_smul {R : (CoordIndex dep → ℕ) → (CoordIndex dep → ℕ) → Prop} {f : Z.N.toSubmoduleModel.endomorphismAlgebra}
+private theorem block_relation_smul {R : (CoordIndex dep → ℕ) → (CoordIndex dep → ℕ) → Prop} {f : Z.N.toSubmoduleModel.endomorphismAlgebra}
     (c : PrimeFieldClosure2 p) (hf : Z.HasBlockRelation R f) : Z.HasBlockRelation R (c • f) := fun t u h =>
   hf t u fun h0 => h (by rw [mul_smul_comm, smul_mul_assoc, h0, smul_zero])
 
-private theorem label_symmetry_mul {R R' R'' : (CoordIndex dep → ℕ) → (CoordIndex dep → ℕ) → Prop}
+private theorem block_relation_mul_of_comp {R R' R'' : (CoordIndex dep → ℕ) → (CoordIndex dep → ℕ) → Prop}
     {f g : Z.N.toSubmoduleModel.endomorphismAlgebra} (hf : Z.HasBlockRelation R f) (hg : Z.HasBlockRelation R' g)
     (h : ∀ t e u, R' t e → R e u → R'' t u) : Z.HasBlockRelation R'' (f * g) := fun t u hNonzero => by
   rw [Z.block_mul_eq_sum] at hNonzero
   obtain ⟨e, -, he⟩ := Finset.exists_ne_zero_of_sum_ne_zero hNonzero
   exact h t e u (hg t e (right_ne_zero_of_mul he)) (hf e u (left_ne_zero_of_mul he))
 
-private theorem label_symmetry_of_shift {R : (CoordIndex dep → ℕ) → (CoordIndex dep → ℕ) → Prop}
+private theorem block_relation_of_shift {R : (CoordIndex dep → ℕ) → (CoordIndex dep → ℕ) → Prop}
     {f : Z.N.toSubmoduleModel.endomorphismAlgebra} (s : CoordIndex dep → ℕ) (hf : ∀ t, f * Z.G.π t = Z.G.π (t + s) * f)
     (hR : ∀ t, R t (t + s)) : Z.HasBlockRelation R f := fun t u hNonzero => by
   by_cases hu : u = t + s
@@ -120,7 +120,7 @@ private theorem label_symmetry_of_shift {R : (CoordIndex dep → ℕ) → (Coord
   · rw [mul_assoc, hf, ← mul_assoc, Z.G.trace_zero_on_real_span u _ hu, zero_mul] at hNonzero
     exact (hNonzero rfl).elim
 
-private theorem label_symmetry_mono {R R' : (CoordIndex dep → ℕ) → (CoordIndex dep → ℕ) → Prop} {f : Z.N.toSubmoduleModel.endomorphismAlgebra}
+private theorem block_relation_mono {R R' : (CoordIndex dep → ℕ) → (CoordIndex dep → ℕ) → Prop} {f : Z.N.toSubmoduleModel.endomorphismAlgebra}
     (hf : Z.HasBlockRelation R f) (h : ∀ t u, R t u → R' t u) : Z.HasBlockRelation R' f :=
   fun t u hNonzero => h t u (hf t u hNonzero)
 
@@ -128,14 +128,14 @@ section FieldSection
 variable [Fintype ι]
 
 private theorem one_has_zero_shift : Z.HasBlockRelation (HasWeightAndDegreeShift p 0) 1 :=
-  Z.label_symmetry_of_shift 0 (fun t => by rw [add_zero, one_mul, mul_one]) fun t => by
+  Z.block_relation_of_shift 0 (fun t => by rw [add_zero, one_mul, mul_one]) fun t => by
     simpa using weight_degree_shift_add_index (p := p) t 0
 
 private theorem variable_action_has_shift (β : CoordIndex dep) :
     Z.HasBlockRelation (HasWeightAndDegreeShift p (Finsupp.single β 1)) (Z.ϱ (MvPolynomial.X β)) := by
   rw [Z.generator]
-  refine Z.label_symmetry_add (Z.label_symmetry_of_shift (Pi.single β 1) (Z.exists_uniform_gram_eq β) fun t => ?_)
-    (Z.label_symmetry_sum _ _ fun s hs => Z.label_symmetry_of_shift s (Z.hCommute β s) fun t => ?_)
+  refine Z.block_relation_add (Z.block_relation_of_shift (Pi.single β 1) (Z.exists_uniform_gram_eq β) fun t => ?_)
+    (Z.block_relation_sum _ _ fun s hs => Z.block_relation_of_shift s (Z.hCommute β s) fun t => ?_)
   · rw [← Finsupp.single_eq_pi_single]
     exact weight_degree_shift_add_index t _
   · have hl := Z.hChain3 β s hs
@@ -163,7 +163,7 @@ private theorem variable_power_action_has_shift (β : CoordIndex dep) (k : ℕ) 
     exact Z.one_has_zero_shift
   | succ k ih =>
     rw [pow_succ, Finsupp.single_add]
-    exact Z.label_symmetry_mul ih (Z.variable_action_has_shift β) fun _ _ _ hb ha => weight_degree_shift_comp hb ha
+    exact Z.block_relation_mul_of_comp ih (Z.variable_action_has_shift β) fun _ _ _ hb ha => weight_degree_shift_comp hb ha
 
 private theorem monomial_action_has_shift (a : WittMultiIndex dep) :
     Z.HasBlockRelation (HasWeightAndDegreeShift p a) (Z.ϱ (MvPolynomial.monomial a 1)) := by
@@ -173,7 +173,7 @@ private theorem monomial_action_has_shift (a : WittMultiIndex dep) :
     exact Z.one_has_zero_shift
   | add a b ha hb =>
     rw [← mul_one (1 : PrimeFieldClosure2 p), ← MvPolynomial.monomial_mul_monomial, map_mul]
-    exact Z.label_symmetry_mul ha hb fun _ _ _ hb' ha' => weight_degree_shift_comp hb' ha'
+    exact Z.block_relation_mul_of_comp ha hb fun _ _ _ hb' ha' => weight_degree_shift_comp hb' ha'
   | single β k =>
     rw [← MvPolynomial.X_pow_eq_monomial, map_pow]
     exact Z.variable_power_action_has_shift β k
@@ -185,7 +185,7 @@ private theorem nilpotent_of_constant_coeff_zero [Finite ι] (ψ : CoordPolynomi
   have := Fintype.ofFinite ι
   have hRelStep : Z.HasBlockRelation (fun t u => ∑ β, t β + 1 ≤ ∑ β, u β) (Z.ϱ ψ) := by
     rw [MvPolynomial.as_sum ψ, map_sum]
-    refine Z.label_symmetry_sum _ _ fun a ha => ?_
+    refine Z.block_relation_sum _ _ fun a ha => ?_
     have ha0 : a ≠ 0 := by
       rintro rfl
       exact MvPolynomial.mem_support_iff.1 ha (by rwa [← MvPolynomial.constantCoeff_eq])
@@ -195,15 +195,15 @@ private theorem nilpotent_of_constant_coeff_zero [Finite ι] (ψ : CoordPolynomi
         (Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ β))
     rw [show MvPolynomial.monomial a (ψ.coeff a) = ψ.coeff a • MvPolynomial.monomial a 1 by
       rw [MvPolynomial.smul_monomial, smul_eq_mul, mul_one], map_smul]
-    exact Z.label_symmetry_smul _ (Z.label_symmetry_mono (Z.monomial_action_has_shift a) fun t u h => by have := h.2; omega)
+    exact Z.block_relation_smul _ (Z.block_relation_mono (Z.monomial_action_has_shift a) fun t u h => by have := h.2; omega)
   have hRelPow : ∀ m : ℕ, Z.HasBlockRelation (fun t u => ∑ β, t β + m ≤ ∑ β, u β) (Z.ϱ ψ ^ m) := fun m => by
     induction m with
     | zero =>
-      exact Z.label_symmetry_of_shift 0 (fun t => by rw [add_zero, pow_zero, one_mul, mul_one])
+      exact Z.block_relation_of_shift 0 (fun t => by rw [add_zero, pow_zero, one_mul, mul_one])
         fun t => by simp
     | succ m ih =>
       rw [pow_succ]
-      exact Z.label_symmetry_mul ih hRelStep fun _ _ _ h h' => by omega
+      exact Z.block_relation_mul_of_comp ih hRelStep fun _ _ _ h h' => by omega
   set top := Z.G.π.support.sup fun u => ∑ β, u β
   refine ⟨top + 1, ?_⟩
   rw [Z.eq_sum_blocks (Z.ϱ ψ ^ (top + 1))]

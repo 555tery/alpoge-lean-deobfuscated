@@ -53,27 +53,27 @@ theorem height_bound_of_generic_descent : UniformBoundFromDegreeForm := by
     have h1 : (1 : ℤ) ≤ |NumberField.discr F| := Int.one_le_abs (NumberField.discr_ne_zero F)
     rw [← Int.cast_abs]; exact_mod_cast h1
   have hε0 : (0 : ℝ) ≤ 1 / ((g : ℝ) + 1) := by positivity
-  rcases hN F d y hy with h0 | ⟨d', y', rfl, hy', hAtZero, hFirst, hc, hle⟩
+  rcases hN F d y hy with h0 | ⟨d', y', rfl, hy', hDegLe78, hNeZero78, hc, hle⟩
   · rw [h0]
     exact add_nonneg (mul_nonneg (by linarith) (add_nonneg (hP0 _) hLBound)) (Nat.cast_nonneg _)
-  obtain ⟨s, X, hs, hsG, hFrameCond, hspec, hNotExceptional4⟩ := hD (2 * g + 3) d' F y' (by omega) hy' hAtZero hFirst
+  obtain ⟨s, X, hs, hsG, hFrameCond, hspec, hNotExceptional4⟩ := hD (2 * g + 3) d' F y' (by omega) hy' hDegLe78 hNeZero78
   set r := finrank ℚ F with hrDef2
   have hr0 : (0 : ℝ) < r := by exact_mod_cast (Module.finrank_pos (R := ℚ) (M := F))
   have hC : G (s + r) ≤ G^[9] s := by
     have h1 : s + r ≤ G^[0 + 1] s := hG.val_add_le (x := s) (y := r) le_rfl (by simp; omega)
     exact hG.up (hG.growth_le_step h1) (by norm_num)
   unfold DegreeDependentHeightBound HeightInequalityForm at hS
-  rcases hS s d' X hFrameCond F y' hy' hspec with hex | hBounds2
+  rcases hS s d' X hFrameCond F y' hy' hspec with hex | hHeightBound55
   · exact absurd (height_bound_of_generic_descent.exceptional_mono hC hex) hNotExceptional4
-  rw [hc] at hBounds2
-  beta_reduce at hBounds2
-  rw [← hrDef2] at hBounds2
+  rw [hc] at hHeightBound55
+  beta_reduce at hHeightBound55
+  rw [← hrDef2] at hHeightBound55
   set P := primeSum2 (collisionPlaces y)
   set L := Real.log |(NumberField.discr F : ℝ)|
   set C : ℝ := ((G (s + r) : ℕ) : ℝ) with hCEq
   have hConstPos2 : (0 : ℝ) ≤ C := Nat.cast_nonneg _
   have key : (1 - 2 / ((s : ℝ) + 1)) * logHeight y' ≤ P + L + r * C := by
-    have := mul_le_mul_of_nonneg_left hBounds2 hr0.le
+    have := mul_le_mul_of_nonneg_left hHeightBound55 hr0.le
     have e1 : (r : ℝ) * ((1 - 2 / ((s : ℝ) + 1)) * (logHeight y' / r)) =
         (1 - 2 / ((s : ℝ) + 1)) * logHeight y' := by field_simp
     have e2 : (r : ℝ) * (P / r + (L / r + C)) = P + L + r * C := by field_simp; ring

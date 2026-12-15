@@ -13,9 +13,11 @@ noncomputable section
 namespace ArithmeticResults.Curves2
 open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData
 
-def SpecializedTaylorSeriesExistence : Prop := TaylorHomAndHankelProperties → ∀ (F K : Type) [Field F] [NumberField F] [Field K] [Algebra F K]
+def SpecializedTaylorSeriesExistence : Prop := TaylorHomAndHankelProperties → ∀ (F K : Type) [Field F]
+    [NumberField F] [Field K] [Algebra F K]
   (𝓑 : IntegralBasisData F K) (y : K) (H : ℝ) (q : 𝓑.Index2 → points2 F K) (P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ Empty))
-  (z : RationalPoint2 P.L F), (∀ j, IsGoodPoint 𝓑 y H (q j)) → IsAdmissiblePointFamily 𝓑 q → CompatibleSpecialization P z (Sum.elim q Empty.elim) →
+  (z : RationalPoint2 P.L F), (∀ j, IsGoodPoint 𝓑 y H (q j)) → IsAdmissiblePointFamily 𝓑 q →
+      CompatibleSpecialization P z (Sum.elim q Empty.elim) →
     ∀ v : 𝓑.Index2 → AlgebraicClosure F, ∃ S : z.A →+* PowerSeries (AlgebraicClosure F),
       (∀ f m, PowerSeries.coeff m (S f) = MvPolynomial.aeval v (projectiveForm2 z (taylorCoeff P (f : P.L) m))) ∧
       ∀ f : z.A, ∃ h : ∀ a, coordinateDerivation P a (f : P.L) ∈ z.A,
@@ -74,9 +76,11 @@ def AlgebraicSeriesTransferBound (G : ℕ → ℕ) : Prop := ∀ (F K : Type) [F
   (∃ W : E[X][X], W ≠ 0 ∧ DegreeLe2 W m ∧ W.eval₂ Polynomial.coeToPowerSeries.ringHom (ψ ⟨_, ht⟩) = 0) →
     ∃ W : E[X][X], W ≠ 0 ∧ DegreeLe2 W (G (g + m)) ∧ W.eval₂ Polynomial.coeToPowerSeries.ringHom (ψ ⟨_, hf⟩) = 0
 
-def AlgebraicSeriesTransferAssembly : Prop := ∀ G : ℕ → ℕ, Good G → AlgebraicPowerSeriesProperties G → AlgebraicSeriesTransferBound (G^[3])
+def AlgebraicSeriesTransferAssembly : Prop := ∀ G : ℕ → ℕ, Good G → AlgebraicPowerSeriesProperties G →
+    AlgebraicSeriesTransferBound (G^[3])
 
-def AlgebraicDifferentialSumVanishing : Prop := TensorValuationExtension.AlgebraicLogDerivativeControl → ∀ (F K : Type) [Field F] [CharZero F] [Field K]
+def AlgebraicDifferentialSumVanishing : Prop := TensorValuationExtension.AlgebraicLogDerivativeControl →
+    ∀ (F K : Type) [Field F] [CharZero F] [Field K]
   [Algebra F K] (𝓑 : IntegralBasisData F K) (E : Type) [Field E] [CharZero E] [IsAlgClosed E] [Algebra F E]
   (q : 𝓑.Index2 → ValuationSubring K) (ψ : ∀ j, q j →+* PowerSeries E) (v : 𝓑.Index2 → E)
   (ht : ∀ j, 𝓑.t ∈ q j) (hs : ∀ j b, 𝓑.s b ∈ q j) (hD : ∀ j, ∀ f ∈ q j, 𝓑.D f ∈ q j), 𝓑.Smooth2 →
@@ -87,7 +91,8 @@ def AlgebraicDifferentialSumVanishing : Prop := TensorValuationExtension.Algebra
   (∀ j, ∃ W : E[X][X], W ≠ 0 ∧ W.eval₂ Polynomial.coeToPowerSeries.ringHom (ψ j ⟨_, ht j⟩) = 0) →
   (∀ b, ∑ j, ψ j ⟨_, hs j b⟩ * PowerSeries.derivative (R := E) (ψ j ⟨_, ht j⟩) = PowerSeries.C (v b)) → v = 0
 
-def EvaluationVanishingChain : Prop := SpecializedTaylorSeriesExistence → TaylorHankelSpecialization → AlgebraicApproxFromShiftedProducts → PlacePowerSeriesLiftExistence →
+def EvaluationVanishingChain : Prop := SpecializedTaylorSeriesExistence → TaylorHankelSpecialization →
+    AlgebraicApproxFromShiftedProducts → PlacePowerSeriesLiftExistence →
   AlgebraicSeriesTransferAssembly → AlgebraicDifferentialSumVanishing → EvaluationVanishingAssembly
 
 end ArithmeticResults.Curves2

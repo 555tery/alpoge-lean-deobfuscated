@@ -16,7 +16,7 @@ import P.Consequences.R.RegularDifferentialsFromTraceDuality
 import P.Consequences.I.IntegralBasisGenusAndChartCorollaries
 
 namespace ArithmeticCore.ExplicitAckermannBounds
-open ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3 ArithmeticResults ArithmeticResults.Curves2 ArithmeticResults.RelativeHeightBounds
+open ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticResults ArithmeticResults.Curves2 ArithmeticResults.RelativeHeightBounds
 
 def ackFourteenBound (g : ℕ) : ℕ := ack 14 (g + 5)
 

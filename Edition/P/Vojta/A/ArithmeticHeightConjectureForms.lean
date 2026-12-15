@@ -54,7 +54,7 @@ def PairBounded2 (g : ℕ) (P : Pair) (T : Fin P.n → Fin (P.M + 1)) : Prop :=
   P.M + P.r ≤ g ∧ AlgebraicIndependent ℚ (P.x ∘ T) ∧ (∀ b, AlgOfSize2 g (P.x ∘ T) (P.x b)) ∧ ∀ j, Bounded2 g (P.g j)
 
 def PeriodRepresentationSized (g : ℕ) {P : Pair} {m k N : ℕ} {f : Fin N → P.K} (𝒞 : importedCharts.PeriodRepresentation P m k f) : Prop :=
-  m + k + N + 𝒞.gradedRepresentative + 𝒞.pairing_radical_bound + 𝒞.den ≤ g ∧ (∀ t, Bounded2 g (𝒞.s t) ∧ Bounded2 g (𝒞.r t)) ∧
+  m + k + N + 𝒞.hPair6 + 𝒞.pairing_radical_bound + 𝒞.den ≤ g ∧ (∀ t, Bounded2 g (𝒞.s t) ∧ Bounded2 g (𝒞.r t)) ∧
     (∀ t i a, Bounded2 g (𝒞.c t i a)) ∧ ∀ t a l i, QuotOfSize2 g P.x (𝒞.u t a l i)
 
 def PeriodHeightTruncatedCountBound (e : ℕ → ℕ) (C : ℕ → ℕ → ℕ) : Prop :=

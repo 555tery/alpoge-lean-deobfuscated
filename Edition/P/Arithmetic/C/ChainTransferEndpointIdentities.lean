@@ -18,7 +18,7 @@ variable {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} {ι : Type} [Finty
 theorem exists_index_base_false (hR : ChainLayout K dep τ) (β : SignedDigitExpansion dep) :
     ∃ i : Fin (K.Q ^ 13 + 1), slotExponent K τ (G.SignedDigitExpansion.slot β) = (i : ℕ) + 1 ∧ base_proof K dep τ (β, false) = .inl (β, i) := by
   refine ⟨Fin.ofNat _ ⌈(τ (G.SignedDigitExpansion.slot β) : ℝ) * (K.Q : ℝ) ^ 13⌉₊, ?_, rfl⟩
-  have h := (hR.mem_ker_of_span (G.SignedDigitExpansion.slot β)).2.1
+  have h := (hR.hRowBounds (G.SignedDigitExpansion.slot β)).2.1
   unfold slotExponent at h ⊢
   rw [Fin.val_ofNat, Nat.mod_eq_of_lt (by omega)]
 
@@ -36,7 +36,7 @@ theorem frontSlot_comp_base (hR : ChainLayout K dep τ) (z : ι → ℤ) (v : La
   funext α
   rcases α with ⟨β, _ | _⟩
   · have hinj : ∀ b : SignedDigitExpansion dep, base_proof K dep τ (b, false) = base_proof K dep τ (β, false) ↔ b = β := fun b =>
-      ⟨fun h => by simpa using hR.three_injective h, fun h => h ▸ rfl⟩
+      ⟨fun h => by simpa using hR.injective8 h, fun h => h ▸ rfl⟩
     simp only [Function.comp_apply, embeddedDigitShear, coordinateShear2, hinj, G.survives, smul_eq_mul]
     simp [base_embedding_true]
   · have hFalseNeTrue : ∀ b : SignedDigitExpansion dep, base_proof K dep τ (b, false) ≠ .inr (β, true) := fun b => by
@@ -51,8 +51,8 @@ theorem fullShear_rowTransform_comp_base (hR : ChainLayout K dep τ) (u : ℤ) (
       G.survives dep (fun l => y l * u ^ slotExponent K τ l) (chainPowerSum K dep τ u v ∘ base_proof K dep τ) := by
   funext α
   rcases α with ⟨β, _ | _⟩
-  · obtain ⟨i, hrSq, hb⟩ := exists_index_base_false hR β
-    simp only [Function.comp_apply, G.survives, smul_eq_mul, hb, base_embedding_true, chainPowerSum, hrSq, le_refl, ite_true, ↓reduceIte]
+  · obtain ⟨i, hIdx5, hb⟩ := exists_index_base_false hR β
+    simp only [Function.comp_apply, G.survives, smul_eq_mul, hb, base_embedding_true, chainPowerSum, hIdx5, le_refl, ite_true, ↓reduceIte]
     rw [show (i : ℕ) + 2 = (i : ℕ) + 1 + 1 from rfl]
     simp only [Finset.sum_range_succ', chainIndex, rowTransform_apply_inl, rowTransform_apply_inr_false, Nat.sub_zero]
     ring
@@ -61,10 +61,10 @@ theorem fullShear_rowTransform_comp_base (hR : ChainLayout K dep τ) (u : ℤ) (
 theorem exists_affine_shear_base (hR : ChainLayout K dep τ) (u : ℤ) (β : SignedDigitExpansion dep) :
     ∃ f : (DigitLayerIndex K dep → ℤ) → ℤ, ∀ v, chainPowerSum K dep τ u v (base_proof K dep τ (β, false)) =
       f (v ∘ Sum.inl) + u ^ slotExponent K τ (G.SignedDigitExpansion.slot β) * v (.inr (β, false)) := by
-  obtain ⟨i, hrSq, hb⟩ := exists_index_base_false hR β
+  obtain ⟨i, hIdx5, hb⟩ := exists_index_base_false hR β
   refine ⟨fun w => ∑ k ∈ Finset.range ((i : ℕ) + 1), u ^ ((i : ℕ) + 1 - (k + 1)) * w (β, Fin.ofNat _ k),
     fun v => ?_⟩
-  simp only [hb, chainPowerSum, hrSq, le_refl, ite_true, ↓reduceIte]
+  simp only [hb, chainPowerSum, hIdx5, le_refl, ite_true, ↓reduceIte]
   rw [show (i : ℕ) + 2 = (i : ℕ) + 1 + 1 from rfl]
   simp only [Finset.sum_range_succ', chainIndex, Nat.sub_zero, Function.comp_apply]
 

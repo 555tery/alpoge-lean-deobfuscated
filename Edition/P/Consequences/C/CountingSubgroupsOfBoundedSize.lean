@@ -64,7 +64,8 @@ private theorem card_bounded_polynomials_le :
       ≤ (Fintype.piFinset fun _ : σ → Fin (e + 1) => Finset.Icc (-(2 ^ e : ℤ)) (2 ^ e)).card := by
         refine Finset.card_le_card_of_injOn (fun H v => H.coeff (boundedExponentFinsupp v)) (fun H hH => ?_)
           (fun H hH H' hOneLeH3 h => ?_)
-        · exact Fintype.mem_piFinset.2 fun v => coeff_mem_bounded_interval ((Set.Finite.mem_toFinset (finite_bounded_polynomials3 σ e)).1 hH) v
+        · exact Fintype.mem_piFinset.2 fun v => coeff_mem_bounded_interval ((Set.Finite.mem_toFinset
+            (finite_bounded_polynomials3 σ e)).1 hH) v
         · exact bounded_poly_ext_on_box ((Set.Finite.mem_toFinset (finite_bounded_polynomials3 σ e)).1 hH)
             ((Set.Finite.mem_toFinset (finite_bounded_polynomials3 σ e)).1 hOneLeH3) (congrFun h)
     _ = (2 * 2 ^ e + 1) ^ (e + 1) ^ Fintype.card σ := by

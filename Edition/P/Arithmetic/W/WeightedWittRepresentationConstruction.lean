@@ -14,12 +14,12 @@ theorem transfer_of_log_weighted_estimate : LogWeightedPrimeTransferReduction :=
   intro _ hW _ _ _ hK
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, hWAux, -⟩ := hW
   intro A d n S σ _ _ Z z π p a r hRBound hr hcard hπ
-  have hx : ∀ x : σ × Fin n, ∃ y, A.isFiniteBasic y ∧ LocalModels.IsIntegerStep y (⌈(a x : ℝ) * S.rhoLeft⌉₊ + 1) ∧
-      d.D y ≤ a x * ((1 + S.hL) * ((x.2 : ℕ) + 1) * S.κ * z x.1 + S.errorRate) ∧
+  have hx : ∀ x : σ × Fin n, ∃ y, A.isFiniteBasic y ∧ LocalModels.IsIntegerStep y (⌈(a x : ℝ) * S.step_le⌉₊ + 1) ∧
+      d.D y ≤ a x * ((1 + S.hL) * ((x.2 : ℕ) + 1) * S.κ * z x.1 + S.bounds_spec) ∧
       ∀ P ∈ S.W, ∀ E, ModApprox ((P : ℕ) ^ n) Z E p →
-        dist (A.restrictValue P y) (S.ζ P E (Pi.single x (a x))) ≤ a x * (S.eL + S.conditionalEntropy_le_error_bound (S.piImage + π + p)) + 2 :=
+        dist (A.restrictValue P y) (S.ζ P E (Pi.single x (a x))) ≤ a x * (S.eL + S.conditionalEntropy_le_error_bound (S.scale25 + π + p)) + 2 :=
     fun x => hK S Z z π p x.1 x.2 (a x) (hRBound x.1).1 (hRBound x.1).2 hπ
-  choose y compatibility_of_successive_data ly hYBound8 ry using hx
+  choose y compatibility_of_successive_data ly hTermLe8 ry using hx
   have hs : (Finset.univ : Finset (σ × Fin n)).card * r ≤ S.depth5 := by
     rw [Finset.card_univ]; exact hcard
   obtain ⟨Y, err, hErrBound, hY⟩ := exists_sum_certificate d y S.hA (r := r) S.one_le compatibility_of_successive_data (fun x => (ly x).of_le2 (hr x))
@@ -28,10 +28,10 @@ theorem transfer_of_log_weighted_estimate : LogWeightedPrimeTransferReduction :=
   have hD : ∑ x ∈ (Finset.univ : Finset (σ × Fin n)), d.D (y x) +
       (Finset.univ : Finset (σ × Fin n)).card * (2 * S.c₀ * (S.depth5 : ℝ) ^ 2) ≤ weightedDegreeBudget S z a := by
     rw [Finset.card_univ, weightedDegreeBudget]
-    have := Finset.sum_le_sum (s := (Finset.univ : Finset (σ × Fin n))) fun x _ => hYBound8 x
+    have := Finset.sum_le_sum (s := (Finset.univ : Finset (σ × Fin n))) fun x _ => hTermLe8 x
     linarith
   have hFinite := d.D_nonneg hY.fin
-  have hM := hWAux S err (weightedDegreeBudget S z a) S.η hY.low_digit_sum_nonneg S.etaPos fun s => by
+  have hM := hWAux S err (weightedDegreeBudget S z a) S.η hY.low_digit_sum_nonneg S.inv_sq_pos fun s => by
     linarith [hY.height s]
   refine ⟨Y, hY.fin, hErrBound, ?_, ?_⟩
   · have h0 := hY.height ∅
@@ -48,7 +48,7 @@ theorem transfer_of_log_weighted_estimate : LogWeightedPrimeTransferReduction :=
     (fun u v => hz.add E u v hE.1)
   rw [Finset.univ_sum_single a] at red
   have hSumDist : ∑ x ∈ (Finset.univ : Finset (σ × Fin n)), dist (A.restrictValue P (y x)) (S.ζ P E (Pi.single x (a x))) ≤
-      (∑ x, (a x : ℝ)) * (S.eL + S.conditionalEntropy_le_error_bound (S.piImage + π + p)) + Fintype.card (σ × Fin n) * 2 := by
+      (∑ x, (a x : ℝ)) * (S.eL + S.conditionalEntropy_le_error_bound (S.scale25 + π + p)) + Fintype.card (σ × Fin n) * 2 := by
     refine (Finset.sum_le_sum fun x _ => ry x P hP E hE).trans (le_of_eq ?_)
     rw [Finset.sum_add_distrib, Finset.sum_mul, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
   have hsq : √(8 * (S.depth5 : ℝ) * err P) ≤ S.translateWitt :=

@@ -191,7 +191,8 @@ theorem triangular_witt_coeff_of_max_degree : Basic2 := by
       if d = I then P.coeff d * d.prod fun v k => (a v.1.1 v.1.1 ^ p ^ v.1.2) ^ k else 0 := by
     intro d hd
     rw [← mul_one (P.coeff d), ← C_mul_monomial, map_mul, hC, coeff_C_mul,
-      (weighted_leading_term_map_monomial _ (ratio_scalar_descends p m a) _ hX d).coeff_eq_of_weight_le _ (hle d hd), mul_one, mul_ite, mul_zero]
+      (weighted_leading_term_map_monomial _ (ratio_scalar_descends p m a) _ hX d).coeff_eq_of_weight_le _ (hle d hd),
+          mul_one, mul_ite, mul_zero]
   conv_lhs => rw [as_sum P]
   rw [map_sum, coeff_sum, Finset.sum_congr rfl hMonomialCoeffEq, Finset.sum_ite_eq', diagonal_prod_eq_slot_degree_prod]
   split_ifs with h

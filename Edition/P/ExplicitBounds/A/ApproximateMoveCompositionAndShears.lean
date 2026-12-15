@@ -100,7 +100,8 @@ theorem ScaleHypotheses2.realizes_prime_power_shear (h : K.ScaleHypotheses2) {σ
   obtain ⟨g, hg⟩ := exists_renaming_coupling_of_box_laws Z (updateLinearCombination Z α γ 1 (u : ℤ))
     z 0 _ hc.hCoordFamily
     (box_law_row_op Z z 0 hc.hCoordFamily α γ hc.ne (u : ℤ))
-  have hDisagreementLeScaled : ArithBounds.FamilyDisagreementBound (renameFamily g Z) (updateLinearCombination Z α γ 1 (u : ℤ)) (K.π / (K.Q : ℝ) ^ 20) :=
+  have hDisagreementLeScaled : ArithBounds.FamilyDisagreementBound (renameFamily g Z) (updateLinearCombination Z α γ 1
+      (u : ℤ)) (K.π / (K.Q : ℝ) ^ 20) :=
     le_trans hg (by linarith)
   have hDisagreementLePi : ArithBounds.FamilyDisagreementBound (renameFamily g Z) (updateLinearCombination Z α γ 1 (u : ℤ)) K.π :=
     le_trans hDisagreementLeScaled (div_le_self hb.pi_lower_bounds.1.le (hb.one_le_q_pow_real 20))
@@ -114,7 +115,8 @@ theorem ScaleHypotheses2.realizes_prime_power_shear (h : K.ScaleHypotheses2) {σ
   refine ⟨g, happ ▸ hDisagreementLeScaled, ?_⟩
   have hOneLeK5 : 1 ≤ K.k := le_trans (by norm_num) hb.nodes.1
   have he1 : 1 ≤ K.levelLambdaDivPow 60 := hb.one_le_scaled_lambda le_rfl
-  have hUpdateEstimate := frame_conditions_of_size_bounds hb (Z' := updateLinearCombination Z α γ 1 (u : ℤ)) g hc.hCoordFamily hc.hundred_le_lam hc.card
+  have hUpdateEstimate := frame_conditions_of_size_bounds hb (Z' := updateLinearCombination Z α γ 1 (u :
+      ℤ)) g hc.hCoordFamily hc.hundred_le_lam hc.card
   have hcc : 1 + 2 ≤ K.Q ^ 59 :=
     le_trans (by norm_num) (hb.hundred_mul_q_pow_le_nat (show 0 < 59 by norm_num))
   have hy := representsWeights.scale_by_k_of_small hb hc.hCardBound4 hc.rep
@@ -128,7 +130,8 @@ theorem ScaleHypotheses2.realizes_prime_power_shear (h : K.ScaleHypotheses2) {σ
       (K.k * K.levelLambdaDivPow 60) 99 1 :=
     representsWeights.change_frame hb hDisagreementLePi (representsWeights.smul hb g hc.hCoordFamily.1 hy)
   have hU := hf u (by rw [hPowCastEqExp]; exact Real.exp_le_exp.2 hBound)
-  have d1 := representsWeights.distance_gram_and_norm_bounds hb (hUpdateEstimate.2.2 hDisagreementLePi) hgy hU (by norm_num) (by norm_num) hcc
+  have d1 := representsWeights.distance_gram_and_norm_bounds hb (hUpdateEstimate.2.2 hDisagreementLePi) hgy hU
+      (by norm_num) (by norm_num) hcc
   have hcomm : g • ((K.k : ℝ≥0) • y) = (K.k : ℝ≥0) • (g • y) := A.actOn_smul g _ y
   have A1 : dist (g • y) ((K.k : ℝ≥0)⁻¹ • f u) ≤ 4 * K.levelLambdaDivPow 60 :=
     dist_inv_smul_le_four_mul hOneLeK5 he1 (hcomm ▸ (le_abs_self _).trans (by simpa [d1.2.2.2.2] using d1.1))

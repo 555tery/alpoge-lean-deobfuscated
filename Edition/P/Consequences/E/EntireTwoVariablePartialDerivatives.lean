@@ -27,7 +27,8 @@ theorem differentiable_at_of_mem (hf : f ∈ entireFunctions) (z : Fin 2 → ℂ
 theorem fderiv_apply_mem_entire (hf : f ∈ entireFunctions) (e : Fin 2 → ℂ) : (fun z => fderiv ℂ f z e) ∈ entireFunctions := fun z _ =>
   (ContinuousLinearMap.apply ℂ ℂ e).analyticAt _ |>.comp ((AnalyticOnNhd.fderiv hf) z (Set.mem_univ _))
 
-theorem partial_deriv_mem_entire (hf : f ∈ entireFunctions) (i : Fin 2) : partialDeriv i f ∈ entireFunctions := fderiv_apply_mem_entire hf _
+theorem partial_deriv_mem_entire (hf : f ∈ entireFunctions) (i : Fin 2) : partialDeriv i f ∈ entireFunctions :=
+    fderiv_apply_mem_entire hf _
 
 theorem iterate_partial_deriv_mem (hf : f ∈ entireFunctions) (i : Fin 2) (n : ℕ) : (partialDeriv i)^[n] f ∈ entireFunctions := by
   induction n generalizing f with

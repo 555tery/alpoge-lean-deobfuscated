@@ -8,7 +8,7 @@ import P.Arithmetic.T.TranslatedWittColumnVanishingCriteria
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex)
 
 section Helpers
 variable {p : ℕ} [Fact p.Prime] {m : ℕ}
@@ -178,7 +178,7 @@ private theorem ev_monomial2 {K S : Type} [Field K] [CommRing S] [Algebra K S]
 
 end GaussianRayData
 
-section Estimates15
+section Substitution3
 variable {S σ τ α β : Type} [CommRing S]
 
 omit [CommRing S] in
@@ -229,7 +229,7 @@ private theorem exists_term_of_coeff_not_mem {K : Type} [Field K] [Algebra K S]
     · exact 𝔅.zero_mem
   · simpa using 𝔅.zero_mem
 
-end Estimates15
+end Substitution3
 
 section ForGenericSequence
 variable {p : ℕ} [Fact p.Prime] {m : ℕ}
@@ -397,10 +397,10 @@ theorem segment_column_coeff_weight_bounds : UniversalColumnCoeffReduction := by
     have hs0 : (shift p m x Q).coeff I' ≠ 0 := fun h => hs (h ▸ 𝔅.zero_mem)
     have hidx : θ * p ^ m ≤ index p m Γ I' := by
       by_contra hlt; exact hs (hSetAux I' (not_le.1 hlt))
-    obtain ⟨hAction4, -, hShift15⟩ := hM I' I b hb
+    obtain ⟨hMinor, -, hShift15⟩ := hM I' I b hb
     have h1 := column_weight_add_off_column_weight k (fun j => j * p ^ j) b
     have h2 := column_weight_add_off_column_weight k (fun j => p ^ j) b
-    have h3 := weight_eq_of_row_slot_degree_sums hAction4
+    have h3 := weight_eq_of_row_slot_degree_sums hMinor
     have h4 := weight_le_of_shift_coeff_ne_zero hQ x hs0
     beta_reduce at h1 h2
     constructor
@@ -410,9 +410,9 @@ theorem segment_column_coeff_weight_bounds : UniversalColumnCoeffReduction := by
   · rw [hsum] at hNonzero
     obtain ⟨I', -, b, hb, rfl, rfl, hr⟩ := exists_term_of_nested_coeff_ne_zero _ _ _ _ _ hNonzero
     have hs0 : (shift p m x Q).coeff I' ≠ 0 := left_ne_zero_of_mul hr
-    obtain ⟨hAction4, -, -⟩ := hM I' I b hb
+    obtain ⟨hMinor, -, -⟩ := hM I' I b hb
     have h2 := column_weight_add_off_column_weight k (fun j => p ^ j) b
-    have h3 := weight_eq_of_row_slot_degree_sums hAction4
+    have h3 := weight_eq_of_row_slot_degree_sums hMinor
     have h4 := weight_le_of_shift_coeff_ne_zero hQ x hs0
     beta_reduce at h2
     have hp : (0 : ℝ) < (p : ℝ) ^ m := by

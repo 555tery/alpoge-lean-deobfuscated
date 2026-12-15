@@ -32,11 +32,13 @@ theorem K_ext_eq_restrict (h : HeightModel.StructuralData R V) (a : σ × Fin R.
 theorem gram_K_copy_filtration (h : HeightModel.StructuralData R V) (y : Fin 2 → Fin R.n → ℝ≥0) (l l' : Fin m) :
     pairing2 (W.K V (copyFiltration σ y l)) (W.K V (copyFiltration σ y l')) = if l = l' then
       ∑ b, ∑ j : Fin R.n, ∑ j' : Fin R.n, (y b j : ℝ) * y b j' * ((min (j : ℕ) j' + 1) * W.κ) else 0 := by
-  rw [W.gram_combination_eq_sum h, Fintype.sum_sum_type, Fintype.sum_prod_type, Finset.sum_eq_single l (fun k _ hk => by simp [copyFiltration, hk])
+  rw [W.gram_combination_eq_sum h, Fintype.sum_sum_type, Fintype.sum_prod_type, Finset.sum_eq_single l
+      (fun k _ hk => by simp [copyFiltration, hk])
     (by simp)]
   by_cases e : l = l' <;> simp [copyFiltration, e]
 
-theorem K_copy_filtration_update_inl [DecidableEq σ] {α : σ} {Z : IntegerProcess} (h : HeightModel.StructuralData R V) (h' : HeightModel.StructuralData R (update V (.inl α) Z))
+theorem K_copy_filtration_update_inl [DecidableEq σ] {α : σ} {Z : IntegerProcess} (h : HeightModel.StructuralData R V)
+    (h' : HeightModel.StructuralData R (update V (.inl α) Z))
     (y : Fin 2 → Fin R.n → ℝ≥0) (l : Fin m) : W.K (update V (.inl α) Z) (copyFiltration σ y l) = W.K V (copyFiltration σ y l) :=
   W.combination_congr_on_support h' h _ (by
     rintro (β | k) ⟨j, hj⟩
@@ -58,7 +60,8 @@ omit [Fintype σ] in
 theorem separation_of_intermediate_pair {u : ℕ → ℕ} {z : σ → ℕ → ℝ} {α γ : σ} (hNonzero : α ≠ γ)
     (h1 : ∀ᶠ i in (R.U : Filter ℕ), Real.log (u i) + Real.log (R.J i) ≤ z γ i)
     (h2 : ∀ᶠ i in (R.U : Filter ℕ), z γ i + Real.log (u i) + 5 * Real.log (R.J i) ≤ z α i) (l : Fin m) :
-    TranscendenceBasisAlgSize R u (Sum.elim z fun k : Fin m × Fin 2 => intermediatePairScales R (z γ) k.2) (.inl α) (.inr (l, 0)) (.inr (l, 1))
+    TranscendenceBasisAlgSize R u (Sum.elim z fun k : Fin m × Fin 2 => intermediatePairScales R (z γ) k.2)
+        (.inl α) (.inr (l, 0)) (.inr (l, 1))
       (.inl γ) where
   alpha_ne_p := Sum.inl_ne_inr
   alpha_ne_q := Sum.inl_ne_inr

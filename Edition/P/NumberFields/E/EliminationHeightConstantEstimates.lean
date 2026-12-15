@@ -59,7 +59,7 @@ theorem compatible_torsion_basis_height_elimination : BoundedIntegralRootLifting
   obtain ⟨y, -, hy0, hyh⟩ := exists_integral_scaled_root hG.form (by omega) hG.size hPoint4 x z hz hM hxM hzM
   have hlBound3 := log_house_le_of_exp_product_bound y hG.nonneg (by linarith) hyh
   obtain ⟨k1_2, k2, hLower8, hFirstTerm⟩ := elimination_height_aux_bounds (h := StatementData.ht t) ha hG.nonneg hEBound (linear_le_elimination_height_constant a N)
-  have hkLe4 : a * N ≤ hCompat8 a N := by
+  have haNLe : a * N ≤ hCompat8 a N := by
     have h1 : a * N ≤ a * N * (a * N ^ 3) := Nat.le_mul_of_pos_right _ (by positivity)
     have h2 : a * N * (a * N ^ 3) = a ^ 2 * N ^ 4 := by ring
     show a * N ≤ degreeBound17 a N + 100 * a ^ 2 * N ^ 4 + 5
@@ -69,7 +69,7 @@ theorem compatible_torsion_basis_height_elimination : BoundedIntegralRootLifting
     omega
   refine ⟨m₀, ![x, y, z, u₁, secondVolume], ⟨fun i => ?_, by linarith, fun l => ?_, ?_, ⟨hm0, hx0⟩, ?_⟩⟩
   · fin_cases i
-    · refine ⟨(total_degree_embedding_le ha hG.form).trans hkLe4,
+    · refine ⟨(total_degree_embedding_le ha hG.form).trans haNLe,
         fun m => (log_house_embed_curve_coeff_le hG.form hG.nonneg hG.size m).trans k2, ?_⟩
       show MvPolynomial.eval _ (embedCurvePolynomial G) = 0
       rw [eval_five_variable_embedding]

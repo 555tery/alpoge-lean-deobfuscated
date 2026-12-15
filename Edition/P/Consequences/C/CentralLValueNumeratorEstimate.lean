@@ -84,8 +84,8 @@ private lemma prime_factors_card_le_twice_log {M : ℕ} (hM : 1 ≤ M) :
           Finset.pow_card_le_prod _ _ _ fun p hp => (Nat.prime_of_mem_primeFactors hp).two_le
       _ ≤ M := Nat.le_of_dvd (by omega) (Nat.prod_primeFactors_dvd M)
   have hR : (2 : ℝ) ^ M.primeFactors.card ≤ M := by exact_mod_cast hPowBound8
-  have hlog := Real.log_le_log (by positivity) hR
-  rw [Real.log_pow] at hlog
+  have hLogLe58 := Real.log_le_log (by positivity) hR
+  rw [Real.log_pow] at hLogLe58
   have hLogTwo3 : (1 / 2 : ℝ) < log 2 := by have := Real.log_two_gt_d9; linarith
   have hkReal : (0 : ℝ) ≤ M.primeFactors.card := Nat.cast_nonneg _
   nlinarith
@@ -95,7 +95,7 @@ private lemma exists_prime_not_dvd_log_bound {M : ℕ} (hM : 1 ≤ M) :
   obtain ⟨l, hl, hLogMax, hle⟩ := exists_prime_not_dvd_card_bound M (by omega)
   refine ⟨l, hl, hLogMax, ?_⟩
   have hk := prime_factors_card_le_twice_log hM
-  have hlog : 0 ≤ log (M : ℝ) := Real.log_nonneg (by exact_mod_cast hM)
+  have hLogLe58 : 0 ≤ log (M : ℝ) := Real.log_nonneg (by exact_mod_cast hM)
   have hleReal : (l : ℝ) ≤ 32 * ((M.primeFactors.card : ℝ) + 1) ^ 2 := by exact_mod_cast hle
   have hkBound5 : (M.primeFactors.card : ℝ) + 1 ≤ 2 * (1 + log M) := by linarith
   have hkReal : (0 : ℝ) ≤ (M.primeFactors.card : ℝ) + 1 := by positivity

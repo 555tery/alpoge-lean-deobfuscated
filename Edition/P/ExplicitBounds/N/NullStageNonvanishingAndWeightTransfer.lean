@@ -21,17 +21,21 @@ variable [Size2]
 section chain
 variable {ι κ φ : Type} {n s k : ℕ}
 
-private theorem null_succ_eq_sup_stage2 (p : ℕ) [Fact p.Prime] (r : CoordinateFamily p κ (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι =>
+private theorem null_succ_eq_sup_stage2 (p : ℕ) [Fact p.Prime] (r : CoordinateFamily p κ (CoordPolynomial
+    (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι =>
     n)) (τ : ι → ℝ)
     (γ : ℕ → ℝ) (U : ℕ → φ → CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => n) (j : ℕ) :
     null p (PrimeCoordinates.PrimeFieldClosure p) n k r τ γ U (j + 1) = null p
         (PrimeCoordinates.PrimeFieldClosure p) n k r τ γ U j ⊔ PrimeDefectBounds.nullStage p n k r τ γ U j :=
   rfl
 
-theorem exists_nonvanishing_stage_of_null (p : ℕ) [Fact p.Prime] (r : CoordinateFamily p κ (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι =>
+theorem exists_nonvanishing_stage_of_null (p : ℕ) [Fact p.Prime] (r : CoordinateFamily p κ (CoordPolynomial
+    (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι =>
     n)) (τ : ι → ℝ)
-    (γ : ℕ → ℝ) (U : ℕ → φ → CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => n) (w : CoordinateFamily p ι (PrimeCoordinates.PrimeFieldClosure p)) :
-    ∀ (j : ℕ) (F : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => n), F ∈ null p (PrimeCoordinates.PrimeFieldClosure p) n k r τ γ U j →
+    (γ : ℕ → ℝ) (U : ℕ → φ → CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι =>
+        n) (w : CoordinateFamily p ι (PrimeCoordinates.PrimeFieldClosure p)) :
+    ∀ (j : ℕ) (F : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι =>
+        n), F ∈ null p (PrimeCoordinates.PrimeFieldClosure p) n k r τ γ U j →
       ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n) w F ≠ 0 →
       ∃ i < j, ∃ G ∈ PrimeDefectBounds.nullStage p n k r τ γ U i, ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n) w G ≠ 0
   | 0, F, hF, hNonzero => by
@@ -49,7 +53,8 @@ theorem exists_nonvanishing_stage_of_null (p : ℕ) [Fact p.Prime] (r : Coordina
 
 theorem eval_rename_of_modEq (p : ℕ) [Fact p.Prime] (y : PrimeDefectBounds.PrimeDefects ι κ φ s → ℤ) (z : ι → ℤ)
     (h : ∀ m, y (.inl m) ≡ z m [ZMOD (p : ℤ) ^ n]) (F : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => n) :
-    ev (PrimeCoordinates.PrimeFieldClosure p) (PrimeDefectBounds.defectDepth ι κ φ n s) (integerWittPoint p (PrimeCoordinates.PrimeFieldClosure p) y)
+    ev (PrimeCoordinates.PrimeFieldClosure p) (PrimeDefectBounds.defectDepth ι κ φ n s) (integerWittPoint p
+        (PrimeCoordinates.PrimeFieldClosure p) y)
         (PrimeDefectBounds.embedBase (κ := κ) (φ := φ) (s :=
         s) p n F) =
       ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n) (integerWittPoint p (PrimeCoordinates.PrimeFieldClosure p) z) F := by
@@ -58,7 +63,8 @@ theorem eval_rename_of_modEq (p : ℕ) [Fact p.Prime] (y : PrimeDefectBounds.Pri
   congr 1
   congr 1
   funext v
-  have ht := truncate_integer_family_of_mod_eq (p := p) (S := PrimeCoordinates.PrimeFieldClosure p) (ι := Unit) (z := fun _ => y (.inl v.1.1))
+  have ht := truncate_integer_family_of_mod_eq (p := p) (S := PrimeCoordinates.PrimeFieldClosure p) (ι :=
+      Unit) (z := fun _ => y (.inl v.1.1))
     (z' := fun _ => z v.1.1) (l := ()) (n := n) (h v.1.1)
   exact AdditionPullback.truncate_eq_iff_coeff.1 ht v.1.2 v.2
 

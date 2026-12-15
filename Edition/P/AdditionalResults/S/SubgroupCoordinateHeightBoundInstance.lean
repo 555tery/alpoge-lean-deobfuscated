@@ -14,6 +14,8 @@ set_option maxSynthPendingDepth 3
 
 namespace CyclicIsogenyBounds.V
 
-theorem subgroup_coordinate_height_bound_proof : CyclicIsogenyBounds.V.SubgroupCoordinateHeightBound := CyclicIsogenyBounds.V.HeightBoundAssembly3.coordinate_height_of_torsion_bounds CyclicIsogenyBounds.C.torsion_x_valuation_bound CyclicIsogenyBounds.C.torsion_x_complex_norm_bound
+theorem subgroup_coordinate_height_bound_proof : CyclicIsogenyBounds.V.SubgroupCoordinateHeightBound :=
+    CyclicIsogenyBounds.V.HeightBoundAssembly3.coordinate_height_of_torsion_bounds
+    CyclicIsogenyBounds.C.torsion_x_valuation_bound CyclicIsogenyBounds.C.torsion_x_complex_norm_bound
 
 end CyclicIsogenyBounds.V

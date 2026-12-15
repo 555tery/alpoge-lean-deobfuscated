@@ -25,7 +25,7 @@ private lemma derivation_eval_eq_eval_derivative (ι : K →+* AlgNumbers) (Appr
   | add p q hp hq => rw [map_add, map_add, derivative_add, map_add, hp, hq]
   | monomial n a =>
     rw [derivative_monomial]
-    simp only [coe_eval₂RingHom, eval₂_monomial, Derivation.leibniz, Derivation.leibniz_pow, ApproximableFamily.leadCoeff_eq_one,
+    simp only [coe_eval₂RingHom, eval₂_monomial, Derivation.leibniz, Derivation.leibniz_pow, ApproximableFamily.hDOne5,
       derivation_map_integer_eq_zero, smul_eq_mul, nsmul_eq_mul, mul_zero, add_zero, map_mul, map_natCast]
     ring
 

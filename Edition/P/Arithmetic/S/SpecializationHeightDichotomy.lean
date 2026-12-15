@@ -152,7 +152,7 @@ theorem specialization_height_dichotomy2 : SpecializationHeightDichotomy := by
     rw [hyT] at hE
     exact hE
   · right
-    have hdPos : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
+    have hFinrankPos : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
     have hxy : Height.logHeight x ≤ Height.logHeight (prependOneToSelectedCoords w pushForward) := by
       rw [← Height.logHeight_smul_eq_logHeight x (inv_ne_zero hxb)]
       refine logHeight_le_restrictCoordinates w pushForward _ fun l hl => ⟨some l, ?_, ?_⟩
@@ -163,6 +163,6 @@ theorem specialization_height_dichotomy2 : SpecializationHeightDichotomy := by
         simp only [aeval_X] at this
         simp [this]
       · simp [hStruct, div_eq_inv_mul]
-    exact (div_le_div_of_nonneg_right hxy hdPos.le).trans hH
+    exact (div_le_div_of_nonneg_right hxy hFinrankPos.le).trans hH
 
 end ArithmeticCore.EffectiveTranscendence

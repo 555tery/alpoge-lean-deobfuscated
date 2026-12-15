@@ -55,8 +55,10 @@ variable {S}
 
 def liftedLambda (Λ : Fin (r + 1) → Finset (Fin (r + 1))) (j : Fin (dim S r + 1)) : Finset (Fin (dim S r + 1)) :=
   Finset.univ.filter fun j' =>
-    (((leadingCoefficientSpace S r).symm j').1 ∈ Λ ((leadingCoefficientSpace S r).symm j).1 ∧ ((leadingCoefficientSpace S r).symm j').2 = ((leadingCoefficientSpace S r).symm j).2) ∨
-      (((leadingCoefficientSpace S r).symm j).2 ≠ none ∧ ((leadingCoefficientSpace S r).symm j').1 = ((leadingCoefficientSpace S r).symm j).1)
+    (((leadingCoefficientSpace S r).symm j').1 ∈ Λ ((leadingCoefficientSpace S r).symm j).1 ∧
+        ((leadingCoefficientSpace S r).symm j').2 = ((leadingCoefficientSpace S r).symm j).2) ∨
+      (((leadingCoefficientSpace S r).symm j).2 ≠ none ∧ ((leadingCoefficientSpace S r).symm j').1 =
+          ((leadingCoefficientSpace S r).symm j).1)
 
 def liftedCoeff (c : Fin (r + 1) → MvPolynomial (Fin (r + 1)) k) (b : Fin (r + 1)) (κ : ExtendedCoeffIndex S)
     (q : Fin (r + 1) × ExtendedCoeffIndex S) : MvPolynomial (Fin (dim S r + 1)) k :=
@@ -74,8 +76,10 @@ variable {ρ : ι → MvPolynomial (Fin (r + 1)) k}
 def coeff (ω : importedLogForms ρ) (a : Fin (ω.g + Fintype.card (S × Fin 2))) (j j' : Fin (dim S r + 1)) :
     MvPolynomial (Fin (dim S r + 1)) k :=
   match (coeffIndexEquiv S ω.g).symm a with
-  | .inl a => liftedCoeff (ω.c a ((leadingCoefficientSpace S r).symm j).1) ((leadingCoefficientSpace S r).symm j).1 ((leadingCoefficientSpace S r).symm j).2 ((leadingCoefficientSpace S r).symm j')
-  | .inr (s, t) => unitCoordCoeff ω.M s t ((leadingCoefficientSpace S r).symm j).1 ((leadingCoefficientSpace S r).symm j).2 ((leadingCoefficientSpace S r).symm j')
+  | .inl a => liftedCoeff (ω.c a ((leadingCoefficientSpace S r).symm j).1) ((leadingCoefficientSpace S r).symm j).1
+      ((leadingCoefficientSpace S r).symm j).2 ((leadingCoefficientSpace S r).symm j')
+  | .inr (s, t) => unitCoordCoeff ω.M s t ((leadingCoefficientSpace S r).symm j).1 ((leadingCoefficientSpace
+      S r).symm j).2 ((leadingCoefficientSpace S r).symm j')
 
 def mul_vec_eq_of_cm_fixed_torsion {F : Type} [Field F] (c : S → F) : ExtendedCoeffIndex S → F
   | none => 1

@@ -11,7 +11,8 @@ import P.Auxiliary.D.DisjointPrimeBlocksWithBoundedLog
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithBounds
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly MetricCone
+open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm
+    AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly MetricCone
 
 def ApproxCertificateExists : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (W : ScaleFrameData d n)
   (j : Fin n) (z : ℝ), W.logScale ^ 2 ≤ z → z ≤ 2 * W.scale →

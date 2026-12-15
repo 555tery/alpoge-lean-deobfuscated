@@ -10,7 +10,7 @@ import P.Vojta.E.EndpointWeightAndGermBasicsPart2
 noncomputable section
 namespace ArithmeticCore.V.AtlasAssembly
 open MvPolynomial Matrix
-open ArithmeticCore.UniformSelection.HeightDescent (Small2)
+open ArithmeticCore.UniformSelection.PolyNorms (Small2)
 open Fintype (card)
 
 namespace TriangularEliminationAssembly
@@ -226,25 +226,25 @@ theorem triangular_elimination_exists : TriangularEliminationAssembly := by
       rw [show ∑ k, d (𝒢.T k) * (c j * 𝒢.D k (ξ (.inl (e j)))) =
           c j * ∑ k, d (𝒢.T k) * 𝒢.D k (ξ (.inl (e j))) by
         rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun k _ => by ring, h, mul_zero]
-    obtain ⟨Q, hQs, hQNonneg, hQAux⟩ := (hSize5 F 𝒢 _ (ξ ∘ .inl ∘ e)).2 a X L (ξ (.inl i)) hLocallyRealizable3 hy
+    obtain ⟨Q, hQs, hQDeg9, hQVal⟩ := (hSize5 F 𝒢 _ (ξ ∘ .inl ∘ e)).2 a X L (ξ (.inl i)) hLocallyRealizable3 hy
       (fun j => hξ (.inl (e j))) (hξ _) hd
-    exact ⟨Q, fun _ => ⟨hQs, hQNonneg, hQAux⟩⟩
+    exact ⟨Q, fun _ => ⟨hQs, hQDeg9, hQVal⟩⟩
   choose P hP using hP
   refine ⟨card S, e, P, A, (R.submatrix id .inl).submatrix id e, hy, hRFactor.trans hfac, hFullRank, hAV,
     hProdLe, ?_⟩
   intro i hi c x
-  obtain ⟨hQs, hQNonneg, hQAux⟩ := hP i hi
+  obtain ⟨hQs, hQDeg9, hQVal⟩ := hP i hi
   let g : Option (Fin (card S)) → 𝒢.K := fun o => ξ (c o)
   have hg : g = fun o => o.elim (ξ (.inl i)) (ξ ∘ .inl ∘ e) := by
     funext o
     cases o <;> rfl
   have hgA : ∀ o, g o ∈ 𝒢.z.A := fun o => (hξ (c o)).1
-  have hg0 : aeval g (P i) = 0 := by rw [hg]; exact hQNonneg
+  have hg0 : aeval g (P i) = 0 := by rw [hg]; exact hQDeg9
   have hxc : x ∘ c = 𝒢.z.val ∘ g := rfl
   refine ⟨hQs, ?_, ?_, ?_⟩
   · rw [hxc, ← (aeval_mem_and_val_aeval12 𝒢.z g hgA (P i)).2, hg0, val_zero2]
   · rw [hxc, hg]
-    exact hQAux
+    exact hQVal
   · intro k
     have hw : (R.submatrix id .inl).submatrix id e *ᵥ
         (fun k => ∑ o, aeval (x ∘ c) (pderiv o (P i)) * A k (c o)) = 0 := by

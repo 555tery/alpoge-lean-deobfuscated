@@ -72,7 +72,8 @@ theorem scale_eq_comp (t : ℝ≥0) (x : Filtration2 L) : scale_transfer_props t
     simp only [mem_Ici, div_le_iff₀' pos, mem_ofPred_eq]
 
 theorem jointMeasure_scale (s t : ℝ≥0) (x y : Filtration2 L) :
-    jointMeasure (scale_transfer_props s x) (scale_transfer_props t y) = (jointMeasure x y).map fun p => ((s : ℝ) * p.1, (t : ℝ) * p.2) := by
+    jointMeasure (scale_transfer_props s x) (scale_transfer_props t y) = (jointMeasure x y).map fun p =>
+        ((s : ℝ) * p.1, (t : ℝ) * p.2) := by
   rw [scale_eq_comp, scale_eq_comp, jointMeasure_comp]
 
 theorem admissible_id : FrobeniusData id := ⟨monotone_id, 1, fun a => by simp⟩

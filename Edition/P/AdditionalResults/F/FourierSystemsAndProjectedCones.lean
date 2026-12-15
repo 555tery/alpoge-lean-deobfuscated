@@ -36,15 +36,15 @@ structure System (σ ι S : Type) [Fintype σ] [Fintype ι] [Fintype S] (B : ℕ
   reduced : Set (σ → ℂ)
   value : S → (σ → ℂ) → ι → ℂ
   pos : 0 < B
-  card_sym2_le : Fintype.card σ ≤ B
-  hCardFinite : Fintype.card S ≤ B
+  hCard19 : Fintype.card σ ≤ B
+  cardBound3 : Fintype.card S ≤ B
   isOpen : IsOpen domain
   isPreconnected : IsPreconnected domain
-  siegel : reduced ⊆ domain
-  floor_scaled_dim_mem_Icc : ∀ ξ ∈ domain, ∀ t : ℂ, 0 ≤ t.im → (fun j => ξ j + t) ∈ domain
-  boundedPeriodicAlgebra : ∀ s i, HasBoundedFourierExpansion domain B fun ξ => value s ξ i
-  conjugate : ∀ s s', ∀ ξ ∈ domain, ∃ combined ∈ domain, ∃ c : ℂ, c ≠ 0 ∧ value s ξ = c • value s' combined
-  reduce : ∀ s, ∀ ξ ∈ domain, ∃ s', ∃ combined ∈ reduced, ∃ c : ℂ, c ≠ 0 ∧ value s ξ = c • value s' combined
+  hSiegel4 : reduced ⊆ domain
+  stageCompat : ∀ ξ ∈ domain, ∀ t : ℂ, 0 ≤ t.im → (fun j => ξ j + t) ∈ domain
+  boundedFourier : ∀ s i, HasBoundedFourierExpansion domain B fun ξ => value s ξ i
+  conjugate : ∀ s s', ∀ ξ ∈ domain, ∃ hsMem20 ∈ domain, ∃ c : ℂ, c ≠ 0 ∧ value s ξ = c • value s' hsMem20
+  reduce : ∀ s, ∀ ξ ∈ domain, ∃ s', ∃ hsMem20 ∈ reduced, ∃ c : ℂ, c ≠ 0 ∧ value s ξ = c • value s' hsMem20
   lower : ∀ ξ ∈ reduced, ∀ t : ℂ, t.im = -1 / B →
     (fun j => ξ j + t) ∈ domain ∧ ∀ s, ‖value s fun j => ξ j + t‖ ≤ B * ‖value s ξ‖
 
@@ -110,15 +110,15 @@ omit [Fintype κ] in
 private theorem exists_reduced_projected_parametrization {p : Option κ → ℂ} (hp : p ∈ X.projectedCone y f) :
     ∃ s, ∃ x : ℂ × (σ → ℂ), x.1 ≠ 0 ∧ x.2 ∈ X.reduced ∧ scaledProjection X y f s x = p := by
   obtain ⟨_, ⟨s, ξ, hξ, c, hc, rfl⟩, rfl⟩ := hp
-  obtain ⟨s', combined, hXi, c', hc', h⟩ := X.reduce s ξ hξ
-  exact ⟨s', (c * c', combined), mul_ne_zero hc hc', hXi, funext fun o => by simp [scaledProjection, h, mul_assoc]⟩
+  obtain ⟨s', hsMem20, hXi, c', hc', h⟩ := X.reduce s ξ hξ
+  exact ⟨s', (c * c', hsMem20), mul_ne_zero hc hc', hXi, funext fun o => by simp [scaledProjection, h, mul_assoc]⟩
 
 omit [Fintype κ] in
 private theorem exists_chart_preimage_for_index {p : Option κ → ℂ} (hp : p ∈ X.projectedCone y f) (s' : S) :
     ∃ x : ℂ × (σ → ℂ), x.2 ∈ X.domain ∧ scaledProjection X y f s' x = p := by
   obtain ⟨_, ⟨s, ξ, hξ, c, -, rfl⟩, rfl⟩ := hp
-  obtain ⟨combined, hXi, c', -, h⟩ := X.conjugate s s' ξ hξ
-  exact ⟨(c * c', combined), hXi, funext fun o => by simp [scaledProjection, h, mul_assoc]⟩
+  obtain ⟨hsMem20, hXi, c', -, h⟩ := X.conjugate s s' ξ hξ
+  exact ⟨(c * c', hsMem20), hXi, funext fun o => by simp [scaledProjection, h, mul_assoc]⟩
 
 private theorem analytic_at_chart (hAnalytic2 : ∀ s, AnalyticOnNhd ℂ (X.value s) X.domain) (s : S)
     {x : ℂ × (σ → ℂ)}
@@ -163,7 +163,7 @@ theorem exists_immersive_chart_of_dominates (hAnalytic2 : ∀ s, AnalyticOnNhd �
       (∀ᶠ x in 𝓝 e, φ x ∈ X.projectedCone y f) ∧ ∀ v, fderiv ℂ φ e v ∘ some = 0 → v = 0 := by
   intro p hp
   obtain ⟨s, ⟨c, ξ⟩, hc, hξ, rfl⟩ := exists_reduced_projected_parametrization hp
-  have hd := X.siegel hξ
+  have hd := X.hSiegel4 hξ
   refine ⟨scaledProjection X y f s, (c, ξ), analytic_at_chart hAnalytic2 s hd, rfl, eventually_chart_mem_projected_cone hc hd, ?_⟩
   rintro ⟨a, w⟩ hWitness
   have hg : ∀ i, HasFDerivAt (fun z => X.value s z i) (fderiv ℂ (fun z => X.value s z i) ξ) ξ :=
@@ -200,7 +200,7 @@ theorem mem_of_closure_of_coord_ne_zero (hAnalytic2 : ∀ s, AnalyticOnNhd ℂ (
       ∀ p ∈ closure (X.projectedCone y f), p o ≠ 0 → p ∈ X.projectedCone y f := by
   intro p hp h0
   have hn := norm_pos_iff.2 h0
-  obtain ⟨δ, hδ, hDeltaLtP⟩ : ∃ δ > (0 : ℝ), δ * ‖p ∘ some‖ < ‖p o‖ :=
+  obtain ⟨δ, hδ, hDeltaMulNormLt⟩ : ∃ δ > (0 : ℝ), δ * ‖p ∘ some‖ < ‖p o‖ :=
     ⟨‖p o‖ / (‖p ∘ some‖ + 1), by positivity, by
       rw [div_mul_eq_mul_div, div_lt_iff₀ (by positivity)]; nlinarith⟩
   choose K hK hd h1 h2 using fun s => hf s δ hδ
@@ -214,24 +214,24 @@ theorem mem_of_closure_of_coord_ne_zero (hAnalytic2 : ∀ s, AnalyticOnNhd ℂ (
     scaledProjection X y f s '' (Metric.closedBall 0 ((‖p ∘ some‖ + 1) / m s) ×ˢ K s)) :=
     isCompact_iUnion fun s => ((isCompact_closedBall _ _).prod (hK s)).image_of_continuousOn
       fun x hx => (analytic_at_chart hAnalytic2 s (hd s hx.2)).continuousAt.continuousWithinAt
-  have hpT := closure_minimal ?_ hT.isClosed (hU.inter_closure ⟨⟨hDeltaLtP, lt_add_one _⟩, hp⟩)
+  have hpT := closure_minimal ?_ hT.isClosed (hU.inter_closure ⟨⟨hDeltaMulNormLt, lt_add_one _⟩, hp⟩)
   · obtain ⟨s, x, hx, rfl⟩ := Set.mem_iUnion.1 hpT
     exact scaled_projection_mem_projected_cone (left_ne_zero_of_mul h0) (hd s hx.2)
-  · rintro q ⟨⟨hqLower, hTwoLe7⟩, hq⟩
+  · rintro q ⟨⟨hLeftCond, hRightCond⟩, hq⟩
     obtain ⟨s, x, hc, hx, rfl⟩ := exists_reduced_projected_parametrization hq
-    rw [norm_chart_comp_some] at hqLower hTwoLe7
-    rw [scaledProjection, norm_mul, mul_left_comm] at hqLower
-    have hxK := h2 s _ hx (le_of_mul_le_mul_left hqLower.le (norm_pos_iff.2 hc))
+    rw [norm_chart_comp_some] at hLeftCond hRightCond
+    rw [scaledProjection, norm_mul, mul_left_comm] at hLeftCond
+    have hxK := h2 s _ hx (le_of_mul_le_mul_left hLeftCond.le (norm_pos_iff.2 hc))
     refine Set.mem_iUnion.2 ⟨s, x, ⟨?_, hxK⟩, rfl⟩
     rw [mem_closedBall_zero_iff, le_div_iff₀ (hm s)]
-    exact (mul_le_mul_of_nonneg_left (hmAux2 s _ hxK) (norm_nonneg _)).trans hTwoLe7.le
+    exact (mul_le_mul_of_nonneg_left (hmAux2 s _ hxK) (norm_nonneg _)).trans hRightCond.le
 
 theorem mem_of_closure_of_none_ne_zero (hAnalytic2 : ∀ s, AnalyticOnNhd ℂ (X.value s) X.domain)
     (hf : X.HasCompactRatioSuperlevels y f) :
     ∀ p ∈ closure (X.projectedCone y f), p none ≠ 0 → p ∈ X.projectedCone y f :=
   mem_of_closure_of_coord_ne_zero hAnalytic2 none hf
 
-theorem finite_bddAbove (hAnalytic2 : ∀ s, AnalyticOnNhd ℂ (X.value s) X.domain) (hf : X.HasCompactRatioSuperlevels y f) :
+theorem exists_bound8 (hAnalytic2 : ∀ s, AnalyticOnNhd ℂ (X.value s) X.domain) (hf : X.HasCompactRatioSuperlevels y f) :
     ∃ C : ℝ, ∀ p ∈ X.projectedCone y f, ‖p none‖ ≤ C * ‖p ∘ some‖ := by
   have key : ∀ s, ∃ C : ℝ, ∀ ξ ∈ X.reduced, ‖X.value s ξ f‖ ≤ C * ‖X.value s ξ ∘ y‖ := fun s => by
     obtain ⟨K, hK, hd, h1, h2⟩ := hf s 1 one_pos
@@ -240,10 +240,10 @@ theorem finite_bddAbove (hAnalytic2 : ∀ s, AnalyticOnNhd ℂ (X.value s) X.dom
       hK.exists_bound_of_continuousOn (continuousOn_pi.1 ((hAnalytic2 s).continuousOn.mono hd) f)
     refine ⟨max 1 (|C| / m), fun ξ hξ => ?_⟩
     by_cases h : 1 * ‖X.value s ξ ∘ y‖ ≤ ‖X.value s ξ f‖
-    · have hXiMem8 := h2 ξ hξ h
+    · have hValueEstimate := h2 ξ hξ h
       calc ‖X.value s ξ f‖ ≤ |C| / m * m := by
-            rw [div_mul_cancel₀ _ hm.ne']; exact (hC ξ hXiMem8).trans (le_abs_self C)
-        _ ≤ _ := mul_le_mul (le_max_right _ _) (hmAux2 ξ hXiMem8) hm.le (by positivity)
+            rw [div_mul_cancel₀ _ hm.ne']; exact (hC ξ hValueEstimate).trans (le_abs_self C)
+        _ ≤ _ := mul_le_mul (le_max_right _ _) (hmAux2 ξ hValueEstimate) hm.le (by positivity)
     · exact (not_le.1 h).le.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (norm_nonneg _))
   choose C hC using key
   obtain ⟨D, hD⟩ := (Set.finite_range C).bddAbove
@@ -260,7 +260,7 @@ theorem vanishes_on_cone_of_eventually (hAnalytic2 : ∀ s, AnalyticOnNhd ℂ (X
   intro p hp hG q hq
   obtain ⟨s, x, hc, hx, rfl⟩ := exists_reduced_projected_parametrization hp
   obtain ⟨z, hz, rfl⟩ := exists_chart_preimage_for_index hq s
-  have hd := X.siegel hx
+  have hd := X.hSiegel4 hx
   have hA : AnalyticOnNhd ℂ (fun x => eval (scaledProjection X y f s x) G) (Set.univ ×ˢ X.domain) :=
     fun x hx =>
     (AnalyticOnNhd.eval_mvPolynomial G _ (Set.mem_univ _)).comp (analytic_at_chart hAnalytic2 s hx.2)

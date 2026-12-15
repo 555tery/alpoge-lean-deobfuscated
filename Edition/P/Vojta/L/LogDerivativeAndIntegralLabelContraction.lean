@@ -179,7 +179,7 @@ private lemma alg_of_size_log_derivative {G : ℕ → ℕ} (hG : Good G) (hS : S
   have hsub : gen (c ∘ j) ≤ X.κ := hX.base ▸
     IntermediateField.adjoin.mono ℚ _ _ (Set.range_comp_subset_range j c)
   let X' : DerivationFrame :=
-    { K := X.K, κ := gen (c ∘ j), fg2 := ⟨Finset.univ.image (c ∘ j), by
+    { K := X.K, κ := gen (c ∘ j), finiteSet := ⟨Finset.univ.image (c ∘ j), by
         rw [Finset.coe_image, Finset.coe_univ, Set.image_univ]⟩,
       fg := fg_top_of_gen_eq_top _ _ hX.top, s := X.s, T := X.T,
       basis := transcendence_basis_over_gen_left hbasis, D := X.D,

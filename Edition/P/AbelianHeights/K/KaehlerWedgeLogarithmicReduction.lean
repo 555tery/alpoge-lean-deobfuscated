@@ -75,13 +75,13 @@ private lemma iotaMulti_D_eq_prod_smul_logD {g : ℕ} {L K : Type} [Field L] [Fi
   simp only [Units.val_mk0, smul_smul, mul_inv_cancel₀ (hr k), one_smul]
 
 theorem chart_log_span_reduction_holds : chartLogSpanReduction := by
-  intro hθ hSpan g
-  obtain ⟨M₀, hM5, h⟩ := hSpan g
-  refine ⟨M₀, hM5, ?_⟩
+  intro hθ hM0Exists g
+  obtain ⟨M₀, hM0, h⟩ := hM0Exists g
+  refine ⟨M₀, hM0, ?_⟩
   intro M hM hdvd τ hτ L _ _ i y hy F _ _ ρ hρ m hm
-  have hNonzero := hθ g M hM τ hτ L i F ρ hρ
-  have hDivBound : ∀ b c, thetaRatio2 hM ρ c / thetaRatio2 hM ρ b ≠ 0 :=
-    fun b c => div_ne_zero (hNonzero c) (hNonzero b)
+  have hTheta := hθ g M hM τ hτ L i F ρ hρ
+  have hRatioNeZero : ∀ b c, thetaRatio2 hM ρ c / thetaRatio2 hM ρ b ≠ 0 :=
+    fun b c => div_ne_zero (hTheta c) (hTheta b)
   choose n a I ha hEvalEq6 using h M hM hdvd τ hτ L i y hy F ρ hρ m hm
   have hsub : ∀ b, (Set.range fun c => thetaRatio2 hM ρ c / thetaRatio2 hM ρ b) ⊆
       (integralChartRing hM ρ b : Set (thetaFunctionField hM ρ)) :=
@@ -98,16 +98,16 @@ theorem chart_log_span_reduction_holds : chartLogSpanReduction := by
     · obtain ⟨d, hd, hdx⟩ := exists_integral_multiple_of_is_algebraic hx
       exact ⟨d, hd, Subring.subset_closure (Or.inl hdx)⟩
     · exact ⟨1, one_ne_zero, by simpa using hsub b hx⟩
-  choose d hdNonneg hdmem using fun p : (Σ b, Fin (n b)) =>
+  choose d hDenomNeZero10 hdmem using fun p : (Σ b, Fin (n b)) =>
     exists_denominator_of_mem_adjoin2 (integralChartRing hM ρ p.1) (hint p.1) (hgen p.1)
       (ha p.1 p.2)
   have hD : algebraMap (𝓞 L) L (∏ p, d p) ≠ 0 :=
     (map_ne_zero_iff _ (IsFractionRing.injective (𝓞 L) L)).2
-      (Finset.prod_ne_zero_iff.2 fun p _ => hdNonneg p)
-  have hDAux4 : algebraMap L (thetaFunctionField hM ρ) (algebraMap (𝓞 L) L (∏ p, d p)) ≠ 0 :=
+      (Finset.prod_ne_zero_iff.2 fun p _ => hDenomNeZero10 p)
+  have hProdNeZero : algebraMap L (thetaFunctionField hM ρ) (algebraMap (𝓞 L) L (∏ p, d p)) ≠ 0 :=
     (map_ne_zero _).2 hD
   refine ⟨(algebraMap (𝓞 L) L (∏ p, d p))⁻¹, inv_ne_zero hD, fun b => ?_⟩
-  have hEvalNe : ∀ j, algebraMap L (thetaFunctionField hM ρ) (algebraMap (𝓞 L) L (∏ p, d p)) *
+  have hProdMul : ∀ j, algebraMap L (thetaFunctionField hM ρ) (algebraMap (𝓞 L) L (∏ p, d p)) *
       a b j ∈ integralChartRing hM ρ b := by
     intro j
     rw [← Finset.mul_prod_erase Finset.univ d (Finset.mem_univ ⟨b, j⟩), map_mul, map_mul,
@@ -115,13 +115,13 @@ theorem chart_log_span_reduction_holds : chartLogSpanReduction := by
     exact mul_mem (hint b _) (hdmem ⟨b, j⟩)
   refine ⟨n b, fun j => algebraMap L _ (algebraMap (𝓞 L) L (∏ p, d p)) * a b j *
       ∏ k, thetaRatio2 hM ρ (I b j k) / thetaRatio2 hM ρ b,
-    fun j k => Units.mk0 _ (hDivBound b (I b j k)),
-    fun j => mul_mem (hEvalNe j) (prod_mem fun k _ => hsub b ⟨I b j k, rfl⟩), ?_⟩
+    fun j k => Units.mk0 _ (hRatioNeZero b (I b j k)),
+    fun j => mul_mem (hProdMul j) (prod_mem fun k _ => hsub b ⟨I b j k, rfl⟩), ?_⟩
   rw [hEvalEq6 b, Finset.smul_sum]
   refine Finset.sum_congr rfl fun j _ => ?_
-  rw [chartDifferentialWedge, iotaMulti_D_eq_prod_smul_logD _ (fun k => hDivBound b (I b j k)), smul_smul,
+  rw [chartDifferentialWedge, iotaMulti_D_eq_prod_smul_logD _ (fun k => hRatioNeZero b (I b j k)), smul_smul,
     smul_smul]
   congr 1
-  simp only [map_inv₀, ← mul_assoc, inv_mul_cancel₀ hDAux4, one_mul]
+  simp only [map_inv₀, ← mul_assoc, inv_mul_cancel₀ hProdNeZero, one_mul]
 
 end ArithmeticCore.AbelianHeights2

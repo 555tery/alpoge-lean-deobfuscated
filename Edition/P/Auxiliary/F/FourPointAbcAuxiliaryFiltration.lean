@@ -54,15 +54,15 @@ theorem fourPoint_genericFiber_norm_le (hM : M.mass2 = 1) {z₀ z₁ zLast y : M
     MetricCone.norm2 ((fourPointConfiguration ha hac _ ρ h).eval2 (1, -1)) ≤
       MetricCone.norm2 (genericFiberOrZero hM (zeroOneInfinity ℚ) ![z₀, z₁, zLast] (0, 1)) + MetricCone.norm2 y := by
   have p0 : ((1, -1) : ℚ × ℚ) ≠ 0 := by simp
-  have fourth_boundedBy : ∀ v : Fin 3, LocalModels.IsIntegerStep (![z₀, z₁, zLast] v) (ρ v.castSucc) := fun v => by
+  have hGradedTriple : ∀ v : Fin 3, LocalModels.IsIntegerStep (![z₀, z₁, zLast] v) (ρ v.castSucc) := fun v => by
     fin_cases v
     exacts [h 0, h 1, h 2]
-  have hIntegerStep : ∀ v, LocalModels.IsIntegerStep (![z₀, z₁, zLast, 0] v) (ρ v) := fun v => by
+  have hGradedQuad : ∀ v, LocalModels.IsIntegerStep (![z₀, z₁, zLast, 0] v) (ρ v) := fun v => by
     fin_cases v
     exacts [h 0, h 1, h 2, LocalModels.IsIntegerStep.topPath.mono (Nat.zero_le _)]
-  obtain ⟨D, hg, hz, -⟩ := setup_exists (standardThreePoints_injective (K := ℚ)) fourth_boundedBy
-  have drop : (fourPointConfiguration ha hac _ ρ hIntegerStep).supportFiltration.eval2 (1, -1) = D.supportFiltration.eval2 (1, -1) := by
-    have e := LocalModels.support_genericFiber_reindex_translate D (fourPointConfiguration ha hac _ ρ hIntegerStep) Fin.castSuccEmb 0 (fun v => ?_) (fun v => ?_) (fun w hw => ?_)
+  obtain ⟨D, hg, hz, -⟩ := setup_exists (standardThreePoints_injective (K := ℚ)) hGradedTriple
+  have drop : (fourPointConfiguration ha hac _ ρ hGradedQuad).supportFiltration.eval2 (1, -1) = D.supportFiltration.eval2 (1, -1) := by
+    have e := LocalModels.support_genericFiber_reindex_translate D (fourPointConfiguration ha hac _ ρ hGradedQuad) Fin.castSuccEmb 0 (fun v => ?_) (fun v => ?_) (fun w hw => ?_)
       (1, -1) 1 one_ne_zero
     · simpa using e
     · refine ⟨![1, -1, 1] v, funext fun j => ?_⟩
@@ -75,20 +75,20 @@ theorem fourPoint_genericFiber_norm_le (hM : M.mass2 = 1) {z₀ z₁ zLast y : M
   have three : MetricCone.norm2 (D.supportFiltration.eval2 (1, -1)) = MetricCone.norm2 (genericFiberOrZero hM (zeroOneInfinity ℚ) ![z₀, z₁, zLast] (0, 1)) := by
     have e : genericFiberOrZero hM (zeroOneInfinity ℚ) D.z (1, -1) = D.supportFiltration.eval2 (1, -1) := gluedFiber_eq_genericFiber hM D _ (fun v => ⟨1, by rw [hg, one_smul]⟩) p0
     rw [← e, hz]
-    exact norm_gluedFiber_const hM standardThreePoints_injective (fun v => ⟨_, fourth_boundedBy v⟩) p0 (by simp)
-  have profile_le_add_abs := LocalModels.dist_supportFiltration_eval_le (fourPointConfiguration ha hac _ ρ h) (fourPointConfiguration ha hac _ ρ hIntegerStep) rfl (1, -1) p0
-  rw [drop, LocalModels.Data2.supportFiltration_eval_of_adapted _ (fourPointData_isAdapted ha hac _ ρ h)] at profile_le_add_abs
+    exact norm_gluedFiber_const hM standardThreePoints_injective (fun v => ⟨_, hGradedTriple v⟩) p0 (by simp)
+  have hGradedRel := LocalModels.dist_supportFiltration_eval_le (fourPointConfiguration ha hac _ ρ h) (fourPointConfiguration ha hac _ ρ hGradedQuad) rfl (1, -1) p0
+  rw [drop, LocalModels.Data2.supportFiltration_eval_of_adapted _ (fourPointData_isAdapted ha hac _ ρ h)] at hGradedRel
   have sum : ∑ v, dist (![z₀, z₁, zLast, y] v) (![z₀, z₁, zLast, 0] v) = MetricCone.norm2 y := by
     simp [Fin.sum_univ_four, MetricCone.norm2]
   rw [← three, add_comm, ← sum]
-  exact (dist_triangle _ _ _).trans (add_le_add_left profile_le_add_abs _)
+  exact (dist_triangle _ _ _).trans (add_le_add_left hGradedRel _)
 
 theorem fourPoint_genericFiber_integerStep (z : Fin 4 → M.F) (ρ h) :
     LocalModels.IsIntegerStep ((fourPointConfiguration ha hac z ρ h).eval2 (1, -1)) (∑ v, ρ v) :=
   LocalModels.Data2.supportFiltration_eval_of_adapted _ (fourPointData_isAdapted ha hac z ρ h) ▸ (fourPointConfiguration ha hac z ρ h).supportFiltration_eval_boundedBy (by simp)
 
 theorem exists_four_point_auxiliary {A : ArithmeticModel} {d : DegreeTheory A} {C : ℝ} (hUpperBound7 : d.FourPointAbcBound C) {a b c : ℕ}
-    (h : 0 < a ∧ a ≤ b ∧ a + b = c ∧ Nat.Coprime a b) {z₀ z₁ zLast y : A.M.F} {ρ₀ ρ₁ : ℕ} (hBoundAux : 1 ≤ ρ₀) (hRho6 : 1 ≤ ρ₁)
+    (h : 0 < a ∧ a ≤ b ∧ a + b = c ∧ Nat.Coprime a b) {z₀ z₁ zLast y : A.M.F} {ρ₀ ρ₁ : ℕ} (hOneLeRhoZero : 1 ≤ ρ₀) (hOneLeRhoOne : 1 ≤ ρ₁)
     (fin : ∀ v, A.isFiniteBasic (![z₀, z₁, zLast, y] v)) (int : ∀ v, LocalModels.IsIntegerStep (![z₀, z₁, zLast, y] v) (![ρ₀, ρ₀, ρ₀, ρ₁] v))
     (ν : ArithmeticModel.LocalPointData A) : ∃ h' : A.M.F, A.isFiniteBasic h' ∧ LocalModels.IsIntegerStep h' (3 * ρ₀ + ρ₁) ∧
       MetricCone.norm2 h'.center2 ≤ (3 * ρ₀ + ρ₁ : ℕ) ∧ ((∀ ℓ ∈ ν.supp, ¬ (ℓ : ℕ) ∣ a * b * c * (a + c)) →
@@ -96,13 +96,13 @@ theorem exists_four_point_auxiliary {A : ArithmeticModel} {d : DegreeTheory A} {
         Real.log c * (MetricCone.norm2 y.center2 * (MetricCone.norm2 (genericFiberOrZero A.mass (zeroOneInfinity ℚ) ![z₀, z₁, zLast] (0, 1)) + MetricCone.norm2 y) +
           9 * ρ₁ ^ 2) + (d.adjustedD ν z₀ + d.adjustedD ν z₁ + d.adjustedD ν zLast) - d.adjustedD ν h' +
           C * (3 * ρ₀ + ρ₁ : ℕ) ^ 3 * Real.log (2 * (3 * ρ₀ + ρ₁ : ℕ))) := by
-  obtain ⟨ha, hab, hc, wittAdditionPullback⟩ := h
+  obtain ⟨ha, hab, hc, hBound⟩ := h
   have hac : a < c := by omega
   have range : ∑ v, ![ρ₀, ρ₀, ρ₀, ρ₁] v = 3 * ρ₀ + ρ₁ := by simp [Fin.sum_univ_four]; ring
-  have component2 := range ▸ fourPoint_genericFiber_integerStep ha hac _ _ int
+  have hRange := range ▸ fourPoint_genericFiber_integerStep ha hac _ _ int
   have center2 := Filtration2.norm_truncation_le (L := A.M.Sub Unit) A.mass ((fourPointConfiguration ha hac _ _ int).eval2 (1, -1))
-  refine ⟨_, ArithmeticModel.finite_basic_data_fiber _ fin _, component2, center2.trans (norm_le_radius_of_integerStep A.mass component2), fun hν => ?_⟩
-  have ub := hUpperBound7 a b c (fourPointConfiguration ha hac _ _ int) ρ₀ ρ₁ ν ha hab hc wittAdditionPullback hBoundAux hRho6 fin rfl (fourPointData_first_rows ha hac _ _ int) hν
+  refine ⟨_, ArithmeticModel.finite_basic_data_fiber _ fin _, hRange, center2.trans (norm_le_radius_of_integerStep A.mass hRange), fun hν => ?_⟩
+  have ub := hUpperBound7 a b c (fourPointConfiguration ha hac _ _ int) ρ₀ ρ₁ ν ha hab hc hBound hOneLeRhoZero hOneLeRhoOne fin rfl (fourPointData_first_rows ha hac _ _ int) hν
   rw [show (fourPointConfiguration ha hac _ _ int).degree2 = 3 * ρ₀ + ρ₁ from range] at ub
   have norm := mul_le_mul_of_nonneg_left (center2.trans (fourPoint_genericFiber_norm_le ha hac A.mass _ int))
     (mul_nonneg (Real.log_natCast_nonneg c) (normOf_nonneg y.center2))

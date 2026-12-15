@@ -21,7 +21,8 @@ def HasSmallCoefficientsAndDegree (X b : ℕ) {σ : Type} (q : Polynomial (MvPol
   q.natDegree ≤ b ∧ ∀ k, Small2 X b (q.coeff k)
 
 def HasSmallPresentation (X b : ℕ) {s : ℕ} {Φ B : Type} (𝓜 : FrameSpecialization Empty s Φ B) : Prop :=
-  Small2 X b 𝓜.dl ∧ HasSmallCoefficientsAndDegree X b 𝓜.W ∧ (∀ f, HasSmallCoefficientsAndDegree X b (𝓜.el f) ∧ HasSmallCoefficientsAndDegree X b (𝓜.mp f)) ∧
+  Small2 X b 𝓜.dl ∧ HasSmallCoefficientsAndDegree X b 𝓜.W ∧ (∀ f, HasSmallCoefficientsAndDegree X b (𝓜.el f) ∧
+      HasSmallCoefficientsAndDegree X b (𝓜.mp f)) ∧
     ∀ β, Small2 X b (𝓜.P β)
 
 section Symbols
@@ -175,7 +176,8 @@ def SmallRelationOrFrameSpecialization (G : ℕ → ℕ) : Prop :=
     ∃ (L : Type) (_ : Field L) (_ : NumberField L) (_ : IsGalois ℚ L)
       (σ : Fin d ≃ (F →ₐ[ℚ] L)) (ζ ϑ : L) (g : Fin d → Fin s → L) (A : Fin s → Fin d)
       (S : Finset (Frame d s)) (𝓜 : FrameSpecialization Empty s (FrameVariableIndex d s S) S),
-      HasSmallPresentation X (G b) 𝓜 ∧ SpecializationConditions 𝓜 (G b) S₀.leftCoordinates L ϑ ∧ ForGenericSequence ζ (fun i => σ i x₀) g ∧
+      HasSmallPresentation X (G b) 𝓜 ∧ SpecializationConditions 𝓜 (G b) S₀.leftCoordinates L ϑ ∧
+          ForGenericSequence ζ (fun i => σ i x₀) g ∧
       (Matrix.of fun a => g (A a)).det ≠ 0 ∧
       ∀ H : Fin s → OrbitIndex d, dependentJacobianDet ζ (fun i => σ i x₀) g H ≠ 0 →
         ∃ (β : S) (π : Equiv.Perm (Fin s)),
@@ -198,7 +200,8 @@ def initialHeightBound (G : ℕ → ℕ) (countBound3 : ℕ → ℕ → ℕ) (d 
 
 def MainHeightBound : Prop :=
   ∀ (d : ℕ) (G : ℕ → ℕ) (countBound3 : ℕ → ℕ → ℕ), Monotone G → (∀ b, 100 * (b + 1) ^ 5 ≤ G b) →
-    SumProductStateReduction2 G → TerminalStateHeightBound G → LeftCoordinateHeightBound G → SmallRelationOrFrameSpecialization G → FrameSpecializationEstimate d G countBound3 →
+    SumProductStateReduction2 G → TerminalStateHeightBound G → LeftCoordinateHeightBound G →
+        SmallRelationOrFrameSpecialization G → FrameSpecializationEstimate d G countBound3 →
     FrameProductFormulaBound → OrbitValueFixedByAutomorphism → SumProductStateAndRelationMonotonicity →
     ∀ n : ℕ, StatementData.SharpInequalityAt2 d (1 / (n + 1)) (initialHeightBound G countBound3 d n)
 

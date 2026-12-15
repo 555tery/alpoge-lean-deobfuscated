@@ -236,10 +236,13 @@ private lemma exists_teichmuller_add_p_mul (x : ResidueClosureWittVectors p) :
 
 variable {n : ℕ} {A : Type} [Fintype A] [DecidableEq A] {Q : Matrix A A (ResidueClosureWittVectors p) → Prop}
 
-theorem transvection_of_congruence_generators (hDataZ : ∀ a b (c : ℤ), a ≠ b → Q (Matrix.transvection a b (c : ResidueClosureWittVectors p)))
-    (hD : ∀ a (t : (PrimeFieldClosure p)ˣ), Q (Matrix.diagonal (Function.update 1 a (WittVector.teichmuller p (t : PrimeFieldClosure p)))))
+theorem transvection_of_congruence_generators (hDataZ : ∀ a b (c : ℤ), a ≠ b → Q (Matrix.transvection a b (c :
+    ResidueClosureWittVectors p)))
+    (hD : ∀ a (t : (PrimeFieldClosure p)ˣ), Q (Matrix.diagonal (Function.update 1 a (WittVector.teichmuller p (t :
+        PrimeFieldClosure p)))))
     (h1 : Q 1) (hmul : ∀ g h, Q g → Q h → Q (g * h))
-    (hcong : ∀ g h, (∀ a b, (p : ResidueClosureWittVectors p) ^ n ∣ g a b - h a b) → Q g → Q h) {a b : A} (hab : a ≠ b) (x : ResidueClosureWittVectors p) :
+    (hcong : ∀ g h, (∀ a b, (p : ResidueClosureWittVectors p) ^ n ∣ g a b - h a b) → Q g → Q h) {a b : A} (hab :
+        a ≠ b) (x : ResidueClosureWittVectors p) :
     Q (Matrix.transvection a b x) := by
   have hZero : Q (Matrix.transvection a b 0) := by rw [Matrix.transvection_zero]; exact h1
   have hAdd : ∀ x y, Q (Matrix.transvection a b x) → Q (Matrix.transvection a b y) →
@@ -263,7 +266,8 @@ theorem transvection_of_congruence_generators (hDataZ : ∀ a b (c : ℤ), a ≠
     rw [← key]
     exact hmul _ _ (hmul _ _ (hD a (Units.mk0 t ht)) hy) (hD a _)
   have hOne : Q (Matrix.transvection a b 1) := by simpa using hDataZ a b 1 hab
-  have hApprox : ∀ (k : ℕ) (x : ResidueClosureWittVectors p), ∃ y, Q (Matrix.transvection a b y) ∧ (p : ResidueClosureWittVectors p) ^ k ∣ x - y := by
+  have hApprox : ∀ (k : ℕ) (x : ResidueClosureWittVectors p), ∃ y, Q (Matrix.transvection a b y) ∧
+      (p : ResidueClosureWittVectors p) ^ k ∣ x - y := by
     intro k
     induction k with
     | zero => exact fun x => ⟨0, hZero, by rw [pow_zero]; exact one_dvd _⟩
@@ -271,8 +275,10 @@ theorem transvection_of_congruence_generators (hDataZ : ∀ a b (c : ℤ), a ≠
       intro x
       obtain ⟨z, hz⟩ := exists_teichmuller_add_p_mul x
       obtain ⟨y, hy, hzy⟩ := ih z
-      refine ⟨WittVector.teichmuller p (x.coeff 0) * 1 + (p : ResidueClosureWittVectors p) * y, hAdd _ _ (hScalarMul _ _ hOne) (hNatMul p y hy), ?_⟩
-      have hxy : x - (WittVector.teichmuller p (x.coeff 0) * 1 + (p : ResidueClosureWittVectors p) * y) = (p : ResidueClosureWittVectors p) * (z - y) := by
+      refine ⟨WittVector.teichmuller p (x.coeff 0) * 1 + (p : ResidueClosureWittVectors p) * y,
+          hAdd _ _ (hScalarMul _ _ hOne) (hNatMul p y hy), ?_⟩
+      have hxy : x - (WittVector.teichmuller p (x.coeff 0) * 1 + (p : ResidueClosureWittVectors p) * y) =
+          (p : ResidueClosureWittVectors p) * (z - y) := by
         rw [mul_one]; nth_rewrite 1 [hz]; ring
       rw [hxy, pow_succ']
       exact mul_dvd_mul_left _ hzy

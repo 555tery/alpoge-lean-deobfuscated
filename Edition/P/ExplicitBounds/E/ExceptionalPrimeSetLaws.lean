@@ -8,7 +8,8 @@ import P.ExplicitBounds.P.PrimeFrameEstimateParameters
 
 noncomputable section
 namespace ArithBounds
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly MetricCone
+open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm
+    AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly MetricCone
 
 def AllButFewMono : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : PrimeFrameData d n) (m m' : ℝ)
   (q q' : Nat.Primes → Prop), S.PrimeBlockPartition m q → m ≤ m' → (∀ P ∈ S.primeDivisors, q P → q' P) →

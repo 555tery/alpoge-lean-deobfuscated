@@ -41,8 +41,10 @@ def UpperStack (a : WeightedTensor) (x : ∀ v, a.X v) : ℝ := ∑ v, a.wt v (x
 
 def up (a : WeightedTensor) (c : ℝ) : WeightedTensor := { a with w0 := a.w0 + c }
 def withTensor2 (a : WeightedTensor) (T : (∀ v, a.X v) → ℚ) : WeightedTensor := { a with T := T }
-def withGeometry (a : WeightedTensor) (y : a.V → EuclideanPlane) (wt : ∀ v, a.X v → ℝ) (w0 : ℝ) : WeightedTensor := { a with y := y, wt := wt, w0 := w0 }
-def scale_transfer_props (a : WeightedTensor) (t : ℝ) : WeightedTensor := a.withGeometry (fun v => t • a.y v) (fun v x => t * a.wt v x) (t * a.w0)
+def withGeometry (a : WeightedTensor) (y : a.V → EuclideanPlane) (wt : ∀ v, a.X v → ℝ) (w0 : ℝ) : WeightedTensor :=
+    { a with y := y, wt := wt, w0 := w0 }
+def scale_transfer_props (a : WeightedTensor) (t : ℝ) : WeightedTensor := a.withGeometry (fun v =>
+    t • a.y v) (fun v x => t * a.wt v x) (t * a.w0)
 def shift (a : WeightedTensor) (c : EuclideanPlane) : WeightedTensor := a.withGeometry (fun v => a.y v + c) a.wt a.w0
 def reflect2 (a : WeightedTensor) : WeightedTensor := a.withGeometry (fun v => reflectY (a.y v)) a.wt a.w0
 
@@ -65,7 +67,8 @@ def scaleParameter {V : Type} [Fintype V] [DecidableEq V] (M : Type) [Fintype M]
   w0 := 0
 
 open Classical in
-def diagonalColorTensor (a : WeightedTensor) {M Q : Type} [Fintype M] [Fintype Q] [DecidableEq Q] (v₀ : a.V) (c : a.X v₀ → M) (q : Q → EuclideanPlane) :
+def diagonalColorTensor (a : WeightedTensor) {M Q : Type} [Fintype M] [Fintype Q] [DecidableEq Q] (v₀ : a.V) (c : a.X v₀ →
+    M) (q : Q → EuclideanPlane) :
     WeightedTensor where
   V := a.V ⊕ Q
   X := Sum.rec a.X fun _ => M
@@ -97,7 +100,8 @@ def addWeightAt (a : WeightedTensor) (v₀ : a.V) (g : a.X v₀ → ℝ) : Weigh
   a.withGeometry a.y (fun v x => a.wt v x + if h : v = v₀ then g (h ▸ x) else 0) a.w0
 end WeightedTensor
 
-structure LocalKernel (𝕜 : Type) {V V' : Type} (X : V → Type) (X' : V' → Type) (y : V → EuclideanPlane) (y' : V' → EuclideanPlane) : Type 1 where
+structure LocalKernel (𝕜 : Type) {V V' : Type} (X : V → Type) (X' : V' → Type) (y : V → EuclideanPlane) (y' : V' →
+    EuclideanPlane) : Type 1 where
   Z : Type
   [instFintypeZ : Fintype Z]
   place : Z → EuclideanPlane
@@ -182,7 +186,8 @@ def matrixBlock {ι : Type} [Fintype ι] (a : ι → Compatibility A) : Compatib
   w0 := 0
 
 def ForwardStep (e e' : Compatibility A) : Prop :=
-  (∀ l, e.d l = 0 ∨ ∃ l', e'.d l' = e.d l) ∧ ∃ S : LocalKernel ℚ e.X e'.X e.d e'.d, (∀ ω x, e.T ω x = ∑ x', (∏ z, S.A z x x') * e'.T ω x') ∧
+  (∀ l, e.d l = 0 ∨ ∃ l', e'.d l' = e.d l) ∧ ∃ S : LocalKernel ℚ e.X e'.X e.d e'.d, (∀ ω x, e.T ω x = ∑ x',
+      (∏ z, S.A z x x') * e'.T ω x') ∧
     ∀ ω x x', e'.T ω x' ≠ 0 → (∀ z, S.A z x x' ≠ 0) → e.UpperStack x ≤ e'.UpperStack x'
 
 def Reaches : Compatibility A → Compatibility A → Prop := Relation.ReflTransGen ForwardStep
@@ -190,7 +195,8 @@ def Eqv (e e' : Compatibility A) : Prop := e.Reaches e' ∧ e'.Reaches e
 def IsBasis2 [Fintype A] (e : Compatibility A) : Prop := e.Eqv (basis2 A)
 end Compatibility
 
-def contract2 {A B : Type} [Fintype A] [Fintype B] (s : ℝ) (t : Compatibility B) (u : Compatibility A) (k : B → A → ℚ) : WeightedTensor where
+def contract2 {A B : Type} [Fintype A] [Fintype B] (s : ℝ) (t : Compatibility B) (u : Compatibility A) (k : B →
+    A → ℚ) : WeightedTensor where
   V := t.L ⊕ u.L
   X := Sum.rec t.X u.X
   coordinateInstance := Sum.rec t.coordinateInstance u.coordinateInstance
@@ -209,7 +215,8 @@ def matrixPair {A ι κ : Type} [Fintype A] [Fintype ι] [Fintype κ] (s : ℝ) 
   (contract2 s (Compatibility.matrixBlock b) (Compatibility.matrixBlock a) fun β α => if β.2 = α.2 then m β.1 α.1 else 0).up
     (-(s * Real.log (Fintype.card A)))
 
-def Compatibility.auxiliary_structure_of_components (F : Flat) {A : Type} [Fintype A] (τ : Compatibility A) : ℝ := (pair2 0 τ (Compatibility.basis2 A)).eval3 F
+def Compatibility.auxiliary_structure_of_components (F : Flat) {A : Type} [Fintype A] (τ : Compatibility A) : ℝ :=
+    (pair2 0 τ (Compatibility.basis2 A)).eval3 F
 
 def ConvergesToForm (F : Flat) {S C R : Type} (𝒰 : Filter S) {A : S → Type} [∀ σ, Fintype (A σ)] (s : ℝ)
     (u : C → ∀ σ, Compatibility (A σ)) (t : R → ∀ σ, Compatibility (A σ)) (r : TaggedMatrixRank C R) : Prop :=

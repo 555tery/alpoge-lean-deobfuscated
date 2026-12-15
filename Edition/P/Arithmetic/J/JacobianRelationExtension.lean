@@ -8,7 +8,7 @@ import P.Arithmetic.W.WeightedMinorHeightReductions
 
 namespace ArithmeticCore.WeightedCopyFamily
 
-open MvPolynomial WeightedHeightBounds
+open MvPolynomial HeightFunctions
 
 namespace RelationExtension
 

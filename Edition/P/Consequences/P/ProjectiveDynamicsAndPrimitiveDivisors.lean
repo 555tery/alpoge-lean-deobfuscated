@@ -155,7 +155,8 @@ def IterateHeightUpperBound : Prop :=
 def WanderingOrbitHeightGrowth : Prop :=
   ∀ (F : Type) [Field F] [NumberField F] (d : ℕ) (f : ProjectiveDynamics F d) (α : Fin 2 → F),
     2 ≤ d → α ≠ 0 → ¬ f.isPreperiodic2 α → ∃ c C : ℝ, 0 < c ∧ ∃ n₁ : ℕ, ∀ n ≥ n₁,
-      c * (d : ℝ) ^ n ≤ normalizedProjectiveHeight (f.iterateApply α n) ∧ normalizedProjectiveHeight (f.iterateApply α n) ≤ C * (d : ℝ) ^ n
+      c * (d : ℝ) ^ n ≤ normalizedProjectiveHeight (f.iterateApply α n) ∧
+          normalizedProjectiveHeight (f.iterateApply α n) ≤ C * (d : ℝ) ^ n
 
 def FunctorialityToIterateUpperBound : Prop := ProjectiveHeightFunctoriality → IterateHeightUpperBound
 
@@ -164,7 +165,8 @@ def WanderingHeightGrowthReduction : Prop := ProjectiveHeightFunctoriality → B
 def GoodReductionOutsideFiniteSet : Prop :=
   ∀ (F : Type) [Field F] [NumberField F] (d : ℕ) (f : ProjectiveDynamics F d) (β : F),
     ∃ S : Finset (HeightOneSpectrum (𝓞 F)), ∀ v ∉ S, ∀ x y : Fin 2 → F, x ≠ 0 → y ≠ 0 →
-      (sameProjectiveReduction v x y → sameProjectiveReduction v (f.apply x) (f.apply y)) ∧ (IsValuationCloseTo v β x ↔ sameProjectiveReduction v x ![β, 1])
+      (sameProjectiveReduction v x y → sameProjectiveReduction v (f.apply x) (f.apply y)) ∧ (IsValuationCloseTo v β x ↔
+          sameProjectiveReduction v x ![β, 1])
 
 def UnboundedPreimagePolynomialDegree : Prop :=
   ∀ (F : Type) [Field F] [NumberField F] (d : ℕ) (f : ProjectiveDynamics F d) (β : F), 2 ≤ d →
@@ -195,11 +197,13 @@ def EarlierHitLogCountBound : Prop :=
     ∃ C : ℝ, ∀ n ≥ i, f.earlierHitLogCount α β i g n ≤ C * (n + 1) * (d : ℝ) ^ ((n : ℝ) / 2)
 
 def PrimitiveDivisorReduction : Prop :=
-  IterateFormsEvaluation → AffineProjectiveHeightEquality → WanderingOrbitHeightGrowth → GoodReductionOutsideFiniteSet → UnboundedPreimagePolynomialDegree → EarlierHitLogCountBound → GapToSeparableZeroCount →
+  IterateFormsEvaluation → AffineProjectiveHeightEquality → WanderingOrbitHeightGrowth → GoodReductionOutsideFiniteSet →
+      UnboundedPreimagePolynomialDegree → EarlierHitLogCountBound → GapToSeparableZeroCount →
     GapToPrimitiveDivisors
 
 def SimplePrimitiveDivisorReduction : Prop :=
-  IterateFormsEvaluation → AffineProjectiveHeightEquality → WanderingOrbitHeightGrowth → LargeSimplePreimageFactors → EarlierHitLogCountBound → GapToSeparableZeroCount →
+  IterateFormsEvaluation → AffineProjectiveHeightEquality → WanderingOrbitHeightGrowth → LargeSimplePreimageFactors →
+      EarlierHitLogCountBound → GapToSeparableZeroCount →
     SeparableToSimpleZeroCount → GapToSimplePrimitiveDivisors
 
 def ProjectiveToIntegerOrbitDivisors : Prop := EventualPrimitiveDivisors ℚ → IntegerOrbitPrimitiveDivisors

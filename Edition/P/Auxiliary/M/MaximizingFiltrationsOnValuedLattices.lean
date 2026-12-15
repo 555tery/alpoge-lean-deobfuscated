@@ -81,7 +81,8 @@ theorem exists_approx_energy (a : ℝ) {ε : ℝ} (hε : 0 < ε) : ∃ S ∈ P, 
 theorem degreeEnvelope_antitone : Antitone (degreeEnvelope P d) := fun a b h =>
   csSup_le ⟨_, ⊥, hd.bot_mem, rfl⟩ <| by
     rintro _ ⟨S, hS, rfl⟩
-    exact (sub_le_sub_left (mul_le_mul_of_nonneg_right h (CompleteValuedLattice.val_nonneg S)) _).trans (hd.degree_sub_mul_val_le_envelope a hS)
+    exact (sub_le_sub_left (mul_le_mul_of_nonneg_right h (CompleteValuedLattice.val_nonneg S)) _).trans
+        (hd.degree_sub_mul_val_le_envelope a hS)
 
 theorem near_maximizer_val_close_of_deriv {a r : ℝ} (h : HasDerivAt (degreeEnvelope P d) (-r) a) {η : ℝ} (hη : 0 < η) :
     ∃ ε > 0, ∀ S ∈ P, degreeEnvelope P d a - ε < d S - a * val S → |val S - r| ≤ η := by
@@ -104,7 +105,8 @@ theorem near_maximizer_val_close_of_deriv {a r : ℝ} (h : HasDerivAt (degreeEnv
 theorem eval_discrepancy_le_compl_rank {a : ℝ} (h : DifferentiableAt ℝ (degreeEnvelope P d) a) {η : ℝ} (hη : 0 < η) :
     ∃ ε > 0, ∀ S ∈ P, ∀ T ∈ P, degreeEnvelope P d a - ε < d S - a * val S → degreeEnvelope P d a - ε < d T - a * val T →
       dist2 S T < η := by
-  obtain ⟨ε, hε, controlled_approx_of_same_point⟩ := hd.near_maximizer_val_close_of_deriv (a := a) (r := -deriv (degreeEnvelope P d) a) (by simpa using h.hasDerivAt)
+  obtain ⟨ε, hε, controlled_approx_of_same_point⟩ := hd.near_maximizer_val_close_of_deriv (a := a) (r :=
+      -deriv (degreeEnvelope P d) a) (by simpa using h.hasDerivAt)
     (η := η / 3) (by positivity)
   refine ⟨ε / 2, half_pos hε, fun S hS T hT h₁ h₂ => ?_⟩
   have h₃ := hd.sup S hS T hT
@@ -127,7 +129,8 @@ theorem exists_maximizer_of_differentiableAt {a : ℝ} (h : DifferentiableAt ℝ
   have hTendstoVal : Tendsto (fun n => val (S n)) atTop (𝓝 (val T)) :=
     tendsto_iff_dist_tendsto_zero.2 (squeeze_zero (fun _ => dist_nonneg) (fun n => abs_val_sub_le_valDist _ _) hT)
   have := hd.mem_and_le_degree_of_tendsto (u := fun n : ℕ => degreeEnvelope P d a - 1 / (n + 1) + a * val (S n))
-    (.of_forall fun n => ⟨hS n, by linarith [controlled_approx_of_same_point n]⟩) hT ((hRecipSuccTendsto.const_sub _).add (hTendstoVal.const_mul a))
+    (.of_forall fun n => ⟨hS n, by linarith [controlled_approx_of_same_point n]⟩) hT ((hRecipSuccTendsto.const_sub _).add
+        (hTendstoVal.const_mul a))
   exact ⟨T, this.1, fun U hU => by linarith [hd.degree_sub_mul_val_le_envelope a hU, this.2]⟩
 
 theorem dense_exists_maximizer : Dense {a | ∃ S, IsMaximizer P d a S} := by

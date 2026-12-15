@@ -9,7 +9,7 @@ import P.AdditionalResults.C.ComputableFunctionAndPredicateRules
 import P.AdditionalResults.A.AbelianVarietyPointsAndFinitePlaces
 
 set_option linter.unusedSectionVars false
-open Module Matrix Transcendence.K flagWeightsSatisfy AbelianVarietyArithmetic
+open Module Matrix Transcendence.K Torsion5 AbelianVarietyArithmetic
 noncomputable section
 namespace diagonalEqualizer.K
 

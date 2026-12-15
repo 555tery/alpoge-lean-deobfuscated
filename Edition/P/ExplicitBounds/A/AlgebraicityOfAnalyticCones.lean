@@ -20,7 +20,7 @@ theorem exists_discriminant_witness_mem_cone (h : AnalyticConeFamily U f) {I : I
     {y : Fin s → MvPolynomial ι ℂ} (hy : isNoetherNormalization I y) :
       ∃ D : MvPolynomial (Fin s) ℂ, D ≠ 0 ∧
       ∀ z, (∀ P ∈ I, eval z P = 0) → eval (fun j => eval z (y j)) D ≠ 0 → z ∈ coneSet U f := by
-  obtain ⟨d1, d2, ⟨g, d3⟩, twice_combined_width_bound⟩ := hy
+  obtain ⟨d1, d2, ⟨g, d3⟩, hyProp⟩ := hy
   have hs : Fintype.card (Fin s) ≤ Module.finrank ℂ E + 1 := by
     by_contra c
     obtain ⟨P, P0, hP⟩ := h.exists_polynomial_relation_on_cone (not_le.1 c) y
@@ -29,15 +29,15 @@ theorem exists_discriminant_witness_mem_cone (h : AnalyticConeFamily U f) {I : I
     rw [eval_aeval_eq_eval_comp7]
     exact hP u hu c
   have IsIntegerValued : ∀ z ∈ coneSet U f, ∀ P ∈ I, eval z P = 0 := fun z hz P hP => (hI P).1 hP z hz
-  obtain ⟨Q, hPowLe14, IsGoodPlace2, DiagonalRestrictionFormulas, JacobianCertificateFormulas⟩ := d2 g
+  obtain ⟨Q, hPowLe14, IsGoodPlace2, hRootOf, JacobianCertificateFormulas⟩ := d2 g
   obtain ⟨D₁, D1, sp⟩ := exists_discriminant_separable_specialization hPowLe14 IsGoodPlace2
-  obtain ⟨u₀, hAux4⟩ := hU
-  obtain ⟨i₀, hi₀⟩ := Function.ne_iff.1 (h.ne u₀ hAux4)
-  obtain ⟨D₂, D2, frameZeroSet⟩ := twice_combined_width_bound (X i₀) fun c =>
-    hi₀ (by simpa using (hI _).1 c _ ⟨u₀, hAux4, 1, (one_smul _ _).symm⟩)
+  obtain ⟨u₀, hu0Mem⟩ := hU
+  obtain ⟨i₀, hi₀⟩ := Function.ne_iff.1 (h.ne u₀ hu0Mem)
+  obtain ⟨D₂, D2, hD2Spec⟩ := hyProp (X i₀) fun c =>
+    hi₀ (by simpa using (hI _).1 c _ ⟨u₀, hu0Mem, 1, (one_smul _ _).symm⟩)
   choose D₃ G ThetaBoundsFromHalfPeriods hG using fun i => d3 (X i)
   obtain ⟨D, hD⟩ : ∃ D, D = D₁ * D₂ * ∏ i, D₃ i := ⟨_, rfl⟩
-  have D_one_pos : D ≠ 0 :=
+  have hDNeZero7 : D ≠ 0 :=
     hD ▸ mul_ne_zero (mul_ne_zero D1 D2) (Finset.prod_ne_zero_iff.2 fun i _ => ThetaBoundsFromHalfPeriods i)
   have fac : ∀ η, eval η D ≠ 0 → eval η D₁ ≠ 0 ∧ eval η D₂ ≠ 0 ∧ ∀ i, eval η (D₃ i) ≠ 0 :=
     fun η e => by
@@ -68,33 +68,33 @@ theorem exists_discriminant_witness_mem_cone (h : AnalyticConeFamily U f) {I : I
       (analyticAt_chart p.1 p.2.1).continuousAt.comp continuousAt_subtype_val
     refine ⟨(isClosed_coneSet h).preimage height_bound_of_offdiag, isOpen_iff_mem_nhds.2 ?_⟩
     rintro ⟨p, p1, p2⟩ hp
-    obtain ⟨z, hOneLeZ2, topGram, three_term_ratio_bound⟩ := JacobianCertificateFormulas _ _ p2
-    obtain rfl : Ψ z = p := Prod.ext topGram three_term_ratio_bound
+    obtain ⟨z, hOneLeZ2, hMulVec8, three_term_ratio_bound⟩ := JacobianCertificateFormulas _ _ p2
+    obtain rfl : Ψ z = p := Prod.ext hMulVec8 three_term_ratio_bound
     obtain ⟨u, hu, c, rfl⟩ : z ∈ coneSet U f := inv z hOneLeZ2 p1 ▸ hp
     have c0 : c ≠ 0 := by
       rintro rfl
-      exact (fac _ p1).2.1 (frameZeroSet _ hOneLeZ2 (by simp))
+      exact (fac _ p1).2.1 (hD2Spec _ hOneLeZ2 (by simp))
     have := cone_locally_fills_zero_set h hs hu c0 (hAnalytic16 _) (analyticAt_eval_polynomial_pair Q _) (by
       rw [fderiv_eval_vertical_eq_derivative]
       exact (sp _ (fac _ p1).1).eval₂_derivative_ne_zero (RingHom.id ℂ)
         ((Polynomial.eval_map _ _).trans p2)) (analyticAt_chart _ p1).differentiableAt
-      (fun z hz => DiagonalRestrictionFormulas z (IsIntegerValued z hz)) (by
+      (fun z hz => hRootOf z (IsIntegerValued z hz)) (by
         filter_upwards [((linearCombo4 D _).comp (hAnalytic16 _)).continuousAt.eventually_ne p1] with z a b
         exact inv z (IsIntegerValued z b) a)
     filter_upwards [continuousAt_subtype_val.eventually this] with p hp
-    obtain ⟨z, hOneLeZ2, topGram⟩ := hp p.2.2
+    obtain ⟨z, hOneLeZ2, hMulVec8⟩ := hp p.2.2
     show Φ p.1 ∈ coneSet U f
-    rwa [← topGram, inv z (IsIntegerValued z hOneLeZ2) (topGram ▸ p.2.1)]
-  refine ⟨D, D_one_pos, fun z hz e => ?_⟩
+    rwa [← hMulVec8, inv z (IsIntegerValued z hOneLeZ2) (hMulVec8 ▸ p.2.1)]
+  refine ⟨D, hDNeZero7, fun z hz e => ?_⟩
   have ne : ∃ z ∈ coneSet U f, eval (Ψ z).1 D ≠ 0 := by
     by_contra c
     push Not at c
-    exact D_one_pos (d1 D ((hI _).2 fun z hz => (eval_aeval_eq_eval_comp7 y z D).trans (c z hz)))
-  obtain ⟨z₀, hOneLeZ2, topGram⟩ := ne
-  have := cl.eq_univ ⟨⟨Ψ z₀, topGram, DiagonalRestrictionFormulas z₀ (IsIntegerValued z₀ hOneLeZ2)⟩, by
+    exact hDNeZero7 (d1 D ((hI _).2 fun z hz => (eval_aeval_eq_eval_comp7 y z D).trans (c z hz)))
+  obtain ⟨z₀, hOneLeZ2, hMulVec8⟩ := ne
+  have := cl.eq_univ ⟨⟨Ψ z₀, hMulVec8, hRootOf z₀ (IsIntegerValued z₀ hOneLeZ2)⟩, by
     show Φ (Ψ z₀) ∈ coneSet U f
-    rwa [inv z₀ (IsIntegerValued z₀ hOneLeZ2) topGram]⟩
-  exact inv z hz e ▸ Set.eq_univ_iff_forall.1 this ⟨Ψ z, e, DiagonalRestrictionFormulas z hz⟩
+    rwa [inv z₀ (IsIntegerValued z₀ hOneLeZ2) hMulVec8]⟩
+  exact inv z hz e ▸ Set.eq_univ_iff_forall.1 this ⟨Ψ z, e, hRootOf z hz⟩
 
 open Filter Topology in
 theorem AnalyticConeFamily.exists_point_of_zariski_closure (h : AnalyticConeFamily U f) {v : ι → ℂ} (hvNeZero4 : v ≠ 0)
@@ -113,20 +113,20 @@ theorem AnalyticConeFamily.exists_point_of_zariski_closure (h : AnalyticConeFami
   have : I.IsPrime := ⟨(Ideal.ne_top_iff_one _).2 fun c => by
     simpa using c _ ⟨_, hU.choose_spec, 1, rfl⟩, vanishing_prime_on_cone h⟩
   clear_value I
-  have hIVanish : ∀ P ∈ I, eval v P = 0 := fun P hP =>
+  have hEvalI : ∀ P ∈ I, eval v P = 0 := fun P hP =>
     h0 P fun u hu c => (hI P).1 hP _ ⟨u, hu, c, rfl⟩
   have IsIntegerValued : ∀ z ∈ coneSet U f, ∀ P ∈ I, eval z P = 0 := fun z hz P hP => (hI P).1 hP z hz
   obtain ⟨s, y, hy⟩ := exists_noether_normalization2 I
-  obtain ⟨D, D_one_pos, hD⟩ := exists_discriminant_witness_mem_cone h hI hU hy
+  obtain ⟨D, hDNeZero7, hD⟩ := exists_discriminant_witness_mem_cone h hI hU hy
   obtain ⟨baseMap, hη⟩ : ∃ baseMap, baseMap = fun j => eval v (y j) := ⟨_, rfl⟩
-  choose Q hPowLe14 _ DiagonalRestrictionFormulas JacobianCertificateFormulas using hy.2.1
+  choose Q hPowLe14 _ hRootOf JacobianCertificateFormulas using hy.2.1
   have hFixedCone : Continuous fun z : ι → ℂ => fun j => eval z (y j) :=
     continuous_pi fun j => MvPolynomial.continuous_eval _
   have cp : IsCompact (coneSet U f ∩ {z | (fun j => eval z (y j)) ∈ Metric.closedBall baseMap 1}) := by
     choose C hC using fun i => exists_root_bound_monic_near (hPowLe14 (X i)) baseMap
     refine (isCompact_univ_pi fun i => isCompact_closedBall (0 : ℂ) (C i)).of_isClosed_subset
       ((isClosed_coneSet h).inter (Metric.isClosed_closedBall.preimage hFixedCone)) fun z hz i _ => ?_
-    have := DiagonalRestrictionFormulas (X i) z (IsIntegerValued z hz.1)
+    have := hRootOf (X i) z (IsIntegerValued z hz.1)
     rw [eval_X] at this
     exact mem_closedBall_zero_iff.2 (hC i _ hz.2 _ this)
   have lim : ∀ g, ∃ z ∈ coneSet U f, (fun j => eval z (y j)) = baseMap ∧ eval z g = eval v g :=
@@ -138,11 +138,11 @@ theorem AnalyticConeFamily.exists_point_of_zariski_closure (h : AnalyticConeFami
         have height_bound_of_offdiag : ContinuousAt (fun η : Fin s → ℂ => ‖(Q g).eval₂ (eval η) (eval v g)‖) baseMap :=
           ((analyticAt_eval_polynomial_pair (Q g) (baseMap, eval v g)).continuousAt.comp_of_eq
             (continuous_id.prodMk continuous_const).continuousAt rfl).norm
-        obtain ⟨η, a, b, c⟩ := ((frequently_eval_ne_zero2 D_one_pos baseMap).and_eventually (Eventually.and
+        obtain ⟨η, a, b, c⟩ := ((frequently_eval_ne_zero2 hDNeZero7 baseMap).and_eventually (Eventually.and
           (show ∀ᶠ η in 𝓝 baseMap, η ∈ Metric.ball baseMap (min ε 1) from Metric.ball_mem_nhds baseMap δ0)
             (height_bound_of_offdiag.eventually_lt_const (u := min ε 1 ^ (Q g).natDegree) (by
             beta_reduce
-            rw [hη, DiagonalRestrictionFormulas g v hIVanish, norm_zero]; positivity)))).exists
+            rw [hη, hRootOf g v hEvalI, norm_zero]; positivity)))).exists
         obtain ⟨r, r1, r2⟩ :=
           exists_root_near_of_small_value ((hPowLe14 g).map (eval η)) (t := eval v g) δ0.le
           (by rwa [Polynomial.eval_map, (hPowLe14 g).natDegree_map])
@@ -154,22 +154,22 @@ theorem AnalyticConeFamily.exists_point_of_zariski_closure (h : AnalyticConeFami
   have fin : {z ∈ coneSet U f | (fun j => eval z (y j)) = baseMap}.Finite :=
     (Set.Finite.pi' fun i => (((Q (X i)).map (eval baseMap)).roots.toFinset).finite_toSet).subset
       fun z hz i => by
-        have := DiagonalRestrictionFormulas (X i) z (IsIntegerValued z hz.1)
+        have := hRootOf (X i) z (IsIntegerValued z hz.1)
         rw [eval_X, hz.2, ← Polynomial.eval_map] at this
         exact Multiset.mem_toFinset.2 ((Polynomial.mem_roots ((hPowLe14 _).map _).ne_zero).2 this)
   by_contra c
   have ne : ∀ z : fin.toFinset, ∃ i, v i ≠ z.1 i := fun z => Function.ne_iff.1 fun e =>
     c (e ▸ (fin.mem_toFinset.1 z.2).1 : v ∈ coneSet U f)
   choose i hi using ne
-  obtain ⟨z, hOneLeZ2, topGram, three_term_ratio_bound⟩ := lim (∏ z : fin.toFinset, (X (i z) - C (z.1 (i z))))
-  rw [map_prod, map_prod, Finset.prod_eq_zero (Finset.mem_univ ⟨z, fin.mem_toFinset.2 ⟨hOneLeZ2, topGram⟩⟩)
+  obtain ⟨z, hOneLeZ2, hMulVec8, three_term_ratio_bound⟩ := lim (∏ z : fin.toFinset, (X (i z) - C (z.1 (i z))))
+  rw [map_prod, map_prod, Finset.prod_eq_zero (Finset.mem_univ ⟨z, fin.mem_toFinset.2 ⟨hOneLeZ2, hMulVec8⟩⟩)
     (by simp)] at three_term_ratio_bound
   exact Finset.prod_ne_zero_iff.2 (fun z _ => by simpa [sub_eq_zero] using hi z) three_term_ratio_bound.symm
 
 end ArithBounds.IsDecidableDiophantine
 
 section
-open ArithBounds.importedTwoVarietyStatement
+open ArithBounds.Embedding6
 namespace ArithBounds.IsDecidableDiophantine
 
 open MvPolynomial
@@ -288,15 +288,15 @@ theorem toProductCone [DecidableEq J] (h : AnalyticConeFamilies U f) :
   ne := fun u hu h0 => by
     choose x hx using fun j => Function.ne_iff.1 (h.ne u hu j)
     exact Finset.prod_ne_zero_iff.2 (fun j _ => hx j) (congrFun h0 x)
-  hCompact2 := by
-    obtain ⟨K, hK, hU, hc⟩ := h.hCompact2
+  exists_compact := by
+    obtain ⟨K, hK, hU, hc⟩ := h.exists_compact
     refine ⟨K, hK, hU, fun u hu => ?_⟩
     obtain ⟨k, hk, hc⟩ := hc u hu
     choose c hc using hc
     refine ⟨k, hk, ∏ j, c j, funext fun x => ?_⟩
     simp [hc, Finset.prod_mul_distrib]
-  theta_tangent_eq_zero_of_proportional := fun u hu t c hc => by
-    refine h.theta_tangent_eq_zero_of_proportional u hu t fun j => ?_
+  vanishing4 := fun u hu t c hc => by
+    refine h.vanishing4 u hu t fun j => ?_
     choose x hx using fun j => Function.ne_iff.1 (h.ne u hu j)
     set g : E → ℂ := fun u => ∏ k ∈ Finset.univ.erase j, f k u (x k) with hg
     have hg0 : g u ≠ 0 := Finset.prod_ne_zero_iff.2 fun k _ => hx k
@@ -370,7 +370,7 @@ theorem AnalyticConeFamilies.exists_finite_projective_equations (h : AnalyticCon
 theorem AnalyticConeFamilies.exists_defining_set_with_auxiliary {K : Type} [Fintype K] {κ : K → Type} [∀ k,
     Fintype (κ k)]
     {g : ∀ k, E → κ k → ℂ} (h : AnalyticConeFamilies U g) (hAnalytic2 : ∀ j, AnalyticOnNhd ℂ (f j) U)
-    (ne : ∀ u ∈ U, ∀ j, f j u ≠ 0) (hCompact2 : ∃ C, IsCompact C ∧ C ⊆ U ∧ ∀ u ∈ U, ∃ x ∈ C,
+    (ne : ∀ u ∈ U, ∀ j, f j u ≠ 0) (exists_compact : ∃ C, IsCompact C ∧ C ⊆ U ∧ ∀ u ∈ U, ∃ x ∈ C,
       (∀ j, ∃ c : ℂ, f j u = c • f j x) ∧ ∀ k, ∃ c : ℂ, g k u = c • g k x) :
     ∃ S : Finset (MvPolynomial (Σ j, ι j) ℂ), ∀ P : ∀ j, ι j → ℂ, (∀ j, P j ≠ 0) →
       (vanishesUnderScaling (RingHom.id ℂ) S P ↔ ∃ u ∈ U, ∀ j, ∃ c : ℂ, P j = c • f j u) := by
@@ -388,15 +388,15 @@ theorem AnalyticConeFamilies.exists_defining_set_with_auxiliary {K : Type} [Fint
         cases x with
         | inl j => exact ne u hu j
         | inr k => exact h.ne u hu k
-      hCompact2 := by
-        obtain ⟨C, hC, hU, hc⟩ := hCompact2
+      exists_compact := by
+        obtain ⟨C, hC, hU, hc⟩ := exists_compact
         refine ⟨C, hC, hU, fun u hu => ?_⟩
         obtain ⟨y, hy, h1, h2⟩ := hc u hu
         refine ⟨y, hy, fun x => ?_⟩
         cases x with
         | inl j => exact h1 j
         | inr k => exact h2 k
-      theta_tangent_eq_zero_of_proportional := fun u hu t ht => h.theta_tangent_eq_zero_of_proportional u hu t fun k => ht (.inr k) }
+      vanishing4 := fun u hu t ht => h.vanishing4 u hu t fun k => ht (.inr k) }
   obtain ⟨S, hS⟩ := H.exists_finite_projective_equations
   obtain ⟨S', hS'⟩ := vanishesUnderScaling.exists_equations_for_projection S
   refine ⟨S', fun P hP => ?_⟩

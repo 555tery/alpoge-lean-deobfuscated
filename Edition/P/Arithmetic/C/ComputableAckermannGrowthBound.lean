@@ -7,7 +7,7 @@ import P.Arithmetic.E.ExplicitJumpThresholdsForHeightBounds
 import P.Vojta.C.ComputabilityOfGrowthAmplification
 
 namespace ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.ExplicitGrowthBounds
-open ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3
+open ArithmeticCore.V.Vojta ArithmeticCore.V.Main7
 
 theorem computable_explicit_growth : CombinedBoundComputable := by
   have h₀ : Computable fun b => ack (4 * b + 21) (b + 5) := computable₂_ack.comp

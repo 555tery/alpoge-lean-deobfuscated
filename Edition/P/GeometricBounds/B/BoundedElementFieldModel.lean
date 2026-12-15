@@ -157,7 +157,8 @@ theorem exists_bounded_generating_field (G : ℕ → ℕ) (hC : BoundedAlgebraic
   · intro L _ ρ x hx
     obtain ⟨H, hHNonneg, hErrorBound, hHx⟩ := hx
     have hp0 : specializedPoly2 H τ ≠ 0 := specializedPoly_ne_zero H τ hbasis.1 hHNonneg
-    have hRootsInRange : ∀ y ∈ ((specializedPoly2 H τ).map (ValuedField.val : ValuedField →+* Ω)).roots, y ∈ (ValuedField.val : ValuedField →+* Ω).range := by
+    have hRootsInRange : ∀ y ∈ ((specializedPoly2 H τ).map (ValuedField.val : ValuedField →+* Ω)).roots,
+        y ∈ (ValuedField.val : ValuedField →+* Ω).range := by
       intro y hy
       rw [Polynomial.mem_roots (Polynomial.map_ne_zero hp0), Polynomial.IsRoot, map_specializedPoly, eval_specializedPoly] at hy
       exact ⟨⟨y, IntermediateField.subset_adjoin ℚ W ⟨H, hHNonneg, hErrorBound, hy⟩⟩, rfl⟩

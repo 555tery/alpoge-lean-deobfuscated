@@ -48,7 +48,8 @@ private theorem exists_int_polynomial_coeff_bound {P : ℚ[X]} {e H : ℕ} (h : 
   rw [this]
   exact hHEval2
 
-theorem rational_polynomial_size_quotient {f q G : ℚ[X]} {e H : ℕ} (hGNonneg : G ≠ 0) (hf : RationalPolynomialSize f e H) (hG : RationalPolynomialSize G e H)
+theorem rational_polynomial_size_quotient {f q G : ℚ[X]} {e H : ℕ} (hGNonneg : G ≠ 0) (hf : RationalPolynomialSize f e H)
+    (hG : RationalPolynomialSize G e H)
     (h : f * q = G) : RationalPolynomialSize q e (polynomialQuotientSizeBound e H) := by
   obtain ⟨a, ha0, hHomogeneous3, hfz⟩ := hf
   obtain ⟨b, hNonneg6, hMulAux6, hGZero2⟩ := hG

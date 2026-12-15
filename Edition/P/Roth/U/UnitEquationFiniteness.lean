@@ -35,7 +35,7 @@ theorem unit_equation_finite : UnitSumFinitenessOfHeightBound := by
     fun i => Finset.mem_of_mem_erase (e i).2
   refine Set.Finite.of_finite_image (f := f) ((hSecondInput2 K _ C).subset ?_) ?_
   · rintro _ ⟨x, ⟨hx0, -, hxu, hMin2⟩, rfl⟩
-    have hDegree : ∑ j ∈ I.erase j₀, a j * x j = -a j₀ := by
+    have hSumEq : ∑ j ∈ I.erase j₀, a j * x j = -a j₀ := by
       have h := hMin2.2.2.1
       simp only at h
       rw [← Finset.add_sum_erase I _ hjZero, hx0, mul_one] at h
@@ -49,7 +49,7 @@ theorem unit_equation_finite : UnitSumFinitenessOfHeightBound := by
       ring
     refine hA K rfl T a' (f x) (fun i => hxu _ (hMemIdeal i)) ?_ ?_
     · rw [hScale9,
-        sum_erase_equiv_fin I j₀ (fun j => a j * x j), hDegree, neg_mul_neg, inv_mul_cancel₀ ha]
+        sum_erase_equiv_fin I j₀ (fun j => a j * x j), hSumEq, neg_mul_neg, inv_mul_cancel₀ ha]
     · intro J hIndexJ h
       let emb : Fin (I.erase j₀).card ↪ Fin r :=
         e.toEmbedding.trans (Function.Embedding.subtype _)

@@ -73,7 +73,7 @@ omit [W.IsDense] in
 theorem nondegenerate_digit_family {L L' : SampleDomain → ZMod (p ^ n)} (h : Uniform2 (pair2 L L')) :
     Uniform2 (pair2 (digitsEquiv2 p n ∘ L) (digitsEquiv2 p n ∘ L')) := nondegenerate_comp_equiv h ((digitsEquiv2 p n).prodCongr (digitsEquiv2 p n))
 omit [W.IsDense] in
-theorem weightedDigitVector_digits (β : ℕ → ℝ → ℝ≥0) (L : SampleDomain → ZMod (p ^ n)) : weightedDigitVector D β (digitsEquiv2 p n ∘ L) = weighted_digit_sum_mem D n β L := by
+theorem weightedDigitVector_digits (β : ℕ → ℝ → ℝ≥0) (L : SampleDomain → ZMod (p ^ n)) : weightedDigitVector D β (digitsEquiv2 p n ∘ L) = weightedDigitConeSum D n β L := by
   rw [weightedDigitVector, ← Function.comp_assoc, Equiv.symm_comp_self, Function.id_comp]
 omit [W.IsDense] in
 theorem weightedDigitPair_eq_box_sums (β : ℕ → ℝ → ℝ≥0) (L L' : SampleDomain → ZMod (p ^ n)) : weightedDigitPair D c β L L' =
@@ -88,12 +88,12 @@ theorem weightedDigitPair_equivariant (g : RenamingGroup) (L L' : SampleDomain �
   exact congrArg₂ _ ((weightedDigitVector_symmetric D hβ).eqv g _ (nondegenerate_snd_of_pair (nondegenerate_digit_family h)))
     ((weightedDigitVector_symmetric D fun _ => isAdmissibleWeight.const c).eqv g _ (nondegenerate_snd_of_pair (nondegenerate_pair_add_left (nondegenerate_digit_family h))))
 theorem stabilizerProj_weightedDigitPair {ϱ : ℝ≥0} (h0 : ϱ ≠ 0) (hGammaLe10 : ∀ i μ, β i μ ≤ ϱ) {L L' : SampleDomain → ZMod (p ^ n)} (h : Uniform2 (pair2 L L')) :
-    stabilizerProj L (weightedDigitPair D c β L L') = weighted_digit_sum_mem D n ((fun _ _ => c) ⊓ β) L := by
+    stabilizerProj L (weightedDigitPair D c β L L') = weightedDigitConeSum D n ((fun _ _ => c) ⊓ β) L := by
   rw [← weightedDigitVector_digits, ← stabilizerProj_weightedDigitVector_box D hβ (fun _ => isAdmissibleWeight.const c) h0 hGammaLe10 (nondegenerate_digit_family h)]
   exact stabilizer_proj_eq_of_mutual_dep (fun _ _ e => (digitsEquiv2 p n).injective e) (fun _ _ e => congrArg (digitsEquiv2 p n) e) _
 
 theorem controlledApprox_shiftedPair (hp : 3 ≤ p) {x : LevelFunction W (n + 1)} (hx : Eqv x)
-    (controlled_approx_of_same_point : ∀ L, Uniform2 L → ControlledApprox (prefixPartitionSum W (n + 1) L) (x L) (weighted_digit_sum_mem D (n + 1) β L)) {L L' : SampleDomain → ZMod (p ^ (n + 1))}
+    (controlled_approx_of_same_point : ∀ L, Uniform2 L → ControlledApprox (prefixPartitionSum W (n + 1) L) (x L) (weightedDigitConeSum D (n + 1) β L)) {L L' : SampleDomain → ZMod (p ^ (n + 1))}
     (h : Uniform2 (pair2 L L')) : ControlledApprox (familyPrefixPartitionSum W (n + 1) ![L, L']) (shiftedPair c x L L') (weightedDigitPair D c β L L') := by
   have hE : Uniform2 fun ω α => ![L, L'] α ω := by
     convert nondegenerate_comp_equiv h (finTwoArrowEquiv _).symm using 1
@@ -119,7 +119,7 @@ theorem controlledApprox_shiftedPair (hp : 3 ≤ p) {x : LevelFunction W (n + 1)
   · have const : (fun _ _ => c : ℕ → ℝ → ℝ≥0) = c • fun _ => 1 := by
       funext i μ
       simp
-    change (c • partitionValue W _) ⊞₂ _ = weighted_digit_sum_mem D _ (fun _ _ => c) _ ⊞₂ _
+    change (c • partitionValue W _) ⊞₂ _ = weightedDigitConeSum D _ (fun _ _ => c) _ ⊞₂ _
     rw [const, (weighted_digit_sum_linear_and_gram (γ := fun _ => 1) (fun _ => isAdmissibleWeight.const 1) hβ c hS).2.1, weighted_digit_sum_one hS]
 
 omit [W.IsDense] in
@@ -153,11 +153,11 @@ theorem asymptoticDist_family_eq_component {σ : Type} [Fintype σ] [DecidableEq
   exact congrFun e ⟨α, (Finset.mem_erase.1 hα).1⟩
 
 theorem model_integral_le_pow (hp : 3 ≤ p) {ϱ : ℝ≥0} (h0 : ϱ ≠ 0) (hGammaLe10 : ∀ i μ, β i μ ≤ ϱ) {x : LevelFunction W (n + 1)} (hx : Eqv x)
-    (controlled_approx_of_same_point : ∀ L, Uniform2 L → ControlledApprox (prefixPartitionSum W (n + 1) L) (x L) (weighted_digit_sum_mem D (n + 1) β L))
+    (controlled_approx_of_same_point : ∀ L, Uniform2 L → ControlledApprox (prefixPartitionSum W (n + 1) L) (x L) (weightedDigitConeSum D (n + 1) β L))
     {E : ℕ → SampleDomain → ZMod (p ^ (n + 1))} (hE : NondegenerateSequence E) :
     norm2 (meet2 W c x (E 0)) ^ 2 +
-      asymptoticDist (prefixPartitionSum W (n + 1) (E 0)) (meet2 W c x (E 0)) (weighted_digit_sum_mem D (n + 1) ((fun _ _ => c) ⊓ β) (E 0)) ^ 2 ≤
-        norm2 (weighted_digit_sum_mem D (n + 1) ((fun _ _ => c) ⊓ β) (E 0)) ^ 2 := by
+      asymptoticDist (prefixPartitionSum W (n + 1) (E 0)) (meet2 W c x (E 0)) (weightedDigitConeSum D (n + 1) ((fun _ _ => c) ⊓ β) (E 0)) ^ 2 ≤
+        norm2 (weightedDigitConeSum D (n + 1) ((fun _ _ => c) ⊓ β) (E 0)) ^ 2 := by
   have hPairZeroOne := hE.pair2 (a := 0) (b := 1) (by simp)
   have lim := hE.tendsto_barycenter_stabilizerProj (weightedDigitPair_equivariant D c hβ)
   rw [stabilizerProj_weightedDigitPair D c hβ h0 hGammaLe10 hPairZeroOne] at lim

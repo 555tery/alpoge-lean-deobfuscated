@@ -29,9 +29,9 @@ theorem exists_root_of_pow_eq {a : ℂ} {n : ℕ} (hn : 0 < n) (h : a ^ n = 1) :
 
 omit [IsAlgClosed Q] [CharZero Q] in
 theorem admissible_of_choice {κ : Type} {y z : κ → Q} {t c : ℂ} (t0 : t ≠ 0) (h : ∀ b, t * e (y b) = c * e (z b)) : y = 0 ∨ ∃ u : Q, u ≠ 0 ∧ y = u • z := by
-  by_cases hyPos : y = 0
-  · exact .inl hyPos
-  obtain ⟨b, hb⟩ := Function.ne_iff.1 hyPos
+  by_cases hyZero3 : y = 0
+  · exact .inl hyZero3
+  obtain ⟨b, hb⟩ := Function.ne_iff.1 hyZero3
   have hb : y b ≠ 0 := hb
   have h1 := mul_ne_zero_iff.1 ((h b).symm.trans_ne (mul_ne_zero t0 ((map_ne_zero e).2 hb)))
   refine .inr ⟨y b / z b, div_ne_zero hb ((map_ne_zero e).1 h1.2), funext fun b' => e.injective (mul_left_cancel₀ t0 ?_)⟩

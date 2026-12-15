@@ -17,16 +17,20 @@ namespace AuxiliaryTheory.SignedSumProduct.DecodeBudget
 open Finset FiniteConstructions Classical
 open TensorRestrictions (BinaryVector)
 open W (F)
-open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow binaryEncode_injective binaryEncode_eq_sum)
+open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow
+    binaryEncode_injective binaryEncode_eq_sum)
 open Fintype (card)
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
 noncomputable section
 
-def hasSquareGadget [Val] (D j : ℕ) (p : GadgetParams) (l s : ℕ) : Prop := ∃ A : SideFactorFamily (LatticeExpression l), IsEqualityFactorization D j p A ∧
-  ∀ row st side, hasCubeInputSize s (A row st side) ∧ ∀ a, VarsInRange j (j + 1) (A row st side a) ∧ norm2 D (A row st side a) ≤ 2 ^ (2 * s)
+def hasSquareGadget [Val] (D j : ℕ) (p : GadgetParams) (l s : ℕ) : Prop := ∃ A : SideFactorFamily (LatticeExpression l),
+    IsEqualityFactorization D j p A ∧
+  ∀ row st side, hasCubeInputSize s (A row st side) ∧ ∀ a, VarsInRange j (j + 1) (A row st side a) ∧
+      norm2 D (A row st side a) ≤ 2 ^ (2 * s)
 def hasShiftGadget [Val] (D j : ℕ) (p : GadgetParams) (l s : ℕ) {H G : Type} [Fintype H] [Fintype G] [AddCommGroup H]
-    (fl : G → Equiv.Perm H) (β ld : ℕ) : Prop := ∀ q : H, ∃ A : TranslationFactorFamily (LatticeExpression l) H G β ld, IsPermutationFactorization D j p fl (· + q) A ∧
+    (fl : G → Equiv.Perm H) (β ld : ℕ) : Prop := ∀ q : H, ∃ A : TranslationFactorFamily (LatticeExpression l) H G β ld,
+        IsPermutationFactorization D j p fl (· + q) A ∧
   ∀ st v, hasCubeInputSize s (A st v) ∧ ∀ a, VarsInRange j (j + 1) (A st v a) ∧ norm2 D (A st v a) ≤ 2 ^ (2 * s)
 
 theorem hasSquareGadget_of_rows [Val] {D j l s : ℕ} {p : GadgetParams} (h : HasFourVertexRepresentation D j p 4 (2 ^ l) s) :
@@ -37,7 +41,8 @@ def shiftEncoding {k d : ℕ} (g : Fin d → BinaryVector k) (β ld K C C' b n :
     n ∣ 2 ^ l → K * n ≤ 2 ^ l → hasShiftGadget D j ⟨C * 2 ^ l / K, (C + b) * 2 ^ l, C' * 2 ^ l / K, K * 2 ^ l * size2 (2 ^ l)⟩ l
       (K * 2 ^ l * size2 (2 ^ l)) (fun i => Equiv.addRight (g i)) β ld
 
-theorem exists_shift_encoding (h : PermutationApproximationHypothesis) : ∃ K₀ : ℕ, ∀ ν k₀ : ℕ, ∃ k ≥ k₀, ∃ (d : ℕ) (g : Fin d → BinaryVector k) (β ld : ℕ),
+theorem exists_shift_encoding (h : PermutationApproximationHypothesis) : ∃ K₀ : ℕ, ∀ ν k₀ : ℕ, ∃ k ≥ k₀,
+    ∃ (d : ℕ) (g : Fin d → BinaryVector k) (β ld : ℕ),
     0 < d ∧ d ^ ν ≤ 2 ^ k ∧ 0 < β ∧ (ld + 1) * d ≤ K₀ * β ∧ ∃ n₀ b K : ℕ, 0 < K ∧ ∀ C C' n : ℕ, 1 ≤ C →
       K * (C + b) ≤ C' → n₀ * (C + C') ^ 3 ≤ n → ∃ φ, shiftEncoding g β ld K C C' b n φ := by
   obtain ⟨K₀, h⟩ := h

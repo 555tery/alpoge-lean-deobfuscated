@@ -30,7 +30,8 @@ theorem one_lt_normalized_adic_base2 {w : Construction6.FinitePlace3 L} {q : ℕ
   exact Real.one_lt_rpow (by exact_mod_cast hw.1.one_lt)
     (div_pos one_pos (by exact_mod_cast IdealPrimes.LocalOrbitDeterminants.valuation_order_prime_pos hw))
 
-theorem adic_abv_eq_rpow_neg_normalized_ord {w : Construction6.FinitePlace3 L} {q : ℕ} (hw : Construction6.LiesAbovePrime w q) {y : L} (hy :
+theorem adic_abv_eq_rpow_neg_normalized_ord {w : Construction6.FinitePlace3 L} {q : ℕ} (hw :
+    Construction6.LiesAbovePrime w q) {y : L} (hy :
     y ≠ 0) :
     w.adicAbv (one_lt_normalized_adic_base2 hw) y = (q : ℝ) ^ (-Construction6.normalizedOrder w q y) := by
   have hValYNeZero : w.valuation L y ≠ 0 := (Valuation.ne_zero_iff _).2 hy
@@ -146,7 +147,8 @@ theorem normalized_ord_eq_restricted_ratio {ψ : F →ₐ[ℚ] L} {w : Construct
   have hValPiLtOne : P.valuation F π < 1 := by
     rw [hπ, ← WithZero.exp_zero, WithZero.exp_lt_exp]
     norm_num
-  have he : 0 < Construction6.negLogValuation w (ψ π) := IdealPrimes.OrbitSumEigenvalues.order_pos_of_valuation_lt_one3 w hPsiPiNeZero ((hP
+  have he : 0 < Construction6.negLogValuation w (ψ π) :=
+      IdealPrimes.OrbitSumEigenvalues.order_pos_of_valuation_lt_one3 w hPsiPiNeZero ((hP
       π).1 hValPiLtOne)
   have hq : Construction6.negLogValuation w (q : L) = Construction6.negLogValuation P (q : F) * Construction6.negLogValuation w
       (ψ π) := by

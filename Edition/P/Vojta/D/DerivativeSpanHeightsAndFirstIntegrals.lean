@@ -101,11 +101,11 @@ def ExtensionOrFirstIntegralRelation : Prop := ∀ (𝒢 : Germ ℚ) (a a' k h j
     ∃ y : ν → 𝒢.K, y ≠ 0 ∧ ∑ l, y l * Ψ l = 0 ∧ ∀ l, 𝒢.weightedSimplex X (L + endpointCutWeight a' 6) (y l) ∧
       logHeight₁ (𝒢.z.val (y l)) ≤ (card ν * h + 1 : ℕ) * J ∧ ∀ i, v i (y l) = 0
 
-def HeightToPairBoundStep : Prop := RationalPlaces.ProductFormulaProperties → ValuationAdaptedLogJacobian → VandermondeTwistNonsingular → importedCharts
+def HeightToPairBoundStep : Prop := stages2.ProductFormulaProperties → ValuationAdaptedLogJacobian → VandermondeTwistNonsingular → importedCharts
 def DerivativeBasisAssembly : Prop := GermBasicProperties → PerturbationStabilityStatement → DerivativeBoundsAndSpecializedBasis
 def BoundedReconstructionAssembly : Prop := GermBasicProperties → PerturbationStabilityStatement → importedCharts → DerivativeBoundsAndSpecializedBasis → BoundedReconstructionExistence
-def DerivativeRepresentativeAssembly : Prop := RationalPlaces.ProductFormulaProperties → RationalLogTangentMatrixBounds → LocalDerivativeRepresentativeBound
-def FilteredBasisHeightAssembly : Prop := RationalPlaces.ProductFormulaProperties → FilteredBasisHeightBound
+def DerivativeRepresentativeAssembly : Prop := stages2.ProductFormulaProperties → RationalLogTangentMatrixBounds → LocalDerivativeRepresentativeBound
+def FilteredBasisHeightAssembly : Prop := stages2.ProductFormulaProperties → FilteredBasisHeightBound
 def DerivativeSpanHeightAssembly : Prop := LocalDerivativeRepresentativeBound → FilteredBasisHeightBound → SpecializedDerivativeSpanHeightBound
 def StableSpanRelationAssembly : Prop := GermBasicProperties → PerturbationStabilityStatement → DerivativeBoundsAndSpecializedBasis → FirstIntegralRelationOfStableSpan
 def FirstIntegralRelationAssembly : Prop := SmallCombinationOrRowTransform → GermBasicProperties → DerivativeBoundsAndSpecializedBasis → BoundedReconstructionExistence → SpecializedDerivativeSpanHeightBound → FirstIntegralRelationOfStableSpan → ExtensionOrFirstIntegralRelation

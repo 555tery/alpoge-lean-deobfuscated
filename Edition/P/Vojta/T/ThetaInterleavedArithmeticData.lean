@@ -32,12 +32,12 @@ noncomputable def thetaInterleavedCoords (θ : 𝓞 k) : Fin (2 * V.M + 1 + 1) �
   interleaveWithTheta V.M θ fun i => V.coord i / V.coord 0
 
 theorem thetaCoords_zero (θ : 𝓞 k) : V.thetaInterleavedCoords θ 0 = 1 := by
-  simp [thetaInterleavedCoords, interleaveWithTheta, div_self (V.coord_ne_zero5 0)]
+  simp [thetaInterleavedCoords, interleaveWithTheta, div_self (V.coordNeZero 0)]
 
 theorem thetaCoords_ne_zero (θ : 𝓞 k) (hθ : θ ≠ 0) (j : Fin (2 * V.M + 1 + 1)) :
     V.thetaInterleavedCoords θ j ≠ 0 := by
   have h : (θ : k) ≠ 0 := by exact_mod_cast hθ
-  exact mul_ne_zero (div_ne_zero (V.coord_ne_zero5 _) (V.coord_ne_zero5 0))
+  exact mul_ne_zero (div_ne_zero (V.coordNeZero _) (V.coordNeZero 0))
     (pow_ne_zero _ ((map_ne_zero (algebraMap k V.K)).2 h))
 
 def VanishesOnSupport (θ : 𝓞 k) (D : V.X.IdealSheafData)
@@ -63,7 +63,7 @@ structure ArithmeticData (D : V.X.IdealSheafData) where
   g : Fin r → MvPolynomial (Fin (2 * V.M + 1 + 1)) ℤ
   deg : Fin r → ℕ
   homogeneous : ∀ j, (g j).IsHomogeneous (deg j)
-  mem_maxIdeal_iff2 : ∀ j, V.VanishesOnSupport θ D (g j)
+  gensVanish : ∀ j, V.VanishesOnSupport θ D (g j)
   span : ∀ G e, G.IsHomogeneous e → V.VanishesOnSupport θ D G → G ∈ Ideal.span (Set.range g)
   proper : ∃ j, aeval (V.thetaInterleavedCoords θ) (g j) ≠ 0
 
@@ -75,7 +75,7 @@ noncomputable def ArithmeticData.toPair2 {D : V.X.IdealSheafData} (d : V.Arithme
   x := V.thetaInterleavedCoords d.θ
   x_zero := V.thetaCoords_zero d.θ
   x_ne := V.thetaCoords_ne_zero d.θ d.hThetaNe3
-  adjoin_eq_top := d.hCoordsGenerate
+  auxProof := d.hCoordsGenerate
   n := V.dim
   shiftDerivation := d.shiftDerivation
   r := d.r

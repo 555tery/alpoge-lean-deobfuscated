@@ -35,25 +35,25 @@ theorem centered_norm_generic_fiber_eq (A : LocalExpansionData) {k : ℕ} (E : A
 end PrimePowerFiberComparison
 
 open PrimePowerFiberComparison in
-theorem prime_power_distance_of_aux_bounds (hSumAux : TowerAuxiliary.TotalZeroEvalDefectBound) (hConstraint2 : TowerAuxiliary.FiberLocalPairingLowerBound) : PrimePowerFiberDistanceBound := by
+theorem prime_power_distance_of_aux_bounds (defectBound : Inputs3.TotalZeroEvalDefectBound) (pairingLower : Inputs3.FiberLocalPairingLowerBound) : PrimePowerFiberDistanceBound := by
   intro A k R H N z C hk hN
   have kpos : (0 : ℝ) < k := by exact_mod_cast (show 0 < k by omega)
-  have hRadius : C.E.degree2 = k * R := by simp [LocalModels.Data2.degree2, C.range]
+  have hRadiusEq : C.E.degree2 = k * R := by simp [LocalModels.Data2.degree2, C.range]
   have hs0 : ∀ v, (0 : A.CoordPolynomial) ≠ N v := fun v h => by
     have e : (0 : ℤ) = N v := by exact_mod_cast h
     linarith [hN v]
-  have hOnCurve : C.E.IsAdapted (0, 1) := by simpa using GenericFiberDegreeEstimates.GenericFiberFiniteIntegerStep.agreeOff C hs0
-  have hFiberFinite : A.isFiniteBasic (C.E.eval2 (0, 1)) := by simpa [LocalExpansionData.SaturatedFiltration.eval2] using GenericFiberDegreeEstimates.GenericFiberFiniteIntegerStep.fin C hs0
-  have hIntegerStep : LocalModels.IsIntegerStep (C.E.eval2 (0, 1)) (k * R) := by simpa [LocalExpansionData.SaturatedFiltration.eval2] using GenericFiberDegreeEstimates.GenericFiberFiniteIntegerStep.isIntegerStep_even_smul C hs0
-  refine ⟨TowerAuxiliary.totalZeroEvalDefect A C.E, ⟨fun ℓ => Finset.sum_nonneg fun _ _ => ENNReal.toReal_nonneg, fun s => ?_⟩,
+  have hOnCurve : C.E.IsAdapted (0, 1) := by simpa using Lengths.GenericFiberFiniteIntegerStep.agreeOff C hs0
+  have hFiberFinite : A.isFiniteBasic (C.E.eval2 (0, 1)) := by simpa [LocalExpansionData.SaturatedFiltration.eval2] using Lengths.GenericFiberFiniteIntegerStep.fin C hs0
+  have hIntegerStep : LocalModels.IsIntegerStep (C.E.eval2 (0, 1)) (k * R) := by simpa [LocalExpansionData.SaturatedFiltration.eval2] using Lengths.GenericFiberFiniteIntegerStep.isIntegerStep_even_smul C hs0
+  refine ⟨Inputs3.totalZeroEvalDefect A C.E, ⟨fun ℓ => Finset.sum_nonneg fun _ _ => ENNReal.toReal_nonneg, fun s => ?_⟩,
     fun q m => ?_⟩
-  · refine (hSumAux A C.E hOnCurve s).trans ?_
+  · refine (defectBound A C.E hOnCurve s).trans ?_
     have hD := A.D_nonneg hFiberFinite
     have hLogNonneg : 0 ≤ Real.log (2 * H * (k * R : ℝ)) := by
       have h := Real.log_natCast_nonneg (2 * H * (k * R))
       push_cast at h
       exact h
-    simp only [boxErrorTerm, C.component2, hRadius, C.H_eq_map_weight]
+    simp only [boxErrorTerm, C.component2, hRadiusEq, C.H_eq_map_weight]
     push_cast
     nlinarith [mul_nonneg (sq_nonneg ((k : ℝ) * R)) hLogNonneg]
   have := Fact.mk q.2
@@ -63,7 +63,7 @@ theorem prime_power_distance_of_aux_bounds (hSumAux : TowerAuxiliary.TotalZeroEv
   have hNeN : ∀ v, (((q : ℕ) ^ m : ℕ) : A.CoordPolynomial) ≠ N v := fun v h => by
     have e : (((q : ℕ) ^ m : ℕ) : ℤ) = N v := by exact_mod_cast h
     linarith [hN v]
-  have huOnCurve : C.E.IsAdapted ((u : A.F), 1) := by simpa [hu] using GenericFiberDegreeEstimates.GenericFiberFiniteIntegerStep.agreeOff C hNeN
+  have huOnCurve : C.E.IsAdapted ((u : A.F), 1) := by simpa [hu] using Lengths.GenericFiberFiniteIntegerStep.agreeOff C hNeN
   have e0 : C.eval2 0 = C.E.eval2 (0, 1) := by simp [LocalExpansionData.SaturatedFiltration.eval2]
   have e1 : C.eval2 ((q : ℕ) ^ m) = C.E.eval2 ((u : A.F), 1) := by simp [LocalExpansionData.SaturatedFiltration.eval2, hu]
   obtain ⟨z', hzApprox, hzClose, -, hzBound⟩ := A.exists_scaled_step_approx hFiberFinite (LocalModels.IsIntegerStep.bounded2 hIntegerStep) ((k : ℝ≥0)⁻¹)
@@ -72,7 +72,7 @@ theorem prime_power_distance_of_aux_bounds (hSumAux : TowerAuxiliary.TotalZeroEv
       rw [show (((k : ℝ≥0)⁻¹ : ℝ≥0) : ℝ) * ((k * R : ℕ) : ℝ) = R by push_cast; field_simp]
       exact Nat.ceil_natCast R
     rwa [e] at hzClose
-  have G := hConstraint2 A C.E q hOnCurve huPos.ne' huOnCurve hzApprox hzStep
+  have G := pairingLower A C.E q hOnCurve huPos.ne' huOnCurve hzApprox hzStep
   rw [hvu] at G
   push_cast at G
   have height_bound_of_offdiag := LocalModels.height_bound_of_offdiag A.mass2 C.E.toData2 hk 1 (by simp) (by simpa using hOnCurve) k (by simp)
@@ -87,13 +87,13 @@ theorem prime_power_distance_of_aux_bounds (hSumAux : TowerAuxiliary.TotalZeroEv
       (C.E.h A.mass2).truncatedLocalPairing 1 z' (R + 1) - z'.mean2 * ∑ v, (C.E.z v).mean2 := by
     nlinarith [height_bound_of_offdiag, mul_le_mul_of_nonneg_right (short.trans hzBound) hNormNonneg]
   have hb : ((m : ℝ≥0) : ℝ) * ((norm2 (C.E.eval2 (0, 1)).center2 / k) ^ 2 - 2 * (norm2 (C.E.eval2 (0, 1)).center2 / k)) -
-      2 * ((R : ℝ) + 1) * TowerAuxiliary.totalZeroEvalDefect A C.E q / k ≤
+      2 * ((R : ℝ) + 1) * Inputs3.totalZeroEvalDefect A C.E q / k ≤
       (A.bracket2 q).b ((k : ℝ≥0)⁻¹ • C.E.eval2 ((u : A.F), 1)) ((A.bracket2 q).nu2 ((m : ℝ≥0) • z')) := by
     have h := (A.bracket2 q).busemann_smul_shift (k : ℝ≥0)⁻¹ 0 (C.E.eval2 ((u : A.F), 1)) ((A.bracket2 q).nu2 ((m : ℝ≥0) • z'))
     rw [Filtration2.translate_zero, NNReal.coe_inv, NNReal.coe_natCast] at h
     rw [h, NNReal.coe_natCast]
     have hm1 := mul_le_mul_of_nonneg_left hQ (Nat.cast_nonneg (α := ℝ) m)
-    have hG := (sub_le_sub_right hm1 (2 * ((R : ℝ) + 1) * TowerAuxiliary.totalZeroEvalDefect A C.E q)).trans G
+    have hG := (sub_le_sub_right hm1 (2 * ((R : ℝ) + 1) * Inputs3.totalZeroEvalDefect A C.E q)).trans G
     have := mul_le_mul_of_nonneg_left hG (inv_nonneg.2 kpos.le)
     refine le_trans (le_of_eq ?_) this
     field_simp
@@ -113,11 +113,11 @@ theorem prime_power_distance_of_aux_bounds (hSumAux : TowerAuxiliary.TotalZeroEv
   refine step.trans ?_
   have m0 : (0 : ℝ) ≤ m := Nat.cast_nonneg m
   have hMainIneq : (m : ℝ) ^ 2 * (8 * (norm2 (C.E.eval2 (0, 1)).center2 / k) + 4) +
-      2 * m * (2 * ((R : ℝ) + 1) * TowerAuxiliary.totalZeroEvalDefect A C.E q / k) ≤
-      (m : ℝ) ^ 2 * (8 * R + 4) + 4 * m * (R + 1) * TowerAuxiliary.totalZeroEvalDefect A C.E q / k := by
+      2 * m * (2 * ((R : ℝ) + 1) * Inputs3.totalZeroEvalDefect A C.E q / k) ≤
+      (m : ℝ) ^ 2 * (8 * R + 4) + 4 * m * (R + 1) * Inputs3.totalZeroEvalDefect A C.E q / k := by
     have h1 : (m : ℝ) ^ 2 * (8 * (norm2 (C.E.eval2 (0, 1)).center2 / k) + 4) ≤ (m : ℝ) ^ 2 * (8 * R + 4) := by gcongr
-    have h2 : 2 * (m : ℝ) * (2 * ((R : ℝ) + 1) * TowerAuxiliary.totalZeroEvalDefect A C.E q / k) =
-        4 * m * (R + 1) * TowerAuxiliary.totalZeroEvalDefect A C.E q / k := by ring
+    have h2 : 2 * (m : ℝ) * (2 * ((R : ℝ) + 1) * Inputs3.totalZeroEvalDefect A C.E q / k) =
+        4 * m * (R + 1) * Inputs3.totalZeroEvalDefect A C.E q / k := by ring
     linarith
   linarith [Real.sqrt_le_sqrt hMainIneq]
 

@@ -64,10 +64,12 @@ namespace ArithmeticResults.HyperellipticHeights
 
 open ArithmeticResults.Curves2 ArithmeticResults.ConjugateSquareBounds
 
-theorem lattice_basis_properties : DifferentialBasisProperties := differential_basis_of_trace_duality IntegralBasisCharts.trace_dual_denominator_bounds
+theorem lattice_basis_properties : DifferentialBasisProperties :=
+    differential_basis_of_trace_duality IntegralBasisCharts.trace_dual_denominator_bounds
 
 theorem two_le_genus_of_power_relation : GenusLowerBoundOfManyRamifiedFibers :=
-  genus_lower_bound_assembly (integral_basis_to_regular_dual_basis IntegralBasisCharts.exists_two_chart_integral_basis IntegralBasisCharts.trace_dual_denominator_bounds) lattice_basis_properties
+  genus_lower_bound_assembly (integral_basis_to_regular_dual_basis IntegralBasisCharts.exists_two_chart_integral_basis
+      IntegralBasisCharts.trace_dual_denominator_bounds) lattice_basis_properties
     trace_dual_denominator_bound eval_eq_zero_of_dual_place
 
 theorem genus_le_four_cube_degree : DoubleCoverGenusBound :=
@@ -77,13 +79,15 @@ theorem genus_le_four_cube_degree : DoubleCoverGenusBound :=
 theorem pipeline_hypotheses_hold : CorollaryPipeline where
   patchState := quadratic_sample_bound_of_auxiliary
     (quadratic_auxiliary_forms_of_trace house_and_denominator_le_height ht_aeval_bivariate_le)
-    conjugate_square_prime_height_bound exists_triple_cross_ratio_height_le (quadratic_discriminant_of_house_bound house_and_denominator_le_height)
+    conjugate_square_prime_height_bound exists_triple_cross_ratio_height_le (quadratic_discriminant_of_house_bound
+        house_and_denominator_le_height)
   frameNormalizedBound := frame_normalized_bound height_le_cross_ratio_height cross_ratio_transform_properties
     (quadratic_height_count_bound house_and_denominator_le_height)
   square_point_bound n d U h := square_point_bound_assembly fiber_counts_of_irreducible n d U
     (square_value_points_bound exists_function_field_point (laurent_embedding_at_smooth_point power_series_simple_root_lift)
       (quadratic_lift_of_simple_root_lift power_series_simple_root_lift) laurent_place_properties quadratic_extension_monomial_span
-      (genus_bound_from_branch_places quadratic_extension_monomial_span exists_valuation_at_specialized_factor two_le_genus_of_power_relation) genus_le_four_cube_degree
+      (genus_bound_from_branch_places quadratic_extension_monomial_span exists_valuation_at_specialized_factor
+          two_le_genus_of_power_relation) genus_le_four_cube_degree
       n d U h)
   cluster := conjugate_graph_point_bound cross_ratio_transform_properties bidegree_swap_properties exists_bivariate_of_int_poly
     (curve_points_bound_reducible bidegree_swap_properties)

@@ -34,6 +34,7 @@ def LargeHeightPowerArgumentBound (𝒟 : Set ℕ) : Prop := ∀ N a : ℕ, 2 �
       mordell_two_step_corollary f 1 ≤ η → ∀ W : Finset F, (∀ t ∈ W, t ∈ nonzeroPowerArguments N f ∧ η ≤ mordell_two_step_corollary f t ∧
         C * (1 + Real.log |(discr F : ℝ)|) < mordell_two_step_corollary f t) → W.card ≤ k
 
-def LargeHeightBoundFromFrameEstimates : Prop := FrameCoefficientAndArgumentBounds → FrameLogDerivativeEstimate → ∀ 𝒟 : Set ℕ, ComputableHeightAndCountBounds 𝒟 → LargeHeightPowerArgumentBound 𝒟
+def LargeHeightBoundFromFrameEstimates : Prop := FrameCoefficientAndArgumentBounds → FrameLogDerivativeEstimate →
+    ∀ 𝒟 : Set ℕ, ComputableHeightAndCountBounds 𝒟 → LargeHeightPowerArgumentBound 𝒟
 
 end ArithmeticCore.ReciprocalDifferenceHeights.Frame

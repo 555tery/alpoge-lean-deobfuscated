@@ -22,18 +22,18 @@ theorem sloped_witt_bound_comp {ι ι' : Type} {w : Option Nat.Primes} {ε : ℝ
     obtain ⟨c, hc, hl⟩ := h
     exact ⟨c, hc, fun l => hl (j l)⟩
 
-theorem place_norm_mul2 (additionLawsExistIff : RationalPlaces.ProductFormulaProperties) (w : Option Nat.Primes) (a b : ℚ) :
+theorem place_norm_mul2 (additionLawsExistIff : stages2.ProductFormulaProperties) (w : Option Nat.Primes) (a b : ℚ) :
     placeNorm w (a * b) = placeNorm w a * placeNorm w b := by
   rw [← additionLawsExistIff.1, ← additionLawsExistIff.1, ← additionLawsExistIff.1, map_mul]
 
-theorem place_norm_pos2 (additionLawsExistIff : RationalPlaces.ProductFormulaProperties) (w : Option Nat.Primes) {a : ℚ} (ha : a ≠ 0) : 0 < placeNorm w a := by
+theorem place_norm_pos2 (additionLawsExistIff : stages2.ProductFormulaProperties) (w : Option Nat.Primes) {a : ℚ} (ha : a ≠ 0) : 0 < placeNorm w a := by
   rw [← additionLawsExistIff.1]
-  exact (RationalPlaces.stageFactor w).pos ha
+  exact (stages2.stageFactor w).pos ha
 
 theorem placeNorm_one (w : Option Nat.Primes) : placeNorm w 1 = 1 := by
   cases w <;> simp [placeNorm]
 
-theorem projective_level_transfer (additionLawsExistIff : RationalPlaces.ProductFormulaProperties) {ι ι' κ κ' β β' : Type} [Fintype κ] [Fintype κ'] [Fintype β]
+theorem projective_level_transfer (additionLawsExistIff : stages2.ProductFormulaProperties) {ι ι' κ κ' β β' : Type} [Fintype κ] [Fintype κ'] [Fintype β]
     [Fintype β'] [DecidableEq β] [DecidableEq β'] (x' : ι' → ℚ) (j : ι → ι') (V : Matrix κ ι ℚ)
     (U : Matrix β ι ℚ) (V' : Matrix κ' ι' ℚ) (U' : Matrix β' ι' ℚ) (P : Matrix κ' κ ℚ) (Q : Matrix β' κ ℚ)
     (R : Matrix β' β' ℚ) (e : β' ≃ β) {G G' : ℝ} (hG : G' ≤ G) (hV : V'.submatrix id j = P * V)

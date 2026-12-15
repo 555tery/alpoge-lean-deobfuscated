@@ -12,7 +12,7 @@ public import P.Arithmetic.T.TangentHeightFromConjugateRootBounds
 open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore.One
-open MvPolynomial ArithmeticCore.UniformSelection.HeightDescent
+open MvPolynomial ArithmeticCore.UniformSelection.PolyNorms
 
 namespace AuxiliaryBoundsFromListProperties
 
@@ -58,14 +58,14 @@ theorem auxiliary_bounds_from_list_properties : AuxiliaryBoundsFromListPropertie
     fun i => (hListDegBound.2 _ (List.get_mem _ _)).2
   choose ξ hXi5 hξ using hF
   refine ⟨𝒮.length, ξ, hListDegBound.1.trans (two_mul_succ_factorial_le_factorial_bound d), hXi5, ?_⟩
-  intro F _ _ x₀ s v hd h0 h1 hWitness hLocal9
+  intro F _ _ x₀ s v hd h0 h1 hv hNext
   set a := lmulCharpolyCoeffs d x₀
   set c : ℚ := (d.factorial : ℚ) ^ (d + 1).factorial ^ 2
   have hc : c ≠ 0 := pow_ne_zero _ (Nat.cast_ne_zero.2 (Nat.factorial_ne_zero d))
   refine hG F {i // aeval a (ξ i) ≠ 0} d s ((d + 1).factorial ^ 2) x₀ v (fun i => aeval a (ξ i.1))
-    (Matrix.of fun b i => ∑ l, aeval a (pderiv l (ξ i.1)) * v b l) hd h0 h1 hWitness ?_ ?_
+    (Matrix.of fun b i => ∑ l, aeval a (pderiv l (ξ i.1)) * v b l) hd h0 h1 hv ?_ ?_
   · intro cc
-    obtain ⟨γ, hGammaBase, hγ⟩ := hLocal9 cc
+    obtain ⟨γ, hGammaBase, hγ⟩ := hNext cc
     refine ⟨γ, hGammaBase, ?_⟩
     intro g hg hg0
     have hGammaEqAevalX : γ = (aeval γ : MvPolynomial (Fin d) ℚ →ₐ[ℚ] PowerSeries ℚ) ∘ X := by

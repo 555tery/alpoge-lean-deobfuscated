@@ -112,7 +112,8 @@ private theorem indexWeight_mapDomain_inclusion (ω : PrimeDefectBounds.PrimeDef
     simp only [indexWeight, Finsupp.weight_single]
     rfl
 
-private theorem rename_mem_weightAtMost {ω : PrimeDefectBounds.PrimeDefects ι κ φ s → ℝ} {γ : ℝ} {P : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p)
+private theorem rename_mem_weightAtMost {ω : PrimeDefectBounds.PrimeDefects ι κ φ s → ℝ} {γ : ℝ} {P :
+    CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p)
     (fun _ : ι => n)}
     (h : P ∈ weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) (fun l => ω (.inl l)) γ) :
     PrimeDefectBounds.embedBase (κ := κ) (φ := φ) (s := s) p n P ∈ weightAtMost p (PrimeDefectBounds.defectDepth ι κ φ n s)
@@ -149,7 +150,8 @@ theorem renamed_product_weight_bound : renamedProductWeightBound := by
   have hKAux := three_mul_div_size_le_epsilon hk
   have he : 0 ≤ PrimeDefectBounds.errorScale k := by unfold PrimeDefectBounds.errorScale; positivity
   have hfac : ∀ a, PrimeDefectBounds.embedBase (κ := κ) (φ := φ) (s := s) p n (P a) ∈
-      weightAtMost p (PrimeDefectBounds.defectDepth ι κ φ n s) (PrimeCoordinates.PrimeFieldClosure p) (fun l => (stageWeight2 κ x i l : ℝ))
+      weightAtMost p (PrimeDefectBounds.defectDepth ι κ φ n s) (PrimeCoordinates.PrimeFieldClosure p) (fun l =>
+          (stageWeight2 κ x i l : ℝ))
               (tupleGamma x i) := by
     intro a
     apply rename_mem_weightAtMost

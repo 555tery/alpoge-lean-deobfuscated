@@ -21,9 +21,9 @@ theorem frameLemma_holds : FrameLemmaReduction := by
   intro _ hframe A d n ι _ _ K dep τ a
   refine ⟨fun z s t b => ?_, fun U x hU => ?_⟩
   · intro P hP hPowLe23 E hE h hh
-    have hF := (hframe ((P : ℕ) ^ n) a.q a.weights5 z E (prime_is_unit_mod_other_prime_pow hPowLe23 n)).1 hE
+    have hF := (hframe ((P : ℕ) ^ n) a.q a.SubmodulesInCoordinateSpan z E (prime_is_unit_mod_other_prime_pow hPowLe23 n)).1 hE
     obtain ⟨κ₁, l, hz⟩ := (K.S.exact P hP).zeta
-    have hfix : (fun α => rename2 h (eventually_ne_zero_of_coord_one a.q a.weights5 z E α)) = eventually_ne_zero_of_coord_one a.q a.weights5 z E := by
+    have hfix : (fun α => rename2 h (linear_theta_comparison a.q a.SubmodulesInCoordinateSpan z E α)) = linear_theta_comparison a.q a.SubmodulesInCoordinateSpan z E := by
       funext α
       rcases α with ⟨β, _ | _⟩
       · funext ω
@@ -31,11 +31,11 @@ theorem frameLemma_holds : FrameLemmaReduction := by
           E (β, false) ω + ((z (G.SignedDigitExpansion.slot β) : ℤ) : ZMod ((P : ℕ) ^ n)) * E (β, true) ω
         rw [hh, hh]
       · funext ω
-        show ((a.q : ℕ) : ZMod ((P : ℕ) ^ n)) ^ a.weights5 (G.SignedDigitExpansion.slot β) * rename2 h (E (β, true)) ω =
-          ((a.q : ℕ) : ZMod ((P : ℕ) ^ n)) ^ a.weights5 (G.SignedDigitExpansion.slot β) * E (β, true) ω
+        show ((a.q : ℕ) : ZMod ((P : ℕ) ^ n)) ^ a.SubmodulesInCoordinateSpan (G.SignedDigitExpansion.slot β) * rename2 h (E (β, true)) ω =
+          ((a.q : ℕ) : ZMod ((P : ℕ) ^ n)) ^ a.SubmodulesInCoordinateSpan (G.SignedDigitExpansion.slot β) * E (β, true) ω
         rw [hh]
-    show ((A.res P).act.hom h).app Unit ((K.S.ζ' P (eventually_ne_zero_of_coord_one a.q a.weights5 z E) (G.wt dep s t)).step b) =
-      (K.S.ζ' P (eventually_ne_zero_of_coord_one a.q a.weights5 z E) (G.wt dep s t)).step b
+    show ((A.res P).act.hom h).app Unit ((K.S.ζ' P (linear_theta_comparison a.q a.SubmodulesInCoordinateSpan z E) (G.wt dep s t)).step b) =
+      (K.S.ζ' P (linear_theta_comparison a.q a.SubmodulesInCoordinateSpan z E) (G.wt dep s t)).step b
     rw [← EquivariantModel.actOn_step, ← EquivariantModel.smul_eq_actOn, hz.hEquivariant _ _ h hF, hfix]
   · intro P hP hPowLe23 E hE h hh
     induction x with

@@ -40,7 +40,8 @@ theorem binary_auxiliary_of_component_bounds : assemblyStatement := by
   obtain ⟨Q, hQNonneg, hQ, hQBound⟩ := hCount p α β hprim
   obtain ⟨f, δ, hfDegree, hfh, hδ, hProp⟩ := hExists n e p hn (by omega) (PrimeCoordinates.PrimeFieldClosure p) Q e hQNonneg hQ le_rfl
   refine ⟨wittFrobeniusSubstitution p _ _ (X 0 * X 1) ^ (2 * h), ?_, hEvalMem p n h F x y hn hpxy⟩
-  refine frobenius_monomial_power_reduction hBridgeExists hn hfDegree hfh (by omega) hKFive hQ hProp (fun I hI => ?_) hTauNonneg3 hTauLeOne
+  refine frobenius_monomial_power_reduction hBridgeExists hn hfDegree hfh (by omega) hKFive hQ hProp (fun I hI =>
+      ?_) hTauNonneg3 hTauLeOne
   refine derived_aux_reduction_step hSplit hDepthExpLower hDerivationAux hn (by omega) hF.1 hAlphaBeta hprim hind hQ hQBound hPairwise
       (by omega) hκ hLamBound hs
     hsNonneg hTauNonneg3 hτ1 hTauLeOne hτ2 hTauUpper I ?_

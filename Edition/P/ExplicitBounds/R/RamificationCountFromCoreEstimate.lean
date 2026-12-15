@@ -11,7 +11,8 @@ noncomputable section
 open NumberField Module CountingFields2
 
 namespace ArithBounds.CountingFieldsBounds2.FieldCountReductions.RamificationModulus
-open ArithmeticCore ArithmeticCore.Variants2 ArithmeticCore.Variants2.ExplicitConstants2 ArithmeticCore.Variants2.ExplicitConstants2.Torsion2
+open ArithmeticCore ArithmeticCore.Variants2 ArithmeticCore.Variants2.ExplicitConstants2
+    ArithmeticCore.Variants2.ExplicitConstants2.Torsion2
 
 theorem abs_discr_le_modulus_pow (dvd : FieldCounting.DiscriminantTools.discrDvdPow) (K : Type) [Field K]
     [NumberField K] (m : ℕ)
@@ -43,7 +44,8 @@ theorem rpow_rescaled_modulus (m n g : ℕ) :
 end ArithBounds.CountingFieldsBounds2.FieldCountReductions.RamificationModulus
 
 namespace ArithBounds.CountingFieldsBounds2.FieldCountReductions
-open ArithmeticCore ArithmeticCore.Variants2 ArithmeticCore.Variants2.ExplicitConstants2 ArithmeticCore.Variants2.ExplicitConstants2.Torsion2
+open ArithmeticCore ArithmeticCore.Variants2 ArithmeticCore.Variants2.ExplicitConstants2
+    ArithmeticCore.Variants2.ExplicitConstants2.Torsion2
 
 theorem unramified_outside_of_core2 : UnramifiedOutsideFromCore := by
   intro C dvd core d g m hm

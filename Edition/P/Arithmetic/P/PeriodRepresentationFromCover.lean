@@ -15,7 +15,7 @@ open StatementData MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta
 
 theorem representation_of_covering_family {P : Pair} {m k N : ℕ} {f : Fin N → P.K} (𝒞 : importedCharts.PeriodRepresentation P m k f)
     {t : ℕ} (u : Fin t → P.K) (hcov : ∀ p a l i, ∃ j, u j = 𝒞.u p a l i)
-    (hRecover : ∀ i b, (∃ j, u j = P.x i / P.x b) ∧ ∃ j, u j = 1 + P.x i / P.x b) :
+    (hRatios : ∀ i b, (∃ j, u j = P.x i / P.x b) ∧ ∃ j, u j = 1 + P.x i / P.x b) :
     IsGaussianWitness P m k u f := by
   classical
   intro O b hQ hb
@@ -26,8 +26,8 @@ theorem representation_of_covering_family {P : Pair} {m k N : ℕ} {f : Fin N �
   let Q : (Fin P.n → Fin t) → Prop := fun I =>
     P.logJacobian2 (u ∘ I) ≠ 0 ∧ (hValOne6 → ∀ l, O.valuation (u (I l)) = 1)
   obtain ⟨S, e, hSNe, hSApply⟩ := exists_unit_basis_logJacobian_ne_zero P O b hb
-  choose j₁ hj₁ using fun i => (hRecover i b).1
-  choose j₂ hj₂ using fun i => (hRecover i b).2
+  choose j₁ hj₁ using fun i => (hRatios i b).1
+  choose j₂ hj₂ using fun i => (hRatios i b).2
   set I₀ : Fin P.n → Fin t := fun l => if e l then j₂ (S l) else j₁ (S l)
   have hI₀ : u ∘ I₀ = fun l => if e l then 1 + P.x (S l) / P.x b else P.x (S l) / P.x b := by
     funext l

@@ -9,7 +9,7 @@ public import P.Vojta.P.PeriodRepresentationReductionChain
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.FrameSpecialization
+namespace ArithmeticCore.V.Derivations2
 open MvPolynomial
 open ArithmeticCore.UniformSelection.Core (ImportedModel)
 
@@ -110,4 +110,4 @@ theorem conclusion_of_differential_inputs (finite : FiniteOverFrameGenerators) (
     (model : FrameReductionImplication) (gate : ConclusionOfFiltrationModel) : FieldTransferStep :=
   gate (model finite generator free cover identities (exchange separable integral) (tree auxiliary))
 
-end ArithmeticCore.V.FrameSpecialization
+end ArithmeticCore.V.Derivations2

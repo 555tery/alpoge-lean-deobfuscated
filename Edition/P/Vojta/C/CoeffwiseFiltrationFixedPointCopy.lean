@@ -12,7 +12,7 @@ noncomputable section
 namespace ArithmeticCore.V.WittConstruction
 open AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
 
-section Specialization
+section CommRingLemmas
 variable {σ S : Type} [CommRing S]
 
 def coeffwiseFiltration (Φ : WittAuxiliary.Filtration2 S) (w : (σ →₀ ℕ) →+ ℤ) : WittAuxiliary.Filtration2 (MvPolynomial σ S) where
@@ -68,7 +68,7 @@ theorem trivialFiltration_mono : Monotone (trivialFiltration S).F := fun x y h a
   · exact Or.inl (ha.trans h)
   · exact Or.inr ha
 
-end Specialization
+end CommRingLemmas
 
 section FilteredWittVectors
 variable {p : ℕ} [Fact p.Prime] {σ R : Type} [CommRing R] {F : WittAuxiliary.Filtration2 R} {m : ℕ}
@@ -202,7 +202,7 @@ theorem hasWittDegreeBound_wittVariables {κ : Type} {dep : κ → ℕ} (Φ : Wi
 
 end points
 
-section CongruenceSubgroups2
+section FintypeLemmas
 variable {ν κ : Type} [Fintype ν] [Fintype κ]
 
 theorem support_condition_weight_bounds {d : ν ⊕ κ →₀ ℕ} (h : (∃ k, d (.inr k) ≠ 0) ∨ 2 ≤ ∑ l, d (.inl l)) :
@@ -238,7 +238,7 @@ theorem two_le_total_of_left_var {d : ν ⊕ κ →₀ ℕ}
   · have h3 : (2 : ℤ) ≤ ∑ l, (d (.inl l) : ℤ) := by exact_mod_cast h
     linarith
 
-end CongruenceSubgroups2
+end FintypeLemmas
 
 section iteration
 variable {p : ℕ} [Fact p.Prime] {S ν κ : Type} [CommRing S]
@@ -288,7 +288,7 @@ theorem fixedPointMap_contracts [Fintype ν] [Fintype κ] {m : ℕ}
     (hsupp : ∀ i, ∀ a ∈ (N i).support, (∃ k, a (.inr k) ≠ 0) ∨ 2 ≤ ∑ l, a (.inl l))
     {η η' : CoordinateFamily p ν (CoordPolynomial S fun _ : κ => m + 1)} {r : ℕ}
     (hη : ∀ i, WittAuxiliary.HasWittDegreeBound (coeffwiseFiltration (trivialFiltration S) (perturbationWeight p fun _ : κ => m + 1)) (-1) m (η i))
-    (hHalf : ∀ i, WittAuxiliary.HasWittDegreeBound (coeffwiseFiltration (trivialFiltration S) (perturbationWeight p fun _ : κ => m + 1)) (-1) m (η' i))
+    (hEtaPrime3 : ∀ i, WittAuxiliary.HasWittDegreeBound (coeffwiseFiltration (trivialFiltration S) (perturbationWeight p fun _ : κ => m + 1)) (-1) m (η' i))
     (hd : ∀ i, WittAuxiliary.HasWittDegreeBound (coeffwiseFiltration (trivialFiltration S) (perturbationWeight p fun _ : κ => m + 1)) (-(r : ℤ) - 1) m
       (η i - η' i)) (i : ν) :
     WittAuxiliary.HasWittDegreeBound (coeffwiseFiltration (trivialFiltration S) (perturbationWeight p fun _ : κ => m + 1)) (-(r : ℤ) - 2) m
@@ -314,7 +314,7 @@ theorem fixedPointMap_contracts [Fintype ν] [Fintype κ] {m : ℕ}
       rcases v with l | l
       · exact hζ l
       · simpa using hasWittDegreeBound_wittVariables (trivialFiltration S) 1 m l
-    have hWeightEq : ∀ v, WittAuxiliary.HasWittDegreeBound (coeffwiseFiltration (trivialFiltration S) (perturbationWeight p fun _ : κ => m + 1))
+    have hAllV : ∀ v, WittAuxiliary.HasWittDegreeBound (coeffwiseFiltration (trivialFiltration S) (perturbationWeight p fun _ : κ => m + 1))
         (-(r : ℤ) + Sum.elim (fun _ : ν => (-1 : ℤ)) (fun _ : κ => -1) v) m
         (Sum.elim η (wittVariables p _ S) v - Sum.elim η' (wittVariables p _ S) v) := by
       rintro (l | l)
@@ -322,7 +322,7 @@ theorem fixedPointMap_contracts [Fintype ν] [Fintype κ] {m : ℕ}
       · simp only [Sum.elim_inr, sub_self]
         exact WittAuxiliary.HasWittDegreeBound.topPath
     refine ((hasWittDegreeBound_map_C (trivialFiltration S) _ (hasWittDegreeBound_trivialFiltration (m := m) ((N i).coeff d))).mul
-      (hasWittDegreeBound_monomial_prod_sub _ _ _ _ (hz η hη) (hz η' hHalf) hWeightEq d)).mono (weightedFiltration_mono3 trivialFiltration_mono _) ?_
+      (hasWittDegreeBound_monomial_prod_sub _ _ _ _ (hz η hη) (hz η' hEtaPrime3) hAllV d)).mono (weightedFiltration_mono3 trivialFiltration_mono _) ?_
     rw [weight_sumElim]
     have h2 := two_le_total_of_left_var (hsupp i d hd') hA
     linarith

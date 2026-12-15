@@ -51,12 +51,14 @@ lemma admissible_scale_of_constant_bounds {K x C C₀ C₀' β w h sizeBound2 : 
     have a3 := Nat.mul_le_mul_right ((C₀ + β) * (sizeBound2 * w)) (show 1 + 4 * (x + 1) * C ≤ C ^ 2 by nlinarith)
     linarith
 
-lemma local_factor_size_mono [Val] {D i x w s s' : ℕ} {p : GadgetParams} (h : HasTaggedGadget D i p x w s) (e : s ≤ s') : HasTaggedGadget D i p x w s' :=
+lemma local_factor_size_mono [Val] {D i x w s s' : ℕ} {p : GadgetParams} (h : HasTaggedGadget D i p x w s) (e :
+    s ≤ s') : HasTaggedGadget D i p x w s' :=
   let ⟨A, a, b, c⟩ := h
   ⟨A, fun t => of_size_le (a t) e,
     fun t y => ⟨(b t y).1, (b t y).2.trans (pow_le_pow_right₀ one_le_two (Nat.mul_le_mul_left _ e))⟩, c⟩
 
-lemma pair_box_of_value_card_le [Val] {T : ℕ} {Q J CodeBit Kv LargerIndex : Type} [Fintype Q] [Fintype J] [Fintype CodeBit] [Fintype Kv] [Fintype LargerIndex]
+lemma pair_box_of_value_card_le [Val] {T : ℕ} {Q J CodeBit Kv LargerIndex : Type} [Fintype Q] [Fintype J]
+    [Fintype CodeBit] [Fintype Kv] [Fintype LargerIndex]
     {Frame2 : Frame} {h i : ℕ} {p : BoxBudget} (hWitness : card Kv ≤ card LargerIndex)
     (H : Box Frame2 h i p (flaggedConsistencyProduct (T := T) (Q := Q) (J := J) (CodeBit := CodeBit) (Kv := LargerIndex))) :
     Box Frame2 h i p (flaggedConsistencyProduct (T := T) (Q := Q) (J := J) (CodeBit := CodeBit) (Kv := Kv)) := by

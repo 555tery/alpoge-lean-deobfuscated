@@ -30,7 +30,8 @@ lemma equality_reduction {𝓦 : LocalFunctionFamily} {Λ : Type} {z : ℕ} (cl 
         x (.inl (false, t.1)) (cl false t.2) = x (.inl (true, t.1)) (cl true t.2)) := by
   have e : card (Σ f, {j : Fin z // j < s f}) ≤ ∑ f, s f := by
     rw [Fintype.card_sigma]; exact sum_le_sum fun _ _ => card_fin_prefix_le
-  have E := fun a b => CanRouteEqualities.incidentEdge (𝓦 := 𝓦) (J := Σ f, {j : Fin z // j < s f}) (a := a) (b := b) (en := portEndpoint (H := H))
+  have E := fun a b => CanRouteEqualities.incidentEdge (𝓦 := 𝓦) (J := Σ f, {j : Fin z // j < s f}) (a :=
+      a) (b := b) (en := portEndpoint (H := H))
   refine (((E _ (fun _ => .inr false) (fun t => some (some (false, t.1))) fun _ =>
     ⟨false, true, rfl, rfl⟩).trans (E _ (fun _ => .inr true) (fun _ => some none) fun _ =>
     ⟨false, true, rfl, rfl⟩)).trans (E _ _ (fun t => some (some (true, t.1))) fun _ =>
@@ -71,10 +72,12 @@ lemma lift_state (port : D × Bool ↪ H) {𝒜 : ExpansionContext} {R Λ : Type
           ∀ o p (j : Fin 𝒜.z), j < n p.1.1 (liftedPoint π' ε v o p) ω →
             a (ε (o, selectPort port p false)) (ci o p false j) = a (ε (o, selectPort port p true)) (ci o p true j)) := by
   have s := HasLocalProductExpansion.rw (N' := 11 * B) (shareChannel := fun _ _ => 1) (en := portEndpoint)
-    (fun k s o => s.elim (fun s => normalize_permutation_endpoints π k s.1 (ε (o, s.2))) fun b => ε (normalize_permutation_endpoints π' k b o, port (k, b)))
+    (fun k s o => s.elim (fun s => normalize_permutation_endpoints π k s.1 (ε (o, s.2))) fun b =>
+        ε (normalize_permutation_endpoints π' k b o, port (k, b)))
     (by
       rintro k (s | b) o o' h
-      exacts [congrArg Prod.fst (ε.injective (conditional_perm_injective _ _ _ h)), conditional_perm_injective _ _ _ (congrArg Prod.fst (ε.injective h))])
+      exacts [congrArg Prod.fst (ε.injective (conditional_perm_injective _ _ _ h)),
+          conditional_perm_injective _ _ _ (congrArg Prod.fst (ε.injective h))])
     ho (fun k s x => indicator2 (∀ t : Σ f, {j : Fin 𝒜.z // j < s f},
       x (.inl (false, t.1)) (cl k false t.2) = x (.inl (true, t.1)) (cl k true t.2)))
     (fun k s p => p.elim (∑ f, s f) fun t => s t.2) (fun k s => 11 * ∑ f, s f)
@@ -99,9 +102,11 @@ lemma lift_state (port : D × Bool ↪ H) {𝒜 : ExpansionContext} {R Λ : Type
   simp only [one_mul, FiniteConstructions.GroundRelation, Option.forall, forall_and]
   refine bool_indicator_congr (and_congr Iff.rfl ⟨fun H k o ⟨b, f⟩ j => ?_, fun H o ⟨⟨k, b⟩, u⟩ j => ?_⟩)
   · have := H (sidePermutation π' (k, b) o) ((k, b), f + liftShift π' v (sidePermutation π' (k, b) o) (k, b)) j
-    cases b <;> simpa [liftedPoint, sidePermutation, liftShift, selectPort, portEndpoint, normalize_permutation_endpoints, hL.1] using this
+    cases b <;> simpa [liftedPoint, sidePermutation, liftShift, selectPort, portEndpoint, normalize_permutation_endpoints,
+        hL.1] using this
   · have := H k ((sidePermutation π' (k, b))⁻¹ o) (b, u - liftShift π' v o (k, b)) j
-    cases b <;> simpa [liftedPoint, sidePermutation, liftShift, selectPort, portEndpoint, normalize_permutation_endpoints, hL.1] using this
+    cases b <;> simpa [liftedPoint, sidePermutation, liftShift, selectPort, portEndpoint, normalize_permutation_endpoints,
+        hL.1] using this
 
 end OneHotPermutationExpansion
 

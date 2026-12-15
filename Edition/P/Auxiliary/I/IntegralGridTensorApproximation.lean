@@ -18,11 +18,13 @@ namespace AuxiliaryTheory.PlanarValuation
 variable {V : Type} {Input2 Wo OtherInput OtherOutput : V → Type} [Fintype V] [DecidableEq V] [∀ v, Fintype (Input2 v)]
   [∀ v, Fintype (Wo v)] [∀ v, Fintype (OtherInput v)] [∀ v, Fintype (OtherOutput v)]
 
-theorem HasSequentialBound.pairedTensor {S : (∀ v, Input2 v × Wo v) → ℚ} {T : (∀ v, OtherInput v × OtherOutput v) → ℚ} {ord : V → ℕ} {h h' : ℝ}
+theorem HasSequentialBound.pairedTensor {S : (∀ v, Input2 v × Wo v) → ℚ} {T : (∀ v, OtherInput v × OtherOutput v) →
+    ℚ} {ord : V → ℕ} {h h' : ℝ}
     (hS : HasSequentialBound S ord h) (hT : HasSequentialBound T ord h') : HasSequentialBound (pairedTensor S T) ord (h + h') :=
   PrefixMass.sequential_bound_tensor hS hT
 
-theorem HasSequentialBound.pairedTensorPow {T : (∀ v, Input2 v × Wo v) → ℚ} {ord : V → ℕ} {h : ℝ} (hT : HasSequentialBound T ord h) (n : ℕ) :
+theorem HasSequentialBound.pairedTensorPow {T : (∀ v, Input2 v × Wo v) → ℚ} {ord : V → ℕ} {h : ℝ} (hT :
+    HasSequentialBound T ord h) (n : ℕ) :
     HasSequentialBound (pairedTensorPow n T) ord (n * h) :=
   PrefixMass.sequential_bound_tensor_pow hT n
 
@@ -46,7 +48,8 @@ theorem grid_pow_transform_abs_le {ord : V → ℕ} {h : ℝ} (hT : HasSequentia
       Real.exp (ν * (m + 1) ^ Fintype.card V * (h + Real.log R)) := by
   have hR' : (1 : ℝ) ≤ R := by exact_mod_cast hR
   rw [PrefixMass.weightedContraction_eq_grid_split]
-  refine (PrefixMass.gridContraction_le_of_sequential (hT.pairedTensorPow ν) (by positivity) _ hθ (fun _ => PrefixMass.sum_prod_replicated_coordinates) _).trans ?_
+  refine (PrefixMass.gridContraction_le_of_sequential (hT.pairedTensorPow ν) (by positivity) _ hθ (fun _ =>
+      PrefixMass.sum_prod_replicated_coordinates) _).trans ?_
   have nodes : ((R : ℝ) ^ ν) ^ m ^ Fintype.card V ≤ (R ^ ν) ^ (m + 1) ^ Fintype.card V :=
     pow_le_pow_right₀ (one_le_pow₀ hR') (Nat.pow_le_pow_left m.le_succ _)
   refine (mul_le_mul_of_nonneg_left nodes (by positivity)).trans_eq ?_
@@ -56,7 +59,8 @@ theorem grid_pow_transform_abs_le {ord : V → ℕ} {h : ℝ} (hT : HasSequentia
   rfl
 
 set_option linter.unusedVariables false in
-theorem exists_grid_pow_integral_approx (F : Flat) (y : V → EuclideanPlane) (hT : Integral T) (h0 : T ≠ 0) {Y : (∀ v, Input2 v × Wo v) → ℚ}
+theorem exists_grid_pow_integral_approx (F : Flat) (y : V → EuclideanPlane) (hT : Integral T) (h0 : T ≠ 0) {Y : (∀ v,
+    Input2 v × Wo v) → ℚ}
     (hY : Integral Y) {N : ℕ} (hN : ∀ x, ∃ n : ℤ, T x - Y x = N * n) {η κ : ℝ} (hη : 0 ≤ η) (hκ : κ ∈ Set.Icc 0 1)
     (hF : Y ≠ 0 → F.val (mkLabeled Y y) ≤ F.val (mkLabeled T y) - η) (m R : ℕ) :
     ∃ H : ℝ, ∀ (ν : ℕ) u θ, (∀ b z, θ b z = 0 ∨ θ b z = 1) →
@@ -88,7 +92,8 @@ theorem exists_grid_pow_integral_approx (F : Flat) (y : V → EuclideanPlane) (h
   · have hg : 0 ≤ F.g y * Real.log 2 := mul_nonneg (F.g_nonneg2 y) (Real.log_nonneg one_le_two)
     refine (PrefixMass.val_patternTail_le _ F y (β := F.val (mkLabeled T y) + F.g y * Real.log 2) hη (fun h => by linarith [hF h])
       (PrefixMass.val_sub_le_of_val_le F.toTensorValuation y fun h => by linarith [hF h]) ha).trans_eq ?_
-    rw [PrefixMass.flat_g_eq_halfSupportIntegral, PrefixMass.flat_g_eq_halfSupportIntegral, show (4 : ℝ) = 2 ^ 2 by norm_num, Real.log_pow]
+    rw [PrefixMass.flat_g_eq_halfSupportIntegral, PrefixMass.flat_g_eq_halfSupportIntegral, show (4 : ℝ) =
+        2 ^ 2 by norm_num, Real.log_pow]
     push_cast
     ring
 

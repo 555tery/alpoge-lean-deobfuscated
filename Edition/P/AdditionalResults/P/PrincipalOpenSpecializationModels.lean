@@ -33,6 +33,6 @@ def SpecializationModel.evalChartPolynomial {N : ℕ} {f : Fin N → P.K} (g : M
   A := P.adjoinCoordinatesAndInv g
   fg := P.submodule_fg g
   mapped_mem_singleton_field := P.coordinate_mem_space g
-  mem_subring := hf
+  adjoinMem := hf
 
 end StatementData.Pair

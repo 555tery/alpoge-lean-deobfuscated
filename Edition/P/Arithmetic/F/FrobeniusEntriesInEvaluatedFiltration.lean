@@ -23,9 +23,9 @@ variable {s : WeightedBasisSetup} {ψ φ A : Type} [CommRing A] {t : ChartPairTa
 theorem ChartPairTables.Valid2.small_pow_mul_logDeriv_mem (h : t.Valid2 c) (hT : ChartTreeHypotheses) (p : ℕ) [Fact p.Prime] (f : φ)
     {i j : Fin s.β.r} (hij : i ≠ j) :
     (fun x : WittPoint p A => (residueEvaluation p (t.small c f) ^ p) x *
-      FilteredChartTree.normalizedSecondCoeff p (x (t.base.value2 j) - x (t.base.value2 i))) ∈ weightedLevel p (t.selectiveStack c (.inr f)) (2 * p) := by
+      Difference.normalizedSecondCoeff p (x (t.base.value2 j) - x (t.base.value2 i))) ∈ weightedLevel p (t.selectiveStack c (.inr f)) (2 * p) := by
   have hFun : (fun x : WittPoint p A => (residueEvaluation p (t.small c f) ^ p) x *
-      FilteredChartTree.normalizedSecondCoeff p (x (t.base.value2 j) - x (t.base.value2 i))) =
+      Difference.normalizedSecondCoeff p (x (t.base.value2 j) - x (t.base.value2 i))) =
       ((c.lower f i j : PrimeCoordinates.PrimeFieldClosure p) - c.raise f i j) • firstWittCoeffFn p (t.small c f) +
         residueEvaluation p (t.complement2 f i j) ^ p * firstWittCoeffFn p (t.part f i j) := by
     funext x
@@ -48,7 +48,7 @@ theorem ChartPairTables.Valid2.small_pow_mul_logDeriv_mem (h : t.Valid2 c) (hT :
     (mul_mem_weighted_level (pow_mem_weighted_level (liftToZero_mem_evaluatedFiltration hc) p) (firstWittCoeff_mem_evaluatedFiltration hp))
 
 private theorem weightFiltration_mono2 {p : ℕ} [Fact p.Prime] {Z Z' : Set A} (hDataZ : Z ⊆ Z') {n : ℕ}
-    {G : (RealizationFunctionRing p A)[X]} (hG : G ∈ FilteredChartTree.polynomialLevel (wittWeightedFiltration p Z) n) : G ∈ FilteredChartTree.polynomialLevel (wittWeightedFiltration p Z') n := by
+    {G : (RealizationFunctionRing p A)[X]} (hG : G ∈ Difference.polynomialLevel (wittWeightedFiltration p Z) n) : G ∈ Difference.polynomialLevel (wittWeightedFiltration p Z') n := by
   intro l
   exact ⟨fun hl => weighted_level_mono hDataZ le_rfl ((hG l).1 hl), (hG l).2⟩
 
@@ -80,17 +80,17 @@ theorem ChartPairTables.Valid2.exists_frobenius_entry_filtration [Finite φ] (h 
     Set.mem_insert_of_mem _ (Or.inl (Or.inl (Or.inl hz)))
   choose res hres hFiberSum using fun x => exists_residue_trace_formula (k := PrimeCoordinates.PrimeFieldClosure p)
     (WittChartRealization.reducedLineCoord_separating (C x) h.base)
-  set sc : WittPoint p A → ExtendedBasisIndex s.σ.g → PrimeCoordinates.PrimeFieldClosure p := fun x => (t.classes.filtrationRingMap x.localBallFamily).scale f
+  set sc : WittPoint p A → ExtendedBasisIndex s.σ.g → PrimeCoordinates.PrimeFieldClosure p := fun x => (t.classes.filtrationRingMap x.residueMap8).scale f
   have hinj : ∀ x : WittPoint p A, Function.Injective fun l => (x (t.base.value2 l)).coeff 0 := fun x =>
-    ((h.base.map x.localBallFamily).branch_conditions (C x).saturated_of_lift_base).injective
+    ((h.base.map x.residueMap8).branch_conditions (C x).saturated_of_lift_base).injective
   have hDivBound : ∀ q ∈ c.vertices f,
-      (fun x : WittPoint p A => FilteredChartTree.differenceRatio (fun l => (x (t.base.value2 l)).coeff 0) q) ∈
+      (fun x : WittPoint p A => Difference.differenceRatio (fun l => (x (t.base.value2 l)).coeff 0) q) ∈
         (wittWeightedFiltration p (t.selectiveStack c (.inr f))).level 1 := by
     intro q hq
-    have he : (fun x : WittPoint p A => FilteredChartTree.differenceRatio (fun l => (x (t.base.value2 l)).coeff 0) q) =
+    have he : (fun x : WittPoint p A => Difference.differenceRatio (fun l => (x (t.base.value2 l)).coeff 0) q) =
         residueEvaluation p (t.base.ratio_const_of_sq_eq q) := by
       funext x
-      have e := ChartBranchData.branch_ratio_eq_of_ne (h.base.map x.localBallFamily).branch (c.ne_of_mem f q hq)
+      have e := ChartBranchData.branch_ratio_eq_of_ne (h.base.map x.residueMap8).branch (c.ne_of_mem f q hq)
       rw [ChartBranchData.quadruple_expression_map] at e
       exact e.symm
     rw [he]
@@ -99,8 +99,8 @@ theorem ChartPairTables.Valid2.exists_frobenius_entry_filtration [Finite φ] (h 
     have hPowBound8 := pow_mem_weighted_level (liftToZero_mem_evaluatedFiltration (p := p) hs) p
     rw [mul_one] at hPowBound8
     exact hPowBound8
-  have hRecover : ∀ (T : Finset (Fin s.β.r)) (i' j' : Fin s.β.r), FilteredChartTree.GaussianRayAgreement (c.vertices f) T i' j' →
-      ∃ G ∈ FilteredChartTree.polynomialLevel (wittWeightedFiltration p (t.selectiveStack c (.inr f))) (D * (m + 2)), ∀ x : WittPoint p A,
+  have hRecover : ∀ (T : Finset (Fin s.β.r)) (i' j' : Fin s.β.r), Difference.GaussianRayAgreement (c.vertices f) T i' j' →
+      ∃ G ∈ Difference.polynomialLevel (wittWeightedFiltration p (t.selectiveStack c (.inr f))) (D * (m + 2)), ∀ x : WittPoint p A,
         (C x).weightedTraceEntry (sc x (.inl i) ^ m * sc x (.inl j)) i j m *
             algebraMap (PrimeCoordinates.PrimeFieldClosure p) (PrimeCoordinates.PrimeFieldClosure p)⟮(C x).reducedLineCoord⟯
               ((x (t.base.value2 j')).coeff 0 - (x (t.base.value2 i')).coeff 0) ^ (p + 1) *
@@ -108,7 +108,7 @@ theorem ChartPairTables.Valid2.exists_frobenius_entry_filtration [Finite φ] (h 
                 algebraMap (PrimeCoordinates.PrimeFieldClosure p) (PrimeCoordinates.PrimeFieldClosure p)⟮(C x).reducedLineCoord⟯ ((x (t.base.value2 i')).coeff 0)) /
                 algebraMap (PrimeCoordinates.PrimeFieldClosure p) (PrimeCoordinates.PrimeFieldClosure p)⟮(C x).reducedLineCoord⟯
                   ((x (t.base.value2 j')).coeff 0 - (x (t.base.value2 i')).coeff 0))
-              (FilteredChartTree.factorProduct2 (FilteredChartTree.differenceRatio fun l => (x (t.base.value2 l)).coeff 0) T i' j') ^ (p + 1) =
+              (Difference.factorProduct2 (Difference.differenceRatio fun l => (x (t.base.value2 l)).coeff 0) T i' j') ^ (p + 1) =
           aeval ((AdjoinSimple.gen (PrimeCoordinates.PrimeFieldClosure p) (C x).reducedLineCoord -
                 algebraMap (PrimeCoordinates.PrimeFieldClosure p) (PrimeCoordinates.PrimeFieldClosure p)⟮(C x).reducedLineCoord⟯ ((x (t.base.value2 i')).coeff 0)) /
                 algebraMap (PrimeCoordinates.PrimeFieldClosure p) (PrimeCoordinates.PrimeFieldClosure p)⟮(C x).reducedLineCoord⟯
@@ -134,13 +134,13 @@ theorem ChartPairTables.Valid2.exists_frobenius_entry_filtration [Finite φ] (h 
           ∑ l ∈ Finset.univ, res x ((x (t.base.value2 l)).coeff 0)
             ((C x).weightedTraceEntry (sc x (.inl i) ^ m * sc x (.inl j)) i j m *
               aeval (AdjoinSimple.gen (PrimeCoordinates.PrimeFieldClosure p) (C x).reducedLineCoord)
-                (FilteredChartTree.wittChartPolynomial p (x (t.base.value2 l)) - FilteredChartTree.wittChartPolynomial p (x (t.base.value2 c.root)))) := by
+                (Difference.wittChartPolynomial p (x (t.base.value2 l)) - Difference.wittChartPolynomial p (x (t.base.value2 c.root)))) := by
     funext x
     rw [Pi.mul_apply, Pi.mul_apply, mul_assoc]
     congr 1
     have hu : residueEvaluation p (t.classes.scale f (.inl i) ^ m * t.classes.scale f (.inl j)) x =
         sc x (.inl i) ^ m * sc x (.inl j) := by
-      change x.localBallFamily _ = _
+      change x.residueMap8 _ = _
       rw [map_mul, map_pow]
       rfl
     rw [hu]
@@ -173,10 +173,10 @@ theorem ChartPairTables.Valid2.exists_pivot_entry_factor [Finite φ] (h : t.Vali
   set e := c.ε f
   set r' := 8 * N - c.A - p
   have hsum : 8 * N = p + r' + c.A := by omega
-  have hq5 : t.base.quotOfSize_inv ^ e ∈ t.selectiveStack c (.inr f) :=
+  have hq5 : t.base.scale33 ^ e ∈ t.selectiveStack c (.inr f) :=
     Set.mem_insert_of_mem _ (Or.inl (Or.inl (Or.inl (Set.mem_insert _ _))))
-  refine ⟨residueEvaluation p (t.base.quotOfSize_inv ^ e) ^ r' * (residueEvaluation p (t.small c f) ^ p *
-    residueEvaluation p ((t.base.q ^ (8 * (8 * s.σ.g - 8) * e)) ^ m * t.base.quotOfSize_inv ^ (c.A * e)) *
+  refine ⟨residueEvaluation p (t.base.scale33 ^ e) ^ r' * (residueEvaluation p (t.small c f) ^ p *
+    residueEvaluation p ((t.base.q ^ (8 * (8 * s.σ.g - 8) * e)) ^ m * t.base.scale33 ^ (c.A * e)) *
       fun x => (C x).basisPairing c.pivotIndex2 j m), ?_, ?_⟩
   · have h1 := mul_mem_weighted_level (pow_mem_weighted_level (liftToZero_mem_evaluatedFiltration (p := p) hq5) r') hS
     refine weighted_level_mono subset_rfl ?_ h1
@@ -184,13 +184,13 @@ theorem ChartPairTables.Valid2.exists_pivot_entry_factor [Finite φ] (h : t.Vali
     nlinarith
   · have hu : residueEvaluation p (t.small c f) * residueEvaluation p (t.large c f) = 1 := by
       rw [← map_mul, h.small_mul_large_eq_one, map_one]
-    have hq : residueEvaluation p t.base.q * residueEvaluation p t.base.quotOfSize_inv = 1 := by
+    have hq : residueEvaluation p t.base.q * residueEvaluation p t.base.scale33 = 1 := by
       rw [← map_mul, h.base.mulInvQ, map_one]
     have hExp : 8 * (8 * s.σ.g - 8) * e * m = e * (p + r' + c.A) := by rw [← hsum, hN]; ring
     simp only [ChartPairTables.convolveMatrix, map_mul, map_pow, ← pow_mul, hExp]
     calc (fun x => (C x).basisPairing c.pivotIndex2 j m) =
         (residueEvaluation p (t.small c f) * residueEvaluation p (t.large c f)) ^ p *
-          (residueEvaluation p t.base.q * residueEvaluation p t.base.quotOfSize_inv) ^ (e * (p + r' + c.A)) *
+          (residueEvaluation p t.base.q * residueEvaluation p t.base.scale33) ^ (e * (p + r' + c.A)) *
             fun x => (C x).basisPairing c.pivotIndex2 j m := by rw [hu, hq, one_pow, one_pow, one_mul, one_mul]
       _ = _ := by ring
 

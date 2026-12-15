@@ -195,7 +195,7 @@ theorem HasBoundedWittReduction.base_variable_mul {s N : ℕ} {κ : ℝ} {F : Co
 omit [Fintype ι] in
 theorem HasBoundedWittReduction.second_variable_mul {s N M : ℕ} {κ integerShift R : ℝ}
     {F : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => 2)} (h : HasBoundedWittReduction p V s N κ F) (hκ : 0 ≤ κ)
-    (hKappa3 : 0 ≤ integerShift) (l : ι) (L : MvPolynomial ι (MvPolynomial ι (PrimeCoordinates.PrimeFieldClosure p)))
+    (hKappaNonneg10 : 0 ≤ integerShift) (l : ι) (L : MvPolynomial ι (MvPolynomial ι (PrimeCoordinates.PrimeFieldClosure p)))
     (hL : IsBoundedIndependentPolynomial p V 1 M L)
     (hI : V.frobeniusDelta p * X (fiberCoordinate l) - twoLevelEval _ L ∈ boundedEquationCombinations p V integerShift)
     (hR : (N : ℝ) / p + s ≤ R) :
@@ -265,7 +265,7 @@ theorem HasBoundedWittReduction.base_variable_pow_mul {s N : ℕ} {κ : ℝ} {F 
 omit [Fintype ι] in
 theorem HasBoundedWittReduction.second_variable_pow_mul {s N M : ℕ} {κ integerShift R : ℝ}
     {F : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => 2)} (h : HasBoundedWittReduction p V s N κ F) (hκ : 0 ≤ κ)
-    (hKappa3 : 0 ≤ integerShift) (l : ι) (L : MvPolynomial ι (MvPolynomial ι (PrimeCoordinates.PrimeFieldClosure p)))
+    (hKappaNonneg10 : 0 ≤ integerShift) (l : ι) (L : MvPolynomial ι (MvPolynomial ι (PrimeCoordinates.PrimeFieldClosure p)))
     (hL : IsBoundedIndependentPolynomial p V 1 M L)
     (hI : V.frobeniusDelta p * X (fiberCoordinate l) - twoLevelEval _ L ∈ boundedEquationCombinations p V integerShift) (e : ℕ)
     (hR : ((N + e * M : ℕ) : ℝ) / p + (s + e) ≤ R) :
@@ -284,7 +284,7 @@ theorem HasBoundedWittReduction.second_variable_pow_mul {s N M : ℕ} {κ intege
       push_cast at this ⊢
       linarith
     have hκ' : 0 ≤ κ + e * (integerShift + V.Δ.totalDegree + 1 + R) := by positivity
-    have h1 := HasBoundedWittReduction.second_variable_mul (R := R) p V (ih hR') hκ' hKappa3 l L hL hI
+    have h1 := HasBoundedWittReduction.second_variable_mul (R := R) p V (ih hR') hκ' hKappaNonneg10 l L hL hI
       (by push_cast at hR' ⊢; linarith)
     rw [pow_succ', mul_assoc, show s + (e + 1) = s + e + 1 by omega]
     refine HasBoundedWittReduction.of_le2 p V h1 (by nlinarith) (le_of_eq ?_)

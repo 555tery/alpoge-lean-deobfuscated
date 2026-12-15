@@ -19,7 +19,8 @@ open BlockCalculus in
 theorem identity_column_gain_interpolation (F : Flat) {S C : Type} {𝒰 : Filter S} [𝒰.NeBot] {𝒜 : S → Type} [∀ σ, Fintype (𝒜 σ)]
     (hA : ∀ᶠ σ in 𝒰, Nonempty (𝒜 σ)) {u : C → ∀ σ, Compatibility (𝒜 σ)} (hu : VanishingRadius 𝒰 u) {c₀ : C}
     (h₀ : ∀ᶠ σ in 𝒰, (u c₀ σ).IsBasis2) {h s : ℝ} (hh : 0 < h) (hs : h < s) {formH formS : TaggedMatrixRank C Unit}
-    (hConvergesH : ConvergesToForm F 𝒰 h u (fun _ σ => Compatibility.basis2 (𝒜 σ)) formH) (hConvergesS : ConvergesToForm F 𝒰 s u (fun _ σ => Compatibility.basis2 (𝒜 σ)) formS)
+    (hConvergesH : ConvergesToForm F 𝒰 h u (fun _ σ => Compatibility.basis2 (𝒜 σ)) formH) (hConvergesS :
+        ConvergesToForm F 𝒰 s u (fun _ σ => Compatibility.basis2 (𝒜 σ)) formS)
     {ι ρ : Type} [Fintype ι] [Fintype ρ] [DecidableEq ρ] (a : ι → Tag C) (v : Matrix ρ ι ℚ) :
     (Fintype.card ρ : ℝ) ≤ formS.N (fun _ : ρ => ⟨(), 0⟩) (fun i => ⟨(a i).c, h / s * (a i).h⟩) v +
       (Fintype.card ρ : ℝ) ^ (1 - h / s) *

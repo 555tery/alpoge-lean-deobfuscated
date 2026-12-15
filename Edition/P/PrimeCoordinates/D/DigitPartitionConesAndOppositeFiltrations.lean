@@ -48,7 +48,7 @@ omit [Fintype σ] in
 theorem residue_partition_sum_mem (α : σ) : prefixPartitionSum W n (E α) ∈ 𝒦 := h.flat.finsetBoxSum_mem fun _ hi => h.reduce2 α (Finset.mem_range.1 hi).le
 theorem family_residue_sum_mem : familyPrefixPartitionSum W n E ∈ 𝒦 := h.flat.finsetBoxSum_mem fun α _ => h.residue_partition_sum_mem α
 omit [Fintype σ] in
-theorem weighted_digit_sum_mem {γ : ℕ → ℝ → ℝ≥0} (hγ : ∀ i, isAdmissibleWeight p (γ i)) (α : σ) : weighted_digit_sum_mem D n γ (E α) ∈ 𝒦 :=
+theorem weightedDigitConeSum {γ : ℕ → ℝ → ℝ≥0} (hγ : ∀ i, isAdmissibleWeight p (γ i)) (α : σ) : weightedDigitConeSum D n γ (E α) ∈ 𝒦 :=
   h.flat.finsetBoxSum_mem fun i hi => h.fibre_interp_indicator_eq_box_add (hγ i) α i (Finset.mem_range.1 hi)
 end DigitFlatSubcone
 

@@ -12,8 +12,8 @@ public import P.Vojta.G.GrowthIterationAndJumpClosure
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3.PreliminaryHeightHypotheses
-open StatementData Module ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.AbcCriteria ArithmeticCore.V.HeightBounds3.RationalPlaces ArithmeticCore.V.TensorValuationExtension
+namespace ArithmeticCore.V.Main7.Main9
+open StatementData Module ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.AbcCriteria ArithmeticCore.V.Main7.stages2 ArithmeticCore.V.TensorValuationExtension
 open ArithmeticCore.V.AbcCriteria.FirstIntegralHeightBound.Local2 (place_norm_nonneg prime_le_place_norm_of_one_lt placeAbsoluteValue place_absolute_value_apply)
 open ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.HeightBoundAssembly (mem_and_val_mul val_pow2)
 
@@ -248,4 +248,4 @@ theorem volume_bound_of_log_jacobian_split : LocalVolumeComparisonStep := by
             by simp [h]
           linarith
 
-end ArithmeticCore.V.HeightBounds3.PreliminaryHeightHypotheses
+end ArithmeticCore.V.Main7.Main9

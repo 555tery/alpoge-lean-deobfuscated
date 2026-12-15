@@ -62,7 +62,8 @@ theorem exists_finset_bounded_coset_pairs {Γ : ℕ → ℕ} (hΓ : Good Γ) {k 
   obtain ⟨S, hS, hSpMem⟩ := exists_finset_of_degree_height_le hΓ E D B
   let pt : (Fin (r + 1) → E) → G.RationalPoint2 E := fun v => if h : ∃ Q : G.RationalPoint2 E, Q.Has2 v then h.choose else 0
   let AffineChartFieldMaps := (Fintype.piFinset fun _ : Fin (r + 1) => S).image pt
-  refine ⟨(AffineChartFieldMaps ×ˢ diagonalEqualizer).filter (fun c => ∀ b ∈ c.2, (c.1 + b).On2 σ), ?_, fun c hc => (Finset.mem_filter.1 hc).2, ?_⟩
+  refine ⟨(AffineChartFieldMaps ×ˢ diagonalEqualizer).filter (fun c => ∀ b ∈ c.2, (c.1 + b).On2 σ), ?_, fun c hc =>
+      (Finset.mem_filter.1 hc).2, ?_⟩
   · calc _ ≤ (AffineChartFieldMaps ×ˢ diagonalEqualizer).card := Finset.card_filter_le _ _
       _ = AffineChartFieldMaps.card * diagonalEqualizer.card := Finset.card_product _ _
       _ ≤ S.card ^ (r + 1) * Γ^[9] a := by

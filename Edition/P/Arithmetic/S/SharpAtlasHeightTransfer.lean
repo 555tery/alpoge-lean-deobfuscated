@@ -12,12 +12,12 @@ noncomputable section
 namespace ArithmeticCore.Complete2.AtlasMainInequalityReduction
 open NumberField Module TopologicalSpace ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.SchemeSetting2 ArithmeticCore.Complete2 Variety2
 
-theorem sharp_height_bound_of_atlas (hL : ProductFormulaProperties) (hApprox : FiniteAtlasExistence) (hGrowth3 : BigDivisorIsBigBy) (hDual3 : DualBasisAndAlgebraicRelations)
-    (hLinearSolution : KaehlerRankEqDim) (formHeight2 : DetPairingExists) (hHeight6 : AdjoinBoundedValues) (hWeil : LocalWeilEquationBound)
-    (hBase8 : GenericProperClosedFacts) {G₀ : ℕ → ℕ} (hIteratedEstimate : AtlasCoordinateBound G₀) {G : ℕ → ℕ} (h : SharpAtlasInequality G) : boundedDegreeLocalHeightBound := by
+theorem sharp_height_bound_of_atlas (hL : ProductFormulaProperties) (hAtlasExists : FiniteAtlasExistence) (hBigDivisor : BigDivisorIsBigBy) (hTraceSelection : DualBasisAndAlgebraicRelations)
+    (hKaehlerRank : KaehlerRankEqDim) (hDetPairing : DetPairingExists) (hAdjoinBounded : AdjoinBoundedValues) (hWeilBound : LocalWeilEquationBound)
+    (hGenericClosed : GenericProperClosedFacts) {G₀ : ℕ → ℕ} (hAtlasBound2 : AtlasCoordinateBound G₀) {G : ℕ → ℕ} (h : SharpAtlasInequality G) : boundedDegreeLocalHeightBound := by
   intro k _ _ V K A p D hK hA hD r ε hε
-  obtain ⟨g, hg⟩ := finite_bddAbove (e := growthValue G) (err := fun g d L ↦ L + G (g + d)) hL hApprox hGrowth3 hDual3 hLinearSolution formHeight2
-    hHeight6 hWeil hBase8 hIteratedEstimate h k V K A p D hK hA hD ε hε
+  obtain ⟨g, hg⟩ := finite_bddAbove (e := growthValue G) (err := fun g d L ↦ L + G (g + d)) hL hAtlasExists hBigDivisor hTraceSelection hKaehlerRank hDetPairing
+    hAdjoinBounded hWeilBound hGenericClosed hAtlasBound2 h k V K A p D hK hA hD ε hε
   obtain ⟨Z, hDataZ, hFamilyAux⟩ := hg ((Finset.range (r * finrank ℚ k + 1)).image (growthValue G g))
   refine ⟨Z, hDataZ, fun lK2 lA2 onePlusLogAbsDiscriminant hLMem2 hlAux hLD ↦ ?_⟩
   obtain ⟨C, hC⟩ := hFamilyAux lK2 lA2 onePlusLogAbsDiscriminant hLMem2 hlAux hLD

@@ -101,12 +101,12 @@ theorem bounded_monomial_decomposition2 : BoundedMonomialDecomposition := by
       map_pow,
     rename_X, rename_C, rename_aeval, constraint_embedding_first, constraint_embedding_second, constraint_embedding_bezout_first,
     constraint_embedding_bezout_second] at hR
-  have hWitness : (fun i => rename (fun y : SquarefreeHomogeneousForm.Constraint r × Fin 1 => embedSquarefreeConstraint r y.1)
+  have hRenameEq : (fun i => rename (fun y : SquarefreeHomogeneousForm.Constraint r × Fin 1 => embedSquarefreeConstraint r y.1)
       (![X (SquarefreeHomogeneousForm.Constraint.denominatorVar, 0), X (SquarefreeHomogeneousForm.Constraint.numeratorVar, 0)] i)) =
       ![(X Constraint.denominatorVar : MvPolynomial (Constraint r) K), X Constraint.numeratorVar] := by
     funext i
     fin_cases i <;> simp [constraint_embedding_first, constraint_embedding_second]
-  rw [hWitness] at hR
+  rw [hRenameEq] at hR
   exact hR
 
 end ArithmeticCore.NumberFields.CoordDual.MonicPolynomialData
@@ -163,26 +163,26 @@ end NumeratorPowerMembership
 
 open NumeratorPowerMembership in
 theorem numerator_power_membership : NumeratorPowerMembership := by
-  intro hHeightEstimates hLBound q s l m κ r k hq hr hk p _ _ g₀ θ s₀ n₀ M hM h δ h0 hh hδ
+  intro hFirst hSecond q s l m κ r k hq hr hk p _ _ g₀ θ s₀ n₀ M hM h δ h0 hh hδ
   obtain ⟨hG, hN⟩ := degree_parameter_bounds2 q s l m κ r hq hr
   set PrimeFieldClosure := PrimeCoordinates.PrimeFieldClosure p
-  set action2 := initialNumeratorDegree q s l m with haAux4
+  set paramA := initialNumeratorDegree q s l m with hBDef7
   set B := successorOrderBase q s l m κ with hB
   set G := stageOrder q s l m κ 1
   set N := annihilatingPolynomialDegreeBound 1 q r s l m κ / 2
   set c := frobeniusRootMatrix p PrimeFieldClosure m M
   have hc : c ≠ 0 := (hM.map (frobeniusRootMatrix p PrimeFieldClosure m)).ne_zero
-  obtain ⟨Q₁, Q₂, Q₃, h1, h2, h3, hE⟩ := hLBound PrimeFieldClosure r h δ G c h0 hh hc
+  obtain ⟨Q₁, Q₂, Q₃, h1, h2, h3, hE⟩ := hSecond PrimeFieldClosure r h δ G c h0 hh hc
   set a := (X Constraint.denominatorVar : MvPolynomial (Constraint r) PrimeFieldClosure)
   set u := (C c⁻¹ ^ G : MvPolynomial (Constraint r) PrimeFieldClosure) with hu
   have hu1 : u * C c ^ G = 1 := by
     rw [hu, ← mul_pow, ← C_mul, inv_mul_cancel₀ hc, C_1, one_pow]
-  have key : a ^ (action2 + δ) = a ^ action2 * aeval ![a, X Constraint.numeratorVar] h * (u * Q₁) + a ^ G *
-      (u * a ^ action2 * Q₂) +
-      (X Constraint.bezoutFirst * a + X Constraint.bezoutSecond * X Constraint.numeratorVar - C c) * (u * a ^ action2 * Q₃) := by
+  have key : a ^ (paramA + δ) = a ^ paramA * aeval ![a, X Constraint.numeratorVar] h * (u * Q₁) + a ^ G *
+      (u * a ^ paramA * Q₂) +
+      (X Constraint.bezoutFirst * a + X Constraint.bezoutSecond * X Constraint.numeratorVar - C c) * (u * a ^ paramA * Q₃) := by
     rw [pow_add]
-    linear_combination (u * a ^ action2) * hE - (a ^ δ * a ^ action2) * hu1
-  have hB1 : action2 + κ + 1 ≤ B := by rw [haAux4, hB, successorOrderBase]
+    linear_combination (u * a ^ paramA) * hE - (a ^ δ * a ^ paramA) * hu1
+  have hB1 : paramA + κ + 1 ≤ B := by rw [hBDef7, hB, successorOrderBase]
   have hkBound5 : 1 ≤ k := by omega
   have hBezout : wittFrobeniusSubstitution p (auxVarDepth r m) PrimeFieldClosure (X Constraint.bezoutFirst * a + X Constraint.bezoutSecond * X
       Constraint.numeratorVar - C c) ∈
@@ -192,9 +192,9 @@ theorem numerator_power_membership : NumeratorPowerMembership := by
         map (frobeniusRootMatrix p PrimeFieldClosure m) (splitGraphRelations p PrimeFieldClosure r (numeratorPower q m) g₀ θ s₀ n₀ M 4) := by
       simp [a, c, splitGraphRelations, auxiliaryPolynomialSystem]
     rw [e]
-    exact hHeightEstimates p PrimeFieldClosure r m k _ 4 hkBound5
+    exact hFirst p PrimeFieldClosure r m k _ 4 hkBound5
   have hu0 : u.totalDegree ≤ 0 := by rw [hu, ← map_pow, totalDegree_C]
-  have haK : (a ^ action2).totalDegree ≤ action2 := (totalDegree_X_pow _ _).le
+  have haK : (a ^ paramA).totalDegree ≤ paramA := (totalDegree_X_pow _ _).le
   rw [key, map_add, map_add]
   refine add_mem (add_mem (frobenius_lift_mul_mem_weight_product ?_ ?_) (frobenius_lift_mul_mem_weight_product ?_ ?_)) (frobenius_lift_mul_mem_weight_product ?_ ?_)
   · exact Submodule.mem_sup_right (Submodule.mem_span_singleton_self _)

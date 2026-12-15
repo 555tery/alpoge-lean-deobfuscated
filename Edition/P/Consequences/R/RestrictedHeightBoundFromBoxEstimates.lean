@@ -43,7 +43,8 @@ end Helpers
 
 theorem restricted_height_bound_of_estimates : LogCotangent2.EffectiveEstimatesToHeightBound := by
   classical
-  intro G G' hIndexJ hEstimates hELe6 hFApplied g k _ _ θ r Index3 _ ρ hhom ω homogeneous_eq_span_variable_pow hω hD F _ _ _ z hRhoBound17 hint hns
+  intro G G' hIndexJ hEstimates hELe6 hFApplied g k _ _ θ r Index3 _ ρ hhom ω homogeneous_eq_span_variable_pow
+      hω hD F _ _ _ z hRhoBound17 hint hns
   have hDAux2 := hD.Interface
   have hGrowth9 : ArithmeticCore.V.Vojta.Good G := hIndexJ.1
   have hL : ArithmeticCore.V.Vojta.Size2.BoxEstimates G := hEstimates G fun _ => le_rfl
@@ -185,16 +186,19 @@ theorem restricted_height_bound_of_estimates : LogCotangent2.EffectiveEstimatesT
   have hSpan := ω.tripleForm_span_eq_top homogeneous_eq_span_variable_pow Z hDataZ
   obtain ⟨I₀, hI₀⟩ := exists_det_ne_zero_of_span_eq_top _ hSpan
   by_cases halg : ∀ l, IsAlgebraic (IntermediateField.adjoin ℚ (Set.range fun I =>
-      Z.selectedRowDet (fun a i => Z.tripleForm ω.Interface a (Z.D i)) I / Z.selectedRowDet (fun a i => Z.tripleForm ω.Interface a (Z.D i)) I₀))
+      Z.selectedRowDet (fun a i => Z.tripleForm ω.Interface a (Z.D i)) I / Z.selectedRowDet (fun a i =>
+          Z.tripleForm ω.Interface a (Z.D i)) I₀))
       (Z.ξ l)
-  · have h1 := LogCotangent2.height_le_boundary_of_tangent_minors hGrowth9 hL hFApplied ω hD z' o hNormalized2 hLambdaEmpty T residueMap x hxs m
+  · have h1 := LogCotangent2.height_le_boundary_of_tangent_minors hGrowth9 hL hFApplied ω hD z' o hNormalized2
+      hLambdaEmpty T residueMap x hxs m
       hbs hcard hgm some none (fun _ => rfl) rfl Option.eq_none_or_eq_some w hw0 hTEstimate hw hwAux11 Z e ν
       hZAux14 hXiCoords hZEval hRoot12 I₀ hI₀ hnew halg hExpNegEtaLtOne
     have hFactor : (cotangentGrowthBound G m : ℝ) ≤ G' g := by exact_mod_cast iterate_bound_le_lift hIndexJ g j (by omega)
     refine h1.trans (add_le_add (mul_le_mul_of_nonneg_right hFactor (ω.boundaryCount_nonneg z'))
       (mul_le_mul_of_nonneg_right ?_ (by linarith)))
     exact_mod_cast hN1
-  · exact absurd (importedLogForms.heightLeftTail_of_involutive_kernel involutive_kernel_closure ω hω hDAux2 z' o hNormalized2 hLambdaEmpty T residueMap x
+  · exact absurd (importedLogForms.heightLeftTail_of_involutive_kernel involutive_kernel_closure ω hω hDAux2
+      z' o hNormalized2 hLambdaEmpty T residueMap x
       hxs m hbs hcard hgm some none (fun _ => rfl) rfl Option.eq_none_or_eq_some w hw0 hTEstimate hw hwAux11
       Z e ν hZAux14 hXiCoords hZEval hRoot12 I₀ hI₀ hnew halg) hNonsingular2
 

@@ -37,7 +37,7 @@ theorem cubic_radical_le_log_radical {F : Type} [Field F] [NumberField F] (a b :
       a * b * (a - b) := by simp
   simp only [heval]
   have hr : a * b * (a - b) ≠ 0 := mul_ne_zero (mul_ne_zero ha hb) (sub_ne_zero.mpr hab)
-  have hProdAux : {v : HeightOneSpectrum (𝓞 F) |
+  have hValuationSetSubset : {v : HeightOneSpectrum (𝓞 F) |
       v.intValuation (a * b * (a - b)) < max (v.intValuation a) (v.intValuation b) ^ 3} ⊆
       {v | v.valuation F ((a : F) / b) ≠ 1 ∨ v.valuation F ((a : F) / b - 1) ≠ 1} := by
     intro v hWitness
@@ -71,9 +71,9 @@ theorem cubic_radical_le_log_radical {F : Type} [Field F] [NumberField F] (a b :
     ∑ᶠ v ∈ {v : HeightOneSpectrum (𝓞 F) |
       v.valuation F ((a : F) / b) ≠ 1 ∨ v.valuation F ((a : F) / b - 1) ≠ 1},
       Real.log (Ideal.absNorm v.asIdeal)
-  rw [finsum_mem_eq_finite_toFinset_sum _ (hS.subset (hProdAux.trans hRS)),
+  rw [finsum_mem_eq_finite_toFinset_sum _ (hS.subset (hValuationSetSubset.trans hRS)),
     finsum_mem_eq_finite_toFinset_sum _ (hS.subset hRS)]
-  exact Finset.sum_le_sum_of_subset_of_nonneg (by simpa using hProdAux)
+  exact Finset.sum_le_sum_of_subset_of_nonneg (by simpa using hValuationSetSubset)
     fun _ _ _ => Real.log_natCast_nonneg _
 
 end ArithmeticCore.NumberFields

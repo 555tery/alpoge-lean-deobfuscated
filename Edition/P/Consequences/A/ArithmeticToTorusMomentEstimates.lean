@@ -12,7 +12,7 @@ public import P.Vojta.T.ThreeExceptionalHeightInequalities
 
 noncomputable section
 namespace ArithmeticResults.TorusEigenfunctions
-open Finset NumberField IsDedekindDomain Height Module MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3
+open Finset NumberField IsDedekindDomain Height Module MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.V.Main7
 
 def ExceptionalOrLocalPairBound (G : ℕ → ℕ) : Prop := ∀ (g k : ℕ) (f : MvPolynomial (Fin 2) ℤ), 3 * k + 2 ≤ g → Bounded2 g f →
   ∀ (K : Type) [Field K] [NumberField K], finrank ℚ K ≤ g → ∀ (s a : K) (t : Fin k → K), aeval ![s, a] f = 0 →

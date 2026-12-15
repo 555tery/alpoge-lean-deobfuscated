@@ -61,13 +61,13 @@ theorem triple_box_of_disjoint_support {y f : Fin 3 → A.M.F} {ρ : ℕ} (hy : 
     (copyTailWeight : ∀ v a, SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 A.F I) Unit ((y v).step a))
     (wf : ∀ v a, SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 A.F I') Unit ((f v).step a)) :
     rationalTripleFiltration A (fun v => y v ⊞₂ f v) = rationalTripleFiltration A y ⊞₂ rationalTripleFiltration A f := by
-  obtain ⟨D'', hGBound5, hZAuxEq, -⟩ := setup_exists (M := A.M) standardThreePoints_injective fun v => (hy v).box (hf v)
+  obtain ⟨D'', hDSpec, hDAux, -⟩ := setup_exists (M := A.M) standardThreePoints_injective fun v => (hy v).box (hf v)
   obtain ⟨D, hg, rfl, -⟩ := setup_exists (M := A.M) standardThreePoints_injective (ρ := fun _ => ρ) hy
   obtain ⟨D', hg', rfl, -⟩ := setup_exists (M := A.M) standardThreePoints_injective (ρ := fun _ => ρ) hf
-  rw [← hZAuxEq, rationalTripleFiltration, rationalTripleFiltration, rationalTripleFiltration, gluedFiber_eq_genericFiber_of_eq _ D hg (zero_one_ne_zero ℚ), gluedFiber_eq_genericFiber_of_eq _ D' hg' (zero_one_ne_zero ℚ),
-    gluedFiber_eq_genericFiber_of_eq _ D'' hGBound5 (zero_one_ne_zero ℚ)]
+  rw [← hDAux, rationalTripleFiltration, rationalTripleFiltration, rationalTripleFiltration, gluedFiber_eq_genericFiber_of_eq _ D hg (zero_one_ne_zero ℚ), gluedFiber_eq_genericFiber_of_eq _ D' hg' (zero_one_ne_zero ℚ),
+    gluedFiber_eq_genericFiber_of_eq _ D'' hDSpec (zero_one_ne_zero ℚ)]
   exact A.genericFiber_add_of_disjoint D D' D'' I I' hI' copyTailWeight wf ⟨funext fun v => (hg' v).trans (hg v).symm,
-    funext fun v => (hGBound5 v).trans (hg v).symm⟩ (congrFun hZAuxEq) _ (zero_one_ne_zero ℚ)
+    funext fun v => (hDSpec v).trans (hg v).symm⟩ (congrFun hDAux) _ (zero_one_ne_zero ℚ)
 
 theorem sum_gram_le_triple_gram {f : Fin 3 → A.M.F} {ρ : ℕ} (hf : ∀ v, LocalModels.IsIntegerStep (f v) ρ) (u : A.M.F) :
     ∑ v, MetricCone.pairing2 (f v) u ≤ MetricCone.pairing2 (rationalTripleFiltration A f) u := by

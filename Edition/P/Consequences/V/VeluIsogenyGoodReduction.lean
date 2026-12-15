@@ -21,7 +21,7 @@ namespace ArithmeticResults.DegreeTheory
 open StatementData IsDedekindDomain NumberField Real Module UpperHalfPlane Matrix Polynomial
 open scoped MatrixGroups Classical NNReal
 
-section Reduction2
+section AlgebraicIntegers3
 
 variable {K : Type*} [Field K] (v : Valuation K ℝ≥0)
 
@@ -114,7 +114,7 @@ private lemma veluSum_mem_and_residue {ι : Type*} (a c d : ι → K) (s : Finse
   rw [residueMap_add v hx hS, residueMap_sum v s _ fun t ht ↦ (hT t ht).1]
   exact congrArg _ (Finset.sum_congr rfl fun t ht ↦ (hT t ht).2)
 
-end Reduction2
+end AlgebraicIntegers3
 
 private noncomputable def toK (K : Subfield ℂ) (w : ℂ) : K := if h : w ∈ K then ⟨w, h⟩ else 0
 

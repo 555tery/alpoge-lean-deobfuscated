@@ -132,7 +132,8 @@ lemma rpow_le_eight_mul_rpow (a N : ℕ) (n : ℕ) (haN : a ≤ 8 * N) :
 end SumCubeFiberBound
 
 open SumCubeFiberBound in
-theorem sum_cube_fiber_bound_holds (hD : ArithmeticCore.IntegralPointCounting2.DivisorCountBound2) (hC : FourVariableCubeIdentityAndBounds) :
+theorem sum_cube_fiber_bound_holds (hD : ArithmeticCore.IntegralPointCounting2.DivisorCountBound2) (hC :
+    FourVariableCubeIdentityAndBounds) :
     SumCubeFiberBound := by
   intro K hK n N hN a b T hT
   have hrhs : (0 : ℝ) ≤ ((8 * divisorBoundConstant n * K (2 * n + 1) : ℕ) : ℝ) * (N : ℝ) ^ (1 / (n + 1) : ℝ) := by
@@ -157,7 +158,8 @@ theorem sum_cube_fiber_bound_holds (hD : ArithmeticCore.IntegralPointCounting2.D
     exact_mod_cast this
   have haN : a ≤ 8 * N := by exact_mod_cast ha4.2
   have hS : ∀ y ∈ T.image pairSumDifferences, (∀ i, 3 * |y i| ≤ (a : ℤ)) ∧
-      ternaryCubicForm a (y 0) (y 1) (y 2) = ternaryCubicForm a (pairSumDifferences x₀ 0) (pairSumDifferences x₀ 1) (pairSumDifferences x₀ 2) := by
+      ternaryCubicForm a (y 0) (y 1) (y 2) = ternaryCubicForm a (pairSumDifferences x₀ 0) (pairSumDifferences x₀ 1)
+          (pairSumDifferences x₀ 2) := by
     intro y hy
     obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hy
     obtain ⟨h0, h1, h2, h3⟩ := hC N x (hIcc x hx)

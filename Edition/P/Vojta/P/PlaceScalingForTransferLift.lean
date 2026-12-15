@@ -63,7 +63,7 @@ private theorem log_placeNorm_placeScale_prime_ge {n M : ℕ} (hM : 1 ≤ M) {q 
     -(2 * Real.log M + 2 * Real.log (n + 1)) ≤ Real.log (placeNorm (some q) (placeScale n M (some q))) := by
   have : Fact (q : ℕ).Prime := ⟨q.2⟩
   set m := Nat.log q (M ^ 2)
-  have hqLower : (1 : ℝ) < (q : ℕ) := by exact_mod_cast q.2.one_lt
+  have hOneLt6 : (1 : ℝ) < (q : ℕ) := by exact_mod_cast q.2.one_lt
   have hValEq14 : Real.log (placeNorm (some q) (placeScale n M (some q))) = -((m + 2 : ℕ) * Real.log (q : ℕ)) := by
     simp only [placeNorm, placeScale, Option.elim, hq, ↓reduceIte, padic_norm_prime_pow_eq_inv_pow]
     push_cast
@@ -136,16 +136,16 @@ private theorem placeNorm_eq_pow_padicVal {t : ℚ} (ht : t ≠ 0) : placeNorm (
 private theorem padicVal_nonneg_of_placeNorm_mul_lt_one {t : ℚ} (h : placeNorm (some q) ((q : ℕ) * t) < 1) : 0 ≤ padicValRat q t := by
   by_cases ht : t = 0
   · simp [ht]
-  have hqPos2 : ((q : ℕ) : ℚ) ≠ 0 := by exact_mod_cast q.2.ne_zero
-  rw [placeNorm_eq_pow_padicVal q (mul_ne_zero hqPos2 ht), placeNorm_prime_self, padicValRat.mul hqPos2 ht, padicValRat.self q.2.one_lt] at h
-  have hqLower : (1 : ℝ) < (q : ℕ) := by exact_mod_cast q.2.one_lt
+  have hQNeZero13 : ((q : ℕ) : ℚ) ≠ 0 := by exact_mod_cast q.2.ne_zero
+  rw [placeNorm_eq_pow_padicVal q (mul_ne_zero hQNeZero13 ht), placeNorm_prime_self, padicValRat.mul hQNeZero13 ht, padicValRat.self q.2.one_lt] at h
+  have hOneLt6 : (1 : ℝ) < (q : ℕ) := by exact_mod_cast q.2.one_lt
   rw [_root_.inv_zpow'] at h
-  have := (zpow_lt_one_iff_right₀ hqLower).1 h
+  have := (zpow_lt_one_iff_right₀ hOneLt6).1 h
   omega
 
 omit [Fact (q : ℕ).Prime] in
 private theorem one_le_placeNorm_mul_nat {j : ℕ} (hj : j ≠ 0) : 1 ≤ placeNorm (some q) j * (j : ℝ) := by
-  have hqPos2 : (0 : ℚ) < (q : ℕ) := by exact_mod_cast q.2.pos
+  have hQNeZero13 : (0 : ℚ) < (q : ℕ) := by exact_mod_cast q.2.pos
   have hle : ((q : ℕ) : ℚ) ^ padicValNat q j ≤ j := by
     exact_mod_cast Nat.le_of_dvd (Nat.pos_of_ne_zero hj) pow_padicValNat_dvd
   have key : (1 : ℚ) ≤ padicNorm q j * j := by
@@ -157,7 +157,7 @@ private theorem one_le_placeNorm_mul_nat {j : ℕ} (hj : j ≠ 0) : 1 ≤ placeN
 
 end Prime
 
-theorem transfer_witness_lift_scaled (hP : RationalPlaces.ProductFormulaProperties) (hB : RationalLogTangentMatrixBounds) {𝒢 : Germ ℚ} {n M : ℕ} (hM : 1 ≤ M)
+theorem transfer_witness_lift_scaled (hP : stages2.ProductFormulaProperties) (hB : RationalLogTangentMatrixBounds) {𝒢 : Germ ℚ} {n M : ℕ} (hM : 1 ≤ M)
     {ι μ κ β : Type} [Fintype ι] [Fintype μ] [Fintype κ] [Fintype β] (ξ : ι → 𝒢.K) (f : μ → 𝒢.K)
     (v : κ → Derivation ℚ 𝒢.K 𝒢.K) (u : β → Derivation ℚ 𝒢.K 𝒢.K) (hξ : ∀ l, 𝒢.z.val (ξ l) ≠ 0)
     (hf : ∀ l, 𝒢.z.val (f l) ≠ 0) (h : 𝒢.canTransfer n M ξ f v u) (w : Option Nat.Primes) (y : β → ℚ)
@@ -170,7 +170,7 @@ theorem transfer_witness_lift_scaled (hP : RationalPlaces.ProductFormulaProperti
   have hMBound : (0 : ℝ) < M := by exact_mod_cast hM
   rcases w with _ | q
   ·
-    have hw := h (RationalPlaces.stageFactor none) y
+    have hw := h (stages2.stageFactor none) y
     simp only [hcast, Rat.cast_id, hP.1] at hw
     have hj : ∀ j : ℕ, j ≠ 0 → 1 ≤ placeNorm none j * (j : ℝ) ^ 1 := by
       intro j hj
@@ -186,24 +186,24 @@ theorem transfer_witness_lift_scaled (hP : RationalPlaces.ProductFormulaProperti
       rw [hValEq14, inv_mul_le_iff₀ (by positivity), mul_one]
       simpa using hC' l
   have : Fact (q : ℕ).Prime := ⟨q.2⟩
-  have hqPos2 : (0 : ℝ) < (q : ℕ) := by exact_mod_cast q.2.pos
-  by_cases hBranchBound : (q : ℕ) ≤ n
+  have hQNeZero13 : (0 : ℝ) < (q : ℕ) := by exact_mod_cast q.2.pos
+  by_cases hQLe21 : (q : ℕ) ≤ n
   ·
     set m := Nat.log q (M ^ 2)
-    have hw := h (RationalPlaces.stageFactor (some q)) (((q : ℕ) : ℚ) • y)
+    have hw := h (stages2.stageFactor (some q)) (((q : ℕ) : ℚ) • y)
     simp only [hcast, Rat.cast_id, hP.1] at hw
     have ha : ∀ l, placeNorm (some q) (((((q : ℕ) : ℚ) • y) ᵥ* 𝒢.importedIteratedJumpAckermannBound u f) l / 𝒢.z.val (f l)) ≤ 1 := by
       intro l
       have hl := ((hBf (some q) 1 _).1 hy l).2
       simp only [Option.elim] at hl
-      rw [smul_vecMul, Pi.smul_apply, smul_eq_mul, mul_div_assoc, place_norm_mul4, placeNorm_prime_self, inv_mul_le_iff₀ hqPos2,
+      rw [smul_vecMul, Pi.smul_apply, smul_eq_mul, mul_div_assoc, place_norm_mul4, placeNorm_prime_self, inv_mul_le_iff₀ hQNeZero13,
         mul_one]
       exact hl
     obtain ⟨C', hC'⟩ := hw.1 1 (fun j hj => by simpa using one_le_placeNorm_mul_nat q hj) ha
     · refine ⟨(((q : ℕ) : ℚ) ^ (m + 1)) • C', (hSumBound34 (some q) 1 _).2 fun l => ?_⟩
       have hs : placeScale n M (some q) • y = (((q : ℕ) : ℚ) ^ (m + 1)) • (((q : ℕ) : ℚ) • y) := by
         rw [smul_smul, ← pow_succ]
-        simp [placeScale, hBranchBound, m]
+        simp [placeScale, hQLe21, m]
       rw [hs, smul_vecMul, smul_vecMul, ← smul_add, Pi.smul_apply, smul_eq_mul, mul_div_assoc, place_norm_mul4]
       have hValEq14 : placeNorm (some q) (((q : ℕ) : ℚ) ^ (m + 1)) = ((((q : ℕ) : ℝ)) ^ (m + 1))⁻¹ := by
         simp [placeNorm, padic_norm_prime_pow_eq_inv_pow]
@@ -213,10 +213,10 @@ theorem transfer_witness_lift_scaled (hP : RationalPlaces.ProductFormulaProperti
       exact (hC' l).trans hlt.le
   ·
     have hqn' : n < (q : ℕ) := by omega
-    have hs : placeScale n M (some q) = 1 := by simp [placeScale, hBranchBound]
+    have hs : placeScale n M (some q) = 1 := by simp [placeScale, hQLe21]
     rw [hs, one_smul]
     obtain ⟨c, hc0, hc⟩ := hy
-    have hw := h (RationalPlaces.stageFactor (some q)) y
+    have hw := h (stages2.stageFactor (some q)) y
     simp only [hcast, Rat.cast_id, hP.1] at hw
     have hlt : placeNorm (some q) (q : ℕ) < 1 := by
       rw [placeNorm_prime_self]

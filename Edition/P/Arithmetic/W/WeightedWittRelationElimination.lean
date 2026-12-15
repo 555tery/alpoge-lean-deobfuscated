@@ -147,14 +147,14 @@ theorem mem_mul_weightAtMost_of_mem3 {ω : ι → ℝ} {M : Submodule K (CoordPo
 theorem mem_span_sup_mul_of_product_bound {N M : Submodule K (CoordPolynomial K dep)} (hNM : N ≤ M) {v a g Y : CoordPolynomial K dep}
     {k q s b : ℝ} (hWitness : v - (1 + a * g) ∈ N * weightAtMost p dep K 1 k) (ha : a ∈ weightAtMost p dep K 1 1)
     (hY : Y ∈ weightAtMost p dep K 1 q) (hYBound4 : g * Y ∈ M * weightAtMost p dep K 1 s) (hq : q ≤ b) (hs : s + 1 ≤ b)
-    (hkEq : k + q ≤ b) : Y ∈ (Submodule.span K {v} ⊔ M) * weightAtMost p dep K 1 b := by
+    (hKQLe : k + q ≤ b) : Y ∈ (Submodule.span K {v} ⊔ M) * weightAtMost p dep K 1 b := by
   have e : Y = v * Y - (g * Y) * a - (v - (1 + a * g)) * Y := by ring
   rw [e]
   refine sub_mem (sub_mem ?_ ?_) ?_
   · exact mem_mul_of_le le_sup_left (weight_at_most_mono9 hq)
       (Submodule.mul_mem_mul (Submodule.mem_span_singleton_self v) hY)
   · exact mem_mul_weightAtMost_mono le_sup_right hs (mul_mem_submodule_mul_weight_at_most6 hYBound4 ha)
-  · exact mem_mul_weightAtMost_mono (hNM.trans le_sup_right) hkEq (mul_mem_submodule_mul_weight_at_most6 hWitness hY)
+  · exact mem_mul_weightAtMost_mono (hNM.trans le_sup_right) hKQLe (mul_mem_submodule_mul_weight_at_most6 hWitness hY)
 end
 
 section slot_optional_label_card_le

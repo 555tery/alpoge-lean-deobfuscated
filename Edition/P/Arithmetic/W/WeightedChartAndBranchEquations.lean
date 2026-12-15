@@ -150,7 +150,7 @@ structure BranchIdentities (G : R[X][Y]) (N : σ.coefficientSpace → R[X][Y]) (
   eta : G ∣ (∏ i, C (π - C (a i))) * N (σ.s σ.baseChart 0) ^ β.m -
     N β.eta * (C (derivative π) * derivative G ^ σ.chartDegree2)
   factor : ∀ i e, G ∣ C (π - C (a i)) * N (β.bot i e) - N (β.top i e) * N β.eta ^ (e.val + 1)
-  hBezout4 : ∀ i, G ∣ N (σ.s σ.baseChart 0) ^ β.M -
+  hCoeffDvd2 : ∀ i, G ∣ N (σ.s σ.baseChart 0) ^ β.M -
     (C (π - C (a i)) * N (β.mid2 i) + ∑ e, N (β.inner2 i e) * (N (β.top i e) * N (β.bot i e)))
 
 variable {β} (y : β.BranchParameterIndex → R)

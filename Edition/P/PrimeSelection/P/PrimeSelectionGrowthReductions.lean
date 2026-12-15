@@ -34,13 +34,15 @@ def CutoffReduction : Prop := AbcCriteria.SizeBound → HeightBound → CutoffBo
 
 theorem assemble_uniform_bound (span : PolynomialElimination.GridExtension PolynomialElimination.gridBound)
     (hAuxHeight : AuxiliaryEstimate auxiliaryHeight)
-    (hConstruction3 : scaleToLengthReduction) (loc : lengthToSelectionReduction) (of_le_const_level : AbcCriteria.PrimeSelectionOfNullVanishing) {L : ℕ → ℕ → ℕ}
+    (hConstruction3 : scaleToLengthReduction) (loc : lengthToSelectionReduction) (of_le_const_level :
+        AbcCriteria.PrimeSelectionOfNullVanishing) {L : ℕ → ℕ → ℕ}
     (rule : UniformRuleLiftBound L) :
     AbcCriteria.UniformBound PrimeSelectionBound (enlargeGrowth L) :=
   of_le_const_level _ (loc span _ (hConstruction3 hAuxHeight L rule))
 
 section
-variable (hAboveCutoff : ∀ j, 2 ≤ j → AbcCriteria.LogRadicalLowerBoundAboveCutoff j (AbcCriteria.cutoffAt (enlargeGrowth explicitGrowth) j))
+variable (hAboveCutoff : ∀ j, 2 ≤ j → AbcCriteria.LogRadicalLowerBoundAboveCutoff j (AbcCriteria.cutoffAt
+    (enlargeGrowth explicitGrowth) j))
   (hCutoffBound : CutoffBound)
 include hAboveCutoff hCutoffBound
 

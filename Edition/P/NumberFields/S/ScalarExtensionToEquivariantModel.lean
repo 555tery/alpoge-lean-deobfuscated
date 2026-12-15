@@ -184,17 +184,17 @@ end RestrictionOfScalars
 end Stable
 
 theorem exists_equivariant_scalar_extension : EquivariantScalarExtensionExistence := by
-  intro bounded_images_form_sublattice A 𝔽 _ _ ω
+  intro baseParam A 𝔽 _ _ ω
   let b : Basis (Fin (finrank ℚ 𝔽)) ℚ 𝔽 := Basis.localizationLocalization ℚ (nonZeroDivisors ℤ) 𝔽 ω
   have : Nonempty (Fin (finrank ℚ 𝔽)) := b.index_nonempty
-  obtain ⟨N, ⟨st⟩⟩ := bounded_images_form_sublattice 𝔽 _ b A.M
+  obtain ⟨N, ⟨st⟩⟩ := baseParam 𝔽 _ b A.M
   exact ⟨{ b := b
            b_eq := fun j => Basis.localizationLocalization_apply ℚ (nonZeroDivisors ℤ) 𝔽 ω j
            B := (RestrictionOfScalars.model_transport_data A st).transportModel
            st := st
            act := fun g _ _ S => st.embed_liftHom_apply (A.act.hom g) S
            ext := st.diagonalLift
-           ext_of_split := fun _ _ U => st.embed_extend U
+           st_ext := fun _ _ U => st.embed_extend U
            step := fun _ _ => rfl }⟩
 
 end ArithmeticCore.NumberFields

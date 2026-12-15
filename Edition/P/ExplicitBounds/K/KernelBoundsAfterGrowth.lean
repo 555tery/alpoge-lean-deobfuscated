@@ -53,7 +53,8 @@ theorem kernel_bound_after_forward_step : KernelBoundAfterForwardStep := by
   set M : μ → ι → κ := fun m l => aeval p (A m l)
   obtain ⟨r, f, e, hMinorNeZero, hMinorMaximal⟩ := DifferentialSpecialization.PolynomialBounds7.IsBounded3.CramerQuotientBound.exists_nonzero_minor_spanning_rows M
   have he := DifferentialSpecialization.RationalExtensions.KernelBoundOfHeightEstimate.column_injective_of_minor_ne_zero M hMinorNeZero
-  obtain ⟨l₀, hl₀⟩ := DifferentialSpecialization.RationalExtensions.KernelBoundOfHeightEstimate.exists_column_outside_minor M hMinorNeZero hAux
+  obtain ⟨l₀, hl₀⟩ := DifferentialSpecialization.RationalExtensions.KernelBoundOfHeightEstimate.exists_column_outside_minor
+      M hMinorNeZero hAux
   set P : Matrix (Fin r) (Fin r) (MvPolynomial π ℤ) := Matrix.of fun i j => A (f i) (e j)
   set Q : ι → MvPolynomial π ℤ :=
     DifferentialSpecialization.RationalExtensions.KernelBoundOfHeightEstimate.extendWithSingle e l₀
@@ -87,7 +88,8 @@ theorem kernel_bound_after_forward_step : KernelBoundAfterForwardStep := by
   · by_cases hl : l ∈ Set.range e
     · obtain ⟨k, rfl⟩ := hl
       have hekNe : e k ≠ l₀ := fun h => hl₀ ⟨k, h⟩
-      simp only [Q, DifferentialSpecialization.RationalExtensions.KernelBoundOfHeightEstimate.extendWithSingle, Pi.add_apply, he.extend_apply,
+      simp only [Q, DifferentialSpecialization.RationalExtensions.KernelBoundOfHeightEstimate.extendWithSingle,
+          Pi.add_apply, he.extend_apply,
           Pi.single_apply, hekNe, ↓reduceIte,
           add_zero]
       refine hDetBounded _ fun i j => ?_
@@ -105,11 +107,13 @@ theorem kernel_bound_after_forward_step : KernelBoundAfterForwardStep := by
         exact DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_zero _
   · change φ (Q l₀) ≠ 0
     rw [heval]
-    simp only [DifferentialSpecialization.RationalExtensions.KernelBoundOfHeightEstimate.extendWithSingle, Pi.add_apply, Function.extend_apply'
+    simp only [DifferentialSpecialization.RationalExtensions.KernelBoundOfHeightEstimate.extendWithSingle,
+        Pi.add_apply, Function.extend_apply'
         _ _ _ (fun ⟨k, hk⟩ => hl₀ ⟨k, hk⟩),
       Pi.zero_apply, Pi.single_eq_same, zero_add, ne_eq, neg_eq_zero]
     exact hMinorNeZero
-  · have h := DifferentialSpecialization.RationalExtensions.KernelBoundOfHeightEstimate.minor_vector_annihilates_rows M he l₀ hMinorMaximal m
+  · have h := DifferentialSpecialization.RationalExtensions.KernelBoundOfHeightEstimate.minor_vector_annihilates_rows
+      M he l₀ hMinorMaximal m
     rw [← h]
     refine Finset.sum_congr rfl fun l _ => ?_
     change M m l * φ (Q l) = _

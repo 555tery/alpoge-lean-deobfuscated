@@ -44,7 +44,8 @@ def AbcImpliesCentralValueBounds : Prop :=
     ∀ n : ℕ, CentralValueNumeratorBound2 (fun L => ∀ s : ℂ, 1 < s.re → L s ≠ 0) fun N => 10 ^ 15 *
       zeroFreeDerivativeConstant 0 n * (13 + Real.log N) ^ 3 * (N : ℝ) ^ (1 / (n + 1) : ℝ) * importedSizeRoot ε K N
 
-def AbcImpliesLargeTorsionImage : Prop := ∀ K : ℕ, 1 ≤ K → StatementData.AbcInequalityAt (1 / 500) K → LargeRadicalTorsionImageContainsSL (3 ^ 350 * K ^ 7)
+def AbcImpliesLargeTorsionImage : Prop := ∀ K : ℕ, 1 ≤ K → StatementData.AbcInequalityAt (1 / 500) K →
+    LargeRadicalTorsionImageContainsSL (3 ^ 350 * K ^ 7)
 
 open scoped Classical in
 def LDerivativeRealPeriodBound (Z : (ℂ → ℂ) → Prop) (r : ℕ) (B : ℕ → ℝ) : Prop :=

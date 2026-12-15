@@ -15,7 +15,7 @@ open MvPolynomial ArithmeticCore.V
 open ArithmeticCore.UniformSelection.Core (ImportedModel)
 open ArithmeticCore.UniformSelection.Approximation3 (ChartTree)
 
-namespace ParameterPolynomial
+namespace RootModel
 
 variable {γ Φ B : Type} {s : ℕ} {Λ : Type} [CommRing Λ] (c : γ → Λ)
 
@@ -134,7 +134,7 @@ theorem denominator_mul_gen (f : Φ) :
     joinAt c 𝓜 𝓜.dl * gen c 𝓜 f = (𝓜.el f).eval₂ (joinAt c 𝓜) (doubleLowerThreshold c 𝓜) := by
   rw [gen, denominatorInverse, ← mul_assoc, IsUnit.mul_val_inv, one_mul]
 
-theorem published_result {I : Ideal (MvPolynomial γ ℤ)} (hMBound8 : ModelRelationsHold 𝓜 I) (hc : VanishesOnIdeal I c) :
+theorem published_result {I : Ideal (MvPolynomial γ ℤ)} (hModelRel : ModelRelationsHold 𝓜 I) (hc : VanishesOnIdeal I c) :
     IsUnit (evalCoeffPoly (algebraMap Λ (LocalizedRootAlgebra c 𝓜) ∘ c) (baseVariable c 𝓜) (doubleLowerThreshold c 𝓜) (Polynomial.derivative 𝓜.W)) ∧
     (∀ f, gen c 𝓜 f * gen c 𝓜 (𝓜.inv f) = 1) ∧ (∀ i, gen c 𝓜 (𝓜.fr 𝓜.root i) = baseVariable c 𝓜 i) ∧
     gen c 𝓜 (𝓜.twistedBlock 𝓜.root) = ∏ i, baseVariable c 𝓜 i ∧
@@ -145,7 +145,7 @@ theorem published_result {I : Ideal (MvPolynomial γ ℤ)} (hMBound8 : ModelRela
         (pderiv (.inr (some (𝓜.pos β))) (𝓜.P β)) = 1 ∧
       gen c 𝓜 (𝓜.twistedBlock β) * gen c 𝓜 (𝓜.fr (𝓜.par β) (𝓜.pos β)) * gen c 𝓜 (𝓜.u' β) =
         -(gen c 𝓜 (𝓜.twistedBlock (𝓜.par β)) * gen c 𝓜 (𝓜.fr β (𝓜.pos β)) * gen c 𝓜 (𝓜.u β)) :=
-  hMBound8 (LocalizedRootAlgebra c 𝓜) (algebraMap Λ (LocalizedRootAlgebra c 𝓜) ∘ c) (baseVariable c 𝓜) (doubleLowerThreshold c 𝓜) (gen c 𝓜)
+  hModelRel (LocalizedRootAlgebra c 𝓜) (algebraMap Λ (LocalizedRootAlgebra c 𝓜) ∘ c) (baseVariable c 𝓜) (doubleLowerThreshold c 𝓜) (gen c 𝓜)
     (vanishes_on_ideal_comp2 c _ hc) (by rw [eval_params_vars_eq_join]; exact denominator_is_unit c 𝓜)
     (by rw [evalCoeffPoly, eval_params_vars_eq_join]; exact defining_poly_eval_root_eq_zero c 𝓜)
     (fun f => by rw [evalCoeffPoly, eval_params_vars_eq_join]; exact denominator_mul_gen c 𝓜 f)
@@ -178,11 +178,11 @@ theorem den_mul_gen_mul_root_pow_eq_remainder_sum (f : Φ) (a : ℕ) :
   rw [denominator_mul_gen, h1, key, Polynomial.eval₂_eq_sum_range' (joinAt c 𝓜) hdeg, Finset.sum_range]
 
 section Fintype
-variable [Fintype Φ] [Fintype B] {I : Ideal (MvPolynomial γ ℤ)} (hMBound8 : ModelRelationsHold 𝓜 I) (hc : VanishesOnIdeal I c)
-include hMBound8 hc
+variable [Fintype Φ] [Fintype B] {I : Ideal (MvPolynomial γ ℤ)} (hModelRel : ModelRelationsHold 𝓜 I) (hc : VanishesOnIdeal I c)
+include hModelRel hc
 
 theorem hJacRoot : gen c 𝓜 (𝓜.twistedBlock 𝓜.root) * ∏ i, gen c 𝓜 (𝓜.inv (𝓜.fr 𝓜.root i)) = 1 := by
-  obtain ⟨-, hinv, hRoot5, hph, -⟩ := published_result c 𝓜 hMBound8 hc
+  obtain ⟨-, hinv, hRoot5, hph, -⟩ := published_result c 𝓜 hModelRel hc
   rw [hph, ← Finset.prod_mul_distrib]
   refine Finset.prod_eq_one fun i _ => ?_
   rw [← hRoot5 i, hinv]
@@ -190,7 +190,7 @@ theorem hJacRoot : gen c 𝓜 (𝓜.twistedBlock 𝓜.root) * ∏ i, gen c 𝓜 
 theorem jacStep (β : B) (hβ : β ≠ 𝓜.root) :
     gen c 𝓜 (𝓜.twistedBlock β) * (∏ i, gen c 𝓜 (𝓜.inv (𝓜.fr β i))) * gen c 𝓜 (𝓜.u' β) =
       -(gen c 𝓜 (𝓜.twistedBlock (𝓜.par β)) * (∏ i, gen c 𝓜 (𝓜.inv (𝓜.fr (𝓜.par β) i))) * gen c 𝓜 (𝓜.u β)) := by
-  obtain ⟨-, hinv, -, -, hst⟩ := published_result c 𝓜 hMBound8 hc
+  obtain ⟨-, hinv, -, -, hst⟩ := published_result c 𝓜 hModelRel hc
   obtain ⟨-, -, -, h⟩ := hst β hβ
   have e1 := (Finset.mul_prod_erase Finset.univ (fun i => gen c 𝓜 (𝓜.inv (𝓜.fr β i)))
     (Finset.mem_univ (𝓜.pos β))).symm
@@ -212,7 +212,7 @@ theorem jacStep (β : B) (hβ : β ≠ 𝓜.root) :
 
 theorem aeval_specialize_root_frame (φ : MvPolynomial (γ ⊕ Fin s) ℤ) :
     aeval (fun i => gen c 𝓜 (𝓜.fr 𝓜.root i)) (specializeParams3 c φ) = joinAt c 𝓜 φ := by
-  have h : (fun i => gen c 𝓜 (𝓜.fr 𝓜.root i)) = baseVariable c 𝓜 := funext (published_result c 𝓜 hMBound8 hc).2.2.1
+  have h : (fun i => gen c 𝓜 (𝓜.fr 𝓜.root i)) = baseVariable c 𝓜 := funext (published_result c 𝓜 hModelRel hc).2.2.1
   rw [h, aeval_specialize_base_variables]
 
 theorem rel (β : B) (hβ : β ≠ 𝓜.root) :
@@ -225,7 +225,7 @@ theorem rel (β : B) (hβ : β ≠ 𝓜.root) :
   have hRatioBound2 : (fun o : Option (Fin s) => gen c 𝓜 (o.elim (𝓜.fr (𝓜.par β) (𝓜.pos β)) (𝓜.fr β))) =
       𝓜.arg (gen c 𝓜) β := by
     funext o; cases o <;> rfl
-  obtain ⟨h0, h1, h2, -⟩ := (published_result c 𝓜 hMBound8 hc).2.2.2.2 β hβ
+  obtain ⟨h0, h1, h2, -⟩ := (published_result c 𝓜 hModelRel hc).2.2.2.2 β hβ
   rw [hRatioBound2, ← specialize_pderiv, ← specialize_pderiv, aeval_specialize, aeval_specialize, aeval_specialize]
   exact ⟨h0, h1, h2⟩
 
@@ -243,20 +243,20 @@ theorem exists_bounded_representation_mul_pow (x : Φ) (a : Fin (𝓜.W.natDegre
     dsimp only
     unfold modelDegreeBound2
     omega
-  · simp only [den, aeval_specialize_root_frame c 𝓜 hMBound8 hc]
+  · simp only [den, aeval_specialize_root_frame c 𝓜 hModelRel hc]
     exact den_mul_gen_mul_root_pow_eq_remainder_sum c 𝓜 x a
 
 def realizedModel : ChartTree Λ (LocalizedRootAlgebra c 𝓜) s (modelDegreeBound2 𝓜) 𝓜.W.natDegree Φ B where
   gen := gen c 𝓜
   fr := 𝓜.fr
   fr' β i := 𝓜.inv (𝓜.fr β i)
-  inv β i := (published_result c 𝓜 hMBound8 hc).2.1 _
+  inv β i := (published_result c 𝓜 hModelRel hc).2.1 _
   root := 𝓜.root
   par := 𝓜.par
   rk := 𝓜.rk
   pos := 𝓜.pos
-  hRankLe3 := 𝓜.hRankLe3
-  rkRoot := 𝓜.rkRoot
+  rank_le_s := 𝓜.rank_le_s
+  base_eq := 𝓜.base_eq
   step := 𝓜.step
   P β := specializeParams3 c (𝓜.P β)
   u := 𝓜.u
@@ -266,26 +266,26 @@ def realizedModel : ChartTree Λ (LocalizedRootAlgebra c 𝓜) s (modelDegreeBou
     have h2 : (𝓜.P β).totalDegree ≤ ∑ β, (𝓜.P β).totalDegree := nat_term_le_sum (fun β => (𝓜.P β).totalDegree) β
     unfold modelDegreeBound2
     omega
-  rel := rel c 𝓜 hMBound8 hc
+  rel := rel c 𝓜 hModelRel hc
   jac β := gen c 𝓜 (𝓜.twistedBlock β) * ∏ i, gen c 𝓜 (𝓜.inv (𝓜.fr β i))
-  hJacRoot := hJacRoot c 𝓜 hMBound8 hc
-  jacStep := jacStep c 𝓜 hMBound8 hc
+  hJacRoot := hJacRoot c 𝓜 hModelRel hc
+  jacStep := jacStep c 𝓜 hModelRel hc
   δ := den c 𝓜
   ω a := doubleLowerThreshold c 𝓜 ^ (a : ℕ)
-  s_zero := pow_zero _
-  scaleBounds2 := by
+  atZero := pow_zero _
+  bounds8 := by
     refine ⟨?_, ?_⟩
     · show IsUnit (aeval (fun i => gen c 𝓜 (𝓜.fr 𝓜.root i)) (specializeParams3 c 𝓜.dl))
-      rw [aeval_specialize_root_frame c 𝓜 hMBound8 hc]
+      rw [aeval_specialize_root_frame c 𝓜 hModelRel hc]
       exact denominator_is_unit c 𝓜
     · have := total_degree_specialize_le c 𝓜.dl
       show (specializeParams3 c 𝓜.dl).totalDegree ≤ modelDegreeBound2 𝓜
       unfold modelDegreeBound2
       omega
-  table := exists_bounded_representation_mul_pow c 𝓜 hMBound8 hc
+  table := exists_bounded_representation_mul_pow c 𝓜 hModelRel hc
 
-theorem realized_model_compatible : IsCompatibleChart 𝓜 c (realizedModel c 𝓜 hMBound8 hc) := by
-  obtain ⟨-, hinv, -⟩ := published_result c 𝓜 hMBound8 hc
+theorem realized_model_compatible : IsCompatibleChart 𝓜 c (realizedModel c 𝓜 hModelRel hc) := by
+  obtain ⟨-, hinv, -⟩ := published_result c 𝓜 hModelRel hc
   refine ⟨rfl, rfl, fun β => ?_, ?_⟩
   · show (gen c 𝓜 (𝓜.twistedBlock β) * ∏ i, gen c 𝓜 (𝓜.inv (𝓜.fr β i))) * ∏ i, gen c 𝓜 (𝓜.fr β i) =
       gen c 𝓜 (𝓜.twistedBlock β)
@@ -319,12 +319,12 @@ theorem realized_model_compatible : IsCompatibleChart 𝓜 c (realizedModel c �
     rw [gen, map_mul, h2, ← h3, ← mul_assoc, mul_comm (χ (denominatorInverse c 𝓜)), h1, one_mul]
 
 end Fintype
-end ParameterPolynomial
+end RootModel
 
 theorem model_realization : modelRealizationStatement := by
   intro γ Φ B _ _ s 𝓜
-  refine ⟨ParameterPolynomial.modelDegreeBound2 𝓜, 𝓜.W.natDegree, fun I hMBound8 Λ _ c hc => ?_⟩
-  exact ⟨ParameterPolynomial.LocalizedRootAlgebra c 𝓜, inferInstance, inferInstance, ParameterPolynomial.realizedModel c 𝓜 hMBound8 hc,
-    ParameterPolynomial.realized_model_compatible c 𝓜 hMBound8 hc⟩
+  refine ⟨RootModel.modelDegreeBound2 𝓜, 𝓜.W.natDegree, fun I hModelRel Λ _ c hc => ?_⟩
+  exact ⟨RootModel.LocalizedRootAlgebra c 𝓜, inferInstance, inferInstance, RootModel.realizedModel c 𝓜 hModelRel hc,
+    RootModel.realized_model_compatible c 𝓜 hModelRel hc⟩
 
 end ArithmeticCore.V.AuxiliaryTower

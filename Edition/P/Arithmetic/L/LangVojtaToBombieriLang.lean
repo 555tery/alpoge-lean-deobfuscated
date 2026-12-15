@@ -12,7 +12,8 @@ public import P.Vojta.J.JacobianUnitCoordinateCover
 
 noncomputable section
 namespace ArithmeticCore.ProofSteps
-open MvPolynomial NumberField Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.SchemeSetting2 ArithmeticCore.V.SchemeSetting2.ChartHeightSupport StatementData
+open MvPolynomial NumberField Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.SchemeSetting2
+    ArithmeticCore.V.SchemeSetting2.ChartHeightSupport StatementData
 
 namespace LangVojtaToBombieriLang
 
@@ -148,7 +149,8 @@ theorem specialisation_height_or_exceptional {k K : Type} [Field k] [NumberField
     intro i
     rw [log_jacobian_eq_det_div_prod2, show jacobianDet3 P.shiftDerivation (P.x ∘ T') = jacobianDet3 shiftDerivation t from
       congrArg (jacobianDet3 shiftDerivation) hPLe]
-    change f i * jacobianDet3 shiftDerivation t ^ m / (jacobianDet3 shiftDerivation t / ∏ l, prependOneToSelectedCoords w w (T' l)) ^ m = _
+    change f i * jacobianDet3 shiftDerivation t ^ m / (jacobianDet3 shiftDerivation t / ∏ l,
+        prependOneToSelectedCoords w w (T' l)) ^ m = _
     simp only [hLiftCoordinates]
     exact mul_pow_div_jacobian_pow hjAux
   have hQuotSize3 : ∀ i, QuotOfSize2 s2 P.x (f' i / P.logJacobian2 (P.x ∘ T') ^ m) := by
@@ -175,7 +177,8 @@ theorem specialisation_height_or_exceptional {k K : Type} [Field k] [NumberField
     bigDivisorial_mul_jac_pow hEAux hHeightSum w hgen shiftDerivation t htne hjAux f hPowLe
   have hDivBound : AlgebraicIndependent ℚ fun i : Fin P.n => f' i.succ / f' 0 :=
     algebraicIndependent_ratios_of_big_divisorial hPowLe (pow_ne_zero m hjAux)
-  rcases hLocV s2 P T' m f' hPartitionAux hDivEq2 hDivBound F (prependOneToSelectedCoords w w') (specialises_restrictCoordinates hspec) with hE | hH
+  rcases hLocV s2 P T' m f' hPartitionAux hDivEq2 hDivBound F (prependOneToSelectedCoords w w')
+      (specialises_restrictCoordinates hspec) with hE | hH
   · left
     exact exceptional_congr (fun l => coord_bound F w' l) hE
   · right
@@ -199,7 +202,8 @@ theorem lang_vojta_to_bombieri_lang : LangVojtaToBombieriLang := by
   obtain ⟨pushForward, hStruct⟩ : ∃ pushForward : Option (Fin (V.M + 1)) → F,
       pushForward = fun o => o.elim (algebraMap k F θ) fun i => x i / x b := ⟨_, rfl⟩
   have hspec : Specialises2 w pushForward := hStruct ▸ specialises_indeterminateValues_dehomogenize V θ hb x hx hxb
-  rcases specialisation_height_or_exceptional hEAux hHeightSum hG hSizeAux5 hLocV w hgen (fun l => some (T l)) ht hw none f hf hPowLe htBound5 shiftDerivation
+  rcases specialisation_height_or_exceptional hEAux hHeightSum hG hSizeAux5 hLocV w hgen (fun l =>
+      some (T l)) ht hw none f hf hPowLe htBound5 shiftDerivation
     (by simp only [Fintype.card_option, Fintype.card_fin]; omega) (by omega) (by omega) F pushForward hspec
     with hE | hH
   · left

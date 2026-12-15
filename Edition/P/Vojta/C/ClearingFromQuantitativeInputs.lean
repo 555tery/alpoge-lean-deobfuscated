@@ -12,11 +12,11 @@ public import P.Vojta.M.ModelEliminationStatementChain
 noncomputable section
 namespace ArithmeticCore.V.WittConstruction
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex QuantitativeInputs HomogenizationProperty)
+open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex QuantitativeInputs HomogenizationProperty)
 
 theorem clearing_of_quantitative_inputs : ClearingFromInputs := by
-  intro jump_iterate_property p _ K ζ _ _ _ n k R hn hR
-  obtain ⟨R', hRPrime, -, hRealization⟩ := (jump_iterate_property p K n).2.2.2.2 k R hn hR
+  intro hHomogenize p _ K ζ _ _ _ n k R hn hR
+  obtain ⟨R', hRPrime, -, hRelBound⟩ := (hHomogenize p K n).2.2.2.2 k R hn hR
   refine ⟨R', hRPrime, ?_⟩
   let u : CoordinateFamily p (Option ζ) (JetCoeffIndex K n (Option ζ)) := wittVariables p (fun _ : Option ζ => n) K
   let Y : CoordinateFamily p ζ (JetCoeffIndex K n (Option ζ)) := fun w => u (some w)
@@ -51,7 +51,7 @@ theorem clearing_of_quantitative_inputs : ClearingFromInputs := by
           WittVector.map (φ : JetCoeffIndex K n (Option ζ) →+* FractionRing (JetCoeffIndex K n (Option ζ))) (Y w)
       rw [hxn, map_mul, mul_comm]
     apply hφ
-    rw [ev_map_eq, hRealization _ _ _ h0 hx, e0, map_mul, map_pow, map_pow, ev_map_eq]
+    rw [ev_map_eq, hRelBound _ _ _ h0 hx, e0, map_mul, map_pow, map_pow, ev_map_eq]
   intro S _ _ x y
   let z : CoordinateFamily p (Option ζ) S := fun o => o.elim x y
   let ψ := ev K (fun _ : Option ζ => n) z
@@ -76,10 +76,10 @@ theorem clearing_of_quantitative_inputs : ClearingFromInputs := by
       rfl
   have e2 : ev K _ (CoordinateFamily.map (ψ : JetCoeffIndex K n (Option ζ) →+* S) Y) R = ev K _ y R :=
     congrArg (fun f : JetCoeffIndex K n ζ →ₐ[K] S => f R) (ev_eq_of_truncate_eq fun w => hu (some w))
-  have e3 : ψ ((u none).coeff 0) = x.coeff 0 := by
+  have hCoeffZero : ψ ((u none).coeff 0) = x.coeff 0 := by
     rw [hu0]
     exact ev_X z _
-  rw [e1, e2, e3] at h1
+  rw [e1, e2, hCoeffZero] at h1
   exact h1
 
 end ArithmeticCore.V.WittConstruction

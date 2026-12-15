@@ -61,18 +61,18 @@ def den (K : Type) [Field K] : MvPolynomial (Fin 4) K := MvPolynomial.X 0 * MvPo
 
 theorem den_ne_zero2 : den K ≠ 0 := mul_ne_zero (MvPolynomial.X_ne_zero _) (MvPolynomial.X_ne_zero _)
 
-abbrev GeneralPosition2 (K : Type) [Field K] : Type := Localization.Away (den K)
+abbrev FourVariableLocalization (K : Type) [Field K] : Type := Localization.Away (den K)
 
-def trivialAbelianVariety (x : Fin 4 → R) (h : IsUnit (x 0 * x 1)) : GeneralPosition2 K →ₐ[K] R :=
+def specializeFourVariables (x : Fin 4 → R) (h : IsUnit (x 0 * x 1)) : FourVariableLocalization K →ₐ[K] R :=
   IsLocalization.liftAlgHom (M := Submonoid.powers (den K)) (f := MvPolynomial.aeval x) (by
     rintro ⟨_, n, rfl⟩
     simpa [den] using h.pow n)
 
 theorem specialize_algebraMap (x : Fin 4 → R) (h : IsUnit (x 0 * x 1)) (p : MvPolynomial (Fin 4) K) :
-    trivialAbelianVariety x h (algebraMap _ (GeneralPosition2 K) p) = MvPolynomial.aeval x p := by
-  simp [trivialAbelianVariety]
+    specializeFourVariables x h (algebraMap _ (FourVariableLocalization K) p) = MvPolynomial.aeval x p := by
+  simp [specializeFourVariables]
 
-theorem separatedByPoints_generic [Infinite K] : SeparatedByPoints K (GeneralPosition2 K) := by
+theorem separatedByPoints_generic [Infinite K] : SeparatedByPoints K (FourVariableLocalization K) := by
   intro z hz
   obtain ⟨⟨p, q⟩, hpq⟩ := IsLocalization.surj (Submonoid.powers (den K)) z
   have hp : p * den K = 0 := by
@@ -80,21 +80,21 @@ theorem separatedByPoints_generic [Infinite K] : SeparatedByPoints K (GeneralPos
     intro x
     by_cases hx : x 0 * x 1 = 0
     · simp [den, hx]
-    · have := congrArg (trivialAbelianVariety (K := K) x (IsUnit.mk0 _ hx)) hpq
+    · have := congrArg (specializeFourVariables (K := K) x (IsUnit.mk0 _ hx)) hpq
       rw [map_mul, hz, zero_mul, specialize_algebraMap] at this
       have h0 : MvPolynomial.eval x p = 0 := by simpa [MvPolynomial.aeval_eq_eval] using this.symm
       simp [h0]
   have hp0 : p = 0 := (mul_eq_zero.1 hp).resolve_right den_ne_zero2
   rw [hp0, map_zero] at hpq
-  exact (IsLocalization.map_units (GeneralPosition2 K) q).mul_left_eq_zero.1 hpq
+  exact (IsLocalization.map_units (FourVariableLocalization K) q).mul_left_eq_zero.1 hpq
 
-theorem exists_limit_of_approx (s t : Rˣ) (a b : R) : ∃ (φ : GeneralPosition2 K →ₐ[K] R) (s' t' : (GeneralPosition2 K)ˣ) (a' b' : GeneralPosition2 K),
-    Units.map (φ : GeneralPosition2 K →* R) s' = s ∧ Units.map (φ : GeneralPosition2 K →* R) t' = t ∧ φ a' = a ∧ φ b' = b := by
-  have hu : IsUnit (algebraMap (MvPolynomial (Fin 4) K) (GeneralPosition2 K) (MvPolynomial.X 0 * MvPolynomial.X 1)) :=
+theorem exists_specialization_two_units_two_elements (s t : Rˣ) (a b : R) : ∃ (φ : FourVariableLocalization K →ₐ[K] R) (s' t' : (FourVariableLocalization K)ˣ) (a' b' : FourVariableLocalization K),
+    Units.map (φ : FourVariableLocalization K →* R) s' = s ∧ Units.map (φ : FourVariableLocalization K →* R) t' = t ∧ φ a' = a ∧ φ b' = b := by
+  have hu : IsUnit (algebraMap (MvPolynomial (Fin 4) K) (FourVariableLocalization K) (MvPolynomial.X 0 * MvPolynomial.X 1)) :=
     IsLocalization.Away.algebraMap_isUnit (den K)
   rw [map_mul, IsUnit.mul_iff] at hu
   have hx : IsUnit ((![s, t, a, b] : Fin 4 → R) 0 * (![s, t, a, b] : Fin 4 → R) 1) := by simp
-  refine ⟨trivialAbelianVariety _ hx, hu.1.unit, hu.2.unit, algebraMap _ _ (MvPolynomial.X 2 : MvPolynomial (Fin 4) K),
+  refine ⟨specializeFourVariables _ hx, hu.1.unit, hu.2.unit, algebraMap _ _ (MvPolynomial.X 2 : MvPolynomial (Fin 4) K),
     algebraMap _ _ (MvPolynomial.X 3 : MvPolynomial (Fin 4) K), ?_, ?_, ?_, ?_⟩
   · ext; simp [specialize_algebraMap]
   · ext; simp [specialize_algebraMap]

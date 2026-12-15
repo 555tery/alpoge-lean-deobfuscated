@@ -105,12 +105,12 @@ theorem elimination_conclusions_of_inputs (dep : PolynomialTranscendenceBound) (
     (dvd : SupportedDivisor) (two : TwoPolynomialElimination) (mon : NormalizationToElimination) (det : RemaindersToWeightedElimination) (red : NormalizationToIdealReduction)
     (hTransfer5 : IdealReductionToWeightBound) (shiftDerivation : DerivativePreservesSupport) (hComplementShear : ComplementDerivativeShear) (pow : SupportedPowerOfShear) (hIdealPowerDerivativeBound : IdealPowerDerivativeBound)
     (ext : ProductWeightExtrema) (hFactorBound7 : FactorBoundOfProductExtrema) (hBaseDerivativeNonzero : IrreducibleBaseDerivativeNonzero) (hCoordinateRemoval : CoordinateRemovalCriterion) (hPrimeCase : BasePowerOfCoordinateRemoval)
-    (low : BaseHomogeneousLiftExtraction) (hBox4 : BaseUnivariateGridVanishing) (hScaledBound : TranslationCompatibleCoeffSlice) (g₁ : UnivariateGridOfBasePower) (hRelation3 : GridVanishingOfCoeffSlices) (consequence_of_torsion_point_inputs : GridExtensionOfVanishing)
-    (hCoeffEq7 : ClosedEliminationOfBasePower) (el : EliminationOfClosedFields) (cc : EliminationToAuxiliary) (card_fin_fun_le_pow_self : AuxiliaryToCertificateFamily) :
+    (low : BaseHomogeneousLiftExtraction) (baseGrid : BaseUnivariateGridVanishing) (hScaledBound : TranslationCompatibleCoeffSlice) (g₁ : UnivariateGridOfBasePower) (hRelation3 : GridVanishingOfCoeffSlices) (gridExt2 : GridExtensionOfVanishing)
+    (redStep2 : ClosedEliminationOfBasePower) (el : EliminationOfClosedFields) (cc : EliminationToAuxiliary) (card_fin_fun_le_pow_self : AuxiliaryToCertificateFamily) :
     GridExtension gridBound ∧ Elimination ∧ AuxiliaryToBoundedConclusion ∧ CertificateFamily E.LocalCertificateExistence.mul_integer_log_height_zero_le2 E.LocalCertificateExistence.basePowerFourBound certificateSizeBound ∧ ∀ d, GridVanishing d :=
   have hp := pow (det rem wt dvd (mon dep left_combined_of_linear_input)) hComplementShear
   have hz := hPrimeCase hp (hCoordinateRemoval shiftDerivation dvd two ext hp hIdealPowerDerivativeBound (hFactorBound7 ext) hBaseDerivativeNonzero)
-  have he := el (hCoeffEq7 hz (hTransfer5 (red dep left_combined_of_linear_input)) low)
-  ⟨consequence_of_torsion_point_inputs (hRelation3 hScaledBound (g₁ hz hIdealPowerDerivativeBound hBox4)), he, cc he, card_fin_fun_le_pow_self (cc he), hRelation3 hScaledBound (g₁ hz hIdealPowerDerivativeBound hBox4)⟩
+  have he := el (redStep2 hz (hTransfer5 (red dep left_combined_of_linear_input)) low)
+  ⟨gridExt2 (hRelation3 hScaledBound (g₁ hz hIdealPowerDerivativeBound baseGrid)), he, cc he, card_fin_fun_le_pow_self (cc he), hRelation3 hScaledBound (g₁ hz hIdealPowerDerivativeBound baseGrid)⟩
 
 end ArithmeticCore.PolynomialElimination

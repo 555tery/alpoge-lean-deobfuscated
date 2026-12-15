@@ -125,7 +125,8 @@ theorem lattice_coordinates_injective {w w' : Fin 2 → ℤ} (h : point2 τ w = 
   have b : w 0 = w' 0 := by simpa [point2, a] using h
   exact funext (Fin.forall_fin_two.2 ⟨b, a⟩)
 
-theorem IsLatticeScaling.mul_mem_lattice (h : IsLatticeScaling β X τ τ') : ∀ ω ∈ (periodPairOf τ).lattice, β * ω ∈ (periodPairOf τ').lattice := fun ω k => by
+theorem IsLatticeScaling.mul_mem_lattice (h : IsLatticeScaling β X τ τ') : ∀ ω ∈ (periodPairOf τ).lattice,
+    β * ω ∈ (periodPairOf τ').lattice := fun ω k => by
   obtain ⟨w, rfl⟩ := mem_lattice_iff.1 k
   exact mem_lattice_iff.2 ⟨_, (h w).symm⟩
 
@@ -183,6 +184,7 @@ theorem IsLatticeScaling.torsionPoint_scaling (h : IsLatticeScaling β X τ τ')
     have s : ∀ v w, point2 τ' v - point2 τ' w = point2 τ' (v - w) := fun v w => by simp [point2]; ring
     rw [torsionPoint_eq, torsionPoint_eq, ← mul_div_assoc, h, ← sub_div, s, div_mem_lattice_iff2]
     simp [mulVec, dotProduct]
-  exact ⟨Iff.trans ⟨fun a => by simpa using sub_mem a k, fun a => by simpa using add_mem k a⟩ torsionPoint_mem_lattice_iff, weierstrassP_eq_of_sub_mem_lattice k⟩
+  exact ⟨Iff.trans ⟨fun a => by simpa using sub_mem a k, fun a => by simpa using add_mem k a⟩ torsionPoint_mem_lattice_iff,
+      weierstrassP_eq_of_sub_mem_lattice k⟩
 
 end LargeGaloisImages.C

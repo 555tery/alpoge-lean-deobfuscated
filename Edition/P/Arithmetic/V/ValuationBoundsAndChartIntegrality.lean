@@ -59,7 +59,7 @@ theorem chart_transition_valuation_eq_one {A : Divisor3 k L} {s s' : Fin 3 → L
     (h' : IsSeparatingPlaneChart A s' G') {P : Place2 k L} (hP : IsRegularChartAt (chartX s) (chartY s) G P)
     (hP' : IsRegularChartAt (chartX s') (chartY s') G' P) :
     P.1 (aevalAeval (chartX s) (chartY s) (derivative G) *
-      (s' 0 / s 0 * aevalAeval (chartX s) (chartY s) (derivative G)) ^ 2 * derivWithRespectTo k (chartX s) (chartX s')) = 1 := by
+      (s' 0 / s 0 * aevalAeval (chartX s) (chartY s) (derivative G)) ^ 2 * derivativeWrt k (chartX s) (chartX s')) = 1 := by
   have e0 := (h.valuation_le_one_iff_nonvanishing P).1 hP.1
   have hNormEq17 := (h'.valuation_le_one_iff_nonvanishing P).1 hP'.1
   have hr : P.1 (s' 0 / s 0) = 1 := by
@@ -67,17 +67,17 @@ theorem chart_transition_valuation_eq_one {A : Divisor3 k L} {s s' : Fin 3 → L
     exact div_self WithZero.exp_ne_zero
   have hsep := h.is_separating_parameter2
   have hDerivNe3 := h'.is_separating_parameter2
-  have one_le_I_one := hP.differentialOrder_eq_zero h.importedPlaneHeightTheorem.monic h.importedPlaneHeightTheorem.aeval_eq_zero h.importedPlaneHeightTheorem.adjoin_eq_top2
-  have three_le_two_pow_I_one := hP'.differentialOrder_eq_zero h'.importedPlaneHeightTheorem.monic h'.importedPlaneHeightTheorem.aeval_eq_zero h'.importedPlaneHeightTheorem.adjoin_eq_top2
+  have one_le_I_one := hP.differentialOrder_eq_zero h.importedPlaneHeightTheorem.monic h.importedPlaneHeightTheorem.aeval_eq_zero h.importedPlaneHeightTheorem.heightBound22
+  have three_le_two_pow_I_one := hP'.differentialOrder_eq_zero h'.importedPlaneHeightTheorem.monic h'.importedPlaneHeightTheorem.aeval_eq_zero h'.importedPlaneHeightTheorem.heightBound22
   have u1 := right_ne_zero_of_mul_eq_one (differential_mul_reciprocal_eq_one hsep P)
   have hLeMul3 := right_ne_zero_of_mul_eq_one (differential_mul_reciprocal_eq_one hDerivNe3 P)
-  have hc := normalized_deriv_chain_rule (uniformizer_is_separating P) hsep (chartX s')
-  have hNonzero : derivWithRespectTo k (chartX s) (chartX s') ≠ 0 := fun h0 => hLeMul3 (by rw [hc, h0, mul_zero])
+  have hc := derivative_chain_rule2 (uniformizer_isSeparating P) hsep (chartX s')
+  have hNonzero : derivativeWrt k (chartX s) (chartX s') ≠ 0 := fun h0 => hLeMul3 (by rw [hc, h0, mul_zero])
   have ho := P.order_mul3 u1 hNonzero
   rw [← hc] at ho
   unfold differentialOrder at one_le_I_one three_le_two_pow_I_one
-  have hd : P.1 (derivWithRespectTo k (chartX s) (chartX s')) = 1 := by
-    rw [P.v_eq_sum_V hNonzero, show P.ord2 (derivWithRespectTo k (chartX s) (chartX s')) = 0 by omega, neg_zero, WithZero.exp_zero]
+  have hd : P.1 (derivativeWrt k (chartX s) (chartX s')) = 1 := by
+    rw [P.v_eq_sum_V hNonzero, show P.ord2 (derivativeWrt k (chartX s) (chartX s')) = 0 by omega, neg_zero, WithZero.exp_zero]
   rw [map_mul, map_mul, map_pow, map_mul, hP.2, hr, hd]
   simp
 
@@ -111,7 +111,7 @@ theorem integral_of_nonneg_orders_base_change {z u : K} (hz : Transcendental F z
       exact ((Algebra.IsIntegral.isIntegral (R := F) c).map (IsScalarTower.toAlgHom F k L)).tower_top
     | add _ _ _ _ h1 h2 => exact h1.add h2
     | mul _ _ _ _ h1 h2 => exact h1.mul h2
-  obtain ⟨p, pm, hp⟩ := (integral_iff_nonnegative_orders (separating_of_transcendental_map k L hz) _).2 h
+  obtain ⟨p, pm, hp⟩ := (isIntegral_adjoin_iff_valuation_nonneg (separating_of_transcendental_map k L hz) _).2 h
   have hu : IsIntegral R (algebraMap K L u) :=
     is_integral_of_monic_of_integral_coeffs
       (pm.map (algebraMap (Algebra.adjoin k {algebraMap K L z}) L))

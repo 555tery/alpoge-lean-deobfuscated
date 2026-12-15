@@ -125,7 +125,8 @@ private theorem transfer (hB : PolynomialBoundProperties) {b G : ℕ} (hG : 2 * 
 
 private theorem transfer_named_ratio_condition (hB : PolynomialBoundProperties) {b G : ℕ} (hG : 2 * b + 2 ≤ G)
     {θ : coeffIndex2 → MvPolynomial (γ ⊕ Ξ) ℤ} (hθ : ∀ k, Bounded2 1 (θ k)) {y : γ ⊕ Ξ → ℚ} {w : γ ⊕ Ξ → S}
-    (hCompatible4 : PreservesBoundedRelations G y w) {evalValues : coeffIndex2 → ℚ} {evalValues2 : coeffIndex2 → S} (hy : ∀ k, aeval y (θ k) = evalValues k)
+    (hCompatible4 : PreservesBoundedRelations G y w) {evalValues : coeffIndex2 → ℚ} {evalValues2 : coeffIndex2 →
+        S} (hy : ∀ k, aeval y (θ k) = evalValues k)
     (hw : ∀ k, aeval w (θ k) = evalValues2 k) {Φ : Type} {q : Φ → ℚ} {v : Φ → S} {nm : Ξ → Φ}
     (hq : ∀ p, y (.inr p) = q (nm p)) (hWitness : ∀ p, w (.inr p) = v (nm p)) (isReal2 : Bool)
     (μ : Option (Φ × (Bool × Bool → ℤ))) (hμ : ∀ m, μ = some m → m.1 ∈ Set.range nm)

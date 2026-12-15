@@ -6,7 +6,7 @@ archimedean and nonarchimedean places to global height estimates.
 import Mathlib.NumberTheory.Height.Basic
 import Mathlib.RingTheory.MvPolynomial.Symmetric.Defs
 
-namespace ArithmeticCore.UniformExplicitBoundsForm.HeightEstimates
+namespace ArithmeticCore.UniformExplicitBoundsForm.Reduction19
 open Height Height.AdmissibleAbsValues
 
 private theorem hasFiniteMulSupport_nonarch {K : Type} [Field K] [AdmissibleAbsValues K] (z : K) :
@@ -17,22 +17,22 @@ private theorem hasFiniteMulSupport_nonarch {K : Type} [Field K] [AdmissibleAbsV
 
 theorem log_height_sum_le {K : Type} [Field K] [AdmissibleAbsValues K] {ι : Type} (s : Finset ι) (y : ι → K)
     (x : K) (C : ℝ) (e : ℕ) (hC : 0 ≤ C)
-    (hSup4 : ∀ v ∈ archAbsVal (K := K), max (v x) 1 ≤ C * ∏ i ∈ s, max (v (y i)) 1 ^ e)
+    (hArchBound4 : ∀ v ∈ archAbsVal (K := K), max (v x) 1 ≤ C * ∏ i ∈ s, max (v (y i)) 1 ^ e)
     (hnon : ∀ v ∈ nonarchAbsVal (K := K), max (v x) 1 ≤ ∏ i ∈ s, max (v (y i)) 1 ^ e) :
     mulHeight₁ x ≤ C ^ totalWeight K * ∏ i ∈ s, mulHeight₁ (y i) ^ e := by
   classical
   have hfin := hasFiniteMulSupport_nonarch (K := K)
-  have hPowBound8 : ∀ z : K, Function.HasFiniteMulSupport fun v : nonarchAbsVal (K := K) ↦ max (v.val z) 1 ^ e :=
+  have hFiniteSupport7 : ∀ z : K, Function.HasFiniteMulSupport fun v : nonarchAbsVal (K := K) ↦ max (v.val z) 1 ^ e :=
     fun z ↦ by have := hfin z; fun_prop
-  have hProdBound : Function.HasFiniteMulSupport fun v : nonarchAbsVal (K := K) ↦ ∏ i ∈ s, max (v.val (y i)) 1 ^ e := by
-    have := hPowBound8; fun_prop
+  have hFiniteSupp : Function.HasFiniteMulSupport fun v : nonarchAbsVal (K := K) ↦ ∏ i ∈ s, max (v.val (y i)) 1 ^ e := by
+    have := hFiniteSupport7; fun_prop
   have hArchProd : (archAbsVal.map fun v ↦ C * ∏ i ∈ s, max (v (y i)) 1 ^ e).prod =
       C ^ totalWeight K * ∏ i ∈ s, (archAbsVal.map fun v ↦ max (v (y i)) 1).prod ^ e := by
     rw [Multiset.prod_map_mul, Multiset.prod_map_prod]
     simp [totalWeight, Multiset.prod_map_pow]
   have hNonarchProd : ∏ᶠ v : nonarchAbsVal (K := K), ∏ i ∈ s, max (v.val (y i)) 1 ^ e =
       ∏ i ∈ s, (∏ᶠ v : nonarchAbsVal (K := K), max (v.val (y i)) 1) ^ e := by
-    rw [finprod_prod_comm _ _ fun i _ ↦ hPowBound8 (y i)]
+    rw [finprod_prod_comm _ _ fun i _ ↦ hFiniteSupport7 (y i)]
     exact Finset.prod_congr rfl fun i _ ↦ (finprod_pow (hfin (y i)) e).symm
   calc mulHeight₁ x
       = (archAbsVal.map fun v ↦ max (v x) 1).prod * ∏ᶠ v : nonarchAbsVal (K := K), max (v.val x) 1 :=
@@ -40,8 +40,8 @@ theorem log_height_sum_le {K : Type} [Field K] [AdmissibleAbsValues K] {ι : Typ
     _ ≤ (archAbsVal.map fun v ↦ C * ∏ i ∈ s, max (v (y i)) 1 ^ e).prod *
           ∏ᶠ v : nonarchAbsVal (K := K), ∏ i ∈ s, max (v.val (y i)) 1 ^ e := by
         refine mul_le_mul ?_ ?_ (finprod_nonneg fun _ ↦ by positivity) ?_
-        · exact Multiset.prod_map_le_prod_map₀ _ _ (fun _ _ ↦ by positivity) hSup4
-        · exact finprod_le_finprod₀ (hfin x) (fun _ ↦ by positivity) hProdBound fun v ↦ hnon v.val v.prop
+        · exact Multiset.prod_map_le_prod_map₀ _ _ (fun _ _ ↦ by positivity) hArchBound4
+        · exact finprod_le_finprod₀ (hfin x) (fun _ ↦ by positivity) hFiniteSupp fun v ↦ hnon v.val v.prop
         · exact Multiset.prod_map_nonneg fun _ _ ↦ by positivity
     _ = C ^ totalWeight K * ∏ i ∈ s, mulHeight₁ (y i) ^ e := by
         rw [hArchProd, hNonarchProd]
@@ -88,4 +88,4 @@ theorem nonarch_max_esymm_le_prod {K : Type} [Field K] {v : AbsoluteValue K ℝ}
   · exact (hWitness.apply_sum_le_sup hs).trans
       (Finset.sup'_le hs _ fun t _ ↦ abs_prod_le_prod_max_one v r t)
 
-end ArithmeticCore.UniformExplicitBoundsForm.HeightEstimates
+end ArithmeticCore.UniformExplicitBoundsForm.Reduction19

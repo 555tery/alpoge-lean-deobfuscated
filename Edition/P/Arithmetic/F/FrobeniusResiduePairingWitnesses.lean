@@ -34,7 +34,7 @@ theorem exists_frobenius_weight_split {n p : ℕ} (hn : 2 ≤ n) (hp : 3 ≤ p) 
   rw [mul_add, mul_one, mul_comm n p] at h2
   omega
 
-variable {p : ℕ} [Fact p.Prime] [CharP F p] {x : F} (hx : isSeparatingParameter k x) {ι : Type} {f : ι → F}
+variable {p : ℕ} [Fact p.Prime] [CharP F p] {x : F} (hx : IsSeparatingElement k x) {ι : Type} {f : ι → F}
   {δ : ι → k} {α β : Place2 k F → F}
 include hx
 

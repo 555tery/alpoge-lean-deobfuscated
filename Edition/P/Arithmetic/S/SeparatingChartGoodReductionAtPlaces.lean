@@ -23,7 +23,7 @@ namespace ArithmeticCore.FrobeniusProjectiveFiltration
 variable {k L : Type} [Field k] [IsAlgClosed k] [Field L] [Algebra k L] [hasGraphSizeBound k L]
 
 theorem exists_separating_chart_good_at_places {io : Type} [Fintype io] {A : Divisor3 k L} {n n₀ c : ℕ} (hA : A.degree = n)
-    (hg : 2 * genus2 k L + 1 ≤ n) (hc : NonzeroNatCastsThrough k c) (hComparison5 : n₀ * n + n ≤ c) {e : io → L}
+    (hg : 2 * genus2 k L + 1 ≤ n) (hc : NonzeroNatCastsThrough k c) (hSizeLe27 : n₀ * n + n ≤ c) {e : io → L}
     (he : Submodule.span k (Set.range e) = combinedStageValue A) (T : Finset (Place2 k L)) (hT : T.Nonempty)
     (hcard : T.card ≤ n₀) {s₀ : L} (hs₀ : s₀ ∈ combinedStageValue A) (hex : ∀ P ∈ T, AttainsDivisorBound A s₀ P) :
     ∃ (la₁ la₂ : io → Fin (c + 1)) (G : k[X][Y]),
@@ -54,7 +54,7 @@ theorem exists_separating_chart_good_at_places {io : Type} [Fintype io] {A : Div
   have hsup : ∀ P Q : Place2 k L, ¬combinedStageValue A ≤ (k ∙ s₀) ⊔ combinedStageValue (A - point2 P - point2 Q) := fun P Q h => by
     have h1 := Submodule.finrank_mono h
     have h2 := Submodule.finrank_add_le_finrank_add_finrank (k ∙ s₀) (combinedStageValue (A - point2 P - point2 Q))
-    have h3 := dim_sub_two_points_of_large_degree hAg P Q
+    have h3 := dimension_sub_two_points hAg P Q
     rw [finrank_span_singleton hs0] at h2
     unfold divisorSpaceDimension at h3
     omega
@@ -144,7 +144,7 @@ theorem exists_separating_chart_good_at_places {io : Type} [Fintype io] {A : Div
         have h := hx1 P₀ hP₀
         rw [← hX, ← hc', ← map_sub, Place2.order_algebraMap] at h
         exact zero_ne_one h
-      adjoin_eq_top2 := adjoin_pair_eq_top_of_simple_fiber  P₀ (hx1 P₀ hP₀) (hy1 P₀ hP₀) (hsep P₀ hP₀) }
+      heightBound22 := adjoin_pair_eq_top_of_simple_fiber  P₀ (hx1 P₀ hP₀) (hy1 P₀ hP₀) (hsep P₀ hP₀) }
   obtain ⟨G, hG⟩ := hRecover.exists_chart_model (by
     rw [hA, Int.cast_natCast]
     exact hc n (by omega) (by omega))

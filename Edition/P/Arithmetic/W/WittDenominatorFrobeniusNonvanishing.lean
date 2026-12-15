@@ -9,8 +9,8 @@ public import P.Arithmetic.W.WittAuxiliaryNormDivisibility
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.ExtendedVars.PeriodBounds.AuxiliaryParameterEstimates
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.WittPolynomialInputs
+namespace ArithmeticCore.ExtendedVars.Constants2.AuxiliaryParameterEstimates
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.SplitGadget
 
 namespace DenominatorFrobeniusPowerNonzero
 
@@ -42,4 +42,4 @@ theorem denominator_frobenius_power_ne_zero : DenominatorFrobeniusPowerNonzero :
   rw [denominatorFrobeniusPower, map_pow, eval_witt_denominator_constant_coeff p K n hn, map_zero] at key
   exact pow_ne_zero _ hx key
 
-end ArithmeticCore.ExtendedVars.PeriodBounds.AuxiliaryParameterEstimates
+end ArithmeticCore.ExtendedVars.Constants2.AuxiliaryParameterEstimates

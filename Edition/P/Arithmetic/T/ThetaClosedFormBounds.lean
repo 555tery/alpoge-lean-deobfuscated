@@ -38,17 +38,17 @@ theorem tailThreshold_zero_lt_one (k s : ℕ) (hk : 1 ≤ k) (hs : s ≤ k) : ta
   have hk' : (1 : ℝ) ≤ k := by exact_mod_cast hk
   have hkReal : (0 : ℝ) < k := by linarith
   have hq : 0 < quadraticFactor k := by unfold quadraticFactor; positivity
-  have hTailBound : hEvalAux7 k / (k : ℝ) ^ 2 = 1 / (12 * (k : ℝ) ^ 4) := by unfold hEvalAux7; field_simp
-  have hr0 : 0 ≤ hEvalAux7 k / (k : ℝ) ^ 2 := by rw [hTailBound]; positivity
-  have hPowSplit : (k : ℝ) ≤ (k : ℝ) ^ 4 := by
+  have hDivKSqEq : hEvalAux7 k / (k : ℝ) ^ 2 = 1 / (12 * (k : ℝ) ^ 4) := by unfold hEvalAux7; field_simp
+  have hr0 : 0 ≤ hEvalAux7 k / (k : ℝ) ^ 2 := by rw [hDivKSqEq]; positivity
+  have hKLeKPowFour : (k : ℝ) ≤ (k : ℝ) ^ 4 := by
     calc (k : ℝ) = k * 1 := by ring
       _ ≤ k * (k : ℝ) ^ 3 := by gcongr; exact one_le_pow₀ hk'
       _ = (k : ℝ) ^ 4 := by ring
   have hr1 : hEvalAux7 k / (k : ℝ) ^ 2 ≤ 1 := by
-    rw [hTailBound, div_le_one (by positivity)]; linarith
-  have hkBound : (k : ℝ) * (hEvalAux7 k / (k : ℝ) ^ 2) ≤ 1 / 12 := by
-    rw [hTailBound, mul_one_div, div_le_div_iff₀ (by positivity) (by norm_num)]; linarith
-  have hPointwise : ∀ i ∈ Finset.Ioc 0 s,
+    rw [hDivKSqEq, div_le_one (by positivity)]; linarith
+  have hKMulLeInvTwelve : (k : ℝ) * (hEvalAux7 k / (k : ℝ) ^ 2) ≤ 1 / 12 := by
+    rw [hDivKSqEq, mul_one_div, div_le_div_iff₀ (by positivity) (by norm_num)]; linarith
+  have hIocTermLe : ∀ i ∈ Finset.Ioc 0 s,
       growthScale k s i ≤ 1 / (4 * quadraticFactor k) * (hEvalAux7 k / (k : ℝ) ^ 2 + if i = s then 1 else 0) := by
     intro i hi
     rw [Finset.mem_Ioc] at hi
@@ -60,7 +60,7 @@ theorem tailThreshold_zero_lt_one (k s : ℕ) (hk : 1 ≤ k) (hs : s ≤ k) : ta
     · rw [if_neg h, add_zero]
       exact pow_le_of_le_one hr0 hr1 (by omega)
   have hsum : ∑ i ∈ Finset.Ioc 0 s, growthScale k s i ≤ 1 / (4 * quadraticFactor k) * (k * (hEvalAux7 k / (k : ℝ) ^ 2) + 1) := by
-    refine (Finset.sum_le_sum hPointwise).trans ?_
+    refine (Finset.sum_le_sum hIocTermLe).trans ?_
     rw [← Finset.mul_sum, Finset.sum_add_distrib, Finset.sum_const, Nat.card_Ioc,
         Finset.sum_ite_eq']
     apply mul_le_mul_of_nonneg_left _ (by positivity)

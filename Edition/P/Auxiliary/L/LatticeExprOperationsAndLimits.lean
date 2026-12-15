@@ -67,14 +67,17 @@ theorem LatticeExpr.eventually_eval_mem {I : Type*} {l : Filter I} {M : I → Su
   | map t _ h => exact h.mono fun i hi => (c i).map t _ hi
   | comap t _ h => exact h.mono fun i hi => (c i).comap t _ hi
 
-theorem FiniteRankModel.transfer_of_tendsto_dim_eval {I : Type*} {l : Filter I} [l.NeBot] {M : I → FiniteRankModel.{u} R} {N : FiniteRankModel.{u} R}
+theorem FiniteRankModel.transfer_of_tendsto_dim_eval {I : Type*} {l : Filter I} [l.NeBot] {M : I →
+    FiniteRankModel.{u} R} {N : FiniteRankModel.{u} R}
     {U : ∀ i, A → (M i).Sub Unit} {V : A → N.Sub Unit}
     (lim : ∀ {ι : Type} [Fintype ι] (w : LatticeExpr R A ι), Tendsto (fun i => FiniteRankModel.size2 (M := M i) (w.eval (U i))) l
       (𝓝 (FiniteRankModel.size2 (M := N) (w.eval V))))
-    {𝒱 otherFamily3 : ∀ i (ι : Type) [Fintype ι], Set ((M i).Sub ι)} (c : ∀ i, SubmoduleModel.Closed2 (𝒱 i)) (c' : ∀ i, SubmoduleModel.Closed2 (otherFamily3 i))
+    {𝒱 otherFamily3 : ∀ i (ι : Type) [Fintype ι], Set ((M i).Sub ι)} (c : ∀ i, SubmoduleModel.Closed2 (𝒱 i)) (c' : ∀ i,
+        SubmoduleModel.Closed2 (otherFamily3 i))
     (h : ∀ i, (M i).Indep (𝒱 i) (otherFamily3 i)) {p p' : A → Prop} (hp : ∀ a, p a → ∀ᶠ i in l, U i a ∈ 𝒱 i Unit)
     (hp' : ∀ a, p' a → ∀ᶠ i in l, U i a ∈ otherFamily3 i Unit) {S : N.Sub ι} {T : N.Sub κ}
-    (hS : SubmoduleModel.Generated (Set.range fun a : Subtype p => V a) ι S) (hT : SubmoduleModel.Generated (Set.range fun a : Subtype p' => V a) κ T) :
+    (hS : SubmoduleModel.Generated (Set.range fun a : Subtype p => V a) ι S) (hT : SubmoduleModel.Generated
+        (Set.range fun a : Subtype p' => V a) κ T) :
     FiniteRankModel.size2 (M := N) (S.vectorTimesRow T) = FiniteRankModel.size2 S * FiniteRankModel.size2 T := by
   obtain ⟨w, rfl⟩ := (SubmoduleModel.generated_iff_exists_expr _ _).1 hS
   obtain ⟨w', rfl⟩ := (SubmoduleModel.generated_iff_exists_expr _ _).1 hT

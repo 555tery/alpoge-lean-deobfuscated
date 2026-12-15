@@ -12,6 +12,7 @@ set_option maxSynthPendingDepth 3
 
 namespace CyclicIsogenyBounds.PeriodMethod
 
-theorem legendre_root_tuple_height_bound : CyclicIsogenyBounds.PeriodMethod.IsogenyHeightAssembly.CubicRootDataHeightBound := cubic_root_data_height_bound legendre_torsion_coords_algebraic
+theorem legendre_root_tuple_height_bound : CyclicIsogenyBounds.PeriodMethod.IsogenyHeightAssembly.CubicRootDataHeightBound :=
+    cubic_root_data_height_bound legendre_torsion_coords_algebraic
 
 end CyclicIsogenyBounds.PeriodMethod

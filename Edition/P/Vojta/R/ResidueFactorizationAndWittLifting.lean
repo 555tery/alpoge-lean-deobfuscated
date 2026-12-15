@@ -12,7 +12,7 @@ public import Mathlib.RingTheory.Polynomial.RationalRoot
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.FourPointHypotheses.ResidueLifting
+namespace ArithmeticCore.V.FourPointHypotheses.WittLifting
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.V.WittConstruction ArithmeticCore.V.FourPointHypotheses
 open ArithmeticCore.UniformSelection.Core (ImportedModel WittCoeffAgreement)
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure)
@@ -319,7 +319,7 @@ theorem mappedMonicFactor_irreducible {q : Polynomial (MvPolynomial (Fin s) k)} 
 
 end CombinationSystem
 
-section PolynomialIdentities
+section ModelLemmas
 variable {p : ℕ} [Fact p.Prime] {γ Φ : Type} {s : ℕ} (𝓜 : ImportedModel γ s Φ Unit)
   (c : γ → WittVector p (PrimeFieldClosure p))
 
@@ -396,7 +396,7 @@ theorem exists_wittFrameRealization_of_residue_root {I : Ideal (MvPolynomial γ 
     (hr : ((residuePolynomial2 𝓜 c).map (evalResidueVars T : MvPolynomial (Fin s) (PrimeFieldClosure p) →+* F)).eval r = 0) :
     ∃ (Θ : WittVector p F) (v : CoordinateFamily p Φ F), Θ.coeff 0 = r ∧ IsWittPoint 𝓜 p c T Θ v := by
   have : CharP F p := charP_of_injective_ringHom (algebraMap (PrimeFieldClosure p) F).injective p
-  have hPreserved : VanishesOnIdeal I (fun g => algebraMap (PrimeFieldClosure p) F ((c g).coeff 0)) :=
+  have hInIdeal : VanishesOnIdeal I (fun g => algebraMap (PrimeFieldClosure p) F ((c g).coeff 0)) :=
     vanishesOnIdeal_comp2 ((algebraMap (PrimeFieldClosure p) F).comp WittVector.constantCoeff) hc
   have hUnit : IsUnit (evaluationHom2 (fun g => algebraMap (PrimeFieldClosure p) F ((c g).coeff 0))
       (fun l => evalResidueVars T (X l)) 𝓜.dl) := by
@@ -404,10 +404,10 @@ theorem exists_wittFrameRealization_of_residue_root {I : Ideal (MvPolynomial γ 
   have hEvalEq : evalCoeffPoly (fun g => algebraMap (PrimeFieldClosure p) F ((c g).coeff 0)) (fun l => evalResidueVars T (X l)) r
       𝓜.W = 0 := by
     rw [evalCoeffPoly_residue_eq_eval_map]; exact hr
-  have hDerivative := (hM F _ _ r (fun f => ↑hUnit.unit⁻¹ * evalCoeffPoly (fun g => algebraMap (PrimeFieldClosure p) F
-    ((c g).coeff 0)) (fun l => evalResidueVars T (X l)) r (𝓜.el f)) hPreserved hUnit hEvalEq
+  have hLift29 := (hM F _ _ r (fun f => ↑hUnit.unit⁻¹ * evalCoeffPoly (fun g => algebraMap (PrimeFieldClosure p) F
+    ((c g).coeff 0)) (fun l => evalResidueVars T (X l)) r (𝓜.el f)) hInIdeal hUnit hEvalEq
     (fun f => by rw [← mul_assoc, IsUnit.mul_val_inv, one_mul])).1
-  rw [evalCoeffPoly_residue_eq_eval_map] at hDerivative
+  rw [evalCoeffPoly_residue_eq_eval_map] at hLift29
   obtain ⟨Θ, hΘ, hTheta⟩ := PolynomialRootLifting.polynomial_root_lifting p F 1 (𝓜.W.map (evaluationHom2 (baseChangeParams c F) T))
     (WittVector.teichmuller p r) one_pos
     (by
@@ -421,7 +421,7 @@ theorem exists_wittFrameRealization_of_residue_root {I : Ideal (MvPolynomial γ 
       rw [Polynomial.derivative_map, Polynomial.eval_map]
       change IsUnit ((evalCoeffPoly (baseChangeParams c F) T _ (Polynomial.derivative 𝓜.W)).coeff 0)
       rw [coeff_zero_evalCoeffPoly, WittVector.teichmuller_coeff_zero]
-      exact hDerivative)
+      exact hLift29)
   have hdl : IsUnit (evaluationHom2 (baseChangeParams c F) T 𝓜.dl) :=
     isUnit_of_isUnit_coeff_zero (by rw [coeff_zero_eval_params_vars]; exact hd.isUnit)
   refine ⟨Θ, fun f => ↑hdl.unit⁻¹ * evalCoeffPoly (baseChangeParams c F) T Θ (𝓜.el f),
@@ -435,14 +435,14 @@ def truncateFamily {F : Type} [CommRing F] (n : ℕ) (T : CoordinateFamily p (Fi
 theorem exists_glb_finite_approx {I : Ideal (MvPolynomial γ ℤ)} (hM : ModelRelationsHold 𝓜 I)
     (hc : VanishesOnIdeal I c) {n : ℕ} (hn : 0 < n) {F : Type} [Field F] [Algebra (PrimeFieldClosure p) F]
     {T : CoordinateFamily p (Fin s) F} {Θ : WittVector p F} {v : CoordinateFamily p Φ F} (h : IsWittPoint 𝓜 p c T Θ v) :
-    ∃ (thetaAux : WittVector p F) (v' : CoordinateFamily p Φ F), IsWittPoint 𝓜 p c (truncateFamily n T) thetaAux v' ∧
-      thetaAux.coeff 0 = Θ.coeff 0 ∧ ∀ f, WittCoeffAgreement n (v' f) (v f) := by
+    ∃ (thetaBase2 : WittVector p F) (v' : CoordinateFamily p Φ F), IsWittPoint 𝓜 p c (truncateFamily n T) thetaBase2 v' ∧
+      thetaBase2.coeff 0 = Θ.coeff 0 ∧ ∀ f, WittCoeffAgreement n (v' f) (v f) := by
   have : CharP F p := charP_of_injective_ringHom (algebraMap (PrimeFieldClosure p) F).injective p
   obtain ⟨hdl, hW, hPointAux⟩ := h
   let tr : WittVector p F →+* TruncatedWittVector p n F := WittVector.truncate n
   have hT : tr ∘ truncateFamily n T = tr ∘ T := funext fun l =>
     truncate_eq_of_coeff_eq_below fun j hj => by simp [truncateFamily, hj]
-  have hPreserved : VanishesOnIdeal I (baseChangeParams c F) :=
+  have hInIdeal : VanishesOnIdeal I (baseChangeParams c F) :=
     vanishesOnIdeal_comp2 (WittVector.map (algebraMap (PrimeFieldClosure p) F)) hc
   have hTrace : ∀ θ a, tr (evalCoeffPoly (baseChangeParams c F) (truncateFamily n T) θ a) =
       tr (evalCoeffPoly (baseChangeParams c F) T θ a) := fun θ a => by
@@ -452,8 +452,8 @@ theorem exists_glb_finite_approx {I : Ideal (MvPolynomial γ ℤ)} (hM : ModelRe
     rw [map_evalParamsVars2, map_evalParamsVars2, hT]
   have h0 : ∀ {a b : WittVector p F}, tr a = tr b → a.coeff 0 = b.coeff 0 := fun h =>
     coeff_eq_below_of_truncate_eq h 0 hn
-  have hDerivative := (hM _ (baseChangeParams c F) T Θ v hPreserved hdl hW hPointAux).1
-  obtain ⟨thetaAux, hThetaSpec, hThetaTr⟩ := PolynomialRootLifting.polynomial_root_lifting p F n
+  have hLift29 := (hM _ (baseChangeParams c F) T Θ v hInIdeal hdl hW hPointAux).1
+  obtain ⟨thetaBase2, hThetaSpec, hThetaTr⟩ := PolynomialRootLifting.polynomial_root_lifting p F n
     (𝓜.W.map (evaluationHom2 (baseChangeParams c F) (truncateFamily n T))) Θ hn
     (by
       rw [Polynomial.eval_map]
@@ -465,29 +465,29 @@ theorem exists_glb_finite_approx {I : Ideal (MvPolynomial γ ℤ)} (hM : ModelRe
       change IsUnit
         ((evalCoeffPoly (baseChangeParams c F) (truncateFamily n T) Θ (Polynomial.derivative 𝓜.W)).coeff 0)
       rw [h0 (hTrace Θ _)]
-      exact hDerivative.map WittVector.constantCoeff)
+      exact hLift29.map WittVector.constantCoeff)
   have hUnitN : IsUnit (evaluationHom2 (baseChangeParams c F) (truncateFamily n T) 𝓜.dl) :=
     isUnit_of_isUnit_coeff_zero (by rw [h0 (hat _)]; exact hdl.map WittVector.constantCoeff)
-  have hTrEq : tr thetaAux = tr Θ := truncate_eq_of_coeff_eq_below hThetaTr
-  refine ⟨thetaAux, fun f => ↑hUnitN.unit⁻¹ * evalCoeffPoly (baseChangeParams c F) (truncateFamily n T) thetaAux (𝓜.el f),
+  have hTrEq : tr thetaBase2 = tr Θ := truncate_eq_of_coeff_eq_below hThetaTr
+  refine ⟨thetaBase2, fun f => ↑hUnitN.unit⁻¹ * evalCoeffPoly (baseChangeParams c F) (truncateFamily n T) thetaBase2 (𝓜.el f),
     ⟨hUnitN, by rw [Polynomial.eval_map] at hThetaSpec; exact hThetaSpec,
       fun f => by rw [← mul_assoc, IsUnit.mul_val_inv, one_mul]⟩, hThetaTr 0 hn, fun f => ?_⟩
   apply coeff_eq_below_of_truncate_eq
   apply (hdl.map tr).mul_left_cancel
   have e1 : evaluationHom2 (baseChangeParams c F) (truncateFamily n T) 𝓜.dl * (↑hUnitN.unit⁻¹ *
-      evalCoeffPoly (baseChangeParams c F) (truncateFamily n T) thetaAux (𝓜.el f)) =
-        evalCoeffPoly (baseChangeParams c F) (truncateFamily n T) thetaAux (𝓜.el f) := by
+      evalCoeffPoly (baseChangeParams c F) (truncateFamily n T) thetaBase2 (𝓜.el f)) =
+        evalCoeffPoly (baseChangeParams c F) (truncateFamily n T) thetaBase2 (𝓜.el f) := by
     rw [← mul_assoc, IsUnit.mul_val_inv, one_mul]
-  have e2 : tr (evalCoeffPoly (baseChangeParams c F) (truncateFamily n T) thetaAux (𝓜.el f)) =
+  have e2 : tr (evalCoeffPoly (baseChangeParams c F) (truncateFamily n T) thetaBase2 (𝓜.el f)) =
       tr (evalCoeffPoly (baseChangeParams c F) T Θ (𝓜.el f)) := by
     rw [map_evalCoeffPoly3, map_evalCoeffPoly3, hT, hTrEq]
   calc tr (evaluationHom2 (baseChangeParams c F) T 𝓜.dl) * tr (↑hUnitN.unit⁻¹ *
-        evalCoeffPoly (baseChangeParams c F) (truncateFamily n T) thetaAux (𝓜.el f)) =
+        evalCoeffPoly (baseChangeParams c F) (truncateFamily n T) thetaBase2 (𝓜.el f)) =
         tr (evaluationHom2 (baseChangeParams c F) (truncateFamily n T) 𝓜.dl * (↑hUnitN.unit⁻¹ *
-          evalCoeffPoly (baseChangeParams c F) (truncateFamily n T) thetaAux (𝓜.el f))) := by rw [← hat, ← map_mul]
+          evalCoeffPoly (baseChangeParams c F) (truncateFamily n T) thetaBase2 (𝓜.el f))) := by rw [← hat, ← map_mul]
     _ = tr (evalCoeffPoly (baseChangeParams c F) T Θ (𝓜.el f)) := (congrArg tr e1).trans e2
     _ = tr (evaluationHom2 (baseChangeParams c F) T 𝓜.dl) * tr (v f) := by rw [← map_mul, hPointAux f]
 
-end PolynomialIdentities
+end ModelLemmas
 
-end ArithmeticCore.V.FourPointHypotheses.ResidueLifting
+end ArithmeticCore.V.FourPointHypotheses.WittLifting

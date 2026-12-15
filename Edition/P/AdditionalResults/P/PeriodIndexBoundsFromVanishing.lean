@@ -16,19 +16,19 @@ namespace CyclicIsogenyBounds.PeriodMethod
 noncomputable section
 
 def PeriodIndexBounds : Prop :=
-  ∀ (l : ℂ) (Λ : UnitSubobject l) (ℓ : ℕ) (K1 : Type) [Field K1] [NumberField K1] (ι : K1 →+* ℂ) (l1 : K1)
+  ∀ (l : ℂ) (Λ : PeriodData l) (ℓ : ℕ) (K1 : Type) [Field K1] [NumberField K1] (ι : K1 →+* ℂ) (l1 : K1)
     (r : Fin 3 → K1), ι l1 = l →
     Λ.toPoint2 2 = ∏ i : Fin 3, (Polynomial.X - Polynomial.C (ι (r i))) →
-    Height.logHeight (thetaLevel l1 r) / (Module.finrank ℚ K1 : ℝ) ≤ projective_height_properties l1 Λ.N →
+    Height.logHeight (coefficientVector4 l1 r) / (Module.finrank ℚ K1 : ℝ) ≤ projective_height_properties l1 Λ.N →
     1000 * (Module.finrank ℚ K1 : ℝ) * projective_height_properties l1 Λ.N ≤ ℓ → 46000 ≤ ℓ →
     (∀ β : ℂ, (∀ z ∈ Λ.L1.lattice, β * z ∈ Λ.L1.lattice) → ∃ n : ℤ, β = n) →
       Λ.N ≤ (144 * leftKer ℓ) ^ 6 ∧ Λ.N ≤ ℓ ^ 90
 
 def HeightScalePeriodIndexBounds : Prop :=
-  ∀ (l : ℂ) (Λ : UnitSubobject l) (K1 : Type) [Field K1] [NumberField K1] (ι : K1 →+* ℂ) (l1 : K1)
+  ∀ (l : ℂ) (Λ : PeriodData l) (K1 : Type) [Field K1] [NumberField K1] (ι : K1 →+* ℂ) (l1 : K1)
     (r : Fin 3 → K1), ι l1 = l →
     Λ.toPoint2 2 = ∏ i : Fin 3, (Polynomial.X - Polynomial.C (ι (r i))) →
-    Height.logHeight (thetaLevel l1 r) / (Module.finrank ℚ K1 : ℝ) ≤ projective_height_properties l1 Λ.N →
+    Height.logHeight (coefficientVector4 l1 r) / (Module.finrank ℚ K1 : ℝ) ≤ projective_height_properties l1 Λ.N →
     46000 ≤ isogenyHeightScale (Module.finrank ℚ K1) (affineHeight2 l1) Λ.N →
     (∀ β : ℂ, (∀ z ∈ Λ.L1.lattice, β * z ∈ Λ.L1.lattice) → ∃ n : ℤ, β = n) →
       Λ.N ≤ (144 * leftKer (isogenyHeightScale (Module.finrank ℚ K1) (affineHeight2 l1) Λ.N)) ^ 6 ∧
@@ -42,10 +42,10 @@ theorem map_int_complex_ne_zero_and_degree (F : MvPolynomial (Fin 4) ℤ) (D : �
       ∀ i, (MvPolynomial.map (Int.castRingHom ℂ) F).degreeOf i < D := by
   have hinj : Function.Injective (Int.castRingHom ℂ) := Int.cast_injective
   refine ⟨?_, fun i => ?_⟩
-  · intro hAtZero
+  · intro hContradiction
     apply hF
     apply MvPolynomial.map_injective _ hinj
-    rw [hAtZero, map_zero]
+    rw [hContradiction, map_zero]
   · classical
     rw [MvPolynomial.degreeOf_def, MvPolynomial.degrees_map_of_injective _ hinj,
       ← MvPolynomial.degreeOf_def]
@@ -54,16 +54,16 @@ theorem map_int_complex_ne_zero_and_degree (F : MvPolynomial (Fin 4) ℤ) (D : �
 end PeriodIndexReduction
 
 theorem period_index_bounds : PeriodIndexBounds := by
-  intro l Λ ℓ K1 _ _ ι l1 r hι hg hh hOneLeEll hEllLower3 hβ
-  obtain ⟨F, hF0, hDiff, hEq5⟩ := exists_auxiliary_polynomial l Λ ℓ K1 ι l1 r hι hg hh hOneLeEll hEllLower3
-  obtain ⟨hGNonneg, hG2⟩ := PeriodIndexReduction.map_int_complex_ne_zero_and_degree F (leftKer ℓ) hF0 hDiff
+  intro l Λ ℓ K1 _ _ ι l1 r hι hg hh hAuxCondition hCond8 hβ
+  obtain ⟨F, hF0, hFDiff, hFBound⟩ := exists_auxiliary_polynomial l Λ ℓ K1 ι l1 r hι hg hh hAuxCondition hCond8
+  obtain ⟨witness, hWitnessSpec⟩ := PeriodIndexReduction.map_int_complex_ne_zero_and_degree F (leftKer ℓ) hF0 hFDiff
   have h1 : Λ.N ≤ (144 * leftKer ℓ) ^ 6 :=
-    multiplicity_degree_bound l Λ (leftKer ℓ) (Compat ℓ) (multiplicity_threshold_lt_order ℓ (by omega)) _ hGNonneg hG2 hEq5 hβ
-  exact ⟨h1, h1.trans (radius_nonneg2 ℓ (by omega))⟩
+    multiplicity_degree_bound l Λ (leftKer ℓ) (Compat ℓ) (multiplicity_threshold_lt_order ℓ (by omega)) _ witness hWitnessSpec hFBound hβ
+  exact ⟨h1, h1.trans (projectorPairDet_pow_le ℓ (by omega))⟩
 
 theorem height_scale_period_index_bounds : HeightScalePeriodIndexBounds := by
-  intro l Λ K1 _ _ ι l1 r hι hg hh hEllLower3 hβ
-  refine period_index_bounds l Λ _ K1 ι l1 r hι hg hh ?_ hEllLower3 hβ
+  intro l Λ K1 _ _ ι l1 r hι hg hh hCond8 hβ
+  refine period_index_bounds l Λ _ K1 ι l1 r hι hg hh ?_ hCond8 hβ
   have hd : (0 : ℝ) ≤ (Module.finrank ℚ K1 : ℝ) := Nat.cast_nonneg _
   have hc : 36000 * (Module.finrank ℚ K1 : ℝ) * projective_height_properties l1 Λ.N ≤
       (isogenyHeightScale (Module.finrank ℚ K1) (affineHeight2 l1) Λ.N : ℝ) := Nat.le_ceil _

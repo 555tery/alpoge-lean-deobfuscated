@@ -11,8 +11,8 @@ import P.Arithmetic.E.ExplicitRelativeHeightInequality
 
 noncomputable section
 namespace ArithmeticCore.UniformExplicitBoundsForm
-open MvPolynomial NumberField Module ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Vojta ArithmeticCore.One ArithmeticCore.NumberFields ArithmeticCore.NumberFields.PeriodBounds
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
+open MvPolynomial NumberField Module ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Vojta ArithmeticCore.One ArithmeticCore.NumberFields ArithmeticCore.NumberFields.Constants2
+open ArithmeticCore.V.Main7.SubstMap (subst)
 open StatementData (ht expTower)
 
 section Defs
@@ -30,8 +30,8 @@ def PowerSeriesLifting : Prop := ∀ (k ι : Type) [Field k] [Fintype ι] (T : F
     (∀ l, PowerSeries.coeff 0 (γ l) = a l ∧ PowerSeries.coeff 1 (γ l) = u l) ∧ ∀ i ∉ T, aeval γ (ρ i) = 0
 
 def RegularStateReduction : Prop := ∀ (k : Type) [Field k] [NumberField k] (d g : ℕ) (𝓛 : RationalPolynomialData (Fin d) 0) (c : 𝓛.γ → k) (a : Fin d → k)
-  (h : ℝ), 𝓛.Size2 g → isRegularAtPoint 𝓛 c a → HasBoundedRelation g h (a ∘ 𝓛.e) → ∃ (extendedSystem : RationalPolynomialData (Fin d) 0) (c' : extendedSystem.γ → k),
-    extendedSystem.Size2 ((g + 2) ^ (d + 3)) ∧ isRegularAtPoint extendedSystem c' a ∧ extendedSystem.s + 1 = 𝓛.s ∧ height2 c' ≤ height2 c + (g + 1) ^ d * h
+  (h : ℝ), 𝓛.Size2 g → isRegularAtPoint 𝓛 c a → HasBoundedRelation g h (a ∘ 𝓛.e) → ∃ (system2 : RationalPolynomialData (Fin d) 0) (c' : system2.γ → k),
+    system2.Size2 ((g + 2) ^ (d + 3)) ∧ isRegularAtPoint system2 c' a ∧ system2.s + 1 = 𝓛.s ∧ height2 c' ≤ height2 c + (g + 1) ^ d * h
 
 variable (b : ℕ) (G : ℕ → ℕ)
 
@@ -45,9 +45,9 @@ def SmallAuxPolynomialOrFormalTangentLifts : Prop := ∀ (k : Type) [Field k] [N
 def BoundedTangentCoordinateExtension : Prop := ∀ (k : Type) [Field k] [NumberField k] (d g e N : ℕ) (𝓛 : RationalPolynomialData (Fin d) 0) (c : 𝓛.γ → k)
   (a : Fin d → k) (v : Matrix (Fin 𝓛.s) (Fin d) k) (ξ : Fin N → MvPolynomial (Fin d) ℤ), 0 < e → e ≤ g → 𝓛.Size2 g →
   isRegularAtPoint 𝓛 c a → IsCompatible4 𝓛 c a v → (∀ i, Bounded2 e (ξ i)) → (∀ i, a (𝓛.e i) ≠ 0) →
-  ∃ (r : ℕ) (extendedSystem : RationalPolynomialData (Fin 𝓛.s) r) (c' : extendedSystem.γ → k) (x : Fin 𝓛.s ⊕ Fin r → k) (V : _) (A : _)
-    (f : {i // aeval a (ξ i) ≠ 0} → Fin 𝓛.s ⊕ Fin r), 0 < r ∧ 𝓛.s + r ≤ d + N + 1 ∧ extendedSystem.s = 𝓛.s ∧ extendedSystem.Size2 (2 * g + 1) ∧
-    height2 c' = height2 c ∧ FieldInequalityAt extendedSystem c' x V A ∧ x ∘ .inl = a ∘ 𝓛.e ∧
+  ∃ (r : ℕ) (system2 : RationalPolynomialData (Fin 𝓛.s) r) (c' : system2.γ → k) (x : Fin 𝓛.s ⊕ Fin r → k) (V : _) (A : _)
+    (f : {i // aeval a (ξ i) ≠ 0} → Fin 𝓛.s ⊕ Fin r), 0 < r ∧ 𝓛.s + r ≤ d + N + 1 ∧ system2.s = 𝓛.s ∧ system2.Size2 (2 * g + 1) ∧
+    height2 c' = height2 c ∧ FieldInequalityAt system2 c' x V A ∧ x ∘ .inl = a ∘ 𝓛.e ∧
     (∀ i, x (f i) = aeval a (ξ i) ∧ ∀ j, V j (f i) = ∑ l, aeval a (pderiv l (ξ i)) * v j l) ∧
     ∀ l, ∃ P : MvPolynomial (Fin d) ℤ, Bounded2 e P ∧ x l = aeval a P
 

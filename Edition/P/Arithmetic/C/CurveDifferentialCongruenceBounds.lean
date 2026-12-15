@@ -20,10 +20,10 @@ structure CurveDifferentialHypotheses (p a N : ℕ) (G b c : K[X][X]) (Δ : K[X]
   exists_torsion_mul_eval_ne_zero : Irreducible G
   norm : Δ = Algebra.norm K[X] (AdjoinRoot.mk G (derivative G))
   ne : Δ ≠ 0
-  hDeltaDegree3 : Δ.natDegree ≤ a * N * (N - 1)
-  slack : LaurentPoly a (a * (N - 1) * (N - 1)) b
+  hDegEq7 : Δ.natDegree ≤ a * N * (N - 1)
+  hShape3 : LaurentPoly a (a * (N - 1) * (N - 1)) b
   hb : G ∣ C Δ - b * derivative G
-  weight_const_eq_mul_sum : LaurentPoly a (p * a * N) c
+  laurentBound : LaurentPoly a (p * a * N) c
   cs : derivative c = derivative G ^ p * X ^ (p - 1) - G ^ (p - 1) * derivative G
   height_bound_of_offdiag : coeffwiseDerivative2 c = coeffwiseDerivative2 G ^ p * htPos2 p - G ^ (p - 1) * coeffwiseDerivative2 G
   R : ∃ u v : K[X][X], ∀ h : K[X], h ∣ Δ → h ∣ Algebra.norm K[X] (AdjoinRoot.mk G (u * derivative G + v * coeffwiseDerivative2 G)) →
@@ -39,12 +39,12 @@ def wittDen (p a N : ℕ) : ℕ := p * (a * N * (N - 1) + a + 2)
 
 def pairedCongruenceClosure : Prop := ∀ (K : Type) [Field K] (p : ℕ) [Fact p.Prime] [CharP K p] (a N : ℕ) (G b c : K[X][X])
   (Δ : K[X]), CurveDifferentialHypotheses p a N G b c Δ →
-  (∀ q qs exists_subgroup_transfer_data R R' : K[X][X], DegreeCompatible p G b c Δ q qs exists_subgroup_transfer_data R R' →
-    DegreeCompatible p G b c Δ (cast_finrank_pos G q - derivative G * htPos2 p * exists_subgroup_transfer_data + coeffwiseDerivative2 G * X ^ (p - 1) * qs) (cast_finrank_pos G qs) (cast_finrank_pos G exists_subgroup_transfer_data)
+  (∀ q qs qDouble R R' : K[X][X], DegreeCompatible p G b c Δ q qs qDouble R R' →
+    DegreeCompatible p G b c Δ (cast_finrank_pos G q - derivative G * htPos2 p * qDouble + coeffwiseDerivative2 G * X ^ (p - 1) * qs) (cast_finrank_pos G qs) (cast_finrank_pos G qDouble)
       (cast_finrank_pos G R - derivative G * htPos2 p * R') (cast_finrank_pos G R')) ∧
-  (∀ w q qs exists_subgroup_transfer_data R R' : K[X][X], DegreeCompatible p G b c Δ q qs exists_subgroup_transfer_data R R' → DegreeCompatible p G b c Δ (w * q) (w * qs) (w * exists_subgroup_transfer_data) (w * R) (w * R')) ∧
-  (∀ q qs exists_subgroup_transfer_data R R' q₂ qsTwo hRTwo R₂ R₂' : K[X][X], DegreeCompatible p G b c Δ q qs exists_subgroup_transfer_data R R' → DegreeCompatible p G b c Δ q₂ qsTwo hRTwo R₂ R₂' →
-    DegreeCompatible p G b c Δ (q + q₂) (qs + qsTwo) (exists_subgroup_transfer_data + hRTwo) (R + R₂) (R' + R₂')) ∧
+  (∀ w q qs qDouble R R' : K[X][X], DegreeCompatible p G b c Δ q qs qDouble R R' → DegreeCompatible p G b c Δ (w * q) (w * qs) (w * qDouble) (w * R) (w * R')) ∧
+  (∀ q qs qDouble R R' q₂ qsTwo hRTwo R₂ R₂' : K[X][X], DegreeCompatible p G b c Δ q qs qDouble R R' → DegreeCompatible p G b c Δ q₂ qsTwo hRTwo R₂ R₂' →
+    DegreeCompatible p G b c Δ (q + q₂) (qs + qsTwo) (qDouble + hRTwo) (R + R₂) (R' + R₂')) ∧
   DegreeCompatible p G b c Δ 1 0 0 (C (Δ ^ p)) 0
 
 def differentialNondivisibility : Prop := ∀ (K : Type) [Field K] [IsAlgClosed K] (p : ℕ) [Fact p.Prime] [CharP K p] (a N : ℕ)
@@ -58,20 +58,20 @@ def CurveDifferentialRankLowerBound : Prop := ∀ (K : Type) [Field K] [IsAlgClo
 
 def existsBoundedNondivisiblePair : Prop := ∀ (K : Type) [Field K] [IsAlgClosed K] (p : ℕ) [Fact p.Prime] [CharP K p] (a N : ℕ)
   (G b c : K[X][X]) (Δ : K[X]), CurveDifferentialHypotheses p a N G b c Δ → 30 * a * N ^ 2 < p →
-  ∃ q qs exists_subgroup_transfer_data R R' : K[X][X], DegreeCompatible p G b c Δ q qs exists_subgroup_transfer_data R R' ∧ Condition p a N Δ ((k1_2 p N + 2 * a * N : ℕ) : ℤ) R R' ∧ ¬ G ∣ R'
+  ∃ q qs qDouble R R' : K[X][X], DegreeCompatible p G b c Δ q qs qDouble R R' ∧ Condition p a N Δ ((k1_2 p N + 2 * a * N : ℕ) : ℤ) R R' ∧ ¬ G ∣ R'
 def boundedPairOfRankBound : Prop := CurveDifferentialRankLowerBound → existsBoundedNondivisiblePair
 
 def existsPointwiseNonvanishingPair : Prop := ∀ (K : Type) [Field K] [IsAlgClosed K] (p : ℕ) [Fact p.Prime] [CharP K p] (a N : ℕ)
   (G b c : K[X][X]) (Δ : K[X]), CurveDifferentialHypotheses p a N G b c Δ → 30 * a * N ^ 2 < p →
   ∀ t0 s0 t1 : K, evalBivariate8 G t0 s0 = 0 → Δ.eval t0 ≠ 0 →
-    ∃ q qs exists_subgroup_transfer_data R R' : K[X][X], DegreeCompatible p G b c Δ q qs exists_subgroup_transfer_data R R' ∧ Condition p a N Δ (k1_2 p N : ℤ) R R' ∧
+    ∃ q qs qDouble R R' : K[X][X], DegreeCompatible p G b c Δ q qs qDouble R R' ∧ Condition p a N Δ (k1_2 p N : ℤ) R R' ∧
       evalBivariate8 R t0 s0 + evalBivariate8 R' t0 s0 * t1 ≠ 0
 def pointwisePairOfNondivisibility : Prop := existsBoundedNondivisiblePair → pairedCongruenceClosure → differentialNondivisibility → existsPointwiseNonvanishingPair
 
 def boundedCongruenceRepresentatives : Prop := ∀ (K : Type) [Field K] [IsAlgClosed K] (p : ℕ) [Fact p.Prime] [CharP K p] (a N : ℕ)
   (G b c : K[X][X]) (Δ : K[X]), CurveDifferentialHypotheses p a N G b c Δ → 30 * a * N ^ 2 < p →
-  ∀ q qs exists_subgroup_transfer_data R R' : K[X][X], DegreeCompatible p G b c Δ q qs exists_subgroup_transfer_data R R' → Condition p a N Δ 0 R R' →
-    ∃ q' hqPrimeData hqPrimeSpec : K[X][X], DegreeCompatible p G b c Δ q' hqPrimeData hqPrimeSpec R R' ∧ LaurentPoly a (wittDen p a N : ℕ) q' ∧
-      LaurentPoly a ((p * Δ.natDegree + a * (N - 1) : ℕ) : ℤ) hqPrimeData ∧ LaurentPoly a ((wittDen p a N : ℤ) - 2 * p) hqPrimeSpec
+  ∀ q qs qDouble R R' : K[X][X], DegreeCompatible p G b c Δ q qs qDouble R R' → Condition p a N Δ 0 R R' →
+    ∃ q' hqPrimeData qThird : K[X][X], DegreeCompatible p G b c Δ q' hqPrimeData qThird R R' ∧ LaurentPoly a (wittDen p a N : ℕ) q' ∧
+      LaurentPoly a ((p * Δ.natDegree + a * (N - 1) : ℕ) : ℤ) hqPrimeData ∧ LaurentPoly a ((wittDen p a N : ℤ) - 2 * p) qThird
 
 end ArithmeticCore.EffectiveDiophantineBounds

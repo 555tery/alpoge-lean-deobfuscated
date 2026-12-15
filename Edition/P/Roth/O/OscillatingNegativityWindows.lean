@@ -19,10 +19,10 @@ private theorem exp_nat_le_three_pow (N : ℕ) : Real.exp N ≤ (3 : ℝ) ^ N :=
   have h1 := Real.exp_one_lt_d9
   exact pow_le_pow_left₀ (Real.exp_pos 1).le (by norm_num at h1 ⊢; linarith) N
 
-theorem expPoly_terms_match_of_eq (hIndependence : ExpPolyVanishingUnique) {s t : ℕ} {β : Fin s → ℂ}
+theorem expPoly_terms_match_of_eq (hRecurrence5 : ExpPolyVanishingUnique) {s t : ℕ} {β : Fin s → ℂ}
     {Q : Fin s → ℂ[X]} {β' : Fin t → ℂ} {Q' : Fin t → ℂ[X]} (hβ : Function.Injective β)
     (hBeta : ∀ i, β i ≠ 0) (hQ : ∀ i, Q i ≠ 0) (hβ' : Function.Injective β')
-    (hBetaPrimeSign : ∀ j, β' j ≠ 0) (hsum : ∀ m, expPolySum2 β Q m = expPolySum2 β' Q' m) (i : Fin s) :
+    (hBetaPrimeSign : ∀ j, β' j ≠ 0) (hsum : ∀ m, exponentialPolynomialValue β Q m = exponentialPolynomialValue β' Q' m) (i : Fin s) :
     ∃ j, β' j = β i ∧ Q' j = Q i := by
   classical
   set S : Finset ℂ := Finset.univ.image β ∪ Finset.univ.image β' with hS
@@ -45,25 +45,25 @@ theorem expPoly_terms_match_of_eq (hIndependence : ExpPolyVanishingUnique) {s t 
     · rw [← hj]; exact hBetaPrimeSign j
   have hFiberSum : ∀ {u : ℕ} (b' : Fin u → ℂ) (R' : Fin u → ℂ[X]), (∀ j, b' j ∈ S) → ∀ m : ℕ,
       ∑ b ∈ S, (∑ j ∈ Finset.univ.filter (fun j => b' j = b), R' j).eval (m : ℂ) * b ^ m =
-        expPolySum2 b' R' m := by
+        exponentialPolynomialValue b' R' m := by
     intro u b' R' hb' m
-    rw [expPolySum2, ← Finset.sum_fiberwise_of_maps_to (g := b') (t := S) (fun j _ => hb' j)
+    rw [exponentialPolynomialValue, ← Finset.sum_fiberwise_of_maps_to (g := b') (t := S) (fun j _ => hb' j)
       (fun j => (R' j).eval (m : ℂ) * b' j ^ m)]
     refine Finset.sum_congr rfl fun b _ => ?_
     rw [Polynomial.eval_finset_sum, Finset.sum_mul]
     refine Finset.sum_congr rfl fun j hj => ?_
     rw [(Finset.mem_filter.1 hj).2]
-  have hP0 : ∀ m : ℕ, expPolySum2 γ (fun a => P (γ a)) m = 0 := by
+  have hP0 : ∀ m : ℕ, exponentialPolynomialValue γ (fun a => P (γ a)) m = 0 := by
     intro m
-    have h1 : expPolySum2 γ (fun a => P (γ a)) m = ∑ b ∈ S, (P b).eval (m : ℂ) * b ^ m := by
-      rw [expPolySum2, hγ]
+    have h1 : exponentialPolynomialValue γ (fun a => P (γ a)) m = ∑ b ∈ S, (P b).eval (m : ℂ) * b ^ m := by
+      rw [exponentialPolynomialValue, hγ]
       exact (Equiv.sum_comp S.equivFin.symm
         (fun x : S => (P x).eval (m : ℂ) * (x : ℂ) ^ m)).trans
         (Finset.sum_coe_sort S (fun b => (P b).eval (m : ℂ) * b ^ m))
     rw [h1, hP]
     simp only [Polynomial.eval_sub, sub_mul, Finset.sum_sub_distrib]
     rw [hFiberSum β Q hBetaMem m, hFiberSum β' Q' hBetaMem11 m, hsum m, sub_self]
-  have hz := hIndependence S.card γ (fun a => P (γ a)) hGammaInj2 hGamma hP0
+  have hz := hRecurrence5 S.card γ (fun a => P (γ a)) hGammaInj2 hGamma hP0
   have hPi : P (β i) = 0 := by
     have h1 := hz (S.equivFin ⟨β i, hBetaMem i⟩)
     rw [hγ] at h1
@@ -93,8 +93,8 @@ theorem expPoly_terms_match_of_eq (hIndependence : ExpPolyVanishingUnique) {s t 
     rw [Finset.filter_false_of_mem (fun j _ => hex j), Finset.sum_empty] at heq
     exact hQ i heq.symm
 
-theorem oscillating_window_with_bounds (hIndependence : ExpPolyVanishingUnique) (hClassFormBounds : ClassFormCanonical)
-    {B N : ℕ → ℕ → ℕ} (hF : AlgebraicDataBoundWith B) (hS : SignThresholdWith2 N) :
+theorem oscillating_window_with_bounds (hRecurrence5 : ExpPolyVanishingUnique) (hClassFormBounds : ClassFormCanonical)
+    {B N : ℕ → ℕ → ℕ} (hF : AlgebraicDataBoundWith B) (hS : StrictDominantSignAgreement N) :
     NegativeLeadingWindow (uniformThresholdBound B N) (uniformWindowBound B) := by
   intro k H a u hu r hr s β Q hEvalEq6 hNoNegativeLead M hM
   classical
@@ -102,7 +102,7 @@ theorem oscillating_window_with_bounds (hIndependence : ExpPolyVanishingUnique) 
   obtain ⟨t, betaImage, structureProperties, subgroupXPolynomial, hD0, hDBound6, hBetaBound, hQb, hFormEq2⟩ := hClosed4 r hr
   obtain ⟨hCount, -, -⟩ := hClassFormBounds k H a u hu r hr s β Q hEvalEq6
   have hMatch : ∀ i, ∃ j, σ (betaImage j) = β i ∧ C (σ subgroupXPolynomial)⁻¹ * (structureProperties j).map σ = Q i := fun i =>
-    expPoly_terms_match_of_eq hIndependence hEvalEq6.1 hEvalEq6.2.1 hEvalEq6.2.2.1 hFormEq2.1 hFormEq2.2.1
+    expPoly_terms_match_of_eq hRecurrence5 hEvalEq6.1 hEvalEq6.2.1 hEvalEq6.2.2.1 hFormEq2.1 hFormEq2.2.1
       (fun m => (hEvalEq6.2.2.2 m).symm.trans (hFormEq2.2.2.2 m)) i
   choose f hBetaEq2 hQAux5 using hMatch
   have hQCoeff : ∀ i j, (Q i).coeff j = σ ((structureProperties (f i)).coeff j * subgroupXPolynomial⁻¹) := by
@@ -133,14 +133,14 @@ theorem oscillating_window_with_bounds (hIndependence : ExpPolyVanishingUnique) 
     linarith
   obtain ⟨alphaValues, hAlphaProp⟩ : ∃ alphaValues : Fin s → K, alphaValues = fun i => betaImage (f i) := ⟨_, rfl⟩
   obtain ⟨eK, heBound⟩ : ∃ eK : Fin s → K,
-      eK = fun i => (structureProperties (f i)).coeff (dominantDegree2 β Q) * subgroupXPolynomial⁻¹ := ⟨_, rfl⟩
+      eK = fun i => (structureProperties (f i)).coeff (maximalDominantDegree β Q) * subgroupXPolynomial⁻¹ := ⟨_, rfl⟩
   have hSigmaAlpha : ∀ i, σ (alphaValues i) = β i := fun i => by rw [hAlphaProp]; exact hBetaEq2 i
-  have hSigmaEq8 : ∀ i, σ (eK i) = (Q i).coeff (dominantDegree2 β Q) := fun i => by
+  have hSigmaEq8 : ∀ i, σ (eK i) = (Q i).coeff (maximalDominantDegree β Q) := fun i => by
     rw [heBound, hQCoeff]
   have hlead : ∀ m, dominantLead2 β Q m =
       (modulusLayerSum (fun i => σ (eK i)) (fun i => σ (alphaValues i)) (dominantModulus2 β) m).re := by
     intro m
-    simp only [dominantLead2, modulusLayerSum, dominantIndices2, hSigmaAlpha, hSigmaEq8]
+    simp only [dominantLead2, modulusLayerSum, maximalModulusIndices, hSigmaAlpha, hSigmaEq8]
   have hα0 : ∀ i, alphaValues i ≠ 0 := fun i h0 => hEvalEq6.2.1 i (by rw [← hSigmaAlpha i, h0, map_zero])
   have hAlpha6 : ∀ i, scalarHeight (alphaValues i) ≤ ((2 * B k H : ℕ) : ℝ) := fun i => by
     have h1 := hHeight _ (hBetaBound (f i))
@@ -160,19 +160,19 @@ theorem oscillating_window_with_bounds (hIndependence : ExpPolyVanishingUnique) 
       Finset.sum_le_sum fun i _ => Nat.le_add_left 1 _
     simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul, mul_one] at h1
     omega
-  have heAux4 : dominantDegree2 β Q ≤ k := by
+  have heAux4 : maximalDominantDegree β Q ≤ k := by
     refine Finset.sup_le fun i _ => ?_
     have h1 : (Q i).natDegree + 1 ≤ ∑ i, ((Q i).natDegree + 1) :=
       Finset.single_le_sum (f := fun i => (Q i).natDegree + 1) (fun _ _ => Nat.zero_le _)
         (Finset.mem_univ i)
     omega
-  have hcard : (dominantIndices2 β).card ≤ k :=
+  have hcard : (maximalModulusIndices β).card ≤ k :=
     (Finset.card_filter_le _ _).trans (by rw [Finset.card_univ, Fintype.card_fin]; exact hs)
   have hs0 : 0 < s := by
     rcases Nat.eq_zero_or_pos s with h0 | h0
     · subst h0
       obtain ⟨m₁, hm₁⟩ := hNoNegativeLead
-      rw [dominantLead2, dominantIndices2, Finset.univ_eq_empty, Finset.filter_empty,
+      rw [dominantLead2, maximalModulusIndices, Finset.univ_eq_empty, Finset.filter_empty,
         Finset.sum_empty, Complex.zero_re] at hm₁
       exact absurd hm₁ (lt_irrefl 0)
     · exact h0
@@ -193,7 +193,7 @@ theorem oscillating_window_with_bounds (hIndependence : ExpPolyVanishingUnique) 
       (Finset.le_sup (f := fun n => (Finset.range (k.factorial + 1)).sup fun d =>
         negativeDepthDenominator n d (2 * B k H) * k * k * 3 ^ (d * (2 * B k H)))
         (Finset.mem_range.2 (Nat.lt_succ_of_le hs)))
-  set e := dominantDegree2 β Q with he
+  set e := maximalDominantDegree β Q with he
   set ρ := dominantModulus2 β with hρ
   set SizeCost := negativeDepthDenominator s (Module.finrank ℚ K) (2 * B k H) with hMg
   set Cb : ℝ := (3 : ℝ) ^ (Module.finrank ℚ K * (2 * B k H)) with hC2
@@ -209,7 +209,7 @@ theorem oscillating_window_with_bounds (hIndependence : ExpPolyVanishingUnique) 
   have hOneLeM : (1 : ℝ) ≤ m := by
     have : (0 : ℝ) ≤ (SizeCost : ℝ) * k * k * Cb := by positivity
     linarith
-  have hDominant2 : ∀ i ∈ dominantIndices2 β, ‖β i‖ = ρ := fun i hi => (Finset.mem_filter.1 hi).2
+  have hDominant2 : ∀ i ∈ maximalModulusIndices β, ‖β i‖ = ρ := fun i hi => (Finset.mem_filter.1 hi).2
   have hRhoPos : 0 < ρ := by
     have h1 : ‖β ⟨0, hs0⟩‖₊ ≤ Finset.univ.sup fun i => ‖β i‖₊ :=
       Finset.le_sup (f := fun i => ‖β i‖₊) (Finset.mem_univ _)
@@ -224,11 +224,11 @@ theorem oscillating_window_with_bounds (hIndependence : ExpPolyVanishingUnique) 
       (exp_nat_le_three_pow (Module.finrank ℚ K * (2 * B k H)))
     push_cast
     exact mul_le_mul_of_nonneg_left (hCoeffBound5 i j) (Nat.cast_nonneg _)
-  obtain ⟨combined_hypotheses, hCombined⟩ : ∃ combined_hypotheses : ℂ, combined_hypotheses = ∑ i ∈ dominantIndices2 β,
+  obtain ⟨combined_hypotheses, hCombined⟩ : ∃ combined_hypotheses : ℂ, combined_hypotheses = ∑ i ∈ maximalModulusIndices β,
       ∑ j ∈ Finset.range e, (Q i).coeff j * (m : ℂ) ^ j * β i ^ m := ⟨_, rfl⟩
-  have hDeg5 : dominantPart2 β Q m m = (m : ℝ) ^ e * dominantLead2 β Q m + combined_hypotheses.re := by
-    have hsplit : ∑ i ∈ dominantIndices2 β, (Q i).eval ((m : ℝ) : ℂ) * β i ^ m =
-        ((m : ℝ) ^ e : ℝ) * ∑ i ∈ dominantIndices2 β, (Q i).coeff e * β i ^ m + combined_hypotheses := by
+  have hDeg5 : realDominantPart β Q m m = (m : ℝ) ^ e * dominantLead2 β Q m + combined_hypotheses.re := by
+    have hsplit : ∑ i ∈ maximalModulusIndices β, (Q i).eval ((m : ℝ) : ℂ) * β i ^ m =
+        ((m : ℝ) ^ e : ℝ) * ∑ i ∈ maximalModulusIndices β, (Q i).coeff e * β i ^ m + combined_hypotheses := by
       rw [hCombined, Finset.mul_sum, ← Finset.sum_add_distrib]
       refine Finset.sum_congr rfl fun i hi => ?_
       have hdi : (Q i).natDegree < e + 1 := by
@@ -238,9 +238,9 @@ theorem oscillating_window_with_bounds (hIndependence : ExpPolyVanishingUnique) 
         Finset.sum_mul]
       push_cast
       ring
-    rw [dominantPart2, hsplit, Complex.add_re, Complex.re_ofReal_mul]
+    rw [realDominantPart, hsplit, Complex.add_re, Complex.re_ofReal_mul]
     rfl
-  have hPointwise : ∀ i ∈ dominantIndices2 β, ∀ j ∈ Finset.range e,
+  have hPointwise : ∀ i ∈ maximalModulusIndices β, ∀ j ∈ Finset.range e,
       (m : ℝ) * ‖(Q i).coeff j * (m : ℂ) ^ j * β i ^ m‖ ≤ Cb * ((m : ℝ) ^ e * ρ ^ m) := by
     intro i hi j hj
     rw [norm_mul, norm_mul, norm_pow, norm_pow, Complex.norm_natCast, hDominant2 i hi]
@@ -254,21 +254,21 @@ theorem oscillating_window_with_bounds (hIndependence : ExpPolyVanishingUnique) 
       _ = Cb * ((m : ℝ) ^ e * ρ ^ m) := by ring
   have hRest : (m : ℝ) * ‖combined_hypotheses‖ ≤ k * k * Cb * ((m : ℝ) ^ e * ρ ^ m) := by
     have hX : 0 ≤ Cb * ((m : ℝ) ^ e * ρ ^ m) := by positivity
-    have hce : ((dominantIndices2 β).card : ℝ) * e ≤ k * k := by
+    have hce : ((maximalModulusIndices β).card : ℝ) * e ≤ k * k := by
       exact_mod_cast Nat.mul_le_mul hcard heAux4
     calc (m : ℝ) * ‖combined_hypotheses‖
-        ≤ (m : ℝ) * ∑ i ∈ dominantIndices2 β, ∑ j ∈ Finset.range e,
+        ≤ (m : ℝ) * ∑ i ∈ maximalModulusIndices β, ∑ j ∈ Finset.range e,
             ‖(Q i).coeff j * (m : ℂ) ^ j * β i ^ m‖ := by
           refine mul_le_mul_of_nonneg_left ?_ hm0.le
           rw [hCombined]
           exact (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ => norm_sum_le _ _)
-      _ = ∑ i ∈ dominantIndices2 β, ∑ j ∈ Finset.range e,
+      _ = ∑ i ∈ maximalModulusIndices β, ∑ j ∈ Finset.range e,
             (m : ℝ) * ‖(Q i).coeff j * (m : ℂ) ^ j * β i ^ m‖ := by
           rw [Finset.mul_sum]
           exact Finset.sum_congr rfl fun i _ => Finset.mul_sum _ _ _
-      _ ≤ ∑ _i ∈ dominantIndices2 β, ∑ _j ∈ Finset.range e, Cb * ((m : ℝ) ^ e * ρ ^ m) :=
+      _ ≤ ∑ _i ∈ maximalModulusIndices β, ∑ _j ∈ Finset.range e, Cb * ((m : ℝ) ^ e * ρ ^ m) :=
           Finset.sum_le_sum fun i hi => Finset.sum_le_sum fun j hj => hPointwise i hi j hj
-      _ = ((dominantIndices2 β).card : ℝ) * e * (Cb * ((m : ℝ) ^ e * ρ ^ m)) := by
+      _ = ((maximalModulusIndices β).card : ℝ) * e * (Cb * ((m : ℝ) ^ e * ρ ^ m)) := by
           simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
           ring
       _ ≤ k * k * (Cb * ((m : ℝ) ^ e * ρ ^ m)) := mul_le_mul_of_nonneg_right hce hX
@@ -288,27 +288,27 @@ theorem oscillating_window_with_bounds (hIndependence : ExpPolyVanishingUnique) 
     mul_le_mul_of_nonneg_left h1 (pow_nonneg hm0.le _)
   have h5 : (m : ℝ) ^ e * ρ ^ m * (k * k * Cb - m / SizeCost) < 0 :=
     mul_neg_of_pos_of_neg hP0 (by linarith)
-  have e1 : (m : ℝ) * dominantPart2 β Q m m =
+  have e1 : (m : ℝ) * realDominantPart β Q m m =
       (m : ℝ) ^ e * ((m : ℝ) * dominantLead2 β Q m) + (m : ℝ) * combined_hypotheses.re := by
     rw [hDeg5]; ring
   have e2 : (m : ℝ) ^ e * (-(ρ ^ m) * (m / SizeCost)) + k * k * Cb * ((m : ℝ) ^ e * ρ ^ m) =
       (m : ℝ) ^ e * ρ ^ m * (k * k * Cb - m / SizeCost) := by ring
-  have hV : dominantPart2 β Q m m < 0 := by
-    have h6 : (m : ℝ) * dominantPart2 β Q m m < 0 := by linarith
+  have hV : realDominantPart β Q m m < 0 := by
+    have h6 : (m : ℝ) * realDominantPart β Q m m < 0 := by linarith
     by_contra hcon
     push Not at hcon
     linarith [mul_nonneg hm0.le hcon]
   have hSign := hS k H a u hu r hr s β Q hEvalEq6 hs0 m hWeightBound
   by_contra hcon
   push Not at hcon
-  have hu0 : (0 : ℝ) ≤ u (skolemPeriod2 k * m + r) := by exact_mod_cast hcon
+  have hu0 : (0 : ℝ) ≤ u (skolemResiduePeriod k * m + r) := by exact_mod_cast hcon
   nlinarith [mul_nonpos_of_nonneg_of_nonpos hu0 hV.le]
 
-theorem oscillating_window_effective (hIndependence : ExpPolyVanishingUnique) (hClassFormBounds : ClassFormCanonical)
-    (hF : AlgebraicDataBoundEffective) (hS : SignThresholdEffective2) : OscillatingWindowEffective := by
+theorem oscillating_window_effective (hRecurrence5 : ExpPolyVanishingUnique) (hClassFormBounds : ClassFormCanonical)
+    (hF : AlgebraicDataBoundEffective) (hS : ComputableSignAgreementThreshold) : OscillatingWindowEffective := by
   obtain ⟨B, hBc, hB⟩ := hF
   obtain ⟨N, hContN, hN⟩ := hS
   exact ⟨uniformThresholdBound B N, uniformWindowBound B, computable_uniform_threshold_bound hBc hContN,
-    computable_uniform_window_bound hBc, oscillating_window_with_bounds hIndependence hClassFormBounds hB hN⟩
+    computable_uniform_window_bound hBc, oscillating_window_with_bounds hRecurrence5 hClassFormBounds hB hN⟩
 
 end ArithmeticCore.Roth2.Positivity2

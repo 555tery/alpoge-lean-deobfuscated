@@ -18,7 +18,7 @@ theorem adjoin_range_restrict_eq_top (W : IntermediateField F L) (x : ι → W) 
 theorem fg_top_adjoin_finset (S : Finset L) : (⊤ : IntermediateField F (adjoin F (S : Set L))).FG := by
   rw [← adjoin_range_restrict_eq_top (adjoin F (S : Set L)) (fun s : S => ⟨s, subset_adjoin _ _ s.2⟩) (adjoin.mono _ _ _ fun s m => ⟨⟨s, m⟩, rfl⟩)]
   exact fg_adjoin_of_finite (finite_range _)
-theorem coordinateTransformDerivatives (f : (⊤ : IntermediateField F L).FG) {s : ι → L} (b : IsTranscendenceBasis F s) : FiniteDimensional (adjoin F (range s)) L :=
+theorem finiteDimensional_over_transcendence_basis (f : (⊤ : IntermediateField F L).FG) {s : ι → L} (b : IsTranscendenceBasis F s) : FiniteDimensional (adjoin F (range s)) L :=
   have := fg_top_iff.1 f
   have := b.isAlgebraic_field
   have : Algebra.EssFiniteType (adjoin F (range s)) L := .of_comp F _ L
@@ -27,7 +27,7 @@ theorem embed2 (f : (⊤ : IntermediateField F L).FG) {t : Finset L} (b : IsTran
     ∃ (W : IntermediateField F L) (n : ℕ) (s : Fin n → W), AlgebraicIndependent F s ∧ adjoin F (range s) = ⊤ ∧ FiniteDimensional W L := by
   obtain ⟨s, bs⟩ : ∃ s : Fin t.card → L, IsTranscendenceBasis F s := ⟨_, b.comp_equiv t.equivFin.symm⟩
   obtain ⟨s', e⟩ : ∃ s' : Fin t.card → adjoin F (range s), (adjoin F (range s)).val ∘ s' = s := ⟨fun i => ⟨s i, subset_adjoin _ _ ⟨i, rfl⟩⟩, rfl⟩
-  exact ⟨_, _, s', .of_comp (adjoin F (range s)).val (by rw [e]; exact bs.1), adjoin_range_restrict_eq_top _ _ (congrArg (fun y => adjoin F (range y)) e).ge, coordinateTransformDerivatives f bs⟩
+  exact ⟨_, _, s', .of_comp (adjoin F (range s)).val (by rw [e]; exact bs.1), adjoin_range_restrict_eq_top _ _ (congrArg (fun y => adjoin F (range y)) e).ge, finiteDimensional_over_transcendence_basis f bs⟩
 theorem pull (W : IntermediateField F L) {x : ι → W} {w : κ → W} {w' : κ → L} {θ : W} {n e N : ℕ}
     (h : span F {θ.1} * span F (range (W.val ∘ x)) ^ n ≤ span F (range w') ^ e * span F (range (W.val ∘ x)) ^ N) (q : ∀ J, W.val (w J) = w' J) :
     span F {θ} * span F (range x) ^ n ≤ span F (range w) ^ e * span F (range x) ^ N := by
@@ -37,44 +37,44 @@ theorem pull (W : IntermediateField F L) {x : ι → W} {w : κ → W} {w' : κ 
   exact h
 
 variable [Algebra k F] [Algebra k L] [IsScalarTower k F L]
-theorem fg_field_extension_trans [FiniteDimensional k F] (f : (⊤ : IntermediateField F L).FG) : (⊤ : IntermediateField k L).FG :=
+theorem fg_top_of_finiteDimensional2 [FiniteDimensional k F] (f : (⊤ : IntermediateField F L).FG) : (⊤ : IntermediateField k L).FG :=
   have := fg_top_iff.1 f
   fg_top_iff.2 (.comp k F L)
-theorem overHomOfComp [Algebra.IsAlgebraic k F] {O : ValuationSubring L} (o : ∀ c : k, algebraMap k L c ∈ O) (c : F) : algebraMap F L c ∈ O := by
+theorem algebraMap_mem_of_algebraic [Algebra.IsAlgebraic k F] {O : ValuationSubring L} (o : ∀ c : k, algebraMap k L c ∈ O) (c : F) : algebraMap F L c ∈ O := by
   obtain ⟨χ, h, z⟩ := (Algebra.IsIntegral.isIntegral (R := k) c).algebraMap (B := L)
   obtain ⟨y, e⟩ := IsIntegrallyClosed.algebraMap_eq_of_integral (R := O) (x := algebraMap F L c) ⟨χ.map ((algebraMap k L).codRestrict O o), h.map _, by rw [Polynomial.eval₂_map]; exact z⟩
   exact e ▸ y.2
 section
 variable (k)
 omit [Algebra k L] [IsScalarTower k F L]
-theorem evalAt (c : F) : ∀ᶠ S : Finset F in atTop, c ∈ adjoin k (S : Set F) := (eventually_ge_atTop {c}).mono fun _ h => subset_adjoin _ _ (h (Finset.mem_singleton_self c))
-theorem eval_comp_aeval {T : Set L} {a : L} (h : a ∈ adjoin F T) : ∀ᶠ S : Finset F in atTop, a ∈ adjoin (adjoin k (S : Set F)) T := by
+theorem eventually_mem_adjoin_finset (c : F) : ∀ᶠ S : Finset F in atTop, c ∈ adjoin k (S : Set F) := (eventually_ge_atTop {c}).mono fun _ h => subset_adjoin _ _ (h (Finset.mem_singleton_self c))
+theorem eventually_mem_adjoin_finite {T : Set L} {a : L} (h : a ∈ adjoin F T) : ∀ᶠ S : Finset F in atTop, a ∈ adjoin (adjoin k (S : Set F)) T := by
   induction h using IntermediateField.adjoin_induction with
   | mem x hx => exact .of_forall fun _ => subset_adjoin _ _ hx
-  | algebraMap c => exact (evalAt k c).mono fun S m => IntermediateField.algebraMap_mem _ (⟨c, m⟩ : adjoin k (S : Set F))
+  | algebraMap c => exact (eventually_mem_adjoin_finset k c).mono fun S m => IntermediateField.algebraMap_mem _ (⟨c, m⟩ : adjoin k (S : Set F))
   | add x y _ _ p q => exact (p.and q).mono fun _ m => add_mem m.1 m.2
   | inv x _ p => exact p.mono fun _ m => inv_mem m
   | mul x y _ _ p q => exact (p.and q).mono fun _ m => mul_mem m.1 m.2
-theorem eval_smul_of_homogeneous {T : Set L} {a : L} (h : a ∈ span F T) : ∀ᶠ S : Finset F in atTop, a ∈ span (adjoin k (S : Set F)) T := by
+theorem eventually_mem_span_finite {T : Set L} {a : L} (h : a ∈ span F T) : ∀ᶠ S : Finset F in atTop, a ∈ span (adjoin k (S : Set F)) T := by
   induction h using span_induction with
   | mem x hx => exact .of_forall fun _ => subset_span hx
   | zero => exact .of_forall fun _ => zero_mem _
   | add x y _ _ p q => exact (p.and q).mono fun _ m => add_mem m.1 m.2
-  | smul c x _ p => exact (p.and (evalAt k c)).mono fun S m => Submodule.smul_mem _ (⟨c, m.2⟩ : adjoin k (S : Set F)) m.1
-theorem aeval_cons_one_X [Finite ι] {x : ι → L} {w : κ → L} {θ : L} {n e N : ℕ} (h : span F {θ} * span F (range x) ^ n ≤ span F (range w) ^ e * span F (range x) ^ N) :
+  | smul c x _ p => exact (p.and (eventually_mem_adjoin_finset k c)).mono fun S m => Submodule.smul_mem _ (⟨c, m.2⟩ : adjoin k (S : Set F)) m.1
+theorem eventually_span_mul_le_over_finite [Finite ι] {x : ι → L} {w : κ → L} {θ : L} {n e N : ℕ} (h : span F {θ} * span F (range x) ^ n ≤ span F (range w) ^ e * span F (range x) ^ N) :
     ∀ᶠ S : Finset F in atTop, span (adjoin k (S : Set F)) {θ} * span _ (range x) ^ n ≤ span _ (range w) ^ e * span _ (range x) ^ N := by
   have f : ∀ n, (range x ^ n).Finite := fun n => by
     induction n with
     | zero => exact finite_singleton 1
     | succ n ih => rw [pow_succ]; exact ih.mul (finite_range x)
   simp only [span_pow, span_mul_span, span_le] at h ⊢
-  exact (eventually_all_finite ((finite_singleton θ).mul (f n))).2 fun a m => eval_smul_of_homogeneous k (h m)
+  exact (eventually_all_finite ((finite_singleton θ).mul (f n))).2 fun a m => eventually_mem_span_finite k (h m)
 end
 
 variable [Algebra k K]
 theorem gen (j : K →ₐ[k] L) {T : Set K} (h : adjoin k T = ⊤) (W : IntermediateField F L) (m : ∀ t ∈ T, j t ∈ W) (a : K) : j a ∈ W :=
   (adjoin_le_iff (T := (W.restrictScalars k).comap j)).2 m (h.ge trivial)
-theorem fg_of_adjoin_range_eq_top {j : K →ₐ[k] L} (h : adjoin F (range j) = ⊤) (f : (⊤ : IntermediateField k K).FG) : (⊤ : IntermediateField F L).FG := by
+theorem fg_top_of_adjoin_range_eq_top {j : K →ₐ[k] L} (h : adjoin F (range j) = ⊤) (f : (⊤ : IntermediateField k K).FG) : (⊤ : IntermediateField F L).FG := by
   obtain ⟨T, e⟩ := f
   rw [← top_le_iff.1 (h.ge.trans (adjoin_le_iff.2 (range_subset_iff.2 (gen j e (adjoin F (j '' T)) fun t m => subset_adjoin _ _ ⟨t, m, rfl⟩))))]
   exact fg_adjoin_of_finite (T.finite_toSet.image _)
@@ -93,7 +93,7 @@ theorem sub2 (j : K →ₐ[k] L) {z : ι → K} (hz : IsTranscendenceBasis k z) 
   exact ⟨_, j₀, rfl, fun _ => rfl, t, (trdeg_le_of_adjoin_range_eq_top t).antisymm (hz.cardinalMk_eq_trdeg.ge.trans
     (AlgebraicIndependent.of_comp (adjoin F₀ (range j)).val (x := j₀ ∘ z) (hy.restrictScalars (algebraMap F₀ F).injective)).cardinalMk_le_trdeg)⟩
 variable (k) in
-theorem exists_scalar_mul_integral_poly [CharZero k] [FiniteDimensional k F] [Algebra K L] [IsScalarTower k K L] (h : adjoin F (range (algebraMap K L)) = ⊤) : Algebra.IsAlgebraic K L ∧
+theorem exists_primitive_integral_generator2 [CharZero k] [FiniteDimensional k F] [Algebra K L] [IsScalarTower k K L] (h : adjoin F (range (algebraMap K L)) = ⊤) : Algebra.IsAlgebraic K L ∧
     ∃ (θ : L) (χ : Polynomial K), adjoin K {θ} = ⊤ ∧ ∀ O : ValuationSubring L, (∀ c : k, algebraMap k L c ∈ O) → χ.Monic ∧ Polynomial.aeval θ χ = 0 ∧
       (∀ n, algebraMap K L (χ.coeff n) ∈ O) ∧ O.valuation (Polynomial.aeval θ χ.derivative) = 1 := by
   obtain ⟨α, e⟩ := Field.exists_primitive_element k F
@@ -113,7 +113,7 @@ theorem exists_scalar_mul_integral_poly [CharZero k] [FiniteDimensional k F] [Al
     exact o _
   · rw [Polynomial.derivative_map, Polynomial.aeval_map_algebraMap, Polynomial.aeval_algebraMap_apply]
     have n := (Algebra.IsSeparable.isSeparable k α).aeval_derivative_ne_zero (minpoly.aeval k α)
-    have := (O.valuation_le_one_iff _).2 (overHomOfComp o (Polynomial.aeval α (minpoly k α).derivative)⁻¹)
+    have := (O.valuation_le_one_iff _).2 (algebraMap_mem_of_algebraic o (Polynomial.aeval α (minpoly k α).derivative)⁻¹)
     rw [map_inv₀, map_inv₀, inv_le_one₀ (zero_lt_iff.2 ((map_ne_zero _).2 ((map_ne_zero _).2 n)))] at this
-    exact le_antisymm ((O.valuation_le_one_iff _).2 (overHomOfComp o _)) this
+    exact le_antisymm ((O.valuation_le_one_iff _).2 (algebraMap_mem_of_algebraic o _)) this
 end UniformBounds2.LangFieldBounds

@@ -76,7 +76,7 @@ theorem certificate_totality_and_bounds : EffectiveAtlasAssemblyStatement := by
   refine ⟨hScaleAux29 hClosed4 (hKAux13 hNonzero17), fun h => ?_⟩
   obtain ⟨hGrowthData2, -, hBoxData⟩ := hwe
   obtain ⟨-, -, hGrowthComponent, -, -, -, -, -, hwj, -, -⟩ := hGrowthAux3 _ hGrowthData2
-  have hFieldL : ∀ b, HeightBounds3.weakAckermannBound b ≤ EffectiveHeights.weakAckermannJump b := fun b => by
+  have hFieldL : ∀ b, Main7.weakAckermannBound b ≤ EffectiveHeights.weakAckermannJump b := fun b => by
     have := hwj 0 (Nat.zero_le _) b
     rw [pow_zero, Function.iterate_one] at this
     exact this

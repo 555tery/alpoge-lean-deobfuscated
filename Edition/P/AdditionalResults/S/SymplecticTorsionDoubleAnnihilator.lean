@@ -6,19 +6,19 @@ for membership in a subgroup containing the integral lattice.
 import P.AdditionalResults.I.IntegralSymplecticDualityCriterion
 import P.AdditionalResults.E.EtaleIdentityChartsAndDimension
 
-namespace BoundedRepresentation
+namespace Jacobian2
 
-open AbelianVarietyArithmetic flagWeightsSatisfy Transcendence.K Matrix
+open AbelianVarietyArithmetic Torsion5 Transcendence.K Matrix
 variable {n n' : Type} [Fintype n] [DecidableEq n] [Fintype n'] [DecidableEq n'] {M : ComplexSubfield} [NumberField M]
-  {E : ℚ → AlgNumbers} {θ : RatCharSpace n → AlgNumbers} {Φ : absoluteGaloisGroup M →* AddMonoid.End (RatCharSpace n ⧸ flagWeightsSatisfy.intLattice n)} {θ' : RatCharSpace n' → AlgNumbers}
-  {Φ' : absoluteGaloisGroup M →* AddMonoid.End (RatCharSpace n' ⧸ flagWeightsSatisfy.intLattice n')} {e : AlgNumbers →+* ℂ} {Ω : Matrix n n ℂ} {Ω' : Matrix n' n' ℂ}
+  {E : ℚ → AlgNumbers} {θ : RatCharSpace n → AlgNumbers} {Φ : absoluteGaloisGroup M →* AddMonoid.End (RatCharSpace n ⧸ Torsion5.intLattice n)} {θ' : RatCharSpace n' → AlgNumbers}
+  {Φ' : absoluteGaloisGroup M →* AddMonoid.End (RatCharSpace n' ⧸ Torsion5.intLattice n')} {e : AlgNumbers →+* ℂ} {Ω : Matrix n n ℂ} {Ω' : Matrix n' n' ℂ}
   {c c' : ℂ}
 
 omit [DecidableEq n] in
 theorem ratSymp_skew (a b : RatCharSpace n) : hyPolar a b = -hyPolar b a := by simp [hyPolar, dotProduct_comm]
 
-theorem mem_of_torsion_double_annihilator {l : ℕ} (relativeMass : l ≠ 0) {Q : AddSubgroup (RatCharSpace n)} (h : flagWeightsSatisfy.intLattice n ≤ Q) {x : RatCharSpace n}
-    (hx : l • x ∈ flagWeightsSatisfy.intLattice n) (k : ∀ b ∈ flagWeightsSatisfy.intLattice n, (∀ y ∈ Q, l • y ∈ flagWeightsSatisfy.intLattice n → ∃ z : ℤ, hyPolar b y = z) →
+theorem mem_of_torsion_double_annihilator {l : ℕ} (hlNe4 : l ≠ 0) {Q : AddSubgroup (RatCharSpace n)} (h : Torsion5.intLattice n ≤ Q) {x : RatCharSpace n}
+    (hx : l • x ∈ Torsion5.intLattice n) (k : ∀ b ∈ Torsion5.intLattice n, (∀ y ∈ Q, l • y ∈ Torsion5.intLattice n → ∃ z : ℤ, hyPolar b y = z) →
       ∃ z : ℤ, hyPolar x b = z) : x ∈ Q := by
   by_contra c
   obtain ⟨χ, hχ⟩ := CharacterModule.exists_character_apply_ne_zero_of_ne_zero
@@ -26,8 +26,8 @@ theorem mem_of_torsion_double_annihilator {l : ℕ} (relativeMass : l ≠ 0) {Q 
   let f : RatCharSpace n →+ AddCircle (1 : ℚ) := AddMonoidHom.comp χ (QuotientAddGroup.mk' Q)
   choose s hs using fun i => QuotientAddGroup.mk_surjective (f (Pi.single i (l : ℚ)⁻¹, 0))
   choose t ht using fun i => QuotientAddGroup.mk_surjective (f (0, Pi.single i (l : ℚ)⁻¹))
-  have l1 : (l : ℚ) ≠ 0 := Nat.cast_ne_zero.2 relativeMass
-  have key : ∀ y : RatCharSpace n, l • y ∈ flagWeightsSatisfy.intLattice n → (f y = 0 ↔ ∃ z : ℤ, hyPolar y (-(l • t), l • s) = z) := fun y hy => by
+  have l1 : (l : ℚ) ≠ 0 := Nat.cast_ne_zero.2 hlNe4
+  have key : ∀ y : RatCharSpace n, l • y ∈ Torsion5.intLattice n → (f y = 0 ↔ ∃ z : ℤ, hyPolar y (-(l • t), l • s) = z) := fun y hy => by
     obtain ⟨h1, h2⟩ := LatticeResidues.mem_hom_iff_intertwines.1 hy
     choose u hu using h1
     choose v hWitness using h2
@@ -46,9 +46,9 @@ theorem mem_of_torsion_double_annihilator {l : ℕ} (relativeMass : l ≠ 0) {Q 
       simp only [← QuotientAddGroup.mk'_apply, map_add, map_sum, map_zsmul]
     rw [this, AddCircle.coe_eq_zero_iff]
     simp [eq_comm]
-  have q : ∀ y ∈ Q, l • y ∈ flagWeightsSatisfy.intLattice n → ∃ z : ℤ, hyPolar (-(l • t), l • s) y = z := fun y a b =>
+  have q : ∀ y ∈ Q, l • y ∈ Torsion5.intLattice n → ∃ z : ℤ, hyPolar (-(l • t), l • s) y = z := fun y a b =>
     ((key y b).1 ((congrArg χ ((QuotientAddGroup.eq_zero_iff y).2 a)).trans (map_zero χ))).elim
       fun z e => ⟨-z, by rw [ratSymp_skew, e, Int.cast_neg]⟩
   exact hχ ((key x hx).2 (k _ (mem_intLattice_of_integral_pairings fun y a => q y (h a) (nsmul_mem a l)) q))
 
-end BoundedRepresentation
+end Jacobian2

@@ -68,7 +68,8 @@ theorem exists_torsion_products_order_sum (hTB : GeometricTorsionProductIdentity
       normalizedTorsionProduct (W.baseChange (AlgebraicClosure F)) p (e (projectiveLineRep p c))) ∧
       ∀ v : HeightOneSpectrum (𝓞 F), ∑ c, projectiveVanishingOrder v (ρ c) = -12 * projectiveVanishingOrder v (p : F) := by
   have hpp : p.Prime := Fact.out
-  choose ρ hρ using fun c => torsion_reduction_of_galois_stability point_op_comm_baseChange_map cyclic_quantity_eq_of_generator_change F W p
+  choose ρ hρ using fun c => torsion_reduction_of_galois_stability point_op_comm_baseChange_map
+      cyclic_quantity_eq_of_generator_change F W p
     _ hpp (line_generator_order_and_stable W p e he hs c).1 (line_generator_order_and_stable W p e he hs c).2
   refine ⟨ρ, hρ, fun v => ?_⟩
   have hProdBound := torsion_product_line_identity hTB W p hΔ hp e he

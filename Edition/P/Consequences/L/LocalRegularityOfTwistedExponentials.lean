@@ -198,7 +198,8 @@ theorem left_param_mul_exp_coeff_regular (hT : DifferentialSeriesIdentities) (�
     (hq : ∀ l j, Y.normalizedKernelTaylorCoeff l 0 + kernelCorrectionCoeff P l j • (Y.chartDisplacement (.inl j))⁻¹ ∈ 𝒪.O (𝒪.pt (.inl j)))
     (j : 𝓑.Index2) (m : ℕ) (β : M →₀ ℕ) :
     Y.chartDisplacement (.inl j) * (PowerSeries.coeff m
-      (frobeniusRootMatrix δ (∑ i, MvPolynomial.X i * MvPolynomial.C (Y.normalizedKernelTaylorCoeff (p i) 0)))).coeff β ∈ 𝒪.O (𝒪.pt (.inl j)) := by
+      (frobeniusRootMatrix δ (∑ i, MvPolynomial.X i * MvPolynomial.C (Y.normalizedKernelTaylorCoeff (p i) 0)))).coeff β ∈
+          𝒪.O (𝒪.pt (.inl j)) := by
   set z := Y.chartDisplacement (.inl j)
   set f : MvPolynomial M Y.E := ∑ i, MvPolynomial.X i * MvPolynomial.C (Y.normalizedKernelTaylorCoeff (p i) 0)
   set g : MvPolynomial M Y.E := ∑ i, MvPolynomial.X i * MvPolynomial.C (-(kernelCorrectionCoeff P (p i) j • z⁻¹))
@@ -210,7 +211,8 @@ theorem left_param_mul_exp_coeff_regular (hT : DifferentialSeriesIdentities) (�
     congr 2
     simp only [z, left_pd_left_param, smul_neg, smul_ite, smul_zero, sum_neg_distrib, sum_ite_eq', mem_univ,
       ↓reduceIte, neg_mul, smul_mul_assoc, inv_mul_cancel₀ hz]
-  have hfg : f - g = ∑ i, MvPolynomial.X i * MvPolynomial.C (Y.normalizedKernelTaylorCoeff (p i) 0 + kernelCorrectionCoeff P (p i) j • z⁻¹) := by
+  have hfg : f - g = ∑ i, MvPolynomial.X i * MvPolynomial.C (Y.normalizedKernelTaylorCoeff (p i) 0 +
+      kernelCorrectionCoeff P (p i) j • z⁻¹) := by
     simp only [f, g, ← sum_sub_distrib, map_add, map_neg]
     refine sum_congr rfl fun i _ => ?_
     ring

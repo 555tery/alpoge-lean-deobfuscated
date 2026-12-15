@@ -134,7 +134,8 @@ theorem dyadic_count_constant_bound {y B σ K Γ Cb smallCols IsKeyConsistent d 
   have hYOneLePow : 1 ≤ y ^ 16 := one_le_pow₀ hy
   have hyBound10 : y ^ 8 ≤ y ^ 16 := pow_le_pow_right₀ hy (by norm_num)
   have hEighthPower : w ≤ C₁ * y ^ 16 :=
-    hHtBound.trans ((mul_le_mul_of_nonneg_left hhBound3 hFirstConstantNonneg).trans (mul_le_mul_of_nonneg_left hyBound10 hFirstConstantNonneg))
+    hHtBound.trans ((mul_le_mul_of_nonneg_left hhBound3 hFirstConstantNonneg).trans (mul_le_mul_of_nonneg_left
+        hyBound10 hFirstConstantNonneg))
   have hLogAux : l * w ≤ C₁ * y ^ 16 := by
     calc l * w ≤ l * (C₁ * h) := mul_le_mul_of_nonneg_left hHtBound hLowerBound.le
       _ = C₁ * (l * h) := by ring
@@ -317,7 +318,8 @@ theorem dyadic_strip_count_bound (F : MvPolynomial (Fin 2) ℝ) (k : ℕ) (a b a
     (Cb * (max Γ 0 * y ^ 49 / (σ * B ^ 2) + B / y ^ 25 * σ / B)) (div_pos hB0 (pow_pos hy0 25))
     hw0 (div_nonneg (by linarith) he.le) ht hs
   rw [hdDef] at hJoin
-  exact hJoin.trans (dyadic_count_constant_bound hy hB0 hSigma hK1 hCardPos hGammaLeMax hCbNonneg hCsNonneg hEval6 hd he hSigmaAction4 hSigmaBLe hSigmaLe5
+  exact hJoin.trans (dyadic_count_constant_bound hy hB0 hSigma hK1 hCardPos hGammaLeMax hCbNonneg hCsNonneg
+      hEval6 hd he hSigmaAction4 hSigmaBLe hSigmaLe5
     rfl rfl)
 
 end QuadraticIrrationalStrip

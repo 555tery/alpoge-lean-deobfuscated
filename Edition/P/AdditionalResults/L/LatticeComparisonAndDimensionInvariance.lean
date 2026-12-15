@@ -20,9 +20,9 @@ structure IntegralEmbeddingWithScaledDual {M V : Type} [AddCommGroup M] [NormedA
   integral : ∀ a b, ∃ z : ℤ, ⟪ι a, ι b⟫ = z
   dual : ∀ φ : M →+ ℤ, ∃ χ, ∀ m, ⟪ι m, ι χ⟫ = d * φ m
 
-theorem IntegralEmbeddingWithScaledDual.cutOutInDegree_embed {M V : Type} [AddCommGroup M] [NormedAddCommGroup V]
+theorem IntegralEmbeddingWithScaledDual.isSeparated2 {M V : Type} [AddCommGroup M] [NormedAddCommGroup V]
     [InnerProductSpace ℝ V]
-    {ι : M →+ V} {d : ℕ} (h : IntegralEmbeddingWithScaledDual ι d) : cutOutInDegree ι := fun a ha => by
+    {ι : M →+ V} {d : ℕ} (h : IntegralEmbeddingWithScaledDual ι d) : IsSeparated3 ι := fun a ha => by
   obtain ⟨z, hz⟩ := h.integral a a
   have h0 : 0 < ‖ι a‖ := norm_pos_iff.2 ((map_ne_zero_iff _ h.injective).2 ha)
   rw [real_inner_self_eq_norm_sq] at hz
@@ -30,21 +30,21 @@ theorem IntegralEmbeddingWithScaledDual.cutOutInDegree_embed {M V : Type} [AddCo
   rw [← one_le_sq_iff₀ h0.le, hz]
   exact_mod_cast h1
 
-theorem IntegralEmbeddingWithScaledDual.exists_padded_encoding {M V : Type} [AddCommGroup M] [NormedAddCommGroup V]
+theorem IntegralEmbeddingWithScaledDual.exists_short_spanning_family {M V : Type} [AddCommGroup M] [NormedAddCommGroup V]
     [InnerProductSpace ℝ V]
     [FiniteDimensional ℝ V] {ι : M →+ V} {d t : ℕ} (h : IntegralEmbeddingWithScaledDual ι d) (d₀ : d ≠ 0)
       (ht : finrank ℝ V ≤ t) :
-    ∃ r ≤ t, ∃ x : Fin r → M, HasShortTangentBasis ι x (d * primitiveRepBound t) ∧
+    ∃ r ≤ t, ∃ x : Fin r → M, ShortSpanningFamily ι x (d * approximationBound t) ∧
       ∃ n : ℕ, n ≠ 0 ∧ ∀ m, ∃ c : Fin r → ℤ, n • m = ∑ i, c i • x i := by
   classical
   obtain ⟨κ, b, -, hs, hi⟩ :=
-    exists_linearIndependent' ℝ fun b : {b // ‖ι b‖ ≤ (d * primitiveRepBound t : ℕ)} => ι b
+    exists_linearIndependent' ℝ fun b : {b // ‖ι b‖ ≤ (d * approximationBound t : ℕ)} => ι b
   have := hi.finite
   have := Fintype.ofFinite κ
   let e := (Fintype.equivFin κ).symm
-  have basis : HasShortTangentBasis ι (fun k => (b (e k)).1) (d * primitiveRepBound t) := by
+  have basis : ShortSpanningFamily ι (fun k => (b (e k)).1) (d * approximationBound t) := by
     refine ⟨hi.comp e e.injective, fun m => ?_, fun k => (b _).2⟩
-    obtain ⟨n, n₀, hn⟩ := exists_nsmul_mem_short_span_of_dual ht h.cutOutInDegree_embed d₀ h.dual m
+    obtain ⟨n, n₀, hn⟩ := exists_nsmul_mem_short_span_of_dual ht h.isSeparated2 d₀ h.dual m
     rw [show Set.range (fun k => ι (b (e k))) = _ from e.surjective.range_comp fun k => ι (b k)]
     have key : ι (n • m) ∈ Submodule.span ℝ (Set.range fun k => ι (b k)) :=
       (AddSubgroup.closure_le ((Submodule.span ℝ (Set.range fun k =>
@@ -52,12 +52,12 @@ theorem IntegralEmbeddingWithScaledDual.exists_padded_encoding {M V : Type} [Add
         (fun c hc => hs.ge (Submodule.subset_span ⟨⟨c, hc⟩, rfl⟩)) hn
     rwa [map_nsmul, ← Nat.cast_smul_eq_nsmul ℝ,
       Submodule.smul_mem_iff _ (Nat.cast_ne_zero.2 n₀)] at key
-  obtain ⟨c, hc, -⟩ := basis.exists_bounded_log_pairing_solution h.cutOutInDegree_embed le_rfl
+  obtain ⟨c, hc, -⟩ := basis.exists_factorial_coordinates h.isSeparated2 le_rfl
   exact ⟨_, hi.fintype_card_le_finrank.trans ht, _, basis, _, Nat.factorial_ne_zero _, fun m =>
     ⟨_, hc m⟩⟩
 
-section AuxiliaryLemmas2
-open Matrix IntegralMatrixReduction
+section MatrixShort
+open Matrix LatticeBasis2
 
 variable {M V κ σ : Type} [AddCommGroup M] [NormedAddCommGroup V] [InnerProductSpace ℝ V]
     [Fintype κ] [DecidableEq κ]
@@ -84,7 +84,7 @@ private theorem linear_combination_basis_eq_embed (ι : M →+ V) (m : M) :
   simp only [Fintype.linearCombination_apply, Function.comp_apply, map_sum, map_zsmul,
     Int.cast_smul_eq_zsmul]
 
-private theorem IntegralEmbeddingWithScaledDual.linearIndependent_iterates (h : IntegralEmbeddingWithScaledDual ι d) :
+private theorem IntegralEmbeddingWithScaledDual.linearIndependent_basis_image (h : IntegralEmbeddingWithScaledDual ι d) :
     LinearIndependent ℝ fun k => ι (b k) := by
   choose g hg using h.integral
   have cast : gram ℝ (fun k => ι (b k)) = (of fun i j => g (b i) (b j)).map (↑) :=
@@ -99,7 +99,7 @@ private theorem IntegralEmbeddingWithScaledDual.linearIndependent_iterates (h : 
     ext i
     exact ((Int.castRingHom ℝ).map_mulVec _ _ i).symm.trans (by rw [hz]; simp)
   rw [linear_combination_basis_eq_embed, value2, cast, h2, dotProduct_zero] at h1
-  have := h.cutOutInDegree_embed m fun m₀ => z₀ (by simp [m₀])
+  have := h.isSeparated2 m fun m₀ => z₀ (by simp [m₀])
   nlinarith
 
 private theorem linear_combination_mulVec_eq_action {A : M →+ M} {B : V →ₗ[ℝ] V} (hA : ∀ m,
@@ -114,18 +114,18 @@ private theorem linear_combination_mulVec_eq_action {A : M →+ M} {B : V →ₗ
   ext i
   simp [LinearMap.toMatrix_apply]
 
-private theorem IntegralEmbeddingWithScaledDual.prelimValid_of_everyAtom_and (h : IntegralEmbeddingWithScaledDual ι d) {A : σ →
+private theorem IntegralEmbeddingWithScaledDual.isBounded_gram (h : IntegralEmbeddingWithScaledDual ι d) {A : σ →
     M →+ M} {B : σ → V →ₗ[ℝ] V}
     {adj : σ → σ} (hA : ∀ a m, ι (A a m) = B a (ι m)) (adjoint : ∀ a u v, ⟪B a u, v⟫ = ⟪u,
       B (adj a) v⟫)
     (bound : ∀ a v, ‖B a v‖ ≤ T * ‖v‖) :
     AdmissibleForm (fun a => LinearMap.toMatrix b b (A a).toIntLinearMap) adj T (gram ℝ fun k =>
       ι (b k)) where
-  posDef := posDef_gram_iff_linearIndependent.2 (h.linearIndependent_iterates b)
+  posDef := posDef_gram_iff_linearIndependent.2 (h.linearIndependent_basis_image b)
   separated z z₀ := by
     obtain ⟨m, rfl⟩ := b.equivFun.surjective z
     rw [gram_value_eq_norm_sq, linear_combination_basis_eq_embed]
-    exact one_le_pow₀ (h.cutOutInDegree_embed m fun m₀ => z₀ (by simp [m₀]))
+    exact one_le_pow₀ (h.isSeparated2 m fun m₀ => z₀ (by simp [m₀]))
   adjoint a := by
     refine ext_iff_mulVec.2 fun y => dotProduct_eq _ _ fun x => ?_
     rw [dotProduct_comm, dotProduct_comm _ x, ← mulVec_mulVec, ← mulVec_mulVec, dotProduct_mulVec,
@@ -136,19 +136,19 @@ private theorem IntegralEmbeddingWithScaledDual.prelimValid_of_everyAtom_and (h 
     rw [gram_value_eq_norm_sq, gram_value_eq_norm_sq, linear_combination_mulVec_eq_action b (hA _), ← mul_pow]
     exact pow_le_pow_left₀ (norm_nonneg _) (bound _ _) 2
 
-private theorem IntegralEmbeddingWithScaledDual.squareThickening [FiniteDimensional ℝ V] (h : IntegralEmbeddingWithScaledDual ι d)
+private theorem IntegralEmbeddingWithScaledDual.hasUniformSpreadGain_gram [FiniteDimensional ℝ V] (h : IntegralEmbeddingWithScaledDual ι d)
     (d₀ : d ≠ 0)
-    (ht : finrank ℝ V ≤ t) (hT : (d * primitiveRepBound t) ^ 2 ≤ T) :
+    (ht : finrank ℝ V ≤ t) (hT : (d * approximationBound t) ^ 2 ≤ T) :
       HasShortBasis T (gram ℝ fun k => ι (b k)) := by
-  obtain ⟨r, -, x, basis, -⟩ := h.exists_padded_encoding d₀ ht
+  obtain ⟨r, -, x, basis, -⟩ := h.exists_short_spanning_family d₀ ht
   have span : Submodule.span ℝ (Set.range fun k => ι (b k)) = Submodule.span ℝ (Set.range fun k =>
     ι (x k)) := by
-    refine le_antisymm (Submodule.span_le.2 (Set.range_subset_iff.2 fun k => basis.coeffs_eq_zero _))
+    refine le_antisymm (Submodule.span_le.2 (Set.range_subset_iff.2 fun k => basis.spans _))
       (Submodule.span_le.2 (Set.range_subset_iff.2 fun k => ?_))
     rw [← Fintype.range_linearCombination]
     exact ⟨_, linear_combination_basis_eq_embed b ι _⟩
   let e : κ ≃ Fin r := Fintype.equivOfCardEq <| by
-    rw [← finrank_span_eq_card (h.linearIndependent_iterates b), span,
+    rw [← finrank_span_eq_card (h.linearIndependent_basis_image b), span,
       finrank_span_eq_card basis.independent]
   refine ⟨of fun i => b.equivFun (x (e i)), fun e₀ => ?_, fun i => ?_⟩
   · obtain ⟨z, z₀, hz⟩ := exists_vecMul_eq_zero_iff.2 e₀
@@ -162,10 +162,10 @@ private theorem IntegralEmbeddingWithScaledDual.squareThickening [FiniteDimensio
     refine (pow_le_pow_left₀ (norm_nonneg _) (basis.short _) 2).trans ?_
     exact_mod_cast hT
 
-end AuxiliaryLemmas2
+end MatrixShort
 
 theorem computable_lattice_comparison_bound : Computable latticeComparisonBound := by
-  have hH := IntegralMatrixReduction.computable_centralizerComparisonBound
+  have hH := LatticeBasis2.computable_centralizerComparisonBound
   have hc := computable_coordinate_bound
   unfold latticeComparisonBound
   fun_prop
@@ -183,15 +183,15 @@ theorem exists_equivariant_aut_norm_sq_le : ∀ (M V σ : Type) [AddCommGroup M]
   classical
   intro M V σ _ _ _ _ _ _ _ A B adj ι ι' d t ht hσ d₀ hd h h' hA hA' adjoint bound
   let b := Free.chooseBasis ℤ M
-  have bound' : ∀ a v, ‖B a v‖ ≤ (t + (t * primitiveRepBound t) ^ 2 : ℕ) * ‖v‖ := fun a v =>
+  have bound' : ∀ a v, ‖B a v‖ ≤ (t + (t * approximationBound t) ^ 2 : ℕ) * ‖v‖ := fun a v =>
     (bound a v).trans (mul_le_mul_of_nonneg_right (Nat.cast_le.2 (Nat.le_add_right _ _))
       (norm_nonneg _))
-  have hT : (d * primitiveRepBound t) ^ 2 ≤ t + (t * primitiveRepBound t) ^ 2 := le_add_left (by gcongr)
-  obtain ⟨u, hu, comm, le⟩ := IntegralMatrixReduction.exists_commuting_unit_with_value_bound
-    (((h.linearIndependent_iterates b).fintype_card_le_finrank.trans ht).trans (Nat.le_add_right _ _))
-    (hσ.trans (Nat.le_add_right _ _)) (h.prelimValid_of_everyAtom_and b hA adjoint bound')
-      (h'.prelimValid_of_everyAtom_and b hA' adjoint bound')
-    (h.squareThickening b d₀ ht hT) (h'.squareThickening b d₀ ht hT)
+  have hT : (d * approximationBound t) ^ 2 ≤ t + (t * approximationBound t) ^ 2 := le_add_left (by gcongr)
+  obtain ⟨u, hu, comm, le⟩ := LatticeBasis2.exists_commuting_unit_with_value_bound
+    (((h.linearIndependent_basis_image b).fintype_card_le_finrank.trans ht).trans (Nat.le_add_right _ _))
+    (hσ.trans (Nat.le_add_right _ _)) (h.isBounded_gram b hA adjoint bound')
+      (h'.isBounded_gram b hA' adjoint bound')
+    (h.hasUniformSpreadGain_gram b d₀ ht hT) (h'.hasUniformSpreadGain_gram b d₀ ht hT)
   let f := Matrix.toLinAlgEquiv b u
   refine ⟨AddEquiv.ofBijective f.toAddMonoidHom ((End.isUnit_iff _).1
     (hu.map (Matrix.toLinAlgEquiv b))),
@@ -213,17 +213,17 @@ end ExplicitArithmeticBounds
 
 section
 
-open ArithBounds ArithBounds.IsArithmeticSubgroup ArithBounds.EffectiveBounds ArithBounds.importedTwoVarietyStatement
-namespace PeriodLatticeRealization
+open ArithBounds ArithBounds.IsArithmeticSubgroup ArithBounds.EffectiveBounds ArithBounds.Embedding6
+namespace Reduction24
 
 open NumberField IntermediateField
 
-theorem Isomorphic2.dim_eq_num_coordinates {K : AlgebraicIntermediateField2} {A B : AbelianVariety5 K} (h : Isomorphic2 A B) :
+theorem AreIsomorphic.dimension_eq2 {K : AlgebraicIntermediateField2} {A B : AbelianVariety5 K} (h : AreIsomorphic A B) :
     dimension6 A = dimension6 B := by
   obtain ⟨f, -⟩ := h
   exact congrArg (fun x => (WithBot.unbotD 0 x).toNat) (IsHomeomorph.topologicalKrullDim_eq _
     (AlgebraicGeometry.Scheme.homeoOfIso ((CategoryTheory.Over.forget _).mapIso f)).isHomeomorph)
 
-end PeriodLatticeRealization
+end Reduction24
 
 end

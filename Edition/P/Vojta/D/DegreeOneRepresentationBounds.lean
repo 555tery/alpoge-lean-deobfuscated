@@ -183,65 +183,65 @@ end Laws
 section System
 variable {γ ι ζ φ : Type} [Fintype φ]
 
-private def quotientDenominator2 (K A : ℕ) (denomPoly : MvPolynomial (Option γ ⊕ GridBoundary ι φ) ℤ)
-    (auxValue hSmulMem : φ → MvPolynomial (Option γ ⊕ GridBoundary ι φ) ℤ) : MvPolynomial (Option γ ⊕ GridBoundary ι φ) ℤ :=
+private def quotientDenominator2 (K A : ℕ) (basePoly : MvPolynomial (Option γ ⊕ GridBoundary ι φ) ℤ)
+    (factorPolys auxPolys : φ → MvPolynomial (Option γ ⊕ GridBoundary ι φ) ℤ) : MvPolynomial (Option γ ⊕ GridBoundary ι φ) ℤ :=
   (X (.inl none) * X (.inr (.inl none))) ^ (K + 1) *
-    (X (.inr (.inl none)) ^ A * denomPoly * (∏ f, auxValue f) *
+    (X (.inr (.inl none)) ^ A * basePoly * (∏ f, factorPolys f) *
       (∏ f, (X (.inr (GridBoundary.boundaryFactor f true)) * X (.inr (GridBoundary.boundaryFactor f false)))) *
       X (.inr (.inr (.inr 0))) * X (.inr (.inr (.inr 1))) *
-      ∑ f, X (.inr (.inr (.inl (f, 2)))) * X (.inr (GridBoundary.boundaryFactor f true)) ^ A * hSmulMem f)
+      ∑ f, X (.inr (.inr (.inl (f, 2)))) * X (.inr (GridBoundary.boundaryFactor f true)) ^ A * auxPolys f)
 
-private def quotientCofactor (K e : ℕ) (denomPoly IsLocallyRealPartHolomorphic : MvPolynomial (Option γ ⊕ GridBoundary ι φ) ℤ)
-    (auxValue : φ → MvPolynomial (Option γ ⊕ GridBoundary ι φ) ℤ) : MvPolynomial (Option γ ⊕ GridBoundary ι φ) ℤ :=
-  X (.inl none) * X (.inr (.inl none)) * IsLocallyRealPartHolomorphic * denomPoly * (∏ f, auxValue f) *
+private def quotientCofactor (K e : ℕ) (basePoly rhsPoly : MvPolynomial (Option γ ⊕ GridBoundary ι φ) ℤ)
+    (factorPolys : φ → MvPolynomial (Option γ ⊕ GridBoundary ι φ) ℤ) : MvPolynomial (Option γ ⊕ GridBoundary ι φ) ℤ :=
+  X (.inl none) * X (.inr (.inl none)) * rhsPoly * basePoly * (∏ f, factorPolys f) *
     (∏ f, (X (.inr (GridBoundary.boundaryFactor f true)) * X (.inr (GridBoundary.boundaryFactor f false)))) *
     X (.inr (.inr (.inr 0))) * (X (.inl none) * X (.inr (.inl none))) ^ K * X (.inr (.inl none)) ^ e
 
-private def quotientNumerators (K A : ℕ) (denomPoly : MvPolynomial (Option γ ⊕ GridBoundary ι φ) ℤ)
-    (auxValue hSmulMem : φ → MvPolynomial (Option γ ⊕ GridBoundary ι φ) ℤ)
-    (ProfiniteIntegers : φ × ζ → MvPolynomial (Option γ ⊕ GridBoundary ι φ) ℤ) :
+private def quotientNumerators (K A : ℕ) (basePoly : MvPolynomial (Option γ ⊕ GridBoundary ι φ) ℤ)
+    (factorPolys auxPolys : φ → MvPolynomial (Option γ ⊕ GridBoundary ι φ) ℤ)
+    (pairPolys : φ × ζ → MvPolynomial (Option γ ⊕ GridBoundary ι φ) ℤ) :
     ExceptionalFamily ζ φ → MvPolynomial (Option γ ⊕ GridBoundary ι φ) ℤ :=
   fun l => Option.elim l
     ((X (.inl none) * X (.inr (.inl none))) ^ (K + 1) *
-      (X (.inr (.inl none)) ^ A * denomPoly * (∏ f, auxValue f) *
+      (X (.inr (.inl none)) ^ A * basePoly * (∏ f, factorPolys f) *
         (∏ f, (X (.inr (GridBoundary.boundaryFactor f true)) * X (.inr (GridBoundary.boundaryFactor f false)))) *
         X (.inr (.inr (.inr 1)))) *
       (X (.inr (.inr (.inr 1))) *
-          ∑ f, X (.inr (.inr (.inl (f, 2)))) * X (.inr (GridBoundary.boundaryFactor f true)) ^ A * hSmulMem f -
+          ∑ f, X (.inr (.inr (.inl (f, 2)))) * X (.inr (GridBoundary.boundaryFactor f true)) ^ A * auxPolys f -
         X (.inr (.inr (.inr 0))) *
-          ∑ f, X (.inr (.inr (.inl (f, 3)))) * X (.inr (GridBoundary.boundaryFactor f false)) ^ A * hSmulMem f))
+          ∑ f, X (.inr (.inr (.inl (f, 3)))) * X (.inr (GridBoundary.boundaryFactor f false)) ^ A * auxPolys f))
     fun idx => (X (.inl none) * X (.inr (.inl none))) ^ (K + 1) *
-      (X (.inr (.inl none)) ^ A * (∏ f, auxValue f) *
+      (X (.inr (.inl none)) ^ A * (∏ f, factorPolys f) *
         (∏ f, (X (.inr (GridBoundary.boundaryFactor f true)) * X (.inr (GridBoundary.boundaryFactor f false)))) *
         X (.inr (.inr (.inr 0))) * X (.inr (.inr (.inr 1))) *
-        ∑ f, X (.inr (.inr (.inl (f, 2)))) * X (.inr (GridBoundary.boundaryFactor f true)) ^ A * hSmulMem f) *
-      (X (.inr (GridBoundary.boundaryFactor idx.1 idx.2.1)) * ProfiniteIntegers (idx.1, idx.2.2))
+        ∑ f, X (.inr (.inr (.inl (f, 2)))) * X (.inr (GridBoundary.boundaryFactor f true)) ^ A * auxPolys f) *
+      (X (.inr (GridBoundary.boundaryFactor idx.1 idx.2.1)) * pairPolys (idx.1, idx.2.2))
 
 open Classical in
 private theorem quotient_representation_of_degree_one2 (𝒜 : PeriodRepresentation γ ι ζ φ) (hW : 𝒜.W.natDegree = 1) (K A e : ℕ)
-    (denomPoly IsLocallyRealPartHolomorphic : MvPolynomial (Option γ ⊕ GridBoundary ι φ) ℤ)
-    (auxValue hSmulMem : φ → MvPolynomial (Option γ ⊕ GridBoundary ι φ) ℤ)
-    (ProfiniteIntegers : φ × ζ → MvPolynomial (Option γ ⊕ GridBoundary ι φ) ℤ)
+    (basePoly rhsPoly : MvPolynomial (Option γ ⊕ GridBoundary ι φ) ℤ)
+    (factorPolys auxPolys : φ → MvPolynomial (Option γ ⊕ GridBoundary ι φ) ℤ)
+    (pairPolys : φ × ζ → MvPolynomial (Option γ ⊕ GridBoundary ι φ) ℤ)
     (hD : ∀ (R : Type) [CommRing R] (c' : Option γ → R) (x : GridBoundary ι φ → R) (c : γ → R) (t : ι → R),
       (∀ g, c' (some g) = c' none * c g) → (∀ l, x (.inl (some l)) = x (.inl none) * t l) →
-        evalParamsVars c' x denomPoly = (c' none * x (.inl none)) ^ K * evalParamsVars c t 𝒜.D)
+        evalParamsVars c' x basePoly = (c' none * x (.inl none)) ^ K * evalParamsVars c t 𝒜.D)
     (hP : ∀ (R : Type) [CommRing R] (c' : Option γ → R) (x : GridBoundary ι φ → R) (c : γ → R) (t : ι → R),
       (∀ g, c' (some g) = c' none * c g) → (∀ l, x (.inl (some l)) = x (.inl none) * t l) →
-        evalParamsVars c' x IsLocallyRealPartHolomorphic =
+        evalParamsVars c' x rhsPoly =
           (c' none * x (.inl none)) ^ K * evalParamsVars c t (∏ f, (𝒜.β f).eval (-𝒜.W.coeff 0)))
     (hB : ∀ (R : Type) [CommRing R] (c' : Option γ → R) (x : GridBoundary ι φ → R) (c : γ → R) (t : ι → R),
       (∀ g, c' (some g) = c' none * c g) → (∀ l, x (.inl (some l)) = x (.inl none) * t l) →
-        ∀ f, evalParamsVars c' x (auxValue f) =
+        ∀ f, evalParamsVars c' x (factorPolys f) =
           (c' none * x (.inl none)) ^ K * evalParamsVars c t ((𝒜.β f).eval (-𝒜.W.coeff 0)))
     (hDataZ : ∀ (R : Type) [CommRing R] (c' : Option γ → R) (x : GridBoundary ι φ → R) (c : γ → R) (t : ι → R),
       (∀ g, c' (some g) = c' none * c g) → (∀ l, x (.inl (some l)) = x (.inl none) * t l) →
-        ∀ index6 : φ × ζ, evalParamsVars c' x (ProfiniteIntegers index6) =
+        ∀ index6 : φ × ζ, evalParamsVars c' x (pairPolys index6) =
           (c' none * x (.inl none)) ^ K * evalParamsVars c t ((𝒜.z index6.1 index6.2).eval (-𝒜.W.coeff 0)))
     (hE : ∀ (R : Type) [CommRing R] (c' : Option γ → R) (x : GridBoundary ι φ → R) (c : γ → R) (t : ι → R),
       (∀ g, c' (some g) = c' none * c g) → (∀ l, x (.inl (some l)) = x (.inl none) * t l) →
-        ∀ f, evalParamsVars c' x (hSmulMem f) = (c' none * x (.inl none)) ^ K *
+        ∀ f, evalParamsVars c' x (auxPolys f) = (c' none * x (.inl none)) ^ K *
           evalParamsVars c t (𝒜.D * ∏ f' ∈ Finset.univ.erase f, (𝒜.β f').eval (-𝒜.W.coeff 0))) :
-    QuotientRepresentation 𝒜 A e (quotientDenominator2 K A denomPoly auxValue hSmulMem) (quotientCofactor K e denomPoly IsLocallyRealPartHolomorphic auxValue) (quotientNumerators K A denomPoly auxValue hSmulMem ProfiniteIntegers) := by
+    QuotientRepresentation 𝒜 A e (quotientDenominator2 K A basePoly factorPolys auxPolys) (quotientCofactor K e basePoly rhsPoly factorPolys) (quotientNumerators K A basePoly factorPolys auxPolys pairPolys) := by
   intro R _ c' x
   refine ⟨fun hu => ?_, fun c t Θ hc hx hΘ => ?_⟩
   · simp only [quotientDenominator2, map_mul, map_pow, eval_params_vars_X, Sum.elim_inl, Sum.elim_inr] at hu
@@ -249,8 +249,8 @@ private theorem quotient_representation_of_degree_one2 (𝒜 : PeriodRepresentat
     rw [isUnit_pow_succ_iff, IsUnit.mul_iff] at h
     exact h
   · have hSpec := eval_coeff_poly_of_linear_root 𝒜 hW c t Θ hΘ
-    have hScale : ∀ j s, evalParamsVars c' x
-          (∑ f, X (.inr (.inr (.inl (f, j)))) * X (.inr (GridBoundary.boundaryFactor f s)) ^ A * hSmulMem f) =
+    have hSumEval : ∀ j s, evalParamsVars c' x
+          (∑ f, X (.inr (.inr (.inl (f, j)))) * X (.inr (GridBoundary.boundaryFactor f s)) ^ A * auxPolys f) =
         (c' none * x (.inl none)) ^ K *
           gridCofactorSum A x (evalParamsVars c t 𝒜.D)
             (fun f => evalParamsVars c t ((𝒜.β f).eval (-𝒜.W.coeff 0))) j s := by
@@ -261,7 +261,7 @@ private theorem quotient_representation_of_degree_one2 (𝒜 : PeriodRepresentat
       ring
     simp only [quotientDenominator2, quotientCofactor, hSpec, map_mul, map_pow, map_prod, eval_params_vars_X, Sum.elim_inl,
       Sum.elim_inr,
-      hD R c' x c t hc hx, hP R c' x c t hc hx, hB R c' x c t hc hx, hScale]
+      hD R c' x c t hc hx, hP R c' x c t hc hx, hB R c' x c t hc hx, hSumEval]
     have hN := fun (h₁ : IsUnit (c' none)) (h₂ : IsUnit (x (.inl none))) => (h₁.mul h₂).pow K
     refine ⟨?_, by ring, ?_⟩
     · rw [IsUnit.mul_iff, isUnit_pow_succ_iff, IsUnit.mul_iff]
@@ -294,23 +294,23 @@ private theorem quotient_representation_of_degree_one2 (𝒜 : PeriodRepresentat
           dsimp only [quotientNumerators, Option.elim] at h'
           simp only [map_mul, map_pow, map_prod, eval_params_vars_X, Sum.elim_inl, Sum.elim_inr,
             hB R c' x c t hc hx,
-            hDataZ R c' x c t hc hx, hScale] at h'
+            hDataZ R c' x c t hc hx, hSumEval] at h'
           exact (mul_eq_iff_of_unit_cross_mul hu hD' (by ring)).mp h'
         · have h' := h none
           dsimp only [quotientNumerators, Option.elim] at h'
           simp only [map_mul, map_pow, map_prod, map_sub, eval_params_vars_X, Sum.elim_inl, Sum.elim_inr,
-            hD R c' x c t hc hx, hB R c' x c t hc hx, hScale] at h'
+            hD R c' x c t hc hx, hB R c' x c t hc hx, hSumEval] at h'
           exact (mul_eq_iff_of_unit_cross_sub hu (hU'.mul hW') (by ring)).mp h'
       · rintro ⟨hs, hn⟩ l
         rcases l with _ | ⟨f, s, i⟩
         · dsimp only [quotientNumerators, Option.elim]
           simp only [map_mul, map_pow, map_prod, map_sub, eval_params_vars_X, Sum.elim_inl, Sum.elim_inr,
-            hD R c' x c t hc hx, hB R c' x c t hc hx, hScale]
+            hD R c' x c t hc hx, hB R c' x c t hc hx, hSumEval]
           exact (mul_eq_iff_of_unit_cross_sub hu (hU'.mul hW') (by ring)).mpr hn
         · dsimp only [quotientNumerators, Option.elim]
           simp only [map_mul, map_pow, map_prod, eval_params_vars_X, Sum.elim_inl, Sum.elim_inr,
             hB R c' x c t hc hx,
-            hDataZ R c' x c t hc hx, hScale]
+            hDataZ R c' x c t hc hx, hSumEval]
           exact (mul_eq_iff_of_unit_cross_mul hu hD' (by ring)).mpr (hs f s i)
 
 end System
@@ -319,30 +319,30 @@ section Bounds
 variable {γ ι ζ φ : Type} [Fintype φ]
 
 private theorem bounded_quotient_components {g H K A e : ℕ} (hφ : card φ ≤ g) (hA : A ≤ g) (he : e ≤ g) (hK : K ≤ H)
-    {denomPoly IsLocallyRealPartHolomorphic : MvPolynomial (Option γ ⊕ GridBoundary ι φ) ℤ}
-    {auxValue hSmulMem : φ → MvPolynomial (Option γ ⊕ GridBoundary ι φ) ℤ}
-    {ProfiniteIntegers : φ × ζ → MvPolynomial (Option γ ⊕ GridBoundary ι φ) ℤ} (hD : Bounded2 H denomPoly) (hP : Bounded2 H IsLocallyRealPartHolomorphic)
-    (hB : ∀ f, Bounded2 H (auxValue f)) (hE : ∀ f, Bounded2 H (hSmulMem f)) (hDataZ : ∀ index6, Bounded2 H (ProfiniteIntegers index6)) :
-    Bounded2 (4 * (g + 2) * (H + 2)) (quotientDenominator2 K A denomPoly auxValue hSmulMem) ∧
-      Bounded2 (4 * (g + 2) * (H + 2)) (quotientCofactor K e denomPoly IsLocallyRealPartHolomorphic auxValue) ∧
-      ∀ l, Bounded2 (4 * (g + 2) * (H + 2)) (quotientNumerators K A denomPoly auxValue hSmulMem ProfiniteIntegers l) := by
+    {basePoly rhsPoly : MvPolynomial (Option γ ⊕ GridBoundary ι φ) ℤ}
+    {factorPolys auxPolys : φ → MvPolynomial (Option γ ⊕ GridBoundary ι φ) ℤ}
+    {pairPolys : φ × ζ → MvPolynomial (Option γ ⊕ GridBoundary ι φ) ℤ} (hD : Bounded2 H basePoly) (hP : Bounded2 H rhsPoly)
+    (hB : ∀ f, Bounded2 H (factorPolys f)) (hE : ∀ f, Bounded2 H (auxPolys f)) (hDataZ : ∀ index6, Bounded2 H (pairPolys index6)) :
+    Bounded2 (4 * (g + 2) * (H + 2)) (quotientDenominator2 K A basePoly factorPolys auxPolys) ∧
+      Bounded2 (4 * (g + 2) * (H + 2)) (quotientCofactor K e basePoly rhsPoly factorPolys) ∧
+      ∀ l, Bounded2 (4 * (g + 2) * (H + 2)) (quotientNumerators K A basePoly factorPolys auxPolys pairPolys l) := by
   have hCardMul : card φ * H ≤ g * H := Nat.mul_le_mul_right H hφ
   have hDegQuad : ∀ u v : Option γ ⊕ GridBoundary ι φ, Bounded2 (1 + 1) (X u * X v : MvPolynomial _ ℤ) :=
     fun u v => bounded_mul5 (bounded_X2 u) (bounded_X2 v)
-  have hProdBounded : Bounded2 (card φ * H) (∏ f, auxValue f) := by
-    simpa using bounded_prod_card_mul Finset.univ auxValue fun f _ => hB f
+  have hProdBounded : Bounded2 (card φ * H) (∏ f, factorPolys f) := by
+    simpa using bounded_prod_card_mul Finset.univ factorPolys fun f _ => hB f
   have hDegProd : Bounded2 (card φ * (1 + 1))
       (∏ f, (X (.inr (GridBoundary.boundaryFactor f true)) * X (.inr (GridBoundary.boundaryFactor f false)) :
         MvPolynomial (Option γ ⊕ GridBoundary ι φ) ℤ)) := by
     simpa using bounded_prod_card_mul Finset.univ _ fun f _ => hDegQuad _ _
   have hTermBounded : ∀ (j : Fin 4) (s : Bool), Bounded2 (1 + A * 1 + H + card φ)
-      (∑ f, X (.inr (.inr (.inl (f, j)))) * X (.inr (GridBoundary.boundaryFactor f s)) ^ A * hSmulMem f :
+      (∑ f, X (.inr (.inr (.inl (f, j)))) * X (.inr (GridBoundary.boundaryFactor f s)) ^ A * auxPolys f :
         MvPolynomial (Option γ ⊕ GridBoundary ι φ) ℤ) := by
     intro j s
     simpa using bounded_sum_add_card Finset.univ _ fun f _ =>
       bounded_mul5 (bounded_mul5 (bounded_X2 _) (bounded_pow2 (bounded_X2 _) A)) (hE f)
   have hTotalBounded : Bounded2 (A * 1 + H + card φ * H + card φ * (1 + 1) + 1 + 1)
-      (X (.inr (.inl none)) ^ A * denomPoly * (∏ f, auxValue f) *
+      (X (.inr (.inl none)) ^ A * basePoly * (∏ f, factorPolys f) *
         (∏ f, (X (.inr (GridBoundary.boundaryFactor f true)) * X (.inr (GridBoundary.boundaryFactor f false)))) *
         X (.inr (.inr (.inr 0))) * X (.inr (.inr (.inr 1)))) :=
     bounded_mul5 (bounded_mul5 (bounded_mul5 (bounded_mul5 (bounded_mul5 (bounded_pow2 (bounded_X2 _) A) hD) hProdBounded) hDegProd)

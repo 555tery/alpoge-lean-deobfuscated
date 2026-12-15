@@ -76,7 +76,7 @@ theorem partialShear_add_single (u : ℤ) (c : SignedDigitExpansion dep → ℕ)
     | inr x => rfl
     | inl x =>
       obtain ⟨β', i'⟩ := x
-      have hCompare : ((i' : ℕ) + 1 ≤ (c + Pi.single β 1 : SignedDigitExpansion dep → ℕ) β') ↔ ((i' : ℕ) + 1 ≤ c β') := by
+      have hSingleAddLeIff : ((i' : ℕ) + 1 ≤ (c + Pi.single β 1 : SignedDigitExpansion dep → ℕ) β') ↔ ((i' : ℕ) + 1 ≤ c β') := by
         by_cases hb : β' = β
         · subst hb
           have hIndexNeCount : (i' : ℕ) ≠ c β' := by
@@ -90,25 +90,25 @@ theorem partialShear_add_single (u : ℤ) (c : SignedDigitExpansion dep → ℕ)
         · simp [Pi.single_apply, hb]
       simp only [partialShear3]
       by_cases h1 : (i' : ℕ) + 1 ≤ c β'
-      · rw [if_pos h1, if_pos (hCompare.mpr h1)]
-      · rw [if_neg h1, if_neg (fun h => h1 (hCompare.mp h))]
+      · rw [if_pos h1, if_pos (hSingleAddLeIff.mpr h1)]
+      · rw [if_neg h1, if_neg (fun h => h1 (hSingleAddLeIff.mp h))]
 
 end
 
-theorem contraction_of_partialShear (hMonoInput : singleStepContractionLaws) {K : ValueContext d n} {dep : ι → ℕ} {τ : ι → ℝ≥0}
+theorem contraction_of_partialShear (hComp26 : singleStepContractionLaws) {K : ValueContext d n} {dep : ι → ℕ} {τ : ι → ℝ≥0}
     (additionLawsExistIff : ChainLayout K dep τ) {q : Nat.Primes} (Z : LayeredIndex K dep → IntegerObservable) (pt : A.X q) (u : ℤ) {p δ : ℝ}
     (hDataZ : ∀ α, Loc (Z α))
     (hStepDistLe : ∀ (β : SignedDigitExpansion dep) (i : ℕ), i + 1 ≤ slotExponent K τ (G.SignedDigitExpansion.slot β) → HasAdaptedRenamingWithSmallDisplacement Z pt (elementaryRowAdd K dep u β i) p δ) :
     ∀ (N : ℕ) (c : SignedDigitExpansion dep → ℕ), (∀ β, c β ≤ slotExponent K τ (G.SignedDigitExpansion.slot β)) → ∑ β, c β = N →
       HasAdaptedRenamingWithSmallDisplacement Z pt (partialShear3 K dep u c) (N * p) (N * δ) := by
-  obtain ⟨auxiliaryBlockCompatibility, -, hcomp, -⟩ := hMonoInput (A := A) (q := q) Z pt hDataZ
+  obtain ⟨comparisonData, -, hcomp, -⟩ := hComp26 (A := A) (q := q) Z pt hDataZ
   intro N
   induction N with
   | zero =>
     intro c _ hsum
     have hc : c = 0 := funext fun β => (Finset.sum_eq_zero_iff.mp hsum) β (Finset.mem_univ β)
     subst hc
-    simpa [partialShear_zero] using auxiliaryBlockCompatibility
+    simpa [partialShear_zero] using comparisonData
   | succ N ih =>
     intro c hle hsum
     obtain ⟨β, hβ⟩ : ∃ β, c β ≠ 0 := by
@@ -121,35 +121,35 @@ theorem contraction_of_partialShear (hMonoInput : singleStepContractionLaws) {K 
       by_cases hb : β' = β
       · subst hb; simp [c₀]; omega
       · simp [c₀, hb]
-    have hSumEq2 : ∑ β', c₀ β' = N := by
+    have hSumReduced : ∑ β', c₀ β' = N := by
       have := hsum
       rw [hsplit] at this
       simpa [Pi.add_apply, Finset.sum_add_distrib, Finset.sum_pi_single'] using this
-    have hcZeroLe : ∀ β', c₀ β' ≤ slotExponent K τ (G.SignedDigitExpansion.slot β') := by
+    have hReducedLe : ∀ β', c₀ β' ≤ slotExponent K τ (G.SignedDigitExpansion.slot β') := by
       intro β'
       by_cases hb : β' = β
       · subst hb; simp only [c₀, Function.update_self]; exact (Nat.sub_le _ _).trans (hle _)
       · simp only [c₀, Function.update_of_ne hb]; exact hle β'
-    have hDigitSucc : c₀ β + 1 = c β := by simp [c₀]; omega
-    have htop : c₀ β + 1 ≤ slotExponent K τ (G.SignedDigitExpansion.slot β) := hDigitSucc ▸ hle β
+    have hReducedSuccEq : c₀ β + 1 = c β := by simp [c₀]; omega
+    have htop : c₀ β + 1 ≤ slotExponent K τ (G.SignedDigitExpansion.slot β) := hReducedSuccEq ▸ hle β
     have hQ : c₀ β < K.Q ^ 13 + 1 := by
-      have := (additionLawsExistIff.mem_ker_of_span (G.SignedDigitExpansion.slot β)).2.1
+      have := (additionLawsExistIff.hRowBounds (G.SignedDigitExpansion.slot β)).2.1
       omega
-    have hFiberEstimate4 := hcomp _ _ _ _ _ _ (ih c₀ hcZeroLe hSumEq2) (hStepDistLe β (c₀ β) htop)
+    have hFiberEstimate4 := hcomp _ _ _ _ _ _ (ih c₀ hReducedLe hSumReduced) (hStepDistLe β (c₀ β) htop)
     rw [← partialShear_add_single u c₀ β hQ, ← hsplit] at hFiberEstimate4
     convert hFiberEstimate4 using 1 <;> push_cast <;> ring
 
 theorem shearStep_holds : ShearStepReduction := by
-  intro hInitial11 hConstruct hMonoInput A d n ι _ _ K dep τ hTransport4 hKey6 q Z pt u p δ hDataZ hp hδ hStepDistLe
-  have additionLawsExistIff := hConstruct K dep τ hTransport4 hKey6
-  obtain ⟨-, hmono, -, -⟩ := hMonoInput (A := A) (q := q) Z pt hDataZ
+  intro hInitial hConstruct hComp26 A d n ι _ _ K dep τ hTransport hKey q Z pt u p δ hDataZ hp hδ hStepDistLe
+  have additionLawsExistIff := hConstruct K dep τ hTransport hKey
+  obtain ⟨-, hmono, -, -⟩ := hComp26 (A := A) (q := q) Z pt hDataZ
   have hN : ∑ β : SignedDigitExpansion dep, slotExponent K τ (G.SignedDigitExpansion.slot β) ≤ K.Q ^ 15 :=
     calc ∑ β : SignedDigitExpansion dep, slotExponent K τ (G.SignedDigitExpansion.slot β) ≤ ∑ _β : SignedDigitExpansion dep, (K.Q ^ 13 + 1) :=
-          Finset.sum_le_sum fun β _ => (additionLawsExistIff.mem_ker_of_span _).2.1
+          Finset.sum_le_sum fun β _ => (additionLawsExistIff.hRowBounds _).2.1
       _ = Fintype.card (DigitLayerIndex K dep) := by simp [DigitLayerIndex, Fintype.card_prod]
       _ ≤ K.Q ^ 15 := additionLawsExistIff.card.2.1
   have hN' : ((∑ β : SignedDigitExpansion dep, slotExponent K τ (G.SignedDigitExpansion.slot β) : ℕ) : ℝ) ≤ (K.Q : ℝ) ^ 15 := by exact_mod_cast hN
-  have hFiberEstimate4 := contraction_of_partialShear hMonoInput additionLawsExistIff Z pt u hDataZ (fun β i hi => hStepDistLe β i hi) _
+  have hFiberEstimate4 := contraction_of_partialShear hComp26 additionLawsExistIff Z pt u hDataZ (fun β i hi => hStepDistLe β i hi) _
     (fun β => slotExponent K τ (G.SignedDigitExpansion.slot β)) (fun _ => le_rfl) rfl
   rw [partialShear_full_eq] at hFiberEstimate4
   exact hmono _ _ _ _ _ hFiberEstimate4 (mul_le_mul_of_nonneg_right hN' hp) (mul_le_mul_of_nonneg_right hN' hδ)

@@ -53,15 +53,19 @@ theorem computable_nat_sub {α : Type} [Primcodable α] {f g : α → ℕ} (hf :
 theorem computable_explicitK {α : Type} [Primcodable α] {n d t : α → ℕ} (hn : Computable n)
     (hd : Computable d) (ht : Computable t) : Computable fun a => polynomialRothIndexBound (n a) (d a) (t a) := by
   have he : Computable fun a => rothBaseParameter (n a) (d a) (t a) :=
-    computable_nat_mul (computable_nat_mul (computable_nat_mul (computable_nat_const 32) hn) (computable_nat_pow hd (computable_nat_const 2))) (computable_nat_add ht (computable_nat_const 1))
+    computable_nat_mul (computable_nat_mul (computable_nat_mul (computable_nat_const 32) hn)
+        (computable_nat_pow hd (computable_nat_const 2))) (computable_nat_add ht (computable_nat_const 1))
   have hK : Computable fun a => rothDegreeCorrection (n a) (d a) (t a) :=
-    computable_nat_mul (computable_nat_mul (computable_nat_sub hd (computable_nat_const 1)) (computable_nat_add hn (computable_nat_const 2))) (computable_nat_add he (computable_nat_const 1))
+    computable_nat_mul (computable_nat_mul (computable_nat_sub hd (computable_nat_const 1)) (computable_nat_add hn
+        (computable_nat_const 2))) (computable_nat_add he (computable_nat_const 1))
   have hE : Computable fun a => polynomialCertificateDegreeBound (2 * (n a - 1)) (rothBaseParameter (n a) (d a) (t a)) :=
     have hS := computable_nat_mul (computable_nat_const 2) (computable_nat_sub hn (computable_nat_const 1))
-    computable_nat_pow (computable_nat_add (computable_nat_add he hS) (computable_nat_const 4)) (computable_nat_add (computable_nat_mul (computable_nat_const 2) hS) (computable_nat_const 2))
+    computable_nat_pow (computable_nat_add (computable_nat_add he hS) (computable_nat_const 4))
+        (computable_nat_add (computable_nat_mul (computable_nat_const 2) hS) (computable_nat_const 2))
   have hh : Computable fun a => polynomialHTwoBound (n a) (d a) (t a) :=
     computable_nat_add (computable_nat_add hE hK) (computable_nat_mul (computable_nat_const 4) hn)
-  exact computable_nat_add (computable_nat_add (computable_nat_mul (computable_nat_const 6) hh) he) (computable_nat_mul (computable_nat_const 8) (computable_nat_add hd (computable_nat_const 2)))
+  exact computable_nat_add (computable_nat_add (computable_nat_mul (computable_nat_const 6) hh) he)
+      (computable_nat_mul (computable_nat_const 8) (computable_nat_add hd (computable_nat_const 2)))
 
 theorem computable_finalDegreeBound {α : Type} [Primcodable α] {B : ℕ → ℕ} (modelInst : Computable B)
     {n d t : α → ℕ} (hn : Computable n) (hd : Computable d) (ht : Computable t) :
@@ -69,10 +73,13 @@ theorem computable_finalDegreeBound {α : Type} [Primcodable α] {B : ℕ → �
   have hk := computable_explicitK hn hd ht
   have hB : Computable fun a => B (polynomialRothIndexBound (n a) (d a) (t a)) := modelInst.comp hk
   have hL : Computable fun a =>
-      logHeightThresholdConstant (B (polynomialRothIndexBound (n a) (d a) (t a))) (B (polynomialRothIndexBound (n a) (d a) (t a))) (polynomialRothIndexBound (n a) (d a)
+      logHeightThresholdConstant (B (polynomialRothIndexBound (n a) (d a) (t a))) (B (polynomialRothIndexBound (n a)
+          (d a) (t a))) (polynomialRothIndexBound (n a) (d a)
           (t a)) :=
-    computable_nat_mul (computable_nat_add (computable_nat_add hB hB) (computable_nat_const 1)) (computable_nat_pow (computable_nat_add hk (computable_nat_const 1)) (computable_nat_const 2))
-  exact computable_nat_mul (computable_nat_add hL (computable_nat_const 1)) (computable_nat_pow (computable_nat_add hd (computable_nat_const 2)) (computable_nat_const 2))
+    computable_nat_mul (computable_nat_add (computable_nat_add hB hB) (computable_nat_const 1))
+        (computable_nat_pow (computable_nat_add hk (computable_nat_const 1)) (computable_nat_const 2))
+  exact computable_nat_mul (computable_nat_add hL (computable_nat_const 1)) (computable_nat_pow (computable_nat_add hd
+      (computable_nat_const 2)) (computable_nat_const 2))
 
 theorem final_bounds_computable : computableFinalBoundsStatement := by
   intro B modelInst
@@ -83,10 +90,14 @@ theorem final_bounds_computable : computableFinalBoundsStatement := by
   have hd : Computable fun a : ℕ × ℕ => a.1 := Computable.fst
   have ht : Computable fun a : ℕ × ℕ => a.2 := Computable.snd
   have hN : Computable fun a : ℕ × ℕ => chernoffDimensionParameter a.1 a.2 :=
-    computable_nat_add (computable_nat_mul (computable_nat_mul (computable_nat_const 12) (computable_nat_add (nat_log_two_primrec.to_comp.comp hd) (computable_nat_const 1)))
+    computable_nat_add (computable_nat_mul (computable_nat_mul (computable_nat_const 12) (computable_nat_add
+        (nat_log_two_primrec.to_comp.comp hd) (computable_nat_const 1)))
       (computable_nat_pow (computable_nat_add ht (computable_nat_const 1)) (computable_nat_const 2))) (computable_nat_const 2)
-  have hT : Computable fun a : ℕ × ℕ => chernoffStepParameter a.2 := computable_nat_add (computable_nat_mul (computable_nat_const 12) ht) (computable_nat_const 11)
-  exact computable_nat_mul (computable_nat_add hd (computable_nat_const 4)) (computable_nat_add (computable_finalDegreeBound modelInst hN hd hT)
-    (computable_nat_mul (computable_nat_mul (computable_nat_const 8) (computable_nat_add hd (computable_nat_const 2))) (computable_nat_add ht (computable_nat_const 1))))
+  have hT : Computable fun a : ℕ × ℕ => chernoffStepParameter a.2 := computable_nat_add (computable_nat_mul
+      (computable_nat_const 12) ht) (computable_nat_const 11)
+  exact computable_nat_mul (computable_nat_add hd (computable_nat_const 4)) (computable_nat_add
+      (computable_finalDegreeBound modelInst hN hd hT)
+    (computable_nat_mul (computable_nat_mul (computable_nat_const 8) (computable_nat_add hd (computable_nat_const 2)))
+        (computable_nat_add ht (computable_nat_const 1))))
 
 end ArithBounds.RothTheorem2

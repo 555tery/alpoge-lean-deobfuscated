@@ -101,7 +101,7 @@ private theorem exists_of_every_atom2 {α : Type} {q : α → Prop} : ∀ {x : L
   | .sup x _, h => exists_of_every_atom2 (x := x) h.1
   | .inf x _, h => exists_of_every_atom2 (x := x) h.1
 
-private theorem eval_defect_bound_with_atom_limit (hMLe5 : extendLie) (hI : degreeAndJoinDefectBounds) (hW : hWLe3) (A : ArithmeticModel) (d : DegreeTheory A) {α : Type}
+private theorem eval_defect_bound_with_atom_limit (hExceptional5 : extendLie) (hI : degreeAndJoinDefectBounds) (hW : hWLe3) (A : ArithmeticModel) (d : DegreeTheory A) {α : Type}
     (f : α → A.M.Sub Unit) (D η N : ℝ) (hη : 0 < η) (hD : 0 ≤ D + 4) (x : LatticeExpression α)
     (hx : x.everyAtom (fun a => A.Generated (f a) ∧ -D ≤ d.deg (f a))) (hN : (atomCount3 x : ℝ) ≤ N) :
     ∃ B : Finset Nat.Primes, (B.card : ℝ) ≤ ((atomCount3 x : ℝ) - 1) * ((4 + N * (D + 4)) / (η * Real.log 2)) ∧
@@ -119,23 +119,23 @@ private theorem eval_defect_bound_with_atom_limit (hMLe5 : extendLie) (hI : degr
       change ((atomCount3 y + atomCount3 z : ℕ) : ℝ) = _
       push_cast; rfl
     have hN' : (atomCount3 y : ℝ) + atomCount3 z ≤ N := en ▸ hN
-    have hCastNonneg6 : (0 : ℝ) ≤ atomCount3 y := Nat.cast_nonneg _
+    have hAtomNonneg : (0 : ℝ) ≤ atomCount3 y := Nat.cast_nonneg _
     have hNonneg35 : (0 : ℝ) ≤ atomCount3 z := Nat.cast_nonneg _
-    obtain ⟨bad2, hBAuxiliary, hy⟩ := ih hx.1 (by linarith)
-    obtain ⟨badTail, hBAux5, hz⟩ := ih' hx.2 (by linarith)
+    obtain ⟨badHead, hHeadCard, hy⟩ := ih hx.1 (by linarith)
+    obtain ⟨TowerBounded, hAuxBase2, hz⟩ := ih' hx.2 (by linarith)
     obtain ⟨copyTailWeight, hDegY4⟩ := hW A d α f D y hx.1
     obtain ⟨wz, hDist7⟩ := hW A d α f D z hx.2
     obtain ⟨-, hi, -, -⟩ := hI A d _ _ copyTailWeight wz
     unfold globalJoinDefect at hi
-    have hND : ((atomCount3 y : ℝ) + atomCount3 z) * (D + 4) ≤ N * (D + 4) := mul_le_mul_of_nonneg_right hN' hD
-    obtain ⟨badPair, hOpenAux, ho⟩ := hMLe5 (fun P => A.localJoinDefect P (y.eval f) (z.eval f)) (4 + N * (D + 4)) η
+    have hSumMulLe : ((atomCount3 y : ℝ) + atomCount3 z) * (D + 4) ≤ N * (D + 4) := mul_le_mul_of_nonneg_right hN' hD
+    obtain ⟨extraBad, hCardBound20, ho⟩ := hExceptional5 (fun P => A.localJoinDefect P (y.eval f) (z.eval f)) (4 + N * (D + 4)) η
       (fun P => ENNReal.toReal_nonneg) (LocalRelations.summable_log_mul_join_defect d copyTailWeight wz) (by
         show ∑' P : Nat.Primes, Real.log (P : ℕ) * A.localJoinDefect P (y.eval f) (z.eval f) ≤ _
         linarith) hη
-    refine ⟨bad2 ∪ badTail ∪ badPair, ?_, fun P hP => ?_⟩
-    · have c1 := Finset.card_union_le (bad2 ∪ badTail) badPair
-      have c2 := Finset.card_union_le bad2 badTail
-      have hc : ((bad2 ∪ badTail ∪ badPair).card : ℝ) ≤ bad2.card + badTail.card + badPair.card := by
+    refine ⟨badHead ∪ TowerBounded ∪ extraBad, ?_, fun P hP => ?_⟩
+    · have c1 := Finset.card_union_le (badHead ∪ TowerBounded) extraBad
+      have c2 := Finset.card_union_le badHead TowerBounded
+      have hc : ((badHead ∪ TowerBounded ∪ extraBad).card : ℝ) ≤ badHead.card + TowerBounded.card + extraBad.card := by
         exact_mod_cast c1.trans (Nat.add_le_add_right c2 _)
       rw [en]
       linarith
@@ -151,23 +151,23 @@ private theorem eval_defect_bound_with_atom_limit (hMLe5 : extendLie) (hI : degr
       change ((atomCount3 y + atomCount3 z : ℕ) : ℝ) = _
       push_cast; rfl
     have hN' : (atomCount3 y : ℝ) + atomCount3 z ≤ N := en ▸ hN
-    have hCastNonneg6 : (0 : ℝ) ≤ atomCount3 y := Nat.cast_nonneg _
+    have hAtomNonneg : (0 : ℝ) ≤ atomCount3 y := Nat.cast_nonneg _
     have hNonneg35 : (0 : ℝ) ≤ atomCount3 z := Nat.cast_nonneg _
-    obtain ⟨bad2, hBAuxiliary, hy⟩ := ih hx.1 (by linarith)
-    obtain ⟨badTail, hBAux5, hz⟩ := ih' hx.2 (by linarith)
+    obtain ⟨badHead, hHeadCard, hy⟩ := ih hx.1 (by linarith)
+    obtain ⟨TowerBounded, hAuxBase2, hz⟩ := ih' hx.2 (by linarith)
     obtain ⟨copyTailWeight, hDegY4⟩ := hW A d α f D y hx.1
     obtain ⟨wz, hDist7⟩ := hW A d α f D z hx.2
     obtain ⟨-, hi, -, -⟩ := hI A d _ _ copyTailWeight wz
     unfold globalJoinDefect at hi
-    have hND : ((atomCount3 y : ℝ) + atomCount3 z) * (D + 4) ≤ N * (D + 4) := mul_le_mul_of_nonneg_right hN' hD
-    obtain ⟨badPair, hOpenAux, ho⟩ := hMLe5 (fun P => A.localJoinDefect P (y.eval f) (z.eval f)) (4 + N * (D + 4)) η
+    have hSumMulLe : ((atomCount3 y : ℝ) + atomCount3 z) * (D + 4) ≤ N * (D + 4) := mul_le_mul_of_nonneg_right hN' hD
+    obtain ⟨extraBad, hCardBound20, ho⟩ := hExceptional5 (fun P => A.localJoinDefect P (y.eval f) (z.eval f)) (4 + N * (D + 4)) η
       (fun P => ENNReal.toReal_nonneg) (LocalRelations.summable_log_mul_join_defect d copyTailWeight wz) (by
         show ∑' P : Nat.Primes, Real.log (P : ℕ) * A.localJoinDefect P (y.eval f) (z.eval f) ≤ _
         linarith) hη
-    refine ⟨bad2 ∪ badTail ∪ badPair, ?_, fun P hP => ?_⟩
-    · have c1 := Finset.card_union_le (bad2 ∪ badTail) badPair
-      have c2 := Finset.card_union_le bad2 badTail
-      have hc : ((bad2 ∪ badTail ∪ badPair).card : ℝ) ≤ bad2.card + badTail.card + badPair.card := by
+    refine ⟨badHead ∪ TowerBounded ∪ extraBad, ?_, fun P hP => ?_⟩
+    · have c1 := Finset.card_union_le (badHead ∪ TowerBounded) extraBad
+      have c2 := Finset.card_union_le badHead TowerBounded
+      have hc : ((badHead ∪ TowerBounded ∪ extraBad).card : ℝ) ≤ badHead.card + TowerBounded.card + extraBad.card := by
         exact_mod_cast c1.trans (Nat.add_le_add_right c2 _)
       rw [en]
       linarith
@@ -180,10 +180,10 @@ private theorem eval_defect_bound_with_atom_limit (hMLe5 : extendLie) (hI : degr
       linarith
 
 theorem eval_defect_exceptional_primes : conjugationReduction := by
-  intro hMLe5 hI hW A d α f D η x hx hη
+  intro hExceptional5 hI hW A d α f D η x hx hη
   obtain ⟨a, hMem26, ha⟩ := exists_of_every_atom2 hx
   have hD : 0 ≤ D := by linarith [d.nonpos _ hMem26]
-  obtain ⟨B, hB, hP⟩ := eval_defect_bound_with_atom_limit hMLe5 hI hW A d f D η (atomCount3 x) hη (by linarith) x hx le_rfl
+  obtain ⟨B, hB, hP⟩ := eval_defect_bound_with_atom_limit hExceptional5 hI hW A d f D η (atomCount3 x) hη (by linarith) x hx le_rfl
   have hn : (0 : ℝ) ≤ atomCount3 x := Nat.cast_nonneg _
   have hK : 0 ≤ (4 + (atomCount3 x : ℝ) * (D + 4)) / (η * Real.log 2) :=
     div_nonneg (add_nonneg (by norm_num) (mul_nonneg hn (by linarith)))

@@ -41,7 +41,8 @@ theorem exists_affine_compatible_comp_aut (f : Frame W p L) (hΔ : W.Δ ≠ 0) (
     field_simp
   obtain ⟨σ, hσ⟩ := complex_embeddings_conjugate f.ι (f.ι.comp (s : L →+* L))
   obtain ⟨M₁, M₂, hM₁, hM₂, hM⟩ :=
-    conjugate_period_relation_of_fibers exists_complex_weierstrass_periods weierstrassP_surjective_and_fibers L (W.map a) (W.map b) f.ι _ σ
+    conjugate_period_relation_of_fibers exists_complex_weierstrass_periods weierstrassP_surjective_and_fibers L (W.map a)
+        (W.map b) f.ι _ σ
       (hDiscAux a) (hDiscAux b) hmul
   have hcomp : ∀ c : F →+* L,
       (W.map c).map ((σ : ℂ →+* ℂ).comp f.ι) = W.map (f.ι.comp ((s : L →+* L).comp c)) := fun c => by

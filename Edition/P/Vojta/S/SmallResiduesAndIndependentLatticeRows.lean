@@ -280,7 +280,7 @@ private theorem exists_bounded_lattice_approximations (indep : UniformSelection.
   have hres : ∀ k : μ, ∃ t : 𝓞 F,
       ((w : ℤ) : 𝓞 F) ∣ P k - t ∧ logHouse t ≤ integerLogHeight (w : ℤ) + CoordStepRel * D :=
     fun k => exists_reduced_rep_with_log_house_bound d F hd (P k) (w : ℤ) (by exact_mod_cast (by omega : w ≠ 0))
-  choose T hTSpec3 hHeightAt using hres
+  choose T hTSpec3 hTProp5 using hres
   choose Q hQ using hTSpec3
   have hentry : ∀ k i,
       T k * y i + (w : 𝓞 F) * (U k i + Q k * y i) = powerBasisSum θ (v (e k)) i := by
@@ -351,7 +351,7 @@ private theorem exists_bounded_lattice_approximations (indep : UniformSelection.
     exact he
   · intro k i
     have hLogHouseT : logHouse (T k) ≤ Real.log w + CoordStepRel * D := by
-      have := hHeightAt k
+      have := hTProp5 k
       rwa [integer_log_height_nat_cast_of_pos2 hw1] at this
     have hLogHouseTY : logHouse (T k * y i) ≤ Real.log w + CoordStepRel * D + Y := by
       linarith [log_house_mul_le7 additionLawsExistIff (T k) (y i), hY i]

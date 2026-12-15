@@ -14,7 +14,8 @@ namespace ArithmeticCore.Roth2.Subspace2
 open NumberField
 
 theorem uniform_truncated_counting_bound {A : ℕ → ℕ → ℕ → ℕ → ℕ} {C : ℕ → ℕ → ℕ} (hS : UniformSubspaceBound A)
-    (hP : GeneralPositionFrameInequality C) (hStepError3 : TruncatedCountingSumNonneg) (hNe : GeneralPositionFormsNonzero) (hDExists2 : listHeightAndLogBounds) :
+    (hP : GeneralPositionFrameInequality C) (hStepError3 : TruncatedCountingSumNonneg) (hNe :
+        GeneralPositionFormsNonzero) (hDExists2 : listHeightAndLogBounds) :
     CubicBoundsWithThresholds (truncatedCountingBoundConstant A C) := by
   intro n q d t hn K _ _ hd L hgen x hx hUpper hPowLe
   obtain ⟨hLBound, hD0, _, hLr⟩ := hDExists2 K n q L ∅
@@ -45,7 +46,8 @@ theorem uniform_truncated_counting_bound {A : ℕ → ℕ → ℕ → ℕ → �
   obtain ⟨T, hTSpec, hTBound, hfr, hineq⟩ := hP K n q L hn1 hq hgen x hx hDotNeZero
   have hAMulDeltaLe : (A n q d (2 * t + 1) : ℝ) * hhNonneg2 L ≤ (truncatedCountingBoundConstant A C n q d t : ℝ) * hhNonneg2 L :=
     mul_le_mul_of_nonneg_right haS (by linarith)
-  have hSmallHeightDotNeZero : ∀ y : Fin n → K, y ≠ 0 → absoluteLogProjectiveHeight y ≤ (A n q d (2 * t + 1) : ℝ) * hhNonneg2 L → y ⬝ᵥ x ≠ 0 :=
+  have hSmallHeightDotNeZero : ∀ y : Fin n → K, y ≠ 0 → absoluteLogProjectiveHeight y ≤ (A n q d (2 * t + 1) :
+      ℝ) * hhNonneg2 L → y ⬝ᵥ x ≠ 0 :=
     fun y hy h => hUpper y hy (h.trans hAMulDeltaLe)
   have hAMulDeltaLtHeight : (A n q d (2 * t + 1) : ℝ) * hhNonneg2 L < absoluteLogProjectiveHeight x := lt_of_le_of_lt hAMulDeltaLe hPowLe
   have key := hS n q d (2 * t + 1) hn K hd L x hx hSmallHeightDotNeZero hAMulDeltaLtHeight T hTSpec hTBound hfr

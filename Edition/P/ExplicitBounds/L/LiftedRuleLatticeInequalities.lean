@@ -13,9 +13,11 @@ open AuxiliaryTheory.CoordinateModels (LatticeExpression InfiniteDepthScaling)
 
 private theorem eval_S_le_eval_M (T : ArithmeticCore.RuleSystem) (s : InfiniteDepthScaling) {𝔏 : Type} [Lattice 𝔏]
     (val : FieldInequalityAt T → 𝔏) (a : ArithmeticCore.Constraint T.ι (CoordinateFamily T)) :
-    (G.InfiniteDepthScaling.S T.dep s a).eval val ≤ (G.InfiniteDepthScaling.M T.dep s : LatticeExpression (FieldInequalityAt T)).eval val := by
+    (G.InfiniteDepthScaling.S T.dep s a).eval val ≤ (G.InfiniteDepthScaling.M T.dep s : LatticeExpression
+        (FieldInequalityAt T)).eval val := by
   cases a <;>
-  · rw [G.InfiniteDepthScaling.S, LatticeExpression.eval_sup, LatticeExpression.eval_inf, G.InfiniteDepthScaling.CoordPolynomial, LatticeExpression.eval_inf]
+  · rw [G.InfiniteDepthScaling.S, LatticeExpression.eval_sup, LatticeExpression.eval_inf,
+      G.InfiniteDepthScaling.CoordPolynomial, LatticeExpression.eval_inf]
     exact sup_le inf_le_left inf_le_left
 
 theorem eval_up_le_eval_M (T : ArithmeticCore.RuleSystem) (s : InfiniteDepthScaling) {𝔏 : Type} [Lattice 𝔏]

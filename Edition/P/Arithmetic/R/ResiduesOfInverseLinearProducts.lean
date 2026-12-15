@@ -8,7 +8,7 @@ public import P.Arithmetic.F.FilteredChartTreeStatements
 
 public section
 
-namespace ArithmeticCore.FrobeniusProjectiveFiltration.FilteredChartTree
+namespace ArithmeticCore.FrobeniusProjectiveFiltration.Difference
 
 private lemma sub_algebra_map_ne_zero_of_transcendental {k K : Type} [Field k] [Field K] [Algebra k K] {x : K}
     (hx : Transcendental k x) (b : k) : x - algebraMap k K b ≠ 0 :=
@@ -71,4 +71,4 @@ private lemma residue_inv_product_of_length {k K : Type} [Field k] [Field K] [Al
 theorem residue_inv_linear_factor_product : residueInverseLinearProduct :=
   fun _ _ _ _ _ _ _ _ hR L hL hB => residue_inv_product_of_length hR L.length L rfl hL hB
 
-end ArithmeticCore.FrobeniusProjectiveFiltration.FilteredChartTree
+end ArithmeticCore.FrobeniusProjectiveFiltration.Difference

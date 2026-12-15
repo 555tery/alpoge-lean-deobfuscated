@@ -93,8 +93,8 @@ theorem bounded_code_val_of_zero_or_X {τ : Type} (c : SearchProcedure2) (v : �
 
 theorem exists_computable_enum_bounded_polys (hC : SignedPolynomialCorrectness) (hE : REPredClosure) : ∃ l : ℕ → List SearchProcedure2, Computable l ∧
     ∀ s, ∀ n ≤ s, ∀ H : MvPolynomial (Fin n) ℤ, Bounded2 s H → ∃ c ∈ l s, c.val X = rename Fin.val H := by
-  obtain ⟨t1, htLower, hTLeOne⟩ := hE.listsOfLength (β := ℕ)
-  obtain ⟨t2, hSq, hPlaceLower⟩ := hE.listsOfLength (β := Bool × List ℕ)
+  obtain ⟨t1, htLower, hTLeOne⟩ := hE.enumeration (β := ℕ)
+  obtain ⟨t2, hSq, hPlaceLower⟩ := hE.enumeration (β := Bool × List ℕ)
   refine ⟨fun s => (List.range (2 ^ s + 1)).flatMap fun k => t2 ([false, true].flatMap fun b =>
     ((List.range (s + 1)).flatMap fun k => t1 (List.range s, k)).map fun w => (b, w), k), by fun_prop, ?_⟩
   intro s n hn H hH

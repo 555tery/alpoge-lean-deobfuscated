@@ -36,7 +36,7 @@ private lemma exists_pow_comap_finitePlace (Q : HeightOneSpectrum (𝓞 B)) :
   have : Q.asIdeal.LiesOver (comapHeightOneSpectrum (A := A) Q).asIdeal := ⟨rfl⟩
   have hf := Ideal.absNorm_pow_inertiaDeg (comapHeightOneSpectrum (A := A) Q).asIdeal Q.asIdeal
   set f := Q.asIdeal.inertiaDeg (𝓞 A)
-  have hfNeZero2 : f ≠ 0 := by
+  have hFNeZero : f ≠ 0 := by
     rintro h0
     have := HeightOneSpectrum.one_lt_absNorm Q
     rw [← hf, h0, pow_zero] at this
@@ -44,11 +44,11 @@ private lemma exists_pow_comap_finitePlace (Q : HeightOneSpectrum (𝓞 B)) :
   refine ⟨(comapHeightOneSpectrum (A := A) Q).asIdeal.ramificationIdx' Q.asIdeal * f,
     Nat.mul_pos (Nat.pos_of_ne_zero (Ideal.IsDedekindDomain.ramificationIdx'_ne_zero_of_liesOver
         Q.asIdeal
-      (comapHeightOneSpectrum (A := A) Q).ne_bot)) (Nat.pos_of_ne_zero hfNeZero2), fun z => ?_⟩
+      (comapHeightOneSpectrum (A := A) Q).ne_bot)) (Nat.pos_of_ne_zero hFNeZero), fun z => ?_⟩
   rw [FinitePlace.mk_apply, FinitePlace.mk_apply, FinitePlace.norm_embedding',
       FinitePlace.norm_embedding',
     ← HeightOneSpectrum.valuation_liesOver (K := A) B (comapHeightOneSpectrum (A := A) Q) Q z, map_pow,
-    toNNReal_eq_pow_of_base_pow (HeightOneSpectrum.absNorm_ne_zero (comapHeightOneSpectrum (A := A) Q)) _ hfNeZero2
+    toNNReal_eq_pow_of_base_pow (HeightOneSpectrum.absNorm_ne_zero (comapHeightOneSpectrum (A := A) Q)) _ hFNeZero
         (by exact_mod_cast hf.symm)]
   push_cast
   ring
@@ -115,10 +115,10 @@ end ResidueCharacteristicFacts
 open ResidueCharacteristicFacts in
 theorem residue_characteristic_facts : ResidueCharacteristicFacts := by
   intro F _ _ P
-  obtain ⟨q, hq, hMemAux2, hmem, hle⟩ := exists_residue_prime P
+  obtain ⟨q, hq, hqSpec, hmem, hle⟩ := exists_residue_prime P
   refine ⟨q, hq, ?_, fun m hm => ?_, by exact_mod_cast hle⟩
   · rw [finitePlace_natCast_eq_norm]
-    exact (FinitePlace.norm_lt_one_iff_mem _ _ _).mpr hMemAux2
+    exact (FinitePlace.norm_lt_one_iff_mem _ _ _).mpr hqSpec
   · rw [finitePlace_natCast_eq_norm]
     exact (FinitePlace.norm_eq_one_iff_notMem _ _ _).mpr (hmem m hm)
 
@@ -154,41 +154,41 @@ theorem finitePlace_le_exp_mul_min {k F : Type} [Field k] [NumberField k] [Field
       P y * P (algebraMap k F π) ≤ min (P x₀) (P (1 - x₀)) ∧
           (P x₀ = 1 → P y * P (algebraMap k F π) < 1)) :
     P y ≤ Real.exp (placeCostExponent d x₀ e P) * min (P x₀) (P (1 - x₀)) := by
-  obtain ⟨q, hq, hPowLe23, -, hqAux3⟩ := hRLeP F P
+  obtain ⟨q, hq, hPowLe23, -, hQConclusion⟩ := hRLeP F P
   set N : ℝ := (Ideal.absNorm P.maximalIdeal.asIdeal : ℝ) with hNSpec
-  have hN : 0 < N := lt_of_lt_of_le (by exact_mod_cast hq.pos) hqAux3
+  have hN : 0 < N := lt_of_lt_of_le (by exact_mod_cast hq.pos) hQConclusion
   set E : ℝ := Real.exp (e P * Real.log N) with hEDef6
-  have hMul3 : P (algebraMap k F π) * E = 1 := by
+  have hPiMulE : P (algebraMap k F π) * E = 1 := by
     rw [hEDef6, ← he]; exact place_mul_exp_order_eq_one hExt2 P hπ hN
   have hE : 0 < E := Real.exp_pos _
-  have hy : P y = P y * P (algebraMap k F π) * E := by rw [mul_assoc, hMul3, mul_one]
+  have hy : P y = P y * P (algebraMap k F π) * E := by rw [mul_assoc, hPiMulE, mul_one]
   by_cases h : P (d.factorial : F) = 1
   · have hqAux : d < q := by
       by_contra h'
       obtain ⟨m, hm⟩ := Nat.dvd_factorial hq.pos (not_lt.1 h')
-      have hProdBound : P (d.factorial : F) = P q * P m := by rw [hm]; push_cast; exact map_mul P _ _
+      have hFactorialMap : P (d.factorial : F) = P q * P m := by rw [hm]; push_cast; exact map_mul P _ _
       have := mul_le_of_le_one_right (apply_nonneg P (q : F)) (finitePlace_natCast_le_one4 P m)
       linarith
     obtain ⟨h1, h2⟩ := hB q hq hqAux hPowLe23
     by_cases hc : P x₀ = 1 ∧ P (1 - x₀) = 1
     · have hlt := h2 hc.1
-      have hStep17 : P (y * algebraMap k F π) * N ≤ P 1 :=
+      have hScaledMapLeOne : P (y * algebraMap k F π) * N ≤ P 1 :=
         (hExt2 F P).2 _ 1 one_ne_zero (by rw [map_mul, map_one]; exact hlt)
-      rw [map_mul, map_one] at hStep17
-      have hTotalBound2 : Real.exp (placeCostExponent d x₀ e P) = E * N⁻¹ := by
+      rw [map_mul, map_one] at hScaledMapLeOne
+      have hExp4 : Real.exp (placeCostExponent d x₀ e P) = E * N⁻¹ := by
         simp only [placeCostExponent, h, hc, and_self, ite_true]
         rw [← hNSpec, hEDef6, ← Real.exp_log (inv_pos.2 hN), ← Real.exp_add, Real.log_inv]
         ring_nf
-      rw [hTotalBound2, hc.1, hc.2, min_self, mul_one]
+      rw [hExp4, hc.1, hc.2, min_self, mul_one]
       calc P y = (P y * P (algebraMap k F π) * N) * (E * N⁻¹) := by
               rw [show P y * P (algebraMap k F π) * N * (E * N⁻¹) =
                   P y * P (algebraMap k F π) * E * (N * N⁻¹)
                 by ring, mul_inv_cancel₀ hN.ne', mul_one, ← hy]
-        _ ≤ 1 * (E * N⁻¹) := mul_le_mul_of_nonneg_right hStep17 (by positivity)
+        _ ≤ 1 * (E * N⁻¹) := mul_le_mul_of_nonneg_right hScaledMapLeOne (by positivity)
         _ = E * N⁻¹ := one_mul _
-    · have hTotalBound2 : placeCostExponent d x₀ e P = e P * Real.log N := by
+    · have hExp4 : placeCostExponent d x₀ e P = e P * Real.log N := by
         simp only [placeCostExponent, h, hc, ite_true, ite_false]; ring
-      rw [hTotalBound2, ← hEDef6, hy, mul_comm E]
+      rw [hExp4, ← hEDef6, hy, mul_comm E]
       exact mul_le_mul_of_nonneg_right h1 hE.le
   · have hpos : 0 < P (d.factorial : F) :=
       FinitePlace.pos_iff.2 (Nat.cast_ne_zero.2 d.factorial_ne_zero)
@@ -200,23 +200,23 @@ theorem finitePlace_le_exp_mul_min {k F : Type} [Field k] [NumberField k] [Field
     have hmax : max 1 (P (d.factorial : F))⁻¹ = (P (d.factorial : F))⁻¹ :=
       max_eq_right ((one_le_inv₀ hpos).2 hlt.le)
     have hAPos : (0 : ℝ) < 4 * d * 4 ^ d := by positivity
-    have hTotalBound2 : Real.exp (placeCostExponent d x₀ e P) =
+    have hExp4 : Real.exp (placeCostExponent d x₀ e P) =
         E * ((4 * d * 4 ^ d) * (P (d.factorial : F))⁻¹) ^ d := by
       simp only [placeCostExponent, h, ite_false]
       rw [Real.exp_sub, Real.exp_add, Real.exp_nat_mul, Real.exp_nat_mul, Real.exp_log hAPos,
         Real.exp_log hpos, ← hNSpec, hEDef6]
       ring
     rw [hmax] at hA
-    rw [hTotalBound2, hy, mul_comm E, mul_assoc _ E, mul_comm E, ← mul_assoc]
+    rw [hExp4, hy, mul_comm E, mul_assoc _ E, mul_comm E, ← mul_assoc]
     exact mul_le_mul_of_nonneg_right hA hE.le
 
 end ResidueRatioBoundAssembly
 
 open ResidueRatioBoundAssembly in
 theorem residue_ratio_bound_assembly : ResidueRatioBoundAssembly := by
-  intro hBControl hExt2 hRLeP symmetric_pair_bounds hScale hTS hLogLeS k F _ _ _ _ _ d x₀ hd hx0 hx1
-  choose w hw using (hBControl k F (algebraMap k F)).1
-  choose π hπ using (hBControl k F (algebraMap k F)).2.2
+  intro hGridContraction hExt2 hRLeP hAuxBound hScale hTS hLogLeS k F _ _ _ _ _ d x₀ hd hx0 hx1
+  choose w hw using (hGridContraction k F (algebraMap k F)).1
+  choose π hπ using (hGridContraction k F (algebraMap k F)).2.2
   set e : FinitePlace F → ℤ := fun P => order P (algebraMap k F (π (w P)))
   have hU : IsUniformizerOrderFamily k e := fun P => ⟨w P, π (w P), hw P, hπ (w P), rfl⟩
   have hfin := hLogLeS k F d x₀ e hx0 hx1 hU
@@ -230,15 +230,15 @@ theorem residue_ratio_bound_assembly : ResidueRatioBoundAssembly := by
         finrank ℚ F * (logarithmicRadical2 x₀ + logRootDiscriminant F) + finrank ℚ F * (10 * ((d : ℝ) + 1) ^ 3) := by ring
     rw [hsplit]
     exact add_le_add h1 h2
-  · intro P w' u c e' hIntegral10 hAlong hc hsym
-    have hw' : w' = w P := (hBControl k F (algebraMap k F)).2.1 P w' (w P) hIntegral10 (hw P)
+  · intro P w' u c e' hWProperty hAlong hc hsym
+    have hw' : w' = w P := (hGridContraction k F (algebraMap k F)).2.1 P w' (w P) hWProperty (hw P)
     subst hw'
     have hPiNeZero : π (w P) ≠ 0 := by
       intro h0
       have := hπ (w P)
       rw [h0] at this
       simp [order] at this
-    obtain ⟨hA, hB⟩ := symmetric_pair_bounds k F d x₀ P (w P) (π (w P)) u c e' hd hx0 hx1 (hw P)
+    obtain ⟨hA, hB⟩ := hAuxBound k F d x₀ P (w P) (π (w P)) u c e' hd hx0 hx1 (hw P)
         (hπ (w P)) hAlong hc hsym
     exact finitePlace_le_exp_mul_min hExt2 hRLeP d x₀ (residueRatio x₀ u) e P (π (w P)) ((map_ne_zero _).2 hPiNeZero) rfl hA hB
 

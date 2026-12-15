@@ -114,7 +114,8 @@ theorem witt_certificates_imply_height_bound : WittCertificatesImplyHeightBound 
       by positivity, by simpa using hDivBound⟩)
     hM (hLeJ.trans (mul_le_mul_of_nonneg_right (by exact_mod_cast (show k ≤ K by omega)) hJNonneg.le))
   obtain ⟨P, R, hPBound4, hRBound2, hGammaAux6, hPz, hPR⟩ := hP p (by omega) hpM
-  have hA : P - wittFrobeniusSubstitution p _ _ (X u) * R ∈ weightAtMost p (fun _ : ι => 2) (PrimeCoordinates.PrimeFieldClosure p) 1 (k + 1 : ℕ) := by
+  have hA : P - wittFrobeniusSubstitution p _ _ (X u) * R ∈ weightAtMost p (fun _ : ι =>
+      2) (PrimeCoordinates.PrimeFieldClosure p) 1 (k + 1 : ℕ) := by
     refine Submodule.sub_mem _ (weight_at_most_mono27 (by push_cast; linarith) hPBound4) ?_
     exact weight_at_most_mono27 (by push_cast; linarith) (mul_mem_weightAtMost (frobenius_lift_x_mem_weight_at_most_one2 p u) hRBound2)
   obtain ⟨B, hB, hBEq⟩ := hIndexJ p (by omega) _ hA fun S _ _ x hx => by

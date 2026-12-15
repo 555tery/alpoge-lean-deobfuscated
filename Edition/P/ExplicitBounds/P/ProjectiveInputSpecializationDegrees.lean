@@ -67,12 +67,15 @@ open Classical in
 private theorem input_bound_of_specialization {γ σ ν ζ φ : Type} [Finite σ] [Finite ν] [Finite ζ] [Fintype φ]
     {𝒜 : MonicEquationData γ (σ ⊕ ν) ζ φ} {n k e : ℕ} {den cof : MvPolynomial (Option γ ⊕
         PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable (σ ⊕ ν) φ) ℤ}
-    {num : PeriodBounds.QuotientAndDeterminantSizeBounds.ChartOutputIndex ζ φ → MvPolynomial (Option γ ⊕ PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable (σ ⊕ ν)
+    {num : PeriodBounds.QuotientAndDeterminantSizeBounds.ChartOutputIndex ζ φ →
+        MvPolynomial (Option γ ⊕ PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable (σ ⊕ ν)
         φ) ℤ} (hn : 0 < n)
     (hW : 𝒜.W.natDegree = 1)
-    (hP : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryPresentationCondition 𝒜 (n * k) e den cof num) {c' : Option γ → WittVector p (PrimeFieldClosure p)}
+    (hP : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryPresentationCondition 𝒜 (n * k) e den cof num)
+        {c' : Option γ → WittVector p (PrimeFieldClosure p)}
     {c : γ → WittVector p (PrimeFieldClosure p)} (hc : ∀ g, c' (some g) = c' none * c g) {m : ℕ}
-    {A : Fin m → CoordPolynomial (PrimeFieldClosure p) fun _ : σ => n} {R : Fin m → φ → CoordPolynomial (PrimeFieldClosure p) fun _ : ζ => n}
+    {A : Fin m → CoordPolynomial (PrimeFieldClosure p) fun _ : σ => n} {R : Fin m → φ →
+        CoordPolynomial (PrimeFieldClosure p) fun _ : ζ => n}
     {h : MvPolynomial σ (PrimeFieldClosure p)} (he : h.totalDegree ≤ e)
     (hValEq14 : ∀ (S : Type) [Field S] [IsAlgClosed S] [Algebra (PrimeFieldClosure p) S] (x : CoordinateFamily p (σ ⊕ ν) S)
       (Θ : WittVector p S) (β : φ → WittVector p S) (Z : φ → CoordinateFamily p ζ S),
@@ -86,27 +89,33 @@ private theorem input_bound_of_specialization {γ σ ν ζ φ : Type} [Finite σ
     (hResidueClosure : Construction6.renameCompatibility p (PrimeFieldClosure p) n)
     {R' : Fin m → φ → Construction6.TruncWittPoly (PrimeFieldClosure p) n (Option ζ)} {A' : Fin m →
         Construction6.TruncWittPoly (PrimeFieldClosure p) n (Option σ)}
-    (hR' : ∀ i f, ∀ (S : Type) [Field S] [Algebra (PrimeFieldClosure p) S] (x : CoordinateFamily p (Option ζ) S) (y : CoordinateFamily p ζ S),
+    (hR' : ∀ i f, ∀ (S : Type) [Field S] [Algebra (PrimeFieldClosure p) S] (x : CoordinateFamily p (Option ζ) S)
+        (y : CoordinateFamily p ζ S),
       (x none).coeff 0 ≠ 0 → (∀ w, x (some w) = x none * y w) →
       ev (PrimeFieldClosure p) _ x (R' i f) = ((x none).coeff 0 ^ p ^ (n - 1)) ^ (n * k) * ev (PrimeFieldClosure p) _ y (R i f))
-    (hA' : ∀ i, ∀ (S : Type) [Field S] [Algebra (PrimeFieldClosure p) S] (x : CoordinateFamily p (Option σ) S) (y : CoordinateFamily p σ S),
+    (hA' : ∀ i, ∀ (S : Type) [Field S] [Algebra (PrimeFieldClosure p) S] (x : CoordinateFamily p (Option σ) S)
+        (y : CoordinateFamily p σ S),
       (x none).coeff 0 ≠ 0 → (∀ w, x (some w) = x none * y w) →
       ev (PrimeFieldClosure p) _ x (A' i) = ((x none).coeff 0 ^ p ^ (n - 1)) ^ (n * k) * ev (PrimeFieldClosure p) _ y (A i))
     (S : Type) [Field S] [IsAlgClosed S] [Algebra (PrimeFieldClosure p) S]
-    (x : CoordinateFamily p (PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable (σ ⊕ ν) φ ⊕ PeriodBounds.QuotientAndDeterminantSizeBounds.ChartOutputIndex ζ φ) S)
+    (x : CoordinateFamily p (PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable
+        (σ ⊕ ν) φ ⊕ PeriodBounds.QuotientAndDeterminantSizeBounds.ChartOutputIndex ζ φ) S)
     (h0 : (Construction6.wittEval p _ (x ∘ Sum.inl) (PeriodBounds.QuotientAndDeterminantSizeBounds.specialize c' den)).coeff 0 ≠ 0)
     (hrel : ∀ l, Construction6.wittEval p _ (x ∘ Sum.inl) (PeriodBounds.QuotientAndDeterminantSizeBounds.specialize c' den) * x (.inr
         l) =
       Construction6.wittEval p _ (x ∘ Sum.inl) (PeriodBounds.QuotientAndDeterminantSizeBounds.specialize c' (num l))) :
     (∀ i, ev (PrimeFieldClosure p) _ x (PeriodBounds.QuotientAndDeterminantSizeBounds.scaledTrueSectionSum p _ n (R' i) -
-      PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusVariable p _ n (.inl (.inr (.inr 0))) * PeriodBounds.QuotientAndDeterminantSizeBounds.combinedSectionSum p _ n (R'
+      PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusVariable p _ n (.inl (.inr (.inr 0))) *
+          PeriodBounds.QuotientAndDeterminantSizeBounds.combinedSectionSum p _ n (R'
           i)) = 0) ∧
-    ev (PrimeFieldClosure p) _ x (Construction6.denominatorPower p _ n (β := PeriodBounds.QuotientAndDeterminantSizeBounds.ChartOutputIndex ζ φ)
+    ev (PrimeFieldClosure p) _ x (Construction6.denominatorPower p _ n (β :=
+        PeriodBounds.QuotientAndDeterminantSizeBounds.ChartOutputIndex ζ φ)
         (PeriodBounds.QuotientAndDeterminantSizeBounds.specialize c' den) *
         wittFrobeniusSubstitution p _ _ (rename
                 (fun s => Sum.inl (PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable.baseVariable2 s))
                     (PeriodBounds.QuotientAndDeterminantSizeBounds.homogenizeToDegree2 e h)) -
-      ∑ i, Construction6.renameWittVariables p _ n Sum.inl (PeriodBounds.QuotientAndDeterminantSizeBounds.cofactorSection p _ n c' cof (A' i)) *
+      ∑ i, Construction6.renameWittVariables p _ n Sum.inl (PeriodBounds.QuotientAndDeterminantSizeBounds.cofactorSection
+          p _ n c' cof (A' i)) *
           PeriodBounds.QuotientAndDeterminantSizeBounds.scaledTrueSectionSum p _ n (R' i)) =
         0 := by
   have := Fintype.ofFinite σ
@@ -148,31 +157,41 @@ private theorem input_bound_of_specialization {γ σ ν ζ φ : Type} [Finite σ
       x (.inl (PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable.sideVariable f b)) * (dInv * evalAtRoot cc t Θ (𝒜.z f
           j)) := fun f b j => by
     linear_combination dInv * hz f b j - x (.inr (some (f, b, j))) * hDInvMul
-  have hEvalIndexed2 : ∀ i f b, ev (PrimeFieldClosure p) _ x (Construction6.renameWittVariables p _ n (PeriodBounds.QuotientAndDeterminantSizeBounds.sectionCoord b f) (R' i
+  have hEvalIndexed2 : ∀ i f b, ev (PrimeFieldClosure p) _ x (Construction6.renameWittVariables p _ n
+      (PeriodBounds.QuotientAndDeterminantSizeBounds.sectionCoord b f) (R' i
       f)) =
-      PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff3 p n S (x (.inl (PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable.sideVariable f b))) ^ (n * k) *
+      PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff3 p n S (x (.inl
+          (PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable.sideVariable f b))) ^ (n * k) *
         ev (PrimeFieldClosure p) _ (fun j => dInv * evalAtRoot cc t Θ (𝒜.z f j)) (R i f) := fun i f b => by
     rw [(hResidueClosure _ (PeriodBounds.QuotientAndDeterminantSizeBounds.sectionCoord_injective b f)).2.2.1 S x]
-    exact hR' i f S (x ∘ PeriodBounds.QuotientAndDeterminantSizeBounds.sectionCoord b f) _ (PeriodBounds.QuotientAndDeterminantSizeBounds.coeff_zero_ne_zero_of_isUnit2 (hUnitAux f
+    exact hR' i f S (x ∘ PeriodBounds.QuotientAndDeterminantSizeBounds.sectionCoord b f) _
+        (PeriodBounds.QuotientAndDeterminantSizeBounds.coeff_zero_ne_zero_of_isUnit2 (hUnitAux f
         b)) (fun j => hRightCoordEq f b j)
-  have hd : PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff3 p n S dInv * PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff3 p n S (evalParamsAndVars cc t 𝒜.D)
+  have hd : PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff3 p n S dInv *
+      PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff3 p n S (evalParamsAndVars cc t 𝒜.D)
       = 1 := by
     rw [← map_mul, hDInvMul, map_one]
-  have hEvalIndexed : ∀ i f b, ev (PrimeFieldClosure p) _ x (Construction6.renameWittVariables p _ n (PeriodBounds.QuotientAndDeterminantSizeBounds.sectionCoord b f) (R' i
+  have hEvalIndexed : ∀ i f b, ev (PrimeFieldClosure p) _ x (Construction6.renameWittVariables p _ n
+      (PeriodBounds.QuotientAndDeterminantSizeBounds.sectionCoord b f) (R' i
       f)) *
       PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff3 p n S (evalAtRoot cc t Θ (𝒜.β f)) =
-        PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff3 p n S (x (.inl (PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable.sideVariable f b))) ^ (n * k) *
+        PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff3 p n S (x (.inl
+            (PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable.sideVariable f b))) ^ (n * k) *
           PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff3 p n S (evalParamsAndVars cc t 𝒜.D) * q i :=
       fun i f b => by
     rw [hEvalIndexed2, hQ i f, map_mul]
-    linear_combination -(PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff3 p n S (x (.inl (PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable.sideVariable f
+    linear_combination -(PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff3 p n S (x (.inl
+        (PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable.sideVariable f
         b))) ^ (n * k) *
       PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff3 p n S (evalAtRoot cc t Θ (𝒜.β f)) *
       ev (PrimeFieldClosure p) _ (fun j => dInv * evalAtRoot cc t Θ (𝒜.z f j)) (R i f)) * hd
-  have hL : ∀ i (j : Fin 4) b, (∑ f, PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff3 p n S (x (.inl (.inr (.inl (f, j))))) *
-      ev (PrimeFieldClosure p) _ x (Construction6.renameWittVariables p _ n (PeriodBounds.QuotientAndDeterminantSizeBounds.sectionCoord b f) (R' i f))) *
+  have hL : ∀ i (j : Fin 4) b, (∑ f, PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff3 p n S
+      (x (.inl (.inr (.inl (f, j))))) *
+      ev (PrimeFieldClosure p) _ x (Construction6.renameWittVariables p _ n
+          (PeriodBounds.QuotientAndDeterminantSizeBounds.sectionCoord b f) (R' i f))) *
         ∏ f, PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff3 p n S (evalAtRoot cc t Θ (𝒜.β f)) =
-      PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff3 p n S (PeriodBounds.QuotientAndDeterminantSizeBounds.clearedWeightedSum (n * k) (x ∘ Sum.inl) (evalParamsAndVars
+      PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff3 p n S
+          (PeriodBounds.QuotientAndDeterminantSizeBounds.clearedWeightedSum (n * k) (x ∘ Sum.inl) (evalParamsAndVars
           cc t 𝒜.D)
           (fun f => evalAtRoot cc t Θ (𝒜.β f)) j b) * q i := fun i j b => by
     simp only [PeriodBounds.QuotientAndDeterminantSizeBounds.clearedWeightedSum, map_sum, map_mul, map_pow, map_prod, Finset.sum_mul,
@@ -180,56 +199,73 @@ private theorem input_bound_of_specialization {γ σ ν ζ φ : Type} [Finite σ
     refine Finset.sum_congr rfl fun f _ => ?_
     rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ f)]
     linear_combination (PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff3 p n S (x (.inl (.inr (.inl (f, j))))) *
-      ∏ f' ∈ Finset.univ.erase f, PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff3 p n S (evalAtRoot cc t Θ (𝒜.β f')))
+      ∏ f' ∈ Finset.univ.erase f, PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff3 p n S
+          (evalAtRoot cc t Θ (𝒜.β f')))
           * hEvalIndexed i f b
-  have hBetaProdNeZero : ∏ f, PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff3 p n S (evalAtRoot cc t Θ (𝒜.β f)) ≠ 0 :=
-    Finset.prod_ne_zero_iff.2 fun f _ => ((hB f).map (PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff3 p n S)).ne_zero
+  have hBetaProdNeZero : ∏ f, PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff3 p n S
+      (evalAtRoot cc t Θ (𝒜.β f)) ≠ 0 :=
+    Finset.prod_ne_zero_iff.2 fun f _ => ((hB f).map
+        (PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff3 p n S)).ne_zero
   have hMappedEq := congrArg (PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff3 p n S) hComponentEq
   have hMappedAuxEq := congrArg (PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff3 p n S) hIdLe
   simp only [map_mul, map_add, map_pow, map_prod] at hMappedEq hMappedAuxEq
-  have hEvalFour : ∀ i (j : Fin 4) b, ev (PrimeFieldClosure p) _ x (PeriodBounds.QuotientAndDeterminantSizeBounds.weightedSectionSum p _ n (ι := σ ⊕ ν) j b (R'
+  have hEvalFour : ∀ i (j : Fin 4) b, ev (PrimeFieldClosure p) _ x
+      (PeriodBounds.QuotientAndDeterminantSizeBounds.weightedSectionSum p _ n (ι := σ ⊕ ν) j b (R'
       i)) =
       ∑ f, PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff3 p n S (x (.inl (.inr (.inl (f, j))))) *
-        ev (PrimeFieldClosure p) _ x (Construction6.renameWittVariables p _ n (PeriodBounds.QuotientAndDeterminantSizeBounds.sectionCoord b f) (R' i f)) :=
+        ev (PrimeFieldClosure p) _ x (Construction6.renameWittVariables p _ n
+            (PeriodBounds.QuotientAndDeterminantSizeBounds.sectionCoord b f) (R' i f)) :=
             fun i j b => by
-    simp only [PeriodBounds.QuotientAndDeterminantSizeBounds.weightedSectionSum, map_sum, map_mul, PeriodBounds.QuotientAndDeterminantSizeBounds.ev_frobenius_coord hn]
+    simp only [PeriodBounds.QuotientAndDeterminantSizeBounds.weightedSectionSum, map_sum, map_mul,
+        PeriodBounds.QuotientAndDeterminantSizeBounds.ev_frobenius_coord hn]
   refine ⟨fun i => ?_, ?_⟩
-  · rw [map_sub, map_mul, PeriodBounds.QuotientAndDeterminantSizeBounds.scaledTrueSectionSum, PeriodBounds.QuotientAndDeterminantSizeBounds.combinedSectionSum, map_mul, map_add,
+  · rw [map_sub, map_mul, PeriodBounds.QuotientAndDeterminantSizeBounds.scaledTrueSectionSum,
+      PeriodBounds.QuotientAndDeterminantSizeBounds.combinedSectionSum, map_mul, map_add,
       map_mul, hEvalFour, hEvalFour,
-      PeriodBounds.QuotientAndDeterminantSizeBounds.ev_frobenius_coord hn, PeriodBounds.QuotientAndDeterminantSizeBounds.ev_frobenius_coord hn, PeriodBounds.QuotientAndDeterminantSizeBounds.ev_frobenius_coord hn]
+      PeriodBounds.QuotientAndDeterminantSizeBounds.ev_frobenius_coord hn,
+          PeriodBounds.QuotientAndDeterminantSizeBounds.ev_frobenius_coord hn,
+          PeriodBounds.QuotientAndDeterminantSizeBounds.ev_frobenius_coord hn]
     refine (mul_left_inj' hBetaProdNeZero).1 ?_
     rw [zero_mul]
-    linear_combination PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff3 p n S (x (.inl (.inr (.inr 1)))) * hL i 2 true -
+    linear_combination PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff3 p n S (x (.inl
+        (.inr (.inr 1)))) * hL i 2 true -
       PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff3 p n S (x (.inl (.inr (.inr 0)))) * hL i 3 false -
-      PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff3 p n S (x (.inl (.inr (.inr 0)))) * PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff3 p n S (x (.inr
+      PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff3 p n S (x (.inl (.inr (.inr 0)))) *
+          PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff3 p n S (x (.inr
           none)) * hL i 2 true +
       q i * hMappedEq
   ·
-    have hEvalAux : ev (PrimeFieldClosure p) _ x (Construction6.denominatorPower p _ n (β := PeriodBounds.QuotientAndDeterminantSizeBounds.ChartOutputIndex ζ
+    have hEvalAux : ev (PrimeFieldClosure p) _ x (Construction6.denominatorPower p _ n (β :=
+        PeriodBounds.QuotientAndDeterminantSizeBounds.ChartOutputIndex ζ
         φ) (PeriodBounds.QuotientAndDeterminantSizeBounds.specialize c' den)) =
         PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff3 p n S (evalParamsAndVars cS (x ∘ Sum.inl) den) := by
       rw [Construction6.denominatorPower, map_pow, PeriodBounds.QuotientAndDeterminantSizeBounds.ev_witt_eval_coeff_zero hn Sum.inl,
           PeriodBounds.QuotientAndDeterminantSizeBounds.witt_eval_specialize]
       rfl
-    have hLeftEval := PeriodBounds.QuotientAndDeterminantSizeBounds.ev_frobenius_lift (K := PrimeFieldClosure p) hn (fun l => t (.inl l)) h
+    have hLeftEval := PeriodBounds.QuotientAndDeterminantSizeBounds.ev_frobenius_lift (K :=
+        PrimeFieldClosure p) hn (fun l => t (.inl l)) h
     have hEvalFull : ev (PrimeFieldClosure p)
-        (fun _ : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable (σ ⊕ ν) φ ⊕ PeriodBounds.QuotientAndDeterminantSizeBounds.ChartOutputIndex ζ φ => n) x
+        (fun _ : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable
+            (σ ⊕ ν) φ ⊕ PeriodBounds.QuotientAndDeterminantSizeBounds.ChartOutputIndex ζ φ => n) x
         (wittFrobeniusSubstitution p _ _ (rename
             (fun s => Sum.inl (PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable.baseVariable2 s))
                 (PeriodBounds.QuotientAndDeterminantSizeBounds.homogenizeToDegree2 e h))) =
-        PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff3 p n S (x (.inl (.inl none))) ^ e * ∑ i, ev (PrimeFieldClosure p) _
+        PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff3 p n S (x (.inl (.inl none))) ^ e * ∑ i,
+            ev (PrimeFieldClosure p) _
             (fun l => t (.inl l)) (A i) *
           q i := by
       rw [PeriodBounds.QuotientAndDeterminantSizeBounds.ev_frobenius_lift hn, aeval_rename,
         PeriodBounds.QuotientAndDeterminantSizeBounds.aeval_homogenize_to_degree he _
             (fun l => PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff3 p n S (t (.inl l))) (fun l => by
         change PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff3 p n S (x (.inl (.inl (some (.inl l))))) =
-          PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff3 p n S (x (.inl (.inl none))) * PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff3 p n S (t (.inl
+          PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff3 p n S (x (.inl (.inl none))) *
+              PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff3 p n S (t (.inl
               l))
         rw [ht', map_mul])]
       rw [← hLeftEval, hQSpecAux]
       rfl
-    have hAv : ∀ i, ev (PrimeFieldClosure p) _ x (Construction6.renameWittVariables p _ n Sum.inl (PeriodBounds.QuotientAndDeterminantSizeBounds.cofactorSection
+    have hAv : ∀ i, ev (PrimeFieldClosure p) _ x (Construction6.renameWittVariables p _ n Sum.inl
+        (PeriodBounds.QuotientAndDeterminantSizeBounds.cofactorSection
         p _ n c' cof (A' i))) =
         PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff3 p n S (evalParamsAndVars cS (x ∘ Sum.inl) cof) *
           (PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff3 p n S (x (.inl (.inl none))) ^ (n * k) *
@@ -243,7 +279,8 @@ private theorem input_bound_of_specialization {γ σ ν ζ φ : Type} [Finite σ
           (fun l => ht' (.inl l))]
       rfl
     rw [map_sub, map_mul, hEvalAux, hEvalFull, map_sum]
-    simp only [map_mul, hAv, PeriodBounds.QuotientAndDeterminantSizeBounds.scaledTrueSectionSum, PeriodBounds.QuotientAndDeterminantSizeBounds.ev_frobenius_coord hn, hEvalFour]
+    simp only [map_mul, hAv, PeriodBounds.QuotientAndDeterminantSizeBounds.scaledTrueSectionSum,
+        PeriodBounds.QuotientAndDeterminantSizeBounds.ev_frobenius_coord hn, hEvalFour]
     refine (mul_left_inj' hBetaProdNeZero).1 ?_
     rw [zero_mul]
     have hs : (∑ i, PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff3 p n S (evalParamsAndVars cS (x ∘ Sum.inl) cof) *
@@ -252,19 +289,24 @@ private theorem input_bound_of_specialization {γ σ ν ζ φ : Type} [Finite σ
               (fun l => t (.inl l)) (A i)) *
                   (PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff3 p n S (x (.inl (.inr (.inr 1)))) *
           ∑ f, PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff3 p n S (x (.inl (.inr (.inl (f, 2))))) *
-            ev (PrimeFieldClosure p) _ x (Construction6.renameWittVariables p _ n (PeriodBounds.QuotientAndDeterminantSizeBounds.sectionCoord true f) (R' i f))))
+            ev (PrimeFieldClosure p) _ x (Construction6.renameWittVariables p _ n
+                (PeriodBounds.QuotientAndDeterminantSizeBounds.sectionCoord true f) (R' i f))))
                 *
           ∏ f, PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff3 p n S (evalAtRoot cc t Θ (𝒜.β f)) =
-        PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff3 p n S (evalParamsAndVars cS (x ∘ Sum.inl) cof) * PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff3 p
+        PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff3 p n S (evalParamsAndVars cS (x ∘
+            Sum.inl) cof) * PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff3 p
             n S (x (.inl (.inl none))) ^ (n * k) *
-          PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff3 p n S (x (.inl (.inr (.inr 1)))) * PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff3 p n S
+          PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff3 p n S (x (.inl (.inr (.inr 1)))) *
+              PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff3 p n S
               (PeriodBounds.QuotientAndDeterminantSizeBounds.clearedWeightedSum (n * k) (x ∘ Sum.inl)
             (evalParamsAndVars cc t 𝒜.D) (fun f => evalAtRoot cc t Θ (𝒜.β f)) 2 true) *
           ∑ i, ev (PrimeFieldClosure p) _ (fun l => t (.inl l)) (A i) * q i := by
       rw [Finset.sum_mul, Finset.mul_sum]
       refine Finset.sum_congr rfl fun i _ => ?_
-      linear_combination (PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff3 p n S (evalParamsAndVars cS (x ∘ Sum.inl) cof) *
-        PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff3 p n S (x (.inl (.inl none))) ^ (n * k) * ev (PrimeFieldClosure p) _
+      linear_combination (PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff3 p n S
+          (evalParamsAndVars cS (x ∘ Sum.inl) cof) *
+        PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff3 p n S (x (.inl (.inl none))) ^ (n *
+            k) * ev (PrimeFieldClosure p) _
             (fun l => t (.inl l)) (A i) *
         PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff3 p n S (x (.inl (.inr (.inr 1))))) * hL i 2 true
     linear_combination (∑ i, ev (PrimeFieldClosure p) _ (fun l => t (.inl l)) (A i) * q i) * hMappedAuxEq - hs
@@ -275,7 +317,8 @@ theorem ForwardStepInputs.input2 : holdsAfterForwardStep degreeOnePeriodInput :=
   obtain ⟨m, A, R, h, h0, he, hConstructionAux, hValEq14⟩ := hExists3
   have hk : ((n * k + 2 + g : ℕ) : ℝ) ≤ k'' := by
     exact_mod_cast (forward_step_quadratic_bound hG (by omega) (by omega)).trans hk''
-  have hResidueClosure : Construction6.renameCompatibility p (PrimeFieldClosure p) n := WittRegularity.witt_reindex_properties p (PrimeFieldClosure p) n
+  have hResidueClosure : Construction6.renameCompatibility p (PrimeFieldClosure p) n :=
+      WittRegularity.witt_reindex_properties p (PrimeFieldClosure p) n
   have hClear : Construction6.homogenizationExists p (PrimeFieldClosure p) n := WittRegularity.clear p (PrimeFieldClosure p) n
   choose R' hR' using fun i f => hClear (ζ := ζ) k (R i f) hn ((hConstructionAux i).2 f)
   choose A' hA' using fun i => hClear (ζ := σ) k (A i) hn (hConstructionAux i).1
@@ -284,15 +327,19 @@ theorem ForwardStepInputs.input2 : holdsAfterForwardStep degreeOnePeriodInput :=
   simp only [Nat.cast_add, Nat.cast_ofNat] at hk
   have hGNonneg : (0 : ℝ) ≤ g := Nat.cast_nonneg _
   have hnk : (0 : ℝ) ≤ ((n * k : ℕ) : ℝ) := Nat.cast_nonneg _
-  have hIndexedRelation : ∀ i f b, Construction6.renameWittVariables p _ n (PeriodBounds.QuotientAndDeterminantSizeBounds.sectionCoord (ι := σ ⊕ ν) b f) (R'
+  have hIndexedRelation : ∀ i f b, Construction6.renameWittVariables p _ n
+      (PeriodBounds.QuotientAndDeterminantSizeBounds.sectionCoord (ι := σ ⊕ ν) b f) (R'
       i f) ∈
       weightAtMost p (fun _ => n) (PrimeFieldClosure p) 1 ((n * k : ℕ) : ℝ) := fun i f b =>
     (hResidueClosure _ (PeriodBounds.QuotientAndDeterminantSizeBounds.sectionCoord_injective b f)).1 1 _ _ (by
       rw [Pi.one_comp]; exact WeightBounds.exactWeight_implies_upper_bound (hR' i f).1)
-  have hFourRelationMem : ∀ i j b, PeriodBounds.QuotientAndDeterminantSizeBounds.weightedSectionSum p (PrimeFieldClosure p) n (ι := σ ⊕ ν) j b (R' i) ∈
+  have hFourRelationMem : ∀ i j b, PeriodBounds.QuotientAndDeterminantSizeBounds.weightedSectionSum p
+      (PrimeFieldClosure p) n (ι := σ ⊕ ν) j b (R' i) ∈
       weightAtMost p (fun _ => n) (PrimeFieldClosure p) 1 (1 + ((n * k : ℕ) : ℝ)) := fun i j b =>
-    Submodule.sum_mem _ fun f _ => mul_mem_weightAtMost (PeriodBounds.QuotientAndDeterminantSizeBounds.frobenius_coord_mem_unit_weight hn _) (hIndexedRelation i f b)
-  have hTrueRelation : ∀ i f, Construction6.renameWittVariables p _ n (PeriodBounds.QuotientAndDeterminantSizeBounds.sectionCoord (ι := σ ⊕ ν) true f) (R'
+    Submodule.sum_mem _ fun f _ => mul_mem_weightAtMost
+        (PeriodBounds.QuotientAndDeterminantSizeBounds.frobenius_coord_mem_unit_weight hn _) (hIndexedRelation i f b)
+  have hTrueRelation : ∀ i f, Construction6.renameWittVariables p _ n
+      (PeriodBounds.QuotientAndDeterminantSizeBounds.sectionCoord (ι := σ ⊕ ν) true f) (R'
       i f) ∈
       weightAtMost p (fun _ => n) (PrimeFieldClosure p) τ (s * ((n * k : ℕ) : ℝ)) := fun i f =>
     (hResidueClosure _ (PeriodBounds.QuotientAndDeterminantSizeBounds.sectionCoord_injective true f)).1 τ _ _
@@ -303,22 +350,29 @@ theorem ForwardStepInputs.input2 : holdsAfterForwardStep degreeOnePeriodInput :=
   refine ⟨m,
       fun i => PeriodBounds.QuotientAndDeterminantSizeBounds.scaledTrueSectionSum p _ n (R' i), fun i =>
           PeriodBounds.QuotientAndDeterminantSizeBounds.combinedSectionSum p _ n (R' i),
-    fun i => PeriodBounds.QuotientAndDeterminantSizeBounds.cofactorSection p _ n c' cof (A' i), PeriodBounds.QuotientAndDeterminantSizeBounds.homogenizeToDegree2 e h,
+    fun i => PeriodBounds.QuotientAndDeterminantSizeBounds.cofactorSection p _ n c' cof (A' i),
+        PeriodBounds.QuotientAndDeterminantSizeBounds.homogenizeToDegree2 e h,
         fun i => ⟨?_, ?_, ?_, ?_, ?_⟩,
-    PeriodBounds.QuotientAndDeterminantSizeBounds.homogenizeWith_ne_zero he h0, PeriodBounds.QuotientAndDeterminantSizeBounds.is_homogeneous_homogenize_to_degree he,
+    PeriodBounds.QuotientAndDeterminantSizeBounds.homogenizeWith_ne_zero he h0,
+        PeriodBounds.QuotientAndDeterminantSizeBounds.is_homogeneous_homogenize_to_degree he,
     PeriodBounds.QuotientAndDeterminantSizeBounds.chart_vanishing_of_algClosed fun S _ _ _ x h0 hrel => (key S x h0 hrel).2⟩
   ·
-    refine PeriodBounds.QuotientAndDeterminantSizeBounds.mem_weight_at_most_of_le (mul_mem_weightAtMost (PeriodBounds.QuotientAndDeterminantSizeBounds.frobenius_coord_mem_weightAtMost hn τ _)
+    refine PeriodBounds.QuotientAndDeterminantSizeBounds.mem_weight_at_most_of_le (mul_mem_weightAtMost
+        (PeriodBounds.QuotientAndDeterminantSizeBounds.frobenius_coord_mem_weightAtMost hn τ _)
         (Submodule.sum_mem _ fun f _ =>
-      mul_mem_weightAtMost (PeriodBounds.QuotientAndDeterminantSizeBounds.mem_weight_at_most_of_le (PeriodBounds.QuotientAndDeterminantSizeBounds.frobenius_coord_mem_weightAtMost hn τ _) (hτ f).2.1)
+      mul_mem_weightAtMost (PeriodBounds.QuotientAndDeterminantSizeBounds.mem_weight_at_most_of_le
+          (PeriodBounds.QuotientAndDeterminantSizeBounds.frobenius_coord_mem_weightAtMost hn τ _) (hτ f).2.1)
           (hTrueRelation i f))) (le_of_eq ?_)
     ring
-  · exact PeriodBounds.QuotientAndDeterminantSizeBounds.mem_weight_at_most_of_le (mul_mem_weightAtMost (PeriodBounds.QuotientAndDeterminantSizeBounds.frobenius_coord_mem_unit_weight hn _) (hFourRelationMem i 2
+  · exact PeriodBounds.QuotientAndDeterminantSizeBounds.mem_weight_at_most_of_le (mul_mem_weightAtMost
+      (PeriodBounds.QuotientAndDeterminantSizeBounds.frobenius_coord_mem_unit_weight hn _) (hFourRelationMem i 2
       true)) (by linarith)
   · exact add_mem (PeriodBounds.QuotientAndDeterminantSizeBounds.mem_weight_at_most_of_le (hFourRelationMem i 3 false) (by linarith))
-      (PeriodBounds.QuotientAndDeterminantSizeBounds.mem_weight_at_most_of_le (mul_mem_weightAtMost (PeriodBounds.QuotientAndDeterminantSizeBounds.frobenius_coord_mem_unit_weight hn _) (hFourRelationMem i 2
+      (PeriodBounds.QuotientAndDeterminantSizeBounds.mem_weight_at_most_of_le (mul_mem_weightAtMost
+          (PeriodBounds.QuotientAndDeterminantSizeBounds.frobenius_coord_mem_unit_weight hn _) (hFourRelationMem i 2
           true)) (by linarith))
-  · refine PeriodBounds.QuotientAndDeterminantSizeBounds.mem_weight_at_most_of_le (mul_mem_weightAtMost (PeriodBounds.QuotientAndDeterminantSizeBounds.frobenius_coeff_zero_weight_le_degree hn _)
+  · refine PeriodBounds.QuotientAndDeterminantSizeBounds.mem_weight_at_most_of_le (mul_mem_weightAtMost
+      (PeriodBounds.QuotientAndDeterminantSizeBounds.frobenius_coeff_zero_weight_le_degree hn _)
       ((hResidueClosure _ PeriodBounds.QuotientAndDeterminantSizeBounds.chart_coord_injective).1 1 _ _ (by
         rw [Pi.one_comp]; exact WeightBounds.exactWeight_implies_upper_bound (hA' i).1))) ?_
     have : ((PeriodBounds.QuotientAndDeterminantSizeBounds.specialize c' cof).totalDegree : ℝ) ≤ g := by

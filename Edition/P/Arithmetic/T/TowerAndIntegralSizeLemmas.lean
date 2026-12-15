@@ -11,7 +11,7 @@ public import P.Arithmetic.G.GrowthStageImplications
 
 noncomputable section
 namespace ArithmeticCore.UniformSelection.ExplicitInequalities2
-open ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.HeightDescent Polynomial IntermediateField Module
+open ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.PolyNorms Polynomial IntermediateField Module
 
 namespace FactorizationProof
 
@@ -130,18 +130,18 @@ theorem prod_scaled_roots_coeffs {K : Type*} [Field K] [Infinite K] {d : ℕ} {g
   field_simp
 
 section House
-variable {X : ℕ} (hHC : ComplexGrowthBoundProperties) (hX : 2 ≤ X)
-include hHC hX
+variable {X : ℕ} (hRoot19 : ComplexGrowthBoundProperties) (hX : 2 ≤ X)
+include hRoot19 hX
 
 theorem complex_growth_bound_mono {s a b : ℕ} {y : IntegralFunctionRing s} (h : HasComplexGrowthBound X a y) (hab : a ≤ b) : HasComplexGrowthBound X b y :=
-  (hHC s X a b y 0 hX).1 h hab
+  (hRoot19 s X a b y 0 hX).1 h hab
 
 theorem integral_size_sub {s a b : ℕ} {y y' : IntegralFunctionRing s} (h : HasComplexGrowthBound X a y) (h' : HasComplexGrowthBound X b y') :
     HasComplexGrowthBound X (max a b + 1) (y + y') :=
-  (hHC s X a b y y' hX).2.2.1 h h'
+  (hRoot19 s X a b y y' hX).2.2.1 h h'
 
 theorem integral_size_mul {s a b : ℕ} {y y' : IntegralFunctionRing s} (h : HasComplexGrowthBound X a y) (h' : HasComplexGrowthBound X b y') : HasComplexGrowthBound X (a + b) (y * y') :=
-  (hHC s X a b y y' hX).2.2.2.1 h h'
+  (hRoot19 s X a b y y' hX).2.2.2.1 h h'
 
 theorem integral_size_intCast {s b : ℕ} (n : ℤ) (hn : n.natAbs ≤ X ^ b) : HasComplexGrowthBound X b (n : IntegralFunctionRing s) := by
   have hS : Small2 X b (MvPolynomial.C n : IntegerPolynomialRing s) := by
@@ -152,34 +152,34 @@ theorem integral_size_intCast {s b : ℕ} (n : ℤ) (hn : n.natAbs ≤ X ^ b) : 
     · rw [coeffNatAbsSum5, MvPolynomial.support_C]
       simp only [h0, ↓reduceIte, Finset.sum_singleton, MvPolynomial.coeff_C]
       exact hn
-  simpa using (hHC s X 0 b 0 0 hX).2.2.2.2.1 _ hS
+  simpa using (hRoot19 s X 0 b 0 0 hX).2.2.2.2.1 _ hS
 
 theorem integral_size_var {s : ℕ} (j : Fin s) : HasComplexGrowthBound X 1 (integralClosureInclusion (MvPolynomial.X j) : IntegralFunctionRing s) := by
   have hS : Small2 X 1 (MvPolynomial.X j : IntegerPolynomialRing s) := by
     refine ⟨by simp, ?_⟩
     simp [coeffNatAbsSum5, MvPolynomial.support_X]
     omega
-  exact (hHC s X 0 1 0 0 hX).2.2.2.2.1 _ hS
+  exact (hRoot19 s X 0 1 0 0 hX).2.2.2.2.1 _ hS
 
 theorem integral_size_sum {s a : ℕ} {ι : Type*} (u : Finset ι) (f : ι → IntegralFunctionRing s) (h : ∀ k ∈ u, HasComplexGrowthBound X a (f k)) :
     HasComplexGrowthBound X (a + u.card) (∑ k ∈ u, f k) := by
   classical
   induction u using Finset.induction_on with
-  | empty => simpa using integral_size_intCast hHC hX (s := s) (b := a) 0 (by simp)
+  | empty => simpa using integral_size_intCast hRoot19 hX (s := s) (b := a) 0 (by simp)
   | insert i u hi ih =>
     rw [Finset.sum_insert hi, Finset.card_insert_of_notMem hi]
-    refine complex_growth_bound_mono hHC hX (integral_size_sub hHC hX (h i (by simp)) (ih fun k hk => h k (by simp [hk]))) ?_
+    refine complex_growth_bound_mono hRoot19 hX (integral_size_sub hRoot19 hX (h i (by simp)) (ih fun k hk => h k (by simp [hk]))) ?_
     omega
 
 end House
 
-theorem exists_root_lift_of_monic (hSizeAux : MonicFactorizationLifting) {s : ℕ} (q : Polynomial (IntegralFunctionRing s)) (χ : IntegralFunctionRing s →+* ℂ) {c : ℂ}
+theorem exists_root_lift_of_monic (closureRoot : MonicFactorizationLifting) {s : ℕ} (q : Polynomial (IntegralFunctionRing s)) (χ : IntegralFunctionRing s →+* ℂ) {c : ℂ}
     (hq : q.Monic) (hc : (q.map χ).IsRoot c) : ∃ y, q.IsRoot y ∧ χ y = c := by
   set l := ((q.map χ).roots).toList
   have hsplit : q.map χ = ∏ k : Fin l.length, (X - C l[k.1]) := by
     rw [Fin.prod_univ_fun_getElem l (fun z => X - C z), ← Multiset.prod_coe, ← Multiset.map_coe, Multiset.coe_toList]
     exact (prod_multiset_X_sub_C_of_monic_of_roots_card_eq (hq.map χ) IsAlgClosed.card_roots_eq_natDegree).symm
-  obtain ⟨y, hy, hyc⟩ := hSizeAux s l.length q χ (fun k => l[k.1]) hq hsplit
+  obtain ⟨y, hy, hyc⟩ := closureRoot s l.length q χ (fun k => l[k.1]) hq hsplit
   have hmem : c ∈ l := by
     rw [Multiset.mem_toList, mem_roots (hq.map χ).ne_zero]; exact hc
   obtain ⟨k, hk⟩ := List.mem_iff_get.1 hmem
@@ -207,11 +207,11 @@ end FactorizationProof
 open FactorizationProof
 
 theorem factorization_statement_holds : FactorizationFromLemmas := by
-  intro hCP hHC hEntropyBound hSizeAux hPBound G _ hGLe N b s r d F _ _ x₀ S σ hfin hsr hd hX hdb
+  intro hCP hRoot19 hEntropyBound closureRoot hPBound G _ hGLe N b s r d F _ _ x₀ S σ hfin hsr hd hX hdb
   classical
   have hb : 1 ≤ b := by omega
   set g₀ : ℤ := S.scale with hg₀
-  have hg0 : g₀ ≠ 0 := S.scaleBounds.1
+  have hg0 : g₀ ≠ 0 := S.leadingBound.1
   set w : Fin s ⊕ Fin r → ℚ := fun k => ∑ l, (S.left k l : ℚ) * lmulCharpolyCoeffs d x₀ l with hw
   obtain ⟨χ, hχ⟩ := hCP s (fun j => (S.leftCoordinateMap j : ℂ))
   have hChiComp : χ.comp integralClosureInclusion = (algebraMap ℚ ℂ).comp (MvPolynomial.aeval S.leftCoordinateMap).toRingHom := by
@@ -221,15 +221,15 @@ theorem factorization_statement_holds : FactorizationFromLemmas := by
   have hlift : ∀ i : Fin r, ∃ y : IntegralFunctionRing s, ((S.eqn i).map integralClosureInclusion).IsRoot y ∧
       χ y = algebraMap ℚ ℂ (g₀ * w (.inr i)) := by
     intro i
-    refine exists_root_lift_of_monic hSizeAux _ χ ((S.compat2 i).1.map _) ?_
-    have h0 := congrArg (algebraMap ℚ ℂ) (S.compat2 i).2.2
+    refine exists_root_lift_of_monic closureRoot _ χ ((S.entries2 i).1.map _) ?_
+    have h0 := congrArg (algebraMap ℚ ℂ) (S.entries2 i).2.2
     rw [map_zero, hom_eval₂] at h0
     rw [Polynomial.map_map, hChiComp, IsRoot, eval_map]
     exact h0
   choose t' hRoot11 hSizeI using hlift
   have hSizeT : ∀ i, HasComplexGrowthBound N (b + 1) (t' i) := fun i =>
-    hEntropyBound N b s _ _ hX ((S.compat2 i).1.map _)
-      (fun k => by rw [coeff_map]; exact (hHC s N 0 b 0 0 hX).2.2.2.2.1 _ ((S.compat2 i).2.1.2 k)) (hRoot11 i)
+    hEntropyBound N b s _ _ hX ((S.entries2 i).1.map _)
+      (fun k => by rw [coeff_map]; exact (hRoot19 s N 0 b 0 0 hX).2.2.2.2.1 _ ((S.entries2 i).2.1.2 k)) (hRoot11 i)
   set v : Fin s ⊕ Fin r → IntegralFunctionRing s := Sum.elim (fun j => (g₀ : IntegralFunctionRing s) * integralClosureInclusion (MvPolynomial.X j)) t' with hWitness
   have hChiV : ∀ k, χ (v k) = algebraMap ℚ ℂ (g₀ * w k) := by
     rintro (j | i)
@@ -237,7 +237,7 @@ theorem factorization_statement_holds : FactorizationFromLemmas := by
     · exact hSizeI i
   have hSizeV : ∀ k, HasComplexGrowthBound N (b + 1) (v k) := by
     rintro (j | i)
-    · simpa [hWitness] using integral_size_mul hHC hX (integral_size_intCast hHC hX (s := s) (b := b) g₀ S.scaleBounds.2) (integral_size_var hHC hX j)
+    · simpa [hWitness] using integral_size_mul hRoot19 hX (integral_size_intCast hRoot19 hX (s := s) (b := b) g₀ S.leadingBound.2) (integral_size_var hRoot19 hX j)
     · exact hSizeT i
   set A : Fin d → IntegralFunctionRing s := fun l => ∑ k, (S.right l k : IntegralFunctionRing s) * v k with hA
   have hCharEval : ∀ l, χ (A l) = algebraMap ℚ ℂ (g₀ * lmulCharpolyCoeffs d x₀ l) := by
@@ -260,9 +260,9 @@ theorem factorization_statement_holds : FactorizationFromLemmas := by
     simp [hA, hChiV]
   have hSizeA2 : ∀ l, HasComplexGrowthBound N (3 * b + 1) (A l) := by
     intro l
-    have h := integral_size_sum hHC hX (a := b + (b + 1)) Finset.univ (fun k => (S.right l k : IntegralFunctionRing s) * v k) fun k _ =>
-      integral_size_mul hHC hX (integral_size_intCast hHC hX (s := s) (b := b) _ (S.inv.2.2.2 l k)) (hSizeV k)
-    refine complex_growth_bound_mono hHC hX h ?_
+    have h := integral_size_sum hRoot19 hX (a := b + (b + 1)) Finset.univ (fun k => (S.right l k : IntegralFunctionRing s) * v k) fun k _ =>
+      integral_size_mul hRoot19 hX (integral_size_intCast hRoot19 hX (s := s) (b := b) _ (S.inv.2.2.2 l k)) (hSizeV k)
+    refine complex_growth_bound_mono hRoot19 hX h ?_
     simp only [Finset.card_univ, Fintype.card_sum, Fintype.card_fin]
     omega
   set cN : ℕ → IntegralFunctionRing s := fun l => if h : l < d then (g₀ : IntegralFunctionRing s) ^ (d - 1 - l) * A ⟨l, h⟩ else 0 with hLeading
@@ -272,28 +272,28 @@ theorem factorization_statement_holds : FactorizationFromLemmas := by
     intro l
     by_cases hl : l < d
     · have hPowIntegral : HasComplexGrowthBound N (b * b) (((g₀ ^ (d - 1 - l) : ℤ)) : IntegralFunctionRing s) := by
-        refine integral_size_intCast hHC hX _ ?_
+        refine integral_size_intCast hRoot19 hX _ ?_
         rw [Int.natAbs_pow, pow_mul]
-        exact (Nat.pow_le_pow_left S.scaleBounds.2 _).trans
+        exact (Nat.pow_le_pow_left S.leadingBound.2 _).trans
           (Nat.pow_le_pow_right (by positivity) (by omega))
-      have h := integral_size_mul hHC hX hPowIntegral (hSizeA2 ⟨l, hl⟩)
+      have h := integral_size_mul hRoot19 hX hPowIntegral (hSizeA2 ⟨l, hl⟩)
       simp only [hLeading, hl, ↓reduceDIte]
       push_cast at h
-      exact complex_growth_bound_mono hHC hX h (by omega)
+      exact complex_growth_bound_mono hRoot19 hX h (by omega)
     · simp only [hLeading, hl, ↓reduceDIte]
-      simpa using integral_size_intCast hHC hX (s := s) (b := b * b + 3 * b + 1) 0 (by simp)
+      simpa using integral_size_intCast hRoot19 hX (s := s) (b := b * b + 3 * b + 1) 0 (by simp)
   have hSizeCoeff : ∀ k, HasComplexGrowthBound N (b * b + 3 * b + 2) (q.coeff k) := by
     intro k
     rw [hqDef, coeff_monic_sum_form]
     have h1 : HasComplexGrowthBound N (b * b + 3 * b + 1) (if k = d then (1 : IntegralFunctionRing s) else 0) := by
       split_ifs
-      · simpa using integral_size_intCast hHC hX (s := s) (b := b * b + 3 * b + 1) 1 (by simp; exact Nat.one_le_pow _ _ (by omega))
-      · simpa using integral_size_intCast hHC hX (s := s) (b := b * b + 3 * b + 1) 0 (by simp)
+      · simpa using integral_size_intCast hRoot19 hX (s := s) (b := b * b + 3 * b + 1) 1 (by simp; exact Nat.one_le_pow _ _ (by omega))
+      · simpa using integral_size_intCast hRoot19 hX (s := s) (b := b * b + 3 * b + 1) 0 (by simp)
     have h2 : HasComplexGrowthBound N (b * b + 3 * b + 1) (if k < d then cN k else 0) := by
       split_ifs
       · exact hSizeCN k
-      · simpa using integral_size_intCast hHC hX (s := s) (b := b * b + 3 * b + 1) 0 (by simp)
-    simpa using integral_size_sub hHC hX h1 h2
+      · simpa using integral_size_intCast hRoot19 hX (s := s) (b := b * b + 3 * b + 1) 0 (by simp)
+    simpa using integral_size_sub hRoot19 hX h1 h2
   set P := (Algebra.lmul ℚ F x₀).charpoly with hPDef4
   have hPdeg : (P.map (algebraMap ℚ ℂ)).natDegree = d := by
     rw [(LinearMap.charpoly_monic _).natDegree_map, LinearMap.charpoly_natDegree, hfin]
@@ -313,14 +313,14 @@ theorem factorization_statement_holds : FactorizationFromLemmas := by
     rw [show d - l = d - 1 - l + 1 by omega, pow_succ]
     simp only [lmulCharpolyCoeffs, hPDef4]
     ring
-  obtain ⟨y, hEvalY, hYSpec⟩ := hSizeAux s d q χ (fun i => (g₀ : ℂ) * σ i x₀) hq hMapChi
+  obtain ⟨y, hEvalY, hYSpec⟩ := closureRoot s d q χ (fun i => (g₀ : ℂ) * σ i x₀) hq hMapChi
   have hRoots : ∀ i, q.IsRoot (y i) := fun i => by
     rw [hEvalY, IsRoot, eval_prod]
     exact Finset.prod_eq_zero (Finset.mem_univ i) (by simp)
   have hSizeY : ∀ i, HasComplexGrowthBound N (b * b + 3 * b + 3) (y i) := fun i => hEntropyBound N _ s q (y i) hX hq hSizeCoeff (hRoots i)
   have hfac : d.factorial ≠ 0 := Nat.factorial_ne_zero d
   have hprim := Complex.isPrimitiveRoot_exp d.factorial hfac
-  obtain ⟨ζ, hZetaRoot, hZetaSpec⟩ := exists_root_lift_of_monic hSizeAux (X ^ d.factorial - C (1 : IntegralFunctionRing s)) χ (monic_X_pow_sub_C _ hfac)
+  obtain ⟨ζ, hZetaRoot, hZetaSpec⟩ := exists_root_lift_of_monic closureRoot (X ^ d.factorial - C (1 : IntegralFunctionRing s)) χ (monic_X_pow_sub_C _ hfac)
     (c := Complex.exp (2 * Real.pi * Complex.I / d.factorial)) (by simp [hprim.pow_eq_one])
   have hZetaPow : ζ ^ d.factorial = 1 := by
     simpa [sub_eq_zero] using hZetaRoot
@@ -330,9 +330,9 @@ theorem factorization_statement_holds : FactorizationFromLemmas := by
     have h0 : ∀ p : Prop, [Decidable p] → HasComplexGrowthBound N 0 (if p then (1 : IntegralFunctionRing s) else 0) := by
       intro p _
       split_ifs
-      · simpa using integral_size_intCast hHC hX (s := s) (b := 0) 1 (by simp)
-      · simpa using integral_size_intCast hHC hX (s := s) (b := 0) 0 (by simp)
-    have h1 := integral_size_sub hHC hX (h0 (k = d.factorial)) ((hHC s N 0 0 _ 0 hX).2.1 (h0 (k = 0)))
+      · simpa using integral_size_intCast hRoot19 hX (s := s) (b := 0) 1 (by simp)
+      · simpa using integral_size_intCast hRoot19 hX (s := s) (b := 0) 0 (by simp)
+    have h1 := integral_size_sub hRoot19 hX (h0 (k = d.factorial)) ((hRoot19 s N 0 0 _ 0 hX).2.1 (h0 (k = 0)))
     rw [coeff_X_pow, coeff_C]
     simpa [eq_comm] using h1
   set K := RationalFunctionField4 s
@@ -343,9 +343,9 @@ theorem factorization_statement_holds : FactorizationFromLemmas := by
     exact hint _
   have hDegT : ∀ i, (minpoly K (t' i : FunctionFieldAlgebraicClosure s)).natDegree ≤ b := by
     intro i
-    have hm := (S.compat2 i).1.map (algebraMap (IntegerPolynomialRing s) K)
+    have hm := (S.entries2 i).1.map (algebraMap (IntegerPolynomialRing s) K)
     refine (natDegree_le_natDegree (minpoly.degree_le_of_ne_zero K _ hm.ne_zero ?_)).trans
-      (natDegree_map_le.trans (S.compat2 i).2.1.1)
+      (natDegree_map_le.trans (S.entries2 i).2.1.1)
     have h := hRoot11 i
     rw [IsRoot, eval_map_algebraMap] at h
     rw [aeval_map_algebraMap, show (t' i : FunctionFieldAlgebraicClosure s) = (IntegralFunctionRing s).val (t' i) from rfl, aeval_algHom_apply, h, map_zero]
@@ -402,12 +402,12 @@ theorem factorization_statement_holds : FactorizationFromLemmas := by
       simp [h]
     · rw [natDegree_X_pow_sub_C]
       exact d.factorial_le_pow.trans ((Nat.pow_le_pow_left hdb d).trans (Nat.pow_le_pow_right hb hdb))
-  set rootTuple : Fin (d + 1) → IntegralFunctionRing s := Fin.snoc (α := fun _ => IntegralFunctionRing s) y ζ with hgEq
+  set rootTuple : Fin (d + 1) → IntegralFunctionRing s := Fin.snoc (α := fun _ => IntegralFunctionRing s) y ζ with hSnoc
   have hDegGauss : ∀ k, (minpoly K (rootTuple k : FunctionFieldAlgebraicClosure s)).natDegree ≤ b ^ b * b * b ^ b := by
     intro k
     induction k using Fin.lastCases with
-    | last => simp only [hgEq, Fin.snoc_last]; exact hDegZeta.trans (Nat.le_mul_of_pos_left _ (by positivity))
-    | cast i => simp only [hgEq, Fin.snoc_castSucc]; exact (hDegY2 i).trans (Nat.le_mul_of_pos_right _ (by positivity))
+    | last => simp only [hSnoc, Fin.snoc_last]; exact hDegZeta.trans (Nat.le_mul_of_pos_left _ (by positivity))
+    | cast i => simp only [hSnoc, Fin.snoc_castSucc]; exact (hDegY2 i).trans (Nat.le_mul_of_pos_right _ (by positivity))
   set b' := iteratedExp 5 b - 1 with hb'
   have hMono : iteratedExp 2 b ≤ iteratedExp 4 b := iterated_exp_le_add 2 2 b
   have hsq : 4 * (b + 1) ^ 2 ≤ b' := le_iterated_exp_five_sub_one ((four_sq_le_iterated_exp_two b).trans hMono)
@@ -430,15 +430,15 @@ theorem factorization_statement_holds : FactorizationFromLemmas := by
   obtain ⟨Θ, hThetaSpec7, hThetaSpec, hThetaBound⟩ := hPBound expTower3 (iterated_exp_monotone 3) (fun _ => le_rfl) N b' s (d + 1) rootTuple hX
     (by omega) (fun k => by
       induction k using Fin.lastCases with
-      | last => simp only [hgEq, Fin.snoc_last]; exact complex_growth_bound_mono hHC hX hSizeZeta2 (by omega)
-      | cast i => simp only [hgEq, Fin.snoc_castSucc]; exact complex_growth_bound_mono hHC hX (hSizeY i) (by omega)) hrank
+      | last => simp only [hSnoc, Fin.snoc_last]; exact complex_growth_bound_mono hRoot19 hX hSizeZeta2 (by omega)
+      | cast i => simp only [hSnoc, Fin.snoc_castSucc]; exact complex_growth_bound_mono hRoot19 hX (hSizeY i) (by omega)) hrank
   rw [exp_tower3_of_iterated_exp_five] at hThetaSpec7
   have hBPrimeLe2 : b' ≤ G b := (Nat.sub_le _ _).trans ((iterated_exp_le_add 5 3 b).trans (hGLe b))
   have hbG : b ≤ G b := le_trans (by omega) hBPrimeLe2
-  refine ⟨⟨Θ, ⟨complex_growth_bound_mono hHC hX hThetaSpec7 (hGLe b), hThetaSpec.trans hBPrimeLe2⟩, χ, hχ, g₀,
-    ⟨hg0, S.scaleBounds.2.trans (Nat.pow_le_pow_right (by omega) hbG)⟩, y,
-    fun i => ⟨by have h := hThetaBound (Fin.castSucc i); simp only [hgEq, Fin.snoc_castSucc] at h; exact h, complex_growth_bound_mono hHC hX (hSizeY i) (by omega), hYSpec i⟩,
-    ζ, ⟨by have h := hThetaBound (Fin.last d); simp only [hgEq, Fin.snoc_last] at h; exact h, hZetaPow, by rw [hZetaSpec]; exact hprim⟩, fun j => ?_⟩⟩
+  refine ⟨⟨Θ, ⟨complex_growth_bound_mono hRoot19 hX hThetaSpec7 (hGLe b), hThetaSpec.trans hBPrimeLe2⟩, χ, hχ, g₀,
+    ⟨hg0, S.leadingBound.2.trans (Nat.pow_le_pow_right (by omega) hbG)⟩, y,
+    fun i => ⟨by have h := hThetaBound (Fin.castSucc i); simp only [hSnoc, Fin.snoc_castSucc] at h; exact h, complex_growth_bound_mono hRoot19 hX (hSizeY i) (by omega), hYSpec i⟩,
+    ζ, ⟨by have h := hThetaBound (Fin.last d); simp only [hSnoc, Fin.snoc_last] at h; exact h, hZetaPow, by rw [hZetaSpec]; exact hprim⟩, fun j => ?_⟩⟩
   set ι := algebraMap (IntegralFunctionRing s) (FunctionFieldAlgebraicClosure s) with hι
   have hg0NeZero : ((g₀ : ℤ) : FunctionFieldAlgebraicClosure s) ≠ 0 := int_cast_ne_zero_closure hg0
   have hProdIota : ∏ i, (X - C (ι (y i))) = X ^ d + ∑ l ∈ Finset.range d, C (ι (cN l)) * X ^ l := by

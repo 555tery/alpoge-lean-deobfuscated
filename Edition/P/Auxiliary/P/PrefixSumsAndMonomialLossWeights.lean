@@ -13,7 +13,8 @@ namespace AuxiliaryTheory.SignedSumProduct.AdjointCharts2
 open Finset FiniteConstructions Classical
 open TensorRestrictions (BinaryVector)
 open W (F)
-open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow binaryEncode_injective binaryEncode_eq_sum)
+open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow
+    binaryEncode_injective binaryEncode_eq_sum)
 open Fintype (card)
 noncomputable section
 variable {G C : Type} [Fintype G] [Fintype C] {r D : ℕ} {H : ℕ → ℕ}
@@ -21,7 +22,8 @@ variable {G C : Type} [Fintype G] [Fintype C] {r D : ℕ} {H : ℕ → ℕ}
 def prefixTotal (vr : C → Fin r) (n : G → C → ℕ) (j : Fin r) : ℕ := ∑ g, ∑ c with vr c ≤ j, n g c
 
 def WithinPrefixBounds (H : ℕ → ℕ) (D : ℕ) (vr : C → Fin r) (n : G → C → ℕ) : Prop := ∀ j,
-  prefixTotal vr (fun (_ : G) _ => D) j < H 0 + prefixTotal vr n j ∧ H 0 + prefixTotal vr n j ≤ H j + prefixTotal vr (fun (_ : G) _ => D) j
+  prefixTotal vr (fun (_ : G) _ => D) j < H 0 + prefixTotal vr n j ∧ H 0 + prefixTotal vr n j ≤ H j +
+      prefixTotal vr (fun (_ : G) _ => D) j
 
 def prefixWeight2 (H : ℕ → ℕ) (D : ℕ) (vr : C → Fin (r + 1)) (n : G → C → ℕ) : ℤ :=
   if WithinPrefixBounds H D vr n then 2 ^ (prefixTotal vr (fun (_ : G) _ => D) (.last r) - prefixTotal vr n (.last r)) else 0
@@ -56,7 +58,8 @@ lemma upper_stack_exponent_eq (h : ℕ) (vr : C → Fin (r + 1)) (n : G → C �
   have h0 : 0 ≠ k := by omega
   simp [to_exp_poly, this, h0] at hk
 
-lemma prefix_bounded_iff_total_bounds (vr : C → Fin r) (n : G → C → ℕ) : PrefixBounded H r (to_exp_poly (H 0) D vr n) ↔ WithinPrefixBounds H D vr n := by
+lemma prefix_bounded_iff_total_bounds (vr : C → Fin r) (n : G → C → ℕ) : PrefixBounded H r (to_exp_poly (H 0) D vr n) ↔
+    WithinPrefixBounds H D vr n := by
   refine ⟨fun h j => ?_, fun h j hj => ?_⟩
   · have := h j j.2
     rw [sum_exponent_prefix_eq] at this; omega
@@ -77,7 +80,8 @@ lemma scaled_monomial_count_eq_loss_weight (hH : H r = H 0) (vr : C → Fin (r +
       (((∏ g, ∏ c, z g c) * prefixWeight2 H D vr n : ℤ) : ℚ) := by
   simp only [prod_single_eq_single_sum, monomialOf, AddMonoidAlgebra.single_mul_single, one_mul]
   rw [frameEval, weightedEval_single]
-  change _ * (if PrefixBounded H (r + 1) (to_exp_poly (H 0) D vr n) then _ * (2 : ℚ) ^ (-exponentSum (to_exp_poly (H 0) D vr n)) else 0) = _
+  change _ * (if PrefixBounded H (r + 1) (to_exp_poly (H 0) D vr n) then _ * (2 : ℚ) ^ (-exponentSum (to_exp_poly
+      (H 0) D vr n)) else 0) = _
   rw [prefix_bounded_iff_total_bounds, prefixWeight2, upper_stack_exponent_eq]
   split_ifs with hw
   · have := (hw (.last r)).2

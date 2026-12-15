@@ -8,7 +8,7 @@ public import P.AbelianHeights.A.AlgebraicInputStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.AbelianHeights2.isDetControlled
+namespace ArithmeticCore.AbelianHeights2.SlotRelation
 
 open MvPolynomial
 
@@ -23,7 +23,7 @@ private theorem derivation_aeval2 {R K : Type} [CommRing R] [CommRing K] [Algebr
     fin_cases i <;> simp [Fin.sum_univ_two, pderiv_X] <;> ring
 
 private theorem pderiv_carry {p : ℕ} (hp : p.Prime) (i : Fin 2) :
-    pderiv i (floorMismatchSet p (X 0) (X 1) : MvPolynomial (Fin 2) ℤ) =
+    pderiv i (wittCarrySubtrahend p (X 0) (X 1) : MvPolynomial (Fin 2) ℤ) =
       (X 0 + X 1) ^ (p - 1) - X i ^ (p - 1) := by
   have h := congrArg (pderiv i) (add_pow_eq_carry hp (X 0 : MvPolynomial (Fin 2) ℤ) (X 1))
   have hp0 : (p : MvPolynomial (Fin 2) ℤ) ≠ 0 := Nat.cast_ne_zero.2 hp.ne_zero
@@ -41,4 +41,4 @@ theorem derivation_carry_formula : DerivationCarryFormula := by
   simp
   ring
 
-end ArithmeticCore.AbelianHeights2.isDetControlled
+end ArithmeticCore.AbelianHeights2.SlotRelation

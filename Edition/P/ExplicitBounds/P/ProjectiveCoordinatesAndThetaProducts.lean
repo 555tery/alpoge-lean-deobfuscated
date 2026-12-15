@@ -147,10 +147,10 @@ theorem ProjectiveCoordinateCover.HasProjectiveCoords.coordinates_iff_unit_smul 
     (h : c.HasProjectiveCoords P x) : c.HasProjectiveCoords P y ↔ ∃ a : Rˣ, y = a • x := by
   constructor
   · rintro ⟨j, h1, ⟨b, hb⟩, h3⟩
-    obtain ⟨k1_2, k2⟩ := h.chart_iff_is_unit_and_coords_eq c j
-    obtain ⟨a, ha⟩ := k1_2.1 h1
+    obtain ⟨hEval65, hApplied8⟩ := h.chart_iff_is_unit_and_coords_eq c j
+    obtain ⟨a, ha⟩ := hEval65.1 h1
     refine ⟨b * a⁻¹, funext fun i => ?_⟩
-    rw [h3 i, Pi.smul_apply, k2 ⟨a, ha⟩ i, ← ha, ← hb, Units.smul_def, smul_eq_mul, Units.val_mul,
+    rw [h3 i, Pi.smul_apply, hApplied8 ⟨a, ha⟩ i, ← ha, ← hb, Units.smul_def, smul_eq_mul, Units.val_mul,
       mul_assoc, Units.inv_mul_cancel_left]
   · rintro ⟨a, rfl⟩
     obtain ⟨j, h1, h2, h3⟩ := h
@@ -162,20 +162,20 @@ theorem ProjectiveCoordinateCover.HasProjectiveCoords.map {R R' : Type} [CommRin
     {P : Spec (.of R) ⟶ X.left} {x : ι → R} (h : c.HasProjectiveCoords P x) :
     c.HasProjectiveCoords (specMap3 ψ ≫ P) fun i => ψ (x i) := by
   obtain ⟨j, h1, h2, h3⟩ := h
-  obtain ⟨k1_2, k2⟩ := eval_section_comp_spec_map h1 ψ
-  exact ⟨j, k1_2, h2.map ψ, fun i => by rw [k2, ← map_mul, ← h3]⟩
+  obtain ⟨hEval65, hApplied8⟩ := eval_section_comp_spec_map h1 ψ
+  exact ⟨j, hEval65, h2.map ψ, fun i => by rw [hApplied8, ← map_mul, ← h3]⟩
 
 theorem ProjectiveCoordinateCover.HasProjectiveCoords.ext {R : Type} [CommRing R] {e : K →+* R}
     {P Q : specOver3 e ⟶ X} {x : ι → R}
     (h : c.HasProjectiveCoords P.left x) (k : c.HasProjectiveCoords Q.left x) : P = Q := by
   obtain ⟨j, h1, h2, h3⟩ := h
-  obtain ⟨k1_2, k2⟩ := k.chart_iff_is_unit_and_coords_eq c j
-  refine Over.OverMorphism.ext (eq_of_sectionValues_eq (c.hSegment j) h1 (k1_2.2 h2) fun s => ?_)
+  obtain ⟨hEval65, hApplied8⟩ := k.chart_iff_is_unit_and_coords_eq c j
+  refine Over.OverMorphism.ext (eq_of_sectionValues_eq (c.hSegment j) h1 (hEval65.2 h2) fun s => ?_)
   obtain ⟨p, hp⟩ := c.gen j s
-  rw [hp R e P h1, hp R e Q (k1_2.2 h2)]
-  exact congrArg (eval₂ e · p) (funext fun i => h2.mul_left_cancel ((h3 i).symm.trans (k2 h2 i)))
+  rw [hp R e P h1, hp R e Q (hEval65.2 h2)]
+  exact congrArg (eval₂ e · p) (funext fun i => h2.mul_left_cancel ((h3 i).symm.trans (hApplied8 h2 i)))
 
-theorem ProjectiveCoordinateCover.HasProjectiveCoords.exists_factor_of_surjective {F Ω : Type} [Field F] [Field Ω] (e : K →+* F)
+theorem ProjectiveCoordinateCover.HasProjectiveCoords.descend4 {F Ω : Type} [Field F] [Field Ω] (e : K →+* F)
     (ψ : F →+* Ω)
     {P : specOver3 (ψ.comp e) ⟶ X} {x : ι → F} (h : c.HasProjectiveCoords P.left fun i => ψ (x i)) :
     ∃ Q : specOver3 e ⟶ X, c.HasProjectiveCoords Q.left x ∧ specMap3 ψ ≫ Q.left = P.left := by
@@ -194,13 +194,13 @@ theorem ProjectiveCoordinateCover.HasProjectiveCoords.exists_factor_of_surjectiv
       map_mul' a b := ψ.injective (by simp [hf])
       map_zero' := ψ.injective (by simp [hf])
       map_add' a b := ψ.injective (by simp [hf]) }
-  obtain ⟨k1_2, k2⟩ := eval_section_from_spec (c.hSegment j) φ
+  obtain ⟨hEval65, hApplied8⟩ := eval_section_from_spec (c.hSegment j) φ
   have e2 : specMap3 ψ ≫ specMap3 φ ≫ (c.hSegment j).fromSpec = P.left := by
     rw [← spec_sectionValueHom_fromSpec (c.hSegment j) h1,
       show sectionValueHom h1 = ψ.comp φ from RingHom.ext fun s => (hf s).symm,
       ← Category.assoc]
     exact congrArg (· ≫ _) (Spec.map_comp (CommRingCat.ofHom φ) (CommRingCat.ofHom ψ)).symm
-  refine ⟨Over.homMk (specMap3 φ ≫ (c.hSegment j).fromSpec) ?_, ⟨j, k1_2, ?_, fun i => ψ.injective ?_⟩,
+  refine ⟨Over.homMk (specMap3 φ ≫ (c.hSegment j).fromSpec) ?_, ⟨j, hEval65, ?_, fun i => ψ.injective ?_⟩,
     e2⟩
   · obtain ⟨g, hg⟩ := Spec.map_surjective ((specMap3 φ ≫ (c.hSegment j).fromSpec) ≫ X.hom)
     have e3 : Spec.map (g ≫ CommRingCat.ofHom ψ) = specMap3 (ψ.comp e) := by
@@ -212,7 +212,7 @@ theorem ProjectiveCoordinateCover.HasProjectiveCoords.exists_factor_of_surjectiv
   · exact Ne.isUnit fun m => h2.ne_zero (by simp [m])
   · refine (h3 i).trans ?_
     rw [map_mul, sectionValue_eq_hom h1, ← hf]
-    exact congrArg (fun a => ψ (x j) * ψ a) (k2 _).symm
+    exact congrArg (fun a => ψ (x j) * ψ a) (hApplied8 _).symm
 
 theorem geometric_points_meet_locally_closed {Ω : Type} [Field Ω] [IsAlgClosed Ω] (e : K →+* Ω)
     (T : Over (Spec (.of K)))
@@ -261,8 +261,8 @@ structure ThetaParametrization {k E ι : Type} [Field k] [NormedAddCommGroup E] 
   diff : Differentiable ℂ X
   ne : ∀ z, X z ≠ 0
   inj : ∀ z w, (∃ c : ℂ, X z = c • X w) ↔ z - w ∈ Λ
-  theta_tangent_eq_zero_of_proportional : ∀ z t (c : ℂ), fderiv ℂ X z t = c • X z → t = 0
-  hCompact2 : ∃ C : Set E, IsCompact C ∧ ∀ z, ∃ w ∈ C, z - w ∈ Λ
+  vanishing4 : ∀ z t (c : ℂ), fderiv ℂ X z t = c • X z → t = 0
+  exists_compact : ∃ C : Set E, IsCompact C ∧ ∀ z, ∃ w ∈ C, z - w ∈ Λ
   alg : ∀ z (n : ℕ), n ≠ 0 → n • z ∈ Λ → ∃ (c : ℂ) (y : ι → k), X z = c • fun i => e (y i)
 
 def hasSubtractionLaws {A k G ι : Type} [CommRing A] [Field k] [AddCommGroup G] (e : A →+* k)
@@ -273,7 +273,7 @@ def hasSubtractionLaws {A k G ι : Type} [CommRing A] [Field k] [AddCommGroup G]
 end ArithBounds.ThetaAlgebraization
 
 section
-open ArithBounds.AbelianVariety2 ArithBounds.importedTwoVarietyStatement
+open ArithBounds.AbelianVariety2 ArithBounds.Embedding6
 namespace ArithBounds.ThetaAlgebraization
 
 open CategoryTheory AlgebraicGeometry MvPolynomial Topology
@@ -299,8 +299,8 @@ structure ProjectiveLatticeUniformization (e : RationalAlgebraicClosure →+* �
   diff : Differentiable ℂ f
   ne : ∀ z, f z ≠ 0
   inj : ∀ z w, (∃ c : ℂ, f z = c • f w) ↔ z - w ∈ Λ
-  theta_tangent_eq_zero_of_proportional : ∀ z t (c : ℂ), fderiv ℂ f z t = c • f z → t = 0
-  hCompact2 : ∃ C : Set E, IsCompact C ∧ ∀ z, ∃ w ∈ C, z - w ∈ Λ
+  vanishing4 : ∀ z t (c : ℂ), fderiv ℂ f z t = c • f z → t = 0
+  exists_compact : ∃ C : Set E, IsCompact C ∧ ∀ z, ∃ w ∈ C, z - w ∈ Λ
   alg : ∀ z (n : ℕ), n ≠ 0 → n • z ∈ Λ → ∃ (c : ℂ) (y : ι → RationalAlgebraicClosure), f z = c • fun i => e (y i)
 
 def isThetaConjugation {Λ : AddSubgroup E} {ι : Type} (f : E → ι → ℂ) (σ : RingAut ℂ)
@@ -320,7 +320,7 @@ end ArithBounds.ThetaAlgebraization
 end
 
 section
-open ArithBounds.importedTwoVarietyStatement
+open ArithBounds.Embedding6
 namespace ArithBounds.ThetaAlgebraization
 
 variable {E E' : Type} [NormedAddCommGroup E] [NormedSpace ℂ E] [NormedAddCommGroup E']
@@ -380,25 +380,25 @@ theorem theta_finite_product (h : ProjectiveLatticeUniformization e Λ f) :
     have hHAux7 := (differentiable_finset_prod2 (Finset.univ.erase j) (fun k =>
       d k (x k)) z).hasFDerivAt
     generalize fderiv ℂ (fun z : J → E => ∏ k ∈ Finset.univ.erase j, f (z k) (x k)) z = H at hHAux7
-    refine h.theta_tangent_eq_zero_of_proportional (z j) (t j) (c - H t / ∏ k ∈ Finset.univ.erase j, f (z k) (x k)) (funext fun i =>
+    refine h.vanishing4 (z j) (t j) (c - H t / ∏ k ∈ Finset.univ.erase j, f (z k) (x k)) (funext fun i =>
       ?_)
     have a := hasFDerivAt_pi'.1 (hSplitBound z).hasFDerivAt (Function.update x j i)
     have b := ((hasFDerivAt_pi'.1 (h.diff (z j)).hasFDerivAt i).comp z
       (hasFDerivAt_apply (𝕜 := ℂ) j z)).fun_mul hHAux7
     simp only [prod_update_eq_mul_prod_erase2] at a
-    have k1_2 := DFunLike.congr_fun (a.unique b) t
-    have k2 := congrFun k (Function.update x j i)
-    simp only [Pi.smul_apply, smul_eq_mul, prod_update_eq_mul_prod_erase2] at k2
-    simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.proj_apply, k2,
+    have hEval65 := DFunLike.congr_fun (a.unique b) t
+    have hApplied8 := congrFun k (Function.update x j i)
+    simp only [Pi.smul_apply, smul_eq_mul, prod_update_eq_mul_prod_erase2] at hApplied8
+    simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.proj_apply, hApplied8,
       add_apply, smul_apply, smul_eq_mul,
-      Function.comp_apply] at k1_2
+      Function.comp_apply] at hEval65
     rw [Pi.smul_apply, smul_eq_mul]
     field_simp
-    linear_combination -k1_2
-  · obtain ⟨C, c1, c2⟩ := h.hCompact2
+    linear_combination -hEval65
+  · obtain ⟨C, c1, c2⟩ := h.exists_compact
     refine ⟨Set.pi Set.univ fun _ => C, isCompact_univ_pi fun _ => c1, fun z => ?_⟩
-    choose w hWidthBound two_mul_dist_le_of_geodesics using fun j => c2 (z j)
-    exact ⟨w, fun j _ => hWidthBound j, fun j _ => two_mul_dist_le_of_geodesics j⟩
+    choose w hWidthBound hNotMemRange using fun j => c2 (z j)
+    exact ⟨w, fun j _ => hWidthBound j, fun j _ => hNotMemRange j⟩
   · choose c y hy using fun j => h.alg (z j) n hn (hz j trivial)
     exact ⟨∏ j, c j, fun x => ∏ j, y j (x j), funext fun x => by
       simp [hy, Finset.prod_mul_distrib]⟩

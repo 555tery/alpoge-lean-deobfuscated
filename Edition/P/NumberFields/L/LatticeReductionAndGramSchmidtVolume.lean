@@ -120,11 +120,11 @@ theorem exists_shortest_lattice_vector {d : ℕ} (b : Fin d → E) (hb : LinearI
     have h3 : |c i| ≤ (N : ℤ) := by exact_mod_cast h2
     exact Finset.mem_Icc.mpr (abs_le.mp h3)
   have hNonzero : T.Nonempty := ⟨b ⟨0, hd⟩, subset_span ⟨_, rfl⟩, hb.ne_zero _, le_rfl⟩
-  obtain ⟨v, ⟨hWitness, hNz2, hvAux3⟩, hMin2⟩ := Set.exists_min_image T (fun x => ‖x‖) hT hNonzero
+  obtain ⟨v, ⟨hWitness, hNz2, hNormVLe⟩, hNormMinimal⟩ := Set.exists_min_image T (fun x => ‖x‖) hT hNonzero
   refine ⟨v, hWitness, hNz2, fun x hx hx0 => ?_⟩
   by_cases hxR : ‖x‖ ≤ R
-  · exact hMin2 x ⟨hx, hx0, hxR⟩
-  · exact hvAux3.trans (le_of_not_ge hxR)
+  · exact hNormMinimal x ⟨hx, hx0, hxR⟩
+  · exact hNormVLe.trans (le_of_not_ge hxR)
 
 end ArithmeticCore.NumberFields
 
@@ -293,7 +293,7 @@ theorem exists_projection_reduced_basis : projectionReducedBasisExistence := by
       | smul n y _ hy =>
         obtain ⟨l, hl, rfl⟩ := hy
         exact ⟨n • l, smul_mem _ n hl, map_zsmul _ _ _⟩
-    choose l hlLeL hIH3 using fun j => hlift (c' j) (hcSpan ▸ subset_span ⟨j, rfl⟩)
+    choose l hBasisMem8 hIH3 using fun j => hlift (c' j) (hcSpan ▸ subset_span ⟨j, rfl⟩)
     obtain ⟨B, hB0, hBs⟩ : ∃ B : Fin (d + 1) → E, B 0 = v ∧ ∀ j, B j.succ = l j :=
       ⟨Fin.cons v l, rfl, fun j => rfl⟩
     have hSpanEq : span ℤ (Set.range B) = span ℤ (Set.range b') := by
@@ -302,11 +302,11 @@ theorem exists_projection_reduced_basis : projectionReducedBasisExistence := by
         rintro _ ⟨k, rfl⟩
         cases k using Fin.cases with
         | zero => rw [hB0]; exact hFactorEq
-        | succ j => rw [hBs]; exact hlLeL j
+        | succ j => rw [hBs]; exact hBasisMem8 j
       · intro x hx
         obtain ⟨n, hn⟩ := (mem_span_range_iff_exists_fun ℤ).1 (hProjMemSpan x hx)
         have hy : x - ∑ j, n j • l j ∈ span ℤ (Set.range b') :=
-          sub_mem hx (sum_mem fun j _ => smul_mem _ _ (hlLeL j))
+          sub_mem hx (sum_mem fun j _ => smul_mem _ _ (hBasisMem8 j))
         have hy0 : projectOff v (x - ∑ j, n j • l j) = 0 := by
           simp only [map_sub, map_sum, map_zsmul, hIH3, hn, sub_self]
         have hyv : x - ∑ j, n j • l j = (⟪v, x - ∑ j, n j • l j⟫_ℝ / ‖v‖ ^ 2) • v :=

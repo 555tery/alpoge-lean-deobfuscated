@@ -7,7 +7,7 @@ import P.NumberFields.T.TotalZeroEvaluationDefectPart2
 
 open scoped NNReal ENNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.NumberFields.BoxEstimates.TowerAuxiliary
+namespace ArithmeticCore.NumberFields.BoxEstimates.Inputs3
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 def DegreeIndexWeightSum : Prop :=
@@ -39,4 +39,4 @@ def TotalZeroEvalDefectBound : Prop :=
     ∑ ℓ ∈ s, totalZeroEvalDefect A E ℓ * Real.log ℓ ≤
       ∑ v, A.D (E.z v) - A.D (E.eval2 (0, 1)) + 400 * (E.degree2 : ℝ) ^ 2 * Real.log (2 * E.H * E.degree2)
 
-end ArithmeticCore.NumberFields.BoxEstimates.TowerAuxiliary
+end ArithmeticCore.NumberFields.BoxEstimates.Inputs3

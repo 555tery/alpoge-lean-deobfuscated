@@ -25,7 +25,8 @@ end PowerFreeErrorFromCountAndSieve
 open PowerFreeErrorFromCountAndSieve in
 theorem power_free_error_of_count_and_sieve : PowerFreeErrorFromCountAndSieve := by
   intro Cb S hB hS f H k A hsep hr hH hk hF X
-  have hL : LogRadicalHeightBound2 (3 * f.natDegree) (1 / 4) A := ArithmeticCore.PolynomialValues2.log_radical_bound_of_form_bound (by omega) hF
+  have hL : LogRadicalHeightBound2 (3 * f.natDegree) (1 / 4) A :=
+      ArithmeticCore.PolynomialValues2.log_radical_bound_of_form_bound (by omega) hF
   have hAuxBound : 8 ≤ 8 * f.natDegree * (A + 1) := by
     have := Nat.mul_le_mul hr (Nat.succ_le_succ (Nat.zero_le A))
     nlinarith

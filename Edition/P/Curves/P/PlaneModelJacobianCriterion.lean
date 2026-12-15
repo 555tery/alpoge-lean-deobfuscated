@@ -169,7 +169,7 @@ lemma low (t x : K) (hStepError : Transcendental k t) [FiniteDimensional k⟮t�
     | add p q hp hq => rw [Polynomial.map_add, map_add, map_add, hp, hq]
     | monomial n p => rw [Polynomial.map_monomial, aeval_monomial, aevalAeval_monomial, hρ]
   have hint : IsIntegral k⟮t⟯ x := IsIntegral.of_finite _ _
-  have hdeg : (minpoly k⟮t⟯ x).natDegree = Module.finrank k⟮t⟯ K := by
+  have hDegEq22 : (minpoly k⟮t⟯ x).natDegree = Module.finrank k⟮t⟯ K := by
     rw [← IntermediateField.adjoin.finrank hint, htop, IntermediateField.finrank_top']
   apply Polynomial.map_injective ρ hinj
   rw [Polynomial.map_zero]
@@ -345,7 +345,7 @@ lemma contDiff_mollify [PerfectField k] (t x : K) (W : ValuationSubring K) (f : 
 end jacobian_criterion_proof
 
 theorem jacobian_criterion_proof : LocalBoundsOfKernelData := by
-  intro hPairs hPl k K _ _ _ _ hExt2 t x W f htSpec hW htMemW hxW hMon hdeg hfNeZero2 hloc s
+  intro hPairs hPl k K _ _ _ _ hExt2 t x W f htSpec hW htMemW hxW hMon hDegEq22 hfNeZero2 hloc s
   classical
   obtain ⟨hfin, -, hbij⟩ := hPairs k K hExt2
   obtain ⟨-, -, -, hMinorSpec⟩ := hPl k K hExt2
@@ -367,7 +367,7 @@ theorem jacobian_criterion_proof : LocalBoundsOfKernelData := by
     simp at hfNeZero2
   have htop := jacobian_criterion_proof.adjoin_eq_top_of_local t x W hloc
   have hKer := jacobian_criterion_proof.constantSubring t x f hMon hfNeZero2 hf1
-    (fun r hr h0 => jacobian_criterion_proof.low t x htSpec.1 htop r (hdeg ▸ hr) h0)
+    (fun r hr h0 => jacobian_criterion_proof.low t x htSpec.1 htop r (hDegEq22 ▸ hr) h0)
   have hsmooth : W ≠ ⊤ → ¬ (W.valuation F < 1 ∧ W.valuation G < 1) := by
     rintro hNonzero ⟨h1, h2⟩
     have := (hDVR hNonzero).1

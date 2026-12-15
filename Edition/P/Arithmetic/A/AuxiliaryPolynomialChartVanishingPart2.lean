@@ -162,13 +162,13 @@ private lemma monomialCombination_ne_zero2 {n m : ℕ} (T : Finset (Fin n × Fin
 end Spaces
 
 private lemma weight_homogenized_le_mul_sum {p n m : ℕ} (b : Fin n × Fin m →₀ ℕ) :
-    Finsupp.weight (chartVariableWeight p) b ≤ m * ∑ i, Finsupp.weight (hHeightLe8 p i) b := by
+    Finsupp.weight (chartVariableWeight p) b ≤ m * ∑ i, Finsupp.weight (rowPrimePowerWeight p i) b := by
   simp only [weight_eq_sum4, Finset.mul_sum]
   rw [Finset.sum_comm]
   refine Finset.sum_le_sum fun v _ => ?_
-  have hsum : ∑ i : Fin n, m * (b v * hHeightLe8 p i v) = m * (b v * p ^ ((v.2 : ℕ) + 1)) := by
+  have hsum : ∑ i : Fin n, m * (b v * rowPrimePowerWeight p i v) = m * (b v * p ^ ((v.2 : ℕ) + 1)) := by
     rw [← Finset.mul_sum, ← Finset.mul_sum]
-    simp [hHeightLe8]
+    simp [rowPrimePowerWeight]
   rw [hsum, chartVariableWeight]
   have hSuccLeM : (v.2 : ℕ) + 1 ≤ m := v.2.isLt
   calc b v * (((v.2 : ℕ) + 1) * p ^ ((v.2 : ℕ) + 1))
@@ -183,7 +183,7 @@ private lemma weight_homogenizedWittCoeff_eq_sum {p n m : ℕ} (b : Fin n × Fin
 private def reducedCoeffTerm (p : ℕ) (K : Type) [Field K] {n m : ℕ} (D w : ℕ) (Δ : MvPolynomial (Fin n) K)
     (η : Fin n × Fin m → ChartPolynomial (MvPolynomial (Fin n) K) n m) (b : Fin n × Fin m →₀ ℕ) :
     ChartPolynomial (MvPolynomial (Fin n) K) n m :=
-  C ((∏ i, X i ^ (D * p ^ m - Finsupp.weight (hHeightLe8 p i) b)) *
+  C ((∏ i, X i ^ (D * p ^ m - Finsupp.weight (rowPrimePowerWeight p i) b)) *
     Δ ^ (2 * w - 2 * Finsupp.weight (chartVariableWeight p) b)) * ∏ v ∈ b.support, η v ^ b v
 
 private lemma reducedCoeffs_eq_sum (p : ℕ) (K : Type) [Field K] {n m : ℕ} (D w : ℕ)
@@ -302,7 +302,7 @@ theorem chart_count_le_double_exponential (g δ l y n B : ℕ) (hn : n ≤ g) (h
     _ ≤ 2 ^ 2 ^ y := Nat.pow_le_pow_right (by norm_num) hExp
 
 theorem exists_auxiliary_chart_polynomial2 (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p]
-    (hTAux3 : WeightedChartCountBound) (n l y g A : ℕ) (J : Type) [Fintype J] (Δ : J → MvPolynomial (Fin n) K)
+    (hChartCount : WeightedChartCountBound) (n l y g A : ℕ) (J : Type) [Fintype J] (Δ : J → MvPolynomial (Fin n) K)
     (η : J → Fin n × Fin (2 ^ l) → ChartPolynomial (MvPolynomial (Fin n) K) n (2 ^ l))
     (hη : ∀ j v, WeightedDegeneration (chartVariableWeight p) (chartVariableWeight p v) (η j v) ∧
       ∀ b, ((η j v).coeff b).totalDegree ≤ 4 * (n + 1) * (A + 1) * chartVariableWeight p v)
@@ -311,16 +311,16 @@ theorem exists_auxiliary_chart_polynomial2 (p : ℕ) [Fact p.Prime] (K : Type) [
       Fintype.card J) ≤ 2 ^ 2 ^ y) :
     ∃ q : ChartPolynomial (MvPolynomial (Fin n) K) n (2 ^ l), q ≠ 0 ∧
       (∀ b, q.coeff b ∈ wittCoeffSpace p K n (2 ^ l)) ∧
-      (∀ b ∈ q.support, ∀ i, Finsupp.weight (hHeightLe8 p i) b ≤ (l + 10 * n + 10) * p ^ 2 ^ l) ∧
+      (∀ b ∈ q.support, ∀ i, Finsupp.weight (rowPrimePowerWeight p i) b ≤ (l + 10 * n + 10) * p ^ 2 ^ l) ∧
       WeightedDegeneration (chartVariableWeight p) (g * 2 ^ l * (l + 10 * g + 10) * p ^ 2 ^ l) q ∧
-      (∀ (e' : Fin n → ℤ) i₀, WeightedDegeneration (hHeightLe8 p i₀) ((l + 10 * n + 10 + ∑ i, (e' i).natAbs) * p ^ 2 ^ l)
+      (∀ (e' : Fin n → ℤ) i₀, WeightedDegeneration (rowPrimePowerWeight p i₀) ((l + 10 * n + 10 + ∑ i, (e' i).natAbs) * p ^ 2 ^ l)
         (wittPowerSubstitution p _ (2 ^ l) e' i₀ q)) ∧
-      ∀ j b, (∃ i, Finsupp.weight (hHeightLe8 p i) b + (y + 4) * p ^ 2 ^ l < l * p ^ 2 ^ l) →
+      ∀ j b, (∃ i, Finsupp.weight (rowPrimePowerWeight p i) b + (y + 4) * p ^ 2 ^ l < l * p ^ 2 ^ l) →
         (reducedCoeffs p K (l + 10 * g + 10) (g * 2 ^ l * (l + 10 * g + 10) * p ^ 2 ^ l) (Δ j)
           (η j) q).coeff b = 0 := by
   classical
   have hCS : PowerSubstitutionPreservesFiltration p K := ArithmeticCore.UniformSelection.AuxVar.chartPolynomial p K
-  obtain ⟨w₀, hw⟩ := hTAux3 p n l y _ hn hp hDoubleExpBound
+  obtain ⟨w₀, hw⟩ := hChartCount p n l y _ hn hp hDoubleExpBound
   set P := p ^ 2 ^ l with hP
   set D := l + 10 * g + 10 with hD
   set W := g * 2 ^ l * D with hW
@@ -340,18 +340,18 @@ theorem exists_auxiliary_chart_polynomial2 (p : ℕ) [Fact p.Prime] (K : Type) [
     ext b
     simp only [Finset.coe_filter, Set.mem_ofPred_eq, hG]
     exact ⟨fun h => ⟨hQ b h, h⟩, fun h => h.2⟩
-  let Typ := G.filter fun b => Finsupp.weight (chartVariableWeight p) b ≤ w₀ ∧ ∀ i, Finsupp.weight (hHeightLe8 p i) b ≤ c * P
+  let Typ := G.filter fun b => Finsupp.weight (chartVariableWeight p) b ≤ w₀ ∧ ∀ i, Finsupp.weight (rowPrimePowerWeight p i) b ≤ c * P
   let box : Finset (Fin n → ℤ) := Fintype.piFinset fun _ => Finset.Icc (-(w₀ : ℤ)) w₀
   let fibreSet : (Fin n → ℤ) × Fin n → Finset (Fin n × Fin (2 ^ l) →₀ ℕ) := fun eiPair => G.filter fun b =>
-    Finsupp.weight (chartVariableWeight p) b ≤ w₀ ∧ (c + ∑ i, (eiPair.1 i).natAbs) * P < Finsupp.weight (hHeightLe8 p eiPair.2) b
+    Finsupp.weight (chartVariableWeight p) b ≤ w₀ ∧ (c + ∑ i, (eiPair.1 i).natAbs) * P < Finsupp.weight (rowPrimePowerWeight p eiPair.2) b
   let sigmaSet := (box ×ˢ (Finset.univ : Finset (Fin n))).sigma fibreSet
-  let lowWeightIndices := G.filter fun b => Finsupp.weight (chartVariableWeight p) b ≤ w₀ ∧
-    ∃ i, Finsupp.weight (hHeightLe8 p i) b + (y + 4) * P < l * P
+  let boundedMonomials := G.filter fun b => Finsupp.weight (chartVariableWeight p) b ≤ w₀ ∧
+    ∃ i, Finsupp.weight (rowPrimePowerWeight p i) b + (y + 4) * P < l * P
   have hMemFibre : ∀ (e : Fin n → ℤ) (i₀ : Fin n) (b : Fin n × Fin (2 ^ l) →₀ ℕ),
       Finsupp.weight (chartVariableWeight p) b ≤ w₀ →
-      (c + ∑ i, (e i).natAbs) * P < Finsupp.weight (hHeightLe8 p i₀) b → e ∈ box := by
+      (c + ∑ i, (e i).natAbs) * P < Finsupp.weight (rowPrimePowerWeight p i₀) b → e ∈ box := by
     intro e i₀ b hb hlt
-    have h1 : Finsupp.weight (hHeightLe8 p i₀) b ≤ w₀ := (weight_mono2 (chart_row_weight_le_total i₀) b).trans hb
+    have h1 : Finsupp.weight (rowPrimePowerWeight p i₀) b ≤ w₀ := (weight_mono2 (chart_row_weight_le_total i₀) b).trans hb
     have h2 : ∑ i, (e i).natAbs ≤ (c + ∑ i, (e i).natAbs) * P :=
       (Nat.le_mul_of_pos_right _ hP0).trans (Nat.mul_le_mul_right _ (Nat.le_add_left _ _))
     refine Fintype.mem_piFinset.2 fun i => Finset.mem_Icc.2 ?_
@@ -359,9 +359,9 @@ theorem exists_auxiliary_chart_polynomial2 (p : ℕ) [Fact p.Prime] (K : Type) [
       (Finset.single_le_sum (fun j _ => Nat.zero_le ((e j).natAbs)) (Finset.mem_univ i)).trans
         (by omega)
     rcases Int.natAbs_eq (e i) with h4 | h4 <;> constructor <;> omega
-  have hErrorBound5 : (∑ᶠ (e : Fin n → ℤ) (i₀ : Fin n),
+  have hUnionCard : (∑ᶠ (e : Fin n → ℤ) (i₀ : Fin n),
       {b : Fin n × Fin (2 ^ l) →₀ ℕ | Finsupp.weight (chartVariableWeight p) b ≤ w₀ ∧
-        (c + ∑ i, (e i).natAbs) * P < Finsupp.weight (hHeightLe8 p i₀) b}.ncard) = sigmaSet.card := by
+        (c + ∑ i, (e i).natAbs) * P < Finsupp.weight (rowPrimePowerWeight p i₀) b}.ncard) = sigmaSet.card := by
     rw [Finset.card_sigma]
     simp_rw [finsum_eq_sum_of_fintype]
     rw [finsum_eq_sum_of_support_subset _ (s := box) ?_, Finset.sum_product]
@@ -370,12 +370,12 @@ theorem exists_auxiliary_chart_polynomial2 (p : ℕ) [Fact p.Prime] (K : Type) [
       obtain ⟨i₀, -, hi⟩ := Finset.exists_ne_zero_of_sum_ne_zero (Function.mem_support.1 he)
       obtain ⟨b, hb⟩ := Set.nonempty_of_ncard_ne_zero hi
       exact Finset.mem_coe.2 (hMemFibre e i₀ b hb.1 hb.2)
-  have hWeightSet : {b : Fin n × Fin (2 ^ l) →₀ ℕ | Finsupp.weight (chartVariableWeight p) b ≤ w₀ ∧
-      ∀ i, Finsupp.weight (hHeightLe8 p i) b ≤ c * P}.ncard = Typ.card := hCountFilter _ fun b h => h.1
-  have hWeightSet2 : {b : Fin n × Fin (2 ^ l) →₀ ℕ | Finsupp.weight (chartVariableWeight p) b ≤ w₀ ∧
-      ∃ i, Finsupp.weight (hHeightLe8 p i) b + (y + 4) * P < l * P}.ncard = lowWeightIndices.card :=
+  have hMonomialSet2 : {b : Fin n × Fin (2 ^ l) →₀ ℕ | Finsupp.weight (chartVariableWeight p) b ≤ w₀ ∧
+      ∀ i, Finsupp.weight (rowPrimePowerWeight p i) b ≤ c * P}.ncard = Typ.card := hCountFilter _ fun b h => h.1
+  have hMonomialSet : {b : Fin n × Fin (2 ^ l) →₀ ℕ | Finsupp.weight (chartVariableWeight p) b ≤ w₀ ∧
+      ∃ i, Finsupp.weight (rowPrimePowerWeight p i) b + (y + 4) * P < l * P}.ncard = boundedMonomials.card :=
     hCountFilter _ fun b h => h.1
-  rw [hErrorBound5, hWeightSet, hWeightSet2] at hw
+  rw [hUnionCard, hMonomialSet2, hMonomialSet] at hw
   let qMap := monomialCombination2 K Typ P
   have hQs : ∀ u b, b ∈ (qMap u).support → b ∈ Typ :=
     fun u b hb => mem_of_mem_support_monomialCombination Typ P u hb
@@ -388,17 +388,17 @@ theorem exists_auxiliary_chart_polynomial2 (p : ℕ) [Fact p.Prime] (K : Type) [
     refine Finset.sup_le fun a ha => ?_
     rw [Finsupp.sum_fintype _ _ (fun _ => rfl)]
     exact (Finset.sum_le_sum (g := fun _ => P) fun i _ => hmem ha i).trans (by simp)
-  have hTypWeight : ∀ b ∈ Typ, Finsupp.weight (chartVariableWeight p) b ≤ W * P := by
+  have hWeightLe : ∀ b ∈ Typ, Finsupp.weight (chartVariableWeight p) b ≤ W * P := by
     intro b hb
     have h := (Finset.mem_filter.1 hb).2.2
-    calc Finsupp.weight (chartVariableWeight p) b ≤ 2 ^ l * ∑ i, Finsupp.weight (hHeightLe8 p i) b := weight_homogenized_le_mul_sum b
+    calc Finsupp.weight (chartVariableWeight p) b ≤ 2 ^ l * ∑ i, Finsupp.weight (rowPrimePowerWeight p i) b := weight_homogenized_le_mul_sum b
       _ ≤ 2 ^ l * ∑ _i : Fin n, c * P := Nat.mul_le_mul_left _ (Finset.sum_le_sum fun i _ => h i)
       _ = n * 2 ^ l * c * P := by
           simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul]
           ring
       _ ≤ g * 2 ^ l * D * P := Nat.mul_le_mul_right _
           (Nat.mul_le_mul (Nat.mul_le_mul_right _ hg) (by simp only [hc, hD]; omega))
-  have hSuppWeight : ∀ u, ∀ b ∈ (qMap u).support, Finsupp.weight (chartVariableWeight p) b ≤ w₀ :=
+  have hSupportWeightLe : ∀ u, ∀ b ∈ (qMap u).support, Finsupp.weight (chartVariableWeight p) b ≤ w₀ :=
     fun u b hb => (hG b).1 (Finset.mem_filter.1 (hQs u b hb)).1
   let Z : J → (Fin n × Fin (2 ^ l) →₀ ℕ) → ChartPolynomial (MvPolynomial (Fin n) K) n (2 ^ l) :=
     fun j => reducedCoeffTerm p K D (W * P) (Δ j) (η j)
@@ -407,7 +407,7 @@ theorem exists_auxiliary_chart_polynomial2 (p : ℕ) [Fact p.Prime] (K : Type) [
     fun j => ∑ a ∈ Typ, ((lcoeff (MvPolynomial (Fin n) K) a).smulRight (Z j a)).restrictScalars K
   have hHoms : ∀ j q, UniformizationHoms j q = ∑ a ∈ Typ, q.coeff a • Z j a := fun j q => by
     simp [UniformizationHoms]
-  let ι := {x // x ∈ sigmaSet} ⊕ (J × {x // x ∈ lowWeightIndices})
+  let ι := {x // x ∈ sigmaSet} ⊕ (J × {x // x ∈ boundedMonomials})
   let f : ι → (Typ × (Fin n → Fin (P + 1)) → K) →ₗ[K] MvPolynomial (Fin n) K := Sum.elim
     (fun x => ((lcoeff (MvPolynomial (Fin n) K) x.1.2).comp
       (wittPowerSubstitution p (MvPolynomial (Fin n) K) (2 ^ l) x.1.1.1 x.1.1.2).toLinearMap).restrictScalars K ∘ₗ
@@ -434,7 +434,7 @@ theorem exists_auxiliary_chart_polynomial2 (p : ℕ) [Fact p.Prime] (K : Type) [
       have h := totalDegree_coeff_reducedCoeffs_le p K D (W * P) (n * P) (n * A)
         (4 * (n + 1) * (A + 1)) (Δ x.1) (η x.1)
         (qMap u) (hCoeffDegLe u) (hΔ x.1) (fun v c' => (hη x.1 v).2 c')
-        (fun b hb => hTypWeight b (hQs u b hb)) x.2.1
+        (fun b hb => hWeightLe b (hQs u b hb)) x.2.1
       have h2 := arith_bound_lt (A := A) (P := P) hn hg hm0 (show 0 < D by omega)
       exact Nat.le_sub_one_of_lt (lt_of_le_of_lt h h2)
   have hFinite : ∀ k, Module.Finite K (polySpaces k) := by
@@ -446,7 +446,7 @@ theorem exists_auxiliary_chart_polynomial2 (p : ℕ) [Fact p.Prime] (K : Type) [
   have hFinrankLt : ∑ k, Module.finrank K (polySpaces k) <
       Module.finrank K (Typ × (Fin n → Fin (P + 1)) → K) := by
     rw [hcard, Fintype.sum_sum_type]
-    calc _ ≤ sigmaSet.card * (P + 1) ^ n + Fintype.card J * lowWeightIndices.card * (T - 1 + 1) ^ n := by
+    calc _ ≤ sigmaSet.card * (P + 1) ^ n + Fintype.card J * boundedMonomials.card * (T - 1 + 1) ^ n := by
           refine Nat.add_le_add ?_ ?_
           · refine (Finset.sum_le_sum (g := fun _ => (P + 1) ^ n) fun x _ =>
               finrank_boundedDegreeSpan_le K n P).trans ?_
@@ -454,7 +454,7 @@ theorem exists_auxiliary_chart_polynomial2 (p : ℕ) [Fact p.Prime] (K : Type) [
           · refine (Finset.sum_le_sum (g := fun _ => (T - 1 + 1) ^ n) fun x _ =>
               finrank_boundedDegreeSpan_le K n (T - 1)).trans ?_
             simp [Fintype.card_prod]
-      _ = (sigmaSet.card + (7 * (g + 1) * (A + 1) * W) ^ n * Fintype.card J * lowWeightIndices.card) *
+      _ = (sigmaSet.card + (7 * (g + 1) * (A + 1) * W) ^ n * Fintype.card J * boundedMonomials.card) *
           (P + 1) ^ n := by
           rw [hTSubAdd, hT, mul_pow]
           ring
@@ -462,11 +462,11 @@ theorem exists_auxiliary_chart_polynomial2 (p : ℕ) [Fact p.Prime] (K : Type) [
   obtain ⟨u, hu0, hu⟩ := staged_common_kernel_exists K _ _ ι (fun _ => 0) f polySpaces hFinite (fun k u _ => hfMem k u)
     hFinrankLt
   refine ⟨qMap u, monomialCombination_ne_zero2 Typ P hu0, hCoeffMem u,
-    fun b hb i => (Finset.mem_filter.1 (hQs u b hb)).2.2 i, fun b hb => hTypWeight b (hQs u b hb),
+    fun b hb i => (Finset.mem_filter.1 (hQs u b hb)).2.2 i, fun b hb => hWeightLe b (hQs u b hb),
     fun e i₀ b hb => ?_, fun j b hUpper => ?_⟩
   · by_contra hlt
     rw [not_le] at hlt
-    have hwb : Finsupp.weight (chartVariableWeight p) b ≤ w₀ := (hCS n (2 ^ l) _ e i₀ (qMap u)).1 w₀ (hSuppWeight u) b hb
+    have hwb : Finsupp.weight (chartVariableWeight p) b ≤ w₀ := (hCS n (2 ^ l) _ e i₀ (qMap u)).1 w₀ (hSupportWeightLe u) b hb
     have hmem : (⟨(e, i₀), b⟩ : (_ : (Fin n → ℤ) × Fin n) × (Fin n × Fin (2 ^ l) →₀ ℕ)) ∈ sigmaSet :=
       Finset.mem_sigma.2 ⟨Finset.mem_product.2 ⟨hMemFibre e i₀ b hwb hlt, Finset.mem_univ _⟩,
         Finset.mem_filter.2 ⟨(hG b).2 hwb, hwb, hlt⟩⟩
@@ -474,11 +474,11 @@ theorem exists_auxiliary_chart_polynomial2 (p : ℕ) [Fact p.Prime] (K : Type) [
     rw [hf1] at h0
     exact (mem_support_iff.1 hb) h0
   · by_cases hwb : Finsupp.weight (chartVariableWeight p) b ≤ w₀
-    · have hmem : b ∈ lowWeightIndices := Finset.mem_filter.2 ⟨(hG b).2 hwb, hwb, hUpper⟩
+    · have hmem : b ∈ boundedMonomials := Finset.mem_filter.2 ⟨(hG b).2 hwb, hwb, hUpper⟩
       have h0 := hu (Sum.inr (j, ⟨b, hmem⟩))
       rwa [hf2] at h0
     · by_contra h0
       exact hwb (weightedDegeneration_reducedCoeffs p K D (W * P) w₀ (Δ j) (η j) (qMap u) (fun v => (hη j v).1)
-        (hSuppWeight u) b (mem_support_iff.2 h0))
+        (hSupportWeightLe u) b (mem_support_iff.2 h0))
 
 end ArithmeticCore.FixedDegree2

@@ -162,7 +162,8 @@ section Step
 variable {K L A Y : Type} [Field K] [Infinite K] [Field L] [Algebra K L] [CommRing A] [Nontrivial A]
   [Algebra L A] [Algebra K A] [IsScalarTower K L A] [AddCommGroup Y] [Module K Y]
 
-private lemma exists_smaller_submodule_map_eq_pow_le (t : ℕ) (V : Submodule K A) (π : A →ₗ[K] Y) (hTransBound2 : HasTranscendenceBound L A t)
+private lemma exists_smaller_submodule_map_eq_pow_le (t : ℕ) (V : Submodule K A) (π : A →ₗ[K] Y) (hTransBound2 :
+    HasTranscendenceBound L A t)
     [FiniteDimensional K V] (hV : t < finrank K V) (hπ : finrank K (V.map π) ≤ t) :
     ∃ V₁ : Submodule K A, V₁ ≤ V ∧ finrank K V₁ < finrank K V ∧ V₁.map π = V.map π ∧ ∃ n : ℕ,
       (1 ⊔ span L (V : Set A)) ^ (n + 1) ≤ (1 ⊔ span L (V₁ : Set A)) * (1 ⊔ span L (V : Set A)) ^ n := by

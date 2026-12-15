@@ -14,8 +14,8 @@ import P.NumberFields.P.PrincipalIdealRemainderBound
 namespace ArithmeticCore.Flat
 open ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
-theorem projective_bound_of_taylor_and_frame (ring : ConstantTaylorJetClosure) (not_dvd_different_of_not_mem : DifferentPowerGivesConstantJet) (frame : divisibleTraceDualFrameExistence) : UniformProjectiveBound :=
-  projective_bound_of_inputs ring not_dvd_different_of_not_mem frame
+theorem projective_bound_of_taylor_and_frame (ring : ConstantTaylorJetClosure) (hPowerJet : DifferentPowerGivesConstantJet) (frame : divisibleTraceDualFrameExistence) : UniformProjectiveBound :=
+  projective_bound_of_inputs ring hPowerJet frame
     (reduced_basis_of_gram_schmidt exists_projection_reduced_basis gram_schmidt_le_of_dual_minimum gramSchmidt_ratio_bound unitriangular_reduction_bound) bound_of_encoding_properties
     Bounded2.bounded_slope_input Bounded2.slope_one_ingredients
 

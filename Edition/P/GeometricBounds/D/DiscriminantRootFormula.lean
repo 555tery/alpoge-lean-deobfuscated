@@ -29,12 +29,12 @@ theorem eval_derivative_prod_X_sub_C {K : Type} [Field K] {d : ℕ} (α : Fin d 
 theorem resultant_prod_derivative {K : Type} [Field K] {d : ℕ} (α : Fin d → K) :
     resultant (∏ j, (X - C (α j))) (derivative (∏ j, (X - C (α j)))) d (d - 1) =
       ∏ i, ∏ j ∈ Finset.univ.erase i, (α i - α j) := by
-  have hdeg : (∏ j, (X - C (α j))).natDegree = d := by simp
+  have hDegEq22 : (∏ j, (X - C (α j))).natDegree = d := by simp
   have hle : (derivative (∏ j, (X - C (α j)))).natDegree ≤ d - 1 :=
-    (natDegree_derivative_le _).trans (by rw [hdeg])
+    (natDegree_derivative_le _).trans (by rw [hDegEq22])
   have h := resultant_prod_left Finset.univ (fun j => X - C (α j))
     (derivative (∏ j, (X - C (α j)))) (d - 1) (by simp [leadingCoeff_X_sub_C]) hle
-  rw [hdeg] at h
+  rw [hDegEq22] at h
   rw [h]
   refine Finset.prod_congr rfl fun i _ => ?_
   rw [natDegree_X_sub_C, resultant_X_sub_C_left _ _ _ hle, eval_derivative_prod_X_sub_C]
@@ -79,16 +79,16 @@ theorem discr_root_formula : DiscrRootFormula := by
   have ha : algebraMap R K f.leadingCoeff ≠ 0 :=
     (map_ne_zero_iff _ hinj).2 (leadingCoeff_ne_zero.2 hf)
   have hPdeg : (∏ j, (X - C (α j))).natDegree = d := by simp
-  have hdeg : f.natDegree = d := by
+  have hDegEq22 : f.natDegree = d := by
     rw [← natDegree_map_eq_of_injective hinj f, hroots, natDegree_C_mul ha, hPdeg]
-  refine ⟨hdeg, ?_⟩
+  refine ⟨hDegEq22, ?_⟩
   rcases Nat.eq_zero_or_pos d with hd | hd
   · subst hd
-    rw [eq_C_of_natDegree_eq_zero hdeg, discr_C]
+    rw [eq_C_of_natDegree_eq_zero hDegEq22, discr_C]
     simp
-  have hpos : 0 < f.degree := natDegree_pos_iff_degree_pos.1 (hdeg ▸ hd)
+  have hpos : 0 < f.degree := natDegree_pos_iff_degree_pos.1 (hDegEq22 ▸ hd)
   have key := congrArg (algebraMap R K) (resultant_deriv hpos)
-  rw [← resultant_map_map, ← derivative_map, hroots, derivative_C_mul, hdeg,
+  rw [← resultant_map_map, ← derivative_map, hroots, derivative_C_mul, hDegEq22,
     resultant_C_mul_left, resultant_C_mul_right, discr_root_formula.resultant_prod_derivative,
     discr_root_formula.prod_erase_sub_eq_sign_mul_prod_ioi_sq] at key
   simp only [map_mul, map_pow, map_neg, map_one] at key

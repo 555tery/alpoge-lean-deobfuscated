@@ -5,7 +5,7 @@ uniqueness for zero expansions, and estimate tails from translated values.
 
 import P.AdditionalResults.F.FourierExpansionAlgebraAndAnalyticity
 
-namespace BoundedFourierSystems
+namespace HeightConstants
 
 open Complex MvPolynomial
 
@@ -84,7 +84,7 @@ theorem HasFourierExpansion.eq_zero2 (ha : HasFourierExpansion H a fun _ => 0) (
       simpa only [eval_monomial, fourier_monomial_eq_prod, ← funext hx] using h0
   simpa [coeff_sum, coeff_monomial] using congrArg (fun P : MvPolynomial σ ℂ => P.coeff e) h
 
-theorem HasFourierExpansion.combined_box_parameters_le (ha : HasFourierExpansion H a F) {k : ℕ}
+theorem HasFourierExpansion.norm_le_bound (ha : HasFourierExpansion H a F) {k : ℕ}
     (hk : ∀ d : σ →₀ ℕ, d.degree < k → MvPowerSeries.coeff d a = 0) {ξ : σ → ℂ} (hξ : ξ ∈ H) {ε m : ℝ} (hε : 0 < ε)
     (hm : ∀ t : ℂ, t.im = -ε → (fun j => ξ j + t) ∈ H ∧ ‖F fun j => ξ j + t‖ ≤ m) :
     ‖F ξ‖ ≤ m * Real.exp (-(Real.pi * ε)) ^ k / (1 - Real.exp (-(Real.pi * ε))) := by
@@ -112,4 +112,4 @@ theorem HasFourierExpansion.combined_box_parameters_le (ha : HasFourierExpansion
     (Real.exp_lt_one_iff.2 (neg_lt_zero.2 (mul_pos Real.pi_pos hε)))).mul_left _) fun n => (h3 _).trans_eq ?_
   ring
 
-end BoundedFourierSystems
+end HeightConstants

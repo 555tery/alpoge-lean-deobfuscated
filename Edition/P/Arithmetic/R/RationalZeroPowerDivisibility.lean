@@ -19,7 +19,7 @@ theorem prime_pow_dvd_eval_of_aeval_rat_eq_zero {ι : Type} [Fintype ι] (n q p 
     (hpq : ¬ (p : ℤ) ∣ q) (y z : ι → ℤ) (e : ι → ℕ) (P : MvPolynomial ι ℤ)
     (hP : aeval (fun l => (y l : ℚ) / (q : ℚ) ^ e l) P = 0)
     (hz : ∀ l, (q : ℤ) ^ e l * z l ≡ y l [ZMOD (p : ℤ) ^ n]) : (p : ℤ) ^ n ∣ eval z P := by
-  have hqPos2 : (q : ℚ) ≠ 0 := by
+  have hQCastNeZero : (q : ℚ) ≠ 0 := by
     rintro h
     exact hpq (by rw [show q = 0 by exact_mod_cast h]; exact dvd_zero _)
   have hW : ∀ d ∈ P.support, ∑ i, e i * d i ≤ P.support.sup fun d => ∑ i, e i * d i :=
@@ -34,7 +34,7 @@ theorem prime_pow_dvd_eval_of_aeval_rat_eq_zero {ι : Type} [Fintype ι] (n q p 
       rw [algebraMap_int_eq, eq_intCast, mul_left_comm ((q : ℚ) ^ D),
         pow_mul_prod_eq_pow_sub_mul_prod (q : ℚ) e d _ D (hW d hd)]
       have hy : ∀ i, (q : ℚ) ^ e i * ((y i : ℚ) / (q : ℚ) ^ e i) = y i :=
-        fun i => mul_div_cancel₀ _ (pow_ne_zero _ hqPos2)
+        fun i => mul_div_cancel₀ _ (pow_ne_zero _ hQCastNeZero)
       simp only [hy]
     have h2 : (N : ℚ) = 0 := by rw [h1, hP, mul_zero]
     exact_mod_cast h2

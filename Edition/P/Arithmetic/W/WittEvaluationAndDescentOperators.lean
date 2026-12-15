@@ -13,7 +13,7 @@ public import P.Arithmetic.Q.QuantitativeWittRelationInputs
 noncomputable section
 namespace ArithmeticCore.FrobeniusProjectiveFiltration.Vojta
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.V.Vojta
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex pull QuantitativeInputs)
+open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex pull QuantitativeInputs)
 
 section Defs
 variable (p : ℕ) [Fact p.Prime] (K : Type) [Field K] {ι κ : Type}

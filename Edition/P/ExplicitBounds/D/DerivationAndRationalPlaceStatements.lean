@@ -28,7 +28,8 @@ def DerivationEmbeddingCompatibility : Prop := ∀ (K₀ K : Type) [Field K₀] 
   (integerShift : IntermediateField ℚ K₀) (κ : IntermediateField ℚ K) (s : ℕ) (T₀ : Fin s → K₀)
   (D₀ : Fin s → Derivation ℚ K₀ K₀)
   (D : Fin s → Derivation ℚ K K), IsTranscendenceBasis integerShift T₀ → (∀ x ∈ integerShift, j x ∈ κ) →
-    ArithBounds.Verification.DualDerivationBasis integerShift D₀ T₀ → ArithBounds.Verification.DualDerivationBasis κ D (j ∘ T₀) → ∀ a x, j (D₀ a x) = D a (j x)
+    ArithBounds.Verification.DualDerivationBasis integerShift D₀ T₀ → ArithBounds.Verification.DualDerivationBasis κ D
+        (j ∘ T₀) → ∀ a x, j (D₀ a x) = D a (j x)
 
 def RationalFinitePlaceEquivalence : Prop := ∃ e : FinitePlace ℚ ≃ Nat.Primes, ∀ w : FinitePlace ℚ,
   Ideal.absNorm w.maximalIdeal.asIdeal = (e w : ℕ) ∧ ∀ x : ℚ, w x = ratPlaceAbs (some (e w)) x
@@ -39,7 +40,8 @@ def RationalPlaceSumRepresentation : Prop := ∀ (B τ : Type) [Finite B] [Finit
     (Real.log (ratPlaceAbs w (j (b w))) - w.elim 0 fun q => if ∃ k,
         ratPlaceAbs w (u (b w) k) ≠ 1 then Real.log (q : ℕ) else 0)
 
-def DerivationConsequencesOfUniqueness : Prop := ArithmeticCore.V.Verification.DerivationBasisExtensionality → DerivationBasisExpansion ∧ DerivationEmbeddingCompatibility
+def DerivationConsequencesOfUniqueness : Prop := ArithmeticCore.V.Verification.DerivationBasisExtensionality →
+    DerivationBasisExpansion ∧ DerivationEmbeddingCompatibility
 def PlaceSumOfPrimeEquivalence : Prop := RationalFinitePlaceEquivalence → RationalPlaceSumRepresentation
 
 end ArithBounds.RationalHeights.ArithmeticFoundations

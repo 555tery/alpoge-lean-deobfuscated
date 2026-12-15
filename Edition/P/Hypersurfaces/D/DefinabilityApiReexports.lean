@@ -9,14 +9,14 @@ import P.AdditionalResults.D.DefinabilityRulesForIndexedFamilies
 set_option autoImplicit false
 noncomputable section
 namespace SmoothHypersurfaces2.Vojta.DefinabilityApi
-open MvPolynomial FieldClosureComparison FieldClosureComparison.complementDigitSum FieldClosureComparison.IndexedDefinability
+open MvPolynomial Complexes Complexes.FirstOrder3 Complexes.IndexedDefinability
 
 variable (K : GaloisBasis) {Γ Δ Θ : EncodedContext} {σ : Δ.α → Γ.α} {τ : Θ.α → Δ.α} {ι κ : Γ.α → Type} [∀ a, NatCoded (ι a)] [∀ a, NatCoded (κ a)]
   {n n' : Γ.α → ℕ} {x : ∀ a, ι a → ℂ} {F : Γ.α → ℂ}
 
-theorem constantLift (c : ℕ) : bigN Γ fun _ => c := index_const Γ c
+theorem constants6 (c : ℕ) : bigN Γ fun _ => c := index_const Γ c
 include K
-theorem liftToGenericFiber (m : HomogeneousSelfMap Γ Δ σ) (m' : HomogeneousSelfMap Δ Θ τ) : HomogeneousSelfMap Γ Θ fun c => σ (τ c) := morphism_comp K m m'
+theorem computable_comp3 (m : HomogeneousSelfMap Γ Δ σ) (m' : HomogeneousSelfMap Δ Θ τ) : HomogeneousSelfMap Γ Θ fun c => σ (τ c) := morphism_comp K m m'
 theorem is_nat_comp (m : HomogeneousSelfMap Γ Δ σ) (h : bigN Γ n) : bigN Δ fun b => n (σ b) := (hSizeBound17 K m h :)
 theorem is_index_sum (h : IsPrimrecBoundedIndex Γ ι) (h' : IsPrimrecBoundedIndex Γ κ) : IsPrimrecBoundedIndex Γ fun a => ι a ⊕ κ a := (((K.sort_closure_properties Γ ι κ fun _ => 0).2.2.1 h).2.2 h').2
 theorem isType_option (h : IsPrimrecBoundedIndex Γ ι) : IsPrimrecBoundedIndex Γ fun a => Option (ι a) := ((K.sort_closure_properties Γ ι ι fun _ => 0).2.2.1 h).1

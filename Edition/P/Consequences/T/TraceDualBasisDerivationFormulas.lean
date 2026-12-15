@@ -74,7 +74,7 @@ private theorem trace_basis_mul_eq_table_zero (𝓑 : IntegralBasisData F K) (c 
   rw [basis_mul_eq_sum_table, map_sum]
   simp_rw [map_smul]
   rw [Finset.sum_eq_single 0]
-  · rw [𝓑.s_zero, ← (algebraMap F⟮𝓑.t⟯ K).map_one, Algebra.trace_algebraMap,
+  · rw [𝓑.atZero, ← (algebraMap F⟮𝓑.t⟯ K).map_one, Algebra.trace_algebraMap,
       Module.finrank_eq_card_basis 𝓑.ω]
     simp [mul_comm]
   · intro b _ hb
@@ -201,7 +201,7 @@ private theorem trace_basis_eq_ite (𝓑 : IntegralBasisData F K) (b : Fin (𝓑
   have := Module.Finite.of_basis 𝓑.ω
   split_ifs with h
   · subst h
-    rw [𝓑.s_zero, ← map_one (algebraMap F⟮𝓑.t⟯ K), Algebra.trace_algebraMap,
+    rw [𝓑.atZero, ← map_one (algebraMap F⟮𝓑.t⟯ K), Algebra.trace_algebraMap,
       Module.finrank_eq_card_basis 𝓑.ω, Fintype.card_fin, nsmul_eq_mul, mul_one]
   · exact 𝓑.trace_pow_eq b h
 

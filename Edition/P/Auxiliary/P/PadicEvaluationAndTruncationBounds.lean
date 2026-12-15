@@ -87,16 +87,19 @@ theorem padic_val_int_pow_real (u : ℤ) (i : ℕ) : (padicValInt ℓ (u ^ i) : 
 
 include hu
 
-theorem eval_rel_le_sectionMassDefect (Γ : A.M.Sub (Fin e)) (hlg : FiniteRankModel.size2 (commutant_bound_of_pow_sub (ev u e) Γ) = FiniteRankModel.size2 (commutant_bound_of_pow_sub (ev 0 e) Γ)) (n : ℕ) :
+theorem eval_rel_le_sectionMassDefect (Γ : A.M.Sub (Fin e)) (hlg : FiniteRankModel.size2 (commutant_bound_of_pow_sub
+    (ev u e) Γ) = FiniteRankModel.size2 (commutant_bound_of_pow_sub (ev 0 e) Γ)) (n : ℕ) :
     (A.pl ℓ).T.rel (A.placeImage ℓ (commutant_bound_of_pow_sub (ev u e) Γ)) ((A.placeImage ℓ Γ).map (ev u e) ⊔
-      (A.pl ℓ).T.scale2 (n * padicValInt ℓ u) (A.placeImage ℓ (commutant_bound_of_pow_sub (ev u e) Γ))) ≤ n * A.localMapDefect ℓ (ev 0 e) Γ := by
+      (A.pl ℓ).T.scale2 (n * padicValInt ℓ u) (A.placeImage ℓ (commutant_bound_of_pow_sub (ev u e) Γ))) ≤ n *
+          A.localMapDefect ℓ (ev 0 e) Γ := by
   have hΓ := (A.pure2 ℓ Γ).1
   refine (rel_scaled_nat_mul_le (A.pure2 ℓ _).1.1 ((A.pl ℓ).T.mapMem _ _ hΓ.1) (Nat.cast_nonneg _) n).trans
     (mul_le_mul_right ?_ _)
   rw [rel_eq_of_sup_scaled_eq (A.pure2 ℓ _).1 (A.pure2 ℓ (commutant_bound_of_pow_sub (ev 0 e) Γ)).1
     (by rw [(A.pure2 ℓ _).2, (A.pure2 ℓ _).2, hlg]) (A.map_frobenius_lift2 ℓ _ Γ) (A.map_frobenius_lift2 ℓ _ Γ) (Nat.cast_nonneg _)
     (le_antisymm (sup_le (map_le_sup_of_entrywise_dvd_sub (A.place_tree_compatible ℓ) hu (dvd_ev_sub_ev_zero u) hΓ.2.1) le_sup_right)
-      (sup_le (map_le_sup_of_entrywise_dvd_sub (A.place_tree_compatible ℓ) hu (fun k i => dvd_sub_comm.1 (dvd_ev_sub_ev_zero u k i)) hΓ.2.1)
+      (sup_le (map_le_sup_of_entrywise_dvd_sub (A.place_tree_compatible ℓ) hu (fun k i =>
+          dvd_sub_comm.1 (dvd_ev_sub_ev_zero u k i)) hΓ.2.1)
         le_sup_right))]
   exact (A.pl ℓ).T.rel_anti_right _ le_sup_left
 
@@ -104,7 +107,8 @@ theorem map_ev_le_of_trunc_le {Γ : A.M.Sub (Fin e)} {H : A.M.Sub (Fin n)} (hInd
     (A.placeImage ℓ Γ).map (ev u e) ≤ (A.placeImage ℓ H).map (ev u n) ⊔
       (A.pl ℓ).T.scale2 (n * padicValInt ℓ u) ((A.pl ℓ).T.o.pow Unit) := by
   rw [← padic_val_int_pow_real]
-  refine (map_le_sup_of_entrywise_dvd_sub (A.place_tree_compatible ℓ) (pow_ne_zero n hu) (pow_dvd_ev_sub_ev_mul_trunc u n) (A.pure2 ℓ Γ).1.2.1).trans
+  refine (map_le_sup_of_entrywise_dvd_sub (A.place_tree_compatible ℓ) (pow_ne_zero n hu) (pow_dvd_ev_sub_ev_mul_trunc u n)
+      (A.pure2 ℓ Γ).1.2.1).trans
     (sup_le_sup_right ?_ _)
   rw [← Sub.map_map2]
   exact map_mono2 _ ((A.map_frobenius_lift2 ℓ _ Γ).trans ((A.placeImage ℓ).mono hIndexJ))
@@ -138,15 +142,18 @@ theorem eval_rel_bound_of_shift_stable {H : A.M.Sub (Fin n)} (hN : commutant_bou
   ·
     have pure := (A.pure2 ℓ (F (i + 1))).1
     rw [← A.shiftOverlap ℓ _ pure.1 u hu, ← add_sub_cancel (shift n) (u • 1)]
-    refine (map_add_le_sup _ _ _).trans (sup_le_sup ((A.map_frobenius_lift2 ℓ _ _).trans ((A.placeImage ℓ).mono ?_)) (map_le_iff_le_comap2.1 ?_))
+    refine (map_add_le_sup _ _ _).trans (sup_le_sup ((A.map_frobenius_lift2 ℓ _ _).trans ((A.placeImage ℓ).mono ?_))
+        (map_le_iff_le_comap2.1 ?_))
     · refine (map_inf_le2 _ _ _).trans (inf_le_inf hN ?_)
       rw [cast_shift]
       exact map_shift_sigma_tensor_le U n i
     · rw [Sub.map_map2]
-      refine (map_le_sup_of_entrywise_dvd_sub (A.place_tree_compatible ℓ) (pow_ne_zero n hu) (pow_dvd_ev_mul_scalar_sub_shift u) pure.2.1).trans ?_
+      refine (map_le_sup_of_entrywise_dvd_sub (A.place_tree_compatible ℓ) (pow_ne_zero n hu)
+          (pow_dvd_ev_mul_scalar_sub_shift u) pure.2.1).trans ?_
       rwa [map_zero2, bot_sup_eq]
 
-theorem lifted_eval_rel_bound_of_trunc_le {Γ : A.M.Sub (Fin e)} (hlg : FiniteRankModel.size2 (commutant_bound_of_pow_sub (ev u e) Γ) = FiniteRankModel.size2 (commutant_bound_of_pow_sub (ev 0 e) Γ))
+theorem lifted_eval_rel_bound_of_trunc_le {Γ : A.M.Sub (Fin e)} (hlg : FiniteRankModel.size2 (commutant_bound_of_pow_sub
+    (ev u e) Γ) = FiniteRankModel.size2 (commutant_bound_of_pow_sub (ev 0 e) Γ))
     {H : A.M.Sub (Fin n)} (hIndexJ : commutant_bound_of_pow_sub (trunc ℤ n e) Γ ≤ H) (hN : commutant_bound_of_pow_sub (shift n) H ≤ H) :
     (A.pl ℓ).T.rel (A.placeImage ℓ (commutant_bound_of_pow_sub (ev u e) Γ)) 𝔫 +
       ENNReal.ofReal (padicValInt ℓ u * FiniteRankModel.size2 (M := A.M) (H ⊓ productSub fun j : Fin n => U j)) ≤
@@ -155,7 +162,8 @@ theorem lifted_eval_rel_bound_of_trunc_le {Γ : A.M.Sub (Fin e)} (hlg : FiniteRa
     rw [← lift_top2, ← top]
     exact hIdealNeZero n
   have pure := (A.pure2 ℓ (commutant_bound_of_pow_sub (ev u e) Γ)).1
-  have mid : (A.placeImage ℓ Γ).map (ev u e) ⊔ (A.pl ℓ).T.scale2 (n * padicValInt ℓ u) (A.placeImage ℓ (commutant_bound_of_pow_sub (ev u e) Γ)) ≤
+  have mid : (A.placeImage ℓ Γ).map (ev u e) ⊔ (A.pl ℓ).T.scale2 (n * padicValInt ℓ u) (A.placeImage ℓ
+      (commutant_bound_of_pow_sub (ev u e) Γ)) ≤
       (A.pl ℓ).T.scale2 (n * padicValInt ℓ u) ((A.pl ℓ).T.o.pow Unit) ⊔ (A.placeImage ℓ H).map (ev u n) :=
     sup_le ((map_ev_le_of_trunc_le ℓ hu hIndexJ).trans_eq (sup_comm _ _))
       (((shift_le_shift_iff _ pure.1 base_pow_mem_closed).2 pure.2.1).trans le_sup_left)

@@ -18,7 +18,8 @@ theorem int_height_le_iff_abs_le_pow_two (z : ℤ) (k : ℕ) : StatementData.ht 
   norm_cast
   exact ⟨fun h => (le_max_left _ _).trans h, fun h => max_le h Nat.one_le_two_pow⟩
 
-theorem parametrization_height_budget_le {X Y H : ℝ} {a b c : ℕ} (hX : 0 ≤ X) (hY : X + 15 = Y) (hH : 0 ≤ H) (hab : a ≤ b) (hbc : b + 1 ≤ c) :
+theorem parametrization_height_budget_le {X Y H : ℝ} {a b c : ℕ} (hX : 0 ≤ X) (hY : X + 15 = Y) (hH : 0 ≤ H)
+    (hab : a ≤ b) (hbc : b + 1 ≤ c) :
     X ^ a * (1 + H) + X ^ b ≤ Y ^ c * (H + 1) * Real.log 2 := by
   have h1 : X ^ b ≤ Y ^ b := pow_le_pow_left₀ hX (by linarith) b
   have h2 : X ^ a ≤ Y ^ b := (pow_le_pow_left₀ hX (by linarith) a).trans (pow_le_pow_right₀ (by linarith) hab)

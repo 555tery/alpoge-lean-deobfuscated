@@ -47,7 +47,8 @@ def zeroCountConstant (n e : ℕ) : ℕ := 2 ^ n * (e + 1)
 def fiberSieveConstant (n E HasTranslationFactorizations e a : ℕ) : ℕ :=
   HasTranslationFactorizations + 2 * e * zeroCountConstant n E + zeroCountConstant n E + 2 * e * ((a + 1) * (E + 1) + 1)
 
-def fiberSieveThreshold (n E HasTranslationFactorizations a z : ℕ) : ℕ := z ^ (a + 1) + (E + 1) ^ n * HasTranslationFactorizations * 2 ^ E + 1
+def fiberSieveThreshold (n E HasTranslationFactorizations a z : ℕ) : ℕ := z ^ (a + 1) + (E + 1) ^ n *
+    HasTranslationFactorizations * 2 ^ E + 1
 
 def commonPrimeSieveConstant : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ
   | 0, _, _, H, _ => H

@@ -16,7 +16,8 @@ theorem binary_witt_factorization_at_depth : wittFactorizationStatement := by
   obtain ⟨α, β, hfac, hα, hαβ⟩ := exists_separated_witt_linear_factors p d F hd hF hp hsq
   refine ⟨α, β, fun j _ => ?_, fun i => Or.inl (hα i), hαβ⟩
   have key : wittEvalForm p n F = eval₂Hom
-      (WittVector.map (algebraMap (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (constDepth n))))
+      (WittVector.map (algebraMap (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial
+          (PrimeCoordinates.PrimeFieldClosure p) (constDepth n))))
       (wittVariables p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p))
           (MvPolynomial.map (Int.castRingHom (WittVector p (PrimeCoordinates.PrimeFieldClosure p))) F) := by
     rw [wittEvalForm, coe_eval₂Hom, eval₂_map, aeval_def]

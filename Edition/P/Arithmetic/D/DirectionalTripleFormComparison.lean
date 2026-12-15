@@ -50,7 +50,8 @@ theorem base_le_of_direction_le2 {x y : F} (h : S.w d x ≤ S.w d y) : S.project
     exact hx (by simpa using h)
   have h1 := dim_le_of_le21 ((S.w d).ne_zero_iff.mpr hx) ((S.w d).ne_zero_iff.mpr hy) h
   rw [S.size, S.size] at h1
-  exact le_of_dim_le_of_order_zero2 ((S.projectedUnitValuation).ne_zero_iff.mpr hx) ((S.projectedUnitValuation).ne_zero_iff.mpr hy) (S.real2 x) (S.real2 y) h1
+  exact le_of_dim_le_of_order_zero2 ((S.projectedUnitValuation).ne_zero_iff.mpr hx)
+      ((S.projectedUnitValuation).ne_zero_iff.mpr hy) (S.real2 x) (S.real2 y) h1
 
 theorem base_mul_max_pow_bound {x c a b : F} {n : ℕ}
     (h : S.w d x ≤ S.w d c * max (S.w d a) (S.w d b) ^ n) :
@@ -69,7 +70,8 @@ theorem base_mul_max_pow_bound {x c a b : F} {n : ℕ}
     rw [map_mul, map_pow] at h'
     exact h'.trans (mul_le_mul' le_rfl (pow_le_pow_left' (le_max_left _ _) n))
 
-theorem quadratic_bounds_at_base {δ q : F → F} (h : QuadraticCorrectionBounds (S.w d) δ q) : QuadraticCorrectionBounds S.projectedUnitValuation δ q where
+theorem quadratic_bounds_at_base {δ q : F → F} (h : QuadraticCorrectionBounds (S.w d) δ q) :
+    QuadraticCorrectionBounds S.projectedUnitValuation δ q where
   bound g := by
     have h1 := h.bound g
     rw [← map_pow] at h1
@@ -130,21 +132,28 @@ theorem valuation_correction_defect_le_sq (x : F) : v (quadraticCorrectionDefect
 include a0
 
 theorem correction_residual_add_bound (x y : F) :
-    v (quadraticCorrectionDefect D δ0 hDeltaBound4 q0 hFirstProduct φ (x + y) - quadraticCorrectionDefect D δ0 hDeltaBound4 q0 hFirstProduct φ x - quadraticCorrectionDefect D δ0 hDeltaBound4 q0 hFirstProduct φ y) ≤
+    v (quadraticCorrectionDefect D δ0 hDeltaBound4 q0 hFirstProduct φ (x + y) -
+        quadraticCorrectionDefect D δ0 hDeltaBound4 q0 hFirstProduct φ x - quadraticCorrectionDefect D δ0
+        hDeltaBound4 q0 hFirstProduct φ y) ≤
       v 2 * max (v x) (v y) ^ 2 := by
   have hA1 := f1.add x y
   have hNonneg := hAtZero3.add x y
   have hΔ := a0.add x y
   simp only [Nat.cast_ofNat] at hΔ
-  have e : quadraticCorrectionDefect D δ0 hDeltaBound4 q0 hFirstProduct φ (x + y) - quadraticCorrectionDefect D δ0 hDeltaBound4 q0 hFirstProduct φ x - quadraticCorrectionDefect D δ0 hDeltaBound4 q0 hFirstProduct φ y =
-      (hFirstProduct (x + y) - hFirstProduct x - hFirstProduct y - x * y - ((hDeltaBound4 (x + y) - hDeltaBound4 x - hDeltaBound4 y) / 2) ^ 2) -
+  have e : quadraticCorrectionDefect D δ0 hDeltaBound4 q0 hFirstProduct φ (x + y) -
+      quadraticCorrectionDefect D δ0 hDeltaBound4 q0 hFirstProduct φ x - quadraticCorrectionDefect D δ0
+      hDeltaBound4 q0 hFirstProduct φ y =
+      (hFirstProduct (x + y) - hFirstProduct x - hFirstProduct y - x * y - ((hDeltaBound4 (x + y) - hDeltaBound4 x -
+          hDeltaBound4 y) / 2) ^ 2) -
       (q0 (x + y) - q0 x - q0 y - x * y - ((δ0 (x + y) - δ0 x - δ0 y) / 2) ^ 2) +
       (δ0 (x + y) - δ0 x - δ0 y) *
         (r D δ0 hDeltaBound4 φ (x + y) - r D δ0 hDeltaBound4 φ x - r D δ0 hDeltaBound4 φ y) -
       2 * (r D δ0 hDeltaBound4 φ x * r D δ0 hDeltaBound4 φ y) -
       2 * ((r D δ0 hDeltaBound4 φ (x + y) - r D δ0 hDeltaBound4 φ x - r D δ0 hDeltaBound4 φ y) * r D δ0 hDeltaBound4 φ x) -
       2 * ((r D δ0 hDeltaBound4 φ (x + y) - r D δ0 hDeltaBound4 φ x - r D δ0 hDeltaBound4 φ y) * r D δ0 hDeltaBound4 φ y) := by
-    rw [delta_eq_base_add_deriv_add_remainder D δ0 hDeltaBound4 φ (x + y), delta_eq_base_add_deriv_add_remainder D δ0 hDeltaBound4 φ x, delta_eq_base_add_deriv_add_remainder D δ0 hDeltaBound4 φ y, map_add D x y]
+    rw [delta_eq_base_add_deriv_add_remainder D δ0 hDeltaBound4 φ (x + y),
+        delta_eq_base_add_deriv_add_remainder D δ0 hDeltaBound4 φ x,
+        delta_eq_base_add_deriv_add_remainder D δ0 hDeltaBound4 φ y, map_add D x y]
     unfold quadraticCorrectionDefect; ring
   rw [e]
   have hx : v x ≤ max (v x) (v y) := le_max_left _ _
@@ -169,15 +178,18 @@ theorem correction_residual_add_bound (x y : F) :
   exact v.map_sub_le (v.map_sub_le (v.map_sub_le (v.map_add_le (v.map_sub_le hA1 hNonneg) h3) h4) h5) h6
 
 theorem correction_defect_mul_error_le (x y : F) :
-    v (quadraticCorrectionDefect D δ0 hDeltaBound4 q0 hFirstProduct φ (x * y) - x ^ 2 * quadraticCorrectionDefect D δ0 hDeltaBound4 q0 hFirstProduct φ y -
+    v (quadraticCorrectionDefect D δ0 hDeltaBound4 q0 hFirstProduct φ (x * y) - x ^ 2 *
+        quadraticCorrectionDefect D δ0 hDeltaBound4 q0 hFirstProduct φ y -
       y ^ 2 * quadraticCorrectionDefect D δ0 hDeltaBound4 q0 hFirstProduct φ x) ≤ v 2 * (v x * v y) ^ 2 := by
   have hA1 := f1.mul x y
   have hNonneg := hAtZero3.mul x y
   have hΔ := a0.mul x y
   simp only [Nat.cast_ofNat] at hΔ
-  have e : quadraticCorrectionDefect D δ0 hDeltaBound4 q0 hFirstProduct φ (x * y) - x ^ 2 * quadraticCorrectionDefect D δ0 hDeltaBound4 q0 hFirstProduct φ y -
+  have e : quadraticCorrectionDefect D δ0 hDeltaBound4 q0 hFirstProduct φ (x * y) - x ^ 2 *
+      quadraticCorrectionDefect D δ0 hDeltaBound4 q0 hFirstProduct φ y -
       y ^ 2 * quadraticCorrectionDefect D δ0 hDeltaBound4 q0 hFirstProduct φ x =
-      (hFirstProduct (x * y) - x ^ 2 * hFirstProduct y - y ^ 2 * hFirstProduct x - ((hDeltaBound4 (x * y) - x * hDeltaBound4 y - y * hDeltaBound4 x) / 2) ^ 2) -
+      (hFirstProduct (x * y) - x ^ 2 * hFirstProduct y - y ^ 2 * hFirstProduct x - ((hDeltaBound4 (x * y) -
+          x * hDeltaBound4 y - y * hDeltaBound4 x) / 2) ^ 2) -
       (q0 (x * y) - x ^ 2 * q0 y - y ^ 2 * q0 x - ((δ0 (x * y) - x * δ0 y - y * δ0 x) / 2) ^ 2) +
       (δ0 (x * y) - x * δ0 y - y * δ0 x) *
         (r D δ0 hDeltaBound4 φ (x * y) - x * r D δ0 hDeltaBound4 φ y - y * r D δ0 hDeltaBound4 φ x) -
@@ -186,7 +198,9 @@ theorem correction_defect_mul_error_le (x y : F) :
         (x * r D δ0 hDeltaBound4 φ y)) -
       2 * ((r D δ0 hDeltaBound4 φ (x * y) - x * r D δ0 hDeltaBound4 φ y - y * r D δ0 hDeltaBound4 φ x) *
         (y * r D δ0 hDeltaBound4 φ x)) := by
-    rw [delta_eq_base_add_deriv_add_remainder D δ0 hDeltaBound4 φ (x * y), delta_eq_base_add_deriv_add_remainder D δ0 hDeltaBound4 φ x, delta_eq_base_add_deriv_add_remainder D δ0 hDeltaBound4 φ y, D.leibniz x y,
+    rw [delta_eq_base_add_deriv_add_remainder D δ0 hDeltaBound4 φ (x * y),
+        delta_eq_base_add_deriv_add_remainder D δ0 hDeltaBound4 φ x,
+        delta_eq_base_add_deriv_add_remainder D δ0 hDeltaBound4 φ y, D.leibniz x y,
       smul_eq_mul, smul_eq_mul]
     unfold quadraticCorrectionDefect; ring
   rw [e]
@@ -281,7 +295,8 @@ theorem valuation_deriv_sq_cross_diff_le (g : F) : v (D t ^ 2 * T g - D g ^ 2 * 
   rw [← sq a, ← sq (v a)] at hFamilyEq
   have hMulSqLe := hFamilyEq.trans (mul_le_mul' le_rfl (pow_le_pow_left' ha 2))
   have E6 : v (2 * ((t * b ^ 2) * (t * T b))) ≤ v 2 * v g ^ 2 := by
-    refine valuation_two_mul_prod_le _ hValTBSqLe ((valuation_mul_le_mul3 le_rfl ((hle b).trans_eq (map_pow v b 2).symm)).trans hValTBSqLe)
+    refine valuation_two_mul_prod_le _ hValTBSqLe ((valuation_mul_le_mul3 le_rfl ((hle b).trans_eq
+        (map_pow v b 2).symm)).trans hValTBSqLe)
   have E7 : v (t ^ 2 * (T (b ^ 2) - b ^ 2 * T b - b ^ 2 * T b)) ≤ v 2 * v g ^ 2 := by
     have h7 := hmul b b
     rw [← sq b, ← sq (v b)] at h7
@@ -353,17 +368,21 @@ section CoordDual
 variable {K F : Type} [Field K] [Field F] [CharZero F] [Algebra K F] {D : Derivation K F F}
   {v : Valuation F Γ} {δ0 hDeltaBound4 q0 hFirstProduct : F → F} {φ : F}
   (hc : ∀ g, v (hDeltaBound4 g - δ0 g - φ * D g) ≤ v 2 * v g) (hAtZero3 : QuadraticCorrectionBounds v δ0 q0)
-  (f1 : QuadraticCorrectionBounds v hDeltaBound4 hFirstProduct) (a0 : IsApproximateDerivation2 2 v δ0) {t : F} (ht : IsApproximateSquareBasis v t)
+  (f1 : QuadraticCorrectionBounds v hDeltaBound4 hFirstProduct) (a0 : IsApproximateDerivation2 2 v δ0) {t :
+      F} (ht : IsApproximateSquareBasis v t)
   (hB : ∀ g, v (D g * t) ≤ v g * v (D t)) (hDNe : D t ≠ 0)
 include hc hAtZero3 f1 a0 ht hB hDNe
 
 theorem triple_form_difference_bound {g h : F} (hg : g ≠ 0) (hh : h ≠ 0) :
     v (quadraticSymbol D hDeltaBound4 hFirstProduct g h - quadraticSymbol D δ0 q0 g h) ≤ v 2 * size D v δ0 g h ^ 2 := by
-  have hKey7 := valuation_deriv_sq_cross_diff_le (quadraticCorrectionDefect D δ0 hDeltaBound4 q0 hFirstProduct φ) (correction_residual_add_bound hc hAtZero3 f1 a0) (correction_defect_mul_error_le hc hAtZero3 f1 a0)
+  have hKey7 := valuation_deriv_sq_cross_diff_le (quadraticCorrectionDefect D δ0 hDeltaBound4 q0 hFirstProduct φ)
+      (correction_residual_add_bound hc hAtZero3 f1 a0) (correction_defect_mul_error_le hc hAtZero3 f1 a0)
     (valuation_correction_defect_le_sq hc hAtZero3 f1) ht hB
-  have hqLower : ∀ z, hFirstProduct z = q0 z + quadraticCorrectionDefect D δ0 hDeltaBound4 q0 hFirstProduct φ z + r D δ0 hDeltaBound4 φ z ^ 2 := fun z => by
+  have hqLower : ∀ z, hFirstProduct z = q0 z + quadraticCorrectionDefect D δ0 hDeltaBound4 q0 hFirstProduct φ z +
+      r D δ0 hDeltaBound4 φ z ^ 2 := fun z => by
     unfold quadraticCorrectionDefect; ring
-  have hBasicBound : ∀ z, hDeltaBound4 z = δ0 z + φ * D z + 2 * r D δ0 hDeltaBound4 φ z := delta_eq_base_add_deriv_add_remainder D δ0 hDeltaBound4 φ
+  have hBasicBound : ∀ z, hDeltaBound4 z = δ0 z + φ * D z + 2 * r D δ0 hDeltaBound4 φ z :=
+      delta_eq_base_add_deriv_add_remainder D δ0 hDeltaBound4 φ
   have hRightAux := valuation_correction_defect_le_sq hc hAtZero3 f1
   have hR := valuation_remainder_le hc
   generalize quadraticCorrectionDefect D δ0 hDeltaBound4 q0 hFirstProduct φ = T at hKey7 hqLower hRightAux
@@ -451,7 +470,9 @@ theorem directional_triple_form_bound : DirectionalTripleFormBound := by
     rcases mul_eq_zero.mp h2 with h3 | h3
     · exact hij h3
     · exact ht.1.1 h3
-  exact ArithmeticCore.DiophantineExamples.directional_triple_form_bound.triple_form_difference_bound hφ hfNeZero2 (ArithmeticCore.DiophantineExamples.directional_triple_form_bound.quadratic_bounds_at_base S d (hf d)) S.alpha_grade_zero_projection
+  exact ArithmeticCore.DiophantineExamples.directional_triple_form_bound.triple_form_difference_bound hφ hfNeZero2
+      (ArithmeticCore.DiophantineExamples.directional_triple_form_bound.quadratic_bounds_at_base S d
+      (hf d)) S.alpha_grade_zero_projection
     ht.1 ht.2 hDNe hg hh
 
 end ArithmeticCore.DiophantineExamples

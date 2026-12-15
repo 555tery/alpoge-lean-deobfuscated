@@ -132,7 +132,8 @@ theorem finite_local_shift_points_of_norm_le (A : LocalFormMatrices K n) (hA : �
 theorem exists_min_weighted_norm_outside_subspace (A : LocalFormMatrices K n) (hA : ∀ w, IsUnit (A.inf w))
     (a : FinitePlace K → Fin n → ℕ) (b : InfinitePlace K → Fin n → ℝ)
     {W : Submodule K (Fin n → K)} (hW : W ≠ ⊤) :
-    ∃ y ∈ locallyAdmissibleVectors A a, y ∉ W ∧ ∀ z ∈ locallyAdmissibleVectors A a, z ∉ W → weightedInfiniteNorm A b y ≤ weightedInfiniteNorm A b z := by
+    ∃ y ∈ locallyAdmissibleVectors A a, y ∉ W ∧ ∀ z ∈ locallyAdmissibleVectors A a, z ∉ W →
+        weightedInfiniteNorm A b y ≤ weightedInfiniteNorm A b z := by
   obtain ⟨z₀, hz₀, hZNotMem⟩ := exists_local_shift_point_outside_subspace A a hW
   have hfin : {z | (z ∈ locallyAdmissibleVectors A a ∧ z ∉ W) ∧ weightedInfiniteNorm A b z ≤ weightedInfiniteNorm A b z₀}.Finite :=
     (finite_local_shift_points_of_norm_le A hA a b (weightedInfiniteNorm A b z₀)).subset fun z hz => ⟨hz.1.1, hz.2⟩

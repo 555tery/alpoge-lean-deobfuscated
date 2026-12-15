@@ -17,10 +17,10 @@ import P.Arithmetic.C.ComputableRootAuxiliaryFamilies
 
 noncomputable section
 namespace ArithmeticCore.NumberFields.CoordDual
-open ArithmeticCore.SquarefreeHomogeneousForm ArithmeticCore.SquarefreeHomogeneousForm.LocalCertificateExistence
+open ArithmeticCore.Gadget ArithmeticCore.Gadget.LocalCertificateExistence
 
-theorem certificate_bound_valid (hT : heightRecursionProperties) (hBE : fractionalIdealPlaceBounds) (hSR : boundedIntegralRemainder) : BoundTransferLaw certificateBound2 :=
+theorem certificate_bound_valid (hT : heightRecursionProperties) (hPlaceBounds : fractionalIdealPlaceBounds) (hSR : boundedIntegralRemainder) : BoundTransferLaw certificateBound2 :=
   fun B hB q n hq => coord_dual_reduction_of_estimates map_graph_witt_family dependenceHeightBound log_house_product_and_norm_bounds frobenius_power_eval_ne_zero exists_bounded_shear_bezout exists_witt_factorization
-    (Data2.graph_data_of_place_and_remainder hBE hSR) MonicPolynomialData.second_stage_membership2 hT B _ _ _ q n hq (auxiliary_polynomial_family_exists q) hB
+    (Data2.graph_data_of_place_and_remainder hPlaceBounds hSR) MonicPolynomialData.second_stage_membership2 hT B _ _ _ q n hq (auxiliary_polynomial_family_exists q) hB
 
 end ArithmeticCore.NumberFields.CoordDual

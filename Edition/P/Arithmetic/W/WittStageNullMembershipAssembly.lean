@@ -87,14 +87,14 @@ theorem null_membership_of_aux_estimates : NullMembershipReduction := by
   intro hIntAux hGeneralEstimate hRhoSpec hYEstimate hPiEstimate hCopyEstimate ι κ _ _ n s k c1 c2 slotLabels widthFactor hLocalBound p _ z ρ pl g τ γ x N hA hρ _ hN _
   have hLocalLe := hLocalBound.le
   have hk : 1 ≤ k := by omega
-  have finiteness_branch_of_auxiliary_results : Fintype.card Unit ≤ k := by simpa using hk
+  have hCardUnitLeK : Fintype.card Unit ≤ k := by simpa using hk
   have hk' : (1 : ℝ) ≤ k := Nat.one_le_cast.2 hk
   have hθ := epsilon_pos2 (s := s) hk
-  have hThetaMulLower : 3 ≤ errorThreshold2 k s * N := hLocalBound.theta.trans (mul_le_mul_of_nonneg_left hN hθ.le)
+  have hThreeLeThetaMulN : 3 ≤ errorThreshold2 k s * N := hLocalBound.theta.trans (mul_le_mul_of_nonneg_left hN hθ.le)
   have hNPos : 0 < N := (mul_pos_iff_of_pos_left hθ).1 (by linarith)
   have hq : quadraticFactor k = k * k + k := by rw [quadraticFactor]; ring
   have hkLeSq : (k : ℝ) ≤ k * k := le_mul_of_one_le_left (by linarith) hk'
-  obtain ⟨hMem9, hWittSpec⟩ := hRhoSpec ι κ n s k p ρ pl slotLabels hk hρ
+  obtain ⟨hRhoCondition, hRhoBound⟩ := hRhoSpec ι κ n s k p ρ pl slotLabels hk hρ
   obtain ⟨r, hr⟩ : ∃ r : CoordinateFamily p κ (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => n), r = substitutedWittFamily p n ρ := ⟨_, rfl⟩
   obtain ⟨U, hU⟩ : ∃ U : ℕ → Unit → CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => n,
     U = fun j (_ : Unit) => wittFrobeniusSubstitution p _ _ (X (pl j)) ^ g j := ⟨_, rfl⟩
@@ -103,8 +103,8 @@ theorem null_membership_of_aux_estimates : NullMembershipReduction := by
   have hY := hYEstimate hIntAux ι κ n s k c1 c2 slotLabels widthFactor hLocalLe p z ρ pl N hρ
   have hπ := hPiEstimate hIntAux ι κ n s k c1 c2 slotLabels widthFactor hLocalLe p z ρ pl N
   have hcp := hCopyEstimate hIntAux ι κ n s k c1 c2 slotLabels widthFactor hLocalLe p z ρ pl N
-  have hEstimate := hGeneralEstimate ι κ Unit n s k c1 c2 finiteness_branch_of_auxiliary_results slotLabels widthFactor hLocalLe (fun j _ => g j) τ γ x p N hA hN
-  rw [← hr] at hWittSpec hY ⊢
+  have hUnitEstimate := hGeneralEstimate ι κ Unit n s k c1 c2 hCardUnitLeK slotLabels widthFactor hLocalLe (fun j _ => g j) τ γ x p N hA hN
+  rw [← hr] at hRhoBound hY ⊢
   rw [← hy'] at hY hπ hcp ⊢
   rw [← hU]
   have hm : ∀ j, (hInCone k s (j + 1) N : ℝ) ≤ growthScale k s (j + 1) * N := fun j =>
@@ -122,7 +122,7 @@ theorem null_membership_of_aux_estimates : NullMembershipReduction := by
   have hI : relationSpace p (PrimeCoordinates.PrimeFieldClosure p) n k r ≤ weightAtMost p _ _ 1 (k * k) := by
     rintro _ ⟨B, hB, rfl⟩
     refine algHom_mem_of_support_monomials (ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : κ => n) r) fun a ha =>
-        weightAtMost_mono5 ?_ (copy_index_mem_weight_at_most_iff2.1 (hWittSpec a))
+        weightAtMost_mono5 ?_ (copy_index_mem_weight_at_most_iff2.1 (hRhoBound a))
     exact mul_le_mul_of_nonneg_left (mem_weightAtMost_iff.1 hB.2 a ha) (by linarith)
   suffices H : ∀ (j : ℕ) (i : Fin s), (i : ℕ) = j →
       ∀ P : Fin (hInCone k s (i + 1) N) → CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => n,
@@ -148,34 +148,34 @@ theorem null_membership_of_aux_estimates : NullMembershipReduction := by
   have hTerm : (∏ a, copyIndex (κ := κ) (φ := Unit) (s := s) p n (P a)) * R ∈ truncatedSpace p (coordinateDepth ι κ Unit n s)
       (PrimeCoordinates.PrimeFieldClosure p) N :=
     SevenSlotEmbedding.mem_weightBelow_of_atMost (mul_mem_weightAtMost (hScaledFamily i P hP) hR2) (by linarith)
-  refine mem_null_space_join_expressions3 (mem_null_space_iff3.2 ⟨hTerm, hEstimate i _ P (hm i) (fun a => (hP a).1) R hR1⟩)
+  refine mem_null_space_join_expressions3 (mem_null_space_iff3.2 ⟨hTerm, hUnitEstimate i _ P (hm i) (fun a => (hP a).1) R hR1⟩)
       fun w hw => ?_
-  obtain ⟨polynomial_bound_of_prod_unit, hLabelBound, rfl⟩ := List.mem_map.1 hw
-  obtain ⟨f, hf, rfl⟩ := List.mem_map.1 hLabelBound
+  obtain ⟨mappedTerm, hMappedTermMem, rfl⟩ := List.mem_map.1 hw
+  obtain ⟨f, hf, rfl⟩ := List.mem_map.1 hMappedTermMem
   obtain ⟨hgEq, hgPos⟩ := hA.1 i f (List.mem_filter.1 hf).2
   replace hgEq : (x.2.2.1 i f : ℕ) = g i := hgEq
-  have hgLe2 : g i ≤ k := hgEq ▸ Nat.lt_succ_iff.1 (x.2.2.1 i f).2
-  have hOneLeG2 : (1 : ℝ) ≤ g i := Nat.one_le_cast.2 hgPos
-  have hgLeK : (g i : ℝ) ≤ k := Nat.cast_le.2 hgLe2
+  have hGiLeK : g i ≤ k := hgEq ▸ Nat.lt_succ_iff.1 (x.2.2.1 i f).2
+  have hOneLeCastGi : (1 : ℝ) ≤ g i := Nat.one_le_cast.2 hgPos
+  have hCastGiLeK : (g i : ℝ) ≤ k := Nat.cast_le.2 hGiLeK
   show _ ∈ nullSpace3 p (coordinateDepth ι κ Unit n s) N y' (((prefixExpression2 κ n x i ⊓ product_le_sections κ n i) ⊓ baseConstraint κ n) ⊓
     .atom (.t (.inl ()) {.inr (.inr (.inl (i, f)))} (nonnegativeOffsetGap k s (i + 1) (x.2.2.1 i f) + errorThreshold2 k s)))
   rw [null_space_inf_eq_sup, null_space_inf_eq_sup, null_space_inf_eq_sup, hgEq]
-  obtain ⟨Z₀, hCoeffZero⟩ : ∃ Z₀, Z₀ = nullSpace3 p (coordinateDepth ι κ Unit n s) N y' (prefixExpression2 κ n x i) ⊔
+  obtain ⟨Z₀, hZEqSup⟩ : ∃ Z₀, Z₀ = nullSpace3 p (coordinateDepth ι κ Unit n s) N y' (prefixExpression2 κ n x i) ⊔
     nullSpace3 p (coordinateDepth ι κ Unit n s) N y' (product_le_sections κ n i) ⊔ nullSpace3 p (coordinateDepth ι κ Unit n s) N y'
         (baseConstraint κ n) ⊔
     nullSpace3 p (coordinateDepth ι κ Unit n s) N y'
       (.atom (.t (.inl ()) {.inr (.inr (.inl (i, f)))} (nonnegativeOffsetGap k s (i + 1) (g i) + errorThreshold2 k s))) :=
           ⟨_, rfl⟩
-  have hNormLe9 : nullSpace3 p (coordinateDepth ι κ Unit n s) N y' (prefixExpression2 κ n x i) ≤ Z₀ :=
-    hCoeffZero ▸ le_sup_of_le_left (le_sup_of_le_left le_sup_left)
-  have hSectionLeZ : nullSpace3 p (coordinateDepth ι κ Unit n s) N y' (product_le_sections κ n i) ≤ Z₀ :=
-    hCoeffZero ▸ le_sup_of_le_left (le_sup_of_le_left le_sup_right)
+  have hXSatisfyingLeZ : nullSpace3 p (coordinateDepth ι κ Unit n s) N y' (prefixExpression2 κ n x i) ≤ Z₀ :=
+    hZEqSup ▸ le_sup_of_le_left (le_sup_of_le_left le_sup_left)
+  have hISatisfyingLeZ : nullSpace3 p (coordinateDepth ι κ Unit n s) N y' (product_le_sections κ n i) ≤ Z₀ :=
+    hZEqSup ▸ le_sup_of_le_left (le_sup_of_le_left le_sup_right)
   have hAuxBound4 : nullSpace3 p (coordinateDepth ι κ Unit n s) N y' (baseConstraint κ n) ≤ Z₀ :=
-      hCoeffZero ▸ le_sup_of_le_left le_sup_right
-  have localLift : nullSpace3 p (coordinateDepth ι κ Unit n s) N y'
+      hZEqSup ▸ le_sup_of_le_left le_sup_right
+  have hAtomSatisfyingLeZ : nullSpace3 p (coordinateDepth ι κ Unit n s) N y'
       (.atom (.t (.inl ()) {.inr (.inr (.inl (i, f)))} (nonnegativeOffsetGap k s (i + 1) (g i) + errorThreshold2 k s))) ≤ Z₀ :=
-    hCoeffZero ▸ le_sup_right
-  rw [← hCoeffZero]
+    hZEqSup ▸ le_sup_right
+  rw [← hZEqSup]
   obtain ⟨Z, hZSpec⟩ : ∃ Z : Submodule (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => n),
       ∀ X, X ∈ Z ↔ copyIndex (κ := κ) (φ := Unit) (s := s) p n X * R ∈ Z₀ :=
     ⟨Z₀.comap (LinearMap.mulRight _ R ∘ₗ (copyIndex (κ := κ) (φ := Unit) (s := s) p n).toLinearMap),
@@ -212,8 +212,8 @@ theorem null_membership_of_aux_estimates : NullMembershipReduction := by
     rw [hE]
     refine sup_three_mul_weight_at_most_pow_le (y := k * k) ?_ hI ((null_le_weightAtMost2 i).trans (weightAtMost_mono5 hkLeSq)) ?_ ?_ ?_
     · rw [Submodule.span_singleton_le_iff_mem, hU]
-      exact weightAtMost_mono5 (mul_le_mul_of_nonneg_right hgLeK (by linarith))
-          (pow_mem_weight_le (copy_index_mem_weight_at_most_iff2.1 (hMem9 i i.2)) _)
+      exact weightAtMost_mono5 (mul_le_mul_of_nonneg_right hCastGiLeK (by linarith))
+          (pow_mem_weight_le (copy_index_mem_weight_at_most_iff2.1 (hRhoCondition i i.2)) _)
     · rw [Submodule.span_pow, Set.singleton_pow, Submodule.mul_le]
       intro a ha C hC
       obtain ⟨t, rfl⟩ := Submodule.mem_span_singleton.1 ha
@@ -224,18 +224,18 @@ theorem null_membership_of_aux_estimates : NullMembershipReduction := by
         rw [nonnegativeOffsetGap, hShiftEq3, Nat.add_sub_cancel]
         refine max_eq_right ?_
         have := le_mul_of_one_le_left (show 0 ≤
-            growthScale k s (i + 1) - 2 * growthScale k s i - 4 * errorThreshold2 k s by linarith) hOneLeG2
+            growthScale k s (i + 1) - 2 * growthScale k s i - 4 * errorThreshold2 k s by linarith) hOneLeCastGi
         linarith
       have := mem_null_space_iff3.2 (hπ i (nonnegativeOffsetGap k s (i + 1) (g i)) (g i * E) _ _ (le_max_left _ _) (by
         have h1 : (growthScale k s (i + 1) - 2 * growthScale k s i - 4 * errorThreshold2 k s) * N ≤ E := by linarith
         have h2 := mul_le_mul_of_nonneg_left h1 (by linarith : (0 : ℝ) ≤ g i)
         rw [hg]; push_cast; linarith) (mul_mem_weightAtMost (copy_index_mem_weight_at_most_iff2.2 hC) hR2) (by
-        have h1 := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hgLeK hENonneg)
+        have h1 := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hCastGiLeK hENonneg)
             (by linarith : (0 : ℝ) ≤ k)
         push_cast; linarith))
       rw [null_space_inf_eq_sup] at this
       rw [hU, map_mul, ← pow_mul, map_pow, mul_assoc]
-      exact sup_le hSectionLeZ localLift this
+      exact sup_le hISatisfyingLeZ hAtomSatisfyingLeZ this
     · rw [relationSpace, ← Submodule.map_pow, Submodule.mul_le]
       rintro _ ⟨B, hB, rfl⟩ C hC
       refine algHom_mem_of_support_monomials (ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : κ => n) r)
@@ -248,7 +248,7 @@ theorem null_membership_of_aux_estimates : NullMembershipReduction := by
           (by push_cast; linarith))
       rw [null_space_inf_eq_sup] at this
       rw [LinearMap.mulRight_apply, map_mul, mul_assoc]
-      exact sup_le hSectionLeZ hAuxBound4 this
+      exact sup_le hISatisfyingLeZ hAuxBound4 this
     · rw [hc]
       refine null_pow_mul_le_of_stages (fun a => hInCone k s (a + 1) N) i _ fun j hj => ?_
       rw [← hc, Submodule.mul_le]
@@ -261,19 +261,19 @@ theorem null_membership_of_aux_estimates : NullMembershipReduction := by
       obtain ⟨S, hS, hΓ⟩ := hcp i C _ _ _ (by omega) hC' (mul_mem_weightAtMost (hScaledFamily j P' hP') hR2)
           (by linarith)
       rw [LinearMap.mulRight_apply, map_mul, map_prod, mul_comm _ (copyIndex p n C), mul_assoc]
-      refine (Submodule.sub_mem_iff_left _ (Z₀.sum_mem fun J hIndexJ => ?_)).1 (hSectionLeZ (mem_null_space_iff3.2 hΓ))
+      refine (Submodule.sub_mem_iff_left _ (Z₀.sum_mem fun J hJMem => ?_)).1 (hISatisfyingLeZ (mem_null_space_iff3.2 hΓ))
       have hjs : j < s := hj.trans i.2
       rw [mul_left_comm]
-      refine hNormLe9 (stage_satisfying_le_later_prefix x ⟨j, hjs⟩ hj (ih j hj ⟨j, hjs⟩ rfl P' hP' _ ?_ ?_))
+      refine hXSatisfyingLeZ (stage_satisfying_le_later_prefix x ⟨j, hjs⟩ hj (ih j hj ⟨j, hjs⟩ rfl P' hP' _ ?_ ?_))
       · have h1 : R ∈ weightAtMost p _ _ (indicatorWeight2 (stageSlots2 κ (⟨j, hjs⟩ : Fin s))) (stageError k s (i + 1) * N) :=
             mem_weightAtMost_iff.2 fun a ha =>
           (indexWeight_mono (indicator_weight_cover_mono2 (show (⟨j, hjs⟩ : Fin s) ≤ i from hj.le)) a).trans
               (mem_weightAtMost_iff.1 hR1 a ha)
-        refine weightAtMost_mono5 ?_ (mul_mem_weightAtMost ((hS J hIndexJ).2.2 ⟨j, hjs⟩ hj) h1)
+        refine weightAtMost_mono5 ?_ (mul_mem_weightAtMost ((hS J hJMem).2.2 ⟨j, hjs⟩ hj) h1)
         have := mul_le_mul_of_nonneg_right (linear_bound_gap hk (show j + 1 < i + 1 by omega) i.2) hNPos.le
         show _ ≤ stageError k s (j + 1) * N
         linarith
-      · refine weightAtMost_mono5 ?_ (mul_mem_weightAtMost (hS J hIndexJ).2.1 hR2)
+      · refine weightAtMost_mono5 ?_ (mul_mem_weightAtMost (hS J hJMem).2.1 hR2)
         have := mul_le_mul_of_nonneg_right (tail_bound_antitone hk (show j + 1 ≤ i from hj) i.2.le) hNPos.le
         show _ ≤ tailOffsetBound k s (j + 1) * N
         linarith

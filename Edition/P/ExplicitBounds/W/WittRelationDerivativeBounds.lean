@@ -66,7 +66,8 @@ private theorem eval_direction_base_eq_map (P : MvPolynomial ι (WittVector p K)
 
 private theorem lower_weight_degree_bound_zero {m : ℕ} (a : WittVector p (CoordPolynomial (Construction6.TruncWittPoly K n ι)
     fun _ : ι => n)) :
-    WittAuxiliary.HasWittDegreeBound (lowerWeightFiltration p K n ι) 0 m a := fun _ _ => mem_lower_weight_filtration_iff.2 fun J => mem_weight_threshold_space_of_le <| by
+    WittAuxiliary.HasWittDegreeBound (lowerWeightFiltration p K n ι) 0 m a := fun _ _ =>
+        mem_lower_weight_filtration_iff.2 fun J => mem_weight_threshold_space_of_le <| by
   simpa using indexWeight_nonneg (p := p) (ω := 1) (fun _ => zero_le_one) J
 
 omit [Fact p.Prime] in
@@ -113,7 +114,8 @@ private theorem witt_variables_total_weight_bound {m : ℕ} (hm : m < n) (l : ι
     exact one_mem_weight_at_most (by simp [AdditionPullback.mkCoord])
   · exact zero_mem _
 
-private theorem witt_eval_degree_bound_of_total_degree_le {m : ℕ} {z : ι → WittVector p (CoordPolynomial (Construction6.TruncWittPoly K n ι)
+private theorem witt_eval_degree_bound_of_total_degree_le {m : ℕ} {z : ι → WittVector p (CoordPolynomial
+    (Construction6.TruncWittPoly K n ι)
     fun _ : ι => n)}
     (hz : ∀ l, WittAuxiliary.HasWittDegreeBound (totalWeightFiltration p K n ι) 1 m (z l)) (c : ℕ) (P : MvPolynomial ι (WittVector p K))
     (hP : P.totalDegree ≤ c) : WittAuxiliary.HasWittDegreeBound (totalWeightFiltration p K n ι) c m (Construction6.wittEval p K z P) := by
@@ -156,7 +158,8 @@ private theorem coeff_mem_relation_interval {r : CoordinateFamily p κ (Construc
   have h1 : (r i).coeff j ∈ (weightAtLeast p (fun _ : κ => n) K 1 lo ⊓ weightAtMost p (fun _ : κ => n) K 1 hi).map
       (ev K (fun _ : κ => n) r).toLinearMap :=
     Submodule.mem_map.2 ⟨X (AdditionPullback.mkCoord i j hj), Submodule.mem_inf.2
-      ⟨variable_mem_weight_at_least _ (by rwa [coord_weight_eq_pow_mul_weight_scale]), variable_mem_weight_at_most _ (by rwa [coord_weight_eq_pow_mul_weight_scale])⟩, ev_X r _⟩
+      ⟨variable_mem_weight_at_least _ (by rwa [coord_weight_eq_pow_mul_weight_scale]),
+          variable_mem_weight_at_most _ (by rwa [coord_weight_eq_pow_mul_weight_scale])⟩, ev_X r _⟩
   have h := Submodule.mul_mem_mul h1
     (one_mem_weight_at_most (p := p) (dep := fun _ : ι => n) (K := K) (ω := 1) he)
   rwa [mul_one] at h
@@ -188,12 +191,14 @@ private theorem addition_pullback_witt_eval_coeff_mem (hF : ∀ i, (F i).totalDe
       K n ι) (F i)
   have hT : WittAuxiliary.HasWittDegreeBound (totalWeightFiltration p K n ι) c (n - 1) G := by
     simp only [G, sub_eq_add_neg]
-    exact (witt_eval_degree_bound_of_total_degree_le (fun l => (direction_base_degree_le_one hm l).add (witt_variables_total_weight_bound hm l))
+    exact (witt_eval_degree_bound_of_total_degree_le (fun l => (direction_base_degree_le_one hm l).add
+        (witt_variables_total_weight_bound hm l))
       c _ (hF i)).add (witt_eval_degree_bound_of_total_degree_le (direction_base_degree_le_one hm) c _ (hF i)).neg2
   have hG : WittAuxiliary.HasWittDegreeBound (evalFiltration K
       (fun i => Construction6.wittEval p K (wittVariables p (fun _ : ι => n) K) (F i)) c) 1
       (n - 1) G := fun j' hj' =>
-    mem_eval_filtration_of_lower_and_total (witt_eval_sub_constant_degree_bound hm (F i) j' hj') (hT j' hj') (by push_cast; ring) (by positivity)
+    mem_eval_filtration_of_lower_and_total (witt_eval_sub_constant_degree_bound hm (F i) j' hj') (hT j' hj')
+        (by push_cast; ring) (by positivity)
   have hY : WittAuxiliary.HasWittDegreeBound (evalFiltration K
       (fun i => Construction6.wittEval p K (wittVariables p (fun _ : ι => n) K) (F i)) c) 1
       (n - 1) (Construction6.wittEval p K (constantWittVariables p K n ι) (F i)) := fun j' hj' => by

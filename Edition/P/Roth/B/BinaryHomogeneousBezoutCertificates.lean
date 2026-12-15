@@ -42,11 +42,13 @@ theorem exists_min_exponent_in_support {f : MvPolynomial (Fin 2) K} (hf : f ≠ 
 def HasBoundedBezoutRepresentation (f : MvPolynomial (Fin 2) K) (k : Fin 2) (m N D : ℕ) (g : MvPolynomial (Fin 2) K) : Prop :=
   ∃ u v : MvPolynomial (Fin 2) K, g = u * f + v * X k ^ N ∧ u.totalDegree ≤ D - m ∧ v.totalDegree ≤ D - N
 
-theorem HasBoundedBezoutRepresentation.topPath {f : MvPolynomial (Fin 2) K} {k : Fin 2} {m N D : ℕ} : HasBoundedBezoutRepresentation f k m N D 0 :=
+theorem HasBoundedBezoutRepresentation.topPath {f : MvPolynomial (Fin 2) K} {k : Fin 2} {m N D : ℕ} :
+    HasBoundedBezoutRepresentation f k m N D 0 :=
   ⟨0, 0, by ring, by simp, by simp⟩
 
 theorem HasBoundedBezoutRepresentation.add {f : MvPolynomial (Fin 2) K} {k : Fin 2} {m N D : ℕ} {g₁ g₂ : MvPolynomial (Fin 2) K}
-    (h₁ : HasBoundedBezoutRepresentation f k m N D g₁) (h₂ : HasBoundedBezoutRepresentation f k m N D g₂) : HasBoundedBezoutRepresentation f k m N D (g₁ + g₂) := by
+    (h₁ : HasBoundedBezoutRepresentation f k m N D g₁) (h₂ : HasBoundedBezoutRepresentation f k m N D g₂) :
+        HasBoundedBezoutRepresentation f k m N D (g₁ + g₂) := by
   obtain ⟨u₁, v₁, rfl, hu₁, hv₁⟩ := h₁
   obtain ⟨uRight, v₂, rfl, hu₂, hv₂⟩ := h₂
   exact ⟨u₁ + uRight, v₁ + v₂, by ring, (totalDegree_add _ _).trans (max_le hu₁ hu₂),
@@ -102,7 +104,8 @@ theorem bounded_bezout_of_min_exponent {i k : Fin 2} (hik : i ≠ k) {f : MvPoly
   · exact (totalDegree_mul _ _).trans (by
       rw [totalDegree_C, zero_add]
       exact (total_degree_X_pow_mul_X_pow_le i k _ _).trans (by omega))
-  · refine Finset.sum_induction _ (HasBoundedBezoutRepresentation f k m N (a + b)) (fun _ _ => HasBoundedBezoutRepresentation.add) HasBoundedBezoutRepresentation.topPath
+  · refine Finset.sum_induction _ (HasBoundedBezoutRepresentation f k m N (a + b)) (fun _ _ =>
+      HasBoundedBezoutRepresentation.add) HasBoundedBezoutRepresentation.topPath
       fun t ht => HasBoundedBezoutRepresentation.const_mul3 _ ?_
     obtain ⟨htNe, htf⟩ := Finset.mem_erase.mp ht
     have hAux := exponent_sum_eq_of_mem_support hik hf htf

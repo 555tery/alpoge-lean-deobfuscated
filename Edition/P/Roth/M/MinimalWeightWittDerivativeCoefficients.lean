@@ -64,7 +64,8 @@ private def translateByBinaryWittVariables (z : CoordinateFamily p (Fin N) (MvPo
         MvPolynomial (CoordIndex fun _ : Fin N => m + 1) (CoordPolynomial S fun _ : Fin N => m + 1)) : _ →+* _) z +
     CoordinateFamily.map ((IsScalarTower.toAlgHom K (CoordPolynomial S fun _ : Fin N => m + 1)
       (MvPolynomial (CoordIndex fun _ : Fin N => m + 1) (CoordPolynomial S fun _ : Fin N => m + 1)) :
-      (CoordPolynomial S fun _ : Fin N => m + 1) →ₐ[K] MvPolynomial (CoordIndex fun _ : Fin N => m + 1) (CoordPolynomial S fun _ : Fin N => m + 1)) :
+      (CoordPolynomial S fun _ : Fin N => m + 1) →ₐ[K] MvPolynomial (CoordIndex fun _ : Fin N =>
+          m + 1) (CoordPolynomial S fun _ : Fin N => m + 1)) :
         _ →+* _) (binaryWittVariables2 p S m j₁ j₂)
 
 private def binaryWittTranslation (u : Fin 2 → WittVector p S) : Fin 2 → WittVector p (CoordPolynomial S fun _ : Fin N => m + 1) :=
@@ -265,7 +266,8 @@ private theorem coeff_coeff_ev_binary_translation_eq {S : Type} [CommRing S] [Al
     rw [IsScalarTower.toAlgHom_apply, algebraMap_eq, mul_comm, coeff_C_mul, mapAlgHom_apply, coeff_map]
     simp only [RingHom.coe_coe, IsScalarTower.toAlgHom_apply, algebraMap_eq]
     rw [mul_comm, coeff_C_mul]
-  rw [translateByBinaryWittVariables, ev_add_taylor _ _ P (s := insert (Finsupp.mapDomain (pairVariableEmbedding m j₁ j₂) I) (wittAdditionPullback p _ K P).support)
+  rw [translateByBinaryWittVariables, ev_add_taylor _ _ P (s :=
+      insert (Finsupp.mapDomain (pairVariableEmbedding m j₁ j₂) I) (wittAdditionPullback p _ K P).support)
     (Finset.subset_insert _ _), coeff_sum, coeff_sum,
     Finset.sum_eq_single_of_mem _ (Finset.mem_insert_self _ _)]
   · rw [← ev_map_eq, ← ev_map_eq, key, coeff_ev_binary_witt_variables_monomial, if_pos rfl, mul_one]

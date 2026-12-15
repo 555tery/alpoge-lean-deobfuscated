@@ -28,7 +28,8 @@ def liftExponent (h : ∀ l, depPrime l ≤ dep l) : WittMultiIndex depPrime →
 theorem liftExponent_injective (h : ∀ l, depPrime l ≤ dep l) : Function.Injective (liftExponent p h) :=
   up_injective (embedCoord_injective h) fun _ => pow_ne_zero _ (Fact.out : p.Prime).ne_zero
 
-theorem indexWeight_liftExponent (h : ∀ l, depPrime l ≤ dep l) (a : WittMultiIndex depPrime) : indexWeight p 1 (liftExponent p h a) = indexWeight p 1 a := by
+theorem indexWeight_liftExponent (h : ∀ l, depPrime l ≤ dep l) (a : WittMultiIndex depPrime) :
+    indexWeight p 1 (liftExponent p h a) = indexWeight p 1 a := by
   refine weight_up (fun v => ?_) a
   have hp : (p : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (Fact.out : p.Prime).ne_zero
   have hd : (p : ℝ) ^ dep v.1.1 = (p : ℝ) ^ (dep v.1.1 - depPrime v.1.1) * (p : ℝ) ^ depPrime v.1.1 := by
@@ -89,24 +90,30 @@ theorem ev_map_algHom (hφ : ∀ v, φ (X v) = X (genericFiberProjection h v) ^ 
   exact DFunLike.congr_fun this Q
 
 theorem ev_C_wittVariables (R : CoordPolynomial K dep) :
-    ev K dep (CoordinateFamily.map (C : CoordPolynomial K dep →+* CoordPolynomial (CoordPolynomial K dep) dep) (wittVariables p dep K)) R = C R := by
-  have := ev_map_eq (IsScalarTower.toAlgHom K (CoordPolynomial K dep) (CoordPolynomial (CoordPolynomial K dep) dep)) (wittVariables p dep K) R
+    ev K dep (CoordinateFamily.map (C : CoordPolynomial K dep →+* CoordPolynomial (CoordPolynomial K dep) dep)
+        (wittVariables p dep K)) R = C R := by
+  have := ev_map_eq (IsScalarTower.toAlgHom K (CoordPolynomial K dep) (CoordPolynomial (CoordPolynomial K dep) dep))
+      (wittVariables p dep K) R
   rw [ev_witt_variables] at this
   exact this.symm
 
-theorem additionPullback_map_eq_sum [CharP K p] (hφ : ∀ v, φ (X v) = X (genericFiberProjection h v) ^ p ^ (dep v.1.1 - depPrime v.1.1)) (Q : CoordPolynomial K depPrime)
+theorem additionPullback_map_eq_sum [CharP K p] (hφ : ∀ v, φ (X v) = X (genericFiberProjection h v) ^ p ^ (dep v.1.1 -
+    depPrime v.1.1)) (Q : CoordPolynomial K depPrime)
     {s : Finset (WittMultiIndex depPrime)} (hs : (wittAdditionPullback p depPrime K Q).support ⊆ s) :
     wittAdditionPullback p dep K (φ Q) = ∑ I ∈ s, monomial (liftExponent p h I) (φ (D p K I Q)) := by
   rw [wittAdditionPullback, ev_map_algHom hφ, iterateFrobenius_add, ev_add_taylor _ _ Q hs]
   refine Finset.sum_congr rfl fun I _ => ?_
-  have hm : ev K depPrime (CoordinateFamily.iterateFrobenius2 (fun l => dep l - depPrime l) (wittVariables p dep (CoordPolynomial K dep))) (monomial I 1) =
+  have hm : ev K depPrime (CoordinateFamily.iterateFrobenius2 (fun l => dep l - depPrime l) (wittVariables p dep
+      (CoordPolynomial K dep))) (monomial I 1) =
       monomial (liftExponent p h I) 1 := by
     refine map_monomial_one_of_map_X_pow (fun v => ?_) I
-    rw [ev_X, CoordinateFamily.iterateFrobenius2, WittVector.iterate_frobenius_coeff, ← witt_variable_coeff_of_lt (p := p) (genericFiberProjection h v)]
+    rw [ev_X, CoordinateFamily.iterateFrobenius2, WittVector.iterate_frobenius_coeff, ← witt_variable_coeff_of_lt (p :=
+        p) (genericFiberProjection h v)]
     rfl
   rw [hm, ← ev_map_algHom hφ, ev_C_wittVariables, C_mul_monomial, mul_one]
 
-theorem map_D_comm [CharP K p] (hφ : ∀ v, φ (X v) = X (genericFiberProjection h v) ^ p ^ (dep v.1.1 - depPrime v.1.1)) (I : WittMultiIndex depPrime)
+theorem map_D_comm [CharP K p] (hφ : ∀ v, φ (X v) = X (genericFiberProjection h v) ^ p ^ (dep v.1.1 -
+    depPrime v.1.1)) (I : WittMultiIndex depPrime)
     (Q : CoordPolynomial K depPrime) : φ (D p K I Q) = D p K (liftExponent p h I) (φ Q) := by
   classical
   rw [diff_eq_coeff_addition_pullback (liftExponent p h I), additionPullback_map_eq_sum hφ Q (Finset.subset_insert I _), coeff_sum,
@@ -114,7 +121,8 @@ theorem map_D_comm [CharP K p] (hφ : ∀ v, φ (X v) = X (genericFiberProjectio
   intro J _ hJ
   rw [coeff_monomial, ite_eq_right ((liftExponent_injective h).ne hJ)]
 
-theorem map_mem_eliminationSpace [CharP K p] (hφ : ∀ v, φ (X v) = X (genericFiberProjection h v) ^ p ^ (dep v.1.1 - depPrime v.1.1)) {c : ℝ}
+theorem map_mem_eliminationSpace [CharP K p] (hφ : ∀ v, φ (X v) = X (genericFiberProjection h v) ^ p ^ (dep v.1.1 -
+    depPrime v.1.1)) {c : ℝ}
     {Q R : CoordPolynomial K depPrime} (hR : R ∈ derivativeIdeal p c Q) : φ R ∈ derivativeIdeal p c (φ Q) := by
   have hle : derivativeIdeal p c Q ≤ (derivativeIdeal p c (φ Q)).comap φ := by
     refine Ideal.span_le.2 ?_

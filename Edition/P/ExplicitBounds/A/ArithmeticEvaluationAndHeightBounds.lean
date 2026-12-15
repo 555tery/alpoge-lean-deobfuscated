@@ -80,7 +80,8 @@ theorem arithmetic_assignment_satisfies_rel {N q d t : ℕ} (B : Fin q → Matri
     (hy' : ∀ g i b, (M : 𝓞 F) ^ substitutionPower N q t * ∑ j, B g i j * y b j =
         upperUnit (g, i) ^ substitutionPower N q t * y' (g, i, b))
     (hA : ∑ g, A g * ∏ g' ∈ Finset.univ.erase g, ∏ i, upperUnit (g', i) ^ hRenameD N q t = (M : 𝓞 F) ^ scalarExponent N q t)
-    (h₁ : (M₀ : 𝓞 F) * signedMaximalMinor y j₁ = gg * a) (h₂ : (M₀ : 𝓞 F) * (signedMaximalMinor y j₂ + (shiftCoeff2 : 𝓞 F) * signedMaximalMinor y j₁) =
+    (h₁ : (M₀ : 𝓞 F) * signedMaximalMinor y j₁ = gg * a) (h₂ : (M₀ : 𝓞 F) * (signedMaximalMinor y j₂ + (shiftCoeff2 :
+        𝓞 F) * signedMaximalMinor y j₁) =
         gg * cc)
     (hb : s₀ * a + t₀ * cc = (M₀ : 𝓞 F)) (x : PresentationEquation N q d) :
     eval (arithmeticAssignment (t := t) B matrixIndex y ε θ upperUnit y' A a cc gg s₀ t₀)
@@ -91,10 +92,12 @@ theorem arithmetic_assignment_satisfies_rel {N q d t : ℕ} (B : Fin q → Matri
   · fin_cases k
     · simp [auxiliaryRelations, presentationEquationPolynomial, arithmeticAssignment]
     · simp [auxiliaryRelations, presentationEquationPolynomial, arithmeticAssignment, poweredRowProduct, Fintype.prod_prod_type]
-  · simp only [auxiliaryRelations, presentationEquationPolynomial, matrixRowLinearForm, map_sub, map_mul, map_pow, map_sum, eval_C, eval_X, arithmeticAssignment]
+  · simp only [auxiliaryRelations, presentationEquationPolynomial, matrixRowLinearForm, map_sub, map_mul,
+      map_pow, map_sum, eval_C, eval_X, arithmeticAssignment]
     exact sub_eq_zero.2 (hy' g i b)
   · fin_cases k
-    · simp only [auxiliaryRelations, presentationEquationPolynomial, poweredProductExcept, poweredRowProduct, Fin.zero_eta, Matrix.cons_val_zero, map_sub, map_mul,
+    · simp only [auxiliaryRelations, presentationEquationPolynomial, poweredProductExcept, poweredRowProduct,
+        Fin.zero_eta, Matrix.cons_val_zero, map_sub, map_mul,
           map_pow, map_sum,
         map_prod, eval_C, eval_X, arithmeticAssignment]
       exact sub_eq_zero.2 hA
@@ -166,10 +169,12 @@ theorem relation_log_bound_le_threshold (parameterBound2 cN growthBound3 : ℕ �
     (hOneLeH5 : 1 ≤ hh) (hL : L ≤ hh - 1) (h₀ : x₀ ≤ cN N q d t u * hh) (h₁ : x₁ ≤ growthBound3 N q d t u * hh) :
     1 + (N : ℝ) * N + ((hDEq2 N q d t + 1 : ℕ) : ℝ) * d +
         (((importedKappa6 N q : ℕ) : ℝ) * 1 + (N : ℝ) * substitutionPower N q t) + L +
-      ((substitutionPower N q t + scalarExponent N q t : ℕ) : ℝ) * x₀ + x₁ ≤ combinedHeightThreshold parameterBound2 cN growthBound3 N q d t u * hh := by
+      ((substitutionPower N q t + scalarExponent N q t : ℕ) : ℝ) * x₀ + x₁ ≤
+          combinedHeightThreshold parameterBound2 cN growthBound3 N q d t u * hh := by
   have hg := matrix_terms_le_sum_exponent (q := q) (t := t) hN
   have hSumBound : N * N + (hDEq2 N q d t + 1) * d + importedKappa6 N q + N * substitutionPower N q t + 1 +
-      (substitutionPower N q t + scalarExponent N q t) * cN N q d t u + growthBound3 N q d t u ≤ combinedHeightThreshold parameterBound2 cN growthBound3 N q d t u := by
+      (substitutionPower N q t + scalarExponent N q t) * cN N q d t u + growthBound3 N q d t u ≤
+          combinedHeightThreshold parameterBound2 cN growthBound3 N q d t u := by
     unfold combinedHeightThreshold
     nlinarith [Nat.zero_le (hDEq2 N q d t * d * cN N q d t u), Nat.zero_le (d * cN N q d t u),
       Nat.zero_le ((scalarExponent N q t + substitutionPower N q t + hDEq2 N q d t * d + d) * growthBound3 N q d t u),
@@ -194,7 +199,8 @@ theorem factorial_le_exp_mul_self (N : ℕ) : (N.factorial : ℝ) ≤ Real.exp (
 
 theorem variable_weight_le_five_mul_sq {N q d t : ℕ} (hN : 2 ≤ N) (hOneLeD7 : 1 ≤ d) {c' : Fin d → Fin N → ℝ}
     (hc : ∀ ρ i, -(2 * d * N : ℝ) ≤ c' ρ i ∧ c' ρ i ≤ 1) {h' : ℝ} (h0 : 0 ≤ h') (hle : h' ≤ N)
-    {bound11 : ℝ} (hNLeBound2 : (N : ℝ) ≤ bound11) (hKappaLe8 : (importedKappa11 N q d t : ℝ) ≤ bound11) (heR : (hDEq2 N q d t : ℝ) ≤ bound11)
+    {bound11 : ℝ} (hNLeBound2 : (N : ℝ) ≤ bound11) (hKappaLe8 : (importedKappa11 N q d t : ℝ) ≤ bound11) (heR :
+        (hDEq2 N q d t : ℝ) ≤ bound11)
     (hKappaLeBound : (defaultVariableWeight N q d t : ℝ) ≤ bound11) (hTenLe : 10 ≤ bound11) (l : PresentationVariable N q d) :
     variableWeight N q d t c' h' l ≤ 5 * bound11 ^ 2 := by
   have hKappaNonneg5 : (0 : ℝ) ≤ importedKappa11 N q d t := Nat.cast_nonneg _
@@ -287,7 +293,8 @@ variable {F : Type} [Field F] [NumberField F]
 
 theorem log_house_mul_prod_upper_unit_pow_le {N q d t : ℕ} (hN : 1 ≤ N) {J : ℝ} (hIndexJ : 0 ≤ J) {ψ : 𝓞 F}
     {upperUnit : Fin q × Fin N → 𝓞 F}
-    (hψ : HeightElimination.logHouse ψ ≤ ((2 * importedKappa11 N q d t + 1 / (2 * hDEq2 N q d t)) * hDEq2 N q d t + 2 * importedKappa11 N q d t) * J)
+    (hψ : HeightElimination.logHouse ψ ≤ ((2 * importedKappa11 N q d t + 1 / (2 * hDEq2 N q d t)) * hDEq2 N q d t +
+        2 * importedKappa11 N q d t) * J)
     (hu : ∀ g, HeightElimination.logHouse (upperUnit g) ≤ (8 * d * N + 8) * J) :
     HeightElimination.logHouse (ψ * ∏ g, upperUnit g ^ hRenameD N q t) ≤ (defaultVariableWeight N q d t : ℝ) * J := by
   have hsum : ∑ g, HeightElimination.logHouse (upperUnit g ^ hRenameD N q t) ≤
@@ -331,7 +338,8 @@ theorem arithmetic_assignment_log_house_le {N q d t u : ℕ} (hN : 2 ≤ N) (hOn
     (hF : FinitePlaceData N q d t B T a y o J upperUnit y' A M)
     {o' : ℝ} {j₁ j₂ : Fin N} {shiftCoeff2 : ℕ} {M₀ : ℤ} {a' cc gg s₀ t₀ : 𝓞 F} {h' : ℝ}
     (hP : MinorPairData N q d t u y o' J j₁ j₂ shiftCoeff2 M₀ a' cc gg s₀ t₀ h') (l : PresentationVariable N q d) :
-    HeightElimination.logHouse (arithmeticAssignment (t := t) B (indexedPlaceChoice num matrixIndex2) y ε θ upperUnit y' A a' cc gg s₀ t₀ l) ≤
+    HeightElimination.logHouse (arithmeticAssignment (t :=
+        t) B (indexedPlaceChoice num matrixIndex2) y ε θ upperUnit y' A a' cc gg s₀ t₀ l) ≤
       variableWeight N q d t (indexedPlaceWeight num c) h' l * J := by
   have hN' : (2 : ℝ) ≤ N := by exact_mod_cast hN
   have hLinBound : ((8 * d * N + 8 : ℕ) : ℝ) ≤ defaultVariableWeight N q d t := by

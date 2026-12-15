@@ -15,7 +15,8 @@ open scoped Polynomial
 
 namespace EdgeLowerBounds
 
-theorem edge_polynomial_ne_zero_of_max_weight {f : BinaryPolynomial2} {lam μ : ℚ} (h : IsMaxWeight f lam μ) : edgePolynomial f lam μ ≠ 0 := by
+theorem edge_polynomial_ne_zero_of_max_weight {f : BinaryPolynomial2} {lam μ : ℚ} (h : IsMaxWeight f lam μ) :
+    edgePolynomial f lam μ ≠ 0 := by
   obtain ⟨m, hm, hw⟩ := h.2
   intro h0
   have hc : (edgePolynomial f lam μ).coeff (m 0) = f.coeff m := by

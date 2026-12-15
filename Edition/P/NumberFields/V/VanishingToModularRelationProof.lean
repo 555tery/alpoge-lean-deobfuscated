@@ -8,13 +8,13 @@ import P.NumberFields.M.ModularRelationAuxiliaryEstimates
 import P.Arithmetic.T.TransferCertificateGrowthAssembly
 
 noncomputable section
-namespace ArithmeticCore.NumberFields.PeriodBounds.ExplicitInequalities2
+namespace ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2
 open NumberField Module ArithmeticCore.V
 open ArithmeticCore.V.Vojta (Good Lift)
 open ArithmeticCore.V.QuotientClosure (hasSmallHomogeneousRelation)
-open ArithmeticCore.V.Vojta.TransferCertificate.ClearedMonomialBounds (HomogeneousExponent card_fixed_degree_exponent_le)
+open ArithmeticCore.V.Vojta.TransferCertificate.FixedDegree4 (HomogeneousExponent card_fixed_degree_exponent_le)
 open ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.TransferCertificate.TransferCertificateAssembly (add_le_later_iterate mul_le_later_iterate pow_le_later_iterate growth_le_later_iterate factorial_le_later_iterate constant_le_own_iterate)
-open ArithmeticCore.NumberFields.PeriodBounds.ExplicitInequalities2.AuxiliaryParameterBounds2 (auxiliary_parameter_estimate)
+open ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2.AuxiliaryParameterBounds2 (auxiliary_parameter_estimate)
 open Fintype (card)
 
 set_option maxHeartbeats 800000 in
@@ -147,4 +147,4 @@ theorem vanishing_to_modular_relation : vanishingToModularRelation := by
     hGrowth3 hRhoPos hRhoLeOne hRhoMulLe hRhoGhLe hRhoLePrime hr₀ F J γ' c z τ M hP hγ' hJBound hJSpec
   exact ⟨H, hH, hhom, fun i => (hSelection i).trans (mul_le_mul_of_nonneg_right hr₀r hJNonneg), hRealization⟩
 
-end ArithmeticCore.NumberFields.PeriodBounds.ExplicitInequalities2
+end ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2

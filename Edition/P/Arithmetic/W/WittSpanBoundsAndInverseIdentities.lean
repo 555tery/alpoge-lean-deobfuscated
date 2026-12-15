@@ -124,7 +124,7 @@ theorem witt_span_bound_inverse (hL : PeriodRepresentation.weightedSpanLawsState
   obtain ⟨z, hz⟩ := pow_eq_iterate_verschiebung hPowDvdPow (m + 1)
   rw [key, hz, mul_comm a, WittVector.iterate_verschiebung_mul_left,
       add_iterate_verschiebung_coeff_of_lt _ _ hj]
-  have hTauLe5 : PeriodRepresentation.WittWeightBound p K (m + 1) x (c₀ : ℕ) τ := fun i hi => by
+  have hSucc : PeriodRepresentation.WittWeightBound p K (m + 1) x (c₀ : ℕ) τ := fun i hi => by
     rcases Nat.eq_zero_or_pos i with rfl | hInvNonneg4
     · rw [hτ, WittVector.teichmuller_coeff_zero]; simpa using ha
     · rw [hτ, WittVector.teichmuller_coeff_pos _ _ _ hInvNonneg4]; exact Submodule.zero_mem _
@@ -132,13 +132,13 @@ theorem witt_span_bound_inverse (hL : PeriodRepresentation.weightedSpanLawsState
     have h1 := weighted_span_bound_int_cast4 hL (K := K) (x := x) (n := m + 1) (c + c₀) 1
     rw [Int.cast_one] at h1
     rw [hd, sub_eq_add_neg]
-    exact weighted_span_bound_add4 hL h1 (weighted_span_bound_neg3 hL (weighted_span_bound_mul4 hL hu hTauLe5))
+    exact weighted_span_bound_add4 hL h1 (weighted_span_bound_neg3 hL (weighted_span_bound_mul4 hL hu hSucc))
   have hsum : PeriodRepresentation.WittWeightBound p K (m + 1) x (m * (c + c₀) : ℕ) (∑ i ∈ Finset.range (m + 1), d ^ i) :=
     weighted_span_bound_sum4 hL _ _ fun i hi => weighted_span_bound_nat_mono3 hL (weighted_span_bound_pow4 hL hds i)
       (Nat.mul_le_mul_right _ (Nat.lt_succ_iff.1 (Finset.mem_range.1 hi)))
   have hle : c₀ + m * (c + c₀) ≤ (m + 1) * (c + c₀) := by
     rw [Nat.succ_mul, Nat.add_comm c₀]; exact Nat.add_le_add_left (Nat.le_add_left _ _) _
-  exact weighted_span_bound_nat_mono3 hL (weighted_span_bound_mul4 hL hTauLe5 hsum) hle j hj
+  exact weighted_span_bound_nat_mono3 hL (weighted_span_bound_mul4 hL hSucc hsum) hle j hj
 
 end ArithmeticCore.FixedDegree2
 
@@ -257,10 +257,10 @@ theorem bounded_inverse_unit_identities {γ ι ω : Type} [Fintype ι] [Fintype 
       · rfl
     rw [evalParamsVars, coe_eval₂Hom, eval₂_eq, Finset.mul_sum, hbDef2, map_sum]
     refine Finset.sum_congr rfl fun s hs => ?_
-    have hs2 : (s.sum fun _ e => e) ≤ P.totalDegree := le_totalDegree hs
+    have hDegLe68 : (s.sum fun _ e => e) ≤ P.totalDegree := le_totalDegree hs
     have key : k d ^ P.totalDegree * ε ^ (s.sum fun _ e => e) =
         k d ^ (P.totalDegree - s.sum fun _ e => e) := by
-      conv_lhs => rw [← Nat.sub_add_cancel hs2, pow_add, mul_assoc, ← mul_pow, hε, one_pow, mul_one]
+      conv_lhs => rw [← Nat.sub_add_cancel hDegLe68, pow_add, mul_assoc, ← mul_pow, hε, one_pow, mul_one]
     have hProdBound : ∏ i ∈ s.support,
         Sum.elim (fun a => k (C (c a))) (fun l => k (X (.inl (some l)) * v) * ε) i ^ s i =
         (∏ i ∈ s.support, k (liftMap2 i) ^ s i) * ε ^ (s.sum fun _ e => e) := by
@@ -282,13 +282,13 @@ theorem bounded_inverse_unit_identities {γ ι ω : Type} [Fintype ι] [Fintype 
   have hbTotalDegree : b.totalDegree ≤ g * (g + 1) := by
     rw [hbDef2]
     refine (totalDegree_finsetSum _ _).trans (Finset.sup_le fun s hs => ?_)
-    have hs2 : (s.sum fun _ e => e) ≤ P.totalDegree := le_totalDegree hs
+    have hDegLe68 : (s.sum fun _ e => e) ≤ P.totalDegree := le_totalDegree hs
     have hdP : P.totalDegree ≤ g := hP.1
     refine (totalDegree_mul _ _).trans ?_
     refine (add_le_add ((totalDegree_mul _ _).trans (add_le_add (totalDegree_C _).le
       (totalDegree_prod_pow_le liftMap2 hLiftDegree s))) ((totalDegree_pow _ _).trans
         (Nat.mul_le_mul_left _ hDegree10))).trans ?_
-    obtain ⟨r, hr⟩ := Nat.exists_eq_add_of_le hs2
+    obtain ⟨r, hr⟩ := Nat.exists_eq_add_of_le hDegLe68
     rw [hr, Nat.add_sub_cancel_left]
     nlinarith
   have hPEq2 : IsUnit (evalParamsVars (fun a => k (C (c a))) (fun l => k (X (.inl (some l)) * v) * ε) P) := by

@@ -153,7 +153,8 @@ private def augmentIdentity2 {ι κ S : Type} [DecidableEq ι] [CommRing S] (J :
 
 private lemma weighted_perturbation_add [Fact p.Prime] {ι κ S : Type} [Finite ι] [Fintype κ] [CommRing S]
     [CharP S p] (hSmallSupp : WeightedLinearPartCalculus) {x : CoordinateFamily p ι S} {A B : ι → κ → S}
-    {y y' : CoordinateFamily p ι (CoordPolynomial S fun _ : κ => m + 1)} (hy : HasWeightedLinearPart p m x A y) (hy' : HasWeightedLinearPart p m 0 B y') :
+    {y y' : CoordinateFamily p ι (CoordPolynomial S fun _ : κ => m + 1)} (hy : HasWeightedLinearPart p m x A y)
+        (hy' : HasWeightedLinearPart p m 0 B y') :
     HasWeightedLinearPart p m x (fun l k => A l k + B l k) (y + y') := by
   classical
   have := Fintype.ofFinite ι
@@ -184,7 +185,8 @@ private lemma weighted_perturbation_add [Fact p.Prime] {ι κ S : Type} [Finite 
 
 private lemma weighted_perturbation_zero [Fact p.Prime] {ι κ S : Type} [Finite ι] [Fintype κ] [CommRing S]
     [CharP S p] (hSmallSupp : WeightedLinearPartCalculus) (x : CoordinateFamily p ι S) :
-    HasWeightedLinearPart p m x (fun _ _ => (0 : S)) (CoordinateFamily.map C x : CoordinateFamily p ι (CoordPolynomial S fun _ : κ => m + 1)) := by
+    HasWeightedLinearPart p m x (fun _ _ => (0 : S)) (CoordinateFamily.map C x : CoordinateFamily p ι
+        (CoordPolynomial S fun _ : κ => m + 1)) := by
   have := Fintype.ofFinite ι
   have h := (hSmallSupp p m S ι κ x fun _ _ => 0).1
   convert h using 1
@@ -236,7 +238,8 @@ private lemma weighted_perturbation_extend_left [Fact p.Prime] (K : Type) {ι κ
     exact Finset.sum_congr rfl fun k _ =>
       ((map_mul φ (C _) (X (⟨(k, v.1.2), v.2⟩ : CoordIndex fun _ : κ => m + 1))).trans
         (congrArg₂ (· * ·) (hφ _) (hPhiX _))).symm
-  change RationalPairAbove p m _ ((WittVector.map (φ : (CoordPolynomial Ω fun _ : κ => m + 1) →+* CoordPolynomial Ω fun _ : ι ⊕ κ => m + 1)
+  change RationalPairAbove p m _ ((WittVector.map (φ : (CoordPolynomial Ω fun _ : κ =>
+      m + 1) →+* CoordPolynomial Ω fun _ : ι ⊕ κ => m + 1)
     (x' v.1.1) - WittVector.map C (x v.1.1)).coeff v.1.2 -
     ratio_scalar_descends p m (fun l c => Sum.elim (fun _ => (0 : Ω)) (J l) c) (X v))
   rw [e1, e2, WittVector.map_coeff, RingHom.coe_coe, ← map_sub]
@@ -329,7 +332,8 @@ private lemma rational_pair_above_monomial_weight {K Ω ι κ : Type} [Field K] 
     (fun v : CoordIndex fun _ : ι => m + 1 => (⟨(Sum.inl v.1.1, v.1.2), v.2⟩ : CoordIndex fun _ : ι ⊕ κ => m + 1))
     (fun _ => rfl) (rational_pair_above_monomial (p := p) I (1 : Ω))
 
-private lemma ratio_scalar_descends_augment_zero [Fact p.Prime] (hSmallSupp : WeightedLinearPartCalculus) (hLiftExt : LeadingComponentPullback) {K Ω ι κ : Type}
+private lemma ratio_scalar_descends_augment_zero [Fact p.Prime] (hSmallSupp : WeightedLinearPartCalculus)
+    (hLiftExt : LeadingComponentPullback) {K Ω ι κ : Type}
     [Field K] [CharP K p] [Field Ω] [Algebra K Ω] [Fintype ι] [DecidableEq ι] [Fintype κ]
     (Q : JetCoeffIndex K (m + 1) ι) (x : CoordinateFamily p ι Ω) (J : ι → κ → Ω) (w : ℕ)
     (hA : RationalPairAbove p m w (shift p m x Q)) (hS : HasWeightedApproximation p m K x J) :
@@ -380,7 +384,8 @@ private lemma ratio_scalar_descends_augment_zero [Fact p.Prime] (hSmallSupp : We
       have := hA I (MvPolynomial.mem_support_iff.2 hNonzero)
       omega
     rw [hc, map_zero, sub_zero]
-    exact rational_pair_above_mono (rational_pair_above_mul2 (rational_pair_above_rename (inrWittCoord (σ := ι)) (fun _ => rfl) (hLiftEstimate _ hc)) hM)
+    exact rational_pair_above_mono (rational_pair_above_mul2 (rational_pair_above_rename (inrWittCoord (σ :=
+        ι)) (fun _ => rfl) (hLiftEstimate _ hc)) hM)
       (by omega)
   · have hEvalDiff : RationalPairAbove p m 1 (φ (ev K _ x' (D p K I Q)) - C (ev K _ x (D p K I Q))) := by
       refine rational_pair_above_one_of_constantCoeff ?_
@@ -410,7 +415,8 @@ theorem translation_invariance_from_perturbations2 : TranslationInvarianceFromPu
     funext l a
     simp [augmentIdentity2, Fintype.sum_sum_type, apply_ite, ite_mul]
   calc ratio_scalar_descends p m (fun l a => ν l a + ∑ k, algebraMap Ω Ω' (J l k) * b k a) (P.map (algebraMap Ω Ω'))
-      = ratio_scalar_descends p m (Sum.elim ν b) ((ratio_scalar_descends p m (augmentIdentity2 J) P).map (algebraMap Ω Ω')) := by rw [e1, key]
+      = ratio_scalar_descends p m (Sum.elim ν b) ((ratio_scalar_descends p m (augmentIdentity2 J) P).map
+          (algebraMap Ω Ω')) := by rw [e1, key]
     _ = ratio_scalar_descends p m (Sum.elim ν b) ((ratio_scalar_descends p m (augmentIdentity2 0) P).map (algebraMap Ω Ω')) := by rw [hM]
     _ = ratio_scalar_descends p m ν (P.map (algebraMap Ω Ω')) := by rw [← key, ← e0]
 

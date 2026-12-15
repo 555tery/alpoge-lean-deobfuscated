@@ -14,7 +14,8 @@ namespace AuxiliaryTheory.SignedSumProduct
 open Finset FiniteConstructions Classical
 open TensorRestrictions (BinaryVector)
 open W (F)
-open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow binaryEncode_injective binaryEncode_eq_sum)
+open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow
+    binaryEncode_injective binaryEncode_eq_sum)
 open Fintype (card)
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
@@ -37,10 +38,12 @@ lemma endpoint_indicator_factorization (s : F) (γ : 𝓛.ControlAssignment) (sg
   · funext g k; exact (h g k.2).1 k.1
   · rw [h.1]; rfl
 
-def tags (β : BinaryVector 𝓛.T → 𝓛.AuxIndex × BinaryVector (𝓛.l + 1) → F) (t : BinaryVector 𝓛.T × Fin 𝓛.firstRadius) : LatticeExpression (𝓛.l + 1) :=
+def tags (β : BinaryVector 𝓛.T → 𝓛.AuxIndex × BinaryVector (𝓛.l + 1) → F) (t : BinaryVector 𝓛.T × Fin 𝓛.firstRadius) :
+    LatticeExpression (𝓛.l + 1) :=
   fun j => β t.1 (.inr (.inl t.2), j)
 
-lemma constraints_eq_tag_indicators (κ : BinaryVector 𝓛.T → Fin 𝓛.k₀ → F) (β : BinaryVector 𝓛.T → 𝓛.AuxIndex × BinaryVector (𝓛.l + 1) → F) :
+lemma constraints_eq_tag_indicators (κ : BinaryVector 𝓛.T → Fin 𝓛.k₀ → F) (β : BinaryVector 𝓛.T →
+    𝓛.AuxIndex × BinaryVector (𝓛.l + 1) → F) :
     p.outputConstraint (fun g => Sum.elim (κ g) (β g)) (fun a => w (a.1, .inr a.2)) *
       (indicator2 (∀ g j r, β g (.inl r, Fin.cons 0 j) = p.cellLabel w (Fin.cons 0 j) (g, .inr r)) *
         indicator2 (∀ g j r, β g (.inl r, Fin.cons 1 j) = p.cellLabel w (Fin.cons 1 j) (g, .inr r))) =
@@ -57,14 +60,17 @@ lemma constraints_eq_tag_indicators (κ : BinaryVector 𝓛.T → Fin 𝓛.k₀ 
   · exact ⟨fun g j => ⟨fun r hr => congrFun (hz (g, r) hr) j, fun a => congrFun (congrFun h g) (.inr (.inr a), j)⟩,
       fun g j r => congrFun (congrFun h g) (.inl r, _), fun g j r => congrFun (congrFun h g) (.inl r, _)⟩
 
-lemma prod_cells_eq_prod_join_shifted_unit (hp : p.withinBounds) (hψ : p.IsInjectiveLayerRouting) (E : (𝓛.GateInput → F) → LaurentPoly) {y : BinaryVector 𝓛.T × Fin 𝓛.firstRadius → LatticeExpression (𝓛.l + 1)}
+lemma prod_cells_eq_prod_join_shifted_unit (hp : p.withinBounds) (hψ : p.IsInjectiveLayerRouting) (E : (𝓛.GateInput →
+    F) → LaurentPoly) {y : BinaryVector 𝓛.T × Fin 𝓛.firstRadius → LatticeExpression (𝓛.l + 1)}
     {γ : 𝓛.ControlAssignment} (hγ : ∀ g k, γ g (.inr k) = p.auxAssignment w y g k) :
-    ∏ c, 𝓛.leadingCoefficientSpace (prodGates E) (p.layerInput c (γ, (𝓛.splitCellAssignment c (p.slice2 w 0)).1, (𝓛.splitCellAssignment c (p.slice2 w 1)).1)) =
+    ∏ c, 𝓛.leadingCoefficientSpace (prodGates E) (p.layerInput c (γ, (𝓛.splitCellAssignment c (p.slice2 w 0)).1,
+        (𝓛.splitCellAssignment c (p.slice2 w 1)).1)) =
       ∏ j, E (p.joinShiftedUnit w y j) := by
   simp only [aux_space_eval hp hψ hγ, prodGates, Fintype.prod_prod_type]
   exact prod_comm
 
-lemma sum_aux_states_eq_val (hp : p.withinBounds) (hψ : p.IsInjectiveLayerRouting) (E : (𝓛.GateInput → F) → LaurentPoly) (κ : BinaryVector 𝓛.T → Fin 𝓛.k₀ → F) :
+lemma sum_aux_states_eq_val (hp : p.withinBounds) (hψ : p.IsInjectiveLayerRouting) (E : (𝓛.GateInput → F) →
+    LaurentPoly) (κ : BinaryVector 𝓛.T → Fin 𝓛.k₀ → F) :
     ∑ β : BinaryVector 𝓛.T → 𝓛.AuxIndex × BinaryVector (𝓛.l + 1) → F, ∑ sg : Fin (𝓛.H + 2) → 𝓛.CellAssignment,
       p.outputConstraint (fun g => Sum.elim (κ g) (β g)) (fun a => w (a.1, .inr a.2)) *
         p.routingConstraint 0 (fun g => Sum.elim (κ g) (β g)) (fun g k => w (g, .inl k.1) (Fin.cons 0 k.2)) (sg 0) *
@@ -76,7 +82,8 @@ lemma sum_aux_states_eq_val (hp : p.withinBounds) (hψ : p.IsInjectiveLayerRouti
     indicator2 (∀ t, p.layerOf (t.1, .inr (.inl (t.2, false))) = none → y t = 0) * ∏ j, E (p.joinShiftedUnit w y j))
   have hProdEq := 𝓛.sum_replacement_paths_eq_prod (p.slice2 w 0) (p.slice2 w 1) fun c a b =>
     𝓛.leadingCoefficientSpace (prodGates E) (p.layerInput c (fun g => Sum.elim (κ g) (β g), a, b))
-  have hTagEq : indicator2 (β = p.auxAssignment w (tags β)) * ∏ j, E (p.joinShiftedUnit w (tags β) j) = indicator2 (β = p.auxAssignment w (tags β)) *
+  have hTagEq : indicator2 (β = p.auxAssignment w (tags β)) * ∏ j, E (p.joinShiftedUnit w (tags β) j) =
+      indicator2 (β = p.auxAssignment w (tags β)) *
       ∏ c, 𝓛.leadingCoefficientSpace (prodGates E) (p.layerInput c (fun g => Sum.elim (κ g) (β g),
         (𝓛.splitCellAssignment c (p.slice2 w 0)).1, (𝓛.splitCellAssignment c (p.slice2 w 1)).1)) := by
     by_cases h : β = p.auxAssignment w (tags β)

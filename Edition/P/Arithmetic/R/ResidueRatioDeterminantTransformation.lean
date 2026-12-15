@@ -10,7 +10,7 @@ public import P.Arithmetic.L.LocalRatioDeterminantHeightAssembly
 
 noncomputable section
 namespace ArithmeticCore.ExtendedVars.PrimeDefects.InvariantTangentHeightBound
-open Polynomial NumberField IsDedekindDomain ArithmeticCore.One ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.HeightDescent
+open Polynomial NumberField IsDedekindDomain ArithmeticCore.One ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.PolyNorms
 
 private theorem residue_ratio_zero (hLinearCoeff2 : ResidueRatioLinearity) {F : Type} [Field F] [NumberField F] {d : ℕ} (x₀ : F) :
     residueRatio x₀ (0 : Fin d → ℚ) = 0 := by

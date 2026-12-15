@@ -36,24 +36,29 @@ theorem primePowerCell_spec (p : ℕ) [Fact p.Prime] {n n' : M.F} (h : Filtratio
   exact ⟨h, h₁, h₂.trans (by rw [inv_inv]), h₃⟩
 
 theorem map_normalizeTrunc_smul_translate (f : M.Sub Unit →o N.Sub Unit) (hWitness ht) (R : ℕ) (κ : ℝ≥0) (θ : ℝ) (n : M.F) :
-    Filtration2.map2 f hWitness ht (normalizeTrunc R ((κ • n).translate2 θ)) = normalizeTrunc R ((κ • Filtration2.map2 f hWitness ht n).translate2 θ) := by
+    Filtration2.map2 f hWitness ht (normalizeTrunc R ((κ • n).translate2 θ)) = normalizeTrunc R ((κ •
+        Filtration2.map2 f hWitness ht n).translate2 θ) := by
   rw [← Filtration2.map_smul2]
   exact congrArg (Filtration2.discretize 1 0 one_pos) (Filtration2.map_truncate f hWitness ht R ((κ • n).translate2 θ))
 
 namespace IsRoundedCell
 variable {n n' : M.F} {κ : ℝ≥0} {θ : ℝ} {R : ℕ} {c : LocalModels.CellDecomposition M} (h : IsRoundedCell n n' κ θ R c)
 include h
-theorem eval_pairing_cancels {x} (hx : Filtration2.CancelsOnSteps n n' x) : Filtration2.CancelsOnSteps c.z c.z' x := fun a => h.cellSplit_transport _ (hx a)
+theorem eval_pairing_cancels {x} (hx : Filtration2.CancelsOnSteps n n' x) : Filtration2.CancelsOnSteps c.z c.z' x :=
+    fun a => h.cellSplit_transport _ (hx a)
 
 theorem admissibleMultiplicityFamilies : Filtration2.CancelsOnSteps n n' c.z ∧ Filtration2.CancelsOnSteps n n' c.z' :=
-  h.of_equiv2.compatible_pairs_swap c.of_equiv2 (h.eval_pairing_cancels h.of_equiv2.compatible_left) (h.eval_pairing_cancels h.of_equiv2.compatible_right)
+  h.of_equiv2.compatible_pairs_swap c.of_equiv2 (h.eval_pairing_cancels h.of_equiv2.compatible_left)
+      (h.eval_pairing_cancels h.of_equiv2.compatible_right)
 
-theorem cancels_cell_of_cancels {u u'} (hu : Filtration2.IsOpposite u u') (h₁ : Filtration2.CancelsOnSteps u u' n) (h₂ : Filtration2.CancelsOnSteps u u' n') :
+theorem cancels_cell_of_cancels {u u'} (hu : Filtration2.IsOpposite u u') (h₁ : Filtration2.CancelsOnSteps u u' n)
+    (h₂ : Filtration2.CancelsOnSteps u u' n') :
     Filtration2.CancelsOnSteps u u' c.z ∧ Filtration2.CancelsOnSteps u u' c.z' :=
   have := h.of_equiv2.compatible_pairs_swap hu h₁ h₂
   hu.compatible_pairs_swap c.of_equiv2 (h.eval_pairing_cancels this.1) (h.eval_pairing_cancels this.2)
 
-theorem zPrime_eq_of_isOpposite {y} (hy : Filtration2.IsOpposite c.z y) (hk : Filtration2.CancelsOnSteps n n' y) : c.z' = y := (c.of_equiv2.eq_of_compatible_opposite hy (h.eval_pairing_cancels hk)).symm
+theorem zPrime_eq_of_isOpposite {y} (hy : Filtration2.IsOpposite c.z y) (hk : Filtration2.CancelsOnSteps n n' y) : c.z' =
+    y := (c.of_equiv2.eq_of_compatible_opposite hy (h.eval_pairing_cancels hk)).symm
 
 theorem step_trichotomy (hκ : κ ≠ 0) (a : ℝ) : c.z.step a = ⊤ ∨ c.z.step a = ⊥ ∨ ∃ b, c.z.step a = n.step b := by
   rw [h.z, normalizeTrunc, Filtration2.step_discretize, Filtration2.step_truncate]
@@ -64,7 +69,8 @@ theorem dist_le2 (hM : M.mass2 = 1) (hκ : κ ≠ 0) (hθ : |θ| ≤ 1) {ϱ : �
     dist (κ⁻¹ • c.z) n ≤ dist n (n.truncate2 ϱ) + 2 / κ ∧ dist (κ⁻¹ • c.z') n' ≤ dist n (n.truncate2 ϱ) + 2 / κ := by
   have hM' : mass2 (M.Sub Unit) = 1 := hM
   have e : dist (κ⁻¹ • c.z') n' = dist (κ⁻¹ • c.z) n := by
-    refine Filtration2.IsOpposite.dist_eq2 (smul_box_eq_zero c.of_equiv2 _) h.of_equiv2 ((h.of_equiv2.compatible_iff_inner_add_eq_zero _).2 ?_) fun a => ?_
+    refine Filtration2.IsOpposite.dist_eq2 (smul_box_eq_zero c.of_equiv2 _) h.of_equiv2
+        ((h.of_equiv2.compatible_iff_inner_add_eq_zero _).2 ?_) fun a => ?_
     · exact Orthogonal2.smul ((h.of_equiv2.compatible_iff_inner_add_eq_zero _).1 h.admissibleMultiplicityFamilies.2) _
     · exact (h.eval_pairing_cancels h.of_equiv2.compatible_left a).smul _
   rw [e, and_self]
@@ -87,7 +93,8 @@ end IsRoundedCell
 section Parameters
 variable (e : LocalModels.CellDecomposition M) {x : ℤ → M.F} {R : ℕ}
 
-private theorem exists_glued_step (hx : ∀ m, IsIntegerStep (x m) R) : ∃ y : M.F, IsIntegerStep y R ∧ Filtration2.CancelsOnSteps e.z e.z' y ∧
+private theorem exists_glued_step (hx : ∀ m, IsIntegerStep (x m) R) : ∃ y : M.F, IsIntegerStep y R ∧
+    Filtration2.CancelsOnSteps e.z e.z' y ∧
     ∀ m t, y.step t ⊓ gradedPiece e m = (x m).step t ⊓ gradedPiece e m := by
   have int : ∀ a : ℝ, ((pieceRange e).sup fun m => (x m).step a ⊓ gradedPiece e m) =
       (pieceRange e).sup fun m => (x m).step (⌈a⌉ : ℤ) ⊓ gradedPiece e m := fun a => by simp only [← (hx _).1 a]
@@ -109,13 +116,15 @@ private theorem exists_glued_step (hx : ∀ m, IsIntegerStep (x m) R) : ∃ y : 
   · rw [gradedPiece_eq_bot_of_not_mem hm, inf_bot_eq]
 
 theorem exists_glued_cell (cs : ℤ → LocalModels.CellDecomposition M) (hR : ∀ m, (cs m).R ≤ R)
-    (hk : ∀ m, Filtration2.CancelsOnSteps e.z e.z' (cs m).z ∧ Filtration2.CancelsOnSteps e.z e.z' (cs m).z') : ∃ c, GluedAlongPieces e c cs := by
+    (hk : ∀ m, Filtration2.CancelsOnSteps e.z e.z' (cs m).z ∧ Filtration2.CancelsOnSteps e.z e.z' (cs m).z') : ∃ c,
+        GluedAlongPieces e c cs := by
   obtain ⟨y, int, hLim, hy⟩ := exists_glued_step e fun m => (cs m).int.mono (hR m)
   obtain ⟨y', -, ky', hy'⟩ := exists_glued_step e fun m => (cs m).boundedBy_dual.mono (hR m)
   refine ⟨⟨y, y', R, Filtration2.opposite_of_disjoint_steps (fun a b hab => ?_) ?_, int⟩, ⟨hLim, ky'⟩, fun m t => ⟨hy m t, hy' m t⟩⟩
   · refine eq_of_pieces_eq (e.of_equiv2.isCellSplit_sup_inf (hLim a) (ky' b)).2 (Filtration2.isCellSplit_bot _ _) fun m _ => ?_
     rw [inf_inf_distrib_right, hy, hy', ← inf_inf_distrib_right, (cs m).of_equiv2.step_inf hab]
-  · have mean : ∀ {u : M.F}, Filtration2.CancelsOnSteps e.z e.z' u → u.mean2 = ∑ m ∈ pieceRange e, pairing2 (Filtration2.indicator2 (gradedPiece e m)) u := fun hu => by
+  · have mean : ∀ {u : M.F}, Filtration2.CancelsOnSteps e.z e.z' u → u.mean2 = ∑ m ∈ pieceRange e,
+      pairing2 (Filtration2.indicator2 (gradedPiece e m)) u := fun hu => by
       simpa [Filtration2.indicator_top, Filtration2.inner_const_left] using gram_indicator_eq_sum_pieces e.of_equiv2.isCellSplit_top hu
     rw [mean hLim, mean ky', ← Finset.sum_add_distrib]
     refine (Finset.sum_eq_zero fun m _ => ?_).ge
@@ -127,7 +136,8 @@ end Parameters
 def shiftCell (c : LocalModels.CellDecomposition M) (k : ℤ) : LocalModels.CellDecomposition M :=
   ⟨c.z.translate2 k, c.z'.translate2 (-k), c.R + k.natAbs, c.of_equiv2.translate2 k, c.int.translate2 k⟩
 
-theorem shiftCell_cancels {c : LocalModels.CellDecomposition M} {n n' : M.F} (h : Filtration2.CancelsOnSteps n n' c.z ∧ Filtration2.CancelsOnSteps n n' c.z') (k : ℤ) :
+theorem shiftCell_cancels {c : LocalModels.CellDecomposition M} {n n' : M.F} (h : Filtration2.CancelsOnSteps n n' c.z ∧
+    Filtration2.CancelsOnSteps n n' c.z') (k : ℤ) :
     Filtration2.CancelsOnSteps n n' (shiftCell c k).z ∧ Filtration2.CancelsOnSteps n n' (shiftCell c k).z' :=
   ⟨fun _ => h.1 _, fun _ => h.2 _⟩
 

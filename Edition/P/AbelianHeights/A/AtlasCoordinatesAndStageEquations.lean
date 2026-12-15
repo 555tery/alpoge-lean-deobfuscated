@@ -76,7 +76,7 @@ instance : DecidablePred (isTransitionCoord (𝒞 := 𝒞) (d₀ := d₀) (d' :=
 
 end AtlasAssembly
 
-section PolynomialRelations2
+section Lemmas7
 
 variable {ι : Type} (T : ι → Prop) [DecidablePred T]
 
@@ -89,7 +89,7 @@ def homogenize14 (n : ι) (E : MvPolynomial ι ℤ) : MvPolynomial ι ℤ :=
 def homogenizeTo (n : ι) (D : ℕ) (E : MvPolynomial ι ℤ) : MvPolynomial ι ℤ :=
   ∑ m ∈ E.support, monomial (m + Finsupp.single n (D - markedDegree T m)) (E.coeff m)
 
-end PolynomialRelations2
+end Lemmas7
 
 section System
 

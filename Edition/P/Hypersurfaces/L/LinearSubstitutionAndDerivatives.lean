@@ -8,7 +8,7 @@ import P.Hypersurfaces.S.SmoothFormsAndHyperbolicity
 set_option autoImplicit false
 
 noncomputable section
-namespace SmoothHypersurfaces2.SecondAuxIndex
+namespace SmoothHypersurfaces2.Construction19
 open MvPolynomial
 variable {n : ℕ} {A B : Type} [CommRing A] [CommRing B] (g h Y : Matrix (Fin n) (Fin n) A) (F : MvPolynomial (Fin n) A)
 theorem one2 : subst 1 F = F := by
@@ -104,13 +104,13 @@ theorem coeff_derivation_subst {Δ : MvPolynomial (Fin n) A → MvPolynomial (Fi
   have m : ∀ p q, Δ (p * q) = Δ p * q + p * Δ q := fun p q => MvPolynomial.ext _ _ fun α => by
     simp only [coeff_add3, H, coeff_mul, map_sum, D.leibniz, smul_eq_mul, ← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun _ _ => by ring
-  have normExponent : ∀ β r, Δ (monomial β r) = monomial β (D r) := fun β r => MvPolynomial.ext _ _ fun α => by
+  have hMonomial : ∀ β r, Δ (monomial β r) = monomial β (D r) := fun β r => MvPolynomial.ext _ _ fun α => by
     rw [H, coeff_monomial, coeff_monomial, apply_ite D, map_zero]
-  have x : ∀ i, Δ (X i) = 0 := fun i => (normExponent _ 1).trans (by rw [D.map_one_eq_zero, map_zero])
-  have c : ∀ r, Δ (C r) = C (D r) := normExponent 0
+  have x : ∀ i, Δ (X i) = 0 := fun i => (hMonomial _ 1).trans (by rw [D.map_one_eq_zero, map_zero])
+  have c : ∀ r, Δ (C r) = C (D r) := hMonomial 0
   refine (derivation_aeval_chain_rule F _ a m a (fun p i => by rw [m, x, mul_zero, add_zero]) fun r => by rw [c, algHom_C, algebraMap_eq]).trans (congrArg _ (Finset.sum_congr rfl fun i _ => ?_))
   rw [show Δ (∑ j, C (g i j) * X j) = _ from map_sum (AddMonoidHom.mk' Δ a) _ _, Finset.sum_mul]
   exact Finset.sum_congr rfl fun j _ => by
     rw [AddMonoidHom.mk'_apply, m, x, c, mul_zero, add_zero, mul_assoc]
     rfl
-end SmoothHypersurfaces2.SecondAuxIndex
+end SmoothHypersurfaces2.Construction19

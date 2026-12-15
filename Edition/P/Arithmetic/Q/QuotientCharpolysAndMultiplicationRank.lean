@@ -203,25 +203,25 @@ theorem orthonormalColumnBasis_holds : CurveDifferentialRankLowerBound := by
   let rootBasis := (AdjoinRoot.powerBasis' hA.monic).basis
   have : Module.Free K[X] (AdjoinRoot G) := Module.Free.of_basis rootBasis
   have : Module.Finite K[X] (AdjoinRoot G) := Module.Finite.of_basis rootBasis
-  set x : AdjoinRoot G := AdjoinRoot.mk G (derivative G ^ p) with hxDef
+  set x : AdjoinRoot G := AdjoinRoot.mk G (derivative G ^ p) with hxEq3
   set y : AdjoinRoot G := AdjoinRoot.mk G (coeffwiseDerivative2 G ^ p) with hyDef2
-  set w : AdjoinRoot G := AdjoinRoot.mk G ((u * derivative G + v * coeffwiseDerivative2 G) ^ p) with hwDef
+  set w : AdjoinRoot G := AdjoinRoot.mk G ((u * derivative G + v * coeffwiseDerivative2 G) ^ p) with hwEq3
   set Φ := Algebra.norm K[X] (AdjoinRoot.mk G (u * derivative G + v * coeffwiseDerivative2 G)) with hPhiDef
   have hw : w = AdjoinRoot.mk G (u ^ p) * x + AdjoinRoot.mk G (v ^ p) * y := by
-    rw [hwDef, hxDef, hyDef2, add_pow_char, mul_pow, mul_pow, map_add, map_mul, map_mul]
+    rw [hwEq3, hxEq3, hyDef2, add_pow_char, mul_pow, mul_pow, map_add, map_mul, map_mul]
   have hδ : 0 < a * N * (N - 1) := Nat.mul_pos (Nat.mul_pos hA.a1 (by have := hA.N2; omega)) (by have := hA.N2; omega)
   have hDeltaNeZero : Δ ≠ 0 := by
     intro h
-    have := hA.hDeltaDegree3
+    have := hA.hDegEq7
     rw [h, natDegree_zero] at this
     omega
   have hPhiNeZero : Φ ≠ 0 := by
     intro h
     have := hR Δ dvd_rfl (by rw [h]; exact dvd_zero _)
-    rw [hA.hDeltaDegree3] at this
+    rw [hA.hDegEq7] at this
     omega
-  have hnx : Algebra.norm K[X] x = Δ ^ p := by rw [hxDef, map_pow, map_pow, ← hA.norm]
-  have hNormWEq : Algebra.norm K[X] w = Φ ^ p := by rw [hwDef, map_pow, map_pow]
+  have hnx : Algebra.norm K[X] x = Δ ^ p := by rw [hxEq3, map_pow, map_pow, ← hA.norm]
+  have hNormWEq : Algebra.norm K[X] w = Φ ^ p := by rw [hwEq3, map_pow, map_pow]
   have hx0 : x ≠ 0 := by
     intro h
     rw [h, Algebra.norm_zero] at hnx
@@ -257,7 +257,7 @@ theorem orthonormalColumnBasis_holds : CurveDifferentialRankLowerBound := by
     rw [← LinearMap.charpoly_natDegree (mulXEnd K _), ← natDegree_pow]
     exact natDegree_le_of_dvd hCharpolyDvdGammaPow (pow_ne_zero _ hGammaNeZero)
   have hGammaDegreeGap : γ.natDegree + 2 * N < Δ.natDegree := by
-    rw [hA.hDeltaDegree3]
+    rw [hA.hDegEq7]
     exact hR γ (gcd_dvd_left Δ Φ) (gcd_dvd_right Δ Φ)
   have hQ : Module.finrank K (AdjoinRoot G ⧸ Ideal.span {x}) = p * Δ.natDegree := by
     rw [← LinearMap.charpoly_natDegree (mulXEnd K _), ← natDegree_pow, ← hnx]

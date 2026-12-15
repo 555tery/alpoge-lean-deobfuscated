@@ -35,7 +35,8 @@ private theorem prod_mem_weightAtMost6 {α : Type} (s : Finset α) (f : α → C
     rw [Finset.prod_insert ha, Finset.sum_insert ha]
     exact mul_mem_weightAtMost (h a (Finset.mem_insert_self a s)) (ih fun i hi => h i (Finset.mem_insert_of_mem hi))
 
-private theorem mul_mem_mul_weightAtMost (J : Submodule K (CoordPolynomial K dep)) {D e D' : ℝ} (hle : D + e ≤ D') {z y : CoordPolynomial K dep}
+private theorem mul_mem_mul_weightAtMost (J : Submodule K (CoordPolynomial K dep)) {D e D' : ℝ} (hle :
+    D + e ≤ D') {z y : CoordPolynomial K dep}
     (hz : z ∈ weightAtMost p dep K 1 e) (hy : y ∈ J * weightAtMost p dep K 1 D) : z * y ∈ J * weightAtMost p dep K 1 D' := by
   have hIndexJ : J * weightAtMost p dep K 1 D ≤ (J * weightAtMost p dep K 1 D').comap (LinearMap.mulLeft K z) := by
     refine Submodule.mul_le.2 fun j hj q hq => Submodule.mem_comap.2 ?_
@@ -126,7 +127,8 @@ theorem pow_mem_weightAtMost_sup_of_relation {τ : Type} [Fintype τ] [Decidable
     refine add_mem (Submodule.mem_sup_left ?_) (Submodule.mem_sup_right ?_)
     · rw [show (A g * W g) ^ T * (∏ i ∈ Fᶜ, A (φ i) * W (φ i)) * (v g ^ (G g * T) * q) =
           (W g * v g ^ G g) ^ T * (A g ^ T * (∏ i ∈ Fᶜ, A (φ i) * W (φ i)) * q) by rw [pow_mul]; ring, hWMulEqProd g]
-      refine Submodule.mem_span_singleton_mul.2 ⟨_, weightAtMost_mono8 p ?_ (mul_mem_weightAtMost (mul_mem_weightAtMost (pow_mem_weight_le (hA g) T) hQ) hq), rfl⟩
+      refine Submodule.mem_span_singleton_mul.2 ⟨_, weightAtMost_mono8 p ?_ (mul_mem_weightAtMost (mul_mem_weightAtMost
+          (pow_mem_weight_le (hA g) T) hQ) hq), rfl⟩
       rw [heDef]; linarith
     · exact mul_mem_mul_weightAtMost p J (by rw [heDef]; linarith) (mul_mem_weightAtMost (pow_mem_weight_le (hAWWeight g) T) hQ) hy
   have hPowMulDecomp : C (c ^ n) * P = S ^ n * P - (S ^ n - C c ^ n) * P := by rw [map_pow]; ring

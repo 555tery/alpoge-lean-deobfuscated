@@ -10,7 +10,7 @@ public import P.Arithmetic.E.ExplicitExceptionalCubicBounds
 
 noncomputable section
 
-namespace ArithmeticCore.ExceptionalCubicIntegralPointBound.ExplicitInequalities2
+namespace ArithmeticCore.Heights6.ExplicitInequalities2
 
 open StatementData ArithmeticCore.UniformDegreeBound2 IsDedekindDomain NumberField Real Module Height
 
@@ -24,4 +24,4 @@ def ExceptionalRootDifferenceHeightBound2 (E C : ℕ → ℕ → ℕ) : Prop :=
 def RootDifferenceBoundFromCycles : Prop :=
   ∀ E C : ℕ → ℕ → ℕ → ℕ, ExplicitInequalities2.ExceptionalCycleHeightBound E C → ExceptionalRootDifferenceHeightBound2 (fun d n => 4 * E 5 d n) (C 5)
 
-end ArithmeticCore.ExceptionalCubicIntegralPointBound.ExplicitInequalities2
+end ArithmeticCore.Heights6.ExplicitInequalities2

@@ -24,7 +24,8 @@ theorem sliceEdge_eq_sum_superset (g : BinaryPolynomial2) (lam ν : ℚ) (s : Fi
   rw [notMem_support_iff.mp hm]
   simp
 
-theorem sliceEdge_add (g h : BinaryPolynomial2) (lam ν : ℚ) : edgePolynomial (g + h) lam ν = edgePolynomial g lam ν + edgePolynomial h lam ν := by
+theorem sliceEdge_add (g h : BinaryPolynomial2) (lam ν : ℚ) : edgePolynomial (g + h) lam ν =
+    edgePolynomial g lam ν + edgePolynomial h lam ν := by
   classical
   rw [sliceEdge_eq_sum_superset (g + h) lam ν _ support_add, sliceEdge_eq_sum_superset g lam ν _ Finset.subset_union_left,
     sliceEdge_eq_sum_superset h lam ν _ Finset.subset_union_right, ← Finset.sum_add_distrib]
@@ -213,7 +214,8 @@ theorem root_mult_iter_pderiv_one (f : BinaryPolynomial2) (lam μ : ℚ) (a : �
       Polynomial.derivative_map]
     ring
 
-theorem exists_value_lower_bound_near_curve (iteratedExponentialAckBound : WeightedLeadingApprox) (g : BinaryPolynomial2) (lam ν : ℚ) (a : ℝ) (ha : 0 < a)
+theorem exists_value_lower_bound_near_curve (iteratedExponentialAckBound : WeightedLeadingApprox) (g :
+    BinaryPolynomial2) (lam ν : ℚ) (a : ℝ) (ha : 0 < a)
     (hw : ∀ m ∈ g.support, wt lam m ≤ ν)
     (hP : ((edgePolynomial g lam ν).map (algebraMap ℚ ℝ)).eval a ≠ 0) :
     ∃ κ c e : ℝ, 0 < κ ∧ κ < a / 2 ∧ 1 ≤ c ∧ 0 < e ∧ ∀ u v : ℝ,
@@ -271,9 +273,11 @@ theorem root_deriv_lower_bound : ApproxImpliesDerivBound := by
   obtain ⟨hOneLe11, hGOne, hGSpec4⟩ := root_mult_iter_pderiv_one f lam μ a hLamBound ha k G hG hAux7 k le_rfl
   rw [Nat.sub_self, pow_zero, one_mul] at hGNonneg hGOne
   obtain ⟨hKappa, c0, e0, hKappaPos, hKappaUpper, hc0, he0, h0⟩ :=
-    exists_value_lower_bound_near_curve iteratedExponentialAckBound _ lam _ a ha (wt_iter_pderiv_zero_le f lam μ hTop.1 k) (by rw [hGNonneg]; exact hGBound9)
+    exists_value_lower_bound_near_curve iteratedExponentialAckBound _ lam _ a ha (wt_iter_pderiv_zero_le f lam μ hTop.1 k)
+        (by rw [hGNonneg]; exact hGBound9)
   obtain ⟨hKappa2, c1, e1, hKappaLe, -, -, he1, h1⟩ :=
-    exists_value_lower_bound_near_curve iteratedExponentialAckBound _ lam _ a ha (wt_iter_pderiv_one_le f lam μ hTop.1 k) (by rw [hGOne]; exact hGSpec4)
+    exists_value_lower_bound_near_curve iteratedExponentialAckBound _ lam _ a ha (wt_iter_pderiv_one_le f lam μ hTop.1 k)
+        (by rw [hGOne]; exact hGSpec4)
   refine ⟨min hKappa hKappa2, max c0 c1, min e0 e1, lt_min hKappaPos hKappaLe, lt_of_le_of_lt (min_le_left _ _) hKappaUpper,
     le_max_of_le_left hc0, lt_min he0 he1, fun u v huv hWitness => ⟨?_, ?_⟩⟩
   · have hNz2 : 0 < v := by linarith [le_max_left c0 c1]

@@ -37,25 +37,25 @@ theorem primeSelection_holds : PrimeSelectionReduction2 := by
       _ ≤ Real.exp (e v l * Real.log ((a.q : ℕ) : ℝ) + K.J / (K.Q : ℝ) ^ 12) := Real.exp_le_exp.2 h3
       _ = ((a.q : ℕ) : ℝ) ^ e v l * Real.exp (K.J / (K.Q : ℝ) ^ 12) := by
         rw [Real.exp_add, Real.exp_nat_mul, Real.exp_log hQCastPos]
-  have he : ∀ v l, e v l ≤ a.weights5 l := by
+  have he : ∀ v l, e v l ≤ a.SubmodulesInCoordinateSpan l := by
     intro v l
     have h1 := (hV.adm v l).1
     have h2 := (a.hMax2 l).1
     have hk : 0 ≤ (1 : ℝ) / (T.k : ℝ) := by positivity
-    have h3 : (e v l : ℝ) * Real.log ((a.q : ℕ) : ℝ) ≤ (a.weights5 l : ℝ) * Real.log ((a.q : ℕ) : ℝ) := by
+    have h3 : (e v l : ℝ) * Real.log ((a.q : ℕ) : ℝ) ≤ (a.SubmodulesInCoordinateSpan l : ℝ) * Real.log ((a.q : ℕ) : ℝ) := by
       nlinarith
     exact_mod_cast le_of_mul_le_mul_right h3 hLogQPos
   refine ⟨he, fun v l => ?_, ?_, fun v hV2 => ?_⟩
   ·
-    show |((rescaledVector (a.q : ℕ) a.weights5 y e v l : ℤ) : ℝ)| ≤ ((a.q : ℕ) : ℝ) ^ a.weights5 l * Real.exp (K.J / (K.Q : ℝ) ^ 12)
+    show |((rescaledVector (a.q : ℕ) a.SubmodulesInCoordinateSpan y e v l : ℤ) : ℝ)| ≤ ((a.q : ℕ) : ℝ) ^ a.SubmodulesInCoordinateSpan l * Real.exp (K.J / (K.Q : ℝ) ^ 12)
     simp only [rescaledVector]
     push_cast
-    calc |(y v l : ℝ) * ((a.q : ℕ) : ℝ) ^ (a.weights5 l - e v l)|
-        = |(y v l : ℝ)| * ((a.q : ℕ) : ℝ) ^ (a.weights5 l - e v l) := by
+    calc |(y v l : ℝ) * ((a.q : ℕ) : ℝ) ^ (a.SubmodulesInCoordinateSpan l - e v l)|
+        = |(y v l : ℝ)| * ((a.q : ℕ) : ℝ) ^ (a.SubmodulesInCoordinateSpan l - e v l) := by
           rw [abs_mul, abs_of_nonneg (pow_nonneg hQCastPos.le _)]
-      _ ≤ (((a.q : ℕ) : ℝ) ^ e v l * Real.exp (K.J / (K.Q : ℝ) ^ 12)) * ((a.q : ℕ) : ℝ) ^ (a.weights5 l - e v l) :=
+      _ ≤ (((a.q : ℕ) : ℝ) ^ e v l * Real.exp (K.J / (K.Q : ℝ) ^ 12)) * ((a.q : ℕ) : ℝ) ^ (a.SubmodulesInCoordinateSpan l - e v l) :=
           mul_le_mul_of_nonneg_right (hy v l) (pow_nonneg hQCastPos.le _)
-      _ = ((a.q : ℕ) : ℝ) ^ a.weights5 l * Real.exp (K.J / (K.Q : ℝ) ^ 12) := by
+      _ = ((a.q : ℕ) : ℝ) ^ a.SubmodulesInCoordinateSpan l * Real.exp (K.J / (K.Q : ℝ) ^ 12) := by
           rw [mul_right_comm, pow_mul_pow_sub _ (he v l)]
   ·
     funext l

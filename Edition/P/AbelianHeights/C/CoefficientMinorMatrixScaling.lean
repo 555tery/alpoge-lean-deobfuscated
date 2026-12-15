@@ -9,7 +9,7 @@ public import P.AbelianHeights.P.PDerivationChartStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.AbelianHeights2.isDetControlled
+namespace ArithmeticCore.AbelianHeights2.SlotRelation
 
 open Matrix
 
@@ -24,4 +24,4 @@ theorem coefficient_minor_linear_change : MinorMatrixScaling := by
     · simp [Matrix.mul_apply, Fintype.sum_sum_type, Matrix.one_apply]
   rw [h, det_mul, det_fromBlocks_zero₂₁, det_one, mul_one, mul_comm]
 
-end ArithmeticCore.AbelianHeights2.isDetControlled
+end ArithmeticCore.AbelianHeights2.SlotRelation

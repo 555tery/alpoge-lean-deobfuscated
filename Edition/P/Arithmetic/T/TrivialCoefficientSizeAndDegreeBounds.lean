@@ -39,13 +39,15 @@ variable {S : Type} [CommRing S] (ν : RingSize2 R) (f : R →+* S)
 theorem trivialSize_poly_map_le (p : R[X]) : (trivialSize S).doubleCoverPoly.size (p.map f) ≤ ν.doubleCoverPoly.size p :=
   ν.polySize_map_le _ f (fun _ => Nat.zero_le _) p
 
-theorem trivialSize_bivariate_map_le (u : R[X][Y]) : (trivialSize S).importedPlaneHeightTheorem.size (u.map (mapRingHom f)) ≤ ν.importedPlaneHeightTheorem.size u :=
+theorem trivialSize_bivariate_map_le (u : R[X][Y]) : (trivialSize S).importedPlaneHeightTheorem.size (u.map
+    (mapRingHom f)) ≤ ν.importedPlaneHeightTheorem.size u :=
   ν.bivariateSize_map_le _ f (fun _ => Nat.zero_le _) u
 
 theorem trivialSize_poly_le (p : R[X]) : (trivialSize R).doubleCoverPoly.size p ≤ ν.doubleCoverPoly.size p := by
   simpa using trivialSize_poly_map_le ν (RingHom.id R) p
 
-theorem trivialSize_bivariate_le (u : R[X][Y]) : (trivialSize R).importedPlaneHeightTheorem.size u ≤ ν.importedPlaneHeightTheorem.size u := by
+theorem trivialSize_bivariate_le (u : R[X][Y]) : (trivialSize R).importedPlaneHeightTheorem.size u ≤
+    ν.importedPlaneHeightTheorem.size u := by
   simpa using trivialSize_bivariate_map_le ν (RingHom.id R) u
 
 variable {ν}

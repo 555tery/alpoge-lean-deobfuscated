@@ -125,7 +125,8 @@ theorem action_kernel_vector_zero (h : Split2 s r c d) (z : Unit → M.W) : act2
 theorem reconstruct_of_action_zero (h : Split2 s r c d) {x : ι → M.W} (hx : act2 M.W s x = 0) :
     act2 M.W (colMatrix c) (act2 M.W d x) = x := by
   have := arithmeticAction_add_apply (r * s) (colMatrix c * d) x
-  rw [h.proveFueterPolyaFromIntegerStatement, arithmeticAction_one_apply, arithmeticAction_mul_apply, arithmeticAction_mul_apply, hx, map_zero, zero_add] at this
+  rw [h.proveFueterPolyaFromIntegerStatement, arithmeticAction_one_apply, arithmeticAction_mul_apply,
+      arithmeticAction_mul_apply, hx, map_zero, zero_add] at this
   exact this.symm
 
 variable (U : M.Sub Unit)
@@ -178,7 +179,8 @@ theorem rel_sup_right (M : MeasuredSystem.{u} R) (A B : M.toSubmoduleModel.Sub �
   have := M.rel_map (1 : Matrix ι ι R) A B
   rwa [map_one2, comap_one] at this
 
-theorem Split2.rel_pow_inf_comap (h : Split2 s r c d) (M : MeasuredSystem.{u} R) (U : M.toSubmoduleModel.Sub Unit) {Y : M.toSubmoduleModel.Sub κ}
+theorem Split2.rel_pow_inf_comap (h : Split2 s r c d) (M : MeasuredSystem.{u} R) (U : M.toSubmoduleModel.Sub Unit)
+    {Y : M.toSubmoduleModel.Sub κ}
     (hY : Y ≤ U.pow κ) (B : M.toSubmoduleModel.Sub κ) :
     M.rel (U.pow ι ⊓ Y.comap2 s) (U.pow ι ⊓ B.comap2 s) = M.rel Y B := by
   have h1 := M.rel_map s (U.pow ι ⊓ Y.comap2 s) B

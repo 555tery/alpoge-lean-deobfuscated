@@ -196,12 +196,14 @@ theorem torsion_reduction_of_auxiliary_bounds : TorsionReduction := by
   have hvp : v (p : AlgebraicClosure F) = N ^ (-projectiveVanishingOrder w (p : F)) := by
     rw [← hFamily6 _ hp0, map_natCast (algebraMap F (AlgebraicClosure F))]
   have hValJGt : 1 < v (algebraMap F _ (jInv2 W)) := by rw [hvAux4]; exact one_lt_zpow₀ hN1 (by omega)
-  obtain ⟨hExponentPos, hLeMul3, r, hDiscNeZero, hu2, growthLabelNode, hEvalNeZero4, e, heBound2⟩ := exists_equivalent_model_of_large_jInv hCoverSupport v hWitness W hΔ hValJGt
+  obtain ⟨hExponentPos, hLeMul3, r, hDiscNeZero, hu2, growthLabelNode, hEvalNeZero4, e, heBound2⟩ :=
+      exists_equivalent_model_of_large_jInv hCoverSupport v hWitness W hΔ hValJGt
   have hoff : ∃ T : GeometricPoints hExponentPos, p • T = 0 ∧
       truncatedXSize v (hExponentPos.baseChange (AlgebraicClosure F)) T ≠ 1 := by
     by_contra imported_bound_spec
     push Not at imported_bound_spec
-    have h := prime_pow_le_disc_pow_of_torsion_bound hTB v hWitness hExponentPos hDiscNeZero growthLabelNode p (by omega) imported_bound_spec
+    have h := prime_pow_le_disc_pow_of_torsion_bound hTB v hWitness hExponentPos hDiscNeZero growthLabelNode p
+        (by omega) imported_bound_spec
     have hValDelta : v (algebraMap F (AlgebraicClosure F) hExponentPos.Δ) = N ^ (projectiveVanishingOrder w (jInv2 W)) := by
       rw [eq_inv_of_mul_eq_one_left hEvalNeZero4, hvAux4, _root_.zpow_neg, inv_inv]
     rw [hvp, hValDelta, ← zpow_natCast, ← zpow_natCast, ← _root_.zpow_mul, ← _root_.zpow_mul,

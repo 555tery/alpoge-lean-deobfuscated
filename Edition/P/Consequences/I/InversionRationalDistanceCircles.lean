@@ -121,7 +121,8 @@ theorem cospherical_bound_of_line_bound : cosphericalFromLineBound := by
       _ ≤ ((B + 6 : ℕ) : ℕ∞) := by norm_cast; omega
   obtain ⟨u₁, secondVolume, ⟨⟨z₁, ⟨hzLeftMem, hzLeftProp⟩, rfl⟩, hu₁⟩, ⟨⟨z₂, ⟨hzRightMem, hzRightProp⟩, rfl⟩, hu₂⟩, hNonzero⟩ :=
     Set.one_lt_encard_iff.1 hInf
-  have hSAux := re_mul_half_of_collinear_pair hT'' hu₁ hu₂ hNonzero (hBoundary3 z₁ hzLeftMem hzLeftProp) (hBoundary3 z₂ hzRightMem hzRightProp)
+  have hSAux := re_mul_half_of_collinear_pair hT'' hu₁ hu₂ hNonzero (hBoundary3 z₁ hzLeftMem hzLeftProp)
+      (hBoundary3 z₂ hzRightMem hzRightProp)
   have hZeroTerm : (0 : ℂ) ∉ T'' := fun h => by simpa using hSAux 0 h
   refine ⟨{z ∈ S | dist z c = ρ}, fun z hz => hz.1, ?_, ⟨c, ρ, fun z hz => hz.2⟩⟩
   have hsub : insert 0 (inversionMap O '' (S \ {z ∈ S | dist z c = ρ})) ⊆

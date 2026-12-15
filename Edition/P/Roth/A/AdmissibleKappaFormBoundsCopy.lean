@@ -45,7 +45,7 @@ def CoprimeFormValueBoundWithConstantChernoff (C : ℕ → ℕ → ℕ → ℕ) 
 
 def RothTypeApproximationBound (d : ℕ) (ε C : ℝ) : Prop :=
   ∀ f : Polynomial ℤ, f.natDegree = d → Irreducible (f.map (Int.castRingHom ℚ)) →
-    ∀ α : ℝ, Polynomial.aeval α f = 0 → ∀ x y : ℤ, 0 < y → C * (1 + Real.log (polynomialCoeffNorm f)) ≤ Real.log y →
+    ∀ α : ℝ, Polynomial.aeval α f = 0 → ∀ x y : ℤ, 0 < y → C * (1 + Real.log (integerPolynomialCoeffL1 f)) ≤ Real.log y →
       (y : ℝ) ^ (-2 - ε) < |α - x / y|
 
 def EffectiveRothTypeApproximation : Prop := ∀ d : ℕ, 2 ≤ d → ∀ ε : ℝ, 0 < ε → ε ≤ 1 → ∃ C : ℝ, RothTypeApproximationBound d ε C

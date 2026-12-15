@@ -25,7 +25,8 @@ variable {K V J X Y : Type} [Field K] [Fintype V] [DecidableEq V] [Inhabited V] 
 instance : Inhabited (V ⊕ J) := ⟨.inl default⟩
 def contractRight (f : J → X → K) (T : (V ⊕ J → X) → K) (x : V → X) : K := ∑ t : J → X, (∏ j, f j (t j)) * T (Sum.elim x t)
 def ignoreExtra (J : Type) (T : (V → X) → K) (z : V ⊕ J → X) : K := T fun v => z (.inl v)
-lemma exists_related_marginal {S : (V ⊕ J → X) → K} {T : (V ⊕ J → Y) → K} (h : RatRestricts S T) (f) : ∃ f', RatRestricts (contractRight f S) (contractRight f' T) := by
+lemma exists_related_marginal {S : (V ⊕ J → X) → K} {T : (V ⊕ J → Y) → K} (h : RatRestricts S T) (f) : ∃ f',
+    RatRestricts (contractRight f S) (contractRight f' T) := by
   obtain ⟨A, hA⟩ := h
   refine ⟨fun j s => ∑ t, f j t * A (.inr j) t s, fun v => A (.inl v), fun x => ?_⟩
   simp only [contractRight, hA, Fintype.prod_sum, mul_sum, sum_mul]
@@ -68,7 +69,8 @@ lemma four_point_sq_ineq (x y v u) : D x v ^ 2 + D y u ^ 2 ≤ D x y ^ 2 + D v y
       have a1 := (m1 x v r hr).1; have a2 := (m1 x v r' hr').1
       rw [hi] at a1 a2
       rw [← abs_of_nonneg (I.o153732 h x v), ← abs_mul, abs_le]
-      constructor <;> linarith [I.degree_blockSum_ge hSpace (i x) (m x v r) (m x v r'), I.degree_blockSum_ge hSpace (i x) (m x v r') (m x v r),
+      constructor <;> linarith [I.degree_blockSum_ge hSpace (i x) (m x v r) (m x v r'),
+          I.degree_blockSum_ge hSpace (i x) (m x v r') (m x v r),
         I.comm hSpace (m x v r) (m x v r')]
   have k : ∀ z, 2 * E (m x v (1 / 2)) (i z) ^ 2 + D x v ^ 2 / 2 ≤ D x z ^ 2 + D v z ^ 2 := fun z => by
     have a1 : E (m x v 0) (i z) ≤ D x z := by

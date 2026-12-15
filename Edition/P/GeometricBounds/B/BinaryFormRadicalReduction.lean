@@ -59,13 +59,13 @@ theorem binary_radical_reduction : BinaryRadicalReduction := by
     exact_mod_cast this
   obtain ⟨a, b, hab⟩ := hcc α x y hNonzero
   obtain ⟨-, hdisc⟩ := discr ℤ ℂ f d α hfNe hα
-  set P := ∏ i, ∏ j ∈ Finset.Ioi i, ‖α i - α j‖ with hPEq
+  set P := ∏ i, ∏ j ∈ Finset.Ioi i, ‖α i - α j‖ with hMonic71
   have hsq : √|(f.discr : ℝ)| = |(f.leadingCoeff : ℝ)| ^ (d - 1) * P := by
     have h1 : |(f.discr : ℝ)| = (|(f.leadingCoeff : ℝ)| ^ (d - 1) * P) ^ 2 := by
       have := congrArg norm hdisc
       simp only [algebraMap_int_eq, eq_intCast, norm_mul, norm_pow, Complex.norm_intCast,
         norm_prod] at this
-      rw [this, mul_pow, ← pow_mul, show 2 * d - 2 = (d - 1) * 2 by omega, hPEq]
+      rw [this, mul_pow, ← pow_mul, show 2 * d - 2 = (d - 1) * 2 by omega, hMonic71]
       simp_rw [Finset.prod_pow]
     rw [h1, Real.sqrt_sq (by positivity)]
   obtain ⟨hs1, -, -, -, hM, -⟩ := hcs f hfNe hf
@@ -77,10 +77,10 @@ theorem binary_radical_reduction : BinaryRadicalReduction := by
   have hVn : |(V : ℝ)| = |(f.leadingCoeff : ℝ)| * ∏ i, ‖(x : ℂ) - α i * y‖ := by
     have := congrArg norm hProdDeriv
     rwa [norm_mul, norm_prod, Complex.norm_intCast, Complex.norm_intCast] at this
-  set s := √|(f.discr : ℝ)| with hsDef
+  set s := √|(f.discr : ℝ)| with hDiscrEq4
   have hs0 : 0 < s := Real.sqrt_pos.2 (abs_pos.2 (by exact_mod_cast hD))
   have hMin2 : min |(f.discr : ℝ)| (radical3 f.discr * s) = s * min (radical3 f.discr) s := by
-    rw [← Real.mul_self_sqrt (abs_nonneg (f.discr : ℝ)), ← hsDef, mul_comm s (min _ _),
+    rw [← Real.mul_self_sqrt (abs_nonneg (f.discr : ℝ)), ← hDiscrEq4, mul_comm s (min _ _),
       min_mul_of_nonneg _ _ hs0.le, min_comm, mul_comm (radical3 _) s]
   rw [hMin2] at hdiam
   set A := |(f.leadingCoeff : ℝ)|

@@ -10,7 +10,7 @@ public import P.Arithmetic.E.EliminationTreeFrameworkStatements
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.UniformSelection.HeightDescent.FunctionalGraphs
+namespace ArithmeticCore.UniformSelection.PolyNorms.FunctionalGraphs
 open ArithmeticCore.UniformSelection.Core MvPolynomial
 
 section
@@ -60,4 +60,4 @@ theorem exists_functional_graph_of_presentation {X b s : ℕ} {Φ : Type} {Θ : 
   obtain ⟨Γ, h, hΓ⟩ := @exists_functional_graph_of_injective _ _ _ _ R.A R.ring R.ι R.inj ρ
   exact ⟨Γ, h, fun i => R.lift.1 i ▸ hT i ▸ hΓ _, fun φ => R.lift.2 φ ▸ hWitness φ ▸ hΓ _⟩
 
-end ArithmeticCore.UniformSelection.HeightDescent.FunctionalGraphs
+end ArithmeticCore.UniformSelection.PolyNorms.FunctionalGraphs

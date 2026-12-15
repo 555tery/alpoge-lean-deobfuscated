@@ -15,7 +15,7 @@ structure ExplicitAbcInputs : Prop where
   ring : ConstantTaylorJetClosure
   mapColumn : DifferentAnnihilatesDifferentials
   conductor : TaylorLiftingOfLinearLifts
-  not_dvd_different_of_not_mem : reductionWithScaledTaylorLifting
+  hPowerJet : reductionWithScaledTaylorLifting
   element : FlatMultiplierReduction
   arch : ArchimedeanReduction
   place : PlaceReduction
@@ -28,7 +28,7 @@ structure ExplicitAbcInputs : Prop where
 
 theorem final_of_inputs (h : ExplicitAbcInputs) (hc : fractionalIdealApproximation) (hb : fractionalIdealPlaceBounds) (hr : boundedIntegralRemainder) :
     QuadraticParameterReduction :=
-  h.formula (h.params2 (h.element (h.not_dvd_different_of_not_mem h.mapColumn h.conductor) hb) (h.arch hc) (h.place hb hr))
+  h.formula (h.params2 (h.element (h.hPowerJet h.mapColumn h.conductor) hb) (h.arch hc) (h.place hb hr))
     (h.values h.ring (h.auxiliaryNumerator2 hc)) h.identity h.wittEvaluationIdentities
 
 namespace ExplicitAbc

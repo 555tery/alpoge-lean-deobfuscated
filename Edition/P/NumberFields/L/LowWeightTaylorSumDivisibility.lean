@@ -8,8 +8,8 @@ import P.NumberFields.L.LocalWittApproximationConditions
 noncomputable section
 namespace ArithmeticCore.NumberFields.CoordDual.MonicPolynomialData
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.NumberFields
-open ArithmeticCore.SquarefreeHomogeneousForm (movingDerivativeSupportSpace)
-open ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData (lowWeightTaylorSum frobeniusRootMatrix frobeniusWeight2)
+open ArithmeticCore.Gadget (movingDerivativeSupportSpace)
+open ArithmeticCore.Gadget.MonicPolynomialData (lowWeightTaylorSum frobeniusRootMatrix frobeniusWeight2)
 
 theorem low_weight_taylor_divisibility (hF : MovingDerivativeDivisibility) : LowWeightTaylorDivisibility := by
   intro p _ K _ r m θ e g P y L U E' N hP hN hLU

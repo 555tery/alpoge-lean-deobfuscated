@@ -14,7 +14,7 @@ import P.Arithmetic.P.PrimeSelectionInPowerIntervalsPart2
 
 noncomputable section
 namespace ArithmeticCore.PrimeBounds
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly MetricCone E E.ScaleApproximation E.PrimeLifting
+open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly MetricCone E E.scaleParams E.PrimeLifting
 
 theorem containsSpecialLinear_of_bounds {n : ℕ} {J t : ℝ} (hT : 10 ^ 6 * ((hWMeasurable 2000 n : ℝ) + 1) ^ 3 ≤ t)
     (hIndexJ : t ^ (levelParameter2 n * 530) ≤ J)
@@ -58,19 +58,19 @@ theorem realize_sizes_of_lifts : PrimeFrameOfLifts := by
   have hTwentyLe : (20 : ℝ) ≤ t := by linarith [hB.t_lower_bound.2.1, Nat.cast_nonneg (α := ℝ) n]
   have scale2 : ∀ k ≤ levelParameter2 n * 530, t ^ k ≤ J :=
       fun k hk => (pow_le_pow_right₀ (by linarith) hk).trans hIndexJ
-  have lifts := hL d hc n J t hn hT hB.hTPowCLeJ hGrowthAux
-  have small : 3 * ScaleApproximation.etaOfScale t < 1 - 1 / 2 := by
-    have : ScaleApproximation.etaOfScale t ≤ (20 : ℝ)⁻¹ ^ 2 :=
+  have lifts := hL d hc n J t hn hT hB.t_pow_c_le hGrowthAux
+  have small : 3 * scaleParams.etaOfScale t < 1 - 1 / 2 := by
+    have : scaleParams.etaOfScale t ≤ (20 : ℝ)⁻¹ ^ 2 :=
         pow_le_pow_left₀ (by positivity) (inv_anti₀ (by norm_num) hTwentyLe) 2
     linarith
   obtain ⟨ζ, ζ', hValid4, extendByTensor⟩ := scale_estimates_of_approx_property (θ := 1 / 2) le_rfl (by norm_num)
       (by linarith [hB.hTwentyLeB])
     (by linarith) small (scale2 _ (by unfold levelParameter2; omega)) (by linarith [hB.powerBound3]) lifts
-  obtain ⟨S, num, sizes, e, -⟩ := ScaleApproximation.Setup2.good_system_assembly
+  obtain ⟨S, num, sizes, e, -⟩ := scaleParams.Setup2.good_system_assembly
       (ArithmeticCore.E.Setup2.isWindowWeight.interval_selection_of_prime_count ArithmeticCore.E.Setup2.isWindowWeight.prime_count_lower_bound)
-    (ScaleApproximation.Setup2.coordinate_approx_of_certificates ScaleApproximation.Setup2.centered_coordinate_certificates)
-        (ScaleApproximation.Setup2.coordinate_update_reduction ArithmeticCore.E.Setup2.fiber_identity_gram_estimate)
-    ScaleApproximation.Setup2.prime_frame_properties ScaleApproximation.Setup2.MomentComparison.scale_moment_bounds
+    (scaleParams.Setup2.coordinate_approx_of_certificates scaleParams.Setup2.centered_coordinate_certificates)
+        (scaleParams.Setup2.coordinate_update_reduction ArithmeticCore.E.Setup2.fiber_identity_gram_estimate)
+    scaleParams.Setup2.prime_frame_properties scaleParams.Setup2.MomentComparison.scale_moment_bounds
     ⟨levelParameter2 n, levelParameter2 n * 530, 2000, J, t, hc, hB, ζ, ζ', hValid4, extendByTensor⟩ 𝔖 h𝔖 card
   exact ⟨S, num, by rw [e]; exact hB, sizes⟩
 

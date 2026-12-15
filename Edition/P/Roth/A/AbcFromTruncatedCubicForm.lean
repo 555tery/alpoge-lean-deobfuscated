@@ -55,7 +55,8 @@ theorem truncCount_one_eq_log_radical (n : ℕ) :
   rw [show min (2 - 1) (n.factorization l) = 1 by omega]
   simp
 
-theorem abc_exponent_from_truncated_bound (hX : SquarefreeHomogeneousForm 3 (X 0 * X 1 * (X 0 + X 1) : MvPolynomial (Fin 2) ℤ)) : truncatedCountDepthTwoReduction := by
+theorem abc_exponent_from_truncated_bound (hX : SquarefreeHomogeneousForm 3 (X 0 * X 1 * (X 0 + X 1) :
+    MvPolynomial (Fin 2) ℤ)) : truncatedCountDepthTwoReduction := by
   intro C hC t a b c ha hb hab hc hPhiAux2
   have hCardAux8 : (c : ℤ) = a + b := by exact_mod_cast hc.symm
   have hcR : (c : ℝ) = a + b := by exact_mod_cast hc.symm

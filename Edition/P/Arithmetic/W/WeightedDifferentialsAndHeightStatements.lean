@@ -34,7 +34,7 @@ structure WeightedEquationSystem (Y : ImportedModel k K) where
   deg : Fin count → ℕ
   level : ℕ
   weight : Fin count → ℕ
-  projective_level_two_pos : 0 < level
+  levelPos : 0 < level
   homogeneous : ∀ j l, (eqn j l).IsHomogeneous (deg j)
   proper : ∀ j, ∃ l, aeval Y.x (eqn j l) ≠ 0
 

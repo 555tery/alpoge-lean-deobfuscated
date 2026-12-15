@@ -80,8 +80,8 @@ structure RationalThetaLaws (r : ℕ) (e : ℚ → k) (θ : RationalCoordinatePa
   add : ∀ s t, e (s + t) = e s * e t
   one : e 1 = -1
   even : ∀ a, θ (-a) = θ a
-  remaining_condition : ∀ a, ∀ l ∈ integerLattice2 n, θ (a + l) = e (l.1 ⬝ᵥ l.2 + rationalSymplecticPairing a l) * θ a
-  exists_torsion_shift_prod_norm_le : ∃ c : BoundedCoordinatePair n r → ℚ, ∀ a : Fin (2 * r) → RationalCoordinatePair n,
+  hPeriodic18 : ∀ a, ∀ l ∈ integerLattice2 n, θ (a + l) = e (l.1 ⬝ᵥ l.2 + rationalSymplecticPairing a l) * θ a
+  hSixProd : ∃ c : BoundedCoordinatePair n r → ℚ, ∀ a : Fin (2 * r) → RationalCoordinatePair n,
     r ^ Fintype.card n * ∏ i, θ (a i - (r : ℚ)⁻¹ • ∑ j, a j) =
       ∑ b, e (c b + rationalSymplecticPairing (boundedToRationalPair b) (∑ j, a j)) * ∏ i,
         θ (a i + boundedToRationalPair b)
@@ -112,7 +112,7 @@ end
 end ArithBounds.CoordinateBoundParameters
 
 section
-open ArithBounds.AbelianVariety2 ArithBounds.importedTwoVarietyStatement
+open ArithBounds.AbelianVariety2 ArithBounds.Embedding6
 namespace ArithBounds.CoordinateBoundParameters
 
 open CategoryTheory AlgebraicGeometry Matrix Filter Topology

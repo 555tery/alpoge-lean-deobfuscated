@@ -92,7 +92,7 @@ def AtypFinite2 : Prop :=
   ∀ S V, IsSpecialSet L J₀ Γ S → Subvariety2 L J₀ Γ V → V ⊆ S → ∃ 𝒬 : Set (Set (Fin n → ℝ)), 𝒬.Finite ∧
     (∀ Q ∈ 𝒬, Atypical2 L J₀ Γ S V Q) ∧ ∀ W, Atypical2 L J₀ Γ S V W → ∃ Q ∈ 𝒬, W ⊆ Q
 
-def WellDefined2 : Prop :=
+def FinitenessConditions : Prop :=
   (∀ J ∈ hermitianDomain2 L J₀, Subvariety2 L J₀ Γ {J' | ∃ γ ∈ Γ, J' = act2 γ J}) ∧
   (∀ S, IsSpecialSet L J₀ Γ S → Subvariety2 L J₀ Γ S) ∧
   IsGreatest (chains2 L J₀ Γ (hermitianDomain2 L J₀)) (complexDimension2 L J₀) ∧
@@ -101,6 +101,6 @@ def WellDefined2 : Prop :=
 def ZilberPink2 : Prop :=
   ∀ (n : ℕ) (L : LieLattice2 n) (J₀ : Fin n → ℝ) (Γ : Subgroup (GL (Fin n) ℤ)),
     J₀ ∈ periodPoints2 L → IsArithmeticSubgroup L J₀ Γ →
-      WellDefined2 L J₀ Γ ∧ (∀ V, Subvariety2 L J₀ Γ V → {W | Optimal2 L J₀ Γ V W}.Finite) ∧ AtypFinite2 L J₀ Γ
+      FinitenessConditions L J₀ Γ ∧ (∀ V, Subvariety2 L J₀ Γ V → {W | Optimal2 L J₀ Γ V W}.Finite) ∧ AtypFinite2 L J₀ Γ
 
 end PureShimura2

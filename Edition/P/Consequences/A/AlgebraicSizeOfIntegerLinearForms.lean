@@ -36,7 +36,8 @@ theorem bounded_integer_linear_form {ι : Type} [Fintype ι] {h : ℕ} (s : ι �
       exact (polynomial_bound_properties2 ι ι (h + 1 + u.card) 0 (C (s a) * X a) (∑ i ∈ u, C (s i) * X i)).2.2.2.2.2.1 hTermEq3 ih
   simpa using key Finset.univ
 
-theorem algOfSize_integer_linear_combination {G : ℕ → ℕ} (hR : Size2.QuotientClosure G) (E : IndependentParameterField) {ι : Type} [Fintype ι] {h : ℕ}
+theorem algOfSize_integer_linear_combination {G : ℕ → ℕ} (hR : Size2.QuotientClosure G) (E : IndependentParameterField)
+    {ι : Type} [Fintype ι] {h : ℕ}
     (w : ι → E.K) (hw : ∀ i, AlgOfSize2 h E.y (w i)) (s : ι → ℤ) (hs : ∀ i, (s i).natAbs ≤ 2 ^ h) :
     AlgOfSize2 (G (h + 1 + Fintype.card ι)) E.y (∑ i, (s i : E.K) * w i) := by
   have h1 : Bounded2 (h + 1 + Fintype.card ι) (1 : MvPolynomial ι ℤ) := by
@@ -91,7 +92,8 @@ theorem lift_bound_using_integer_linear_forms : NormalizationToSpecialisation :=
     have hOneLe : ¬ AlgebraicIndependent ℚ (fun o : Option (Fin r) => o.elim u y) := fun hi =>
       (AlgebraicIndependent.option_iff.mp hi).2 hui.isAlgebraic
     obtain ⟨R, hRBound, hRb, hEachNondegenerate⟩ := hSize5 E _ _ _ hFrameCond hOneLe
-    obtain ⟨P, hPb, hPEq2, hPolynomialBound3, hPolynomialSpec2⟩ := exists_bounded_relation_generator y hind u hui hRb hRBound hEachNondegenerate
+    obtain ⟨P, hPb, hPEq2, hPolynomialBound3, hPolynomialSpec2⟩ :=
+        exists_bounded_relation_generator y hind u hui hRb hRBound hEachNondegenerate
     obtain ⟨s, hs, hsr⟩ := hPolynomialSpec2 L' y'
     exact ⟨P, hPb, hPEq2, hPolynomialBound3, s, hs, hsr⟩
   have hCoord : ∀ i, ∃ P : MvPolynomial (Option (Fin r)) ℤ, aeval (fun o : Option (Fin r) => o.elim (w i) y) P = 0 ∧
@@ -141,7 +143,8 @@ theorem lift_bound_using_integer_linear_forms : NormalizationToSpecialisation :=
   set tendsto_complex_line_zero : ι → ℤ := fun i => (t i : ℤ) with hStable
   set u : E.K := ∑ i, (tendsto_complex_line_zero i : E.K) * w i with huDef
   have hu : AlgOfSize2 (G (n * hNPos4 + g + 1 + n)) E.y u :=
-    algOfSize_integer_linear_combination hResult2 E w (fun i => algOfSize_mono3 (Nat.le_add_left _ _) (hw.2.2 i)) tendsto_complex_line_zero
+    algOfSize_integer_linear_combination hResult2 E w (fun i => algOfSize_mono3 (Nat.le_add_left _ _)
+        (hw.2.2 i)) tendsto_complex_line_zero
       (fun i => (htBound5 i).trans (Nat.pow_le_pow_right (by norm_num) (Nat.le_add_right _ _)))
   have hcast : ∀ z : ℤ, IsIntegral (Algebra.adjoin ℚ (Set.range y)) (z : E.K) := fun z => by
     simpa using (isIntegral_algebraMap (R := Algebra.adjoin ℚ (Set.range y)) (A := E.K) (x := (z : _)))
@@ -208,12 +211,14 @@ theorem lift_bound_using_integer_linear_forms : NormalizationToSpecialisation :=
     have hSubLe2 : G (n * hNPos4 + g + 1 + n) ≤ G^[18] g := IsSpecializationGraph 17 hTotalLeIter
     have hSumIterBound : G (n * hNPos4 + g + 1 + n) + sizeBound5 ≤ G^[19] g := A 18 hSubLe2 (up hYAux2 (by norm_num))
     have hTwentyBound : G (n * hNPos4 + g + 1 + n) + sizeBound5 + G g ≤ G^[20] g := A 19 hSumIterBound (up hGLeIterOne (by norm_num))
-    have hSumSuccBound : G (n * hNPos4 + g + 1 + n) + sizeBound5 + G g + 1 ≤ G^[21] g := A 20 hTwentyBound (constantLift 1 (by norm_num) 20 (by norm_num))
+    have hSumSuccBound : G (n * hNPos4 + g + 1 + n) + sizeBound5 + G g + 1 ≤ G^[21] g :=
+        A 20 hTwentyBound (constantLift 1 (by norm_num) 20 (by norm_num))
     have hNestedGrowthBound : G (G (n * hNPos4 + g + 1 + n) + sizeBound5 + G g + 1) ≤ G^[22] g := IsSpecializationGraph 21 hSumSuccBound
     have l23 : G (G (n * hNPos4 + g + 1 + n) + sizeBound5 + G g + 1) + 2 ≤ G^[23] g :=
       A 22 hNestedGrowthBound (constantLift 2 (by norm_num) 22 (by norm_num))
     have hExponentBound11 : r + 3 ≤ G^[23] g := up (A 1 hrLeIterOne (constantLift 3 (by norm_num) 1 le_rfl)) (by norm_num)
-    have hPowerIterBound : (G (G (n * hNPos4 + g + 1 + n) + sizeBound5 + G g + 1) + 2) ^ (r + 3) ≤ G^[24] g := PowerOfTwoConstraints 23 l23 hExponentBound11
+    have hPowerIterBound : (G (G (n * hNPos4 + g + 1 + n) + sizeBound5 + G g + 1) + 2) ^ (r + 3) ≤ G^[24] g :=
+        PowerOfTwoConstraints 23 l23 hExponentBound11
     have hProductSumBound : n * hNPos4 + n * G^[4] g ≤ G^[15] g := A 14 hGradingMax (up overflow_le_bucket_capacity (by norm_num))
     have hSixteen : n * hNPos4 + n * G^[4] g + g ≤ G^[16] g := A 15 hProductSumBound (up hgLeIterZero (by norm_num))
     have hLinearSuccBound : n * hNPos4 + n * G^[4] g + g + 1 ≤ G^[17] g := A 16 hSixteen (constantLift 1 (by norm_num) 16 (by norm_num))

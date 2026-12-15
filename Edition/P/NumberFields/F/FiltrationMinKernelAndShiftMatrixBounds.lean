@@ -214,7 +214,7 @@ private theorem op_mono (A : LocalExpansionData) (ℓ : Nat.Primes) {ι κ : Typ
 
 private theorem scalar_op_frobenius_lift_le2 (A : LocalExpansionData) (ℓ : Nat.Primes) (c : A.CoordPolynomial) (U : A.M.Sub Unit) :
     A.B.op ℓ (singletonMatrix c) (A.B.placeImage ℓ U) ≤ A.B.placeImage ℓ U := by
-  refine (A.B.opMatrixCompat ℓ _ U).trans ((A.B.placeImage ℓ).mono ?_)
+  refine (A.B.op_sub ℓ _ U).trans ((A.B.placeImage ℓ).mono ?_)
   have e : toFieldMatrix (singletonMatrix c) = ((c : A.F)) • (1 : Matrix Unit Unit A.F) := by
     ext i j
     simp
@@ -249,7 +249,7 @@ private theorem nat_scalar_op_lift_eq_of_not_dvd (A : LocalExpansionData) (ℓ :
   have hWitness : padicValInt ℓ (m : ℤ) = 0 := by
     refine padicValInt.eq_zero_of_not_dvd ?_
     exact_mod_cast hm
-  rw [e, A.B.opIntMatrixCast, A.B.shiftOverlap ℓ _ hC _ hm0, hWitness, Nat.cast_zero]
+  rw [e, A.B.op_intMatrix, A.B.shiftOverlap ℓ _ hC _ hm0, hWitness, Nat.cast_zero]
   exact Closed2.shift_zero hC
 
 private theorem scalar_op_le_op_origin (A : LocalExpansionData) (ℓ : Nat.Primes) (c : A.CoordPolynomial) {S : (A.bracket2 ℓ).T.toSubmoduleModel.Sub Unit}
@@ -301,7 +301,7 @@ private theorem coprime_away_one_right {R : Type} [CommRing R] (ℓ : Nat.Primes
   ⟨0, 1, 1, ℓ.2.one_lt.ne' ∘ Nat.eq_one_of_dvd_one, by simp⟩
 
 theorem sum_rel_lift_le_of_pairwise_coprime : CoprimeRelSumBound := by
-  intro A ℓ k a Y X U hSelection hY
+  intro A ℓ k a Y X U hUCondition hY
   classical
   have main : ∀ s : Finset (Fin k), ∑ v ∈ s, (A.bracket2 ℓ).T.rel (A.B.placeImage ℓ U) (Y v) =
       (A.bracket2 ℓ).T.rel (A.B.placeImage ℓ U) (s.inf Y) ∧ A.B.op ℓ (singletonMatrix (∏ v ∈ s, a v)) (A.bracket2 ℓ).T.o ≤
@@ -312,7 +312,7 @@ theorem sum_rel_lift_le_of_pairwise_coprime : CoprimeRelSumBound := by
     | insert v s hWitness ih =>
       have hcop : IsCoprimeAt ℓ (a v) (∏ w ∈ s, a w) :=
         Finset.prod_induction _ _ (fun _ _ => coprime_away_mul_right ℓ) (coprime_away_one_right ℓ _)
-          fun w hw => hSelection (fun e => hWitness (e ▸ hw))
+          fun w hw => hUCondition (fun e => hWitness (e ▸ hw))
       rw [Finset.sum_insert hWitness, Finset.inf_insert, Finset.prod_insert hWitness, ih.1]
       refine ⟨rel_add_eq_rel_inf_of_coprime A ℓ _ _ hcop _ _ (hY v).1 ih.2 U, le_inf ?_ ?_⟩
       · rw [scalar_matrix_mul, A.B.op_mul]

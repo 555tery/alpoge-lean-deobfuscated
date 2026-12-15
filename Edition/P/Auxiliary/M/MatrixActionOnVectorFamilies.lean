@@ -55,12 +55,14 @@ theorem arithmeticAction_smul [Fintype ι] (c : R) (t : Matrix κ ι R) : act2 W
 theorem arithmeticAction_zero_apply [Fintype ι] (x : ι → W) : act2 W (0 : Matrix κ ι R) x = 0 := by rw [arithmeticAction_zero]; rfl
 theorem arithmeticAction_add_apply [Fintype ι] (s t : Matrix κ ι R) (x : ι → W) : act2 W (s + t) x = act2 W s x + act2 W t x := by
   rw [arithmeticAction_add]; rfl
-theorem arithmeticAction_neg_apply [Fintype ι] (t : Matrix κ ι R) (x : ι → W) : act2 W (-t) x = -act2 W t x := by rw [arithmeticAction_neg]; rfl
+theorem arithmeticAction_neg_apply [Fintype ι] (t : Matrix κ ι R) (x : ι → W) : act2 W (-t) x =
+    -act2 W t x := by rw [arithmeticAction_neg]; rfl
 theorem arithmeticAction_sub_apply [Fintype ι] (s t : Matrix κ ι R) (x : ι → W) : act2 W (s - t) x = act2 W s x - act2 W t x := by
   rw [arithmeticAction_sub]; rfl
 theorem arithmeticAction_smul_apply [Fintype ι] (c : R) (t : Matrix κ ι R) (x : ι → W) : act2 W (c • t) x = c • act2 W t x := by
   rw [arithmeticAction_smul]; rfl
-theorem arithmeticAction_one_apply [Fintype ι] [DecidableEq ι] (x : ι → W) : act2 W (1 : Matrix ι ι R) x = x := by rw [arithmeticAction_one]; rfl
+theorem arithmeticAction_one_apply [Fintype ι] [DecidableEq ι] (x : ι → W) : act2 W (1 : Matrix ι ι R) x =
+    x := by rw [arithmeticAction_one]; rfl
 theorem arithmeticAction_mul_apply [Fintype ι] [Fintype κ] (s : Matrix μ κ R) (t : Matrix κ ι R) (x : ι → W) :
     act2 W (s * t) x = act2 W s (act2 W t x) := (arithmeticAction_comp_apply s t x).symm
 theorem arithmeticAction_fromRows [Fintype ι] (s : Matrix κ ι R) (t : Matrix κ' ι R) (x : ι → W) :
@@ -88,7 +90,8 @@ def selectionMatrix (R : Type) [CommRing R] (f : κ → ι) : Matrix κ ι R := 
   simp [selectionMatrix, LinearMap.funLeft_apply]
 theorem arithmeticAction_selection_apply [Fintype ι] (f : κ → ι) (x : ι → W) : act2 W (selectionMatrix R f) x = x ∘ f := by
   rw [arithmeticAction_selection]; rfl
-theorem selection_mul_selection [Fintype κ] (g : μ → κ) (f : κ → ι) : selectionMatrix R g * selectionMatrix R f = selectionMatrix R (f ∘ g) := by
+theorem selection_mul_selection [Fintype κ] (g : μ → κ) (f : κ → ι) : selectionMatrix R g * selectionMatrix R f =
+    selectionMatrix R (f ∘ g) := by
   ext m i
   rw [Matrix.mul_apply, Finset.sum_eq_single (g m) (fun i _ h => by simp [selectionMatrix, h]) (by simp)]
   simp [selectionMatrix]

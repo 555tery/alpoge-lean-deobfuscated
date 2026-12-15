@@ -7,7 +7,7 @@ import P.Arithmetic.E.ExplicitJumpThresholdsForHeightBounds
 import P.Arithmetic.H.HeightBoundsFromEffectiveGatePart2
 
 namespace ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.ExplicitGrowthBounds
-open ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3 RationalExtensions
+open ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 SubstMap
 
 theorem one_jump_regular_relation_holds : OneJumpRegularCoordinateRelation := by
   intro A hA

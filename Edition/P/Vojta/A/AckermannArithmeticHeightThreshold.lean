@@ -6,7 +6,7 @@ prerequisites with an explicit growth comparison to establish the corresponding 
 import P.Vojta.A.ArithmeticBoundsGrowthAssembly
 import P.Vojta.A.AckermannBoundsForEffectiveGrowth
 
-namespace ArithmeticCore.V.HeightBounds3
+namespace ArithmeticCore.V.Main7
 open ArithmeticCore.E ArithmeticCore.V.Vojta
 
 def heightThreshold5 : ℕ → ℕ := jump2^[9] fun b => ack (4 * b + 21) (b + 5)
@@ -26,8 +26,8 @@ theorem imported_variation_le_ack (b : ℕ) : diagonalIteratedJump (jump2^[4] (j
   refine ((iterate_amplify_le_ack_iterate imported_base_le_ack_four_iterate _ b).trans (iterate_ack_le_ack_succ _ 5 b)).trans (ack_le_ack ?_ ?_) <;> omega
 
 theorem combined_bounds_at_height_threshold2 (k : CountingPrerequisites) (s : LocalEstimatePrerequisites) (t : GlobalReductionPrerequisites) (base : PrimeSelectionGrowthOfVanishing) (height_bounds_of_growth_lift : InputsOfFourfoldLift)
-    (prime_selection_bound_holds : uniformIntegerVanishing importedConstantZero) (pass : numberFieldVanishingReduction importedBlockSize) : CombinedArithmeticBounds heightThreshold5 := by
-  obtain ⟨h₀, hc⟩ := base importedConstantZero importedBlockSize prime_selection_bound_holds pass
+    (hBase47 : uniformIntegerVanishing importedConstantZero) (pass : numberFieldVanishingReduction importedBlockSize) : CombinedArithmeticBounds heightThreshold5 := by
+  obtain ⟨h₀, hc⟩ := base importedConstantZero importedBlockSize hBase47 pass
   have nine : ∀ {α : Type} (f : α → α) x, f^[9] x = f (f^[3 + 1] (f^[3 + 1] x)) := fun _ _ => rfl
   have hA := imported_variation_le_ack
   have mono : Monotone fun b => ack (4 * b + 21) (b + 5) := fun _ _ h => ack_le_ack (by omega) (by omega)
@@ -44,4 +44,4 @@ theorem combined_bounds_at_height_threshold2 (k : CountingPrerequisites) (s : Lo
   exact cases_of_input_bound k t ((good.jump_iterate_step_bounded _).jump_iterate_step_bounded _) (holds_above_iterated_jump (good.jump_iterate_step_bounded _) (holds_above_iterated_jump good loc _) _)
     (exceptional_of_local_and_cutoff k s t (good.jump_iterate_step_bounded _) (holds_above_iterated_jump good loc _) (cutoff_of_local_and_row_transform k s t good loc free))
 
-end ArithmeticCore.V.HeightBounds3
+end ArithmeticCore.V.Main7

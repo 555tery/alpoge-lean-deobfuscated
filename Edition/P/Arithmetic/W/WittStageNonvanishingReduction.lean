@@ -39,8 +39,8 @@ theorem exists_stage_eval_ne_zero_of_mem_null2 (p : ℕ) [Fact p.Prime] (r : Coo
     by_cases hEvalBZero : ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n) w b = 0
     · have ha0 : ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n) w a ≠ 0 := by
         intro h; exact hNonzero (by rw [map_add, h, hEvalBZero, add_zero])
-      obtain ⟨i, hi, G, hG, hGNonneg⟩ := exists_stage_eval_ne_zero_of_mem_null2 p r τ γ U w j a ha ha0
-      exact ⟨i, Nat.lt_succ_of_lt hi, G, hG, hGNonneg⟩
+      obtain ⟨i, hi, G, hG, hRank6⟩ := exists_stage_eval_ne_zero_of_mem_null2 p r τ γ U w j a ha ha0
+      exact ⟨i, Nat.lt_succ_of_lt hi, G, hG, hRank6⟩
     · exact ⟨j, Nat.lt_succ_self j, b, hb, hEvalBZero⟩
 
 theorem eval_copy_index_eq_of_mod_eq (p : ℕ) [Fact p.Prime] (y : AuxiliaryBounds ι κ φ s → ℤ) (z : ι → ℤ)
@@ -57,7 +57,7 @@ theorem eval_copy_index_eq_of_mod_eq (p : ℕ) [Fact p.Prime] (y : AuxiliaryBoun
   exact AdditionPullback.truncate_eq_iff_coeff.1 ht v.1.2 v.2
 
 private theorem coordinate_depth_le4 (hn : 0 < n) (l : AuxiliaryBounds ι κ φ s) : coordinateDepth ι κ φ n s l ≤ n := by
-  rcases l with m | c | idx5 | cVar | u
+  rcases l with m | c | leftCase | rightCase | u
   all_goals first | exact le_rfl | exact hn
 
 end chain
@@ -98,11 +98,11 @@ variable {ι κ φ : Type} [Fintype ι] [Fintype κ] [Fintype φ] {n s k : ℕ}
 theorem stage_slots_last_eq_univ (hs : 0 < s) : stageSlots2 (ι := ι) (φ := φ) κ (⟨s - 1, by omega⟩ : Fin s) = Finset.univ := by
   ext l
   simp only [stageSlots2, Finset.mem_filter, Finset.mem_univ, true_and, iff_true]
-  rcases l with m | c | idx5 | cVar | u
+  rcases l with m | c | leftCase | rightCase | u
   · trivial
   · trivial
   · trivial
-  · exact Fin.le_iff_val_le_val.2 (by have := cVar.1.isLt; simp only; omega)
+  · exact Fin.le_iff_val_le_val.2 (by have := rightCase.1.isLt; simp only; omega)
   · trivial
 
 
@@ -153,7 +153,7 @@ theorem mem_indicator_and_unit_weight_of_below2 {ι : Type} [DecidableEq ι] (p 
     linarith [(mem_weight_lt_iff.1 hR) a ha]
 end count
 
-section exists_exact_twisted_quadratics
+section IndexSection2
 variable {ι κ φ : Type} [Fintype ι] [Fintype κ] [Fintype φ] {n s k : ℕ}
 
 theorem integer_witt_point_congr_of_near_integer (p : ℕ) [Fact p.Prime] (hn : 0 < n) (z : ι → ℤ) (ρ : κ → MvPolynomial ι ℤ)
@@ -162,7 +162,7 @@ theorem integer_witt_point_congr_of_near_integer (p : ℕ) [Fact p.Prime] (hn : 
     ∀ l ∈ stageSlots2 κ i, y' (.inr (.inl i)) l ≡ y' (.inr (.inl j)) l [ZMOD (p : ℤ) ^ coordinateDepth ι κ φ n s l] := by
   intro l hl
   have key : vertexInput (s := s) (k := k) n z ρ u (.inr (.inl i)) l = vertexInput (s := s) (k := k) n z ρ u (.inr (.inl j)) l := by
-    rcases l with m | c | idx5 | ⟨j', m⟩ | w
+    rcases l with m | c | leftCase | ⟨j', m⟩ | w
     · rfl
     · rfl
     · rfl
@@ -176,7 +176,7 @@ theorem witt_vanishing_from_stage_bounds : WittVanishingFromStageBounds := by
   intro h1 hOneAux h1f h2 hGrowth hAux ι κ φ _ _ _ n s k hι hκ hφ hEnergyNonneg hnk hLocalBound z ρ u g τ γ x p _ N y' dp dq hρ hu hp hN
     hNCubeLe hcong hDeg5 hGapLe hRuleCount hMemAll F hF
   by_contra hNonzero
-  obtain ⟨i, hi, G, hG, hGNonneg⟩ := exists_stage_eval_ne_zero_of_mem_null2 p _ τ γ _ _ s F hF hNonzero
+  obtain ⟨i, hi, G, hG, hRank6⟩ := exists_stage_eval_ne_zero_of_mem_null2 p _ τ γ _ _ s F hF hNonzero
   have hs : 0 < s := by omega
   have hk : 1 ≤ k := by omega
   have hsk := hLocalBound.le
@@ -188,17 +188,17 @@ theorem witt_vanishing_from_stage_bounds : WittVanishingFromStageBounds := by
   have hNPos : 0 < N := lt_of_lt_of_le (size_cast_pos2 k) hN
   let i' : Fin s := ⟨i, hi⟩
   let L : Fin s := ⟨s - 1, by omega⟩
-  have hiBound : i' ≤ L := Fin.le_iff_val_le_val.2 (by simp only [i', L]; omega)
+  have hiLeL : i' ≤ L := Fin.le_iff_val_le_val.2 (by simp only [i', L]; omega)
   have hGrowthApp := hGrowth ι κ φ n s k hι hκ hφ hEnergyNonneg hnk hLocalBound z ρ u g τ γ x p N y' hMemAll (fun c => (hρ c).1) hu hp hN hNCubeLe
     hcong i' (fun _ => G) (fun _ => hG)
-  have hRealization : ev (PrimeCoordinates.PrimeFieldClosure p) (coordinateDepth ι κ φ n s) (integerWittPoint p (PrimeCoordinates.PrimeFieldClosure p) (y' (.inr (.inl L))))
+  have hEvalAtL : ev (PrimeCoordinates.PrimeFieldClosure p) (coordinateDepth ι κ φ n s) (integerWittPoint p (PrimeCoordinates.PrimeFieldClosure p) (y' (.inr (.inl L))))
       (∏ _a : Fin (hInCone k s (i' + 1) N), copyIndex (κ := κ) (φ := φ) (s := s) p n G) ≠ 0 := by
     rw [map_prod]
     simp only [eval_copy_index_eq_of_mod_eq p (y' (.inr (.inl L))) z (fun m => hcong (.inr (.inl L)) (.inl m)) G]
     rw [Finset.prod_const]
-    exact pow_ne_zero _ hGNonneg
+    exact pow_ne_zero _ hRank6
   have hE := hOneAux p (coordinateDepth ι κ φ n s) N y' (.inr (.inl L)) (errorThreshold2 k s) (leftConstraintExpr κ n x i')
-    (∏ _a : Fin (hInCone k s (i' + 1) N), copyIndex (κ := κ) (φ := φ) (s := s) p n G) hRealization hθ
+    (∏ _a : Fin (hInCone k s (i' + 1) N), copyIndex (κ := κ) (φ := φ) (s := s) p n G) hEvalAtL hθ
     (fun R hR => hGrowthApp R
       (mem_indicator_and_unit_weight_of_below2 p _ (stageSlots2 (ι := ι) (φ := φ) κ i') hNPos.le (error_threshold_le_stage_error2 hθ _) hR).1
       (mem_indicator_and_unit_weight_of_below2 p _ (stageSlots2 (ι := ι) (φ := φ) κ i') hNPos.le (error_threshold_le_tail_offset_bound2 k s _) hR).2)
@@ -208,27 +208,27 @@ theorem witt_vanishing_from_stage_bounds : WittVanishingFromStageBounds := by
   rw [hL] at hE
   have hAuxApp := hAux h1 h1f h2 ι κ φ n s k hι hκ hφ hEnergyNonneg hnk hLocalBound z ρ u x p N y' dp dq hρ hu hp hN hNCubeLe hcong
     hDeg5 hGapLe hRuleCount i'
-  have hUpper4 : expressionSubmodule p (coordinateDepth ι κ φ n s) N y' (stageConstraint κ n i') ≤ expressionSubmodule p (coordinateDepth ι κ φ n s) N y' (stageConstraint κ n L) := by
+  have hStageLeLast : expressionSubmodule p (coordinateDepth ι κ φ n s) N y' (stageConstraint κ n i') ≤ expressionSubmodule p (coordinateDepth ι κ φ n s) N y' (stageConstraint κ n L) := by
     have hsub : stageSlots2 (ι := ι) (φ := φ) κ i' ⊆ stageSlots2 (ι := ι) (φ := φ) κ L := by
       rw [show stageSlots2 (ι := ι) (φ := φ) κ L = Finset.univ from stage_slots_last_eq_univ hs]; exact Finset.subset_univ _
-    have hPairBound2 := h1f p (coordinateDepth ι κ φ n s) (y' (.inr (.inl i'))) (y' (.inr (.inl L))) (stageSlots2 (ι := ι) (φ := φ) κ i') (stageSlots2 (ι := ι) (φ := φ) κ L)
-      (errorThreshold2 k s * N) (integer_witt_point_congr_of_near_integer p hEnergyNonneg z ρ u y' hcong i' L hiBound) hsub
-    exact fun Q hQ => hPairBound2 hQ
-  have hOneLe2 := h1 p (coordinateDepth ι κ φ n s) N y' (stageConstraint κ n L) (stageConstraint κ n i') (leftConstraintExpr κ n x i')
-  have hZeroTerm := hOneLe2.2.2.2.2.1 hUpper4
-  have hTriangle := hOneLe2.2.2.2.2.2.1
+    have hCoordComparison := h1f p (coordinateDepth ι κ φ n s) (y' (.inr (.inl i'))) (y' (.inr (.inl L))) (stageSlots2 (ι := ι) (φ := φ) κ i') (stageSlots2 (ι := ι) (φ := φ) κ L)
+      (errorThreshold2 k s * N) (integer_witt_point_congr_of_near_integer p hEnergyNonneg z ρ u y' hcong i' L hiLeL) hsub
+    exact fun Q hQ => hCoordComparison hQ
+  have hStageComparison := h1 p (coordinateDepth ι κ φ n s) N y' (stageConstraint κ n L) (stageConstraint κ n i') (leftConstraintExpr κ n x i')
+  have hAppliedBound := hStageComparison.2.2.2.2.1 hStageLeLast
+  have hPowerBound := hStageComparison.2.2.2.2.2.1
   have hcard := card_witt_coord_idx_le2 (ι := ι) (κ := κ) (φ := φ) hι hκ hφ hnk hsk
   have hb : (Fintype.card (CoordIndex (coordinateDepth ι κ φ n s)) : ℝ) ≤ N :=
     (Nat.cast_le.2 (hcard.trans hSizeLower)).trans hN
   have hR := scaled_dual_finrank_le_weight_lt (p := p) (dep := coordinateDepth ι κ φ n s) (K := PrimeCoordinates.PrimeFieldClosure p) hθ hNPos hb
   have hD := finrank_truncated_dual_pos p (coordinateDepth ι κ φ n s) hNPos
-  have hLow4 : (errorThreshold2 k s / 2) ^ Fintype.card (CoordIndex (coordinateDepth ι κ φ n s)) ≤
+  have hHalfPowCardLe : (errorThreshold2 k s / 2) ^ Fintype.card (CoordIndex (coordinateDepth ι κ φ n s)) ≤
       (Module.finrank (PrimeCoordinates.PrimeFieldClosure p) (weightBelow p (coordinateDepth ι κ φ n s) (PrimeCoordinates.PrimeFieldClosure p) 1 (errorThreshold2 k s * N)) : ℝ) /
         Module.finrank (PrimeCoordinates.PrimeFieldClosure p) (TruncatedDual p (coordinateDepth ι κ φ n s) (PrimeCoordinates.PrimeFieldClosure p) N) :=
     (le_div_iff₀ (by exact_mod_cast hD)).2 hR
   have hRatioLe : baseSet2 k s (i' : ℕ) / (Size2.sz k : ℝ) ≤ baseSet2 k s s / (Size2.sz k : ℝ) :=
     div_le_div_of_nonneg_right (stage_growth_factor_mono (by simp only [i']; omega)) (size_cast_pos2 k).le
   linarith
-end exists_exact_twisted_quadratics
+end IndexSection2
 
 end ArithmeticCore.ConstantTuple2.Sized2

@@ -112,23 +112,23 @@ private theorem awayToField_injective {k A K : Type} [Field k] [CommRing A] [Alg
   rw [HomogeneousLocalization.val_mk, hnum, Localization.mk_zero, HomogeneousLocalization.val_zero]
 
 private theorem map_toSpecZero_eq_awayToSection (A : Type) [CommRing A] {σ : Type} [SetLike σ A]
-    [AddSubgroupClass σ A] (𝒜 : ℕ → σ) [GradedRing 𝒜] (s : A) {m : ℕ} (hOff2 : s ∈ 𝒜 m)
+    [AddSubgroupClass σ A] (𝒜 : ℕ → σ) [GradedRing 𝒜] (s : A) {m : ℕ} (hSmooth31 : s ∈ 𝒜 m)
     (hm : 0 < m) (a : 𝒜 0) :
     (Proj 𝒜).presheaf.map (homOfLE le_top : Proj.basicOpen 𝒜 s ⟶ ⊤).op
         ((Proj.toSpecZero 𝒜).appTop ((Scheme.ΓSpecIso (CommRingCat.of (𝒜 0))).inv a)) =
       Proj.awayToSection 𝒜 s
         (HomogeneousLocalization.fromZeroRingHom 𝒜 (Submonoid.powers s) a) := by
-  have h1 : (Proj.awayι 𝒜 s hOff2 hm).appTop
+  have h1 : (Proj.awayι 𝒜 s hSmooth31 hm).appTop
       ((Proj.toSpecZero 𝒜).appTop ((Scheme.ΓSpecIso (CommRingCat.of (𝒜 0))).inv a)) =
         (Scheme.ΓSpecIso _).inv (HomogeneousLocalization.fromZeroRingHom 𝒜 _ a) := by
     rw [← CommRingCat.comp_apply, ← Scheme.Hom.comp_appTop, Proj.awayι_toSpecZero,
       ← CommRingCat.comp_apply, ← Scheme.ΓSpecIso_inv_naturality]
     rfl
-  have h2 : ∀ w, (Proj.basicOpenToSpec 𝒜 s).appTop ((Proj.awayι 𝒜 s hOff2 hm).appTop w) =
+  have h2 : ∀ w, (Proj.basicOpenToSpec 𝒜 s).appTop ((Proj.awayι 𝒜 s hSmooth31 hm).appTop w) =
       (Proj.basicOpen 𝒜 s).ι.appTop w := by
     intro w
     rw [← CommRingCat.comp_apply, ← Scheme.Hom.comp_appTop, ← Proj.basicOpenIsoSpec_inv_ι,
-      ← Category.assoc, ← Proj.basicOpenIsoSpec_hom 𝒜 s hOff2 hm, Iso.hom_inv_id,
+      ← Category.assoc, ← Proj.basicOpenIsoSpec_hom 𝒜 s hSmooth31 hm, Iso.hom_inv_id,
       Category.id_comp]
   have h3 : ∀ z, (Proj.basicOpenToSpec 𝒜 s).appTop ((Scheme.ΓSpecIso _).inv z) =
       (Proj.basicOpen 𝒜 s).topIso.inv (Proj.awayToSection 𝒜 s z) := by
@@ -168,16 +168,16 @@ private theorem proj_functionField_iso (k A K : Type) [Field k] [CommRing A]
     exact hi (zero_mem _)
   obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hiNe
   set s := GradedRing.proj 𝒜 (j + 1) a with hsDef2
-  have hOff2 : s ∈ 𝒜 (j + 1) := by
+  have hSmooth31 : s ∈ 𝒜 (j + 1) := by
     rw [hsDef2, GradedRing.proj_apply]
     exact SetLike.coe_mem _
   have hs0 : s ≠ 0 := fun h => hi (h ▸ zero_mem _)
-  have hsu : IsUnit (evalAtOne φ s) := (evalAtOne_ne_zero 𝒜 φ hφ hdeg hOff2 hs0).isUnit
+  have hsu : IsUnit (evalAtOne φ s) := (evalAtOne_ne_zero 𝒜 φ hφ hdeg hSmooth31 hs0).isUnit
   have hxU : x ∈ Proj.basicOpen 𝒜 s := hi
   have : Nonempty (Proj.basicOpen 𝒜 s) := ⟨⟨x, hxU⟩⟩
   have := functionField_isFractionRing_of_isAffineOpen (Proj 𝒜) (Proj.basicOpen 𝒜 s)
-    (Proj.isAffineOpen_basicOpen 𝒜 s hOff2 (Nat.succ_pos j))
-  let coordValue := Proj.basicOpenIsoAway 𝒜 s hOff2 (Nat.succ_pos j)
+    (Proj.isAffineOpen_basicOpen 𝒜 s hSmooth31 (Nat.succ_pos j))
+  let coordValue := Proj.basicOpenIsoAway 𝒜 s hSmooth31 (Nat.succ_pos j)
   let ψ := awayToField 𝒜 φ s hsu
   let g : Γ(Proj 𝒜, Proj.basicOpen 𝒜 s) →+* K := ψ.comp coordValue.inv.hom
   have hg : Function.Injective g :=
@@ -204,7 +204,7 @@ private theorem proj_functionField_iso (k A K : Type) [Field k] [CommRing A]
       convert this using 2
       simp only [smul_eq_mul]
       ring
-    have hden : s ^ d ∈ 𝒜 (d • (j + 1)) := SetLike.pow_mem_graded d hOff2
+    have hden : s ^ d ∈ 𝒜 (d • (j + 1)) := SetLike.pow_mem_graded d hSmooth31
     let hOneLeZ2 : HomogeneousLocalization.Away 𝒜 s :=
       HomogeneousLocalization.mk ⟨d • (j + 1), ⟨_, hMem17⟩, ⟨_, hden⟩, ⟨d, rfl⟩⟩
     let topGram : HomogeneousLocalization.Away 𝒜 s :=
@@ -221,7 +221,7 @@ private theorem proj_functionField_iso (k A K : Type) [Field k] [CommRing A]
     have h1 : algebraMap k (Proj 𝒜).functionField r =
         algebraMap Γ(Proj 𝒜, Proj.basicOpen 𝒜 s) _
           (coordValue.hom (HomogeneousLocalization.fromZeroRingHom 𝒜 _ (algebraMap k (𝒜 0) r))) := by
-      rw [Proj.basicOpenIsoAway_hom, ← map_toSpecZero_eq_awayToSection A 𝒜 s hOff2 (Nat.succ_pos j)]
+      rw [Proj.basicOpenIsoAway_hom, ← map_toSpecZero_eq_awayToSection A 𝒜 s hSmooth31 (Nat.succ_pos j)]
       have : Nonempty (⊤ : (Proj 𝒜).Opens) := ⟨⟨x, trivial⟩⟩
       change (Proj 𝒜).germToFunctionField ⊤
           ((Proj.toSpecZero 𝒜 ≫ Spec.map (CommRingCat.ofHom (algebraMap k (𝒜 0)))).appTop
@@ -432,7 +432,7 @@ private theorem exists_graded_cone_model (k K : Type) [Field k] [Field K] [Algeb
     exact ⟨c, (hc : Polynomial.monomial d c = (a : Polynomial K)).symm⟩
   · intro y
     have hy : y ∈ IntermediateField.adjoin k (Set.range Y.x) := by
-      rw [Y.adjoin_eq_top]
+      rw [Y.auxProof]
       trivial
     obtain ⟨r, hr, s, hs, rfl⟩ := IntermediateField.mem_adjoin_iff_div.mp hy
     by_cases hs0 : s = 0

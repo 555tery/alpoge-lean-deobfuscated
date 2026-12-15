@@ -17,8 +17,10 @@ def CombinationBoundsReduction : Prop := wittCoordinateLaws → limitEstimateLaw
 def CombinationGramIdentitiesReduction : Prop := wittCoordinateLaws → limitEstimateLaws → CombinationGramIdentities
 def GramDistanceBlockBoundReduction : Prop := wittCoordinateLaws → limitEstimateLaws → GramDistanceBlockBound
 def CombinationActionReduction : Prop := wittCoordinateLaws → limitEstimateLaws → CombinationActionLaws
-def SingleWeightTransferReduction : Prop := wittCoordinateLaws → limitEstimateLaws → PrimePowerCombinationBounds → CombinationActionLaws → RenamingCombinationConsequences
-def LogWeightedPrimeTransferReduction : Prop := wittCoordinateLaws → limitEstimateLaws → HeightTransfer2 → PrimePowerCombinationBounds → CombinationActionLaws → RenamingCombinationConsequences → LogWeightedPrimeTransfer
+def SingleWeightTransferReduction : Prop := wittCoordinateLaws → limitEstimateLaws → PrimePowerCombinationBounds →
+    CombinationActionLaws → RenamingCombinationConsequences
+def LogWeightedPrimeTransferReduction : Prop := wittCoordinateLaws → limitEstimateLaws → HeightTransfer2 →
+    PrimePowerCombinationBounds → CombinationActionLaws → RenamingCombinationConsequences → LogWeightedPrimeTransfer
 def ApproximationMonoReduction : Prop := wittCoordinateLaws → limitEstimateLaws → ApproximationMono
 def ApproximationCenteringReduction : Prop := wittCoordinateLaws → limitEstimateLaws → ApproximationCentering
 def UniformRenamingApproxReduction : Prop := wittCoordinateLaws → limitEstimateLaws → UniformRenamingApproximation
@@ -35,11 +37,13 @@ def WittTransvectionReduction : Prop := wittCoordinateLaws → limitEstimateLaws
 def WittDiagonalScalingReduction : Prop := wittCoordinateLaws → limitEstimateLaws → WittRepresentationDiagonalScaling
 def WittAdditionReduction : Prop := wittCoordinateLaws → limitEstimateLaws → PairedHeightTransfer → WittRepresentationAddition
 def WittSmulReduction : Prop := wittCoordinateLaws → limitEstimateLaws → WittRepresentationSmul
-def WittDistanceAndGramReduction : Prop := wittCoordinateLaws → limitEstimateLaws → HeightTransfer2 → CombinationGramIdentities → ApproximationDistanceWitness → WittDistanceAndGramBounds
+def WittDistanceAndGramReduction : Prop := wittCoordinateLaws → limitEstimateLaws → HeightTransfer2 →
+    CombinationGramIdentities → ApproximationDistanceWitness → WittDistanceAndGramBounds
 def WittNormAndMomentReduction : Prop := wittCoordinateLaws → limitEstimateLaws → CombinationGramIdentities → WittNormAndFirstMomentBounds
 def WittAlternateCombinationReduction : Prop := wittCoordinateLaws → limitEstimateLaws → WittAlternateCombinationApprox
 def FunctionTransferReduction : Prop := wittCoordinateLaws → limitEstimateLaws → FunctionTransfer
-def CenteredGramEstimateReduction : Prop := wittCoordinateLaws → limitEstimateLaws → WittDistanceAndGramBounds → WittNormAndFirstMomentBounds → JointEstimateCombination
+def CenteredGramEstimateReduction : Prop := wittCoordinateLaws → limitEstimateLaws → WittDistanceAndGramBounds →
+    WittNormAndFirstMomentBounds → JointEstimateCombination
 def DegreeRenamingReduction : Prop := wittCoordinateLaws → limitEstimateLaws → DegreeRenamingInvariance
 def DegreeNatScalingReduction : Prop := wittCoordinateLaws → limitEstimateLaws → DegreeNatScalingBound
 def GeodesicGradingEstimateReduction : Prop := wittCoordinateLaws → limitEstimateLaws → DegreeTransferLaws → GeodesicGradingEstimate

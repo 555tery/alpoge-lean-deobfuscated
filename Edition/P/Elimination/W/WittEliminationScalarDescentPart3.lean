@@ -82,7 +82,8 @@ private theorem coeff_functional_frobenius_lift (ℓ : L →ₗ[K] K) (h : MvPol
     rw [apply_coeff_functional_monomial, e L c, e K (ℓ c), map_mul, map_mul, frobenius_lift_C, frobenius_lift_C]
     have h1 : (monomial a 1 : MvPolynomial ι L) = map (algebraMap K L) (monomial a 1) := by
       rw [map_monomial, (algebraMap K L).map_one]
-    rw [h1, ← map_frobenius_lift, mul_comm, apply_coeff_functional_map_mul, ← monomial_zero', apply_coeff_functional_monomial, monomial_zero', mul_comm]
+    rw [h1, ← map_frobenius_lift, mul_comm, apply_coeff_functional_map_mul, ← monomial_zero',
+        apply_coeff_functional_monomial, monomial_zero', mul_comm]
   | add f g hf hg => rw [map_add, apply_coeff_functional_add, hf, hg, apply_coeff_functional_add, map_add]
 
 private theorem coeff_functional_mem_elimination (ℓ : L →ₗ[K] K) {c : ℝ} {Q : CoordPolynomial K dep} {x : CoordPolynomial L dep}

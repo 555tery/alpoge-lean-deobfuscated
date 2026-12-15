@@ -12,6 +12,6 @@ set_option maxSynthPendingDepth 3
 
 namespace CyclicIsogenyBounds.E
 
-theorem exists_bounded_polynomial_data : CyclicIsogenyBounds.E.EuclideanPlane := CyclicIsogenyBounds.E.exists_generic_coordinates CyclicIsogenyBounds.E.nullstellensatz_points CyclicIsogenyBounds.E.noetherian_points
+theorem exists_bounded_polynomial_data : CyclicIsogenyBounds.E.EuclideanPlane := CyclicIsogenyBounds.E.exists_generic_coordinates CyclicIsogenyBounds.E.leading_in_var_after_shear CyclicIsogenyBounds.E.noetherian_points
 
 end CyclicIsogenyBounds.E

@@ -26,7 +26,8 @@ def CrossRatioMapProperties : Prop :=
       (∀ a' b' c' z, a' ≠ c → b' ≠ c → c' ≠ c → z ≠ c →
         crossRatio2 (crossRatio2 a b c a') (crossRatio2 a b c b') (crossRatio2 a b c c') (crossRatio2 a b c z) =
           crossRatio2 a' b' c' z) ∧
-      (a ∈ S → b ∈ S → c ∈ S → HasRationalSquareNormDifferences3 σ S → HasRationalSquareNormDifferences3 σ (crossRatio2 a b c '' (S \ {c}))) ∧
+      (a ∈ S → b ∈ S → c ∈ S → HasRationalSquareNormDifferences3 σ S → HasRationalSquareNormDifferences3 σ
+          (crossRatio2 a b c '' (S \ {c}))) ∧
       ∀ B, BoundedBilinearIntersections σ S B → BoundedBilinearIntersections σ (crossRatio2 a b c '' (S \ {c})) B
 
 def HouseAndDenominatorBound : Prop :=
@@ -95,7 +96,8 @@ def DegreeAndConstantBoundReduction : Prop :=
 
 def SmallHeightCoverAt (B M n R C : ℕ) : Prop :=
   ∀ (K : Type) [Field K] [NumberField K] (σ : K ≃ₐ[ℚ] K) (S : Set K) (e : Fin M → K) (J : ℝ),
-    finrank ℚ K = 2 → HasRationalSquareNormDifferences3 σ S → BoundedBilinearIntersections σ S B → DistinctNonzeroRoots e → (∀ i, e i ∈ S) →
+    finrank ℚ K = 2 → HasRationalSquareNormDifferences3 σ S → BoundedBilinearIntersections σ S B →
+        DistinctNonzeroRoots e → (∀ i, e i ∈ S) →
       1 ≤ J → (∀ i, ht (e i) ≤ J) →
         ∃ P : MvPolynomial (Fin 2) ℤ, P ≠ 0 ∧ (∀ i, P.degreeOf i ≤ n) ∧
           {z ∈ S | MvPolynomial.aeval ![z, σ z] P ≠ 0 ∧ ¬ ((∀ i, z ≠ e i) ∧

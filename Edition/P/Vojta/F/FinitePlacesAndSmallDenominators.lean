@@ -89,13 +89,13 @@ private lemma finite_prod_mul_ideal_norm_eq_norm (a c : 𝓞 K) (hc : c ≠ 0) :
     have hm : c ^ n ∈ Ideal.span {g} := hg ▸ Ideal.pow_mem_pow hIAux n
     rw [h0, Ideal.span_singleton_eq_bot.mpr rfl, Ideal.mem_bot] at hm
     exact hc (pow_eq_zero_iff hn.ne' |>.mp hm)
-  have hCastC : (c : K) ≠ 0 := by exact_mod_cast hc
-  have hKAux6 : (g : K) ≠ 0 := by exact_mod_cast hg0
-  have hy : (g : K) / (c : K) ^ n ≠ 0 := div_ne_zero hKAux6 (pow_ne_zero _ hCastC)
+  have hcNe : (c : K) ≠ 0 := by exact_mod_cast hc
+  have hgNe : (g : K) ≠ 0 := by exact_mod_cast hg0
+  have hy : (g : K) / (c : K) ^ n ≠ 0 := div_ne_zero hgNe (pow_ne_zero _ hcNe)
   have hw : ∀ w : FinitePlace K, max (w ((a : K) / c)) 1 ^ n = w ((g : K) / (c : K) ^ n) := by
     intro w
     have hwc : 0 < w (c : K) := lt_of_le_of_ne (finite_place_nonneg w _) (fun h => by
-      have h1 : w ((c : K) * (c : K)⁻¹) = 1 := by rw [mul_inv_cancel₀ hCastC, map_one]
+      have h1 : w ((c : K) * (c : K)⁻¹) = 1 := by rw [mul_inv_cancel₀ hcNe, map_one]
       rw [map_mul, ← h, zero_mul] at h1; exact zero_ne_one h1)
     have e1 : max (w ((a : K) / c)) 1 = max (w a) (w c) / w c := by
       rw [map_div₀, ← max_div_div_right hwc.le, div_self hwc.ne']
@@ -116,19 +116,19 @@ private lemma finite_prod_mul_ideal_norm_eq_norm (a c : 𝓞 K) (hc : c ≠ 0) :
     rw [← Nat.cast_pow, ← map_pow, hg, Ideal.absNorm_span_singleton]
     rw [Nat.cast_natAbs, Int.cast_abs]
   have hContN : ((Algebra.norm ℤ c : ℤ) : ℝ) ≠ 0 := by exact_mod_cast (Algebra.norm_ne_zero_iff.mpr hc)
-  have hNLe3 : ((Algebra.norm ℤ g : ℤ) : ℝ) ≠ 0 := by exact_mod_cast (Algebra.norm_ne_zero_iff.mpr hg0)
-  have hNormCastNeZero : ((Algebra.norm ℤ c : ℤ) : ℚ) ≠ 0 := by exact_mod_cast (Algebra.norm_ne_zero_iff.mpr hc)
+  have hNormGNe : ((Algebra.norm ℤ g : ℤ) : ℝ) ≠ 0 := by exact_mod_cast (Algebra.norm_ne_zero_iff.mpr hg0)
+  have hNormCNe : ((Algebra.norm ℤ c : ℤ) : ℚ) ≠ 0 := by exact_mod_cast (Algebra.norm_ne_zero_iff.mpr hc)
   have hgq : Algebra.norm ℚ (g : K) = ((Algebra.norm ℤ g : ℤ) : ℚ) := (Algebra.coe_norm_int g).symm
-  have hcAux : Algebra.norm ℚ (c : K) = ((Algebra.norm ℤ c : ℤ) : ℚ) := (Algebra.coe_norm_int c).symm
+  have hNormC : Algebra.norm ℚ (c : K) = ((Algebra.norm ℤ c : ℤ) : ℚ) := (Algebra.coe_norm_int c).symm
   have hq : Algebra.norm ℚ ((g : K) / (c : K) ^ n) =
       ((Algebra.norm ℤ g : ℤ) : ℚ) / ((Algebra.norm ℤ c : ℤ) : ℚ) ^ n := by
-    rw [eq_div_iff (pow_ne_zero _ hNormCastNeZero), ← hgq, ← hcAux, ← map_pow (Algebra.norm ℚ) (c : K) n, ← map_mul,
-      div_mul_cancel₀ _ (pow_ne_zero _ hCastC)]
+    rw [eq_div_iff (pow_ne_zero _ hNormCNe), ← hgq, ← hNormC, ← map_pow (Algebra.norm ℚ) (c : K) n, ← map_mul,
+      div_mul_cancel₀ _ (pow_ne_zero _ hcNe)]
   rw [hq] at hP
   push_cast at hP
-  have hPrimePowLe : 0 ≤ ∏ᶠ w : FinitePlace K, max (w ((a : K) / c)) 1 :=
+  have hFinProdNonneg : 0 ≤ ∏ᶠ w : FinitePlace K, max (w ((a : K) / c)) 1 :=
     finprod_nonneg (fun w => le_trans zero_le_one (le_max_right _ _))
-  refine (pow_left_inj₀ (mul_nonneg hPrimePowLe (Nat.cast_nonneg _)) (abs_nonneg _) hn.ne').mp ?_
+  refine (pow_left_inj₀ (mul_nonneg hFinProdNonneg (Nat.cast_nonneg _)) (abs_nonneg _) hn.ne').mp ?_
   rw [mul_pow, hP, hN, abs_div, abs_pow]
   field_simp
 
@@ -140,9 +140,9 @@ theorem exists_bounded_denominator (x : K) :
   have hxe : algebraMap (𝓞 K) K a / algebraMap (𝓞 K) K b = (a : K) / (b : K) := rfl
   rw [hxe]
   set I : Ideal (𝓞 K) := Ideal.span {a, b} with hI3
-  have hB7 : b ∈ I := Ideal.subset_span (by simp)
+  have hbI : b ∈ I := Ideal.subset_span (by simp)
   have haI : a ∈ I := Ideal.subset_span (by simp)
-  obtain ⟨B, hB⟩ := Ideal.dvd_iff_le.2 ((Ideal.span_singleton_le_iff_mem I).2 hB7)
+  obtain ⟨B, hB⟩ := Ideal.dvd_iff_le.2 ((Ideal.span_singleton_le_iff_mem I).2 hbI)
   have hB0 : Ideal.absNorm B ≠ 0 := by
     intro h
     rw [Ideal.absNorm_eq_zero_iff] at h
@@ -151,8 +151,8 @@ theorem exists_bounded_denominator (x : K) :
   have hI0 : Ideal.absNorm I ≠ 0 := by
     intro h
     rw [Ideal.absNorm_eq_zero_iff] at h
-    rw [h, Ideal.mem_bot] at hB7
-    exact hNonneg6 hB7
+    rw [h, Ideal.mem_bot] at hbI
+    exact hNonneg6 hbI
   have hfin : (∏ᶠ w : FinitePlace K, max (w ((a : K) / b)) 1) = (Ideal.absNorm B : ℝ) := by
     have h1 := finite_prod_mul_ideal_norm_eq_norm a b hNonneg6
     have h2 : |((Algebra.norm ℤ b : ℤ) : ℝ)| = (Ideal.absNorm I : ℝ) * (Ideal.absNorm B : ℝ) := by
@@ -179,7 +179,7 @@ theorem exists_bounded_denominator (x : K) :
       hExpansion26]
   have hS0 : 0 ≤ ∑ v : InfinitePlace K, (v.mult : ℝ) * Real.log (max 1 (v ((a : K) / b))) :=
     Finset.sum_nonneg fun v _ => mul_nonneg (Nat.cast_nonneg _) (Real.log_nonneg (le_max_left _ _))
-  have hMuAux2 : 0 ≤ Real.log (Ideal.absNorm B : ℝ) := Real.log_natCast_nonneg _
+  have hLogNonneg : 0 ≤ Real.log (Ideal.absNorm B : ℝ) := Real.log_natCast_nonneg _
   refine ⟨Ideal.absNorm B, Nat.pos_of_ne_zero hB0, ?_, by linarith, fun w => ?_⟩
   · have hmem : (Ideal.absNorm B : 𝓞 K) * a ∈ Ideal.span {b} := by
       rw [hB, mul_comm I B]

@@ -9,10 +9,10 @@ noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.Frames2
 open ArithmeticCore.NumberFields
 
-theorem frame_continuity_of_row_estimates (digits : teichmullerExpansionModPow) (hMoment3 : ExpandedFrameAveraging) (leaf : AuxiliaryWittRowDistanceBound)
+theorem frame_continuity_of_row_estimates (digits : teichmullerExpansionModPow) (limStep : ExpandedFrameAveraging) (leaf : AuxiliaryWittRowDistanceBound)
     (rowMatrix : SingleRowBoundOfAveraging) (reduce : FrameDistanceOfSingleRow) : FrameContinuityOfCombinationLaws := by
   intro lim p _ _ W n ζ ξ κ hn hp ex rule fr κ₁ l hz
   exact reduce p W n ζ ξ κ hn hp ex rule fr l
-    (rowMatrix lim digits hMoment3 leaf p W n ζ ξ κ hn hp ex rule fr κ₁ l hz)
+    (rowMatrix lim digits limStep leaf p W n ζ ξ κ hn hp ex rule fr κ₁ l hz)
 
 end ArithmeticCore.NumberFields.AuxiliaryEstimates.Frames2

@@ -73,7 +73,8 @@ theorem is_cycle_contraction_of_card_le [Fintype A] [Fintype B] (T : Fin 4 → X
     (by simpa using hB.trans (Nat.pow_le_pow_right two_pos (by omega)))
   exact ⟨p, by omega, _, ((cycle_contraction_extend_left _ e.injective).trans (cycle_contraction_extend_right T e'.injective)).symm⟩
 
-theorem IsCycleContraction.mono {N N' : ℕ} {f : (Fin 4 → X) → ℤ} (h : IsCycleContraction N f) (hN : N ≤ N') : IsCycleContraction N' f := by
+theorem IsCycleContraction.mono {N N' : ℕ} {f : (Fin 4 → X) → ℤ} (h : IsCycleContraction N f) (hN : N ≤ N') :
+    IsCycleContraction N' f := by
   obtain ⟨p, hp, T, rfl⟩ := h
   exact is_cycle_contraction_of_card_le T (p := p) (q := N - p) (by omega) (by simp) (by simp)
 
@@ -108,7 +109,8 @@ private theorem sum_pair_indicators_eq_diagonal [Fintype R] [DecidableEq R] (x :
   · rintro ⟨a, b⟩ hab
     by_cases h0 : x 0 = a <;> by_cases h1 : x 1 = b <;> simp_all [Fin.prod_univ_four]
 
-theorem HasCycleApproximation.of_equiv_prod [DecidableEq X] [DecidableEq Y] [Fintype R] [DecidableEq R] (h : HasCycleApproximation X N J θ acc)
+theorem HasCycleApproximation.of_equiv_prod [DecidableEq X] [DecidableEq Y] [Fintype R] [DecidableEq R] (h :
+    HasCycleApproximation X N J θ acc)
     (e : Y ≃ X × R) : HasCycleApproximation Y N (J * Fintype.card R ^ 2) θ acc := by
   obtain ⟨ι, _, f, d, Z, hIndexJ, hf, h⟩ := h
   refine ⟨ι × R × R, inferInstance, _, fun i => d i.1,

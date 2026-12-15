@@ -13,7 +13,7 @@ noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials
 open ArithmeticCore.UniformSelection.Core (WittCoeffAgreement)
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex)
 open ArithmeticCore.V.FourPointHypotheses.ScaledComponentRepresentation
 
 private lemma shift_coeff_eq_mul_witt_lift_coeff (hL : PerturbationStabilityStatement) (hI : LeadingComponentPullback) {p : ℕ} [Fact p.Prime] {m : ℕ}

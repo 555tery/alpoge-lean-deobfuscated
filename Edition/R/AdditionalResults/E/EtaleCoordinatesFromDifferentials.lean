@@ -29,12 +29,12 @@ private theorem linearIndependent_baseChange_dX :
     LinearIndependent S fun i : ι =>
       (1 : S) ⊗ₜ[MvPolynomial ι k]
         (KaehlerDifferential.D k (MvPolynomial ι k) (MvPolynomial.X i)) := by
-  have hFun : (fun i : ι => (1 : S) ⊗ₜ[MvPolynomial ι k]
+  have hImageEq24 : (fun i : ι => (1 : S) ⊗ₜ[MvPolynomial ι k]
         (KaehlerDifferential.D k (MvPolynomial ι k) (MvPolynomial.X i))) =
       ⇑(Algebra.TensorProduct.basis S (KaehlerDifferential.mvPolynomialBasis k ι)) := by
     funext i
     rw [Algebra.TensorProduct.basis_apply, KaehlerDifferential.mvPolynomialBasis_apply]
-  rw [hFun]
+  rw [hImageEq24]
   exact (Algebra.TensorProduct.basis S
     (KaehlerDifferential.mvPolynomialBasis k ι)).linearIndependent
 
@@ -107,8 +107,8 @@ private theorem top_le_span_one_tmul
   · exact Submodule.zero_mem _
   · intro a m
     exact key m a
-  · intro u v hu hWitness
-    exact Submodule.add_mem _ hu hWitness
+  · intro u v hu hV
+    exact Submodule.add_mem _ hu hV
 
 omit [Algebra k S] [IsScalarTower k (MvPolynomial ι k) S] in
 private theorem top_le_span_baseChange_dX :
@@ -151,11 +151,11 @@ theorem surjective_of_span_dCoord_eq_top
 theorem formallyUnramified_of_surjective2
     (h : Function.Surjective (KaehlerDifferential.mapBaseChange k (MvPolynomial ι k) S)) :
     Algebra.FormallyUnramified (MvPolynomial ι k) S := by
-  have hExact := KaehlerDifferential.exact_mapBaseChange_map k (MvPolynomial ι k) S
+  have exactSeq := KaehlerDifferential.exact_mapBaseChange_map k (MvPolynomial ι k) S
   have hD : ∀ s : S, KaehlerDifferential.D (MvPolynomial ι k) S s = 0 := by
     intro s
     obtain ⟨y, hy⟩ := h (KaehlerDifferential.D k S s)
-    have h2 := hExact.apply_apply_eq_zero y
+    have h2 := exactSeq.apply_apply_eq_zero y
     rw [hy, KaehlerDifferential.map_D] at h2
     simpa using h2
   have key : ∀ x : KaehlerDifferential (MvPolynomial ι k) S, x = 0 := by
@@ -212,7 +212,7 @@ theorem formallyEtale_of_dCoord_basis [Algebra.FormallySmooth k S]
   have hbij := bijective_of_dCoord_basis k ι S b hb
   have hfu : Algebra.FormallyUnramified (MvPolynomial ι k) S :=
     formallyUnramified_of_surjective2 k ι S hbij.2
-  have hLower : Subsingleton (Algebra.H1Cotangent (MvPolynomial ι k) S) := by
+  have hH1 : Subsingleton (Algebra.H1Cotangent (MvPolynomial ι k) S) := by
     have key : ∀ z : Algebra.H1Cotangent (MvPolynomial ι k) S, z = 0 := by
       intro z
       have hz : Algebra.H1Cotangent.δ k (MvPolynomial ι k) S z = 0 := by
@@ -231,9 +231,9 @@ theorem etale_of_dCoord_basis [Finite ι] [Algebra.Smooth k S]
     (b : Module.Basis ι S (KaehlerDifferential k S))
     (hb : ∀ i : ι, b i = KaehlerDifferential.D k S (coord2 k ι S i)) :
     Algebra.Etale (MvPolynomial ι k) S := by
-  obtain ⟨hFrameEstimate, hfp⟩ := (inferInstance : Algebra.Smooth k S)
-  have hFS : Algebra.FormallySmooth k S := hFrameEstimate
-  have hFP2 : Algebra.FinitePresentation k S := hfp
+  obtain ⟨hFormallySmooth2, hfp⟩ := (inferInstance : Algebra.Smooth k S)
+  have hFormallySmooth : Algebra.FormallySmooth k S := hFormallySmooth2
+  have hFinPres : Algebra.FinitePresentation k S := hfp
   have hft : Algebra.FiniteType k (MvPolynomial ι k) := by
     have := Fintype.ofFinite ι
     infer_instance
@@ -245,7 +245,7 @@ theorem etale_of_dCoord_basis [Finite ι] [Algebra.Smooth k S]
 
 end Poly
 
-section IsDeterministic
+section CenterCompat
 
 variable (k : Type*) [CommRing k] (ι : Type*) [Fintype ι] [DecidableEq ι]
 variable (S : Type*) [CommRing S]
@@ -292,7 +292,7 @@ theorem etale_of_unit_det [Algebra.Smooth k S]
   have hfin : Finite ι := inferInstance
   exact etale_of_dCoord_basis k ι S (coordBasisOfUnitDet k ι S b h) (coordBasisOfUnitDet_apply k ι S b h)
 
-end IsDeterministic
+end CenterCompat
 
 section SmoothCoordinates
 
@@ -304,11 +304,11 @@ private theorem linearIndependent_map_basis
     (b : Module.Basis ι S (KaehlerDifferential k S)) :
     LinearIndependent S' fun i : ι => KaehlerDifferential.map k k S S' (b i) := by
   have hbc := KaehlerDifferential.isBaseChange_of_formallyEtale k S S'
-  have hFun : (fun i : ι => KaehlerDifferential.map k k S S' (b i)) =
+  have hImageEq24 : (fun i : ι => KaehlerDifferential.map k k S S' (b i)) =
       ⇑((Algebra.TensorProduct.basis S' b).map hbc.equiv) := by
     funext i
     rw [Module.Basis.map_apply, Algebra.TensorProduct.basis_apply, hbc.equiv_tmul, one_smul]
-  rw [hFun]
+  rw [hImageEq24]
   exact ((Algebra.TensorProduct.basis S' b).map hbc.equiv).linearIndependent
 
 private theorem top_le_span_map_basis (b : Module.Basis ι S (KaehlerDifferential k S)) :
@@ -316,12 +316,12 @@ private theorem top_le_span_map_basis (b : Module.Basis ι S (KaehlerDifferentia
         (Set.range fun i : ι => KaehlerDifferential.map k k S S' (b i)) := by
   have hsub : Subsingleton (KaehlerDifferential S S') :=
     Algebra.FormallyUnramified.subsingleton_kaehlerDifferential
-  have hExact := KaehlerDifferential.exact_mapBaseChange_map k S S'
+  have exactSeq := KaehlerDifferential.exact_mapBaseChange_map k S S'
   have hsurj : Function.Surjective (KaehlerDifferential.mapBaseChange k S S') := by
     intro x
-    obtain ⟨y, hy⟩ := (hExact x).mp (Subsingleton.elim _ _)
+    obtain ⟨y, hy⟩ := (exactSeq x).mp (Subsingleton.elim _ _)
     exact ⟨y, hy⟩
-  have hSpan : ⊤ ≤ Submodule.span S' (Set.range fun i : ι => (1 : S') ⊗ₜ[S] b i) :=
+  have hSpanTop : ⊤ ≤ Submodule.span S' (Set.range fun i : ι => (1 : S') ⊗ₜ[S] b i) :=
     top_le_span_one_tmul S S' (KaehlerDifferential k S) ι (⇑b) b.span_eq
   have hle : Submodule.span S' (Set.range fun i : ι => (1 : S') ⊗ₜ[S] b i) ≤
       Submodule.comap (KaehlerDifferential.mapBaseChange k S S')
@@ -337,7 +337,7 @@ private theorem top_le_span_map_basis (b : Module.Basis ι S (KaehlerDifferentia
     exact h1
   intro x _
   obtain ⟨y, rfl⟩ := hsurj x
-  exact hle (hSpan Submodule.mem_top)
+  exact hle (hSpanTop Submodule.mem_top)
 
 noncomputable def mapDifferentialBasis (b : Module.Basis ι S (KaehlerDifferential k S)) :
     Module.Basis ι S' (KaehlerDifferential k S') :=

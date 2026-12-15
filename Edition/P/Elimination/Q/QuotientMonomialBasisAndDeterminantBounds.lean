@@ -239,7 +239,8 @@ theorem determinantIdealPowerBound : RemaindersToWeightedElimination := by
   have hentry : ∀ i' i, Algebra.leftMulMatrix (quotientMonomialBasis a G hG) (Ideal.Quotient.mk _ g₀) i' i =
       (R i).coeff (boundedExponent a i') := by
     intro i' i
-    rw [Algebra.leftMulMatrix_eq_repr_mul, quotient_monomial_basis_apply, ← map_mul, quotient_repr_eq_remainder_coeff a G hG (basisEntry i) (hRemainderMem2 i)]
+    rw [Algebra.leftMulMatrix_eq_repr_mul, quotient_monomial_basis_apply, ← map_mul,
+        quotient_repr_eq_remainder_coeff a G hG (basisEntry i) (hRemainderMem2 i)]
   have hNPermSum : N = ∑ π : Equiv.Perm ((v : φ) → Fin (a v)),
       Equiv.Perm.sign π • ∏ i, (R i).coeff (boundedExponent a (π i)) := by
     simp only [N, Algebra.norm_eq_matrix_det (quotientMonomialBasis a G hG), Matrix.det_apply, hentry]

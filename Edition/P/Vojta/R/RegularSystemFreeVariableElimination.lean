@@ -10,7 +10,7 @@ public import P.Vojta.R.RationalExtensionAndRelationReductions
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3.RationalExtensions
+namespace ArithmeticCore.V.Main7.SubstMap
 open MvPolynomial ArithmeticCore.V.Vojta
 
 namespace RegularSystemDerivativeElimination
@@ -107,18 +107,18 @@ private lemma exists_iterated_pderiv_simple_zero {ι F : Type} [DecidableEq ι] 
     have hp0 : p ≠ 0 := fun h => hp (by rw [h, map_zero])
     have hdeg := degree_ne_zero_of_nonzero_with_root y p hp0 hy
     by_cases hj : ∃ j : T, (j : ι) ∉ T₀ ∧ eval y (pderiv j p) ≠ 0
-    · obtain ⟨j, hjT, hj⟩ := hj
-      exact ⟨[], j, hjT, by simpa using Nat.one_le_iff_ne_zero.2 hdeg, hy, hj⟩
+    · obtain ⟨j, hMem124, hj⟩ := hj
+      exact ⟨[], j, hMem124, by simpa using Nat.one_le_iff_ne_zero.2 hdeg, hy, hj⟩
     · push Not at hj
       have hEvalY : eval y (hProbEq T₀ y p) = 0 := by rw [eval_freeze_variables_of_agree T₀ y y (fun _ _ => rfl)]; exact hy
       obtain ⟨i, hi⟩ := exists_pderiv_ne_zero_of_degree_ne_zero _ (degree_ne_zero_of_nonzero_with_root y _ hp hEvalY)
       rw [pderiv_freeze_variables] at hi
-      split_ifs at hi with hiAux2
+      split_ifs at hi with hNe44
       · exact absurd rfl hi
       have hiBound3 : pderiv i p ≠ 0 := fun h => hi (by rw [h, map_zero])
       have hlt := totalDegree_pderiv_add_one_le p i hiBound3
-      obtain ⟨ℓ, j, hjT, hl, h1, h2⟩ := ih (pderiv i p) (by omega) hi (hj i hiAux2)
-      refine ⟨ℓ ++ [i], j, hjT, ?_, ?_, ?_⟩
+      obtain ⟨ℓ, j, hMem124, hl, h1, h2⟩ := ih (pderiv i p) (by omega) hi (hj i hNe44)
+      refine ⟨ℓ ++ [i], j, hMem124, ?_, ?_, ?_⟩
       · simp only [List.length_append, List.length_singleton]; omega
       · simpa [List.foldr_append] using h1
       · simpa [List.foldr_append] using h2
@@ -155,9 +155,9 @@ theorem regular_system_variable_elimination : RegularSystemDerivativeElimination
     apply hx'
     have := congrArg (eval x') h
     rwa [eval_freeze_variables_of_agree T₀ _ x' hxMem6, map_zero, eval_map, ← aeval_def] at this
-  obtain ⟨ℓ, j, hjT, hl, h1, h2⟩ :=
+  obtain ⟨ℓ, j, hMem124, hl, h1, h2⟩ :=
     exists_iterated_pderiv_simple_zero T₀ (fun t : T => x t) _ (map (algebraMap R F) μ) le_rfl hfz hy
-  refine ⟨ℓ, j, hjT, ?_, ?_⟩
+  refine ⟨ℓ, j, hMem124, ?_, ?_⟩
   · have : (map (algebraMap R F) μ).totalDegree ≤ μ.totalDegree := Finset.sup_mono (support_map_subset _ μ)
     omega
   have hP : aeval (fun t : T => x t) (ℓ.foldr (fun i P => pderiv i P) μ) = 0 := by
@@ -166,16 +166,16 @@ theorem regular_system_variable_elimination : RegularSystemDerivativeElimination
   have hdP : aeval (fun t : T => x t) (pderiv j (ℓ.foldr (fun i P => pderiv i P) μ)) ≠ 0 := by
     rw [aeval_def, ← eval_map, ← pderiv_map, map_iterated_pderiv]
     exact h2
-  obtain ⟨hRhoIneq, hRhoEstimate⟩ := hρ
+  obtain ⟨hRhoLeft, hRhoRight⟩ := hρ
   constructor
   · intro i hi
     by_cases hij : i = j
     · rw [hij, Function.update_self, aeval_rename]
       exact hP
     · rw [Function.update_of_ne hij]
-      exact hRhoIneq i fun h => hi (Finset.mem_erase.2 ⟨hij, h⟩)
+      exact hRhoLeft i fun h => hi (Finset.mem_erase.2 ⟨hij, h⟩)
   · intro v hWitness hsum
-    have hvAux4 : v j = 0 := by
+    have hvj : v j = 0 := by
       have hj := hsum j (Finset.notMem_erase _ _)
       rw [Function.update_self, Finset.sum_eq_single (j : ι)] at hj
       · simp only [aeval_pderiv_rename_subtype, j.2, ↓reduceDIte] at hj
@@ -186,14 +186,14 @@ theorem regular_system_variable_elimination : RegularSystemDerivativeElimination
         · rw [hWitness l (Finset.mem_erase.2 ⟨hl, hLogT⟩), zero_mul]
         · rw [mul_zero]
       · exact fun h => absurd (Finset.mem_univ _) h
-    have hVZero : ∀ l ∈ T, v l = 0 := fun l hl => by
+    have hvZero : ∀ l ∈ T, v l = 0 := fun l hl => by
       by_cases hlj : l = j
       · rw [hlj]
-        exact hvAux4
+        exact hvj
       · exact hWitness l (Finset.mem_erase.2 ⟨hlj, hl⟩)
-    refine hRhoEstimate v hVZero fun i hi => ?_
+    refine hRhoRight v hvZero fun i hi => ?_
     have hij : i ≠ j := fun h => hi (h ▸ j.2)
     have := hsum i fun h => hi (Finset.mem_of_mem_erase h)
     rwa [Function.update_of_ne hij] at this
 
-end ArithmeticCore.V.HeightBounds3.RationalExtensions
+end ArithmeticCore.V.Main7.SubstMap

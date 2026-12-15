@@ -273,8 +273,8 @@ theorem witt_geometry_of_adapted_places {X : ExponentVector} (h : ∀ R : Growth
   intro R τ hn hτ
   obtain ⟨S⟩ := h R hn
   have hτ' : ∀ l, 0 < τ l ∧ τ l < 2 := fun l => ⟨(hτ l).1, (hτ l).2.1⟩
-  obtain ⟨Z, hDataZ⟩ := exists_joint_box_law R hτ'
-  obtain ⟨E, hE⟩ := GrowthScale.exists_residue_witness hDataZ.1 hDataZ.prime_power_equidistribution
-  exact ⟨Data2.shearedGrading ⟨S, hn, hτ', Z, hDataZ, E, hE⟩⟩
+  obtain ⟨Z, hZSpec⟩ := exists_joint_box_law R hτ'
+  obtain ⟨E, hE⟩ := GrowthScale.exists_residue_witness hZSpec.1 hZSpec.prime_power_equidistribution
+  exact ⟨Data2.shearedGrading ⟨S, hn, hτ', Z, hZSpec, E, hE⟩⟩
 
 end AuxiliaryTheory.CoordinateModels

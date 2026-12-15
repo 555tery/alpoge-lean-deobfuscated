@@ -8,8 +8,8 @@ import P.Vojta.T.TransferCertificateStepStatements
 import P.NumberFields.I.IntegralPresentationReductionCriteria
 
 noncomputable section
-namespace ArithmeticCore.NumberFields.PeriodBounds.ExplicitInequalities2
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField Module ArithmeticCore.V ArithmeticCore.UniformSelection.WittPolynomialInputs HeightElimination
+namespace ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField Module ArithmeticCore.V ArithmeticCore.UniformSelection.SplitGadget HeightElimination
 open StatementData (ht)
 open ArithmeticCore.UniformSelection.Core (ImportedModel)
 open ArithmeticCore.V.QuotientClosure (specialize IsLiftData WeightedCopyFamily hasSmallHomogeneousRelation)
@@ -144,4 +144,4 @@ def labelHeightAlgebraicityStep : Prop := heightScaleProperties → ∀ G G', Vo
 def importedModelRelationStep : Prop := heightScaleProperties → AuxiliaryTowerChoice → ∀ G G', Vojta.Lift G G' → Vojta.TransferCertificate.TowerWittPolynomialBound G →
   SmallAuxPolynomialOfAuxiliaryTower G → ImportedModelRelationBound G'
 
-end ArithmeticCore.NumberFields.PeriodBounds.ExplicitInequalities2
+end ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2

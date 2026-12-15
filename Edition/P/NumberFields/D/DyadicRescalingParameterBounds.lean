@@ -38,7 +38,7 @@ private theorem scale_bounds_of_mul_le {J u v x z : ℝ} (hu : 0 < u) (hWitness 
   exact ⟨hx, by linarith, h1⟩
 
 private theorem dyadic_rescaling_bounds {W u x z z' : ℝ} {p : ℕ} (hx : 0 ≤ x) (hp₁ : 4 * u ^ 4 ≤ 2 ^ p)
-    (hp₂ : 2 ^ p ≤ 8 * u ^ 4) (hzLower2 : 8 * x * u ^ 4 ≤ z) (hzMem3 : z ≤ W)
+    (hp₂ : 2 ^ p ≤ 8 * u ^ 4) (hzLower2 : 8 * x * u ^ 4 ≤ z) (hzLeW : z ≤ W)
     (hlo : z / 2 ^ p ≤ z') (hhi : z' ≤ z / 2 ^ p + 6 * x) :
     x ≤ z' ∧ z' * u ^ 4 ≤ W := by
   have h2p : (0 : ℝ) < 2 ^ p := by positivity

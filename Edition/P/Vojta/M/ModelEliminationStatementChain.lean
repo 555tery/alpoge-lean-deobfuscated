@@ -14,7 +14,7 @@ noncomputable section
 namespace ArithmeticCore.V.WittConstruction
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.V.AuxiliaryTower
 open ArithmeticCore.UniformSelection.Core (ImportedModel WittCoeffAgreement)
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex QuantitativeInputs)
+open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex QuantitativeInputs)
 
 def IsPoint2 {γ Φ B S : Type} {s : ℕ} [CommRing S] (𝓜 : ImportedModel γ s Φ B) (c : γ → S) (T : Fin s → S) (Θ : S) (v : Φ → S) :
     Prop := IsUnit (evaluationHom2 c T 𝓜.dl) ∧ evalCoeffPoly c T Θ 𝓜.W = 0 ∧ ∀ f, evaluationHom2 c T 𝓜.dl * v f = evalCoeffPoly c T Θ (𝓜.el f)
@@ -44,8 +44,8 @@ def GeometricLiftBound : Prop := ∀ (γ Φ B : Type) [Fintype Φ] (s : ℕ) (�
       ∀ (A : Type) [CommRing A] [Algebra K A] (T ε : CoordinateFamily p (Fin s) A) (Θ : WittVector p A) (v : CoordinateFamily p Φ A),
         IsPoint2 𝓜 (fun g => WittVector.map (algebraMap K A) (c g)) T Θ v →
         (∀ J : WittMultiIndex fun _ : Fin s => n, t ≤ indexWeight p 1 J → ev K _ ε (monomial J 1) = 0) →
-        ∃ (thetaAux : WittVector p A) (v' : CoordinateFamily p Φ A),
-          IsPoint2 𝓜 (fun g => WittVector.map (algebraMap K A) (c g)) (T + ε) thetaAux v' ∧ ∀ f, WittCoeffAgreement n (v' f) (v f *
+        ∃ (thetaBase2 : WittVector p A) (v' : CoordinateFamily p Φ A),
+          IsPoint2 𝓜 (fun g => WittVector.map (algebraMap K A) (c g)) (T + ε) thetaBase2 v' ∧ ∀ f, WittCoeffAgreement n (v' f) (v f *
             (1 + WittVector.map (eval₂Hom (ev K _ v).toRingHom fun x => (ε x.1.1).coeff x.1.2) (ρ f)))
 
 def FiltrationLiftExists : Prop := ∀ (γ Φ B : Type) [Fintype Φ] (s : ℕ) (𝓜 : ImportedModel γ s Φ B) (I : Ideal (MvPolynomial γ ℤ)),
@@ -75,7 +75,7 @@ def EliminationFromClearing : Prop := HomogeneousClearing → EliminationBounds
 def FamilyFromTaylorElim : Prop := FiltrationLiftExists → EliminationBounds → FamilyEliminationBounds
 
 theorem family_elimination_of_inputs (jump_iterate_property : QuantitativeInputs) (fixed : ApproxFixedPointExists) (lift : PolynomialRootLifting) (clear : ClearingFromInputs)
-    (wittGeomLift : LiftFromFixedPoint) (taylor : TaylorFromLift) (elimination_bounds_of_lift : EliminationFromClearing) (family : FamilyFromTaylorElim) :
-    FamilyEliminationBounds := family (taylor (wittGeomLift fixed lift) (clear jump_iterate_property)) (elimination_bounds_of_lift (clear jump_iterate_property))
+    (hFixedLift : LiftFromFixedPoint) (taylor : TaylorFromLift) (elimination_bounds_of_lift : EliminationFromClearing) (family : FamilyFromTaylorElim) :
+    FamilyEliminationBounds := family (taylor (hFixedLift fixed lift) (clear jump_iterate_property)) (elimination_bounds_of_lift (clear jump_iterate_property))
 
 end ArithmeticCore.V.WittConstruction

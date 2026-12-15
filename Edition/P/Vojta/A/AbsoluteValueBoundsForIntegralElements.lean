@@ -34,11 +34,11 @@ theorem abs_root_le_max_one_sum_coeff (w : AbsoluteValue F ℝ) (n : ℕ) (b : �
             (w.nonneg _)
       _ = (∑ k ∈ range (n + 1), w (b k)) * w x ^ n := by rw [sum_mul]
   have hpos : 0 < w x ^ n := pow_pos (by linarith) n
-  have hKey7 : w x ^ n * w x ≤ w x ^ n * ∑ k ∈ range (n + 1), w (b k) := by
+  have hPowMulLe4 : w x ^ n * w x ≤ w x ^ n * ∑ k ∈ range (n + 1), w (b k) := by
     calc w x ^ n * w x = w x ^ (n + 1) := (pow_succ _ _).symm
       _ ≤ (∑ k ∈ range (n + 1), w (b k)) * w x ^ n := key
       _ = w x ^ n * ∑ k ∈ range (n + 1), w (b k) := mul_comm _ _
-  linarith [le_of_mul_le_mul_left hKey7 hpos]
+  linarith [le_of_mul_le_mul_left hPowMulLe4 hpos]
 
 theorem nonarchimedean_sum_le2 {w : AbsoluteValue F ℝ} (hw : IsNonarchimedean w) {α : Type} (s : Finset α)
     (f : α → F) {M : ℝ} (hM : 0 ≤ M) (hf : ∀ a ∈ s, w (f a) ≤ M) : w (∑ a ∈ s, f a) ≤ M :=
@@ -62,11 +62,11 @@ theorem nonarchimedean_monic_root_le (w : AbsoluteValue F ℝ) (hw : IsNonarchim
     exact mul_le_mul (hb k hk) (pow_le_pow_right₀ h1.le (Nat.lt_succ_iff.mp (mem_range.mp hk)))
       (pow_nonneg (w.nonneg _) _) (by linarith)
   have hpos : 0 < w x ^ n := pow_pos (by linarith) n
-  have hKey7 : w x ^ n * w x ≤ w x ^ n * M := by
+  have hPowMulLe4 : w x ^ n * w x ≤ w x ^ n * M := by
     calc w x ^ n * w x = w x ^ (n + 1) := (pow_succ _ _).symm
       _ ≤ M * w x ^ n := key
       _ = w x ^ n * M := mul_comm _ _
-  linarith [le_of_mul_le_mul_left hKey7 hpos]
+  linarith [le_of_mul_le_mul_left hPowMulLe4 hpos]
 
 theorem integral_specialization_bound : IntegralSpecializationBound := by
   classical

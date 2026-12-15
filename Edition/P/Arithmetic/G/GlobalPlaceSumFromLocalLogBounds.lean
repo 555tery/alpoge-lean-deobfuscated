@@ -7,7 +7,7 @@ import P.Arithmetic.T.TangentBoundsPipelineStatements
 
 noncomputable section
 
-namespace ArithmeticCore.TangentBounds.OrthonormalTensorBasis
+namespace ArithmeticCore.TangentBounds.Gluing
 
 open NumberField Module
 
@@ -51,4 +51,4 @@ theorem val_sum_le_log_card (δ : FinitePlace F → ℝ) (D : ℝ) (hD : ∀ S :
   rw [hBS]
   linarith
 
-end ArithmeticCore.TangentBounds.OrthonormalTensorBasis
+end ArithmeticCore.TangentBounds.Gluing

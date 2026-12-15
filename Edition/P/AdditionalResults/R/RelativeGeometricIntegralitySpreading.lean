@@ -53,7 +53,7 @@ theorem exists_domain_specialization_relative (A B R Ω : Type*) [CommRing A] [C
       IsDomain (k ⊗[B] R)) (by
     intro q hq hQCondition
     have := hq
-    obtain ⟨φ, hφ⟩ := exists_point_ker_eq_maximal_ideal Ω q hQCondition
+    obtain ⟨φ, hφ⟩ := exists_algHom_ker_eq_of_comap_eq_bot Ω q hQCondition
     have hPhiVanishesOnQ : ∀ x ∈ q, φ.toRingHom x = 0 := fun x hx ↦ by
       rw [← RingHom.mem_ker]
       exact hφ.ge hx

@@ -32,7 +32,8 @@ theorem iterated_critical_resultant_size_le {F : Type} [Field F] [NumberField F]
   have hr' : r ≤ (jump2^[1] G)^[1] b := hH.of_le2 1 hr
   obtain ⟨h₁, h₂⟩ := RingSize2.iteratedCritical_size_le_jump (scaledHeightSize F J) hG scaled_height_size_inv_natCast_le hr' hm'
   have hInd2 : ∀ {x : ℕ}, x ≤ jump2 G ((jump2^[1] G)^[1] b) → x ≤ jump2^[2] G b := fun hx =>
-    hG.le_next_jump_of_billion_iterates (k := 1) (n := 2) (by norm_num) (hG.le_succ_iterate_of_le_jump_level (k := 1) (l := 1) (i := 1) le_rfl hx)
+    hG.le_next_jump_of_billion_iterates (k := 1) (n := 2) (by norm_num) (hG.le_succ_iterate_of_le_jump_level (k :=
+        1) (l := 1) (i := 1) le_rfl hx)
   exact ⟨hInd2 h₁, fun a => hInd2 (h₂ a)⟩
 
 end ArithmeticCore.FrobeniusProjectiveFiltration

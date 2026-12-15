@@ -9,7 +9,7 @@ public import Mathlib
 
 @[expose] public section
 
-namespace ArithmeticCore.AbelianHeights2.coefficientRing
+namespace ArithmeticCore.AbelianHeights2.Growth4
 
 def gradedComponentsIntegralStatement : Prop :=
   ∀ (k A : Type) [Field k] [Infinite k] [CommRing A] [Algebra k A] (𝒜 : ℤ → Submodule k A)
@@ -35,4 +35,4 @@ theorem graded_integrality_of_parts (h₁ : gradedComponentsIntegralStatement)
   intro k A _ _ _ _ _ 𝒜 _ hu h1
   exact ⟨h₂ k A 𝒜 hu h1, fun S hS => h₁ k A 𝒜 S hS⟩
 
-end ArithmeticCore.AbelianHeights2.coefficientRing
+end ArithmeticCore.AbelianHeights2.Growth4

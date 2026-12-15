@@ -25,7 +25,8 @@ theorem exists_weight_remainder (hG : RectangleRepresentation a N G) {i j : ℕ}
   rw [Nat.mul_sub] at h
   exact ⟨a * N - a * i - j, by omega⟩
 
-theorem rho_zero_eq_double_sum (hG : RectangleRepresentation a N G) (m0 : R) : rho2 a N G m0 0 = ∑ i ∈ Finset.range (N + 1), ∑ j ∈ (G.coeff i).support,
+theorem rho_zero_eq_double_sum (hG : RectangleRepresentation a N G) (m0 : R) : rho2 a N G m0 0 =
+    ∑ i ∈ Finset.range (N + 1), ∑ j ∈ (G.coeff i).support,
     MvPolynomial.C ((G.coeff i).coeff j) * MvPolynomial.X 0 ^ j * MvPolynomial.X 1 ^ i *
       MvPolynomial.X 2 ^ (2 * N * (a * N - a * i - j)) := by
   show MvPolynomial.rename _ (weightedHomogenize a N G) = _
@@ -33,13 +34,15 @@ theorem rho_zero_eq_double_sum (hG : RectangleRepresentation a N G) (m0 : R) : r
   simp [sum_def]
 
 theorem eval_rho_zero_eq_sum (hG : RectangleRepresentation a N G) (m0 x y w u1 hTransBound : R) :
-    MvPolynomial.eval ![x, y, w, u1, hTransBound] (rho2 a N G m0 0) = ∑ i ∈ Finset.range (N + 1), coordinateSubmodule a N G x w i * y ^ i := by
+    MvPolynomial.eval ![x, y, w, u1, hTransBound] (rho2 a N G m0 0) = ∑ i ∈ Finset.range (N + 1),
+        coordinateSubmodule a N G x w i * y ^ i := by
   rw [rho_zero_eq_double_sum hG]
   simp only [coordinateSubmodule, map_sum, map_mul, map_pow, MvPolynomial.eval_C, MvPolynomial.eval_X, Finset.sum_mul]
   refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
   simp [mul_right_comm]
 
-theorem homogenized_leading_coeff_eq_one [Nontrivial R] (hG : RectangleRepresentation a N G) (x w : R) : coordinateSubmodule a N G x w N = 1 := by
+theorem homogenized_leading_coeff_eq_one [Nontrivial R] (hG : RectangleRepresentation a N G) (x w : R) :
+    coordinateSubmodule a N G x w N = 1 := by
   have h : G.coeff N = C 1 := hG.deg ▸ hG.monic.coeff_natDegree
   rw [coordinateSubmodule, h, support_C one_ne_zero]
   simp
@@ -52,7 +55,8 @@ end
 
 variable {F : Type} [Field F] [NumberField F] {a N : ℕ} {G : (𝓞 F)[X][X]}
 
-theorem exists_root_of_pow_eq (hG : RectangleRepresentation a N G) {s t : F} {x w : 𝓞 F} (h : D.evalBivariate8 (up G) t s = 0) (hx : (x : F) = t * (w : F) ^ (2 * N)) :
+theorem exists_root_of_pow_eq (hG : RectangleRepresentation a N G) {s t : F} {x w : 𝓞 F} (h :
+    D.evalBivariate8 (up G) t s = 0) (hx : (x : F) = t * (w : F) ^ (2 * N)) :
     ∑ i ∈ Finset.range (N + 1), algebraMap (𝓞 F) F (coordinateSubmodule a N G x w i) * (s * (w : F) ^ (2 * N * a)) ^ i = 0 := by
   rw [D.evalBivariate8, eval_map, eval₂_eq_sum_range, hG.deg, eval_finset_sum] at h
   rw [← mul_zero ((w : F) ^ (2 * N * (a * N))), ← h, Finset.mul_sum]
@@ -65,7 +69,8 @@ theorem exists_root_of_pow_eq (hG : RectangleRepresentation a N G) {s t : F} {x 
     show algebraMap (𝓞 F) F x = _ from hx, show algebraMap (𝓞 F) F w = (w : F) from rfl]
   ring
 
-theorem house_homogenized_coeff_le (hG : RectangleRepresentation a N G) {Λ L : ℝ} (hB : Control G Λ) {x w : 𝓞 F} (hx : logHouse x ≤ L) (hw : 2 * N * logHouse w ≤ L)
+theorem house_homogenized_coeff_le (hG : RectangleRepresentation a N G) {Λ L : ℝ} (hB : Control G Λ) {x w :
+    𝓞 F} (hx : logHouse x ≤ L) (hw : 2 * N * logHouse w ≤ L)
     {i : ℕ} (hi : i ≤ N) :
     house ((coordinateSubmodule a N G x w i : 𝓞 F) : F) ≤ (a * N + 1) * (Real.exp Λ * (Real.exp L ^ a) ^ (N - i)) := by
   refine (house_integral_sum_le _ _ fun j hj => ?_).trans (mul_le_mul_of_nonneg_right (card_support_coeff_le hG i) (by positivity))
@@ -123,7 +128,8 @@ theorem bounded_integral_homogenized_point : boundedIntegralHomogenizedPoint := 
     simp only [map_add, map_sum, map_zero, map_mul, map_pow] at hφ
     refine (norm_monic_root_le (μ := (a * N + 1) * Real.exp Λ * Real.exp L ^ a) (by omega) (by positivity) _ _
       (fun i hi => ?_) hφ).trans ?_
-    · refine (ArithmeticCore.F.LogHouse.norm_embedding_le_house4 _ φ).trans ((house_homogenized_coeff_le hG hB hxL hFieldL hi.le).trans ?_)
+    · refine (ArithmeticCore.F.LogHouse.norm_embedding_le_house4 _ φ).trans ((house_homogenized_coeff_le hG
+        hB hxL hFieldL hi.le).trans ?_)
       rw [mul_pow _ (_ ^ a), ← mul_assoc]
       exact mul_le_mul_of_nonneg_right (le_self_pow₀ (by nlinarith) (by omega)) (by positivity)
     · rw [Real.exp_add, Real.exp_add, Real.exp_nat_mul]

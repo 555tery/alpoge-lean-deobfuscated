@@ -19,7 +19,8 @@ namespace ProjectiveStarData
 open SubmoduleModel.Sub FiniteRankModel
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K} {ι κ : Type} [Fintype ι] [Fintype κ]
 
-theorem arithmeticAction_mem_const_sigmaTensor (t : Matrix κ ι K) {S : M.Sub Unit} {x : ι → M.W} (hx : x ∈ (productSub fun _ : ι => S).1) :
+theorem arithmeticAction_mem_const_sigmaTensor (t : Matrix κ ι K) {S : M.Sub Unit} {x : ι →
+    M.W} (hx : x ∈ (productSub fun _ : ι => S).1) :
     act2 M.W t x ∈ (productSub fun _ : κ => S).1 := by
   refine (mem_sigmaTensor_iff _ _).2 fun k => ?_
   have e : (fun _ : Unit => act2 M.W t x k) = ∑ i, t k i • fun _ : Unit => x i := by
@@ -48,10 +49,12 @@ theorem dim_le_of_map_le_sup (t : Matrix κ ι K) {A : M.Sub ι} {B Z : M.Sub κ
   linarith
 
 theorem transformedFamily_le_of_row_smul {g g' : Matrix (Fin 2) (Fin 2) K} (hg' : g'.det ≠ 0) {c : K} (h : g 0 = c • g' 0)
-    {A : ℕ → M.Sub Unit} (hA : Monotone A) (e : ℕ) : PolynomialAction.transformedFamily g A e ≤ PolynomialAction.transformedFamily g' A e := by
+    {A : ℕ → M.Sub Unit} (hA : Monotone A) (e : ℕ) : PolynomialAction.transformedFamily g A e ≤
+        PolynomialAction.transformedFamily g' A e := by
   have hl : linearForm g 0 = C c * linearForm g' 0 := by simp [linearForm, h, mul_add, mul_assoc]
   have := PolynomialAction.map_transformed_family_le_of_factor g hg' LinearMap.id (e := e) (e' := e) id (fun _ _ hr => hA hr) fun i hi =>
-    ⟨C c ^ i * linearForm g 1 ^ (e - 1 - i), PolynomialAction.degree_mul_lt_of_natDegree_le (m := 0) (by rw [← C_pow, natDegree_C]) (PolynomialAction.degree_second_form_pow_lt g hi) le_rfl, by
+    ⟨C c ^ i * linearForm g 1 ^ (e - 1 - i), PolynomialAction.degree_mul_lt_of_natDegree_le (m :=
+        0) (by rw [← C_pow, natDegree_C]) (PolynomialAction.degree_second_form_pow_lt g hi) le_rfl, by
       simp only [PolynomialAction.right_independent_of_basis_change, hl, mul_pow, LinearMap.id_apply, id]; ring⟩
   rwa [PolynomialAction.coeff_matrix_id, SubmoduleModel.Sub.map_one2] at this
 
@@ -88,7 +91,8 @@ def slotDegree (S : M.Sub Unit) (i : ℕ) : StructuralData M := fun e =>
   (D.product_le_sections (k * i + e) ⊓ productSub fun _ => S).comap2 (multMatrix (slotPolynomial D i) e (k * i + e))
 
 theorem mem_slotDegree_of_mem_transformed {S : M.Sub Unit} {i e : ℕ} {x : Fin e → M.W} (hS : x ∈ (productSub fun _ => S).1)
-    (hx : ∀ v, x ∈ (PolynomialAction.transformedFamily (D.g v) (fun r => (D.z v).step (D.R v - (i + r : ℕ))) e).1) : x ∈ (slotDegree D S i e).1 := by
+    (hx : ∀ v, x ∈ (PolynomialAction.transformedFamily (D.g v) (fun r => (D.z v).step (D.R v - (i + r :
+        ℕ))) e).1) : x ∈ (slotDegree D S i e).1 := by
   refine mem_comap2.2 ⟨PolynomialTruncation.mem_iInf_iff.2 fun v => ?_, arithmeticAction_mem_const_sigmaTensor _ hS⟩
   refine PolynomialAction.map_transformed_family_le_of_factor (D.g v) (D.det v) (A' := fun r => (D.z v).step (D.R v - r))
     (LinearMap.mulLeft K (slotPolynomial D i)) (fun r => i + r) (fun r r' hr => (D.z v).anti ?_) (fun r hr => ?_)
@@ -97,8 +101,10 @@ theorem mem_slotDegree_of_mem_transformed {S : M.Sub Unit} {i e : ℕ} {x : Fin 
   · have hd := natDegree_prod_linearForm_pow_le D (Finset.univ.erase v) i
     rw [Finset.card_erase_of_mem (Finset.mem_univ v), Finset.card_univ, Fintype.card_fin] at hd
     obtain ⟨k, rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by have := v.2; omega⟩
-    refine ⟨_, PolynomialAction.degree_mul_lt_of_natDegree_le hd (PolynomialAction.degree_second_form_pow_lt (D.g v) hr) (by simp only [add_mul, add_tsub_cancel_right]; omega), ?_⟩
-    rw [LinearMap.mulLeft_apply, slotPolynomial, ← Finset.mul_prod_erase _ _ (Finset.mem_univ v), PolynomialAction.right_independent_of_basis_change]
+    refine ⟨_, PolynomialAction.degree_mul_lt_of_natDegree_le hd (PolynomialAction.degree_second_form_pow_lt
+        (D.g v) hr) (by simp only [add_mul, add_tsub_cancel_right]; omega), ?_⟩
+    rw [LinearMap.mulLeft_apply, slotPolynomial, ← Finset.mul_prod_erase _ _ (Finset.mem_univ v),
+        PolynomialAction.right_independent_of_basis_change]
     ring
 
 variable [Infinite K]
@@ -115,7 +121,8 @@ theorem exists_eval_ne_zero : ∃ s : K, ∀ v, (linearForm (D.g v) 0).eval s �
   exact ⟨s, fun v => Finset.prod_ne_zero_iff.1 hs v (Finset.mem_univ v)⟩
 
 theorem dim_slotDegree_le_sum_eval (S : M.Sub Unit) (i : ℕ) {p : K × K} (hp : p ≠ 0) (e : ℕ) :
-    size2 (slotDegree D S i e) ≤ ∑ r ∈ Finset.range e, size2 (M := M) (S ⊓ (D.supportFiltration.eval2 p).step (D.degree2 - (k * i + r : ℕ))) := by
+    size2 (slotDegree D S i e) ≤ ∑ r ∈ Finset.range e, size2 (M := M) (S ⊓ (D.supportFiltration.eval2 p).step
+        (D.degree2 - (k * i + r : ℕ))) := by
   obtain ⟨s, hs⟩ := exists_eval_ne_zero D
   have hs₀ : ((s, 1) : K × K) ≠ 0 := by simp
   have hoff : D.IsAdapted (-s, -1) := ⟨by simp, fun v h => hs v (by
@@ -128,8 +135,10 @@ theorem dim_slotDegree_le_sum_eval (S : M.Sub Unit) (i : ℕ) {p : K × K} (hp :
         shiftMatrix 1 (-s) (k * i + e) * multMatrix (slotPolynomial D i) e (k * i + e) := by
       have h₁ : (C (1 : K) * X + C (-s)).natDegree ≤ 1 := natDegree_linear_le
       simp only [shiftMatrix_eq_multMatrix, PolynomialAction.mul_matrix_eq_coeff_matrix]
-      rw [PolynomialAction.coeff_matrix_mul_eq_comp _ _ _ fun j hj => PolynomialAction.degree_mul_lt_of_natDegree_le h₁ (PolynomialAction.degree_X_pow_lt hj) le_rfl,
-        PolynomialAction.coeff_matrix_mul_eq_comp _ _ _ fun j hj => PolynomialAction.degree_mul_lt_of_natDegree_le hd (PolynomialAction.degree_X_pow_lt hj) (by omega),
+      rw [PolynomialAction.coeff_matrix_mul_eq_comp _ _ _ fun j hj => PolynomialAction.degree_mul_lt_of_natDegree_le h₁
+          (PolynomialAction.degree_X_pow_lt hj) le_rfl,
+        PolynomialAction.coeff_matrix_mul_eq_comp _ _ _ fun j hj => PolynomialAction.degree_mul_lt_of_natDegree_le hd
+            (PolynomialAction.degree_X_pow_lt hj) (by omega),
         ← LinearMap.mulLeft_mul, ← LinearMap.mulLeft_mul, mul_comm (slotPolynomial D i)]
     intro x hx
     have hx' : act2 M.W (shiftMatrix 1 (-s) (k * i + e)) (act2 M.W (multMatrix (slotPolynomial D i) e (k * i + e)) x) ∈

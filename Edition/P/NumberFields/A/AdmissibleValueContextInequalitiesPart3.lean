@@ -75,7 +75,7 @@ theorem one_le_mu : 1 ≤ K.μ := (one_le_mul_of_one_le_of_one_le (h.one_le_lam_
 theorem lt_card_of_le {x : ℝ} (hx : x ≤ (K.Q : ℝ) ^ 60 * K.μ) : x < K.S.card := hx.trans_lt h.width_params_exist
 theorem rho_one_le_and_coe : 1 ≤ K.ρ := by exact_mod_cast h.eventually_one_le_lam.trans h.low.2.2.2
 omit h in
-theorem sig_sq : K.sig ^ 2 = K.S.κ := Real.sq_sqrt K.S.hKappaNonneg
+theorem sig_sq : K.sig ^ 2 = K.S.κ := Real.sq_sqrt K.S.kappa_nonneg3
 theorem sig_bounds : 57 / 100 * K.lam ≤ K.sig ∧ K.sig ≤ 64 / 100 * K.lam := by
   have h₀ := h.eventually_lam_pos
   obtain ⟨h₁, h₂⟩ := h.ackermannBound2
@@ -83,7 +83,7 @@ theorem sig_bounds : 57 / 100 * K.lam ≤ K.sig ∧ K.sig ≤ 64 / 100 * K.lam :
 theorem sig_pos : 0 < K.sig := lt_of_lt_of_le (by linarith [h.eventually_lam_pos]) h.sig_bounds.1
 theorem n_mul_kappa_le2 : n * K.S.κ ≤ 2 / 5 * K.Q * K.lam ^ 2 :=
   calc n * K.S.κ ≤ K.Q * (2 / 5 * K.lam ^ 2) :=
-        mul_le_mul h.n_le_Q h.ackermannBound2.2 K.S.hKappaNonneg h.qpow_pos.le
+        mul_le_mul h.n_le_Q h.ackermannBound2.2 K.S.kappa_nonneg3 h.qpow_pos.le
     _ = _ := by ring
 theorem ceil_invLogPow_bounds : K.invLogPow 4 ≤ (⌈K.invLogPow 4⌉₊ : ℝ) ∧ (⌈K.invLogPow 4⌉₊ : ℝ) ≤ 2 * K.invLogPow 4 ∧ 0 < ⌈K.invLogPow 4⌉₊ ∧ ⌈K.invLogPow 4⌉₊ ≤ K.ρ := by
   refine ⟨Nat.le_ceil _, ?_, Nat.ceil_pos.2 (h.errorBound_pos 4), Nat.ceil_le.2 ?_⟩

@@ -8,7 +8,7 @@ import P.Arithmetic.T.TangentSystemHeightIteration
 noncomputable section
 namespace ArithmeticCore.UniformExplicitBoundsForm.PolynomialDirectionalCalculus
 open MvPolynomial ArithmeticCore.V
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
+open ArithmeticCore.V.Main7.SubstMap (subst)
 
 variable {k : Type} [CommRing k]
 

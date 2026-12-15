@@ -31,13 +31,15 @@ theorem blockLeftMul_add {R S : Type} [CommRing R] [CommRing S] [Algebra R S] (b
   simp [restrictScalarsMatrix]
 
 omit [Fintype n] in
-theorem matrix_tensor_identity_selection (f : κ → ι) : matrixTensorIdentity n (selectionMatrix ℤ f) = selectionMatrix ℤ (Prod.map f (id : n → n)) := by
+theorem matrix_tensor_identity_selection (f : κ → ι) : matrixTensorIdentity n (selectionMatrix ℤ f) =
+    selectionMatrix ℤ (Prod.map f (id : n → n)) := by
   ext ⟨k, a⟩ ⟨i, c⟩
   simp only [matrixTensorIdentity, selectionMatrix, Matrix.of_apply, Prod.map, id, Prod.ext_iff]
   by_cases h : c = a <;> by_cases h' : i = f k <;> simp [h, h', eq_comm]
 
 omit [Fintype n] in
-theorem blockDiag_scalar_one [DecidableEq ι] (q : ℤ) : matrixTensorIdentity n (q • (1 : Matrix ι ι ℤ)) = q • (1 : Matrix (ι × n) (ι × n) ℤ) := by
+theorem blockDiag_scalar_one [DecidableEq ι] (q : ℤ) : matrixTensorIdentity n (q • (1 : Matrix ι ι ℤ)) =
+    q • (1 : Matrix (ι × n) (ι × n) ℤ) := by
   ext ⟨k, a⟩ ⟨i, c⟩
   simp only [matrixTensorIdentity, Matrix.of_apply, Matrix.smul_apply, Matrix.one_apply, Prod.ext_iff]
   by_cases h : a = c <;> by_cases h' : k = i <;> simp [h, h']
@@ -56,7 +58,8 @@ theorem restrict_scalars_matrix_to_field {𝔽 : Type} [Field 𝔽] [NumberField
     {b : Basis (Fin (finrank ℚ 𝔽)) ℚ 𝔽} (b_eq : ∀ j, b j = ω j) (t : Matrix κ ι (𝓞 𝔽)) :
     restrictScalarsMatrix b (toFieldMatrix t) = intMatrixCast ℚ (restrictScalarsMatrix ω t) := by
   ext k i
-  simp only [restrictScalarsMatrix, toFieldMatrix, intMatrixCast, Matrix.of_apply, Matrix.map_apply, Algebra.leftMulMatrix_eq_repr_mul, b_eq]
+  simp only [restrictScalarsMatrix, toFieldMatrix, intMatrixCast, Matrix.of_apply, Matrix.map_apply,
+      Algebra.leftMulMatrix_eq_repr_mul, b_eq]
   rw [← basis_repr_eq_integral_repr b_eq]
   rfl
 

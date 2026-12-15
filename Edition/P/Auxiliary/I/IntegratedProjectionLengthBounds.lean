@@ -37,7 +37,8 @@ theorem mem_convex_hull_of_projection_le {K : Set EuclideanPlane} (hK : K.Finite
   rw [hθ] at this hu
   linarith [mul_le_mul_of_nonneg_left hpq hr]
 
-theorem continuous_sum_abs_projection (n : ℕ) (e : ℕ → EuclideanPlane) : Continuous fun θ => ∑ i ∈ range n, |directionalProjection θ (e i)| :=
+theorem continuous_sum_abs_projection (n : ℕ) (e : ℕ → EuclideanPlane) : Continuous fun θ => ∑ i ∈ range n,
+    |directionalProjection θ (e i)| :=
   continuous_finsetSum _ fun i _ => (continuous_projection_angle (e i)).abs
 
 theorem integral_sum_abs_projection (n : ℕ) (e : ℕ → EuclideanPlane) :

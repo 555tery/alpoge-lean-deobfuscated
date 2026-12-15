@@ -24,10 +24,10 @@ theorem map_adjoin_root_norm_mk {R S : Type*} [CommRing R] [CommRing S] (f : R �
     f (Algebra.norm R (AdjoinRoot.mk G H)) = Algebra.norm S (AdjoinRoot.mk (G.map f) (H.map f)) := by
   nontriviality S
   have hG' : (G.map f).Monic := hG.map f
-  have hdeg : (G.map f).natDegree = G.natDegree := hG.natDegree_map f
+  have hNatDegreeMap : (G.map f).natDegree = G.natDegree := hG.natDegree_map f
   rw [Algebra.norm_eq_matrix_det (AdjoinRoot.powerBasis' hG).basis,
     Algebra.norm_eq_matrix_det (AdjoinRoot.powerBasis' hG').basis, RingHom.map_det]
-  let e : Fin (AdjoinRoot.powerBasis' hG).dim ≃ Fin (AdjoinRoot.powerBasis' hG').dim := finCongr hdeg.symm
+  let e : Fin (AdjoinRoot.powerBasis' hG).dim ≃ Fin (AdjoinRoot.powerBasis' hG').dim := finCongr hNatDegreeMap.symm
   rw [← Matrix.det_reindex_self e]
   congr 1
   ext i j

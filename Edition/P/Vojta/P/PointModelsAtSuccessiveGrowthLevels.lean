@@ -38,7 +38,7 @@ theorem monic_generator_at_level_three : EffectiveMonicGeneratorExists a (import
     (s.factor a _ _ (forward_step_projective_level_of_lt (i := 1) s.additionLawsExistIff) (of_forward_step_at_succ_level s a s.root 0)
         (of_forward_step_at_succ_level s a s.height 0))
 
-theorem point_model_from_relative_height_bounds (lift : HeightBounds3.RationalExtensions.RegularSystemExtension)
+theorem point_model_from_relative_height_bounds (lift : HeightBounds3.SubstMap.RegularSystemExtension)
     (free : FrameSpecialization.IndependentRelationsSpecialize)
     (covers : FrameSpecialization.FrameRelationsSpecialize) : HoldsAbove (importedProjectiveLevelBound a 4) (boundedHeightSpecialization a) := fun _ h =>
   s.model lift free covers a _ _ (step_eq_top_of_le_neg s.additionLawsExistIff h) (of_forward_step_at_succ_level s a s.height 2)

@@ -28,7 +28,8 @@ def IsConvexBodyFamily (R : Set EuclideanPlane) (K : B → Set EuclideanPlane) :
 
 def IsAdmissibleExtension (F : Flat) {R : Set EuclideanPlane} {G : ℝ} (K : B → Set EuclideanPlane) (ψ : GradedValuation R B G) : Prop :=
   ψ.ExtendsTensorValuation F.toTensorValuation Subtype.val id ∧
-    ∀ (b : B) (A : Type) [Fintype A] [DecidableEq A] (pos : A → R), (∀ a, (pos a : EuclideanPlane) ∈ K b) → ψ.I b pos ≤ halfSupportIntegral2 (K b)
+    ∀ (b : B) (A : Type) [Fintype A] [DecidableEq A] (pos : A → R), (∀ a, (pos a : EuclideanPlane) ∈ K b) →
+        ψ.I b pos ≤ halfSupportIntegral2 (K b)
 
 def constrainedValue (F : Flat) (T : StructuralData B Z W V X) (y : V → EuclideanPlane) (K : B → Set EuclideanPlane) : ℝ :=
   sInf {r | ∃ ψ : GradedValuation (labelHull y) B (Flat.halfSupportIntegral y), IsAdmissibleExtension F K ψ ∧ r = ψ.val T (labelInHull y)}
@@ -40,7 +41,8 @@ private theorem range_fiber_eq_fiber_image {R : Set EuclideanPlane} (node : A �
     Set.range (Subtype.val ∘ fun a : {a // node a = b} => pos a) = nodePositions node (Subtype.val ∘ pos) b :=
   (Set.image_eq_range (Subtype.val ∘ pos) {a | node a = b}).symm
 
-theorem admissible_of_fiber_hull_bounds {R : Set EuclideanPlane} {G : ℝ} (hG : 0 < G) {ψ : GradedValuation R B G} (h : ψ.ExtendsTensorValuation F.toTensorValuation Subtype.val id)
+theorem admissible_of_fiber_hull_bounds {R : Set EuclideanPlane} {G : ℝ} (hG : 0 < G) {ψ : GradedValuation R B G}
+    (h : ψ.ExtendsTensorValuation F.toTensorValuation Subtype.val id)
     {node : A → B} (hn : Function.Surjective node) (pos : A → R)
     (hI : ∀ b, ψ.I b (fun a : {a // node a = b} => pos a) ≤ halfSupportIntegral2 (nodePositions node (Subtype.val ∘ pos) b)) :
     IsAdmissibleExtension F (fun b => convexHull ℝ (nodePositions node (Subtype.val ∘ pos) b)) ψ := by
@@ -52,9 +54,11 @@ theorem admissible_of_fiber_hull_bounds {R : Set EuclideanPlane} {G : ℝ} (hG :
   rw [range_fiber_eq_fiber_image] at hSpec3
   linarith [hI b]
 
-theorem IsAdmissibleExtension.evaluation_bound {R : Set EuclideanPlane} {G : ℝ} (hG : 0 < G) {K : B → Set EuclideanPlane} {ψ : GradedValuation R B G} (h : IsAdmissibleExtension F K ψ)
+theorem IsAdmissibleExtension.evaluation_bound {R : Set EuclideanPlane} {G : ℝ} (hG : 0 < G) {K : B →
+    Set EuclideanPlane} {ψ : GradedValuation R B G} (h : IsAdmissibleExtension F K ψ)
     (h0 : T ≠ 0) (y : V → R) (node : A → B) (pos : A → R) (hp : ∀ a, (pos a : EuclideanPlane) ∈ K (node a)) :
-    HasLabelCostBound F.toTensorValuation T (Subtype.val ∘ y) node (Subtype.val ∘ pos) (ψ.val T y) fun b => halfSupportIntegral2 (K b) := by
+    HasLabelCostBound F.toTensorValuation T (Subtype.val ∘ y) node (Subtype.val ∘ pos) (ψ.val T y) fun b =>
+        halfSupportIntegral2 (K b) := by
   intro M _ hM u θ hNonzero
   rw [← Sum.comp_elim, ← h.1]
   refine (ψ.height_le_pow_mul_sum _ _ u θ).trans ?_
@@ -62,7 +66,8 @@ theorem IsAdmissibleExtension.evaluation_bound {R : Set EuclideanPlane} {G : ℝ
   refine add_le_add le_rfl (sum_le_sum fun b _ => ?_)
   exact mul_le_mul_of_nonneg_right (h.2 b _ _ fun ⟨a, ha⟩ => ha ▸ hp a) (Real.log_natCast_nonneg _)
 
-private theorem IsAdmissibleExtension.mono {R : Set EuclideanPlane} {G : ℝ} (hG : 0 < G) {K K' : B → Set EuclideanPlane} {ψ : GradedValuation R B G} (h : IsAdmissibleExtension F K ψ)
+private theorem IsAdmissibleExtension.mono {R : Set EuclideanPlane} {G : ℝ} (hG : 0 < G) {K K' : B →
+    Set EuclideanPlane} {ψ : GradedValuation R B G} (h : IsAdmissibleExtension F K ψ)
     (hK : IsConvexBodyFamily R K) (hK' : IsConvexBodyFamily R K') (hSubset17 : ∀ b, K b ⊆ K' b) : IsAdmissibleExtension F K' ψ := by
   classical
   refine ⟨h.1, fun b A _ _ pos hp => le_of_forall_pos_le_add fun ε hε => ?_⟩
@@ -73,7 +78,8 @@ private theorem IsAdmissibleExtension.mono {R : Set EuclideanPlane} {G : ℝ} (h
   rw [show Set.range (Subtype.val ∘ pos') = S from Subtype.range_val] at hSpec3
   linarith [h.2 b S pos' fun p => hSK p.2]
 
-private theorem exists_admissible_of_ultralimit {R : Set EuclideanPlane} {G : ℝ} (hG : 0 < G) (𝒰 : Ultrafilter ℕ) (Ψ : ℕ → GradedValuation R B G)
+private theorem exists_admissible_of_ultralimit {R : Set EuclideanPlane} {G : ℝ} (hG : 0 < G) (𝒰 : Ultrafilter ℕ) (Ψ : ℕ →
+    GradedValuation R B G)
     (hΨ : ∀ i, (Ψ i).ExtendsTensorValuation F.toTensorValuation Subtype.val id) {K : B → Set EuclideanPlane}
     (hI : ∀ (b : B) (A : Type) [Fintype A] [DecidableEq A] (pos : A → R), (∀ a, (pos a : EuclideanPlane) ∈ K b) →
       ∀ ε > 0, ∀ᶠ i in (𝒰 : Filter ℕ), (Ψ i).I b pos ≤ halfSupportIntegral2 (K b) + ε)
@@ -90,7 +96,8 @@ private theorem eventually_inv_succ_le {ε : ℝ} (hε : 0 < ε) :
   (tendsto_one_div_add_atTop_nhds_zero_nat.eventually (eventually_le_nhds hε)).filter_mono
     (Nat.hyperfilter_le_atTop)
 
-theorem constrained_value_le_val {K : B → Set EuclideanPlane} {ψ : GradedValuation (labelHull y) B (Flat.halfSupportIntegral y)} (h : IsAdmissibleExtension F K ψ) :
+theorem constrained_value_le_val {K : B → Set EuclideanPlane} {ψ : GradedValuation (labelHull y) B
+    (Flat.halfSupportIntegral y)} (h : IsAdmissibleExtension F K ψ) :
     constrainedValue F T y K ≤ ψ.val T (labelInHull y) :=
   csInf_le ⟨0, by rintro _ ⟨ψ', -, rfl⟩; exact ψ'.nonneg2 _ _⟩ ⟨ψ, h, rfl⟩
 
@@ -117,10 +124,12 @@ include h0 hy
 
 private theorem exists_extension_of_pow_bounds (node : A → B) (pos : A → labelHull y) {s : ℝ} {r : B → ℝ}
     (h : ∀ n : ℕ, HasLabelCostBound F.toTensorValuation (T.scale2 n) y node (Subtype.val ∘ pos) (n * s) r) :
-    ∃ ψ : GradedValuation (labelHull y) B (Flat.halfSupportIntegral y), ψ.ExtendsTensorValuation F.toTensorValuation Subtype.val id ∧ ψ.val T (labelInHull y) ≤ s ∧
+    ∃ ψ : GradedValuation (labelHull y) B (Flat.halfSupportIntegral y),
+        ψ.ExtendsTensorValuation F.toTensorValuation Subtype.val id ∧ ψ.val T (labelInHull y) ≤ s ∧
       ∀ b, ψ.I b (fun a : {a // node a = b} => pos a) ≤ r b :=
   have := nonempty_of_half_support_pos hy
-  exists_functional_of_pow_bound F.toTensorValuation Subtype.val hy (fun _ _ _ => g_le_half_support_of_mem_hull F) h0 (labelInHull y) node pos s r h
+  exists_functional_of_pow_bound F.toTensorValuation Subtype.val hy (fun _ _ _ =>
+      g_le_half_support_of_mem_hull F) h0 (labelInHull y) node pos s r h
 
 private theorem exists_admissible_extension {K : B → Set EuclideanPlane} (hK : IsConvexBodyFamily (labelHull y) K) :
     ∃ ψ : GradedValuation (labelHull y) B (Flat.halfSupportIntegral y), IsAdmissibleExtension F K ψ := by
@@ -137,12 +146,14 @@ private theorem exists_admissible_extension {K : B → Set EuclideanPlane} (hK :
   linarith
 
 theorem exists_constrained_minimizer {K : B → Set EuclideanPlane} (hK : IsConvexBodyFamily (labelHull y) K) :
-    ∃ ψ : GradedValuation (labelHull y) B (Flat.halfSupportIntegral y), IsAdmissibleExtension F K ψ ∧ ψ.val T (labelInHull y) = constrainedValue F T y K := by
+    ∃ ψ : GradedValuation (labelHull y) B (Flat.halfSupportIntegral y), IsAdmissibleExtension F K ψ ∧
+        ψ.val T (labelInHull y) = constrainedValue F T y K := by
   obtain ⟨extension5, hAdmissible20⟩ := exists_admissible_extension F h0 hy hK
   have hseq : ∀ i : ℕ, ∃ ψ : GradedValuation (labelHull y) B (Flat.halfSupportIntegral y), IsAdmissibleExtension F K ψ ∧
       ψ.val T (labelInHull y) < constrainedValue F T y K + 1 / ((i : ℝ) + 1) := fun i => by
     obtain ⟨_, ⟨ψ, hψ, rfl⟩, hlt⟩ := exists_lt_of_csInf_lt (s := {r | ∃ ψ : GradedValuation (labelHull y) B (Flat.halfSupportIntegral y),
-      IsAdmissibleExtension F K ψ ∧ r = ψ.val T (labelInHull y)}) ⟨_, extension5, hAdmissible20, rfl⟩ (lt_add_of_pos_right _ Nat.one_div_pos_of_nat)
+      IsAdmissibleExtension F K ψ ∧ r = ψ.val T (labelInHull y)}) ⟨_, extension5, hAdmissible20,
+          rfl⟩ (lt_add_of_pos_right _ Nat.one_div_pos_of_nat)
     exact ⟨ψ, hψ, hlt⟩
   choose Ψ hΨ hValEq14 using hseq
   obtain ⟨ψ, hψ, hle⟩ := exists_admissible_of_ultralimit F (T := T) (K := K) hy (hyperfilter ℕ) Ψ (fun i => (hΨ i).1)
@@ -150,7 +161,8 @@ theorem exists_constrained_minimizer {K : B → Set EuclideanPlane} (hK : IsConv
     (s := constrainedValue F T y K) fun ε hε => (eventually_inv_succ_le hε).mono fun i hi => by linarith [hValEq14 i]
   exact ⟨ψ, hψ, hle.antisymm (constrained_value_le_val F hψ)⟩
 
-theorem constrained_value_antitone {K K' : B → Set EuclideanPlane} (hK : IsConvexBodyFamily (labelHull y) K) (hK' : IsConvexBodyFamily (labelHull y) K')
+theorem constrained_value_antitone {K K' : B → Set EuclideanPlane} (hK : IsConvexBodyFamily (labelHull y) K)
+    (hK' : IsConvexBodyFamily (labelHull y) K')
     (h : ∀ b, K b ⊆ K' b) : constrainedValue F T y K' ≤ constrainedValue F T y K := by
   obtain ⟨ψ, hψ, hValEq14⟩ := exists_constrained_minimizer F h0 hy hK
   exact hValEq14 ▸ constrained_value_le_val F (hψ.mono F hy hK hK' h)
@@ -161,7 +173,8 @@ theorem exists_binary_eval_near_hull_value {ε : ℝ} (hε : 0 < ε) : ∃ ν > 
   by_contra hcon
   push Not at hcon
   have hV := nonempty_of_half_support_pos hy
-  have hValuationBound := TensorPowers.tensorPow_val_le_of_bound F.toTensorValuation y fun ν hν u θ hθ hNonzero => (hcon ν hν u θ hθ hNonzero).le
+  have hValuationBound := TensorPowers.tensorPow_val_le_of_bound F.toTensorValuation y fun ν hν u θ hθ hNonzero =>
+      (hcon ν hν u θ hθ hNonzero).le
   let pos : B × V → labelHull y := fun a => labelInHull y a.2
   obtain ⟨ψ, hψ, hValEq14, hI⟩ := exists_extension_of_pow_bounds F h0 hy Prod.fst pos fun n =>
     TensorPowers.placementBound_of_val_le F.toTensorValuation y Prod.fst (Subtype.val ∘ pos)
@@ -175,7 +188,8 @@ theorem exists_binary_eval_near_hull_value {ε : ℝ} (hε : 0 < ε) : ∃ ν > 
   have hle : constrainedValue F T y (fun _ => labelHull y) ≤ ψ.val T (labelInHull y) := constrained_value_le_val F hadm
   linarith
 
-private theorem exists_family_of_approx_bounds {L : B → Set EuclideanPlane} (hL : IsConvexBodyFamily (labelHull y) L) (setFamily : ℕ → B → Set EuclideanPlane)
+private theorem exists_family_of_approx_bounds {L : B → Set EuclideanPlane} (hL : IsConvexBodyFamily (labelHull y) L)
+    (setFamily : ℕ → B → Set EuclideanPlane)
     (hKs : ∀ i, IsConvexBodyFamily (labelHull y) (setFamily i)) (hsub : ∀ i b, setFamily i b ⊆ L b) {s m : ℝ}
     (hs : ∀ i : ℕ, constrainedValue F T y (setFamily i) ≤ s + 1 / ((i : ℝ) + 1))
     (hm : ∀ i : ℕ, ∑ b, halfSupportIntegral2 (setFamily i b) ≤ m + 1 / ((i : ℝ) + 1)) :
@@ -206,8 +220,10 @@ private theorem exists_family_of_approx_bounds {L : B → Set EuclideanPlane} (h
     linarith [hm i]
 
 private theorem exists_minimal_total_support : ∃ K : B → Set EuclideanPlane, IsConvexBodyFamily (labelHull y) K ∧
-    constrainedValue F T y K ≤ constrainedValue F T y (fun _ => labelHull y) ∧ ∀ K' : B → Set EuclideanPlane, IsConvexBodyFamily (labelHull y) K' →
-      constrainedValue F T y K' ≤ constrainedValue F T y (fun _ => labelHull y) → ∑ b, halfSupportIntegral2 (K b) ≤ ∑ b, halfSupportIntegral2 (K' b) := by
+    constrainedValue F T y K ≤ constrainedValue F T y (fun _ => labelHull y) ∧ ∀ K' : B → Set EuclideanPlane,
+        IsConvexBodyFamily (labelHull y) K' →
+      constrainedValue F T y K' ≤ constrainedValue F T y (fun _ => labelHull y) → ∑ b, halfSupportIntegral2 (K b) ≤ ∑ b,
+          halfSupportIntegral2 (K' b) := by
   have hV := nonempty_of_half_support_pos hy
   let D : Set ℝ := {r | ∃ K : B → Set EuclideanPlane, IsConvexBodyFamily (labelHull y) K ∧
     constrainedValue F T y K ≤ constrainedValue F T y (fun _ => labelHull y) ∧ r = ∑ b, halfSupportIntegral2 (K b)}
@@ -218,7 +234,8 @@ private theorem exists_minimal_total_support : ∃ K : B → Set EuclideanPlane,
   choose r hr hlt using fun i : ℕ => exists_lt_of_csInf_lt hNonzero
     (lt_add_of_pos_right _ (Nat.one_div_pos_of_nat (n := i)))
   choose setFamily hKs hΦ hsum using hr
-  obtain ⟨K, hK, -, hApproxBound, hKV⟩ := exists_family_of_approx_bounds F h0 hy is_convex_body_family_const_hull setFamily hKs (fun i b => (hKs i b).2.2.2)
+  obtain ⟨K, hK, -, hApproxBound, hKV⟩ := exists_family_of_approx_bounds F h0 hy is_convex_body_family_const_hull
+      setFamily hKs (fun i b => (hKs i b).2.2.2)
     (fun i => (hΦ i).trans (le_add_of_nonneg_right Nat.one_div_pos_of_nat.le)) fun i => hsum i ▸ (hlt i).le
   exact ⟨K, hK, hApproxBound, fun K' hK' h => hKV.trans (csInf_le hbdd ⟨K', hK', h, rfl⟩)⟩
 
@@ -228,7 +245,8 @@ theorem exists_optimal_family_with_gap : ∃ K : B → Set EuclideanPlane, IsCon
       constrainedValue F T y K + θ ≤ constrainedValue F T y K' := by
   have hV := nonempty_of_half_support_pos hy
   obtain ⟨K, hK, hΦ, hApproxSpec⟩ := exists_minimal_total_support F h0 hy
-  refine ⟨K, hK, hΦ.antisymm (constrained_value_antitone F h0 hy hK is_convex_body_family_const_hull fun b => (hK b).2.2.2), fun δ hδ => ?_⟩
+  refine ⟨K, hK, hΦ.antisymm (constrained_value_antitone F h0 hy hK is_convex_body_family_const_hull fun b =>
+      (hK b).2.2.2), fun δ hδ => ?_⟩
   by_contra hcon
   push Not at hcon
   choose setFamily hKs hsub hMemA4 hlt using fun i : ℕ => hcon _ (Nat.one_div_pos_of_nat (n := i))
@@ -239,7 +257,8 @@ theorem exists_optimal_family_with_gap : ∃ K : B → Set EuclideanPlane, IsCon
       linarith [Nat.one_div_pos_of_nat (α := ℝ) (n := i)]
   linarith [hApproxSpec K' hK' (hApproxBound2.trans hΦ)]
 
-private theorem exists_approx_interpolated_extension {K P : B → Set EuclideanPlane} (hK : IsConvexBodyFamily (labelHull y) K) {c : B → EuclideanPlane} (hc : ∀ b, c b ∈ K b)
+private theorem exists_approx_interpolated_extension {K P : B → Set EuclideanPlane} (hK : IsConvexBodyFamily
+    (labelHull y) K) {c : B → EuclideanPlane} (hc : ∀ b, c b ∈ K b)
     {C τ η : ℝ} (hC : ∀ (A : Type) [Fintype A] [DecidableEq A] (node : A → B) (n : ℕ),
       HasLabelCostBound F.toTensorValuation (T.scale2 n) y node (c ∘ node) (n * C) 0) (hTauNonneg : 0 ≤ τ) (hτ1 : τ ≤ 1) (hη : 0 < η)
     (hP : ∀ b, Bornology.IsBounded (P b)) (hKP : ∀ b, TensorPowers.contractToward (c b) τ '' K b ⊆ P b) :
@@ -256,7 +275,8 @@ private theorem exists_approx_interpolated_extension {K P : B → Set EuclideanP
     (hK a.1).2.2.2 ((hK a.1).2.2.1 (hmem a) (hc a.1) (sub_nonneg.2 hτ1) hTauNonneg (sub_add_cancel 1 τ))⟩
   obtain ⟨ψ, hψ, hle, hI⟩ := exists_extension_of_pow_bounds F h0 hy Sigma.fst pos₁ (s := (1 - τ) * constrainedValue F T y K + τ * C)
     (r := fun b => (1 - τ) * halfSupportIntegral2 (K b)) fun n => by
-      have h := TensorPowers.placementBound_convex_comb (hAdmissible20.evaluation_bound F hy (TensorPowers.tensorPow_ne_zero h0 n) (labelInHull y) Sigma.fst toRange hmem)
+      have h := TensorPowers.placementBound_convex_comb (hAdmissible20.evaluation_bound F hy
+          (TensorPowers.tensorPow_ne_zero h0 n) (labelInHull y) Sigma.fst toRange hmem)
         (hC _ Sigma.fst n) hTauNonneg hτ1
       rw [extension5.pow, hValEq14, mul_left_comm, mul_left_comm τ, ← mul_add] at h
       simpa only [Pi.zero_apply, mul_zero, add_zero] using! h
@@ -270,7 +290,8 @@ private theorem exists_approx_interpolated_extension {K P : B → Set EuclideanP
   rw [hrange, TensorPowers.width_image_contractToward (S b).finite_toSet.isBounded (hS b) _ hτ1] at hSpec3
   nlinarith [hI b, hV b, mul_nonneg hTauNonneg hη.le]
 
-private theorem constrained_value_interpolation_le {K P : B → Set EuclideanPlane} (hK : IsConvexBodyFamily (labelHull y) K) {c : B → EuclideanPlane} (hc : ∀ b, c b ∈ K b)
+private theorem constrained_value_interpolation_le {K P : B → Set EuclideanPlane} (hK : IsConvexBodyFamily
+    (labelHull y) K) {c : B → EuclideanPlane} (hc : ∀ b, c b ∈ K b)
     {C τ : ℝ} (hC : ∀ (A : Type) [Fintype A] [DecidableEq A] (node : A → B) (n : ℕ),
       HasLabelCostBound F.toTensorValuation (T.scale2 n) y node (c ∘ node) (n * C) 0) (hTauNonneg : 0 ≤ τ) (hτ1 : τ ≤ 1)
     (hP : ∀ b, Bornology.IsBounded (P b)) (hKP : ∀ b, TensorPowers.contractToward (c b) τ '' K b ⊆ P b) :

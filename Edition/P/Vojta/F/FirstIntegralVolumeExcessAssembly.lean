@@ -12,7 +12,7 @@ public import P.Vojta.V.ValuationExtensionAndJacobianBounds
 
 noncomputable section
 namespace ArithmeticCore.V.AbcCriteria.FirstIntegralHeightBound
-open NumberField Filter TensorValuationExtension ArithmeticFoundations
+open NumberField Filter TensorValuationExtension Assumptions2
 
 def LocalVolumeProperties : Prop := ∀ (𝒮 : ProductCompatibility) (X : ScaledEmbedding 𝒮) (Φ : Finset X.K) (r : ℕ) (v : Fin r → Derivation ℚ X.K X.K),
   X.RepresentsWithOpposite Φ → X.IndependentVerticalDerivations v → ∃ C : ℝ, ∀ᶠ i in 𝒮.U,
@@ -65,11 +65,11 @@ def LocalVolumeComparisonStep : Prop :=
   PlaceResidueProperties → FiniteSetPointRealization → LocalVolumeProperties → LogJacobianBasisAndDualExistence → SquaredLogJacobianMinorIdentity → UniformLogJacobianLowerBound → LocalFirstIntegralVolumeComparison
 def VolumeExcessOfFirstIntegralsReduction : Prop := PlaceResidueProperties → LocalVolumeProperties → RationalProductFormulaAndHeight → LogJacobianBasisAndDualExistence → AdjoinedCoordinateLogJacobianSumBound → LocalFirstIntegralVolumeComparison → FirstIntegralHeightBound
 
-theorem volume_excess_of_first_integrals (dual : LogJacobianBounds.DualDerivationsExist2) (hIdentityBlock : DualDerivationsExist) (values : PlaceResidueProperties) (points : FiniteSetPointRealization)
-    (expansion : DerivationBasisExpansion) (primeData : DualDerivationEmbeddingCompatibility) (exists_relation_nonzero_residue : UniformLogJacobianLowerBound) (gate : JacobianDefectAsymptotics)
+theorem volume_excess_of_first_integrals (dual : LogJacobianBounds.DualDerivationsExist2) (derivation7 : DualDerivationsExist) (values : PlaceResidueProperties) (points : FiniteSetPointRealization)
+    (expansion : DerivationBasisExpansion) (bound33 : DualDerivationEmbeddingCompatibility) (primal : UniformLogJacobianLowerBound) (gate : JacobianDefectAsymptotics)
     (product : RationalProductFormulaAndHeight) (volume : LocalVolumePropertiesStep) (hDualDerivations : DerivationDetCriterionStep) (split : JacobianComparisonStep)
     (sub : JacobianDefectSumStep) (loc : LocalVolumeComparisonStep) (sum : VolumeExcessOfFirstIntegralsReduction) : FirstIntegralHeightBound :=
-  sum values (volume values expansion product) product (hDualDerivations dual) (sub hIdentityBlock primeData gate)
-    (loc values points (volume values expansion product) (hDualDerivations dual) (split expansion) exists_relation_nonzero_residue)
+  sum values (volume values expansion product) product (hDualDerivations dual) (sub derivation7 bound33 gate)
+    (loc values points (volume values expansion product) (hDualDerivations dual) (split expansion) primal)
 
 end ArithmeticCore.V.AbcCriteria.FirstIntegralHeightBound

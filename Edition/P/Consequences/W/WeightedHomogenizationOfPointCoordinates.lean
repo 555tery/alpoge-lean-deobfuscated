@@ -25,17 +25,17 @@ private theorem three_mul_add_one_le_growth3 {G : ℕ → ℕ} (hG : Good G) (b 
 
 private theorem exceptional_map2 {g : ℕ} {σ F F' : Type} [CommRing F] [CommRing F'] (f : F →+* F') {t : σ → F}
     (h : Exceptional2 g t) : Exceptional2 g fun i => f (t i) := by
-  obtain ⟨H, hHNonneg, hErrorBound, hH⟩ := h
-  refine ⟨H, hHNonneg, hErrorBound, ?_⟩
+  obtain ⟨H, hHNeZero7, hHSpec18, hH⟩ := h
+  refine ⟨H, hHNeZero7, hHSpec18, ?_⟩
   have h1 := AlgHom.congr_fun (MvPolynomial.comp_aeval (R := ℤ) t f.toIntAlgHom) H
   rw [AlgHom.comp_apply, hH, map_zero] at h1
   simpa using h1.symm
 
 private theorem algOfSize_of_exceptional2 {g : ℕ} {τ K : Type} [CommRing K] {y : τ → K} {x : K}
     (h : Exceptional2 g fun _ : Unit => x) : AlgOfSize2 g y x := by
-  obtain ⟨H, hHNonneg, hErrorBound, hH⟩ := h
-  refine ⟨rename (fun _ : Unit => (none : Option τ)) H, fun h0 => hHNonneg ?_,
-    (polynomial_bound_properties2 Unit (Option τ) g g H H).2.2.2.2.2.2.2.2.2.1 hErrorBound _, ?_⟩
+  obtain ⟨H, hHNeZero7, hHSpec18, hH⟩ := h
+  refine ⟨rename (fun _ : Unit => (none : Option τ)) H, fun h0 => hHNeZero7 ?_,
+    (polynomial_bound_properties2 Unit (Option τ) g g H H).2.2.2.2.2.2.2.2.2.1 hHSpec18 _, ?_⟩
   · exact rename_injective _ (fun a b _ => Subsingleton.elim a b) (h0.trans (map_zero _).symm)
   · rw [aeval_rename]
     exact hH
@@ -137,8 +137,8 @@ private theorem homogeneous_of_left_weight_subst {σ κ R : Type} [CommRing R] {
 
 theorem exists_bounded_homogeneous_point_reps {G : ℕ → ℕ} (hG : Good G) (hT : QuantitativeInputs G) (hConst : BoundedSpecializationEquations G) (S : ProductCompatibility)
     {g m : ℕ} (hgm : g ≤ m) (hr : S.r + 1 ≤ g) {K₀ : Type} [Field K₀] [Algebra S.k K₀] [Algebra S.E K₀]
-    {Z : S.G.RationalPoint2 K₀} {pt0 : Fin (S.r + 1)} {ζ : Fin (S.r + 1) → K₀}
-    {T₀ : Finset (Fin (S.r + 1))} (hDataZ : S.PointOfSize g Z pt0 ζ T₀) (Ω : Type) [Field Ω] [CharZero Ω]
+    {Z : S.G.RationalPoint2 K₀} {chartIndex4 : Fin (S.r + 1)} {ζ : Fin (S.r + 1) → K₀}
+    {T₀ : Finset (Fin (S.r + 1))} (hDataZ : S.PointOfSize g Z chartIndex4 ζ T₀) (Ω : Type) [Field Ω] [CharZero Ω]
     [IsAlgClosed Ω] [Algebra S.k Ω] [Algebra S.E Ω] [IsScalarTower S.k S.E Ω] [Algebra K₀ Ω]
     [IsScalarTower S.E K₀ Ω] {Ψ : S.G.RationalPoint2 Ω} {o' : Fin (S.r + 1)}
     {y : Fin (S.r + 1) → Ω} (hy : S.ω.InChart2 o' y) (hΨ : Ψ.Has2 y)
@@ -160,7 +160,7 @@ theorem exists_bounded_homogeneous_point_reps {G : ℕ → ℕ} (hG : Good G) (h
   have hr : S.r + 1 ≤ m := hr.trans hgm
   set ξ : Fin (S.r + 1) → Ω := fun l => algebraMap K₀ Ω (ζ l) with hξ
   set xiRestricted : T₀ → Ω := fun t => ξ t with hXiAux9
-  have hXiBase : ξ pt0 = 1 := by simp [ξ, hDataZ.1.2.1]
+  have hXiBase : ξ chartIndex4 = 1 := by simp [ξ, hDataZ.1.2.1]
   have hind : AlgebraicIndependent S.E xiRestricted :=
     hDataZ.2.2.1.map' (f := IsScalarTower.toAlgHom S.E K₀ Ω) (algebraMap K₀ Ω).injective
   have hIndep4 : AlgebraicIndependent ℚ xiRestricted := (S.algebraic_independent_iff_rat xiRestricted).1 hind
@@ -291,7 +291,7 @@ theorem exists_bounded_homogeneous_point_reps {G : ℕ → ℕ} (hG : Good G) (h
       exact (by omega : S.r + 1 ≤ m).trans (hle 0 4 (by omega))
     have := (hL.2.2.2.2.1 4 m _ _ hc le_rfl).2.1
     nlinarith
-  choose Q hQb hHerm hQe using fun l => exists_bounded_left_homogenization (κ := V) pt0 (hAPrimeBound2 l)
+  choose Q hQb hHerm hQe using fun l => exists_bounded_left_homogenization (κ := V) chartIndex4 (hAPrimeBound2 l)
   refine ⟨V, inferInstance, fun t => t, G^[5] m, Q, ?_, ?_, ?_, ?_, ?_⟩
   · rw [Fintype.card_coe]
     exact hV.1.trans (hle 2 6 (by omega))

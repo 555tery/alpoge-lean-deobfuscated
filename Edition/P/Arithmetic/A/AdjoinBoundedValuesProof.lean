@@ -30,15 +30,15 @@ theorem adjoin_bounded_values_proof : AdjoinBoundedReduction := by
     refine ⟨2 * (N₁ * N₂), fun F _ _ _ P w hreg hb => ?_⟩
     obtain ⟨r₁, b₁⟩ := h₁ F P w hreg hb
     obtain ⟨r₂, b₂⟩ := h₂ F P w hreg hb
-    obtain ⟨-, -, -, -, hAdd2⟩ := (hL F).1 w (P.value2 x) (P.value2 y)
-    obtain ⟨h2, hMulLe38, -, -⟩ := (hL F).2.1 w 2 (N₁ * N₂)
+    obtain ⟨-, -, -, -, hLAdd⟩ := (hL F).1 w (P.value2 x) (P.value2 y)
+    obtain ⟨h2, hMulSpec, -, -⟩ := (hL F).2.1 w 2 (N₁ * N₂)
     obtain ⟨hCoeffOnePhi, hN12, -, -⟩ := (hL F).2.1 w N₁ N₂
-    have hCoeffOnePsi := ((hL F).2.1 w N₂ 1).1
+    have hN2 := ((hL F).2.1 w N₂ 1).1
     refine ⟨(localRing2 P.pt).add_mem r₁ r₂, ?_⟩
-    rw [P.value_add5 r₁ r₂, hMulLe38, hN12]
-    refine hAdd2.trans (mul_le_mul_of_nonneg_left ?_ (zero_le_one.trans h2))
-    exact max_le (b₁.trans (le_mul_of_one_le_right (zero_le_one.trans hCoeffOnePhi) hCoeffOnePsi))
-      (b₂.trans (le_mul_of_one_le_left (zero_le_one.trans hCoeffOnePsi) hCoeffOnePhi))
+    rw [P.value_add5 r₁ r₂, hMulSpec, hN12]
+    refine hLAdd.trans (mul_le_mul_of_nonneg_left ?_ (zero_le_one.trans h2))
+    exact max_le (b₁.trans (le_mul_of_one_le_right (zero_le_one.trans hCoeffOnePhi) hN2))
+      (b₂.trans (le_mul_of_one_le_left (zero_le_one.trans hN2) hCoeffOnePhi))
   | mul x y _ _ hx hy =>
     intro N
     obtain ⟨N₁, h₁⟩ := hx N

@@ -130,7 +130,8 @@ private theorem exists_fibre_bound (hIndexWeightEq : rationalSubfieldDegreeBound
   rcases T.eq_empty_or_nonempty with rfl | ⟨t₀, ht₀⟩
   · simp
   have he : ∀ t ∈ T, ∃ e : FractionRing (MvPolynomial σ κ ⧸ P) →ₐ[κ] L,
-      ∀ Q : MvPolynomial σ κ, e (aeval (gen P) Q) = aeval (ξ t) Q := fun t ht => exists_fraction_field_hom_of_ker_eq P (ξ t) (hKernelEq t ht)
+      ∀ Q : MvPolynomial σ κ, e (aeval (gen P) Q) = aeval (ξ t) Q := fun t ht =>
+          exists_fraction_field_hom_of_ker_eq P (ξ t) (hKernelEq t ht)
   haveI : Nonempty (FractionRing (MvPolynomial σ κ ⧸ P) →ₐ[κ] L) := ⟨(he t₀ ht₀).choose⟩
   choose! e he using he
   have hrank := hDegZero D f hD hf (algebraicIndependent_gen_ratios P (e t₀) (ξ t₀) (he t₀ ht₀) f η hη (hsome t₀ ht₀))
@@ -255,7 +256,8 @@ theorem exists_kernel_translation_card_bound (hIndexWeightEq : rationalSubfieldD
     have h1 := aeval_germ_eq_germ_eval U (fun a => y a ∘ i) Q
     change aeval (fun k => ((fun a => (y a ∘ i) k : V → κ) : (U : Filter V).Germ κ)) Q = 0 at hQ
     rw [h1, ← Filter.Germ.coe_zero, Filter.Germ.coe_eq] at hQ
-    obtain ⟨a, ⟨-, y', hy', hyPrime2, hQa⟩, ⟨-, hya, haBQ⟩, hQ'⟩ := (Filter.Eventually.and (hU Q hQNonneg : ∀ᶠ a in (U : Filter V), a ∈ B Q) (hy.and hQ)).exists
+    obtain ⟨a, ⟨-, y', hy', hyPrime2, hQa⟩, ⟨-, hya, haBQ⟩, hQ'⟩ := (Filter.Eventually.and (hU Q hQNonneg :
+        ∀ᶠ a in (U : Filter V), a ∈ B Q) (hy.and hQ)).exists
     rw [huniq hya hy' haBQ hyPrime2] at hQa
     exact hQa hQ'
   have hch : ∀ t : V, ∃ (o' : Fin (r + 1)) (z : V → Fin (r + 1) → κ),

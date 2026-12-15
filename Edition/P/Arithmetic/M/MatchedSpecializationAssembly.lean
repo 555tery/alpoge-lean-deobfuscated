@@ -13,9 +13,11 @@ public import P.Vojta.D.DualNumberScaledEmbeddingDerivatives
 @[expose] public section
 
 namespace ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated
-open ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.FourPointHypotheses.RationalTangentConditions ArithmeticCore.V.FourPointHypotheses.PolynomialTransfer
+open ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.FourPointHypotheses
+    ArithmeticCore.V.FourPointHypotheses.RationalTangentConditions ArithmeticCore.V.FourPointHypotheses.PolynomialTransfer
 
-theorem combine_specialization_hypotheses (hn : NonvanishingSpecializationAssembly) (hs : SpanningSpecializationAssembly) : SpanningSpecializationAlternative2 := by
+theorem combine_specialization_hypotheses (hn : NonvanishingSpecializationAssembly) (hs :
+    SpanningSpecializationAssembly) : SpanningSpecializationAlternative2 := by
   intro a G G' hStep17 hq hinv γ σ K _ _ _ _ iA s r g 𝒮 ρ c T evalMap t ϑ H ha hAtomCount2 hH hc hT hW hMin2 hreg E _ _ z t₀ theta2 h hz
     hr0 hs0
   have : CharZero K := algebraRat.charZero K

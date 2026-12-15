@@ -337,7 +337,8 @@ theorem local_pair_bound_from_frames2 : DerivationComparisonReduction := by
       _ = _ := mul_one _
   refine ⟨u, u', fun i => ?_, fun ξ hξ => ⟨?_, fun h1 => ?_⟩⟩
   · obtain ⟨h0, hm, hinv⟩ := local_pair_bound_from_frames2.mem_and_inv_mem_of_valuation_one (hu' i)
-    refine local_pair_bound_from_frames2.valuation_eq_one_of_mem_of_inv_mem3 ((map_ne_zero (local_pair_bound_from_frames2.baseFieldEmbedding ι R)).2 h0)
+    refine local_pair_bound_from_frames2.valuation_eq_one_of_mem_of_inv_mem3 ((map_ne_zero
+        (local_pair_bound_from_frames2.baseFieldEmbedding ι R)).2 h0)
       (ValuationSubring.mem_comap.1 hm) ?_
     have := ValuationSubring.mem_comap.1 hinv
     rwa [map_inv₀] at this
@@ -345,12 +346,14 @@ theorem local_pair_bound_from_frames2 : DerivationComparisonReduction := by
     · rw [← local_pair_bound_from_frames2.log_jacobian_eq_det_repr_mul, hENondeg]
     induction i using Fin.cases with
     | zero =>
-      refine local_pair_bound_from_frames2.valuation_log_deriv_le_one_on_closure O _ hw1 coneMetricMatrix (R.D 0) (c := 1) (by simp) hw0 (fun y => ?_)
+      refine local_pair_bound_from_frames2.valuation_log_deriv_le_one_on_closure O _ hw1 coneMetricMatrix (R.D 0) (c :=
+          1) (by simp) hw0 (fun y => ?_)
         (hξ l)
       rw [hfNeZero2, map_zero]
       exact zero_le
     | succ j =>
-      refine local_pair_bound_from_frames2.valuation_log_deriv_le_one_on_closure O _ hw1 coneMetricMatrix _ (c := 0) (by simp) (hws _ j) (fun y => ?_)
+      refine local_pair_bound_from_frames2.valuation_log_deriv_le_one_on_closure O _ hw1 coneMetricMatrix _ (c :=
+          0) (by simp) (hws _ j) (fun y => ?_)
         (hξ l)
       rw [hFrameEstimate, hComponent]
       by_cases hy : y = 0
@@ -360,7 +363,8 @@ theorem local_pair_bound_from_frames2 : DerivationComparisonReduction := by
       have hWitness : O.valuation (local_pair_bound_from_frames2.baseFieldEmbedding ι R y) ≠ 0 :=
         (Valuation.ne_zero_iff _).2 ((map_ne_zero _).2 hy)
       calc _ = O.valuation (local_pair_bound_from_frames2.baseFieldEmbedding ι R (E j y)) /
-              O.valuation (local_pair_bound_from_frames2.baseFieldEmbedding ι R y) * O.valuation (local_pair_bound_from_frames2.baseFieldEmbedding ι R y) :=
+              O.valuation (local_pair_bound_from_frames2.baseFieldEmbedding ι R y) * O.valuation
+                  (local_pair_bound_from_frames2.baseFieldEmbedding ι R y) :=
             (div_mul_cancel₀ _ hWitness).symm
         _ ≤ 1 * O.valuation (local_pair_bound_from_frames2.baseFieldEmbedding ι R y) := mul_le_mul_left h _
         _ = _ := one_mul _

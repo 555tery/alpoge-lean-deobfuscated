@@ -21,13 +21,13 @@ variable [ArithmeticCore.canTransfer.logT]
 open MetricCone
 variable {A : ArithmeticModel} {d : DegreeTheory A} {C : ℝ} {n C₀ : ℕ}
 theorem _root_.ArithmeticCore.canTransfer.eventually_level_tolerance_bounds (hn : 0 < n) (κ : ℕ)
-    [ArithmeticCore.canTransfer.Control (n : ℝ)] (hCoeffAux3 : κ + 3 ≤ ArithmeticCore.canTransfer.logT.al) : ∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, √(dyadicScale s.etaOfScale) / (16 * √n * √s.t) ≤ 1 / 16 ∧
+    [ArithmeticCore.canTransfer.Control (n : ℝ)] (hAlpha8 : κ + 3 ≤ ArithmeticCore.canTransfer.logT.al) : ∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, √(dyadicScale s.etaOfScale) / (16 * √n * √s.t) ≤ 1 / 16 ∧
     12 * s.t ^ κ ≤ lo s.etaOfScale s.lam * (√(dyadicScale s.etaOfScale) / (16 * √n * √s.t)) ∧ s.etaOfScale ≤ 1 / √s.t := by
   filter_upwards [ArithmeticCore.canTransfer.eventually_unitIntervalModel,
     ArithmeticCore.canTransfer.eventually_sqrt_variance_bounds,
     ArithmeticCore.canTransfer.eventually_mul_log_pow_le_lambda (768 * √n) (κ + 2) (ArithmeticCore.canTransfer.mul_768_sqrt_le_T n) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.canTransfer.eventually_scale_pos] with s hw ⟨w₁, w₂⟩ hl ⟨ht, hLe3, _⟩
-  clear hCoeffAux3
+  clear hAlpha8
   have hn' : 1 ≤ √n := Real.one_le_sqrt.2 (by exact_mod_cast hn)
   have ht' : 1 ≤ √s.t := Real.one_le_sqrt.2 (by linarith)
   have ht₀ : 0 < s.t := by linarith
@@ -53,12 +53,12 @@ theorem _root_.ArithmeticCore.canTransfer.exists_log_nat_between
       (∀ v, |(z v).mean2| ≤ 2) ∧ ∑ v, d.D (z v) ≤ k * (lo s.etaOfScale s.lam * (D₁ + D₂ + s.lam ^ C')) ∧
       ForMostGoodPrimes (ε₁ + ε₂ + s.invLambdaPow 1) fun p => ∀ v,
         dist (A.restrictValue p.1 (z v)) ((𝒮 p).shiftIncrement (U.x p v)) ≤ lo s.etaOfScale s.lam * (ε₁ + ε₂) + 3) := by
-  obtain ⟨C', hConstPos, hCover18⟩ := ArithmeticCore.canTransfer.exists_integer_step_lower_sum_approx hA h₀
+  obtain ⟨C', hCPos6, hCover18⟩ := ArithmeticCore.canTransfer.exists_integer_step_lower_sum_approx hA h₀
   refine ⟨C', by omega, ?_⟩
   filter_upwards [hCover18,
     ArithmeticCore.canTransfer.eventually_unitIntervalModel,
     ArithmeticCore.canTransfer.eventually_le_lambda 0 (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num))] with s hCover18 hw hl 𝒮 j k α ε₁ ε₂ D₁ D₂ U hj hα hDFirst hDSecond
-  clear hConstPos
+  clear hCPos6
   obtain ⟨z, R, fin, int, hR, mean, hD, controlled_approx_of_same_point⟩ := hCover18 _ _ _ _ U.hRatOne U.hRatTwo hDFirst hDSecond
   refine ⟨fun v => U.g v • z, R, fun v => fin.modularAction _, fun v => grid_bounded_one_iff_integer_step.1
     ((action_preserves_bounds_and_grid (U.g v)).2 (grid_bounded_one_iff_integer_step.2 int)), hR, fun v => by rwa [(smul_preserves_law_moment _ _).2], ?_, ?_⟩
@@ -79,7 +79,7 @@ theorem _root_.ArithmeticCore.canTransfer.exists_analytic_tangent_curve (C₁ : 
         (k * lo s.etaOfScale s.lam * (D₁ + D₂ + s.lam ^ C') + Real.log Q * (norm2 h * (∑ v, a v - norm2 h))) ∧
       ForMostGoodPrimes (ε₁ + ε₂ + 3 * s.invLambdaPow 1) fun p => (∀ v, k * |a v - norm2 (U.x p v)| ≤ k * (lo s.etaOfScale s.lam * (ε₁ + ε₂) + 6)) ∧
         dist (A.restrictValue p.1 h) ((𝒮 p).shiftIncrement (hDataZ p.1 (branchSpace k) (U.x p) Q)) ≤ k * (lo s.etaOfScale s.lam * (ε₁ + ε₂) + 6)) := by
-  obtain ⟨c₁, hConstPos, hCover18⟩ := ArithmeticCore.canTransfer.exists_log_nat_between (n := n) hA h₀
+  obtain ⟨c₁, hCPos6, hCover18⟩ := ArithmeticCore.canTransfer.exists_log_nat_between (n := n) hA h₀
   obtain ⟨c₂, hAuxConstant, hHeightEq7⟩ := ArithmeticCore.canTransfer.eventually_generic_fiber_degree_le hA 2
   refine ⟨c₁ + c₂ + 1, by omega, ?_⟩
   filter_upwards [hCover18,
@@ -91,7 +91,7 @@ theorem _root_.ArithmeticCore.canTransfer.exists_analytic_tangent_curve (C₁ : 
     ArithmeticCore.canTransfer.eventually_scale_pos,
     ArithmeticCore.canTransfer.eventually_le_lambda 4 (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num))]
     with s hCover18 hHeightEq7 hDistLe17 hw hc₁ hSmall13 ⟨_, _, hLamPowLeJ⟩ hl 𝒮 j k Q α ε₁ ε₂ D₁ D₂ U hj hk hkLeLam hQ hLogBound28 hα hDFirst hDSecond
-  clear hConstPos hAuxConstant
+  clear hCPos6 hAuxConstant
   have hk' : (1 : ℝ) ≤ k := by exact_mod_cast hk
   have hJOne : 1 ≤ s.J := by linarith
   have hl₁ : 1 ≤ s.lam := by linarith
@@ -126,7 +126,7 @@ theorem _root_.ArithmeticCore.canTransfer.exists_analytic_tangent_curve (C₁ : 
     linarith
   · linarith [(dist_reduce_centered_le p.1 _ _).trans (add_le_add hBoundMean (h₂ (U.x p))), sum_fin_le_mul h₁]
 theorem _root_.ArithmeticCore.canTransfer.exists_rat_split_level_approx (C₁ : ℝ) (κ : ℕ)
-    [ArithmeticCore.canTransfer.Control (n : ℝ)] [ArithmeticCore.canTransfer.Control (C₁ : ℝ)] [ArithmeticCore.canTransfer.Control (C : ℝ)] (hCoeffAux3 : κ + 3 ≤ ArithmeticCore.canTransfer.logT.al) : ∃ C' : ℕ, C' = 21 ∧ (∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ (𝒮 : StructuralData A n C₀ s) (j k Q : ℕ)
+    [ArithmeticCore.canTransfer.Control (n : ℝ)] [ArithmeticCore.canTransfer.Control (C₁ : ℝ)] [ArithmeticCore.canTransfer.Control (C : ℝ)] (hAlpha8 : κ + 3 ≤ ArithmeticCore.canTransfer.logT.al) : ∃ C' : ℕ, C' = 21 ∧ (∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ (𝒮 : StructuralData A n C₀ s) (j k Q : ℕ)
     (α ε₁ ε₂ D₁ D₂ : ℝ) (U : FinitePlace2 d 𝒮 j k α ε₁ ε₂ D₁ D₂), j < n → 5 ≤ k → k ≤ 2 * s.t ^ κ → 1 ≤ Q →
     Real.log Q ≤ C₁ * s.J → 1 / 2 ≤ α → α ≤ 1 → k * (ε₁ + ε₂) ≤ √(dyadicScale s.etaOfScale) / (16 * √n * √s.t) →
     D₁ ≤ s.J ^ 2 / 2 → D₂ ≤ s.J ^ 2 / 2 →
@@ -136,7 +136,7 @@ theorem _root_.ArithmeticCore.canTransfer.exists_rat_split_level_approx (C₁ : 
         ε₁ + ε₂ + 12 * s.invLambdaPow 1 + 2 * s.etaOfScale * √(dyadicScale s.etaOfScale) / k) := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · exact ⟨_, rfl, .of_forall fun _ _ _ _ _ _ _ _ _ _ _ hj => absurd hj (Nat.not_lt_zero _)⟩
-  obtain ⟨C', hConstPos, hNewConstantSpec⟩ := ArithmeticCore.canTransfer.exists_analytic_tangent_curve (n := n) hA h₀ C₁
+  obtain ⟨C', hCPos6, hNewConstantSpec⟩ := ArithmeticCore.canTransfer.exists_analytic_tangent_curve (n := n) hA h₀ C₁
   refine ⟨C', by omega, ?_⟩
   filter_upwards [hNewConstantSpec,
     ArithmeticCore.canTransfer.eventually_level_tolerance_bounds (n := n) hn κ (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)),
@@ -146,7 +146,7 @@ theorem _root_.ArithmeticCore.canTransfer.exists_rat_split_level_approx (C₁ : 
     ArithmeticCore.canTransfer.eventually_le_lambda 4 (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)),
     ArithmeticCore.canTransfer.eventually_goodPrimeCount_pos h₀]
     with s hNewConstantSpec ⟨b₁, b₂, b₃⟩ hw hκ ⟨ht, _, hLamPowLeJ⟩ hl hLogPowLe 𝒮 j k Q α ε₁ ε₂ D₁ D₂ U hj hk hkBound7 hQ hLogBound28 hα hα' hε hDFirst hDSecond
-  clear hCoeffAux3 hConstPos
+  clear hAlpha8 hCPos6
   have hk' : (1 : ℝ) ≤ k := by exact_mod_cast (show 1 ≤ k by omega)
   have hlo : 1 ≤ lo s.etaOfScale s.lam := by linarith [hw.lamLower]
   have one : 1 ≤ k * lo s.etaOfScale s.lam := one_le_mul_of_one_le_of_one_le hk' hlo

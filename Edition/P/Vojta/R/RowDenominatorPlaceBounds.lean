@@ -80,13 +80,13 @@ theorem log_factorial_le_sq (n : ℕ) : Real.log (n.factorial : ℝ) ≤ n ^ 2 :
     _ ≤ n * n := mul_le_mul_of_nonneg_left (Real.log_le_self (Nat.cast_nonneg n)) (Nat.cast_nonneg n)
     _ = n ^ 2 := by ring
 
-theorem pow_mul_pow_le_one {W : ℝ} {M m k : ℕ} (hWNeZero : 0 ≤ W) (hW : W * 2 ^ m ≤ 1) (hm : 0 < m) (hM : 1 ≤ M)
+theorem pow_mul_pow_le_one {W : ℝ} {M m k : ℕ} (hWNonneg26 : 0 ≤ W) (hW : W * 2 ^ m ≤ 1) (hm : 0 < m) (hM : 1 ≤ M)
     (hk : M ^ 2 ≤ 2 ^ k) : W ^ k * M ^ (m + 1) ≤ 1 := by
   have h1 : (M : ℝ) ^ (m + 1) ≤ ((2 : ℝ) ^ k) ^ m :=
     calc (M : ℝ) ^ (m + 1) ≤ (M : ℝ) ^ (2 * m) := pow_le_pow_right₀ (by exact_mod_cast hM) (by omega)
       _ = ((M : ℝ) ^ 2) ^ m := by rw [pow_mul]
       _ ≤ ((2 : ℝ) ^ k) ^ m := pow_le_pow_left₀ (by positivity) (by exact_mod_cast hk) m
-  calc W ^ k * (M : ℝ) ^ (m + 1) ≤ W ^ k * ((2 : ℝ) ^ k) ^ m := mul_le_mul_of_nonneg_left h1 (pow_nonneg hWNeZero k)
+  calc W ^ k * (M : ℝ) ^ (m + 1) ≤ W ^ k * ((2 : ℝ) ^ k) ^ m := mul_le_mul_of_nonneg_left h1 (pow_nonneg hWNonneg26 k)
     _ = (W * 2 ^ m) ^ k := by rw [mul_pow, ← pow_mul, ← pow_mul, mul_comm k m]
     _ ≤ 1 := pow_le_one₀ (by positivity) hW
 
@@ -173,15 +173,15 @@ theorem row_denominator_bound : RowDenominatorAssembly := by
     have hLeOne2 : ∀ t : ℚ, 0 ≤ padicValRat Q t → w (t : F) ≤ 1 := fun t ht => by
       rw [hw]; exact pow_le_one₀ (Rat.cast_nonneg.2 (padicNorm.nonneg _)) (by exact_mod_cast padic_norm_le_one_of_val_nonneg ht)
     have hNLeMul : (Q : ℕ) ≤ n → w ((n.factorial ^ k : ℕ) : F) ≤ w ((Q : ℕ) : F) ^ k := by
-      intro hQAux6
-      obtain ⟨t, ht⟩ := (Nat.Prime.dvd_factorial Q.2).2 hQAux6
+      intro hQLeN2
+      obtain ⟨t, ht⟩ := (Nat.Prime.dvd_factorial Q.2).2 hQLeN2
       rw [ht, mul_pow, Nat.cast_mul, map_mul, Nat.cast_pow, Nat.cast_pow, map_pow, map_pow]
       refine mul_le_of_le_one_right (pow_nonneg (apply_nonneg _ _) _) (pow_le_one₀ (apply_nonneg _ _) ?_)
       rw [hEstimate20]; exact pow_le_one₀ (Rat.cast_nonneg.2 (padicNorm.nonneg _)) (by exact_mod_cast padicNorm.of_nat t)
     have hNonarchimedean : IsNonarchimedean w.1 := fun x y => FinitePlace.add_le w x y
     refine ⟨fun hN a l => ?_, fun hN p hp hwp => ?_⟩
     ·
-      have hQAux6 : (Q : ℕ) ≤ n := by
+      have hQLeN2 : (Q : ℕ) ≤ n := by
         by_contra hc
         apply hN
         have h1 : padicNorm Q (n.factorial : ℚ) = 1 :=
@@ -215,7 +215,7 @@ theorem row_denominator_bound : RowDenominatorAssembly := by
       have hk : k = (k - 1) + 1 := by omega
       calc w ((n.factorial ^ k : ℕ) * (((Rat.cast ∘ C a) ᵥ* 𝒢.importedIteratedJumpAckermannBound u ξ) l / 𝒢.z.val (ξ l)))
           ≤ w ((Q : ℕ) : F) ^ k * w (((Rat.cast ∘ C a) ᵥ* 𝒢.importedIteratedJumpAckermannBound u ξ) l / 𝒢.z.val (ξ l)) := by
-            rw [map_mul]; exact mul_le_mul_of_nonneg_right (hNLeMul hQAux6) hB0
+            rw [map_mul]; exact mul_le_mul_of_nonneg_right (hNLeMul hQLeN2) hB0
         _ = w ((Q : ℕ) : F) ^ (k - 1) *
             (w ((Q : ℕ) : F) * w (((Rat.cast ∘ C a) ᵥ* 𝒢.importedIteratedJumpAckermannBound u ξ) l / 𝒢.z.val (ξ l))) := by
             conv_lhs => rw [hk]
