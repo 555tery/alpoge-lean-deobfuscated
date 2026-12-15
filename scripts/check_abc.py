@@ -25,6 +25,7 @@ run_cmd do
       ``Elimination.eliminate_variable_from_pair,
       ``Elimination.product_weight_extremes, ``Elimination.ideal_power_derivative_bound,
       ``Elimination.remove_higher_coordinate, ``Elimination.remove_higher_coordinate_from_remaining,
+      ``Elimination.reduce_to_level_zero,
       ``LocalEstimate.explicit_height_bounds, ``LocalEstimate.scale_inequalities,
       ``LocalEstimate.choose_local_parameters,
       ``Certificates.certificate_from_balance, ``Certificates.certificates_of_elimination,
@@ -198,7 +199,7 @@ def elimination_comparisons(directory):
     """Compare individual inputs to elimination, without assuming elimination itself."""
     return "\n".join([
         original(directory, "P.M90124", (3, 5), (10, 12), (14, 34), (36, 40), (89, 90), (92, 95), (102, 102)),
-        original(directory, "P.M00775", (6, 20), (28, 56), (87, 88), (108, 108)),
+        original(directory, "P.M00775", (6, 20), (28, 62), (87, 89), (108, 108)),
         """
 section
 open w439130.w846084 RationalAbcReading.Elimination
@@ -231,6 +232,9 @@ example : w263877 = NonzeroLevelZeroDerivative := rfl
 example : w491570 = RemoveHigherCoordinate := rfl
 example : w196897 = RemoveHigherCoordinateFromInputs := rfl
 example : w196897 := remove_higher_coordinate
+example : w470843 = ReduceToLevelZero := rfl
+example : w138035 = ReduceToLevelZeroFromInputs := rfl
+example : w138035 := reduce_to_level_zero
 example : w247159 := ideal_power_derivative_bound
 example : w144530 := product_weight_extremes
 end

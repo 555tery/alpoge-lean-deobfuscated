@@ -14,6 +14,7 @@ import RationalAbc.Elimination.ProductWeights
 import RationalAbc.Elimination.EliminateVariable
 import RationalAbc.UniformTransfer
 import RationalAbc.Elimination.RemoveHigherCoordinate
+import RationalAbc.Elimination.ReduceToLevelZero
 
 /-!
 # Rational abc and the logarithmic gap
