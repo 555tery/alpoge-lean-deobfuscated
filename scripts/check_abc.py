@@ -249,6 +249,7 @@ example : w212733 = DivisorPreservesSupport := rfl
 example : w864461 = EliminateVariableFromPair := rfl
 example : v760493 = IdealPowerGeneratorBound := rfl
 example : w708268 = IdealPowerReduction := rfl
+example : @w548576 = @WeightAtMost := rfl
 example : w805746 = IdealPowerDescent := rfl
 example : w917975 = IdealPowerDescentFromReduction := rfl
 example : @w379328 = @DerivativesInIdeal := rfl

@@ -70,7 +70,7 @@ theorem eliminate_over_algebraic_closure : EliminationOverClosureFromInputs := b
     hReduce p K r m Q N 1 (N + 1) hQ hQweight Nat.one_pos hN (by rw [mul_one]) hPrime
   set w : WittCoordIdx (constantDepth r (m + 1)) → ℕ := fun v => p ^ v.1.2 with hw
   set c : ℕ := N * (r * m).factorial * (N + 1) ^ (r * m) * p ^ m with hc
-  have hRnatWeight : ∀ a ∈ R.support, weight w a ≤ c * ρ := by
+  have hRnatWeight : WeightAtMost w R (c * ρ) := by
     intro a ha
     have h1 := mem_weightAtMost_iff.1 hRweight a ha
     have h2 := natWeight_eq_normalized p a

@@ -14,8 +14,8 @@ the coefficients and select one nonzero residue class of exponents
 modulo q. This gives an element of the original ideal, with the same
 support restriction and the original linear weight bound.
 
-The private weight predicate is a local spelling of P.M90124's w548576;
-it can be shared with the leading-coefficient packet once that lands.
+The weight predicate retains P.M90124's w548576 and is shared by the
+assembly theorem.
 The final corollary supplies the reduction from the preceding module.
 -/
 
@@ -24,15 +24,15 @@ noncomputable section
 namespace RationalAbcReading.Elimination
 
 -- Project 11 · P.M90124 · lines 7–8
-private def descentWeightBound {σ R : Type} [CommSemiring R] (w : σ → ℕ) (Q : MvPolynomial σ R) (y : ℕ) : Prop :=
+def WeightAtMost {σ R : Type} [CommSemiring R] (w : σ → ℕ) (Q : MvPolynomial σ R) (y : ℕ) : Prop :=
   ∀ a ∈ Q.support, weight w a ≤ y
 
 -- Project 11 · P.M90124 · lines 83–87
 def IdealPowerDescent : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (σ K : Type) [Fintype σ] [Field K] [IsAlgClosed K] [CharP K p] (w : σ → ℕ) (S : Set σ)
     (J : Ideal (MvPolynomial σ K)) (R : MvPolynomial σ K) (ρ c : ℕ), 0 < ρ → R ≠ 0 → R ∈ supported K S →
-    R ∈ J ^ ρ → descentWeightBound w R (c * ρ) →
-    ∃ G, G ≠ 0 ∧ G ∈ supported K S ∧ G ∈ J ∧ descentWeightBound w G ((Fintype.card σ + 2) * c)
+    R ∈ J ^ ρ → WeightAtMost w R (c * ρ) →
+    ∃ G, G ≠ 0 ∧ G ∈ supported K S ∧ G ∈ J ∧ WeightAtMost w G ((Fintype.card σ + 2) * c)
 
 -- Project 11 · P.M90124 · line 100
 def IdealPowerDescentFromReduction : Prop := IdealPowerGeneratorBound → IdealPowerDescent
@@ -132,7 +132,7 @@ end Slice
 
 -- Project 11 · P.M90617 · lines 93–99
 private lemma descentWeightBound_mul {σ K : Type} [Field K] {w : σ → ℕ} {A B : MvPolynomial σ K} {x y : ℕ}
-    (hA : descentWeightBound w A x) (hB : descentWeightBound w B y) : descentWeightBound w (A * B) (x + y) := by
+    (hA : WeightAtMost w A x) (hB : WeightAtMost w B y) : WeightAtMost w (A * B) (x + y) := by
   classical
   intro m hm
   obtain ⟨a, ha, b, hb, rfl⟩ := Finset.mem_add.1 (support_mul A B hm)
@@ -141,7 +141,7 @@ private lemma descentWeightBound_mul {σ K : Type} [Field K] {w : σ → ℕ} {A
 
 -- Project 11 · P.M90617 · lines 101–112
 private lemma descentWeightBound_pow {σ K : Type} [Field K] {w : σ → ℕ} {A : MvPolynomial σ K} {x : ℕ}
-    (hA : descentWeightBound w A x) (n : ℕ) : descentWeightBound w (A ^ n) (n * x) := by
+    (hA : WeightAtMost w A x) (n : ℕ) : WeightAtMost w (A ^ n) (n * x) := by
   induction n with
   | zero =>
     intro m hm

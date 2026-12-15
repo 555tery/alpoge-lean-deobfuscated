@@ -52,3 +52,6 @@ project-11	P.M63074	61	w439130.w846084.w054521	theorem	RationalAbcReading.Elimin
 project-11	P.M63074	71	w439130.w846084.w652646	theorem	RationalAbcReading.Elimination.project_liftForm	RationalAbc/Elimination/BaseFieldDescent.lean	99
 project-11	P.M63074	83	w439130.w846084.w859784	theorem	RationalAbcReading.Elimination.project_derivativeIdeal	RationalAbc/Elimination/BaseFieldDescent.lean	112
 project-11	P.M63074	99	w439130.w846084.w966926	theorem	RationalAbcReading.Elimination.descend_elimination_to_base_field	RationalAbc/Elimination/BaseFieldDescent.lean	129
+project-11	P.M90124	7	w439130.w846084.w548576	def	RationalAbcReading.Elimination.WeightAtMost	RationalAbc/Elimination/IdealPowerDescent.lean	27
+project-11	P.M04806	9	w439130.w846084.w725456	theorem	RationalAbcReading.Elimination.coordinate_card	RationalAbc/Elimination/AlgebraicallyClosedAssembly.lean	39
+project-11	P.M04806	17	w439130.w846084.w743196	theorem	RationalAbcReading.Elimination.natWeight_eq_normalized	RationalAbc/Elimination/AlgebraicallyClosedAssembly.lean	48
