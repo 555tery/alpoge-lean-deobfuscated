@@ -301,6 +301,41 @@ end
     ])
 
 
+
+def closed_support_helper_comparisons(directory):
+    """Compare the two original private P.M44334 declarations without replaying proofs."""
+    header = original(directory, "P.M44334", (13, 15)).strip()
+    prefix = "private theorem w265059 "
+    if not header.startswith(prefix) or not header.endswith(" := by") or header.count(") :\n") != 1:
+        raise ValueError("Unexpected P.M44334 helper header")
+    expected = header.removeprefix(prefix).removesuffix(" := by").replace(") :\n", "),\n")
+    return "\n".join([
+        "namespace w439130.w846084\nopen w357961.w560388.w846893 MvPolynomial Finsupp",
+        original(directory, "P.M44334", (9, 11)),
+        "def expected_w265059 : Prop := ∀ " + expected,
+        "end w439130.w846084",
+        CHECK_PAIRS.replace("PAIRS",
+            "(\x60w439130.w846084.w387001, \x60RationalAbcReading.Elimination.supportedCoefficients)"),
+        """
+open Lean Meta in
+set_option maxHeartbeats 8000000 in
+run_meta do
+  let env ← getEnv
+  let priv := env.constants.fold (init := ({} : NameMap Name)) (fun r n _ =>
+    if let some n' := privateToUserName? n then r.insert n' n else r)
+  let reading := (priv.find? `RationalAbcReading.Elimination.expand_variable_supported).getD `RationalAbcReading.Elimination.expand_variable_supported
+  let info ← getConstInfo reading
+  unless ← isDefEq info.type (mkConst `w439130.w846084.expected_w265059) do
+    throwError "Different original type for w265059"
+  let axioms ← Lean.collectAxioms reading
+  let unexpected := axioms.filter fun ax => ![``propext, ``Classical.choice, ``Quot.sound].contains ax
+  unless unexpected.isEmpty do
+    throwError "{reading} depends on unexpected axioms {unexpected}"
+  logInfo m!"Matched original helper w265059; axioms {axioms}"
+""",
+    ])
+
+
 def uniform_comparisons(directory):
     """Run after abc_certificate, reusing the integer height and Witt definitions."""
     # Turn the original pointwise theorem header into a proposition. Preserve
@@ -457,7 +492,7 @@ def comparisons(directory):
     return "\n".join([original(directory, "P.M82031").removeprefix("import Mathlib\n"),
                       coordinate_definitions(directory), frame, certificate_definitions(directory), support,
                       abc_certificate(directory), COMPARE_WEIGHTS, target, COMPARE_ABC,
-                      elimination_comparisons(directory), uniform_comparisons(directory),
+                      elimination_comparisons(directory), closed_support_helper_comparisons(directory), uniform_comparisons(directory),
                       local_estimate_comparisons(directory), local_arithmetic_comparisons(directory)])
 
 
