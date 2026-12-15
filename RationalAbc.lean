@@ -8,6 +8,7 @@ import RationalAbc.Elimination.IdealPowerDerivative
 import RationalAbc.Elimination.PolynomialDependence
 import RationalAbc.Elimination.SubspaceReduction
 import RationalAbc.Elimination.BoxRemainder
+import RationalAbc.Elimination.WeightedFiltration
 import RationalAbc.Elimination.ProductWeights
 import RationalAbc.Elimination.EliminateVariable
 
