@@ -1,0 +1,69 @@
+name: Isolated grid transport verification
+on:
+  push:
+    branches: [ci/grid-transport-isolated]
+permissions:
+  contents: read
+jobs:
+  lean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 9edde5820e424c2a556819b607b557d0ee92725b
+          persist-credentials: false
+      - name: Install pinned Lean toolchain
+        run: |
+          set -eu
+          curl --fail --location --retry 3 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build standalone reading edition and audit existing results
+        run: |
+          set -eu
+          lean --version
+          lake exe cache get
+          python3 scripts/check_abc.py
+          python3 -m unittest discover -s scripts
+      - name: Verify MIT source and compare original declarations
+        run: |
+          set -eu
+          d=$(mktemp -d)
+          for n in 10 11; do
+            f="Arithmetic_part${n}of14.tar.gz"
+            curl --fail --location --connect-timeout 60 --max-time 240 --retry 4 "https://math.mit.edu/~drew/alpoge-anon-claude/source/$f" -o "$d/$f"
+          done
+          grep -E '  Arithmetic_part(10|11)of14\.tar\.gz$' data/tarballs.sha256 > "$d/expected.sha256"
+          (cd "$d" && sha256sum -c expected.sha256)
+          python3 scripts/check_abc.py "$d"
+  source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 9edde5820e424c2a556819b607b557d0ee92725b
+          persist-credentials: false
+      - run: python3 scripts/routes.py --update
+      - run: git diff --exit-code -- Edition/STATUS.md
+      - run: python3 scripts/edition.py --verify
+      - run: python3 scripts/check.py
+      - name: Verify original archives and the four modules
+        run: |
+          set -eu
+          d=$(mktemp -d)
+          for n in 10 11; do
+            f="Arithmetic_part${n}of14.tar.gz"
+            curl --fail --location --connect-timeout 30 --max-time 150 --retry 2 "https://math.mit.edu/~drew/alpoge-anon-claude/source/$f" -o "$d/$f"
+          done
+          grep -E '  Arithmetic_part(10|11)of14\.tar\.gz$' data/tarballs.sha256 > "$d/expected.sha256"
+          (cd "$d" && sha256sum -c expected.sha256)
+          for m in M36453 M00775 M62557 M04901; do
+            python3 scripts/inventory.py --read "$d" project-11 "P.$m" > "$d/$m.lean"
+            curl --fail --location --retry 2 "https://raw.githubusercontent.com/Deicyde/alpoge-dec14/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/$m.lean" -o "$d/$m.mirror.lean"
+            cmp "$d/$m.lean" "$d/$m.mirror.lean"
+            sha256sum "$d/$m.lean"
+          done
+          nl -ba "$d/M00775.lean" | sed -n '70,81p'
+          nl -ba "$d/M62557.lean" | sed -n '8,102p'
