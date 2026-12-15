@@ -61,6 +61,7 @@ theorem map_incrementEval {B B' : Type} [CommRing B] [CommRing B']
   unfold incrementEval
   rw [map_evalWitt, mapFamily_add, mapFamily_sum_increment]
   simp only [mapFamily_single_increment]
+  rfl
 
 theorem incrementEval_insert {B : Type} [CommRing B] [Algebra K B]
     (v : WittCoordIdx dep) (x : WittFamily p ι B) (t : G → B)
@@ -105,7 +106,9 @@ theorem eval_increment_monomial {B : Type} [CommRing B] [Algebra K B]
     have h : (u.1.1 = v.1.1 ∧ u.1.2 = v.1.2) ↔ u = v := by
       rw [← Prod.ext_iff]
       exact Subtype.ext_iff.symm
-    rw [h]
+    by_cases huv : u = v
+    · rw [if_pos (h.mpr huv), if_pos huv]
+    · rw [if_neg (fun he => huv (h.mp he)), if_neg huv]
   simp_rw [hpoint]
   split_ifs with hI
   · conv_lhs => rw [hI]
@@ -151,7 +154,8 @@ theorem mixedIncrementPolynomial_rename [Fintype G] (e : G ≃ G)
   have hC : (f : MvPolynomial G A →+* MvPolynomial G A).comp
       (C : A →+* MvPolynomial G A) = C := by
     ext a
-    exact rename_C _ _
+    change rename (R := A) (e : G → G) (C a) = C a
+    exact rename_C (R := A) (e : G → G) a
   unfold mixedIncrementPolynomial
   change (f.restrictScalars K) (incrementEval (p := p) v _ X _ Q) = _
   rw [map_incrementEval, mapFamily_comp]
