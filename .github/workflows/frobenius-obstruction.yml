@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 716ae507dd36b41c16660d0ba36ae644916531b3
+          ref: 1b51112905e7aa59b7991e3428c263615e17dfe8
           persist-credentials: false
       - name: Install pinned Lean toolchain
         run: |
@@ -66,7 +66,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 716ae507dd36b41c16660d0ba36ae644916531b3
+          ref: 1b51112905e7aa59b7991e3428c263615e17dfe8
           persist-credentials: false
       - run: python3 scripts/routes.py --update
       - run: git diff --exit-code -- Edition/STATUS.md
