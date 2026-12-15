@@ -22,6 +22,7 @@ run_cmd do
       ``Elimination.divisor_preserves_support, ``Elimination.polynomial_dependence,
       ``Elimination.reduce_subspace_preserving_image, ``Elimination.unique_box_remainder,
       ``Elimination.eliminate_variable_from_pair, ``Elimination.reduce_ideal_powers,
+      ``Elimination.descend_from_ideal_power, ``Elimination.ideal_power_descent,
       ``Elimination.product_weight_extremes, ``Elimination.ideal_power_derivative_bound,
       ``Certificates.certificate_from_balance, ``Certificates.certificates_of_elimination,
       ``abc_and_logGap_of_elimination, ``WeightedPoint.polynomial_bounds,
@@ -170,7 +171,7 @@ def abc_certificate(directory):
 def elimination_comparisons(directory):
     """Compare individual inputs to elimination, without assuming elimination itself."""
     return "\n".join([
-        original(directory, "P.M90124", (3, 5), (14, 34), (78, 81), (89, 90), (92, 95), (99, 99), (102, 102)),
+        original(directory, "P.M90124", (3, 8), (14, 34), (78, 87), (89, 90), (92, 95), (99, 100), (102, 102)),
         original(directory, "P.M00775", (6, 7), (15, 16), (34, 41), (108, 108)),
         """
 section
@@ -185,6 +186,8 @@ example : w212733 = DivisorPreservesSupport := rfl
 example : w864461 = EliminateVariableFromPair := rfl
 example : v760493 = IdealPowerGeneratorBound := rfl
 example : w708268 = IdealPowerReduction := rfl
+example : w805746 = IdealPowerDescent := rfl
+example : w917975 = IdealPowerDescentFromReduction := rfl
 example : @w379328 = @DerivativesInIdeal := rfl
 example : w247159 = IdealPowerDerivativeBound := rfl
 example : w144530 = ProductWeightExtremes := rfl
@@ -195,6 +198,8 @@ example : w784897 := unique_box_remainder
 example : w212733 := divisor_preserves_support
 example : w864461 := eliminate_variable_from_pair
 example : w708268 := reduce_ideal_powers
+example : w917975 := descend_from_ideal_power
+example : w805746 := ideal_power_descent
 example : w247159 := ideal_power_derivative_bound
 example : w144530 := product_weight_extremes
 end
