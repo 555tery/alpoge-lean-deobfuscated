@@ -12,7 +12,8 @@ row lies in the extended ideal, yielding the required ideal power. The
 permutation terms have a common total exponent cost, so that cost cancels
 in the weight bound. The leading coefficient is nonzero and supported on
 the complementary variables by the norm identity and support divisibility.
-The original proof is retained with descriptive names. The leading
+The original proof is retained with descriptive names. The adapted steps
+make quotient algebra maps, ideal subtraction and the finite ideal product explicit. The leading
 coefficient relation remains an explicit original hypothesis.
 -/
 
@@ -83,14 +84,17 @@ private def HasUniqueBoxRemainder : Prop :=
   ∀ F : MvPolynomial φ B, ∃! R : MvPolynomial φ B,
     (∀ β ∈ R.support, ∀ v, β v < a v) ∧ F - R ∈ Ideal.span (Set.range G)
 
--- Project 11 · P.M78287 · lines 49–55
+-- Project 11 · P.M78287 · lines 49–55 · adapted
 private lemma quotient_linearCombination [DecidableEq φ] (c : ((v : φ) → Fin (a v)) → B) :
     Fintype.linearCombination B
         (fun i => Ideal.Quotient.mk (Ideal.span (Set.range G)) (monomial (boxExponent a i) (1 : B))) c =
       Ideal.Quotient.mk _ (∑ i, monomial (boxExponent a i) (c i)) := by
   rw [Fintype.linearCombination_apply, map_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
-  rw [Algebra.smul_def, ← Ideal.Quotient.mk_algebraMap, ← map_mul, algebraMap_eq, C_mul_monomial, mul_one]
+  change algebraMap B (MvPolynomial φ B ⧸ Ideal.span (Set.range G)) (c i) * _ = _
+  rw [IsScalarTower.algebraMap_apply B (MvPolynomial φ B) _, MvPolynomial.algebraMap_eq]
+  change Ideal.Quotient.mk (Ideal.span (Set.range G)) (C (c i)) * _ = _
+  rw [← map_mul, C_mul_monomial, mul_one]
 
 -- Project 11 · P.M78287 · lines 57–74
 private def boxQuotientEquiv [DecidableEq φ] (hG : HasUniqueBoxRemainder a G) :
@@ -235,7 +239,7 @@ private lemma liftShiftPolynomial_support {τ : MvPolynomial σ K →ₐ[K] MvPo
 
 end Shift
 
--- Project 11 · P.M78287 · lines 185–335
+-- Project 11 · P.M78287 · lines 185–335 · adapted
 theorem determinant_ideal_power_bound : DeterminantIdealPowerBound := by
   intro hU hW hD hM σ φ K _ _ _ _ w f τ U a γ g δ J hF hδ hLowCoeff
   classical
@@ -297,8 +301,9 @@ theorem determinant_ideal_power_bound : DeterminantIdealPowerBound := by
     rw [← Algebra.norm_algebraMap_of_basis (boxQuotientBasis a G hG), ← map_mul]
     congr 1
     rw [IsScalarTower.algebraMap_apply _ (MvPolynomial φ (Polynomial (MvPolynomial σ K))) _,
-      Ideal.Quotient.algebraMap_eq, MvPolynomial.algebraMap_eq, hRelationEq, map_add, map_mul,
-      Ideal.Quotient.eq_zero_iff_mem.mpr hz, add_zero]
+      MvPolynomial.algebraMap_eq]
+    change Ideal.Quotient.mk (Ideal.span (Set.range G)) (C M) = _
+    rw [hRelationEq, map_add, map_mul, Ideal.Quotient.eq_zero_iff_mem.mpr hz, add_zero]
   have hLeadingPower : M.leadingCoeff ^ Fintype.card ((v : φ) → Fin (a v)) =
       (Algebra.norm (Polynomial (MvPolynomial σ K)) (Ideal.Quotient.mk (Ideal.span (Set.range G)) q)).leadingCoeff *
         N.leadingCoeff := by
@@ -334,7 +339,9 @@ theorem determinant_ideal_power_bound : DeterminantIdealPowerBound := by
   have hRLowCoeff : ∀ i' i, weight (w ∘ f) (boxExponent a i') ≤ δ → (R i).coeff (boxExponent a i') ∈ J' := by
     intro i' i hi'
     have h₁ : g₀ * monomial (boxExponent a i) 1 ∈ I := I.mul_mem_right _ (hShiftInIdeal f₀ hf₀)
-    have h₂ := I.sub_mem h₁ (hSpanInIdeal (hRIdeal i))
+    have hSub : g₀ * monomial (boxExponent a i) 1 - R i ∈ I := hSpanInIdeal (hRIdeal i)
+    have h₂ : g₀ * monomial (boxExponent a i) 1 - (g₀ * monomial (boxExponent a i) 1 - R i) ∈ I :=
+      I.sub_mem h₁ hSub
     rw [sub_sub_cancel] at h₂
     exact h₂ _ hi'
   let L := Finset.univ.filter fun i : (v : φ) → Fin (a v) => weight (w ∘ f) (boxExponent a i) ≤ δ
@@ -348,8 +355,12 @@ theorem determinant_ideal_power_bound : DeterminantIdealPowerBound := by
     have hc : (Finset.univ.filter fun i => weight (w ∘ f) (boxExponent a (π i)) ≤ δ).card = L.card :=
       Finset.card_bij (fun i _ => π i) (by simp [L]) (fun _ _ _ _ h => π.injective h)
         (fun j hj => ⟨π.symm j, by simpa [L] using hj, by simp⟩)
-    rw [← hc, ← Finset.prod_const]
-    exact Ideal.prod_mem_prod fun i hi => hRLowCoeff _ _ (Finset.mem_filter.mp hi).2
+    rw [← hc]
+    let T := Finset.univ.filter fun i : (v : φ) → Fin (a v) => weight (w ∘ f) (boxExponent a (π i)) ≤ δ
+    change (∏ i ∈ T, (R i).coeff (boxExponent a (π i))) ∈ J' ^ T.card
+    have hProd : (∏ i ∈ T, (R i).coeff (boxExponent a (π i))) ∈ ∏ _i ∈ T, J' :=
+      Ideal.prod_mem_prod fun i hi => hRLowCoeff _ _ (Finset.mem_filter.mp hi).2
+    rwa [Finset.prod_const] at hProd
   have hLeadingInPower : N.leadingCoeff ∈ J ^ L.card := by
     have : N ∈ (J ^ L.card).map Polynomial.C := by rw [Ideal.map_pow]; exact hNormInPower
     exact Ideal.mem_map_C_iff.mp this _
