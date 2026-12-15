@@ -11,6 +11,7 @@ import RationalAbc.Elimination.BoxRemainder
 import RationalAbc.Elimination.WeightedRemainder
 import RationalAbc.Elimination.ProductWeights
 import RationalAbc.Elimination.EliminateVariable
+import RationalAbc.Elimination.SingleCoordinateWitt
 import RationalAbc.UniformTransfer
 
 /-!
