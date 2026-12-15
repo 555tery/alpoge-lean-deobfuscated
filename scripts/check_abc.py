@@ -145,6 +145,8 @@ run_cmd do
       ``Elimination.weight_of_aeval_difference, ``Elimination.translated_variable_weight,
       ``Membership.digitWeight_eq,
       ``Elimination.grid_extension_of_vanishing_transport,
+      ``Elimination.exists_preceding_derivative_power,
+      ``Elimination.eliminate_top_coordinate_by_determinant,
       ``Elimination.product_weight_extremes, ``Elimination.ideal_power_derivative_bound,
       ``LocalEstimate.explicit_height_bounds, ``LocalEstimate.scale_inequalities,
       ``LocalEstimate.choose_local_parameters, ``LocalEstimate.gaussianPairs_eq_withDensity,
@@ -1254,6 +1256,7 @@ def conjugated_coordinate_comparisons(directory):
         at(87, 88, "indexWeight_eq_nsmul_slotDegree (p := p) (ω := ω) (I := I) (J := J) h"),
         original(directory, "P.M53441", (93, 95)),
         at(97, 98, "derivative_pow_mem_ideal_of_slot_span (p := p) I i h Q"),
+        at(111, 112, "exists_preceding_derivative_power (p := p) (K := K) hy hy0"),
         "end w357961.w560388.w846893.w425627\nend",
     ])
 
@@ -1379,6 +1382,22 @@ end
     ])
 
 
+def determinant_elimination_comparisons(directory):
+    """Check P.M28689 at its original ideal definition and theorem header."""
+    source = original(directory, "P.M28689", (16, 19)).strip()
+    if not source.startswith("theorem w542307 ") or not source.endswith(" := by"):
+        raise ValueError("Unexpected original determinant theorem header")
+    return "\n".join([
+        "section",
+        original(directory, "P.M28689", (8, 14)),
+        "example : @w652669 = @RationalAbcReading.Certificates.derivativeIdeal := rfl",
+        "example " + source.removeprefix("theorem w542307 ").removesuffix(" := by")
+            + " := RationalAbcReading.Elimination.eliminate_top_coordinate_by_determinant hy hy0 hQ hγ hp",
+        "end w357961.w560388.w846893",
+        "end",
+    ])
+
+
 def comparisons(directory):
     # Recreate just the original definitions in their own namespaces. Omit the
     # imports and unused sections, leaving the mathematical statements unchanged.
@@ -1396,6 +1415,7 @@ def comparisons(directory):
                       representation_comparisons(directory),
                       strict_operator_comparisons(directory),
                       conjugated_coordinate_comparisons(directory),
+                      determinant_elimination_comparisons(directory),
                       negative_filtration_comparisons(directory),
                       elimination_comparisons(directory), uniform_comparisons(directory),
                       multislot_comparisons(directory),
