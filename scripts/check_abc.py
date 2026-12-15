@@ -33,6 +33,8 @@ run_cmd do
       ``Elimination.derivative_zero_above_weight, ``Elimination.boundedDerivative_apply,
       ``Elimination.boundedDerivative_pow_apply, ``Elimination.exists_bounded_weight,
       ``Elimination.boundedOperatorValue_apply, ``Elimination.bounded_operator_representation,
+      ``Elimination.derivative_coefficient_symmetry, ``Elimination.witt_derivative_commute,
+      ``Elimination.bounded_derivative_commute, ``Elimination.bounded_coefficient_algebra,
       ``LocalEstimate.explicit_height_bounds, ``LocalEstimate.scale_inequalities,
       ``LocalEstimate.choose_local_parameters, ``LocalEstimate.gaussianPairs_eq_withDensity,
       ``LocalEstimate.second_coordinate_tail, ``LocalEstimate.slab_measure_bound,
