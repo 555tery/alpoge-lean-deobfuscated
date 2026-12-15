@@ -12,3 +12,5 @@ project-11	P.M37136	125	w439130.w846084.w934703	theorem	RationalAbcReading.Elimi
 project-11	P.M62172	16	w357961.w560388.w846893.w190906	structure	RationalAbcReading.Elimination.WittMultiplicativePolynomial	RationalAbc/Elimination/WittCharacterCoefficients.lean	27
 project-11	P.M62172	39	w357961.w560388.w846893.w190906.v692861	theorem	RationalAbcReading.Elimination.WittMultiplicativePolynomial.coeff_frobenius_shift	RationalAbc/Elimination/WittCharacterCoefficients.lean	36
 project-11	P.M62172	48	w357961.w560388.w846893.w190906.w802741	theorem	RationalAbcReading.Elimination.WittMultiplicativePolynomial.coeff_top_frobenius_zero	RationalAbc/Elimination/WittCharacterCoefficients.lean	50
+project-11	P.M81871	64	w357961.w560388.w846893.w769929.w970369	theorem	RationalAbcReading.Elimination.derivative_eq_coeff_mul_of_universal_eval	RationalAbc/Elimination/WittCharacterDerivative.lean	23
+project-11	P.M62172	27	w357961.w560388.w846893.w190906.w445809	theorem	RationalAbcReading.Elimination.WittMultiplicativePolynomial.derivative_eq_coeff_mul	RationalAbc/Elimination/WittCharacterDerivative.lean	50
