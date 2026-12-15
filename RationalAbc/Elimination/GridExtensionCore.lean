@@ -79,11 +79,16 @@ theorem derivative_vanishingAt {Q : WittCoordinatePolynomial K dep}
   rw [← Module.End.mul_apply, derivative_comp, LinearMap.sum_apply, map_sum]
   refine Finset.sum_eq_zero fun L hL => ?_
   rw [LinearMap.smul_apply, map_smul]
-  have hDegrees : slotDegree p L = slotDegree p J + slotDegree p I :=
-    (Set.Finite.mem_toFinset _).1 hL
+  have hMem : L ∈ {a : WittMultiIndex dep | slotDegree p a = slotDegree p J + slotDegree p I} :=
+    (Set.Finite.mem_toFinset (finite_slotDegree (p := p) (dep := dep)
+      (slotDegree p J + slotDegree p I))).1 hL
+  have hDegrees : slotDegree p L = slotDegree p J + slotDegree p I := hMem
   have hWeight : indexWeight p ω L = indexWeight p ω J + indexWeight p ω I := by
-    simp only [indexWeight_eq_sum, hDegrees, ← Finset.sum_add_distrib, Pi.add_apply]
-    exact Finset.sum_congr rfl fun l _ => by push_cast; ring
+    rw [indexWeight_eq_sum, indexWeight_eq_sum, indexWeight_eq_sum, ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun l _ => ?_
+    rw [hDegrees, Pi.add_apply]
+    push_cast
+    ring
   rw [mem_translatedWeightAbove_iff_vanish.1 h L (by linarith), smul_zero]
 
 end Derivatives
