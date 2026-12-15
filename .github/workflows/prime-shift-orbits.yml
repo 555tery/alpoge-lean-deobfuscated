@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 93f97feeedda00d407220166cc88a44275c5d91a
+          ref: fe9d91b8f99849f91a14a22205a5c26585217e36
           persist-credentials: false
       - name: Install pinned Lean toolchain
         run: |
