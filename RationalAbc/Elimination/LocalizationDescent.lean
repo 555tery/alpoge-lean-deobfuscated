@@ -237,13 +237,22 @@ private theorem clear_localized_denominator (y : MvPolynomial φ (ComplementFrac
 
 -- Project 11 · P.M90908 · lines 195–237
 set_option maxHeartbeats 2000000 in
+set_option backward.isDefEq.respectTransparency false in
 theorem descend_monic_relation (G : Set (MvPolynomial φ (Polynomial (MvPolynomial σ K))))
     (p : Polynomial (MvPolynomial φ (ComplementFractionField f K))) (hp : p.Monic)
     (hmem : (C p : MvPolynomial φ (Polynomial (MvPolynomial φ (ComplementFractionField f K)))) ∈ Ideal.span (localizeNested f '' G)) :
     ∃ M : Polynomial (MvPolynomial σ K), M.leadingCoeff ≠ 0 ∧ M.leadingCoeff ∈ supported K (Set.range f)ᶜ ∧
       (C M : MvPolynomial φ (Polynomial (MvPolynomial σ K))) ∈ Ideal.span G := by
-  obtain ⟨d, hd, x, hx, e⟩ := clear_ideal_denominator (localizeNested f) _
-    (clear_mvPolynomial_denominator _ _ (clear_polynomial_denominator _ _ (clear_localized_denominator f))) G hmem
+  let g := (localizeComplement f (K := K)).toRingHom
+  let D := ComplementDenominators f K
+  have hPoly := clear_polynomial_denominator g D (clear_localized_denominator f (K := K))
+  have hNested := clear_mvPolynomial_denominator (ι := φ) (Polynomial.mapRingHom g)
+    (D.map (Polynomial.C : MvPolynomial σ K →+* Polynomial (MvPolynomial σ K))) hPoly
+  obtain ⟨d, hd, x, hx, e⟩ := clear_ideal_denominator
+    (localizeNested f (K := K))
+    ((D.map (Polynomial.C : MvPolynomial σ K →+* Polynomial (MvPolynomial σ K))).map
+      (C : Polynomial (MvPolynomial σ K) →+* MvPolynomial φ (Polynomial (MvPolynomial σ K))))
+    hNested G hmem
   obtain ⟨d₁, ⟨d₀, ⟨q, hq, rfl⟩, rfl⟩, rfl⟩ := hd
   set t := localizeComplement f (K := K) (rename Subtype.val q)
   have hlift : ∀ M : Polynomial (MvPolynomial σ K),
