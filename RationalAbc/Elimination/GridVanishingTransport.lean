@@ -105,7 +105,7 @@ private theorem translate_difference_coeff (y : WittFamily p ι K) (l : ι) {j :
 -- Project 11 · P.M28137 · lines 314–327
 theorem translated_variable_weight [DecidableEq ι] {n : ℕ} (T : Finset ι)
     (y : WittFamily p ι K) (l : ι) {m : ℕ} (hm : m < dep l) :
-    DegreeBound (translatedNegativeDigitFiltration dep K n T y)
+    DegreeBound (translatedNegativeDigitFiltration (dep := dep) (K := K) n T y)
       (if l ∈ T then -(p : ℤ) ^ (n - dep l) else 0) m
       (wittVariables p dep K l - mapFamily (C : K →+* WittCoordinatePolynomial K dep) y l) := by
   intro j hjm
@@ -140,7 +140,7 @@ theorem grid_substitution_vanishing (hn : ∀ l, dep l ≤ n) (z : Fin d → ℤ
       translatedWeightAbove _ K (integerWittPoint p K z) 1 θ := by
   have hp : (0 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
   let A := WittCoordinatePolynomial K (constantDepth d n)
-  let Φ := translatedNegativeDigitFiltration (constantDepth d n) K n Finset.univ
+  let Φ := translatedNegativeDigitFiltration (dep := constantDepth d n) (K := K) n Finset.univ
     (integerWittPoint p K z)
   have hm : Monotone Φ.F := fun x y hxy Q hQ =>
     weightFiltration_mono _ hxy hQ
