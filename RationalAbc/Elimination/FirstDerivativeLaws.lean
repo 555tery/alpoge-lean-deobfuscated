@@ -9,9 +9,9 @@ Original mathematics: Alpöge–Anonymous–Claude, project 11.
 Translate the ordinary partial-derivative expansion and the induction
 through the triangular coefficient matrix (P.M44118). The power iteration
 and final irreducibility argument are those of P.M82888 and P.M55106.
-The two still-untranslated identities, the first-derivative triangular
-coefficients and the prime power shift, are explicit hypotheses of the
-conditional corollary; they are not axioms or claimed proved here.
+The carry lemma gives the triangular coefficient identities. The prime
+power shift is still an explicit hypothesis of the conditional corollary;
+its proof is not asserted here.
 -/
 
 open MvPolynomial Finsupp
@@ -20,6 +20,134 @@ open RationalAbcReading.Certificates
 
 noncomputable section
 namespace RationalAbcReading.Elimination
+
+section Carry
+
+variable {p : ℕ} [Fact p.Prime] {S : Type} [CommRing S]
+
+-- Project 11 · Q.M31110 · lines 94–101 · adapted
+private theorem mem_witt_subring_range (A : Subring S) (w : WittVector p S) :
+    w ∈ (WittVector.map A.subtype).range ↔ ∀ j, w.coeff j ∈ A := by
+  constructor
+  · rintro ⟨v, rfl⟩ j
+    rw [WittVector.map_coeff]
+    exact (v.coeff j).2
+  · intro h
+    refine ⟨WittVector.mk p fun j => ⟨w.coeff j, h j⟩, ?_⟩
+    ext j
+    simp [WittVector.map_coeff]
+
+-- Project 11 · Q.M31110 · lines 231–242
+private theorem add_first_nonzero_coeff {x y : WittVector p S} {j : ℕ}
+    (hx : ∀ l < j, x.coeff l = 0) (hy : ∀ l < j, y.coeff l = 0) :
+    (∀ l < j, (x + y).coeff l = 0) ∧ (x + y).coeff j = x.coeff j + y.coeff j := by
+  obtain ⟨u, rfl⟩ : ∃ u, x = WittVector.verschiebung^[j] u := ⟨_, WittVector.eq_iterate_verschiebung hx⟩
+  obtain ⟨v, rfl⟩ : ∃ v, y = WittVector.verschiebung^[j] v := ⟨_, WittVector.eq_iterate_verschiebung hy⟩
+  rw [← iterate_map_add]
+  refine ⟨fun l hl => WittVector.iterate_verschiebung_coeff_eq_zero _ hl, ?_⟩
+  have h1 := WittVector.iterate_verschiebung_coeff (u + v) j 0
+  have h2 := WittVector.iterate_verschiebung_coeff u j 0
+  have h3 := WittVector.iterate_verschiebung_coeff v j 0
+  simp only [zero_add] at h1 h2 h3
+  rw [h1, h2, h3, WittVector.add_coeff_zero]
+
+-- Project 11 · Q.M31110 · lines 245–282 · adapted
+-- The subring of Witt vectors is expressed directly as the map range.
+theorem add_carry_mem_subring {a b : WittVector p S} (A : Subring S) (j : ℕ)
+    (ha : ∀ l < j, a.coeff l ∈ A) (hb : ∀ l < j, b.coeff l ∈ A) :
+    (a + b).coeff j - a.coeff j - b.coeff j ∈ A := by
+  classical
+  let P : ℕ → Prop := fun l => l < j
+  have hselect : ∀ (Q : ℕ → Prop) [DecidablePred Q] (x : WittVector p S) (l : ℕ),
+      (WittVector.select Q x).coeff l = if Q l then x.coeff l else 0 := by
+    intro Q _ x l
+    simp [WittVector.select]
+  set c := WittVector.select P a + WittVector.select P b with hc
+  have hcA : ∀ l, c.coeff l ∈ A := by
+    have h : c ∈ (WittVector.map A.subtype).range := by
+      refine add_mem ((mem_witt_subring_range A _).2 fun l => ?_)
+        ((mem_witt_subring_range A _).2 fun l => ?_) <;>
+        · rw [hselect]
+          split_ifs with h
+          · first | exact ha l h | exact hb l h
+          · exact zero_mem _
+    exact (mem_witt_subring_range A c).1 h
+  set a2 := WittVector.select (fun i => ¬P i) a
+  set b2 := WittVector.select (fun i => ¬P i) b
+  set c2 := WittVector.select (fun i => ¬P i) c
+  have hi : ∀ (x : WittVector p S), ∀ l < j, (WittVector.select (fun i => ¬P i) x).coeff l = 0 := by
+    intro x l hl
+    rw [hselect]
+    simp [P, hl]
+  have e : a + b = WittVector.select P c + (c2 + (a2 + b2)) := by
+    have ha2 : WittVector.select P a + a2 = a := WittVector.select_add_select_not P a
+    have hb2 : WittVector.select P b + b2 = b := WittVector.select_add_select_not P b
+    rw [← add_assoc, WittVector.select_add_select_not, hc]
+    linear_combination -ha2 - hb2
+  have hab := add_first_nonzero_coeff (hi a) (hi b)
+  have hcab := add_first_nonzero_coeff (x := c2) (hi c) hab.1
+  rw [e, WittVector.coeff_add_of_disjoint j, hcab.2, hab.2]
+  · rw [hselect, if_neg (lt_irrefl j)]
+    have h1 : c2.coeff j = c.coeff j := by rw [hselect]; simp [P]
+    have h2 : a2.coeff j = a.coeff j := by rw [hselect]; simp [P]
+    have h3 : b2.coeff j = b.coeff j := by rw [hselect]; simp [P]
+    rw [h1, h2, h3]
+    convert hcA j using 1
+    ring
+  · intro l
+    by_cases hl : l < j
+    · exact Or.inr (hcab.1 l hl)
+    · left
+      rw [hselect, if_neg hl]
+
+end Carry
+
+section Triangular
+variable {p : ℕ} [Fact p.Prime] {ι : Type} [DecidableEq ι]
+  {dep : ι → ℕ} {K : Type} [Field K]
+
+-- Project 11 · P.M59446 · lines 12–17
+private def lowerCoordinates (u : WittCoordIdx dep) : Set (WittCoordIdx dep) :=
+  {t | t.1.1 = u.1.1 ∧ t.1.2 < u.1.2}
+
+private def additionCarry (u : WittCoordIdx dep) :
+    WittCoordinatePolynomial (WittCoordinatePolynomial K dep) dep :=
+  expandAtSum p dep K (X u) - C (X u) - X u
+
+-- Project 11 · P.M59446 · lines 22–30 · adapted
+private theorem additionCarry_supported (u : WittCoordIdx dep) :
+    additionCarry (p := p) (K := K) u ∈
+      MvPolynomial.supported (WittCoordinatePolynomial K dep) (lowerCoordinates u) := by
+  let A := (MvPolynomial.supported (WittCoordinatePolynomial K dep) (lowerCoordinates u)).toSubring
+  have h := add_carry_mem_subring
+    (a := WittVector.map (C : WittCoordinatePolynomial K dep →+*
+      WittCoordinatePolynomial (WittCoordinatePolynomial K dep) dep) (wittVariables p dep K u.1.1))
+    (b := wittVariables p dep (WittCoordinatePolynomial K dep) u.1.1)
+    A u.1.2 (fun i hi => ?_) (fun i hi => ?_)
+  · rwa [WittVector.map_coeff, Coord.coeff_index, Coord.coeff_index, ← Auxiliary.expand_X] at h
+  · rw [WittVector.map_coeff, Coord.coeff_lt_depth (hi.trans u.2)]
+    exact Subalgebra.algebraMap_mem _ _
+  · rw [Coord.coeff_lt_depth (hi.trans u.2)]
+    exact Algebra.subset_adjoin ⟨_, ⟨rfl, hi⟩, rfl⟩
+
+-- Project 11 · P.M59446 · lines 32–38
+private theorem additionCarry_coeff_zero {u v : WittCoordIdx dep} (hv : v ∉ lowerCoordinates u) :
+    (additionCarry (p := p) (K := K) u).coeff (single v 1) = 0 := by
+  have h := additionCarry_supported (p := p) (K := K) u
+  by_contra h0
+  exact hv (mem_supported.1 h ((mem_vars_iff_mem_support v).2
+    ⟨_, MvPolynomial.mem_support_iff.2 h0, by simp⟩))
+
+-- Project 11 · P.M59446 · lines 48–54
+private theorem first_coeff_addition (u v : WittCoordIdx dep) :
+    (expandAtSum p dep K (X u)).coeff (single v 1) =
+      (if u = v then 1 else 0) + (additionCarry (p := p) (K := K) u).coeff (single v 1) := by
+  have h0 : (0 : WittMultiIndex dep) ≠ single v 1 := (Finsupp.single_ne_zero.2 one_ne_zero).symm
+  rw [additionCarry, MvPolynomial.coeff_sub, MvPolynomial.coeff_sub, coeff_C, ite_eq_right h0, coeff_X]
+  simp only [Finsupp.single_left_inj one_ne_zero]
+  ring
+
+end Triangular
 
 section FirstDerivative
 variable {p : ℕ} [Fact p.Prime] {ι : Type} [Finite ι] [DecidableEq ι]
@@ -64,6 +192,21 @@ def FirstDerivativeTriangular (p : ℕ) [Fact p.Prime] (K : Type) [Field K]
   ∀ v u : WittCoordIdx dep,
     (u = v → wittDerivative p K (single v 1) (X u) = 1) ∧
     (u.1.1 ≠ v.1.1 ∨ u.1.2 < v.1.2 → wittDerivative p K (single v 1) (X u) = 0)
+
+-- Project 11 · P.M44118 · lines 294–309 · adapted
+-- Only the two coefficient identities needed for the triangular induction.
+theorem first_derivative_triangular : FirstDerivativeTriangular p K dep := by
+  intro v u
+  rw [wittDerivative_eq_coeff, first_coeff_addition]
+  refine ⟨?_, fun h => ?_⟩
+  · rintro rfl
+    rw [additionCarry_coeff_zero (fun h => lt_irrefl _ h.2)]
+    simp
+  · have hne : u ≠ v := by
+      rintro rfl
+      simp at h
+    rw [additionCarry_coeff_zero (fun hv => h.elim (fun h => h hv.1.symm) fun h => lt_asymm h hv.2)]
+    simp [hne]
 
 -- Project 11 · P.M44118 · lines 340–356 · adapted
 -- Supply the still-pending triangular coefficient identities explicitly.
@@ -133,5 +276,13 @@ theorem nonzero_level_zero_derivative_of_laws
     erw [hz, map_zero]
   obtain ⟨v, hv⟩ := irreducible_has_nonzero_partial (p := p) F hF
   exact hv (partial_zero_of_first_derivatives_zero (tri p K r n) (fun u _ => hD u) v rfl)
+
+-- Conditional input 17 with only the prime-shift identity remaining.
+theorem nonzero_level_zero_derivative_of_shift
+    (shift : ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [IsAlgClosed K] [CharP K p]
+      (r n : ℕ), FirstDerivativePrimeShift p K (constantDepth r n)) :
+    NonzeroLevelZeroDerivative :=
+  nonzero_level_zero_derivative_of_laws
+    (fun p _ K _ _ _ r n => first_derivative_triangular (p := p) (K := K) (dep := constantDepth r n)) shift
 
 end RationalAbcReading.Elimination
