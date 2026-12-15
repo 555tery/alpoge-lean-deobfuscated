@@ -65,7 +65,7 @@ theorem grid_substitution_eval (hn : ∀ l, dep l ≤ n) (z : Fin d → ℤ)
     exact truncate_eval_variables (integerWittPoint p K z) i
   refine truncate_eq_iff_lt.2 fun j hj => ?_
   have hj' := truncate_eq_iff_lt.1 htr j (hj.trans_le (hn l))
-  rw [mapFamily, WittVector.map_coeff] at hj'
+  rw [WittVector.map_coeff] at hj'
   change (WittVector.map E.toRingHom
       ((⇑(WittVector.frobenius (p := p) (R := WittCoordinatePolynomial K (constantDepth d n))))^[n - dep l]
         (aeval (wittVariables p (constantDepth d n) K) (Ξ l)))).coeff j =
