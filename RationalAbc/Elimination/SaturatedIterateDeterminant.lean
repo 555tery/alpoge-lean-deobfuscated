@@ -135,7 +135,7 @@ theorem PolynomialDerivationPreservesDegree.natDegree_X_pow_le (h : PolynomialDe
     obtain ⟨c, hc⟩ := h.var
     rw [pow_succ, h.mul, hc]
     refine natDegree_add_le_of_degree_le ?_ ?_
-    · exact (natDegree_mul_C_le _ _).trans ((natDegree_X_pow_le k).trans k.le_succ)
+    · exact (natDegree_mul_C_le _ _).trans ((Polynomial.natDegree_X_pow_le k).trans k.le_succ)
     · refine natDegree_mul_le.trans ?_
       have := natDegree_X_le (R := A)
       omega
@@ -149,7 +149,7 @@ theorem PolynomialDerivationPreservesDegree.natDegree_le (h : PolynomialDerivati
   rw [← smul_eq_C_mul, hb]
   refine natDegree_add_le_of_degree_le ?_ ?_
   · exact (natDegree_smul_le _ _).trans ((h.natDegree_X_pow_le k).trans hk')
-  · exact (natDegree_smul_le _ _).trans ((natDegree_X_pow_le k).trans hk')
+  · exact (natDegree_smul_le _ _).trans ((Polynomial.natDegree_X_pow_le k).trans hk')
 
 -- Project 11 · P.M19226 · line 136 · w279396.w872175
 theorem PolynomialDerivationPreservesDegree.iterate_natDegree_le (h : PolynomialDerivationPreservesDegree T) (f : A[X]) (i : ℕ) : (T^[i] f).natDegree ≤ f.natDegree := by
