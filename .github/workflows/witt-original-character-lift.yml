@@ -1,0 +1,133 @@
+name: Original Witt commutative realization verification
+on:
+  push:
+    branches: [ci/witt-original-character-lift]
+permissions:
+  contents: read
+jobs:
+  lean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 70127b73d0d9c8d3f8ed837e5a08e3154fdacb98
+          persist-credentials: false
+      - name: Install pinned Lean toolchain
+        run: |
+          set -eu
+          curl --fail --location --retry 3 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build standalone reading edition and audit existing results
+        run: |
+          set -eu
+          lean --version
+          lake exe cache get $(grep -rh '^import Mathlib\.' RationalAbc | cut -d' ' -f2 | sort -u)
+          python3 scripts/check_abc.py
+      - name: Compare original type and audit the new proof
+        run: |
+          python3 - <<'PY'
+          import csv, gzip, hashlib, subprocess
+          from urllib.request import urlopen
+          base = 'https://raw.githubusercontent.com/Deicyde/alpoge-dec14/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/'
+          def read(mod):
+              with gzip.open('data/source-files.tsv.gz', 'rt') as f:
+                  row = next(r for r in csv.DictReader(f, delimiter='\t') if r['project']=='project-11' and r['module']=='P.'+mod)
+              with urlopen(base+mod+'.lean', timeout=45) as f:
+                  data = f.read()
+              assert hashlib.sha256(data).hexdigest() == row['sha256']
+              return data.decode().splitlines()
+          src = read('M42112')
+          assert src[70].startswith('theorem w420453')
+          code = '''
+          import RationalAbc
+          import Lean.Util.CollectAxioms
+          open MvPolynomial Finsupp
+          open RationalAbcReading.WeightedCount.Support RationalAbcReading.Auxiliary RationalAbcReading.Elimination
+          noncomputable section
+          variable {p : ℕ} [Fact p.Prime] {ι : Type} [DecidableEq ι] {dep : ι → ℕ} {A : Type} [CommRing A]
+          '''
+          rename = {'w420453':'original_coeff_prime_shift','v129527':'WittCoordinatePolynomial','w300491':'WittFamily','v973332':'WittCoordIdx','ev':'evalWitt','w622935':'singleCoordinateFamily'}
+          import re
+          stmt = re.sub(r'\b(?:w\d{6}|v\d{6}|ev)\b',lambda m:rename.get(m[0],m[0]),'\n'.join(src[70:74]))
+          assert stmt.endswith(':= by')
+          code += '\n'+stmt+'\n  exact coeff_prime_shift h0 h v s\n'
+          src = read('M62172')
+          code += '\nvariable [Fintype ι] {T : WittCoordinatePolynomial A dep}\n'
+          rename = {'w190906.v692861':'original_character_shift','w190906.w802741':'original_character_top','w190906':'WittMultiplicativePolynomial','v973332':'WittCoordIdx','w573381':'hv'}
+          for start,end,proof in [(39,40,'exact WittMultiplicativePolynomial.coeff_frobenius_shift hp h l i s hi'), (48,49,'exact WittMultiplicativePolynomial.coeff_top_frobenius_zero hp h v hv hs')]:
+              stmt = '\n'.join(src[start-1:end])
+              for a,b in rename.items():
+                  stmt = stmt.replace(a,b)
+              assert stmt.endswith(':= by')
+              code += '\n'+stmt+'\n  '+proof+'\n'
+          src = read('M81871')
+          stmt = '\n'.join(src[63:66])
+          rename = {'w970369':'original_derivative_of_character','v129527':'WittCoordinatePolynomial','v174850':'WittMultiIndex','w300491':'WittFamily','ev':'evalWitt','D':'wittDerivative'}
+          stmt = re.sub(r'\b(?:w970369|v129527|v174850|w300491|ev|D)\b', lambda m: rename[m[0]], stmt)
+          assert stmt.endswith(':= by')
+          code += '\n'+stmt+'\n  exact derivative_eq_coeff_mul_of_universal_eval h I\n'
+          src = read('M62172')
+          stmt = src[26].replace('w190906.w445809','original_character_derivative').replace('w190906','WittMultiplicativePolynomial').replace('v174850','WittMultiIndex').replace('D p A','wittDerivative p A')
+          assert stmt.endswith(':= by')
+          code += '\n'+stmt+'\n  exact h.derivative_eq_coeff_mul I\n'
+          src = read('M62172')
+          stmt = '\n'.join(src[29:31])
+          rename = {'w190906.v681293':'original_character_slot_product','w190906':'WittMultiplicativePolynomial','w322549':'wittCharacterSlotSpan'}
+          for a,b in rename.items():
+              stmt = stmt.replace(a,b)
+          assert stmt.endswith(':= by')
+          code += '\n'+stmt+'\n  exact h.mul_mem_slotSpan K hx hy\n'
+          src = read('M21505')
+          code += '\nvariable {K : Type} [Field K] [Infinite K] {E : Type} [Ring E] [Algebra K E] {t : WittMultiIndex dep →₀ E}\n'
+          stmt = src[78].replace('w026292','original_representation_product').replace('w710721','WittCoefficientRepresentation').replace('v174850','WittMultiIndex').replace('v081207','integralWittStructureConstant')
+          assert stmt.endswith(':= by')
+          code += '\n'+stmt+'\n  exact h.coefficient_mul I J\n'
+          src = read('M62172')
+          stmt = '\n'.join(src[68:71])
+          rename = {'w710721.v343950':'original_commutative_realization','w710721':'WittCoefficientRepresentation','v129527':'WittCoordinatePolynomial','w190906':'WittMultiplicativePolynomial','w300491.map':'mapFamily','w300491':'WittFamily','ev':'evalWitt','val':'wittRepresentationEval'}
+          stmt = re.sub(r'\b(?:w710721\.v343950|w710721|v129527|w190906|w300491\.map|w300491|ev|val)\b', lambda m: rename[m[0]], stmt)
+          assert stmt.endswith(':= by')
+          code += '\n'+stmt+'\n  exact h.to_character\n'
+          code += '''
+          open Lean in
+          run_cmd do
+            let allowed := [``propext, ``Classical.choice, ``Quot.sound]
+            for decl in [``original_coeff_prime_shift, ``original_character_shift, ``original_character_top, ``original_derivative_of_character, ``original_character_derivative, ``original_character_slot_product, ``original_representation_product, ``original_commutative_realization, ``WittCoefficientRepresentation.to_character, ``WittCoefficientRepresentation.commute, ``integralWittStructureConstant_symm, ``WittCoefficientRepresentation.coefficient_mul, ``WittCoefficientRepresentation.derivative_dual, ``WittCoefficientRepresentation.mul_mem_slotSpan, ``WittMultiplicativePolynomial.mul_mem_slotSpan, ``integralWittStructureConstant_slotDegree, ``derivative_coefficient_sum_integral, ``mul_mem_span_of_products, ``integralWittStructureConstant_sum_mem, ``derivative_eq_coeff_mul_of_universal_eval, ``WittMultiplicativePolynomial.derivative_eq_coeff_mul, ``coeff_restrictToCoordinate, ``prime_nsmul_singleCoordinateFamily, ``eval_singleCoordinate_expand, ``multiplicative_eval_nsmul, ``eval_above_depth] do
+              let axioms ← Lean.collectAxioms decl
+              unless (axioms.filter fun ax => !allowed.contains ax).isEmpty do
+                throwError "Unexpected axioms: {decl}: {axioms}"
+              Lean.logInfo m!"Single-coordinate Witt audit passed: {decl}: {axioms}"
+          '''
+          subprocess.run(['lake','env','lean','--stdin'], input=code, text=True, check=True)
+          PY
+  source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 70127b73d0d9c8d3f8ed837e5a08e3154fdacb98
+          persist-credentials: false
+      - run: python3 scripts/routes.py --update
+      - run: git diff --exit-code -- Edition/STATUS.md
+      - run: python3 scripts/edition.py --verify
+      - run: python3 scripts/check.py
+      - name: Verify original archives and the two modules
+        run: |
+          set -eu
+          d=$(mktemp -d)
+          for n in 10 11; do
+            f="Arithmetic_part${n}of14.tar.gz"
+            curl --fail --location --connect-timeout 30 --max-time 150 --retry 2 "https://math.mit.edu/~drew/alpoge-anon-claude/source/$f" -o "$d/$f"
+          done
+          grep -E '  Arithmetic_part(10|11)of14\.tar\.gz$' data/tarballs.sha256 > "$d/expected.sha256"
+          (cd "$d" && sha256sum -c expected.sha256)
+          for m in M42112 M62172 M81871 M44118 M21505 M62496; do
+            python3 scripts/inventory.py --read "$d" project-11 "P.$m" > "$d/$m.lean"
+            curl --fail --location --retry 2 "https://raw.githubusercontent.com/Deicyde/alpoge-dec14/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/$m.lean" -o "$d/$m.mirror.lean"
+            cmp "$d/$m.lean" "$d/$m.mirror.lean"
+            sha256sum "$d/$m.lean"
+          done
+          nl -ba "$d/M42112.lean" | sed -n '12,88p'
