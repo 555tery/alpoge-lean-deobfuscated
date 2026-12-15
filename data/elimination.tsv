@@ -34,6 +34,6 @@ project-11	P.M62172	16	w357961.w560388.w846893.w190906	structure	RationalAbcRead
 project-11	P.M62172	39	w357961.w560388.w846893.w190906.v692861	theorem	RationalAbcReading.Elimination.WittMultiplicativePolynomial.coeff_frobenius_shift	RationalAbc/Elimination/WittCharacterCoefficients.lean	36
 project-11	P.M62172	48	w357961.w560388.w846893.w190906.w802741	theorem	RationalAbcReading.Elimination.WittMultiplicativePolynomial.coeff_top_frobenius_zero	RationalAbc/Elimination/WittCharacterCoefficients.lean	50
 project-11	P.M21505	52	w357961.w560388.w846893.w769929.v768555	theorem	RationalAbcReading.Elimination.lift_finite_witt_coefficients	RationalAbc/Elimination/WittOperatorCoefficientLift.lean	30
-project-11	P.M28137	73	w357961.w560388.w846893.w769929.w563870	theorem	RationalAbcReading.Elimination.finite_unitWeight_le	RationalAbc/Elimination/FiniteWittDerivativeFamily.lean	28
+project-11	P.M28137	73	w357961.w560388.w846893.w563870	theorem	RationalAbcReading.Elimination.finite_unitWeight_le	RationalAbc/Elimination/FiniteWittDerivativeFamily.lean	28
 project-11	P.M21505	14	w357961.w560388.w846893.w769929.w618289	theorem	RationalAbcReading.Elimination.witt_evaluation_ext	RationalAbc/Elimination/WittTranslationRepresentation.lean	26
 project-11	P.M62172	95	w357961.w560388.w846893.w482457	theorem	RationalAbcReading.Elimination.wittDerivative_prime_power	RationalAbc/Elimination/WittPrimePower.lean	63
