@@ -35,6 +35,8 @@ run_cmd do
       ``Elimination.boundedOperatorValue_apply, ``Elimination.bounded_operator_representation,
       ``Elimination.derivative_coefficient_symmetry, ``Elimination.witt_derivative_commute,
       ``Elimination.bounded_derivative_commute, ``Elimination.bounded_coefficient_algebra,
+      ``Elimination.multiplicative_witt_of_derivative_eigen, ``Elimination.bounded_derivative_product,
+      ``Elimination.derivative_coeff_sum, ``Elimination.coefficient_polynomial_eigen_of_base_change,
       ``LocalEstimate.explicit_height_bounds, ``LocalEstimate.scale_inequalities,
       ``LocalEstimate.choose_local_parameters, ``LocalEstimate.gaussianPairs_eq_withDensity,
       ``LocalEstimate.second_coordinate_tail, ``LocalEstimate.slab_measure_bound,
