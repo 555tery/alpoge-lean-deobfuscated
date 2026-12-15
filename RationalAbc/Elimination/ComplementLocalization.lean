@@ -235,6 +235,7 @@ private theorem clear_denominator_localized (y : MvPolynomial φ (ComplementFrac
     exact ⟨d, hd, a * X (f v), by rw [map_mul, ha, localizeVariables_X_in_range, mul_assoc]⟩
 
 -- Project 11 · P.M90908 · lines 195–237
+set_option maxHeartbeats 2000000 in
 theorem descend_monic_relation (G : Set (MvPolynomial φ (Polynomial (MvPolynomial σ K))))
     (p : Polynomial (MvPolynomial φ (ComplementFractionField f K))) (hp : p.Monic)
     (hmem : (C p : MvPolynomial φ (Polynomial (MvPolynomial φ (ComplementFractionField f K)))) ∈ Ideal.span (localizeNestedCoefficients f '' G)) :
