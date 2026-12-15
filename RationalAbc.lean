@@ -9,6 +9,7 @@ import RationalAbc.LocalEstimate.Transfer
 import RationalAbc.Certificates
 import RationalAbc.Elimination.Support
 import RationalAbc.Elimination.WittTranslationRepresentation
+import RationalAbc.Elimination.WittDerivativeCommutation
 import RationalAbc.Elimination.IdealPowerDerivative
 import RationalAbc.Elimination.PolynomialDependence
 import RationalAbc.Elimination.SubspaceReduction

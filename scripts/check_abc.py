@@ -32,6 +32,8 @@ run_cmd do
       ``Elimination.witt_evaluation_ext, ``Elimination.eval_wittTranslation,
       ``Elimination.wittTranslation_zero, ``Elimination.wittTranslation_add,
       ``Elimination.wittTranslation_commute,
+      ``Elimination.eval_mapped_witt_expansion, ``Elimination.wittDerivative_translation_commute,
+      ``Elimination.wittTranslation_sum, ``Elimination.wittDerivative_commute,
       ``Elimination.product_weight_extremes, ``Elimination.ideal_power_derivative_bound,
       ``LocalEstimate.explicit_height_bounds, ``LocalEstimate.scale_inequalities,
       ``LocalEstimate.choose_local_parameters, ``LocalEstimate.gaussianPairs_eq_withDensity,
