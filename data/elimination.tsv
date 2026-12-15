@@ -25,3 +25,7 @@ project-11	P.M18430	7	w439130.w846084.w892680	def	RationalAbcReading.Elimination
 project-11	P.M18430	20	w439130.w846084.w756646	def	RationalAbcReading.Elimination.GridZeroCriterion	RationalAbc/Elimination/GridExtensionCore.lean	29
 project-11	P.M18430	25	w439130.w846084.w158538	def	RationalAbcReading.Elimination.GridExtension	RationalAbc/Elimination/GridExtensionCore.lean	59
 project-11	P.M04901	92	w357961.w560388.w846893.w600693.w596062	def	RationalAbcReading.Elimination.gridSubstitution	RationalAbc/Elimination/GridExtensionCore.lean	35
+project-11	P.M44118	272	w357961.w560388.w846893.w461848	theorem	RationalAbcReading.Elimination.translate_derivative	RationalAbc/Elimination/GridExtensionCore.lean	72
+project-11	P.M28137	55	w357961.w560388.w846893.w946431	theorem	RationalAbcReading.Elimination.indexWeight_mono	RationalAbc/Elimination/GridExtensionCore.lean	82
+project-11	P.M28137	154	w357961.w560388.w846893.w834211	theorem	RationalAbcReading.Certificates.weight_of_derivative_term	RationalAbc/Certificates/Derivative.lean	184
+project-11	P.M28137	209	w357961.w560388.w846893.w080979	theorem	RationalAbcReading.Elimination.derivative_vanishingAt	RationalAbc/Elimination/GridExtensionCore.lean	92
