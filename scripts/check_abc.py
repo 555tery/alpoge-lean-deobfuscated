@@ -23,6 +23,8 @@ run_cmd do
       ``Elimination.reduce_subspace_preserving_image, ``Elimination.unique_box_remainder,
       ``Elimination.weighted_remainder_bound,
       ``Elimination.one_slot_grid_vanishing,
+      ``Elimination.grid_substitution_eval, ``Elimination.grid_substitution_weight,
+      ``Elimination.grid_substitution_vanishing, ``Elimination.grid_substitution_laws,
       ``Elimination.filtration_mono, ``Elimination.filtration_mul,
       ``Elimination.generators_le_filtration, ``Elimination.map_mem_filtration,
       ``Elimination.monic_relation_of_filtration,
@@ -167,7 +169,7 @@ def coordinate_definitions(directory):
     """Shared definitions of the variables, derivatives and three test points."""
     return "\n".join([
         original(directory, "P.M36453", (7, 41), (43, 43), (45, 47),
-                 (55, 86), (88, 89), (93, 95), (106, 106)),
+                 (55, 86), (88, 95), (106, 106)),
         original(directory, "P.M41727", (11, 11), (106, 106), (172, 172)),
         original(directory, "P.M57832", (12, 12), (20, 21), (138, 138)),
         original(directory, "P.M01690", (8, 31), (277, 277)),
@@ -203,6 +205,8 @@ def elimination_comparisons(directory):
         original(directory, "P.M90124", (3, 5), (10, 12), (14, 34), (36, 40), (78, 81), (89, 90), (92, 95), (99, 99), (102, 102)),
         original(directory, "P.M00775", (6, 7), (15, 16), (34, 41), (70, 73), (108, 108)),
         original(directory, "P.M72643").removeprefix("import Mathlib\n"),
+        "open MvPolynomial",
+        original(directory, "P.M04901", (6, 7), (10, 10), (89, 93), (188, 188)),
         """
 section
 open w439130.w846084 RationalAbcReading.Elimination
@@ -234,6 +238,33 @@ example : @w357961.w560388.w846893.v159054 = @translateWitt := rfl
 example : @w357961.w560388.w846893.w084218 = @vanishingAt := rfl
 example : w401401 = OneSlotGridVanishing := rfl
 example : w401401 := one_slot_grid_vanishing
+
+-- Compare the actual Frobenius-adjusted substitution, not just a name.
+example (p n d : ℕ) [Fact p.Prime] (K : Type) [CommRing K]
+    (ι : Type) (dep : ι → ℕ) (Ξ : ι → MvPolynomial (Fin d) ℤ) :
+    w357961.w560388.w846893.w600693.w596062 p n K dep Ξ =
+      gridSubstitution p n K dep Ξ := rfl
+
+section
+open w357961.w560388.w846893
+open w357961.w560388.w846893.w600693
+variable {p : ℕ} [Fact p.Prime] {d n : ℕ} {K : Type} [Field K] [CharP K p]
+    {ι : Type} [Fintype ι] [DecidableEq ι] {dep : ι → ℕ}
+    {Ξ : ι → MvPolynomial (Fin d) ℤ}
+
+example (hn : ∀ l, dep l ≤ n) (z : Fin d → ℤ) (R : v129527 K dep) :
+    ev K _ (w664217 p K z) (ev K dep (w596062 p n K dep Ξ) R) =
+      ev K dep (w664217 p K fun l => eval z (Ξ l)) R :=
+  grid_substitution_eval hn z R
+example (hn : ∀ l, dep l ≤ n) {e₀ : ℕ} (hΞ : ∀ l, (Ξ l).totalDegree ≤ e₀)
+    {N : ℝ} {R : v129527 K dep} (hR : R ∈ w271546 p dep K 1 N) :
+    ev K dep (w596062 p n K dep Ξ) R ∈ w271546 p _ K 1 (e₀ * N) :=
+  grid_substitution_weight hn hΞ hR
+example (hn : ∀ l, dep l ≤ n) (z : Fin d → ℤ) {θ : ℝ} {R : v129527 K dep}
+    (hR : R ∈ w084218 dep K (w664217 p K fun l => eval z (Ξ l)) 1 θ) :
+    ev K dep (w596062 p n K dep Ξ) R ∈ w084218 _ K (w664217 p K z) 1 θ :=
+  grid_substitution_vanishing hn z hR
+end
 
 example : w898168 := polynomial_dependence
 example : w068381 := reduce_subspace_preserving_image

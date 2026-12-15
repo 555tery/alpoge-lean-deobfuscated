@@ -92,3 +92,5 @@ theorem abc_and_logGap_of_first_stage
 
 end RationalAbcReading
 import RationalAbc.Elimination.OneSlotGrid
+import RationalAbc.Elimination.GridSubstitution
+import RationalAbc.Elimination.GridVanishingTransport

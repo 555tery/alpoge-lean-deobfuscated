@@ -27,3 +27,12 @@ project-11	P.M62557	10	w439130.w846084.w482363	theorem	RationalAbcReading.Elimin
 project-11	P.M62557	17	w439130.w846084.w714700	theorem	RationalAbcReading.Elimination.coeff_aeval_zeroCoord	RationalAbc/Elimination/OneSlotGrid.lean	58
 project-11	P.M62557	27	w439130.w846084.w923577	theorem	RationalAbcReading.Elimination.indexWeight_single_zeroCoord	RationalAbc/Elimination/OneSlotGrid.lean	69
 project-11	P.M62557	34	w439130.w846084.w200089	theorem	RationalAbcReading.Elimination.one_slot_grid_vanishing	RationalAbc/Elimination/OneSlotGrid.lean	77
+project-11	P.M04901	56	w357961.w560388.w846893.w600693.w104209	theorem	RationalAbcReading.Elimination.map_integer_aeval	RationalAbc/Elimination/GridSubstitution.lean	49
+project-11	P.M04901	63	w357961.w560388.w846893.w600693.w126766	theorem	RationalAbcReading.Elimination.integer_witt_aeval	RationalAbc/Elimination/GridSubstitution.lean	58
+project-11	P.M04901	97	w357961.w560388.w846893.w600693.w079847	theorem	RationalAbcReading.Elimination.grid_substitution_eval	RationalAbc/Elimination/GridSubstitution.lean	73
+project-11	P.M04901	115	w357961.w560388.w846893.w600693.w657401	theorem	RationalAbcReading.Elimination.grid_scaled_slot_sum	RationalAbc/Elimination/GridSubstitution.lean	114
+project-11	P.M04901	130	w357961.w560388.w846893.w600693.w288347	theorem	RationalAbcReading.Elimination.grid_substitution_weight	RationalAbc/Elimination/GridSubstitution.lean	126
+project-11	P.M04901	36	w357961.w560388.w846893.w600693.w032307	theorem	RationalAbcReading.Elimination.weight_of_aeval_difference	RationalAbc/Elimination/GridVanishingTransport.lean	26
+project-11	P.M44118	242	w357961.w560388.w846893.w649195	theorem	RationalAbcReading.Elimination.eval_translateWitt	RationalAbc/Elimination/GridVanishingTransport.lean	59
+project-11	P.M04901	151	w357961.w560388.w846893.w600693.w314584	theorem	RationalAbcReading.Elimination.grid_substitution_vanishing	RationalAbc/Elimination/GridVanishingTransport.lean	78
+project-11	P.M04901	92	w357961.w560388.w846893.w600693.w596062	def	RationalAbcReading.Elimination.gridSubstitution	RationalAbc/Elimination/GridSubstitution.lean	22
