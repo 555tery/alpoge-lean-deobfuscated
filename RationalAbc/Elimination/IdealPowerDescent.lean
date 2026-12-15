@@ -1,9 +1,9 @@
 import RationalAbc.Elimination.IdealPowerReduction
-import Mathlib.Algebra.MvPolynomial.Expand
-import Mathlib.FieldTheory.IsAlgClosed.Basic
-import Mathlib.RingTheory.Ideal.Operations
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Tactic.Ring
+import Mathlib
+
+
+
+
 
 /-!
 # Descending from an ideal power in positive characteristic
