@@ -19516,6 +19516,304 @@ This scalar restriction is needed to obtain coefficients over the fixed ground f
 
 See [P.M94764, 269–272](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M94764.lean#L269-L272), [AntisymmetrizedDeterminantProducts, 276–279](../Edition/P/AdditionalResults/A/AntisymmetrizedDeterminantProducts.lean#L276-L279).
 
+#### Keeping the number of residue basis rows fixed
+
+The theorem w304660 in P.M94764 uses the integer $m>1$ supplied by the reduction-product argument.
+The input from number theory is Nat.exists_prime_gt_modEq_one.
+For every lower bound it gives a prime above that bound congruent to one modulo $m$.
+The source rewrites the congruence as $p\bmod m=1$, using $1<m$ to replace $1\bmod m$ by one.
+The set of primes satisfying this congruence occurs frequently at infinity.
+Hence the infimum of the atTop filter with the principal filter on this set is nontrivial.
+The source extends this nontrivial filter to an ultrafilter $U$.
+By the inclusion of the congruence-prime set in the prime set,
+$$
+(U:\operatorname{Filter}(\mathbb N))\le
+\operatorname{atTop}\wedge\operatorname{principal}\{p:p\text{ prime}\}.
+$$
+It also has $p\bmod m=1$ eventually in $U$.
+Both properties are needed: the first transports the large-prime reduction axioms, and the second activates the specific reduction-span hypothesis.
+
+See [P.M94764, 274–280](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M94764.lean#L274-L280), [AntisymmetrizedDeterminantProducts, 281–287](../Edition/P/AdditionalResults/A/AntisymmetrizedDeterminantProducts.lean#L281-L287).
+
+The next theorem w200465 starts with a possibly different field $\kappa(p)$ at every $p$, and a set $s(p)\subseteq(\nu\to\kappa(p))$.
+There is a finite index type $\nu$ common to all these spaces.
+At each $p$ choose a linearly independent family from $s(p)$ spanning it.
+Its size is the dimension of the span of $s(p)$.
+That dimension is at most the dimension of the ambient function space, which is $\#\nu$.
+Thus the possible dimensions can be indexed by the finite type $\operatorname{Fin}(\#\nu+1)$.
+The source applies Ultrafilter.eventually_exists_iff with this finite type.
+It gives one integer $r$ for which a basis of size $r$ exists eventually in $U$.
+Classical choice then supplies a row function $B(p):\operatorname{Fin}(r)\to\nu\to\kappa(p)$ for every $p$, with the specified properties eventually.
+Those properties are that every row belongs to $s(p)$, that $s(p)$ is contained in the row span, and that the rows are independent.
+The same $r$ is used for all sufficiently many primes in this ultrafilter sense.
+The fields and the entries of the row matrices may still vary with $p$.
+Neither uniform convergence of matrices nor a canonical choice of basis is asserted.
+
+See [P.M94764, 282–291](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M94764.lean#L282-L291), [AntisymmetrizedDeterminantProducts, 289–298](../Edition/P/AdditionalResults/A/AntisymmetrizedDeterminantProducts.lean#L289-L298).
+
+#### Integral coefficient rows and the normalization value one
+
+The residue maps used in the lifting theorem are the total maps w398963 on field elements.
+In P.M83412, w156232 is the actual residue ring homomorphism defined on the valuation subring.
+For an integral element, w579117 and w155066 identify its total reduction with that ring homomorphism.
+For a nonintegral element, w942665 identifies its total reduction with zero.
+This is the reason a nonzero total reduction implies integrality.
+The source proves the sum and product rules for integral arguments by passing to the subring, applying the ring homomorphism and then returning to the total map.
+For finite sums and products, the same rules follow by finite-set induction.
+For integral $a$ the theorem w397593 identifies zero reduction with valuation strictly below one.
+The proof also gives a criterion involving $a=0$ or failure of integrality for $a^{-1}$.
+The inverse formula w772333 in this module is stated for the total reduction, including the case of zero reduction.
+It does not assert that the total map is an unrestricted field homomorphism.
+The later coefficient argument must establish integrality before using the additive rule.
+
+See [P.M83412, 12–46](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M83412.lean#L12-L46), [ResidueReductionModPrimes, 18–52](../Edition/P/AdditionalResults/R/ResidueReductionModPrimes.lean#L18-L52).
+
+Let $K\subseteq K'$ be the fields with compatible valuation subrings $W,W'$.
+In w427647 let $f_i\in W'$ and let the coefficients $c_i$ belong to $W$.
+The compatibility of the residue maps gives integrality of each $c_i f_i$ and identifies its reduction with the product of the reductions.
+Summing yields the two conclusions
+$$
+\sum_{i\in s} c_i f_i\in W',
+\qquad
+\overline{\sum_{i\in s}c_i f_i}
+=\sum_{i\in s}\overline{c_i}\,\overline{f_i}.
+$$
+The first uses subring closure under sums.
+The second uses the finite-sum reduction identity followed by the termwise scalar compatibility.
+The lemma applies to a finite set of indices $s$.
+
+In w086941 assume additionally that the reduced family $\overline f_i$ is linearly independent over the residue field of $W$, and that the coefficient tuple $c$ is nonzero.
+Choose an index $i$ at which the coefficient is nonzero.
+This proves the finite index type is nonempty.
+Choose $j$ where $v_W(c_j)$ is maximal.
+The maximum must be nonzero since $v_W(c_i)\ne0$.
+The normalized coefficients $c_j^{-1}c_i$ all have value at most one.
+Hence they lie in $W$.
+By w427647 the reduction of their combination of the $f_i$ is the corresponding combination of reduced coefficients.
+At $j$ the normalized coefficient is one and its reduction is one.
+If the reduced combination were zero, linear independence would force the $j$-th reduced coefficient to be zero.
+This is impossible.
+The normalization therefore gives a nonzero residue combination.
+
+See [P.M83412, 90–105](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M83412.lean#L90-L105), [ResidueReductionModPrimes, 96–111](../Edition/P/AdditionalResults/R/ResidueReductionModPrimes.lean#L96-L111).
+
+The theorem co assumes $\sum_i c_i f_i$ itself is integral in $W'$.
+It proves every $c_i$ is integral in $W$, and if the reduced sum is zero then every reduced coefficient is zero.
+The second assertion follows from w427647 and independence once the first assertion is known.
+If $c=0$, integrality is immediate.
+Otherwise choose the normalization pivot $j$ from w086941.
+Suppose $c_j$ is not in $W$.
+Then $c_j^{-1}\in W$ and its total reduction is zero by the inverse formula and the convention for nonintegral elements.
+The normalized combination equals $c_j^{-1}$ times the given integral sum.
+Scalar compatibility would make its reduction zero.
+This contradicts the nonzero reduced combination supplied by w086941.
+Thus $c_j\in W$.
+Each $c_i$ is the product of $c_j$ with the already integral normalized coefficient $c_j^{-1}c_i$.
+Every $c_i$ is therefore integral.
+The source then uses the same reduction identity and independence to prove the second assertion of co.
+The theorem w950068 applies this to an integral representative of an element of the reduced span: it chooses a coefficient expansion in the original span and uses co before reducing that expansion.
+This proves the inclusion of the reduced span in the span of the reduced family.
+
+See [P.M83412, 106–121](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M83412.lean#L106-L121), [ResidueReductionModPrimes, 112–127](../Edition/P/AdditionalResults/R/ResidueReductionModPrimes.lean#L112-L127).
+
+In the alternate residue-map namespace of P.M74454 the source gives the same zero criterion for an integral element in w603985.
+There w527494 derives integrality from nonzero total reduction, and w271877 then derives valuation exactly one by combining integrality with failure of the strict inequality.
+The consequence w243251 is that the inverse is integral as well.
+Conversely, v791575 uses integrality of both a nonzero element and its inverse to prove that the reduction is nonzero: their reduced product is one.
+These implications are used by w589670 to construct a compatible residue map for a ring homomorphism $\alpha:K\to K'$ satisfying $W'.\operatorname{comap}\alpha=W$.
+
+The construction begins with v467982.
+For an additive map preserving the two valuation subrings and sending integral zero-reduction elements to zero-reduction elements, choose integral representatives of every residue class.
+Apply the additive map and reduce.
+For an integral element $a$, its difference from the representative of its residue class has zero reduction.
+By the given zero condition the images under the additive map have equal reduction.
+This proves that the chosen-representative construction agrees with the required formula on every integral element.
+The same agreement, applied to sums of representatives, gives additivity.
+The theorem supplies an additive map of residue fields.
+
+For $\alpha$ in w589670, integrality of $\alpha(a)$ is equivalent to integrality of $a$ by the comap equality.
+If an integral $a$ has zero reduction but $\alpha(a)$ has nonzero reduction, the image is nonzero and its inverse is integral by w243251.
+The comap equality and preservation of inverses imply $a^{-1}$ is integral.
+Nonzeroness of $\alpha(a)$ also implies $a\ne0$.
+The converse criterion v791575 contradicts zero reduction of $a$.
+Thus the zero condition for v467982 holds.
+The resulting additive map preserves one by the agreement formula.
+It preserves multiplication by choosing integral representatives of the two residue classes and applying the agreement formula to their product.
+The source packages it as a ring homomorphism $\beta$ satisfying w139207.
+For an integral $a$ its compatibility with the total reduction is the agreement formula.
+For a nonintegral $a$, both total reductions are zero by the comap equality, so compatibility holds also there.
+
+See [P.M74454, 44–82](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M74454.lean#L44-L82), [ResidueReductionMapProperties, 50–88](../Edition/P/AdditionalResults/R/ResidueReductionMapProperties.lean#L50-L88).
+
+The scalar reduction formula w602517 in this namespace uses a linearly independent reduced family.
+For every index $i$, linear independence implies that its reduced vector is nonzero.
+The implication w527494 then gives integrality of the original vector.
+With the assumed integrality of the coefficients on the finite summation set, every scalar product is integral.
+The sum rule and the scalar reduction rule give the finite-sum formula used in w593294.
+This explains why that theorem did not need a separate eventual integrality condition for each $g_i$ when applying w602517: its eventual residue independence already supplies it.
+
+See [P.M74454, 84–99](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M74454.lean#L84-L99), [ResidueReductionMapProperties, 90–105](../Edition/P/AdditionalResults/R/ResidueReductionMapProperties.lean#L90-L105).
+
+The three preliminary statements in P.M58826 specialize the integral-combination argument to the form needed for w348959.
+For an algebraic closure of $\mathbb Q$ denoted by $Q$, w711833 gives the regular finite-generation condition w682062 for any finitely generated field extension of $Q$.
+The characteristic-zero structure is inherited from the algebra.
+Finite generation is the supplied hypothesis.
+For the regularity condition, an element algebraic over $Q$ has an irreducible minimal polynomial.
+Since $Q$ is algebraically closed, that irreducible polynomial has degree one.
+The degree-one criterion for minimal polynomials puts the element in the bottom intermediate field.
+This establishes the required regularity of the extension.
+It is not the claim that an arbitrary algebraic extension over an arbitrary coefficient field is trivial.
+
+Theorem w428410 applies w427647 to all indices with coefficients in the valuation subring $O$.
+The total reductions of these subtype elements agree with w156232, so the conclusion has exactly the ring map on $O$ in the form of lc.
+Theorem w629876 supplies co in the nonzero case: if the total reduction of a combination is nonzero, that combination must be integral, since every nonintegral element has reduction zero.
+The preceding theorem co of P.M83412 then gives integrality of every coefficient.
+For w219121, under this same nonzero hypothesis, every coefficient has value at most one.
+The finite supremum of their valuations is therefore at most one.
+Suppose it were strictly less than one.
+Every coefficient would have value strictly below one and therefore zero reduction by w397593.
+The integral-combination formula would make the reduced sum zero.
+This contradicts the original nonzero hypothesis.
+The finite supremum is thus equal to one:
+$$
+\operatorname{w874281}(O,a)=1.
+$$
+This is precisely the block normalization needed for the common characteristic-zero specialization.
+
+See [P.M58826, 15–34](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M58826.lean#L15-L34), [ReductionOfIntegralCombinations, 21–40](../Edition/P/AdditionalResults/R/ReductionOfIntegralCombinations.lean#L21-L40).
+
+#### Transfer the normalized coefficient choices through the ultrafilter
+
+The theorem v791119 in P.M58826 uses the fixed algebraically closed field $Q$, the fields $\Omega,R,L$, and a compatible tower of scalar actions from $Q$ to $L$ through $\Omega$.
+It takes a reduction family $W$ with its axioms and a nontrivial filter $U$ lying below the prime filter.
+The index families $\Lambda,\rho,\nu$ are finite.
+The maps $\iota_i:R\to L$ are $\Omega$-algebra homomorphisms indexed by $i\in\Lambda\times\rho$.
+The product family $\mathcal P(X)$ with $X(i,j)=\iota_i(\psi_j)$ is linearly independent over $\Omega$.
+There is a family of sets $F(p)\subset R$ which eventually has integral coefficient rows relative to $\psi$.
+The rows $B(p)$ in the smaller residue field eventually belong to the reduced coefficient set v040221, span that set and are linearly independent.
+The theorem takes a fixed finitely generated $Q$-submodule $M$ of $L$ and an ev representation for each of its elements.
+The final input is the eventual span inclusion for every compatible residue tower at $p$ and every submodule $T$ equal to the span of reduced products of the embedded elements of $F(p)$.
+The target inclusion is into the span of the elements of $T$ in the image of $M$ under reduction.
+This is the hypothesis h from w348959, now imposed eventually.
+
+The proof first applies w969694 to obtain a finite coefficient family $w_i$ independent after evaluation over $Q$.
+Each $w_i$ is an antisymmetrization of a coefficient function whose evaluation belongs to $M$.
+Every such antisymmetrization has a $Q$-linear expansion in that family.
+These choices precede the prime parameter.
+In particular the family $w_i$ is independent of $p$.
+The proof next seeks eventual coefficients $T(p,i)\in Q$ with normalization one and an integral lift $a'_p$ such that
+$$
+\sum_iT(p,i)w_i=\operatorname{subtype}\circ a'_p,
+\qquad
+r_p\circ a'_p=c_p\mathcal D_{B(p)}.
+$$
+This is the eventual existential statement called main in v791119.
+
+See [P.M58826, 36–50](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M58826.lean#L36-L50), [ReductionOfIntegralCombinations, 42–56](../Edition/P/AdditionalResults/R/ReductionOfIntegralCombinations.lean#L42-L56).
+
+The proof intersects the three eventual hypotheses hF, hB, h with six further large-prime consequences of the family axioms.
+The two compatible-residue instances are for $\Omega\subset L$ and $Q\subset L$.
+They come from w628036 and the filter inequality.
+That lemma follows from the map axiom and the induced compatible residue map in P.M83412.
+The two integrality conditions from w086263 are for the finite product family $\mathcal P(X)$ and for the evaluated family $\operatorname{ev}_X(w_i)$.
+That lemma is the finite conjunction of the individual membership axioms.
+The last two conditions use hW.ind: the reductions of the product family are independent over the residue field of $\Omega$, and the reductions of $\operatorname{ev}_X(w_i)$ are independent over the residue field of $Q$.
+They use the original two independence statements over the different coefficient fields.
+The proof has made no identification of these two residue fields.
+
+See [P.M83412, 181–184](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M83412.lean#L181-L184), [ResidueReductionModPrimes, 187–190](../Edition/P/AdditionalResults/R/ResidueReductionModPrimes.lean#L187-L190).
+
+At a prime in this intersection, instantiate the two compatible-residue structures.
+Apply w348959 to the product family and the map $q$ given by reduction in $L$.
+The integral linear-combination and nonzero coefficient properties needed for that theorem are precisely w428410 and w629876.
+To use them, expand ev by w606511.
+The output gives a coefficient function $a$ with evaluation in $M$, nonzero reduced evaluation of $\mathcal A(a)$, and an integral coefficient function $a'$ satisfying
+$$
+\mathcal A(a)=\operatorname{subtype}\circ a',
+\qquad
+r_p\circ a'=c\mathcal D_{B(p)} .
+$$
+The previously selected family $w_i$ spans the antisymmetrizations of coefficient functions evaluated into $M$.
+Consequently there is a tuple $T$ over $Q$ with $\sum_i T_iw_i=\mathcal A(a)$.
+Evaluating this equality identifies the evaluation of the antisymmetrized function with the sum $\sum_i T_i\operatorname{ev}_X(w_i)$.
+Linearity of ev over $\Omega$ and restriction of scalars give the required formula for the coefficients in $Q$.
+The reduced evaluation is nonzero by w348959.
+Apply w219121 now with the evaluated family over $Q$ and the valuation subrings of $Q$ and $L$.
+Their compatibility and residue independence are among the chosen eventual conditions.
+It gives normalization $\operatorname{w874281}(W(Q,p),T)=1$.
+The equality with the integral lift follows by transitivity of the equality defining $T$ and that supplied by w348959.
+This proves main on the eventual intersection.
+
+The source uses eventual choice to select the function $T$ of $p$.
+It obtains independence of the coefficient family $w_i$ over $Q$ from independence of its evaluated images, since the evaluation is a linear map over $Q$.
+The final output includes the original lifts witnessing membership in $M$ for each $w_i$, as well as the eventual normalization and integral-lift identity.
+This retains the distinction between independence of the coefficient family and independence of its reductions, the latter being a statement only at suitable primes.
+The theorem does not require the filter here to be an ultrafilter; the common weighted specialization later does.
+
+See [P.M58826, 51–63](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M58826.lean#L51-L63), [ReductionOfIntegralCombinations, 57–69](../Edition/P/AdditionalResults/R/ReductionOfIntegralCombinations.lean#L57-L69).
+
+#### Moving the finite-family growth condition between independent composita
+
+The lemma w091098 of P.M50803 begins with a dual family of derivations $D_a$ and coordinates $z_b$ satisfying $D_a(z_b)=\delta_{ab}$.
+The matrix of their evaluations is the identity, by the entrywise equality.
+The Jacobian determinant w707046 is therefore one.
+This is a statement about this particular family of coordinates, not about arbitrary tuples.
+
+The growth-transfer theorem w923894 takes two independent-embedding index types $I,I'$ related by an equivalence $e:I\simeq I'$ and a compatible algebra homomorphism $\alpha:L\to L'$.
+Its compatibility hypothesis says $\alpha(\iota_i(a))=\iota'_{e(i)}(a)$ for every $i$ and $a$.
+The finite-generation hypothesis and transcendence-basis condition are on $L$ over the ground field $k$.
+The growth predicate w767388 has inputs $k,t,y,\iota,m,c,b,g$.
+The desired conclusion is the corresponding predicate in $L'$ for $\alpha(g)$ with $\iota'$.
+The proof chooses arbitrary target derivations and a target valuation satisfying the conditions in that predicate.
+It uses the published analytic coordinate input w676138 to choose dual derivations $D$ in $L$.
+The coordinate index set is $\tau\sqcup(I\times\kappa)$, where $\tau$ indexes the coefficient-field coordinates and $\kappa$ indexes the fibre coordinates.
+The source extends $e$ to an equivalence $\varepsilon$ of these coordinate index sets by the identity on $\tau$ and $\kappa$.
+The coordinate tuple $Z$ in the source maps under $\alpha$ to the target tuple indexed by $\varepsilon$.
+This uses the algebra-map commutation on the coefficient coordinates and the given $\iota$ compatibility on the fibre coordinates.
+
+For any tuple $u$ indexed by the source coordinate set, the key equality is
+$$
+w707046(D',a\mapsto\alpha(u(\varepsilon^{-1}(a))))
+=\alpha(w707046(D,u)).
+$$
+The first step simultaneously reindexes rows and columns of the determinant via $\varepsilon$.
+The determinant is invariant under this simultaneous reindexing.
+The dual relations for the target derivations, transported through the coordinate compatibility, make the determinant on the mapped source coordinate tuple equal to one.
+The source applies w375084, the Jacobian comparison for the dual derivations and the scalar-restricted algebra homomorphism.
+The extra determinant factor is that unit determinant and so disappears.
+The source does not assume without proof that a Jacobian over one transcendence basis is unchanged under arbitrary embeddings.
+
+See [P.M50803, 8–37](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M50803.lean#L8-L37), [JacobianGrowthTransfer, 14–43](../Edition/P/AdditionalResults/J/JacobianGrowthTransfer.lean#L14-L43).
+
+The next step pulls back the target valuation subring $O$ along $\alpha$.
+The lemma w271831 gives the two possibilities used by the proof.
+In the case where every image lies in $O$, choose the source coordinate tuple itself, the scalar $\beta=1$ and the coefficient $a=g$.
+The Jacobian is one by w091098, and the required factorization holds.
+In the other case the pullback satisfies the nontriviality condition required by the source growth predicate.
+It also contains the ground field because $\alpha$ commutes with its algebra map and the target subring contains it.
+Apply the original growth predicate to the source dual derivations and this pullback valuation.
+The tuple $u$ that it gives has images integral in $O$.
+Choose $\beta$ from the union of $\{1\}$ and the range of the coefficient tuple $b$ using w549013, which attains the coefficient valuation bound.
+The valuation inequality for the source growth predicate then gives an element $a$ of the pullback subring with
+$$
+g=a(\beta^c\,w707046(D,u)^m).
+$$
+This uses ValuationSubring.valuation_le_iff after the appropriate multiplication and power rewrites.
+In particular $\alpha(a)\in O$.
+The factorization, the integrality of the mapped tuple and the choice of $\beta$ are common to both cases.
+
+For the target predicate, take the tuple obtained from $u$ by $\alpha$ and the inverse index equivalence.
+Every entry lies in $O$.
+If $\beta=1$, its image has value one, bounded by the target height bound.
+If $\beta$ is one of the specified coefficients, the algebra-map compatibility makes its image the same specified coefficient in the target, so its value is bounded by the target height.
+The value of $\alpha(a)$ is at most one by integrality.
+Apply the key determinant equality and the multiplicativity of the algebra and valuation maps to the factorization of $g$.
+Use the inequality for $\alpha(\beta)^c$ and the factor bound on $\alpha(a)$.
+The resulting inequality is the target growth predicate with the same $m,c,b$.
+This is the transfer applied to every signed term of the antisymmetrized coefficient evaluation in w451891.
+
+See [P.M50803, 38–59](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M50803.lean#L38-L59), [JacobianGrowthTransfer, 44–65](../Edition/P/AdditionalResults/J/JacobianGrowthTransfer.lean#L44-L65).
+
 ### From determinant-ratio fields to the general-type descent
 
 The determinant-ratio argument uses independent copies of a finitely generated field, together with the nonzero minor and block embedding results w896348 and w224932.
