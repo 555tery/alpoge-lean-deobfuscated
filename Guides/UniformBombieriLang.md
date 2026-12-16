@@ -7340,6 +7340,444 @@ The equality $b_i=a(b_i/a)$ and integrality of the second factor imply $v_{O'}(b
 The conclusion therefore forces all the coordinate differences to lie in the maximal ideal of every such $O'$.
 Unlike the more general relation-ideal construction in P.M87110 above, the chosen generators here are ratios of individual coordinate differences, and the specialized coordinates belong to the original coefficient field.
 
+#### Constructing the Gauss extension from a prime of the coefficient ring
+
+The valuation extension used in the preceding specialization construction is not an additional axiom about independently chosen values.
+The first theorem w108803 in [P.M82773 10–46](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M82773.lean#L10-L46) ([reading 17–53](../Edition/P/AdditionalResults/P/PlacesValuationsAndZeroDensity.lean#L17-L53)) constructs a valuation ring by localization.
+Start with a valuation ring $V$ of $K$, an extension field $L/K$, and an algebraically independent family $x:\iota\to L$.
+Let $\rho:V\to\kappa(V)$ be the residue map, and write $\bar Q$ for coefficientwise reduction of $Q\in V[X_\iota]$.
+The kernel
+$
+\mathfrak p=\ker(V[X_\iota]\longrightarrow\kappa(V)[X_\iota])
+$
+is prime since the target polynomial ring is a domain.
+The homomorphism
+$
+\phi:V[X_\iota]\longrightarrow L,\qquad Q\longmapsto Q(x)
+$
+is injective: the coefficient inclusion into $K[X_\iota]$ is injective, and evaluation on $x$ is injective by independence over $K$.
+If $Q\notin\mathfrak p$, then $Q\ne0$, so $\phi(Q)$ is nonzero in $L$ and therefore invertible.
+Consequently $\phi$ extends to the localization $A=V[X_\iota]_{\mathfrak p}$.
+The localized map agrees with evaluation on the original polynomial ring.
+The local-ring factorization theorem produces a valuation ring $O$ of $L$ containing the image of $A$ and a local homomorphism from $A$ to $O$.
+If $\bar Q=0$, then $Q\in\mathfrak p$ and the image of $Q$ in $A$ belongs to the maximal ideal.
+Its image in $O$ cannot be a unit, because the map is local and would then reflect that unit property to $A$.
+It follows that $v_O(Q(x))<1$.
+If $\bar Q\ne0$, then $Q$ becomes a unit in the localization.
+The map to $O$ sends it to a unit, giving $v_O(Q(x))=1$.
+These two conclusions include polynomials with zero evaluation: the zero polynomial is in the first case, not the second.
+They establish a residue-sensitive evaluation rule for *integral coefficients* before any assertion about general coefficients in $K$.
+
+The full Gauss formula is w776436 in [P.M82773 48–140](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M82773.lean#L48-L140) ([reading 55–147](../Edition/P/AdditionalResults/P/PlacesValuationsAndZeroDensity.lean#L55-L147)).
+Apply w108803 to obtain $O$.
+For every $a\in V$, view $a$ as the constant polynomial over $V$.
+If it reduces to zero its evaluation has value less than one, and otherwise its evaluation has value one.
+In both cases the image of $a$ belongs to $O$.
+If $a$ belongs to the maximal ideal of $V$, its constant polynomial reduces to zero and $v_O(a)<1$.
+These two facts identify the restricted ring:
+$
+O\cap K=V.
+$
+For the reverse containment, suppose $a\in K$ has image in $O$ but $a\notin V$.
+Then $a\ne0$, since zero belongs to $V$.
+The valuation-ring alternative in $V$ gives $a^{-1}\in V$.
+Moreover $v_V(a)>1$, so $v_V(a^{-1})<1$.
+The constant-polynomial observation makes the image of $a^{-1}$ have value less than one in $O$.
+But the image of $a$ has value at most one in $O$.
+Their product therefore has value strictly less than one, contrary to its being one.
+This proves equality of the comap with $V$, not equality between valuations in potentially different value groups.
+
+Now let $P\in K[X_\iota]$ be arbitrary.
+If $P=0$, its evaluation is zero and the supremum over its empty support is the bottom value, also zero.
+If $P\ne0$, the support is finite and nonempty.
+Choose $\alpha_0$ attaining the largest value of a coefficient in $O$:
+$
+a=P_{\alpha_0}\ne0,\qquad
+v_O(a)=\max_{\alpha\in\operatorname{supp}P}v_O(P_\alpha).
+$
+The coefficient $a$ has positive value because both the field map and the valuation detect zero.
+For a coefficient in the support, multiplicativity and the maximality inequality give
+$
+v_O(a^{-1}P_\alpha)\le v_O(a^{-1})v_O(a)=1.
+$
+For an index outside the support the normalized coefficient is zero, and the same weak inequality holds.
+Thus *all* coefficients of $a^{-1}P$ lie in $O\cap K=V$.
+The coefficient-range criterion for polynomial maps gives $Q\in V[X_\iota]$ mapping to $a^{-1}P$ in $K[X_\iota]$.
+Comparison at $\alpha_0$ gives $Q_{\alpha_0}=1$ in $V$ by injectivity of the inclusion.
+Therefore the reduction of $Q$ is nonzero: its coefficient at $\alpha_0$ is still one.
+The second branch of w108803 gives
+$
+v_O(Q(x))=1.
+$
+Under coefficient inclusion $Q(x)=a^{-1}P(x)$.
+Multiplying this identity of values by the positive value of $a$ gives
+$
+v_O(P(x))=v_O(a)=
+\sup_{\alpha\in\operatorname{supp}P}v_O(P_\alpha).
+$
+The proof derives the maximum formula from one coefficient with nonzero reduction after normalization.
+It does not impose a unique maximizing exponent, and does not assume that cancellation is impossible for arbitrary sums of elements in $L$.
+The algebraic independence of $x$ was needed in constructing the injective map out of the polynomial ring.
+
+#### Extending a partial specialization to a valuation ring
+
+The other direct input to v903378 is the specialization-extension theorem w593874.
+Its proof in [P.M82773 142–251](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M82773.lean#L142-L251) ([reading 149–258](../Edition/P/AdditionalResults/P/PlacesValuationsAndZeroDensity.lean#L149-L258)) first establishes w281792 for a subring $R\subseteq\Omega$ and a ring homomorphism $\xi:R\to K$.
+No algebraic closedness of $K$ is needed at this stage.
+Consider pairs $(B,g)$ where $R\subseteq B\subseteq\Omega$ is a subring and $g:B\to K$ extends $\xi$.
+In the formal construction the second component is a total function $\Omega\to K$ whose ring-homomorphism conditions are required only on $B$.
+This avoids comparing functions with varying dependent domain types.
+Order the pairs by inclusion of their subrings and agreement of the larger function on the smaller subring.
+The relation is reflexive.
+Transitivity follows from transitivity of inclusion and composition of the two agreement equalities.
+The initial pair extends $\xi$ by zero off $R$, which places no additional conditions on its behavior there.
+It is an upper bound for the empty chain.
+
+For a nonempty chain of such pairs, let $U$ be the union of its subrings.
+For two elements of $U$, choose chain members containing them individually.
+Comparability produces a chain member containing both, so their sum and product belong to $U$.
+Negation belongs to the same chain member as the original element.
+Zero and one belong to a fixed member of the nonempty chain.
+Thus $U$ is a subring.
+Define a total function $F$ by choosing, for each element of $U$, a member of the chain containing it and using that member's function.
+Outside $U$ use zero.
+The value on $U$ is independent of the choice: two candidate members are comparable, and their functions agree on the smaller.
+This also proves agreement with every member on its own domain.
+To verify the two ring-operation identities, take a single chain member containing both operands and use the identities for its function.
+The value of one is one, and on $R$ the function agrees with $\xi$ because each member of the chain extends $\xi$.
+Hence $(U,F)$ is an admissible upper bound of the entire chain.
+The maximal-element theorem for chain-bounded relations gives a maximal pair $(B,g)$.
+Restricting its function to $B$ yields an actual ring homomorphism.
+Maximality gives the following property:
+if a subring $C\supseteq B$ admits a map to $K$ extending $g$, then $C\subseteq B$.
+It does not assert uniqueness of the maximal pair or that $g$ is injective.
+
+The next input w809460 in [P.M82773 247–278](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M82773.lean#L247-L278) ([reading 254–285](../Edition/P/AdditionalResults/P/PlacesValuationsAndZeroDensity.lean#L254-L285)) works with any homomorphism $f:A\to K$ from a subring of the field $\Omega$.
+The ideal $\mathfrak p=\ker f$ is prime.
+Every element of its prime complement maps to a nonzero element of $K$, and hence to a unit.
+Localize $A$ at $\mathfrak p$ inside $\Omega$ to obtain a subring $C$.
+The universal property of localization extends $f$ to $f':C\to K$.
+The maximal ideal of $C$ is the extension of $\mathfrak p$.
+It is contained in $\ker f'$ because the extended map kills the original ideal.
+If $f'(c)\ne0$, then $c$ is not in the maximal ideal of this local ring and is a unit of $C$.
+Taking its inverse in $C$ and comparing in the field $\Omega$ proves $c^{-1}\in C$.
+This gives an extension with all elements having nonzero image invertible in its domain.
+
+For w951274 in [P.M82773 280–288](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M82773.lean#L280-L288) ([reading 287–295](../Edition/P/AdditionalResults/P/PlacesValuationsAndZeroDensity.lean#L287-L295)), assume directly that the domain $A$ has this inverse property for $f$.
+The kernel of $f$ is proper since $f(1)=1$.
+If an ideal strictly containing the kernel contains $a$ outside the kernel, then $f(a)\ne0$, so $a\ne0$ in $\Omega$.
+The assumed inverse property supplies $a^{-1}\in A$.
+Multiplying $a$ by that inverse places one in the ideal.
+Thus every proper ideal containing the kernel equals it, proving maximality.
+
+The single-element extension lemma w919410 in [P.M82773 290–343](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M82773.lean#L290-L343) ([reading 297–350](../Edition/P/AdditionalResults/P/PlacesValuationsAndZeroDensity.lean#L297-L350)) now assumes $K$ is algebraically closed.
+Retain the inverse property of $A$ and $f$.
+Let $x\in\Omega$, and suppose $M$ is a maximal ideal of $A[x]$ such that
+$
+\ker f\subseteq M\cap A.
+$
+The quotient $F=A/\ker f$ is a field by the preceding result.
+The quotient $E=A[x]/M$ is a field by maximality of $M$.
+The displayed containment induces a homomorphism $F\to E$, which is injective as a unital field homomorphism.
+Similarly $f$ induces an embedding $F\to K$.
+Let $\bar x$ be the image of $x$ in $E$.
+The proof checks that $E$ is generated as an $F$-algebra by $\bar x$.
+For the adjoin induction, the generator $x$ maps to $\bar x$, each coefficient from $A$ maps into the image of $F$, and addition and multiplication preserve the generated subalgebra.
+Surjectivity of the quotient map then proves that every element of $E$ lies in this singly generated algebra.
+In particular $E$ is finite type over $F$.
+The finite-type-field theorem gives finiteness as an $F$-module, and hence algebraicity of $E/F$.
+The formal proof supplies the torsion-free condition using injectivity of the field structure map.
+Since $K$ is algebraically closed, the $F$-algebra structure on $K$ allows an $F$-embedding $E\to K$.
+Compose with the quotient map $A[x]\to E$ to obtain $f':A[x]\to K$.
+For $a\in A$, its image in $E$ is the image of its class in $F$.
+Compatibility of the embedding with the $F$-structure gives $f'(a)=f(a)$.
+Thus the required extension exists without assuming that $x$ is integral over $A$; the maximal ideal above the kernel is the relevant hypothesis.
+
+Now take the maximal pair $(B,g)$ obtained from $R,\xi$.
+By applying w809460 to this pair and using maximality, the inverse property holds already in $B$:
+$
+g(b)\ne0\Longrightarrow b^{-1}\in B.
+$
+Indeed, the localization extension contains the inverse of the image of $b$, and maximality places the whole larger subring back inside $B$.
+Such a $b$ is a unit of $B$ because it is nonzero in $\Omega$.
+The kernel $\mathfrak m=\ker g$ is maximal, by the same unit argument as w951274.
+The extension lemma shows that any $y\in\Omega$ for which some maximal ideal of $B[y]$ contains the extended ideal of $\mathfrak m$ belongs already to $B$.
+The reason is that the resulting map on $B[y]$ extends $g$, so maximality forces $B[y]\subseteq B$.
+These are the preparatory implications in [P.M82773 345–369](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M82773.lean#L345-L369) ([reading 352–376](../Edition/P/AdditionalResults/P/PlacesValuationsAndZeroDensity.lean#L352-L376)).
+
+To establish the valuation-ring alternative, take $x\in\Omega$ with $x\notin B$.
+Then $x\ne0$.
+Suppose the extension of $\mathfrak m$ to $B[x]$ were proper.
+It would be contained in a maximal ideal $M$ of $B[x]$.
+The comap of $M$ would contain $\mathfrak m$.
+The preparatory implication would give $x\in B$, a contradiction.
+Therefore
+$
+\mathfrak m B[x]=B[x].
+$
+At this point the source uses the polynomial inverse lemma in [P.M82773 370–388](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M82773.lean#L370-L388) ([reading 377–395](../Edition/P/AdditionalResults/P/PlacesValuationsAndZeroDensity.lean#L377-L395)).
+It produces a polynomial $p$ over $B$ vanishing at $x^{-1}$, with leading coefficient satisfying
+$
+\operatorname{lc}(p)-1\in\mathfrak m.
+$
+Hence $g(\operatorname{lc}(p))=1$.
+By the inverse property of $B$, the leading coefficient is a unit of $B$.
+Multiplying $p$ by the inverse of this leading coefficient gives a monic polynomial over $B$ still vanishing at $x^{-1}$.
+Thus $x^{-1}$ is integral over $B$.
+The ring $B[x^{-1}]$ is an integral extension.
+The lying-over theorem for a maximal ideal in an integral extension supplies a maximal ideal of $B[x^{-1}]$ lying over $\mathfrak m$.
+The required condition on the kernel of the structure map holds since the inclusion into $\Omega$ is injective.
+Apply the preparatory implication again, now with $y=x^{-1}$, to conclude $x^{-1}\in B$.
+This proves $x\in B$ or $x^{-1}\in B$ for every $x\in\Omega$.
+There is no requirement that the maximal partial map extend to the whole field $\Omega$.
+
+The ring $B$ with this alternative is a valuation subring $O$ of $\Omega$.
+The homomorphism $g:O\to K$ extends the original map $\xi$ on $R$.
+For $a\in O$, if $g(a)=0$ then $a$ cannot be a unit, since a unital homomorphism sends a unit to a unit.
+Conversely if $a$ is a nonunit and $g(a)\ne0$, the inverse property would make $a$ a unit.
+The maximal ideal of the valuation ring consists exactly of its nonunits.
+The equivalence between membership in this ideal and strict value below one yields
+$
+g(a)=0\ \Longleftrightarrow\ v_O(a)<1.
+$
+This is the conclusion of w593874 in [P.M82773 389–406](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M82773.lean#L389-L406) ([reading 396–413](../Edition/P/AdditionalResults/P/PlacesValuationsAndZeroDensity.lean#L396-L413)).
+In particular the theorem need not make $g$ surjective onto $K$.
+The target $K$ was prescribed before the valuation was constructed; it need not equal the residue field of $O$.
+The induced embedding of that residue field into $K$ is sufficient for the specialization use in P.M76575.
+
+#### A parameter polynomial which controls every scaled coordinate
+
+Return to [P.M76575 191–210](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M76575.lean#L191-L210) ([reading 197–216](../Edition/P/AdditionalResults/V/ValuationSpecializationOfPoints.lean#L197-L216)) with the tower $k\subseteq\Omega\subseteq L$.
+The identity w255767 first writes a polynomial $P$ in the disjoint variable sets $\sigma$ and $\iota$ as a polynomial in the $\sigma$ variables whose coefficients are polynomials in the $\iota$ variables.
+Evaluate the latter coefficients at a tuple $c:\iota\to\Omega$.
+Evaluating the resulting polynomial at $y:\sigma\to L$ gives
+$
+P(y,c)=\sum_\alpha P_\alpha(c)y^\alpha.
+$
+The proof uses polynomial induction with the scalar-tower equality in the constant case and the separate actions of the two kinds of variables in the product case.
+It does not require the coefficient evaluations to be injective.
+The lemmas w638629 and w654096 identify finite generation of a field extension with essential finite type.
+The first composes essential finite type along a tower, and the second deduces it over an intermediate coefficient field from essential finite type over the smaller field.
+For v784864, if an intermediate field $E$ contains a transcendence basis of $L/k$, it contains the field generated by that basis over $k$.
+Every element of $L$ is algebraic over the latter field, hence over $E$ by up.
+The tower-basis lemma v042171 concatenates a basis of $\Omega/k$ and a basis of $L/\Omega$, using a swap of sum indices to match the source's stated order.
+
+The main theorem v537254 in [P.M76575 212–292](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M76575.lean#L212-L292) ([reading 218–298](../Edition/P/AdditionalResults/V/ValuationSpecializationOfPoints.lean#L218-L298)) fixes $k$ algebraically closed, a generating tuple $c$ for $\Omega/k$, and a finite tuple $\xi:\nu\to L$.
+Let $f:\sigma\to\nu$ select a subtuple $y=\xi\circ f$ algebraically independent over $\Omega$.
+Every $\xi_j$ is assumed algebraic over the $\Omega$-algebra generated by $y$.
+The theorem first chooses one polynomial $s\in k[C_\iota]$ with $s(c)\ne0$.
+The same $s$ will work for every specialized coefficient tuple $c'\in k^\iota$ with $s(c')\ne0$ and every specialized point tuple $w:\nu\to L'$ meeting the relation hypotheses.
+No valuation ring of $\Omega$ has yet been chosen when $s$ is constructed.
+
+The field $E=k(y,c)\subseteq L$ contains the image of $\Omega$.
+To see this, pull back $E$ along the field inclusion $\Omega\to L$.
+The comap contains every $c_i$, so it equals the top intermediate field over $k$ by the generation hypothesis.
+The field $E$ also contains all $y_i$.
+Induction on the operations generating the algebra $\Omega[y]$ places that entire algebra in $E$.
+Every $\xi_j$ is thus algebraic over $E$ by the lemma up.
+Convert this statement to algebraicity over the algebra $k[y,c]$ using the generated-field equivalence.
+Apply rel to each $\xi_j$ to obtain
+$
+D_j(y,c)\ne0,\qquad
+q_j(T)\in k[Y_\sigma,C_\iota][T]\text{ monic},\qquad
+(q_j)_{y,c}(D_j(y,c)\xi_j)=0.
+$
+The choice is over all $j\in\nu$, a finite family.
+The multiplier $D_j$ has coefficients $D_{j,\alpha}(C)$ when viewed as a polynomial in $Y_\sigma$ over $k[C_\iota]$.
+If every $D_{j,\alpha}(c)$ vanished, the polynomial obtained by specializing its coefficients at $c$ would be zero.
+The identity w255767 would imply $D_j(y,c)=0$, contrary to the relation construction.
+Hence for every $j$ there exists an exponent $\alpha_j$ such that
+$
+D_{j,\alpha_j}(c)\ne0.
+$
+Choose one such exponent for each $j$, and define
+$
+s(C)=\prod_{j\in\nu}D_{j,\alpha_j}(C).
+$
+All its factors evaluate nonzero at $c$, so $s(c)\ne0$.
+For the empty tuple the product is one; the finite product argument also covers this case.
+If $s(c')\ne0$, each selected coefficient $D_{j,\alpha_j}(c')$ is nonzero.
+This does not assert that every coefficient of every $D_j$ remains nonzero under specialization.
+
+#### Integrality under the extended valuation
+
+Fix $c',L',w$ satisfying the hypotheses of v537254, and a valuation subring $V$ of $\Omega$ containing the image of $k$ such that
+$
+v_V(c_i-c'_i)<1\qquad(i\in\iota).
+$
+The differences are integral, and adding back $c_i'$ shows $c_i\in V$.
+Use the Gauss extension theorem w776436 along the independent tuple $y$ to obtain $O$ on $L$ with comap $V$.
+The equivalence of restricted valuations transports both the coefficient-field membership and the strict approximation inequality to $O$.
+In particular $O$ contains the image of $k$ and all original parameter coordinates.
+
+For any commutative ring $A$, coefficient map $\gamma:A\to\Omega$ with image in $V$, and $P\in A[Y_\sigma]$, consider $\gamma(P)$ over $\Omega$.
+Suppose some coefficient $P_\beta$ has $v_V(\gamma(P_\beta))=1$.
+Every coefficient of $\gamma(P)$ has value at most one in $O$.
+The unit coefficient is nonzero, so its index belongs to the support of $\gamma(P)$.
+The supremum over that support is at least one and at most one.
+By the Gauss formula,
+$
+v_O(\gamma(P)(y))=1.
+$
+This is the auxiliary assertion g1 in the source.
+Its proof handles coefficient maps that are not injective by using the support *after* mapping the coefficients.
+
+Apply g1 first to a nonzero polynomial $Q$ over $k$.
+Choose a nonzero coefficient of $Q$.
+Its value in $V$ is one because $V$ contains the field $k$.
+It follows that
+$
+v_O(Q(y))=1\qquad(0\ne Q\in k[Y_\sigma]).
+$
+This gives in particular integrality of all $y_i$, by taking $Q=Y_i$.
+Next apply polynomial approximation in $V$ to $D_{j,\alpha_j}(C)$ at $c$ and $c'$.
+The difference of its two evaluations has value less than one.
+The evaluation at $c'$ is nonzero in $k$ and therefore has value one.
+The strong triangle inequality implies equality of the values of the two evaluations: if a difference has smaller value than one term, the other has the same value.
+Hence
+$
+v_V(D_{j,\alpha_j}(c))=1.
+$
+All other coefficients $D_{j,\alpha}(c)$ belong to $V$ by integrality of $c$.
+Apply g1 with coefficient map given by evaluation at $c$.
+The sum-variable identity gives
+$
+v_O(D_j(y,c))=1.
+$
+The coefficients of $(q_j)_{y,c}$ are integral since every coordinate of $(y,c)$ belongs to $O$.
+The polynomial is monic, and its specified root is $D_j(y,c)\xi_j$.
+The unit-multiplier integrality lemma now implies $\xi_j\in O$.
+This proves integrality of the entire tuple, not just of the algebraically independent coordinates.
+The exceptional polynomial was chosen to guarantee the required unit multipliers without assuming integrality of the remaining coordinates first.
+
+#### Exact kernel comparison and the remaining independent variables
+
+The theorem's relation hypotheses are two distinct assertions.
+First, every polynomial over $k$ vanishing at $(c,\xi)$ also vanishes at $(c',w)$.
+Second, every polynomial over $k$ vanishing at $w$ vanishes at every $k$-point $x$ for which all the original relations of $(c,\xi)$ hold at $(c',x)$.
+The second assertion permits the Nullstellensatz argument applied to the prime of integral evaluations.
+Using w814753 and the integrality just established gives
+$
+P(w)=0\Longrightarrow v_O(P(\xi))<1.
+$
+Call this implication $N$.
+It is not yet the desired equivalence; the next argument supplies the algebraicity required by inj.
+
+For each $j$, the monic equation for $D_j(y,c)\xi_j$ can be encoded as a polynomial in the full parameter and point variables by v159054.
+Rename the independent-variable indices using $f$, and include the parameter indices as the other summand.
+The original vanishing hypothesis for all polynomials transfers this encoded relation to $(c',w)$.
+The same evaluation identity decodes the result as
+$
+(q_j)_{w\circ f,c'}\bigl(D_j(w\circ f,c')w_j\bigr)=0.
+$
+One must show the specialized multiplier is nonzero.
+Suppose $D_j(w\circ f,c')=0$.
+After substituting $c'$ in the full renamed polynomial, this gives a polynomial in the point variables vanishing at $w$.
+Implication $N$ gives value less than one for the corresponding evaluation at $\xi$.
+The congruence comparison w040689 removes the substitution of $c'$ and replaces it by the original tuple $c$.
+Thus $v_O(D_j(y,c))<1$, contradicting its unit value.
+This proves $D_j(w\circ f,c')\ne0$.
+
+Put $A'=k[w_i:i\in\operatorname{range} f]$.
+Every polynomial in $(w\circ f,c')$ evaluates in $A'$: evaluate the parameter coefficients at $c'$ in $k$ and then evaluate in the selected coordinates.
+Hence the coefficients of $(q_j)_{w\circ f,c'}$ and the multiplier $D_j(w\circ f,c')$ belong to $A'$.
+The displayed monic equation proves that the scaled coordinate is integral over $A'$.
+It is therefore algebraic over $A'$.
+The multiplier itself is a nonzero element of $A'$ and hence algebraic over $A'$.
+The algebraicity-of-product lemma for a nonzero factor gives algebraicity of $w_j$ over $A'$.
+Now apply inj to $\xi,w,f$.
+Its required algebraicity is exactly the one just proved, its forward implication is $N$, and its unit condition on the selected original coordinates is the application of g1 to $k[Y_\sigma]$ above.
+The result is
+$
+v_O(P(\xi))<1\ \Longleftrightarrow\ P(w)=0
+$
+for every polynomial $P$ over $k$.
+No equality of kernels of the original point evaluations in $L$ and $L'$ is asserted before reduction.
+
+The last output of v537254 concerns an arbitrary tuple $t:\tau\to\Omega$ satisfying
+$
+v_V(Q(t))=1\qquad(0\ne Q\in k[T_\tau]).
+$
+In particular $t_i\in V$, by the coordinate-polynomial case.
+Take a nonzero $P\in k[Y_\sigma,T_\tau]$.
+Under the sum-variable equivalence its coefficient polynomial family is not identically zero, since that equivalence is injective.
+Choose a nonzero coefficient polynomial $P_\beta(T)$.
+Its evaluation at $t$ has value one by hypothesis.
+All coefficient evaluations lie in $V$ by integrality of $t$.
+Apply g1 with the coefficient evaluation at $t$.
+Using w255767 again gives
+$
+v_O(P(y,t))=1.
+$
+Thus the extended valuation retains the required unit property simultaneously for the chosen independent fibre coordinates and any base tuple with the stated unit property.
+
+#### Restricting the construction to an intermediate field
+
+The final theorem pre in [P.M76575 315–367](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M76575.lean#L315-L367) ([reading 321–373](../Edition/P/AdditionalResults/V/ValuationSpecializationOfPoints.lean#L321-L373)) starts with a further field $R$ in the tower $\Omega\subseteq R\subseteq L$ and a finite tuple $\eta:\mu\to R$.
+The coordinates of $\eta$ map into specified coordinates of $\xi$ via $e:\mu\to\nu$:
+$
+\eta_m\longmapsto \xi_{e(m)}.
+$
+A map $b:\sigma\to\mu$ selects an $\Omega$-independent subtuple of $\eta$.
+By injectivity and compatibility of the field maps, $\xi\circ e\circ b$ is independent over $\Omega$.
+Using the range splitting of $e\circ b$, the corresponding indexed subfamily on its range is independent.
+Extend this subfamily to a maximal independent subset $Y$ of the full finite index set $\nu$ using w382937.
+The resulting $Y$ contains the selected range, and every coordinate of $\xi$ is algebraic over the $\Omega$-algebra generated by $\xi|_Y$.
+Apply v537254 using the inclusion $Y\hookrightarrow\nu$.
+This chooses $s$ for the full tuple, before choosing a particular valuation or specialization.
+For a polynomial $P$ over $k$ in the $\mu$ variables one has the evaluation identity
+$
+\operatorname{algebraMap}_{R,L}(P(\eta))=(\operatorname{rename}_e P)(\xi).
+$
+It follows from the coordinate compatibility and commutation of evaluation with field maps and renaming.
+
+The first conclusion of pre is the parameter-relation inclusion.
+If a polynomial in the $c$ variables vanishes at $c$, rename it along the parameter inclusion into the full variable set.
+It is now a relation on the original full tuple and hence on the specialized full tuple by the first hypothesis.
+Restricting to the parameter coordinates and using injectivity of the field maps gives its vanishing at $c'$.
+This conclusion needs no valuation hypothesis.
+
+The second conclusion applies when each $c_i$ equals the image of $c_i'$ in $\Omega$.
+In this case every relation on $\eta$ transfers to $w\circ e$ by the evaluation identity and the full relation inclusion.
+For the reverse inclusion, use the top valuation ring of $L$.
+Every original coordinate is integral in that ring.
+Since the parameters equal the specialized ones, their differences are zero and have value strictly less than one.
+Apply w814753 using the second full relation hypothesis.
+A polynomial vanishing at $w\circ e$, after renaming along $e$, has value less than one on $\xi$.
+A nonzero element of $L$ has value one in the top valuation ring, since it and its inverse both belong to the ring.
+Therefore the original evaluation must vanish.
+Injectivity of $R\to L$ gives the claimed equivalence of ordinary polynomial relations for $\eta$ and $w\circ e$.
+This is a separate branch from reduction at a nontrivial valuation.
+
+For the remaining conclusion take a valuation subring $V$ of $\Omega$ containing $k$ and approximating the parameters as in v537254.
+Obtain $O$ in $L$ from the theorem on the full tuple.
+Define $O_R$ to be the comap of $O$ along $R\to L$.
+Equivalence of the restricted valuation transports strict inequalities with one from $O$ to $O_R$.
+If $a\in\Omega$ has value less than one in $V$, the original comap identity for $O$ gives the same strict inequality for its image in $L$.
+The scalar-tower identity identifies this image with the successive image through $R$, so the strict inequality holds in $O_R$.
+All $\eta_m$ lie in $O_R$ by coordinate compatibility and integrality of $\xi$.
+For a polynomial $P$ in the $\eta$ variables, the evaluation identity and the exact kernel comparison for $O$ give
+$
+v_{O_R}(P(\eta))<1\ \Longleftrightarrow\
+P(w\circ e)=0.
+$
+This conclusion is inherited from the full tuple, rather than a new independent application of the Nullstellensatz in $R$.
+
+Finally consider $t:\tau\to\Omega$ and a distinguished $i\in\tau$.
+Assume every nonzero polynomial in the $t$ variables avoiding $i$ evaluates with value one in $V$.
+The source defines an index map $\sigma\to Y$ sending $j$ to the member of $Y$ represented by $e(b(j))$.
+This map is injective: equality of two such members gives equality of the corresponding independent coordinates, and algebraic independence implies injectivity of the coordinate tuple.
+The image of $(t,\eta\circ b)$ in $L$ is thus the tuple $(t,\xi|_Y)$ with the independent coordinates selected by this injective map.
+Use the already described variable-removal lemma w121142, now with this injection and the simultaneous unit property supplied by v537254.
+For every nonzero $P$ in the combined variables avoiding the distinguished $t$ variable, it gives value one for the evaluation in $L$.
+Equivalence of the comap valuation and the evaluation identity transport that equality to $R$:
+$
+v_{O_R}(P(t,\eta\circ b))=1.
+$
+Only the nonzero polynomials avoiding the distinguished variable are required.
+In particular the construction does not assert that the remaining coordinate $t_i$ becomes a unit.
+This finishes the intermediate-field specialization argument, with the same exceptional parameter polynomial chosen for the full tuple.
+
 ### Extending the parameter valuation to the full tuple
 
 The lemma [P.M87110 189–209](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M87110.lean#L189-L209) (original `w991125`) first handles the independent fibre coordinates $y=w\circ\mathrm{some}$. In the Gauss valuation extension the value of a polynomial in $y$ with coefficients in $F$ is the maximum of the valuations of its nonzero coefficients. For $b\in k[Y_\sigma,X_\pi]$, identify it with $B\in(k[X_\pi])[Y_\sigma]$ by the sum-variable algebra equivalence. Evaluating the parameter coefficients gives
