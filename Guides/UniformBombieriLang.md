@@ -1751,6 +1751,831 @@ See [reduction_main](../Edition/P/UniformPoints/B/BigradedBoundsForSubmodulePowe
 The chart construction and the proof of the abstract extension rule are distinct earlier inputs.
 The argument here uses those exact interfaces rather than replacing them with new valuation inequalities.
 
+### From local determinant bounds to a finite-dimensional polynomial span
+
+The bounded-span input w383877 is proved in the earlier UniformBounds2 library, not by the later dimension induction for weighted sections.
+Its statement is [P.M69038 54–55](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69038.lean#L54-L55).
+It is used, for example, in the finite-generation argument for the weighted section submodule w605964.
+We follow w194628 and its inputs in P.M46057.
+The argument constructs a common scalar and a finite tuple before the section degree and the height exponent are specified.
+The polynomial degree bound is linear in the sum of those two exponents plus one.
+It comes from finite prime centres and the separate valuations at infinity in each basis coordinate.
+
+Fix a characteristic-zero finitely generated field extension $R/\Omega$ with a transcendence basis $y:\kappa\to R$, where $\kappa$ is a finite index type, and its dual derivation frame $D$.
+Let $x$ be a finite tuple in $R$.
+Write
+$$
+J_D(z)=\det(D_i(z_j))_{i,j},\qquad
+H_x(O)=\max(1,\max_i v_O(x_i)).
+$$
+The valuation $v_O$ is multiplicative and takes its values in the value group of $O$ with zero.
+The ordinary condition w161820 at degree $m$ and height exponent $a$ is the condition that, for every relative DVR $O$ over $\Omega$, there exists a tuple $z$ integral at $O$ with
+$$
+v_O(g)\le H_x(O)^a v_O(J_D(z))^m .
+$$
+No conductor weight is part of this statement.
+The theorem produces $\delta\ne0$, natural numbers $c,n$, and a tuple $\nu:\operatorname{Fin}n\to R$ such that for all $m,a,g$ satisfying the ordinary condition,
+$$
+\delta^{m+a+1}g\in
+\bigl(\operatorname{span}_\Omega(\{1\}\cup\operatorname{range}y)\bigr)^{c(m+a+1)}
+\operatorname{span}_\Omega(\operatorname{range}\nu).
+$$
+Here powers and products are operations on submodules, and the first span contains $1$.
+This inclusion is not a bound on a denominator of $g$ in an arbitrarily chosen presentation.
+It is a simultaneous bound in a fixed polynomial span multiplied by a fixed finite-dimensional space.
+The use of the additional exponent $1$ is accounted for by a factor from a field basis in the trace calculation.
+
+#### A monic root bound valid in every relative valuation
+
+The directly used height-denominator input w681056 comes from [P.M48928 12–78](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M48928.lean#L12-L78) and [P.M05575 7–11](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M05575.lean#L7-L11).
+It is helpful to follow this theorem first, because w194628 uses it three times with different tuples.
+
+In w318352, take any valuation $v$ on a field, a monic polynomial $p$, a root $w$, and a value-group element $M\ge1$.
+Let $d=\deg p$.
+Assume $v(p_i)\le M$ for every coefficient index $i<d$.
+The assertion is $v(w)\le M$.
+Suppose instead $v(w)>M$.
+Then $v(w)>1$ and in particular $v(w)>0$.
+Monicity and the root equation give
+$$
+w^d=-\sum_{i<d} p_iw^i.
+$$
+For every $i<d$ the positivity of $v(w)^i$ gives
+$$
+v(p_iw^i)
+=v(p_i)v(w)^i
+<v(w)^{i+1}
+\le v(w)^d.
+$$
+The strict inequality uses the hypothesized strict comparison $M<v(w)$, and the last inequality uses $i+1\le d$ and $v(w)\ge1$.
+The leading term has nonzero value $v(w)^d$.
+The strict ultrametric bound for the finite sum puts the valuation of the right-hand side strictly below that number.
+The valuation of its negative is unchanged.
+This contradicts the displayed root equation.
+The proof in P.M48928 12–26 does not choose an archimedean absolute value or require the value group to embed in the reals.
+It also does not need a bound on the leading coefficient beyond monicity, which is what isolates the leading term.
+
+Next let $S\subset K$ be any set and let $H(O)$ be a value-group element for each valuation subring $O$ of $K$.
+Assume $H(O)\ge1$ and $v_O(s)\le H(O)$ for every $s\in S$.
+In w858094, P.M48928 33–48, the conclusion for $b\in\operatorname{Algebra.adjoin}_k(S)$ is
+$$
+\exists l\in\mathbb N,\quad
+v_O(b)\le H(O)^l
+$$
+for every valuation ring containing the image of $k$.
+The integer $l$ must be chosen before $O$.
+The source uses algebra-adjoin induction, which only needs the generators, coefficient field, addition and multiplication.
+For a generator $s\in S$, take $l=1$ and use the hypothesis on $S$.
+For a coefficient from $k$, take $l=0$, since that image is integral at every valuation ring under consideration.
+Suppose the claim holds with exponents $l,l'$ for two elements $b,b'$.
+For their sum choose $l+l'$.
+Both bounds $H(O)^l$ and $H(O)^{l'}$ are at most $H(O)^{l+l'}$ since $H(O)\ge1$.
+The ultrametric inequality now bounds the sum by this same power.
+For their product choose $l+l'$ again.
+Multiplicativity of the valuation gives the product of the two bounds, which equals $H(O)^{l+l'}$.
+These four cases prove the assertion for the generated algebra.
+The induction is on algebraic expressions in the generators, not on rational expressions involving arbitrary inverses.
+To use this assertion for algebraic elements of the ambient field we need the next denominator argument.
+
+#### Choosing denominators for algebraic tuples
+
+In w079425, P.M48928 50–62, let $b\in K$ be algebraic over the intermediate field generated by $S$.
+The source uses the equivalence between this algebraicity condition and the corresponding algebraicity over the generated algebra to choose an integral multiple.
+It supplies a nonzero $d$ in $\operatorname{Algebra.adjoin}_k(S)$ and a monic polynomial $p$ with coefficients in that algebra such that the image of $db$ is a root.
+For every coefficient $p_i$ choose an exponent $l_i$ using w858094.
+Choose an exponent $l'$ for $d$ by the same theorem.
+The source takes the single natural number
+$$
+L=l'+\sum_{i<\deg p}l_i.
+$$
+For every valuation ring containing $k$, the bound for $d$ is at most $H(O)^{L}$, since $L\ge l'$.
+Every lower coefficient bound is also at most $H(O)^{L}$, since its exponent is a summand of the finite sum and all the exponents are nonnegative.
+The map of the monic polynomial into $K[X]$ preserves its degree and monicity.
+Its root is $db$ by the integral-multiple equation.
+Apply w318352 to it with $M=H(O)^L\ge1$.
+We obtain
+$$
+v_O(d)\le H(O)^L,\qquad
+v_O(d)v_O(b)\le H(O)^L.
+$$
+This includes the case $b=0$; no assumption that the original algebraic element is nonzero was used.
+Only the multiplier $d$ is chosen nonzero.
+The exponent $L$ works for all the valuation rings at once, because it was formed from exponents already uniform over those rings.
+
+The finite-tuple version is w218894, P.M48928 64–78.
+For each coordinate $b_i$ of a finite tuple choose the corresponding $d_i\ne0$ and $L_i$.
+The nonzero multiplier for the entire tuple is
+$$
+d=\prod_i d_i,
+$$
+and the exponent is $L=\sum_i L_i$.
+For a fixed valuation ring each factor satisfies
+$$
+v_O(d_i)\max(1,v_O(b_i))\le H(O)^{L_i}.
+$$
+Indeed the maximum equals either $1$ or $v_O(b_i)$, and w079425 supplied both inequalities.
+The product of the numbers $\max(1,v_O(b_i))$ dominates $1$ because all its factors are at least one.
+It also dominates each individual coordinate value, since the corresponding factor dominates that value and the other factors are at least one.
+Consequently
+$$
+H_b(O)\le\prod_i\max(1,v_O(b_i)).
+$$
+Multiply this inequality by $v_O(d)$.
+By multiplicativity the upper bound can be written as the product of the preceding coordinatewise inequalities.
+It is at most $\prod_i H(O)^{L_i}=H(O)^L$.
+The empty tuple has height one, and the product and sum over it give $d=1,L=0$.
+The nonzero assertion for the product uses the nonzero assertions for its factors.
+Thus the conclusion is
+$$
+v_O(d)H_b(O)\le H(O)^L .
+$$
+The finite tuple enters through the product of the multipliers, not a choice of a different multiplier at each valuation.
+
+To obtain w681056, the wrapper w499190 in P.M05575 uses $S=\operatorname{range}y$ and $H(O)=H_y(O)$.
+The height is at least one by definition.
+It bounds the value of every element of $S$ because such an element is a coordinate $y_j$ and its value is one term in the finite supremum.
+The algebraicity assumption in w681056 is exactly algebraicity over the intermediate field generated by this tuple.
+It follows that any finite algebraic tuple $b$ has a nonzero multiplier $e$ and an integer $l$ such that
+$$
+v_O(e)H_b(O)\le H_y(O)^l
+$$
+at every valuation ring containing the coefficients.
+No discreteness hypothesis is needed for this denominator theorem.
+The proof of w194628 will use it at relative DVRs and also use $H_b(O)\ge1$ to bound $v_O(e)$ alone.
+
+#### Three factors and one common exponent
+
+We now turn to [P.M46057 7–17](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M46057.lean#L7-L17).
+The numerical helper w596958 is stated in a linearly ordered commutative monoid with zero.
+Suppose
+$$
+G\le X^aJ^m
+$$
+and suppose the following six comparisons hold:
+$$
+e_1\le A_1,\quad e_1X\le A_1,\qquad
+e_2\le A_2,\quad e_2B\le A_2,\qquad
+w\le A_3,\quad wJ\le A_3.
+$$
+The assertion is
+$$
+(e_1e_2w)^{m+a+1}GB
+\le(A_1A_2A_3)^{m+a+1}.
+$$
+First substitute the given bound for $G$.
+By commutativity and the addition law for powers the resulting product is exactly
+$$
+(e_1e_2(wJ))^m
+(e_1Xe_2w)^a
+(e_1(e_2B)w).
+$$
+The degree-$m$ factor uses the inequality for $wJ$ along with the unweighted inequalities for $e_1$ and $e_2$.
+The degree-$a$ factor uses the inequality for $e_1X$ along with the unweighted inequalities for $e_2$ and $w$.
+The final factor uses the inequality for $e_2B$ along with the unweighted inequalities for $e_1$ and $w$.
+Each base of a power or final product is thus bounded by $A_1A_2A_3$.
+Multiplying these bounds gives the desired single power.
+In particular this lemma does not divide by any of the input elements.
+The determinant in the initial inequality can be zero.
+The exponent $m+a+1$ counts exactly the three types of factors.
+Later $X$ will be the tuple height, $J$ a determinant value and $B$ the value of a field-basis vector.
+
+#### Trace integrality over one restricted valuation
+
+The lemma w112052 in [P.M46057 19–29](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M46057.lean#L19-L29) starts with a finite separable extension $R/E$ and a valuation subring $O_1$ of $R$.
+Suppose $h\in R$ lies in every valuation subring $O$ of $R$ whose valuation restricts to a valuation on $E$ equivalent to the restriction of $O_1$.
+The equivalence is equivalence of valuations, not equality of their value groups.
+The conclusion is that the image of $\operatorname{Tr}_{R/E}(h)$ in $R$ lies in $O_1$.
+
+Extend the valuation of $O_1$ to a valuation subring $O'$ of an algebraic closure of $R$, using the published valuation-extension lemma w451013.
+Its restriction to $R$ is equivalent to the original valuation.
+Hence an element of $R$ is in $O_1$ if and only if its image in that closure is in $O'$.
+The separable trace formula expresses the image of $\operatorname{Tr}_{R/E}(h)$ in the closure as
+$$
+\sum_{s:R\hookrightarrow_E\overline R}s(h).
+$$
+For each $E$-embedding $s$, take the comap of $O'$ along $s$.
+This is a valuation subring of $R$.
+The restriction of its valuation to $E$ is equivalent to that of $O_1$.
+Indeed for each $a\in E$, the images through the two embeddings in the closure agree because $s$ is an $E$-algebra map.
+The condition that their values are at most one therefore agrees, which proves equivalence of the restricted valuations.
+The assumed integrality of $h$ in that comap gives $s(h)\in O'$.
+The sum of these integral elements lies in $O'$.
+By the restriction property, the trace is integral in $O_1$.
+This argument needs separability to use the sum over embeddings.
+It does not require the extension to be Galois, and it does not require each of the embeddings to land back in $R$.
+
+#### Centres at a polynomial prime
+
+Use the algebraically independent tuple $y$ and write $P(y)$ for polynomial evaluation.
+The predicate w682678 of P.M46057 33–34 for a polynomial $\pi$ and a valuation subring $O$ is the conjunction
+$$
+\begin{aligned}
+v_O(P(y))&\le1&&\text{for all }P,\\
+v_O(\pi(y))&<1,\\
+v_O(P(y))&=1&&\text{if }\pi\nmid P.
+\end{aligned}
+$$
+We will call such an $O$ a centre for $\pi$ in this discussion.
+This predicate itself does not assert that $O$ is a DVR.
+That extra conclusion in later uses comes from the adapted-basis argument.
+The third condition is on polynomials not divisible by $\pi$, rather than merely on nonzero polynomials.
+Every element of the coefficient field is integral by the first condition applied to constant polynomials.
+
+In w932147, [P.M46057 36–54](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M46057.lean#L36-L54), take an intermediate field $E$ containing all the $y_i$.
+Assume $R/E$ is finite separable and $\pi$ is a prime polynomial.
+The hypothesis is that $h$ is integral at every centre for $\pi$.
+The conclusion provides a centre $O_1$ at which the trace $\operatorname{Tr}_{R/E}(h)$ is integral.
+To obtain $O_1$, apply the published prime-centre existence theorem w609828 to the polynomial evaluation homomorphism into $R$.
+It is injective by algebraic independence of $y$.
+The image of every polynomial evaluation is in $E$, because all the basis coordinates are in $E$ and the field contains $\Omega$.
+Thus each $P(y)$ may be evaluated under the valuation of $R$ restricted to $E$.
+If a valuation subring $O$ of $R$ has equivalent restriction to $O_1$, the first centre condition for $O_1$ transfers using the equivalence of comparisons with one.
+The strict comparison for $\pi(y)$ transfers using the strict-comparison part of the valuation equivalence.
+The equality to one for every polynomial not divisible by $\pi$ transfers using its equality part.
+All three conditions hold at $O$, so $h\in O$ by hypothesis.
+Apply w112052 to obtain integrality of the trace at $O_1$.
+The result provides one centre with integral trace; that is all the later fraction argument needs.
+The proof does not assert that the trace is integral merely because $h$ is integral at one arbitrarily chosen extension valuation.
+
+#### Reduced fractions and absence of polynomial poles
+
+For $f$ in the intermediate field $\Omega(y)$, the lemma w418427 of [P.M46057 56–71](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M46057.lean#L56-L71) chooses polynomials $P,Q$ with $Q\ne0$ and
+$$
+fQ(y)=P(y).
+$$
+Its further assertion is that, whenever $\pi$ is prime, $O$ is a centre for $\pi$ and $f\in O$, then $\pi\nmid Q$.
+The polynomials $P,Q$ are chosen before the prime and the valuation ring.
+
+Start with a rational expression for $f$ given by membership in the generated intermediate field.
+The source includes the zero denominator branch because division in Lean is total.
+If the original denominator polynomial is zero, the fraction is zero and the choice $P=0,Q=1$ gives all assertions.
+Otherwise use the unique-factorization theorem to write the original numerator and denominator with a common polynomial factor and relatively prime remaining factors.
+In the source this is the reduced-factor theorem, with the condition that every common divisor of the remaining two factors is a unit.
+The original denominator is nonzero, so the common factor and the remaining denominator are nonzero.
+Algebraic independence implies that evaluation of either of these nonzero polynomials is nonzero.
+Cancel the common factor after evaluation and multiply by the remaining denominator to obtain the identity $fQ(y)=P(y)$.
+
+Suppose now that $\pi\mid Q$ for a prime $\pi$ at one of the specified centres with $f\in O$.
+Since $\pi$ is not a unit, the reduced-factor condition implies $\pi\nmid P$.
+The centre condition then gives $v_O(P(y))=1$.
+Write $Q=\pi T$.
+The polynomial-integrality condition gives $v_O(T(y))\le1$, whereas $v_O(\pi(y))<1$.
+Therefore $v_O(Q(y))<1$.
+Since $f\in O$, multiplicativity gives
+$$
+v_O(P(y))=v_O(f)v_O(Q(y))<1.
+$$
+This contradicts the value one already obtained.
+Thus no such prime divides the chosen denominator.
+
+The consequence v185148, P.M46057 73–80, assumes that for every prime polynomial there exists some centre at which $f$ is integral.
+Choose the reduced pair above.
+If $Q$ were not a unit, its nonzeroness and the factorization property of the polynomial ring would give an irreducible factor $\pi$.
+That factor is prime.
+The hypothesis would supply a centre with $f$ integral, contradicting the exclusion of $\pi$ from $Q$.
+It follows that $Q$ is a unit.
+Choose its polynomial inverse $Q'$.
+The equality $fQ(y)=P(y)$ then implies
+$$
+f=(PQ')(y).
+$$
+This is the polynomial representation of $f$.
+The conclusion is not that every possible denominator representation of $f$ is a polynomial unit.
+It is that the reduced denominator can be made a unit and so a polynomial representation exists.
+
+#### The distinguished coordinate and the degree at infinity
+
+The lemma w682678.v456095 of P.M46057 82–87 concerns a centre for $\pi$ and a coordinate index $i$ occurring in $\pi$.
+It says that every nonzero polynomial $P$ not involving $i$ has value one at that centre.
+In fact such a polynomial cannot be divisible by $\pi$.
+If $P=\pi T$ and $P\ne0$, both factors are nonzero.
+Degree in the single variable $i$ is additive under multiplication of nonzero polynomials.
+Since $\deg_i\pi>0$ while $\deg_i P=0$, this is impossible.
+The value-one conclusion then follows from the third centre condition.
+This proof establishes the comparison for all polynomials in the complementary coordinates at once.
+
+The next lemma v957260 in [P.M46057 89–129](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M46057.lean#L89-L129) is a separate estimate.
+Assume $v_O(y_i)>1$ and every nonzero polynomial in the complementary coordinates has value one.
+Given a polynomial $Q$ with $v_O(Q(y))\le v_O(y_i)^N$, the claim is $\deg_iQ\le N$.
+The proof first represents $Q$ as a polynomial in $X_i$ with coefficients in the polynomial ring on the complementary variables.
+The representation is constructed by induction in the multivariate polynomial ring.
+A constant is represented as a constant polynomial with constant coefficient.
+A sum is represented by the sum of the two representations.
+For a product by a variable $X_j$, if $j=i$ multiply the representation by its univariate variable.
+If $j\ne i$, multiply instead by the constant polynomial with coefficient the variable indexed by the corresponding complementary subtype element.
+Evaluating the constructed univariate polynomial at $X_i$ with coefficient renaming gives back $Q$.
+
+Write the resulting univariate polynomial as $p$.
+A coefficient in the complementary polynomial ring, after renaming, has no occurrence of $i$ by the variable-occurrence lemma for renaming.
+If the coefficient is nonzero, the renamed polynomial is nonzero because the renaming map along the subtype inclusion is injective.
+Thus all nonzero evaluated coefficients have value one by hypothesis.
+If $p=0$, then $Q=0$ and the degree claim is immediate.
+Otherwise let $r=\operatorname{natDegree}(p)$.
+The leading coefficient of $p$ is nonzero.
+The value of its evaluated term is exactly
+$$
+v_O(y_i)^r.
+$$
+For any lower index $j<r$, the value of its evaluated coefficient is at most one, including the case of a zero coefficient.
+The value of the corresponding term is consequently at most $v_O(y_i)^j$.
+This is strictly less than $v_O(y_i)^r$ because $v_O(y_i)>1$.
+The leading term is the unique maximal-value summand.
+The valuation-of-sum equality for a unique maximal term gives
+$$
+v_O(Q(y))=v_O(y_i)^r .
+$$
+The input bound on the left therefore implies $r\le N$.
+Finally the degree in $i$ of the sum expression for $Q$ is at most $r$.
+Each renamed coefficient has degree zero in $i$, and the power $X_i^j$ has degree $j$ in that variable.
+The degree of the sum is at most the supremum of the degrees of its summands, all at most $r$.
+This proves $\deg_i Q\le N$.
+The use of the largest term, rather than an inequality for an arbitrary sum, is essential in this argument.
+
+The elementary total-degree bound w673750, P.M46057 131–134, converts separate bounds $\deg_i Q\le N$ for every $i$ to
+$$
+\operatorname{totalDegree}(Q)\le|\kappa|N .
+$$
+For each exponent vector in the support of $Q$, its $i$-th exponent is at most $\deg_i Q$, hence at most $N$.
+Its total exponent is the sum of these exponents over the finite index type.
+This sum is at most $|\kappa|N$.
+Taking the supremum over all supported monomials gives the assertion, including the zero polynomial.
+The factor $|\kappa|$ here is responsible for the same factor in the final coefficient $c$ of w383877.
+
+#### A denominator which is integral away from its prime factors
+
+The auxiliary den, [P.M46057 136–147](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M46057.lean#L136-L147), chooses a polynomial $d$ for a finite set $S$ of elements of $R$.
+Here $y$ is a transcendence basis, so every element of $S$ is algebraic over $\Omega(y)$.
+The integral-multiples theorem supplies one nonzero element of $\operatorname{Algebra.adjoin}_\Omega(\operatorname{range}y)$ such that multiplication by it makes every element of $S$ integral over that algebra.
+Choose a polynomial representing this element, using the description of the generated algebra as the range of polynomial evaluation.
+Its evaluation $d(y)$ is nonzero.
+
+For any centre $O$ for a polynomial $\pi$ not dividing $d$, every polynomial evaluation belongs to $O$.
+The inclusion of the generated algebra therefore factors through $O$.
+The integral-multiple property for $d(y)s$ descends to an integrality assertion over $O$ for every $s\in S$.
+The valuation ring is integrally closed in its fraction field, so $d(y)s$ belongs to $O$.
+In multiplicative values, $v_O(d(y)s)\le1$.
+Since $\pi\nmid d$, the centre condition gives $v_O(d(y))=1$.
+Multiplicativity implies $v_O(s)\le1$, hence $s\in O$.
+This proves the promised integrality of the entire finite set at every centre whose polynomial does not divide $d$.
+The proof permits $\pi$ not to be prime in this lemma; only the centre predicate and nondivisibility are used.
+The prime condition is imposed later in the argument selecting a distinguished variable.
+
+#### Inverting a coordinate and differentiating the polynomial algebra
+
+For the later infinity valuations we must change one coordinate without changing the generated field.
+The lemma w359445 in P.M46057 151–164 defines $y'$ by replacing $y_i$ with $y_i^{-1}$ and leaving all other coordinates unchanged.
+Every coordinate of $y'$ lies in $\Omega(y)$ by closure of the generated field under inverses.
+Conversely applying the same coordinate replacement to $y'$ gives the original tuple, using the inverse-of-inverse identity.
+Thus $\Omega(y')=\Omega(y)$.
+It follows that $R$ is algebraic over the field generated by $y'$.
+The finite index type has the same cardinality as the transcendence degree of $R/\Omega$ because $y$ is a transcendence basis.
+The source applies the finite-cardinality criterion for an algebraic generating tuple to conclude that $y'$ is itself a transcendence basis.
+Both its basis property and the membership of its coordinates in the old generated field will be used.
+
+The polynomial differentiation lemma w088629, P.M46057 167–179, starts with the duality identities $D_a(y_b)=\delta_{ab}$.
+For every polynomial $P$ it constructs a polynomial $P'$ with
+$$
+D_a(P(y))=P'(y).
+$$
+This construction is also by polynomial induction.
+A coefficient is sent to zero because $D_a$ is a derivation over $\Omega$.
+For a sum use the sum of the two derivative polynomials.
+For $PX_j$, use the polynomial
+$$
+P\delta_{aj}+X_jP'
+$$
+where $P'$ is the polynomial already obtained for $P$.
+The product rule for the derivation and the duality on $y_j$ verify the identity after evaluation.
+This proves that each derivation preserves the polynomial algebra in $y$.
+Consequently, at a centre for a polynomial, every $D_a(P(y))$ is integral because every polynomial evaluation is integral.
+
+The determinant estimate w132479, P.M46057 181–182, says that if all entries of the matrix $(D_a(z_b))$ have value at most one, its determinant does as well.
+Indeed each term in the determinant sum is a signed product of finitely many such entries.
+The product estimate is at most one and signs have value one.
+The ultrametric estimate bounds the sum by one.
+This is the published determinant inequality used in the source.
+No invertibility of the matrix is required for this estimate.
+
+#### The adapted-basis determinant comparison
+
+In v511422 of [P.M46057 186–192](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M46057.lean#L186-L192), let $u$ be an adapted transcendence basis at $O$ with distinguished index $i$.
+Assume the entries $D_a(u_b)$ all have values at most one.
+Choose a frame $D'$ dual to $u$ using the frame theorem w846000.
+The adapted-basis properties w866873 imply that $O$ is a relative DVR over $\Omega$.
+They also give, for any integral tuple $z$,
+$$
+v_O(u_iJ_{D'}(z))\le1 .
+$$
+The frame comparison expresses $J_D(z)=J_D(u)J_{D'}(z)$.
+The determinant bound just proved gives $v_O(J_D(u))\le1$ from the entrywise assumption.
+Using commutativity of multiplication in the value group yields
+$$
+v_O(u_i)v_O(J_D(z))
+=v_O(J_D(u))v_O(u_iJ_{D'}(z))\le1.
+$$
+Thus the lemma transfers the adapted-basis bound to the original frame $D$, with the distinguished coordinate of $u$ as a correcting factor.
+The distinguished coordinate need not be a uniformizer in this lemma.
+The source uses the adapted-basis properties, not a stronger normalization assumption.
+
+#### The coordinate-infinity estimate
+
+In v467638 of [P.M46057 194–223](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M46057.lean#L194-L223), take a centre for the prime polynomial $X_i$ in the changed tuple $y'$ with coordinate $y_i^{-1}$.
+The strict inequality in the centre definition is
+$$
+v_O(y_i^{-1})<1.
+$$
+The original basis coordinate $y_i$ is nonzero by algebraic independence.
+Thus $v_O(y_i)>1$.
+For every other coordinate $j\ne i$, the centre integrality condition applied to $X_j$ gives $v_O(y_j)\le1$.
+The definition of height then gives the exact equality
+$$
+H_y(O)=v_O(y_i).
+$$
+The upper comparison follows because $v_O(y_i)>1$ dominates one and all other values.
+The lower comparison follows because $y_i$ occurs in the finite tuple.
+
+The lemma w682678.v456095 at the polynomial $X_i$ gives the value-one property for nonzero polynomials in the complementary coordinates of $y'$.
+These coordinates agree with those of $y$.
+The inverted tuple is a transcendence basis by w359445.
+The strict inequality for its $i$-th coordinate and the value-one property for all complementary polynomials give the adapted-basis condition at $O$.
+To apply v511422 to $u=y'$, it remains to bound every $D_a(y'_b)$.
+For $b\ne i$, duality gives $D_a(y_b)\in\{0,1\}$, so its value is at most one.
+For $b=i$, the derivation rule for inverse gives
+$$
+D_a(y_i^{-1})=-y_i^{-2}D_a(y_i).
+$$
+The value of $y_i^{-1}$ is below one, so the value of its square is at most one.
+The other factor again has value at most one by duality.
+Hence the required entrywise inequality holds for the inverted coordinate as well.
+Apply v511422 to get the relative DVR property and
+$$
+v_O(y_i^{-1})v_O(J_D(z))\le1
+$$
+for every integral tuple $z$.
+Multiplying by the positive value $v_O(y_i)$ and using the height equality gives
+$$
+v_O(J_D(z))\le H_y(O).
+$$
+This is the determinant bound at infinity, which differs from the finite-prime bound with a fixed denominator.
+
+To get the degree bound, take any nonzero polynomial in the complementary coordinates and compare its evaluations at $y$ and $y'$.
+They are equal because the only changed coordinate is absent from its variables.
+The evaluation homomorphism congruence in the source verifies precisely this restricted-coordinate comparison.
+The polynomial has value one by the earlier centre property for $y'$.
+Apply v957260 with the already established inequality $v_O(y_i)>1$.
+It gives $\deg_iQ\le N$ whenever $v_O(Q(y))\le v_O(y_i)^N$.
+Together these assertions are exactly the four pieces of v467638: relative DVR, determinant bound, height equality and polynomial-degree criterion.
+The conclusion does not involve a choice of a prime factor of the original finite denominator.
+The centre is taken at the polynomial $X_i$ after inversion.
+
+#### A fixed denominator for all finite prime centres
+
+Now consider v958648, [P.M46057 230–280](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M46057.lean#L230-L280).
+Assume the finite extension $R/\Omega(y)$ and the dual frame $D$ as above.
+The assertion chooses $d\ne0$ in $R$ such that for every prime polynomial $\pi$ and every centre $O$ for $\pi$ with respect to $y$, the ring $O$ is a relative DVR and
+$$
+v_O(d)v_O(J_D(z))\le1
+$$
+for every integral tuple $z$.
+Unlike the infinity estimate, the scalar $d$ is independent of the prime polynomial and its centre.
+
+By characteristic zero the finite extension over $\Omega(y)$ is separable.
+Choose a primitive element $\theta$ for it, so the intermediate field generated by $\theta$ over $\Omega(y)$ is the whole extension.
+Write $p$ for its minimal polynomial over $\Omega(y)$.
+It is monic and $p(\theta)=0$.
+Separability gives $p'(\theta)\ne0$.
+Form the finite set consisting of all the coefficients of $p$ (viewed in $R$), the element $p'(\theta)$ and its inverse.
+Use den to choose a polynomial whose evaluation $d$ is nonzero and for which all these elements are integral at every centre at a polynomial not dividing that denominator polynomial.
+In the remainder of the proof we distinguish the polynomial denominator from its evaluation, even though the source uses related names for them.
+This finite set and the denominator are chosen before the prime $\pi$.
+
+Fix a prime polynomial $\pi$ and a centre $O$ for it.
+Since a prime polynomial is nonzero and not a unit, it must involve at least one variable.
+Indeed a polynomial with no variables is a constant, and a nonzero constant over the field $\Omega$ is a unit.
+Choose $i$ in its variable set.
+The polynomial $\pi$ is nonzero after evaluation by algebraic independence of $y$.
+Its value is strictly less than one by the centre property.
+For every nonzero polynomial in the complementary coordinates the value-one property follows from w682678.v456095.
+We wish to use the adapted tuple formed by replacing $y_i$ by $\pi(y)$.
+
+At this point the source uses the parameter up of P.M46057 225–227.
+It takes a valuation ring at which every polynomial in $y$ is integral and every nonzero polynomial not involving $i$ has value one.
+Given $t\ne0$ with value below one, it asserts that replacing $y_i$ by $t$ yields an adapted basis at the ring, with distinguished index $i$.
+The wrapper in P.M43561 proves this parameter from the earlier adapted-basis theorem; we describe that wrapper below.
+Apply the parameter here with $t=\pi(y)$.
+Every derivative $D_a$ of a coordinate in the resulting tuple is a polynomial evaluation in the original $y$.
+For the changed coordinate this follows from w088629 applied to $\pi$.
+For an unchanged coordinate it follows by applying the same lemma to $X_j$.
+Hence all these derivative entries are integral at $O$.
+The comparison v511422 gives the relative DVR assertion and
+$$
+v_O(\pi(y))v_O(J_D(z))\le1
+$$
+for each integral tuple $z$.
+
+First suppose $\pi$ divides the denominator polynomial used to define $d$.
+Write that polynomial as $\pi T$.
+The factor $T(y)$ is integral at the centre.
+The displayed bound multiplied by $v_O(T(y))\le1$ gives
+$$
+v_O(d)v_O(J_D(z))\le1.
+$$
+This branch only uses the adapted-basis comparison.
+It does not require any integrality assertion for the coefficients of the minimal polynomial at primes dividing the denominator.
+
+In the other branch $\pi$ does not divide the denominator polynomial.
+The defining finite set is integral at $O$ by den.
+We will show that every original derivation $D_a$ sends $O$ into $O$.
+The earlier input eta is the published derivation extension theorem w584885, used with the primitive element $\theta$.
+It requires the monic minimal polynomial equation, integral coefficients, the derivative at the root to have value one, generation by the primitive element, and preservation of the integral elements in the coefficient field by the restricted derivation.
+We verify these data in the order of the source.
+
+Every coefficient of the minimal polynomial is integral.
+For a zero coefficient this is automatic; each nonzero coefficient occurs in the coefficient set used to construct $d$.
+The polynomial is monic and has the prescribed root by the minimal-polynomial theorem.
+Both $p'(\theta)$ and its inverse are integral by the same denominator choice.
+Since $p'(\theta)\ne0$, the two inequalities for its value and the inverse value imply
+$$
+v_O(p'(\theta))=1 .
+$$
+The equality to one, not just nonvanishing, is the condition needed at the valuation ring.
+Generation by $\theta$ is the primitive-element equality.
+The derivation is restricted to the integers as required by eta.
+
+It remains to verify the derivation condition on $\Omega(y)\cap O$.
+Let $b\in\Omega(y)$ be integral at $O$.
+Use w418427 to choose a reduced representation
+$$
+bQ(y)=P(y)
+$$
+such that $\pi\nmid Q$, because $O$ is a centre for $\pi$ and $b$ is integral there.
+Thus $v_O(Q(y))=1$.
+Differentiate the representation in the original frame:
+$$
+Q(y)D_a(b)=D_a(P(y))-bD_a(Q(y)).
+$$
+Both derivatives of the polynomial evaluations are integral, by w088629 and the polynomial-integrality condition at the centre.
+The product of $b$ with the second derivative is integral too.
+The difference is integral by closure of the valuation ring under subtraction.
+Equivalently its valuation is at most one.
+The factor $Q(y)$ has value one, so the equality implies $v_O(D_a(b))\le1$.
+This proves the required preservation of integral elements in the coefficient field without claiming that every rational derivative automatically has an integral denominator.
+
+All hypotheses of eta now hold.
+It follows that $D_a(z_b)$ is integral for every coordinate $z_b$ of any integral tuple $z$.
+Since $a,b$ were arbitrary, apply w132479 to get $v_O(J_D(z))\le1$.
+The denominator evaluation $d$ is itself integral at the centre because it is a polynomial evaluation.
+Multiplying gives $v_O(d)v_O(J_D(z))\le1$.
+This completes the nondividing-prime branch.
+In both branches the relative DVR assertion was obtained before the case distinction, from the adapted-basis construction.
+The common $d$ is the one chosen from the minimal-polynomial coefficients and the inverse derivative, not a product over the infinitely many prime centres.
+This is why v958648 supplies a fixed finite-prime correction.
+
+#### The trace-dual expansion and its fixed coefficient space
+
+We can now follow w194628 in [P.M46057 282–331](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M46057.lean#L282-L331).
+Put $E=\Omega(y)$.
+The ambient extension is finitely generated over $\Omega$ and algebraic over $E$ by the basis property.
+Finiteness of generation passes to $E$.
+A finitely generated algebraic field extension is finite-dimensional, so the source obtains a finite basis $b$ of $R/E$.
+It is separable by characteristic zero.
+Choose its trace-dual basis $b^\vee$.
+The source will use the tuple of vectors $b_j^\vee$ as the fixed tuple $\nu$ in the output span.
+The coefficients in that basis are
+$$
+\operatorname{repr}_{b^\vee}(h)_j
+=\operatorname{Tr}_{R/E}(hb_j)
+$$
+for every $h\in R$.
+Thus the finite-prime and infinity arguments will be applied to the traces against the original basis vectors $b_j$.
+This distinction between the two field bases is essential.
+The basis $b^\vee$ is fixed before the degrees $m,a$ and the element $g$ are introduced.
+
+Choose the nonzero denominator $d$ from v958648.
+Apply the height-denominator theorem w681056 three times, with the original tuple $x$, the field basis $b$, and the singleton tuple $(d)$ respectively.
+All coordinates of these tuples are algebraic over $E$ because $R/E$ is algebraic.
+Obtain nonzero elements $e_1,e_2,e_3$ and natural numbers $l_1,l_2,l_3$ such that at every valuation ring containing $\Omega$,
+$$
+\begin{aligned}
+v_O(e_1)H_x(O)&\le H_y(O)^{l_1},\\
+v_O(e_2)H_b(O)&\le H_y(O)^{l_2},\\
+v_O(e_3)H_{(d)}(O)&\le H_y(O)^{l_3}.
+\end{aligned}
+$$
+Since each height is at least one, the corresponding inequalities with the height factor omitted also hold.
+Since $H_b(O)$ dominates every $v_O(b_j)$, the second inequality bounds $v_O(e_2)v_O(b_j)$.
+Similarly $H_{(d)}(O)$ dominates $v_O(d)$, so the third inequality bounds $v_O(e_3)v_O(d)$.
+No integrality of the original tuple or the field basis at the test valuations is assumed.
+These common factors are precisely what compensates for their possible poles.
+
+Define the output constants and tuple as
+$$
+\delta=e_1e_2(e_3d),\qquad
+c=|\kappa|(l_1+l_2+(l_3+1)),\qquad
+\nu=b^\vee .
+$$
+The multiplier is nonzero by the four nonzero assertions.
+All of these objects depend only on the given frame and the tuple $x$.
+They are not chosen again at a particular degree.
+For $g$ satisfying the ordinary bound at degrees $m,a$, put
+$$
+N=(l_1+l_2+(l_3+1))(m+a+1),\qquad
+h=\delta^{m+a+1}g .
+$$
+The numerical relation $c(m+a+1)=|\kappa|N$ follows by associativity of natural multiplication.
+It is used at the point where the polynomial coefficient degree is converted to total degree.
+
+#### A uniform estimate for each product with a field-basis vector
+
+The source establishes its assertion key in lines 300–310.
+Fix a basis index $j$ and a relative DVR $O$.
+Assume that every integral tuple $z$ satisfies at least one of
+$$
+v_O(d)v_O(J_D(z))\le1
+\quad\text{or}\quad
+v_O(J_D(z))\le H_y(O).
+$$
+It is enough to have this disjunction for the tuple witnessing the bound on $g$.
+The first alternative will be supplied at finite-prime centres; the second will be supplied at coordinate-infinity centres.
+The asserted conclusion is
+$$
+v_O(hb_j)\le H_y(O)^N.
+$$
+
+Indeed the hypothesis on $g$ provides an integral tuple $z$ with
+$$
+v_O(g)\le H_x(O)^a v_O(J_D(z))^m.
+$$
+Use w596958 with the following choices of its value-group elements:
+$$
+\begin{aligned}
+G&=v_O(g),& X&=H_x(O),& J&=v_O(J_D(z)),\\
+B&=v_O(b_j),& w&=v_O(e_3d),\\
+A_1&=H_y(O)^{l_1},&
+A_2&=H_y(O)^{l_2},&
+A_3&=H_y(O)^{l_3+1}.
+\end{aligned}
+$$
+The elements called $e_1,e_2$ in the monoid lemma are the values of the corresponding field multipliers.
+The first pair of bounds for that lemma comes from the height-denominator inequality for $x$ and from $H_x(O)\ge1$.
+The second pair comes from the inequality for $b$ and from the fact that $H_b(O)$ bounds both one and the value of $b_j$.
+For the third pair, the inequality for $(d)$ gives
+$$
+w=v_O(e_3d)\le H_y(O)^{l_3}\le A_3.
+$$
+If the first determinant alternative holds, then
+$$
+wJ=v_O(e_3)v_O(d)v_O(J_D(z))
+\le v_O(e_3)\le H_y(O)^{l_3}\le A_3.
+$$
+The penultimate bound follows because $H_{(d)}(O)\ge1$.
+If the second determinant alternative holds, multiply $w\le H_y(O)^{l_3}$ by $J\le H_y(O)$ to obtain the same bound $wJ\le A_3$.
+Thus all six comparisons in w596958 are verified in both cases.
+Applying it gives
+$$
+v_O(\delta)^{m+a+1}v_O(g)v_O(b_j)
+\le (A_1A_2A_3)^{m+a+1}.
+$$
+The left side is $v_O(hb_j)$.
+The right side equals $H_y(O)^N$ by the addition and multiplication laws for powers and the definition of $N$.
+This proves key.
+The additional $+1$ in $l_3+1$ is what accommodates the infinity determinant bound.
+It is not a correction to the dimension of the field extension.
+
+#### Polynomial trace coefficients at finite primes
+
+The source now generalizes the expressions defining $h$ and $N$ to simplify the remaining proof.
+Using the trace-dual basis expansion it suffices to prove that for each $j$ the coefficient
+$$
+f_j=\operatorname{Tr}_{R/E}(hb_j)
+$$
+is a polynomial evaluation in $y$ of total degree at most $|\kappa|N$.
+It lies in $E$ by the definition of field trace.
+First we prove that it is a polynomial evaluation, without a degree bound.
+
+Fix a prime polynomial $\pi$.
+At any centre $O$ for $\pi$ with respect to $y$, v958648 supplies the relative DVR property and the first determinant alternative in key.
+Furthermore the centre condition applied to each $X_i$ gives $v_O(y_i)\le1$.
+Hence $H_y(O)=1$.
+Applying key yields
+$$
+v_O(hb_j)\le H_y(O)^N=1.
+$$
+Thus $hb_j$ belongs to every centre for $\pi$.
+The finite separable extension $R/E$ and the membership of $y_i$ in $E$ satisfy the hypotheses of w932147.
+It supplies a centre for $\pi$ at which the trace $f_j$ is integral.
+This proves the requisite existential centre property for every prime $\pi$.
+Apply v185148 to the element $f_j$ of the generated intermediate field.
+The result is a polynomial $Q_j$ such that
+$$
+Q_j(y)=f_j .
+$$
+In particular the conclusion that $f_j$ has no finite polynomial pole was obtained via integrality of the products $hb_j$ at all the extensions above a prime, followed by trace.
+It was not obtained by assuming that the trace commutes with the value-group bound.
+
+#### The degree of each trace coefficient
+
+For the degree bound fix a coordinate $i$.
+Let $y'$ be the tuple with the $i$-th coordinate inverted.
+By w359445 it is algebraically independent and every coordinate belongs to $E$.
+We will apply the prime-centre trace lemma for this tuple and the prime polynomial $X_i$.
+The element to which that trace lemma is applied is not $hb_j$ alone.
+It is
+$$
+(y_i^N)^{-1}hb_j ,
+$$
+where the first factor comes from $E$.
+To verify the integrality hypothesis for this element, take any centre $O$ for $X_i$ in $y'$.
+The infinity lemma v467638 gives the relative DVR property and the second determinant alternative in key.
+It also gives $H_y(O)=v_O(y_i)$.
+Key therefore gives
+$$
+v_O(hb_j)\le v_O(y_i)^N.
+$$
+Because $y_i\ne0$, the right-hand value is positive.
+The valuation identity for inversion and multiplication shows that this inequality is equivalent to $(y_i^N)^{-1}hb_j\in O$.
+This verifies integrality at every centre of the selected type.
+
+Apply w932147 with $y'$ and $X_i$ to obtain one such centre $O$ at which the trace of the scaled element is integral.
+The trace is $E$-linear.
+Thus its image in $R$ is
+$$
+(y_i^N)^{-1}\operatorname{Tr}_{R/E}(hb_j)
+=(y_i^N)^{-1}Q_j(y).
+$$
+The integrality at this centre translates back to
+$$
+v_O(Q_j(y))\le v_O(y_i)^N.
+$$
+The final clause of v467638 now gives $\deg_iQ_j\le N$.
+Although the centre may depend on the coordinate and on the trace coefficient, the polynomial $Q_j$ was chosen already by the finite-prime argument and remains the same in all these tests.
+The exponent $N$ likewise remains fixed.
+Repeating the argument for each coordinate supplies all the single-variable degree bounds.
+Apply w673750 to deduce
+$$
+\operatorname{totalDegree}(Q_j)\le|\kappa|N.
+$$
+This is the desired bound on every trace coefficient.
+When the index type is empty there are no infinity tests to make, and the total-degree inequality gives degree zero directly.
+The source does not choose a distinguished coordinate in that case unless a prime polynomial requires one, which would contradict the constant-polynomial argument.
+
+The polynomial-span membership theorem pp converts evaluation of a polynomial of total degree at most $|\kappa|N$ into membership in
+$$
+\bigl(\operatorname{span}_\Omega(\{1\}\cup\operatorname{range}y)\bigr)^{|\kappa|N}.
+$$
+The inclusion of $1$ permits all monomials of smaller degree to be placed in the specified power.
+By the trace-dual formula, each coefficient of $h$ in the basis $b^\vee$ belongs to this submodule.
+Each basis vector $b_j^\vee$ belongs to the span of the fixed tuple $\nu$.
+Multiplication therefore places each summand $Q_j(y)b_j^\vee$ in the product of the two submodules.
+The product is a submodule and is closed under finite sums.
+The basis expansion gives $h$ in the product.
+Substitute the definitions of $h$ and $N$ and the equality $|\kappa|N=c(m+a+1)$.
+This completes w194628, with the stated fixed tuple, constant and multiplier.
+
+#### Discharging the adapted-coordinate input
+
+It remains to verify the parameter up used in the finite-prime construction.
+The wrapper fin in [P.M43561 8–29](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M43561.lean#L8-L29) supplies it before applying w194628.
+Fix $O,i,t$ with all polynomial evaluations in $y$ integral at $O$, with value one for each nonzero polynomial not involving $i$, and with $t\ne0$ and $v_O(t)<1$.
+Set $u=\operatorname{update}(y,i,t)$.
+The distinguished value $v_O(u_i)$ equals $v_O(t)<1$ by the update identity.
+Every nonzero polynomial not involving $i$ has the same evaluation at $u$ as at $y$.
+The evaluation-map congruence used in the source requires equality of the coordinate values only on indices in the polynomial's support of variables.
+Those indices differ from $i$, so the update identity proves the needed congruence.
+Consequently the complementary value-one property holds for $u$ as well.
+
+The adapted-basis criterion v777704 of P.M45332 52–58, already used in the discreteness argument, gives algebraic independence of $u$ from these data.
+To apply it, the source checks coefficient-field integrality by using the original polynomial-integrality hypothesis on constant polynomials.
+It checks integrality of the distinguished coordinate using $v_O(t)<1$.
+For every other coordinate it uses the original polynomial-integrality hypothesis on $X_j$, since $u_j=y_j$.
+The distinguished coordinate is nonzero by the choice of $t$.
+For a nonzero polynomial in the complementary subtype variables, rename it into the full set of variables along the subtype inclusion.
+The renaming is injective and therefore preserves nonzeroness.
+Its variable set omits $i$ by the property of the inclusion.
+Its evaluation at $u$ thus has value one, by the complementary property just established.
+This verifies the polynomial hypothesis of v777704 exactly.
+The finite index type has cardinality equal to the transcendence degree, because the original $y$ is a transcendence basis.
+The source uses the finite-cardinality basis criterion to promote algebraic independence of $u$ to the transcendence-basis property.
+Together with the distinguished strict inequality and the complementary value-one condition this is the adapted-basis predicate w220459.
+It discharges up in w194628.
+
+The wrapper thus proves w383877 from the earlier frame theorem w846000, adapted-basis properties w866873, derivation extension w584885 and height-denominator input w681056.
+The assembly [P.M30292 90](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M30292.lean#L90) applies fin to these published results.
+The height-denominator input is supplied by P.M30292 line 70.
+This is the bounded-span theorem used when proving finite-dimensionality of weighted sections.
+The finite-exception condition on the weights in that later argument is used to reach its ordinary height-bound hypothesis, not to prove w383877 itself.
+
+See [the root and common denominator bounds](../Edition/P/AdditionalResults/R/RootBoundsAndHeightDenominators.lean#L18-L84),
+[the height-denominator assembly](../Edition/P/AdditionalResults/U/UniformGeneralTypeBoundAssembly.lean#L13-L17),
+[the trace, prime-centre and degree lemmas](../Edition/P/AdditionalResults/P/PrimeValuationsAndPolynomialDegreeBounds.lean#L13-L170),
+[the local determinant comparisons](../Edition/P/AdditionalResults/P/PrimeValuationsAndPolynomialDegreeBounds.lean#L173-L229),
+[the fixed denominator at finite primes](../Edition/P/AdditionalResults/P/PrimeValuationsAndPolynomialDegreeBounds.lean#L236-L286),
+[the trace-dual span proof](../Edition/P/AdditionalResults/P/PrimeValuationsAndPolynomialDegreeBounds.lean#L288-L337),
+[the adapted-coordinate wrapper](../Edition/P/AdditionalResults/T/ThetaTorsionBoundsAssembly.lean#L13-L34),
+[the bounded-span statement](../Edition/P/AdditionalResults/W/WronskianCertificatesAndFiberPowerCriteria.lean#L60-L61),
+and [the prerequisite assembly](../Edition/P/AdditionalResults/U/UniformBoundsPrerequisiteAssembly.lean#L95).
+
+
 ### Why sections of a sufficiently large degree generate the field
 
 The bound on the degree of a basis witness must be followed by a separate generation argument.
