@@ -10561,6 +10561,774 @@ Finally w194778 says that the field generated over $k$ by ratios of elements of 
 The applications below assume $U\ne0$ separately or deduce it in positive transcendence degree. If $K=k$, even the empty set of ratios generates $K$ over $k$.
 It is transported through the positive powers and products below.
 
+#### Proving the Taylor expansion and the order-bound inputs
+
+The order estimates used in the box construction are the original w453838, proved by v121985.
+Its direct inputs are the Taylor expansion and tensor-zero theorem w785269, the transfer of vanishing coefficients w872537, the leading-exponent theorem w920300 and the power-dimension growth theorem w771207.
+We trace those inputs and their combination here.
+The subsequent high-order descent w250492 and the count over an intermediate field are separate results.
+In particular the existence of a nonzero filtered series of large order is not itself the assertion that one can already descend to an intermediate field.
+
+##### Derivations, coefficient shifts and the two different Taylor frames
+
+The coefficient-transfer and Taylor-construction module is [P.M03087 12–202](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M03087.lean#L12-L202) ([reading 18–208](../Edition/P/AdditionalResults/T/TaylorPowerSeriesEmbedding.lean#L18-L208)).
+Write $e_i$ for the multi-index supported at $i$ with value one there.
+For induction over a multi-index $\alpha$, w411932 reduces the induction to the base $\alpha=0$ and the step $\alpha\mapsto\alpha+e_i$.
+The proof uses induction on finitely supported functions.
+For an added single-coordinate component of exponent $b$ it uses induction on $b$, writing a successor component as the preceding component plus $e_i$.
+This justifies using one-coordinate induction even when the indexing type is not assumed finite in that lemma.
+
+Let $t$ be a transcendence basis of $F$ over $k$, with dual derivations $D_i$ in the supplied frame.
+For an embedding $b:F\to L$ over $k$ and a derivation $\delta$ of $L$ over $k$, the identity v113546 is
+$$
+\delta(b(f))=\sum_i\delta(b(t_i))\,b(D_i f).
+$$
+Equip $L$ with its $F$-algebra structure through $b$.
+The scalar-tower condition follows from the fact that $b$ commutes with the $k$-scalar maps.
+Both sides of the displayed formula are derivations from $F$ to $L$ over $k$.
+For the right side, each derivation $D_i$ is composed with the scalar map to $L$ and multiplied by the coefficient $\delta(b(t_i))$.
+Subtract this sum from the restriction of $\delta$.
+The resulting derivation vanishes on every $t_j$ by the dual equations $D_i t_j=\delta_{ij}$.
+It also vanishes on $k$.
+The derivation uniqueness theorem on a transcendence basis makes this difference zero on all of $F$.
+The formula therefore holds for any $f$, not just one of the basis elements.
+
+In w974392 one needs a derivation of $L$ which extends a specified basis derivation on $F$ along a given embedding $a:F\to L$.
+Choose a transcendence basis of $L/F$.
+Together with the images of $t$, this gives a transcendence basis of $L/k$ indexed by the disjoint union.
+The original dual-frame construction supplies derivations for this basis.
+Use the derivation corresponding to the original index $j$ in the first summand.
+Its values on $a(t_i)$ are the required Kronecker deltas.
+Applying v113546 shows that its restriction to $a(F)$ satisfies
+$$
+\delta(a(f))=a(D_j f).
+$$
+The derivation is not claimed to be uniquely determined on the rest of $L$.
+The new transcendence basis is only used to construct one extension.
+
+For w220534 suppose all $D_j f$ vanish.
+If $f$ were transcendental over $k$, its singleton could be extended to a transcendence basis of $F/k$.
+Choose the dual derivation for the coordinate $f$ in that basis.
+Its value on $f$ is one.
+But the formula v113546 applied with the identity embedding expresses its value on $f$ as the sum of its values on the original $t_j$ times $D_j f$.
+That sum is zero.
+The contradiction proves that $f$ is algebraic over $k$.
+This is the algebraicity assertion needed later in the tensor argument.
+Membership in $k$ itself will require the separate relative algebraic closedness assumption there.
+
+The commutativity statement w578717 follows from the derivation commutator.
+On each original basis coordinate, both iterated derivations vanish since the first derivative is either zero or one.
+Thus the commutator vanishes on the whole basis.
+The uniqueness theorem for a derivation on that basis implies that the commutator is zero.
+Evaluating it on $f$ gives $D_iD_j f=D_jD_i f$.
+All cancellations of positive integer scalars below use characteristic zero.
+In particular w603843 records that the field image of $m+1$ is nonzero for every natural $m$.
+These are [P.M03087 21–56](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M03087.lean#L21-L56) ([reading 27–62](../Edition/P/AdditionalResults/T/TaylorPowerSeriesEmbedding.lean#L27-L62)).
+
+Now assume the Taylor data in w169058 have already been supplied.
+Write $\tau_\alpha(f)=[X^\alpha]\tau(f)$.
+The two extra clauses of these data are
+$$
+\tau_0(f)=f,\qquad
+\tau_\alpha(D_jf)=(\alpha_j+1)\tau_{\alpha+e_j}(f).
+$$
+The lemma w106649 shows that taking a coefficient commutes with each basis derivation:
+$$
+D_l(\tau_\alpha(f))=\tau_\alpha(D_l f).
+$$
+The proof is induction over the multi-index using w411932.
+For $\alpha=0$ this follows from the constant coefficient clause.
+For the step from $\alpha$ to $\alpha+e_j$, multiply the desired equality by the nonzero scalar $\alpha_j+1$.
+On the left use the Leibniz rule; the scalar is constant under $D_l$.
+The coefficient-shift identity identifies the scaled expression with $D_l(\tau_\alpha(D_jf))$.
+The induction hypothesis changes this to $\tau_\alpha(D_lD_jf)$.
+Commutativity of the derivations changes the order of $D_l$ and $D_j$.
+The coefficient-shift identity then gives the other scaled expression.
+Cancelling $\alpha_j+1$ proves the induction step.
+See [P.M03087 58–68](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M03087.lean#L58-L68) ([reading 64–74](../Edition/P/AdditionalResults/T/TaylorPowerSeriesEmbedding.lean#L64-L74)).
+
+In the transfer theorem w418882, use two fields $A,B$ over $k$ with their own Taylor data $(t,D,\tau)$ and $(t',D',\tau')$.
+The index types of these frames need not be the same.
+Write $a:A\to L$ and $b:B\to L$ for the two algebra embeddings into a common field.
+For finite tuples $u_i\in A$ and $c_i\in B$, assume
+$$
+\sum_i a(u_i)b(\tau'_\beta(c_i))=0
+\quad\text{whenever }|\beta|<n.
+$$
+The assertion is
+$$
+\sum_i a(\tau_\alpha(u_i))b(c_i)=0
+\quad\text{whenever }|\alpha|<n.
+$$
+In particular the theorem moves the coefficients from the second Taylor map to the first; it does not identify those two maps.
+The proof inducts over $\alpha$, with $u$ and the bound $n$ generalized.
+For the constant coefficient the hypothesis at $\beta=0$ is exactly the assertion.
+For the step to $\alpha+e_j$, the degree hypothesis gives $|\alpha|+1<n$.
+Use the extension lemma w974392 for $D_j$ on $A$ along the map $a$.
+Thus there is a $k$-derivation $\delta$ of $L$ satisfying $\delta(a(u))=a(D_j u)$.
+For each $\beta$ of degree less than $n-1$, apply $\delta$ to the assumed vanishing sum at $\beta$.
+Leibniz gives the equality
+$$
+\sum_i a(D_j u_i)b(\tau'_\beta(c_i))
++
+\sum_i a(u_i)\delta(b(\tau'_\beta(c_i)))=0.
+$$
+The second sum can be evaluated using v113546, this time for the frame over $B$.
+In each summand of the resulting chain-rule sum, commute $D'_l$ past the coefficient operation using w106649.
+The coefficient-shift identity for $\tau'$ then gives
+$$
+\sum_i a(u_i)\delta(b(\tau'_\beta(c_i)))
+=\sum_l\delta(b(t'_l))(\beta_l+1)
+\sum_i a(u_i)b(\tau'_{\beta+e_l}(c_i)).
+$$
+Every inner sum vanishes by the original assumption, because $|\beta+e_l|<n$.
+It follows that the differentiated tuple $(D_j u_i)_i$ satisfies the vanishing hypothesis at all degrees less than $n-1$.
+Apply the induction hypothesis to this tuple and that reduced bound.
+It gives zero for the sum with coefficients $\tau_\alpha(D_j u_i)$.
+The shift formula for $\tau$ identifies this sum with
+$$
+(\alpha_j+1)\sum_i a(\tau_{\alpha+e_j}(u_i))b(c_i).
+$$
+Characteristic zero allows cancellation of the factor.
+This proves the transfer at the successor multi-index.
+In particular the use of the strict degree inequality in the original assumption is necessary to obtain the bound $n-1$ on the differentiated tuple.
+The result is w872537 by the wrapper [P.M72092 4–4](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M72092.lean#L4-L4) ([reading 10–10](../Edition/P/AdditionalResults/T/TransferOfCoefficientVanishing.lean#L10-L10)).
+See the full argument at [P.M03087 70–93](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M03087.lean#L70-L93) ([reading 76–99](../Edition/P/AdditionalResults/T/TaylorPowerSeriesEmbedding.lean#L76-L99)).
+
+##### Constructing the Taylor map and proving its tensor criterion
+
+For existence of the Taylor data, the source first constructs the iterated derivation operators.
+The monoid lemma mono applies to any family of pairwise commuting elements $d_i$ of a monoid.
+The product homomorphism from the family of power homomorphisms exists because powers of distinct $d_i$ commute.
+For finitely supported exponents, it gives a function $P$ satisfying
+$$
+P(0)=1,\qquad P(\alpha+e_i)=P(\alpha)d_i.
+$$
+For the second equality, the image of the tuple supported at $i$ with exponent one is $d_i$.
+The pointwise product of this tuple with the tuple for $\alpha$ is the tuple for $\alpha+e_i$.
+The source proves that pointwise identity by separating $j=i$ and $j\ne i$.
+Applied to the monoid of linear endomorphisms of $F$, with $d_i=D_i$, the required commutation follows from w578717.
+
+For the factorial factor write $A_\alpha=\prod_j\alpha_j!$.
+The lemma w001061 isolates the factor indexed by $i$ in the product.
+The other factors are unchanged when passing to $\alpha+e_i$.
+The factorial successor identity at $i$ yields
+$$
+A_{\alpha+e_i}=(\alpha_i+1)A_\alpha.
+$$
+Every $A_\alpha$ is nonzero in $F$ since each factorial is positive and the characteristic is zero.
+These are [P.M03087 95–109](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M03087.lean#L95-L109) ([reading 101–115](../Edition/P/AdditionalResults/T/TaylorPowerSeriesEmbedding.lean#L101-L115)).
+
+Two formal-series coefficient lemmas justify the multiplication argument.
+Suppose series $s,s'$ satisfy $[X^\alpha]s'=(\alpha_i+1)[X^{\alpha+e_i}]s$ for all $\alpha$.
+For the series $s'X_i$ the coefficient at $\alpha$ is
+$$
+[X^\alpha](s'X_i)=\alpha_i[X^\alpha]s.
+$$
+If $\alpha_i=0$, the coefficient on the left is zero by the monomial multiplication formula and the right side also vanishes.
+Otherwise write $\alpha=\beta+e_i$.
+The coefficient on the left equals $[X^\beta]s'$ and the assumed shift identity gives the result.
+This proves w664255 including the exponents outside the support of $X_i$.
+
+If $r,r'$ satisfy the corresponding shift identity in the same direction, w360058 proves
+$$
+[X^\alpha](sr'+rs')
+=(\alpha_i+1)[X^{\alpha+e_i}](sr).
+$$
+Use multiplication by $X_i$ to express the left side as a coefficient at $\alpha+e_i$.
+In the products $s(r'X_i)$ and $(s'X_i)r$, expand that coefficient over the pairs of multi-indices $p,q$ with $p+q=\alpha+e_i$.
+The two preceding shift calculations replace their summands by $q_i$ and $p_i$ times the product $[X^p]s[X^q]r$.
+Their sum is $\alpha_i+1$ times the same product.
+Sum over the antidiagonal to obtain the required equality.
+This proves the series Leibniz identity without an assumption that any series is a polynomial.
+See [P.M03087 112–131](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M03087.lean#L112-L131) ([reading 118–137](../Edition/P/AdditionalResults/T/TaylorPowerSeriesEmbedding.lean#L118-L137)).
+
+In ext the actual linear map into formal power series is defined coefficientwise by
+$$
+[X^\alpha]T(f)=A_\alpha^{-1}P(\alpha)f.
+$$
+The map is $k$-linear, since every $P(\alpha)$ is a $k$-linear operator and the factor is a field scalar.
+The constant coefficient is $f$ by $P(0)=1$ and $A_0=1$.
+The recurrence for $P$ together with the factorial identity gives the shift relation
+$$
+[X^\alpha]T(D_i f)=(\alpha_i+1)[X^{\alpha+e_i}]T(f).
+$$
+Indeed $P(\alpha+e_i)f=P(\alpha)(D_i f)$.
+The inverse factorial factors cancel with the extra scalar $\alpha_i+1$ using characteristic zero.
+
+Prove that $T(fg)=T(f)T(g)$ by comparing all coefficients and inducting over $\alpha$.
+At $\alpha=0$ this is the multiplicativity of the constant coefficient.
+For the step from $\alpha$ to $\alpha+e_i$, again multiply both candidate coefficients by the nonzero factor $\alpha_i+1$.
+The shift formula on $fg$ gives the coefficient of $T(D_i(fg))$ at $\alpha$.
+By the derivation rule this is the coefficient of $T((D_i f)g+f(D_i g))$.
+Linearity separates the two terms.
+The induction hypothesis for all pairs of field elements identifies them with the coefficients of $T(D_i f)T(g)$ and $T(f)T(D_i g)$.
+The formal-series Leibniz lemma w360058 identifies the sum with the scaled coefficient of $T(f)T(g)$ at $\alpha+e_i$.
+Cancel the factor to prove the step.
+Thus multiplicativity holds at every coefficient and hence as an equality of series.
+The constant coefficient of $T(1)$ is one, so $T(1)\ne0$.
+Multiplicativity implies $T(1)^2=T(1)$.
+Cancellation in the power series domain gives $T(1)=1$.
+The linear map now supplies a $k$-algebra homomorphism $\tau$, with the original frame and the required constant and shift identities.
+This is [P.M03087 133–150](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M03087.lean#L133-L150) ([reading 139–156](../Edition/P/AdditionalResults/T/TaylorPowerSeriesEmbedding.lean#L139-L156)).
+
+For v594492 let $\tau$ be any Taylor homomorphism with these identities for the frame.
+The assertion is $\tau(t_i)=C(t_i)+X_i$.
+At exponent zero it follows from the constant coefficient clause.
+At $\alpha+e_j$, multiply the two coefficients by $\alpha_j+1$.
+On the Taylor side the shift formula replaces the coefficient by that of $\tau(D_j t_i)$ at $\alpha$.
+The dual equations give $D_j t_i=1$ for $j=i$ and zero otherwise.
+If $j=i$ and $\alpha=0$, this coefficient is one, exactly the contribution of $X_i$ at $e_i$.
+If $j=i$ and $\alpha\ne0$, both coefficients are zero.
+If $j\ne i$, the dual value is zero.
+Also $\alpha+e_j$ is neither zero nor $e_i$, so the proposed constant-plus-variable series has zero coefficient there.
+Cancelling the nonzero scalar proves the equality.
+The result holds for every supplied Taylor map, not merely the constructed one.
+See [P.M03087 152–162](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M03087.lean#L152-L162) ([reading 158–168](../Edition/P/AdditionalResults/T/TaylorPowerSeriesEmbedding.lean#L158-L168)).
+
+The tensor-zero input uses the additional hypothesis v775441 that $k$ is relatively algebraically closed in $K$.
+Let $F$ map into $K$ over $k$ with the stated scalar tower.
+For a finite tuple $u$ in $K$ linearly independent over $k$, v456095 proves
+$$
+\sum_i C(u_i)\operatorname{map}_{F\to K}(\tau(c_i))=0
+\quad\Longrightarrow\quad c_i=0\ \text{for all }i.
+$$
+It proves the result by induction on a strict natural upper bound for the cardinality of the support of $c$.
+The bound zero is impossible for that support size.
+In the successor step suppose the tuple is not zero and choose $i$ with $c_i\ne0$.
+Normalize all the coordinates by dividing by $c_i$.
+The new series still vanishes: it is the original series multiplied by the image of $\tau(c_i^{-1})$.
+The normalized coordinate at $i$ is one.
+
+For every basis derivation $D_j$ on $F$, the series for the tuple
+$$
+\bigl(D_j(c_l/c_i)\bigr)_l
+$$
+also vanishes.
+To see this, compare its coefficient at $\alpha$ with the original normalized series at $\alpha+e_j$.
+The shift formula gives the former as the latter multiplied by $\alpha_j+1$.
+The latter is zero by assumption.
+Every derivative coordinate outside the original support is zero, and the derivative of the normalized coordinate one at $i$ is zero.
+Thus the derivative tuple has strictly smaller support than the original tuple.
+The induction hypothesis gives $D_j(c_l/c_i)=0$ for all $j,l$.
+The algebraicity lemma w220534 makes each normalized coordinate algebraic over $k$.
+Its image in $K$ is algebraic over $k$ as well.
+Relative algebraic closedness puts that image in the image of $k$.
+Choose scalars $a_l\in k$ representing these images.
+The constant coefficient of the normalized series is now the linear relation
+$$
+\sum_l a_l u_l=0.
+$$
+Linear independence of $u$ over $k$ forces every $a_l=0$.
+But $a_i$ represents the image of $c_i/c_i=1$, a contradiction.
+This finishes the induction and proves v456095.
+The relative algebraic closedness condition enters precisely when the common constants of the basis derivations must descend to $k$.
+See [P.M03087 165–187](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M03087.lean#L165-L187) ([reading 171–193](../Edition/P/AdditionalResults/T/TaylorPowerSeriesEmbedding.lean#L171-L193)).
+
+For the general finite sum define the additive homomorphism
+$$
+\Phi:K\otimes_k F\longrightarrow K[[X_i:i\in\sigma]]
+$$
+on pure tensors by $\Phi(u\otimes c)=C(u)\operatorname{map}(\tau(c))$.
+The expression is additive in each variable and balanced over $k$ because $\tau$ is a $k$-algebra map.
+The tensor universal property therefore supplies this homomorphism.
+It takes the tensor sum $\sum_i u_i\otimes c_i$ to the corresponding filtered series.
+The implication from zero tensor to zero series is immediate.
+For the converse, choose a vector-space basis of $K$ over $k$ and represent the tensor sum as a finite sum using that basis in the left factor.
+The basis elements in its finite support form a linearly independent tuple over $k$.
+The new filtered series is still zero because it is the image of the same tensor.
+Apply v456095 with a strict upper bound one larger than the support size.
+It forces every coefficient in $F$ of this basis representation to vanish.
+The tensor sum is therefore zero.
+This proves the equivalence w401430 in [P.M03087 189–202](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M03087.lean#L189-L202) ([reading 195–208](../Edition/P/AdditionalResults/T/TaylorPowerSeriesEmbedding.lean#L195-L208)).
+Together with ext and the coordinate formula it gives w785269 by the wrapper [P.M38738 5–6](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M38738.lean#L5-L6) ([reading 11–12](../Edition/P/AdditionalResults/A/AnalyticRelationPropagationProof.lean#L11-L12)).
+No injectivity of the multiplication map from $K\otimes_k F$ to $K$ is being asserted here: the tensor map being tested takes values in the formal power series ring.
+
+##### Polynomial growth of dimensions of powers
+
+The dimension-growth input w771207 is assembled by [P.M61867 7–8](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M61867.lean#L7-L8) ([reading 13–14](../Edition/P/AdditionalResults/S/SubspacePowerGrowthAssembly.lean#L13-L14)) from [P.M87415 8–64](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M87415.lean#L8-L64) ([reading 14–70](../Edition/P/AdditionalResults/P/PolynomialGrowthOfSubmodulePowers.lean#L14-L70)).
+Let $U$ be a finitely generated submodule over $F$ of the field $K$ and assume $\operatorname{trdeg}_F K\le d$.
+The statement first gives a constant $C$ such that
+$$
+\dim_F U^j\le C(j+1)^d
+\qquad(j\ge0).
+$$
+There is no assumption that $U$ contains one.
+Choose finite generators $u_i$ for $U$ and form the finite-type $F$-algebra $R=F[u_i]$ inside $K$.
+The finite injective polynomial-algebra map supplied by normalization gives
+$$
+g:F[Y_1,\ldots,Y_s]\hookrightarrow R
+$$
+with $R$ a finite module over the polynomial algebra.
+Put $t_i=g(Y_i)$.
+Evaluating any polynomial at $t$ agrees with the inclusion of its image under $g$ in $K$, by the defining property of polynomial evaluation.
+Injectivity of $g$ therefore makes the $t_i$ algebraically independent.
+It follows that $s\le\operatorname{trdeg}_F K\le d$.
+
+Choose finite module generators $m_l\in R$ over $F[Y_1,\ldots,Y_s]$, with $1\le l\le r$ as an indexing convention.
+Every $y\in R$ is a sum of $m_l$ multiplied by $g(p_l)$ for some polynomial tuple $(p_l)_l$.
+Choose such a polynomial tuple for each of the finitely many elements $1$ and $m_lu_i$.
+The source indexes these elements by the option type of the pair of generator indices.
+Let $D$ be a common upper bound for the total degrees of all the chosen polynomials.
+This is a finite maximum bound; it does not depend on $j$.
+
+Define $W(N)$ to be the $F$-span of all
+$$
+\left(\prod_i t_i^{\alpha_i}\right)m_l,\qquad
+0\le\alpha_i\le N.
+$$
+If $y$ is one of the selected elements $1,m_lu_i$, multiply its chosen polynomial representation by a monomial in the $t_i$ with every exponent at most $N$.
+Expand each coefficient polynomial into monomials.
+A monomial exponent in that polynomial is at most its total degree, hence at most $D$ in every coordinate.
+The product monomial therefore has every exponent at most $N+D$.
+Its scalar coefficient lies in $F$.
+It follows that the resulting product belongs to $W(N+D)$.
+This is the intermediate statement used by the induction.
+
+For $j=0$, the preceding statement with $y=1$ and all monomial exponents zero gives $1\in W(D)$.
+The submodule $U^0$ is the unit submodule, so it lies in $W(D)$.
+Suppose $U^j\subseteq W(jD+D)$.
+The power identity expresses $U^{j+1}$ as $U^jU$.
+To test its containment it suffices to multiply generators of $W(jD+D)$ by the original $u_i$.
+Such a product is a monomial times $m_lu_i$.
+Apply the preceding polynomial expansion bound to that chosen element.
+The product belongs to $W(jD+2D)=W((j+1)D+D)$.
+Taking the spans proves the induction step.
+Thus $U^j\subseteq W(jD+D)$ for every natural $j$.
+
+The latter subspace is spanned by at most $r(jD+D+1)^s$ elements, indexed by the module-generator index and the finite box of exponents.
+It follows that
+$$
+\dim_F U^j\le r(jD+D+1)^s
+\le r(D+1)^s(j+1)^d.
+$$
+For the last inequality use $jD+D+1\le(D+1)(j+1)$ and $s\le d$.
+The constant chosen by w635399 is $C=r(D+1)^s$.
+The argument counts a spanning family, not a linearly independent family.
+It remains valid when some chosen module generators or monomials give the same element.
+The proof of this first growth estimate is [P.M87415 8–50](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M87415.lean#L8-L50) ([reading 14–56](../Edition/P/AdditionalResults/P/PolynomialGrowthOfSubmodulePowers.lean#L14-L56)).
+
+The second growth assertion concerns a natural-valued function $f$ with $f(j)\le C(j+1)^d$ for every $j$.
+The lemma w831494 proves that arbitrarily far along the natural numbers,
+$$
+f(3j)\le 2\cdot3^d f(j).
+$$
+If not, choose a threshold $a$ beyond which the strict opposite inequality holds.
+At $j=a$ it implies $f(3a)>0$.
+Induction using the same strict inequality at $3^k(3a)\ge a$ gives
+$$
+(2\cdot3^d)^k\le f(3^k(3a)).
+$$
+The base case follows from $f(3a)\ge1$.
+At a successor multiply the preceding inequality by $2\cdot3^d$ and use the failure at the current argument.
+The assumed upper polynomial bound also gives
+$$
+f(3^k(3a))\le C(3^k(3a)+1)^d
+\le C(3a+1)^d3^{kd}.
+$$
+The last inequality uses $3^k\ge1$.
+Cancel the positive factor $3^{kd}$.
+This yields $2^k\le C(3a+1)^d$ for every natural $k$.
+Taking $k=C(3a+1)^d$ contradicts $k<2^k$.
+Consequently the inequality holds frequently at infinity in the filter sense.
+The wrapper uses this result for the dimension function of the powers, with the constant supplied by w635399.
+See [P.M87415 52–64](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M87415.lean#L52-L64) ([reading 58–70](../Edition/P/AdditionalResults/P/PolynomialGrowthOfSubmodulePowers.lean#L58-L70)).
+This frequent comparison is weaker than an eventual comparison; the later counting argument uses that exact quantifier.
+
+##### Least degree-lexicographic exponents and positive weights
+
+The coefficient-space lower-set theorem uses the following purely formal-series results in [P.M93094 11–169](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M93094.lean#L11-L169) ([reading 17–175](../Edition/P/AdditionalResults/D/DegLexLeadingMonomials.lean#L17-L175)).
+For a series $s$ and a multi-index $\gamma$, w813283 says that $s_\gamma\ne0$ and $\gamma$ is least among all its nonzero coefficient exponents in the degree-lexicographic order.
+For nonzero $s$, its support is nonempty by coefficient extensionality.
+The degree-lexicographic order is well founded, so the support has a least member.
+Choose it and convert the order-type notation back to a multi-index.
+This proves w496704.
+The relation $\gamma\le_{\rm DL}\delta$ implies $|\gamma|\le|\delta|$, because degree is compared before lexicographic order.
+Hence a leading exponent $\gamma$ has $|\gamma|=\operatorname{ord}(s)$.
+One inequality comes from its nonzero coefficient.
+For the other, any exponent of lower degree must have coefficient zero, since otherwise it would contradict minimality.
+This is w813283.order.
+The zero series is excluded from the choice of leading exponent.
+
+The addition identity w447103 identifies addition in the degree-lexicographic order type with addition of multi-indices.
+If $s,r$ have leading exponents $\gamma,\delta$, their product has leading exponent $\gamma+\delta$.
+For the coefficient at that sum, use the finite antidiagonal expression
+$$
+(sr)_{\gamma+\delta}
+=\sum_{a+b=\gamma+\delta}s_a r_b.
+$$
+A nonzero product in this sum implies $\gamma\le_{\rm DL}a$ and $\delta\le_{\rm DL}b$.
+If either comparison were strict, translation invariance of the order would give a strictly larger sum of exponents.
+But the exponent sum is fixed as $\gamma+\delta$.
+Thus the only pair that contributes is $(\gamma,\delta)$.
+Its coefficient product is nonzero because the coefficients lie in a field.
+Conversely any nonzero coefficient of $sr$ comes from at least one nonzero summand in its antidiagonal expression.
+Its exponent is at least $\gamma+\delta$ by the same additive order comparison.
+This proves both parts of w813283.mul.
+The constant series one has leading exponent zero: all its other coefficients vanish.
+These are [P.M93094 14–65](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M93094.lean#L14-L65) ([reading 20–71](../Edition/P/AdditionalResults/D/DegLexLeadingMonomials.lean#L20-L71)).
+
+For differentiation let $s$ have leading exponent $\gamma+e_i$ and let $s'$ satisfy
+$$
+s'_\alpha=(\alpha_i+1)s_{\alpha+e_i}.
+$$
+In characteristic zero $s'_\gamma\ne0$ because the positive integer factor is nonzero.
+If $s'_\delta\ne0$, then $s_{\delta+e_i}\ne0$.
+The leading exponent property for $s$ gives
+$$
+\gamma+e_i\le_{\rm DL}\delta+e_i.
+$$
+Cancel the common summand in the degree-lexicographic order.
+Thus $\gamma$ is least for the derivative series $s'$.
+This is the shift lemma w813283.w107538.
+The separate combinatorial lemma v388482 says that a set of multi-indices closed under removing any single-coordinate exponent is a lower set in the componentwise order.
+Indeed, induction on a finitely supported difference $d$ extends closure under subtracting $e_i$ to the implication $\gamma+d\in\Gamma\Rightarrow\gamma\in\Gamma$.
+For a single-coordinate difference of arbitrary exponent use induction on that exponent.
+For a sum of differences remove the two parts successively.
+Finally any componentwise inequality can be written as addition of such a difference.
+These are [P.M93094 67–90](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M93094.lean#L67-L90) ([reading 73–96](../Edition/P/AdditionalResults/D/DegLexLeadingMonomials.lean#L73-L96)).
+The two orders here are distinct: least exponents are selected using degree-lexicographic order, but the lower-set conclusion concerns componentwise inequalities.
+
+The next lemmas replace the order comparison at one fixed exponent by a positive integer weight comparison.
+For a multi-index $\gamma$ set $N=|\gamma|$.
+The formulae wt and v201174 identify weight and degree with their finite coordinate sums.
+In w356544 choose $M=qN+1$ and the lexicographic weights
+$$
+l_j=M^{q-j}\quad(j\in\operatorname{Fin}(q)).
+$$
+The assertion is that every exponent lexicographically greater than this fixed $\gamma$ has larger $l$-weight.
+It is not an assertion that these weights realize lexicographic order on all pairs of arbitrary exponents.
+
+Let $i$ be the first index at which a lexicographically larger $\gamma'$ differs from $\gamma$.
+At earlier indices the two exponents agree, and at $i$ the exponent increases by at least one.
+Put $P=M^{q-i-1}>0$.
+The contribution of one extra unit at $i$ is $MP$.
+For indices $j>i$, the original coordinate $\gamma_j$ is at most $N$, and $M^{q-j}\le P$.
+Thus even discarding the entire old contribution at any such coordinate loses at most $NP$.
+The source makes this estimate uniform over all indices by the inequalities
+$$
+\gamma_j M^{q-j}+\mathbf1_{j=i}MP
+\le\gamma'_j M^{q-j}+NP .
+$$
+For $j<i$ the old and new terms are equal.
+For $j=i$ use the increase by at least one and $M^{q-i}=MP$.
+For $j>i$ use the old-coordinate bound just given.
+Sum over the $q$ indices.
+Since $MP=qNP+P$ and $P>0$, the original weight is strictly smaller than the new one.
+This proves the lexicographic separation in [P.M93094 100–132](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M93094.lean#L100-L132) ([reading 106–138](../Edition/P/AdditionalResults/D/DegLexLeadingMonomials.lean#L106-L138)).
+
+To separate degree-lexicographic order, let $W=\operatorname{weight}_l(\gamma)+1$ and put $\omega_j=W+l_j$.
+Every $\omega_j$ is positive.
+For any exponent $\eta$ the weight decomposition is
+$$
+\operatorname{weight}_\omega(\eta)=W|\eta|+\operatorname{weight}_l(\eta).
+$$
+If $\gamma'$ has strictly greater degree than $\gamma$, the extra $W$ from the degree already exceeds the entire old $l$-weight.
+The new $l$-weight is nonnegative.
+If the degrees agree, degree-lexicographic strictness reduces to lexicographic strictness and the preceding comparison of $l$-weights applies.
+Thus $\omega$ strictly separates $\gamma$ from every larger degree-lexicographic exponent.
+The case of zero variables simply has no strict larger exponent to test.
+This is [P.M93094 134–150](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M93094.lean#L134-L150) ([reading 140–156](../Edition/P/AdditionalResults/D/DegLexLeadingMonomials.lean#L140-L156)).
+
+For the cardinality estimate w984732 assume every member of a set $\Gamma$ has degree at most $B$.
+Fix an index $i$.
+If every $\gamma\in\Gamma$ had $\gamma_i<N$, then the coefficient bounds would inject $\Gamma$ into the finite product of coordinate ranges
+$$
+[0,N-1]\ \text{at }i,\qquad [0,B]\ \text{at every other index}.
+$$
+The other bounds follow from each coordinate being at most total degree.
+The map is the tuple of coordinate values of the finitely supported function, hence injective.
+The finite product has cardinality $N(B+1)^{q-1}$.
+This follows by separating the distinguished coordinate from the other $q-1$ coordinates in the product.
+Thus a strict inequality $\operatorname{ncard}\Gamma>N(B+1)^{q-1}$ forces an exponent with $\gamma_i\ge N$.
+The conclusion is for each specified index $i$, not necessarily one exponent satisfying all the coordinate bounds simultaneously.
+The index assumption is part of this statement, so in dimension zero there is no coordinate to select.
+See [P.M93094 152–169](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M93094.lean#L152-L169) ([reading 158–175](../Edition/P/AdditionalResults/D/DegLexLeadingMonomials.lean#L158-L175)).
+
+##### The lower set of leading exponents of filtered series
+
+The filtered-series assembly in [P.M96087 12–76](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M96087.lean#L12-L76) ([reading 18–82](../Edition/P/AdditionalResults/L/LeadingExponentLowerSetProof.lean#L18-L82)) turns these formal-series facts into w920300.
+For a finite tuple of arbitrary finite index type, membership in w380327 follows by reindexing along an equivalence with a finite ordinal.
+The values of the left tuple stay in the specified set and the finite sum is unchanged.
+For two filtered series belonging to the submodules $U,U'$, expand their product into the finite sum over all pairs of indices.
+Since $\tau$ and the scalar map of series are multiplicative, the resulting left tuple is $u_i u'_j$ and the coefficient tuple is $c_i c'_j$.
+Each left entry lies in the product submodule $UU'$.
+Thus the product belongs to the filtered-series set for that product submodule.
+The constant series one belongs to the set for the unit submodule, using a singleton tuple with both entries one.
+Induction on a finite set of factors gives that the product of $r$ series for $U$ lies in the set for $U^r$.
+The empty product uses the unit-submodule assertion.
+The corresponding leading exponent of a product is the sum of the leading exponents, by induction using w813283.mul and the leading exponent of one.
+
+For a filtered series represented by tuples $u,c$, keep $u$ fixed and apply $D_i$ to every $c_j$.
+The new filtered series still belongs to the same filtered-series set.
+By the Taylor shift relation, its coefficient at $\alpha$ is
+$$
+(\alpha_i+1)\sum_j u_j\operatorname{map}_{F\to K}(\tau_{\alpha+e_i}(c_j)).
+$$
+This is $\alpha_i+1$ times the original coefficient at $\alpha+e_i$.
+Here the coefficient operation on the right of the scalar map refers to an element of $F$, mapped into $K$.
+The finite-sum calculation w131162 proves that identity by distributing the common factor through the sum.
+Consequently if $\gamma+e_i$ belongs to the set of leading exponents for $U$, so does $\gamma$, by the preceding formal-series differentiation lemma.
+The componentwise lower-set criterion v388482 then proves the first part of w920300.
+For the second part, choose the least exponent of any nonzero filtered series and use the equality of its degree with the series order.
+These two properties also give the exact exponents needed for the next part.
+
+Suppose that every member of the leading-exponent set for $U$ has degree at most $B$ and that its cardinality is strictly greater than $N(B+1)^{q-1}$.
+For each index $i$, the cardinality lemma supplies an exponent in the set whose $i$th coordinate is at least $N$.
+The lower-set property puts $Ne_i$ itself into the set.
+Choose a filtered series $s_i$ with leading exponent $Ne_i$.
+These choices need not arise from a common series.
+Multiply the $q$ chosen series.
+The product belongs to the filtered-series set for $U^q$.
+Its leading exponent is $\gamma=\sum_i Ne_i$, with every coordinate equal to $N$.
+The coefficient at $\gamma$ is nonzero by the leading-exponent product rule.
+Choose the positive weights $\omega$ separating this fixed $\gamma$ from every larger degree-lexicographic exponent as in w791935.
+Every different exponent in the nonzero support is strictly larger in that order, so its weight is strictly greater than the weight at $\gamma$.
+With the existing Taylor data, this series and these weights satisfy the original predicate Box.
+This gives the third part of w920300, including the precise power $q$ of $U$ in which the box is constructed.
+The proof uses the cardinality of the set of least exponents of many series, rather than the support size of one series.
+The arguments are the declarations w516983, w370546, w009431, w302275, w131162, w049549 and w938558 in the cited module.
+
+##### One-variable restriction and a triangular rank estimate
+
+The remaining order-bound proof uses the independent coefficient-space estimate w288928 in [P.M71092 10–67](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M71092.lean#L10-L67) ([reading 16–73](../Edition/P/AdditionalResults/A/AxisRestrictionAndCoefficientSpaces.lean#L16-L73)).
+For an index $i$ define the ring homomorphism from the multivariate power series ring to the one-variable power series ring by
+$$
+\operatorname{ax}_i(s)_m=s_{me_i}.
+$$
+It is additive and preserves one and zero by their coefficient formulas.
+For multiplication, all pairs of nonnegative multi-indices adding to $me_i$ are supported at $i$.
+Their exponents there form precisely the pairs of nonnegative integers adding to $m$.
+Thus the multivariate coefficient convolution reduces to the one-variable convolution, proving multiplicativity.
+This is the ring homomorphism w273546; the two following lemmas give its coefficient formula and its action on a constant series.
+No assertion is made that this restriction is injective.
+
+The helper low says that if every coefficient of a one-variable series $s$ of index less than $m$ vanishes, then
+$$
+[X^m](ps)=p_0s_m
+$$
+for every series $p$.
+In the coefficient convolution at index $m$, any pair other than $(0,m)$ has second coordinate less than $m$.
+Hence all other summands vanish.
+This formula is used in the independence proof below.
+
+Let $V$ be a finitely generated submodule over $F$ in $K$.
+Suppose a ring homomorphism $\psi:K\to K[[X]]$ has constant coefficient equal to its input, and sends the image of each element of $F$ to its constant series.
+Assume that for every $m<g$ there exists a series of the form
+$$
+s^{(m)}=\sum_l C(u_l)\psi(c_l),\qquad u_l\in V,\quad c_l\in K,
+$$
+with a nonzero coefficient at $m$ and with all lower coefficients zero.
+The claim is $g\le\dim_F V$.
+
+Let $w_i$ be a finite $F$-basis of $V$, of length $r=\dim_F V$.
+For each of the series $s^{(m)}$, express each of its left entries $u_l$ in this basis:
+$$
+u_l=\sum_i w_i a_{il},\qquad a_{il}\in F.
+$$
+The hypothesis that $\psi$ is constant on $F$ permits those coefficients to be moved from the constant factor into the input of $\psi$.
+Explicitly, take
+$$
+x^{(m)}_i=\sum_l a_{il}c_l
+$$
+with the scalar embeddings understood.
+By additivity and multiplicativity of $\psi$ and the basis expansion,
+$$
+s^{(m)}=\sum_i C(w_i)\psi(x^{(m)}_i).
+$$
+This rewrites every witness using the same $r$ left entries.
+Their exact nonzero and vanishing coefficient conditions are preserved by the equality.
+
+We prove that the $g$ vectors $x^{(m)}\in K^r$ are linearly independent over $K$.
+Suppose scalars $a_m\in K$ give a vector relation $\sum_m a_mx^{(m)}=0$.
+Apply $\psi$ to each coordinate relation and multiply it by the corresponding constant $C(w_i)$.
+Summing over $i$ and exchanging the finite sums yields
+$$
+\sum_{m<g}\psi(a_m)s^{(m)}=0.
+$$
+Prove $a_m=0$ successively in increasing order of $m$.
+At index $m$, take the coefficient of the displayed series equation.
+For each earlier index $m'<m$ the scalar $a_{m'}$ vanishes by induction, so the entire corresponding series term is zero.
+For each later index $m'>m$ the series $s^{(m')}$ has zero coefficients through degree $m$.
+The coefficient-of-product lemma low therefore makes its contribution zero.
+For the remaining term $m'=m$, the same lemma gives
+$$
+[X^m](\psi(a_m)s^{(m)})=a_m s^{(m)}_m .
+$$
+The product is zero by the series relation, and the second factor is nonzero by choice.
+Thus $a_m=0$.
+Well-founded induction on the finite ordinal establishes the required linear independence.
+Its cardinality is at most the dimension of $K^r$ over $K$, namely $r$.
+This proves w288928 without requiring the coefficients of the original series to lie in $F$.
+The constancy of $\psi$ on $F$ is precisely what makes the common $F$-basis representation possible.
+
+##### Bounding the order in every positive power
+
+Now use the self-field Taylor data over $K$ as in the hypotheses of w453838.
+The characteristic is zero, $k$ is relatively algebraically closed in $K$, and $U$ is finitely generated over $k$.
+The given Taylor frame has basis $t_1,\ldots,t_n$ (indexed by $\operatorname{Fin}(n)$).
+For self-field Taylor series the scalar map on coefficients is the identity, so a filtered series is simply $\sum_l C(u_l)\tau(c_l)$.
+The proof of v121985 first establishes the existence of one global upper order bound $B$ for every positive power of $U$.
+
+Fix a coordinate $i$ and let $F$ be the intermediate field generated over $k$ by the other basis coordinates.
+The derivation $D_i$ vanishes on each of those coordinates by duality.
+It also vanishes on $k$.
+Field-adjoin induction, using the addition, multiplication and inverse derivation identities, shows $D_i f=0$ for every $f\in F$.
+The algebra generated by $F$ and $t_i$ contains all original basis coordinates.
+The original transcendence-basis algebraicity condition therefore makes $K$ algebraic over this algebra.
+Hence $\operatorname{trdeg}_F K\le1$.
+This dimension bound is used for the powers of the $F$-span of $U$, not the $k$-span.
+
+Let $V=\operatorname{span}_F(U)$.
+It is finitely generated over $F$: a finite generating set of $U$ over $k$ also spans $V$ over $F$ by the span-of-span identity.
+The first part of w771207 for $d=1$ gives a constant $B_i'$ with
+$$
+\dim_F V^j\le B_i'(j+1).
+$$
+The proof uses only this first part of the growth assertion for the upper order estimate.
+Consider the ring homomorphism $\psi=\operatorname{ax}_i\circ\tau$.
+Its constant coefficient on any element of $K$ is that element, by the constant coefficient of $\tau$.
+If $f\in F$, its constant coefficient is $f$ and every positive coefficient is zero.
+For the latter assertion, apply the Taylor shift formula at $\alpha=le_i$ to $D_i f=0$:
+$$
+0=(l+1)\tau_{(l+1)e_i}(f).
+$$
+The positive integer factor is nonzero in characteristic zero.
+Hence $\psi(f)=C(f)$ for every $f\in F$.
+The hypotheses of the one-variable rank lemma are now satisfied.
+
+Fix $j>0$ and a leading exponent $\gamma$ for a filtered series from $U^j$.
+For every $l<\gamma_i$, the componentwise lower-set assertion of w920300 puts $le_i$ in that same leading-exponent set.
+Choose a filtered series witnessing this exponent.
+It has nonzero coefficient at $le_i$.
+For $m<l$, the exponent $me_i$ has smaller degree, and hence its coefficient is zero by the least-exponent property.
+Applying the axis restriction gives a one-variable series of exact order $l$.
+This restriction has a representation with $\psi$ on its coefficient tuple and with the original left tuple in $U^j$.
+The inclusion v324096
+$$
+U^j\subseteq (V^j)|_k
+$$
+is proved by induction on $j$.
+For zero it is the inclusion of the unit $k$-submodule into the unit $F$-submodule after restriction of scalars.
+At a successor, the old inclusion and the defining inclusion $U\subseteq V$ give the inclusion on every product generator.
+Taking the span proves the next power inclusion.
+Thus all the one-variable witnesses have left entries in $V^j$.
+The one-variable rank lemma applies with $g=\gamma_i$ and submodule $V^j$.
+It gives
+$$
+\gamma_i\le\dim_F V^j\le B_i'(j+1)\le2B_i'j.
+$$
+The last inequality uses $j>0$.
+Choose $B_i=2B_i'$ for each $i$.
+Their sum $B=\sum_i B_i$ is independent of $j$ and of the series.
+
+For a nonzero filtered series from $U^j$, the second part of w920300 gives a leading exponent $\gamma$ with $|\gamma|$ equal to its order.
+The coordinatewise estimates just proved give
+$$
+\operatorname{ord}(s)=|\gamma|
+=\sum_i\gamma_i\le\sum_i B_i j=Bj.
+$$
+This is the second clause of w453838, namely w993584 for the constant $B$.
+The proof also covers the empty basis, when the sum of the coordinate bounds is zero and every nonzero series has order zero.
+In particular it is a bound on nonzero filtered series, not an upper bound on the extended-natural order of the zero series.
+The argument is [P.M71092 101–150](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M71092.lean#L101-L150) ([reading 107–156](../Edition/P/AdditionalResults/A/AxisRestrictionAndCoefficientSpaces.lean#L107-L156)), using the inclusion [P.M71092 89–99](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M71092.lean#L89-L99) ([reading 95–105](../Edition/P/AdditionalResults/A/AxisRestrictionAndCoefficientSpaces.lean#L95-L105)).
+
+##### Finding a nonzero series of large order
+
+The first clause of w453838 goes in the opposite direction.
+For a natural $b$ assume $b^n<\dim_k U$.
+Let $u_i$ be a $k$-basis of $U$ mapped into $K$, with $r=\dim_k U$ basis elements.
+Consider the matrix over $K$ whose columns are indexed by $i$ and whose rows are indexed by functions $\beta:\operatorname{Fin}(n)\to\operatorname{Fin}(b)$.
+A row corresponds to the multi-index having the coordinates of $\beta$.
+Its entry in column $i$ is the coefficient of $\tau(u_i)$ at that multi-index.
+There are $b^n$ rows.
+Since there are strictly more columns than rows, its linear map has a nontrivial kernel.
+Choose a nonzero vector $c$ in this kernel.
+For every multi-index $\alpha$ of degree less than $b$, every coordinate is less than $b$.
+Hence it occurs among the matrix rows, and the kernel equations imply
+$$
+\sum_i\tau_\alpha(u_i)c_i=0
+\quad (|\alpha|<b).
+$$
+Use w872537 with the two copies of the self-field Taylor data and the identity field embeddings, exchanging the roles of the tuples.
+The coefficient-transfer theorem makes these equations equivalent in the needed direction to
+$$
+\sum_i u_i\tau_\alpha(c_i)=0
+\quad (|\alpha|<b).
+$$
+These are exactly the low coefficient equations of the filtered series $s=\sum_i C(u_i)\tau(c_i)$.
+Thus its order is at least $b$.
+
+It remains to show that $s$ is not the zero series.
+If it were zero, the tensor criterion w785269 would make $\sum_i u_i\otimes c_i$ zero.
+After exchanging the tensor factors this is a relation among the elements $1\otimes u_i$ over $K$ with coefficients $c_i$.
+The $k$-linear independence of the chosen basis elements is preserved by extension of scalars to the field $K$.
+Those tensor elements are therefore linearly independent over $K$.
+The relation forces $c_i=0$ for every $i$, contradicting the nonzero kernel vector.
+The series belongs to the filtered-series set for $U$ by its representation, since all the left entries are basis elements of $U$.
+This gives the required nonzero witness.
+The matrix bound uses the full finite box of coordinates below $b$, not the smaller set of all exponents of total degree less than $b$.
+The strict dimension inequality is enough for that larger row set, and the latter includes every coefficient required to vanish.
+These steps are [P.M71092 151–167](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M71092.lean#L151-L167) ([reading 157–173](../Edition/P/AdditionalResults/A/AxisRestrictionAndCoefficientSpaces.lean#L157-L173)).
+
+##### Rescaling an existing high-order witness
+
+The final clause of w453838 combines the two preceding bounds to obtain a power with a prescribed lower order and a compatible upper order bound.
+The elementary product lemma w906512 expands a product of two filtered sums into one sum over pairs of indices, just as in the leading-exponent assembly above.
+It keeps left entries in the product submodule.
+Using it by induction, w192377 states that for a filtered series $s$ from $U$ of order at least $a$ and any natural $h\ge1$,
+$$
+s^h\in\mathcal S_\tau(U^h),\qquad
+\operatorname{ord}(s^h)\ge ha.
+$$
+Here $\mathcal S_\tau$ denotes w380327.
+For $h=1$ this is the given series and bound.
+For the induction step the product lemma supplies membership and the inequality for the order of a product adds the two lower order bounds.
+This proof needs only the lower order inequality, not an equality for orders.
+If $s$ is nonzero, then $s^h$ is nonzero because the formal power series ring over a field is a domain.
+See [P.M71092 72–88](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M71092.lean#L72-L88) ([reading 78–94](../Edition/P/AdditionalResults/A/AxisRestrictionAndCoefficientSpaces.lean#L78-L94)).
+
+Take positive integers $b,c$ and a nonzero filtered series for $U$ of order at least $b$.
+Choose an upper bound $B$ from the already proved second clause.
+Define the natural-number predicate
+$$
+P(x):\quad\exists j>0\ \exists s\in\mathcal S_\tau(U^j):
+\quad s\ne0,\quad xj\le\operatorname{ord}(s).
+$$
+The upper order bound implies $x\le B$ whenever $P(x)$ holds, by cancellation of the positive $j$.
+The supplied series gives $P(b)$ with $j=1$.
+Consequently the predicate is nonempty among the natural numbers at most $B$.
+Use the natural-number maximum finder to choose the greatest such $x$.
+In particular $x\ge b>0$.
+Choose a witness $j>0,s\ne0$ for $P(x)$, so that $\operatorname{ord}(s)\ge xj$.
+
+Put $J=jc$ and $A=xj$.
+The product-power lemma applied with the positive power $c$ gives a nonzero filtered series $s^c$ for $U^J$ of order at least $cA$.
+The inequality $b\le x$ gives $bJ\le cA$.
+These are the witness and the lower comparison in the conclusion.
+For the upper comparison, let $j'>0$ and take a nonzero filtered series for $(U^J)^{j'}$.
+Suppose its order were greater than $2cAj'$.
+Since $(U^J)^{j'}=U^{Jj'}$ and $2cAj'=2xJj'$, it would witness $P(2x)$ at the positive power $Jj'$.
+Maximality of $x$ then gives $2x\le x$, contradicting $x>0$.
+Therefore every such series has order at most $2cAj'$.
+This proves w993584 for $U^J$ with constant $2cA$.
+The same choices of $J,A$ give all three conclusions of the last clause:
+$$
+J>0,\qquad bJ\le cA,\qquad
+\operatorname{ord}(s^c)\ge cA,
+$$
+together with the order bound on every positive power of $U^J$.
+The argument maximizes an integer slope, not an order divided by a power in the extended real numbers.
+It avoids any claim that a supremum over all nonzero series is attained as a real-valued ratio.
+The positivity of the starting order $b$ is used at the final contradiction.
+This is [P.M71092 168–186](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M71092.lean#L168-L186) ([reading 174–192](../Edition/P/AdditionalResults/A/AxisRestrictionAndCoefficientSpaces.lean#L174-L192)).
+
+The proof v121985 thus supplies precisely the three original clauses in [P.M32806 45–47](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M32806.lean#L45-L47) ([reading 51–53](../Edition/P/AdditionalResults/T/TaylorExpansionBoxesAndVanishingOrders.lean#L51-L53)).
+The upstream assembly at [P.M40064 34–38](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M40064.lean#L34-L38) ([reading 40–44](../Edition/P/AdditionalResults/U/UniformBoundsAndConditionalLangAssembly.lean#L40-L44)) supplies the Taylor and coefficient-vanishing results, the polynomial dimension-growth result and the degree-lexicographic lower-set result to this proof.
+The later intermediate-field descent uses the resulting large-order witness and compatible upper order bound as its inputs.
+In that later application the positive rescaling parameter is $2^n$; the theorem here has been proved for an arbitrary positive $c$.
+Neither the descent construction nor the subsequent box-degree bound is replaced by the order estimates in this passage.
+
 #### Elementary bounds and stability under products
 
 The integer estimate w914628 is proved in [P.M08380, lines 10–19](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M08380.lean#L10-L19).
