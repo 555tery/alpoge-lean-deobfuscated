@@ -15972,6 +15972,230 @@ $$
 The space $W$ is independent of $O$, and the dimension bound is unchanged.
 See [reading lines 47–60](../Edition/P/AdditionalResults/T/TranscendentalPowerSpanDimension.lean#L47-L60).
 
+### Changing the adapted frame and reducing its nondistinguished derivations
+
+The next prerequisite for the residue forward step is w938007, the two-clause
+predicate of [P.M69038 72–74](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69038.lean#L72-L74).
+The original proof is v222264 in
+[P.M52156 8–79](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M52156.lean#L8-L79).
+It calls the adapted-basis and derivation-integrality inputs w102785 and w107538.
+The first conclusion is a congruence for a Jacobian ratio.
+The second is preservation of a valuation ring and commutation with a local residue homomorphism for the nondistinguished derivations.
+Neither conclusion requires the original distinguished derivation to preserve the ring.
+
+#### The frame with a uniformizer coordinate
+
+Write $L/k$ for the finitely generated extension and $z=(z_a)_{a\in\sigma}$ for the supplied basis, with its dual derivation frame $D$.
+The adaptedness hypothesis distinguishes an index $i$ at a valuation subring $O$ of $L$.
+Let $\pi$ be the supplied uniformizer.
+Define the updated tuple by
+$$
+z'_b=
+\begin{cases}
+\pi & b=i,\\
+z_b & b\ne i.
+\end{cases}
+$$
+The frame $D'$ dual to $z'$ is part of the input of w938007.
+The proof first equips $L$ with characteristic zero by injectivity of the algebra map from $k$.
+The adapted-basis theorem supplies the discrete valuation ring property of $O$, its coefficient-field condition, and adaptedness of $z'$.
+The original code obtains these by the single call at line 11.
+In particular the new distinguished coordinate is a uniformizer of the same valuation ring.
+
+The preliminary assertion keep in lines 12–23 is
+$$
+D'_a(x)\in O\qquad(a\in\sigma,\ x\in O).
+$$
+The derivation-integrality input w107538 is applied to the updated tuple and the restriction of scalars of $D'_a$ to the integers.
+Its generating-element tests separate into the images of elements of $k$ and the elements of the updated tuple.
+For the coefficient-field elements one has
+$$
+D'_a(\operatorname{algebraMap}_{k,L}(c))=0.
+$$
+For the updated coordinates the duality identity is
+$$
+D'_a(z'_b)=\delta_{ab}.
+$$
+Each of these values lies in $O$, since $0,1\in O$.
+The derivation-integrality input gives the asserted result for all integral elements.
+This is a use of the original extension theorem, not a claim that integrality of derivations on an arbitrary set of generators suffices without its hypotheses.
+See [P.M52156 8–23](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M52156.lean#L8-L23)
+and [reading lines 14–29](../Edition/P/AdditionalResults/J/JacobianOrPowerRatioAssembly.lean#L14-L29).
+
+#### Extracting the positive integer from the Jacobian
+
+In lines 24–26 the uniformizer hypothesis provides nonvanishing of $\pi$, its strict valuation inequality, and its uniformizer property.
+The original coordinate $z_i$ is nonzero because it belongs to an algebraically independent tuple.
+It has value strictly below one by adaptedness.
+The discrete valuation ring lemma v236714 consequently provides a natural number $e$ and an element $\varepsilon$ with
+$$
+z_i=\varepsilon\pi^{e+1},
+\qquad v_O(\varepsilon)=1.
+$$
+The exponent is a successor; the strict valuation inequality for $z_i$ is used here.
+The unit-valuation lemma w457840 shows that both $\varepsilon$ and its inverse belong to $O$.
+Duality at the updated coordinate gives
+$$
+D'_a(\pi)=\delta_{ai}.
+$$
+By keep, $D'_i(\varepsilon)$ belongs to $O$.
+Hence multiplication by the uniformizer gives
+$$
+v_O(\pi D'_i(\varepsilon)\varepsilon^{-1})<1.
+$$
+This is the strict inequality s1, which will be used in both clauses of the theorem.
+
+Set
+$$
+\eta=(e+1)+\pi D'_i(\varepsilon)\varepsilon^{-1}.
+$$
+The integer $e+1$ here is cast into $L$.
+Differentiate the representation of $z_i$ by $D'_i$.
+The product rule and the power rule yield
+$$
+D'_i(z_i)
+=D'_i(\varepsilon)\pi^{e+1}
++\varepsilon(e+1)\pi^e,
+$$
+since $D'_i(\pi)=1$.
+Factor $\varepsilon\pi^e$ to obtain
+$$
+D'_i(z_i)=\eta\varepsilon\pi^e.
+$$
+The factorization uses the nonvanishing of the unit.
+It explains the field simplification at original line 33.
+The power in the derivative is $e$, one less than the original exponent.
+See [P.M52156 24–33](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M52156.lean#L24-L33)
+and [reading lines 30–39](../Edition/P/AdditionalResults/J/JacobianOrPowerRatioAssembly.lean#L30-L39).
+
+Write $J_{D'}(z)=w707046(D',z)$ for the derivative determinant.
+For every $b\ne i$, $z_b=z'_b$, so the $b$-column of its matrix is an identity column.
+The determinant lemma w180734, applied with the exceptional column $i$, gives
+$$
+J_{D'}(z)=D'_i(z_i).
+$$
+Thus
+$$
+J_{D'}(z)\frac{\pi}{z_i}
+=\frac{\eta\varepsilon\pi^e\pi}{\varepsilon\pi^{e+1}}
+=\eta.
+$$
+All canceled factors are nonzero.
+The ratio minus the cast of the positive natural number $e+1$ equals
+$\pi D'_i(\varepsilon)\varepsilon^{-1}$.
+Its valuation is strictly below one by s1.
+The positive integer required by the first conclusion of w938007 is therefore $e+1$.
+The result is a congruence modulo the maximal ideal, not an equality of the ratio with that integer.
+See [P.M52156 34–43](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M52156.lean#L34-L43)
+and [reading lines 40–49](../Edition/P/AdditionalResults/J/JacobianOrPowerRatioAssembly.lean#L40-L49).
+
+#### Expressing the original nondistinguished derivations in the updated frame
+
+For the second conclusion the index $j$ belongs to the subtype of indices other than $i$.
+We write $D_j$ for the original derivation evaluated at the underlying index of this subtype element.
+The source uses the algebraicity of $L$ over the field generated by the updated basis to invoke the derivation expansion formula v113546.
+For each updated coordinate $z'_b$ the original derivation satisfies
+$$
+D_j(z'_b)=\delta_{jb}+
+\begin{cases}
+D_j(\pi)& b=i,\\
+0& b\ne i.
+\end{cases}
+$$
+For $b=i$ the Kronecker delta is zero because $j\ne i$.
+For $b\ne i$ the coordinate is unchanged and the original duality hypothesis applies.
+The expansion formula with the identity algebra homomorphism now gives, for every $x\in L$,
+$$
+D_j(x)=\sum_b D_j(z'_b)D'_b(x).
+$$
+Split the sum according to the two terms in the displayed formula for $D_j(z'_b)$.
+The Kronecker-delta contribution is $D'_j(x)$.
+The remaining contribution is $D_j(\pi)D'_i(x)$.
+This proves ch:
+$$
+D_j(x)=D'_j(x)+D_j(\pi)D'_i(x).
+$$
+The formula is valid on the whole field, not just on the adapted tuple.
+It does not identify the two original and updated derivations.
+The additional coefficient must be estimated before using keep for the original derivations.
+See [P.M52156 44–55](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M52156.lean#L44-L55)
+and [reading lines 50–61](../Edition/P/AdditionalResults/J/JacobianOrPowerRatioAssembly.lean#L50-L61).
+
+#### The correction coefficient has strictly small valuation
+
+The proof next shows that $\eta$ has valuation one.
+The cast of the positive natural number $e+1$ into $k$ is nonzero in characteristic zero.
+The coefficient-field condition on $O$ gives
+$$
+v_O(e+1)=1.
+$$
+Since the other summand of $\eta$ has valuation strictly below one, the nonarchimedean equality for unequal values gives
+$$
+v_O(\eta)=v_O(e+1)=1.
+$$
+Apply the unit-valuation criterion again, obtaining in particular $\eta^{-1}\in O$ and $\eta\ne0$.
+This is why the characteristic-zero hypothesis matters in the calculation: the cast of $e+1$ is nonzero.
+
+Apply ch to $z_i$.
+The original duality gives $D_j(z_i)=0$.
+The updated duality gives $D'_j(\pi)=0$, so differentiation of $z_i=\varepsilon\pi^{e+1}$ in the nondistinguished direction gives
+$$
+D'_j(z_i)=D'_j(\varepsilon)\pi^{e+1}.
+$$
+The earlier formula for $D'_i(z_i)$ supplies the other term in ch.
+Thus
+$$
+0=D'_j(\varepsilon)\pi^{e+1}
+ +D_j(\pi)\eta\varepsilon\pi^e.
+$$
+After collecting terms this is
+$$
+(\pi D'_j(\varepsilon)+D_j(\pi)\eta\varepsilon)\pi^e=0.
+$$
+Since $\pi\ne0$, also $\pi^e\ne0$, even when $e=0$.
+The remaining factor vanishes.
+Division by the nonzero factors $\eta$ and $\varepsilon$ gives the exact coefficient formula
+$$
+D_j(\pi)=\pi(-D'_j(\varepsilon)\varepsilon^{-1}\eta^{-1}).
+$$
+The source uses the zero-product alternative to cancel $\pi^e$, followed by field simplification and the linear identity.
+The three factors inside the parentheses are integral: the first by keep and closure under negation, the second and third by the unit-valuation tests.
+Hence
+$$
+v_O(D_j(\pi))<1.
+$$
+The proof has not assumed that $D_j$ preserves $O$ in obtaining this estimate.
+It uses only preservation by $D'$.
+See [P.M52156 56–71](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M52156.lean#L56-L71)
+and [reading lines 62–77](../Edition/P/AdditionalResults/J/JacobianOrPowerRatioAssembly.lean#L62-L77).
+
+#### Passage to the residue field
+
+For $x\in O$, the formula ch expresses $D_j(x)$ as the sum of two integral terms:
+$D'_j(x)$ is integral by keep, and $D_j(\pi)D'_i(x)$ is integral because the coefficient has value at most one and the updated derivative is integral.
+Thus the original nondistinguished derivation preserves $O$.
+The preceding strict inequality also supplies the uniformizer condition needed in the residue-derivation theorem v200859.
+
+Let $\phi:O\to S$ be the given local homomorphism into a field.
+The residue coordinates $w_b$ for $b\ne i$ are the images of the original nondistinguished coordinates.
+The residual derivations $\Delta$ are dual to $w$ as required by w938007.
+The comparison theorem v200859 is applied with the original derivation $D_j$, not the updated derivation $D'_j$.
+Its inputs are the preservation of $O$, the uniformizer properties, the strict valuation of $D_j(\pi)$, the residue basis, and compatibility of $\phi$ with the coefficients and coordinate images.
+For the remaining coordinate comparison, split on equality of subtype indices.
+When $j=b$, the original and residual derivations both take the value one on the corresponding coordinate.
+When $j\ne b$, both take the value zero.
+Equality of subtype elements is equivalent to equality of their underlying indices, so these are exactly the two duality tests in the source.
+The comparison theorem now gives
+$$
+\phi(D_j(f))=\Delta_j(\phi(f))\qquad(f\in O).
+$$
+Here $D_j(f)$ on the left is regarded as an element of $O$ by the integrality witness obtained just before the application.
+The original conclusion is a subtype-existence statement containing both that witness and the displayed identity.
+There is no residual derivation indexed by the distinguished original coordinate.
+This completes the second clause of w938007.
+See [P.M52156 72–79](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M52156.lean#L72-L79)
+and [reading lines 78–85](../Edition/P/AdditionalResults/J/JacobianOrPowerRatioAssembly.lean#L78-L85).
+
 ### Controlled logarithmic residues and the other valuation places
 
 The local-section induction uses the theorem w783174, stated in [P.M61470 87–88](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M61470.lean#L87-L88).
