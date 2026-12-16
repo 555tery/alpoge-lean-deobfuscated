@@ -128,6 +128,369 @@ The source first checks evaluation of a finite sum of scaled derivations by indu
 3. **Cut repeatedly.** In `P.M24442 43–101, 120–131` the induction requires $N<\operatorname{ht}(I_Z)+n$ on each irreducible piece. Split into components. Keep a component with no dominance witness. Otherwise intersect it with the new equation, preserving all relevant points. This is a proper cut because the equation is nonzero somewhere on the component. Every resulting irreducible piece has a strictly larger prime vanishing ideal, so the height increases by at least one and the recursion can use $n-1$. The call starts at $s+1$ for ambient dimension at most $s$.
 4. **Recover the finite extension.** In `P.M93769 111–120` a linear map from $k^{N\sigma}$ to $k^N$ lets each $K$-coordinate tuple lift to an $\Omega$-coordinate tuple. Cover the inverse image and take the Zariski closures of the linear images. The proof transports any hypothetical dominance witness on such a closure back to the corresponding piece. The separate bound on the equations of these closures appears in `P.M16746 64–66`. Finally `P.M87477 7–20` obtains a cover with at most $a$ pieces of degree bound $b$ and $ab+a+b\le B$.
 
+### Polynomial Taylor estimates and finite Jacobian covers
+
+The geometric part of the height argument uses the polynomial lemmas in P.M73753.
+These supply both a local estimate at a displaced root and a finite family of polynomial Jacobians detecting two vanishing coordinates.
+The latter is a Noetherian finiteness statement, not a numerical bound on the cardinality of that family.
+Throughout the module $k$ is a field, $\Omega$ is an extension field, and characteristic zero is assumed in the lemmas that use it.
+Use $\partial_i$ for the partial derivation of a multivariate polynomial ring.
+
+#### A one-variable displacement of a multivariate polynomial
+
+For a family of univariate polynomials $g_j(T)$ over $\Omega$, evaluating a multivariate polynomial $P$ at the family gives a univariate polynomial.
+The identity w457270 in [P.M73753 13–18](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M73753.lean#L13-L18) is
+$$
+(P(g_j(T)))|_{T=x}=P(g_j(x)).
+$$
+It is proved by multivariate polynomial induction: constants, sums and multiplication by a variable.
+In particular neither the variable type nor the coefficient field needs a characteristic-zero assumption for this identity.
+
+Fix a point $s=(s_j)$ and a distinguished index $i$.
+Set $g_j(T)=s_j$ for $j\ne i$ and $g_i(T)=T+s_i$.
+Write $q(T)=P(g(T))$.
+In w065055, [P.M73753 21–37](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M73753.lean#L21-L37), the formal univariate derivative satisfies
+$$
+q'(T)=(\partial_i P)(g(T)).
+$$
+The constant and sum cases follow from the corresponding derivative rules.
+For multiplication by $X_j$, split into $j=i$ and $j\ne i$.
+In the first case the derivative of $T+s_i$ is one and the partial derivative of $X_i$ is one.
+In the second both corresponding derivatives vanish.
+The induction hypothesis and Leibniz in the two polynomial rings identify the remaining terms.
+Iteration gives
+$$
+q^{(m)}(T)=((\partial_i)^mP)(g(T))
+$$
+by w328333, using one application of the derivative identity at each successor step.
+No commutation between different partial derivatives is required here.
+By w351057, evaluating at $T=x$ gives $P(s[i\leftarrow s_i+x])$.
+The coefficient identity w677034 follows from the coefficient-zero formula for the $m$th univariate derivative:
+$$
+m!\,[T^m]q=((\partial_i)^mP)(s).
+$$
+The proof evaluates the iterated derivative at zero, where the updated tuple is again $s$.
+The factorial appears as a multiplier; this identity itself does not divide by it and remains valid in arbitrary characteristic.
+
+The degree estimate w007826 in [P.M73753 77–85](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M73753.lean#L77-L85) applies more generally to any family $g_j$ of univariate polynomials of degree at most one.
+Expand $P$ over its monomial support.
+The degree of the summand with exponent vector $\alpha$ is at most $\sum_j\alpha_j\deg g_j\le\sum_j\alpha_j$.
+Multiplication by the constant coefficient cannot increase this bound.
+The sum of the exponent entries is at most the total degree of $P$.
+The univariate degree bound on a finite sum now gives $\deg q\le\deg P$.
+This includes zero coefficients and constant substitutions.
+
+#### The valuation inequality at a displaced root
+
+The theorem w116425 in [P.M73753 87–130](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M73753.lean#L87-L130) assumes characteristic zero and a valuation subring $O$ containing the image of $k$.
+Write $v$ for its multiplicative valuation.
+For a multivariate polynomial $\beta$ and a tuple $s$, assume
+$$
+\beta(s[i\leftarrow s_i-\delta])=0,\qquad \beta(s)\ne0.
+$$
+The conclusion is that for some integer $a$ with $1\le a\le\deg\beta$,
+$$
+v(\beta(s))\le v(\delta)^a\,v(((\partial_i)^a\beta)(s)).
+$$
+To see the exact role of the hypotheses, form $q$ as above for $\beta$.
+Its degree is at most $d=\deg\beta$, and $q(-\delta)=0$ by the evaluation identity.
+Expand this equation as a finite sum over $0,\ldots,d$:
+$$
+0=\sum_{m=0}^d q_m(-\delta)^m.
+$$
+Characteristic zero gives $m!\ne0$ in $k$, hence in $\Omega$.
+The coefficient identity now yields $q_m=(m!)^{-1}((\partial_i)^m\beta)(s)$.
+The inverse factorial is the image of a scalar of $k$ and therefore lies in $O$.
+In particular its valuation is at most one; no growth bound on real factorials is used.
+The constant term is $q_0=\beta(s)$.
+
+Suppose the desired inequality fails for every $1\le m\le d$.
+Then
+$$
+v(q_m(-\delta)^m)
+\le v(\delta)^m v(((\partial_i)^m\beta)(s))
+<v(\beta(s)).
+$$
+The valuation of $\beta(s)$ is nonzero by hypothesis.
+The strict finite-sum valuation inequality makes the sum of the positive-degree terms have strictly smaller valuation than $\beta(s)$.
+But the root equation says that this sum equals $-\beta(s)$.
+Negation preserves valuation, a contradiction.
+Thus there must be a positive index as claimed.
+If the degree is zero, the same contradiction excludes the hypothesized displaced root.
+The estimate concerns one nonvanishing iterated partial derivative, not a bound on the entire Taylor expansion.
+See [reading evaluation and Taylor estimates](../Edition/P/AdditionalResults/P/PolynomialTaylorBoundsAndJacobianCovers.lean#L19-L136).
+
+#### Passing from homogeneous to affine chart equations
+
+For a tuple $s$ of length $t+1$ and an index $j$ with $s_j\ne0$, put $z_i=s_{\operatorname{succAbove}_j(i)}/s_j$.
+In [P.M73753 132–150](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M73753.lean#L132-L150), w378002 identifies the field generated by all ratios of coordinates of $s$ with $k(z_i:i<t)$.
+Every $s_a/s_j$ is either one or one of the selected chart coordinates.
+If $s_b\ne0$, express $s_a/s_b=(s_a/s_j)/(s_b/s_j)$.
+The right side belongs to the chart field.
+If $s_b=0$, the source's field division gives zero, also in that field.
+The converse inclusion holds because each chart coordinate is one of the generating ratios.
+This identifies actual intermediate fields inside $\Omega$, without any assertion that every original coordinate is nonzero.
+
+In w886272, [P.M73753 152–167](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M73753.lean#L152-L167), suppose $t$ elements generate an intermediate field $L$ of transcendence degree $t$.
+Lift the tuple into $L$.
+The lifted tuple generates the top intermediate field over $k$, since mapping back into $\Omega$ gives the defining generated field.
+Thus $L$ is algebraic over the field generated by the lifted tuple.
+The finite-family transcendence-basis theorem, using the equality of the tuple cardinality and transcendence degree, makes that tuple a transcendence basis.
+Mapping by the inclusion into $\Omega$ gives algebraic independence of the original tuple.
+The conclusion uses the exact length $t$, rather than asserting that any finite generating tuple is independent.
+
+For a homogeneous polynomial $G$ of degree $e$, w757346 establishes
+$$
+G(c\,y)=c^eG(y)
+$$
+over a commutative $k$-algebra, by expanding the monomial support.
+For each exponent in that support, the sum of its entries equals $e$, so the product of the factors of $c$ is $c^e$.
+In w731145, [P.M73753 182–195](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M73753.lean#L182-L195), take $c=s_j$ in a field and normalize the tuple by this coordinate.
+The chart polynomial $G_j$ is obtained by setting variable $j$ to one and identifying the remaining variables with the $t$ affine variables.
+The composition law for evaluation gives
+$$
+G(s)=s_j^e G_j(z).
+$$
+The proof uses the finite index decomposition into $j$ itself and the image of $\operatorname{succAbove}_j$.
+
+Suppose now the field generated by all coordinate ratios has transcendence degree $t$, the tuple $s$ is not identically zero, and $G$ is homogeneous and nonzero.
+Theorem w906055 in [P.M73753 197–224](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M73753.lean#L197-L224) asserts $G(s)\ne0$.
+Choose a nonzero coordinate $s_j$.
+By the two field lemmas the associated chart coordinates $z$ are algebraically independent.
+It remains to prove $G_j\ne0$.
+For this, apply the same homogeneous evaluation identity to the generic tuple of all $t+1$ polynomial variables in the fraction field of the polynomial ring.
+Each generic coordinate is nonzero by injectivity of localization.
+If $G_j=0$, this identity would say that the image of $G$ in the fraction field is zero.
+Injectivity would give $G=0$, contradicting the hypothesis.
+So $G_j$ is a nonzero polynomial.
+Independence of $z$ gives $G_j(z)\ne0$, and multiplication by $s_j^e\ne0$ proves the theorem.
+This is a homogeneous nonvanishing test; the original tuple of length $t+1$ need not be algebraically independent.
+See [reading homogeneous chart lemmas](../Edition/P/AdditionalResults/P/PolynomialTaylorBoundsAndJacobianCovers.lean#L138-L230).
+
+#### Partial derivations and the evaluation chain rule
+
+In [P.M73753 226–234](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M73753.lean#L226-L234), w136888 constructs derivations of the fraction field of $k[X]$ whose restrictions to polynomials are the partial derivatives.
+The localization is formally étale over the polynomial ring.
+Compose each polynomial partial derivation with inclusion into the fraction field.
+Use the universal Kähler differential to turn it into a linear map on the module of differentials.
+Extend that linear map by base change to the fraction field and use the inverse of the formally étale comparison of differentials.
+Composing with the universal derivation of the fraction field gives the required derivation.
+The comparison sends the differential of each polynomial to the base-changed differential of that polynomial.
+This proves the restriction identity, rather than requiring an independent choice of transcendence coordinates in the fraction field.
+
+For an arbitrary $k$-derivation $D$ of $\Omega$, the chain rule w544988 in [P.M73753 236–255](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M73753.lean#L236-L255) is
+$$
+D(P(y))=\sum_i(\partial_i P)(y)D(y_i).
+$$
+Here the index type is finite.
+Polynomial induction proves it for constants and sums using $D(k)=0$ and additivity.
+For multiplication by $X_j$, the polynomial partial Leibniz rule makes the $i$th summand equal to
+$$
+y_j(\partial_i P)(y)D(y_i)+
+\begin{cases}P(y)D(y_j)&i=j,\\0&i\ne j.\end{cases}
+$$
+Summing uses the induction hypothesis for the first terms and the single surviving term for the second.
+The ordinary Leibniz rule gives precisely $D(P(y)y_j)$.
+This establishes the chain rule on arbitrary evaluated polynomials.
+See [reading partial derivations and chain rule](../Edition/P/AdditionalResults/P/PolynomialTaylorBoundsAndJacobianCovers.lean#L232-L261).
+
+#### Extracting a finite family of open witnesses on prime ideals
+
+The general Noetherian lemma w472221 in [P.M73753 257–285](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M73753.lean#L257-L285) starts with an ideal $I$ of a commutative Noetherian ring $R$ and a predicate $\Phi(x,p)$ on witness objects and ideals.
+Assume that for every prime $p\supseteq I$ one can choose $x$ and $j\notin p$ such that
+$$
+p'\text{ prime},\quad p\subseteq p',\quad j\notin p'
+\quad\Longrightarrow\quad\Phi(x,p').
+$$
+The conclusion is a finite set of witness objects such that for every prime containing $I$, at least one member of that finite set satisfies $\Phi$.
+The proof uses Noetherian induction on ideals $J\supseteq I$.
+At each $J$, first consider an individual minimal prime $p$ over $J$.
+Choose the witness $x$ and element $j$ from the hypothesis.
+The ideal $p+(j)$ strictly contains $J$.
+Indeed $J\subseteq p$ and $j\in p+(j)$, whereas $j\notin p$.
+Apply the induction hypothesis to $p+(j)$ to get a finite family $T_p$.
+For a prime $q\supseteq p$, there are two cases.
+If $j\in q$, then $q\supseteq p+(j)$ and is covered by $T_p$.
+If $j\notin q$, the original witness $x$ covers it.
+Thus $T_p\cup\{x\}$ covers all primes containing $p$.
+There are finitely many minimal primes over $J$ because the ring is Noetherian.
+Take the union of those finite families.
+Every prime containing $J$ contains some minimal prime over $J$, so the union covers every such prime.
+Taking $J=I$ proves the lemma.
+The argument makes no assumption that $\Phi$ is itself monotone in the prime ideal; it uses the explicit persistence condition away from $j$.
+It supplies finiteness, not an explicit degree or cardinality bound.
+
+#### Elimination in one selected variable
+
+The denominator-clearing lemma w919953 in [P.M73753 287–293](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M73753.lean#L287-L293) works over a domain $R$ with fraction field $K$.
+For any $p\in K[T]$, integer normalization for the localization produces $d\in R\setminus\{0\}$ and $P\in R[T]$ with
+$$
+P_K=d\,p.
+$$
+This is a single scalar denominator for the whole polynomial, not a choice of a different denominator at each subsequent equation.
+
+For w113353, take a prime polynomial $F\in R[T]$ of nonzero degree.
+To prove primitivity, suppose a constant polynomial $C(r)$ divides $F$.
+Write $F=C(r)q$.
+Since $F\ne0$, the scalar $r$ is nonzero.
+Primality gives either $F\mid C(r)$ or $F\mid q$.
+The former would imply $\deg F\le0$, impossible.
+In the latter case write $q=Fs$ and cancel the nonzero factor $F$ in $F=F C(r)s$.
+Thus $C(r)s=1$ and $r$ is a unit of $R$.
+Every constant divisor has unit coefficient, which is the primitive condition used in the fraction-field argument.
+
+In w985771, [P.M73753 312–332](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M73753.lean#L312-L332), further assume $R$ is a GCD domain, $F$ is prime and $F\nmid G$.
+The conclusion is
+$$
+AF+BG=C(d),\qquad d\in R\setminus\{0\}
+$$
+for some $A,B\in R[T]$.
+If $\deg F=0$, take $A=1$, $B=0$, and $d=F_0\ne0$.
+For positive degree, primitivity and Gauss's lemma give irreducibility of the image of $F$ over $K$.
+Primitivity also shows that divisibility after passing to $K$ would imply $F\mid G$ over $R$, so this divisibility is excluded.
+Consequently the two polynomials over $K$ are coprime.
+Choose Bézout coefficients $u,v$ with $uF_K+vG_K=1$.
+Clear denominators separately as $U_K=d_1u$ and $V_K=d_2v$, with $d_1,d_2\ne0$.
+Then $A=C(d_2)U$, $B=C(d_1)V$ and $d=d_1d_2$ satisfy the stated equality after mapping to $K[T]$.
+Injectivity of that map gives it over $R[T]$.
+This is not a Bézout identity with right side one over $R[T]$; the nonzero constant in the selected variable is sufficient.
+
+For multivariate polynomials $f,g$ over $k$ with $f$ prime and $f\nmid g$, fix an index $i$.
+In [P.M73753 334–368](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M73753.lean#L334-L368), split the variable set into $i$ and the subtype of indices unequal to $i$.
+Renaming and the option-variable algebra equivalence identify the polynomial ring with $R[T]$ for $R=k[X_j:j\ne i]$.
+This coefficient ring is a GCD domain.
+Apply w985771 to the images of $f,g$.
+Transporting its identity back gives
+$$
+af+bg=\operatorname{rename}(d)
+$$
+with $d\ne0$ a polynomial in the other variables only.
+The renamed polynomial remains nonzero because the variable inclusion is injective.
+Its partial derivative in variable $i$ is zero, since that variable is absent from its variable support.
+Thus w730578 supplies a nonzero combination of $f$ and $g$ killed by $\partial_i$.
+The coefficients $a,b$ are not required homogeneous.
+The subsequent argument must therefore take a homogeneous component before using a minimal homogeneous degree.
+
+#### Minimal homogeneous relations with nonvanishing partials
+
+In [P.M73753 370–396](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M73753.lean#L370-L396), commutativity of the partial derivations is proved by checking that their commutator is zero on each polynomial variable.
+Derivation extensionality then gives zero on the whole ring.
+Also, if $\partial_iQ=0$, the same holds for every homogeneous component of $Q$.
+The coefficient formula for a partial derivative uses the coefficient at the exponent with one added in coordinate $i$.
+Restricting the support to a homogeneous degree either retains that coefficient or makes it zero.
+It follows directly that each component's derivative vanishes.
+No cancellation between derivatives of different homogeneous degrees is needed.
+
+Theorem w421243 in [P.M73753 398–434](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M73753.lean#L398-L434) fixes a prime ideal $p\subset k[X_0,\ldots,X_t]$ with $X_0\notin p$.
+Let $S$ be a predicate on polynomials closed under every partial derivative.
+Assume $p$ contains some nonzero homogeneous polynomial satisfying $S$.
+Choose such a polynomial $f$ with least homogeneous degree $d$.
+Its degree is positive: a nonzero degree-zero polynomial over a field is a unit, impossible in a proper prime ideal.
+The lemma proves that some chart partial $\partial_{i+1}f$ is not in $p$.
+Otherwise all the chart partials belong to $p$.
+Euler's homogeneous identity is
+$$
+d f=X_0\partial_0 f+\sum_{i<t}X_{i+1}\partial_{i+1}f.
+$$
+As $f\in p$, subtraction gives $X_0\partial_0 f\in p$.
+Primality and $X_0\notin p$ imply $\partial_0 f\in p$.
+Thus every partial belongs to $p$.
+If any such derivative were nonzero, it would satisfy $S$ and be homogeneous of degree $d-1$, contradicting minimality of $d$.
+All the derivatives must therefore be zero.
+The Euler identity yields $df=0$, impossible because $d>0$, characteristic zero and $f\ne0$.
+The argument specifically ensures a partial in the chart variables, not just one involving $X_0$.
+
+With the unrestricted predicate, the selected polynomial of least degree is itself prime.
+This is w364171 in [P.M73753 436–450](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M73753.lean#L436-L450).
+A nonzero homogeneous polynomial's factors are homogeneous, using the earlier homogeneous-factor theorem.
+For a factorization $f=ab$, degrees add, so $d=\deg a+\deg b$.
+Since $p$ is prime, either $a$ or $b$ belongs to $p$.
+That factor is nonzero and homogeneous and hence has degree at least $d$ by minimality.
+The other factor has degree zero and is a unit.
+Also $f$ is not a unit because it belongs to $p$.
+Thus $f$ is irreducible and, in the polynomial UFD over a field, prime.
+No irreducibility of every homogeneous relation in $p$ is assumed.
+
+#### Two partial derivatives in triangular position
+
+The hypothesis of w996433 in [P.M73753 452–487](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M73753.lean#L452-L487) is a set $A$ of homogeneous polynomials with no common prime divisor, in the explicit sense that for every prime polynomial $\beta$ there exists $P\in A$ with $\beta\nmid P$.
+Suppose $A\subseteq p$, $p$ is prime and $X_0\notin p$.
+Use the condition for $X_0$ to obtain a nonzero element of $A$.
+The minimal-degree lemma with $S$ unrestricted produces a nonzero homogeneous $f\in p$ and a chart index $i$ with $\partial_{i+1}f\notin p$.
+The prime-polynomial lemma shows $f$ is prime.
+The hypothesis on $A$ now gives a homogeneous $P'\in A$ with $f\nmid P'$.
+Eliminate variable $i+1$ using w730578.
+There are polynomials $a,b$ such that $Q=af+bP'\ne0$ and $\partial_{i+1}Q=0$.
+Both $f,P'$ belong to $p$, so $Q\in p$.
+Choose a nonzero homogeneous component $Q_n$ of $Q$.
+Such a component exists because the sum of the homogeneous components equals $Q$.
+One must prove $Q_n\in p$; it does not follow just from $Q\in p$, as $p$ need not be homogeneous.
+Instead use homogeneity of $f$ and $P'$ separately.
+The earlier homogeneous-factor/component lemma implies that every homogeneous component of $af$ is a multiple of $f$, and every component of $bP'$ is a multiple of $P'$.
+Thus $Q_n\in p$ by additivity of the component map.
+Also $\partial_{i+1}Q_n=0$ by the partial derivative component lemma.
+
+Apply w421243 a second time, now with the predicate $S(h)$ meaning $\partial_{i+1}h=0$.
+It is closed under all partial derivatives by commutativity.
+The nonzero homogeneous $Q_n\in p$ witnesses its nonemptiness.
+Obtain $h\in p$ satisfying $S$ and a chart index $j$ such that $\partial_{j+1}h\notin p$.
+Necessarily $j\ne i$, since $\partial_{i+1}h=0\in p$.
+The result is the pair
+$$
+f,h\in p,\qquad
+\partial_{i+1}f\notin p,\quad
+\partial_{j+1}h\notin p,\quad
+\partial_{i+1}h=0,\quad i\ne j.
+$$
+The vanishing of the last partial is an equality of polynomials, stronger than vanishing modulo $p$.
+See [reading elimination and minimal-degree lemmas](../Edition/P/AdditionalResults/P/PolynomialTaylorBoundsAndJacobianCovers.lean#L293-L493).
+
+#### From the triangular pair to a finite Jacobian cover
+
+For a $t$-tuple of polynomials $F$, w911394 in [P.M73753 489–490](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M73753.lean#L489-L490) defines the chart Jacobian
+$$
+J(F)=\det(\partial_{a+1}F_i)_{a,i<t}.
+$$
+Rows index differentiation variables and columns index the tuple entries.
+For the coordinate tuple $F_i=X_{i+1}$, this matrix is the identity.
+Changing the tuple entry at $i$ to $f$ changes exactly column $i$ to the corresponding partial derivative vector.
+The determinant of the identity with its $i$th column changed to $v$ is $v_i$ by the column-sum determinant formula.
+If the $i$th and $j$th columns are changed to $v,w$, with $i\ne j$ and $w_i=0$, the resulting matrix equals the product of the two separately changed identity matrices.
+To check this product, every column other than $j$ already equals the corresponding column of the first matrix.
+At $j$ the product is the first matrix applied to $w$.
+Since $w_i=0$, the changed $i$th column contributes zero, leaving $w$ itself.
+Multiplicativity of determinant now gives $v_iw_j$.
+These are w007377 and w782648.
+For the corresponding tuple modifications, w649463, w335759 and w999078 identify the matrix columns and yield
+$$
+J((X_{a+1})[i\leftarrow f][j\leftarrow h])
+=\partial_{i+1}f\,\partial_{j+1}h
+$$
+when $i\ne j$ and $\partial_{i+1}h=0$.
+This uses precisely the triangular pair previously constructed.
+See [reading chart Jacobian identities](../Edition/P/AdditionalResults/P/PolynomialTaylorBoundsAndJacobianCovers.lean#L495-L552).
+
+The final theorem w382461 in [P.M73753 548–580](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M73753.lean#L548-L580) retains the homogeneous-set and no-common-prime-divisor assumptions on $A$.
+It seeks a finite set of polynomial tuples $\mathcal F$ such that for every prime $p$ containing $A$ and $X_0-1$ there exists $F\in\mathcal F$ with
+$$
+J(F)\notin p,\qquad
+F_i,F_j\in p\ \text{for some distinct }i,j.
+$$
+Apply the Noetherian finite-cover lemma to the ideal generated by $A\cup\{X_0-1\}$.
+For any prime containing this ideal, $X_0\notin p$: otherwise subtracting $X_0-1$ would put one in $p$.
+The triangular-pair theorem now gives $f,h,i,j$ with the preceding properties.
+Replace the $i$th and $j$th coordinates of the standard variable tuple by $f$ and $h$ to obtain $F$.
+Its entries $F_i=f,F_j=h$ belong to $p$.
+The chart determinant equals the product of the two partial derivatives and therefore does not belong to $p$, by primality.
+Take the persistence element in the Noetherian lemma to be $J(F)$ itself.
+For every prime $p'\supseteq p$ avoiding $J(F)$, the two entries remain in $p'$ by inclusion, and the determinant remains outside by the avoidance condition.
+This verifies the exact persistence hypothesis of w472221.
+The resulting finite family works for every prime in the specified chart.
+In particular, the Jacobian witnesses are fixed before choosing the prime.
+The conclusion does not require that every entry of a witness tuple is homogeneous, nor that every point has the same vanishing pair of entries.
+The cover is the algebraic input for the later estimates at places where polynomial values vanish while a chart Jacobian is a unit.
+See [reading exists_finite_jacobian_cover](../Edition/P/AdditionalResults/P/PolynomialTaylorBoundsAndJacobianCovers.lean#L554-L586).
+
 ### The arithmetic input: exceptional numbers and their generated field
 
 The exceptional-field estimate invoked in the rational-model argument
