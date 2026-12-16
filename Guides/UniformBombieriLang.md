@@ -2033,7 +2033,7 @@ and [the fixed-degree ratio lemma](../Edition/P/AdditionalResults/R/RatioGenerat
 
 ### The local Jacobian bound: separation, a unit derivative, and integral derivations
 
-The local comparison used below is w931621, stated at [P.M32657 57–60](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M32657.lean#L57-L60) ([reading](../Edition/P/AdditionalResults/V/ValuationsDerivationsAndGeneralType.lean#L63-L66)).
+The local comparison used below is w931621, stated at [P.M32657 56–59](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M32657.lean#L56-L59) ([reading](../Edition/P/AdditionalResults/V/ValuationsDerivationsAndGeneralType.lean#L62-L65)).
 It is a theorem about the determinant of a derivation frame at an arbitrary
 relative discrete valuation, not a claim that the entries of the original
 frame are integral at every place.
@@ -2059,7 +2059,7 @@ The uniformizer hypothesis w369767 additionally requires $u_i\ne0$
 and $v(a)\le v(u_i)$ for all $a$ with $v(a)<1$.
 The latter hypothesis is used only where the proof needs a generator
 of the least positive additive order.
-See [P.M32657 22–29](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M32657.lean#L22-L29) ([reading](../Edition/P/AdditionalResults/V/ValuationsDerivationsAndGeneralType.lean#L28-L35)) for these definitions, including the precise
+See [P.M32657 22–27](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M32657.lean#L22-L27) ([reading](../Edition/P/AdditionalResults/V/ValuationsDerivationsAndGeneralType.lean#L28-L33)) for these definitions, including the precise
 unit-derivative and preservation predicates.
 
 #### A valuation on the rational coordinate field
@@ -2448,7 +2448,7 @@ with $\chi(\theta)=0$ and $v(\chi'(\theta))=1$.
 Assume that $\delta$ carries into $O$ every element of the image of $k$
 that belongs to $O$.
 The goal is $\delta(a)\in O$ for every $a\in k(\theta)\cap O$.
-The proof must handle $a$ that is not integral over $O\cap k$;
+The proof must handle $a$ without assuming it is integral over $O\cap k$;
 it cannot simply express $a$ as an integral polynomial in $\theta$.
 
 Two elementary steps start the proof.
@@ -2612,7 +2612,7 @@ in [P.M84433 7–7](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c05
 Before using the étale extension, the source extends the integrality
 of derivatives from the constants and coordinates to all integral
 elements of the rational coordinate field.
-The statement v959090 in [P.M58644 57–95](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M58644.lean#L57-L95) ([reading](../Edition/P/AdditionalResults/A/AdaptedBasisValuations.lean#L63-L101))
+The statement v959090 in [P.M58644 57–94](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M58644.lean#L57-L94) ([reading](../Edition/P/AdditionalResults/A/AdaptedBasisValuations.lean#L63-L100))
 assumes the adapted evaluation conditions and $u_i\ne0$.
 It assumes $\delta(c)\in O$ on the images of all $c\in k$,
 and $\delta(u_j)\in O$ for every coordinate.
@@ -2680,7 +2680,7 @@ v(g)\le\gamma v(\Delta_D(t))^m.
 $
 The quantification over integral tuples is essential.
 Write $H=\operatorname{ht}(z,O)=\max(1,\sup_b v(z_b))$
-as in [P.M32657 15–21](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M32657.lean#L15-L21) ([reading](../Edition/P/AdditionalResults/V/ValuationsDerivationsAndGeneralType.lean#L21-L27)).
+as in [P.M32657 15–20](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M32657.lean#L15-L20) ([reading](../Edition/P/AdditionalResults/V/ValuationsDerivationsAndGeneralType.lean#L21-L26)).
 The first clause of w931621 proves the predicate at
 $(m,g,\gamma)=(1,1,H^{2|\sigma|})$.
 
