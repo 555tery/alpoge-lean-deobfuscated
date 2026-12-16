@@ -18744,6 +18744,333 @@ See [the logarithmic derivative and valuation argument](../Edition/P/UniformPoin
 [the integer relation input](../Edition/P/UniformPoints/I/IntegerRelationCriterion.lean#L10-L12),
 and [the weighted-section assembly](../Edition/P/UniformPoints/G/GradedValuationCriteriaAssembly.lean#L11-L19).
 
+### The characteristic-zero determinant-product witness: weighted specialization
+
+The descent through determinant-ratio fields uses the statement w459012.
+In the top-level assembly, w720149 proves w175945 by w451891 and w189556 proves w868753 by w632206.
+The next line applies w175945 to the analytic coordinate input w018664, the regular-section input w219811, the independent-embedding result w006397, w189556 and the reduction-product input w211327.
+The purpose of the weighted specialization is to choose a single coefficient tuple in characteristic zero that respects every block's nonvanishing condition and every relevant homogeneous relation.
+The pointwise existence of coefficients at each prime does not already give such a tuple.
+The proof instead constructs a prime ideal from a fixed ultrafilter, specializes its residue field, and uses multihomogeneity to normalize the coordinates separately in each block.
+All these are statements about the published coefficient and determinant constructions; they do not require a new theorem asserting convergence in a topology on the coefficient field.
+
+See [P.M30292, 113–115](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M30292.lean#L113-L115).
+
+#### Why normalization may use a different scalar for every block
+
+The first identity in P.M69629 is wt.
+Let $\sigma$ be the variable set, let $\pi:\sigma\to\mathbb N$ assign a block to each variable, and let $u:\mathbb N\to K$ be a family of scalars.
+A monomial is indexed by a finitely supported function $m:\sigma\to\mathbb N$.
+Its weight is another finitely supported function, this time on $\mathbb N$:
+$$
+d=\operatorname{weight}(v\mapsto \operatorname{single}(\pi(v),1))(m).
+$$
+Thus $d(a)$ is the total degree of the variables of the monomial that belong to block $a$.
+The identity compares the two products
+$$
+\prod_a u(a)^{d(a)}
+=\prod_v u(\pi(v))^{m(v)}.
+$$
+The products in the source are Finsupp products; no infinite product of nontrivial factors is involved.
+The induction in wt is an induction on the finitely supported exponent function.
+At zero, the weight map sends zero to zero and both Finsupp products are one.
+At an additive step $m=f+g$, the weight is additive.
+On each side the Finsupp product for a sum of exponent functions splits into the corresponding two products by the rule $u^{e+e'}=u^e u^{e'}$.
+The two induction hypotheses then give equality.
+For a single exponent $m=\operatorname{single}(v,e)$, the weight is $\operatorname{single}(\pi(v),e)$.
+The left and right products both reduce to $u(\pi(v))^e$.
+This is why the proof uses Finsupp induction rather than an enumeration of all blocks.
+
+See [P.M69629, 8–17](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69629.lean#L8-L17), [WeightedHomogeneousSpecializations, 14–23](../Edition/P/AdditionalResults/W/WeightedHomogeneousSpecializations.lean#L14-L23).
+
+The theorem v081207 applies wt to a weighted homogeneous polynomial $P$ over $k$.
+Here $f:k\to K$ is a ring homomorphism and $t:\sigma\to K$ is an evaluation tuple.
+Weighted homogeneity of degree $d$ says that each exponent in the support of $P$ has the same weight $d$.
+Consequently,
+$$
+P_f((t(v)u(\pi(v)))_v)
+=\left(\prod_a u(a)^{d(a)}\right)P_f(t).
+$$
+The notation $P_f$ means evaluation using $f$ on coefficients.
+The source expands both evaluations into sums over the support.
+It distributes the scalar product on the right over that sum.
+For each supported exponent it replaces $d$ by the weight of the exponent, using the homogeneity hypothesis at a nonzero coefficient.
+The identity wt then replaces the block product by the variable-indexed product.
+Expanding $(t(v)u(\pi(v)))^{m(v)}$ and distributing finite products leaves the same coefficient and factors on both sides.
+The remaining equality is a commutative ring identity.
+The scalars $u(a)$ are not assumed nonzero in this theorem.
+In the later normalization, their nonvanishing follows from a separate choice of pivot.
+
+See [P.M69629, 19–26](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69629.lean#L19-L26), [WeightedHomogeneousSpecializations, 25–32](../Edition/P/AdditionalResults/W/WeightedHomogeneousSpecializations.lean#L25-L32).
+
+#### Specializing a tuple while preserving nonvanishing in every block
+
+The variables in v485645 are pairs $(a,i)$ with $a:\mathbb N$ and $i:\operatorname{Fin}(n(a))$.
+Write $S=\sum_a\operatorname{Fin}(n(a))$ for the dependent sum.
+The source starts with a ring map
+$$
+\psi:k[X_s:s\in S]\longrightarrow K.
+$$
+For each block $a$, at least one value $\psi(X_{a,i})$ is nonzero.
+It also has a valuation subring $O$ of $K$, a coefficient map $\phi:k\to O$ and a map $\xi:O\to k$.
+The two compatibility conditions are
+$$
+\operatorname{subtype}\circ\phi=\psi\circ C,
+\qquad
+\xi\circ\phi=\operatorname{id}_k .
+$$
+The first identifies the lift of a coefficient in the fraction field with the original coefficient image.
+The second makes $\xi$ a left inverse on the coefficient field.
+Neither says that $\xi$ is defined on all of $K$.
+The target is a tuple $T:S\to k$ that is nonzero on each block and annihilates every block-weighted homogeneous $P$ with $\psi(P)=0$.
+
+The proof chooses a maximum with respect to the valuation separately in each block.
+The nonzero-coordinate hypothesis gives an index $i_0$ and proves the finite index type is nonempty.
+It applies Finite.exists_max to $i\mapsto O.\operatorname{valuation}(\psi(X_{a,i}))$.
+If the value at the maximum index $j(a)$ were zero, all valuations would be at most zero.
+In particular, the valuation of $\psi(X_{a,i_0})$ would be zero.
+The valuation map detects zero, contrary to the chosen coordinate.
+Thus $\psi(X_{a,j(a)})\ne0$.
+Maximality also gives
+$$
+v(\psi(X_{a,i}))\le v(\psi(X_{a,j(a)})).
+$$
+The ratio by the pivot therefore has valuation at most one and lies in $O$.
+These are the two properties recorded by the choice of $j$ in line 43.
+
+Define the normalized tuple in $O$ by
+$$
+s(a,i)=\frac{\psi(X_{a,i})}{\psi(X_{a,j(a)})}.
+$$
+There is a membership proof attached to each value of this tuple.
+The target tuple is $T=\xi\circ s$.
+At the pivot in each block, $s(a,j(a))=1$ by cancellation of the nonzero pivot.
+A ring homomorphism preserves one, so $T(a,j(a))=1$.
+This verifies the nonvanishing claim, without requiring that any other coordinate survive specialization.
+
+See [P.M69629, 28–48](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69629.lean#L28-L48), [WeightedHomogeneousSpecializations, 34–54](../Edition/P/AdditionalResults/W/WeightedHomogeneousSpecializations.lean#L34-L54).
+
+For the relation claim, first view the polynomial evaluation in $K$.
+The equality $\psi(P)=0$ can be rewritten as
+$$
+\operatorname{eval}_2(\psi\circ C,\psi\circ X)(P)=0
+$$
+using the evaluation-composition identity and polynomial evaluation at its own variables.
+Evaluating $P$ on the normalized tuple $s$ with coefficient map $\phi$ takes place in the valuation subring.
+After applying its subtype map, that evaluation is evaluation in $K$ using $\psi\circ C$ and the block-normalized coordinates.
+The theorem v081207 applies with $\pi(a,i)=a$ and $u(a)=\psi(X_{a,j(a)})^{-1}$.
+Its right side is a block-dependent scalar times the zero evaluation just obtained.
+Hence the image in $K$ of the evaluation in $O$ is zero.
+The subtype map is injective, so the evaluation itself is zero in $O$.
+Finally apply $\xi$ to that equality.
+Composition of evaluation with $\xi$ changes the coefficient map from $\phi$ to $\xi\circ\phi=\operatorname{id}_k$.
+It changes the evaluation tuple from $s$ to $\xi\circ s=T$.
+The resulting equality is $\operatorname{eval}(T)(P)=0$.
+The proof did not need $\psi$ to map every original variable into the valuation subring before normalizing.
+It is the block homogeneity that permits this normalization without destroying the vanishing equations.
+
+See [P.M69629, 49–60](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69629.lean#L49-L60), [WeightedHomogeneousSpecializations, 55–66](../Edition/P/AdditionalResults/W/WeightedHomogeneousSpecializations.lean#L55-L66).
+
+#### The prime ideal of relations with eventually small valuation
+
+For the next argument the source uses a family $V(p)$ of valuation subrings of a fixed field $k$ and an ultrafilter $U$ on $\mathbb N$.
+Let $T_p:\sigma\to k$ be a tuple for each $p$.
+The hypotheses hm and hT say, respectively, that every fixed coefficient of $k$ is eventually integral and every fixed coordinate of $T_p$ is eventually integral.
+These are separate statements quantified over the coefficient or coordinate before the eventuality.
+They do not assert that all of $k$ lies in $V(p)$ for a single sufficiently large $p$.
+
+Theorem w047497 gives, for each fixed polynomial $P$,
+$$
+\forall^{\mathrm{ev}}p\text{ in }U,\quad P(T_p)\in V(p).
+$$
+The source uses polynomial induction.
+For a constant polynomial $C(a)$, evaluation gives the fixed coefficient $a$ and hm applies.
+For a sum of two polynomials, intersect the two eventual integrality conditions and use closure of a valuation subring under addition.
+For a polynomial multiplied by a variable $X_i$, intersect the eventual integrality of its evaluation with hT at $i$.
+Evaluation of a product is a product; the subring is closed under multiplication.
+Only finitely many operations are involved for the fixed polynomial.
+The proof is stated for arbitrary $\sigma$, not only a finite global variable set.
+
+See [P.M69629, 62–70](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69629.lean#L62-L70), [WeightedHomogeneousSpecializations, 68–76](../Edition/P/AdditionalResults/W/WeightedHomogeneousSpecializations.lean#L68-L76).
+
+Theorem v113605 now defines an ideal $I$ by its carrier:
+$$
+P\in I\quad\Longleftrightarrow\quad
+\forall^{\mathrm{ev}}p\text{ in }U,\quad
+v_p(P(T_p))<1.
+$$
+Here $v_p$ is the valuation belonging to $V(p)$.
+The strict inequality, rather than the weak inequality of integrality, is essential.
+To verify addition, take two eventually strictly small evaluations.
+Intersect the eventual conditions and use the valuation inequality for a sum of two elements of value strictly below one.
+The zero polynomial satisfies the condition at every $p$ because zero has value zero.
+For the ideal's scalar multiplication, take a polynomial $C$ multiplying $P\in I$.
+By w047497, the evaluation of $C$ has value at most one eventually.
+On the intersection of that condition and the strict bound on $P$, multiplicativity of the valuation gives
+$$
+v_p((CP)(T_p))=v_p(C(T_p))v_p(P(T_p))<1.
+$$
+This proves ideal closure.
+It does not require $C$ itself to lie in $I$.
+
+See [P.M69629, 72–85](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69629.lean#L72-L85), [WeightedHomogeneousSpecializations, 78–91](../Edition/P/AdditionalResults/W/WeightedHomogeneousSpecializations.lean#L78-L91).
+
+The ideal is proper.
+If it were the top ideal, then $1\in I$.
+By the defining equivalence, the valuation of the evaluation of the constant polynomial one would be strictly smaller than one eventually.
+The ultrafilter is nontrivial, so this eventual condition has at least one instance.
+At that instance the value is exactly one, which is impossible.
+
+To prove primeness, suppose $AB\in I$.
+For eventually all $p$ the product of the two evaluated values is strictly below one.
+If both individual values were at least one at such a $p$, their product would be at least one.
+Thus at each of those $p$ at least one of the values is strictly below one.
+The proof then uses Ultrafilter.eventually_or to conclude
+$$
+(\forall^{\mathrm{ev}}p,\ v_p(A(T_p))<1)
+\quad\text{or}\quad
+(\forall^{\mathrm{ev}}p,\ v_p(B(T_p))<1).
+$$
+This is where the ultrafilter, rather than a general filter, is necessary.
+The defining equivalence turns the disjunction into $A\in I$ or $B\in I$.
+No selection of a single prime at which all relations hold is needed.
+The output is the prime ideal together with the exact membership equivalence, used in both directions below.
+
+See [P.M69629, 86–98](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69629.lean#L86-L98), [WeightedHomogeneousSpecializations, 92–104](../Edition/P/AdditionalResults/W/WeightedHomogeneousSpecializations.lean#L92-L104).
+
+#### Splitting coefficients over the smaller field
+
+The last theorem split in P.M69629 allows the weighted relation to have coefficients in an extension field $\Omega/k$.
+It takes an additive commutative monoid of weights, a weight function $w$, and a polynomial $P$ over $\Omega$ homogeneous of degree $d$.
+The statement produces finitely many linearly independent elements $g_i\in\Omega$ and homogeneous polynomials $Q_i$ over $k$, of the same degree $d$, such that
+$$
+P((\operatorname{algebraMap}(x_v))_v)
+=\sum_i Q_i(x)g_i
+\qquad(x:\sigma\to k).
+$$
+In the source the right side uses scalar multiplication over $k$.
+The construction uses the $k$-submodule $N$ of $\Omega$ spanned by the coefficients of $P$ on its finite support.
+It is finite dimensional because this set of coefficients is finite.
+The proof chooses a finite basis $b$ of $N$.
+For each exponent $m$ in the support, the coefficient of $P$ is in $N$ by the definition of the span.
+Its coordinates in the chosen basis give coefficients $c(m,i)\in k$ with
+$$
+P_m=\sum_i c(m,i)g_i,\qquad g_i=\operatorname{subtype}(b_i).
+$$
+The equation is needed only when $m$ belongs to the support.
+Outside it the source chooses the zero coordinate function and eliminates a contradictory membership assumption.
+The family $g_i$ is linearly independent since $b$ is linearly independent and the submodule inclusion is injective.
+For each $i$ define
+$$
+Q_i=\sum_{m\in\operatorname{supp}(P)} c(m,i)X^m.
+$$
+Every exponent used in this sum has weight $d$.
+Each summand is homogeneous of degree $d$, so the sum is homogeneous of that degree.
+Some of the coordinates $c(m,i)$ may be zero; this causes no additional support terms.
+The source now expands evaluation of $P$ and evaluation of each $Q_i$ into finite sums.
+It interchanges the two sums over exponents and basis indices.
+For each exponent it substitutes the coefficient expansion above.
+The equality follows by distributing the scalar multiplication over the basis expansion and using the coefficient algebra map to commute with products and powers.
+This proves the asserted evaluation identity for every tuple over $k$, not merely for the tuple used to construct the prime ideal.
+
+See [P.M69629, 100–128](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69629.lean#L100-L128), [WeightedHomogeneousSpecializations, 106–134](../Edition/P/AdditionalResults/W/WeightedHomogeneousSpecializations.lean#L106-L134).
+
+#### The residue field supplies a common specialization
+
+The theorem hom in P.M48630 starts with an algebraically closed field $k$ and a ring homomorphism $f:k\to K$ into a field.
+It first identifies $k$ with the image subring $f.\operatorname{range}$ using the range-restricted map.
+This map is bijective onto the range and hence has a ring equivalence inverse.
+The source applies w593874 to that subring and its inverse map to $k$.
+It obtains a valuation subring $O\subset K$ containing the range, and a ring homomorphism $\xi:O\to k$ extending the inverse.
+The map $\phi:k\to O$ is the codomain restriction of $f$ using the range-containment proof.
+Its composite with the inclusion of $O$ is exactly $f$.
+For each $c$, the extension identity on the range followed by the inverse-equivalence identity gives $\xi(\phi(c))=c$.
+These are precisely the two compatibility conditions used by v485645.
+This argument invokes the original valuation-subring extension theorem w593874; it does not replace it with a choice of an arbitrary residue place.
+
+See [P.M48630, 14–20](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M48630.lean#L14-L20), [UltrafilterWeightedZeroLimits, 19–25](../Edition/P/AdditionalResults/U/UltrafilterWeightedZeroLimits.lean#L19-L25).
+
+In w593294 let $k$ be algebraically closed of characteristic zero.
+The source has the valuation family $W$, its reduction axioms $r$, and an ultrafilter $U$ below the prime-at-infinity filter w727035.
+The index set again consists of pairs $(a,i)$ with $i:\operatorname{Fin}(n(a))$.
+The hypothesis on $T_p$ is the eventual normalization
+$$
+\forall a,\qquad \forall^{\mathrm{ev}}p\text{ in }U,\quad
+\sup_{i:\operatorname{Fin}(n(a))}v_{W(k,p)}(T_p(a,i))=1.
+$$
+The supremum is the finite supremum w874281.
+The target is one tuple $T'$ over $k$ with at least one nonzero coordinate in every block, annihilating any weighted homogeneous relation over any extension $\Omega$ satisfying the indicated finite-type regularity condition, whenever its evaluation at $T_p$ is eventually strictly small in $W(\Omega,p)$.
+
+The first step installs the trivial regular finite-generation structure for the extension $k/k$.
+The empty generating set is valid for this extension.
+The algebraicity condition is automatic in the bottom intermediate field over itself.
+This permits use of the family axioms at $k$.
+For every coefficient $c\in k$, r.mem gives eventual membership in $W(k,p)$ on w727035.
+The inequality $U\le\text{w727035}$ transports that eventual condition to $U$.
+For a fixed variable $(a,i)$, its value is bounded by the supremum in block $a$.
+On the eventual set where the supremum is one, the coordinate is integral.
+The source applies v113605 with precisely these two eventual membership conditions.
+It obtains a prime ideal $I$ in the polynomial ring over $k$ on the dependent-sum variable set.
+Let $\psi$ be the canonical map to its residue field $I.\operatorname{ResidueField}$.
+The residue-field map kills exactly the elements of $I$, using the prime-ideal hypothesis.
+The composite $\psi\circ C$ is a ring map from $k$ into that field.
+The previous theorem hom supplies a valuation subring $O$ and the coefficient maps needed for v485645.
+
+See [P.M48630, 21–32](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M48630.lean#L21-L32), [UltrafilterWeightedZeroLimits, 26–37](../Edition/P/AdditionalResults/U/UltrafilterWeightedZeroLimits.lean#L26-L37).
+
+Before applying v485645 the proof must show that for each $a$, some $\psi(X_{a,i})$ is nonzero.
+Suppose instead that all these images are zero for one fixed $a$.
+Then each variable $X_{a,i}$ lies in $I$.
+The defining equivalence of v113605 says its evaluation has valuation strictly below one eventually.
+The evaluation of the variable is $T_p(a,i)$.
+Since $i$ ranges over a finite type, all these eventual conditions can be imposed simultaneously.
+Intersect with the eventual supremum-one condition for this same block.
+The nontrivial ultrafilter gives an index $p$ in that intersection.
+At this index every coordinate has value strictly below one.
+The finite supremum is then strictly below one as well (the bottom of the value monoid is strictly below one).
+This contradicts the given supremum equality.
+The argument also excludes an empty block under the stated hypothesis.
+It does not require that the infinitely many blocks share one index $p$ witnessing all their normalization conditions.
+
+With this nonvanishing property, v485645 gives $T'$ and the relation property for weighted homogeneous polynomials over $k$ killed by $\psi$.
+In particular $T'$ is nonzero on every block.
+It remains to establish the promised relation property for $\Omega$-coefficients, not just for $k$-coefficients.
+
+See [P.M48630, 33–40](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M48630.lean#L33-L40), [UltrafilterWeightedZeroLimits, 38–45](../Edition/P/AdditionalResults/U/UltrafilterWeightedZeroLimits.lean#L38-L45).
+
+Take a weighted homogeneous $P$ over $\Omega$ satisfying the eventual strict valuation bound in the statement.
+Apply split to obtain a finite linearly independent family $g_i\in\Omega$ and polynomials $Q_i$ over $k$, each of the original weight $d$.
+The evaluation at the final tuple decomposes as
+$$
+P(T')=\sum_i Q_i(T')g_i .
+$$
+It suffices to prove that every $Q_i$ belongs to $I$.
+Indeed, membership in $I$ makes the image of $Q_i$ under $\psi$ zero; v485645 then makes $Q_i(T')$ zero, using its preserved homogeneity.
+The source proves the membership by the defining equivalence of the ideal.
+
+For this purpose, intersect the eventual strict bound for $P$ with three further eventual conditions.
+The family axiom r.map gives compatibility of the valuation subrings for the embedding $k\to\Omega$.
+The axiom r.ind gives linear independence of the reduced family $(g_i)$ over the smaller residue field.
+The theorem w047497 gives integrality of all $Q_j(T_p)$ in $W(k,p)$ simultaneously, since there are finitely many $j$.
+All events are transported to $U$ by the given filter inequality where necessary.
+
+At a prime in this intersection, w589670 produces the compatible residue map from the equality of the restricted valuation subring with the smaller one.
+The proof installs this map as the instance w878349.
+The strict bound on $P(T_p)$ implies integrality and zero residue by w603985.
+Rewrite the evaluation using split, now at $T_p$.
+The lemma w602517 rewrites reduction of the finite sum as the sum of the reduced coefficients $Q_j(T_p)$ times the reduced family $g_j$.
+It uses the integrality conditions on the coefficients and the independence hypothesis for the reduced family.
+By that independence each reduced coefficient vanishes.
+Since $Q_i(T_p)$ is integral, the reverse direction of w603985 gives strict valuation below one in $W(k,p)$.
+This proves the required eventual inequality for each $i$ and hence $Q_i\in I$.
+
+The source then uses the relation property of $T'$ for each $Q_i$ and sets every term of the evaluation sum equal to zero.
+The theorem w632206 packages w593294 as the statement w868753 required by the top-level assembly.
+The common tuple was chosen before $P$ and before $\Omega$ in the statement; its construction from $I$ explains that quantifier order.
+It is not a separate choice of a tuple for every polynomial.
+
+See [P.M48630, 41–55](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M48630.lean#L41-L55), [UltrafilterWeightedZeroLimits, 46–60](../Edition/P/AdditionalResults/U/UltrafilterWeightedZeroLimits.lean#L46-L60).
+
 ### From determinant-ratio fields to the general-type descent
 
 The determinant-ratio argument uses independent copies of a finitely generated field, together with the nonzero minor and block embedding results w896348 and w224932.
