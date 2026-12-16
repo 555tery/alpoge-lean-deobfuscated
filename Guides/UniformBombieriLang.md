@@ -16196,6 +16196,291 @@ This completes the second clause of w938007.
 See [P.M52156 72–79](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M52156.lean#L72-L79)
 and [reading lines 78–85](../Edition/P/AdditionalResults/J/JacobianOrPowerRatioAssembly.lean#L78-L85).
 
+### Transferring the growth condition through the distinguished residue map
+
+The reduction statement w411425, in
+[P.M32608 38–41](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M32608.lean#L38-L41),
+is supplied by w339510 at the end of P.M96304.
+Its proof w620971 uses the adapted valuation and a primitive generator to compare two reductions at a sufficiently large prime.
+One is the reduction of the original field; the other is the reduction of the field obtained by the distinguished local homomorphism.
+These are distinct from the distinguished local homomorphism itself.
+
+#### The special coordinate polynomial
+
+First, v780494 in
+[P.M96304 19–31](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M96304.lean#L19-L31)
+proves the predicate w682678 for the coordinate polynomial $X_i$.
+Write $u$ for the adapted tuple in $L$ and $O$ for its valuation subring.
+Every $u_j$ and every image of a coefficient of $k$ belong to $O$.
+The evaluation lemma w713358 therefore puts the value of any polynomial $a\in k[X_j:j\in\sigma]$ in $O$.
+In multiplicative notation,
+$$
+v_O(a(u))\le1.
+$$
+The distinguished coordinate satisfies $v_O(u_i)<1$.
+For the third clause take a polynomial $a$ not divisible by $X_i$.
+The decomposition lemma split writes it in the form
+$$
+a=X_iQ+\operatorname{rename}(P),
+$$
+where $P$ uses only the variables with indices different from $i$.
+In the notation of the source, rename inserts these variables by their subtype inclusion.
+The polynomial $P$ is nonzero: if it were zero, the displayed decomposition would imply divisibility of $a$ by $X_i$.
+Adaptedness gives
+$$
+v_O(\operatorname{rename}(P)(u))=1.
+$$
+The other term has valuation
+$$
+v_O(u_iQ(u))=v_O(u_i)v_O(Q(u))<1.
+$$
+The strict inequality uses the integral-polynomial evaluation bound.
+Because the two summands have unequal valuations, their sum has the larger valuation.
+Thus $v_O(a(u))=1$.
+This is the polynomial nondivisibility test used in the denominator argument below.
+See [reading lines 24–36](../Edition/P/AdditionalResults/R/ReductionOfGrowthFunctions.lean#L24-L36).
+
+#### Eventual compatibility of reduction with field operations
+
+The auxiliary theorem w766643 in
+[P.M96304 33–35](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M96304.lean#L33-L35)
+uses the family of valuation subrings $W$ satisfying the published reduction axioms R.
+For a field $L$ with the required regularity and finite generation, write
+$$
+\rho_{L,p}(a)=w398963(W(L,p),a).
+$$
+For a general field element this expression uses the totalized reduction function of the source.
+It is not a ring homomorphism defined on all of $L$ at every prime.
+The axioms give eventual integrality for every fixed element of $L$.
+The reductions of zero and one are zero and one respectively.
+For fixed $a,b\in L$, on the common eventual event that both are integral,
+$$
+\rho_{L,p}(a+b)=\rho_{L,p}(a)+\rho_{L,p}(b),\qquad
+\rho_{L,p}(ab)=\rho_{L,p}(a)\rho_{L,p}(b).
+$$
+The source combines the two eventual integrality events before applying the ring-map identities.
+This gives w849040 for the family of reduction functions.
+The corresponding assertion for a second field will use its own eventual integrality events.
+See [reading lines 38–40](../Edition/P/AdditionalResults/R/ReductionOfGrowthFunctions.lean#L38-L40).
+
+#### The statement to be transported
+
+The main theorem w620971 occupies
+[P.M96304 37–108](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M96304.lean#L37-L108).
+Its coefficient field $k$ has characteristic zero and is algebraic over the rationals.
+The fields $L,S$ have the indicated regularity and finite-generation structures w682062.
+Let $u$ be an adapted basis at $O\subset L$ with distinguished coordinate $u_i$ a uniformizer.
+Let $\phi:O\to S$ be the local homomorphism in the source.
+It respects the coefficients of $k$.
+The target tuple $w$ consists of the specified images of the nondistinguished coordinates.
+For a set $X\subset L$, write
+$$
+\mathcal R_\phi(X)=\{\phi(x):x\in X\cap O\}.
+$$
+This denotes v825352 and does not use an extension of $\phi$ to the field $L$.
+
+The three spaces $G,H,M$ are finitely generated $k$-submodules of $L$.
+Their integrality hypotheses are
+$$
+G\subset O,\qquad
+u_i(H+M)\subset O.
+$$
+Here $H+M$ denotes the submodule supremum.
+The second hypothesis does not say $H$ and $M$ themselves lie in $O$.
+It is essential that the distinguished uniformizer multiplies both before taking images.
+
+Write $\operatorname{Good}(W,u,s,G,\{r\},H,M)$ for the predicate w767388, with singleton degree set $\{r\}$ and constant family with value $H$.
+The hypothesis is this predicate over $L$.
+The conclusion is the same predicate over $S$ with tuple $w$, unchanged parameters $s,r$, and data
+$$
+G'=\operatorname{span}_k\mathcal R_\phi(G),\quad
+H'=\operatorname{span}_k\mathcal R_\phi(u_iH),\quad
+U'=\mathcal R_\phi(u_iM).
+$$
+The last argument is the image set itself, not a larger space obtained by taking a span.
+The proof below uses finite generators to obtain actual membership in that image.
+The outer interface w411425 includes surjectivity of $\phi$; the intermediate theorem w620971 does not need it as a separate assumption.
+See [reading lines 42–47](../Edition/P/AdditionalResults/R/ReductionOfGrowthFunctions.lean#L42-L47).
+
+#### Choosing the frame and a primitive generator
+
+At original line 43 replace the tuple $w$ by the actual reductions of the nondistinguished coordinates, using the coordinate compatibility hypothesis.
+The two definitions of each coordinate agree by the equality contained in that hypothesis.
+Equip both $k$ and the field $k(u)$ with the required w682062 structures.
+For the latter the source uses the regularity of the extension generated by the independent tuple.
+
+The analytic-frame theorem w676138 supplies a derivation frame $D$ dual to $u$.
+The adaptedness hypothesis gives algebraic independence of $u$ and algebraicity of $L/k(u)$.
+Finite generation of $L/k$ implies the required essential finite-type property over $k(u)$.
+Algebraicity and essential finite type together give finite dimensionality.
+The existing separability instance and the duality property then supply the Frame2 structure w196953.
+The proof uses this structure later to obtain the prime-reduced frame.
+
+The local separation and monogenicity input w420516 is applied to the uniformizer $u_i$.
+It supplies a primitive element $\theta$ and its local data $\chi$.
+In particular the chosen element generates $L$ over $k(u)$.
+The theorem w063158 applied to these data supplies integrality of $\theta$, integrality of the coefficients of its minimal polynomial, the unit valuation of the derivative at $\theta$, and the additional local condition w823203.
+The source retains all of these conclusions; integrality of $\theta$ alone would not suffice for the comparison of reductions.
+Since the minimal polynomial is monic, the lemma w591386 identifies it with the source's monic polynomial assembled from its coefficients.
+This gives the polynomial equation and derivative condition in the form used by the reduction comparison theorem.
+See [P.M96304 43–53](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M96304.lean#L43-L53)
+and [reading lines 48–58](../Edition/P/AdditionalResults/R/ReductionOfGrowthFunctions.lean#L48-L58).
+
+#### Three families of integral lifts
+
+Apply the published finite-generator lemma gen separately to the three finitely generated submodules.
+For $G$ use multiplier one.
+For $H$ and $M$ use multiplier $u_i$.
+The hypothesis $u_i(H+M)\subseteq O$ supplies the required bound for each summand by the two inclusions into the supremum.
+
+Denote the three finite generator tuples by $g_1,g_2,g_3$, and their integral versions by $a_1,a_2,a_3$.
+The output equalities are, as field elements,
+$$
+a_{1,\ell}=g_{1,\ell},\quad
+a_{2,\ell}=u_i g_{2,\ell},\quad
+a_{3,\ell}=u_i g_{3,\ell}.
+$$
+The tuples $a_j$ themselves take values in $O$.
+Each equality is understood after the subtype inclusion $O\hookrightarrow L$.
+The output also identifies the original submodules with the spans of the corresponding $g_j$ and gives the residue image descriptions i1, i2, i3.
+The first image description simplifies using multiplication by one.
+These descriptions allow the proof to use only finitely many residues of elements, while retaining the image of the full submodule.
+The target tuples are $\phi\circ a_j$.
+All three are carried together into the next comparison theorem, through the disjoint sum of their index sets.
+See [P.M96304 54–57](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M96304.lean#L54-L57)
+and [reading lines 59–62](../Edition/P/AdditionalResults/R/ReductionOfGrowthFunctions.lean#L59-L62).
+
+#### The simultaneous comparison of reductions
+
+The comparison theorem v044035 uses the eventual multiplicative reduction functions for $L$ and $S$.
+Its input includes the local map $\phi$, the coefficient compatibility, the integral lifts of $u$, the subfield $k(u)\subseteq L$, the primitive generator $\theta$, and the minimal-polynomial data just constructed.
+Its rational-expression hypothesis for elements of $k(u)$ is verified explicitly.
+The rational-expression lemma w418427 gives polynomials $P,Q$ in the coordinates of $u$ representing an element of the generated field.
+For the integral elements under consideration it provides a denominator avoiding the relevant prime polynomial.
+Apply v780494 to the prime polynomial $X_i$ and to the denominator $Q$.
+The nondivisibility test gives
+$$
+v_O(Q(u))=1.
+$$
+Thus the denominator is a unit in the valuation ring, as needed by the reduction comparison.
+The proof does not infer this merely from nonvanishing of the denominator in $L$.
+
+For the polynomial equation of $\theta$, use the evaluation identity w018902 and the equality of the monic polynomial with the minimal polynomial.
+The latter vanishes at $\theta$.
+For the derivative condition use the analogous derivative-evaluation identity w053845 and the valuation equality t2 from the primitive-generator lemma.
+The auxiliary condition w823203 is passed through unchanged.
+All three finite tuples of integral lifts are supplied through their disjoint union.
+The result w544947 is an eventual comparison statement at the prime reductions, keeping the source and target residues in a common relation.
+See [P.M96304 58–65](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M96304.lean#L58-L65)
+and [reading lines 63–70](../Edition/P/AdditionalResults/R/ReductionOfGrowthFunctions.lean#L63-L70).
+
+The distinguished coordinate maps to zero under $\phi$.
+Indeed, if its image were nonzero in the field $S$, it would be a unit.
+Since $\phi$ is local, the original integral element would then be a unit in $O$.
+The valuation-one criterion for units contradicts $v_O(u_i)<1$.
+This argument uses the local nature of $\phi$, rather than any assertion about the reduction at a prime of $u_i$.
+See [P.M96304 66–67](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M96304.lean#L66-L67)
+and [reading lines 71–72](../Edition/P/AdditionalResults/R/ReductionOfGrowthFunctions.lean#L71-L72).
+
+#### Intersecting the eventual conditions at the prime
+
+Unfold the residue image and use i1, i2, i3 to replace the three image sets by their finite-generator descriptions.
+The first two arguments of the target Good predicate are spans, so the source also uses the span equalities at line 69.
+It remains to prove an eventual assertion in the prime filter w727035.
+The proof does not select a prime before fixing the finite tuples and the required events.
+
+The filter intersection at lines 72–76 has the following ingredients:
+the assumed Good condition in the source field;
+the simultaneous comparison w544947;
+the reduction-axiom conclusions for $k,L$ and for $k(u),L$;
+the preservation of linear independence of the powers of the primitive generator;
+the reduced-frame and derivation compatibility for $u,D$;
+the finite-span reduction conclusions for the three source generator tuples;
+the corresponding finite-span conclusions for the three target tuples;
+the condition that the index $p$ is a prime;
+integrality of the primitive element at that prime;
+and multiplicative reduction for $u_i g_{2,\ell}$ and $u_i g_{3,\ell}$ for every relevant index.
+The last two conditions are eventual simultaneously because each tuple is finite.
+All of these inputs are used at the same prime.
+They are not statements at every prime without exception.
+
+At such a prime, the frame comparison gives a reduced derivation frame $D'$ on the source residue field.
+The Cartier-existence theorem w023119 supplies a Cartier operator $C$ for this frame.
+The target Good condition is tested against an arbitrary target Cartier operator $C'$ and its specified parameters.
+The source Good hypothesis can therefore be invoked with the constructed source operator $C$.
+See [P.M96304 68–78](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M96304.lean#L68-L78)
+and [reading lines 73–83](../Edition/P/AdditionalResults/R/ReductionOfGrowthFunctions.lean#L73-L83).
+
+#### The correspondence on the reduced fields
+
+The comparison w544947 is now applied with coefficient field the residue field of $k$ at the prime.
+It uses compatibility of the residue maps with coefficient embeddings.
+The reduced source tuple is algebraically independent by the reduced-frame condition.
+For the subfield used in the comparison take the range of the residue-field algebra map from the reduction of $k(u)$ into the reduction of $L$.
+This is a field range, not a quotient of the original $L$ by the distinguished map $\phi$.
+Each reduced coefficient comes from a coefficient in the original valuation ring by residue surjectivity.
+Each reduced coordinate of $u$ comes from the indicated element of the field $k(u)$.
+
+The final test in the comparison application concerns a finite linear combination of the reduced powers of $\theta$.
+For every coefficient in the field range choose a preimage in the residue field of $k(u)$.
+Rewrite the sum using these preimages, the compatibility of powers of $\theta$ with reduction, and the algebra scalar-action formula.
+The preserved linear independence of the powers implies each preimage coefficient is zero.
+Its image in the larger residue field is consequently zero as well.
+This verifies the linear-independence test used by the comparison.
+The result supplies the correspondence B and its coefficient, generator and multiplicative compatibility clauses.
+See [P.M96304 79–86](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M96304.lean#L79-L86)
+and [reading lines 84–91](../Edition/P/AdditionalResults/R/ReductionOfGrowthFunctions.lean#L84-L91).
+
+#### Transferring the span condition
+
+At the fixed prime write $t=\rho_{L,p}(u_i)$.
+The algebraic independence of the reduced source tuple gives $t\ne0$.
+On the other hand the target reduction of $\phi(u_i)$ is zero, since $\phi(u_i)=0$.
+These are different assertions about different residue maps.
+In particular the nonzero source value is needed for the division operation in the Cartier comparison.
+
+Use w094945 with the pairs
+$$
+\bigl(\rho_{L,p}(u_j),\rho_{S,p}(\phi(u_j))\bigr),
+$$
+where the arguments of $\phi$ use the supplied integrality witnesses for $u_j$.
+Its hypotheses are primality, the linear and monomial clauses for both Cartier operators, the nonvanishing of $t$, the zero target value, and the multiplicative and generator compatibility of B.
+The resulting conclusion w032096 is exactly the Cartier division comparison needed by the span transfer lemma.
+The source does not replace the two Cartier operators by one operator on an identified field.
+
+The three source tuples for v761359 are
+$$
+\rho_{L,p}\circ g_1,\quad \rho_{L,p}\circ g_2,\quad
+\rho_{L,p}\circ g_3,
+$$
+and the target witness tuple is $\rho_{S,p}\circ\phi\circ a_3$.
+The correspondence test on the first tuple follows from $a_1=g_1$.
+For the second and third it follows from $a_j=u_i g_j$ and the corresponding multiplicative reduction identities.
+In particular those tests use the factor $t$ for the second and third tuples, not for the first.
+These three separate rewrites occupy original lines 92–102.
+
+To obtain the source membership hypothesis of v761359, rewrite the spans of the first and second source tuples as the reductions of $G,H$, using the finite-span reduction identities.
+Invoke the assumed source Good condition with $C$ and its monomial and linear properties.
+It puts the result in the required reduction of $M$.
+After the finite-span identification for the third tuple this gives membership in the source witness span.
+The transfer lemma now yields the target witness membership.
+Rewrite the target span by the finite-span reduction identity for the third target tuple.
+Finally the membership lemma w538126 extracts an element $x$ of the target witness set, a membership proof, and the equality of its reduction with the required result.
+Return these data as the witness of the target Good condition.
+The image set in the final argument of Good is therefore the original $\mathcal R_\phi(u_iM)$, rather than an enlarged set introduced in the proof.
+See [P.M96304 87–108](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M96304.lean#L87-L108)
+and [reading lines 92–113](../Edition/P/AdditionalResults/R/ReductionOfGrowthFunctions.lean#L92-L113).
+
+#### Returning to the stated algebraic-number-field input
+
+In [P.M96304 110–113](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M96304.lean#L110-L113),
+w339510 instantiates w620971 with the algebraic closure of the rationals as the coefficient field.
+The characteristic-zero and algebraicity hypotheses hold for that field.
+The remaining arguments, including the adaptedness, uniformizer and local-homomorphism data, are the arguments of the predicate w411425.
+The proof delegates to w620971; it does not supply a new reduction theorem.
+This completes the growth-transfer input used by the residue multiplier criterion.
+See [reading lines 115–118](../Edition/P/AdditionalResults/R/ReductionOfGrowthFunctions.lean#L115-L118).
+
 ### Controlled logarithmic residues and the other valuation places
 
 The local-section induction uses the theorem w783174, stated in [P.M61470 87–88](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M61470.lean#L87-L88).
