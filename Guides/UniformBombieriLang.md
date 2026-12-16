@@ -884,7 +884,7 @@ The third ceiling comparison orders the exponents in the desired direction.
 Use w000499 at the original bound to increase the power of $\pi$.
 Then use ordinary monotonicity of w588642 in its scalar factor.
 The output uses $\mu',\gamma'$ at the original degree.
-This explains the precise weight hypothesis of P.M29818 38–40; it is not mere monotonicity in the numerical value of a weight when zero is allowed.
+This explains the precise weight hypothesis of P.M29818 37–39; it is not mere monotonicity in the numerical value of a weight when zero is allowed.
 
 #### Removing a conductor twist using a finite tuple
 
@@ -940,7 +940,7 @@ Membership in the span implies the original predicate.
 Conversely an element satisfying the predicate belongs to the generating set and hence the span.
 This is why subsequent proofs may use a local bound directly on a member of the span.
 
-The finite-exception property w049370 in P.M61470 34–35 says that some finite set $T$ satisfies
+The finite-exception property w049370 in P.M61470 line 36 says that some finite set $T$ satisfies
 $$
 T\subseteq O\ \Longrightarrow\ \mu(O)=1
 $$
@@ -1071,7 +1071,7 @@ The bounded-span input, basis existence and relative frame comparison are earlie
 
 #### Restricting a discrete valuation through a field map
 
-We now move to the one-variable extension $M=K(y)$ with $y$ transcendental over $K$, in the setup w189009 of P.M61470 37–39.
+We now move to the one-variable extension $M=K(y)$ with $y$ transcendental over $K$, in the setup w189009 of P.M61470 39–41.
 Use a frame $E$ on $M/k$ dual to the tuple with coordinates indexed by $\operatorname{Option}\sigma$:
 the none coordinate is $y$ and the some coordinates are the images of $z_i$.
 We write $\iota:K\to M$ for the field embedding.
@@ -1460,7 +1460,7 @@ If the lower ring is a relative DVR the lower conductor hypothesis of v233583 fo
 This verifies the conditional hypothesis of the local extension lemma.
 In the cases where no lower DVR is available, the lemma does not ask for a lower uniformizer.
 
-The predicate w391041 in P.M61470 23–24 is used for the output.
+The predicate w391041 in P.M61470 22–23 is used for the output.
 It tests all relative DVRs and every coordinate whose valuation is at least one.
 For the output tuple $f_j=\iota(g_j)y^m$, it requires the local conductor condition at weight zero for $f_j\Theta^m$ with $\Theta=(y^2)^{-1}$.
 It also requires the ordinary bound if the whole lifted tuple $\iota(b_i)y^w$ is integral.
