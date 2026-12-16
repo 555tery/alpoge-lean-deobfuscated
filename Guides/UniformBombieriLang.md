@@ -10939,7 +10939,7 @@ See `v939934` in [P.M19842, 64–106](https://github.com/Deicyde/alpoge-dec14/bl
 #### Obtaining the stable parameter
 
 The finite-cardinal argument `w546767` concerns predicates $P_i(c)$ with a nonempty initial stage and $c<n$ whenever $P_i(c)$ holds and $i\le n$.
-It produces $i,d<n$ such that $P_i(d)$ holds and every cardinal $c$ with $P_{i+1}(c)$ is at most $d$.
+It produces natural numbers $i,d$, with $d<n$, such that $P_i(d)$ holds and every cardinal $c$ with $P_{i+1}(c)$ is at most $d$.
 Indeed, if no such stage exists, inductively choose an allowed $c\ge i$ at each stage $i$.
 For the induction step all cardinals in question are finite by the bound $c<n$.
 Writing the chosen cardinal as a natural number $d\ge i$, the failure of the conclusion means some next cardinal exceeds $d$, and therefore is at least $i+1$.
@@ -11108,7 +11108,7 @@ This is `w915899` for all intermediate fields $E$ and all positive $j$.
 It is stronger in its quantification over intermediate fields than a bound only for the particular field returned by the high-order descent.
 In the extraction of an intermediate-field box the original proof uses this inequality on the earlier power, before making the later box-power choice.
 
-See the declaration `w730013` in [P.M23670, 10–22](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M23670.lean#L10-L22), [PowerSeriesConditionTransfer, 15–27](../Edition/P/UniformPoints/P/PowerSeriesConditionTransfer.lean#L15-L27).
+See the declaration `w730013` in [P.M23670, 10–21](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M23670.lean#L10-L21), [PowerSeriesConditionTransfer, 15–26](../Edition/P/UniformPoints/P/PowerSeriesConditionTransfer.lean#L15-L26).
 The two statement interfaces `w915899`, `w554657` occur in [P.M61470, 111–113](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M61470.lean#L111-L113), [WeightedSectionBoundsByDimension, 116–118](../Edition/P/UniformPoints/W/WeightedSectionBoundsByDimension.lean#L116-L118).
 
 ### Constructing a box from a scaled power subspace
@@ -11140,7 +11140,7 @@ Every component of $\gamma$ is $N$, the selected coefficient is $\theta\ne0$, an
 Thus the strict comparison with every other nonzero coefficient required in the box definition holds.
 This construction proves the box statement for the given $N$ rather than merely a lower bound on the size of some box.
 
-See `w646030` in [P.M43097, 8–29](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M43097.lean#L8-L29), [ProductDescentDegreeHeightAssembly, 14–35](../Edition/P/UniformPoints/P/ProductDescentDegreeHeightAssembly.lean#L14-L35).
+See `w646030` in [P.M43097, 8–30](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M43097.lean#L8-L30), [ProductDescentDegreeHeightAssembly, 14–36](../Edition/P/UniformPoints/P/ProductDescentDegreeHeightAssembly.lean#L14-L36).
 The statement `w554994` is in [P.M61470, 108](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M61470.lean#L108), [WeightedSectionBoundsByDimension, 113](../Edition/P/UniformPoints/W/WeightedSectionBoundsByDimension.lean#L113).
 
 ### The quantitative induction step from a box
