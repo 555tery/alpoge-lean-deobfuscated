@@ -21303,6 +21303,451 @@ The original assembly neither strengthens the conclusion to the vanishing of eve
 
 See [P.M03046 7–11](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M03046.lean#L7-L11) and [the reading edition](../Edition/P/AdditionalResults/S/ScalarDerivationMatrixAssembly.lean#L12-L16).
 
+### Why the determinant-ratio field leaves only an algebraic extension
+
+The conclusion w781405 is the next input in the general-type determinant-ratio construction.
+It is proved by v905798 in P.M15605 from the dual-derivation theorem, the independent-embedding theorem, the matrix rigidity just established, and the product-embedding structure of w224932.
+The key is to show that every derivation of the ambient field over the coefficient field which annihilates the determinant-ratio field is identically zero.
+P.M57244 develops the required chain rule and transfers the matrix rigidity statement from the original field to the common ambient field.
+
+#### Derivations along an embedding and the chain rule
+
+Fix fields $\Omega,R,L$ and an $\Omega$-algebra embedding $j:R\to L$.
+The structure w665140 is a condition on a map $d:R\to L$.
+It asks for additivity, the product rule along $j$, and vanishing on the image of $\Omega$:
+\[
+d(ab)=j(a)d(b)+j(b)d(a).
+\]
+The map is not a derivation from $R$ to itself.
+Its kernel is the intermediate field w595371 of $R/\Omega$.
+For elements of the kernel, the product rule gives vanishing on their product, and additivity gives vanishing on their sum.
+The coefficient condition puts $\Omega$ in the kernel.
+For the inverse, first handle $a=0$, where the inverse is zero.
+For nonzero $a$ in the kernel, apply the product rule to $aa^{-1}=1$.
+The image of $1$ from the coefficient field has derivative zero.
+The term involving $d(a)$ vanishes.
+This leaves $j(a)d(a^{-1})=0$.
+Since $j(a)\ne0$, the inverse also belongs to the kernel.
+The source thereby constructs an intermediate field, not only a subspace of $R$.
+
+See [P.M57244 8–22](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M57244.lean#L8-L22) and [the reading edition](../Edition/P/AdditionalResults/D/DerivationKernelsAndConstancy.lean#L14-L28).
+
+The theorem v784864 says that if $\Omega$ has characteristic zero and $a$ is algebraic over the kernel field, then $d(a)=0$.
+First the kernel field has characteristic zero by the inclusion of $\Omega$.
+The proof establishes the polynomial chain rule for every polynomial $p$ over the kernel:
+\[
+d(p(a))=j(p'(a))d(a).
+\]
+For a constant polynomial, the coefficient belongs to the kernel and the derivative of the polynomial is zero.
+For a sum, additivity of $d$, polynomial differentiation and the embedding prove the identity.
+In the monomial induction step, write the next monomial as the previous monomial multiplied by $X$.
+Apply the product rule along $j$ to its evaluation at $a$.
+The induction hypothesis handles the derivative of the previous monomial.
+The polynomial product rule and the fact that $X'=1$ give the claimed identity.
+Now apply it to the minimal polynomial of $a$ over the kernel.
+Its evaluation vanishes, so the left side is $d(0)=0$.
+Its derivative is nonzero at $a$ by irreducibility and separability in characteristic zero.
+The embedding sends that nonzero derivative to a nonzero element of $L$.
+The displayed identity therefore implies $d(a)=0$.
+
+The result w732350 gives one important example of a map along an embedding.
+For an $\Omega$-derivation $\delta:L\to L$, the function $a\mapsto\delta(j(a))$ satisfies w665140.
+The additivity and product rule follow by applying the homomorphism identities for $j$ before the derivation identities for $\delta$.
+The map kills the coefficients because $j$ respects the scalar map and $\delta$ is over $\Omega$.
+
+See [P.M57244 23–41](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M57244.lean#L23-L41) and [the reading edition](../Edition/P/AdditionalResults/D/DerivationKernelsAndConstancy.lean#L29-L47).
+
+For a finite transcendence basis $y:\sigma\to R$ over $\Omega$, take dual derivations $D_a$ with
+\[
+D_a(y_b)=\begin{cases}1&a=b,\\0&a\ne b.\end{cases}
+\]
+The theorem v113546 proves the formula
+\[
+\delta(j(f))=\sum_{a\in\sigma}\delta(j(y_a))\,j(D_a f).
+\]
+The source proves this by studying the difference between the two sides as a map of $f$.
+The difference is additive because $\delta\circ j$ and each $D_a$ are additive.
+For a product $fg$, apply the Leibniz rule to each $D_a(fg)$ and the multiplicativity of $j$.
+The sum of those terms splits into $j(f)$ times the sum for $g$ and $j(g)$ times the sum for $f$.
+Subtracting from the Leibniz formula for $\delta(j(fg))$ gives the product rule along $j$ for the difference.
+On coefficients every term vanishes.
+Thus the difference is a map of the type w665140.
+On $f=y_b$, duality makes all terms in the sum vanish except the term at $a=b$.
+That term is exactly $\delta(j(y_b))$.
+The kernel field of the difference therefore contains the whole subalgebra generated over $\Omega$ by the basis.
+Every $f\in R$ is algebraic over this subalgebra by the transcendence-basis hypothesis.
+It is consequently algebraic over the larger kernel field as well.
+The preceding algebraicity argument v784864 annihilates the difference at $f$.
+This proves the formula for arbitrary elements of the field, not only polynomials in the basis.
+
+See [P.M57244 42–58](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M57244.lean#L42-L58) and [the reading edition](../Edition/P/AdditionalResults/D/DerivationKernelsAndConstancy.lean#L48-L64).
+
+#### Descending a relation using independent products
+
+The coefficient-descent lemma v467982 is about a family of embeddings $\iota_z:R\to L$ indexed by a finite type $I$.
+It assumes the independent-product condition used in the compositum theorem:
+for every linearly independent family $\omega:\kappa\to R$ over $\Omega$, the family
+\[
+J\longmapsto\prod_{z\in I}\iota_z(\omega_{J(z)})
+\]
+indexed by functions $J:I\to\kappa$ is linearly independent over $\Omega$ in $L$.
+Let $N$ be another finite type with an embedding into $I$.
+Take $v:N\to R$ and coefficients $B:N\to L$ satisfying
+\[
+\sum_{p\in N}B_p\iota_z(v_p)=0
+\qquad(z\in I).
+\]
+For an arbitrary $\Omega$-linear functional $\ell:L\to\Omega$, the conclusion is the relation
+\[
+\sum_{p\in N}\ell(B_p)v_p=0
+\]
+in $R$, with the coefficients mapped to $R$.
+There is no assertion that the functional is multiplicative, or that one may simply apply it to the original relation and pull $\iota_z(v_p)$ out.
+
+Choose an independent subfamily $\omega$ of $v$ spanning the same subspace over $\Omega$.
+The indexing type $\kappa$ embeds into $N$ by the chosen subfamily, and hence into $I$.
+Call the resulting embedding $e:\kappa\hookrightarrow I$.
+The index type $\kappa$ is finite because it embeds into the finite type $N$.
+Write each $v_p$ in this basis:
+\[
+v_p=\sum_{s\in\kappa}c_{ps}\omega_s,\qquad c_{ps}\in\Omega.
+\]
+These coefficients are chosen by membership in the span.
+
+The proof now shows that the square matrix with entries
+\[
+M_{sb}=\iota_{e(b)}(\omega_s)
+\]
+has nonzero determinant.
+If $\kappa$ is empty, the determinant is one.
+Otherwise choose a distinguished element $b_0\in\kappa$.
+For each permutation $\pi$ of $\kappa$, extend the assignment $e(b)\mapsto\pi(b)$ to a function on $I$ by the constant value $b_0$ outside the image of $e$.
+The extension is injective as a function of the permutation: evaluating at $e(b)$ recovers $\pi(b)$.
+Assume the determinant is zero.
+Expand it by permutations and multiply the zero determinant by the common product
+\[
+\prod_{z\notin e(\kappa)}\iota_z(\omega_{b_0}).
+\]
+The determinant expansion, with this extra product, is an $\Omega$-linear relation among the independent products indexed by the distinct extended assignments.
+Its coefficients are the signs of the permutations, cast into $\Omega$.
+The identity permutation has coefficient one.
+Independence would force that coefficient to be zero.
+This proves $\det M\ne0$.
+
+See [P.M57244 59–83](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M57244.lean#L59-L83) and [the reading edition](../Edition/P/AdditionalResults/D/DerivationKernelsAndConstancy.lean#L65-L89).
+
+Substitute the basis expansions of $v_p$ into the original relation at $z=e(b)$.
+Interchanging the finite sums gives
+\[
+\sum_s\left(\sum_p c_{ps}B_p\right)M_{sb}=0
+\qquad(b\in\kappa),
+\]
+where scalars in $\Omega$ act on $L$.
+This says the row vector with entries $\sum_p c_{ps}B_p$ multiplied by $M$ is zero.
+Since the determinant of $M$ is nonzero, that row vector itself is zero.
+Apply $\ell$ to each entry of the zero vector.
+Linearity over $\Omega$ gives
+\[
+\sum_p c_{ps}\ell(B_p)=0
+\qquad(s\in\kappa).
+\]
+Finally expand $\sum_p\ell(B_p)v_p$ using the same basis expansion and interchange the finite sums.
+The coefficient of each $\omega_s$ is the last zero sum.
+This proves the desired relation in $R$.
+The proof has used independent products to solve the relations over $L$ first, and only then applied the linear functional to scalar coefficients.
+
+See [P.M57244 84–93](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M57244.lean#L84-L93) and [the reading edition](../Edition/P/AdditionalResults/D/DerivationKernelsAndConstancy.lean#L90-L99).
+
+#### Writing the ratio equations as linear relations in matrix entries
+
+The next helpers organize the quotient rule.
+For a family $\psi:\operatorname{Fin}r\to R$, two indices $i,i'$, and a pair $p=(p_1,p_2)$ of indices, define
+\[
+q_{ii',p}=
+\begin{cases}\psi_{p_2}/\psi_{i'}&p_1=i,\\0&\text{otherwise}\end{cases}
+-
+\begin{cases}\psi_i\psi_{p_2}/\psi_{i'}^2&p_1=i',\\0&\text{otherwise}.\end{cases}
+\]
+This is v407895.
+The two contributions select rows $i$ and $i'$ of a matrix, respectively.
+For any coefficients $B_{ab}\in L$, w169351 proves
+\[
+\sum_p B_{p_1p_2}j(q_{ii',p})
+=\frac{\sum_l B_{il}j(\psi_l)}{j(\psi_{i'})}
+-\frac{j(\psi_i)\sum_l B_{i'l}j(\psi_l)}{j(\psi_{i'})^2}.
+\]
+The proof rewrites the sum over index pairs as two successive finite sums.
+The indicator at $p_1=i$ collapses the first row sum, and that at $p_1=i'$ collapses the second.
+The embedding respects subtraction, products, powers and division.
+Distributing the coefficients and moving the denominator outside the sum gives the displayed expression.
+This identity itself is expressed using field division; the nonzero denominators required for the derivative manipulations will be checked in the applications.
+
+A second sum identity w743629 will isolate the correction terms in the chain rule.
+For a finite family $g_p\in R$, corrections $g'_{ap}\in R$ and coefficients $c_a\in R$, it states
+\[
+\sum_p B_p j\left(g_p-\sum_a g'_{ap}c_a\right)
+=\sum_p B_p j(g_p)-\sum_a\left(\sum_p B_p j(g'_{ap})\right)j(c_a).
+\]
+Expand the homomorphism across sums, differences and products.
+Distribute multiplication across the sums and use commutativity of multiplication.
+The finite double sum can be interchanged, giving the stated result.
+The next helper w075181 realizes a finite weighted sum of derivations as a derivation.
+For weights $c_a\in R$ and a finite subset of indices $S$, there is an $\Omega$-derivation with value
+\[
+g\longmapsto\sum_{a\in S}c_aD_a(g).
+\]
+The source inducts on the finite set, taking the zero derivation for the empty set and adding $c_aD_a$ for each inserted index.
+This uses the module structure on derivations with values in the field $R$.
+
+See [P.M57244 96–112](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M57244.lean#L96-L112) and [the reading edition](../Edition/P/AdditionalResults/D/DerivationKernelsAndConstancy.lean#L102-L118).
+
+#### Matrix rigidity in the common field forces constancy on every copy
+
+The theorem v537254 of P.M57244 uses a family $\psi$ with all entries nonzero, a distinguished index $o$, and the family of embeddings with independent products above.
+It assumes an embedding of the pair-index type $\operatorname{Fin}r\times\operatorname{Fin}r$ into $I$.
+Take a finite transcendence basis of $R/\Omega$ of the form
+\[
+y_a=\psi_{u(a)}/\psi_{u'(a)}
+\]
+and its dual derivations $D_a$.
+The input vec is precisely the scalar matrix rigidity statement over the original field:
+any derivation of $R/\Omega$ acting on $\psi$ by an $\Omega$-matrix plus a common multiple of $\psi$ must have a scalar matrix.
+Now consider an $\Omega$-derivation $\delta:L\to L$ with coefficients $B_{ij}\in L$ and $\mu_z\in L$ satisfying
+\[
+\delta(\iota_z(\psi_i))
+=\sum_j B_{ij}\iota_z(\psi_j)+\mu_z\iota_z(\psi_i)
+\]
+for every $z$ and $i$.
+The matrix is common to all embeddings, whereas the multiple $\mu_z$ may vary with $z$.
+The conclusion is $\delta(\iota_z(a))=0$ for every $z$ and $a\in R$.
+It is stronger than constancy of the individual ratio expressions, but it will be deduced from them using the chain rule.
+
+First apply the quotient rule to $\iota_z(\psi_i)/\iota_z(\psi_{i'})$.
+The denominator is nonzero since $\psi_{i'}\ne0$ and $\iota_z$ is injective.
+Substituting the equations for the two derivatives makes the common term involving $\mu_z$ cancel.
+Use w169351 to express the remaining terms as
+\[
+\delta(\iota_z(\psi_i/\psi_{i'}))
+=\sum_p B_{p_1p_2}\iota_z(q_{ii',p}).
+\]
+Call this equation hw, as in the source.
+The terms involving $B$ are now linear in its entries.
+
+See [P.M57244 113–125](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M57244.lean#L113-L125) and [the reading edition](../Edition/P/AdditionalResults/D/DerivationKernelsAndConstancy.lean#L119-L131).
+
+Fix an arbitrary $\Omega$-linear functional $\ell:L\to\Omega$.
+The proof constructs a derivation $\delta'$ of $R/\Omega$ using w075181 on the entire finite basis index set.
+Its coefficient at $D_a$ is
+\[
+c_a=\sum_p\ell(B_{p_1p_2})q_{u(a),u'(a),p}\in R.
+\]
+In particular $\delta'$ is an actual derivation of $R$, with
+\[
+\delta'(g)=\sum_a c_a D_a(g).
+\]
+The goal is to show it acts on $\psi$ with matrix entries $\ell(B_{ij})$ and a common multiple.
+This cannot be inferred by applying $\ell$ to the products in the ambient derivation equation.
+
+For a fixed $i$ use the chain rule v113546 for the function $g=\psi_i/\psi_o$ at each $\iota_z$.
+Replace the derivatives of both this function and the basis ratios by hw.
+Using the finite sum identity w743629 gives a relation
+\[
+\sum_p B_{p_1p_2}\iota_z
+\left(q_{io,p}-\sum_a q_{u(a),u'(a),p}D_a(\psi_i/\psi_o)\right)=0
+\]
+for every $z$.
+The index type of the coefficients is the pair-index type, which embeds into $I$ by hypothesis.
+Thus the coefficient-descent lemma v467982 applies.
+It gives
+\[
+\sum_p\ell(B_{p_1p_2})
+\left(q_{io,p}-\sum_a q_{u(a),u'(a),p}D_a(\psi_i/\psi_o)\right)=0
+\]
+in $R$.
+Use w743629 again, now for the identity embedding of $R$.
+The definition of $\delta'$ expresses the second part of this sum as $\delta'(\psi_i/\psi_o)$.
+The first part is the quotient-rule matrix expression by w169351.
+Consequently
+\[
+\delta'(\psi_i/\psi_o)
+=\frac{\sum_j\ell(B_{ij})\psi_j}{\psi_o}
+-\frac{\psi_i\sum_j\ell(B_{oj})\psi_j}{\psi_o^2}.
+\]
+All coefficients on this right side lie in the original field.
+
+The proof differentiates $(\psi_i/\psi_o)\psi_o=\psi_i$ using $\delta'$.
+Substitute the last formula and use $\psi_o\ne0$ to cancel denominators.
+The result is
+\[
+\delta'(\psi_i)=\sum_j\ell(B_{ij})\psi_j+\mu'\psi_i,
+\qquad
+\mu'=\frac{\delta'(\psi_o)-\sum_j\ell(B_{oj})\psi_j}{\psi_o}.
+\]
+The expression $\mu'$ depends on the chosen row $o$ but not on $i$.
+The matrix has entries in $\Omega$ because $\ell$ takes values in $\Omega$.
+The original rigidity input vec therefore applies to $\delta'$.
+It gives a scalar matrix, so there exists $c_\ell\in\Omega$ such that
+\[
+\ell(B_{ij})=\begin{cases}c_\ell&i=j,\\0&i\ne j.\end{cases}
+\]
+This conclusion holds for every linear functional $\ell$, even though the value $c_\ell$ can depend on it.
+
+See [P.M57244 126–144](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M57244.lean#L126-L144) and [the reading edition](../Edition/P/AdditionalResults/D/DerivationKernelsAndConstancy.lean#L132-L150).
+
+To recover the matrix over $L$, compare each entry $B_{ij}$ with the candidate scalar matrix having diagonal entry $B_{oo}$.
+Every $\Omega$-linear functional annihilates
+\[
+B_{ij}-\begin{cases}B_{oo}&i=j,\\0&i\ne j.\end{cases}
+\]
+Indeed the two diagonal entries have the same value under the functional, while off-diagonal entries have value zero.
+The algebraic dual separates elements of the $\Omega$-vector space $L$.
+Therefore the difference itself is zero, for all entries.
+The original matrix over $L$ is scalar with coefficient $\beta=B_{oo}$.
+
+Return to the chain rule for $\delta(\iota_z(a))$ along the basis ratios.
+For each basis ratio $y_s$, hw and w169351 write its derivative as the difference of the two quotient terms coming from the matrix $B$.
+After replacing $B$ by the scalar matrix, these are
+\[
+\frac{\beta\iota_z(\psi_{u(s)})}{\iota_z(\psi_{u'(s)})}
+\quad\text{and}\quad
+\frac{\iota_z(\psi_{u(s)})\beta\iota_z(\psi_{u'(s)})}
+{\iota_z(\psi_{u'(s)})^2}.
+\]
+They coincide because the denominator is nonzero.
+Thus $\delta(\iota_z(y_s))=0$ for every basis index.
+Every term in the chain rule for $\delta(\iota_z(a))$ is zero.
+This proves the required vanishing on the whole image of each embedding.
+
+See [P.M57244 145–155](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M57244.lean#L145-L155) and [the reading edition](../Edition/P/AdditionalResults/D/DerivationKernelsAndConstancy.lean#L151-L161).
+
+#### The derivative of the compatible matrix factorization
+
+The final local identity v957874 produces the common-matrix equation from the compatible factorization given by the determinant-ratio theorem.
+Suppose an invertible square matrix $A$ over $L$, vectors $x,\nu$, and a nonzero scalar $c$ satisfy
+\[
+x=cA\nu,\qquad \delta(\nu_j)=0\text{ for every }j.
+\]
+Here invertibility is supplied by the hypothesis $\det A\ne0$.
+Write $\delta A$ for the matrix obtained by applying $\delta$ to each entry.
+The result states
+\[
+\delta(x_i)=\sum_j((\delta A)A^{-1})_{ij}x_j+
+\frac{\delta c}{c}x_i.
+\]
+First multiply $x=cA\nu$ by $(\delta A)A^{-1}$.
+The nonsingular inverse identity gives
+\[
+((\delta A)A^{-1})x=c(\delta A)\nu.
+\]
+The $i$-th component is the matrix sum on the right of the claimed equation.
+The original factorization also gives $x_i=c\sum_b A_{ib}\nu_b$.
+Differentiating the sum and using $\delta(\nu_b)=0$ leaves $\sum_b\delta(A_{ib})\nu_b$.
+Differentiating the product with $c$ yields
+\[
+\delta c\sum_b A_{ib}\nu_b+c\sum_b\delta(A_{ib})\nu_b.
+\]
+Replace the second sum using the inverse-matrix identity and the first using the original factorization.
+Since $c\ne0$, the factor $\delta c/c$ is legitimate.
+The displayed formula follows.
+The matrix part depends on $A$ alone, not on the particular scalar or vector attached to a copy of the original field.
+
+The final helper w580646 chooses a transcendence basis from a field-generating set $S$.
+The equality $\Omega(S)=R$ gives algebraicity of $R$ over the adjoined field.
+Equivalently the set adjoins a subalgebra over which $R$ is algebraic.
+The standard existence result for a transcendence basis inside an algebraically generating set then supplies a subset $t\subseteq S$ whose subtype inclusion is a transcendence basis.
+The proof will use this helper twice: first on the ratios of the original family and then on a finite generating set of the ambient field.
+
+See [P.M57244 156–171](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M57244.lean#L156-L171) and [the reading edition](../Edition/P/AdditionalResults/D/DerivationKernelsAndConstancy.lean#L162-L177).
+
+#### The eventual algebraicity theorem
+
+The assembly v905798 in P.M15605 proves w781405.
+Use the characteristic-zero setup of w189009 in P.M69038, including finite generation of $R/\Omega$ and relative algebraic closedness of $\Omega$ in $R$.
+The family $\psi:\operatorname{Fin}r\to R$ satisfies w450223:
+$r>0$, linear independence over $\Omega$, and generation of $R$ over $\Omega$ by all ratios $\psi_i/\psi_j$.
+Assume $R/\Omega$ is of general type.
+For the number $s$ of blocks the theorem chooses the explicit threshold
+\[
+s_0=r+4.
+\]
+For every $s\ge s_0$, let $L$ carry the family $\iota$ indexed by $\operatorname{Fin}s\times\operatorname{Fin}r$ satisfying the compositum hypothesis v499093.
+The target is algebraicity of $L$ over the field adjoined over $\Omega$ by the elements of $\Phi(k,\psi,\iota)$.
+The source does not claim $L=\Phi(k,\psi,\iota)$.
+
+Characteristic zero passes from $k$ to $\Omega$.
+The independent-compositum theorem w896348 gives finite generation of $L/\Omega$ and the independent-product condition for the family of embeddings.
+Since $r>0$ and $s\ge r+4$, the index set has sufficient cardinality for an embedding of $\operatorname{Option}(\operatorname{Fin}r)$.
+The original code constructs such an embedding by comparing cardinalities.
+The previously established determinant-ratio theorem w224932 is applied to this embedding and the family $\psi$.
+It supplies a matrix $A$ with nonzero determinant and, for every index $z$, a scalar $c_z$ and a vector $\nu_z$ such that
+\[
+\iota_z\circ\psi=c_z A\nu_z
+\]
+in vector notation.
+Every coordinate of $\nu_z$ belongs to $\Phi(k,\psi,\iota)$.
+These are the determinant-ratio factorization outputs used here, not additional assumptions on the derivation.
+
+See [P.M15605 8–19](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M15605.lean#L8-L19) and [the reading edition](../Edition/P/AdditionalResults/D/DomainAutomorphismAssembly.lean#L13-L24).
+
+Choose a transcendence basis inside the set of all ratios $\psi_i/\psi_j$ by w580646.
+This set is finite because the pair-index type is finite.
+The chosen subset $t$ is therefore finite.
+For each basis element choose indices $u(a),u'(a)$ witnessing its expression as a ratio.
+The subtype inclusion of $t$ is identified pointwise with this chosen family of ratios.
+The dual-derivation theorem w846000 gives the corresponding family $D_a$ on $R$.
+The duality property transfers to the ratio family using the pointwise equality.
+Linear independence of $\psi$ ensures every $\psi_i$ is nonzero.
+
+Now take any $\Omega$-derivation $\delta:L\to L$ that annihilates every member of $\Phi(k,\psi,\iota)$.
+The coordinates of every $\nu_z$ are killed by $\delta$ by their membership in that field.
+Each $c_z$ is nonzero: if it were zero, the factorization at any coordinate would imply $\iota_z(\psi_i)=0$, contrary to injectivity and nonvanishing of $\psi_i$.
+The source chooses the index of $\operatorname{Fin}r$ supplied by positivity of $r$ for this contradiction.
+The matrix derivative formula v957874 applies to each factorization.
+It gives the common matrix $(\delta A)A^{-1}$, together with a scalar term $\delta(c_z)/c_z$ depending on $z$.
+The pair-index embedding into $\operatorname{Fin}s\times\operatorname{Fin}r$ is obtained from the inclusion $\operatorname{Fin}r\hookrightarrow\operatorname{Fin}s$ and the identity on the second factor.
+That inclusion is available from the threshold on $s$.
+Apply the vanishing theorem v537254 of P.M57244 to these data.
+Its scalar rigidity input is w226204 over $\Omega$ and $R$, using their general-type, relative algebraic closedness, independence and ratio-generation hypotheses.
+The vanishing theorem yields
+\[
+\delta(\iota_z(a))=0
+\quad\text{for all }z\text{ and }a\in R.
+\]
+The kernel of $\delta$ along the identity embedding of $L$ is an intermediate field over $\Omega$ by w732350 and w595371.
+It contains every field range of $\iota_z$.
+Their supremum is the top field by v499093.
+Thus the kernel is all of $L$, which proves the key assertion that any such derivation $\delta$ is identically zero.
+
+See [P.M15605 20–38](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M15605.lean#L20-L38) and [the reading edition](../Edition/P/AdditionalResults/D/DomainAutomorphismAssembly.lean#L25-L43).
+
+The last step converts this vanishing assertion into algebraicity.
+Let
+\[
+E=\Omega(\Phi(k,\psi,\iota))\subseteq L.
+\]
+The characteristic of $E$ is zero.
+The finite generation of $L/\Omega$ obtained earlier gives a finite set $S$ generating $L$ over $\Omega$.
+The same set generates $L$ over the larger coefficient field $E$:
+the intermediate field adjoined over $E$ by $S$, after restriction of scalars to $\Omega$, contains the field generated over $\Omega$ by $S$.
+The latter is all of $L$.
+Therefore $L/E$ is finitely generated.
+Use w580646 to choose a transcendence basis of $L/E$ from $S$.
+This basis is finite, being a subset of the finite set of generators.
+
+If the basis had an index $a$, the dual-derivation theorem over $E$ would give a derivation $D'_a$ of $L/E$ taking the corresponding basis element to one.
+Restrict scalars of that derivation to $\Omega$.
+It annihilates every element of $\Phi$ because $\Phi$ is contained in the adjoined field $E$, whose elements are constants for an $E$-derivation.
+The key assertion just proved applies to this restricted derivation.
+Its value at the chosen basis element is zero.
+This contradicts the diagonal duality equation asserting that its value is one.
+Hence the basis index type is empty.
+The transcendence-basis criterion for algebraicity now gives that $L/E$ is algebraic.
+This finishes w781405 with its precise threshold and coefficient field.
+The original assembly P.M30292 uses the rational-function exclusion at line 110, the matrix rigidity at line 111 and this eventual algebraicity conclusion at line 112.
+They enter the subsequent determinant-ratio construction through the stated interfaces; no converse to the algebraicity result is used.
+
+See [P.M15605 39–48](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M15605.lean#L39-L48) and [the reading edition](../Edition/P/AdditionalResults/D/DomainAutomorphismAssembly.lean#L44-L53).
+
 ### Counting the leading coefficients over an intermediate field
 
 #### Finite generation needed by the Taylor construction
