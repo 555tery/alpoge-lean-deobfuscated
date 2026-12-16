@@ -4428,6 +4428,456 @@ For the base-change helper it remains to prove algebraicity of $g(p_j)$ over $N$
 For the other algebraicity condition, $N(g(L'))$ contains all the $\bar t_{j\ne i}$ because they belong to $N$, and all the $\bar y_s$ because they are images of the independent fibre generators under $g$. Thus it contains the entire residual transcendence basis over $k_2$, so $S$ is algebraic over it. This is the use of the residual basis at lines 491 and 507–510.
 The helper gives general type of $S/N$; the final imported specialization result [P.M57935 8–12](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M57935.lean#L8-L12), original `w860388`, applies to the adapted combined basis, the surjective local map and the chosen nondistinguished residues. Its conclusion is general type of $L/F$. It is a separate earlier input of `w277558`, not a consequence of the kernel equivalence alone. Compare [reading base change](../Edition/P/UniformPoints/G/GeneralTypeUnderParameterSpecialization.lean#L63-L93) and [reading residue specialization](../Edition/P/UniformPoints/G/GeneralTypeUnderParameterSpecialization.lean#L450-L515).
 
+### Finite valuation tests and the uniquely determined adapted place
+
+The local-section construction uses two distinct inputs, w455496 and w383113 in project 04.
+Their statements occur in [P.M61470 80–83](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M61470.lean#L80-L83), and the proofs are w654679 in P.M63736 and w281308 in P.M21297.
+The first constructs a family of valuation tests sufficient to recover membership in the global weighted section space.
+The second isolates a valuation by finitely many integral elements and supplies a separate finiteness assertion for a specified coordinate chart.
+These are inputs to the later argument attaining equality at a zero-weight place, not yet the construction of the section attaining equality.
+
+Let $k\subseteq K$ be the characteristic-zero finitely generated field extension, with the finite derivation frame $(z,D)$.
+For a valuation subring $O$ of $K$, write $v_O$ for its intrinsic multiplicative valuation.
+An inequality $v_O(a)\le1$ means exactly $a\in O$.
+The tests at a discrete valuation subring use a uniformizer $\pi$ with $0<v_O(\pi)<1$ and maximal value among values strictly below one.
+No identification of the value groups of different valuation subrings is needed.
+In particular the exponent of a uniformizer used below is a natural number, not an element of one common real-valued valuation group.
+
+The weight function $\mu$ takes values in the natural numbers.
+There is a finite set $T_0$ of elements of $K$ such that $\mu(O)=1$ at discrete valuation subrings over $k$ containing $T_0$.
+There is also a finite tuple $b$ and a natural number $w$ satisfying the precise dichotomy
+$$
+\begin{cases}
+0<\mu(O)\le w,& b_i\in O\text{ for every }i,\\
+\mu(O)=0,&\text{otherwise}.
+\end{cases}
+$$
+The weight bound in this hypothesis is not an assertion that the weights are positive everywhere.
+The zero case is essential for the finiteness conclusion.
+For a natural degree $m$, put $r_O=m\lceil/\rceil\mu(O)$, using the natural-number ceiling division of the source.
+In particular $m\lceil/\rceil0=0$.
+The local membership test w056814 in the statement is the condition on $g\pi^{m-r_O}$ for every uniformizer $\pi$, in the determinant bound w588642.
+Write $R_m=w608293(D,\mu,m)$ for the global section submodule.
+The theorem w455496 supplies a finite tuple $x$ and a set of valuation subrings $\mathcal G$.
+Every $O\in\mathcal G$ has a coordinate chart w544874 from $x$, and the subset of $\mathcal G$ where $\mu=0$ is finite.
+If $g$ satisfies the local membership test at all $O\in\mathcal G$, then $g\in R_m$.
+The whole family $\mathcal G$ is not asserted to be finite.
+
+#### Uniform natural orders on a finite collection of coordinates
+
+The preliminary order lemmas occur in [P.M63506 10–33](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M63506.lean#L10-L33).
+In w690472 take a discrete valuation ring $O$ and a nonzero $a\in O$.
+Choose an irreducible element $\varpi$ of $O$.
+The discrete valuation ring factorization of a nonzero element gives a unit times a power of $\varpi$.
+The intrinsic valuation of the unit is one.
+Thus there exists a natural $n$ with $v_O(a)=v_O(\varpi)^n$.
+For any uniformizer $\pi$ in the sense of w369767, maximality of its value among values below one gives $v_O(\varpi)\le v_O(\pi)$.
+Apply the same factorization to $\pi$.
+Its exponent in the factorization cannot be zero, since $v_O(\pi)<1$.
+Hence $v_O(\pi)\le v_O(\varpi)$.
+The two values coincide, so the same $n$ works for every uniformizer.
+The lemma does not choose a canonical element of the field as uniformizer.
+
+For w414643 consider the supremum of the set of natural $e$ for which $v_O(a)\le v_O(\pi)^e$ for every uniformizer.
+The preceding factorization identifies that supremum with the integer $n$ occurring in the value of $a$.
+Because the value of a uniformizer is positive and strictly less than one, its powers reverse the order of the exponents.
+Consequently $v_O(a)\le v_O(\pi)^s$ implies $s\le n$.
+Conversely $v_O(\pi)^s\le v_O(a)$ implies $n\le s$.
+The original uses this comparison with the supremum definition of the natural order.
+It uses $a\ne0$ and $a\in O$, rather than taking a finite order of the zero element or a negative order outside the ring.
+
+The ceiling-division inequality w364621 is used with positive $\mu$ bounded by $w$:
+$$
+Nm\le (m\lceil/\rceil\mu)(Nw).
+$$
+Indeed $m\le \mu(m\lceil/\rceil\mu)$, and multiplication by $N$ and the bound $\mu\le w$ give the result.
+The lemma v745273 converts a determinant-ratio estimate into a uniformizer exponent.
+For $r\le m$ and $\pi\ne0$, the hypothesis
+$$
+(g\pi^{m-r}c)/\pi^m\in O
+$$
+is exactly the valuation inequality $v_O(gc)\le v_O(\pi)^r$.
+The source writes $m=r+t$ to justify the cancellation, and uses nonvanishing of the denominator.
+These elementary comparisons are used in different branches of the global valuation test.
+
+Next fix a finite set $W$ of elements of $K$ and a nonzero element $a$.
+The assertion w733844 in [P.M63506 35–45](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M63506.lean#L35-L45) concerns places with $v_O(a)<1$.
+Suppose $O$ has an adapted tuple $u$ with distinguished index $i$ and all its other coordinates in $W$.
+Replace the distinguished coordinate $u_i$ by $a$.
+The adapted-coordinate replacement lemma w215508 applies because $a$ is nonzero and has value below one.
+The remaining coordinates are unchanged.
+Thus the resulting adapted tuple takes all its values in $W\cup\{a\}$.
+There are only finitely many such tuples, since the coordinate type is finite.
+There are only finitely many choices of the distinguished index as well.
+
+For a fixed tuple and index, either no adapted valuation exists or one can use an existing adapted valuation to obtain a transcendence basis.
+The frame theorem supplies the finite-dimensional extension and its frame.
+The local-separation theorem w494866 associates to any such valuation its center condition.
+The finite-center bound w361913 bounds the number of adapted valuations with this tuple and index.
+This shows that the set for the fixed tuple and index is finite, including the empty case.
+Taking the finite union over all tuples and indices proves w733844.
+This is finiteness of valuation subrings with adapted data, not of all uniformizer choices.
+
+The uniform-order statement w375114 at [P.M63506 46–51](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M63506.lean#L46-L51) now gives a positive integer $N$.
+For every nonzero $a\in W$, every adapted valuation with its nondistinguished coordinates in $W$, and every uniformizer $\pi$ at that valuation, it satisfies
+$$
+v_O(\pi)^N\le v_O(a).
+$$
+When $v_O(a)\ge1$, this follows for every $N$ from $v_O(\pi)<1$.
+Otherwise w733844 supplies a finite set of possible $O$ for this $a$.
+At each such $O$, w690472 supplies a finite natural exponent for $a$.
+Choosing $N$ at least that exponent gives the inequality for every uniformizer.
+The source uses eventual statements at the filter atTop to take the simultaneous bound over the finite set of nonzero $a$ and their finite sets of valuation subrings.
+It also includes the eventual condition $N\ne0$.
+The resulting $N$ is independent of the adapted tuple within the specified collection.
+The use of finiteness precedes the choice of $N$; a bound for all arbitrary places would not follow.
+
+Two more elementary inputs in P.M63506 52–59 concern a frame rather than its valuation.
+By the primitive-element theorem, the finite separable extension of the rational field generated by the frame coordinates is generated by a single $\theta$.
+The intermediate-field adjoin identities give $k(z,\theta)=K$ (v418731).
+Reindexing the frame by an equivalence of finite index types preserves the frame w347363.
+The transcendence basis is transported by the equivalence, and the duality condition follows from preservation of equality of the indices.
+In particular the frame may be indexed by $\operatorname{Fin}(\#\sigma)$ when calling the uniform field-bound theorem.
+See [the order and reindexing lemmas](../Edition/P/UniformPoints/U/UniformOrdersForFiniteCoordinateSets.lean).
+
+#### The finite family of logarithmic frames
+
+The definitions underlying w147498 are in [P.M33989 19–29, 52–57](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M33989.lean#L19-L29).
+For a finite set $A$, the predicate w231743 says that an element belongs to every valuation subring over $k$ containing $A$.
+The predicate w563048 selects valuation subrings containing $A$ which have an adapted tuple with all nondistinguished entries in $A$.
+The more elaborate structure w873598 for $(T,A,\beta,h)$ requires the following data.
+The element $\beta$ is a nonzero element of $A$, and every entry of $h$ belongs to $A$.
+Whenever a valuation subring over $k$ contains $A$ and $v_O(\beta)=1$, every element of $T\cup\operatorname{range}h$ has value one.
+Finally there exists a frame $D_h$ dual to $h$ for which the elements $h_iD_{h,i}\beta/\beta$ satisfy w231743.
+The same predicate is preserved by the logarithmic derivation $h_iD_{h,i}$.
+The family condition w775528 means that at every valuation subring over $k$ one can choose such data with $A$ contained in one fixed finite set $\Xi$ and $A\subseteq O$.
+
+In [P.M63736 14–30](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M63736.lean#L14-L30), w147498 constructs this $\Xi$ for any finite $T$ not containing zero.
+The proof uses the uniform field-bound theorem w108480 as an earlier result.
+First reindex the frame by an equivalence with the standard finite type.
+Choose the primitive element $\theta$ using v418731.
+For an element $\tau$, the coefficient-height theorem w681056 supplies a nonzero multiplier $d$ and an exponent $l$ such that
+$$
+v_O(d)H_\tau(O)\le H_z(O)^l
+$$
+at every valuation subring over $k$.
+Here the height is the maximum of one and the coordinate values.
+Since the height is at least one, every exponent $s\ge l$ works with that same multiplier.
+Thus the predicate w806956 for each singleton $\tau$ holds eventually in $s$.
+Use this eventual assertion for $\theta$ and every element of $T$.
+Combine it with the eventual lower bounds on $s$ given by the number of coordinates, the finite extension degree over $k(z)$ and the cardinality of $T$.
+A single $s$ satisfies all these conditions simultaneously.
+The tuple and primitive element satisfy the generation and degree hypotheses of the uniform field-bound input w108480.
+The set $T$ satisfies its cardinality, nonvanishing and height hypotheses.
+Apply that input at this $s$.
+It produces $\Xi$ and the local data for the reindexed frame.
+The last step of w147498 transports the tuple $h$ and its frame back along the original equivalence.
+The assertions for all coordinates are transported by the same equivalence.
+Thus the family condition w775528 holds for the original index type.
+The numerical size bound on $\Xi$ delivered by w108480 is not used in this conclusion.
+
+#### Passing from a subalgebra to local logarithmic bounds
+
+The subalgebra used in the proof is constructed explicitly in [P.M75970 10–32](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M75970.lean#L10-L32).
+It is the subalgebra of $K$ consisting of elements satisfying w231743 for $A$.
+Closure under multiplication and addition holds in every valuation subring in the predicate.
+The image of $k$ belongs to each such subring by the over-$k$ assumption.
+Each element of $A$ belongs to this subalgebra by definition.
+Moreover an element integral over the subalgebra belongs to it.
+For each of the valuation subrings, the inclusion of the subalgebra factors through that ring.
+The integrality transfers along the factored map.
+A valuation ring is integrally closed, so the element lies in the valuation ring.
+Taking all those rings proves the assertion w881329.
+
+If $A$ contains a transcendence basis of $K/k$, the field generated by this subalgebra is $K$ (w911543).
+Indeed any $x\in K$ is algebraic over the field generated by the basis.
+The source uses the integral-multiple lemma to obtain a nonzero element $b$ of the subalgebra such that $bx$ is integral over it.
+The product $bx$ belongs to the subalgebra by w881329.
+Dividing by $b$ shows that $x$ belongs to the field generated by the subalgebra.
+This establishes the field-generation hypothesis needed in the derivation-extension lemma w296086.
+
+An adapted tuple also shows that the valuation subring contains the ground field.
+The proof w159780 uses the constant polynomial with a nonzero coefficient $c\in k$ in the defining condition for an adapted tuple.
+The polynomial does not use the distinguished variable, and its value is one.
+The zero coefficient belongs to the ring without this argument.
+Thus w563048 implies that $O$ is over $k$.
+
+The theorem w758666 of [P.M75970 35–54](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M75970.lean#L35-L54) proves w300620.
+Take $(T,A,\beta,h)$ satisfying w873598 and a frame $D_h$ dual to $h$.
+The frame in the data agrees with $D_h$ by uniqueness of dual derivations.
+Let $O$ satisfy w563048.
+The logarithmic derivation $\delta_i=h_iD_{h,i}$ preserves the subalgebra constructed above by the hypothesis w107538.
+That subalgebra lies in $O$, contains $A$, and generates $K$ as a field.
+Apply the first clause of w296086.
+Its conclusion is $\delta_i(a)\in O$ for every $a\in O$.
+When $v_O(\beta)<1$, apply the second clause of w296086.
+The required conditions $\delta_i(b)\in O$ for $b\in A$ and $\delta_i(\beta)/\beta\in O$ are supplied by the preceding membership and w107538.
+This gives the stronger inequality
+$$
+v_O(\delta_i(c))\le v_O(c)\qquad(c\in K).
+$$
+No bound on the valuation of an arbitrary derivative is deduced just from the existence of the frame.
+
+For a fixed $\tau\in T$, the theorem also needs $\delta_i(\tau)/\tau$ to satisfy w231743.
+The reduction theorem w560818 allows this to be checked on valuation subrings satisfying w563048, since $A$ contains a transcendence basis.
+At such a subring, $v_O(\beta)\le1$ because $\beta\in A$.
+If equality holds, $v_O(\tau)=1$ by the unit clause in w873598.
+Then $\tau\in O$, its logarithmic derivative is integral by the first conclusion above, and division by $\tau$ preserves integrality.
+If $v_O(\beta)<1$, the stronger valuation inequality directly gives the desired bound for the quotient.
+The source uses the totalized field division in this step; it does not introduce a separate arbitrary nonzero assumption on $\tau$.
+These two cases establish the first conclusion of w300620 by w560818.
+In the equality case for $\beta$, every $h_i$ is a unit.
+From integrality of $h_iD_{h,i}a$ for $a\in O$, cancellation of the unit $h_i$ shows that $D_{h,i}a\in O$.
+Together with the frame and the coordinate membership this is the predicate w351783 required by the second conclusion of w300620.
+In the strict case the stronger valuation inequality is the other required conclusion.
+See [the supported subalgebra and derivative-bound proof](../Edition/P/UniformPoints/S/SupportedSubalgebraAndDerivativeBounds.lean).
+
+#### Enlarging the set of integral generators
+
+The local comparison v233583 in [P.M63736 32–73](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M63736.lean#L32-L73) takes a larger finite set $A'$.
+It assumes $A\subseteq A'$ and that each element of $A'$ lies in $A$, belongs to $T$, or is zero.
+Let $O$ satisfy w563048 for $A'$ and let $\pi$ be a uniformizer.
+The frame-change theorem supplies the nonzero determinant $J_D(h)$ and its determinant transformation formula with the frame $D_h$.
+Write
+$$
+C_h=\frac{\prod_j h_j}{J_D(h)}.
+$$
+The goal has two alternatives.
+For $v_O(\beta)=1$, the ordinary degree-$m$ determinant bound for $g$ implies $gC_h^m\in O$.
+For $v_O(\beta)<1$, a determinant bound for $g\pi^{m-r}$ with $r\le m$ implies $v_O(gC_h^m)\le v_O(\pi)^r$.
+
+The proof of these alternatives uses a derivative-stable subalgebra for the enlarged set.
+Take the algebra generated over $k$ by the union of the subalgebra of elements satisfying w231743 for $A$ and the set $A'$.
+It contains $A'$ and generates $K$ as a field by the earlier generation lemma.
+To show that it lies in $O$ and is preserved by each $\delta_i=h_iD_{h,i}$, use algebra-adjoin induction.
+For a generator from the first subalgebra, integrality at $O$ follows because $A\subseteq A'$ and $A'\subseteq O$.
+The derivative is still in the first subalgebra by w107538.
+For a generator in $A'$, integrality follows from the assumption on $O$.
+If the generator is zero, its derivative is zero.
+If it belongs to $A$, the w231743 predicate and derivative preservation apply.
+Otherwise it belongs to $T$ and is nonzero.
+The quotient of its logarithmic derivative by itself satisfies w231743 by w300620.
+Multiplying that quotient by the generator proves that the derivative belongs to the enlarged algebra.
+Scalars are killed by the derivation.
+The addition and multiplication steps use the additive and Leibniz identities, respectively.
+This proves both integrality and derivative preservation on the whole enlarged subalgebra.
+
+Apply w296086 at $A'$.
+Its first clause now controls $\delta_i$ on the entire valuation subring, rather than just the chosen algebra generators.
+In the equality case for $\beta$, transform the determinant witness for w588642 to the frame $D_h$.
+The entries of the witness tuple are integral.
+The first clause of w296086 gives integral logarithmic derivatives of those entries.
+The determinant bound w834566 for the adapted coordinate index applies with all height factors equal to one.
+The comparison v873229 then gives the claimed integrality of $gC_h^m$.
+The proof uses the frame-change identity before applying the determinant estimate.
+
+In the strict case for $\beta$, use the adapted-basis theorem to replace the distinguished coordinate by $\pi$.
+The determinant comparison in w931621 applies to the assumed bound for $g\pi^{m-r}$.
+At the same time w296086 gives the stronger valuation bound for each $\delta_i$ on the new adapted tuple.
+Its hypotheses on $A'$ and on the logarithmic derivative of $\beta$ were established in the subalgebra argument.
+The determinant estimate w834566 is used with the distinguished-coordinate factor updated at $i$.
+After the frame transformation, v873229 gives the integrality of the expression with denominator $\pi^m$.
+Apply v745273 to remove the powers of $\pi$ and conclude the claimed estimate with exponent $r$.
+The assumption $r\le m$ is used for this last conversion.
+Thus the same local comparison handles both the unweighted and the uniformizer-twisted test.
+See [the enlarged-set comparison](../Edition/P/UniformPoints/V/ValuationTestsForGradedMembership.lean).
+
+#### Constructing the testing family
+
+We now follow w654679 in [P.M63736 75–145](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M63736.lean#L75-L145).
+Choose a finite set $B$ equal to the range of the given tuple $b$.
+Apply w147498 to $(T_0\cup B)\setminus\{0\}$ to obtain the finite set $\Xi$.
+The exclusion of zero is required by the uniform field-bound input.
+At each valuation subring over $k$, the resulting local data consist of $A\subseteq\Xi$, a nonzero $\beta\in A$, a frame $h$ and the properties w873598.
+Apply w375114 to $\Xi\cup B$ to obtain the positive bound $N$ on orders of its nonzero elements.
+The finite set $W$ used for the test family consists of $\Xi\cup B$ together with the quotients
+$$
+a^p/c^q,\qquad
+a,c\in\Xi,\quad 0\le p,q\le NwN.
+$$
+The exponent limit is $NwN$, not $Nw$.
+The source takes the finite image of the finite sets of powers under division, so this definition includes all required quotients even when some other choices of $a,c$ vanish.
+In the later application the denominators are nonzero.
+
+The coordinate tuple for the testing family is obtained by the subset-product chart lemma v347419 of [P.M09188 30–36](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M09188.lean#L30-L36).
+For clarity, its proof w667821 at lines 14–24 starts with a finite tuple $w_i$.
+At a fixed valuation subring $O$, take the subset $S$ of indices for which $w_i\notin O$.
+The product of the $w_i$ over $S$ is nonzero, since zero belongs to $O$.
+For any subset $I$, the quotient of its product by the product over $S$ belongs to $O$.
+Cancel the common factors indexed by $I\cap S$.
+The remaining numerator factors come from $I\setminus S$, hence belong to $O$.
+The inverses of the remaining denominator factors come from $S\setminus I$, and belong to $O$ by the valuation-ring dichotomy.
+This proves the quotient membership.
+For any entry $w_j\in O$, the index $j$ is outside $S$.
+The product indexed by $S\cup\{j\}$ divided by the product indexed by $S$ equals $w_j$.
+This proves that every integral entry occurs among the normalized products.
+
+Enumerate all subsets of the tuple's finite index set by a finite type of cardinality $2^{\#\iota}$.
+Let $x$ be the tuple of their products.
+The range contains every original entry by using singleton subsets.
+For each valuation subring there is a nonzero denominator entry of $x$ such that all normalized products lie in that ring, and every integral original entry is a normalized product.
+Apply this construction to the tuple enumerating $W$.
+Define $\mathcal G$ to consist of all valuation subrings admitting an adapted tuple whose nondistinguished coordinates lie in $W$.
+For $O\in\mathcal G$, those coordinates are integral by adaptedness.
+The normalized product chart therefore realizes them and gives w544874 as required.
+The chosen denominator and tuple may depend on $O$; the tuple $x$ is common to all of them.
+See [the subset-product chart lemmas](../Edition/P/UniformPoints/S/SubsetProductValuationCharts.lean).
+
+If $\mu(O)=0$, the weight hypothesis forces some $b_i\notin O$.
+Such a $b_i$ is nonzero.
+Its inverse has value below one.
+For each such index the finiteness assertion w733844 with $a=b_i^{-1}$ applies to the family defined from $W$.
+The zero-weight part of $\mathcal G$ is contained in the union of those finitely many finite sets.
+This proves the finiteness clause without asserting that every place has weight zero or that every adapted place belongs to the family.
+
+#### Recovering global section membership
+
+Assume now that $g$ passes the degree-$m$ test at every $O\in\mathcal G$.
+The source proves the required membership in $R_m$ by checking the defining test at an arbitrary discrete valuation subring $O$ over $k$ and an arbitrary uniformizer there.
+Choose local data $(A,\beta,h)$ from the family $\Xi$ at that $O$.
+Use $G=gC_h^m$ for the corrected element.
+The entries $h_j$ are nonzero by algebraic independence.
+We first derive bounds at auxiliary valuation subrings $O'$ satisfying w563048 for some set $A'$ with $A\subseteq A'\subseteq A\cup B$.
+Such an $O'$ belongs to $\mathcal G$ because its nondistinguished coordinates belong to $A'\subseteq W$.
+It is discrete by the adapted-basis theorem.
+Choose a uniformizer $\pi'$ there.
+The uniform-order bound for $\Xi\cup B$ applies to all nonzero elements of $A$.
+In particular $v_{O'}(\pi')^N\le v_{O'}(\beta)$ and the analogous inequality holds for each $h_j$.
+The assumed test at $O'$ can now be fed into v233583.
+
+If $v_{O'}(\beta)=1$, the unit property makes all the elements of $(T_0\cup B)\setminus\{0\}$ and all $h_j$ units there.
+The elements of $T_0$ that are zero also lie in $O'$.
+The hypothesis on $T_0$ implies $\mu(O')=1$.
+The natural ceiling division is then $m\lceil/\rceil1=m$, so the twisting exponent of the local test is zero.
+The equality branch of v233583 gives $G\in O'$.
+It also gives, from the unit property, $v_{O'}(h_j)=1$.
+If $v_{O'}(\beta)<1$, use the strict branch of v233583 with $r=m\lceil/\rceil\mu(O')$.
+The natural-number bound $r\le m$ holds including $\mu(O')=0$ by the ceiling-division conventions.
+It gives $v_{O'}(G)\le v_{O'}(\pi')^r$.
+These are the two alternatives assembled as the local statement at P.M63736 104–118.
+
+First specialize this auxiliary statement to $A'=A$.
+Both alternatives imply $G\in O'$ for all the adapted test rings containing $A$.
+In the strict case this uses $v_{O'}(\pi')^r\le1$.
+The reduction theorem w560818 applies because $A$ contains the basis $h$.
+It gives the predicate w231743 for $G$, hence $G\in O$ at the arbitrary original ring.
+The comparison theorem w916509 now relates integrality of $G$ to the original section bound, with a separate predicate v904517 for a logarithmic place of the tuple $h$.
+If that predicate fails, the first implication of the theorem gives the desired bound from $G\in O$.
+If the predicate holds but some $b_i$ is not integral at $O$, then $\mu(O)=0$.
+The required extra natural order is $m\lceil/\rceil0=0$, so the integrality of $G$ supplies the other implication of w916509.
+It remains to treat the case where the logarithmic-place predicate holds and every $b_i$ is integral at $O$.
+
+Use the auxiliary statement with $A'=A\cup B$.
+At every corresponding $O'$, the weight satisfies $0<\mu(O')\le w$ since all $b_i$ belong to that ring.
+The proof establishes two more integrality assertions at these auxiliary rings:
+$$
+G^{Nw}/\beta^m\in O',\qquad \beta^N/h_j\in O'.
+$$
+In the equality case for $\beta$, the first follows from $G\in O'$ and the second from the unit values of $\beta$ and $h_j$.
+In the strict case, the bound for $G$ gives
+$$
+v_{O'}(G)^{Nw}
+\le v_{O'}(\pi')^{(m\lceil/\rceil\mu(O'))Nw}
+\le v_{O'}(\pi')^{Nm}
+\le v_{O'}(\beta)^m.
+$$
+The middle inequality reverses the inequality of the exponents because the uniformizer has value below one, and uses w364621.
+The last inequality uses the uniform-order bound for $\beta$.
+For the second assertion, maximality of the uniformizer gives $v_{O'}(\beta)\le v_{O'}(\pi')$.
+Hence $v_{O'}(\beta)^N\le v_{O'}(\pi')^N\le v_{O'}(h_j)$.
+The quotient membership follows since the denominators are nonzero.
+
+Since $A\cup B$ contains $h$, the reduction theorem w560818 applies again.
+The original valuation subring contains $A\cup B$ in the branch under consideration.
+Thus the two quotient integrality statements hold at $O$ itself.
+The source rewrites these as
+$$
+v_O(G)^{Nw}\le v_O(\beta)^m,\qquad
+v_O(\beta)^N\le v_O(h_j).
+$$
+There are now two cases for the comparison of $v_O(\beta)$ and $v_O(\pi)^{Nw}$.
+
+If $v_O(\beta)\le v_O(\pi)^{Nw}$, then
+$$
+v_O(G)^{Nw}\le v_O(\pi)^{mNw}.
+$$
+The exponent $Nw$ is nonzero because $N>0$ and the positive weight is bounded by $w$.
+Taking the power comparison in the ordered value group yields $v_O(G)\le v_O(\pi)^m$.
+For nonzero $G$, w414643 implies that the natural order of $G$ is at least $m$.
+The comparison $m\lceil/\rceil\mu(O)\le m$ then supplies the required order.
+The version of the implication in w916509 uses this bound for nonzero $G$ and the already established integrality of $G$.
+This completes that case, also allowing $G=0$ through the stated implication.
+
+In the other case, $v_O(\pi)^{Nw}\le v_O(\beta)$.
+The second inequality above gives $v_O(\pi)^{NwN}\le v_O(h_j)$ for every $j$.
+Use w414643 with the nonzero integral $h_j$ to conclude that their natural orders are all at most $NwN$.
+The logarithmic-place predicate v904517 supplies an adapted tuple $y$ with distinguished index $i$.
+Its other coordinates are expressed as quotients of powers of the entries $h_j$, with exponents given by these natural orders.
+Since all $h_j$ belong to $\Xi$, and the exponents have the just-proved bound, those coordinates lie in $W$.
+Hence the original valuation subring $O$ belongs to $\mathcal G$.
+The assumed local test at $O$ directly proves the required condition.
+The construction of $W$ with the exponent bound $NwN$ is precisely for this last case.
+All cases of the global definition have now been checked, which proves w455496.
+
+#### A finite set distinguishing an adapted valuation
+
+The separate theorem w281308 in [P.M21297 8–28](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M21297.lean#L8-L28) proves the first part of w383113.
+Fix $O$ with an adapted tuple $u$, distinguished coordinate $u_i$ a uniformizer, and a finite set $T\subseteq O$.
+The aim is a finite $A\supseteq T$ satisfying w219439, not merely a finite set whose elements happen to lie in $O$.
+The local-separation input w494866 gives an element $h$ with $v_O(h)=1$.
+At any other ring with the same adapted data, the alternative of that input separates it by the value of $h$.
+It also gives monogenicity data at the distinguished uniformizer.
+The frame-existence input produces the dual derivations $D$ of $u$.
+The adapted-basis theorem supplies the fact that $O$ is over $k$ and that every entry of $u$ lies in $O$.
+
+Use the monogenicity data and w416336 to choose an integral element $\eta$ so that a set containing it and the entries of $u$ generates $K$ as a field.
+The inverse $h^{-1}$ belongs to $O$ by $v_O(h)=1$.
+Apply the derivation-closed finite-set lemma w050415 to the set
+$$
+\{\eta,h^{-1}\}\cup T\cup\operatorname{range}u.
+$$
+All of this set belongs to $O$, as verified by the preceding conditions.
+The lemma returns a larger finite set $A\subseteq O$, with the derivative membership properties of w050415.
+It contains $T$ and the basis coordinates.
+Any set containing $A$ generates $K$ as a field, by the earlier choice of $\eta$.
+In particular the subalgebra generated by $A$ generates $K$ as a field.
+
+To establish the required w116281 derivative condition of w219439, use the reduction theorem w560818.
+It suffices to check the relevant derivative at each valuation subring with an adapted tuple and nondistinguished coordinates in $A$ that contains $A$.
+Such a ring is over $k$ by the adapted-basis theorem.
+The subalgebra generated by $A$ is contained in it.
+The derivations of the generators satisfy the property returned by w050415.
+Derivation induction on the algebra generated by $A$ yields stability of that subalgebra under each $D_j$.
+The extension lemma w296086 applied to this subalgebra and the test ring gives integrality of the derivative of an integral element.
+Apply it to the element specified by the w116281 condition, then use w560818 to obtain the predicate for every ring containing $A$.
+This supplies the required frame and derivative conditions in w219439.
+
+Finally let $U$ contain $A$ and admit the same adapted tuple and distinguished index.
+The separation property of $h$ gives either $U=O$ or $v_U(h)<1$.
+The element $h^{-1}$ is in $A$ and hence in $U$.
+Its value is at most one.
+Since $h\ne0$, the inverse-value formula implies $v_U(h)\ge1$, eliminating the strict alternative.
+Thus $U=O$.
+Together with the original adaptedness, uniformizer condition, and membership of $A$ in $O$, this proves the unique adapted-place statement w219439.
+The proof does not say that $O$ is the only valuation subring containing $A$ without the specified adapted data.
+
+The second part of w383113 is proved at [P.M21297 29–36](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M21297.lean#L29-L36).
+Take a finite coordinate tuple $x$ and a nonzero $a\in K$.
+Consider $O$ with $v_O(a)<1$ and a chart w544874 from $x$.
+Such a chart supplies a denominator index $c$ and an adapted tuple $u$ with distinguished index $i$.
+The nondistinguished entries of $u$ are ratios $x_{J(j)}/x_c$ of coordinates of $x$.
+Choose an index function $J$ realizing those entries.
+For the remaining entry an index is available since the denominator index makes the coordinate index type nonempty.
+Replace the distinguished coordinate of the ratio tuple by $a$.
+The adapted-coordinate replacement theorem w215508 makes this an adapted tuple at the same $O$.
+For each fixed triple $(c,i,J)$, the set of valuation subrings with this resulting adapted tuple and index is finite by the center finiteness theorem and w494866.
+The type of triples is finite.
+The set under consideration lies in their finite union.
+This proves the stated finiteness for a fixed chart tuple and $a$, including the case of an empty set of eligible charts.
+See [the adapted-place realization and finiteness assembly](../Edition/P/UniformPoints/P/ProjectorRealizationAssembly.lean).
+The next use of w455496 and w383113 in the assembly P.M16515 combines them with the separate uniformizer-division and finite-dimensional section argument.
+Those later proofs use the finite zero-weight family and the uniquely specified adapted data established here; neither conclusion is itself the attainment assertion.
+
 ### Why an adapted basis gives a discrete valuation and a residual basis
 
 The adapted-basis input invoked at P.M87110 454 and 477 is the theorem [P.M80735 59–76](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M80735.lean#L59-L76), original `w102785`. It uses the definition P.M32657 22–23 with a finite transcendence basis $u$ of the finitely generated extension $K/k$ and a distinguished coordinate $u_i$. The assumptions say $v(u_i)<1$ and that every nonzero polynomial not involving $i$ evaluates to a unit. They do not assert that the given valuation is discrete. The following dimension argument supplies that conclusion and the description of the residue field.
