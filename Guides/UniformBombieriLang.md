@@ -13742,6 +13742,200 @@ In particular the theorem need not make $g$ surjective onto $K$.
 The target $K$ was prescribed before the valuation was constructed; it need not equal the residue field of $O$.
 The induced embedding of that residue field into $K$ is sufficient for the specialization use in P.M76575.
 
+#### Comparing specialization homomorphisms on the integral closure
+
+The next part of P.M82773 compares two maps rather than constructing one map.
+The conjugacy theorem is a separate result immediately following w593874.
+It is not an additional hypothesis of the construction v903378.
+The argument first compares quotient maps, then moves the prime kernels by a Galois action and lifts the resulting quotient automorphism.
+
+**The common quotient (w512935 and w396344).** In [P.M82773 408–416](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M82773.lean#L408-L416) ([reading 415–423](../Edition/P/AdditionalResults/P/PlacesValuationsAndZeroDensity.lean#L415-L423)), let $B$ be a commutative ring, $Q$ an ideal and $\psi:B\to K$ a ring homomorphism into a field with kernel $Q$.
+The quotient lift is
+$
+\phi:B/Q\to K,\qquad [b]\mapsto\psi(b).
+$
+The equality of kernels supplies the inclusion needed for the lift.
+To show injectivity, the source uses the zero-fiber criterion for ring homomorphisms.
+Take $z\in B/Q$ with $\phi(z)=0$ and choose a representative $b$ using surjectivity of the quotient map.
+The quotient-lift identity gives $\psi(b)=0$.
+Hence $b\in Q$ and $z=[b]=0$.
+This uses the entire equality $\ker\psi=Q$, not just the inclusion defining the quotient map.
+
+In [P.M82773 418–466](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M82773.lean#L418-L466) ([reading 425–473](../Edition/P/AdditionalResults/P/PlacesValuationsAndZeroDensity.lean#L425-L473)), assume $B$ is an $A$-algebra and $Q$ is prime, lying over $P\subseteq A$.
+The two homomorphisms $\psi_1,\psi_2:B\to K$ have kernel $Q$.
+They agree on the image of $A$.
+In addition the source assumes both range inclusions:
+$
+\forall b\in B,\ \exists c\in B:\ \psi_2(b)=\psi_1(c),
+$
+$
+\forall b\in B,\ \exists c\in B:\ \psi_1(b)=\psi_2(c).
+$
+Agreement of kernels alone would not give these inclusions.
+Use w512935 to see that the induced maps $\phi_j:B/Q\to K$ are injective.
+The first range hypothesis proves $\operatorname{im}\phi_2\subseteq\operatorname{im}\phi_1$.
+In detail, choose a quotient element mapping to the given element of the second image.
+Choose a representative $b$ of the quotient element and then $c$ using the first hypothesis.
+The class of $c$ maps under $\phi_1$ to that same element of $K$.
+The other inclusion is obtained using the second hypothesis in the opposite direction.
+Thus the two images are equal as subrings of $K$.
+The range-restricted homomorphism
+$
+e_j:B/Q\to\operatorname{im}\phi_j
+$
+is injective by injectivity of $\phi_j$, and is surjective by its construction.
+The source makes each of these a ring equivalence.
+Identify the two range subrings by the equivalence $\lambda$ given by their equality.
+This equivalence preserves the underlying elements of $K$.
+The composite chosen in the source is
+$
+f=e_1^{-1}\circ\lambda\circ e_2.
+$
+In particular it is not the composite with the two maps exchanged.
+Applying $e_1$ to $f(z)$ gives $\lambda(e_2(z))$.
+Comparing the values in the ambient field gives
+$
+\phi_1(f(z))=\phi_2(z)\qquad(z\in B/Q).
+$
+
+The lies-over condition provides the algebra structure of $B/Q$ over $A/P$.
+To obtain an algebra equivalence, it remains to show that $f$ fixes the image of $A/P$.
+Take a class in $A/P$ and choose a representative $a\in A$.
+Its image in $B/Q$ is the class of the image of $a$ under the original structure map.
+Apply $\phi_1$ to this class and to the result of applying $f$ to it.
+The quotient-lift identities and the composite identity show that these two values are the images of $a$ under $\psi_1$ and $\psi_2$, respectively.
+They agree by hypothesis.
+Injectivity of $\phi_1$ proves equality of the two classes.
+This establishes the algebra commutation property of $f$.
+Finally, for $b,c\in B$ with $[c]=f([b])$, substitute this equality into the composite identity to obtain
+$
+\psi_1(c)=\psi_2(b).
+$
+The conclusion is an automorphism of the quotient, not yet a lift to the original field.
+The lemma assumes primality, not maximality, of $Q$.
+It does not require $B/Q$ to be a field.
+
+**Roots of mapped monic polynomials (w222814).** In [P.M82773 469–502](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M82773.lean#L469-L502) ([reading 476–509](../Edition/P/AdditionalResults/P/PlacesValuationsAndZeroDensity.lean#L476-L509)) let $R$ be a subring of the algebraically closed field $\Omega$ and write $S$ for its integral closure in $\Omega$.
+For any homomorphism $\psi:S\to K$ to a field and monic polynomial $q\in S[T]$, the assertion is that every root of the coefficientwise image $q^\psi$ in $K$ belongs to the image of $\psi$.
+The target field $K$ is not assumed algebraically closed.
+The proof is by induction on the natural degree $n$ of $q$.
+The polynomial and the root are quantified after $n$, so the induction hypothesis can be applied to a different monic polynomial.
+
+If $n=0$, the monic polynomial equals $1$.
+Its mapped polynomial also equals $1$ and has no root.
+This disposes of the zero-degree case without choosing an element of the integral closure.
+
+If $n$ is a successor, map the coefficients to $\Omega$ using the inclusion of $S$.
+The polynomial remains monic, its natural degree is unchanged, and its ordinary degree is nonzero.
+Algebraic closedness of $\Omega$ supplies a root $\omega\in\Omega$ of the mapped polynomial.
+The original monic polynomial over $S$ witnesses integrality of $\omega$ over $S$.
+Every element of $S$ is integral over $R$.
+Transitivity of integrality gives integrality of $\omega$ over $R$.
+Consequently the element $s$ with underlying value $\omega$ belongs to $S$.
+The root identity in $\Omega$ reflects to the identity $q(s)=0$ in $S$, by injectivity of the inclusion.
+The proof has not used injectivity of $\psi$.
+
+Use division by the monic polynomial $T-s$.
+The root identity gives the exact factorization
+$
+q=(T-s)q_1,\qquad q_1=q/_{\mathrm{monic}}(T-s).
+$
+Since the factor $T-s$ and the product $q$ are monic, the quotient is monic.
+The natural-degree formula for monic division gives
+$
+\operatorname{natDegree}(q_1)=\operatorname{natDegree}(q)-1=n.
+$
+Both of these facts are checked before using the induction hypothesis.
+If $x\in K$ is the root specified in the hypothesis, mapping and evaluating the factorization gives
+$
+0=(x-\psi(s))q_1^\psi(x).
+$
+Since $K$ is a field, one of the two factors is zero.
+If $x-\psi(s)=0$, the required preimage is $s$.
+If the second factor is zero, apply the induction hypothesis to $q_1$ at the same root $x$.
+It gives a preimage $c\in S$ with $x=\psi(c)$.
+The two branches prove the assertion for the successor degree.
+The splitting used here takes place in the integral closure of the original ring, not in the target of specialization.
+
+**Equality of images independently of the prime kernels (w537794).** In [P.M82773 505–512](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M82773.lean#L505-L512) ([reading 512–519](../Edition/P/AdditionalResults/P/PlacesValuationsAndZeroDensity.lean#L512-L519)) let $\psi_1,\psi_2:S\to K$ agree on $R$, with $\Omega$ algebraically closed.
+Fix $b\in S$.
+By integrality there is a monic polynomial $p\in R[T]$ vanishing at $b$.
+Its image $q$ in $S[T]$ is monic.
+The two composites of the inclusion $R\to S$ with the homomorphisms to $K$ are equal because the homomorphisms agree on every element of $R$.
+The coefficient-map composition identities therefore give
+$
+q^{\psi_1}=q^{\psi_2}.
+$
+Evaluation of the right side at $\psi_2(b)$ is zero, since applying a ring homomorphism commutes with polynomial evaluation.
+In particular $\psi_2(b)$ is a root of the left side.
+Apply w222814 to $\psi_1,q$ and that root.
+It supplies an element $c\in S$ with
+$
+\psi_2(b)=\psi_1(c).
+$
+Exchanging the two maps and reversing the agreement equality gives the reverse image inclusion.
+This proves both range conditions used by w396344, without any equality of the two kernels.
+The equality of kernels is a different part of the conjugacy argument.
+
+**Integrally closedness and the fraction field (w686450).** In [P.M82773 514–535](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M82773.lean#L514-L535) ([reading 521–542](../Edition/P/AdditionalResults/P/PlacesValuationsAndZeroDensity.lean#L521-L542)), assume $R$ is integrally closed and write $F$ for the subfield generated by its elements in $\Omega$.
+Suppose $x\in F$ is integral over $R$.
+The inclusion of $R$ into $\Omega$ is injective.
+The universal property of the fraction field extends it to an injective map
+$
+j:\operatorname{Frac}(R)\to\Omega.
+$
+The range subfield of $j$ is $F$.
+The source proves this using the fraction-field range lemma.
+Its hypothesis is that the image of the original ring inclusion consists of precisely the elements of $R$.
+One direction uses that the image of a subtype element is its underlying value, which belongs to $R$.
+For the reverse direction, an element of $R$ in $\Omega$ gives the corresponding subtype element mapping to it.
+The equality of the subring generated by the elements of $R$ with $R$ then supplies the range statement.
+
+Use this equality to write $x=j(w)$ for $w$ in the fraction field.
+Equip $j$ with its $R$-algebra homomorphism structure by the fraction-field lift identity on coefficients.
+Its injectivity reflects the integrality of $x=j(w)$ back to integrality of $w$ over $R$.
+Since $R$ is integrally closed, every integral element of its fraction field comes from $R$.
+Choose $r\in R$ whose image is $w$.
+Applying $j$ identifies $x$ with the original image of $r$ in $\Omega$.
+Hence $x\in R$.
+This conclusion is not an assertion that every integral element of $\Omega$ belongs to $R$; the assumption $x\in F$ is used before integrally closedness.
+
+**Agreement on the perfect closure (w980356).** In [P.M82773 537–571](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M82773.lean#L537-L571) ([reading 544–578](../Edition/P/AdditionalResults/P/PlacesValuationsAndZeroDensity.lean#L544-L578)) retain integrally closedness of $R$ and algebraic closedness of $\Omega$.
+Let $\xi,\eta:S\to K$ agree on $R$ and let $b\in S$ have underlying value in the perfect closure of $F$ in $\Omega$.
+Choose an exponential characteristic $q$ of $F$.
+The perfect-closure membership criterion gives a natural number $n$ and $f\in F$ with
+$
+b^{q^n}=f
+$
+in $\Omega$.
+Thus the power belongs to $F$.
+It is integral over $R$, since $b$ is integral and integrality is preserved by powers.
+The preceding fraction-field lemma gives $b^{q^n}\in R$.
+In the integral closure the power is therefore the image of a specific element of $R$.
+The equality in $S$ is checked by comparing the underlying values in $\Omega$.
+Agreement on $R$ gives
+$
+\xi(b^{q^n})=\eta(b^{q^n}).
+$
+Using multiplicativity of the maps, this is
+$
+\xi(b)^{q^n}=\eta(b)^{q^n}.
+$
+The source now splits according to exponential characteristic.
+
+In characteristic zero the exponential characteristic is $1$.
+The displayed equality then immediately gives $\xi(b)=\eta(b)$.
+In positive characteristic $q$ is prime.
+The natural-number cast of $q$ is zero in $F$, and the inclusion sends this equation to $\Omega$.
+Injectivity of the subtype inclusion gives the same equation in $S$.
+Mapping it by $\xi$ gives that $q$ is zero in $K$.
+Since $K$ is a field and $q$ is prime, this implies characteristic $q$ on $K$.
+Only after establishing this characteristic does the source use the injectivity of the iterated Frobenius map.
+Its $n$th iterate sends an element $a$ to $a^{q^n}$.
+Hence equality of the two powers implies $\xi(b)=\eta(b)$.
+No surjectivity of Frobenius on the target field is needed.
+This is the part of the comparison that accounts for inseparability in the fraction field.
+
 #### A parameter polynomial which controls every scaled coordinate
 
 Return to [P.M76575 191–210](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M76575.lean#L191-L210) ([reading 197–216](../Edition/P/AdditionalResults/V/ValuationSpecializationOfPoints.lean#L197-L216)) with the tower $k\subseteq\Omega\subseteq L$.
