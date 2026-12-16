@@ -20963,6 +20963,346 @@ It uses characteristic zero and the hypothesis that the generating set lies in t
 
 See [P.M80563 78–108](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M80563.lean#L78-L108) and [the reading edition](../Edition/P/AdditionalResults/G/GeneralizedEigenspaceGradingOfDerivations.lean#L84-L114).
 
+#### The nonzero generalized weight case produces a rational generator
+
+The other case of the proof uses a finite family of eigenvalues and the presence of a nonzero eigenvalue with a nonzero generalized eigenvector.
+The field $F$ has characteristic zero.
+The weights used in the argument are rational numbers obtained from eigenvalues by an additive map $\ell:F\to\mathbb Q$.
+The map need not respect multiplication.
+The source defines two constructions G and H.
+
+For a subset $S\subseteq\mathbb Q$, let
+\[
+G(S)=\sum_{\ell(c)\in S}A(c).
+\]
+This denotes the supremum of the indicated submodules, not the set-theoretic union of the generalized eigenspaces.
+If $a\in A(c)$ and $\ell(c)\in S$, then $a\in G(S)$ by w813647.
+If $S\subseteq T$, then $G(S)\subseteq G(T)$ by w359530.
+For $a\in L$, the predicate $H(S,a)$ is defined by the existence of a rational weight $q$ and an element $b\ne0$ such that
+\[
+b\in G(\{q\}),\qquad ab\in G(\{p:p-q\in S\}).
+\]
+The nonzero denominator $b$ allows a quotient of generalized weight spaces to be assigned a weight condition.
+The denominator is itself in a single-weight subspace.
+The numerator need not be in a single-weight subspace when $S$ has more than one element.
+The definition does not assert uniqueness of the witness or identify $H(S,a)$ with $a\in G(S)$.
+
+See [P.M80563 110–116](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M80563.lean#L110-L116) and [the reading edition](../Edition/P/AdditionalResults/G/GeneralizedEigenspaceGradingOfDerivations.lean#L116-L122).
+
+Suppose that every sum of a weight in $S$ and a weight in $T$ lies in $U$.
+The lemma w599162 proves
+\[
+a\in G(S),\ b\in G(T)\quad\Longrightarrow\quad ab\in G(U).
+\]
+First fix $c$ with $\ell(c)\in S$ and $a\in A(c)$.
+Multiplication on the left by $a$ is an $F$-linear map.
+For $e$ with $\ell(e)\in T$, multiplication carries $A(e)$ into $A(c+e)$ by w140705.
+The latter generalized eigenspace is included in $G(U)$ since $\ell(c+e)=\ell(c)+\ell(e)\in U$.
+The universal property of the supremum gives that all of $G(T)$ is carried into $G(U)$.
+Next fix the element $b\in G(T)$.
+Use multiplication on the right by $b$ as an $F$-linear map.
+The first step shows that every summand $A(c)$ of $G(S)$ lies in the inverse image of $G(U)$.
+Taking the supremum proves the claim for all $a\in G(S)$.
+This two-step argument avoids assuming that every element of a sum of eigenspaces lies in an individual eigenspace.
+
+The unit $1$ belongs to $G(\{0\})$ by w648397, since $d(1)=0$ and $\ell(0)=0$.
+With denominator $1$ and weight $0$, any membership $a\in G(S)$ gives $H(S,a)$ by w258478.
+In particular the zero element has this latter predicate for every weight set.
+These facts supply both the base case for powers and the zero cases of later arguments.
+
+See [P.M80563 117–123](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M80563.lean#L117-L123) and [the reading edition](../Edition/P/AdditionalResults/G/GeneralizedEigenspaceGradingOfDerivations.lean#L123-L129).
+
+The multiplication rule w543634 extends w599162 to H.
+Suppose $H(S,a)$ is witnessed by $q,u$ and $H(T,b)$ by $r,v$.
+Use the product $uv$ as denominator; it is nonzero because both original denominators are nonzero.
+It belongs to $G(\{q+r\})$ by w599162.
+The numerator for the product is
+\[
+(ab)(uv)=(au)(bv).
+\]
+A weight of $au$ has difference from $q$ in $S$, and a weight of $bv$ has difference from $r$ in $T$.
+The sum of these differences is in $U$ by hypothesis.
+Applying w599162 to the two numerators proves $H(U,ab)$.
+
+For addition, w063142 assumes the same set $S$ for both elements.
+Use the same product denominator $uv$ and the same weight $q+r$.
+The numerator splits as
+\[
+(a+b)uv=(au)v+u(bv).
+\]
+The first term has weight differences in $S$ because the second factor contributes the single weight $r$.
+The second term has weight differences in $S$ because the first factor contributes the single weight $q$.
+The corresponding $G$ is a submodule, so it contains their sum.
+This proves $H(S,a+b)$ without assuming that $S$ itself is closed under addition.
+
+See [P.M80563 124–139](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M80563.lean#L124-L139) and [the reading edition](../Edition/P/AdditionalResults/G/GeneralizedEigenspaceGradingOfDerivations.lean#L130-L145).
+
+For inversion, w800684 assumes $H(\{k\},a)$.
+If $a=0$, the inverse is zero and its membership follows from the zero submodule element.
+Otherwise write the witness as $q,u$.
+The numerator $au$ is nonzero.
+It lies in the single-weight subspace $G(\{k+q\})$, since its weight difference from $q$ is $k$.
+Use $au$ as a denominator for $a^{-1}$.
+Multiplying that denominator by $a^{-1}$ gives $u$, which has weight $q$.
+The difference from the new denominator weight $k+q$ is $-k$.
+Thus $H(\{-k\},a^{-1})$ holds.
+The zero case is included in the formal statement and is not used to supply a nonzero denominator for a nonzero homogeneous element.
+
+Induction using multiplication gives w666543:
+\[
+H(\{k\},a)\quad\Longrightarrow\quad H(\{nk\},a^n)
+\]
+for natural $n$.
+The exponent-zero case uses $1$ with weight zero.
+For a successor exponent, the weight of the product is the old weight plus $k$.
+The integer-power version w592921 follows by writing an integer as a natural number or its negative.
+In the negative case use w800684 on the natural power.
+The integer exponents are essential below, where the grading subgroup is a subgroup of the integers rather than just the natural numbers.
+
+See [P.M80563 140–161](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M80563.lean#L140-L161) and [the reading edition](../Edition/P/AdditionalResults/G/GeneralizedEigenspaceGradingOfDerivations.lean#L146-L167).
+
+The proof must separate weight zero from nonzero weights.
+The lemma w000454 says that $H(\mathbb Q\setminus\{0\},1)$ is false.
+Suppose such a membership had a witness $q,u$.
+The denominator lies in $G(\{q\})$.
+Since multiplication by $1$ leaves it unchanged, the numerator condition puts the same element in the supremum of generalized eigenspaces with rational weights different from $q$.
+The two sets of eigenvalues indexing these suprema are disjoint: their images under $\ell$ cannot be both equal to and different from $q$.
+The maximal generalized eigenspaces of a linear endomorphism are independent.
+Their suprema over disjoint index sets therefore intersect only in zero.
+The denominator would be zero, contradicting its defining condition.
+The argument works even if $\ell$ is not injective, since disjointness is checked on preimages of disjoint sets.
+
+Define $C_\ell$ as the intermediate field v436134 whose carrier is
+\[
+\{a:H(\{0\},a)\}.
+\]
+It is not defined as the constant field of $d$.
+Multiplication preserves this set by the H multiplication rule with $0+0=0$.
+Addition preserves it by the H addition rule.
+Every coefficient of $F$ belongs to it because $G(\{0\})$ contains $1$ and is closed under $F$-scalar multiplication.
+Inversion preserves it by the singleton-weight inverse rule with $-0=0$.
+These properties construct the intermediate field in the original proof.
+
+See [P.M80563 162–173](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M80563.lean#L162-L173) and [the reading edition](../Edition/P/AdditionalResults/G/GeneralizedEigenspaceGradingOfDerivations.lean#L168-L179).
+
+The lemma w188619 proves transcendence over $C_\ell$ of any nonzero element $t$ with $H(\{g\},t)$ for $g\ne0$.
+Assume instead that $t$ is algebraic.
+Because $t\ne0$, choose an annihilating polynomial $p$ over $C_\ell$ whose constant coefficient is nonzero.
+The nonzero constant coefficient matters: it will be inverted at the end.
+Expanding polynomial evaluation and separating the constant term gives
+\[
+\sum_{i<p.\mathrm{natDegree}}p_{i+1}t^{i+1}=-p_0.
+\]
+Here the coefficients are viewed in $L$ by the intermediate field inclusion.
+For each summand, its coefficient has H weight zero.
+The integer $i+1$ is positive, so $(i+1)g\ne0$ in $\mathbb Q$.
+The power rule places $t^{i+1}$ in H with singleton weight $(i+1)g$.
+The product rule places the summand in $H(\mathbb Q\setminus\{0\},-)$.
+The sum also lies in this predicate by induction using the addition rule; the empty sum is zero and satisfies the predicate.
+The coefficient $(-p_0)^{-1}$ lies in $C_\ell$, hence has H weight zero.
+Multiplying the sum by it keeps the weight set in the complement of zero.
+The polynomial equation makes the resulting element exactly $1$.
+This contradicts w000454.
+Thus the nonzero homogeneous weight produces a transcendental element over the weight-zero field.
+This is not merely a consequence of a nonzero derivative of $t$.
+
+See [P.M80563 174–189](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M80563.lean#L174-L189) and [the reading edition](../Edition/P/AdditionalResults/G/GeneralizedEigenspaceGradingOfDerivations.lean#L180-L195).
+
+The theorem tor combines these facts under a finite-eigenvalue hypothesis.
+Assume a generating set $S$ for $L/F$ is contained in the supremum of $A(c)$ for $c$ in a finite set $\Lambda\subseteq F$.
+Assume also there exist $c_0\in\Lambda$, $c_0\ne0$, and $x\in A(c_0)$ with $x\ne0$.
+The proof chooses a $\mathbb Q$-linear functional on $F$ that does not vanish at $c_0$.
+This is possible by separation of nonzero vectors by the algebraic dual of a vector space.
+Because $\Lambda$ is finite, the values of this functional on $\Lambda$ have a common nonzero integer denominator.
+Multiplying by that denominator gives an additive map $\ell:F\to\mathbb Q$ such that
+\[
+\ell(c_0)\ne0,\qquad
+\ell(c)\in\mathbb Z\quad(c\in\Lambda).
+\]
+The source uses IsLocalization.exist_integer_multiples for this denominator choice.
+The scaling does not annihilate the nonzero value at $c_0$.
+
+Define an additive subgroup $\Gamma$ of $\mathbb Z$ by
+\[
+n\in\Gamma\quad\Longleftrightarrow\quad
+\exists a\ne0,\ H(\{n\},a),
+\]
+where the integer is cast into $\mathbb Q$ in the predicate.
+The group addition law follows from multiplication of nonzero witnesses and the singleton-weight multiplication rule.
+The zero weight has nonzero witness $1$.
+The negative weight has nonzero witness $a^{-1}$ by the inversion rule.
+The source uses cyclicity of subgroups of $\mathbb Z$ to choose an integer $g$ generating $\Gamma$.
+Because $g$ belongs to $\Gamma$, choose a nonzero $t$ with H weight $g$.
+
+For any $c\in\Lambda$ and any nonzero $a\in A(c)$, the integer representing $\ell(c)$ belongs to $\Gamma$.
+Indeed, $a$ itself is a witness via inclusion in $G(\{\ell(c)\})$ and the implication from G to H.
+Cyclicity gives an integer $k$ such that $\ell(c)=kg$.
+Apply this fact to the specified nonzero element in $A(c_0)$.
+Since $\ell(c_0)\ne0$, the generator $g$ cannot be zero.
+By w188619, the element $t$ is transcendental over $C_\ell$.
+
+It remains to prove that $C_\ell(t)=L$.
+For a nonzero $a\in A(c)$ with $c\in\Lambda$, use the integer $k$ with $\ell(c)=kg$.
+The integer power $t^k$ is nonzero and has H weight $kg$.
+Its inverse has H weight $-kg$.
+As $a$ has H weight $kg$, the product
+\[
+a(t^k)^{-1}
+\]
+has H weight zero and hence lies in $C_\ell$.
+Multiplying this element by $t^k$ recovers $a$.
+The field $C_\ell(t)$ contains all integer powers of $t$ and all elements of $C_\ell$.
+It therefore contains $a$.
+If $a=0$, containment is automatic.
+The field, restricted to scalars in $F$, has an underlying $F$-submodule that contains every $A(c)$ for $c\in\Lambda$.
+It contains their supremum, hence all of $S$.
+The helper w887455 gives the desired field-generation equality.
+This proves w816339.
+No decomposition of arbitrary field elements into finitely many eigenvectors is assumed: only the generating set needs membership in the specified finite supremum.
+
+See [P.M80563 192–220](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M80563.lean#L192-L220) and [the reading edition](../Edition/P/AdditionalResults/G/GeneralizedEigenspaceGradingOfDerivations.lean#L198-L226).
+
+#### A finite-dimensional invariant generating span must have zero derivative
+
+The next result v537254 assumes $F$ algebraically closed and of characteristic zero.
+Let $x:\iota\to L$ be a finite family generating $L$ over $F$ as a field.
+Suppose $d(x_i)$ lies in the $F$-span of that family for every $i$.
+Suppose also that w816339 is false.
+The conclusion is $d(x_i)=0$ for every $i$.
+
+Write $V=\operatorname{span}_F\{x_i\}$.
+By the hypothesis on the generators and linearity, the endomorphism $E$ carries $V$ into $V$.
+The submodule $V$ is finite-dimensional because the index type is finite.
+Restrict $E$ to an endomorphism of $V$.
+Over the algebraically closed field $F$, the supremum of the maximal generalized eigenspaces of this restricted endomorphism is all of $V$.
+The inclusion of $V$ into $L$ maps each such generalized eigenspace into the corresponding $A(c)$ for $E$ on $L$.
+Consequently every $x_i$ belongs to the supremum of all $A(c)$ in $L$.
+This is the precise place where algebraic closedness is used to pass to generalized eigenspaces.
+The argument does not require the restricted endomorphism to be semisimple.
+
+Suppose $d(x_i)\ne0$ for some fixed $i$.
+The source splits according to whether there exist $c\ne0$ and a nonzero element $a\in A(c)$.
+In the affirmative case, each of the finitely many $x_j$ belongs to a finite supremum of generalized eigenspaces, by the finite-support property of membership in a supremum of submodules.
+Choose a finite set of eigenvalues for each $j$.
+Take their finite union and insert the eigenvalue $c$ with the given nonzero generalized eigenvector.
+The resulting finite set meets the hypotheses of tor.
+That theorem yields w816339, contrary to the assumed absence of a rational generator over an intermediate field.
+In the negative case, every generalized eigenspace with $c\ne0$ contains only zero.
+Thus the supremum containing all $x_j$ is contained in $A(0)$.
+The generating family lies in the zero generalized eigenspace.
+Apply v509967 with the selected generator whose derivative is nonzero.
+It again yields w816339, a contradiction.
+Both cases exclude the assumption $d(x_i)\ne0$.
+In particular, the proof uses the absence of simple transcendental generation at precisely the two places where the preceding constructions produce it.
+
+See [P.M80563 222–246](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M80563.lean#L222-L246) and [the reading edition](../Edition/P/AdditionalResults/G/GeneralizedEigenspaceGradingOfDerivations.lean#L228-L252).
+
+#### Removing a common scalar term by dividing by an eigenvector
+
+The lemma w648953 works with a finite family $\psi$ whose pairwise ratios generate $L$ over $F$.
+It assumes that at least one $\psi_{i_0}$ is nonzero.
+For an element $\mu\in L$, suppose
+\[
+d(\psi_i)-\mu\psi_i\in\operatorname{span}_F\{\psi_j\}
+\]
+for all indices.
+Continue to assume that $F$ is algebraically closed of characteristic zero and w816339 is false.
+The claim is that there exists a single $c\in F$ with
+\[
+d(\psi_i)-\mu\psi_i=c\psi_i
+\]
+for all $i$.
+
+The linear endomorphism $E-\operatorname{mul}_\mu$ preserves the finite-dimensional span of the family.
+The span is nontrivial because it contains the specified nonzero $\psi_{i_0}$.
+Consequently its restricted endomorphism has an eigenvalue $c$ and a nonzero eigenvector $\phi$.
+As an element of $L$, this means
+\[
+d(\phi)-\mu\phi=c\phi,\qquad\phi\ne0.
+\]
+For arbitrary $a\in L$, the product and inverse rules and this eigenvector identity give
+\[
+d(a\phi^{-1})=(d(a)-\mu a-ca)\phi^{-1}.
+\]
+The source uses $\phi$ as a common denominator for the family, not as a new field generator assumed independent of it.
+Let the new family consist of $\psi_i\phi^{-1}$.
+Multiplication by $\phi^{-1}$ carries the old span into the new span by linearity.
+The displayed derivative identity and the hypothesis show that the derivative of every member of the new family lies in its span.
+The new family generates $L$ as a field: for every pair of indices the quotient of the new elements is the original quotient $\psi_i/\psi_j$.
+The common nonzero factor cancels, so the field generated by the new elements contains all the original ratios.
+Their field generation hypothesis gives the equality with $L$.
+The result v537254 now shows that every new generator has derivative zero.
+Since $\phi^{-1}\ne0$, the derivative identity forces $d(\psi_i)-\mu\psi_i-c\psi_i=0$ for every $i$.
+The same eigenvalue $c$ works for all of them.
+
+See [P.M80563 248–270](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M80563.lean#L248-L270) and [the reading edition](../Edition/P/AdditionalResults/G/GeneralizedEigenspaceGradingOfDerivations.lean#L254-L276).
+
+#### Descending the scalar matrix from the algebraic coefficient extension
+
+The theorem w443571 returns to the embedding $j:K\to L$ over $k$, with $F/k$ algebraic and $F$ algebraically closed.
+It assumes $k$ has characteristic zero, $L=F(j(K))$, and the image family $j\circ\psi$ is linearly independent over $F$.
+The original ratios $\psi_i/\psi_j$ generate $K$ over $k$.
+The given equation for a $k$-derivation $\delta$ of $K$ is
+\[
+\delta(\psi_i)=\sum_l B_{il}\psi_l+\mu\psi_i,
+\qquad B\in\operatorname{Mat}_r(k),\quad\mu\in K.
+\]
+A derivation $d_1$ over $k$ on $L$ is supplied, agreeing with $\delta$ on the image of $K$.
+Also w816339 for $L/F$ is false.
+The conclusion is $B=\operatorname{scalar}(c)$ for a coefficient $c$ in $k$, not merely in $F$.
+
+First split on whether the index type $\operatorname{Fin}r$ is empty.
+When it is empty all such matrices are equal, so the scalar matrix with coefficient zero suffices.
+Otherwise choose an index $i_0$.
+Characteristic zero of $F$ follows from the injection of $k$.
+Since every element of $F$ is algebraic over $k$, w084031 shows that $d_1$ annihilates the image of $F$ in $L$.
+Using up, view the same function as an $F$-derivation $d$.
+By the lift identity and the original matrix equation,
+\[
+d(j(\psi_i))-j(\mu)j(\psi_i)
+=\sum_l \operatorname{algebraMap}_{k,F}(B_{il})\,j(\psi_l).
+\]
+The scalar tower accounts for the coefficient on the right.
+The image of a ratio is the ratio of the images, because $j$ is a field homomorphism.
+The field generated over $F$ by all image ratios contains $j(K)$: restrict scalars to $k$, take the inverse image under $j$, and use the original generation of $K$ by the ratios.
+Since $j(K)$ generates $L$ over $F$, the image ratios generate $L$.
+The image family has a nonzero member at $i_0$ by linear independence.
+The displayed equation has its right-hand side in the span of the family.
+All hypotheses of w648953 over $F$ are now satisfied.
+It yields $c_F\in F$ with
+\[
+d(j(\psi_i))-j(\mu)j(\psi_i)=c_Fj(\psi_i)
+\]
+for each $i$.
+
+Subtract this equation from the matrix equation row by row.
+For a fixed $i$, linear independence of the image family implies that each coefficient in the relation vanishes.
+Thus
+\[
+\operatorname{algebraMap}_{k,F}(B_{il})
+=\begin{cases}c_F&i=l,\\0&i\ne l.\end{cases}
+\]
+In particular $c_F$ is the image of the specific coefficient $B_{i_0i_0}$.
+Choose $c=B_{i_0i_0}\in k$.
+Injectivity of the scalar map from $k$ to $F$ proves equality of every matrix entry with the corresponding entry of $\operatorname{scalar}(c)$.
+This final step is needed to get the scalar conclusion over the original coefficient field.
+
+See [P.M80563 272–298](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M80563.lean#L272-L298) and [the reading edition](../Edition/P/AdditionalResults/G/GeneralizedEigenspaceGradingOfDerivations.lean#L278-L304).
+
+The short assembly v821038 in P.M03046 supplies w226204.
+It assumes the general-type base-change theorem w456900, the rational-field exclusion w275580, and the tensor/base-change result w357598.
+For a general-type finitely generated field $K/F$ with $F$ relatively algebraically closed in $K$, it takes the algebraic closure of $F$ as a new coefficient field.
+The second part of w357598 supplies a compatible ambient field $L$ and an embedding $j$ of $K$.
+The generation property of that embedding is passed to w974392, giving a lift of the specified derivation of $K$.
+The first part of w357598 supplies linear independence over the new coefficient field of the images of the original independent family.
+The original field-generation condition on ratios and the original matrix identity are passed unchanged to w443571.
+For its remaining hypothesis, any simple transcendental generation over an intermediate field would contradict w252292.
+That result uses general type of the original field, the generation property of the embedding and the two general-type inputs.
+Hence w443571 applies and gives the scalar matrix over the original field.
+The original assembly neither strengthens the conclusion to the vanishing of every derivation nor assumes that the common scalar term $\mu$ is in the coefficient field.
+
+See [P.M03046 7–11](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M03046.lean#L7-L11) and [the reading edition](../Edition/P/AdditionalResults/S/ScalarDerivationMatrixAssembly.lean#L12-L16).
+
 ### Counting the leading coefficients over an intermediate field
 
 #### Finite generation needed by the Taylor construction
