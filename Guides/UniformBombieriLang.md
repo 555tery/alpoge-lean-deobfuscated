@@ -19071,6 +19071,451 @@ It is not a separate choice of a tuple for every polynomial.
 
 See [P.M48630, 41–55](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M48630.lean#L41-L55), [UltrafilterWeightedZeroLimits, 46–60](../Edition/P/AdditionalResults/U/UltrafilterWeightedZeroLimits.lean#L46-L60).
 
+#### The block determinant identities used before reduction
+
+The coefficient functions in P.M94764 are indexed by maps from finite index sets.
+The first arguments take place over an arbitrary commutative ring $A$.
+This is important because the same identities will later be evaluated in valuation subrings, residue fields, polynomial rings and the characteristic-zero field.
+Let $\rho$ index the rows of a matrix of coefficients $B:\rho\to\nu\to A$.
+A map $J:\rho\to\nu$ selects a column for each column position.
+The definition m768693 is
+$$
+D_B(J)=\det(B(x,J(y)))_{x,y\in\rho}.
+$$
+There is no injectivity condition on $J$ in this definition.
+For a finite set $\Lambda$ of blocks, a single selector $J:\Lambda\times\rho\to\nu$ determines one such map $J_\ell$ for each $\ell$.
+The product w681149 is
+$$
+\mathcal D_B(J)=\prod_{\ell\in\Lambda} D_B(J_\ell),
+\qquad J_\ell(y)=J(\ell,y).
+$$
+The distinction between this function on selectors and an evaluated product in an extension field will be maintained below.
+
+For a family of permutations $\pi:\Lambda\to\operatorname{Perm}(\rho)$, let $E_\pi$ act on $\Lambda\times\rho$ by $(\ell,x)\mapsto(\ell,\pi_\ell(x))$.
+The sign v458770 is an integer, the product of the permutation signs in each block.
+The block antisymmetrization v365672 of a coefficient function $a$ is
+$$
+\mathcal A(a)(J)=\sum_\pi\epsilon(\pi)a(J\circ E_\pi).
+$$
+The original definition uses integer scalar multiplication.
+Theorem w760443 rewrites its evaluation at $J$ as a sum of products in $A$, using the integer cast of each sign.
+It is the signed sum over all block permutations, without division by a factorial.
+For a family $f:I\to\nu\to A$, the function v504839 is the elementary product
+$$
+\mathcal P(f)(J)=\prod_{i\in I} f(i,J(i)).
+$$
+In the particular case $I=\Lambda\times\rho$, antisymmetrization of such products is related to the product of minors.
+
+Two additional functions record identities that avoid division in arbitrary coefficient rings.
+For a function $u$ of one selector, define $\operatorname{ad}(u,J_0)(i,j)$ by replacing coordinate $i$ of the fixed selector $J_0$ by $j$ and evaluating $u$.
+This is the source definition ad, with a single-coordinate Function.update.
+For a multi-block function $s$ define
+$$
+\operatorname{rel}(u,s,J_0,J)
+=s(J)\prod_{\ell\in\Lambda}\prod_{x\in\rho}u(J_0)
+-s(J_0\circ\operatorname{snd})\mathcal D_{\operatorname{ad}(u,J_0)}(J).
+$$
+The other relation, w638117, is
+$$
+R(u,e,J_0,j)
+=e(j)u(J_0)-\sum_{i\in\rho}e(J_0(i))\operatorname{ad}(u,J_0)(i,j).
+$$
+Here $e:\nu\to A$ is a row of coefficients.
+The product in rel includes one factor $u(J_0)$ for each pair $(\ell,x)$.
+Its exponent is not merely the number of blocks.
+The relation $R$ is linear in the row $e$.
+The source will first show that both relations vanish on residue-field determinant functions, then pass them through the weighted specialization established above.
+
+See [P.M94764, 13–25](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M94764.lean#L13-L25), [AntisymmetrizedDeterminantProducts, 20–32](../Edition/P/AdditionalResults/A/AntisymmetrizedDeterminantProducts.lean#L20-L32).
+
+The maps between commutative rings used in w214155, w415576, v472061 and w569300 are ring homomorphisms.
+A ring homomorphism sends the determinant of the selected matrix to the determinant of the entrywise mapped matrix.
+For antisymmetrization the source uses the signed-sum formula w760443.
+The ring homomorphism commutes with each finite sum, each product, and the integer cast of each permutation sign.
+Thus mapping the antisymmetrized function is the same as antisymmetrizing the mapped function.
+The identity for rel follows by expanding its two terms, mapping subtraction and multiplication and commuting the map with all determinants and finite products.
+The updated selector in ad is the same selector before and after mapping the coefficient values.
+The proof of the identity for $R$ expands its sum and uses the ring homomorphism properties term by term.
+No division or nonzero hypothesis occurs in any of these identities.
+They are later applied to subtype maps, reduction maps and polynomial evaluation maps.
+
+See [P.M94764, 27–37](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M94764.lean#L27-L37), [AntisymmetrizedDeterminantProducts, 34–44](../Edition/P/AdditionalResults/A/AntisymmetrizedDeterminantProducts.lean#L34-L44).
+
+#### From antisymmetrization to determinants
+
+The theorem w228844 starts with a family of square matrices $Y_\ell$ on $\rho$.
+It expands each determinant using Matrix.det_apply'.
+Multiplying the resulting sums and applying Fintype.prod_sum gives a sum indexed by families of permutations, not by a single common permutation for all blocks.
+The summand for $\pi$ is
+$$
+\epsilon(\pi)\prod_{(\ell,x)\in\Lambda\times\rho}Y_\ell(\pi_\ell(x),x).
+$$
+The equality uses the rule for a product of products, the product-index equivalence for $\Lambda\times\rho$, and the integer-cast identity for the product of signs.
+Consequently
+$$
+\prod_\ell\det Y_\ell
+=\sum_\pi\epsilon(\pi)\prod_{\ell,x}Y_\ell(\pi_\ell(x),x).
+$$
+
+To derive w564561, take a possibly different coefficient matrix in every block, with entries $g(\ell,x,j)$.
+Apply the determinant expansion to the transposes of the matrices $(g(\ell,x,J(\ell,y)))_{x,y}$.
+The transpose appears because the antisymmetrization acts by precomposition of the selector on the second factor.
+The determinant is invariant under transposition.
+After unfolding the product function and the action of $E_\pi$, the summand agrees with the signed term in w760443.
+The source obtains
+$$
+\mathcal A(\mathcal P(g))(J)
+=\prod_{\ell\in\Lambda}D_{g_\ell}(J_\ell),
+\qquad g_\ell(x,j)=g(\ell,x,j).
+$$
+In particular, when every $g_\ell$ is $B$, the right side is $\mathcal D_B(J)$.
+This is the form used in the residue-span argument.
+
+The row-transformation identity w157487 treats a matrix $\gamma$ on $\rho$ and the transformed family $B'_x=\sum_z\gamma_{xz}B_z$.
+Selecting columns gives exactly the matrix product of $\gamma$ with $(B(x,J(y)))_{x,y}$.
+The equality of matrices is verified entrywise by the matrix multiplication formula.
+The determinant of that product is the product of determinants.
+Therefore $D_{B'}(J)=\det(\gamma)D_B(J)$.
+The source does not require the row-transformation matrix to be invertible.
+A possibly zero determinant is allowed here, which is needed for rows known only to belong to a span.
+
+See [P.M94764, 39–55](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M94764.lean#L39-L55), [AntisymmetrizedDeterminantProducts, 46–62](../Edition/P/AdditionalResults/A/AntisymmetrizedDeterminantProducts.lean#L46-L62).
+
+#### The two polynomial relations
+
+The theorem w627130 is a Cramer identity for the selected square matrix $M=(B(x,J_0(y)))_{x,y}$.
+For a new column index $j$, the replacement vector is $b=(B(x,j))_x$.
+For each column position $i$, the determinant of $M$ with that column replaced by $b$ is $\operatorname{ad}(D_B,J_0)(i,j)$.
+The equality with Matrix.cramer is checked using Matrix.updateCol_apply and Function.update_apply, distinguishing the updated column from every other column.
+The matrix identity Matrix.mulVec_cramer then says
+$$
+\sum_i B(x,J_0(i))\operatorname{ad}(D_B,J_0)(i,j)
+=D_B(J_0)B(x,j).
+$$
+The proof extracts its $x$-coordinate.
+This identity holds even when $M$ is singular.
+
+The theorem w925014 scales the minor function by $\mu\in A$.
+Let $u(J)=\mu D_B(J)$.
+For each selector $J$, multiply the selected matrix $M$ on the right by the matrix with entries $\operatorname{ad}(u,J_0)(i,J(y))$.
+The Cramer identity above identifies the resulting entry at $(x,y)$ with $\mu D_B(J_0) B(x,J(y))$.
+The source takes determinants of this matrix equality.
+On one side the determinant of a product yields $D_B(J_0)D_{\operatorname{ad}(u,J_0)}(J)$.
+On the other side the determinant of a scalar multiple gives one scalar factor for each row.
+Thus
+$$
+D_B(J_0)D_{\operatorname{ad}(u,J_0)}(J)
+=D_B(J)\prod_{x\in\rho}\mu D_B(J_0).
+$$
+No invertibility has yet been imposed on $D_B(J_0)$.
+
+In w063502 the other coefficient function is $s(J)=c\mathcal D_B(J)$.
+Substitute these formulas into rel.
+The value at the repeated selector $J_0\circ\operatorname{snd}$ is $c\prod_\ell D_B(J_0)$.
+After factoring $c$ and distributing products over the block index set, the two terms of rel agree block by block by w925014.
+Their difference is therefore zero.
+This argument avoids dividing by any determinant, so it remains valid after reduction at a prime where a particular selected minor might vanish.
+
+See [P.M94764, 57–80](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M94764.lean#L57-L80), [AntisymmetrizedDeterminantProducts, 64–87](../Edition/P/AdditionalResults/A/AntisymmetrizedDeterminantProducts.lean#L64-L87).
+
+The theorem w662930 supplies the row relation.
+If $e$ belongs to the $A$-span of the rows of $B$, and $u=\mu D_B$, then $R(u,e,J_0,j)=0$.
+The proof uses induction on membership in the submodule span.
+For a generator $B_x$, the desired identity is w627130 multiplied by $\mu$, with scalar multiplication distributed through the sum.
+The zero row gives zero on both sides.
+For an addition of two rows, both terms of $R$ distribute over that addition and the source adds the two zero identities.
+For a scalar multiple of a row, $R$ is multiplied by that scalar, and the induction hypothesis gives zero.
+Thus the relation holds throughout the span, not only for a row of the selected basis.
+The proof of the span case uses no uniqueness of the representation of $e$ as a linear combination.
+
+See [P.M94764, 82–97](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M94764.lean#L82-L97), [AntisymmetrizedDeterminantProducts, 89–104](../Edition/P/AdditionalResults/A/AntisymmetrizedDeterminantProducts.lean#L89-L104).
+
+The homogeneous degrees of these relations are recorded in w709522 and w748066.
+Work in a multivariate polynomial ring over $A$ with a weight function into an additive commutative monoid.
+Suppose each $u(J)$ is homogeneous of weight $d$ and each $s(J)$ of weight $d'$.
+The first term of rel has weight $d'+\sum_\ell\sum_x d$.
+Each entry of the matrix formed from ad also has weight $d$, since it is a value of $u$ at a different selector.
+Expanding its determinant as a signed sum of products gives weight $\sum_x d$ for each block determinant.
+The integer signs are cast from the coefficient ring and have weight zero.
+Multiplying over $\ell$ and by the value of $s$ at the repeated selector gives the same weight as the first term.
+Subtraction therefore preserves that weight.
+This proves that rel is weighted homogeneous of degree $d'+\sum_\ell\sum_x d$.
+For the row relation, replace the fixed row $e$ by its image under the constant-polynomial map $C$.
+Every summand in $R$ is a value of $u$ multiplied by a constant, hence has weight $d$.
+The sum and subtraction preserve that weight.
+The theorem w748066 consequently makes $R(u,C\circ e,J_0,j)$ homogeneous of degree $d$.
+These exact weight identities are the inputs to the common weighted vanishing principle.
+
+See [P.M94764, 99–115](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M94764.lean#L99-L115), [AntisymmetrizedDeterminantProducts, 106–122](../Edition/P/AdditionalResults/A/AntisymmetrizedDeterminantProducts.lean#L106-L122).
+
+#### Evaluating coefficient functions in the compositum
+
+The source packages $\mathcal A$ as the $A$-linear map w366384.
+Linearity follows from the signed-sum formula: addition distributes through the sum and scalar multiplication commutes with the integer sign in the commutative ring.
+For a commutative $A$-algebra $S$ and $X:I\to\nu\to S$, define
+$$
+\operatorname{ev}_X(a)=\sum_{J:I\to\nu}a(J)\cdot\prod_{i\in I}X(i,J(i)).
+$$
+This is ev, a linear combination map, and w606511 gives the displayed formula.
+Its argument is an arbitrary coefficient function on the finite selector set.
+The output is an element of $S$, not another function on selectors.
+
+Theorem w367307 evaluates an elementary product coefficient function.
+For $g:I\to\nu\to A$ the formula is
+$$
+\operatorname{ev}_X(\mathcal P(g))
+=\prod_{i\in I}\sum_{j\in\nu}g(i,j)X(i,j).
+$$
+The proof expands the product of finite sums using Fintype.prod_sum and then uses the algebra map's compatibility with finite products.
+For w320514 a bijection $e:I\simeq I$ acts on the argument of $a$.
+The equality is
+$$
+\operatorname{ev}_X(J\mapsto a(J\circ e))
+=\operatorname{ev}_{X\circ e}(a).
+$$
+The change of variables in the finite sum is induced by the inverse of $e$ on the domain of selectors.
+The product over $I$ is reindexed by the same equivalence.
+The source therefore obtains equality without changing the coefficients themselves.
+Combining this formula with linearity of ev and the definition of $\mathcal A$ gives w891728:
+$$
+\operatorname{ev}_X(\mathcal A(a))
+=\sum_\pi\epsilon(\pi)\operatorname{ev}_{X\circ E_\pi}(a).
+$$
+The signs remain present after evaluation.
+
+Theorem w752149 applies this equality to $\mathcal D_B$.
+By w564561 the product coefficient function of minors is the antisymmetrization of the elementary product with rows $B_{p.2}$.
+The source evaluates the antisymmetrization via w891728 and uses the determinant-product expansion w228844.
+For each family of permutations it applies w367307.
+The resulting matrix expression is
+$$
+\operatorname{ev}_X(\mathcal D_B)
+=\prod_{\ell\in\Lambda}
+\det\left(\sum_j B(b,j)X((\ell,a),j)\right)_{a,b\in\rho}.
+$$
+The row position $a$ here indexes $X$ and the column position $b$ indexes the coefficient row.
+The proof's determinant convention is maintained by the expansion; it does not assume the two positions have the same mathematical meaning.
+
+For an $A$-algebra homomorphism $\alpha:S\to S'$, w465004 shows
+$$
+\alpha(\operatorname{ev}_X(a))=\operatorname{ev}_{\alpha\circ X}(a),
+$$
+where $(\alpha\circ X)(i,j)=\alpha(X(i,j))$.
+Each coefficient stays fixed through the algebra homomorphism, and the map commutes with finite sums and products.
+This identity will permit the same coefficient vector to be evaluated in other independent composita.
+It is distinct from the preceding ring homomorphism formulas that map the coefficient function itself.
+
+See [P.M94764, 117–154](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M94764.lean#L117-L154), [AntisymmetrizedDeterminantProducts, 124–161](../Edition/P/AdditionalResults/A/AntisymmetrizedDeterminantProducts.lean#L124-L161).
+
+The theorem v492965 constructs a coefficient function for any element of a product of mapped spans.
+Let $\psi:\nu\to R$ and let $\iota_i:R\to S$ be $A$-algebra maps.
+The source assumes
+$$
+g\in\prod_i(\operatorname{span}_A\{\psi_j:j\in\nu\}).\operatorname{map}(\iota_i).
+$$
+The product here is a product of submodules in the algebra $S$.
+The theorem rewrites maps of spans as spans of mapped generators and the product of spans as the span of products.
+A generator of this product span is represented by choosing one image $\iota_i(\psi_{J(i)})$ in each factor.
+The corresponding product is exactly $\mathcal P(X)(J)$ for $X(i,j)=\iota_i(\psi_j)$.
+The source proves inclusion of the span of these generators into the span of the range of $\mathcal P(X)$.
+Membership of $g$ in that latter span gives a finite coefficient function $a$ by the span-membership characterization for a finite index type.
+The evaluation formula w606511 then identifies $g$ with $\operatorname{ev}_X(a)$.
+It is existence of a coefficient representation; the theorem itself does not need independence or uniqueness.
+
+See [P.M94764, 156–165](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M94764.lean#L156-L165), [AntisymmetrizedDeterminantProducts, 163–172](../Edition/P/AdditionalResults/A/AntisymmetrizedDeterminantProducts.lean#L163-L172).
+
+#### Why a reduction span contains a nonzero antisymmetrization
+
+From this point the source works over a field $\kappa$ when considering finite-dimensional spans.
+The theorem w925911 says the linear combination map of a linearly independent finite family $P$ is injective.
+To see this, use the kernel-zero criterion for injectivity of a linear map.
+If a combination evaluates to zero, linear independence makes every coefficient zero.
+The pointwise equalities identify the entire coefficient function with zero.
+The argument applies to any module with the specified additive-group and scalar structure.
+
+The more general theorem w744052 considers an injective linear map $f:V\to S$ and a linear endomorphism $A$ of $V$.
+Let $M\subseteq S$ be a finitely generated submodule.
+The goal is a finite family $w_i$ of elements of $V$ whose $f$-images are linearly independent and which span the image under $A$ of the preimage of $M$.
+The original proof first obtains finite dimensionality of $M$ from its finite-generation hypothesis.
+The image of $M.\operatorname{comap}(f)$ under $f$ is contained in $M$.
+This image is finite dimensional by containment.
+Since $f$ is injective, the preimage submodule is finitely generated.
+Mapping that submodule by $A$ preserves finite generation.
+The source chooses a finite independent family from that mapped submodule which spans it.
+Each chosen $w_i$ is $A(a_i)$ for some $a_i$ with $f(a_i)\in M$, because the chosen family lies in the mapped submodule.
+Mapping this independent family by $f$ preserves linear independence by injectivity.
+Finally, if $f(a)\in M$, then $A(a)$ lies in the mapped submodule and hence has a coefficient representation in the family $w_i$.
+The conclusion is
+$$
+A(a)=\sum_i T_iw_i
+$$
+for some coefficients in $\kappa$.
+There is no assumption that $A$ is injective.
+
+See [P.M94764, 170–185](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M94764.lean#L170-L185), [AntisymmetrizedDeterminantProducts, 177–192](../Edition/P/AdditionalResults/A/AntisymmetrizedDeterminantProducts.lean#L177-L192).
+
+The theorem w547036 supplies a nonzero minor for a linearly independent row family $B:\rho\to\nu\to\kappa$.
+The source uses the matrix with these rows and chooses an independent spanning family from its columns.
+The rank equals the number of rows by their linear independence.
+The equality between matrix rank and the dimension of its column span identifies the size of the selected family with the cardinality of $\rho$.
+For every chosen column the proof chooses an original column index.
+A finite equivalence reindexes the family by $\rho$.
+The square matrix obtained by these column choices has independent columns.
+The equivalence between independent columns and being a unit matrix in the matrix ring, followed by the determinant-unit criterion, proves its determinant is nonzero.
+Thus some selector $J:\rho\to\nu$ has $D_B(J)\ne0$.
+The rank computation is what ensures that a square minor of precisely the required size can be chosen.
+
+See [P.M94764, 187–196](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M94764.lean#L187-L196), [AntisymmetrizedDeterminantProducts, 194–203](../Edition/P/AdditionalResults/A/AntisymmetrizedDeterminantProducts.lean#L194-L203).
+
+In v537254 let $P_J$ be linearly independent over $\kappa$ for selectors $J:\Lambda\times\rho\to\nu$.
+Write $f$ for their linear combination map and $A$ for block antisymmetrization.
+Let $B$ be a linearly independent row family.
+There are two sets $G,M$ in the module containing the $P_J$.
+The source's first condition says the special element $f(\mathcal P((\ell,x)\mapsto B_x))$ belongs to $G$.
+The second condition says each $x\in G$ can be written $f(\mathcal P(g))$ with each row $g(\ell,x)$ in the span of $B$.
+The third says the span of $G$ is contained in the span of those elements in that span which also belong to $M$.
+It is not a claim that $G$ itself is a subset of $M$.
+The conclusion is a coefficient function $a$ with $f(a)\in M$ and
+$$
+\mathcal A(a)\ne0,\qquad
+\mathcal A(a)=c\mathcal D_B
+$$
+for some $c\in\kappa$.
+
+The first step uses w925911 to make $f$ injective.
+For each generator $x\in G$, choose a row representation in the basis $B$ by the second condition.
+Write its coefficients as $\gamma(\ell,x,z)$.
+Then $g(\ell,x,j)=\sum_z\gamma(\ell,x,z) B(z,j)$.
+By w564561, antisymmetrizing the elementary product from $g$ gives the product of its block determinants.
+By w157487 the block determinant is $\det(\gamma_\ell)D_B(J_\ell)$.
+Multiplying these identities gives
+$$
+\mathcal A(\mathcal P(g))
+=\left(\prod_\ell\det\gamma_\ell\right)\mathcal D_B.
+$$
+Therefore $\mathcal P(g)$ is in the preimage under $A$ of the one-dimensional-or-zero span of $\mathcal D_B$.
+Its image under $f$ is the chosen generator $x$.
+Closure under the submodule span proves
+$$
+\operatorname{span}(G)
+\subseteq
+\big(\operatorname{span}\{\mathcal D_B\}.\operatorname{comap}(A)\big).\operatorname{map}(f).
+$$
+This is l1 in the source.
+It controls the antisymmetrization of a coefficient lift of every element in the span, not only of a generator.
+
+See [P.M94764, 198–215](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M94764.lean#L198-L215), [AntisymmetrizedDeterminantProducts, 205–222](../Edition/P/AdditionalResults/A/AntisymmetrizedDeterminantProducts.lean#L205-L222).
+
+Now assume for contradiction that no coefficient function has the desired three properties.
+Take an element $x$ in both $\operatorname{span}(G)$ and $M$.
+By l1 it has a coefficient lift $a$ with $\mathcal A(a)$ a scalar multiple of $\mathcal D_B$.
+If that antisymmetrization were nonzero, the lift together with its scalar would give the forbidden conclusion.
+Consequently the lift lies in the kernel of $A$.
+The source deduces that the span of all these intersection elements is contained in $(\ker A).\operatorname{map}(f)$.
+By the third hypothesis on $G,M$, this contains the span of $G$.
+In particular the special element from the first hypothesis has a coefficient lift in $\ker A$.
+But it is already the image under $f$ of the elementary product of the repeated rows of $B$.
+Injectivity of $f$ identifies the new lift with that elementary product.
+Its antisymmetrization must thus be zero.
+
+Choose a selector $J_0$ with $D_B(J_0)\ne0$ by w547036.
+Apply w564561 to the repeated selector $J_0\circ\operatorname{snd}$.
+The antisymmetrization is the product over $\Lambda$ of the same nonzero determinant.
+That product is nonzero in a field.
+This contradicts the kernel conclusion.
+The theorem follows by eliminating the negation of the original existence statement.
+Notice that the coefficient $c$ was not chosen by dividing a determinant in this argument.
+
+See [P.M94764, 216–224](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M94764.lean#L216-L224), [AntisymmetrizedDeterminantProducts, 223–231](../Edition/P/AdditionalResults/A/AntisymmetrizedDeterminantProducts.lean#L223-L231).
+
+#### Lifting the nonzero residue coefficient function
+
+In the next theorem let $O$ be a valuation subring of $\Omega$, and let $r:O\to\kappa$ be the specified ring homomorphism.
+The set v040221 associated to a family $\psi_j$ and a set $F\subset R$ is
+$$
+C_F=\{r\circ a:a:\nu\to O,\ \sum_j a_j\psi_j\in F\}.
+$$
+Here the sum is formed in $R$ using the images of the coefficients in $\Omega$.
+It records coefficient rows of elements of $F$, not simply reductions of the field elements themselves.
+The source assumes all elements of $F$ have such integral coefficient rows.
+It has rows $B_x$ in $C_F$ which are linearly independent and span $C_F$ in the sense of set inclusion in their span.
+
+Let $X(i,j)=\iota_i(\psi_j)$ for $i\in\Lambda\times\rho$ and let $q:L\to S$ be the given reduction-like function.
+The family $P_J=q(\mathcal P(X)(J))$ is assumed linearly independent over $\kappa$.
+Two hypotheses on $q$ are used precisely in their original form.
+The first, lc, says evaluating an integral coefficient function and then applying $q$ gives the corresponding $\kappa$-linear combination of the $P_J$ with reduced coefficients.
+The second, co, says a coefficient function $a$ has all its coefficients in $O$ whenever $q(\operatorname{ev}_X(a))\ne0$.
+The latter only makes an assertion in the nonzero case.
+Finally every $g\in M$ has an ev representation, and the span $T$ of images under $q$ of products of embedded elements of $F$ is spanned by elements of $T$ belonging to $q(M)$.
+
+The source will obtain a coefficient function $a$ whose evaluation lies in $M$.
+It needs the antisymmetrization of $a$ to have nonzero reduced evaluation.
+It also needs the antisymmetrization itself to be the image of an integral coefficient function $a'$ with
+$$
+r\circ a'=c\mathcal D_B .
+$$
+These are four clauses in w348959; the integrality conclusion concerns the antisymmetrized function, not an arbitrary lift of the residue matrix.
+
+See [P.M94764, 228–241](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M94764.lean#L228-L241), [AntisymmetrizedDeterminantProducts, 235–248](../Edition/P/AdditionalResults/A/AntisymmetrizedDeterminantProducts.lean#L235-L248).
+
+The key calculation in the proof begins with integral coefficient rows $a(i,j)$.
+Their elementary product is an integral coefficient function on selectors.
+The subtype map commutes with that product.
+The hypothesis lc and the product-evaluation identity w367307 then yield
+$$
+q\left(\prod_i\iota_i\left(\sum_j a(i,j)\psi_j\right)\right)
+=\sum_J\left(\prod_i r(a(i,J(i)))\right) P_J .
+$$
+The source verifies the scalar coefficient on the right using the fact that $r$ preserves finite products.
+No multiplicativity of the function $q$ itself is assumed.
+The product inside $q$ is handled by the evaluation identity and lc.
+
+Apply the previous residue-field theorem v537254 to these coefficient rows.
+For its special-element hypothesis, choose for each basis row $B_x$ an integral coefficient lift with sum in $F$, using membership of $B_x$ in $C_F$.
+In block position $(\ell,x)$ use the lift of row $x$.
+The key calculation makes the product of the corresponding embedded elements evaluate under $q$ to the required special element.
+For its general-generator hypothesis, start with any product of embedded elements $g_i\in F$.
+Choose an integral coefficient row for each $g_i$ by the integrality hypothesis on $F$.
+Each reduced row is in $C_F$, hence in the span of $B$.
+The key calculation gives the required representation using the product of these rows.
+The span hypothesis of v537254 is exactly the source hypothesis for $T$.
+It applies with $q(M)$ in place of the abstract set $M$ there.
+
+See [P.M94764, 242–255](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M94764.lean#L242-L255), [AntisymmetrizedDeterminantProducts, 249–262](../Edition/P/AdditionalResults/A/AntisymmetrizedDeterminantProducts.lean#L249-L262).
+
+The result is a residue coefficient function $a_0$ with $q(g)=\sum_J a_0(J)P_J$ for some $g\in M$.
+It satisfies $\mathcal A(a_0)\ne0$ and $\mathcal A(a_0)=c\mathcal D_B$.
+By the hypothesis on $M$, choose $a$ with $g=\operatorname{ev}_X(a)$.
+If $q(g)=0$, linear independence of the $P_J$ forces $a_0=0$.
+Linearity of $\mathcal A$ would then force $\mathcal A(a_0)=0$, a contradiction.
+Thus $q(\operatorname{ev}_X(a))\ne0$.
+The hypothesis co makes each coordinate of $a$ integral.
+Regard the same coefficients as a function $a_1$ with values in $O$.
+The reduction identity lc computes $q(g)$ from $r\circ a_1$.
+Comparing it with the representation from $a_0$ and using injectivity of the residue linear combination map gives $r\circ a_1=a_0$.
+Antisymmetrization commutes with the subtype map and with $r$, by w415576.
+Set $a'=\mathcal A(a_1)$.
+Then $\mathcal A(a)=\operatorname{subtype}\circ a'$ and $r\circ a'=\mathcal A(a_0)=c\mathcal D_B$.
+If the reduced evaluation of $\mathcal A(a)$ were zero, lc would identify the evaluation of $r\circ a'$ under the independent residue family with zero.
+This forces $\mathcal A(a_0)=0$ again, contradiction.
+The four required clauses are now established.
+
+See [P.M94764, 256–267](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M94764.lean#L256-L267), [AntisymmetrizedDeterminantProducts, 263–274](../Edition/P/AdditionalResults/A/AntisymmetrizedDeterminantProducts.lean#L263-L274).
+
+The theorem w969694 supplies a finite-dimensional coefficient space before choosing any prime.
+The field tower is $Q\to\Omega\to L$, with compatible scalar action.
+The product family $\mathcal P(X)$ is linearly independent over $\Omega$.
+Thus ev is injective by w925911, also after restriction of scalars to $Q$.
+The source applies w744052 over $Q$ to this restricted linear map and to the restricted linear endomorphism $\mathcal A$ of the coefficient space.
+It uses finite generation of the given $Q$-submodule $M\subset L$.
+The output is a finite family $w_i$ whose evaluated images $\operatorname{ev}_X(w_i)$ are linearly independent over $Q$.
+Each $w_i$ is an antisymmetrization of a coefficient function evaluated into $M$.
+Every other such antisymmetrization is a $Q$-linear combination of the $w_i$.
+The proof does not assume that $M$ is an $\Omega$-submodule.
+This scalar restriction is needed to obtain coefficients over the fixed ground field in the later specialization.
+
+See [P.M94764, 269–272](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M94764.lean#L269-L272), [AntisymmetrizedDeterminantProducts, 276–279](../Edition/P/AdditionalResults/A/AntisymmetrizedDeterminantProducts.lean#L276-L279).
+
 ### From determinant-ratio fields to the general-type descent
 
 The determinant-ratio argument uses independent copies of a finitely generated field, together with the nonzero minor and block embedding results w896348 and w224932.
