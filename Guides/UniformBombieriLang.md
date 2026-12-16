@@ -746,6 +746,521 @@ Both $u/g$ and $v/g$ belong to $S$ since $g\ne0$. The identity also holds when $
 
 The conclusion keeps the original transcendence basis $z$ for the duality condition on the derivations. The new independent ratios may differ from those coordinates. This is exactly the tuple of regular elements used in P.M29257. The proof uses the ratio-generation theorem and the two earlier inputs rather than deriving the generation bound anew.
 
+### Uniform containment of scaled powers in a bigraded system
+
+The step w981201 of project 04 is a uniform containment theorem for the powers of a generated submodule.
+It is the input assembled by w072863 in [P.M81563 8–14](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M81563.lean#L8-L14) and invoked at P.M22716 52,55.
+Its role in the box comparison is to obtain a bound on the second index of a bigraded system that does not grow with the exponent of the power.
+The two indices must be tracked separately: the first is allowed to grow linearly, whereas the second must be a single integer chosen in advance.
+The proof combines a submodule iteration lemma with a local correction obtained from a differential determinant and then uses the finite family of normalized charts.
+We describe those arguments in their dependency order, before returning to the exact statement w981201.
+
+#### The system and the required chart data
+
+The interfaces are in [P.M61470 25–33, 66–68](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M61470.lean#L25-L33).
+Write $F\subseteq K\subseteq S$ for the fields in the proof, and suppress compatible field inclusions in products.
+The algebra maps from $K$ and $F$ to $S$ are the ones in the original scalar tower.
+There is a family $\Psi(c,d)$ of $F$-submodules of $S$ indexed by two natural numbers.
+The unit hypotheses are $1\in\Psi(0,0)$ and $1\in\Psi(1,0)$, and each coordinate $x_i$ of the given generating tuple maps into $\Psi(0,1)$.
+The product hypothesis is
+$$
+\Psi(c,d)\Psi(c',d')\subseteq\Psi(c+c',d+d').
+$$
+No general nesting in either grading is assumed in the definition.
+In particular the proof cannot enlarge the second grading just by appealing to an unspecified filtration.
+The operation of multiplying by $1\in\Psi(1,0)$ increases the first grading by one.
+
+For a derivation frame $\Delta$, put $J_\Delta(v)=\det(\Delta_i v_j)$ and use the normalized determinant
+$$
+H_\Delta(v)=J_\Delta(v)/\prod_i v_i.
+$$
+The third clause of w751243 is the extension rule, which involves a polynomial $P$ over the base field and an exponent $\gamma$ in its support.
+For $J_\Delta(v)\ne0$, $n>0$, and $r\equiv1\pmod n$, the rule takes the hypotheses
+$$
+g^n\in\Psi(nc,nd),\qquad
+g^r P(v)\big/\prod_i v_i^{\gamma_i}\cdot H_\Delta(v)/\Theta\in\Psi(c',rd)
+$$
+and gives $gH_\Delta(v)/\Theta\in\Psi(c+1,d)$.
+The integer $c'$ in the second membership need not be the same as $c$.
+The support requirement on $\gamma$ and the congruence on $r$ are part of the rule.
+In the local correction proof below, $n=1$, so the congruence is automatic; the second membership still requires a carefully constructed higher power.
+Here $\Theta$ denotes its image in the ambient field.
+
+The generating-chart condition w691164 in P.M61470 27–28 uses a tuple $x$ containing $1$ and generating the field over the stated base.
+There are finitely many nonzero $X_i$ in its range.
+On the chart indexed by $i$, put $A_i=\{x_j/X_i:j\}$.
+For each chart there is the alternative w189078 of lines 25–26: either all the target generators belong to $A_i$, or there are $\epsilon,l,h,B$ with the listed logarithmic-Jacobian and denominator properties.
+The second alternative requires $J_D(h)\ne0$, $l\ne0$, $l\in A_i$, and either $\epsilon=l$ or $\epsilon=1$ with $l^{-1}$ among the prescribed elements $b_j$.
+Both $l^B h_j$ and $l^B/h_j$ belong to $A_i$ for all $j$.
+Moreover, every target generator, and also $1$, divided by
+$$
+\bigl(\epsilon H_D(h)/\Theta\bigr)^m
+$$
+belongs to $A_i$.
+The additional chart-family hypothesis is an eventual divisibility of span powers: for each $c$ there is $e$ with
+$$
+V^{c+e}\subseteq \operatorname{span}_F\{X_i^c:i\}\,V^e,
+\qquad V=\operatorname{span}_F(\operatorname{range}x).
+$$
+The analogous condition in w691164 is over its stated ground field, and the proof of w981201 uses that condition with ground field $F$.
+This is a hypothesis of the power-containment argument, not a consequence asserted for every finite generating tuple.
+
+#### An iteration lemma for powers of submodules
+
+The purely algebraic input is [P.M80409 9–18, 39–79](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M80409.lean#L39-L79).
+The first lemma w857491 in this module says that if multiplication by $z$ carries $G$ into $V$, then multiplication by $z^k$ carries $G^k$ into $V^k$ for every natural $k$.
+The base case is the unit submodule, for which the multiplier is $1$.
+For the successor case, write the power of $G$ as the product $G^kG$.
+The multiplication-membership induction first considers $f f'$ with $f\in G^k$ and $f'\in G$.
+The factor $z^{k+1} f f'$ is the product of $z^k f$ and $z f'$.
+These belong to $V^k$ and $V$, respectively, giving the asserted membership.
+The additive step uses distributivity and closure of a submodule under addition.
+
+For v537254 let $\Phi(w)$ be a family of $F$-submodules of $K$ with one grading.
+Take two submodules $V,G$ and chart-dependent elements $X_i,E_i,L_i$ with $L_i\ne0$.
+The integer parameters $p,q,m,W,r,N$ are those of the original lemma.
+The step hypothesis says that if $\rho V^{c+p}\subseteq\Phi(w)$ then
+$$
+\rho E_i L_i X_i^p V^c\subseteq\Phi(w+q).
+$$
+Thus each step consumes $p$ factors of the reserved power and increases the grading by $q$.
+For all $i$, the multiplication by $X_i/L_i^m$ carries $G$ into $V$.
+The other numerator hypothesis is that there exists $u_i\in V^r$ with $aX_i^r=E_i^W u_i$.
+This hypothesis is needed even though in the later application the parameter $r$ will be zero.
+Put
+$$
+C=p(mW)+W+rm,\qquad D=C+N.
+$$
+The spanning assumption is $V^D\subseteq \operatorname{span}_F\{X_i^C:i\} V^N$, and the starting membership is $V^D\subseteq\Phi(0)$.
+The conclusion is
+$$
+a^{mJ}f v\in\Phi(qmWJ)
+\quad\text{for }f\in G^{WJ},\ v\in V^D.
+$$
+The same $D$ is used at all $J$.
+
+First iterate the step hypothesis $k$ times.
+The induction on $k$ shows that $\rho V^{c+pk}\subseteq\Phi(w)$ implies
+$$
+\rho(E_iL_iX_i^p)^kV^c\subseteq\Phi(w+qk).
+$$
+For $k=0$ this is the initial containment itself.
+For $k+1$, apply the induction with the remaining index $c+p$.
+The resulting membership for all of $V^{c+p}$ allows one more use of the step hypothesis.
+The equality of the resulting first index with $w+q(k+1)$ is the distributive law in the natural numbers.
+
+The main induction is on $J$.
+For $J=0$, $f$ lies in the unit submodule and the claim follows by multiplying its scalar by the element of $V^D$ and using the base membership.
+For $J+1$, express $G^{W(J+1)}$ as $G^{WJ}G^W$.
+The source proves membership on a product $f f'$ with $f\in G^{WJ}$ and $f'\in G^W$, then extends by the submodule multiplication induction.
+Use the spanning hypothesis on $v\in V^D$ and apply the second multiplication induction.
+Linearity in the span of the chart powers reduces the calculation to $v=tX_i^C$ for $t\in V^N$.
+For this particular $i$, choose $u_i$ from the numerator hypothesis.
+By w857491, $(X_i/L_i^m)^W f'$ belongs to $V^W$.
+The power $u_i^m$ belongs to $V^{rm}$.
+Hence
+$$
+v_*=(X_i/L_i^m)^W f'\,u_i^m t
+\in V^{W+rm+N}.
+$$
+At stage $J$ the induction hypothesis is a membership for every element of $V^D$.
+As $D=(W+rm+N)+p(mW)$, it can be fed into the iterated step with $k=mW$ and remaining exponent $W+rm+N$.
+This gives the membership of
+$$
+a^{mJ} f\,(E_iL_iX_i^p)^{mW} v_*
+\quad\text{in }\Phi(qmWJ+qmW).
+$$
+The identity $aX_i^r=E_i^W u_i$, raised to the power $m$, yields
+$$
+E_i^{mW} u_i^m=a^m X_i^{rm}.
+$$
+Because $L_i\ne0$,
+$$
+L_i^{mW}(X_i/L_i^m)^W=X_i^W.
+$$
+Substituting these two equalities into the displayed member gives
+$$
+a^{m(J+1)}f f' t X_i^{p(mW)+W+rm}.
+$$
+The exponent of $X_i$ is exactly $C$, the exponent used in the spanning hypothesis.
+The grading is $qmW(J+1)$.
+This establishes the induction without enlarging the reserved exponent $D$.
+Both multiplication inductions extend the result from the displayed products to the full submodules.
+This is the reason the chart-power decomposition is used anew at every stage, rather than reserving more coordinate factors for every new $J$.
+
+The corresponding reading results are [scale2 and normalize_with_positions](../Edition/P/AdditionalResults/S/SubmodulePowerFiltrationBounds.lean#L15-L85).
+
+#### A subalgebra that records the denominators
+
+The local determinant calculation needs a ring of elements whose denominators can be absorbed in powers of a fixed chart.
+In [P.M97993 12–40](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M97993.lean#L12-L40), take $X\in V$ and elements $e_j$ with $Xe_j\in V$.
+For nonnegative exponents $\nu_j$ and $n\ge\sum_j\nu_j$, v454453 gives
+$$
+X^n\prod_j e_j^{\nu_j}\in V^n.
+$$
+To prove this, multiply the elements $(Xe_j)^{\nu_j}$ using submodule powers.
+A finite-set induction makes the product belong to the power with exponent $\sum_j\nu_j$.
+Supply the remaining $n-\sum_j\nu_j$ factors by $X$.
+Collecting the powers of $X$ gives the formula.
+The inequality on $n$ matters; the proof does not claim this membership for an arbitrary number of factors $X$.
+
+The subalgebra w492462 consists of the elements $z\in K$ admitting $n$ and $\nu$ with
+$$
+zX^n\prod_j e_j^{\nu_j}\in V^n.
+$$
+At this point the definition does not require the $e_j$ to be nonzero.
+Closure under products uses the witnesses $(n+n',\nu+\nu')$ for a product of elements with the two original witnesses.
+For closure under sums the original chooses the exponent
+$$
+n+n'+\sum_j\nu_j+\sum_j\nu'_j
+$$
+and the multi-index $\nu+\nu'$.
+To put both summands in this same power, multiply the first member by the extra factors for $\nu'$ with exponent $n'+\sum\nu+\sum\nu'$.
+For the second member use the extra factors for $\nu$ with exponent $n+\sum\nu+\sum\nu'$.
+Both auxiliary memberships follow from v454453.
+The two products now belong to the same power by the addition identity for powers of submodules.
+Adding them and distributing the common multiplier proves closure under addition.
+The image of an element of $F$ has witnesses $n=0,\nu=0$.
+This proves the required subalgebra structure.
+
+The nonzeroness hypotheses on $e_j$ are imposed in v116123 of lines 42–49, which admits Laurent monomials in the subalgebra.
+For a positive generator $e_j$, use exponent $1$ of $X$ and zero multi-index, since $Xe_j\in V$.
+For its inverse use exponent zero of $X$ and the multi-index supported at $j$ with value $1$.
+The defining product is then $e_j^{-1}e_j=1$, in the unit submodule.
+Writing an integer exponent as a nonnegative exponent or the negative of one proves membership for each Laurent factor.
+Taking products proves the general Laurent-monomial assertion.
+
+In w972899, [P.M97993 51–60](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M97993.lean#L51-L60), assume $X\ne0$, the tuple $x$ contains $1$, and the tuple generates $K/F$ as a field.
+Let a subalgebra $R$ contain every $x_i/X$.
+The ratio corresponding to the coordinate $1$ is $1/X$.
+Dividing any $x_i/X$ by that element recovers $x_i$ in the field generated by the normalized coordinates.
+It follows that the normalized coordinates also generate $K$ as a field.
+Every $b\in K$ therefore has a rational-expression presentation in them, with numerator and denominator polynomial evaluations over $F$.
+Both evaluations belong to $R$ by closure of a subalgebra under polynomial evaluation.
+This yields $b=p/q$ with $p,q\in R$.
+It does not require $R$ itself to be a field.
+
+The next lemma w578716, lines 62–76, clears a denominator using a polynomial in a transcendence basis $u$ over $k$ that lies in $R$.
+It takes $p,q\in R$.
+If $q=0$, the source uses the polynomial $1$, since division by zero is totalized to zero.
+Otherwise $q$ is algebraic over the subalgebra generated by the basis.
+The algebraicity lemma produces an element $t$ in the subalgebra obtained by adjoining $q$ to that basis subalgebra, with
+$$
+qt=P(u)\ne0
+$$
+for a polynomial $P$ over $k$.
+The polynomial representation of the nonzero element in the basis subalgebra implies $P\ne0$.
+Since $R$ contains the basis and $q$, algebra-adjoin induction gives $t\in R$.
+Thus $P(u)(p/q)=pt$ belongs to $R$.
+Only this cleared element is asserted to belong to $R$; the inverse of the denominator need not belong to it.
+
+#### Changing the determinant frame and lifting a support monomial
+
+The Jacobian criterion w882322 is in [P.M97993 80–93](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M97993.lean#L80-L93).
+Here $y$ is a transcendence basis of $K/F$, the field has characteristic zero, and the determinant $J_D(h)$ is nonzero.
+For any polynomial $P$ over $F$, polynomial induction gives the chain rule
+$$
+D_a(P(h))=\sum_i D_a(h_i)(\partial_i P)(h).
+$$
+It is zero on a constant polynomial.
+It respects sums by linearity.
+For multiplication by a variable the derivation product rule produces the additional term, which agrees with the partial derivative of that variable.
+The source uses this identity for a polynomial relation among the $h_i$.
+For each polynomial in the evaluation kernel, the vector of its evaluated partial derivatives is annihilated by the invertible Jacobian matrix.
+Consequently all its partial derivatives are again in that kernel.
+The characteristic-zero polynomial lemma v717013 says that a nonzero kernel stable in this way would contain $1$.
+The evaluation kernel is proper, so there is no nonzero relation.
+This proves algebraic independence of $h$.
+The tuple has the same index type as the transcendence basis $y$, so the cardinality criterion upgrades its independence to a transcendence basis.
+In particular every $h_i$ is nonzero.
+
+To use the extension rule one must pass from a polynomial in the coefficient-field and local-frame coordinates to one in the larger frame.
+The support-preserving lift w876644 in [P.M97993 133–154](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M97993.lean#L133-L154) handles this passage.
+Let $s$ be the coefficient-field basis, $\xi$ the additional ambient coordinates, and $h$ the local frame.
+The old variable type is the disjoint sum of the indices for $s$ and $h$.
+Inject it into the disjoint sum for $s,\xi,h$ by leaving the first block unchanged and skipping the middle block.
+Rename $P$ along this injection and transport $\gamma$ by extension of its domain.
+The coefficient at the transported exponent is the original coefficient, by injectivity of the variable map.
+Thus the new exponent $\gamma'$ belongs to the support of the renamed polynomial $P'$.
+Evaluation of $P'$ at the combined frame equals the image of $P(s,h)$.
+This is the evaluation-renaming identity, with the scalar tower identifying the two images of the coefficient-field variables.
+The exponents in the first and last blocks are unchanged.
+All exponents in the middle block are zero because those indices are outside the image of the injection.
+For the denominator in the normalized Jacobian rule, the exponents are increased by one.
+The precise product formula is
+$$
+\prod_i v_i^{\gamma'_i+1}
+=\left(\prod_b s_b^{\gamma_b+1}\right)
+ \left(\prod_j\xi_j\right)
+ \left(\prod_i h_i^{\gamma_i+1}\right),
+\qquad v=(s,\xi,h).
+$$
+In particular the middle block contributes one factor of every $\xi_j$, not a factor of zero degree after normalization.
+
+The determinant transport w671916 is in [P.M97993 158–172](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M97993.lean#L158-L172).
+The frame $\Delta$ is dual to $(s,\xi,y)$, and $D$ is dual to $y$ over $F$.
+For a last-block derivation, compare its restriction along $K\to S$ with the image of the corresponding $D_i$.
+Their difference vanishes on all basis coordinates $(s,y)$ of $K/k$.
+On $s$ this follows from the dual-frame identities and the fact that $D_i$ kills scalars from $F$.
+On $y$ it follows from the dual identities for both frames.
+The algebraicity and characteristic-zero uniqueness theorem for derivations therefore makes the difference zero on $K$.
+Hence the last-block derivations of $h_i$ are the images of $D_jh_i$.
+The first two column blocks of the full Jacobian for $(s,\xi,h)$ are columns of the identity, by duality for $(s,\xi,y)$.
+The elementary block determinant lemma w683382 at lines 95–98 removes an identity block with zero lower-left block without changing the determinant of the remaining block.
+Apply that lemma first to $s$ and then to $\xi$.
+The final block is the coefficientwise image of the Jacobian matrix for $h$.
+Commutation of the algebra map with determinants yields
+$$
+J_\Delta(s,\xi,h)=J_D(h)
+$$
+with the right-hand side interpreted in $S$.
+Thus the determinant needed by the extension rule is nonzero exactly as required in this application.
+
+These are the [denominator and Jacobian lemmas](../Edition/P/AdditionalResults/L/LaurentMonomialsAndFilteredJacobians.lean#L17-L103) and the [support lift and block determinant identity](../Edition/P/AdditionalResults/L/LaurentMonomialsAndFilteredJacobians.lean#L138-L177).
+
+#### The local chart correction
+
+In [P.M37428 86–127](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M37428.lean#L86-L127), v791119 gives the step that increases the first grading.
+Let $V$ contain all the $x_i$, with $X\ne0$ in $V$, $Xl\in V$, and $X(lt)\in V$.
+The image of $t$ belongs to $\Psi(w,0)$.
+Suppose $Xl^Bh_i$ and $Xl^B/h_i$ belong to $V$ for each $i$, and $J_D(h)\ne0$.
+Write $\Xi=\prod_j\xi_j$.
+For a fixed $\rho$, the input membership is that both $\rho v$ and $\rho\Xi v$ belong to $\Psi(c,d)$ whenever $v\in V^{e+2}$.
+The goal for $v\in V^e$ is
+$$
+\rho\,lt\,\frac{H_D(h)}{\Theta}X^2v\in\Psi(c+1,d).
+$$
+
+Scalar multiplication by any image of an element of $F$ preserves each submodule $\Psi(c,d)$.
+This observation is used repeatedly because the coefficient-field basis $s$ contributes factors that can be removed or inserted as scalars without any change of indices.
+The multiplicative auxiliary induction in P.M37428 92–101 gives
+$$
+(\rho\Xi)^n\rho\,v'\in\Psi((n+1)c,(n+1)d)
+\quad(v'\in V^{(n+1)(e+2)}).
+$$
+The base case uses the first of the two input memberships.
+For a successor, split the larger power into the preceding power and $V^{e+2}$.
+Use the second input membership on the final factor.
+Multiplying gives the target indices and the additional factor $\rho\Xi$.
+Distributivity extends from products to the whole submodule.
+
+Now use the denominator subalgebra with the singleton family $l$ and coordinate $X$.
+Every $u$ with $Xl^Bu\in V$ belongs to that subalgebra with power exponent one and denominator index $B$.
+The normalized generators $x_i/X$ also belong to it, with power exponent one and denominator index zero.
+By w972899 there are numerator and denominator elements in this subalgebra representing $J_D(h)/\Theta$.
+The combined tuple $(s,h)$ is a transcendence basis of $K/k$: the basis $s$ is given over $k$ and the basis $h$ follows from w882322 over $F$.
+All its entries lie in the subalgebra, since $s_b$ are scalars and $Xl^Bh_i\in V$.
+The polynomial denominator-clearing lemma therefore supplies $P\ne0$ over $k$ with $P(s,h)J_D(h)/\Theta$ in the subalgebra.
+Choose $\gamma$ in the nonempty support of $P$.
+The reciprocal $h_i^{-1}$ also lies in the subalgebra by the membership of $Xl^B/h_i$.
+Multiply the cleared element by the product of $h_i^{-(\gamma_i+1)}$ over the local block.
+It is still in the subalgebra.
+Unpacking its defining membership gives some $n$ and a singleton multi-index $\nu$ such that, with $H=\prod_i h_i^{\gamma_i+1}$,
+$$
+H^{-1}P(s,h)\frac{J_D(h)}{\Theta}l^{\nu(0)}X^n\in V^n.
+$$
+The exponent in $H$ includes the extra one from the determinant normalization.
+No quantitative bound on $n$ or $\nu(0)$ is claimed at this step.
+
+Transport the polynomial and support exponent to the combined frame using w876644.
+Let $s_0=\prod_b s_b$ and $s_1=\prod_b s_b^{\gamma_b+1}$.
+Both products are nonzero since the coefficient-field basis is algebraically independent.
+Likewise $\Xi\ne0$ because it is a product of basis coordinates of the full frame.
+Put $R=\nu(0)+n+1>0$.
+The source calls the extension rule with its power parameter equal to $1$, its other exponent equal to $R$, and the element
+$$
+g_*=s_0\rho\Xi X(lt)Xv.
+$$
+The first membership required by the rule follows from the second input membership for $\rho\Xi$, since $X(lt)Xv\in V^{e+2}$.
+Multiplication by the scalar $s_0$ leaves the indices unchanged.
+The congruence is the identity modulo one.
+
+For the second membership, multiply the member obtained from the denominator subalgebra by $(Xl)^{n+1}$, by $X^{2\nu(0)+1}$ and by $v^R$.
+The total exponent in the resulting submodule power is
+$$
+n+(n+1)+(2\nu(0)+1)+eR=R(e+2).
+$$
+The accumulated multiplier involving $l$ and $X$ simplifies to
+$$
+l^{\nu(0)}X^n(Xl)^{n+1}X^{2\nu(0)+1}=(lX^2)^R.
+$$
+Thus the member to which the multiplicative auxiliary induction applies is
+$$
+H^{-1}P(s,h)\frac{J_D(h)}{\Theta}(lX^2)^R v^R.
+$$
+Use the auxiliary induction with exponent $R-1$ to multiply this by $(\rho\Xi)^{R-1}\rho$.
+Its membership is in $\Psi(Rc,Rd)$.
+Since $t\in\Psi(w,0)$, the power lemma w857491 of P.M37428 17–22 gives $t^R\in\Psi(Rw,0)$.
+This power lemma uses the unit in bidegree $(0,0)$ for the base case, and the product rule for the successor case.
+Multiplication by $t^R$ gives membership in $\Psi(Rc+Rw,Rd)$.
+The remaining scalar factor is $s_0^R/s_1$.
+It leaves these indices unchanged.
+The support-lift identity and determinant-transport identity make the expression exactly the one required by the second hypothesis of the extension rule.
+In this rearrangement w447470 at P.M37428 11–14 cancels one factor $\Xi$ using its nonzeroness, leaving $(\rho\Xi)^{R-1}\rho$.
+The extension rule then gives $g_*H_\Delta(s,\xi,h)/\Theta$ in $\Psi(c+1,d)$.
+The product formula for the normalized determinant cancels $s_0$ and $\Xi$, and its remaining local part is $H_D(h)$.
+The resulting expression is the goal $\rho lt H_D(h)X^2v/\Theta$.
+This proves the single-chart step with no increase of the second grading.
+The nonzero determinant, the two memberships for $\rho,\rho\Xi$, and the particular support exponent are all used in this argument.
+
+See [the local correction theorem](../Edition/P/UniformPoints/B/BigradedBoundsForSubmodulePowers.lean#L91-L132).
+
+#### Iterating the chart step with a fixed second index
+
+The power-containment lemma w719260 in [P.M37428 24–79](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M37428.lean#L24-L79) takes abstract chart steps of the preceding form.
+Let $V=\operatorname{span}_F(\operatorname{range}x)$.
+For each chart take $L_i\ne0$ such that
+$$
+X_iL_i^{-m}G\subseteq V.
+$$
+For any $\rho,c,d,e$ the step says that the pair of memberships for $\rho v,\rho\Xi v$ on $V^{e+2}$ implies $\rho L_i X_i^2v\in\Psi(c+1,d)$ on $V^e$.
+There is the chart-power spanning assumption for every exponent $c$.
+There is also the uniform first-index membership
+$$
+a\Xi^B\in\Psi(\lambda W,0)\qquad(0\le B\le W).
+$$
+The desired conclusion chooses $d$ independently of $J$ and has the form
+$$
+a^{mJ}G^{WJ}\subseteq\Psi((\lambda+1)mWJ,d),
+$$
+where the submodule on the left is mapped into $S$.
+
+The source first handles $W=0$.
+Then $G^{WJ}$ is the unit submodule, and the hypothesis with $B=0$ places $a$ in $\Psi(0,0)$.
+Its power $a^{mJ}$ remains in $\Psi(0,0)$ by the power lemma.
+Scalar multiplication covers every element of the unit submodule, so one can take $d=0$.
+The subsequent argument uses $W>0$ and does not silently apply an exponent-padding step to the zero case.
+
+Using $x_i\in\Psi(0,1)$ and multiplicative closure, prove by induction on $c$ that the image of $V^c$ lies in $\Psi(0,c)$.
+At $c=0$ the unit gives membership of all scalars.
+For the successor, the membership of $V$ in $\Psi(0,1)$ follows by span linearity.
+The multiplicative closure then supplies the membership of the product submodule.
+Since $1$ occurs among the $x_i$, it lies in $V$ and also in each power used later.
+
+The next induction in P.M37428 48–56 iterates the one-chart rule.
+Assume the memberships
+$$
+\rho\Xi^B v\in\Psi(c,d)
+\quad(0\le B\le n,\ v\in V^{e+2n}).
+$$
+Then
+$$
+\rho(L_i X_i^2)^n v\in\Psi(c+n,d)
+\quad(v\in V^e).
+$$
+For $n=0$ this is the membership with $B=0$.
+In the successor case, use the chart step with the multiplier $\rho\Xi^B$ for each $B\le n$.
+Its two required hypotheses are supplied by the original memberships with powers $B$ and $B+1$ of $\Xi$.
+The exponents $B$ and $B+1$ are within the successor range.
+The resulting memberships have one less pair of coordinate factors and first index $c+1$.
+Apply the induction hypothesis with multiplier $\rho L_iX_i^2$ and this increased first index.
+The ring equality and addition identity put the expression into the stated successor form.
+
+Apply this iteration with $n=W$ to the submodule $V^W$.
+For every $v\in(V^W)^{e+2}$, suppose $\rho v\in\Psi(c,d)$ with $\rho\in K$.
+The relation $(V^W)^{e+2}=V^{We+2W}$ supplies the required coordinate factors for the $W$ iterations.
+Multiplying the given membership by $a\Xi^B\in\Psi(\lambda W,0)$ supplies all the powers of $\Xi$ needed by the iteration.
+Thus the input first index is $c+\lambda W$.
+After $W$ steps it becomes $c+\lambda W+W$.
+For $v\in(V^W)^e$ the output is
+$$
+\rho a L_i^W(X_i^W)^2v\in\Psi(c+\lambda W+W,d).
+$$
+The second index is still $d$.
+
+The spanning property passes to the powered tuple $X^W$ and the submodule $V^W$.
+For a requested $T$, start with the original chart decomposition at $WT$ and its witness exponent $N$.
+As $W>0$, $WN\ge N$.
+Multiply the original inclusion by the extra power $V^{WN-N}$ and use the power-addition rules.
+This gives
+$$
+(V^W)^{T+N}\subseteq
+\operatorname{span}_F\{(X_i^W)^T:i\}\,(V^W)^N.
+$$
+This is why the original eventual spanning property suffices even though the exponents now have to be multiples of $W$.
+Similarly the multiplication $X_i/L_i^m$ carrying $G$ into $V$ implies
+$$
+(X_i^W/(L_i^W)^m)G^W\subseteq V^W
+$$
+by the power lemma of P.M80409.
+
+Use the spanning property for $V^W$ at exponent $2m+1$.
+It supplies a single $N$.
+The initial reserved power $(V^W)^{2m+1+N}$ maps into $\Psi(0,d)$ with $d=W(2m+1+N)$ by the earlier membership of coordinate powers.
+This choice depends on the chart data and $m,W$, but not on $J$.
+Fix the family $\Phi(c)$ to be the inverse image of $\Psi(c,d)$ under the $F$-linear map $K\to S$.
+It is a family of $F$-submodules.
+Apply the iteration theorem v537254 of P.M80409 to this family with the following substitutions: the submodules are $V^W,G^W$, chart coordinates $X^W$, multipliers $L^W$, and $E_i=a$ for all charts.
+Its parameters are $p=2$, $q=\lambda W+W$, its own parameter $W$ is now $1$, and $r=0$.
+The step hypothesis is exactly the $W$-fold chart step just proved.
+The numerator condition with $r=0$ has witness $u_i=1\in(V^W)^0$, since $a(X_i^W)^0=a^1\cdot1$.
+The reserved exponent in the general lemma is then $2m+1+N$, as chosen.
+For the final extra factor in that lemma take $v=1$, admitted because $1\in V$.
+Its conclusion for every $J$ becomes
+$$
+a^{mJ}G^{WJ}\subseteq\Psi((\lambda W+W)mJ,d).
+$$
+The first index equals $(\lambda+1)mWJ$ by distributivity.
+This proves the required uniform containment with one fixed second index.
+In particular the $W$ used in the chart iteration has already been absorbed into the powered submodules before the application of v537254; it is not inserted a second time into that lemma.
+
+The reading counterpart is [exists_uniform_bigraded_power_containment](../Edition/P/UniformPoints/B/BigradedBoundsForSubmodulePowers.lean#L29-L84).
+
+#### The reduction from the local chart alternatives
+
+The final reduction v044035 is in [P.M37428 128–162](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M37428.lean#L128-L162).
+Use $G=\operatorname{span}_F(\{1\}\cup\operatorname{range}u)$, where $u$ is the tuple of target generators.
+The chart-power spanning condition is given.
+The prescribed elements $b_i$ map into $\Psi(w,0)$.
+The required monomial membership for $a$ holds for every exponent tuple $\gamma$ bounded coordinatewise by $W$.
+First construct a nonzero multiplier $L_i$ on each chart with the two properties required by w719260.
+
+For any $z\in A_i$, the element $X_i z$ belongs to $V$.
+Indeed $z=x_j/X_i$ for some $j$, and cancellation uses $X_i\ne0$.
+If the target generators already lie in $A_i$, choose $L_i=1$.
+Then multiplication by $X_i/L_i^m$ carries each target generator into $V$.
+For the generator $1$ this uses $X_i\in V$.
+The chart step in this case is multiplication of $v$ by $X_i^2$ followed by increasing the first index with $1\in\Psi(1,0)$.
+The product $X_i^2v$ lies in $V^{e+2}$, so the first input membership alone suffices.
+This handles the first alternative without requiring any determinant data.
+
+In the other alternative, take the witnesses $\epsilon,l,h,B$ from the normalized chart condition.
+The proof expresses $\epsilon=lt$ with $t\ne0$ and $t\in\Psi(w',0)$ for some $w'$.
+When $\epsilon=l$, take $t=1$ and $w'=0$.
+The nonzero condition and membership follow from the unit, and $X_i\epsilon\in V$ follows from $l\in A_i$.
+When $\epsilon=1$, take $t=l^{-1}$ and $w'=w$.
+Here $lt=1$ by $l\ne0$, and the membership of $t$ follows because $l^{-1}$ is one of the prescribed $b_j$.
+In this branch $X_i\epsilon=X_i\in V$.
+Thus both cases give the input $X_i(lt)\in V$ of the local correction lemma.
+The memberships of $X_i l$, $X_i l^B h_j$ and $X_i l^B/h_j$ follow by multiplying the corresponding chart elements by $X_i$.
+The correction multiplier is
+$$
+L_i=lt\,H_D(h)/\Theta.
+$$
+It is nonzero since $l,t,\Theta$ and the determinant are nonzero, and the entries of $h$ are nonzero by the Jacobian basis lemma.
+The local correction v791119 supplies the desired step with $L_i$.
+The hypothesis about the scaled target generators places $X_i a'/L_i^m$ in $V$ for every $a'\in\{1\}\cup\operatorname{range}u$.
+Extend this property from the generating set to $G$ using the $F$-linear multiplication by $X_i/L_i^m$.
+This proves the second requirement of w719260 in either chart alternative.
+
+The power-containment lemma needs $a\Xi^B\in\Psi(\lambda W,0)$ for $B\le W$.
+Use the given monomial membership with the constant exponent function $\gamma_j=B$.
+The product of the $B$th powers is $(\prod_j\xi_j)^B$.
+No stronger bound on general polynomials in the $\xi_j$ is needed.
+All hypotheses of w719260 now hold, and its conclusion is exactly the required inclusion for the powers of $G$.
+
+Finally w072863 in P.M81563 8–14 unpacks the chart-family witness, the bigraded system and the bounded monomial condition in w981201.
+It equips $K$ with the algebra structure obtained by composing the maps from the fixed algebraic-number base through $F$ to $K$.
+The two scalar-tower equalities follow from the given tower through $F$.
+It then calls v044035 with the three unit and generator memberships, the product rule, the extension rule, the chart data, and the monomial part of the bounded-monomial hypothesis.
+The nonzero parameter $\Theta$ is the one already assumed in the statement.
+No extra condition on the value of $a$ or a bound on the second index is inserted.
+The output, with its second index chosen before $J$, is the stated w981201.
+
+See [reduction_main](../Edition/P/UniformPoints/B/BigradedBoundsForSubmodulePowers.lean#L133-L167) and [bigraded_power_criterion](../Edition/P/UniformPoints/B/BigradedPowerCriterion.lean#L13-L19).
+The chart construction and the proof of the abstract extension rule are distinct earlier inputs.
+The argument here uses those exact interfaces rather than replacing them with new valuation inequalities.
+
 ### Why sections of a sufficiently large degree generate the field
 
 The bound on the degree of a basis witness must be followed by a separate generation argument.
