@@ -7106,6 +7106,240 @@ Let $u$ be the tuple of images of the variables of $D$ and replace $u_i$ by $a$.
 If $a^{-1}\in B$, express it as $p(w)$ for a polynomial over $A$. Then evaluation of $C(a)p-1$ at $w$ is zero, where $C(a)$ denotes the constant polynomial with value $a$. Independence over $A$ gives the polynomial identity $C(a)p=1$. Apply the constant-coefficient map to obtain $a\,p(0)=1$ in $A$. This would imply $a^{-1}\in A$, a contradiction.
 Consequently adjoining $w$ has not inverted $a$. Apply `mid` to $B$ to obtain the adapted valuation containing $B$ and satisfying $v(a)<1$. In particular it contains $A$. This proves the full valuation-existence input in P.M03224 without an extra algebraicity assumption on the original $A\subseteq K$. See [reading prime centers and normalization](../Edition/P/AdditionalResults/V/ValuationRingsCenteredOnNonUnits.lean#L15-L60), [reading basis replacement and assembly](../Edition/P/AdditionalResults/V/ValuationRingsCenteredOnNonUnits.lean#L64-L152), and [reading input theorem](../Edition/P/AdditionalResults/B/BetweennessFromValuationCenters.lean#L11-L13).
 
+### The elementary inputs for specialization of polynomial points
+
+The helper module [P.M76575 9–126](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M76575.lean#L9-L126) ([reading 15–132](../Edition/P/AdditionalResults/V/ValuationSpecializationOfPoints.lean#L15-L132)) separates the valuation calculations from the algebraic independence and polynomial evaluation calculations used in the parameter-specialization proof.
+Here a valuation subring $O$ of a field $L$ carries its multiplicative valuation $v_O$.
+Write $k$ for the coefficient field and use the given algebra maps to regard its elements as elements of $L$.
+The requirement that every coefficient from $k$ lies in $O$ is stronger than requiring only that the polynomial coordinates lie in $O$.
+The arguments below use that requirement exactly where it is needed.
+
+#### Valuation restriction and a unit multiplier
+
+The first comparison, original v048702 ([P.M76575 9–10](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M76575.lean#L9-L10), [reading 15–16](../Edition/P/AdditionalResults/V/ValuationSpecializationOfPoints.lean#L15-L16)), applies to a field homomorphism $f:\Omega\to L$.
+Set $V=f^{-1}(O)$.
+The valuation defined by the ring $V$ and the valuation $v_O\circ f$ may have different value groups.
+They are equivalent because, for every $x\in\Omega$,
+$
+v_V(x)\le1\ \Longleftrightarrow\ x\in V
+\ \Longleftrightarrow\ f(x)\in O
+\ \Longleftrightarrow\ v_O(f(x))\le1.
+$
+The proof uses the equivalence criterion at one rather than identifying these valuations as functions into a common group.
+In later applications strict comparison with one and equality to one are transported across this equivalence.
+
+For v482476 ([P.M76575 11–14](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M76575.lean#L11-L14), [reading 17–20](../Edition/P/AdditionalResults/V/ValuationSpecializationOfPoints.lean#L17-L20)), suppose $x\ne0$, $x\in O$ and $x^{-1}\in O$.
+Then $v_O(x)$ is positive, so the second membership gives $v_O(x)^{-1}\le1$ and therefore $1\le v_O(x)$.
+Combining with the first membership gives $v_O(x)=1$.
+This is the specific unit criterion used for nonzero coefficients from a field contained in a valuation subring.
+In small ([P.M76575 15–16](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M76575.lean#L15-L16), [reading 21–22](../Edition/P/AdditionalResults/V/ValuationSpecializationOfPoints.lean#L21-L22)), if $v_O(x)<1$ and $y\in O$, multiplicativity gives
+$
+v_O(xy)=v_O(x)v_O(y)\le v_O(x)<1.
+$
+Here the second factor is only required to be integral, not a unit.
+
+The integrality input v485831 ([P.M76575 17–23](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M76575.lean#L17-L23), [reading 23–29](../Edition/P/AdditionalResults/V/ValuationSpecializationOfPoints.lean#L23-L29)) allows an arbitrary commutative coefficient ring $A$.
+Let $f:A\to L$ be a ring homomorphism with image in $O$ and let $q\in A[T]$ be monic.
+Suppose $q_f(dz)=0$ and $v_O(d)=1$, where $q_f$ denotes the polynomial obtained by applying $f$ to its coefficients.
+The map $f$ factors through $O$, so coefficientwise mapping gives a monic polynomial over $O$ having $dz$ as a root.
+Thus $dz$ is integral over $O$.
+A valuation ring is integrally closed in its fraction field $L$, whence $dz\in O$.
+By multiplicativity,
+$
+v_O(z)=v_O(dz)\le1.
+$
+This proves $z\in O$ without asserting that the coefficients of a minimal polynomial of $z$ were integral to begin with.
+The hypothesis on the multiplier is its unit value, not just its nonvanishing.
+
+#### Algebraicity over a generated field
+
+The lemma up ([P.M76575 26–29](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M76575.lean#L26-L29), [reading 32–35](../Edition/P/AdditionalResults/V/ValuationSpecializationOfPoints.lean#L32-L35)) starts with a commutative ring $A$ acting faithfully on $L$ and an intermediate field $E/k$ in $L$ containing the image of $A$.
+An algebraic equation for $z$ over $A$ is transported by the restricted structure map $A\to E$.
+Faithfulness gives injectivity of the original structure map into $L$, and hence of the restricted map into $E$.
+The nonzero polynomial in the definition of algebraicity therefore stays nonzero.
+Its evaluation still vanishes because both coefficient maps into $L$ agree.
+Consequently $z$ is algebraic over $E$.
+The same argument is used with a generated algebra in place of $A$; it does not require the generated algebra to be a field.
+
+For the finite index set $\nu$, w382937 ([P.M76575 30–37](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M76575.lean#L30-L37), [reading 36–43](../Edition/P/AdditionalResults/V/ValuationSpecializationOfPoints.lean#L36-L43)) takes a tuple $\xi:\nu\to L$ and an algebraically independent indexed subfamily $Y_0$.
+Choose a maximal subset $Y\supseteq Y_0$ on which $\xi$ is algebraically independent.
+Existence follows from finiteness of the collection of subsets of $\nu$.
+For $j\in Y$, the coordinate $\xi_j$ lies in $A_Y=k[\xi_i:i\in Y]$ and is algebraic over $A_Y$.
+For $j\notin Y$, suppose $\xi_j$ is not algebraic over $A_Y$.
+The insertion criterion would make the subfamily on $Y\cup\{j\}$ algebraically independent.
+This contradicts maximality of $Y$.
+Thus every coordinate of $\xi$ is algebraic over $A_Y$, and the proof retains the prescribed starting subfamily.
+
+In v072991 ([P.M76575 38–46](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M76575.lean#L38-L46), [reading 44–52](../Edition/P/AdditionalResults/V/ValuationSpecializationOfPoints.lean#L44-L52)), assume further that $k(\xi)=L$.
+Begin the preceding construction with the empty independent family.
+The resulting family on $Y$ is algebraically independent.
+Let $E=k(\xi_i:i\in Y)$.
+Every $\xi_j$ is algebraic over $E$, using the equivalence between algebraicity over the generated algebra and over the generated field.
+The relative algebraic closure of $E$ in $L$ is a field containing every $\xi_j$ and the coefficient field $k$.
+Generation by $\xi$ implies that this relative algebraic closure equals $L$.
+The independence and algebraicity criteria now identify the selected subfamily as a transcendence basis of $L/k$.
+
+The lemma gen ([P.M76575 47–50](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M76575.lean#L47-L50), [reading 53–56](../Edition/P/AdditionalResults/V/ValuationSpecializationOfPoints.lean#L53-L56)) regards the tuple $\xi$ as a tuple in $k(\xi)$ itself, by giving each coordinate its generated-field membership.
+The field generated by this new tuple over $k$ is the top intermediate field in $k(\xi)$.
+Indeed the lift of that generated field to $L$ is $k(\xi)$, and the intermediate-field lift is injective.
+This is a generation equality in the smaller ambient field, rather than a second independent hypothesis on $\xi$.
+The scalar-tower assertion w731930 ([P.M76575 51–52](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M76575.lean#L51-L52), [reading 57–58](../Edition/P/AdditionalResults/V/ValuationSpecializationOfPoints.lean#L57-L58)) supplies the compatible maps when an intermediate field of $E\subseteq L$ is inserted in the tower $k\subseteq E\subseteq L$.
+The separate finite-generation statement v704198 ([P.M76575 53–54](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M76575.lean#L53-L54), [reading 59–60](../Edition/P/AdditionalResults/V/ValuationSpecializationOfPoints.lean#L59-L60)) turns the generation equality for a finite tuple into finite generation of the top intermediate field.
+
+The kernel-lifting lemma lift ([P.M76575 55–71](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M76575.lean#L55-L71), [reading 61–77](../Edition/P/AdditionalResults/V/ValuationSpecializationOfPoints.lean#L61-L77)) has the same algebra-to-fraction-field construction as the later lemma lift' in P.M87110.
+Its domain, however, is the generated field $k(\xi)\subseteq L$ itself; no assumption that $\xi$ generates the ambient $L$ is needed.
+The hypothesis is equality of the two polynomial evaluation kernels for $\xi$ and a tuple $w$ in a second field $S$.
+Evaluation on the first tuple surjects onto $k[\xi]$.
+The forward kernel inclusion gives an algebra homomorphism $k[\xi]\to S$, and the reverse kernel inclusion proves injectivity.
+The fraction-ring extension therefore gives a $k$-embedding $k(\xi)\to S$.
+Every $w_j$ belongs to its range, as witnessed by the fraction-field image of the polynomial variable $X_j$.
+This is the range conclusion of lift, as opposed to the explicit coordinate equality on the whole ambient field in lift'.
+
+#### Clearing a multiplier before specializing
+
+The lemma rel ([P.M76575 72–80](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M76575.lean#L72-L80), [reading 78–86](../Edition/P/AdditionalResults/V/ValuationSpecializationOfPoints.lean#L78-L86)) produces the polynomial relation needed by the monic integrality argument.
+Suppose $z$ is algebraic over $k[x_i:i\in\sigma]$.
+The algebraic integral-multiple lemma gives a nonzero element $d$ of that algebra for which $dz$ satisfies a monic polynomial over the algebra.
+Since the algebra is the range of evaluation on $x$, choose a polynomial $D\in k[X_\sigma]$ representing $d$.
+Each coefficient of the monic relation lifts along the same surjection.
+The monic-lifting lemma supplies a monic polynomial $q\in k[X_\sigma][T]$ mapping to the given monic relation.
+In particular the lift is monic before evaluation, rather than merely having a leading coefficient that specializes to one.
+The output is
+$
+D(x)\ne0,\qquad q\text{ monic},\qquad q_x(D(x)z)=0.
+$
+The distinction between $D(x)\ne0$ and $v(D(x))=1$ matters: this lemma supplies the former, while a separately chosen exceptional polynomial will supply the latter.
+
+The next identities make the simultaneous specialization of this relation legitimate.
+For v657442 ([P.M76575 81–84](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M76575.lean#L81-L84), [reading 87–90](../Edition/P/AdditionalResults/V/ValuationSpecializationOfPoints.lean#L87-L90)), partition the variables into parameter indices $\iota$ and point indices $\nu$.
+For $c\in k^\iota$, first substitute the constants $c_i$ into the parameter variables of $Q\in k[X_{\iota\sqcup\nu}]$.
+Evaluating the resulting polynomial at $x$ gives exactly $Q(c,x)$ in $L$.
+The proof composes the two algebra evaluations and compares them on every variable in the disjoint union.
+The coefficients from $k$ in the second evaluation are mapped by the given field structure.
+
+For v159054 ([P.M76575 85–91](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M76575.lean#L85-L91), [reading 91–97](../Edition/P/AdditionalResults/V/ValuationSpecializationOfPoints.lean#L91-L97)), let $f:\sigma\to\nu$ select coordinates, let $D\in k[X_\sigma]$, and let $q\in k[X_\sigma][T]$.
+Rename the coefficient polynomials of $q$ and $D$ along $f$.
+Form the polynomial in the full set of variables obtained by evaluating the renamed $q$ at $(\operatorname{rename}_f D)X_j$.
+Its value at $x$ is
+$
+q_{x\circ f}\bigl(D(x\circ f)x_j\bigr).
+$
+The univariate evaluation commutes with the coefficient homomorphism, and multivariate evaluation after renaming agrees with evaluating at the selected coordinates.
+No injectivity of $f$ is needed for this identity.
+In particular the monic relation for a scaled coordinate can be written as a single polynomial relation in all the parameters and point variables before invoking relation transfer.
+
+#### Polynomial evaluation in the valuation ring
+
+In the following lemmas assume that every image of an element of $k$ belongs to $O$.
+For v748064 ([P.M76575 95–96](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M76575.lean#L95-L96), [reading 101–102](../Edition/P/AdditionalResults/V/ValuationSpecializationOfPoints.lean#L101-L102)), a nonzero $a\in k$ and its inverse both have images in $O$; the unit criterion gives $v_O(a)=1$.
+For w053718 ([P.M76575 97–101](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M76575.lean#L97-L101), [reading 103–107](../Edition/P/AdditionalResults/V/ValuationSpecializationOfPoints.lean#L103-L107)), if the coordinates of $x$ belong to $O$, then so does $P(x)$ for every polynomial over $k$.
+The polynomial induction starts with coefficient images, is closed under addition, and is closed under multiplication by a variable.
+There is no degree restriction on $P$.
+
+The approximation lemma w305471 ([P.M76575 102–111](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M76575.lean#L102-L111), [reading 108–117](../Edition/P/AdditionalResults/V/ValuationSpecializationOfPoints.lean#L108-L117)) assumes $y_i\in O$ and $v_O(x_i-y_i)<1$ for every coordinate.
+The latter inequality implies $x_i-y_i\in O$; adding back $y_i$ first establishes $x_i\in O$.
+For a constant polynomial the two evaluations agree, so their difference is zero.
+For a sum of polynomials the differences add, and the valuation inequality preserves the strict bound below one.
+For the multiplication-by-variable step use
+$
+P(x)x_i-P(y)y_i=(x_i-y_i)P(x)+(P(x)-P(y))y_i.
+$
+Both $P(x)$ and $y_i$ are integral.
+The first summand has value less than one because $x_i-y_i$ does, and the second because the induction hypothesis holds.
+The sum still has value less than one.
+Thus
+$
+v_O(P(x)-P(y))<1
+$
+for every polynomial.
+This argument proves congruence modulo the maximal ideal directly, without a continuity hypothesis or a choice of a metric on $L$.
+
+Apply this comparison in w040689 ([P.M76575 112–118](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M76575.lean#L112-L118), [reading 118–124](../Edition/P/AdditionalResults/V/ValuationSpecializationOfPoints.lean#L118-L124)) to the tuples $(c,\xi)$ and $(c',\xi)$, with $c_i'$ in $k$ and $v_O(c_i-c_i')<1$.
+All point coordinates are unchanged and integral.
+For $Q\in k[X_\iota,X_\nu]$, let $Q_{c'}$ denote the polynomial obtained by substituting the constants $c_i'$.
+The previous evaluation identity gives
+$
+v_O\bigl(Q(c,\xi)-Q_{c'}(\xi)\bigr)<1.
+$
+If either term has value less than one, the other is a sum or difference of two terms having value less than one.
+It follows that
+$
+v_O(Q(c,\xi))<1\ \Longleftrightarrow\ v_O(Q_{c'}(\xi))<1.
+$
+This equivalence compares two evaluations in the original field, not an evaluation at a separately given specialized point in a different field.
+
+#### The prime of polynomials whose evaluations reduce to zero
+
+In w814753 ([P.M76575 119–126](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M76575.lean#L119-L126), [reading 125–132](../Edition/P/AdditionalResults/V/ValuationSpecializationOfPoints.lean#L125-L132)), assume $k$ algebraically closed and $\nu$ finite.
+Retain the approximation condition on $c,c'$ and integrality of $\xi$.
+Define
+$
+\mathfrak q=\{P\in k[X_\nu]:v_O(P(\xi))<1\}.
+$
+Evaluation at $\xi$ maps into $O$ by w053718.
+The ideal $\mathfrak q$ is the inverse image of the maximal ideal of $O$ under this map.
+It is prime because the maximal ideal is prime and the map is unital.
+For every $Q$ vanishing at the original pair $(c,\xi)$, the approximation lemma shows that $Q_{c'}$ lies in $\mathfrak q$.
+Consequently each $x\in V_k(\mathfrak q)$ satisfies $Q(c',x)=0$ for every such $Q$.
+Now suppose $P$ vanishes at every $k$-point satisfying these specialized relations.
+In particular $P$ vanishes on $V_k(\mathfrak q)$.
+The Nullstellensatz for the prime ideal $\mathfrak q$ gives $I(V_k(\mathfrak q))=\mathfrak q$, so $P$ belongs to $\mathfrak q$.
+Equivalently, $v_O(P(\xi))<1$.
+This is the forward valuation implication later combined with inj, whose reverse-implication argument is given above.
+The use of algebraic closedness is here, in identifying the vanishing ideal of the prime, not in the elementary approximation calculation.
+
+#### Reduction and the coefficient field of the residue map
+
+The compatibility statement v952861 ([P.M76575 145–152](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M76575.lean#L145-L152), [reading 151–158](../Edition/P/AdditionalResults/V/ValuationSpecializationOfPoints.lean#L151-L158)) assumes a ring homomorphism $\varphi:O\to S$ to a field with a $k$-algebra structure.
+Assume that $\varphi$ agrees with the latter structure map on $k$.
+For an integral tuple $\eta$, put $\bar\eta_i=\varphi(\eta_i)$, with each coordinate regarded as an element of $O$.
+The claim is
+$
+P(\bar\eta)=\varphi(P(\eta)).
+$
+The expression on the right is defined because the evaluation is integral.
+The proof again uses polynomial induction.
+For a constant, it is the specified equality on the coefficient field.
+For addition, use preservation of addition by $\varphi$ and the two induction hypotheses.
+For multiplication by a variable, use preservation of multiplication and the definition of $\bar\eta_i$.
+This equality is valid without surjectivity or locality of $\varphi$.
+
+The residue-field construction v163401 ([P.M76575 153–159](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M76575.lean#L153-L159), [reading 159–165](../Edition/P/AdditionalResults/V/ValuationSpecializationOfPoints.lean#L159-L165)) then chooses $S=O/\mathfrak m_O$ and $\varphi$ the residue map.
+The $k$-algebra structure on $S$ is induced by the composition $k\to O\to S$.
+This supplies compatibility on coefficients by construction.
+The residue map is surjective and local.
+Its kernel consists precisely of elements of the maximal ideal.
+Consequently the compatibility theorem gives
+$
+P(\bar\eta)=0\ \Longleftrightarrow\ v_O(P(\eta))<1.
+$
+There is no independent identification of the coefficient field in the residue field required for this choice.
+
+#### A finite algebra forcing coordinatewise specialization
+
+The separate lemma v903378 ([P.M76575 161–187](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M76575.lean#L161-L187), [reading 167–193](../Edition/P/AdditionalResults/V/ValuationSpecializationOfPoints.lean#L167-L193)) assumes $k$ algebraically closed, finitely many coefficients $c_i$, and a tuple $c'\in k^\iota$.
+Suppose that every polynomial relation of $c$ holds for $c'$ and that at least one $c_i$ differs from $c_i'$ in $L$.
+The relation inclusion makes evaluation at $c'$ factor through the generated algebra $k[c]$.
+The map into $k$ is realized by the published valuation-extension theorem w593874 of the imported valuation module.
+This gives a valuation subring $O$ containing $k[c]$ and an extending map to $k$, whose zero test is strict valuation below one.
+Apply that zero test to the polynomial $X_i-c_i'$.
+Writing $b_i=c_i-c_i'$, one gets $v_O(b_i)<1$ for every $i$.
+At least one $b_i$ is nonzero by the hypothesis.
+Hence the largest value among the finite tuple of differences is positive and strictly less than one.
+Choose an index attaining it and write $a=b_{i_0}$.
+In particular $a\ne0$.
+Define the finite-type $k$-subalgebra
+$
+A=k[a,\ b_i/a:i\in\iota]\subseteq L.
+$
+Every $b_i/a$ belongs to $O$ by maximality of $v_O(a)$, and $a$ belongs to $O$ as well.
+Thus $A\subseteq O$ by algebra generation.
+The inverse $a^{-1}$ cannot belong to $A$: otherwise both $a$ and its inverse would belong to $O$ and the unit criterion would contradict $v_O(a)<1$.
+Now take *any* valuation subring $O'$ containing $A$ for which $v_{O'}(a)<1$.
+The equality $b_i=a(b_i/a)$ and integrality of the second factor imply $v_{O'}(b_i)<1$.
+The conclusion therefore forces all the coordinate differences to lie in the maximal ideal of every such $O'$.
+Unlike the more general relation-ideal construction in P.M87110 above, the chosen generators here are ratios of individual coordinate differences, and the specialized coordinates belong to the original coefficient field.
+
 ### Extending the parameter valuation to the full tuple
 
 The lemma [P.M87110 189–209](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M87110.lean#L189-L209) (original `w991125`) first handles the independent fibre coordinates $y=w\circ\mathrm{some}$. In the Gauss valuation extension the value of a polynomial in $y$ with coefficients in $F$ is the maximum of the valuations of its nonzero coefficients. For $b\in k[Y_\sigma,X_\pi]$, identify it with $B\in(k[X_\pi])[Y_\sigma]$ by the sum-variable algebra equivalence. Evaluating the parameter coefficients gives
