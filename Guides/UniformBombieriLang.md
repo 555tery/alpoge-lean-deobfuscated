@@ -17008,6 +17008,249 @@ The linear-independence lemma v957874 therefore applies with that closure as the
 The resulting family has the prescribed degree $(|\kappa|J+1)e$.
 See [reading lines 251–271](../Edition/P/AdditionalResults/R/ResidueGraphSubringAndTranscendence.lean#L251-L271).
 
+#### Counting over a field with one extra coordinate
+
+The estimate v857391 in
+[P.M52166 161–182](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M52166.lean#L161-L182)
+uses a finite tuple $y$ in $L$, a distinguished index $i$, a tuple $\mu$ of length $n$, and a nonzero multiplier $\delta$.
+Assume every $\delta g_\alpha$ lies in
+$$
+\operatorname{span}_\Omega(\{1\}\cup\operatorname{range}y)^B
+\operatorname{span}_\Omega(\operatorname{range}\mu).
+$$
+The conclusion bounds the dimension of the span of the $g_\alpha$ over $\Omega(y_i)$, not over $\Omega$:
+$$
+\dim_{\Omega(y_i)}\operatorname{span}_{\Omega(y_i)}\{g_\alpha\}
+\le n(B+1)^{|\kappa|-1}.
+$$
+
+The proof exhibits a spanning family indexed by
+$\operatorname{Fin}(n)\times(\{j:j\ne i\}\to\operatorname{Fin}(B+1))$.
+Its elements are
+$$
+\delta^{-1}\left(\prod_{j\ne i}y_j^{b_j}\right)\mu_l.
+$$
+The product of the two original submodules is contained in the preimage of the span of this family under multiplication by $\delta^{-1}$.
+To prove that inclusion, expand an element of the first factor as a polynomial of total degree at most $B$, and an element of the second factor as a linear combination of the $\mu_l$.
+For each monomial in the support of the polynomial, the exponent of each coordinate is bounded by $B$, by the inequality between the degree in one variable and total degree.
+Separate its $i$-th factor from the product over all other indices.
+The $i$-th factor lies in the new coefficient field $\Omega(y_i)$.
+The remaining monomial times $\delta^{-1}\mu_l$ is one of the displayed spanning vectors.
+The original coefficients are also scalars in the larger coefficient field.
+Closure under sums and scalar multiplication gives the inclusion.
+
+For every $g_\alpha$ apply this inclusion to $\delta g_\alpha$ and cancel the nonzero multiplier.
+Thus their span is contained in the span of the exhibited finite family.
+The dimension of the latter is bounded by its indexing cardinality.
+The distinguished index exists, so the cardinality of its complement is $|\kappa|-1$.
+This proves the estimate without a claim that the exhibited family is independent.
+See [reading lines 167–188](../Edition/P/AdditionalResults/R/ResidueGraphSubringAndTranscendence.lean#L167-L188).
+
+The next lemma w653966 (original lines 183–186) passes a local determinant inequality from a finite nonempty family to another element whose valuation is at most the maximum of the family.
+Choose a member attaining that maximum.
+Its original witness to w588642 also witnesses the bound for the new element by transitivity.
+No sum of different local witnesses is needed.
+The choice of the maximizing member may depend on the valuation ring.
+See [P.M52166 183–186](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M52166.lean#L183-L186)
+and [reading lines 189–192](../Edition/P/AdditionalResults/R/ResidueGraphSubringAndTranscendence.lean#L189-L192).
+
+#### From the independent families to a nonzero regular witness
+
+The central counting theorem v761359 is in
+[P.M52166 187–230](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M52166.lean#L187-L230).
+It receives the height comparison, general-type criterion, subspace valuation estimate w838171 and the bounded presentation input w383877.
+Write $q=|\kappa|$, where $y$ is the supplied basis of $L/\Omega$ and $D$ its dual frame.
+For the finite tuple $x$ put
+$$
+\mathcal F_m=\{g:w161820(D,m,O\mapsto ht(x,O)^a,g)\}.
+$$
+The input H supplies, for every $J$, a positive degree $m\le C(J+1)$ and an $\Omega$-linearly independent family
+$(g_\alpha)_{\alpha:\kappa\to\operatorname{Fin}(J+1)}$ contained in $\mathcal F_m$.
+The goal is w909576 for $L/\Omega$.
+There is no assumed general-type property of the original extension.
+
+The bounded presentation theorem gives $\delta\ne0$, a constant $c$, a natural number $n$, and a tuple $\mu$ of length $n$.
+Its bound applied to each $g_\alpha$ has multiplier $\delta^{m+a+1}$ and degree bound $c(m+a+1)$ in the span of one and the $y$ coordinates.
+The height comparison gives a nonzero element $u$ and a constant $l$ with the inequality hl relating the heights of $x$ and $y$.
+The original proof sets
+$$
+l'=la(q+1)+1,\qquad
+J=l'n\bigl(c(C+a+1)+1\bigr)^{q-1}.
+$$
+The hypothesis H is then used at precisely this $J$.
+Thus the family has $(J+1)^q$ members and degree $m$ as above.
+
+The intermediate claim is that for each option-index $o$ there is a nonzero element $e_o$ such that
+$$
+e_o\in\mathcal F_m,\qquad
+\beta_o^{l'}e_o\in\mathcal F_m,
+$$
+where $\beta_{\mathrm{none}}=1$ and $\beta_{\mathrm{some}(i)}=y_i$.
+For the none index take the member of the independent family at the zero exponent function.
+It is nonzero by linear independence, and multiplication by $1^{l'}$ changes nothing.
+
+For a coordinate $i$, apply w838171 to the finite tuple $g$, the transcendental element $y_i$, and exponent $l'$.
+It gives a subspace $W$ of the $\Omega$-span of the $g_\alpha$ with
+$$
+v_O(y_i^{l'}f)\le\sup_\alpha v_O(g_\alpha)
+$$
+for every $f\in W$ and every place over $\Omega$.
+Its dimension estimate is
+$$
+\dim_\Omega\operatorname{span}_\Omega\{g_\alpha\}
+\le \dim_\Omega W+
+l'\dim_{\Omega(y_i)}\operatorname{span}_{\Omega(y_i)}\{g_\alpha\}.
+$$
+The left side is $(J+1)^q$ by independence.
+Suppose $W$ were zero.
+Apply v857391 with multiplier $\delta^{m+a+1}$ (nonzero) and $B=c(m+a+1)$.
+The dimension estimate would give
+$$
+(J+1)^q\le l'n\bigl(c(m+a+1)+1\bigr)^{q-1}.
+$$
+Since $m\le C(J+1)$, one has the natural-number bound
+$$
+c(m+a+1)+1
+\le (c(C+a+1)+1)(J+1).
+$$
+Substitution of this inequality and of the definition of $J$ yields
+$$
+(J+1)^q\le J(J+1)^{q-1}.
+$$
+Here $q>0$, since $i$ is a coordinate index.
+Write $q=(q-1)+1$ and cancel the positive factor $(J+1)^{q-1}$ to obtain $J+1\le J$.
+The contradiction proves $W\ne0$.
+
+Choose a nonzero $e_o\in W$.
+The weighted section predicate is equivalent to membership in the submodule w296947 by w106561.
+As all $g_\alpha$ belong to that submodule, their $\Omega$-span and hence $e_o$ belong to it.
+For $y_i^{l'}e_o$, apply w653966 to the valuation bound from w838171 at each required place.
+The family is nonempty because the bounded exponent functions include the zero function.
+This proves the second weighted section condition.
+It completes the intermediate claim for all option indices.
+See [P.M52166 187–215](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M52166.lean#L187-L215)
+and [reading lines 193–221](../Edition/P/AdditionalResults/R/ResidueGraphSubringAndTranscendence.lean#L193-L221).
+
+#### Combining the chosen elements at every valuation
+
+Choose the whole finite family $e_o$ using the preceding claim.
+The element used in the final general-type criterion is
+$$
+g=u^{a(q+1)}\prod_o e_o.
+$$
+It is nonzero by the nonvanishing of $u$ and of every $e_o$.
+The chosen degree is $m(q+1)>0$.
+The use of the option indexing gives $q+1$ factors, including the element for the constant coordinate.
+
+At an arbitrary required valuation $O$, the height-realization lemma w549013 selects an element $\beta$ from $\{1\}\cup\operatorname{range}y$ whose valuation realizes the height $ht(y,O)$.
+Choose its option index $j$.
+Use the second weighted section condition for $e_j$, which is the condition on $\beta^{l'}e_j$.
+For all other indices use the first condition on $e_o$.
+Multiply the resulting local witnesses using the original product lemma w611169.
+There are $q$ factors other than $j$.
+Reassembling the product over the erased finite set gives the local bound of degree $m(q+1)$ for
+$$
+\beta^{l'}\prod_o e_o
+$$
+with weight $ht(x,O)^{a(q+1)}$.
+The multiplication rules account for both the degree sum and the weight power.
+
+The required comparison is obtained by multiplying the element by
+$$
+u^{a(q+1)}/\beta^{l'}.
+$$
+The height comparison hl and $\beta$'s height-realizing equality imply the scalar valuation inequality
+$$
+v_O(u^{a(q+1)}/\beta^{l'})
+\,ht(x,O)^{a(q+1)}
+\le ht(y,O)^{-1}.
+$$
+In this inequality the additional one in $l'=la(q+1)+1$ supplies the inverse-height factor.
+The other $la(q+1)$ powers are the ones consumed by the height comparison.
+The source explicitly uses positivity of $ht(y,O)$ to rearrange the division.
+The local scalar multiplication lemma therefore gives the required determinant inequality for $g$ with inverse-height weight.
+The general-type criterion w641148 now applies with degree $m(q+1)$ and the nonzero element $g$.
+The choices of $e_o$ and $u$ were made before the arbitrary place $O$.
+Only the height-realizing index $j$ is selected locally.
+This is the final distinction between the global regular witness and its local presentations.
+See [P.M52166 216–230](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M52166.lean#L216-L230)
+and [reading lines 222–236](../Edition/P/AdditionalResults/R/ResidueGraphSubringAndTranscendence.lean#L222-L236).
+
+#### The final specialization assembly
+
+The theorem w079738 in
+[P.M60396 10–11](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M60396.lean#L10-L11)
+identifies membership in the residue image v825352 with existence of a graph lift in the original set:
+$$
+b\in\mathcal R_\phi(G)
+\quad\Longleftrightarrow\quad
+\exists g\in G,\ (g,b)\in\Gamma_\phi.
+$$
+Both directions follow by converting the integral-subtype witness using w357954.
+This equivalence allows the forward step w710748, formulated in terms of residue images, to be used in the graph induction.
+See [reading lines 15–16](../Edition/P/AdditionalResults/R/ResidueImageMembershipAndAssembly.lean#L15-L16).
+
+In v220345 (original lines 13–31) take the coefficient tower and adapted local map of w976268.
+Let $k=\overline{\mathbb Q}$ and $E=k(s)$.
+The source equips $\Omega$ and $E$ with characteristic zero.
+Translate the coefficient and nondistinguished-coordinate hypotheses into graph pairs.
+Apply frames to obtain the original basis $y$ of $L/\Omega$, independent tuple $s$, and the residual basis $y'$ of $S/E$ with its graph relations.
+Apply the analytic-frame input w676138 to obtain $D$ and $\Delta$ for those bases.
+The hypothesis that $S/E$ is of general type supplies finite generation for the second application.
+The model theorem then gives $M,x',\theta,e,N$ and the certificate w457948, including $e>0$.
+For each coordinate of $x'$ choose an integral lift $x_m$ in $O$ by surjectivity of $\phi$.
+Use their underlying field elements as the source tuple $x$.
+
+Write $q=|\kappa|$ and fix
+$$
+a=N+e(q+1),\qquad C=(q+1)e.
+$$
+The counting theorem v761359 needs an independent family for every $J$ in degree $m$ with $0<m\le C(J+1)$.
+Choose
+$$
+m=(qJ+1)e.
+$$
+Positivity follows from $e>0$ and the successor factor.
+The upper bound follows from
+$$
+(q+1)(J+1)-(qJ+1)=q+J\ge0.
+$$
+This is the natural-number inequality verified at original line 25.
+The weight $a$ is fixed, independent of $J$.
+
+Invoke v896483 using the family of submodules w296947 with frame $D$ and the weight $O'\mapsto ht(x,O')^a$.
+The first coefficient input is w397363, lifting elements of $E$.
+The second is v784864, giving algebraicity over $E$ of graph-related residues of coefficients of $\Omega$.
+The independent basis of the residue extension is the one supplied by frames.
+The model certificate is the one already obtained from general type of $S/E$.
+
+The degree-zero starting condition uses v929462 for the power of the range of $x'$ with exponent $a$.
+Its lift has valuation at most $ht(x,O')^a$ at all places.
+The degree-zero determinant predicate is equivalent to this valuation inequality by w622566.
+The membership equivalence w106561 therefore puts the lift in the degree-zero submodule.
+
+For the step, convert the graph-lifting hypothesis for each member of the input power to the residue-image membership using w079738.
+Use w106561 to rewrite section-space membership as the weighted predicate.
+Apply w710748 with the original frames and graph-related coordinate data to get the residue-image membership in degree one greater.
+Convert that conclusion back to a graph lift, and then back to submodule membership.
+This verifies st in v896483, with exactly the same fixed weight $a$.
+Its conclusion supplies an $\Omega$-independent family in degree $(qJ+1)e$.
+Use w106561 in the opposite direction to obtain the individual weighted predicates required by v761359.
+The counting theorem gives general type of $L/\Omega$.
+See [P.M60396 13–31](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M60396.lean#L13-L31)
+and [reading lines 18–36](../Edition/P/AdditionalResults/R/ResidueImageMembershipAndAssembly.lean#L18-L36).
+
+The original top-level assembly makes the dependency order explicit in
+[P.M30292 120–128](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M30292.lean#L120-L128).
+First w068739 supplies w109474 by v220345, and w146085 supplies w838171 by w236196.
+The forward implication w286083 is w709969.
+The logarithmic input w259043 is v222264 applied to the adapted-basis and derivation-integrality results.
+The reduction input w926567 is w339510 applied to the frame and local monogenicity results.
+The application w082449 uses these inputs with the already established local Jacobian, restriction and ultralimit results to obtain w710748.
+Then w501429 applies the final assembly with the dimension estimate, model and bounded presentation inputs, obtaining w976268.
+The later calls w994682 and w065292 use this result as an input to the more general specialization statement.
+In particular the proof of w976268 does not assume the later specialization conclusion that uses it.
+
 ### Controlled logarithmic residues and the other valuation places
 
 The local-section induction uses the theorem w783174, stated in [P.M61470 87–88](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M61470.lean#L87-L88).
