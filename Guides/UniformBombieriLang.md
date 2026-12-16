@@ -5445,6 +5445,917 @@ For the base-change helper it remains to prove algebraicity of $g(p_j)$ over $N$
 For the other algebraicity condition, $N(g(L'))$ contains all the $\bar t_{j\ne i}$ because they belong to $N$, and all the $\bar y_s$ because they are images of the independent fibre generators under $g$. Thus it contains the entire residual transcendence basis over $k_2$, so $S$ is algebraic over it. This is the use of the residual basis at lines 491 and 507–510.
 The helper gives general type of $S/N$; the final imported specialization result [P.M57935 8–12](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M57935.lean#L8-L12), original `w860388`, applies to the adapted combined basis, the surjective local map and the chosen nondistinguished residues. Its conclusion is general type of $L/F$. It is a separate earlier input of `w277558`, not a consequence of the kernel equivalence alone. Compare [reading base change](../Edition/P/UniformPoints/G/GeneralTypeUnderParameterSpecialization.lean#L63-L93) and [reading residue specialization](../Edition/P/UniformPoints/G/GeneralTypeUnderParameterSpecialization.lean#L450-L515).
 
+### Constructing the uniformly bounded family of local charts
+
+The finite chart-family input w108480, invoked in the valuation tests below, is the conclusion of the field-bound induction.
+Its statements are collected in [P.M33989 18–29](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M33989.lean#L18-L29) ([reading 23–34](../Edition/P/UniformPoints/U/UniformFieldBoundStatements.lean#L23-L34)) and [P.M33989 35–57](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M33989.lean#L35-L57) ([reading 40–62](../Edition/P/UniformPoints/U/UniformFieldBoundStatements.lean#L40-L62)).
+It does not assert that there are only finitely many valuation subrings of the function field.
+Instead there is one finite family of elements from which a suitable integral chart can be selected at every valuation.
+The size of that family and the scaled heights of all its members are bounded by the same numerical parameter.
+This section traces the height calculus, the selection of test places, the two field-extension operations, the critical-value polynomial construction and their dimension induction.
+The local derivation-preservation theorem and the local approximation estimates already used elsewhere in the guide remain their published inputs.
+
+#### The data and quantifiers of the chart construction
+
+For a finite tuple $z$ in $K$ and a valuation subring $O$ containing $k$, put
+$$
+H_z(O)=\max(1,\max_i v_O(z_i)).
+$$
+The original predicate w806956 in [P.M33989 18–20](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M33989.lean#L18-L20) ([reading 23–25](../Edition/P/UniformPoints/U/UniformFieldBoundStatements.lean#L23-L25)) asks for one nonzero $\phi\in K$ such that
+$$
+v_O(\phi)H_x(O)\le H_z(O)^c
+$$
+at every such $O$.
+Write this as $D_b(z,c,x)$ in this passage.
+The multiplier may depend on the tuple and the exponent but must not be chosen separately at each valuation.
+There is no requirement that $\phi$ itself belong to the ground field.
+The term $1$ in the definition of $H_x$ makes the inequality control the multiplier even when every coordinate of $x$ is zero.
+The unscaled height predicate used below will instead be written $H(z,m,a)$.
+
+For a finite set $A\subset K$ write $I(A)$ for the elements integral at all valuation subrings over $k$ which contain $A$.
+This is w231743, not the ideal of equations of a tuple.
+The condition w265173 for a set of elements is the assertion that preservation by an integer-linear derivation on that set implies preservation on the whole valuation ring, in the sense of the original w746031 predicate.
+In w563048 a testing place contains $A$ and admits an adapted transcendence basis with every coordinate other than the distinguished index in $A$.
+The source uses the full adaptedness predicate w220459, including the unit condition for nonzero polynomials in the other coordinates.
+
+The chart datum w873598 consists of $A,\beta,h$ and the following assertions.
+The element $\beta$ is nonzero and lies in $A$, and all coordinates $h_i$ lie in $A$.
+For any valuation subring over $k$ containing $A$, the condition $v_O(\beta)=1$ forces each element of $T\cup\operatorname{range}(h)$ to be a unit.
+There is a dual derivation frame $D$ for $h$.
+For each $i$, the quotient
+$$
+h_iD_i(\beta)/\beta
+$$
+belongs to $I(A)$.
+The operator $h_iD_i$ also maps $I(A)$ into $I(A)$.
+Thus the same datum provides both a unit test and a differential closure condition.
+The chart-family assertion w775528 requires such a datum at every $O$, with $A\subseteq\Xi$ and $A\subseteq O$.
+Neither $\beta$ nor the frame is asserted to be independent of $O$.
+
+The bounded presentation w811387 uses a basis $z$ of length $n$, a primitive generator $\theta$, and a finite set $T$.
+Its hypotheses are $n\le s$, generation of $K$ by $\theta,z$ over $k$, and degree over $k(z)$ at most $s$.
+In addition $|T|\le s$, $0\notin T$, and every element of $\{\theta\}\cup T$ satisfies the singleton scaled-height predicate with exponent $s$.
+The generator $\theta$ is not required to be nonzero by the separate nonvanishing hypothesis on $T$.
+For such a presentation w123946$(n,s,B)$ gives a finite $\Xi$ of cardinality at most $B$.
+Every $\xi\in\Xi$ satisfies $D_b(z,B,[\xi])$, and $\Xi$ supplies the chart-family assertion for $T$.
+The successor assertion w583614 has the precise form
+$$
+w123946(n,(s+2)^{(s+2)^9},B)
+\Longrightarrow
+w123946(n+1,s,(B+(s+2)^{(s+2)^9})^2).
+$$
+The input parameter of the lower-dimensional assertion is enlarged before the induction step.
+It is not merely the original $s$.
+The uniform conclusion w108480 uses a function of $s$ alone, bounded in the sense of w850611 at index one, and valid for every $n$.
+See [P.M33989 51–57](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M33989.lean#L51-L57) ([reading 56–62](../Edition/P/UniformPoints/U/UniformFieldBoundStatements.lean#L56-L62)).
+
+#### Calculating with a single scaled height bound
+
+The rules assembled as w358022 are proved by the helpers in [P.M29226 12–151](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M29226.lean#L12-L151) ([reading 18–157](../Edition/P/UniformPoints/S/ScaledHeightBoundCalculus.lean#L18-L157)).
+The first two helpers establish
+$$
+1\le H_z(O),\qquad v_O(z_i)\le H_z(O).
+$$
+They are respectively the left and right parts of the maximum defining the height.
+For w171834 let $a,M$ lie in the valuation value group with zero.
+Suppose $a\le M$ and $a\,v_O(y_i)\le M$ for every $i$.
+If the supremum of the coordinate values is at most one, the required bound $aH_y(O)\le M$ is just $a\le M$.
+Otherwise use induction on the finite supremum.
+The empty supremum contributes zero.
+The supremum of two values is one of the two values because the order is total.
+Thus the bound on their products with $a$ passes to their supremum.
+This proves $aH_y(O)\le M$ in both cases, even for an empty indexing type.
+
+In w463807 and w693258 the two preceding facts establish the equivalent characterization
+$$
+D_b(z,c,x)
+\Longleftrightarrow
+\exists \phi\ne0\ \forall O\text{ over }k:
+\quad v_O(\phi)\le H_z(O)^c,\
+v_O(\phi x_i)\le H_z(O)^c\ \text{for every }i.
+$$
+In the forward direction multiply the bound for $1$ and each coordinate by the common factor.
+In the converse direction use w171834 with $a=v_O(\phi)$ and $M=H_z(O)^c$.
+For a singleton, w352017 removes the redundant coordinate quantification by identifying every index of $\operatorname{Fin}(1)$ with zero.
+This is the singleton form used throughout the subsequent coefficient estimates.
+The lemma w995083 applies with multiplier $1$ if the range of $x$ is contained in $\{1\}\cup\operatorname{range}(z)$.
+Each coordinate is either $1$ or a coordinate of $z$, so the exponent is exactly one.
+The monotonicity lemma w769471 leaves the multiplier fixed and increases the exponent using $H_z(O)\ge1$.
+For w857622 a bound on a tuple yields the same exponent for any single coordinate by taking the corresponding inequality.
+No new multiplier needs to be constructed.
+
+For the composition w922436, let $D_b(z,c,x)$ and $D_b(x,c',w)$ have multipliers $\phi,\psi$.
+Use the nonzero multiplier $\phi^{c'}\psi$.
+At every place the source calculation is
+$$
+v_O(\phi^{c'}\psi)H_w(O)
+=v_O(\phi)^{c'}(v_O(\psi)H_w(O))
+\le (v_O(\phi)H_x(O))^{c'}
+\le H_z(O)^{cc'}.
+$$
+In particular the exponent in the composition is a product rather than a sum.
+This includes $c'=0$ because the field power of a nonzero element remains nonzero.
+
+The tuple and products rule w159282 starts with singleton bounds of common exponent $c$ for all $x_i$.
+Choose a multiplier $\phi_i\ne0$ for each one.
+The product $\Phi=\prod_i\phi_i$ is nonzero, independently of whether some $x_i=0$.
+For every subset $J$ of the finite indexing set, the valuation product factors as
+$$
+v_O(\Phi)v_O\left(\prod_{i\in J}x_i\right)
+=\prod_i\left(v_O(\phi_i)
+\begin{cases}
+v_O(x_i)&i\in J,\\
+1&i\notin J.
+\end{cases}\right).
+$$
+Every factor is bounded by $H_z(O)^c$ by the singleton characterization.
+If $r$ is the cardinality of the indexing set, the product is bounded by $H_z(O)^{rc}$.
+For the multiplier alone, apply the estimate to the empty subset.
+For a single coordinate, use the singleton subset.
+Thus the same $\Phi$ bounds both the tuple and the entire tuple of all subset products with exponent $rc$.
+The estimate is not proportional to the number of subsets, even though the tuple of products is indexed by them.
+
+For w163660 let $\phi,\psi$ give singleton bounds for $a,b$ with exponents $c,c'$.
+The multiplier for $ab$ is $\phi\psi$.
+Its valuation is bounded by $H_z^{c+c'}$, as is the product of the two scaled coordinates.
+For the quotient the case $b=0$ is treated separately using totalized field division: $a/0=0$.
+The multiplier $\phi\psi$ still works in that case.
+If $b\ne0$, choose $\phi\psi b$, which is nonzero.
+The multiplier itself is bounded by the product of the bound for $\phi$ and the bound for $\psi b$.
+For the scaled quotient the factor $b$ cancels, leaving $\phi a\psi$.
+This gives the same exponent $c+c'$ for the quotient without requiring $b$ to be a unit.
+For subtraction, again choose $\phi\psi$.
+The ultrametric inequality bounds the scaled difference by the larger of the scaled $a$ and scaled $b$ terms.
+Each term is controlled by one scaled-coordinate inequality and one multiplier inequality.
+The exponent is therefore $c+c'$ in both order cases.
+For a natural power $a^p$ the multiplier $\phi^p$ gives exponent $pc$.
+The two estimates follow by taking $p$th powers of the two singleton inequalities.
+These four rules are valid for zero coordinates and for exponent zero as in the original code.
+The short assembly w939172 in [P.M33070 7–10](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M33070.lean#L7-L10) ([reading 12–15](../Edition/P/UniformPoints/U/UniformHeightBoundRules.lean#L12-L15)) packages precisely these rules.
+It will be applied to multiply and divide the chart generators at the end of the dimension step.
+
+#### Reducing integrality tests to adapted places
+
+The input w560818 follows from w342257 in [P.M10651 75–85](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M10651.lean#L75-L85) ([reading 81–91](../Edition/P/UniformPoints/T/TranscendenceBasisPlaceSelection.lean#L81-L91)).
+The relevant hypothesis on $A$ is that $K$ is algebraic over the intermediate field generated by $A$.
+If $a$ belongs to every testing place of type w563048, the conclusion is $a\in I(A)$.
+The original proof is by contraposition, and the substantive work is to construct an adapted testing place from a valuation at which $a$ is not integral.
+
+First w355168 in [P.M10651 11–21](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M10651.lean#L11-L21) ([reading 17–27](../Edition/P/UniformPoints/T/TranscendenceBasisPlaceSelection.lean#L17-L27)) establishes a tower argument for a domain $R$ mapping to $K$.
+Let $B=k[S]$ be the subalgebra generated by a set $S$.
+Assume the image of $R$ lies in $B$ and each element of $B$ is integral over $R$.
+The map to $B$ gives an algebra structure with compatible tower $R\to B\to K$.
+The injective inclusion $B\hookrightarrow K$ identifies integrality of an element of $B$ with the asserted integrality of its image.
+Therefore $B/R$ is integral.
+The algebraicity assumption over the intermediate field $k(S)$ gives algebraicity over $B$ through the subalgebra version of the adjoining-field criterion.
+Transitivity of integral and algebraic extensions proves that $K$ is algebraic over $R$.
+The point of using the subalgebra is that the integral elements need not form a field.
+
+For w606595 take a finite generating tuple $\xi$ such that $K/k(\xi)$ is algebraic and a transcendence basis $z$ indexed by $\sigma$.
+The finite-type subalgebra $B=k[\xi]$ admits the Noether normalization map
+$$
+g:k[X_1,\ldots,X_s]\longrightarrow B
+$$
+with injective map and integral extension.
+View its composite with $B\hookrightarrow K$ as an algebra map to $K$.
+The preceding tower argument makes $K$ algebraic over the polynomial ring in this map.
+Injectivity gives faithful scalar action, needed in the transcendence-degree comparison.
+The tower formula for transcendence degree has a zero contribution from the algebraic extension.
+The polynomial-ring contribution is the cardinality of $\operatorname{Fin}(s)$.
+The given transcendence basis has cardinality $\operatorname{trdeg}_k K$.
+Hence there is an equivalence $\sigma\simeq\operatorname{Fin}(s)$.
+Rename the polynomial variables along this equivalence and compose with the normalization.
+The resulting map $\phi:k[X_i:i\in\sigma]\hookrightarrow K$ has image in $B$.
+The integrality assertion is retained under the surjective variable renaming and the injective inclusion of $B$.
+Thus every element of $B$ is integral for the map $\phi$.
+The index set of the normalization is now the same as that of the desired adapted frame.
+This is [P.M10651 23–35](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M10651.lean#L23-L35) ([reading 29–41](../Edition/P/UniformPoints/T/TranscendenceBasisPlaceSelection.lean#L29-L41)).
+
+In w074014 assume a valuation subring $O$ contains $k$ and every $\xi_l$ but does not contain $a$.
+The image of $B=k[\xi]$ lies in $O$ by the subalgebra closure property.
+In particular the image of the normalization polynomial ring lies in $O$.
+If $a$ were integral over that ring, the integrally closed property of $O$ would put $a$ in $O$.
+This contradicts the starting hypothesis.
+Use the original nonintegrality/prime-place selection theorem v798554 for the polynomial ring.
+It gives a prime polynomial $\pi$ and a valuation subring $U$ with the stated integrality and unit properties.
+The image of the polynomial ring lies in $U$, $a\notin U$, and the image of $\pi$ has value strictly less than one.
+A polynomial not divisible by $\pi$ has unit value according to the theorem's last clause.
+Since $B$ is integral over the polynomial ring, every element of $B$ belongs to $U$.
+In particular all $\xi_l$ belong to $U$.
+This uses the same integral-element argument as before but at the newly constructed place.
+
+The set of variables of $\pi$ is nonempty.
+If it were empty, $\pi$ would be a constant polynomial.
+It is nonzero, and over a field every nonzero constant polynomial is a unit.
+That contradicts primeness.
+Choose an index $i$ among its variables.
+A nonzero polynomial in the variables other than $i$ cannot be divisible by $\pi$.
+Indeed, renaming it into the full polynomial ring is injective and preserves nonzeroness.
+If the renamed polynomial were a product with factor $\pi$, additivity of the degrees of nonzero products would put $i$ among its variables.
+The variable-image property of renaming then expresses $i$ as an index from the subtype of indices different from $i$, an impossibility.
+Consequently every nonzero polynomial on the images of these normalization variables has valuation one at $U$.
+
+The published selection lemma swap is used with the tuple $\xi$, the multiplier $1$, and those normalization variables.
+All normalization variables lie in the subalgebra generated by $\xi$, and all $\xi_l$ are integral at $U$.
+It replaces the independent unit coordinates by a selection from the original tuple $\xi$.
+The hypothesis about all nonzero polynomial values is exactly the one just obtained from $\pi$.
+The next input v929462 supplies the full adapted tuple $u$ with distinguished coordinate of value less than one, using the image of $\pi$.
+For $j\ne i$ the new coordinate $u_j$ lies in the range of $\xi$.
+All nonzero polynomials not involving $i$ evaluate to units on $u$.
+The conclusion retains $a\notin U$ and integrality of every $\xi_l$.
+This is the precise place-selection conclusion in [P.M10651 37–73](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M10651.lean#L37-L73) ([reading 43–79](../Edition/P/UniformPoints/T/TranscendenceBasisPlaceSelection.lean#L43-L79)).
+It has not required the original $O$ itself to admit a basis selected from $\xi$.
+
+Finally take $\xi$ to be the tuple indexed by the elements of the finite set $A$.
+Its range is exactly $A$.
+If any valuation containing $A$ excluded $a$, the preceding construction would supply a w563048 place with the same exclusion.
+This contradicts the assumed test on every such place.
+Therefore $a$ belongs to all valuation subrings over $k$ containing $A$.
+This proves w560818.
+The local derivation cancellation criterion w296086 is a separate input, assembled by w457624 in [P.M70638 7–9](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M70638.lean#L7-L9) ([reading 12–14](../Edition/P/UniformPoints/B/BoundedProjectorRealizationAssembly.lean#L12-L14)).
+The local approximation input w300620 supplies the logarithmic derivative bounds and the two cases according to the value of $\beta$.
+Both are retained as calls to their original proofs in the constructions below.
+
+#### Extending a chart through a single rational variable
+
+The first field-extension construction is w928547, proved by w130539 in [P.M85737 123–170](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M85737.lean#L123-L170) ([reading 128–175](../Edition/P/UniformPoints/C/ChartsForSimpleTranscendentalExtensions.lean#L128-L175)) using w667821.
+Suppose $K=F(w)$ with $w$ transcendental over $F$.
+The extension may use a parameter $u=w$ or $u=w^{-1}$.
+Let $S\subset F$ be a set of shifts, with every nonzero $b\in S$ belonging to the old unit-test set $T$.
+Start with an old chart $(A,\beta,h)$ for $T$ over $F$.
+Write $j:F\hookrightarrow K$ for the field map.
+The new set $A'$ in w667821 has exactly the following kinds of elements:
+$$
+w,\quad j(\beta)w,\quad j(c)\ (c\in A),
+\quad \frac{u}{u-j(b)}\ (b\in S).
+$$
+Each denominator $u-j(b)$ is nonzero because $u$ is transcendental over $F$.
+Also $j(\beta)w\ne0$.
+The new tuple consists of $j\circ h$ followed by $w$, indexed first by the sum type $\operatorname{Fin}(n)\sqcup\operatorname{Fin}(1)$.
+All its coordinates are in $A'$.
+The new distinguished element is $j(\beta)w$, and the new unit-test set is
+$$
+j(T)\cup\{u-j(b):b\in S\}.
+$$
+In the reindexing lemma w121142, an equivalence of indexing sets preserves all chart data, by transporting the dual derivation frame and the coordinate membership and unit conditions.
+This will convert the sum index to $\operatorname{Fin}(n+1)$.
+
+Fix any valuation subring of $K$ over $k$ which contains $A'$ and satisfies $v(j(\beta)w)=1$.
+Both factors are integral since $w,j(\beta)\in A'$.
+Therefore each has value one.
+Restricting the valuation to $F$ gives a valuation over $k$ by the scalar-tower identity (w275343).
+The old chart unit condition applied to the restriction gives unit value to the images of $T$ and of all $h_i$.
+Whether $u=w$ or $u=w^{-1}$, it has value one.
+For $b\in S$, the element $j(b)$ is integral: it is zero if $b=0$, and otherwise is a unit by the old unit test.
+Thus $u-j(b)$ is integral.
+The ratio $u/(u-j(b))$ is one of the integral elements of $A'$.
+Their product is the unit $u$.
+It follows that $u-j(b)$ is a unit, which is exactly the new test condition.
+These arguments prove the unit clause independently of the derivative clause.
+
+For the derivative clause use the old dual frame $D$ and choose a dual frame $D'$ for $(j(h),w)$.
+The field $K$ is finitely generated over $k$ because $F/k$ is and one generator is adjoined.
+The new tuple is a transcendence basis by the rational-extension basis result.
+To control derivatives, form the $k$-subalgebra $R$ of $K$ generated by $w$, the images of $I(A)$, and the displayed ratios $u/(u-j(b))$.
+The set $A'$ lies in $R$.
+Every element of $F$ is a quotient of two elements of $I(A)$, with nonzero denominator.
+Indeed, the old transcendence basis is integral at the valuations used in $I(A)$.
+The original denominator lemma den supplies a nonzero common factor which makes a given element and the factor itself integral at those valuations.
+The images of their quotient belong to the intermediate field generated by $R$.
+Since that intermediate field also contains $w$, it is all of $K$.
+In particular $R$ is a generating subalgebra for the local derivation criterion.
+
+The key calculation in w667821 is for a $k$-derivation $\delta$ of $K$ with $\delta w=w$ or $\delta w=0$.
+Assume $\delta(j(c))=j(c')$ for every $c\in F$, with $c'\in I(A)$ whenever $c\in I(A)$.
+For $c=\beta$ and for $c\in T$, require additionally $c'/c\in I(A)$.
+Then
+$$
+\frac{\delta(j(\beta)w)}{j(\beta)w}
+=\frac{\delta w}{w}+j(c'/\beta).
+$$
+The first term is either one or zero.
+The second is integral at all valuation subrings containing $A'$ by restriction to $F$.
+This proves integrality of the new logarithmic derivative of $\beta$.
+
+For closure of $I(A')$ under $\delta$, use w560818 to reduce to the adapted test places containing $A'$.
+At any such place, every generator of $R$ is integral.
+For the old images this again follows from restriction to $F$.
+The parameter $w$ and the ratios are integral by their membership in $A'$.
+The proof checks that $\delta$ maps each generator of $R$ into $R$.
+The image of $w$ is either itself or zero.
+The image of $j(c)$ for $c\in I(A)$ is one of the generators of the same type.
+For the ratio $r_b=u/(u-j(b))$, write $\delta u=e u$ with $e=0,1$ or $-1$ according to the parameter and the choice of $\delta$.
+Write $\delta(j(b))=\ell j(b)$ with $\ell\in R$.
+If $b=0$, take $\ell=0$.
+If $b\ne0$, the condition on $T$ gives $\ell=j(c'/b)$ in $R$.
+The quotient-rule identity used by v974390 is
+$$
+\delta r_b=r_b(r_b-1)(\ell-e).
+$$
+Every factor on the right belongs to $R$, including the integer scalar $e$.
+Thus the subalgebra is stable under $\delta$ by the usual closure induction for derivations.
+The criterion w296086 at the adapted testing place now proves preservation on the entire valuation ring.
+For any $a\in I(A')$, this gives $\delta a$ integral there.
+As the argument applies at every adapted testing place, w560818 gives $\delta a\in I(A')$.
+This explains why mere stability on the finite set of chart generators is not the last step.
+
+For an old-coordinate derivation choose $\delta=j(h_i)D'_i$.
+The dual-frame equations give $\delta w=0$ and $\delta(j(c))=j(h_iD_i c)$.
+The old chart supplies closure on $I(A)$ and the logarithmic derivative condition at $\beta$.
+The separate old estimate w300620 supplies it at every $c\in T$.
+For the new coordinate choose $\delta=wD'_{\mathrm{new}}$.
+It has $\delta w=w$ and annihilates the image of $F$.
+Take $c'=0$ for every $c\in F$.
+The two choices verify all the hypotheses of the key calculation, giving the new chart's derivative clause for every index.
+This proves the full local extension w667821 in [P.M85737 22–121](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M85737.lean#L22-L121) ([reading 27–126](../Edition/P/UniformPoints/C/ChartsForSimpleTranscendentalExtensions.lean#L27-L126)).
+
+To use this construction at a particular valuation, start with a transcendental generator $t$ of $K/F$ and a nonempty finite set $S\subset F$.
+Assume all differences of distinct elements of $S$ are in the old unit-test set $T$.
+Choose an old chart at the restricted valuation.
+Choose $a_0\in S$ for which $v(t-j(a_0))$ is least among the finite set of these values.
+Put $u=t-j(a_0)$.
+Then
+$$
+u-j(a-a_0)=t-j(a).
+$$
+The parameter $u$ is transcendental and generates the same field over $F$ as $t$.
+By the valuation ring alternative, either $u$ or its inverse belongs to the target valuation subring.
+Choose that element as $w$.
+It also generates the same field.
+The set of shifts in the local construction becomes $S-a_0$.
+Its nonzero elements belong to $T$ by the hypothesis on differences.
+Every ratio $u/(t-j(a))$ is integral because the denominator is nonzero and its value is at least the minimal value of $u$.
+Thus $A'$ is integral at the selected place.
+
+For the uniform family let
+$$
+G=\{1\}\cup\{t-j(a):a\in S\}
+\cup\{j(a-a'):a,a'\in S\}.
+$$
+Every element of the new chart set is expressible as $j(c)p/q$ with $c\in\{1\}\cup\Xi$ and $p,q\in G$.
+For $w$ use the quotient $u/1$ or $1/u$.
+For $j(\beta)w$ use that quotient with $c=\beta$.
+For an old image use $p=q=1$.
+For a ratio use $p=u$ and $q=t-j(a)$.
+The proof does not need every formal quotient in the large family to be integral at the selected valuation.
+Only the selected elements of $A'$ have that property.
+After reindexing the enlarged frame, its unit-test set is exactly $j(T)\cup\{t-j(a):a\in S\}$ by the difference identity.
+Hence the asserted family of quotients works at every valuation.
+This is the conclusion w928547, with the full proof in [P.M85737 123–170](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M85737.lean#L123-L170) ([reading 128–175](../Edition/P/UniformPoints/C/ChartsForSimpleTranscendentalExtensions.lean#L128-L175)).
+
+#### Extending a chart through a finite algebraic field extension
+
+The second field-extension construction is w696546, proved by w511153 in [P.M37722 46–79](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M37722.lean#L46-L79) ([reading 51–84](../Edition/P/UniformPoints/R/RestrictionOfAlgebraicValuations.lean#L51-L84)).
+Let $F\subset K$ be a finite field extension, and suppose the old chart family over $F$ controls a set $T_0$.
+Assume that at every valuation subring over $k$, unit value for all the images of $T_0$ implies the derivation-preservation condition on the image of $F$ and unit value for all elements of a new set $T$.
+The theorem constructs the new family using only the images of elements of $\Xi$.
+The number of basis coordinates is unchanged, unlike the preceding rational-variable construction.
+
+Two local lemmas allow adapted test places to be restricted in the algebraic-extension case.
+In w137853 suppose a nonzero $x\in K$ has value less than one.
+If no nonzero element of $F$ had image of value less than one, every nonzero $c\in F$ would have its inverse of value at least one.
+The valuation of $j(c)$ would then be at most one.
+Together with zero this would put all of $j(F)$ in the valuation ring.
+But $x^{-1}$ is algebraic over $F$ and hence satisfies a monic polynomial with coefficients from $F$.
+Mapping those coefficients into the valuation ring shows that $x^{-1}$ is integral over it.
+Its integral closedness puts $x^{-1}$ in the ring.
+The resulting inequality $v(x^{-1})\le1$ contradicts $v(x)<1$.
+Thus some nonzero $\pi\in F$ has image of value less than one.
+This is [P.M37722 16–29](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M37722.lean#L16-L29) ([reading 21–34](../Edition/P/UniformPoints/R/RestrictionOfAlgebraicValuations.lean#L21-L34)).
+
+In v758983 suppose a testing place of $K$ contains $j(A)$ and has adapted basis $u$ with $u_l\in j(A)$ for $l\ne i$.
+Choose $\pi\in F$ as in the preceding lemma, applied to $u_i$.
+Replace the distinguished coordinate $u_i$ by $j(\pi)$.
+The original adapted-coordinate replacement theorem w215508 preserves adaptedness because the replacement is nonzero and has value less than one.
+Choose preimages in $F$ of all the other coordinates from $A$ and of the distinguished replacement from $\pi$.
+The images of this tuple are the modified adapted basis.
+Algebraic independence descends along the injective field map, and the original adapted basis theorem gives the required transcendence-basis condition.
+The strict valuation comparison and the unit comparisons of nonzero polynomial values descend by valuation equivalence under restriction.
+The polynomial evaluation commutes with the scalar map.
+Hence the resulting tuple is adapted to the restricted place and its coordinates other than $i$ lie in $A$.
+The restricted place contains all of $A$.
+This proves the test-place restriction assertion in [P.M37722 30–45](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M37722.lean#L30-L45) ([reading 35–50](../Edition/P/UniformPoints/R/RestrictionOfAlgebraicValuations.lean#L35-L50)).
+
+For the main extension choose a chart $(A,\beta,h)$ over $F$ at the restriction of the selected valuation of $K$.
+The new chart candidate is $(j(A),j(\beta),j\circ h)$.
+Because the extension is finite, $j\circ h$ is a transcendence basis.
+Choose its dual frame $D'$.
+Uniqueness of derivations on the algebraic extension of the basis field gives the compatibility $D'_i(j(c))=j(D_i c)$.
+The scalar-tower comparison identifies the image of the scaled logarithmic derivative of $\beta$ with the new scaled logarithmic derivative.
+It is integral at all valuation rings containing $j(A)$ by restriction and the old chart's integrality condition.
+If the new $\beta$ is a unit, the old unit clause gives unit value on $j(T_0)$ and $j(h)$.
+The assumed extension criterion then gives unit value on $T$.
+This verifies the new unit clause.
+
+It remains to prove that the new scaled derivations preserve $I(j(A))$.
+For an element $a$ of this intersection use w560818 with the finite set $j(A)$, which contains the new basis and hence generates a field over which $K$ is algebraic.
+At an adapted testing place, $j(\beta)$ is integral.
+The original proof separates its value strictly less than one from its value equal to one.
+If its value is less than one, apply the second clause of w296086 to $\delta=j(h_i)D'_i$.
+The derivative of every element of $j(A)$ is integral by compatibility and the old closure property.
+The scaled logarithmic derivative of $j(\beta)$ is integral by the earlier calculation.
+The resulting contraction inequality
+$$
+v(\delta a)\le v(a)
+$$
+makes $\delta a$ integral since $a$ is.
+If $j(\beta)$ has value one, use v758983 to restrict the testing place to an adapted testing place of $F$.
+The unit branch of the old local approximation theorem w300620 gives the original dual frame's derivative preservation there, after identifying the frames by uniqueness.
+The assumed extension criterion now extends this preservation from the image of the valuation ring in $F$ to the entire valuation ring of $K$.
+The image of $h_i$ is integral, so its product with $D'_i a$ is integral.
+These are two distinct arguments; the contraction inequality was not asserted for the unit branch.
+The integrality test w560818 combines them into the desired closure of $I(j(A))$.
+Thus the image chart works at the selected place.
+Because the original chart set was selected from $\Xi$, the new set is selected from $j(\Xi)$.
+No additional finite-family generators are needed in this algebraic-extension step.
+
+#### The polynomial whose critical values give controlled shifts
+
+The polynomial input w416029 is assembled in [P.M24470 7–15](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M24470.lean#L7-L15) ([reading 12–20](../Edition/P/UniformPoints/P/PolynomialHeightCriterionAssembly.lean#L12-L20)) from w552738 in [P.M31108 88–127](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M31108.lean#L88-L127) ([reading 94–133](../Edition/P/UniformPoints/B/BoundedPolynomialsAndCriticalValues.lean#L94-L133)).
+For a monic polynomial $\Delta$ over a characteristic-zero field $F$ with degree at most $d$, it constructs a monic $f$ of positive degree at most $d!$.
+It also constructs a nonempty finite set $S\subset F$, with cardinality at most $d+1$, and a natural $N$ satisfying
+$$
+\Delta f'\mid\left(\prod_{a\in S}(f-a)\right)^N.
+$$
+The construction must also bound the coefficients of $f$ and all members of $S$ in terms of the coefficients of $\Delta$ at every valuation.
+It is a statement about polynomial divisibility, rather than only the inclusion of sets of roots in an algebraic closure.
+
+The coefficient predicate v692636 means $v_O(p_i)\le\gamma$ for every coefficient of $p$.
+For the product of two polynomials, each coefficient is a finite sum of products of two coefficients.
+The valuation of every summand is bounded by the product of the two coefficient bounds.
+The ultrametric sum estimate therefore proves the product bound.
+Induction on a natural exponent proves the power bound; the exponent-zero case is the constant polynomial one.
+For composition $p(q)$, write the coefficient sum as the sum of coefficients of $p_iq^i$ over the support of $p$.
+If the coefficient bounds of $p,q$ are $a,b$ and $b\ge1$, then each summand has value at most $ab^i$.
+The exponent $i$ is at most the natural degree of $p$.
+Thus the bound for the composition is $ab^{\deg p}$.
+These are the three coefficient-calculus lemmas in [P.M31108 8–19](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M31108.lean#L8-L19) ([reading 14–25](../Edition/P/UniformPoints/B/BoundedPolynomialsAndCriticalValues.lean#L14-L25)).
+
+The next three lemmas control critical values even when the roots are taken in an algebra, not necessarily a field.
+Choose $c\in F$ with $v_O(c)\ge1$.
+It is nonzero.
+If $v_O(t)\le v_O(c)$, then $t c^{-(n+1)}\in O$ for every natural $n$ (v509008).
+Indeed the first factor $t/c$ has valuation at most one and the remaining inverse power of $c$ also has valuation at most one.
+If a monic polynomial $p$ has its coefficients bounded by $v_O(c)$ and vanishes at $x$, scale its roots by $c^{-1}$.
+The scaled polynomial is monic.
+For each coefficient below the leading coefficient the scaling contributes at least one inverse power of $c$.
+The preceding inequality makes every such coefficient integral.
+The leading coefficient is one, and coefficients above the degree are zero.
+Thus this scaled polynomial lifts to a monic polynomial over $O$, vanishing at $c^{-1}x$.
+Consequently $c^{-1}x$ is integral over $O$.
+This is v485831 in [P.M31108 29–37](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M31108.lean#L29-L37) ([reading 35–43](../Edition/P/UniformPoints/B/BoundedPolynomialsAndCriticalValues.lean#L35-L43)).
+
+For v080867 assume $c^{-1}x$ is integral and $p$ has the same coefficient bound, but need not be monic.
+Expand $p(x)$ as the finite sum of its coefficient terms.
+Writing $m=\deg p$, each index $i\le m$ allows $m-i=j\ge0$.
+After multiplication by $c^{-(m+1)}$, the $i$th term is
+$$
+(p_i c^{-(j+1)})(c^{-1}x)^i.
+$$
+The first factor is an element of $O$ by v509008.
+The second is integral over $O$ as a power of an integral element.
+Products and sums of integral elements are integral.
+Thus $c^{-(m+1)}p(x)$ is integral.
+This is the precise exponent $m+1$ in [P.M31108 38–48](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M31108.lean#L38-L48) ([reading 44–54](../Edition/P/UniformPoints/B/BoundedPolynomialsAndCriticalValues.lean#L44-L54)).
+
+For w650654 let $x$ be integral over $F$ and suppose $c^{-1}x$ is integral over $O$.
+The monic minimal polynomial of $x$ is the root-scaled minimal polynomial of $c^{-1}x$ with scaling factor $c$.
+The equality is justified by divisibility of the monic polynomials and the two degree comparisons obtained by scaling in both directions.
+Scaling preserves the natural degree.
+The minimal polynomial of $c^{-1}x$ over $F$ divides a monic polynomial over $O$.
+The integrally closed factor theorem implies that all its coefficients come from $O$; its monicity removes the constant leading factor.
+If $r$ is its degree, scaling back multiplies its $i$th coefficient by $c^{r-i}$.
+Hence each coefficient of the minimal polynomial of $x$ has valuation at most $v_O(c)^r$.
+The proof uses $v_O(c)\ge1$ to enlarge the exponent $r-i$ to $r$.
+This establishes [P.M31108 49–64](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M31108.lean#L49-L64) ([reading 55–70](../Edition/P/UniformPoints/B/BoundedPolynomialsAndCriticalValues.lean#L55-L70)) without a choice of roots or a splitting field for $p$.
+
+To lower the degree of the critical-value problem in w057009 suppose $\deg\Delta=d+1$.
+Normalize the derivative to the monic polynomial
+$$
+g=(d+1)^{-1}\Delta'.
+$$
+It has degree at most $d$, with coefficient at $d$ equal to one by monicity of $\Delta$ and characteristic zero.
+In the quotient algebra $\operatorname{AdjoinRoot}(g)$, let $x$ be its distinguished root.
+This algebra has a finite power basis of rank $\deg g$.
+The element $\Delta(x)$ is integral over $F$.
+Let $\Delta_1$ be its monic minimal polynomial.
+The rank bound gives $\deg\Delta_1\le d$.
+The identity $\Delta_1(\Delta(x))=0$ in the quotient means $g$ divides $\Delta_1\circ\Delta$.
+Since $\Delta'$ divides $g$ over $F$, it also divides that composition.
+The argument does not require $g$ to be irreducible or its root algebra to be a field.
+
+Fix a valuation such that all inverses of natural numbers in $F$ belong to the ring, and a coefficient bound $\gamma\ge1$ for $\Delta$.
+Choose $c$ of valuation $\gamma$ by surjectivity of the valuation.
+Each coefficient of the normalized derivative is bounded by $\gamma$, because the multiplying integer and the inverse of $d+1$ are integral.
+The scaled-root lemma gives integrality of $c^{-1}x$.
+Applying the evaluation lemma to $\Delta$ gives integrality of $c^{-(d+2)}\Delta(x)$.
+The minimal-polynomial estimate now yields
+$$
+v_O((\Delta_1)_i)\le\gamma^{(d+2)d}.
+$$
+The degree bound on $\Delta_1$ was used here to replace its exact degree by $d$.
+This is the full degree reduction, including the coefficient estimate, in [P.M31108 68–86](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M31108.lean#L68-L86) ([reading 74–92](../Edition/P/UniformPoints/B/BoundedPolynomialsAndCriticalValues.lean#L74-L92)).
+
+In the induction w552738 the case $d=0$ forces $\Delta=1$.
+The choices are $f=X$, $S=\{0\}$ and $N=0$.
+The divisibility assertion is then a divisibility by the polynomial one.
+The coefficient and value estimates hold because $\gamma\ge1$.
+For the successor stage write the degree bound as $d+1$.
+If $\deg\Delta<d+1$, apply the induction hypothesis directly at $d$.
+Enlarge the bounds on the cardinality, factorial and coefficients to those for $d+1$.
+The source arithmetic uses
+$$
+d!\le (d+1)^{3d}
+$$
+and
+$$
+((d+2)d+1)(d+1)^{3d}
+\le(d+2)^{3(d+1)}.
+$$
+The second inequality controls both the recursive case and the additional composition cost.
+It follows by factoring the right side into $(d+2)^{3d}(d+2)^3$ and comparing the factors, as in the source.
+
+If $\deg\Delta=d+1$, use the reduced polynomial $\Delta_1$ and its coefficient estimate.
+Apply the induction hypothesis to $\Delta_1$, obtaining $f,S,N$.
+Replace these data by
+$$
+f_{\mathrm{new}}=f\circ\Delta,\quad
+S_{\mathrm{new}}=S\cup\{f(0)\},\quad
+N_{\mathrm{new}}=N+1.
+$$
+Composition preserves monicity and its degree is $(d+1)\deg f$.
+This is positive and at most $(d+1)!$.
+The new shift set is nonempty and has cardinality at most $d+2$.
+For the divisibility, compose the inductive divisibility by $\Delta$.
+Since $\Delta'$ divides $\Delta_1\circ\Delta$, the resulting product of powers is divisible by $\Delta'(f'\circ\Delta)$.
+This is the derivative of $f\circ\Delta$.
+Also $X$ divides $f-f(0)$, hence $\Delta$ divides $f\circ\Delta-f(0)$.
+That factor belongs to the product indexed by $S_{\mathrm{new}}$.
+Multiplying the two divisibilities gives precisely
+$$
+\Delta(f_{\mathrm{new}})'\mid
+\left(\prod_{a\in S_{\mathrm{new}}}(f_{\mathrm{new}}-a)\right)^{N+1}.
+$$
+For the coefficient estimate, the new bound on $\Delta_1$ is $\gamma^{(d+2)d}$.
+The induction hypothesis bounds the members of $S$ and coefficients of $f$ by
+$$
+\gamma^{(d+2)d(d+1)^{3d}}.
+$$
+The extra value $f(0)$ satisfies that same coefficient bound.
+The composition estimate for $f\circ\Delta$ adds at most $\deg f\le d!$ to the exponent.
+The two arithmetic inequalities above bound the resulting exponent by $(d+2)^{3(d+1)}$.
+The same enlarged bound covers all of the new shift set.
+This completes the induction and proves the coefficient estimate and divisibility simultaneously.
+In particular the degree bound uses the factorial, whereas the coefficient bound uses the distinct exponent $(d+1)^{3d}$ for the original degree parameter $d$.
+In the assembly w612241, characteristic zero follows from the scalar embedding of $k$ into $F$.
+A valuation over $k$ contains all inverse natural scalars, so the coefficient estimate applies.
+The assembly simply joins the two separate bounds for $S$ and $f$ into the union $S\cup\operatorname{range}(\operatorname{coeff} f)$ required by w416029.
+
+#### Height estimates used in the successor construction
+
+The main dimension step is v537254 in [P.M64167 97–275](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M64167.lean#L97-L275) ([reading 103–281](../Edition/P/UniformPoints/V/ValuationHeightsAndApproximation.lean#L103-L281)).
+Before it the source establishes the auxiliary predicate w732326, denoted $H(z,m,a)$ here.
+It is $v_O(a)\le H_z(O)^m$ for every valuation over $k$.
+Monotonicity follows from $H_z\ge1$.
+For the difference of two elements with a common multiplier, the ultrametric inequality bounds the scaled difference with the same exponent.
+For products add exponents and for powers multiply the exponent by the natural power.
+The coordinate bound is the exponent-one case.
+For a polynomial $q$ over $k$, expand its evaluation into monomials.
+The coefficient has value at most one and every coordinate value is at most $H_z$.
+For an exponent vector in the support, its exponent sum is at most the total degree of $q$.
+Thus $H(z,\deg q,q(z))$ holds.
+This proves the height rules in [P.M64167 12–33](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M64167.lean#L12-L33) ([reading 18–39](../Edition/P/UniformPoints/V/ValuationHeightsAndApproximation.lean#L18-L39)).
+
+The scalar-extension lemma w732326.up in [P.M64167 35–49](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M64167.lean#L35-L49) ([reading 41–55](../Edition/P/UniformPoints/V/ValuationHeightsAndApproximation.lean#L41-L55)) assumes the images of the old tuple $y$ are among the new coordinates $z$.
+A valuation over $k$ in the larger field restricts to one over $k$ in the smaller field.
+Choose an element of $\{1\}\cup\operatorname{range}(y)$ attaining the old height, using the finite-maximum theorem w549013.
+The old bound expresses $a$ as that element to the $m$th power times an integral factor in the restricted valuation ring.
+After mapping to the larger field, the factor is still integral.
+The chosen coordinate or one has value at most the new height.
+This transfers $H(y,m,a)$ to $H(z,m,j(a))$.
+The proof avoids identifying the value groups of the two valuations.
+
+The polynomial-lifting lemmas in [P.M64167 51–76](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M64167.lean#L51-L76) ([reading 57–82](../Edition/P/UniformPoints/V/ValuationHeightsAndApproximation.lean#L57-L82)) concern a valuation subring $O$ of a field.
+A polynomial over the field lifts to $O[X]$ exactly when every coefficient lies in $O$.
+For a constant polynomial this is immediate from membership of the constant.
+Evaluation of any lifted polynomial at an integral point has value at most one.
+A root of a monic lifted polynomial is integral, by the integral closedness of the valuation ring.
+The last lemma w115725 strengthens the evaluation estimate for a divisor.
+Assume $g\mid G$, both polynomials lift to the ring, the leading coefficient of $g$ has value one, and $x\in O$.
+If $v_O(G(x))=1$, then $v_O(g(x))=1$.
+Normalize $g$ by its unit leading coefficient to a monic polynomial with integral coefficients.
+Lift this monic polynomial and the polynomial $G$ to the ring.
+Monic division transfers the divisibility to the lifts; the unit scalar used to normalize $g$ does not affect divisibility over the field.
+Evaluating the product factorization at $x$ expresses the unit $G(x)$ as a product of integral factors.
+Both factors therefore have value one.
+Undoing the normalization, whose scalar has value one, proves the assertion for $g$.
+The leading-coefficient hypothesis is essential for this use of monic division over the valuation ring.
+
+Finally w204939 is the singleton characterization of the scaled-height predicate in terms of $H$:
+$$
+D_b(z,m,[w])\iff
+\exists\phi\ne0:\ H(z,m,\phi)\ \land\ H(z,m,\phi w).
+$$
+The forward implication uses the two parts of the height maximum.
+In the reverse implication the maximum for a singleton is attained either by one or by the coordinate itself.
+Use the corresponding one of the two assumed bounds.
+This is [P.M64167 87–95](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M64167.lean#L87-L95) ([reading 93–101](../Edition/P/UniformPoints/V/ValuationHeightsAndApproximation.lean#L93-L101)), and it is used when the same leading-coefficient multiplier controls several of the prospective chart generators.
+
+#### Constructing the successor field and the lower-dimensional chart data
+
+For v537254 let the original basis be $(z_0,z_1,\ldots,z_n)$ over $k$.
+The field $F$ is supplied with a basis $y$ whose images are the last $n$ coordinates and generate $F/k$.
+The first coordinate $z_0$ is transcendental over $F$.
+The extension $K/k$ is finitely generated.
+Let $p$ be a nonzero polynomial over $k$ in the $n+1$ variables with total degree at most $d$, with $d\ge2$ and $n\le d$.
+It has the property that at every valuation over $k$ containing the basis, unit value of $p(z)$ implies the derivation-preservation criterion on $k(z)$ and unit values of $T$.
+The lower-dimensional chart input is w123946$(n,S_0,B)$, where
+$$
+S_0\ge(d+1)^{3d+2}.
+$$
+Here $S_0$ denotes the numerical size parameter, to distinguish it from the finite shift set below.
+The objective is a family with cardinality and singleton height exponent at most $(B+S_0)^2$.
+
+Separate the first variable of $p$ to obtain a polynomial $P\in F[X]$.
+The map first uses the polynomial equivalence for the first variable and then evaluates the remaining variables at $y$.
+Composition of that map with evaluation at $z_0$ equals evaluation at $z$.
+The equality is checked on the first variable and on each successor variable.
+The natural degree of $P$ is at most $d$.
+Its coefficient $P_i$ is the evaluation at $y$ of the $i$th coefficient polynomial in the separated-variable expression.
+The total degree of that coefficient polynomial plus $i$ is at most the total degree of $p$ when the coefficient polynomial is nonzero.
+For a zero coefficient polynomial the degree bound is automatic.
+Therefore all coefficients satisfy $H(y,d,P_i)$.
+The polynomial $P$ is nonzero since otherwise $p(z)$ would vanish, contradicting algebraic independence and $p\ne0$.
+Write $c$ for its leading coefficient.
+Then $c\ne0$ and $H(y,d,c)$.
+The polynomial $Pc^{-1}$, written as $P\cdot C(c^{-1})$, is monic of degree at most $d$.
+
+Apply w416029 to this monic polynomial.
+Obtain a monic positive-degree $f\in F[X]$ of degree at most $d!$, a nonempty shift set $A\subset F$ of size at most $d+1$, and an exponent $N$.
+The divisibility says
+$$
+Pc^{-1}f'\mid\left(\prod_{a\in A}(f-a)\right)^N.
+$$
+Put $u=(d+1)^{3d}$.
+The source uses the numerical comparisons
+$$
+d!\le u,\quad d\le u,\quad (d+1)^6\le S_0,\quad
+2(du+u)\le S_0,
+$$
+and
+$$
+(d+1)+(d+1)^2+1\le(d+1)^3\le S_0.
+$$
+They follow from $d\ge2$ and the lower bound on $S_0$; they are recorded before applying the lower-dimensional hypothesis.
+The powers of the leading coefficient are nonzero because $c\ne0$.
+For every valuation of $F$ over $k$ the coefficients of $Pc^{-1}$ have value at most
+$$
+\gamma=H_y(O)^d/v_O(c).
+$$
+Since $H(y,d,c)$, one has $\gamma\ge1$.
+Apply the coefficient part of w416029 with this value $\gamma$.
+For each $a\in A\cup\operatorname{range}(\operatorname{coeff} f)$ it gives
+$$
+v_O(a)\le\gamma^u.
+$$
+After multiplying by the positive factor $v_O(c)^u$, this is exactly $H(y,du,c^u a)$.
+The multiplier $c^u$ itself satisfies $H(y,du,c^u)$.
+For any element $w$ satisfying $H(y,du+u,c^u w)$ the singleton characterization and monotonicity therefore give
+$$
+D_b(y,S_0,[w]).
+$$
+This is the common-multiplier estimate used for both the old test set and the later shifts.
+
+The tuple $y$ is algebraically independent by the independence of the last $n$ coordinates of $z$ and the injective scalar map.
+Since $y$ generates $F$, it is also a transcendence basis over $k$.
+For the lower-dimensional presentation take primitive generator $1$ and test set
+$$
+T_0=\{c\}\cup\{y_i:i\in\operatorname{Fin}(n)\}
+\cup\{a-a':a,a'\in A,\ a\ne a'\}.
+$$
+Each of its elements is nonzero: this holds for $c$, for independent basis coordinates, and for differences of distinct shifts.
+The cardinality is at most $1+n+|A|(|A|-1)$.
+Using the numerical comparisons this is at most $S_0$.
+The field generated by $1,y$ is $F$ and its degree over $k(y)$ is one.
+The singleton bounds for the presentation are checked with the multiplier $c^u$.
+For the primitive generator $1$ only the multiplier estimate is needed.
+For $c$ multiply that estimate by $H(y,d,c)$ and use $d\le u$.
+For a coordinate $y_i$ multiply by the exponent-one coordinate estimate.
+For a difference of two distinct shifts use the scaled subtraction rule with the bounds on $c^u a$ and $c^u a'$.
+Each resulting exponent is at most $du+u$.
+Thus the presentation satisfies every clause of w811387 with parameter $S_0$.
+Apply the lower-dimensional hypothesis to obtain $\Xi\subset F$ with $|\Xi|\le B$, singleton bounds with exponent $B$, and the chart-family condition for $T_0$.
+This completes the first stage of the successor construction in [P.M64167 105–162](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M64167.lean#L105-L162) ([reading 111–168](../Edition/P/UniformPoints/V/ValuationHeightsAndApproximation.lean#L111-L168)).
+The input set does not include differences with equal shifts, because the lower-dimensional hypothesis requires nonzero elements of its test set.
+
+#### Applying the two extension theorems
+
+Put $t=f(z_0)\in K$.
+It is transcendental over $F$ since $z_0$ is transcendental and $f$ is nonconstant.
+Apply the rational-extension chart theorem w928547 to the field $F(t)$ with generator $t$ and the shifts $A$.
+The differences of distinct shifts belong to $T_0$, as required by that theorem.
+The new family is given by the quotients from $\{1\}\cup\Xi$ and the corresponding finite set $G$ of shifts and differences in $F(t)$.
+It controls the enlarged unit-test set consisting of the images of $T_0$ and the elements $t-a$ for $a\in A$.
+
+Now pass from $F(t)$ to $K$.
+Over $F(t)$ the polynomial $f-X_{\mathrm{const}}$ with constant term correction $-t$ is monic, because $f$ has positive degree.
+In the source it is written as $f.map-C(\operatorname{AdjoinSimple.gen}(F,t))$.
+It vanishes at $z_0$ by the definition of $t$.
+Consequently $z_0$ is algebraic over $F(t)$.
+All other basis coordinates already lie in the image of $F$.
+The field $K$ is algebraic over the field generated by the entire basis over $k$.
+The tower argument therefore gives algebraicity of $K/F(t)$.
+Finite generation of $K/k$ implies finite generation over $F(t)$, so this algebraic extension is finite.
+The proof establishes this before invoking the algebraic chart-extension theorem.
+See [P.M64167 163–188](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M64167.lean#L163-L188) ([reading 169–194](../Edition/P/UniformPoints/V/ValuationHeightsAndApproximation.lean#L169-L194)).
+
+To verify the remaining premise of that theorem, fix a valuation subring $O$ of $K$ over $k$ where all elements of the enlarged unit-test set have unit value.
+In particular $c$ and every image of $y_i$ are units.
+The images of all $a\in A$ satisfy $t-a$ of value one.
+As the $y_i$ are integral, their image tuple has height one at $O$.
+The transfer lemma for $H$ and the bound on $c^u a$ then imply that the images of all members of $A$ and all coefficients of $f$ are integral at $O$.
+Indeed $v_O(c)=1$, so the multiplier has value one and can be removed from those bounds.
+The shift set $A$ is nonempty.
+Choose any $a\in A$; since $t-a$ and $a$ are integral, $t$ is integral.
+It follows that the coefficients of the monic polynomial $f-t$ are integral.
+It vanishes at $z_0$, so the monic-root lemma gives $z_0\in O$.
+This supplies integrality of every coordinate of the original basis $z$.
+
+The polynomial
+$$
+Q=\left(\prod_{a\in A}(f-a)\right)^N
+$$
+also has integral coefficients.
+At $z_0$ each factor has value one, hence $v_O(Q(z_0))=1$, including when $N=0$.
+By the earlier divisor lemma, every polynomial divisor $g$ of $Pc^{-1}f'$ with integral coefficients and unit leading coefficient has unit value at $z_0$.
+The divisibility into $Q$ is exactly the one supplied by w416029.
+For $P$, its coefficients have the unscaled height bound $d$ and hence are integral at this place.
+Its leading coefficient is $c$, which is a unit.
+It divides $Pc^{-1}f'$ over the field.
+Therefore $P(z_0)$ is a unit.
+The evaluation identity gives $p(z)=P(z_0)$.
+The hypothesis on $p$ can now be applied: it supplies the derivation-preservation criterion on $k(z)$ and the unit condition for all members of $T$.
+No assertion about the values of $p$ at arbitrary places lacking the unit tests is made.
+
+The derivative of the monic polynomial $f-t$ is the image of $f'$.
+It too has integral coefficients: its coefficients are those of $f$ multiplied by natural integers.
+Its leading coefficient is the positive natural degree of $f$, because $f$ is monic.
+Characteristic zero and the valuation being over $k$ imply that this natural integer and its inverse are integral, so its valuation is one.
+Thus the divisor argument applied to $f'$ gives unit derivative value at $z_0$.
+The monic relation $f-t$, its integral coefficients and the unit derivative form the supplied étale chart for adjoining $z_0$ over $F(t)$.
+The derivation-preservation input eta therefore extends preservation from the image of $F(t)$ to the elements of the simple extension by $z_0$.
+That field contains the image of every original basis coordinate and therefore $k(z)$.
+The preservation criterion obtained from $p(z)$ extends it further to all of the valuation ring.
+Together with unit value on $T$, this is the precise premise required for w696546.
+Thus the finite algebraic extension transfers the rational-extension chart family to $K$ without adjoining extra coordinates to that family.
+These unit and integrality checks are [P.M64167 188–230](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M64167.lean#L188-L230) ([reading 194–236](../Edition/P/UniformPoints/V/ValuationHeightsAndApproximation.lean#L194-L236)).
+The proof is sensitive to both the nonemptiness of the shift set and the unit leading coefficient of each divisor.
+
+#### The cardinality and height of the final chart family
+
+In $K$ define
+$$
+G=\{1\}\cup\{t-j(a):a\in A\}
+\cup\{j(a-a'):a,a'\in A\},
+$$
+where $j:F\hookrightarrow K$ is the scalar embedding.
+Unlike $T_0$, the last set now permits equal shifts, so it may contain zero.
+The cardinality satisfies
+$$
+|G|\le1+|A|+|A|^2
+\le(d+1)^3.
+$$
+This estimate counts the larger family, not just the members selected at any one valuation.
+The source now transfers the coefficient and shift bounds with multiplier $j(c^u)$ from $y$ to $z$.
+It obtains $H(z,du,j(c^u)j(a))$ for each shift and coefficient $a$.
+For $t=f(z_0)$ use the finite polynomial expansion.
+For a coefficient with index $i$, multiply its scaled bound by the power bound $H(z,i,z_0^i)$.
+Every index in the expansion is at most $\deg f\le u$.
+Therefore the scaled summand has exponent at most $du+u$.
+The ultrametric inequality gives $H(z,du+u,j(c^u)t)$.
+The same exponent bounds $j(c^u)(t-j(a))$ by scaled subtraction.
+For a difference $j(a-a')$ use the two transferred scaled bounds and the subtraction rule.
+The element $1$ is bounded using the multiplier bound itself.
+Hence every member $g\in G$ satisfies
+$$
+D_b(z,du+u,[g]).
+$$
+The multiplier is the same nonzero $j(c^u)$ for all these estimates.
+
+Define the final family as the image of the finite product
+$$
+(\{1\}\cup\Xi)\times G\times G
+$$
+under $(\xi,p,q)\mapsto j(\xi)p/q$.
+For the cardinality use $|\{1\}\cup\Xi|\le B+1$ and $|G|^2\le(d+1)^6\le S_0$.
+Thus
+$$
+|\Xi_{\mathrm{new}}|\le(B+1)S_0\le(B+S_0)^2.
+$$
+The last comparison uses $S_0\ge1$.
+Duplicates in the image can only decrease the cardinality.
+For the height bound, a member $\xi=1$ has singleton bound $B$ after mapping to $K$, with multiplier one.
+For $\xi\in\Xi$ the old height bound transfers by the singleton characterization, using the images of the old multiplier and the old coordinates.
+Thus each possible first factor $j(\xi)$ has singleton exponent $B$.
+The multiplication and division rules then give the exponent
+$$
+B+2(du+u)
+$$
+for $j(\xi)p/q$, valid even for a zero formal denominator by the zero-denominator case of the height rule.
+The numerical bound on $S_0$ makes this at most $B+S_0$.
+Monotonicity gives the required exponent $(B+S_0)^2$.
+The unit-test proof did not depend on any arbitrary quotient with zero denominator: the actual selected ratios in the rational chart proof have nonzero denominators.
+It is harmless for the larger finite image to contain other formal quotients.
+
+For coverage, take the chart provided after the two field extensions at any selected $O$.
+Each element of its finite integral set is an image of one of the quotient expressions produced over $F(t)$.
+The images of one, the shifts $t-a$, and the pairwise differences are all in the displayed $G$.
+Mapping the quotient expression commutes with division and multiplication.
+Therefore the selected finite set is contained in $\Xi_{\mathrm{new}}$.
+The selected $\beta$, basis and derivations already satisfy the chart predicate from the extension theorems.
+This proves the full w123946 conclusion for the successor field, with both requested bounds on the same family.
+The final estimates and image comparison are [P.M64167 231–275](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M64167.lean#L231-L275) ([reading 237–281](../Edition/P/UniformPoints/V/ValuationHeightsAndApproximation.lean#L237-L281)).
+
+#### The parameter enlargement and the dimension-zero case
+
+To apply v537254 to a presentation of size $s$ in dimension $n+1$, the source first invokes w364452.
+This is the polynomial criterion assembled by w231040 in [P.M97382 8–22](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M97382.lean#L8-L22) ([reading 13–27](../Edition/P/UniformPoints/D/DerivationExtensionAssembly.lean#L13-L27)) from the previously explained P.M82018.
+The generated field over $k(z)$ is the simple extension by $\theta$.
+The algebraicity of $\theta$ and the generation hypothesis give the finite-dimensional premise for that polynomial criterion.
+The singleton scaled-height bounds supply precisely the two unscaled bounds on a multiplier and on its product with a test element.
+Thus the criterion gives a nonzero exceptional polynomial of degree at most $(s+2)^4$ with the required unit test.
+No new derivation-extension theorem is substituted at this step.
+
+The arithmetic lemma v952775 in [P.M64167 79–85](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M64167.lean#L79-L85) ([reading 85–91](../Edition/P/UniformPoints/V/ValuationHeightsAndApproximation.lean#L85-L91)) is used with $x=s+2\ge2$.
+It proves
+$$
+x\le x^4,\qquad
+(x^4+1)^{3x^4+2}\le x^{x^9}.
+$$
+The second inequality uses $x^4+1\le x^5$ and the exponent comparison $5(3x^4+2)\le x^9$ for $x\ge2$.
+Choose $d=(s+2)^4$ and $S_0=(s+2)^{(s+2)^9}$.
+The hypotheses $n\le d$ and $d\ge2$ follow from the original presentation size.
+The field $F$ is the intermediate field generated by the successor coordinates of $z$.
+The corresponding tuple $y$ consists of those coordinates viewed as elements of $F$.
+Its images are exactly the successor coordinates, and it generates $F$.
+Independence of the original basis implies that $z_0$ is transcendental over this field: the other coordinates do not include index zero.
+Finite generation follows from the original presentation by $\theta,z$.
+These are the premises of v537254.
+Applying it proves the claimed successor rule w583614 in [P.M64167 277–285](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M64167.lean#L277-L285) ([reading 283–291](../Edition/P/UniformPoints/V/ValuationHeightsAndApproximation.lean#L283-L291)).
+
+The dimension induction in [P.M63047 11–100](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M63047.lean#L11-L100) ([reading 16–105](../Edition/P/UniformPoints/F/FlagWeightBoundsByDimensionInduction.lean#L16-L105)) begins with three elementary facts.
+An element integral over $k$ lies in any valuation subring over $k$, since the monic relation maps to that ring and the ring is integrally closed.
+If $K/k$ is algebraic, a nonzero element and its inverse are both integral over $k$.
+They both lie in the valuation ring, so the element is a unit and its valuation is one.
+An empty transcendence basis forces $K/k$ to be algebraic.
+These establish w410477, w171540 and w907990.
+The source also records $H_z\ge1$ and exponent monotonicity for the scaled-height bound.
+It follows that w123946$(n,s,B)$ is monotone in $B$: retain the same $\Xi$, enlarge its cardinality bound and enlarge the exponent of each member.
+When $s<n$, w123946 is vacuous because the hypothesis of a presentation requires $n\le s$.
+These are w619839 and w085911.
+
+For the base w760329 let $n=0$ and $B\ge1$.
+The empty basis implies algebraicity of $K/k$.
+Choose $\Xi=\{1\}$.
+Its cardinality is one.
+For its only singleton height bound use multiplier one; the height of the singleton $1$ is one and the height of the empty tuple is at least one.
+For every valuation over $k$, choose $A=\{1\}$, $\beta=1$ and the empty coordinate tuple.
+These are integral and $A$ is contained in $\Xi$.
+Every member of $T$ is nonzero by the presentation hypothesis, so each is a unit by algebraicity.
+The basis and derivation data have empty index type.
+Finite generation of the field is supplied by the primitive generator $\theta$ in the original presentation.
+Thus the required frame condition is satisfied with that finite generation and the empty basis, and the coordinatewise conditions are vacuous.
+This constructs the full chart datum in dimension zero, not just its size bound.
+
+The recursive bound w403376 in [P.M63047 90–100](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M63047.lean#L90-L100) ([reading 95–105](../Edition/P/UniformPoints/F/FlagWeightBoundsByDimensionInduction.lean#L95-L105)) is
+$$
+w123946(n,s,w199358(6,5n+1,s)).
+$$
+Here the notation is the original indexed growth function, not an ordinary power.
+The base uses its lower bound by one.
+At the successor stage let $S_0=(s+2)^{(s+2)^9}$.
+The induction hypothesis at this enlarged argument gives a chart family bounded by $w199358(6,5n+1,S_0)$.
+The successor theorem then gives a bound
+$$
+\bigl(w199358(6,5n+1,S_0)+S_0\bigr)^2.
+$$
+The source places $S_0$ in growth class w488775 at level six and index three, using the addition and power rules for that class.
+The composition rule consequently puts the recursive term in index $5n+1+3$ at level six.
+The addition and multiplication rules bound the square of the sum at the index $5(n+1)+1$.
+Monotonicity in the final chart bound completes the inductive step.
+The index increment is five; it accounts for the enlarged input and the two final arithmetic operations.
+This retains the source's indexed control computation rather than replacing it with an unverified asymptotic estimate.
+
+The final wrapper w147498 in [P.M30153 9–16](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M30153.lean#L9-L16) ([reading 14–21](../Edition/P/UniformPoints/U/UniformFlagWeightBoundAssembly.lean#L14-L21)) chooses the uniform function $s\mapsto w199358(6,5s+1,s)$.
+Its growth-class calculation compares this function with $E(100,s)$ as required by w850611 at index one.
+For $n\le s$, the bound just proved in dimension $n$ is at most this chosen bound by the indexed monotonicity theorem.
+Use w619839 to enlarge the cardinality and height bound of the existing chart family.
+For $n>s$ the presentation is impossible and the conclusion follows from w085911.
+This gives one function of $s$ valid for every dimension $n$.
+The assembly [P.M61970 19–28](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M61970.lean#L19-L28) ([reading 24–33](../Edition/P/UniformPoints/A/AuxiliaryInputAssembly.lean#L24-L33)) combines the height rules, the adapted-place test, local cancellation, the two field-extension chart theorems, the critical-value polynomial theorem and the exceptional-polynomial theorem in exactly this order of dependencies.
+It then applies the successor construction and its dimension recursion to obtain w108480.
+This is the finite chart-family theorem used in the finite valuation tests below; those tests use its existence conclusion without needing to repeat the critical-value construction.
+
 ### Valuation tests from a finite chart and the unique adapted place
 
 The local-section construction uses two distinct inputs, w455496 and w383113 in project 04.
