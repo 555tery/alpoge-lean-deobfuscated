@@ -19817,57 +19817,57 @@ See [P.M50803, 38–59](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f863
 #### Passing the determinant identities to characteristic zero
 
 In the declaration pass, the coefficient variables for all block sizes are indexed by the dependent sum
-\[
+$
    \mathcal I=\sum_{N:\mathbb N}\operatorname{Fin}(n_N).
-\]
-The prime-dependent choice and the characteristic-zero choice are respectively denoted by
-\(T_p:\mathcal I\to\overline{\mathbb Q}\) and \(T':\mathcal I\to\overline{\mathbb Q}\).
-The hypothesis H is the weighted-homogeneous vanishing conclusion for \(T'\).
+$
+The prime-dependent choice and the limit choice are respectively denoted by
+$T_p:\mathcal I\to Q$ and $T':\mathcal I\to Q$, where the coefficient field $Q$ is general in pass and is specialized to $\overline{\mathbb Q}$ in w451891.
+The hypothesis H is the weighted-homogeneous vanishing conclusion for $T'$.
 The hypothesis h gives an eventual integral lift for each block-size coefficient function
-\[
+$
    s_{p,N}=\sum_i T_p(N,i)\,w_{N,i}.
-\]
-The reduction of this lift is a scalar multiple of the block determinant product of \(B_p\).
-The scalar may depend on both \(p\) and \(N\).
+$
+The reduction of this lift is a scalar multiple of the block determinant product of $B_p$.
+The scalar may depend on both $p$ and $N$.
 No simultaneous integral lift for infinitely many block sizes at one prime is required.
 
-For each selector \(J\), form the polynomial
-\[
+For each selector $J$, form the polynomial
+$
    x_{N,J}=\sum_i C(w_{N,i}(J))X_{(N,i)}.
-\]
-Each summand has the singleton multidegree at \(N\).
+$
+Each summand has the singleton multidegree at $N$.
 The coefficient factor has weight zero.
 The sum consequently has that same multidegree.
-Evaluation at either coefficient choice gives the corresponding coordinate of \(s_{p,N}\) or of
-\[
+Evaluation at either coefficient choice gives the corresponding coordinate of $s_{p,N}$ or of
+$
    s_N=\sum_i T'(N,i)\,w_{N,i}.
-\]
+$
 This evaluation equality follows by preservation of constants, variables and finite sums.
-For block size \(1\) the selector is identified with a row selector by composition with the second projection.
-The finite product over \(\operatorname{Fin}(1)\) reduces to a single determinant.
-Write \(u(J)=s_1(J\circ\operatorname{snd})\).
-The lift hypothesis for block size \(1\) therefore gives an eventual lift reducing to a scalar multiple of the one-block determinant of \(B_p\).
+For block size $1$ the selector is identified with a row selector by composition with the second projection.
+The finite product over $\operatorname{Fin}(1)$ reduces to a single determinant.
+Write $u(J)=s_1(J\circ\operatorname{snd})$.
+The lift hypothesis for block size $1$ therefore gives an eventual lift reducing to a scalar multiple of the one-block determinant of $B_p$.
 
 See [P.M94764, 294–316](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M94764.lean#L294-L316), [AntisymmetrizedDeterminantProducts, 301–323](../Edition/P/AdditionalResults/A/AntisymmetrizedDeterminantProducts.lean#L301-L323).
 
-The first conclusion of pass is the relation \(\operatorname{rel}(u,s_N)=0\).
+The first conclusion of pass is the relation $\operatorname{rel}(u,s_N)=0$.
 To obtain it, form the relation in the polynomial ring using the coordinate polynomials.
 The homomorphism identity v472061 identifies its evaluation with the relation on the evaluated functions.
 The declaration w709522 gives its weighted homogeneity.
-For a fixed \(N\), intersect the two eventual lift assertions for block sizes \(1\) and \(N\).
-The relation evaluated at \(T_p\) is then the image of an integral relation on the lifts.
+For a fixed $N$, intersect the two eventual lift assertions for block sizes $1$ and $N$.
+The relation evaluated at $T_p$ is then the image of an integral relation on the lifts.
 Its reduction is zero by w063502, applied to the respective scalar multiples of the determinant and determinant product.
-The zero-residue hypothesis hr gives valuation strictly less than \(1\).
-The weighted-homogeneous hypothesis H now says the polynomial relation vanishes at \(T'\).
-This proves the first conclusion without dividing by a coordinate of \(u\).
+The zero-residue hypothesis hr gives valuation strictly less than $1$.
+The weighted-homogeneous hypothesis H now says the polynomial relation vanishes at $T'$.
+This proves the first conclusion without dividing by a coordinate of $u$.
 
-For the second conclusion, let \(e\) have an eventual integral lift whose reduction belongs to the row span of \(B_p\).
+For the second conclusion, let $e$ have an eventual integral lift whose reduction belongs to the row span of $B_p$.
 Represent its entries by constant polynomials.
 Their weights are zero.
-The row relation w638117 applied to the coordinate polynomials for \(u\) and these constants is weighted homogeneous by w748066.
-Intersect the eventual lift assertion for the one-block coefficient function with that for \(e\).
+The row relation w638117 applied to the coordinate polynomials for $u$ and these constants is weighted homogeneous by w748066.
+Intersect the eventual lift assertion for the one-block coefficient function with that for $e$.
 Reduction of the integral relation is zero by w662930.
-The hypothesis hr again gives the strict valuation inequality, so H gives the row relation at \(T'\).
+The hypothesis hr again gives the strict valuation inequality, so H gives the row relation at $T'$.
 The conclusion applies to each row with the specified eventual lift; it does not assert the relation for every vector of the ambient coefficient space.
 
 See [P.M94764, 317–328](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M94764.lean#L317-L328), [AntisymmetrizedDeterminantProducts, 324–335](../Edition/P/AdditionalResults/A/AntisymmetrizedDeterminantProducts.lean#L324-L335).
@@ -19875,70 +19875,70 @@ See [P.M94764, 317–328](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8
 #### Recovering the determinant product and its generating family
 
 The declaration v870094 is where division is performed.
-Its hypotheses include \(u(J_0)\ne0\), a nonzero function \(s\), and the relation furnished by pass.
+Its hypotheses include $u(J_0)\ne0$, a nonzero function $s$, and the relation furnished by pass.
 Each factor of the finite product of the selected coordinate in the relation is nonzero.
-Hence that product, called \(p_0\) in the proof, is nonzero.
+Hence that product, called $p_0$ in the proof, is nonzero.
 Solving the relation by division gives
-\[
+$
    s=g\,\operatorname{blockDetProduct}(\operatorname{ad}(u,J_0)).
-\]
-Here \(\operatorname{ad}\) is the matrix of single-coordinate substitutions defined earlier.
-The scalar \(g\) is the value of \(s\) at the repeated selector divided by the product in the relation.
-If \(g=0\), the function equality would give \(s=0\), contradicting the hypothesis.
+$
+Here $\operatorname{ad}$ is the matrix of single-coordinate substitutions defined earlier.
+The scalar $g$ is the value of $s$ at the repeated selector divided by the product in the relation.
+If $g=0$, the function equality would give $s=0$, contradicting the hypothesis.
 Thus this characteristic-zero scalar is nonzero without an assumption that each prime-dependent scalar is nonzero.
 
 See [P.M94764, 330–336](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M94764.lean#L330-L336), [AntisymmetrizedDeterminantProducts, 337–343](../Edition/P/AdditionalResults/A/AntisymmetrizedDeterminantProducts.lean#L337-L343).
 
-For v255836, take a linearly independent family \(\psi_j\) and a matrix \(A\) with a nonzero selected determinant.
+For v255836, take a linearly independent family $\psi_j$ and a matrix $A$ with a nonzero selected determinant.
 Consider a linear dependence among
-\[
+$
    \psi'_b=\sum_j A(b,j)\psi_j.
-\]
+$
 Rearrangement of the finite sums expresses it as a combination of the original family.
-Independence of \(\psi\) forces every coefficient of that combination to vanish.
+Independence of $\psi$ forces every coefficient of that combination to vanish.
 Restricting to the selected columns gives a homogeneous square matrix system.
 The determinant hypothesis makes its matrix nonsingular.
-Thus the coefficients of the proposed dependence all vanish, proving independence of \(\psi'\).
+Thus the coefficients of the proposed dependence all vanish, proving independence of $\psi'$.
 
 See [P.M94764, 338–346](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M94764.lean#L338-L346), [AntisymmetrizedDeterminantProducts, 345–353](../Edition/P/AdditionalResults/A/AntisymmetrizedDeterminantProducts.lean#L345-L353).
 
-For w635653, let a row \(e\) satisfy the row relation with \(u\) and let \(u(J_0)\ne0\).
+For w635653, let a row $e$ satisfy the row relation with $u$ and let $u(J_0)\ne0$.
 Divide the coordinate identities by this fixed nonzero value.
-The row \(e\) is a linear combination of the rows of \(\operatorname{ad}(u,J_0)\), with coefficient at row \(i\) equal to
-\[
+The row $e$ is a linear combination of the rows of $\operatorname{ad}(u,J_0)$, with coefficient at row $i$ equal to
+$
    e(J_0(i))/u(J_0).
-\]
-Multiply the coordinate identities by the original elements \(\psi_j\) and sum.
-The result expresses \(\sum_j e_j\psi_j\) as a combination of the new family.
+$
+Multiply the coordinate identities by the original elements $\psi_j$ and sum.
+The result expresses $\sum_j e_j\psi_j$ as a combination of the new family.
 This proves membership in its linear span, not equality of two ambient row spaces.
 
 See [P.M94764, 348–358](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M94764.lean#L348-L358), [AntisymmetrizedDeterminantProducts, 355–365](../Edition/P/AdditionalResults/A/AntisymmetrizedDeterminantProducts.lean#L355-L365).
 
-The declaration w546738 starts with an independent family of length \(r\), a nonzero submodule \(E\) in its span, and the hypothesis that the ratios of elements of \(E\) generate the whole field.
-If \(r=0\), the span is bottom and containment contradicts \(E\ne\bot\).
-Consequently \(r>0\) and the first family element \(\psi'_0\) is nonzero.
-Let \(K\) be the intermediate field generated by the ratios of the family elements.
-For \(a\) in their span, express \(a\) as a finite linear combination.
+The declaration w546738 starts with an independent family of length $r$, a nonzero submodule $E$ in its span, and the hypothesis that the ratios of elements of $E$ generate the whole field.
+If $r=0$, the span is bottom and containment contradicts $E\ne\bot$.
+Consequently $r>0$ and the first family element $\psi'_0$ is nonzero.
+Let $K$ be the intermediate field generated by the ratios of the family elements.
+For $a$ in their span, express $a$ as a finite linear combination.
 Then
-\[
+$
    a/\psi'_0=\sum_i c_i(\psi'_i/\psi'_0)
-\]
-belongs to \(K\).
-This applies in particular to every element of \(E\).
-For \(a,b\in E\), the ratio \(a/b\) is the quotient of \(a/\psi'_0\) and \(b/\psi'_0\), using the nonzero common denominator and the field division identity.
-Closure under division puts every generating ratio of \(E\) in \(K\).
-The original ratio-generation hypothesis forces \(K=\top\).
+$
+belongs to $K$.
+This applies in particular to every element of $E$.
+For $a,b\in E$, the ratio $a/b$ is the quotient of $a/\psi'_0$ and $b/\psi'_0$, using the nonzero common denominator and the field division identity.
+Closure under division puts every generating ratio of $E$ in $K$.
+The original ratio-generation hypothesis forces $K=\top$.
 The argument does not claim that the new family spans the whole field as a vector space.
 
 See [P.M94764, 360–377](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M94764.lean#L360-L377), [AntisymmetrizedDeterminantProducts, 367–384](../Edition/P/AdditionalResults/A/AntisymmetrizedDeterminantProducts.lean#L367-L384).
 
 #### The valuation-family input
 
-The declaration v144078 of P.M75435 supplies the valuation family for a characteristic-zero field \(k\) algebraic over \(\mathbb Q\).
+The declaration v144078 of P.M75435 supplies the valuation family for a characteristic-zero field $k$ algebraic over $\mathbb Q$.
 The residue irreducibility input v713283 uses w446126 and the reduction construction w104935.
 It is not an assumption that arbitrary reductions preserve irreducibility.
 The declaration w510753 supplies the auxiliary finite-generation comparison.
-The proof of v144078 obtains a family \(V\) of ground-field valuations from w370779 with the prime \(p\) of valuation less than \(1\).
+The proof of v144078 obtains a family $V$ of ground-field valuations from w370779 with the prime $p$ of valuation less than $1$.
 For the extensions it uses the valuation-subring construction w371044.
 The assertion at the primes follows from the Gauss valuation comparison w320304.
 Eventual membership follows from the finite-generation data using w124146, w510753 and v509008.
@@ -19955,112 +19955,112 @@ See [P.M75435, 11–39](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f863
 #### Assembly of the uniform determinant-product witness
 
 The declaration w451891 proves the interface w175945.
-It installs algebraicity of \(\overline{\mathbb Q}\) over \(\mathbb Q\), obtaining \(W,h_W\) by v144078.
-The reduction-product hypothesis w395834 supplies \(m>1,c,l,b\), the submodules \(E,V\), the sets \(F(p)\), and the growth and reduction assertions.
-In particular \(E\ne\bot\), \(E\subseteq V\), and the ratios of elements of \(E\) generate the field.
+It installs algebraicity of $\overline{\mathbb Q}$ over $\mathbb Q$, obtaining $W,h_W$ by v144078.
+The reduction-product hypothesis w395834 supplies $m>1,c,l,b$, the submodules $E,V$, the sets $F(p)$, and the growth and reduction assertions.
+In particular $E\ne\bot$, $E\subseteq V$, and the ratios of elements of $E$ generate the field.
 Using w711833 the proof installs the relevant finite-generation instances.
-It obtains an independent basis \(\psi_j\) of \(V\) from w002935.
-The finite-generation hypothesis concerns \(V\), not the whole extension as a vector space.
-The ultrafilter \(U\) is chosen by w304660.
-The residue basis theorem w200465 gives a common row count \(r\) and eventual bases \(B_p\) of the reduced coefficient sets.
+It obtains an independent basis $\psi_j$ of $V$ from w002935.
+The finite-generation hypothesis concerns $V$, not the whole extension as a vector space.
+The ultrafilter $U$ is chosen by w304660.
+The residue basis theorem w200465 gives a common row count $r$ and eventual bases $B_p$ of the reduced coefficient sets.
 This count is chosen before the independent compositum for any block size.
 
-See [P.M58826, 65–83](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M58826.lean#L65-L83), [ReductionOfIntegralCombinations, 71–89](../Edition/P/AdditionalResults/R/ReductionOfIntegralCombinations.lean#L71-L89).
+See [P.M58826, 65–77](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M58826.lean#L65-L77), [ReductionOfIntegralCombinations, 71–83](../Edition/P/AdditionalResults/R/ReductionOfIntegralCombinations.lean#L71-L83).
 See [P.M83412, 156–159](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M83412.lean#L156-L159), [ResidueReductionModPrimes, 162–165](../Edition/P/AdditionalResults/R/ResidueReductionModPrimes.lean#L162-L165).
 
-The assertion \(h_F'\) provides integral coefficient representations for all \(g\in F(p)\) on an eventual locus.
+The assertion $h_F'$ provides integral coefficient representations for all $g\in F(p)$ on an eventual locus.
 Intersect eventual compatibility of the valuation subrings, integrality of the basis and independence of its reduction.
-For \(g\in F(p)\), membership in \(V\) gives a coefficient representation.
-The input on \(F(p)\) makes \(g\) integral in the larger field.
+For $g\in F(p)$, membership in $V$ gives a coefficient representation.
+The input on $F(p)$ makes $g$ integral in the larger field.
 The reduction coefficient lemma co now puts every coefficient of the representation in the smaller valuation subring.
 There is no new choice of basis at this prime.
-The locus is common to the elements of \(F(p)\) because the proof uses the same reduction independence and integrality hypotheses for every such element.
+The locus is common to the elements of $F(p)$ because the proof uses the same reduction independence and integrality hypotheses for every such element.
 
-See [P.M58826, 84–91](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M58826.lean#L84-L91), [ReductionOfIntegralCombinations, 90–97](../Edition/P/AdditionalResults/R/ReductionOfIntegralCombinations.lean#L90-L97).
+See [P.M58826, 78–82](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M58826.lean#L78-L82), [ReductionOfIntegralCombinations, 84–88](../Edition/P/AdditionalResults/R/ReductionOfIntegralCombinations.lean#L84-L88).
 
-For each \(N\), use the independent-embedding input pow with index type
-\[
+For each $N$, use the independent-embedding input pow with index type
+$
    I_N=\operatorname{Fin}(N)\times\operatorname{Fin}(r).
-\]
-It supplies a compositum \(L\), the independent embeddings and the finite-generation and transcendence-basis data.
+$
+It supplies a compositum $L$, the independent embeddings and the finite-generation and transcendence-basis data.
 It also supplies independence of the product family and the transfer maps to other independent embedding families.
-The scalar tower from \(\overline{\mathbb Q}\) through \(\Omega\) to \(L\) is installed.
-The hypothesis \(h_M\) supplies a finitely generated submodule \(M\) in \(L\).
+The scalar tower from $\overline{\mathbb Q}$ through $\Omega$ to $L$ is installed.
+The hypothesis $h_M$ supplies a finitely generated submodule $M$ in $L$.
 It provides the growth condition, product-space membership and the residue inclusion for congruent primes.
 The product-space membership gives an evaluation representation by v492965.
-Apply v791119 with the product-family independence, \(h_F'\), the residue bases, and the eventual span inclusion.
-The latter combines the eventual assertion for \(M\) with the congruence condition of \(U\).
-The result is an independent coefficient family \(w_{N,i}\), normalized prime-dependent coefficients \(T_{p,N}\), and the eventual integral-lift identity with reduction proportional to the block determinant product.
-Each basis coefficient function \(w_{N,i}\) also has a pre-antisymmetrization representative whose evaluation belongs to \(M\).
+Apply v791119 with the product-family independence, $h_F'$, the residue bases, and the eventual span inclusion.
+The latter combines the eventual assertion for $M$ with the congruence condition of $U$.
+The result is an independent coefficient family $w_{N,i}$, normalized prime-dependent coefficients $T_{p,N}$, and the eventual integral-lift identity with reduction proportional to the block determinant product.
+Each basis coefficient function $w_{N,i}$ also has a pre-antisymmetrization representative whose evaluation belongs to $M$.
 
-See [P.M58826, 92–105](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M58826.lean#L92-L105), [ReductionOfIntegralCombinations, 98–111](../Edition/P/AdditionalResults/R/ReductionOfIntegralCombinations.lean#L98-L111).
+See [P.M58826, 83–99](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M58826.lean#L83-L99), [ReductionOfIntegralCombinations, 89–105](../Edition/P/AdditionalResults/R/ReductionOfIntegralCombinations.lean#L89-L105).
 
-The next assertion establishes growth for an arbitrary coefficient tuple \(s\) over \(\overline{\mathbb Q}\), any equivalent finite index type, and any independent embedding family on that type.
-The growth submodule property w228733 and linearity of evaluation reduce it to each coefficient function \(w_{N,i}\).
-Choose its pre-antisymmetrization representative \(a\), whose original evaluation belongs to \(M\).
-The expansion w891728 writes its antisymmetrized evaluation as a signed sum over block permutations \(\pi\).
-For each permutation, pow gives a homomorphism \(\alpha\) into the target compositum.
+The next assertion establishes growth for an arbitrary coefficient tuple $s$ over $\overline{\mathbb Q}$, any equivalent finite index type, and any independent embedding family on that type.
+The growth submodule property w228733 and linearity of evaluation reduce it to each coefficient function $w_{N,i}$.
+Choose its pre-antisymmetrization representative $a$, whose original evaluation belongs to $M$.
+The expansion w891728 writes its antisymmetrized evaluation as a signed sum over block permutations $\pi$.
+For each permutation, pow gives a homomorphism $\alpha$ into the target compositum.
 The indexing map composes the block permutation with the given index equivalence.
 The compatibility identity of the transfer map identifies the images of the embeddings with the target permuted embeddings.
-The original evaluation of \(a\) satisfies growth by membership in \(M\).
+The original evaluation of $a$ satisfies growth by membership in $M$.
 The base and fibre transcendence-basis data are combined by w398686.
-The growth transfer w923894 then applies to \(\alpha\).
+The growth transfer w923894 then applies to $\alpha$.
 The evaluation identity w465004 and the compatibility equation rewrite its conclusion into growth of the target permuted term.
 The growth submodule is closed under integer scalar multiplication, so the signs are allowed.
 Its closure under sums gives growth for the antisymmetrization and for the coefficient combination.
 This is proved before choosing the characteristic-zero coefficient tuple.
 
-See [P.M58826, 106–120](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M58826.lean#L106-L120), [ReductionOfIntegralCombinations, 112–126](../Edition/P/AdditionalResults/R/ReductionOfIntegralCombinations.lean#L112-L126).
+See [P.M58826, 100–112](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M58826.lean#L100-L112), [ReductionOfIntegralCombinations, 106–118](../Edition/P/AdditionalResults/R/ReductionOfIntegralCombinations.lean#L106-L118).
 
-Use choice over \(N\) to collect the coefficient families, prime-dependent tuples, independence, growth assertions and eventual lift identities.
-The input w632206 supplies a single tuple \(T'\) on the dependent sum, nonzero on each block, satisfying the weighted polynomial vanishing conclusion.
-Put \(s_N=\sum_i T'(N,i)w_{N,i}\).
-Independence and the nonzero coordinate block imply \(s_N\ne0\).
-In particular choose \(J_1\) where \(s_1(J_1)\ne0\).
-Since the block index type is \(\operatorname{Fin}(1)\), write \(J_1=J_0\circ\operatorname{snd}\).
-The corresponding function \(u\) has \(u(J_0)\ne0\).
+Use choice over $N$ to collect the coefficient families, prime-dependent tuples, independence, growth assertions and eventual lift identities.
+The input w632206 supplies a single tuple $T'$ on the dependent sum, nonzero on each block, satisfying the weighted polynomial vanishing conclusion.
+Put $s_N=\sum_i T'(N,i)w_{N,i}$.
+Independence and the nonzero coordinate block imply $s_N\ne0$.
+In particular choose $J_1$ where $s_1(J_1)\ne0$.
+Since the block index type is $\operatorname{Fin}(1)$, write $J_1=J_0\circ\operatorname{snd}$.
+The corresponding function $u$ has $u(J_0)\ne0$.
 Apply pass to the eventual lift identities.
 Its zero-residue valuation input is obtained from w397593 and w155066.
-The two conclusions are the determinant relation for each \(N\) and the row relation for every row with the specified eventual lift.
-By v870094 there are nonzero scalars \(g_N\) satisfying
-\[
+The two conclusions are the determinant relation for each $N$ and the row relation for every row with the specified eventual lift.
+By v870094 there are nonzero scalars $g_N$ satisfying
+$
    s_N=g_N\,\operatorname{blockDetProduct}(\operatorname{ad}(u,J_0)).
-\]
+$
 
-See [P.M58826, 121–130](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M58826.lean#L121-L130), [ReductionOfIntegralCombinations, 127–136](../Edition/P/AdditionalResults/R/ReductionOfIntegralCombinations.lean#L127-L136).
+See [P.M58826, 113–126](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M58826.lean#L113-L126), [ReductionOfIntegralCombinations, 119–132](../Edition/P/AdditionalResults/R/ReductionOfIntegralCombinations.lean#L119-L132).
 
-At \(N=1\), evaluation at \(J_0\circ\operatorname{snd}\) shows that the selected determinant of \(A=\operatorname{ad}(u,J_0)\) is nonzero.
+At $N=1$, evaluation at $J_0\circ\operatorname{snd}$ shows that the selected determinant of $A=\operatorname{ad}(u,J_0)$ is nonzero.
 The one-block product reduces to that determinant, and the left-hand side is nonzero.
-Define \(\phi_b=\sum_j A(b,j)\psi_j\).
+Define $\phi_b=\sum_j A(b,j)\psi_j$.
 The declaration v255836 gives independence.
-For \(a\in E\), membership in \(V\) gives its coefficient row \(e\) in the original basis.
-The row has eventually integral coefficients by w086263, and \(a\) is eventually integral by the valuation-family membership property.
-The first condition on \(F(p)\) puts \(a\) in \(F(p)\) on this locus.
-Hence the reduced coefficient row belongs to the reduced coefficient set and therefore to the span of \(B_p\).
-The second result of pass applies to \(e\).
-By w635653 its combination \(a\) belongs to the span of \(\phi\).
-This proves containment of \(E\) in the new span.
-The original nonzero-submodule and ratio-generation hypotheses for \(E\), together with independence, give \(r>0\) and the ratio-generation condition for \(\phi\) by w546738.
+For $a\in E$, membership in $V$ gives its coefficient row $e$ in the original basis.
+The row has eventually integral coefficients by w086263, and $a$ is eventually integral by the valuation-family membership property.
+The first condition on $F(p)$ puts $a$ in $F(p)$ on this locus.
+Hence the reduced coefficient row belongs to the reduced coefficient set and therefore to the span of $B_p$.
+The second result of pass applies to $e$.
+By w635653 its combination $a$ belongs to the span of $\phi$.
+This proves containment of $E$ in the new span.
+The original nonzero-submodule and ratio-generation hypotheses for $E$, together with independence, give $r>0$ and the ratio-generation condition for $\phi$ by w546738.
 
-See [P.M58826, 131–138](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M58826.lean#L131-L138), [ReductionOfIntegralCombinations, 137–144](../Edition/P/AdditionalResults/R/ReductionOfIntegralCombinations.lean#L137-L144).
+See [P.M58826, 127–137](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M58826.lean#L127-L137), [ReductionOfIntegralCombinations, 133–143](../Edition/P/AdditionalResults/R/ReductionOfIntegralCombinations.lean#L133-L143).
 
-Finally let \(\Lambda\) be a finite block index type and take \(N=\#\Lambda\).
-The scalar \(g_N\) is already nonzero.
-Transport the growth assertion for this \(N\) to \(\Lambda\times\operatorname{Fin}(r)\) by the product of the inverse finite enumeration equivalence and the identity on the row index.
-Specialize the arbitrary coefficient tuple in that assertion to the block of \(T'\).
-The resulting growth assertion concerns the evaluation of \(s_N\).
-Rewrite \(s_N\) using its characteristic-zero determinant-product identity.
-Linearity of evaluation extracts the scalar \(g_N\).
+Finally let $\Lambda$ be a finite block index type and take $N=\#\Lambda$.
+The scalar $g_N$ is already nonzero.
+Transport the growth assertion for this $N$ to $\Lambda\times\operatorname{Fin}(r)$ by the product of the inverse finite enumeration equivalence and the identity on the row index.
+Specialize the arbitrary coefficient tuple in that assertion to the block of $T'$.
+The resulting growth assertion concerns the evaluation of $s_N$.
+Rewrite $s_N$ using its characteristic-zero determinant-product identity.
+Linearity of evaluation extracts the scalar $g_N$.
 The identity w752149 evaluates the coefficient determinant product as the determinant product of the corresponding linear combinations of the original family.
-Preservation of sums and scalar multiplication by the embeddings identifies those combinations with the embedded elements \(\phi_b\).
+Preservation of sums and scalar multiplication by the embeddings identifies those combinations with the embedded elements $\phi_b$.
 Reindexing the finite product identifies the result with the determinant product defined by w059037.
-This is the desired growth condition with the nonzero multiplier \(g_N\).
+This is the desired growth condition with the nonzero multiplier $g_N$.
 The multiplier is chosen for the block cardinality before the target independent embeddings.
-The constants \(c,l,b\) are inherited from the reduction-product hypothesis; the positive \(m\) is the same \(m>1\) used for the congruence ultrafilter.
+The constants $c,l,b$ are inherited from the reduction-product hypothesis; the positive $m$ is the same $m>1$ used for the congruence ultrafilter.
 The conclusion of w451891 combines these facts with the positive row count, independence and ratio-generation condition.
 Thus w175945 is supplied for the top-level proof without an additional specialization assumption.
 
-See [P.M58826, 139–147](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M58826.lean#L139-L147), [ReductionOfIntegralCombinations, 145–153](../Edition/P/AdditionalResults/R/ReductionOfIntegralCombinations.lean#L145-L153).
+See [P.M58826, 138–147](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M58826.lean#L138-L147), [ReductionOfIntegralCombinations, 144–153](../Edition/P/AdditionalResults/R/ReductionOfIntegralCombinations.lean#L144-L153).
 
 ### From determinant-ratio fields to the general-type descent
 
