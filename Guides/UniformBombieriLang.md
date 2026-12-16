@@ -121,6 +121,453 @@ $$
 
 The source first checks evaluation of a finite sum of scaled derivations by induction on the finite set (lines 76–79), then uses the expansion and extensionality of derivations to identify $\delta$ with $\sum_i\delta(z_i)D_i$. The basis constructed from independence and spanning has $D_i$ as its $i$th basis vector. These equalities are needed when the projective height estimate uses the determinant in its chosen derivation basis. See [the reading lemmas](../Edition/P/UniformPoints/R/RegularRatiosAndEffectiveHeightTools.lean#L18-L91).
 
+### Finite logarithmic Jacobian witnesses and homogeneous derivative estimates
+
+The local derivative argument supplies a finite family of tuples that works for every relevant valuation subring.
+The choice from that family can depend on the valuation and on the nonzero element whose logarithmic derivatives are being estimated.
+It is not necessary to choose one tuple of local coordinates valid at every place.
+The two consecutive modules are P.M43443 and P.M55993.
+The first proves a derivative-control statement on a subfield stable under the given derivations.
+The second applies that statement to affine charts of a cone and compares the resulting determinants.
+These estimates do not yet give an arithmetic bound for the size of the finite family.
+
+#### Recursive control of iterated derivatives
+
+In [P.M43443 13–83](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M43443.lean#L13-L83), let $D_i$ be derivations of a field $\Omega$ over $k$, $O$ a valuation subring of $\Omega$, and $v$ its multiplicative valuation.
+For $r,\lambda$ in the value group with zero, the predicate w488775, reading Control, is defined recursively:
+$$
+\begin{aligned}
+C_0(\lambda,x)&\Longleftrightarrow v(x)\le\lambda,\\
+C_{m+1}(\lambda,x)&\Longleftrightarrow v(x)\le\lambda
+\ \land\ \forall i,\ C_m(r\lambda,D_i x).
+\end{aligned}
+$$
+The parameter $r$ is fixed in this notation.
+In particular $C_m$ always includes the estimate on the element itself.
+The lemma w488775.mono increases the bound $\lambda$ by induction on $m$, using monotonicity of multiplication by $r$ in the value group.
+The lemma w488775.v771214 decreases the depth $m+1$ to $m$, by induction at every derivative branch.
+The zero element satisfies every such bound, because its valuation is zero and all its derivatives are zero.
+
+For two elements with the same bound $\lambda$, the ultrametric inequality gives that bound for their sum.
+At positive depth the derivatives of the sum satisfy the recursive hypothesis by additivity.
+The same induction proves preservation by negation, using $v(-x)=v(x)$.
+Finite sums therefore retain the common bound, not a bound multiplied by the number of summands.
+The proof uses the zero-element lemma for the empty sum.
+
+For multiplication, if $C_m(\lambda,x)$ and $C_m(\mu,y)$ then $C_m(\lambda\mu,xy)$.
+At depth zero this is the valuation product rule.
+At depth $m+1$ apply Leibniz:
+$$
+D_i(xy)=xD_i y+yD_i x.
+$$
+The undifferentiated factors have depth-$m$ bounds $\lambda,\mu$ by the preceding weakening lemma.
+The differentiated factors have bounds $r\lambda,r\mu$ at depth $m$.
+Both products on the right therefore satisfy the bound $r\lambda\mu$ by the induction hypothesis.
+Additivity of the recursive bound proves the successor step.
+No binomial coefficients have to be estimated.
+
+If $x\in O$ and every $D_i x=0$, then $C_m(1,x)$ for every $m$.
+If instead every $D_i x$ is zero or one, the same result holds provided $r\ge1$.
+Indeed the first derivatives are constants satisfying the bound one at every remaining depth.
+Increasing that bound to $r$ verifies the recursive condition.
+This is the coordinate version w488775.v724479.
+
+Write $D_\ell x$ for w107538, where $\ell$ is a finite list of derivation indices.
+The identity for appending a final index is $D_{\ell+[i]}x=D_\ell(D_i x)$.
+Thus the rightmost derivative acts first.
+The equivalence w507898 is
+$$
+C_m(\lambda,x)
+\quad\Longleftrightarrow\quad
+v(D_\ell x)\le r^{|\ell|}\lambda
+\quad\text{for every list }\ell\text{ with }|\ell|\le m.
+$$
+At depth zero the only list is empty.
+For the forward successor implication, decompose a nonempty list by its final index and apply the depth-$m$ bound for that derivative.
+The factor $r$ in its bound combines with the power from the shorter list.
+For the reverse implication, the empty list gives $v(x)\le\lambda$; append each index to all lists of length at most $m$ to obtain the recursive derivative conditions.
+The proof does not interchange derivations or assume they commute.
+See [reading Control](../Edition/P/AdditionalResults/F/FiniteLogJacobianDerivativeBounds.lean#L18-L88).
+The next lemma w456248 uses the nonvanishing of $y$ to identify $v(x)\le v(y)$ with $x/y\in O$.
+It is this comparison, not division by arbitrary elements of the valuation subring, that will allow determinant ratios into a ring.
+
+#### Extending derivative membership through algebraic extensions
+
+Let $R$ be a field of characteristic zero, let $E/R$ be an intermediate field of $\Omega/R$, and let $S\subseteq E$.
+For an $R$-derivation $D$ of $\Omega$ and an $E$-linear subspace $V\subseteq\Omega$, assume $D(s)\in V$ for all $s\in S$.
+The theorem w088531 in [P.M43443 93–133](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M43443.lean#L93-L133) proves $D(a)\in V$ for any $a\in E$ algebraic over $R(S)$.
+First extend membership of the derivatives from $S$ to every element of $R(S)$ by induction on field generation.
+The derivative of a base scalar is zero.
+The additive and multiplicative cases use that $V$ is closed under sums and multiplication by members of $E$.
+For an inverse the formula is $D(x^{-1})=-x^{-2}D(x)$.
+All scalar factors here belong to $E$.
+
+For a polynomial $p(T)$ over $R(S)$, its evaluation $p(a)$ belongs to $E$.
+The induction on polynomials proves
+$$
+D(p(a))-p'(a)D(a)\in V.
+$$
+For a monomial $cT^j$, subtracting the ordinary formal-derivative term leaves $a^jD(c)$.
+That belongs to $V$ by the field-generation step.
+For a sum, both differences add.
+Take $p$ to be the minimal polynomial of $a$ over $R(S)$.
+Its evaluation is zero, and characteristic zero makes the irreducible polynomial separable.
+Hence $p'(a)\ne0$.
+The inverse of $p'(a)$ belongs to $E$, so multiplying the preceding relation by it, with the appropriate sign, gives $D(a)\in V$.
+In particular the argument works for $V=E\cdot1$ and for $V=0$.
+It requires algebraicity of the individual element over the generated field; it does not assume $D(E)\subseteq E$ in advance.
+See [reading derivation_mem_supported](../Edition/P/AdditionalResults/F/FiniteLogJacobianDerivativeBounds.lean#L98-L138).
+
+#### Logarithmic determinants and the Cramer identity
+
+For derivations $D_1,\ldots,D_n$ and an $n$-tuple $u$, define
+$$
+J_D(u)=\det M,\qquad M_{ai}=\frac{D_a u_i}{u_i}.
+$$
+This is w527511 in [P.M43443 91–92](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M43443.lean#L91-L92).
+Fix coordinates $y_b$ with $D_a y_b=\delta_{ab}$ and suppose $J_D(u)\ne0$.
+Let $B$ be a subring of $\Omega$ and $S$ a set containing all the $y_b$, with each $y_b$ also in $B$.
+The hypothesis of w790112 in [P.M43443 135–177](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M43443.lean#L135-L177) is that
+$$
+q_i(g):=\frac{J_D(u[i\leftarrow g])}{J_D(u)}\in B
+\qquad(g\in S).
+$$
+Here the tuple is changed in just its $i$th coordinate, so the logarithmic derivative matrix has its $i$th column replaced by $(D_a g/g)_a$.
+Cramer's rule gives
+$$
+\sum_i M_{ai}q_i(g)=D_a g/g.
+$$
+The proof identifies the Cramer determinants with the updated-tuple determinants column by column, and cancels the nonzero determinant of $M$.
+The coordinates $y_b$ are nonzero, since otherwise $D_b y_b=1$ would be impossible.
+Form the matrix $N$ over $B$ with entries $N_{ib}=q_i(y_b)y_b$.
+These entries lie in $B$ by hypothesis and multiplication.
+After including $N$ into $\Omega$, the Cramer identity gives
+$$
+(MN)_{ab}=(D_a y_b/y_b)y_b=\delta_{ab}.
+$$
+Taking determinants yields $\det N=J_D(u)^{-1}$ in $\Omega$.
+Since $N$ is a matrix over $B$, this proves $J_D(u)^{-1}\in B$.
+Multiplying $MN=1$ by the adjugate of $N$ gives $M\det N=\operatorname{adj}(N)$.
+Every entry of the adjugate belongs to $B$, so $J_D(u)^{-1}M_{ai}\in B$.
+Multiplying the original Cramer identity by $J_D(u)^{-1}$ and using $q_i(g)\in B$ now gives
+$$
+J_D(u)^{-1}\frac{D_a g}{g}\in B.
+$$
+The conclusion is valid for the full specified set $S$; $g\ne0$ is not an additional hypothesis in this matrix lemma, since the field's division operation is defined at zero.
+The later estimate for a relative derivative bound will separately require its distinguished element to be nonzero.
+See [reading log_jacobian_inv_and_deriv_mem](../Edition/P/AdditionalResults/F/FiniteLogJacobianDerivativeBounds.lean#L140-L182).
+
+#### Controlling derivatives along an increasing sequence of subrings
+
+The input of w393119 in [P.M43443 179–213](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M43443.lean#L179-L213) consists of monotone subrings $B_a\subseteq O$, a family $J_a$, a value-group element $\rho\ge1$, an integer $N$, and a nonzero $\beta\in\Omega$.
+For $a<N$, assume $J_a\ne0$, $J_a^{-1}\in B_{a+1}$, $v(J_a)\le\rho$, and
+$$
+J_a^{-1}D_i g\in B_{a+1}\quad(g\in B_a),\qquad
+J_a^{-1}(D_i\beta/\beta)\in B_{a+1}.
+$$
+The claimed estimates for $|\ell|\le N$ are
+$$
+v(D_\ell g)\le \rho^{2|\ell|}\quad(g\in B_0),
+\qquad
+v(D_\ell\beta)\le\rho^{2|\ell|}v(\beta).
+$$
+The induction uses the recursive predicate with $r=\rho^2$.
+More precisely, for $a+m\le N$, it simultaneously establishes depth-$m$ bounds
+$$
+\begin{array}{ll}
+C_m(1,g)&(g\in B_a),\\
+C_m(\rho,J_j)&(j<a),\\
+C_m(v(\beta),\beta).&
+\end{array}
+$$
+At $m=0$ these are the hypotheses $B_a\subseteq O$, $v(J_j)\le\rho$, and reflexivity for $\beta$.
+For the successor step use the induction statement at $a+1$.
+If $g\in B_a$, write $D_i g=J_a(J_a^{-1}D_i g)$.
+The two factors have depth-$m$ bounds $\rho$ and one, respectively.
+Their product has bound $\rho$, which is at most $\rho^2$.
+For $j<a$, the inverse $J_j^{-1}$ lies in $B_{j+1}\subseteq B_a$.
+Its derivative thus has the depth-$m$ bound $\rho$ just proved.
+The identity
+$$
+D_i J_j=-J_j^2 D_i(J_j^{-1})
+$$
+and the induction bounds for the two factors $J_j$ give the bound $\rho^3$.
+This is exactly $r\rho$.
+Finally write $D_i\beta=J_a(J_a^{-1}D_i\beta/\beta)\beta$.
+The three depth-$m$ bounds multiply to $\rho v(\beta)\le\rho^2v(\beta)$.
+Together with the respective depth-zero bounds these prove all three successor statements.
+The second family of bounds for the earlier determinants is essential to control their derivatives.
+Take $a=0,m=N$ and convert the recursive bounds to list bounds using w507898.
+The equality $(\rho^2)^{|\ell|}=\rho^{2|\ell|}$ yields the two stated estimates.
+See [reading iterated_deriv_bounds_of_subrings](../Edition/P/AdditionalResults/F/FiniteLogJacobianDerivativeBounds.lean#L184-L218).
+
+#### Constructing a finite family before choosing the valuation
+
+For a set $T$, put $[T]=T\cup\{x+1:x\in T\}$.
+The recursion w499190 in [P.M43443 215–255](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M43443.lean#L215-L255) starts with $L_0=[T]$ and puts
+$$
+L_{a+1}=L_a\cup
+\left[\left\{\frac{J_D(u')}{J_D(u)}:
+u',u\in L_a^n\right\}\right].
+$$
+This is a sequence of sets of elements, not the sequence of subrings used in the preceding induction.
+If $T$ is finite and contained in a subfield $E$ stable under all $D_i$, then every $L_a$ is finite and contained in $E$.
+Adding one preserves finiteness and membership in a subfield.
+There are only finitely many tuples in $L_a^n$, and the determinants lie in $E$ by the determinant expansion and stability under derivatives.
+The ratios and their shifts by one therefore also lie in $E$.
+The recursion contains $L_a$ at each successor, so it is monotone.
+
+If $x\in T\cap O$, there exists $x'\in[T]$ of valuation one with $x'=x$ or $x'=x+1$.
+When $v(x)=1$, keep $x$.
+When $v(x)<1$, the strict ultrametric rule gives $v(1+x)=1$.
+In both cases $D_i x'=D_i x$.
+This is the unit-shift lemma w320796.
+For dual coordinates $y$, the matrix of logarithmic derivatives is diagonal with entries $y_i^{-1}$, hence $J_D(y)\ne0$.
+This also holds after replacing each coordinate by its chosen unit shift, because duality is unchanged.
+
+The final theorem w490615, [P.M43443 257–340](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M43443.lean#L257-L340), fixes a finite subset $S_0\subseteq E$ and $N$.
+Use the preceding recursion with $T=S_0\cup\operatorname{range}y$.
+Before choosing a valuation, take the finite family
+$$
+\mathcal U=\{u\in L_N^n:J_D(u)\ne0\}.
+$$
+Every entry of every tuple in $\mathcal U$ is in $E$.
+Fix now $O$ containing the $y_b$ and a nonzero $\beta\in S_0$.
+At each level restrict the candidates to tuples with entries in
+$$
+T_a=\{x\in L_a:v(x)=1\text{ or }x=\beta\}.
+$$
+These sets contain the shifted dual coordinates $y'_b$ chosen in $L_0$.
+Among the finitely many tuples with coordinates in $T_a$, select $u_a$ maximizing $v(J_D(u_a))$.
+The existence of $y'$ with nonzero determinant ensures $J_D(u_a)\ne0$.
+Thus $u_N\in\mathcal U$.
+No compactness argument or maximum over an infinite set is used.
+
+Define $B_a$ to be the subring generated by the elements of $L_a$ of valuation one.
+It is monotone and lies in $O$.
+If $[S']\subseteq L_a$, then $S'\cap O\subseteq B_a$: either a given element is itself a unit generator or it is its unit shift minus one.
+This observation converts membership in the finite sets into membership in the subrings.
+For $g\in T_a$, every coordinate replacement $u_a[i\leftarrow g]$ is still a candidate.
+The maximizing property and w456248 imply $J_D(u_a[i\leftarrow g])/J_D(u_a)\in O$.
+This ratio and its shift by one belong to $L_{a+1}$ by construction.
+Hence the ratio belongs to $B_{a+1}$.
+Apply the Cramer lemma with $B=B_{a+1}$ and the dual coordinates $y'$.
+It gives
+$$
+J_D(u_a)^{-1}\in B_{a+1},\qquad
+J_D(u_a)^{-1}D_i g/g\in B_{a+1}\quad(g\in T_a).
+$$
+For a generator $g$ of $B_a$ we have $v(g)=1$, so $g\ne0$.
+Multiplying by $g\in B_{a+1}$ gives $J_D(u_a)^{-1}D_i g\in B_{a+1}$.
+Subring induction extends this from generators to all of $B_a$.
+The constant cases use $D_i0=D_i1=0$, the sum and negation cases use linearity, and the product case uses Leibniz and the inclusion $B_a\subseteq B_{a+1}$.
+Since $\beta\in T_a$, the relative derivative condition also holds.
+Put $\rho=v(J_D(u_N))$.
+The membership of its inverse in $B_{N+1}\subseteq O$ gives $1\le\rho$.
+Monotonicity of $T_a$ and maximality at $N$ give $v(J_D(u_a))\le\rho$ for $a<N$.
+We can now apply w393119 with these data.
+Every $g\in S_0\cap O$ lies in $B_0$ by the unit-shift observation.
+The two conclusions are exactly
+$$
+v(D_\ell g)\le v(J_D(u_N))^{2|\ell|},
+\qquad
+v(D_\ell\beta)\le v(J_D(u_N))^{2|\ell|}v(\beta)
+$$
+for all $|\ell|\le N$.
+The selected tuple has each coordinate of valuation one or equal to $\beta$, and $v(J_D(u_N))\ge1$.
+The second option allows $\beta$ itself to be outside $O$.
+The family $\mathcal U$ was fixed before either $O$ or $\beta$ was chosen.
+See [reading the finite family construction](../Edition/P/AdditionalResults/F/FiniteLogJacobianDerivativeBounds.lean#L220-L345).
+
+#### Cone coordinates, quotient derivatives and the Euler derivation
+
+In [P.M55993 12–22](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M55993.lean#L12-L22), the quotient rule is written
+$$
+D(x/y)=D(x)/y-(x/y)(D(y)/y)
+$$
+for $y\ne0$.
+For an integer $m$ this implies
+$$
+\frac{Dg}{y^{m-1}}
+=yD(g/y^m)+mD(y)(g/y^m).
+$$
+The proof uses the derivative of an integer power and nonvanishing of $y^m$.
+It therefore includes negative exponents, not just natural homogeneous degrees.
+
+The structure Cone in [P.M55993 88–97](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M55993.lean#L88-L97) contains $t+1$ elements $s_a$ of $\Omega$, dual derivations $D_a$ with $D_a s_b=\delta_{ab}$, and an intermediate field $E/k$.
+All ratios $s_a/s_b$ belong to $E$, and each element of $E$ is algebraic over the field generated over $k$ by those ratios.
+Each $s_a$ is nonzero by duality.
+For a fixed index $a$ use the other indices, identified by the injection $\operatorname{succAbove}_a:\operatorname{Fin}(t)\to\operatorname{Fin}(t+1)$.
+The chart derivations are
+$$
+\partial_{a,i}=s_aD_{\operatorname{succAbove}_a(i)}.
+$$
+The quotient rule gives $\partial_{a,i}(s_{\operatorname{succAbove}_a(j)}/s_a)=\delta_{ij}$.
+This is w906997.
+The Euler derivation $\mathcal E=\sum_b s_bD_b$ is constructed as a finite sum of scaled derivations.
+It satisfies $\mathcal E(s_a)=s_a$ by duality.
+For a ratio $s_i/s_j$, the quotient rule then gives $\mathcal E(s_i/s_j)=0$.
+For each $a,b$, the derivative $s_aD_b(s_i/s_j)$ belongs to $E$, since its expression involves only ratios and values of the dual derivations on the coordinates, which are zero or one.
+Apply w088531 with the generating set of ratios and the algebraicity hypothesis in Cone.
+With $V=E\cdot1$ this proves $s_aD_b x\in E$ for all $x\in E$.
+With $V=0$ and the Euler derivation it proves $\mathcal E(x)=0$ for all $x\in E$.
+In particular each chart family preserves $E$, so the finite-family theorem can be applied there.
+See [P.M55993 98–140](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M55993.lean#L98-L140) and [reading chart derivations](../Edition/P/AdditionalResults/C/ConeDerivationsAndValuationBounds.lean#L103-L145).
+
+If $g/s_a^m$ belongs to $E$, then so does $g/s_b^m$, because multiplying by $(s_a/s_b)^m$ gives that expression.
+This uses closure of the field under integer powers.
+For a list $\ell$ of cone indices, apply the integer-power derivative formula to $D_\ell g$.
+It gives
+$$
+\frac{D_{b::\ell}g}{s_a^{m-|\ell|-1}}
+=s_aD_b\left(\frac{D_\ell g}{s_a^{m-|\ell|}}\right)
++(m-|\ell|)D_b(s_a)\frac{D_\ell g}{s_a^{m-|\ell|}}.
+$$
+Every term on the right belongs to $E$ when the preceding normalized derivative does.
+The first belongs by the derivative-preservation property and the second by duality and closure under multiplication and integer scalars.
+Starting with $g/s_0^m\in E$ and changing to chart $a$ gives the list induction w520808:
+$$
+D_\ell g/s_a^{m-|\ell|}\in E
+$$
+for every list and every chart.
+The exponent drops by one per derivative even if $m-|\ell|$ becomes negative.
+See [reading normalized derivatives](../Edition/P/AdditionalResults/C/ConeDerivationsAndValuationBounds.lean#L119-L153).
+
+#### Comparing the logarithmic Jacobians in different charts
+
+For $u\in E^t$, w143093 in [P.M55993 149–174](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M55993.lean#L149-L174) proves
+$$
+J_{\partial_a}(u)=(-1)^a J_{\partial_0}(u)
+\left(\frac{s_a}{s_0}\right)^{t+1}.
+$$
+Construct a square $(t+1)$-by-$(t+1)$ matrix $A$ with first column $s_a e_0-s_0 e_a$.
+Its other columns have entries $D_b u_i/u_i$.
+The row vector $(s_b)_b$ annihilates its first column because $s_0s_a-s_as_0=0$.
+It annihilates the other columns by the Euler identity on $E$.
+The row vector is nonzero since $s_0\ne0$.
+Hence $\det A=0$.
+For any chart $b$, delete row $b$ and the first column.
+Multiplying each of the remaining $t$ rows by $s_b$ gives the logarithmic derivative matrix for $\partial_b$.
+Therefore $J_{\partial_b}(u)=s_b^t\det A_{b,0}$, with $A_{b,0}$ the minor matrix.
+Expansion of $\det A=0$ along the first column gives
+$$
+s_a\det A_{0,0}=(-1)^a s_0\det A_{a,0}.
+$$
+Substitute the expressions for the two chart determinants and cancel the nonzero powers of $s_0$.
+The resulting factor has exponent $t+1$, not $t$; the extra factor comes from the relation between the minors.
+The sign has valuation one.
+This calculation also covers $a=0$, with the identity sign and ratio one.
+It uses no choice of a root of a determinant.
+See [reading logJacobian_change_chart](../Edition/P/AdditionalResults/C/ConeDerivationsAndValuationBounds.lean#L154-L179).
+
+#### Integrality on a normalized chart
+
+The monic-lifting lemma w912447 in [P.M55993 23–40](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M55993.lean#L23-L40) identifies integrality of $z$ over $k[y]$ with existence of a monic polynomial $p(T)$ over $k[Y]$ such that evaluation of its coefficients at $y$ gives a relation at $z$.
+Evaluation onto $k[y]$ is surjective because this subalgebra is its range.
+A monic polynomial over $k[y]$ lifts along this surjection to a monic polynomial over $k[Y]$, by the monic polynomial lifting theorem.
+Evaluation commutes with the coefficient map.
+Conversely, mapping the coefficients of a monic relation preserves monicity and yields the required integral relation.
+In w298752, [P.M55993 41–55](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M55993.lean#L41-L55), if $O$ contains $k$ and each $y_i$, then it contains $k[y]$ by subalgebra induction.
+An integral relation over $k[y]$ gives integrality over $O$ by the inclusion.
+A valuation subring is integrally closed, hence $z\in O$.
+This does not hold with mere algebraicity in place of integrality.
+
+The same module also gives w351639: any element of the field generated by the ratios of a tuple $w$ has a representation as $P(w)/Q(w)$ where $P,Q$ are homogeneous of the same degree and $Q(w)\ne0$.
+For a generating ratio use two variables of degree one, and for constants use degree zero.
+For sums and products use common denominators and add the homogeneous degrees.
+For inverses exchange numerator and denominator.
+If the proposed denominator evaluates to zero, the source's field division gives zero; replace the expression by the degree-zero pair $(0,1)$.
+This handles the zero cases of field generation without losing the nonvanishing denominator condition.
+See [P.M55993 56–83](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M55993.lean#L56-L83) and [reading homogeneous fractions](../Edition/P/AdditionalResults/C/ConeDerivationsAndValuationBounds.lean#L61-L88).
+
+Now suppose $g/s_0^m\in E$ and $g$ is integral over $k[s_b:b]$.
+The normalized integrality assertion w566179 is in [P.M55993 176–208](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M55993.lean#L176-L208).
+For every $a$ it proves
+$$
+g/s_a^m\text{ is integral over }k[s_b/s_a:b].
+$$
+First $s_a$ is transcendental over $E$.
+If it were algebraic over $E$, the Euler derivation, which is zero on $E$, would be zero on $s_a$ by w088531.
+But it takes $s_a$ to $s_a\ne0$.
+Next let $m_+=\max(m,0)$ as a natural number.
+The element $(g/s_a^m)s_a^{m_+}$ equals $g s_a^{\max(-m,0)}$.
+It is integral over $k[s_b]$ because both factors are integral there.
+Lift its monic relation to a polynomial $p(T)$ over the polynomial ring in the $s_b$ by w912447.
+Introduce an indeterminate $W$ over $E$.
+Substitute $(s_b/s_a)W$ for each coefficient variable and $(g/s_a^m)W^{m_+}$ for the root variable.
+This constructs a polynomial $q(W)\in E[W]$; every coefficient lies in $E$ by normalization and ratio membership.
+At $W=s_a$, the substituted relation is exactly the original monic relation, so $q(s_a)=0$.
+Transcendence forces $q=0$.
+Evaluate at $W=1$.
+The result is the same monic polynomial $p$, with coefficient variables evaluated at the ratios $s_b/s_a$, vanishing at $g/s_a^m$.
+Apply the reverse direction of w912447 to obtain normalized integrality.
+The proof uses a polynomial identity in a transcendental coordinate; it does not presume the original monic relation is homogeneous.
+See [reading is_integral_div_coord_pow](../Edition/P/AdditionalResults/C/ConeDerivationsAndValuationBounds.lean#L181-L213).
+
+#### Transferring chart bounds back to cone derivatives
+
+In w514945, [P.M55993 210–246](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M55993.lean#L210-L246), fix a chart $a$ and a valuation subring $O$ containing all $s_b/s_a$.
+Assume $g/s_0^m\in E$, $\rho\ge1$, and
+$$
+v(\partial_{a,\ell}(g/s_a^m))\le\rho^{|\ell|}\lambda
+\quad (|\ell|\le N).
+$$
+The conclusion is the same bound for the normalized cone derivative $D_\ell g/s_a^{m-|\ell|}$, for cone-index lists of length at most $N$.
+The induction proves the stronger recursive-control statement: when $|\ell|+n\le N$, the normalized derivative has depth-$n$ control for the chart derivations at bound $\rho^{|\ell|}\lambda$.
+The empty-list case is w507898 applied to the given chart bounds.
+For the successor, use depth $n+1$ control for the preceding normalized derivative $z\in E$.
+If the next index $b$ is not $a$, then $s_aD_bz$ is one of the chart derivatives and the required control follows immediately.
+If $b=a$, use the Euler identity on $z$ to write
+$$
+s_aD_a z=-\sum_{i<t}
+(s_{\operatorname{succAbove}_a(i)}/s_a)\partial_{a,i}z.
+$$
+Each ratio is in $O$ and has chart derivatives equal to zero or one.
+The coordinate-control lemma supplies bound one at every required depth.
+The product, finite-sum and negation lemmas therefore control this expression at the same bound as the other chart derivatives.
+In the recurrence for the normalized cone derivative the other summand is $(m-|\ell|)D_b(s_a)z$.
+Its scalar multiplier is an integer or zero by duality; it belongs to $O$ and all its chart derivatives vanish.
+Thus that summand has the preceding bound, which can be increased by a factor $\rho$ because $\rho\ge1$.
+The sum has the desired successor bound.
+Take $n=0$ to obtain the assertion for the normalized cone derivative itself.
+See [reading valuation_bound_of_chart_derivatives](../Edition/P/AdditionalResults/C/ConeDerivationsAndValuationBounds.lean#L215-L251).
+
+Finally define the chart factor
+$$
+B(u,a)=J_{\partial_0}(u)(s_a/s_0)^{t+1}.
+$$
+The final result w570589 in [P.M55993 248–289](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M55993.lean#L248-L289) fixes a finite family $g_i$, integer exponents $m_i$ with $g_i/s_0^{m_i}\in E$, and a derivative cutoff $N$.
+For each chart $a$, use w490615 with the dual chart coordinates and the finite set containing one and all $g_i/s_a^{m_i}$.
+The chart derivations preserve $E$, and all these elements belong to $E$.
+The union of the finite families over the $t+1$ charts is a finite family $\mathcal U$ independent of the valuation.
+Every member has entries in $E$ and nonzero $J_{\partial_0}$, by the chart determinant identity.
+For a member of the chart-$a$ family, $v(B(u,a))=v(J_{\partial_a}(u))$ since the two determinants differ by a sign.
+
+Fix $O$ containing $k$ and all the ratios with denominator $s_a$.
+Apply w490615 first to the distinguished element $\beta=1$.
+The selected $u$ has all entries of valuation one, including those equal to $\beta$, and $v(B(u,a))\ge1$.
+If $g_i$ is integral over the cone coordinate algebra, the normalized integrality theorem and integral closedness imply $g_i/s_a^{m_i}\in O$.
+The absolute branch of w490615 therefore controls every chart derivative of this normalized element at
+$v(J_{\partial_a}(u))^{2|\ell|}$.
+Apply w514945 with $\rho=v(J_{\partial_a}(u))^2$ and $\lambda=1$.
+Using the determinant comparison and multiplicativity yields, simultaneously for all such integral $g_i$ and $|\ell|\le N$,
+$$
+v(D_\ell g_i/s_a^{m_i-|\ell|})\le v(B(u,a)^{2|\ell|}).
+$$
+For the separate relative branch, fix $i$ with $g_i\ne0$.
+Then $\beta=g_i/s_a^{m_i}$ is nonzero, so w490615 gives a possibly different $u$ in the same finite family.
+Use its relative chart bound and w514945 with $\lambda=v(\beta)$.
+This gives
+$$
+v(D_\ell g_i/s_a^{m_i-|\ell|})
+\le v(B(u,a)^{2|\ell|}g_i/s_a^{m_i}).
+$$
+No integrality hypothesis on $g_i$ is needed for this second branch.
+The source keeps the two choices of $u$ separate.
+It does not assert valuation one for all coordinates of the relative-branch tuple.
+These are the simultaneous absolute and individual relative estimates of the reading theorem
+[radius2](../Edition/P/AdditionalResults/C/ConeDerivationsAndValuationBounds.lean#L254-L294).
+
 ## Where the cover comes from
 
 1. **Obtain a height alternative.** In `P.M29257 8–16, 28–53` the proof uses the generation of the field by ratios of regular forms for $m\ge 2^{2^{n+12}}$ (`P.M45545 17`) and the height input with $G(g)=\operatorname{ack}(19,g+5)$ (`P.M93700 35`). It puts a leading $1$ in front of the specialized tuple and shows the counting term for the constant equation vanishes. In `P.M16746 26–28` a tuple generating a general-type field over $\mathbb Q$ comes with bounded algebraic descriptions relative to selected basis coordinates. A specialization respecting its relations in a number field of degree and absolute discriminant at most $g$ either has a bounded relation on those coordinates or has every coordinate of bounded logarithmic height. The chosen bound is $G(2^{2^{g+12}}+(g+1)+g)(g+1)$.
