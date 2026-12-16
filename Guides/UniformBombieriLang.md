@@ -11744,6 +11744,229 @@ See [the residue system](../Edition/P/UniformPoints/D/DerivationRatioInputAssemb
 and [the two box-section comparison theorems](../Edition/P/UniformPoints/B/BoxSectionContainmentAssembly.lean#L17-L115).
 
 
+### Turning the box comparison into a bound for a basis witness
+
+The box-section theorem w280370 just proved has two conclusions: a field-generation statement when the coefficient field maps onto the ambient field, and containment of scaled span powers with a common multiplier and a fixed additive loss.
+The proof of w018890 uses both conclusions.
+In positive relative dimension it first constructs a box over the ambient field using the second conclusion, then applies the first conclusion with the ambient field itself as coefficient field.
+The intermediate box construction is the theorem w646030.
+
+#### A diagonal monomial from a scaled power of a coordinate span
+
+The statement of w646030 is w554994 in [P.M61470 108](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M61470.lean#L108) ([reading 113](../Edition/P/UniformPoints/W/WeightedSectionBoundsByDimension.lean#L113)).
+The proof in [P.M43097 8–30](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M43097.lean#L8-L30) ([reading 14–36](../Edition/P/UniformPoints/P/ProductDescentDegreeHeightAssembly.lean#L14-L36)) uses the published Taylor theorem w785269.
+Take a derivation frame $f=(f_i)_{i\in\sigma}$ for $K/k$, a natural number $N$, a set $V\subseteq K$ and $\theta\in K$ nonzero.
+Put
+$$
+U=\operatorname{span}_k(\{1\}\cup\operatorname{range}f).
+$$
+The assumption is $\theta g\in V$ for every $g\in U^{(\#\sigma)N}$.
+The goal is $\operatorname{Box}(k,K,V,N)$.
+The power in this hypothesis is the submodule power, not the set of powers of individual coordinates.
+
+The Taylor existence theorem gives $\tau$ for the specified frame, with
+$$
+\tau(f_i)=C(f_i)+X_i.
+$$
+The filtered series set for $U$ contains $X_i$: choose the two elements $1,f_i$ of $U$ and the coefficient tuple $f_i,-1$.
+The filtered sum is
+$$
+C(1)\tau(f_i)+C(f_i)\tau(-1)=X_i.
+$$
+Use the finite-representation membership theorem w516983 from P.M08380.
+For a finite set $S$ of indices, induction on $S$ gives
+$$
+\prod_{i\in S} X_i\in w380327(\tau,U^{|S|}).
+$$
+For the empty set the product is the constant series $1$ and the zeroth-power membership theorem applies.
+In the successor case multiply the existing representation by that for $X_i$ using w370546.
+The cardinality increases by one and the new submodule power is the product of the old power and $U$.
+
+Taking $S=\sigma$ and raising the product to the $N$th power using w637111 gives a representation in the filtered series set for $U^{(\#\sigma)N}$.
+The product of the variable powers is the monomial
+$$
+X^\gamma,\qquad \gamma=\sum_{i\in\sigma}Ne_i.
+$$
+Every coordinate of $\gamma$ is $N$.
+This includes $N=0$, for which the monomial is constant.
+Choose a finite representation of this monomial as a filtered sum with elements $u_j\in U^{(\#\sigma)N}$ and coefficients $c_j\in K$.
+Multiplying every $u_j$ by the same $\theta$ puts all the representing elements in $V$ by the hypothesis.
+The resulting filtered series is $C(\theta)X^\gamma$.
+Its coefficient at $\gamma$ is $\theta\ne0$, and its coefficient at any other exponent is zero.
+Take the weights in the box predicate to be identically one.
+They are positive, the exponent condition holds, and the strict weighted inequality for other nonzero coefficients is vacuous.
+Thus the constructed monomial proves the box assertion.
+No estimate on the order of the original series or on the size of the coefficients is added to the hypothesis.
+
+#### Graded monotonicity and rescaling a box
+
+The quantitative assembly v122109 is in [P.M17768 21–56](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M17768.lean#L21-L56) ([reading 26–61](../Edition/P/UniformPoints/P/ProductDescentEstimateAssembly.lean#L26-L61)).
+Use the notation $W_c=v844034(D,\mu,y,c)$ for the truncated graded span in the rational-variable extension $M$.
+Write $n=\#\sigma$ for the original number of derivations.
+In addition to the hypotheses packaged by w335149, the statement w018890 assumes a coefficient field $F$ relatively algebraically closed in $M$, with $\operatorname{trdeg}_F M=d\le n$, a positive lower-dimensional bound $B$ in the indicated predecessor case, and
+$$
+0<w\le tN,\qquad \operatorname{Box}(k,F,W_w,N).
+$$
+In particular $t>0$.
+Its conclusion is the existence of a degree $m$ with $Lw(D,\mu,m)$ and
+$$
+m\le32(n+3)^3Bt.
+$$
+See [P.M61470 109–110](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M61470.lean#L109-L110) ([reading 114–115](../Edition/P/UniformPoints/W/WeightedSectionBoundsByDimension.lean#L114-L115)).
+
+The first steps of v122109 specialize the graded-span product theorem w329354 to obtain
+$$
+W_cW_{c'}\subseteq W_{c+c'}.
+$$
+The definition of $W_c$ as a span of generators with exponent at most $c$ gives monotonicity in $c$.
+Induction on $j$ using the product theorem gives
+$$
+W_c^{j+1}\subseteq W_{(j+1)c}.
+$$
+For any intermediate coefficient field in the relevant tower, the box stability theorem w230998 transports a box from a submodule to a larger one by using multiplier $1$.
+Its power clause transports a box of size $N$ in $U$ to any box of size $N'\le jN$ in $U^j$.
+Combining these two clauses with the graded-power inclusion and monotonicity, the lemma sc gives
+$$
+\operatorname{Box}(k,F,W_c,N)\ \Longrightarrow\
+\operatorname{Box}(k,F,W_{c'},N')
+$$
+whenever $j>0$, $N'\le jN$ and $jc\le c'$.
+The positivity of $j$ is used to write it as a successor for the graded-power inclusion.
+The statement does not require that $N'=jN$ or that $c'=jc$.
+
+Apply sc to the given box with $j=2t$, $N'=2w$ and $c'=2tw$.
+The inequality $w\le tN$ supplies $2w\le2tN$, and $2t>0$.
+Thus the box-section theorem applies with parameters $\lambda=2t$, $W=w$.
+Its first clause gives algebraicity over the generated field $k(W_{2t+1})$ if $F$ maps onto $M$.
+Its second clause supplies, for the tuples and positive $m$ in its hypotheses, a cutoff loss $w'$ independent of the subsequent power parameter $J$ and a multiplier $\theta\ne0$ for each $J$.
+
+#### Relative dimension zero
+
+In the zero branch of $d$, the extension $M/F$ is algebraic by the transcendence-degree criterion.
+Relative algebraic closedness then places every element of $M$ in the image of $F$.
+This proves the surjectivity condition for the first clause of the box-section theorem.
+The algebraicity conclusion for $k(W_{2t+1})$ is sufficient to invoke w485410 in [P.M61470 107](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M61470.lean#L107).
+With all the weights positive, that theorem yields a witness of degree at most
+$$
+2(1+(n+1)(2t+1)).
+$$
+The numerical inequality v952775 below with relative dimension and auxiliary degree both zero bounds this quantity by the required expression.
+This branch does not invoke the lower-dimensional basis theorem, since there is no predecessor dimension in this case.
+
+#### Positive relative dimension and the common box size
+
+In the successor branch write $r=d'+1$ for the positive relative dimension, so that $1\le r\le n$.
+The relative fibre theorem used here is w811979 in the UniformPoints namespace, with interface [P.M61470 103–104](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M61470.lean#L103-L104) ([reading 108–109](../Edition/P/UniformPoints/W/WeightedSectionBoundsByDimension.lean#L108-L109)).
+It is distinct from the relation-on-embeddings fibre theorem with the same archive code in P.M32806.
+Apply the lower-dimensional hypothesis at $d'$ via this UniformPoints theorem.
+It supplies a tuple $b$ in some fixed $W_{w_0}$, a transcendence basis $f=(f_i)_{i\in\mathrm{Fin}(r)}$ of $M/F$, and a degree $m>0$ with
+$$
+m\le(d'+4)B=(r+3)B
+$$
+satisfying the local scaled-bound predicate w391041 for $E,F,y^{-2},b,m,f$.
+The required membership and local predicate are conclusions of the relative fibre theorem, not extra assumptions on the transcendence basis.
+The earlier proof of that theorem is kept as the published input to this step.
+
+Use the second clause of the box-section theorem obtained with $\lambda=2t$, $W=w$.
+For these $b,f,m$ it gives a loss $w'$ such that for every $J$ one can choose $\theta\ne0$ with
+$$
+\theta g\in
+\operatorname{span}_F W_{(2t+1)mwJ+w'}
+\quad
+\text{for every }g\in(\operatorname{span}_F(\{1\}\cup\operatorname{range}f))^{wJ}.
+$$
+Now choose the power parameter
+$$
+J=r(w'+1)
+$$
+and write $N_*=w(w'+1)$.
+The multiplier is chosen after this parameter, and is common to all $g$ in the displayed power.
+In particular $wJ=rN_*$, exactly the exponent required by w646030 with the coordinate tuple of size $r$.
+Put
+$$
+C=(2t+1)mrN_*+w'.
+$$
+The span inclusion is precisely the hypothesis of w646030 for $F\subseteq M$ and target set $\operatorname{span}_F W_C$.
+Characteristic zero of $F$ follows by the injective map from $k$.
+Finite generation of $M/F$ follows from finite generation over $k$ by enlarging the coefficient field.
+The analytic frame theorem w846000 therefore provides the required derivations for the basis $f$.
+The constructed monomial gives
+$$
+\operatorname{Box}(F,M,\operatorname{span}_F W_C,N_*).
+$$
+This box is over the full ambient field $M$ and has base field $F$, not yet base field $k$.
+
+On the other hand, apply sc to the original box over $F$ with power parameter $t(w'+1)>0$.
+The target size is $N_*$ since
+$$
+N_*=w(w'+1)\le tN(w'+1).
+$$
+The cutoff is $t(w'+1)w=tN_*$.
+The resulting box is
+$$
+\operatorname{Box}(k,F,W_{tN_*},N_*).
+$$
+Thus the two boxes have exactly the same size $N_*$.
+The field-tower product clause of w230998, [P.M32806 63–66](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M32806.lean#L63-L66) ([reading 69–72](../Edition/P/AdditionalResults/T/TaylorExpansionBoxesAndVanishingOrders.lean#L69-L72)), combines them into a box over $M$ with base field $k$ in the product $W_{tN_*}W_C$.
+Use the graded product inclusion and box monotonicity to obtain
+$$
+\operatorname{Box}(k,M,W_{tN_*+C},N_*).
+$$
+The additive loss is absorbed by $N_*$:
+$$
+w'\le w(w'+1)=N_*,
+$$
+because $w>0$.
+Consequently $tN_*+C\le(t+(2t+1)mr+1)N_*$.
+Apply sc over $M$ with power parameter $2$ to get a box of size $2N_*$ in the cutoff
+$$
+\lambda_*N_*,\qquad
+\lambda_*=2(t+(2t+1)mr+1).
+$$
+Since $N_*>0$, this is a box to which w280370 applies.
+In that application the coefficient field is $M$ itself and the algebra map is the identity, so the first clause of w280370 gives algebraicity of $M$ over $k(W_{\lambda_*+1})$.
+The recovery theorem w485410 now gives a basis witness of degree at most
+$$
+2(1+(n+1)(\lambda_*+1)).
+$$
+Unlike the cutoff of the intermediate graded span, this bound does not involve $N_*$ or $w'$.
+The fixed additive loss has been eliminated by the common rescaling.
+
+#### The numerical estimate and its use in the assembly
+
+The numerical helper v952775 in [P.M17768 10–19](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M17768.lean#L10-L19) ([reading 15–24](../Edition/P/UniformPoints/P/ProductDescentEstimateAssembly.lean#L15-L24)) assumes natural numbers $n,d,m,B,t$ with $B,t>0$, $d\le n$ and $m\le(d+3)B$.
+Its assertion is
+$$
+2(1+(n+1)(2(t+(2t+1)md+1)+1))
+\le32(n+3)^3Bt.
+$$
+Set $X=(n+3)B(n+3)t$ as in the source.
+Positivity gives $t\le X$ and $X>0$.
+Since $t>0$ we have $2t+1\le3t$.
+The hypotheses on $m,d$ give $m\le(n+3)B$ and $d\le n+3$, so
+$$
+(2t+1)md\le3X.
+$$
+It follows by natural-number arithmetic that
+$$
+2(t+(2t+1)md+1)+1\le8X+3\le11X.
+$$
+Multiplying by $n+1\le n+3$ gives the source's inequality
+$$
+(n+1)(2(t+(2t+1)md+1)+1)\le11(n+3)X.
+$$
+As $(n+3)X>0$,
+$$
+2(1+11(n+3)X)\le32(n+3)X
+=32(n+3)^3Bt.
+$$
+For positive relative dimension use this inequality with $d=r$ and the bound $m\le(r+3)B$ obtained from the relative fibre theorem.
+The zero branch uses $d=m=0$ and its smaller recovery bound.
+This proves w018890 with the same cubic factor and constants as in the original.
+The assembly [P.M22716 68–70](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M22716.lean#L68-L70) ([reading 74–76](../Edition/P/UniformPoints/U/UniformCertificateAssembly.lean#L74-L76)) first records the monomial-box construction w554994, then combines it with the graded growth, box-section comparison, relative fibre theorem, recovery theorem and stability properties to record w018890.
+The subsequent dimension-induction step w922810 uses this quantitative box-to-degree estimate together with the intermediate-field box assembly and the graded growth input.
+The proof above is the quantitative reduction at that call, not a replacement for the full dimension induction.
+
 ### Why the height-space estimate produces a bounded relation
 
 The relation lemma in the last part of the bounded-presentation argument, [P.M86469 23–50](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M86469.lean#L23-L50) (original `w793289`), is not just a count of monomials in the dependent tuple. Its length can be smaller than the transcendence degree of the ambient field, so the proof first supplements it by independent coordinates.
